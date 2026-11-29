@@ -32,11 +32,12 @@ char* CDirectory::Find(const char* name) {
 // 0x541db0
 bool CDirectory::FindItem(const char* name, unsigned* offset, unsigned* size) {
     char* e = Find(name);
-    if (!e)
-        return false;
-    *size = *(unsigned short*)(e + 4);
-    *offset = *(unsigned*)e;
-    return true;
+    if (e) {
+        *size = *(unsigned short*)(e + 4);
+        *offset = *(unsigned*)e;
+        return true;
+    }
+    return false;
 }
 
 // 0x5423e0
@@ -466,7 +467,7 @@ void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combi
 void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
 void RwFrameUpdateObjects_543(void* frame); // 0x825120
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                     float ez, float eangle, int area, unsigned flags, char c1, char c2, char c3, char c4,
+                     float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
                      const char* name); // 0x442610
 struct CEntryExitPool_543 { char* objects; unsigned char* flags; };
 extern CEntryExitPool_543* gEntryExits; // 0x9e22b0 (0x3c-byte entries)

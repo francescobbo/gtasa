@@ -4,9 +4,13 @@
 class CUnk_6a347c { // placeholder: class unknown (row 0x6a347c)
 public:
     void Func_6a3530(char a0);
+    void Func_6a34f0(int a0);
     float field_0; // +0x0
     float field_4; // +0x4
-    char pad_8[0x1d];
+    char pad_8[0x10];
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    char pad_20[0x5];
     char field_25; // +0x25
 };
 
@@ -22,6 +26,9 @@ CUnk_6a347c* Func_6a34c0(CUnk_6a347c* p0, CUnk_6a347c* p1, float a2) {
     p0->field_4 = (float)(1.0f / a2) * p1->field_4;
     return p0;
 }
+
+// 0x6a34f0
+void CUnk_6a347c::Func_6a34f0(int a0) { field_1c = a0; field_18 = a0; }
 
 // 0x6a3530
 void CUnk_6a347c::Func_6a3530(char a0) { field_25 = a0; }

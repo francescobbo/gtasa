@@ -5,6 +5,61 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "PedGroup.h"
+#include "Event.h"
+#include "Weapon.h"
+#include "PlayerPed.h"
+#include "Camera.h"
+#include "IntelScan.h"
+#include "AudioEngine.h"
+#include "Wanted.h"
+#include "EventGroup.h"
+#include "PedModelInfo.h"
+#include "ColModel_41a.h"
+#include "events/EventClasses.h"
+#include <stdlib.h>
+#include <math.h>
+
+extern unsigned gTimeMs; // 0xc0fd74
+extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
+extern int gCurrArea;    // 0xbffbe4
+extern int g_bffc3c;     // 0xbffc3c
+// melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (unit_5d7270.cpp)
+extern int gMeleeCombos_ca4908[13][0x22]; // 0xca4908
+extern char* gAnimAssocGroups; // 0xbc612c 0x14-byte records by anim group (+0: the anim block)
+extern char gAnimBlocks_bd4b90[]; // 0xbd4b90 0x20 each
+void RemoveAnimBlockRef(int i); // 0x4de160
+int RandomRange(int lo, int hi); // 0x407320
+extern CCamera gCamera; // 0xbfc448
+extern CAudioEngine gAudio; // 0x93c998
+CWanted* FindPlayerWanted(int player); // 0x560f00
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
+float Func_570260(int stat); // 0x570260
+char* GetAnimBlockName(int group); // 0x4ddb90 the group's block name
+char* FindAnimBlock(const char* name); // 0x4dda70
+void AddAnimBlockRef(int block); // 0x4de140
+void RequestModel(int id, int flags); // 0x408b00
+void Func_73aa80(CVector pos, float r); // 0x73aa80
+void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
+int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+extern CColModel_41a gColModel_ca505c; // 0xca505c the strike's col model (unit_6452b8.cpp)
+extern char g_c2e008[]; // 0xc2e008 col points (0x417140's output)
+extern char* gModelInfos[20000]; // 0xb12818
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
+extern int g_94671c;     // 0x94671c (2) combo retries
+extern float g_946bac;   // 0x946bac (2.0) the turn-to range of a targetless fight
+extern float g_946734;   // 0x946734 (15 degrees) the facing tolerance of the fighting control
+void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
+int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970 side of the entity's box
+int  Func_444000(); // 0x444000
+extern CEntity* gIgnoreEntity_c100b0; // 0xc100b0 skipped by the line-of-sight tests
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+static inline CVector* EntityPos(void* e) {
+    CPlaceable* p = (CPlaceable*)e;
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
 
 class CUnk_640540 { // placeholder: class unknown (row 0x640540)
 public:
@@ -149,6 +204,8 @@ CTaskComplexRoadRage::~CTaskComplexRoadRage() {
     }
 }
 
+// 0x64a2f0 target: ??_GCTaskComplexKillAllThreats@@UAEPAXI@Z
+
 // 0x642150
 CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
@@ -250,3 +307,1484 @@ CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThrea
 extern float g_946654; // 0x946654
 // 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
 float g_ca4904 = g_946654 * 10.0; // 0xca4904
+
+// ---- bulk pass: the rest of the unit, in address order ----
+
+// 0x640540
+CTaskSimpleBeHit::CTaskSimpleBeHit(CReferenced* attacker, int a, int b, int c) {
+    field_8 = attacker;
+    field_c = 0;
+    field_d = 0;
+    field_10 = 0xbf;
+    field_14 = 0;
+    field_18 = a;
+    field_1c = c;
+    field_20 = b;
+    field_24 = 0;
+    if (attacker)
+        attacker->AddReference(&field_8);
+}
+
+// 0x6405d0
+CTaskSimpleBeHit::~CTaskSimpleBeHit() {
+    if (field_24) {
+        field_24->field_1c = -4.0f;
+        field_24->Func_4d8e10((int)AssocDeleteCB, 0);
+    }
+    if (field_8)
+        field_8->RemoveReference(&field_8);
+}
+
+// 0x640650
+bool CTaskSimpleBeHit::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 1 || prio == 2) {
+        if (!e || ((CEvent*)e)->GetEventPriority() >= 0x3e) {
+            if (field_24) {
+                field_24->Func_4d8e10((int)AssocDeleteCB, 0);
+                field_24 = 0;
+            }
+            field_c = 1;
+            return true;
+        }
+    } else if (field_24 && !(field_24->field_2e & 1)) {
+        field_24->field_2e |= 4;
+        field_24->field_1c = -4.0f;
+    }
+    return false;
+}
+
+// 0x6406e0
+void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
+    if (field_10 == 0xbf) {
+        CTaskSimpleFight* fight;
+        if (field_20 == 0 && field_8
+            && (fight = (CTaskSimpleFight*)((CPed*)field_8)->GetIntelligence()->Func_61d2d0()) != 0
+            && fight->field_24 >= 4 && fight->field_25 <= 2) {
+            field_10 = fight->field_25 + 0xdb;
+            field_14 = gMeleeCombos_ca4908[fight->field_24 - 4][0];
+        } else if (field_18 == 3) {
+            field_10 = 0x20;
+        } else {
+            switch (field_20) {
+            case 1: field_10 = 0x21; break;
+            case 2: field_10 = 0x22; break;
+            case 3: field_10 = 0x23; break;
+            default: field_10 = field_1c > 5 ? 0x25 : 0x20; break;
+            }
+        }
+    }
+    if (!field_d) {
+        field_24 = Func_4de870(ped->m_rwObject, field_14, field_10, 8.0f);
+        field_24->Func_4d8c70(0.0f);
+        field_d = 1;
+    } else {
+        field_24 = Func_4e07c0(ped->m_rwObject, field_10);
+        if (!field_24) {
+            field_c = 1;
+            return;
+        }
+    }
+    field_24->Func_4d8e10((int)Func_6406c0, (int)this);
+}
+
+// 0x640800
+bool CTaskSimpleBeHit::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_c)
+        return true;
+    if (field_20 == 0 && field_8 && !ped->IsPlayer()) {
+        CVector* mine = EntityPos(ped);
+        CVector* his = EntityPos(field_8);
+        float dx = his->x - mine->x;
+        float dy = his->y - mine->y;
+        ped->field_55c = (float)atan2(-dx, dy);
+    }
+    if (!field_24) {
+        if (!field_8 || !((CPed*)field_8)->IsPlayer() || ped->m_pedType != 8
+            || (ped->DisableSpeech(1), ped->EnableSpeech(), ped->Say(0x10, 1000, 1.0f, 0, 0, 0) < 0))
+            ped->Say(0x159, 0, 1.0f, 0, 0, 0);
+        Func_6406e0(ped);
+    }
+    return false;
+}
+
+// 0x640900
+CTaskComplexReactToAttack::CTaskComplexReactToAttack(int a, CReferenced* attacker, float f, int c, int d) {
+    field_18 = f;
+    field_10 = a;
+    field_1c = c;
+    field_c = 0;
+    field_d = 0;
+    field_14 = attacker;
+    field_20 = d;
+    if (attacker)
+        attacker->AddReference(&field_14);
+}
+
+// 0x6409f0
+bool CTaskComplexReactToAttack::Vfunc6(void* ped, int prio, void* e) {
+    if (field_d)
+        return true;
+    if (prio != 1 && prio != 2)
+        return false;
+    field_d = field_8->Vfunc6(ped, prio, e);
+    return field_d;
+}
+
+// 0x640a40
+CTask* CTaskComplexReactToAttack::Func_640a40(int type) {
+    switch (type) {
+    case 0xd0:
+        if (field_1c == 2)
+            return new CTaskComplexFallAndGetUp(0x1a, 0, 1000);
+        return new CTaskComplexFallAndGetUp(0x14, 0, 1000);
+    case 0xc8:
+        return new CTaskSimpleNone;
+    case 0x3f0:
+        if (field_14 && ((CEntity*)field_14)->m_type == 3)
+            return new CTaskSimpleBeHit(field_14, field_20, field_1c, (int)field_18);
+        return new CTaskSimpleBeHit(0, field_20, field_1c, (int)field_18);
+    }
+    return 0;
+}
+
+// 0x640c70
+CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CReferenced* target, int a, int b, int c, int d, char e) {
+    field_c = (field_c & 0x8f) | 4;
+    field_10 = target;
+    field_14 = b;
+    field_18 = c;
+    field_1c = d;
+    field_20 = e;
+    field_28 = a;
+    field_2c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_35 = 0;
+    if (target)
+        target->AddReference(&field_10);
+    field_c &= 0xf7;
+    field_24 = gTimeMs;
+}
+
+// 0x640da0
+CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth(CReferenced* target)
+    : CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1) {
+    field_38.x = 0.0f;
+    field_38.y = 0.0f;
+    field_38.z = -9999.9f;
+    field_44 = -1;
+    if (target)
+        field_38 = *EntityPos(target);
+}
+
+// 0x640e90 target: ??1CTaskComplexKillPedOnFootStealth@@UAE@XZ
+
+// 0x640ef0
+CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CReferenced* target) {
+    field_c = target;
+    field_10.x = 0.0f;
+    field_10.y = 0.0f;
+    field_10.z = 0.0f;
+    field_1c = 0.0f;
+    field_20 = 0.0f;
+    field_24 = 0.0f;
+    field_28 = -1;
+    field_34 = -1;
+    field_2c = 0;
+    field_30 = 0;
+    field_31 = 0;
+    if (target)
+        target->AddReference(&field_c);
+}
+
+// 0x640fe0
+bool CTaskComplexKillPedOnFootMelee::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c); }
+
+// 0x640ff0
+void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
+    field_20 = 8.0f;
+    if (ped->GetIntelligence()->Func_61d2d0()) {
+        CTaskSimpleFight* fight = (CTaskSimpleFight*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(0);
+        int i = fight->field_24 - 4;
+        if (i < 0)
+            i = 0;
+        field_1c = *(float*)&gMeleeCombos_ca4908[i][1];
+    } else {
+        field_1c = *(float*)&gMeleeCombos_ca4908[0][1];
+    }
+    if (field_c)
+        field_10 = *EntityPos(field_c);
+}
+
+// 0x641080
+CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CReferenced* target, int a, int b, int c, char d) {
+    field_c = target;
+    field_1c = a;
+    field_20 = b;
+    field_24 = c;
+    field_30 = d;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_28 = 0;
+    field_2c = 0;
+    field_32 = 0;
+    field_33 = 0;
+    field_34 = 0;
+    field_35 = 0;
+    field_38.x = 0.0f;
+    field_38.y = 0.0f;
+    field_38.z = -9999.0f;
+    field_44.z = -9999.0f;
+    field_44.x = 0.0f;
+    field_44.y = 0.0f;
+    field_50 = 0;
+    field_54 = 0;
+    field_58 = 0;
+    if (target)
+        target->AddReference(&field_c);
+}
+
+// 0x6411a0
+bool CTaskComplexKillPedOnFootArmed::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 1) {
+        if (e && ((CEvent*)e)->GetEventType() == 0x1f && *(CReferenced**)((char*)e + 0x14) == field_c)
+            return false;
+    } else if (prio != 2) {
+        return false;
+    }
+    return field_8->Vfunc6(ped, prio, e);
+}
+
+// 0x641200
+bool CTaskComplexKillPedOnFootArmed::Func_641200(CPed* ped) {
+    CPedGroup* group = FindPedGroupOf(ped);
+    if (!group)
+        return false;
+    CPed* leader = group->membership.GetLeader();
+    if (!leader || !leader->IsPlayer())
+        return false;
+    if (!leader->field_71c || leader->m_weapons[leader->m_currentWeaponSlot].Func_76dcb0())
+        return false;
+    CVector* from = EntityPos(leader);
+    CVector* aim = EntityPos((void*)leader->field_71c);
+    CVector dir;
+    dir.x = aim->x - from->x;
+    dir.y = aim->y - from->y;
+    dir.z = 0.0f;
+    dir.Normalise();
+    CVector* pos = EntityPos(ped);
+    CVector rel;
+    rel.x = pos->x - from->x;
+    rel.y = pos->y - from->y;
+    rel.z = pos->z - from->z;
+    float t = rel.x * dir.x + rel.y * dir.y + rel.z * dir.z;
+    float cx = from->x + dir.x * t;
+    float cy = from->y + dir.y * t;
+    CVector off;
+    off.x = cx - pos->x;
+    off.y = cy - pos->y;
+    off.z = 0.0f;
+    if (!(off.x * off.x + off.y * off.y + off.z * off.z < 4.0f))
+        return false;
+    aim = EntityPos((void*)leader->field_71c);
+    CVector a;
+    a.x = aim->x - from->x;
+    a.y = aim->y - from->y;
+    a.z = aim->z - from->z;
+    CVector b;
+    b.x = pos->x - from->x;
+    b.y = pos->y - from->y;
+    b.z = pos->z - from->z;
+    if (!(0.0f < b.x * a.x + b.y * a.y + b.z * a.z))
+        return false;
+    CVector* lp = EntityPos(leader);
+    CVector d;
+    d.x = pos->x - lp->x;
+    d.y = pos->y - lp->y;
+    d.z = pos->z - lp->z;
+    return d.MagnitudeSqr() < 100.0;
+}
+
+// 0x641460
+bool CTaskComplexKillPedOnFootArmed::Func_641460(CPed* ped) {
+    GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    float range = 9.0f; // compared with squared distances (sic)
+    unsigned interval = 10000;
+    if (*((char*)&ped->field_2e + 1) // +0x2f
+        || (field_c && ((CPed*)field_c)->IsPlayer() && (gCurrArea != 0 || ped->m_createdBy == 2))) {
+        interval = 5000;
+        if (g_bffc3c < 2)
+            range = 4.0f;
+    }
+    if (gTimeMs - field_54 < interval)
+        return true;
+    if (gTimeMs - field_50 <= interval) {
+        bool moved = false;
+        if (field_c) {
+            CVector* t = EntityPos(field_c);
+            CVector d;
+            d.x = t->x - field_44.x;
+            d.y = t->y - field_44.y;
+            d.z = t->z - field_44.z;
+            if (d.x * d.x + d.y * d.y + d.z * d.z > range)
+                moved = true;
+        }
+        if (!moved) {
+            CVector* p = EntityPos(ped);
+            CVector d;
+            d.x = p->x - field_38.x;
+            d.y = p->y - field_38.y;
+            d.z = p->z - field_38.z;
+            if (!(d.x * d.x + d.y * d.y + d.z * d.z > range))
+                return false;
+        }
+    }
+    CVector from;
+    from.x = 0.1f;
+    from.y = 0.0f;
+    from.z = 0.0f;
+    if (ped->field_46c & 0x4000000) {
+        CVector* p = EntityPos(ped);
+        from.x = p->x + 0.0f;
+        from.y = 0.0f + p->y;
+        from.z = (float)(p->z + 0.25);
+    } else {
+        ped->GetTransformedBonePosition(&from, 5, 0);
+    }
+    CVector to;
+    to.x = 0.1f;
+    to.y = 0.0f;
+    to.z = 0.0f;
+    ((CPed*)field_c)->GetTransformedBonePosition(&to, 5, 0);
+    bool restore;
+    unsigned char saved;
+    CPed* target = (CPed*)field_c;
+    if (target && (target->field_46c & 0x100) && target->field_58c) {
+        CEntity* veh = (CEntity*)target->field_58c;
+        saved = veh->m_flags & 1;
+        veh->m_flags &= ~1u;
+        restore = true;
+    } else {
+        restore = false;
+    }
+    bool clear;
+    if (IsLineOfSightClear(&from, &to, 1, 1, 0, 1, 0, 1, 0)) {
+        field_54 = gTimeMs;
+        field_50 = 0;
+        clear = true;
+    } else {
+        field_54 = 0;
+        field_50 = gTimeMs;
+        field_44 = *EntityPos(field_c);
+        field_38 = *EntityPos(ped);
+        clear = false;
+    }
+    if (restore) {
+        CEntity* veh = (CEntity*)((CPed*)field_c)->field_58c;
+        veh->m_flags ^= (saved ^ veh->m_flags) & 1;
+    }
+    return clear;
+}
+
+// 0x641740
+CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CReferenced* target, CVector* pos, float f, char a, char b, char c) {
+    field_20 = f;
+    field_12 = b;
+    field_a = c;
+    field_34 = target;
+    field_13 = a;
+    field_8 = 0;
+    field_9 = 0;
+    *(int*)&field_b = 0;
+    field_38.x = 0.0f;
+    field_38.y = 0.0f;
+    field_38.z = 0.0f;
+    field_11 = -1;
+    field_14 = -1;
+    field_16 = -1;
+    field_f = 1;
+    field_10 = 0;
+    field_18 = 0;
+    field_1c = 1;
+    field_2c = 0;
+    field_24 = 0xbf;
+    field_28 = 0;
+    field_30 = 0;
+    if (target)
+        target->AddReference(&field_34);
+    if (pos)
+        field_38 = *pos;
+}
+
+// 0x641820
+CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
+    if (field_9) {
+        char* block = *(char**)(gAnimAssocGroups + field_28 * 0x14);
+        RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+    }
+    if (field_2c)
+        field_2c->Func_4d8df0((int)AssocDeleteCB, 0);
+    if (field_34)
+        field_34->RemoveReference(&field_34);
+}
+
+// 0x6418c0
+void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
+    char* cam = gCamera.m_cams[gCamera.field_59].pad;
+    short mode = *(short*)(cam + 0xc);
+    if (mode != 0x37 && mode != 0x31) {
+        field_b = 0;
+        field_c = 1;
+    } else {
+        field_b = 1;
+        field_c = 1;
+        cam = gCamera.m_cams[gCamera.field_59].pad;
+        CVector front = *(CVector*)(cam + 0x190);
+        if (*(short*)(cam + 0xc) == 0x31)
+            gCamera.m_cams[gCamera.field_59].Func_520c10(&front);
+        float a = (float)atan2(-front.x, front.y);
+        CEntity* veh = (CEntity*)ped->field_58c;
+        float h;
+        if (veh->m_matrix)
+            h = (float)atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y);
+        else
+            h = veh->m_placement.heading;
+        a = a - h;
+        if (a > 3.1415927410125732)
+            a = (float)(a - 6.2831854820251465);
+        else if (a < -3.1415927410125732)
+            a = (float)(a + 6.2831854820251465);
+        a = (float)(a + 0.7853981852531433);
+        if (a < 0.0f)
+            a = (float)(a + 6.2831854820251465);
+        switch ((char)(int)(a / 1.5707963705062866)) {
+        case 0: field_24 = field_a ? 0xed : 0xe9; break;
+        case 1: field_24 = field_a ? 0xec : 0xe7; break;
+        case 2: field_24 = field_a ? 0xee : 0xea; break;
+        case 3: field_24 = field_a ? 0xeb : 0xe8; break;
+        }
+    }
+    if (!Func_444000())
+        gCamera.Func_518740(0x37, 0, 0);
+    if (ped->m_playerData)
+        *(unsigned*)(ped->m_playerData + 0x34) |= 8;
+    if (ped->IsPlayer())
+        ((CPlayerPed*)ped)->Func_626c50()[0x153] = 0;
+}
+
+// 0x641aa0
+bool CTaskSimpleGangDriveBy::Func_641aa0(CPed* ped, CVector* target) {
+    if (gTimeMs > (unsigned)field_18) {
+        field_1c = 0;
+        if (field_34) {
+            CVector* p = EntityPos(ped);
+            CVector from;
+            from.y = p->y + 0.0f;
+            from.z = (float)(p->z + 0.5);
+            from.x = 0.0f + p->x;
+            gIgnoreEntity_c100b0 = (CEntity*)field_34;
+            if (!IsLineOfSightClear(&from, target, 1, 0, 0, 0, 0, 1, 0))
+                field_1c = 1;
+            gIgnoreEntity_c100b0 = 0;
+        }
+        unsigned now = gTimeMs;
+        field_18 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 500.0) + now + 1750;
+    }
+    return field_1c == 0;
+}
+
+// 0x641bc0
+CTaskComplexDestroyCar::CTaskComplexDestroyCar(CReferenced* veh, int a, int b, int c) {
+    field_14 = a;
+    field_18 = b;
+    field_10 = veh;
+    field_1c = c;
+    if (veh)
+        veh->AddReference(&field_10);
+}
+
+// 0x641c40
+bool CTaskComplexDestroyCar::Vfunc6(void* ped, int prio, void* e) {
+    if (prio != 1 && prio != 2)
+        return false;
+    return field_8->Vfunc6(ped, prio, e);
+}
+
+// 0x641cd0
+CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CReferenced* veh) {
+    field_10 = veh;
+    field_c = 0;
+    field_d = 0;
+    field_14.x = 0.0f;
+    field_14.y = 0.0f;
+    field_14.z = 0.0f;
+    field_20 = 0.0f;
+    field_2c = 0;
+    field_28 = 0.0f;
+    field_30 = -1;
+    if (veh)
+        veh->AddReference(&field_10);
+}
+
+// 0x641dc0
+bool CTaskComplexDestroyCarMelee::Vfunc6(void* p, int prio, void* e) {
+    if (prio == 2)
+        return field_8->Vfunc6(p, 2, e);
+    if (prio != 1) {
+        field_c = 1;
+        return false;
+    }
+    CEvent* ev = (CEvent*)e;
+    if (ev) {
+        if (ev->GetEventType() == 1 && field_10 && *(CReferenced**)((char*)ev + 0x14) == field_10) {
+            CPhysical* veh = (CPhysical*)field_10;
+            CVector v;
+            v.x = veh->m_moveSpeed[0];
+            v.y = veh->m_moveSpeed[1];
+            v.z = veh->m_moveSpeed[2];
+            float m = v.MagnitudeSqr();
+            if (m == 0.0f)
+                return false;
+            if (m < 0.0225f) {
+                v.Normalise();
+                CVector* vp = EntityPos(field_10);
+                CVector* pp = EntityPos(p);
+                CVector d;
+                d.x = pp->x - vp->x;
+                d.y = pp->y - vp->y;
+                d.z = pp->z - vp->z;
+                if (d.x * v.x + v.y * d.y + v.z * d.z > 0.0f)
+                    return false;
+            }
+        }
+        if (ev->GetEventType() == 0x38 && field_10 && *(CReferenced**)((char*)ev + 0x14) == field_10)
+            return false;
+    }
+    return field_8->Vfunc6(p, 1, e);
+}
+
+// 0x641f30
+CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(int veh, int a, int b, int c) {
+    field_10 = veh;
+    for (int i = 0; i < 10; i++)
+        field_14[i] = 0.0f;
+    field_58 = a;
+    field_40 = 0.0f;
+    field_5c = b;
+    field_48 = 0.0f;
+    field_4c = 0.0f;
+    field_3c = 0;
+    field_44 = 0;
+    field_50 = 0;
+    field_54 = -1;
+    field_60 = c;
+    if (veh)
+        ((CReferenced*)veh)->AddReference((CReferenced**)&veh); // sic: registers the argument, not field_10
+}
+
+// 0x642040
+bool CTaskComplexDestroyCarArmed::Vfunc6(void* ped, int prio, void* e) {
+    if (prio != 1 && prio != 2)
+        return false;
+    return field_8->Vfunc6(ped, prio, e);
+}
+
+// 0x642070
+CTaskComplexRoadRage::CTaskComplexRoadRage(CReferenced* target) {
+    field_c = target;
+    if (target)
+        target->AddReference(&field_c);
+}
+
+// 0x642140
+bool CTaskComplexRoadRage::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c); }
+
+// 0x6421a0
+CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
+    int found = 0;
+    CIntelScan scan;
+    scan.field_0 = 0;
+    scan.field_4 = 0;
+    scan.field_8 = 0;
+    scan.field_e = 0;
+    int idx;
+    scan.field_c = 1;
+    scan.Func_6240a0(ped, 4, (char*)ped->m_intelligence + 0x130, 0x10, &found, &idx);
+    return (CPed*)found;
+}
+
+// 0x642200
+CTaskComplexKillPedGroupOnFoot::CTaskComplexKillPedGroupOnFoot(int group, CReferenced* ped) {
+    field_c = group;
+    field_10 = ped;
+    if (ped)
+        ped->AddReference(&field_10);
+}
+
+// 0x6422e0
+CTask* CTaskComplexKillPedGroupOnFoot::Func_6422e0(int type, CPed* ped) {
+    switch (type) {
+    case 0x1a6:
+        return new CTaskSimpleLookAbout(RandomRange(3000, 4000));
+    case 0xc8:
+        return new CTaskSimpleNone;
+    case 0x3e8:
+        return new CTaskComplexKillPedOnFoot(field_10, -1, 0, 0, 0, 1);
+    case 0x516:
+        return 0;
+    }
+    return 0;
+}
+
+// 0x642410
+CPed* CTaskComplexKillPedGroupOnFoot::Func_642410(CPed* ped, char b) {
+    CPedGroupMembership* members = &gPedGroups[field_c].membership;
+    CPed* leaderTarget = 0;
+    if (!b) {
+        CPedGroup* group = FindPedGroupOf(ped);
+        if (group) {
+            CPed* leader = group->membership.GetLeader();
+            if (leader && leader != ped) {
+                leaderTarget = (CPed*)leader->field_71c;
+                if (!leaderTarget || leaderTarget->m_type != 3)
+                    leaderTarget = Func_642410(leader, 1);
+            }
+        }
+    }
+    float best = 3.4028234663852886e+38f;
+    CPed* nearest = 0;
+    for (int i = 0; i < 8; i++) {
+        CPed* m = members->Func_6120c0(i);
+        if (!m || m == leaderTarget || !m->IsAlive() || !(0.0f < m->field_540) || m == ped || PedsInSameGroup(m, ped))
+            continue;
+        CVector* mp = EntityPos(m);
+        CVector* pp = EntityPos(ped);
+        CVector d;
+        d.x = mp->x - pp->x;
+        d.y = mp->y - pp->y;
+        d.z = mp->z - pp->z;
+        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (!(best > d2))
+            continue;
+        if (m->IsPlayer()) {
+            char* info = m->m_playerData ? *(char**)m->m_playerData : 0;
+            if (info[0x18] && ped->m_pedType != 6 && ped->m_createdBy == 1)
+                continue;
+        }
+        nearest = m;
+        best = d2;
+    }
+    return nearest ? nearest : leaderTarget;
+}
+
+// 0x6425b0
+CTaskSimpleStealthKill::CTaskSimpleStealthKill(char a, CReferenced* target, int b) {
+    field_8 = a;
+    field_c = target;
+    field_10 = b;
+    field_14 = 0;
+    field_15 = 0;
+    field_18 = 0;
+    field_1c = 0;
+    if (target)
+        target->AddReference(&field_c);
+}
+
+// 0x6426a0
+bool CTaskSimpleStealthKill::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 2) {
+        if (field_18) {
+            field_18->field_1c = -1000.0f;
+            field_18->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_18 = 0;
+        }
+        field_14 = 1;
+        return true;
+    }
+    if (prio == 1 && !field_8 && field_18 && field_18->field_2c == 0x15e && e
+        && ((CEvent*)e)->GetEventType() == 9 && *(CReferenced**)((char*)e + 0x14) == field_c) {
+        field_14 = 1;
+        field_18->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_18 = 0;
+        return true;
+    }
+    return false;
+}
+
+// 0x642790
+CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CReferenced* target) {
+    field_c = target;
+    if (target)
+        target->AddReference(&field_c);
+}
+
+// 0x642860
+void* CTaskComplexKillPedFromBoat::Vfunc8(void* p) { return new CTaskSimpleStandStill(0, true, false, 8.0f); }
+
+// 0x6428d0
+void* CTaskComplexKillPedFromBoat::Vfunc9(void* p) {
+    ((CPed*)p)->field_46c |= 0x200000;
+    return new CTaskSimpleStandStill(0, true, false, 8.0f);
+}
+
+// 0x642950
+void* CTaskComplexKillPedFromBoat::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    CTask* sub = field_8;
+    int type = sub->GetTaskType();
+    CPed* target = (CPed*)field_c;
+    if (type == 0xcb) {
+        if (ped->m_pedType == 6 && field_c && target->IsPlayer() && FindPlayerWanted(-1)->field_2c != 0
+            && field_8->Vfunc6(ped, 1, 0))
+            sub = new CTaskComplexKillPedOnFoot(field_c, -1, 0, 0, 0, 1);
+    } else if (type == 0x3e8 && ped->m_pedType == 6) {
+        if (field_c && target->IsPlayer()) {
+            target = (CPed*)field_c;
+            if ((target->field_46c & 0x100) && target->field_58c) {
+                if (((char*)target->field_58c)[0x1b8] == 3) // the vehicle's +0x1b8
+                    gAudio.Func_5135b0(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
+            } else if (target->m_physicalFlags & 0x100) {
+                gAudio.Func_5135b0(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);
+            }
+        }
+        if (ped->m_pedType == 6 && field_c && ((CPed*)field_c)->IsPlayer() && FindPlayerWanted(-1)->field_2c == 0
+            && field_8->Vfunc6(ped, 1, 0))
+            sub = new CTaskSimpleStandStill(0, true, false, 8.0f);
+    }
+    return sub;
+}
+
+// 0x642b20
+bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    ped->field_478 ^= ((unsigned)(unsigned char)field_8 << 9 ^ ped->field_478) & 0x200;
+    return true;
+}
+
+// 0x642b90
+CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(CReferenced* target) {
+    field_c = -1;
+    field_10 = (int)target;
+    field_14 = 0;
+    if (target)
+        target->AddReference((CReferenced**)&field_10);
+}
+
+// 0x642c90
+CPed* CTaskComplexSeekCoverUntilTargetDead::Func_642c90() {
+    CPed* ped = 0;
+    if (field_c < 0) {
+        if (field_10)
+            ((CPed*)field_10)->IsAlive();
+        return ped; // sic: 0 whether the target lives or not
+    }
+    ped = gPedGroups[field_c].membership.GetLeader();
+    if (ped && ped->IsAlive())
+        return ped;
+    for (int i = 0; i < 7; i++) {
+        ped = gPedGroups[field_c].membership.Func_6120c0(i);
+        if (ped && ped->IsAlive())
+            return ped;
+    }
+    return 0;
+}
+
+// 0x642d20
+CPed* CTaskComplexSeekCoverUntilTargetDead::Func_642d20(CPed* ped) {
+    float best = 3.4028234663852886e+38f;
+    CPed* nearest = 0;
+    CPedGroup* group = FindPedGroupOf(ped);
+    if (!group)
+        return 0;
+    CPedGroupMembership* members = &group->membership;
+    for (int i = 0; i < 8; i++) {
+        CPed* m = members->Func_6120c0(i);
+        if (!m || m == ped || m->m_weapons[m->m_currentWeaponSlot].Func_76dcb0() || !m->IsAlive())
+            continue;
+        CVector* mp = EntityPos(m);
+        CVector* pp = ped->GetPosition();
+        CVector d;
+        d.x = pp->x - mp->x;
+        d.y = pp->y - mp->y;
+        d.z = pp->z - mp->z;
+        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (best > d2) {
+            best = d2;
+            nearest = m;
+        }
+    }
+    return nearest;
+}
+
+// 0x642e20
+CTask* CTaskSimpleFight::Clone() { return new CTaskSimpleFight(field_18, field_27, field_10); }
+
+// 0x642e90
+CTask* CTaskSimpleFightingControl::Clone() { return new CTaskSimpleFightingControl(field_c, field_10, field_14); }
+
+// 0x642f30
+CTask* CTaskSimpleUseGun::Clone() {
+    return new CTaskSimpleUseGun((CEntity*)field_1c, field_20, field_10, field_34, field_3b);
+}
+
+// 0x642fc0
+CTask* CTaskSimpleGunControl::Clone() {
+    CTaskSimpleGunControl* t = new CTaskSimpleGunControl((CEntity*)field_c, &field_10, (int)&field_1c, field_2e, field_2c, field_28);
+    t->field_3a = field_3a; // sic: also when the allocation failed
+    return t;
+}
+
+// 0x643030
+CTask* CTaskSimpleThrowProjectile::Clone() { return new CTaskSimpleThrowProjectile(field_10, field_14); }
+
+// 0x643120
+CTask* CTaskSimpleBeKickedOnGround::Clone() { return new CTaskSimpleBeKickedOnGround; }
+
+// 0x643270
+CTask* CTaskSimpleBeHit::Clone() {
+    CTaskSimpleBeHit* t = new CTaskSimpleBeHit(field_8, field_18, field_20, field_1c);
+    t->field_d = field_d;
+    t->field_10 = field_10;
+    t->field_14 = field_14;
+    return t;
+}
+
+// 0x643330
+CTask* CTaskComplexReactToAttack::Clone() {
+    return new CTaskComplexReactToAttack(field_10, field_14, field_18, field_1c, field_20);
+}
+
+// 0x6433d0
+CTask* CTaskComplexKillPedOnFoot::Clone() {
+    CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(field_10, field_28, field_14, field_18, field_1c, field_20);
+    t->field_c ^= (t->field_c ^ field_c) & 0x10;
+    t->field_c ^= (t->field_c ^ field_c) & 0x20;
+    return t;
+}
+
+// 0x643460
+CTask* CTaskComplexKillPedOnFootStealth::Clone() { return new CTaskComplexKillPedOnFootStealth(field_10); }
+
+// 0x6434c0
+CTask* CTaskComplexKillPedOnFootMelee::Clone() { return new CTaskComplexKillPedOnFootMelee(field_c); }
+
+// 0x643570
+CTask* CTaskComplexKillPedOnFootArmed::Clone() {
+    CTaskComplexKillPedOnFootArmed* t = new CTaskComplexKillPedOnFootArmed(field_c, field_1c, field_20, field_24, field_30);
+    t->field_35 = field_35;
+    return t;
+}
+
+// 0x6435e0
+CTask* CTaskComplexDestroyCar::Clone() { return new CTaskComplexDestroyCar(field_10, field_14, field_18, field_1c); }
+
+// 0x643670
+CTask* CTaskComplexDestroyCarMelee::Clone() { return new CTaskComplexDestroyCarMelee(field_10); }
+
+// 0x643780
+CTask* CTaskComplexRoadRage::Clone() { return new CTaskComplexRoadRage(field_c); }
+
+// 0x643800
+CTask* CTaskSimpleGangDriveBy::Clone() {
+    CTaskSimpleGangDriveBy* t = new CTaskSimpleGangDriveBy(field_34, &field_38, field_20, field_13, field_12, field_a);
+    t->field_e = field_e;
+    return t;
+}
+
+// 0x6438f0
+CTask* CTaskComplexKillPedGroupOnFoot::Clone() { return new CTaskComplexKillPedGroupOnFoot(field_c, field_10); }
+
+// 0x643970
+CTask* CTaskSimpleStealthKill::Clone() { return new CTaskSimpleStealthKill(field_8, field_c, field_10); }
+
+// 0x643a10
+CTask* CTaskComplexKillPedFromBoat::Clone() { return new CTaskComplexKillPedFromBoat(field_c); }
+
+// 0x643a90
+CTask* CTaskComplexSeekCoverUntilTargetDead::Clone() {
+    if (field_c >= 0)
+        return new CTaskComplexSeekCoverUntilTargetDead(field_c);
+    return new CTaskComplexSeekCoverUntilTargetDead((CReferenced*)field_10);
+}
+
+// 0x643b70 target: ??_GCTaskSimpleFight@@UAEPAXI@Z
+
+// 0x643ba0
+bool CTaskSimpleFight::Vfunc6(void* p, int prio, void* e) {
+    CPed* ped = (CPed*)p;
+    if (prio != 1 && prio != 2) {
+        field_26 = 1;
+        return false;
+    }
+    CEvent* ev = (CEvent*)e;
+    if (ev && (ev->GetEventPriority() <= 0x1f || ev->GetEventPriority() == 0x3c))
+        return false;
+    if (field_1c) {
+        if (prio == 2)
+            field_1c->field_1c = -1000.0f;
+        field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_1c = 0;
+    }
+    if (field_20) {
+        field_20->Func_4d8df0((int)AssocDeleteCB, 0);
+        if (0.0f < field_20->field_18 && 0.0f <= field_20->field_1c) {
+            if (prio == 2)
+                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
+            else
+                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 16.0f);
+        }
+        field_20 = 0;
+    }
+    if (ped && ped->IsPlayer()) {
+        char* pd = ped->m_playerData;
+        *(float*)(pd + 0xc) = 0.0f;
+        *(float*)(pd + 0x10) = 0.0f;
+        Func_63c220(ped);
+    }
+    field_8 = 1;
+    return true;
+}
+
+// 0x643cd0
+void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
+    if (move < 0) {
+        field_26 = 0;
+        return;
+    }
+    if (field_1c) {
+        field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_1c = 0;
+    }
+    char state = field_26;
+    switch (state) {
+    case 11: case 12: case 13: case 14: {
+        field_25 = move;
+        field_14 = 1;
+        int* combo = gMeleeCombos_ca4908[field_24 - 4];
+        field_1c = Func_4de870(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
+        field_1c->Func_4d8e10((int)Func_63d4c0, (int)this);
+        if (field_25 == 3 && field_1c->field_20 != 0.0f)
+            field_1c->Func_4d8c70(*(float*)&gMeleeCombos_ca4908[field_24 - 4][0x11]); // the combo's +0x44
+        if (ped->m_playerData) {
+            field_1c->field_24 = Func_570260(3);
+            if (field_25 < 4) {
+                ped->SetMoveState(1);
+                field_27 = field_26;
+                field_26 = 0;
+                return;
+            }
+        }
+        break;
+    }
+    case 0: {
+        field_24 = 0;
+        field_25 = 0;
+        field_14 = 0;
+        if (ped->field_534 >= 4 && ped->IsPlayer()) {
+            field_8 = 1;
+            field_27 = field_26;
+            field_26 = 0;
+            return;
+        }
+        char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->field_6e;
+        if (combo == 4)
+            combo = ped->field_72d;
+        char c;
+        int* m = gMeleeCombos_ca4908[combo - 4];
+        if (!(*(unsigned short*)&m[0x21] & 0x400)) { // the combo's flags (+0x84)
+            c = 4;
+        } else if (m[0] == 0x21) {
+            c = combo;
+        } else {
+            bool load;
+            if (m[0] != field_c) {
+                if (field_a) {
+                    char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                    RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+                    field_a = 0;
+                }
+                field_c = m[0];
+                load = true;
+            } else {
+                load = !field_a;
+            }
+            if (!load) {
+                c = combo;
+            } else {
+                char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                if (!block)
+                    block = FindAnimBlock(GetAnimBlockName(field_c));
+                int idx = (int)(block - gAnimBlocks_bd4b90) >> 5;
+                if (block[0x10]) {
+                    AddAnimBlockRef(idx);
+                    field_a = 1;
+                    c = combo;
+                } else {
+                    RequestModel(idx + 0x63e7, 8);
+                    if (field_26 >= 11 && field_26 <= 14)
+                        field_26 = 11;
+                    c = 4;
+                }
+            }
+        }
+        field_24 = c;
+        if (!field_20) {
+            field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
+            field_20->Func_4d8df0((int)Func_63d4c0, (int)this);
+        } else if (!(1.0f <= field_20->field_18) && !(0.0f < field_20->field_1c)) {
+            field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
+        }
+        if (ped->IsPlayer()) {
+            char* pd = ped->m_playerData;
+            *(float*)(pd + 0xc) = 0.0f;
+            *(float*)(pd + 0x10) = 0.0f;
+            Func_63c220(ped);
+        }
+        field_24 = 0;
+        field_27 = field_26;
+        field_26 = 0;
+        return;
+    }
+    case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: {
+        if (ped->IsPlayer())
+            break;
+        field_14 = 0;
+        field_24 = 1;
+        char s = field_26;
+        int id;
+        if (s == 7) {
+            field_25 = 0;
+            id = 0x2d;
+        } else if (s == 9) {
+            field_25 = 2;
+            id = 0x2e;
+        } else {
+            if (s == 8)
+                field_25 = 1;
+            else if (s == 10)
+                field_25 = 2;
+            else
+                field_25 = s - 3;
+            id = field_25 + 0x29;
+        }
+        field_1c = Func_4de870(ped->m_rwObject, 0, id, 8.0f);
+        if (field_26 == 3) {
+            field_1c->Func_4d8df0((int)Func_63d4c0, (int)this);
+            field_1c->field_2e |= 4;
+        } else {
+            field_1c->field_2e &= 0xfffd;
+            field_1c->field_2e &= 0xffdf;
+            field_1c->field_2e |= 8;
+            field_1c->Func_4d8e10((int)Func_63d4c0, (int)this);
+        }
+        field_27 = field_26;
+        field_26 = 0;
+        return;
+    }
+    case 2: {
+        field_25 = 0;
+        field_14 = 0;
+        if (!(*(unsigned short*)&gMeleeCombos_ca4908[field_24 - 4][0x21] & 0x200))
+            field_24 = 4;
+        field_1c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[field_24 - 4][0], 0xde, 8.0f);
+        field_1c->Func_4d8e10((int)Func_63d4c0, (int)this);
+        field_27 = field_26;
+        field_26 = 0;
+        return;
+    }
+    case 1: case 15: case 16: case 17: case 18: {
+        if (ped->m_playerData) {
+            char* pd = ped->m_playerData;
+            *(float*)(pd + 0xc) = 0.0f;
+            *(float*)(pd + 0x10) = 0.0f;
+            Func_63c220(ped);
+            if (state == 0x11)
+                *(float*)(ped->m_playerData + 0x14) = 2.0f;
+            else if (state == 0x10)
+                *(float*)(ped->m_playerData + 0x14) = 1.0f;
+        } else {
+            ped->SetMoveState(state == 0x11 ? 6 : state == 0x10 ? 4 : 1);
+            ped->field_538 = ped->field_534;
+        }
+        if (state == 0x11)
+            Func_4de870(ped->m_rwObject, ped->m_animGroup, 1, 8.0f);
+        else if (state == 0x10)
+            Func_4de870(ped->m_rwObject, ped->m_animGroup, 0, 8.0f);
+        else if (state == 0xf)
+            Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
+        else if (state == 0x12 && (ped->field_46c & 0x4000000) && ped->GetIntelligence()->Func_61d440(1))
+            Func_4de870(ped->m_rwObject, 0, 0x37, 4.0f);
+        else
+            Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 2.0f);
+        if (field_20)
+            field_20->field_2e &= 0xfffe;
+        else
+            field_8 = 1;
+        field_26 = 0x10;
+        break;
+    }
+    }
+    field_27 = field_26;
+    field_26 = 0;
+}
+
+// 0x6442c0
+bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
+    bool missed = true;
+    GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    char* combo = (char*)gMeleeCombos_ca4908[field_24 - 4];
+    float* radius = (float*)(combo + 0x30);        // per move
+    unsigned char* hitLevel = (unsigned char*)(combo + 0x50); // per move
+    CMatrix unused; // sic: never used
+    unused.m_attached = 0;
+    unused.m_ownsAttached = 0;
+    if ((char*)ped == FindPlayerPed(-1) && ped->m_weapons[ped->m_currentWeaponSlot].type)
+        Func_73aa80(*pos, radius[field_25]);
+    char* intel = (char*)ped->m_intelligence;
+    short count = 0;
+    CPed* hitPed = 0;
+    CEntity* objects[16];
+    if (ped->IsPlayer())
+        FindObjectsInRange_57dc80(pos, 5.0f, 1, &count, 0x10, objects, 0, 0, 0, 1, 0);
+    Func_63cf50(radius[field_25]);
+    CMatrix mat(*ped->m_matrix);
+    mat.SetTranslateOnly(pos->x, pos->y, pos->z);
+    for (int i = 0; i < count + 0x20; i++) {
+        CPed* p = 0;
+        CEntity* veh = 0;
+        CEntity* obj = 0;
+        CEntity* e;
+        if (i < 0x10)
+            e = p = ((CPed**)(intel + 0x130))[i];
+        else if (i < 0x20)
+            e = veh = ((CEntity**)(intel + 0xa0))[i - 0x10];
+        else
+            e = obj = objects[i - 0x20];
+        if (!e)
+            continue;
+        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
+        float r = *(float*)(col + 0x24) + radius[field_25];
+        bool check = false;
+        if (p) {
+            if (hitLevel[field_25] >= 4)
+                r = (float)(radius[field_25] * 0.5 + r);
+            if ((p->m_flags & 1) || !p->IsAlive()
+                || ((p->field_46c & 0x100) && p->field_58c && *(int*)((char*)p->field_58c + 0x590) == 9))
+                check = true;
+        }
+        if (!check) {
+            if (veh && *(int*)((char*)veh + 0x590) == 0)
+                check = true;
+            else if (obj && (obj->m_flags & 1))
+                check = true;
+        }
+        if (!check)
+            continue;
+        float d2;
+        CVector c;
+        if (p) {
+            CVector* bc = e->GetBoundCentre(&c);
+            float dx = bc->x - pos->x;
+            float dy = bc->y - pos->y;
+            d2 = dx * dx + dy * dy;
+        } else {
+            CVector* bc = e->GetBoundCentre(&c);
+            float dx = bc->x - pos->x;
+            float dy = bc->y - pos->y;
+            float dz = bc->z - pos->z;
+            d2 = dx * dx + dy * dy + dz * dz;
+        }
+        if (!(d2 < r * r))
+            continue;
+        if (p) {
+            int tries = 0;
+            char* data = *(char**)((char*)((CPedModelInfo*)gModelInfos[p->m_modelIndex])->Func_4d13b0((int)p->m_rwObject) + 0x2c);
+            for (;;) {
+                short n = *(short*)data;
+                char* sph = *(char**)(data + 8);
+                bool hit = false;
+                CVector d;
+                for (int j = 0; j < n; j++, sph += 0x14) {
+                    d.x = ((float*)sph)[0] - pos->x;
+                    d.y = ((float*)sph)[1] - pos->y;
+                    d.z = ((float*)sph)[2] - pos->z;
+                    float dd = d.x * d.x + d.y * d.y + d.z * d.z;
+                    float rr = ((float*)sph)[3] + radius[field_25];
+                    rr = rr * rr;
+                    if (dd < rr) {
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) {
+                    CPed* res = Func_63c450(ped, p, pos, &d, 3);
+                    if (res)
+                        hitPed = res;
+                    missed = false;
+                    break;
+                }
+                if (hitLevel[field_25] < 4)
+                    break;
+                CVector* up = &ped->m_matrix->up;
+                float sx = (float)(up->x * 1.5);
+                float sy = (float)(up->y * 1.5);
+                float sz = (float)(up->z * 1.5);
+                float k = radius[field_25];
+                tries++;
+                pos->x += sx * k;
+                pos->y += sy * k;
+                pos->z += sz * k;
+                if (tries >= 2)
+                    break;
+            }
+        } else {
+            if (!e->m_matrix) {
+                e->AllocateMatrix();
+                e->m_placement.UpdateMatrix(e->m_matrix);
+            }
+            CMatrixLink* m = e->m_matrix;
+            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+                if (veh)
+                    Func_63ca30(ped, veh, (CVector*)g_c2e008, (CVector*)(g_c2e008 + 0x10), g_c2e008[0x24], g_c2e008[0x23]);
+                else if (obj)
+                    Func_63cd20(ped, obj, (CVector*)g_c2e008, (CVector*)(g_c2e008 + 0x10), g_c2e008[0x24], g_c2e008[0x23]);
+            }
+        }
+    }
+    if (missed && ped->IsPlayer()) {
+        CVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        CEventSoundQuiet ev(ped, 40.0f, -1, &zero);
+        GetEventGlobalGroup()->Add(&ev, 0);
+    }
+    if (field_24 == 7 && field_25 == 1 && field_1c && (!hitPed || !Func_4e07c0(hitPed->m_rwObject, 0xdc))) {
+        field_1c->field_1c = -4.0f;
+        field_1c->field_2e &= 0xfffe;
+        field_1c->field_2e |= 4;
+    }
+    ped->field_720 = *pos;
+    return false;
+}
+
+static inline float WrapAngle(float a) {
+    if (a > 3.1415927410125732)
+        a = (float)(a - 6.2831854820251465);
+    else if (a < -3.1415927410125732)
+        a = (float)(a + 6.2831854820251465);
+    return a;
+}
+
+// 0x644930
+short CTaskSimpleFight::Func_644930(CPed* ped) {
+    short res = -1;
+    bool noTarget = true;
+    if (field_18)
+        noTarget = false;
+    if (!(field_26 >= 11 && field_26 <= 14 && field_24 >= 4))
+        res = 1;
+    unsigned char fl = *(unsigned char*)&gMeleeCombos_ca4908[field_24 - 4][0x21]; // the combo's flags (+0x84)
+    if (field_24 > 4 && field_24 <= 7)
+        fl &= ped->field_72e;
+    if (res < 0) {
+        short most = 0;
+        if (field_1c && field_25 != 3 && field_25 != 4) {
+            ped->SetMoveState(1);
+            if (fl & 2)
+                most = 2;
+            else if (fl & 1)
+                most = 1;
+            if (Func_63d030(ped)) {
+                res = -1;
+            } else if (field_26 != field_27 && field_15 <= g_94671c) {
+                field_15++;
+                char v = field_26 - field_27 + field_25;
+                if (v & 1)
+                    res = 0;
+                else
+                    res = (v & 2) ? 1 : 2;
+                if (res > most)
+                    res = 0;
+            } else {
+                res = (short)(field_25 + 1);
+                if (res > most)
+                    res = -1;
+            }
+        } else if (ped->field_534 > 4) {
+            if (!(fl & 8))
+                field_24 = 4;
+            res = 4;
+        } else if (Func_63d030(ped)) {
+            if (field_1c && field_26 != field_27)
+                return -1;
+            if (!(fl & 4))
+                field_24 = 4;
+            else if (field_18 && ((CEntity*)field_18)->m_type == 3 && (((CPed*)field_18)->field_46c & 0x4000000))
+                field_24 = 4;
+            return 3;
+        } else {
+            field_15 = 0;
+            res = 0;
+        }
+    }
+    if (noTarget) {
+        float bestAngle = -1000.0f;
+        float best = 1000.0f;
+        CPed** peds = (CPed**)((char*)ped->m_intelligence + 0x130);
+        for (int i = 0; i < 0x10; i++) {
+            if (!peds[i] || !peds[i]->IsAlive())
+                continue;
+            CPed* p = peds[i];
+            CVector* pp = EntityPos(p);
+            CVector* mine = ped->GetPosition();
+            float dx = pp->x - mine->x;
+            float dy = pp->y - mine->y;
+            float dz = pp->z - mine->z;
+            if (!(dx * dx + dy * dy + dz * dz < g_946bac * g_946bac))
+                continue;
+            double y = EntityPos(p)->y;
+            float ry = (float)(y - ped->GetPosition()->y);
+            float rx = EntityPos(p)->x - ped->GetPosition()->x;
+            float angle = (float)atan2(-rx, ry);
+            float diff = (float)fabs(WrapAngle(angle - ped->field_558));
+            if (best > diff) {
+                best = diff;
+                bestAngle = angle;
+            }
+        }
+        if (bestAngle > -10.0f)
+            ped->field_55c = bestAngle;
+    }
+    return res;
+}
+
+// 0x644cb0
+int CTaskSimpleFight::Func_644cb0(CPed* ped) {
+    unsigned char fl = *(unsigned char*)&gMeleeCombos_ca4908[field_24 - 4][0x21];
+    if (field_24 > 4 && field_24 <= 7)
+        fl &= ped->field_72e;
+    float r = (float)(rand() / 32767.0);
+    r = (1.0f - 0.0f) * r + 0.0f;
+    if (r > 0.800000011920929 && (fl & 2)) {
+        CPed* t = (CPed*)field_18;
+        if (!(fl & 0x40) || !t || t->m_type != 3 || !t->m_playerData || t->GetWantedLevel() <= 0 || !(20.0f < t->field_540))
+            return 2;
+    } else if (Func_63d030(ped) && (fl & 4)) {
+        return 3;
+    }
+    if (0.5f < r && (fl & 1))
+        return 1;
+    return 0;
+}
+
+// 0x644db0 target: ??_GCTaskSimpleFightingControl@@UAEPAXI@Z
+
+// 0x644e20
+int CTaskSimpleFightingControl::Func_644e20(CPed* ped) {
+    CEntity* target = (CEntity*)field_c;
+    if (!target)
+        return -1;
+    CVector* mine = EntityPos(ped);
+    CVector* his = EntityPos(target);
+    CVector d;
+    d.x = his->x - mine->x;
+    d.y = his->y - mine->y;
+    d.z = his->z - mine->z;
+    float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float angle = (float)atan2(-d.x, d.y);
+    float diff = (float)fabs(WrapAngle(angle - ped->field_558));
+    if (diff > g_946734) {
+        field_1c += (int)(gTimeStep / 50.0 * 1000.0);
+        return 0;
+    }
+    if (target->m_type == 3) {
+        bool rare = (rand() & 0xf) == 0;
+        float x = dist - field_14;
+        if (0.10000000149011612 < x)
+            return 3;
+        if (x > -0.10000000149011612)
+            return rare ? 7 : -1;
+        if (x < 0.800000011920929)
+            return rare ? 9 : -1;
+        if ((rand() & 0x3f) == 0)
+            return 8;
+        if ((rand() & 0x3f) == 0)
+            return 10;
+        return -1;
+    }
+    if (target->m_type == 2) {
+        CVector normals[4];
+        float dists[4];
+        GetObjectOutlinePlanes(EntityPos(target)->z, target, normals, dists);
+        int side = FindObjectOutlineSide(EntityPos(ped), (CEntity*)field_c);
+        CVector* p = EntityPos(ped);
+        float v = normals[side].y * p->y + normals[side].x * p->x + normals[side].z * p->z;
+        v = v + dists[side];
+        if (v > 0.7f)
+            return 3;
+        return -1;
+    }
+    if (dist - field_14 > 0.30000001192092896)
+        return 3;
+    return -1;
+}
+
+// 0x6450b0 target: ??_GCTaskSimpleUseGun@@UAEPAXI@Z
+
+// 0x645130
+void CTaskSimpleUseGun::Func_645130(CPed* ped, CReferenced* target, CVector v, int unused, short b) {
+    field_20 = v;
+    field_36 = 0;
+    field_c = 0;
+    field_34 = b;
+    field_38 = -1;
+    Func_63dad0(ped);
+    field_39 = 0;
+    field_3a = 0;
+    if (target != field_1c) {
+        if (field_1c)
+            field_1c->RemoveReference(&field_1c);
+        field_1c = target;
+        if (target)
+            target->AddReference(&field_1c);
+    }
+}
+
+// 0x6451a0
+bool CTaskSimpleUseGun::Vfunc6(void* p, int prio, void* e) {
+    CPed* ped = (CPed*)p;
+    if (prio != 1 && prio != 2) {
+        field_f = 6;
+        return false;
+    }
+    Func_63e4a0(ped, -4.0f);
+    if (prio == 2)
+        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
+    if (field_2c) {
+        if (prio == 2)
+            field_2c->field_1c = -1000.0f;
+        field_2c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_2c = 0;
+    }
+    field_8 = 1;
+    Func_63dad0(ped);
+    if (ped->m_playerData)
+        *(float*)(ped->m_playerData + 0x2c) = 0.0f;
+    return true;
+}
+
+// 0x645250
+bool CTaskSimpleUseGun::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_30 == GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())) {
+        if (field_d & 1)
+            Func_63e6f0(ped, 0);
+        if (field_d & 2)
+            Func_63e6f0(ped, 1);
+        field_d = 0;
+    }
+    return false;
+}

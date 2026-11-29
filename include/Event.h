@@ -12,7 +12,11 @@ extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 
 class CEvent {
 public:
+#ifdef CEVENT_CTOR_OUT_OF_LINE
+    CEvent(); // 0x4b3720: units whose original calls it instead of inlining it (e.g. 0x61efb0) define this macro
+#else
     CEvent() : field_4(0), field_8(false) {}
+#endif
     // Inline and empty: derived dtors end in a plain `mov [ecx],0x8a4584` (0x4b3c80), and its
     // out-of-line copy is 0x4b3770. vtable has 16 slots; only declared ones are needed to match.
     virtual ~CEvent() {}
@@ -64,6 +68,7 @@ public:
     void* Func_686230(CPed* ped, int a); // 0x686230  (from TaskComplexGangFollower.cpp)
     void Func_6862b0(); // 0x6862b0  (from TaskComplexGangFollower.cpp)
     bool Func_4b33e0(); // 0x4b33e0  (from unit_664260.cpp)
+    int Func_4b8fa0(void* p); // 0x4b8fa0 unreferenced; the same body as the Vfunc14 overrides 0x4b8f60 / 0x4b8fe0
     void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b); // 0x4b4070 CEventVehicleCollision  (from unit_61bb76.cpp)
     void Func_4b4150();  // 0x4b4150  (from unit_61bb76.cpp)
     void* Func_4b4500(unsigned short piece, float imp, CEntity* e, CVector* n, CVector* p, int mode); // 0x4b4500 CEventObjectCollision  (from unit_61bb76.cpp)

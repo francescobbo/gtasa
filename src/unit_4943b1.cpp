@@ -776,3 +776,34 @@ void CUnk_4943b1::Func_498680(float a0) { field_cc = a0; }
 
 // 0x498690
 void CUnk_4943b1::Func_498690(int a0) { field_30 = a0; }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_4943b1 {
+public:
+    void Func_498640(unsigned int param_2);
+};
+
+// 0x498640
+void CBulkView_4943b1::Func_498640(unsigned int param_2) {
+    int param_1 = (int)this;
+    bool bVar1;
+    int iVar2;
+
+    iVar2 = 0;
+    *(unsigned char *)(param_1 + 0x20) = 1;
+    bVar1 = false;
+    do {
+      if (bVar1) {
+        return;
+      }
+      if (*(int *)(param_1 + iVar2 * 4) == -1) {
+        *(unsigned int *)(param_1 + iVar2 * 4) = 0xfffffffe;
+        *(unsigned int *)(param_1 + 0x10 + iVar2 * 4) = param_2;
+        bVar1 = true;
+      }
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 4);
+    return;
+}

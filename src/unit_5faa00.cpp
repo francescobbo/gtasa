@@ -33,6 +33,8 @@ public:
     int Func_5fb2d0(int a0);
     void Func_5fbfa0();
     void Func_5fae60(float a0, int a1, char a2);
+    bool Func_5fb220();
+    float Func_5fac00(float a0);
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
     char pad_8[0xc];
@@ -43,7 +45,9 @@ public:
     float field_54; // +0x54
     char pad_58[0x414];
     int field_46c; // +0x46c
-    char pad_470[0xb8];
+    char pad_470[0x14];
+    unsigned char field_484; // +0x484
+    char pad_485[0xa3];
     unsigned int field_528; // +0x528
     char pad_52c[0x4];
     int field_530; // +0x530
@@ -106,8 +110,14 @@ float Func_5fab30() { return g_c0f744 * 255.0 * 0.00390625; }
 // 0x5fab50
 float Func_5fab50() { return g_c0f744 * 255.0 * 0.00390625; }
 
+// 0x5fab70
+float Func_5fab70() { return (float)(g_c0f744 * 255.0 * 0.00390625); }
+
 // 0x5fabf0
 void CUnk_5faa00::Func_5fabf0(float a0) { field_54 = a0; }
+
+// 0x5fac00
+float CUnk_5faa00::Func_5fac00(float a0) { field_54 = (float)(a0 + field_54); return (float)(a0 + field_54); }
 
 // 0x5fac50
 void Func_5fac50() { InitPedRelations(); InitInteriorAnimOffsets(); }
@@ -234,6 +244,20 @@ void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data
 void* AtomicRemoveAnimFromSkin(void* a, void* d);      // 0x762330
 void  RpClumpDestroy(void* c);                         // 0x77eb00
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
+// 0x5fb220
+bool CUnk_5faa00::Func_5fb220() {
+    if ((field_484 - 1)) {
+        if ((field_484 - 1 - 1)) {
+            if (!(field_484 - 1 - 1 - 1)) {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+    return true;
+}
+
 // 0x5fb240
 void CPed::RemoveHeadClump() {
     void* clump = (void*)field_4f4[2];
@@ -544,4 +568,244 @@ CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(field_14
 bool CPedTasks_5fc::HasHeldEntityTask() {
     CPed* ped = (CPed*)this;
     return ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x1aa) != 0;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5faa00 {
+public:
+    void Func_5fc280(int param_2);
+};
+
+// 0x5fc280
+void CBulkView_5faa00::Func_5fc280(int param_2) {
+    int param_1 = (int)this;
+    unsigned char bVar1;
+    int iVar2;
+    unsigned char *pbVar3;
+
+    pbVar3 = (unsigned char *)(*(int *)(param_1 + 4) + (param_2 >> 8));
+    *pbVar3 = *pbVar3 & 0x7f;
+    pbVar3 = (unsigned char *)(*(int *)(param_1 + 4) + (param_2 >> 8));
+    *pbVar3 = *pbVar3 ^ (*pbVar3 ^ (unsigned char)param_2) & 0x7f;
+    iVar2 = 0;
+    *(unsigned int *)(param_1 + 0xc) = 0;
+    bVar1 = **(unsigned char **)(param_1 + 4);
+    while ((bVar1 & 0x80) == 0) {
+      iVar2 = iVar2 + 1;
+      *(int *)(param_1 + 0xc) = iVar2;
+      bVar1 = *(unsigned char *)(*(int *)(param_1 + 4) + iVar2);
+    }
+    return;
+}
+
+unsigned short BulkCall_766a00(int); // 0x766a00
+
+// 0x5fb1a0
+int Func_5fb1a0(int param_1, int param_2) {
+    int iVar1;
+
+    iVar1 = BulkCall_766a00((int)(param_1));
+    *(unsigned char *)(param_1 + 2) = (iVar1 != param_2) - 1U & 4;
+    return param_1;
+}
+
+class CTypedBulkCall_6238f0 {
+public:
+    void Call(); // 0x6238f0
+};
+class CTypedBulkCall_6adda0 {
+public:
+    void Call(unsigned int *, int); // 0x6adda0
+};
+unsigned int * TypedBulkCall_7771e0(short, char); // 0x7771e0
+void TypedBulkCall_623b00(int); // 0x623b00
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5faa00 {
+public:
+    void Func_5fabb0(unsigned int *param_2);
+    unsigned int Func_5fac20(unsigned char param_2);
+    void Func_5fb2f0(unsigned int param_2, int param_3);
+    void Func_5fb360(unsigned int param_2, int param_3);
+};
+
+// 0x5fabb0
+void CTypedBulkView_5faa00::Func_5fabb0(unsigned int *param_2) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(3));
+    return;
+}
+
+// 0x5fac20
+unsigned int CTypedBulkView_5faa00::Func_5fac20(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6238f0*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_623b00((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x5fb2f0
+void CTypedBulkView_5faa00::Func_5fb2f0(unsigned int param_2, int param_3) {
+    int param_1 = (int)this;
+    int iVar1;
+    int *piVar2;
+    unsigned int uVar3;
+    unsigned int *puVar4;
+    int iVar5;
+
+    puVar4 = TypedBulkCall_7771e0((short)((short)param_2), (char)('\x01'));
+    uVar3 = puVar4[5];
+    if (uVar3 != 0xffffffff) {
+      piVar2 = (int *)(param_1 + 0x5ac + uVar3 * 0x1c);
+      *piVar2 = *piVar2 + param_3;
+      iVar1 = param_1 + uVar3 * 0x1c;
+      iVar5 = *(int *)(iVar1 + 0x5ac);
+      if (0x1869e < iVar5) {
+        iVar5 = 99999;
+      }
+      *(int *)(iVar1 + 0x5ac) = iVar5;
+      if ((*(int *)(iVar1 + 0x5a4) == 3) && (0 < iVar5)) {
+        *(unsigned int *)(iVar1 + 0x5a4) = 0;
+      }
+    }
+    return;
+}
+
+// 0x5fb360
+void CTypedBulkView_5faa00::Func_5fb360(unsigned int param_2, int param_3) {
+    int param_1 = (int)this;
+    int iVar1;
+    unsigned int *puVar2;
+    int iVar3;
+
+    puVar2 = TypedBulkCall_7771e0((short)((short)param_2), (char)('\x01'));
+    if (puVar2[5] != 0xffffffff) {
+      iVar1 = param_1 + puVar2[5] * 0x1c;
+      *(int *)(iVar1 + 0x5ac) = param_3;
+      if (0x1869e < param_3) {
+        param_3 = 99999;
+      }
+      *(int *)(iVar1 + 0x5ac) = param_3;
+      iVar3 = *(int *)(iVar1 + 0x5a8);
+      if (param_3 < *(int *)(iVar1 + 0x5a8)) {
+        iVar3 = param_3;
+      }
+      *(int *)(iVar1 + 0x5a8) = iVar3;
+      if ((*(int *)(iVar1 + 0x5a4) == 3) && (0 < param_3)) {
+        *(unsigned int *)(iVar1 + 0x5a4) = 0;
+      }
+    }
+    return;
+}
+
+extern unsigned int gMoreDraft_b12818; // 0xb12818
+unsigned int MoreBulkCall_853e0c(); // 0x853e0c
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_5faa00 {
+public:
+    void Func_5fba70();
+};
+
+// 0x5fba70
+void CMoreBulkView_5faa00::Func_5fba70() {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+
+    iVar1 = (&gMoreDraft_b12818)[*(short *)(param_1 + 0x22)];
+    if ((((*(int *)(param_1 + 0x598) != 0) && (*(int *)(param_1 + 0x598) != 1)) &&
+        (*(int *)(param_1 + 0x58c) != 0)) && (*(int *)(*(int *)(param_1 + 0x58c) + 0x460) == param_1))
+    {
+      iVar2 = MoreBulkCall_853e0c();
+      if (iVar2 < 0x3fff) {
+        *(unsigned char *)(*(int *)(param_1 + 0x58c) + 0x1d2) = *(unsigned char *)(iVar1 + 0x38);
+        return;
+      }
+      *(unsigned char *)(*(int *)(param_1 + 0x58c) + 0x1d2) = *(unsigned char *)(iVar1 + 0x39);
+    }
+    return;
+}
+
+extern float gGlobalDraft_8a2478; // 0x8a2478
+extern unsigned char gBulkAddress_bc6130; // 0xbc6130
+int GlobalBulkCall_4dbc50(int); // 0x4dbc50
+int GlobalBulkCall_4e09e0(int); // 0x4e09e0
+unsigned char * GlobalBulkCall_4dda70(char *); // 0x4dda70
+
+// 0x5fb9c0
+void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
+    int iVar1;
+    unsigned char *pbVar2;
+    int iVar3;
+
+    pbVar2 = GlobalBulkCall_4dda70((char *)((char *)param_2));
+    for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
+      iVar1 = (*(int *)(iVar3 + 0x14) + -((unsigned int)&gBulkAddress_bc6130)) / 0x18;
+      if ((*(int *)(pbVar2 + 0x14) <= iVar1) &&
+         (iVar1 < *(int *)(pbVar2 + 0x18) + *(int *)(pbVar2 + 0x14))) {
+        *(unsigned int *)(iVar3 + 0x1c) = -1e+03f;
+      }
+    }
+    return;
+}
+
+class CLayoutBulkCall_6adda0 {
+public:
+    void Call(unsigned int *, int); // 0x6adda0
+};
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_5faa00 {
+public:
+    void Func_5fabd0(void *param_2, int param_3);
+};
+
+// 0x5fabd0
+void CLayoutBulkView_5faa00::Func_5fabd0(void *param_2, int param_3) {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_6adda0*)((void *)(param_1 + 4)))->Call((unsigned int *)(param_2), (int)(param_3));
+    return;
+}
+
+class CBranchBulkCall_568cf0 {
+public:
+    void Call(void *); // 0x568cf0
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern float gBranchDraft_8a4448; // 0x8a4448
+extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_5faa00 {
+public:
+    void Func_5faef0(int param_2, unsigned int param_3, char param_4);
+};
+
+// 0x5faef0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    if ((*(unsigned int *)(param_1 + 0x748) < gBranchDraft_c0fd74) || (param_4 != '\0')) {
+      piVar1 = (int *)(param_1 + 0x738);
+      *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xfffffff7 | 4;
+      if ((void *)*piVar1 != (void *)0x0) {
+        ((CBranchBulkCall_568cf0*)((void *)*piVar1))->Call((void *)(piVar1));
+      }
+      *piVar1 = param_2;
+      (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
+      *(unsigned int *)(param_1 + 0x73c) = gBranchDraft_8a4448;
+      *(unsigned int *)(param_1 + 0x748) = 0;
+      if (((*(int *)(param_1 + 0x530) != 0x32) && (*(int *)(param_1 + 0x530) != 0x3a)) &&
+         ((*(unsigned int *)(param_1 + 0x46c) & 0x4000000) == 0)) {
+        *(unsigned int *)(param_1 + 0x528) = *(unsigned int *)(param_1 + 0x528) & 0xfffffffd;
+      }
+    }
+    return;
 }

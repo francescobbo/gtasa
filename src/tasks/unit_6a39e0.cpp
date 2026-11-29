@@ -35,3 +35,29 @@ int CTaskComplexFallAndStayDown::GetTaskType() { return 209; }
 
 // 0x6a4330
 void* CTaskComplexFallAndStayDown::Vfunc10(void* p) { return field_8; }
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+extern void* gDraftVtable_8bb644[]; // 0x8bb644
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6a39e0 {
+public:
+    unsigned int * Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+};
+
+// 0x6a39e0
+unsigned int * CVtBulkView_6a39e0::Func_6a39e0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    *(unsigned char *)(param_1 + 2) = 0;
+    param_1[5] = 0;
+    param_1[6] = param_4;
+    param_1[7] = param_4;
+    *param_1 = (unsigned int)gDraftVtable_8bb644;
+    param_1[3] = param_2;
+    param_1[4] = param_3;
+    return param_1;
+}

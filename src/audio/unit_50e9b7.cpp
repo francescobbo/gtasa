@@ -97,6 +97,151 @@ void CAEWeaponAudioEntity::Func_50ea70(int a, int ev) {
     gSoundManager_bf2278.RequestNewSound(&s);
 }
 
+// 0x50ea00
+void CAEWeaponAudioEntity::Func_50ea00() {
+    gSoundManager_bf2278.Func_4fbc00(this, 1);
+    field_84[0] = 0;
+    field_84[1] = 0;
+    field_84[2] = 0;
+    field_9c = 0;
+    field_7e = 0;
+    field_84[3] = 0;
+    field_7c = 0;
+    field_84[4] = 0;
+    field_84[5] = 0;
+}
+
+// 0x50ebf0
+void CAEWeaponAudioEntity::Func_50ebf0(int weapon, CEntity* e, int ev) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    float add = 0.0f;
+    if (!e)
+        return;
+    BANK_OR_LOAD_50F();
+    int sfx;
+    switch (weapon) {
+    case 0x16:
+    case 0x17:
+        sfx = ev != 0x92 ? 0x42 : 0x37;
+        break;
+    case 0x18:
+        sfx = ev == 0x92 ? 0x37 : 0x33;
+        break;
+    case 0x19:
+    case 0x1b:
+        sfx = (ev != 0x92) + 0x47;
+        break;
+    case 0x1a:
+        sfx = (ev != 0x92) + 0x45;
+        break;
+    case 0x1c:
+    case 0x1d:
+    case 0x20:
+        sfx = (ev != 0x92) + 0x54;
+        break;
+    case 0x1e:
+    case 0x1f:
+        sfx = (ev != 0x92) + 0x1f;
+        break;
+    case 0x21:
+        if (ev != 0x92)
+            return;
+        sfx = 0x20;
+        add = -6.0f;
+        break;
+    case 0x22:
+        sfx = ev != 0x92 ? 0x20 : 0x37;
+        break;
+    default:
+        return;
+    }
+    CVector* p = EPOS_50F(e);
+    s.Initialise(5, (short)sfx, this, p->x, p->y, p->z, (float)gFrontendVolumes[ev] + add, 0.66f, 1.0f, 1.0f, false,
+                 0x80, 0.0f, 0);
+    s.Func_4fb6d0(e);
+    gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+// 0x50ede0
+void CAEWeaponAudioEntity::Func_50ede0(CEntity* e) {
+    if (!field_9c) {
+        CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+        CVector* p = EPOS_50F(e);
+        s.Initialise(5, 10, this, p->x, p->y, p->z, (float)gFrontendVolumes[0x9e], 0.66f, 1.0f, 1.0f, false, 0x84,
+                     0.0f, 0);
+        s.Func_4fb6d0(e);
+        field_9c = (int)gSoundManager_bf2278.RequestNewSound(&s);
+    }
+}
+
+// 0x50ee90
+void CAEWeaponAudioEntity::Func_50ee90(CEntity* e, int ev) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x24, 0x28)) {
+        if (gSoundManager_bf2278.Func_4fb390(0x28))
+            gSoundManager_bf2278.Func_4fbb90(0x28, 0);
+        gAudioHardware_bd6f60.LoadSoundBank(0x24, 0x28);
+        return;
+    }
+    float vol = (float)gFrontendVolumes[ev];
+    if (ev == 0x99) {
+        if (field_80 == 4 || field_80 == 0) {
+            if (!gSoundManager_bf2278.Func_4fb3f0(9, this)) {
+                CVector* p = EPOS_50F(e);
+                s.Initialise(0x28, 1, this, p->x, p->y, p->z, vol, 0.66f, 1.0f, 0.0f, false, 0x84, 0.0f, 0);
+                s.Func_4fb6d0(e);
+                s.field_c = 9;
+                gSoundManager_bf2278.RequestNewSound(&s);
+            }
+            field_80 = 0;
+            field_84[4] = gTimeMs;
+        }
+    } else if (ev == 0x9a) {
+        if (field_80 == 3 || field_80 == 0 || field_80 == 1) {
+            if (!gSoundManager_bf2278.Func_4fb3f0(10, this)) {
+                CVector* p = EPOS_50F(e);
+                s.Initialise(0x28, 0, this, p->x, p->y, p->z, vol, 1.25f, 1.0f, 0.0f, false, 0x84, 0.0f, 0);
+                s.Func_4fb6d0(e);
+                s.field_c = 10;
+                gSoundManager_bf2278.RequestNewSound(&s);
+            }
+            field_80 = 1;
+            field_84[4] = gTimeMs;
+        }
+    } else if (ev == 0x9b) {
+        if (field_80 == 1 || field_80 == 2) {
+            field_80 = 2;
+            field_84[4] = gTimeMs;
+        }
+    }
+}
+
+// 0x50f0b0
+void CAEWeaponAudioEntity::Func_50f0b0(int type, CEntity* e, int ev) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    if (type != 4)
+        return;
+    BANK_OR_LOAD_50F();
+    char v = gFrontendVolumes[ev];
+    CVector* p = EPOS_50F(e);
+    s.Initialise(5, 0x51, this, p->x, p->y, p->z, (float)(v - 6.0), 1.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    s.Func_4fb6d0(e);
+    s.field_c = 0xd;
+    s.field_10 = (float)gTimeMs;
+    gSoundManager_bf2278.RequestNewSound(&s);
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)) {
+        if (!gAudio.Func_512dd0())
+            gAudioHardware_bd6f60.LoadSoundBank(0x27, 2);
+        return;
+    }
+    p = EPOS_50F(e);
+    s.Initialise(2, 0x2f, this, p->x, p->y, p->z, (float)v, 1.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    s.Func_4fb6d0(e);
+    s.field_c = 0xe;
+    s.field_10 = (float)gTimeMs;
+    gSoundManager_bf2278.RequestNewSound(&s);
+}
+
 // one gunshot: sfx1 / sfx2 at the shooter, sfx3 / sfx4 as a stereo pair (-1,0,0)/(1,0,0) and at the
 // shooter, faded by the distance (near / mid / far), and the sfx5 echo pair
 // 0x50f280
@@ -293,6 +438,49 @@ void CAEWeaponAudioEntity::Func_50fdd0(CEntity* e, int ev) {
     }
     field_84[3] = gTimeMs;
 }
+// 0x50ff80
+void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    float k = 1.0f;
+    float speed = 1.0f;
+    if (!e) {
+        field_7f = 3;
+        return;
+    }
+    if (field_7f != 2) {
+        BANK_OR_LOAD_50F();
+        // +0x594: the vehicle's subtype (CVehicle declares no fields yet)
+        if (e->m_type == 2 && *(int*)((char*)e + 0x594) == 4) {
+            k = 1.8f;
+            speed = 0.7937f;
+        }
+        CVector* p = EPOS_50F(e);
+        s.Initialise(5, 0x3f, this, p->x, p->y, p->z, (float)gFrontendVolumes[0x9d], (float)(k * 0.66), speed, 1.0f,
+                     false, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        s.field_c = 8;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    field_7f = 2;
+}
+
+// 0x5100c0
+void CAEWeaponAudioEntity::Func_5100c0(CEntity* e) {
+    if (e && gAudioHardware_bd6f60.IsSoundBankLoaded(0x24, 0x28)) {
+        if (field_80 != 3) {
+            CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+            CVector* p = EPOS_50F(e);
+            s.Initialise(0x28, 2, this, p->x, p->y, p->z, (float)gFrontendVolumes[0x9a], 0.66f, 1.0f, 1.0f, false,
+                         0x84, 0.0f, 0);
+            s.Func_4fb6d0(e);
+            s.field_c = 0xc;
+            gSoundManager_bf2278.RequestNewSound(&s);
+        }
+        field_80 = 3;
+        return;
+    }
+    field_80 = 4;
+}
 #undef EPOS_50F
 #undef BANK_OR_LOAD_50F
 
@@ -316,3 +504,4 @@ CStatic_d4fefa0 g_93c6b8; // 0x93c6b8
 // 0x89a7d0 target: ??__Eg_93c760@@YAXXZ
 // 0x89d5f0 target: ??__Fg_93c760@@YAXXZ
 CStatic_d4fefa0 g_93c760; // 0x93c760
+

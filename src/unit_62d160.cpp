@@ -146,10 +146,10 @@ extern int gPopCounts_c9bf90_62d4[11];                  // 0xc9bf90 dealers, the
 extern int g_c9bfc0_62d4, g_c9bfc4_62d4, g_c9bfc8_62d4; // 0xc9bfc0 cops, 0xc9bfc4 0xc9bfc8 civilians
 extern int g_945e10;                               // 0x945e10 the dealer model group
 int Func_62d160();                                       // 0x62d160 a gang ped type (0: none)
-int Func_62e920();                                       // 0x62e920 a cop model (always 0)
+__declspec(noinline) int Func_62e920();                  // 0x62e920 a cop model (always 0)
 extern char gStreamingLoaded[];                   // 0x95c8b0 (0x14 per model, 1: loaded)
-int Func_62ef20(short type);                             // 0x62ef20 a model for the ped type
-int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50 a ped model
+__declspec(noinline) int Func_62ef20(short type);        // 0x62ef20 a model for the ped type
+__declspec(noinline) int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50 a ped model
 int Func_446950();                                       // 0x446950
 static inline float Scaled_62d4(float v) {
     if (2.0f > v)
@@ -1187,8 +1187,7 @@ placed:
     return ped;
 }
 
-int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50 a ped model
-bool Func_62e100(int model);                          // 0x62e100
+__declspec(noinline) bool Func_62e100(int model);     // 0x62e100
 bool Func_62eac0(int a, char* name);                  // 0x62eac0
 bool Func_62e930(int a, int b);                       // 0x62e930
 extern int g_945cbc;                              // 0x945cbc
@@ -1278,8 +1277,9 @@ bool AnySpecialCarFlag_4075e0(); // 0x4075e0
 int Func_630e10(bool cops, char* veh) {
     int bit = *(signed char*)(gModelInfos_62d[*(short*)(veh + 0x22)] + 0x4d);
     for (int round = 0;;) {
-        for (int use = 0; use < 5; use++) {
-            for (int* slot = gPedModelSlots; slot < gPedModelSlots + 8; slot++) {
+        for (int use = 0; use <= 4; use++) {
+            // unidiomatic, only for matching: signed compare of the slot pointers (the original's `jl`)
+            for (int* slot = gPedModelSlots; (int)slot < (int)(gPedModelSlots + 8); slot++) {
                 int m = *slot;
                 if (m < 0 || gStreamingLoaded[m * 0x14] != 1)
                     continue;
@@ -1303,7 +1303,7 @@ int Func_630e10(bool cops, char* veh) {
                     return m;
             }
         }
-        if (++round > 1)
+        if (++round >= 2)
             return 7;
     }
 }
@@ -2321,4 +2321,132 @@ void CIdList_62f::SortByUsage() {
         if (!swapped)
             break;
     }
+}
+
+extern float gDraft_8a1d40; // 0x8a1d40
+extern float gDraft_8aea58; // 0x8aea58
+extern unsigned char gDraft_bfd4c7; // 0xbfd4c7
+extern unsigned short gDraft_93ff34; // 0x93ff34
+extern unsigned short gDraft_93ff38; // 0x93ff38
+
+// 0x62e8a0
+long double Func_62e8a0(unsigned int param_1) {
+    if ((param_1 != gDraft_93ff34) && (param_1 != gDraft_93ff38)) {
+      return (long double)gDraft_8a1d40;
+    }
+    return (long double)gDraft_8aea58;
+}
+
+// 0x62f520
+bool Func_62f520(int param_1) {
+    char cVar1;
+
+    cVar1 = *(char *)(param_1 + 0x34);
+    if ((((cVar1 != '\0') && (cVar1 != '\x01')) && (cVar1 != '\x02')) && (cVar1 != '\b')) {
+      return true;
+    }
+    return gDraft_bfd4c7 - 9 < 0xb;
+}
+
+extern unsigned int gIndexedDraft_b12818; // 0xb12818
+
+// Field offsets follow the original object layout.
+class CBulkIndexedView_62d160 {
+public:
+    int Func_62f910(int param_2);
+};
+
+// 0x62ee40
+bool Func_62ee40(int param_1) {
+    return *(int *)((&gIndexedDraft_b12818)[param_1] + 0x28) == 4;
+}
+
+// 0x62ee60
+bool Func_62ee60(int param_1) {
+    return *(int *)((&gIndexedDraft_b12818)[param_1] + 0x28) == 5;
+}
+
+// 0x62f180
+bool Func_62f180(int param_1) {
+    return *(int *)((&gIndexedDraft_b12818)[param_1] + 0x28) == 0x16;
+}
+
+// 0x62f1a0
+bool Func_62f1a0(int param_1) {
+    return *(int *)((&gIndexedDraft_b12818)[param_1] + 0x28) == 4;
+}
+
+// 0x62f910
+int CBulkIndexedView_62d160::Func_62f910(int param_2) {
+    int param_1 = (int)this;
+    short sVar1;
+    int iVar2;
+    int iVar3;
+    int iVar4;
+    int iVar5;
+    short sVar6;
+    int local_c;
+
+    iVar4 = 0;
+    iVar2 = 0;
+    do {
+      if (*(short *)(param_1 + iVar2 * 2) < 0) break;
+      iVar2 = iVar2 + 1;
+      iVar4 = iVar4 + 1;
+    } while (iVar2 < 0x17);
+    iVar2 = -1;
+    sVar6 = 999;
+    iVar3 = 0;
+    local_c = 999;
+    if (0 < iVar4) {
+      do {
+        iVar5 = (int)*(short *)(param_1 + iVar3 * 2);
+        sVar1 = *(short *)((&gIndexedDraft_b12818)[iVar5] + 8);
+        if ((sVar1 < sVar6) ||
+           ((sVar1 == sVar6 && (*(char *)((&gIndexedDraft_b12818)[iVar5] + 0x50) < local_c)))) {
+          sVar6 = *(short *)((&gIndexedDraft_b12818)[iVar5] + 8);
+          local_c = (int)*(char *)((&gIndexedDraft_b12818)[iVar5] + 0x50);
+          iVar2 = iVar5;
+        }
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < iVar4);
+    }
+    if (param_2 < local_c) {
+      return -1;
+    }
+    return iVar2;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_62d160 {
+public:
+    unsigned short Func_62e6e0(unsigned char param_2);
+};
+
+// 0x62e6e0
+unsigned short CMoreBulkView_62d160::Func_62e6e0(unsigned char param_2) {
+    int param_1 = (int)this;
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)(*(unsigned short *)(param_1 + 0x30) >> 8)) << 8) | (unsigned char)((1 << (param_2 & 0x1f) & (unsigned int)*(unsigned short *)(param_1 + 0x30)) != 0)));
+}
+
+extern unsigned char gGlobalDraft_c98fe8; // 0xc98fe8
+extern unsigned int gGlobalDraft_c98fd8; // 0xc98fd8
+extern unsigned int gGlobalDraft_c98fdc; // 0xc98fdc
+extern unsigned int gGlobalDraft_c98fe0; // 0xc98fe0
+extern unsigned int gGlobalDraft_c98fe4; // 0xc98fe4
+
+// 0x62ddc0
+unsigned char Func_62ddc0(int param_1) {
+    return (&gGlobalDraft_c98fe8)[(gGlobalDraft_c98fdc + (gGlobalDraft_c98fe0 + gGlobalDraft_c98fe4 * 2) * 0x14) * 0x12 + param_1]
+    ;
+}
+
+// 0x62de70
+void Func_62de70() {
+    if ((gGlobalDraft_c98fd8 != 0) && (*(char *)(gGlobalDraft_c98fd8 + 10) != '\0')) {
+      *(char *)(gGlobalDraft_c98fd8 + 10) = *(char *)(gGlobalDraft_c98fd8 + 10) + -1;
+    }
+    return;
 }

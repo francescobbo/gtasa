@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColModel_41a.h"
+#include "ColDisk.h"
+#include "StreamingInfo_407.h"
 
 // Unit 0x419b40-0x41b0e0 (split from unit_40418d.cpp; start: medium objmap boundary): collision RW plugin,
 // col model data, col model pool.
@@ -130,8 +132,13 @@ struct CColData_41a600 {
     void* field_1c;       // +0x1c
 };
 struct CColModel_41a600 {
+    CColModel_41a600& operator=(const CColModel_41a600& m); // 0x41a540
+    void AllocateData_41a5a0();                            // 0x41a5a0 an empty data block
+    void AllocateData_41a730(int size);                    // 0x41a730 one block of size bytes (flag 2)
     void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks);
-    char pad_0[0x29];
+    float box[6];             // +0x0
+    float sphere[4];          // +0x18
+    char pad_28[1];
     unsigned char flags;      // +0x29
     char pad_2a[2];
     CColData_41a600* data;    // +0x2c
@@ -487,6 +494,7 @@ CColModel_41a::CColModel_41a() {
 
 struct CPoolRaw_41a {
     void* New();
+    void Delete_41a980(void* p); // 0x41a980
     void* objects;
     unsigned char* flags;
     int size;
@@ -647,3 +655,81 @@ bool CColSphere_41aa60::IntersectLine(const CVector* a, const CVector* b, CVecto
     }
     return true;
 }
+
+// ---- written by the second bulk pass (address order) ----
+
+// n rounded up to a multiple of 4
+// 0x419d70
+int Align4_419d70(int n) { return (n + 3) & ~3; }
+
+// box and sphere, then a deep copy of the data (0x419e70) when this model has data
+// 0x41a540 target: ??4CColModel_41a600@@QAEAAU0@ABU0@@Z
+CColModel_41a600& CColModel_41a600::operator=(const CColModel_41a600& m) {
+    sphere[0] = m.sphere[0];
+    sphere[1] = m.sphere[1];
+    sphere[2] = m.sphere[2];
+    sphere[3] = m.sphere[3];
+    box[0] = m.box[0];
+    box[1] = m.box[1];
+    box[2] = m.box[2];
+    box[3] = m.box[3];
+    box[4] = m.box[4];
+    box[5] = m.box[5];
+    if (data)
+        ((CColDataFull_419*)data)->Copy((const CColDataFull_419*)m.data);
+    return *this;
+}
+
+// 0x41a5a0
+void CColModel_41a600::AllocateData_41a5a0() {
+    flags &= ~2;
+    data = (CColData_41a600*)new CColDataCtor_419;
+}
+
+// 0x41a730
+void CColModel_41a600::AllocateData_41a730(int size) {
+    flags |= 2;
+    data = (CColData_41a600*)RwMalloc_419(size, 0);
+}
+
+// col model pool Delete (0x30-byte slots, see include/Pool.h)
+// 0x41a980
+void CPoolRaw_41a::Delete_41a980(void* p) {
+    int i = ((char*)p - (char*)objects) / 0x30;
+    flags[i] |= 0x80;
+    if (i < firstFree)
+        firstFree = i;
+}
+
+// 0x41aac0
+void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, float endRadius,
+                   unsigned char material, unsigned char flag, unsigned char light) {
+    this->startRadius = startRadius;
+    this->start = start;
+    this->end = end;
+    this->endRadius = endRadius;
+    this->material = material;
+    this->flag = flag;
+    this->light = light;
+}
+
+// 0x41ab70 target: ??XCVector@@QAEAAU0@M@Z
+CVector& CVector::operator*=(float f) {
+    x = f * x;
+    y = y * f;
+    z = f * z;
+    return *this;
+}
+
+void RequestModel_41b(int id, int flags); // 0x408b00
+void RemoveModel_41b(int id);             // 0x408cd0
+extern CStreamingInfo_407 gStreamingInfo_41b[26316]; // 0x95c8a0
+// streaming ids 25000.. are the col files
+// 0x41b080
+void RequestCol_41b080(int slot, int flags) { RequestModel_41b(slot + 25000, flags); }
+
+// 0x41b0a0
+void RemoveCol_41b0a0(int slot) { RemoveModel_41b(slot + 25000); }
+
+// 0x41b0c0
+int GetColFlags_41b0c0(int slot) { return gStreamingInfo_41b[slot + 25000].flags; }

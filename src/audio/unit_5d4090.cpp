@@ -915,3 +915,25 @@ bool FxEmitterBP_c_5d4::Func_5d7180(FILE* f, int version, char* textures) {
     field_3a = (short)(v * 64.0);
     return true;
 }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5d4090 {
+public:
+    unsigned int Func_5d4430(unsigned int param_2);
+};
+
+// 0x5d4430
+unsigned int CBulkView_5d4090::Func_5d4430(unsigned int param_2) {
+    unsigned short *param_1 = (unsigned short *)this;
+    *(unsigned int *)(param_1 + 2) = param_2;
+    *param_1 = 0;
+    *(unsigned char *)(param_1 + 0xe) = 0;
+    *(unsigned int *)(param_1 + 10) = 0;
+    *(unsigned int *)(param_1 + 0xc) = 0;
+    *(unsigned int *)(param_1 + 4) = 8;
+    *(unsigned int *)(param_1 + 6) = 0xffffffff;
+    *(unsigned int *)(param_1 + 8) = 0xffffffff;
+    return 1;
+}

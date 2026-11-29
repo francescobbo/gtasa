@@ -31,6 +31,7 @@ public:
     int CountMembers();         // 0x612160 followers and leader
     int CountFollowers();       // 0x6121a0
     CPed* Func_6120c0(int i);   // 0x6120c0 member i (7: the leader)
+    CPed* GetLeader();          // 0x6120b0 (+0x20)
     void SetMember(CPed* p, int i); // 0x6121e0
     void AddFollower(CPed* p);  // 0x613c10
     void Flush();               // 0x616bd0
@@ -38,6 +39,12 @@ public:
     void SetLeader(CPed* p);    // 0x617570
     void Process();             // 0x617600 drops dead / far followers
     void RemoveMember(int i);   // 0x613d10
+    void Assign_613b80(const CPedGroupMembership& o); // 0x613b80 a copy of o's members (referenced), group and +0x24
+    float Func_616a20();                 // 0x616a20 the largest distance of a follower from the leader
+    void Flush_617560();                 // 0x617560 Flush (out-of-line copy)
+    CPedGroupMembership* CopyFrom_616bb0(const CPedGroupMembership& o); // 0x616bb0 0x613b80
+    void RemoveFollowers_616c90(bool keepMission); // 0x616c90 the followers removed (keepMission: not the mission peds)
+    void RemoveFollowers_616ce0(int n);  // 0x616ce0 up to n followers (not mission peds) removed
     __declspec(noinline) void Func_616d30(CPed* p);  // 0x616d30 (removes a follower; kept out of line: 0x617570 calls it)
     CPedGroup* group;  // +0x0
     CPed* members[7];  // +0x4 followers
@@ -67,6 +74,17 @@ public:
     class CTaskAllocator* Func_618090(); // 0x618090
     void Process();                 // 0x618100
     void SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a); // 0x616e80
+    void SetAllocator290(class CTaskAllocator* a); // 0x612e70 the old one deleted
+    void SetAllocator294(class CTaskAllocator* a); // 0x612eb0 the old one deleted
+    void SetPairTask(int i, CTask* t, CPedTaskPair* pairs, int slot, bool force); // 0x613080 pair i's task: a copy of t (kept when force is clear and the type is the same)
+    CTask* GetPairTask(CPed* p, CPedTaskPair* pairs);   // 0x613110 p's pair's task (0)
+    int GetPairField8(CPed* p, CPedTaskPair* pairs);    // 0x613150 p's pair's field_8 (-1)
+    void FlushPairTasks(CPedTaskPair* pairs);           // 0x613210 every pair's task deleted
+    void FlushPairTasksOf(CPedTaskPair* pairs, CPed* p); // 0x613510 p's (all when 0) pair tasks deleted
+    void SetTask_614150(CPed* p, bool setC, CTask* t, bool setAc, CTask* t2, int slot2); // 0x614150 a copy of t for p's +0xc pair, of t2 for its +0xac pair
+    void SetDefaultTask(CPed* p, CTask* t); // 0x6141c0 a copy of t for p's default pair (+0x1ec)
+    CTask* GetDefaultTask(CPed* p);         // 0x614330 p's default (+0x1ec) task (0)
+    void FlushTasks_614450();               // 0x614450 the +0xc and +0xac pair tasks deleted
     CPedGroup* group;               // +0x0
     CEvent* field_4;                // +0x4 owned
     CEvent* field_8;                // +0x8 owned
@@ -87,6 +105,9 @@ public:
     CPedGroup();                    // 0x617db0
     ~CPedGroup();                   // 0x617e00
     bool Func_613910(class CVehicle* v); // 0x613910
+    void Func_613820(CPed* ped, CPed* target); // 0x613820 ped commands the group to attack target (and says so)
+    void Func_616820(CPed* p);           // 0x616820 the members spread over points around p (or its vehicle)
+    void Flush_617390();                 // 0x617390 membership and intelligence flushed
     void Teleport_613630(struct CVector* pos); // 0x613630 the group teleported (unless its event is 0x4d)
     int field_0;                    // +0x0
     char field_4;                   // +0x4
@@ -106,6 +127,8 @@ extern char gPedGroupActive[8];      // 0xc96768
 CPedGroup* FindPedGroupOf(CPed* p);  // 0x6139f0
 int GetPedGroupIndex(CPedGroup* g);  // 0x613a50
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
+bool Func_6135b0(CPedGroup* g, CPed* leader); // 0x6135b0 the group may attack (+0x2d0, or a weapon 0x76dcb0 fails)
 void RemoveGroup(int i);             // 0x617430 an active group flushed and freed
 void RemoveAllFollowers(int i);      // 0x617470 an active group's followers removed
+void FlushAllGroups_617520();        // 0x617520 every group's 0x617390
 int AddPedGroup();                   // 0x6173e0 a free group (flushed), -1 when all in use

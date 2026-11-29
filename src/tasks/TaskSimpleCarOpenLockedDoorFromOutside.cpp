@@ -2,6 +2,20 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Referenced.h"
+#include "AnimAssoc.h"
+#include "LineUp.h"
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+
+// 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCReferenced@@HH@Z
+
+// 0x66b0d0
+CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
+    if (field_10)
+        field_10->RemoveReference(&field_10);
+    if (field_c)
+        ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
+}
 
 // 0x66b0c0
 int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
@@ -15,4 +29,10 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc6(void* p0, int a1, void* p2)
         return true;
     }
     return false;
+}
+
+// 0x66b170
+bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc8(void* ped) {
+    ((CLineUp*)field_18)->Func_677940((CPed*)ped, field_10, (void*)field_c);
+    return true;
 }

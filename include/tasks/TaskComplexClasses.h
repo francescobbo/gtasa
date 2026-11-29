@@ -5,6 +5,7 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "Vector.h"
+#include "Timer.h"
 class CPed;
 class CEntity;
 
@@ -38,18 +39,32 @@ public:
 class CTaskComplexAvoidEntity : public CTaskComplex { // vtable 0x8bb0b4
 public:
     ~CTaskComplexAvoidEntity();
-    CTaskComplexAvoidEntity(int, int, int*); // 0x6941c0
+    CTaskComplexAvoidEntity(int, int, int*); // 0x6941c0 (move state, entity, target)
     int GetTaskType();
     CTask* Clone();
     bool Vfunc6(void*, int, void*);
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0xc];
-    int field_20; // +0x20
-    char pad_24[0x2f];
+    void Func_6942d0(class CPed* ped); // 0x6942d0 the ped looks at a point beyond the target
+    void Func_6944b0(class CPed* ped); // 0x6944b0 that look aborted
+    void Func_6997f0(void* sphere, CEntity** entities); // 0x6997f0 the sphere round up to 16 entities
+    void Func_699cb0(class CPed* ped, void* sphere);    // 0x699cb0 the sphere round the entity, at the ped's z
+    void Func_699d20(class CPed* ped);                  // 0x699d20
+    int field_c; // +0xc the entity (referenced)
+    int field_10; // +0x10 move state
+    CVector field_14; // +0x14 the ped's position at the start
+    int field_20; // +0x20 target (a CVector)
+    float field_24; // +0x24
+    float field_28; // +0x28
+    CVector field_2c; // +0x2c the detour point
+    CVector field_38; // +0x38
+    unsigned field_44; // +0x44 timer start
+    unsigned field_48; // +0x48 timer length
+    short field_4c;    // +0x4c timer set / reset
+    char pad_4e[2];
+    unsigned char field_50; // +0x50 flag 1: looking
+    char pad_51[2];
     char field_53; // +0x53
 };
 
@@ -99,6 +114,7 @@ public:
     virtual void Vfunc12(void* ped) = 0;
     virtual void Vfunc13(void* ped);            // 0x6935b0 may turn the wander direction at a node
     virtual void Vfunc14(void* ped, unsigned char dir, int* prevNode, int* curNode, unsigned char* outDir); // 0x6936e0
+    void Func_693560(CTaskComplexWander* other); // 0x693560 takes over the other's nodes and direction
 };
 
 class CTaskComplexWanderCop : public CTaskComplexWander { // vtable 0x8a3584
@@ -191,6 +207,7 @@ class CTaskComplexCarDrive : public CTaskComplex { // vtable 0x8b993c
 public:
     CTaskComplexCarDrive() {}
     CTaskComplexCarDrive(CReferenced* veh, float speed, int a, int style); // 0x660150
+    CTaskComplexCarDrive(CReferenced* veh); // 0x6601d0 (speed 0, -1, style 0)
     ~CTaskComplexCarDrive();    // 0x660240 (fields at +0xc.., see CTaskComplexCarDriveWander)
     CTask* Clone();             // 0x661970
     int GetTaskType();
@@ -205,8 +222,9 @@ public:
 
 class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
 public:
-    CTaskComplexCarDriveMission(int, int, int, int, float); // 0x6604a0
-    CTask* Clone();
+    CTaskComplexCarDriveMission(int, int, int, int, float); // 0x6604a0 (veh, target +0x24, mission +0x28, style, speed)
+    ~CTaskComplexCarDriveMission(); // 0x660550
+    CTask* Clone(); // 0x661ac0
     int GetTaskType();
     void Vfunc11(); // 0x6605b0
 };
@@ -253,18 +271,23 @@ public:
 
 class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex { // vtable 0x8b9ffc
 public:
-    CTaskComplexCarSlowBeDraggedOut(CReferenced* a0, int a1, char a2) { field_c = a0; field_10 = a1; field_14 = a2; field_18 = 0; if (field_c) field_c->AddReference(&field_c); } // inline: rebuilt from the copy in Vfunc1
+    CTaskComplexCarSlowBeDraggedOut(CReferenced* a0, int a1, char a2); // 0x66d570 (0x1c)
+    ~CTaskComplexCarSlowBeDraggedOut(); // 0x6724d0 (deleting 0x674920)
     int GetTaskType();
     void* Vfunc10(void* p);
     CTask* Clone();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
+    bool Vfunc6(void*, int, void*); // 0x672550
+    void* Vfunc8(void*);            // 0x6727d0
+    void* Vfunc9(void*);            // 0x6728f0
+    void Func_66d600(CPed* ped);    // 0x66d600 a new drive target (+0x18) for the door
+    void Func_66d680(CPed* ped);    // 0x66d680 the vehicle's status for the driver's door
+    void Func_66d6d0(CPed* ped);    // 0x66d6d0 the ped's heading applied, state 0
+    void* CreateSubTask_672630(int type); // 0x672630
     CReferenced* field_c; // +0xc
     int field_10; // +0x10
     char field_14; // +0x14
     char pad_15[0x3];
-    int field_18; // +0x18
+    struct CDriveTargetDtor* field_18; // +0x18 a 0x1c drive target (0x676300), deleted by the dtor
 };
 
 class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex { // vtable 0x8ba02c
@@ -277,6 +300,7 @@ public:
     ~CTaskComplexCarSlowBeDraggedOutAndStandUp();
     int GetTaskType();
     void* Vfunc10(void* p);
+    void* CreateSubTask_66d860(int type, CPed* ped); // 0x66d860
     CReferenced* field_c; // +0xc
     int field_10;         // +0x10 door
 };
@@ -365,8 +389,12 @@ public:
     CTask* Clone(); // 0x6435e0
     ~CTaskComplexDestroyCar();
     int GetTaskType();
+    CTaskComplexDestroyCar(CReferenced* veh, int a, int b, int c); // 0x641bc0
     char pad_c[0x4];
-    CReferenced* field_10; // +0x10
+    CReferenced* field_10; // +0x10 the vehicle
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
 };
 
 class CTaskComplexDestroyCarArmed : public CTaskComplex { // vtable 0x8b881c
@@ -380,8 +408,16 @@ public:
     void* Vfunc9(void*);
     void* Vfunc10(void*);
     char pad_c[0x4];
-    int field_10; // +0x10
-    char pad_14[0x44];
+    int field_10; // +0x10 the vehicle (CReferenced*)
+    float field_14[10]; // +0x14..+0x38
+    int field_3c; // +0x3c
+    float field_40; // +0x40
+    int field_44; // +0x44
+    float field_48; // +0x48
+    float field_4c; // +0x4c
+    char field_50; // +0x50
+    char pad_51[0x3];
+    int field_54; // +0x54
     int field_58; // +0x58
     int field_5c; // +0x5c
     int field_60; // +0x60
@@ -396,8 +432,17 @@ public:
     CTask* Clone(); // 0x643670
     ~CTaskComplexDestroyCarMelee();
     int GetTaskType();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
+    CTaskComplexDestroyCarMelee(CReferenced* veh); // 0x641cd0
+    char field_c; // +0xc
+    char field_d; // +0xd
+    char pad_e[0x2];
+    CReferenced* field_10; // +0x10 the vehicle
+    CVector field_14; // +0x14
+    float field_20; // +0x20
+    char pad_24[0x4];
+    float field_28; // +0x28
+    int field_2c; // +0x2c
+    int field_30; // +0x30
 };
 
 class CTaskComplexDie : public CTaskComplex { // vtable 0x8b8d64
@@ -420,9 +465,22 @@ public:
     int field_24; // +0x24
 };
 
-class CTaskComplexDieInCar : public CTaskComplex { // vtable 0x8b8ce4
+class CTaskComplexDieInCar : public CTaskComplex { // vtable 0x8b8ce4 (0x1c)
 public:
+    CTaskComplexDieInCar(int weapon); // 0x651f00
     int GetTaskType();
+    CTask* Clone();          // 0x658540
+    void* Vfunc8(void* ped); // 0x65a490
+    void* Vfunc9(void* ped); // 0x65a070
+    void* Vfunc10(void* ped); // 0x65a370
+    void* Func_651fd0(int type, void* ped); // 0x651fd0 the sub task of a type
+    void Func_651f80(void* veh);            // 0x651f80
+    int field_c;   // +0xc
+    int field_10;  // +0x10 start time
+    int field_14;  // +0x14 duration
+    char field_18; // +0x18 timer running
+    char field_19; // +0x19 restart the timer
+    char pad_1a[2];
 };
 
 class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex { // vtable 0x8ba364
@@ -445,6 +503,8 @@ public:
 
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
 public:
+    // inline (0x4c3a80, 0x4c3b40 with a zero direction)
+    CTaskComplexDiveFromAttachedEntityAndGetUp(CVector* dir) : CTaskComplexEvasiveDiveAndGetUp(0, 0, dir, true) {}
     void* Vfunc8(void* p);
     void* Vfunc9(void* p);
     int GetTaskType();
@@ -488,7 +548,13 @@ public:
 
 class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar { // vtable 0x8b9b9c
 public:
+    CTaskComplexDragPedFromCar(CReferenced* ped, int a); // 0x664260 (0x54)
+    ~CTaskComplexDragPedFromCar(); // 0x664330
+    void* Vfunc10(void* p); // 0x664390
+    CTask* Clone(); // 0x668260
     int GetTaskType();
+    char pad_4c[0x50 - 0x4c];
+    CReferenced* field_50; // +0x50 the ped dragged out
 };
 
 class CTaskComplexDriveFireTruck : public CTaskComplex { // vtable 0x8ba694
@@ -498,10 +564,14 @@ public:
     void* Vfunc8(void* p); // 0x682b50
     CTask* Clone(); // 0x680eb0
     ~CTaskComplexDriveFireTruck();
+    CTaskComplexDriveFireTruck(CReferenced* veh, CReferenced* partner, char a2); // 0x680570
     int GetTaskType();
-    CReferenced* field_c; // +0xc
-    char pad_10[0x4];
+    CTask* CreateSubTask(int type, void* ped); // 0x681810 (ped unused)
+    CReferenced* field_c; // +0xc the vehicle
+    char field_10; // +0x10
+    char pad_11[0x3];
     CReferenced* field_14; // +0x14
+    struct CUnk_549a70* field_18; // +0x18 the fire (Unk_548b80.h)
 };
 
 class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
@@ -520,8 +590,7 @@ public:
     int field_1c; // +0x1c
     float field_20; // +0x20
     int field_24; // +0x24
-    char pad_28[0x3];
-    char field_2b; // +0x2b
+    int field_28; // +0x28 the current point of the route (+0x10)
 };
 
 class CTaskComplexDriveToPoint : public CTaskComplexCarDrive { // vtable 0x8b99f0
@@ -536,7 +605,9 @@ public:
     void* Vfunc13(void* ped);  // 0x66a300
     bool Func_667a90(void* ped, CEntity** list, int count); // 0x667a90 an entity of the list near the target, close to the ped's vehicle
     bool Func_66a130(void* ped); // 0x66a130 the ped is within 6 of the target and a scanned ped / vehicle is in the way (0x667a90)
-    char pad_c[0x30]; // +0xc (size 0x3c: Clone 0x661b40)
+    char pad_c[0x18]; // +0xc (size 0x3c: Clone 0x661b40)
+    CVector field_24; // +0x24 target
+    char pad_30[0xc]; // +0x30
 };
 typedef char CTaskComplexDriveToPoint_size_check[sizeof(CTaskComplexDriveToPoint) == 0x3c ? 1 : -1];
 
@@ -553,6 +624,7 @@ public:
 
 class CTaskComplexEnterBoatAsDriver : public CTaskComplex { // vtable 0x8b97b8
 public:
+    CTask* CreateSubTask(int type); // 0x65eee0
     CTaskComplexEnterBoatAsDriver(CReferenced* veh); // 0x65ee00 (0x10)
     void* Vfunc9(void* p); // 0x664fb0
     void* Vfunc8(void* p); // 0x664ed0
@@ -573,6 +645,7 @@ public:
 
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex { // vtable 0x8b96f8
 public:
+    CTaskComplexEnterCarAsDriverTimed(CReferenced* veh, int time); // 0x65e5f0 (0x24)
     void* Vfunc10(void* p); // 0x65e740
     void* Vfunc9(void* p); // 0x664460
     bool Vfunc6(void* a, int b, void* c); // 0x65e6d0
@@ -582,6 +655,9 @@ public:
     int GetTaskType();
     void* Vfunc8(void* p);
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 the time allowed (<0: none)
+    int field_14;         // +0x14 6, passed on to the enter task's +0x24
+    CTimer field_18;      // +0x18
 };
 
 class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar { // vtable 0x8b9b00
@@ -594,6 +670,7 @@ public:
 
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex { // vtable 0x8b9728
 public:
+    CTaskComplexEnterCarAsPassengerTimed(CReferenced* veh, int door, int time, bool b); // 0x65e870 (0x2c)
     void* Vfunc10(void* p); // 0x65e9d0
     void* Vfunc9(void* p); // 0x664560
     bool Vfunc6(void* a, int b, void* c); // 0x65e960
@@ -603,10 +680,18 @@ public:
     int GetTaskType();
     void* Vfunc8(void* p);
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 the time allowed (<0: none)
+    int field_14;         // +0x14 the door
+    bool field_18;        // +0x18
+    char pad_19[3];
+    int field_1c;         // +0x1c 6, passed on to the enter task's +0x24
+    CTimer field_20;      // +0x20
 };
 
 class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex { // vtable 0x8b9758
 public:
+    CTask* CreateSubTask(int type, CPed* ped); // 0x664860
+    CTaskComplexEnterCarAsPassengerWait(CReferenced* veh, CReferenced* ped, bool a, int b); // 0x65eb40 (0x24)
     void* Vfunc10(void* p); // 0x664690
     void* Vfunc9(void* p); // 0x668920
     void* Vfunc8(void* p); // 0x6687d0
@@ -615,6 +700,11 @@ public:
     int GetTaskType();
     CReferenced* field_c; // +0xc
     CReferenced* field_10; // +0x10
+    int field_14;          // +0x14
+    bool field_18;         // +0x18
+    char pad_19[3];
+    int field_1c;          // +0x1c
+    bool field_20;         // +0x20
 };
 
 class CTaskComplexEvasiveCower : public CTaskComplex { // vtable 0x8ba4d4
@@ -647,8 +737,15 @@ public:
 
 class CTaskComplexExtinguishFireOnFoot : public CTaskComplex { // vtable 0x8ba72c
 public:
+    CTaskComplexExtinguishFireOnFoot(CVector* pos); // 0x680af0
+    ~CTaskComplexExtinguishFireOnFoot() {} // ??_G 0x681e50
+    CTask* Clone();         // 0x6810a0
     int GetTaskType();
+    void* Vfunc8(void* p);  // 0x680b40
+    void* Vfunc9(void* p);  // 0x681e80
     void* Vfunc10(void* p);
+    struct CUnk_549a70* Func_680c10(void* ped); // 0x680c10 the nearest fire within 10 (this unused)
+    CVector field_c; // +0xc
 };
 
 class CTaskComplexExtinguishFires : public CTaskComplex { // vtable 0x8bc128
@@ -774,6 +871,7 @@ public:
 
 class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
 public:
+    ~CTaskComplexFleePoint();
     int GetTaskType();
 };
 
@@ -782,6 +880,11 @@ public:
     int GetTaskType();
     void* Func_684510(void*); // 0x684510
     void* Vfunc8(void*);
+    void* Vfunc9(void*); // 0x684960
+    char pad_40[8];
+    unsigned field_48; // +0x48
+    int field_4c;      // +0x4c
+    char field_50;     // +0x50
 };
 
 class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex { // vtable 0x8bbfa0
@@ -790,6 +893,7 @@ public:
     void* Vfunc9(void* p); // 0x6c5ba0
     void* Vfunc8(void* p); // 0x6c59d0
     CTaskComplexFollowLeaderAnyMeans(class CPedGroup* group, CReferenced* leader, const CVector& offset); // 0x6c31c0
+    CTask* CreateSubTask(int type, void* ped); // 0x6c50b0
     CTask* Clone(); // 0x6c3fc0
     ~CTaskComplexFollowLeaderAnyMeans();
     int GetTaskType();
@@ -804,6 +908,7 @@ public:
     void* Vfunc9(void* p); // 0x6c5440
     void* Vfunc8(void* p); // 0x6c5250
     CTaskComplexFollowLeaderInFormation(class CPedGroup* group, CReferenced* leader, const CVector& offset, float dist); // 0x6c30d0
+    CTaskComplexFollowLeaderInFormation(class CPedGroup* group, CReferenced* leader, int slot, int b, float dist); // 0x6c43b0 offset of a gang follower slot (0x62f9b0)
     CTask* Clone(); // 0x6c3f10
     ~CTaskComplexFollowLeaderInFormation();
     int GetTaskType();
@@ -839,11 +944,36 @@ public:
     char pad_c[0x20];
     int field_2c; // +0x2c
     int field_30; // +0x30
+    char pad_34[0xc];
+    unsigned timerStart;  // +0x40
+    unsigned timerLength; // +0x44
+    bool timerSet;        // +0x48
+    bool timerReset;      // +0x49 restart from now on the next check
 };
 
+class CPatrolRoute;
 class CTaskComplexFollowPatrolRoute : public CTaskComplex { // vtable 0x8bb2fc
 public:
+    CTaskComplexFollowPatrolRoute(int moveState, CPatrolRoute* route, int mode, float radius, float radius2); // 0x69fb80
+    ~CTaskComplexFollowPatrolRoute(); // 0x69aaf0
     int GetTaskType();
+    CTask* Clone();                       // 0x69fe30
+    bool Vfunc6(void* a, int b, void* c); // 0x695320
+    void* Vfunc8(void* ped);              // 0x69aeb0
+    void* Vfunc9(void* ped);              // 0x69afe0
+    void* Vfunc10(void* ped);             // 0x695390
+    int NextTaskType();                   // 0x69ab70 after the current point (the end per mode)
+    CTask* CreateSubTask(int type);       // 0x69ac30
+    void SetRoute(CPatrolRoute* r, float radius, float radius2, bool force); // 0x69da80
+    short mode;      // +0xc after the last point: 0 stop, 1 back once, 2 back and forth, 3 round
+    short loops;     // +0xe
+    short moveState; // +0x10
+    short index;     // +0x12 the current point
+    float radius;    // +0x14
+    float radius2;   // +0x18
+    CPatrolRoute* route; // +0x1c owned (pool 0xc018cc)
+    unsigned flags;  // +0x20 1: new route, 2: the subtask accepted an abort
+    CVector field_24; // +0x24 the ped's position at the last abort request
 };
 
 class CTaskComplexFollowPedFootsteps : public CTaskComplex { // vtable 0x8bc000
@@ -852,14 +982,17 @@ public:
     CTaskComplexFollowPedFootsteps(int); // 0x6c3560
     int GetTaskType();
     CTask* Clone();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x8];
-    int field_18; // +0x18
-    char pad_1c[0x3];
+    bool Vfunc6(void*, int, void*); // 0x6c3620
+    void* Vfunc8(void*); // 0x6c3630
+    void* Vfunc9(void*); // 0x6c3760
+    void* Vfunc10(void*); // 0x6c3810
+    virtual CTask* CreateSubTask(int type, void* ped); // 0x6c47b0 slot 11
+    int field_c; // +0xc the ped followed (referenced)
+    int field_10; // +0x10 time
+    int field_14; // +0x14 time of the last line-of-sight check
+    int field_18; // +0x18 CPointRoute* of the footsteps (route pool 0x4680e0)
+    short field_1c; // +0x1c move state (4 or 6)
+    unsigned char field_1e; // +0x1e bit 0: line of sight to the ped
     char field_1f; // +0x1f
 };
 
@@ -966,6 +1099,7 @@ public:
 
 class CTaskComplexGetOnBoatSeat : public CTaskComplex { // vtable 0x8ba104
 public:
+    CTaskComplexGetOnBoatSeat(CReferenced* veh); // 0x66e3c0 (0x10)
     void* Vfunc9(void* p); // 0x66e4d0
     bool Vfunc6(void* a, int b, void* c); // 0x66e490
     CTask* Clone(); // 0x66f920
@@ -1025,15 +1159,20 @@ public:
 
 class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex { // vtable 0x8ba0d4
 public:
+    CTaskComplexGoToBoatSteeringWheel(CReferenced* veh); // 0x66e250 (0x24)
     void* Vfunc10(void* p); // 0x674b00
     void* Vfunc9(void* p); // 0x674a70
     CTask* Clone(); // 0x66f890
     ~CTaskComplexGoToBoatSteeringWheel();
     int GetTaskType();
     void* Vfunc8(void*);
-    char pad_c[0xc];
+    void Func_66e320();                   // 0x66e320 +0xc: the steering wheel's world position
+    void* CreateSubTask_672fb0(int type); // 0x672fb0
+    CVector field_c; // +0xc
     CReferenced* field_18; // +0x18
     char field_1c; // +0x1c
+    char pad_1d[3];
+    int field_20; // +0x20
 };
 
 class CTaskComplexGoToCarDoorAndStandStill : public CTaskComplex { // vtable 0x8b9c9c
@@ -1065,20 +1204,31 @@ public:
 
 class CTaskComplexGoToPointAiming : public CTaskComplex { // vtable 0x8baf9c
 public:
+    CTaskComplexGoToPointAiming(int moveState, CVector* target, CReferenced* aimAt, CVector aimPos, float radius,
+                                float radius2); // 0x691f50
     void* Vfunc10(void* p); // 0x6921d0
     void* Vfunc9(void* p); // 0x697a10
     CTask* Clone(); // 0x696830
     ~CTaskComplexGoToPointAiming();
     int GetTaskType();
     void* Vfunc8(void*);
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
+    bool Func_691ea0(void* ped, int priority, void* ev); // 0x691ea0 (unreferenced; next to this class)
+    CTask* CreateSubTask(int type); // 0x6920c0
+    void SetTarget(CVector* p, float r, float r2, bool force); // 0x690be0
+    int field_c;           // +0xc move state
+    CReferenced* field_10; // +0x10 aimed at
+    CVector field_14;      // +0x14 aim position
+    CVector field_20;      // +0x20 target
+    float field_2c;        // +0x2c radius
+    float field_30;        // +0x30
+    unsigned char field_34; // +0x34 flag 1: new target
 };
 
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
 public:
     CTaskComplexGoToPointAndStandStill(int, int*, float, float, unsigned char, unsigned char); // 0x691820
     ~CTaskComplexGoToPointAndStandStill() {}
+    void SetTarget(CVector* p, float r, float r2, char force); // 0x46fdd0 (flag 4 of +0x24 unless unchanged)
     void Func_691970(class CTaskSimpleGoToPoint* t, void* ped, float r, float r2); // 0x691970 the go-to's move state by distance
     CTask* CreateSubTask(int type, void* ped); // 0x691a00
     int GetTaskType();
@@ -1096,38 +1246,100 @@ public:
     unsigned char : 6;
 };
 
+class CTaskComplexGoToPointAndStandStillTimed : public CTaskComplexGoToPointAndStandStill { // vtable 0x8baf6c
+public:
+    CTaskComplexGoToPointAndStandStillTimed(int moveState, int* pos, float r, float r2, int time)
+        : CTaskComplexGoToPointAndStandStill(moveState, pos, r, r2, 0, 0), field_28(time), timerStart(0),
+          timerLength(0), timerSet(false), timerReset(false) {} // 0x691db0
+    ~CTaskComplexGoToPointAndStandStillTimed() {}
+    CTask* Clone();                       // 0x6969e0
+    void Vfunc5(void* ev);                // 0x691e70
+    bool Vfunc6(void* a, int b, void* c); // 0x691e10
+    void* Vfunc9(void* ped);              // 0x697900
+    void* Vfunc10(void* ped);             // 0x697920
+    int field_28;          // +0x28 time (<0: none)
+    unsigned timerStart;   // +0x2c
+    unsigned timerLength;  // +0x30
+    bool timerSet;         // +0x34
+    bool timerReset;       // +0x35 restart from now on the next check
+};
+
 class CTaskComplexGoToPointAndStandStillAndAchieveHeading : public CTaskComplex { // vtable 0x8baffc
 public:
+    CTaskComplexGoToPointAndStandStillAndAchieveHeading(int moveState, CVector* target, float heading, float radius,
+                                                        float a, float b); // 0x692560
+    ~CTaskComplexGoToPointAndStandStillAndAchieveHeading() {}
     int GetTaskType();
+    CTask* Clone();          // 0x696a80
+    void* Vfunc8(void* ped);  // 0x697c80
+    void* Vfunc9(void* ped);  // 0x697d80
+    void* Vfunc10(void* ped); // 0x692740
+    CTask* CreateSubTask(int type); // 0x6925d0
+    void SetTarget(CVector* p, float radius, float heading, float a, float b, bool force); // 0x690c70
+    int field_c;      // +0xc move state
+    CVector field_10; // +0x10 target
+    float field_1c;   // +0x1c radius
+    float field_20;   // +0x20 heading (CTaskSimpleAchieveHeading's three floats)
+    float field_24;   // +0x24
+    float field_28;   // +0x28
+    unsigned char field_2c; // +0x2c flag 1: new target
 };
 
 class CTaskComplexGoToPointAnyMeans : public CTaskComplex { // vtable 0x8bb124
 public:
     ~CTaskComplexGoToPointAnyMeans();
-    CTaskComplexGoToPointAnyMeans(int, int*, int, float, int); // 0x695030
+    CTaskComplexGoToPointAnyMeans(int, int*, int, float, int); // 0x695030 (move state, target, vehicle, radius, model)
+    CTaskComplexGoToPointAnyMeans(int moveState, int* target, float radius, int model); // 0x694fd0
     int GetTaskType();
     CTask* Clone();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x8];
-    int field_18; // +0x18
-    float field_1c; // +0x1c
-    int field_20; // +0x20
-    int field_24; // +0x24
-    char pad_28[0xb];
+    void* Vfunc8(void*);  // 0x69d3f0
+    void* Vfunc9(void*);  // 0x69d650
+    void* Vfunc10(void*); // 0x69d800
+    int field_c; // +0xc target (a CVector)
+    float field_10; // +0x10
+    float field_14; // +0x14
+    int field_18; // +0x18 move state
+    float field_1c; // +0x1c radius
+    int field_20; // +0x20 the vehicle (referenced)
+    int field_24; // +0x24 a car model to create (-1: none)
+    unsigned timerStart;  // +0x28
+    unsigned timerLength; // +0x2c
+    bool timerSet;        // +0x30
+    bool timerReset;      // +0x31
+    char pad_32;
     char field_33; // +0x33
 };
 
 class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming { // vtable 0x8bafcc
 public:
+    CTaskComplexGoToPointShooting(int moveState, CVector* target, CReferenced* aimAt, CVector aimPos, float radius,
+                                  float radius2)
+        : CTaskComplexGoToPointAiming(moveState, target, aimAt, aimPos, radius, radius2) {} // 0x6924a0
+    ~CTaskComplexGoToPointShooting() {} // 0x692500
+    CTask* Clone(); // 0x6968c0
     int GetTaskType();
 };
 
 class CTaskComplexGotoDoorAndOpen : public CTaskComplex { // vtable 0x8bb184
 public:
+    CTaskComplexGotoDoorAndOpen(CEntity* door);          // 0x6953b0
+    CTaskComplexGotoDoorAndOpen(CVector* a, CVector* b); // 0x695430
+    ~CTaskComplexGotoDoorAndOpen();                      // 0x695490
     int GetTaskType();
+    CTask* Clone();                       // 0x695540
+    bool Vfunc6(void* a, int b, void* c); // 0x695510
+    void* Vfunc8(void* ped);              // 0x695a00
+    void* Vfunc9(void* ped);              // 0x695630
+    void* Vfunc10(void* ped);             // 0x695b20
+    CEntity* field_c;     // +0xc the door (referenced)
+    CVector field_10;     // +0x10 in front of the door
+    CVector field_1c;     // +0x1c through it
+    unsigned timerStart;  // +0x28
+    unsigned timerLength; // +0x2c
+    bool timerSet;        // +0x30
+    bool timerReset;      // +0x31
+    char pad_32[2];
+    unsigned char field_34; // +0x34 1: a door entity, 2: going through, 4: the door was locked (+0x40 bit 8), 8: player controls off
 };
 
 class CTaskComplexHitByGunResponse : public CTaskComplex { // vtable 0x8b8fa4
@@ -1207,7 +1419,15 @@ public:
     CTask* Clone(); // 0x6c65d0
     ~CTaskComplexInvestigateDeadPed();
     int GetTaskType();
-    CReferenced* field_c; // +0xc
+    CTaskComplexInvestigateDeadPed(CReferenced* ped); // 0x6c5ce0
+    void Func_6c5dd0(CPed* ped, CVector* out); // 0x6c5dd0 a point beside the dead ped, towards ped
+    CTask* CreateSubTask(int type, CPed* ped); // 0x6c5ea0
+    CReferenced* field_c; // +0xc the dead ped
+    CTimer field_10;      // +0x10
+    CVector field_1c;     // +0x1c
+    float field_28;       // +0x28 heading
+    CVector field_2c;     // +0x2c
+    int field_38;         // +0x38 time
 };
 
 class CTaskComplexInvestigateDisturbance : public CTaskComplex { // vtable 0x8bb1e4
@@ -1227,6 +1447,7 @@ class CTaskComplexKillAllThreats : public CTaskComplex { // vtable 0x8b887c
 public:
     ~CTaskComplexKillAllThreats() {}
     CTaskComplexKillAllThreats(int, int, int);
+    CPed* Func_6421a0(CPed* ped); // 0x6421a0 the first threat the ped's scanner list (+0x130 of the intelligence) shows
     int GetTaskType();
     void* Vfunc10(void* p);
     CTask* Clone();
@@ -1259,6 +1480,7 @@ public:
     CTask* Clone(); // 0x643a10
     ~CTaskComplexKillPedFromBoat();
     int GetTaskType();
+    CTaskComplexKillPedFromBoat(CReferenced* target); // 0x642790
     CReferenced* field_c; // +0xc
 };
 
@@ -1270,7 +1492,10 @@ public:
     ~CTaskComplexKillPedGroupOnFoot();
     int GetTaskType();
     void* Vfunc10(void* p);
-    char pad_c[0x4];
+    CTaskComplexKillPedGroupOnFoot(int group, CReferenced* ped); // 0x642200
+    CTask* Func_6422e0(int type, CPed* ped); // 0x6422e0 builds the sub task of a type
+    CPed* Func_642410(CPed* ped, char b); // 0x642410 the nearest live member of the group to attack
+    int field_c; // +0xc the ped group (index)
     CReferenced* field_10; // +0x10
 };
 
@@ -1283,9 +1508,25 @@ public:
     CTask* Clone(); // 0x6433d0
     ~CTaskComplexKillPedOnFoot();
     int GetTaskType();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
+    CTaskComplexKillPedOnFoot(CReferenced* target, int a, int b, int c, int d, char e); // 0x640c70
+    CTask* Func_646740(int type, CPed* ped); // 0x646740 builds the sub task of a type
+    unsigned char field_c; // +0xc flags (bit 2 set, bits 3-6 cleared by the ctor)
+    char pad_d[0x3];
+    CReferenced* field_10; // +0x10 the target
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    char field_20; // +0x20
+    char pad_21[0x3];
+    int field_24; // +0x24 start time
+    int field_28; // +0x28
+    int field_2c; // +0x2c a timer (start, +0x30 duration, +0x34 started; CTimer::IsOutOfTime 0x422000)
+    int field_30; // +0x30
+    char field_34; // +0x34
+    char field_35; // +0x35
+    char pad_36[0x2];
 };
+typedef char CTaskComplexKillPedOnFoot_size_check[sizeof(CTaskComplexKillPedOnFoot) == 0x38 ? 1 : -1];
 
 class CTaskComplexKillPedOnFootArmed : public CTaskComplex { // vtable 0x8b8760
 public:
@@ -1296,7 +1537,31 @@ public:
     CTask* Clone(); // 0x643570
     ~CTaskComplexKillPedOnFootArmed();
     int GetTaskType();
-    CReferenced* field_c; // +0xc
+    CTaskComplexKillPedOnFootArmed(CReferenced* target, int a, int b, int c, char d); // 0x641080
+    bool Func_641200(CPed* ped); // 0x641200 the ped is in its group leader's (a player's) line of fire
+    bool Func_641460(CPed* ped); // 0x641460 line of sight to the target (rechecked on a timer)
+    CTask* Func_647ae0(int type, CPed* ped); // 0x647ae0 builds the sub task of a type
+    CReferenced* field_c; // +0xc the target
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    char field_30; // +0x30
+    char pad_31;
+    char field_32; // +0x32 (+0x32..+0x35 cleared as one dword by the ctor)
+    char field_33; // +0x33 (from the parent's flag bit 0, 0x646b90)
+    char field_34; // +0x34
+    char field_35; // +0x35 (copied by Clone)
+    char pad_36[0x2];
+    CVector field_38; // +0x38
+    CVector field_44; // +0x44
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
 };
 
 class CTaskComplexKillPedOnFootMelee : public CTaskComplex { // vtable 0x8b872c
@@ -1308,12 +1573,30 @@ public:
     CTask* Clone(); // 0x6434c0
     ~CTaskComplexKillPedOnFootMelee();
     int GetTaskType();
-    CReferenced* field_c; // +0xc
+    CTaskComplexKillPedOnFootMelee(CReferenced* target); // 0x640ef0
+    CTask* Func_647560(int type, CPed* ped); // 0x647560 builds the sub task of a type
+    void Func_640ff0(CPed* ped); // 0x640ff0 ranges from the ped's fight combo, the target's position
+    CReferenced* field_c; // +0xc the target
+    CVector field_10; // +0x10 the target's position
+    float field_1c; // +0x1c
+    float field_20; // +0x20
+    float field_24; // +0x24
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    char field_30; // +0x30 (from the parent's flag bit 0, 0x646b90)
+    char field_31; // +0x31
+    char pad_32[0x2];
+    int field_34; // +0x34
 };
 
 class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot { // vtable 0x8b86fc
 public:
+    CTaskComplexKillPedOnFootStealth(CReferenced* target); // 0x640da0
+    ~CTaskComplexKillPedOnFootStealth() {} // 0x640e90 (the base dtor inlined)
     int GetTaskType();
+    CTask* Clone(); // 0x643460
+    CVector field_38; // +0x38 the target's position
+    int field_44; // +0x44
 };
 
 class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
@@ -1335,6 +1618,7 @@ public:
     // 0x65f380 out of line; inlined into 0x665650 and 0x666370
     CTaskComplexLeaveBoat(CReferenced* veh, int a) : field_c(veh), field_10(a) { if (veh) veh->AddReference(&field_c); }
     void* Vfunc9(void* p); // 0x666700
+    CTask* CreateSubTask(int type); // 0x65f470
     CTask* Clone(); // 0x661650
     ~CTaskComplexLeaveBoat();
     int GetTaskType();
@@ -1357,6 +1641,7 @@ public:
     void* Vfunc10(void*); // 0x666580
     bool Vfunc6(void*, int, void*); // 0x6652b0
     void Func_65f210(void* ped);    // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
+    void Func_65f300(CPed* ped);    // 0x65f300 +0x1c: a new drive target (zero position, door +0x10)
     void* Func_665650(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
     int field_c; // +0xc
     int field_10; // +0x10
@@ -1387,6 +1672,8 @@ public:
 
 class CTaskComplexLeaveCarAndFlee : public CTaskComplex { // vtable 0x8b98a8
 public:
+    CTaskComplexLeaveCarAndFlee(CReferenced* veh, CVector* pos, int door, int a, bool b); // 0x65f7a0 (0x28)
+    CTask* CreateSubTask(int type); // 0x65f8a0
     void* Vfunc9(void* p); // 0x666b40
     void* Vfunc8(void* p); // 0x6669a0
     CTask* Clone(); // 0x661760
@@ -1394,10 +1681,16 @@ public:
     int GetTaskType();
     void* Vfunc10(void* p);
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 the door (CTaskComplexLeaveCar's)
+    CVector field_14;     // +0x14 the point to flee from
+    int field_20;         // +0x20
+    bool field_24;        // +0x24 flee from the vehicle instead
 };
 
 class CTaskComplexLeaveCarAndWander : public CTaskComplex { // vtable 0x8b9878
 public:
+    CTaskComplexLeaveCarAndWander(CReferenced* veh, int door, int a, bool b); // 0x65f5e0 (0x1c)
+    CTask* CreateSubTask(int type); // 0x65f6d0
     void* Vfunc9(void* p); // 0x666870
     void* Vfunc8(void* p); // 0x666800
     CTask* Clone(); // 0x6616d0
@@ -1405,10 +1698,17 @@ public:
     int GetTaskType();
     void* Vfunc10(void* p);
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 the door (CTaskComplexLeaveCar's)
+    int field_14;         // +0x14
+    bool field_18;        // +0x18
 };
 
 class CTaskComplexLeaveCarAsPassengerWait : public CTaskComplex { // vtable 0x8b9788
 public:
+    CPed* Func_65ed20();           // 0x65ed20 the vehicle's first passenger (0 if none)
+    void Func_65ed60(CPed* ped);   // 0x65ed60 the ped set out of the driver's door and in as passenger (seat door 8)
+    CTask* CreateSubTask(int type, CPed* ped); // 0x664c00
+    CTaskComplexLeaveCarAsPassengerWait(CReferenced* veh); // 0x65ec50 (0x10)
     void* Vfunc10(void* p); // 0x668bc0
     void* Vfunc9(void* p); // 0x668b00
     void* Vfunc8(void* p); // 0x668aa0
@@ -1420,7 +1720,25 @@ public:
 
 class CTaskComplexMedicTreatInjuredPed : public CTaskComplex { // vtable 0x8ba634
 public:
+    CTaskComplexMedicTreatInjuredPed(CReferenced* veh, CReferenced* a1, char a2); // 0x67fe00
+    ~CTaskComplexMedicTreatInjuredPed(); // 0x67fe90 (??_G 0x681350)
+    CTask* Clone();         // 0x680d90
     int GetTaskType();
+    void* Vfunc8(void* p);  // 0x6821c0
+    void* Vfunc9(void* p);  // 0x6813f0
+    void* Vfunc10(void* p); // 0x682570
+    void Func_67ff10(CVector* pos);                          // 0x67ff10 the nearest accident (field_18)
+    void Func_67ff40(CVector* pos, class CUnk_515960* except); // 0x67ff40 likewise, except one
+    void Func_67ff70(void* ped, void* victim);               // 0x67ff70 field_1c = between the victim's bones 0x29 / 0x33
+    CTask* CreateSubTask(int type);                          // 0x67fff0
+    CTask* Func_681490(void* ped, class CUnk_515960* except); // 0x681490 looks for an accident near the ped
+    CReferenced* field_c;  // +0xc the vehicle
+    CReferenced* field_10; // +0x10
+    char field_14;         // +0x14 the driver (enter as driver, not as passenger)
+    char pad_15[3];
+    class CUnk_515960* field_18; // +0x18 the accident
+    CVector field_1c;      // +0x1c
+    char field_28;         // +0x28 left the car
 };
 
 class CTaskComplexMoveBackAndJump : public CTaskComplex { // vtable 0x8ba4a4
@@ -1468,6 +1786,7 @@ public:
     CTask* Clone(); // 0x6596d0
     ~CTaskComplexOnFire() {}
     CTaskComplexOnFire();
+    void* Func_6558a0(int type); // 0x6558a0 the sub task of a type
     int GetTaskType();
     void* Vfunc8(void*);
     void* Vfunc9(void*);
@@ -1476,11 +1795,13 @@ public:
 
 class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar { // vtable 0x8b9b34
 public:
+    CTaskComplexOpenDriverDoor(CReferenced* veh); // 0x6641c0
     int GetTaskType();
 };
 
 class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar { // vtable 0x8b9b68
 public:
+    CTaskComplexOpenPassengerDoor(CReferenced* veh, int door); // 0x664210 door at +0x1c
     int GetTaskType();
 };
 
@@ -1640,9 +1961,12 @@ public:
     void* Vfunc8(void* p); // 0x682a50
     CTask* Clone(); // 0x680e40
     ~CTaskComplexPresentIDToCop();
+    CTaskComplexPresentIDToCop(CReferenced* cop); // 0x680430
     int GetTaskType();
     void* Vfunc10(void*);
-    int field_c; // +0xc
+    float Func_680500(void* ped); // 0x680500 the heading from the ped to field_c
+    CTask* CreateSubTask(int type, void* ped); // 0x681670
+    int field_c; // +0xc the cop (CReferenced*)
 };
 
 class CTaskComplexProstituteSolicit : public CTaskComplex { // vtable 0x8bacfc
@@ -1668,10 +1992,16 @@ public:
     int GetTaskType();
     void* Vfunc8(void*);
     void* Vfunc10(void*);
+    CTaskComplexReactToAttack(int a, CReferenced* attacker, float f, int c, int d); // 0x640900
+    CTask* Func_640a40(int type); // 0x640a40 builds the sub task of a type
     char field_c; // +0xc
     char field_d; // +0xd
-    char pad_e[0x6];
+    char pad_e[0x2];
+    int field_10; // +0x10
     CReferenced* field_14; // +0x14
+    float field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
 };
 
 class CTaskComplexReactToGunAimedAt : public CTaskComplex { // vtable 0x8bc0c8
@@ -1682,7 +2012,10 @@ public:
     CTask* Clone(); // 0x6c6680
     ~CTaskComplexReactToGunAimedAt();
     int GetTaskType();
-    CReferenced* field_c; // +0xc
+    CTaskComplexReactToGunAimedAt(CReferenced* ped); // 0x6c60f0
+    CTask* CreateSubTask(int type, CPed* ped); // 0x6c6e10
+    CReferenced* field_c; // +0xc the ped aiming
+    CTimer field_10;      // +0x10
 };
 
 class CTaskComplexRoadRage : public CTaskComplex { // vtable 0x8b884c
@@ -1694,11 +2027,14 @@ public:
     CTask* Clone(); // 0x643780
     ~CTaskComplexRoadRage();
     int GetTaskType();
+    CTaskComplexRoadRage(CReferenced* target); // 0x642070
     CReferenced* field_c; // +0xc
 };
 
 class CTaskComplexScreamInCarThenLeave : public CTaskComplex { // vtable 0x8b98d8
 public:
+    CTaskComplexScreamInCarThenLeave(CReferenced* veh, int door); // 0x65fa40 (0x20)
+    CTask* CreateSubTask(int type, CPed* ped); // 0x666c50
     void* Vfunc10(void* p); // 0x669170
     void* Vfunc9(void* p); // 0x6690c0
     void* Vfunc8(void* p); // 0x669050
@@ -1707,6 +2043,8 @@ public:
     ~CTaskComplexScreamInCarThenLeave();
     int GetTaskType();
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 the door (CTaskComplexLeaveCar's)
+    CTimer field_14;      // +0x14
 };
 
 class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex { // vtable 0x8b8934
@@ -1716,11 +2054,14 @@ public:
     CTask* Clone(); // 0x643a90
     ~CTaskComplexSeekCoverUntilTargetDead();
     CTaskComplexSeekCoverUntilTargetDead(int);
+    CTaskComplexSeekCoverUntilTargetDead(CReferenced* target); // 0x642b90
+    CPed* Func_642c90(); // 0x642c90 a live member of the group (+0xc), the leader first
+    CPed* Func_642d20(CPed* ped); // 0x642d20 the nearest armed live member of the ped's group
     int GetTaskType();
     void* Vfunc8(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
+    int field_c; // +0xc the ped group (index), -1: a single target (+0x10)
+    int field_10; // +0x10 the target (CReferenced*)
+    int field_14; // +0x14 (CReferenced*)
 };
 
 class CTaskComplexSeekEntityAiming : public CTaskComplex { // vtable 0x8bbfd0
@@ -1730,8 +2071,11 @@ public:
     void* Vfunc8(void* p); // 0x6c45a0
     CTask* Clone(); // 0x6c4050
     ~CTaskComplexSeekEntityAiming();
+    CTaskComplexSeekEntityAiming(CReferenced* e, float r1, float r2); // 0x6c32b0
     int GetTaskType();
     CReferenced* field_c; // +0xc
+    float field_10; // +0x10
+    float field_14; // +0x14
 };
 
 class CTaskComplexSequence : public CTaskComplex { // vtable 0x8b9164
@@ -1758,7 +2102,22 @@ public:
 
 class CTaskComplexShuffleSeats : public CTaskComplex { // vtable 0x8b9a5c
 public:
+    CTaskComplexShuffleSeats(CReferenced* veh); // 0x660a30 (0x2c)
+    ~CTaskComplexShuffleSeats();                // 0x660aa0
+    CTask* Clone();                             // 0x661c10
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c);       // 0x660b20
+    void* Vfunc8(void* p);                      // 0x660d20
+    void* Vfunc9(void* p);                      // 0x667fc0
+    void* Vfunc10(void* p);                     // 0x660fc0
+    CTask* CreateSubTask(int type, CPed* ped);  // 0x660b50
+    void Func_661020(CPed* ped);                // 0x661020 the ped's door (+0x10) and a drive target to it (+0x24)
+    CReferenced* field_c;   // +0xc the vehicle
+    int field_10;           // +0x10 the ped's door
+    int field_14;           // +0x14 the door shuffled to
+    char pad_18[0xc];
+    class CDriveTarget* field_24; // +0x24 (0x676300; deleted by the dtor, DriveTarget.h)
+    bool field_28;          // +0x28 aborting
 };
 
 class CTaskComplexSignalAtPed : public CTaskComplex { // vtable 0x8babec
@@ -1844,6 +2203,8 @@ typedef char CTaskComplexStareAtPed_size_check[sizeof(CTaskComplexStareAtPed) ==
 
 class CTaskComplexStealCar : public CTaskComplex { // vtable 0x8b97e8
 public:
+    CTaskComplexStealCar(CReferenced* veh); // 0x65efe0 (0x20)
+    CTask* CreateSubTask(int type, CPed* ped); // 0x6650b0
     void* Vfunc10(void* p); // 0x668f60
     void* Vfunc9(void* p); // 0x668e40
     void* Vfunc8(void* p); // 0x668c90
@@ -1851,8 +2212,8 @@ public:
     ~CTaskComplexStealCar();
     int GetTaskType();
     CReferenced* field_c; // +0xc
-    char pad_10[0xc];
-    CReferenced* field_1c; // +0x1c
+    CTimer field_10;       // +0x10
+    CReferenced* field_1c; // +0x1c the driver being dragged out
 };
 
 class CTaskComplexStuckInAir : public CTaskComplex { // vtable 0x8bb878
@@ -1875,10 +2236,24 @@ public:
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
+    ~CTaskComplexSunbathe();                 // 0x654360 (deleting 0x65b150)
+    bool Func_6544a0();                      // 0x6544a0
+    void* Func_65b270(int type, void* ped);  // 0x65b270 the sub task of a type
     unsigned char field_c; // +0xc
-    char pad_d[0x27];
+    char field_d;  // +0xd sunbathing
+    char field_e;  // +0xe anim block A referenced
+    char field_f;  // +0xf anim block B referenced
+    char field_10; // +0x10
+    char pad_11[3];
+    CTimer field_14; // +0x14 the sunbathing time
+    int field_20;  // +0x20 anim variant (0..2)
+    class CAnimBlock* field_24; // +0x24
+    class CAnimBlock* field_28; // +0x28
+    int field_2c;  // +0x2c anim block A index
+    int field_30;  // +0x30 anim block B index
     int field_34; // +0x34
 };
+typedef char CTaskComplexSunbathe_size_check[sizeof(CTaskComplexSunbathe) == 0x38 ? 1 : -1];
 
 class CTaskComplexTrackEntity : public CTaskComplex { // vtable 0x8baaf4
 public:
@@ -1901,7 +2276,9 @@ public:
     CTask* Clone();
     void* Vfunc8(void*);
     void* Vfunc9(void*);
-    int field_c; // +0xc
+    float Func_67fd40(void* ped);                 // 0x67fd40 the heading to the accident's ped
+    CTask* CreateSubTask(int type, void* ped);    // 0x681220
+    int field_c; // +0xc the accident entry (CUnk_515960*)
 };
 
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
@@ -1994,12 +2371,18 @@ public:
 
 class CTaskComplexUseEffectRunning : public CTaskComplexUseEffect { // vtable 0x8b954c
 public:
+    CTaskComplexUseEffectRunning(char* fx, CEntity* e); // 0x658d80
+    ~CTaskComplexUseEffectRunning();                    // 0x658e10
     int GetTaskType();
+    CTask* Clone(); // 0x658e90
 };
 
 class CTaskComplexUseEffectSprinting : public CTaskComplexUseEffect { // vtable 0x8b957c
 public:
+    CTaskComplexUseEffectSprinting(char* fx, CEntity* e); // 0x658fc0
+    ~CTaskComplexUseEffectSprinting();                    // 0x659050
     int GetTaskType();
+    CTask* Clone(); // 0x6590d0
 };
 
 class CTaskComplexUseGoggles : public CTaskComplex { // vtable 0x8b944c
@@ -2016,8 +2399,24 @@ public:
 
 class CTaskComplexUseMobilePhone : public CTaskComplex { // vtable 0x8b93f0
 public:
+    CTaskComplexUseMobilePhone(int time) : field_c(time), field_10(0), field_14(0), field_18(0), field_19(0), field_1c(0), field_1d(0) {} // inlined in Clone (out of line: the raw ctor in unit_656b20.cpp)
     int GetTaskType();
+    CTask* Clone();                       // 0x6598d0
+    bool Vfunc6(void* ped, int b, void* ev); // 0x656df0
+    void* Vfunc8(void* ped);              // 0x656f00
+    void* Vfunc9(void* ped);              // 0x6570e0
+    void* Vfunc10(void* ped);             // 0x657220
+    int field_c;   // +0xc talk time (ms, < 0: until told)
+    int field_10;  // +0x10 start time
+    int field_14;  // +0x14 duration
+    char field_18; // +0x18 timer running
+    char field_19; // +0x19 restart the timer
+    char pad_1a[2];
+    char field_1c; // +0x1c interrupted
+    char field_1d; // +0x1d hung up
+    char pad_1e[2];
 };
+typedef char CTaskComplexUseMobilePhone_size_check[sizeof(CTaskComplexUseMobilePhone) == 0x20 ? 1 : -1];
 
 class CTaskComplexUsePairedAttractor : public CTaskComplex { // vtable 0x8b91c4
 public:
@@ -2028,12 +2427,15 @@ public:
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char field_14; // +0x14
+    void Func_65bc10(void* ped);              // 0x65bc10 looks for a partner at the effect's slots
+    void* Func_65be70(int type, void* ped);   // 0x65be70 the sub task of a type
+    void Func_655650();                       // 0x655650
+    int field_c; // +0xc the CPedAttractor
+    int field_10; // +0x10 the partner ped (referenced)
+    char field_14; // +0x14 we lead
     char pad_15[0x3];
-    int field_18; // +0x18
-    int field_1c; // +0x1c
+    int field_18; // +0x18 the slot record (9 ints: +0xc / +0x1c sequence ids, +0x20 done flag)
+    int field_1c; // +0x1c slot index (0..3)
     int field_20; // +0x20
 };
 
@@ -2058,15 +2460,28 @@ public:
     CTask* Clone(); // 0x659b30
     ~CTaskComplexUseScriptedBrain();
     int GetTaskType();
-    char pad_c[0xc];
+    CTaskComplexUseScriptedBrain(const char* name); // 0x657e10
+    char field_c;       // +0xc set when told to stop (event 0x20 with a 0xe9 task)
+    char field_d[11];   // +0xd the brain's name
     int field_18; // +0x18
 };
 
 class CTaskComplexUseSequence : public CTaskComplex { // vtable 0x8b94c4
 public:
+    CTaskComplexUseSequence(int seq); // 0x657940 (inlined in Clone 0x6599f0)
+    ~CTaskComplexUseSequence();       // 0x65ca60
     int GetTaskType();
     void* Vfunc10(void* p);
+    CTask* Clone();                          // 0x6599f0
+    bool Vfunc6(void* ped, int b, void* ev); // 0x65cad0
+    void* Vfunc8(void* ped);                 // 0x657990
+    void* Vfunc9(void* ped);                 // 0x6579d0
+    int field_c;  // +0xc the sequence (index into 0xca5108), -1: none
+    int field_10; // +0x10 progress
+    int field_14; // +0x14 progress handed to a nested use-sequence task, -1: none
+    int field_18; // +0x18
 };
+typedef char CTaskComplexUseSequence_size_check[sizeof(CTaskComplexUseSequence) == 0x1c ? 1 : -1];
 
 class CTaskComplexUseSwatRope : public CTaskComplex { // vtable 0x8ba6c4
 public:
@@ -2075,14 +2490,18 @@ public:
     void* Vfunc8(void* p); // 0x681a20
     bool Vfunc6(void* a, int b, void* c); // 0x6807a0
     CTask* Clone(); // 0x680f50
-    ~CTaskComplexUseSwatRope() {}
+    ~CTaskComplexUseSwatRope(); // 0x680740
     CTaskComplexUseSwatRope(int);
+    CTaskComplexUseSwatRope(int a0, CReferenced* heli); // 0x6806d0
     int GetTaskType();
+    CTask* CreateSubTask(int type, void* ped); // 0x680890
+    virtual bool Vfunc11(void* ped); // 0x6806b0 (false)
+    virtual bool Vfunc12(void* ped); // 0x6806c0 (false)
     int field_c; // +0xc
     float field_10; // +0x10
-    unsigned char field_14; // +0x14
+    unsigned char field_14; // +0x14 bit 0: field_18 is referenced
     char pad_15[0x3];
-    int field_18; // +0x18
+    CReferenced* field_18; // +0x18
 };
 
 class CTaskComplexUseWaterCannon : public CTaskComplex { // vtable 0x8ba6fc
@@ -2094,7 +2513,8 @@ public:
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
-    int field_c; // +0xc
+    bool Func_680ab0(void* ped); // 0x680ab0
+    int field_c; // +0xc the fire (CUnk_549a70*)
 };
 
 class CTaskComplexWaitAtAttractor : public CTaskComplex { // vtable 0x8b904c
@@ -2118,9 +2538,12 @@ public:
     ~CTaskComplexWaitForBackup();
     int GetTaskType();
     void* Vfunc10(void* p);
-    char pad_c[0x4];
+    CTaskComplexWaitForBackup(CReferenced* a, CReferenced* b, float r); // 0x6c61c0
+    CTask* CreateSubTask(int type, CPed* ped); // 0x6c62d0
+    float field_c; // +0xc radius
     CReferenced* field_10; // +0x10
-    CReferenced* field_14; // +0x14
+    CReferenced* field_14; // +0x14 the backup ped
+    CTimer field_18;       // +0x18
 };
 
 class CTaskComplexWaitForBus : public CTaskComplex { // vtable 0x8b90dc
@@ -2313,6 +2736,19 @@ public:
     unsigned char field_10; // +0x10
     char pad_11[0x16];
     char field_27; // +0x27
+};
+
+class CTaskComplexWanderMedic : public CTaskComplexWander { // vtable 0x8ba59c
+public:
+    CTaskComplexWanderMedic(int a0, unsigned char a1, unsigned char a2) : CTaskComplexWander(a0, a1, a2, 0.5f) {} // 0x67f9a0 (out-of-line copy)
+    ~CTaskComplexWanderMedic() {} // ??_G 0x67fa70
+    CTask* Clone();          // 0x67f9e0
+    int Vfunc11();           // 0x67fa50
+    void Vfunc12(void* ped); // 0x67fa60
+    int field_c;            // +0xc (CTaskComplexWander's, from the ctor)
+    unsigned char field_10; // +0x10
+    char pad_11[0x13];
+    unsigned char field_24; // +0x24 bit 0
 };
 
 class CTaskComplexWanderGang : public CTaskComplexWander { // vtable 0x8bb2bc

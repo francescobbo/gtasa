@@ -13,13 +13,17 @@ public:
     int Func_4ff700(); // 0x4ff700  (from unit_4f321f.cpp)
     bool Func_4ff7b0(); // 0x4ff7b0  (from unit_4f321f.cpp)
     void Func_4ff7c0(int t); // 0x4ff7c0  (from unit_4f321f.cpp)
+    void StopScan_4ff6c0();  // 0x4ff6c0 kills the scan thread, deletes both files
 
     unsigned char  field_0;          // +0x0
     unsigned char  field_1;          // +0x1
     unsigned char  field_2;          // +0x2
     unsigned char  m_bWMAAvailable;  // +0x3 CAEWMADecoder library loaded (0x512720)
     unsigned char  m_bQTAvailable;   // +0x4 QuickTime started (0x4f2fb0)
-    char           pad_5[0xf];
+    char           pad_5[0x3];
+    unsigned long  m_scanThreadId;   // +0x8 (0x500470 CreateThread)
+    void*          m_hScanThread;    // +0xc
+    int            m_scanState;      // +0x10 0 idle, 1 scanning, 2 done, 3 failed (0x5002f0)
     void*          m_pTracks;        // +0x14 sa-utrax.dat, 12-byte entries
     unsigned char  field_18;         // +0x18 = user tracks loaded
     unsigned char  field_19;         // +0x19 = user tracks loaded

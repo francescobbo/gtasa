@@ -21,6 +21,7 @@ extern int g_c0fd74; // 0xc0fd74
 #include "Object.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "Camera.h"
 #include "events/EventClasses.h"
 extern CSurfaceInfos gSurfaceInfos_5f7c; // 0xc0c750
 #include "PedIntelligence.h"
@@ -45,6 +46,7 @@ struct CEventDamageRaw_5fe { // a CEventDamage built on the stack (0xc0 bytes; d
     void Ctor(CEntity* src, int timeMs, int weapon, int piece, char dir, bool a, bool b); // 0x4b5070
     bool AffectsPed(CPed* p);                                                              // 0x4bb140
     void Dtor();                                                                           // 0x4b5190
+    ~CEventDamageRaw_5fe() { Dtor(); }
     char d[0xc0];
 };
 struct CDamageCalcRaw_5fe { // the damage response calculator (0x14); its dtor 0x4b4c20 is empty
@@ -275,7 +277,6 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 calc.Func_4bdb30(this, ev.d + 0x38, true);
                 ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             }
-            ev.Dtor();
         } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && *(CPhysical**)&field_58c != e) {
             // falling onto an entity (fall anim 0x78 playing): a damage event of 15
             CEventDamageRaw_5fe ev;
@@ -286,7 +287,6 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 calc.Func_4bdb30(this, ev.d + 0x38, true);
                 ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             }
-            ev.Dtor();
         }
         field_46c |= 1;
         m_moveSpeed[2] = 0.0f;
@@ -408,18 +408,24 @@ void  RpClumpDestroy(void* c);                         // 0x77eb00
 // 0x5ff6a0
 void CPed::RemoveWeaponModel(int model) {
     if (m_pedType == 0 || m_pedType == 1) {
-        char slot = m_currentWeaponSlot;
-        if (m_weapons[slot].field_18) {
-            gFxManager_5ff.DestroyFxSystem((CFxSystem *)((void*)m_weapons[slot].field_18));
-            m_weapons[slot].field_18 = 0;
+        CWeapon* w = &m_weapons[m_currentWeaponSlot];
+        if (w->field_18) {
+            gFxManager_5ff.DestroyFxSystem((CFxSystem *)((void*)w->field_18));
+            w->field_18 = 0;
         }
     }
     if (field_4f4[0]) {
-        if (model != -1 && GetAtomicHierarchyId((void*)field_4f4[0]) != gModelInfos_b12818_5ff[model])
-            goto done;
+        if (model != -1) {
+            void* want = gModelInfos_b12818_5ff[model];
+            if (GetAtomicHierarchyId((void*)field_4f4[0]) != want)
+                goto done;
+        }
         ((CModelInfoRefs*)GetAtomicHierarchyId((void*)field_4f4[0]))->RemoveRef();
         void* a = GetFirstAtomic((void*)field_4f4[0]);
-        if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)))
+        bool skinned = false;
+        if (a)
+            skinned = RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0;
+        if (skinned)
             RpClumpForAllAtomics_77e360((void*)field_4f4[0], AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy((void*)field_4f4[0]);
         field_4f4[0] = 0;
@@ -467,19 +473,22 @@ void CPed::Func_5ff800() {
 
 // 0x5ff890
 unsigned char CPed::GetWeaponSkill(int type) {
-    if ((unsigned)(type - 0x16) > 10)
-        return 1;
-    if (m_pedType != 0 && m_pedType != 1) {
-        if (type == 0x16 && m_pedType == 6)
-            return 3;
-        return field_72c;
+    if ((unsigned)(type - 0x16) <= 10) {
+        if (m_pedType != 0 && m_pedType != 1) {
+            if (type == 0x16 && m_pedType == 6)
+                return 3;
+            return field_72c;
+        }
+        int stat = Func_777250_5ff(type);
+        int w = *(int*)((char*)GetWeaponInfo_7771e0(type, 2) + 0x34);
+        if (GetStatValue((unsigned short)stat) >= w)
+            return 2;
+        w = *(int*)((char*)GetWeaponInfo_7771e0(type, 1) + 0x34);
+        if (GetStatValue((unsigned short)stat) >= w)
+            return 1;
+        return 0;
     }
-    int stat = Func_777250_5ff(type);
-    if ((float)*(int*)((char*)GetWeaponInfo_7771e0(type, 2) + 0x34) <= GetStatValue((unsigned short)stat))
-        return 2;
-    if ((float)*(int*)((char*)GetWeaponInfo_7771e0(type, 1) + 0x34) <= GetStatValue((unsigned short)stat))
-        return 1;
-    return 0;
+    return 1;
 }
 
 // 0x5ff940
@@ -511,57 +520,70 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
         *p19 = 1;
         if ((field_470 & 0x10) && !(field_470 & 0x80000000))
             goto tail;
-    } else {
-        if (*(char**)(self + 0xfc) == e || *(char**)(e + 0xfc) == self) {
-            *pD = 1;
-            goto tail;
-        }
-        if (*(int*)(self + 0xfc) && *(int*)(e + 0xfc)) {
-            *pD = 1;
-            goto tail;
-        }
-        unsigned f40 = *(unsigned*)(e + 0x40);
-        if (!(f40 & 0x20)) {
-            if (!(f40 & 0xc0)) {
-                if (t == 4) {
-                    char* em = *(char**)(e + 0x14);
-                    if (!(*(unsigned*)(e + 0x140) & 0x100) || 0.66f <= *(float*)(em + 0x28)) {
-                        if (*(short*)(e + 0x22) != 0x156 || m_matrix->pos.z <= *(float*)(em + 0x38)) {
-                            if ((*(float*)(*(char**)(e + 0x160) + 0x14) <= 0.0f && !(f40 & 4))
-                                || 0.001f <= fabsf(*(float*)(e + 0x44)) || 0.001f <= fabsf(*(float*)(e + 0x48))
-                                || 0.001f <= fabsf(*(float*)(e + 0x4c))) {
-                                if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
-                                    *p2a = 1;
-                            } else
-                                *p2a = 1;
-                            goto tail;
-                        }
-                        *p19 = 1;
-                    } else
-                        *p19 = 1;
-                } else {
-                    short mi = *(short*)(e + 0x22);
-                    if (mi != 0x1b9 && mi != 0x234 && mi != 0x252) {
-                        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
-                            *p2a = 1;
-                        goto tail;
-                    }
-                    *p19 = 1;
-                }
-            } else if (!quiet) {
-                if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
-                    *pE = 1;
-            } else
-                *p19 = 1;
-        } else if (!(f40 & 4) && !(f40 & 0x40000000)) {
-            if (!quiet) {
-                if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
-                    *pE = 1;
-            } else
-                *pD = 1;
-        } else
-            *p2a = 1;
+        goto orf;
     }
+    if (*(char**)(self + 0xfc) == e || *(char**)(e + 0xfc) == self) {
+        *pD = 1;
+        goto tail;
+    }
+    if (*(int*)(self + 0xfc) && *(int*)(e + 0xfc)) {
+        *pD = 1;
+        goto tail;
+    }
+    unsigned f40 = *(unsigned*)(e + 0x40);
+    if (f40 & 0x20) {
+        if ((f40 & 4) || (f40 & 0x40000000)) {
+            *p2a = 1;
+            goto orf;
+        }
+        if (quiet) {
+            *pD = 1;
+            goto orf;
+        }
+        if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+            *pE = 1;
+        goto orf;
+    }
+    if (f40 & 0xc0) {
+        if (quiet) {
+            *p19 = 1;
+            goto orf;
+        }
+        if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+            *pE = 1;
+        goto orf;
+    }
+    if (t == 4) {
+        char* em = *(char**)(e + 0x14);
+        if ((*(unsigned*)(e + 0x140) & 0x100) && !(*(float*)(em + 0x28) >= 0.66f)) {
+            *p19 = 1;
+            goto orf;
+        }
+        if (*(short*)(e + 0x22) == 0x156 && m_matrix->pos.z > *(float*)(em + 0x38)) {
+            *p19 = 1;
+            goto orf;
+        }
+        if (*(float*)(*(char**)(e + 0x160) + 0x14) > 0.0f || (f40 & 4)) {
+            if (!(0.001f <= fabsf(*(float*)(e + 0x44)) || 0.001f <= fabsf(*(float*)(e + 0x48))
+                  || 0.001f <= fabsf(*(float*)(e + 0x4c)))) {
+                *p2a = 1;
+                goto tail;
+            }
+        }
+        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+            *p2a = 1;
+        goto tail;
+    } else {
+        short mi = *(short*)(e + 0x22);
+        if (mi == 0x1b9 || mi == 0x234 || mi == 0x252) {
+            *p19 = 1;
+            goto orf;
+        }
+        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+            *p2a = 1;
+        goto tail;
+    }
+orf:
     m_physicalFlags |= 0x1000;
 tail:
     if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntel*)m_intelligence)->Func_61d520())
@@ -573,29 +595,28 @@ void WorldAdd_5ff(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
 // +0x46c bit 0 and the +0xdc reference cleared, back in the world, move and turn speeds zeroed
 // 0x5fff30
-void CPed::Teleport(int a0, int a1, int a2, int) {
+void CPed::Teleport(float a0, float a1, float a2, char) {
     int type = *(int*)((char*)this + 0x598);
     if (type == 0 || type == 1 || ((CTaskMgr*)((char*)m_intelligence + 4))->FindTaskByType(0x2c0))
         ((CUnk_61bb76*)m_intelligence)->Func_61da30(true);
     WorldRemove_5ff(this);
-    float x = *(float*)&a0, y = *(float*)&a1, z = *(float*)&a2;
+    float y = a1, z = a2;
     if (m_matrix) {
-        m_matrix->pos.x = x;
+        m_matrix->pos.x = a0;
         m_matrix->pos.y = y;
         m_matrix->pos.z = z;
     } else {
-        m_placement.x = x;
+        m_placement.x = a0;
         m_placement.y = y;
         m_placement.z = z;
     }
-    field_46c &= ~1u;
     CEntity** ref = (CEntity**)&m_collisionEntity;
+    field_46c &= ~1u;
     if (*ref)
         (*ref)->CleanUpOldReference((void **)(ref));
     *ref = 0;
     WorldAdd_5ff(this);
-    m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
-    m_turnSpeed[0] = m_turnSpeed[1] = m_turnSpeed[2] = 0.0f;
+    m_turnSpeed[2] = m_turnSpeed[1] = m_turnSpeed[0] = m_moveSpeed[2] = m_moveSpeed[1] = m_moveSpeed[0] = 0.0f;
 }
 
 // number of physics sub-steps for this frame (from the distance moved)
@@ -603,11 +624,10 @@ void CPed::Teleport(int a0, int a1, int a2, int) {
 unsigned char CPed::GetCollisionSubSteps(int, int) {
     if (m_attachedTo)
         return 1;
-    float ts = gTimeStep;
     CVector* v = (CVector*)m_moveSpeed;
     if (!m_playerData) {
         float m2 = v->x * v->x + v->y * v->y + v->z * v->z;
-        if (m2 * ts * ts < 0.09f)
+        if (m2 * gTimeStep * gTimeStep < 0.09)
             return 1;
     }
     float d = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
@@ -632,29 +652,65 @@ unsigned char CPed::GetCollisionSubSteps(int, int) {
     return n;
 }
 
-// the ped pool's next free slot after the last one (wrapping once), marked used with a new generation
-// 0x600870
-char* CPed::Func_600870() {
-    char** objects = (char**)this;
-    unsigned char* flags = *(unsigned char**)((char*)this + 4);
-    int size = *(int*)((char*)this + 8);
-    int& first = *(int*)((char*)this + 0xc);
-    bool wrapped = false;
-    do {
-        if (++first == size) {
-            first = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
+float GetAngleBetweenPoints_5ffde0(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle_5ffde0(float a); // 0x54ca40
+extern double g_8a1fa8; // 0x8a1fa8
+extern double g_8a1fb0; // 0x8a1fb0
+extern double g_8a1e28; // 0x8a1e28
+extern double g_8a1f28; // 0x8a1f28
+
+// 0x5ffde0
+bool CPed::Func_5ffde0() {
+    if (field_738) {
+        CEntity* target = (CEntity*)field_738;
+        CVector* selfPos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        CVector* targetPos = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+        field_73c = GetAngleBetweenPoints_5ffde0(targetPos->x, targetPos->y, selfPos->x, selfPos->y);
+    }
+    float targetAngle = LimitAngle_5ffde0(field_73c);
+    float curHeading = field_558;
+    if (targetAngle <= curHeading + (float)g_8a1fa8) {
+        if (targetAngle < curHeading - (float)g_8a1fa8) {
+            targetAngle += (float)g_8a1fb0;
         }
-    } while (!(flags[first] & 0x80));
-    flags[first] &= 0x7f;
-    flags[first] = (flags[first] & 0x80) | ((flags[first] + 1) & 0x7f);
-    return *objects + first * 0x7c4;
+    } else {
+        targetAngle -= (float)g_8a1fb0;
+    }
+    float diff = curHeading - targetAngle;
+    field_55c = targetAngle;
+    float absDiff = diff < 0.0f ? -diff : diff;
+    float eps = (float)g_8a1e28;
+    bool reached = (absDiff <= eps);
+    if (!reached) {
+        curHeading -= diff / (float)g_8a1f28;
+    }
+    field_558 = curHeading;
+    field_73c = targetAngle;
+    return reached;
 }
+
+char* FindPlayerPed_600030(int player); // 0x560ee0
+
+// 0x600030
+bool CPed::Func_600030() {
+    char** pool = (char**)g_c018a8;
+    int idx = (int)((char*)this - pool[0]) / 0x7c4;
+    int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
+    bool ok = (unsigned)(handle >> 8) <= 0x8b;
+    if (ok && (*(int*)((char*)this + 0xb0) != 0 || (char*)this == FindPlayerPed_600030(-1)))
+        return true;
+    return false;
+}
+
+// the ped pool's next free slot after the last one (wrapping once), marked used with a new generation
+// 0x600870 target: ?New@?$ObjectPool@VCPed@@@@QAEPAVCPed@@XZ
+template CPed* ObjectPool<CPed>::New();
 
 // 0x6008d0 target: ?Delete@?$ObjectPool@VCPed@@@@QAEXPAVCPed@@@Z
 template void ObjectPool<CPed>::Delete(CPed*);
+
+// 0x600900 target: ?IsValidPointer@?$ObjectPool@VCPed@@@@QAE_NPAVCPed@@@Z
+template bool ObjectPool<CPed>::IsValidPointer(CPed*);
 
 struct CLinkNode_6009 {
     CPed* data;
@@ -682,15 +738,17 @@ void Func_600940(CPed* ped) {
 }
 
 // 0x600990
-char* PedPoolNew() { return g_c018a8->Func_600870(); }
+char* PedPoolNew() { return (char*)((ObjectPool<CPed>*)g_c018a8)->New(); }
+
+// 0x6009a0 target: ??2CPed@@SAPAXIH@Z
+void* CPed::operator new(unsigned size, int handle) {
+    (void)size;
+    return ((ObjectPool<CPed>*)g_c018a8)->NewAt(handle);
+}
 
 // 0x600a00 target: ??3CPed@@SAXPAX@Z
 void CPed::operator delete(void* p) {
-    char** pool = (char**)g_c018a8;
-    int i = (int)((char*)p - pool[0]) / 0x7c4;
-    pool[1][i] |= 0x80;
-    if (i < ((int*)pool)[3])
-        ((int*)pool)[3] = i;
+    ((ObjectPool<CPed>*)g_c018a8)->Delete((CPed*)p);
 }
 
 // 0x600a40
@@ -702,9 +760,8 @@ void PedPoolDelete_600a40(CPed* ped) {
 // 0x600a80
 void CPed::SetCharCreatedBy(char by) {
     m_createdBy = by;
-    int type = m_pedType;
     int dm;
-    if (type == 0 || type == 1)
+    if (m_pedType == 0 || m_pedType == 1)
         dm = -2;
     else if (by == 2)
         dm = -1;
@@ -715,9 +772,9 @@ void CPed::SetCharCreatedBy(char by) {
     if (m_createdBy == 2) {
         ((CPedIntel*)m_intelligence)->SetSeeingRange(30.0f);
         ((CPedIntel*)m_intelligence)->SetHearingRange(30.0f);
-        if (type != 0 && type != 1) {
+        if (m_pedType != 0 && m_pedType != 1) {
             char* in = (char*)m_intelligence;
-            *(int*)(in + 200) = 0;
+            *(float*)(in + 200) = 0.0f;
             *(int*)(in + 0xc4) = 0;
         }
     }
@@ -865,7 +922,8 @@ char* Func_7f9920_602(void* h);                            // 0x7f9920 bone matr
 extern char gBoneOffsets_9441e0[];               // 0x9441e0 (CVector per bone id, used before the skin is updated)
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
-CVector* CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
+void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
+    CVector* src;
     if (update) {
         if (!(field_474 & 0x400)) {
             UpdateRpHAnim();
@@ -873,22 +931,30 @@ CVector* CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
         }
     } else if (!(field_474 & 0x400)) {
         CVector t;
-        *out = *Func_5b3320(&t, m_matrix, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
-        return out;
+        src = Func_5b3320(&t, m_matrix, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
+        goto copy;
     }
-    void* h = Func_761890_602(m_rwObject);
-    if (!h) {
-        *out = m_matrix ? m_matrix->pos : *(CVector*)&m_placement;
-        return out;
+    {
+        void* h = Func_761890_602(m_rwObject);
+        if (!h) {
+            src = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            goto copy;
+        }
+        int idx = Func_7f99a0_602(h, bone);
+        char* mats = Func_7f9920_602(h);
+        *out = *(CVector*)(mats + idx * 0x40 + 0x30);
+        return;
     }
-    int idx = Func_7f99a0_602(h, bone);
-    char* mats = Func_7f9920_602(h);
-    *out = *(CVector*)(mats + idx * 0x40 + 0x30);
-    return out;
+copy:
+    *out = *src;
 }
 
 void WorldAdd_6005(CEntity* e);                         // 0x57c410
-struct CTaskHold_6005 { CTaskHold_6005* Ctor(CEntity* e, CVector* off, int bone, int flags, int anim, int group, int b); }; // 0x6bf5a0
+struct CTaskHold_6005 {
+    char raw_0x3c[0x3c]; // size 0x3c: the new-expression asks CTask's operator new (0x639c00) for it
+    static void* operator new(unsigned int size); // 0x639c00
+    CTaskHold_6005(CEntity* e, CVector* off, int bone, int flags, int anim, int group, int b); // 0x6bf5a0
+};
 void* TaskNew(unsigned int size);                  // 0x639c00
 // a new object of model at the ped, added to the world and held (task 0x133 secondary slot 4); 0 when
 // the ped already holds one (unless replace)
@@ -905,18 +971,19 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
         return 0;
     CObject* o = new CObject(model, false);
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-    CVector pos = *p;
-    if (o->m_matrix)
-        o->m_matrix->pos = pos;
-    else {
-        o->m_placement.x = pos.x;
-        o->m_placement.y = pos.y;
-        o->m_placement.z = pos.z;
+    float px = p->x, py = p->y, pz = p->z;
+    if (o->m_matrix) {
+        o->m_matrix->pos.x = px;
+        o->m_matrix->pos.y = py;
+        o->m_matrix->pos.z = pz;
+    } else {
+        o->m_placement.x = px;
+        o->m_placement.y = py;
+        o->m_placement.z = pz;
     }
     WorldAdd_6005(o);
     CVector off = {0.0f, 0.0f, 0.0f};
-    void* t = TaskNew(0x3c);
-    t = t ? ((CTaskHold_6005*)t)->Ctor(o, &off, 6, 0x10, 0xbf, 0, 1) : 0;
+    CTaskHold_6005* t = new CTaskHold_6005(o, &off, 6, 0x10, 0xbf, 0, 1);
     ((CTaskMgr*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask *)(t), 4);
     return o;
 }
@@ -968,9 +1035,9 @@ void CPed::SetModelIndex(int id) {
     ((CIntel*)m_intelligence)->Func_61ce70(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
-        shock = (short)(rand() % 50 + 20);
+        shock = rand() % 50 + 20;
     else
-        shock = (short)(rand() % 25);
+        shock = rand() % 25;
     field_756 = shock;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     if ((int)(r * 100.0) < 3)
@@ -1004,8 +1071,7 @@ void CPed::Vfunc23() {
     if (field_538 == ms) {
         if (ms < 4)
             return;
-        float f = *(float*)(self + 0x518);
-        if (!(0.01f < f) && -0.01f <= f)
+        if (!(*(float*)(self + 0x518) > 0.01f) && !(*(float*)(self + 0x518) < -0.01f))
             return;
         int id = 0;
         if (ms == 6)
@@ -1013,7 +1079,7 @@ void CPed::Vfunc23() {
         else if (ms == 7)
             id = 2;
         char* a = (char*)GetAnimAssoc_600(m_rwObject, id);
-        if (a && !(field_478 & 0x10000))
+        if (a && !(*((unsigned char*)&field_478 + 2) & 1)) // byte 0x47a bit 0
             SetMoveAnimSpeed(a);
         return;
     }
@@ -1041,7 +1107,10 @@ void CPed::Vfunc23() {
     case 3: a = BlendAnimation(m_rwObject, 0, 0x8a, 16.0f); break;
     case 4: a = BlendAnimation(m_rwObject, group, 0, 1.0f); break;
     case 6:
-        a = BlendAnimation(m_rwObject, group, 1, m_pedState == 9 ? 3.0f : 1.0f);
+        if (m_pedState == 9)
+            a = BlendAnimation(m_rwObject, group, 1, 3.0f);
+        else
+            a = BlendAnimation(m_rwObject, group, 1, 1.0f);
         break;
     case 7:
         CPed* leader;
@@ -1055,7 +1124,7 @@ void CPed::Vfunc23() {
     default:
         return;
     }
-    if (a && !(field_478 & 0x10000))
+    if (a && !(*((unsigned char*)&field_478 + 2) & 1)) // byte 0x47a bit 0
         SetMoveAnimSpeed((char*)a);
 }
 
@@ -1086,13 +1155,13 @@ void CPed::UpdateHeadingAndLean() {
     float* n = (float*)(self + 0x578);
     if (!(field_46c & 0x600) && m_pedState != 0x36 && m_pedState != 0x37 && m_pedState != 0x3f) {
         float want = field_55c;
-        float rate = (float)(field_560 * 3.1415927410125732 / 180.0) * gTimeStep;
+        float rate = field_560 * 3.1415927410125732 / 180.0 * gTimeStep;
         field_558 = LimitAngle(field_558);
         float w = LimitAngle(want);
         if (w > field_558 + 3.1415927410125732)
-            w = (float)(w - 6.2831854820251465);
+            w = w - 6.2831854820251465;
         else if (w < field_558 - 3.1415927410125732)
-            w = (float)(w + 6.2831854820251465);
+            w = w + 6.2831854820251465;
         float d = w - field_558;
         bool player = m_pedType == 0 || m_pedType == 1;
         if (player)
@@ -1226,7 +1295,7 @@ static void Func_5ff2b0(CPed* p, CVector* foot, int count) {
         return;
     CFxPrtMult_5ff mult;
     mult.Init(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-    for (; count > 0; count--) {
+    if (count > 0) do {
         CVector pos = *foot;
         pos.x = Jitter_5ff(0.2, 0.1) + pos.x;
         pos.y = Jitter_5ff(0.2, 0.1) + pos.y;
@@ -1235,7 +1304,7 @@ static void Func_5ff2b0(CPed* p, CVector* foot, int count) {
         CVector up = {(float)(m->up.x * 1.5), (float)(m->up.y * 1.5), (float)(m->up.z * 1.5)};
         gFxSys_b12610->AddParticle(&pos, &still, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
         gFxSys_b12610->AddParticle(&pos, &up, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
-    }
+    } while (--count != 0);
 }
 
 // count surface particles (when the ground surface wants them) at the foot, drifting +-0.15 in x/y
@@ -1280,7 +1349,10 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     if (!(field_474 & 0x400) || (m_flags & 0x800000))
         return;
     CVector pos;
-    GetBonePosition_600510(&pos, foot ? 0x2b : 0x35, false);
+    if (foot)
+        GetBonePosition_600510(&pos, 0x2b, false);
+    else
+        GetBonePosition_600510(&pos, 0x35, false);
     CMatrix* m = m_matrix;
     CVector up = m->up, right = m->right;
     pos.z = (float)(pos.z - 0.1);
@@ -1362,10 +1434,10 @@ void CPed::ProcessFootsteps() {
     char* self = (char*)this;
     CPedAudio* au = (CPedAudio*)&m_audio;
     char* a = (char*)GetAnimHierarchy(m_rwObject);
-    float sumOther = 0.0f, sumWalk = 0.0f;
+    float sumWalk = 0.0f, sumOther = 0.0f;
     char* walk = 0;
     char idleId = 0;
-    short id0 = *(short*)(a + 0x2c);
+    int id0 = *(short*)(a + 0x2c);
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
     bool fat = m_pedStats == gPedStats_c98f84_601 + 0x820;
@@ -1655,9 +1727,12 @@ void CPed::SelectWeaponForVehicle(int a0) {
                 goto give;
             }
         }
-        if (a0 == 1 && ((m_weapons[3].type == 0x1a && m_weapons[3].total > 0) ||
-                        (m_weapons[2].type == 0x16 && m_weapons[2].total > 0))) {
+        if (a0 == 1 && m_weapons[3].type == 0x1a && m_weapons[3].total > 0) {
             slot = 2; // sic: also for the slot 3 weapon
+            goto give;
+        }
+        if (a0 == 1 && m_weapons[2].type == 0x16 && m_weapons[2].total > 0) {
+            slot = 2;
             goto give;
         }
     }
@@ -1675,12 +1750,16 @@ void CPed::RestoreSavedWeapon() {
     CPed* ped = (CPed*)this;
     if (ped->m_playerData)
         *(unsigned*)(ped->m_playerData + 0x34) &= ~0x800u;
-    if ((ped->m_pedType == 0 || ped->m_pedType == 1) && ped->field_70c != 0x37) {
-        ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(ped->field_70c, 1)->slot);
-        ped->field_70c = 0x37;
-        return;
+    if (ped->m_pedType == 0 || ped->m_pedType == 1) {
+        int saved = ped->field_70c;
+        if (saved != 0x37) {
+            ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(saved, 1)->slot);
+            ped->field_70c = 0x37;
+            return;
+        }
     }
-    ped->AddWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
+    int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
+    ped->AddWeaponModel(GetWeaponInfo_7771e0(type, 1)->model);
 }
 
 // 0x602910
@@ -2061,9 +2140,12 @@ void CPed::Render() {
         if (vt != 9 && *(int*)(veh + 0x594) != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
             CVector* cam = gCamera_603.m_matrix ? &gCamera_603.m_matrix->pos : (CVector*)&gCamera_603.m_placement;
-            float dx = cam->x - me->x, dy = cam->y - me->y, dz = cam->z - me->z;
-            float d2 = dx * dx + dy * dy + dz * dz;
-            float lod = (float)(g_bfc538 * (vt == 5 ? 40.0 : 25.0));
+            CVector d;
+            d.x = cam->x - me->x;
+            d.y = cam->y - me->y;
+            d.z = cam->z - me->z;
+            float d2 = d.MagnitudeSqr();
+            double lod = g_bfc538 * (vt == 5 ? 40.0 : 25.0);
             if (d2 > lod * lod)
                 return;
         }
@@ -2174,9 +2256,8 @@ void CPed::MarkForRemoval() {
             (*(CEntity**)(veh + 0x460))->CleanUpOldReference((void**)(veh + 0x460));
         *(int*)((char*)field_58c + 0x460) = 0;
         if (m_pedType == 0 || m_pedType == 1) {
-            char* v = (char*)field_58c;
-            if ((v[0x36] & 0xf8) != 0x28)
-                v[0x36] = v[0x36] & 7 | 0x20;
+            if ((((unsigned char*)field_58c)[0x36] & 0xf8) != 0x28)
+                ((char*)field_58c)[0x36] = ((char*)field_58c)[0x36] & 7 | 0x20;
         }
     } else
         ((CVehicle*)veh)->RemovePassenger((char *)(this));
@@ -2200,29 +2281,101 @@ void CPed::MarkForRemoval() {
 }
 
 struct CTaskCtorA_604 {
-    void Construct();                               // 0x6beee0
+    static void* operator new(unsigned size);       // 0x639c00 (CTask::operator new)
+    CTaskCtorA_604();                               // 0x6beee0
+    char pad[0x20];
 };
 struct CTaskCtorB_604 {
-    void Construct(int a, int b, int c, float d);   // 0x651550
+    static void* operator new(unsigned size);       // 0x639c00 (CTask::operator new)
+    CTaskCtorB_604(int a, int b, int c, float d);   // 0x651550
+    char pad[0x20];
 };
 struct CEventAcqPed_604 {
-    void Construct(void* ped);                      // 0x4b7090 (CEventAcquaintancePed ctor)
-    void Destruct();                                // 0x4b7100
+    CEventAcqPed_604(void* ped);                    // 0x4b7090 (CEventAcquaintancePed ctor)
+    ~CEventAcqPed_604();                            // 0x4b7100
     char b[0x18];
 };
 extern void* gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194: CEventAcquaintancePedHate
+// the derived ctor / dtor, inline in the original: vtable (and the 1000 at +0xe) around the base's
+struct CEventAcqPedHate_604 : CEventAcqPed_604 {
+    CEventAcqPedHate_604(void* ped) : CEventAcqPed_604(ped) {
+        *(void***)b = gVtbl_CEventAcquaintancePedHate;
+        *(short*)(b + 0xe) = 1000;
+    }
+    ~CEventAcqPedHate_604() { *(void***)b = gVtbl_CEventAcquaintancePedHate; }
+};
 extern char gPedHatePlayer;       // 0x9e0c67
-char* IntelPoolNew();                // 0x623a90 (CPedIntelligence::operator new)
+char* IntelPoolNew(unsigned size);   // 0x623a90 (CPedIntelligence::operator new)
 void* GetPedDecisionMaker(int type); // 0x625370
 void  PedStatsInit_604(void* ped, int a); // 0x62ef40
 int   GetPedTypeBit(int type);        // 0x6251d0
 char* FindPlayerPed_604(int player);      // 0x560ee0
 struct CIntelCtor_604 {
-    void Construct(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
+    static void* operator new(unsigned size);       // 0x623a90 (CPedIntelligence::operator new)
+    CIntelCtor_604(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
+    char pad[0x294];
 };
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
 // (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
+extern CCamera gTheCamera_6040f0; // 0xbfc448
+
+// 0x6040f0
+CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon) {
+    if (!entity)
+        return 0;
+    if (field_46c & 0x100)
+        return 0;
+    m_attachedTo = (int)entity;
+    entity->RegisterReference((void**)&m_attachedTo);
+    m_attachHeadingRange = angle;
+    m_attachOffset = offset;
+    m_attachType = (short)heading;
+    int pedType = m_pedType;
+    if (pedType == 0 || pedType == 1) {
+        m_flags &= ~1u;
+    } else if ((entity->m_typeStatus & 7) == 2) {
+        *(CEntity**)((char*)this + 0x128) = entity;
+    }
+    if (field_70c == 0x37) {
+        CWeapon* cur = &m_weapons[(int)m_currentWeaponSlot];
+        field_70c = cur->type;
+        field_784 = cur->total;
+    }
+    if (pedType != 0 && pedType != 1) {
+        GiveWeapon(weapon, 30000, 1);
+        CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
+        SetCurrentWeaponSlot(info->slot);
+        PositionOnAttachedEntity();
+        return entity;
+    }
+    if (weapon != 0) {
+        GiveWeapon(weapon, 30000, 1);
+    }
+    m_playerData[0x20] = (char)weapon;
+    ((CPlayerPed*)this)->Func_628270(weapon);
+    short camMode;
+    if (weapon == 0x2b) {
+        camMode = 0x2e;
+    } else {
+        if (entity->m_modelIndex == 0x152) {
+            CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
+            if (((info->flags >> 2) & 1) == 0) {
+                gTheCamera_6040f0.Func_518740(0x41, 0, 0);
+                *(unsigned*)(m_playerData + 0x34) |= 8u;
+                m_pedState = 0xc;
+                PositionOnAttachedEntity();
+                return entity;
+            }
+        }
+        camMode = 0x2d;
+    }
+    gTheCamera_6040f0.Func_518740(camMode, 0, 0);
+    m_pedState = 0xc;
+    PositionOnAttachedEntity();
+    return entity;
+}
+
 // 0x6042b0
 CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon) {
     if (!Func_6040f0(entity, offset, heading, angle, weapon))
@@ -2231,16 +2384,10 @@ CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float a
     return entity;
 }
 
+struct CVec3Init_604 { float x, y, z; CVec3Init_604(float a, float b, float c) : x(a), y(b), z(c) {} }; // the ctor builds two vectors in temporaries
+
 // 0x6044a0
-CPed::CPed(int pedType) : m_member50c(this) {
-    field_4d8 = 0;
-    field_4dc = 0;
-    for (int k = 0; k < 5; k++)
-        m_acquaintance.bits[k] = 0;
-    field_540 = 100.0f;
-    field_544 = 100.0f;
-    field_548 = 0;
-    m_pedType = pedType;
+CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_member50c(this), field_540(100.0f), field_544(100.0f), field_548(0.0f), m_pedType(pedType) {
     m_physicalFlags |= 0x10000010;
     m_typeStatus = (m_typeStatus & 0xfb) | 3;
     m_createdBy = 1;
@@ -2250,9 +2397,9 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_74c = 0;
     field_748 = 0;
     field_750 = 0;
-    field_550 = 0;
-    field_554 = 0;
-    field_558 = 0;
+    *(float*)&field_550 = 0.0f;
+    *(float*)&field_554 = 0.0f;
+    field_558 = 0.0f;
     field_568 = 0;
     field_719 = 0x28;
     field_560 = 15.0f;
@@ -2264,15 +2411,11 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_71c = 0;
     field_55c = 0;
     field_738 = 0;
-    field_56c = 0;
-    field_578 = 0;
+    *(CVec3Init_604*)&field_56c = CVec3Init_604(0.0f, 0.0f, 0.0f);
+    *(CVec3Init_604*)&field_578 = CVec3Init_604(0.0f, 0.0f, 1.0f);
     field_734 = 1.0f;
-    field_570 = 0;
-    field_574 = 0;
-    field_73c = 0;
-    field_57c = 0;
+    field_73c = 0.0f;
     field_588 = 99999.9921875f;
-    field_580 = 1.0f;
     m_mass = 70.0f;
     m_turnMass = 100.0f;
     m_pedState = 1;
@@ -2306,7 +2449,7 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_72d = 4;
     field_72e = 0;
     GiveWeapon(0, 0, 1);
-    field_468 = 0;
+    *(float*)&field_468 = 0.0f;
     field_71a = 0x3c;
     field_760 = (char)0xff;
     field_764 = 0;
@@ -2324,20 +2467,13 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_788 = 0;
     field_78c = 0;
     field_798 = -1;
-    char* in = IntelPoolNew();
-    if (in)
-        ((CIntelCtor_604*)in)->Construct(this);
-    m_intelligence = in;
+    m_intelligence = new CIntelCtor_604(this);
     m_playerData = 0;
     if (m_pedType != 0 && m_pedType != 1) {
-        void* t = CTask::operator new(0x20);
-        if (t)
-            ((CTaskCtorA_604*)t)->Construct();
+        void* t = new CTaskCtorA_604();
         ((CTaskMgr*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask *)(t), 3);
     }
-    void* t = CTask::operator new(0x20);
-    if (t)
-        ((CTaskCtorB_604*)t)->Construct(0, 1, 0, 8.0f);
+    void* t = new CTaskCtorB_604(0, 1, 0, 8.0f);
     ((CTaskMgr*)((char*)m_intelligence + 4))->SetTask(t, 4, 0);
     field_758 = 0;
     field_790 = 1.0f;
@@ -2347,13 +2483,8 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
         m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(0));
-        CEventAcqPed_604 ev;
-        ev.Construct(FindPlayerPed_604(-1));
-        *(void***)ev.b = gVtbl_CEventAcquaintancePedHate;
-        *(short*)(ev.b + 0xe) = 1000;
+        CEventAcqPedHate_604 ev(FindPlayerPed_604(-1));
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), 0);
-        *(void***)ev.b = gVtbl_CEventAcquaintancePedHate;
-        ev.Destruct();
     }
 }
 
@@ -2372,7 +2503,7 @@ float g_c96710 = g_9450a0 * 10.0; // 0xc96710
 CPed::~CPed() {
     char* self = (char*)this;
     RecordPedDeleted(this);
-    if (field_474 & 0x1000000) {
+    if (*((unsigned char*)&field_474 + 3) & 1) { // byte 0x477 bit 0
         ClearModelFlag4(*(short*)(gBrains + field_794 * 0x14) + 0x6676);
         field_474 &= ~0x1000000u;
         RemoveFromWaitingForBrain(this, field_794);
@@ -2409,14 +2540,7 @@ CPed::~CPed() {
     }
     if (field_738)
         ((CEntity*)field_738)->CleanUpOldReference((void**)&field_738);
-    *(char**)&m_weaponAudio = gVtbl_CAEAudioEntity;
-    ((CAESound_604*)((char*)&m_weaponAudio + 8))->Dtor();
-    *(char**)&m_speechAudio = gVtbl_CAEAudioEntity;
-    ((CAESound_604*)((char*)&m_speechAudio + 8))->Dtor();
-    *(char**)&m_audio = gVtbl_CAEPedAudioEntity_604;
-    ((CAETwinLoop_604*)&m_audio.m_twinLoop)->Dtor();
-    *(char**)&m_audio = gVtbl_CAEAudioEntity;
-    ((CAESound_604*)((char*)&m_audio + 8))->Dtor();
+    // the members' destructors (weapons, then the three audio entities) run here
 }
 
 // 0x6051b0 target: ??_GCPed@@UAEPAXI@Z
@@ -2623,6 +2747,15 @@ said:
 }
 
 
+// 0x604db0
+bool CPed::Func_604db0() {
+    int type = m_weapons[(int)m_currentWeaponSlot].type;
+    unsigned char skill = GetWeaponSkill(type);
+    int type2 = m_weapons[(int)m_currentWeaponSlot].type;
+    CWeaponInfo* info = GetWeaponInfo_7771e0(type2, (char)skill);
+    return ((info->flags >> 1) & 1) != 0;
+}
+
 void RequestModel(int id, int flags);        // 0x408b00
 extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (1: loaded)
 // 0x604e10
@@ -2674,5 +2807,129 @@ bool IsPedPointerValid(CPed* ped) {
         if (vehicle)
             return IsEntityPointerValid(vehicle);
     }
-    return ped->field_b0.first || (char*)ped == FindPlayerPed_604(-1);
+    if (ped->field_b0.first == 0) {
+        if ((char*)ped != FindPlayerPed_604(-1))
+            return false;
+    }
+    return true;
+}
+
+class CUnk_5fe210 { // placeholder: class unknown (row 0x5fe210)
+public:
+    void Func_6016a0();
+    char pad_0[0x128];
+    int field_128; // +0x128
+    char pad_12c[0x340];
+    int field_46c; // +0x46c
+    unsigned int field_470; // +0x470
+    char pad_474[0xbc];
+    int field_530; // +0x530
+    int field_534; // +0x534
+};
+
+// 0x6016a0
+void CUnk_5fe210::Func_6016a0() {
+    int flags = field_46c;
+    if ((flags & 1536) || field_530 == 54 || field_530 == 55 || field_530 == 63) {
+        if (field_530 != 55)
+            return;
+    }
+    flags |= 8192;
+    field_470 &= 0x7fffffef;
+    field_530 = 0;
+    field_534 = 0;
+    field_46c = flags;
+    field_128 = 0;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5fe210 {
+public:
+    unsigned int * Func_6007c0(unsigned int *param_2);
+    int Func_600810(int param_2);
+};
+
+// 0x6007c0
+unsigned int * CBulkView_5fe210::Func_6007c0(unsigned int *param_2) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+
+    puVar1 = *(unsigned int **)(param_1 + 0x20);
+    if (puVar1 != (unsigned int *)(param_1 + 0x24)) {
+      *puVar1 = *param_2;
+      *(unsigned int *)(puVar1[2] + 4) = puVar1[1];
+      *(unsigned int *)(puVar1[1] + 8) = puVar1[2];
+      puVar1[2] = *(unsigned int *)(param_1 + 8);
+      *(unsigned int **)(*(int *)(param_1 + 8) + 4) = puVar1;
+      puVar1[1] = param_1;
+      *(unsigned int **)(param_1 + 8) = puVar1;
+      return puVar1;
+    }
+    return (unsigned int *)0x0;
+}
+
+// 0x600810
+int CBulkView_5fe210::Func_600810(int param_2) {
+    struct F { unsigned char low : 7; unsigned char top : 1; };
+    int idx = param_2 >> 8;
+    int r = *(int *)this + idx * 0x7c4;
+    (*(F **)((char *)this + 4))[idx].top = 0;
+    (*(F **)((char *)this + 4))[idx].low = param_2;
+    *(int *)((char *)this + 0xc) = 0;
+    unsigned i = 0;
+    while (!(*(F **)((char *)this + 4))[i].top) {
+      i = i + 1;
+      *(int *)((char *)this + 0xc) = i;
+    }
+    return r;
+}
+
+class CTypedBulkCall_568cf0 {
+public:
+    void Call(int); // 0x568cf0
+};
+class CTypedBulkCall_6025c0 {
+public:
+    void Call(int); // 0x6025c0
+};
+class CTypedBulkCall_604eb0 {
+public:
+    void Call(unsigned int, unsigned int); // 0x604eb0
+};
+extern unsigned char gTypedDraft_9e0ca5; // 0x9e0ca5
+extern unsigned char gTypedDraft_9e0ca6; // 0x9e0ca6
+unsigned int * TypedBulkCall_7771e0(short, char); // 0x7771e0
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5fe210 {
+public:
+    void Func_605100();
+};
+
+// 0x605100
+void CTypedBulkView_5fe210::Func_605100() {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+
+    if ((*(int *)(param_1 + 0x5a0 + *(char *)(param_1 + 0x718) * 0x1c) == 0) &&
+       (*(int *)(param_1 + 0x710) == 0x37)) {
+      if (gTypedDraft_9e0ca5 != '\0') {
+        ((CTypedBulkCall_604eb0*)(param_1))->Call((unsigned int)(0x1e), (unsigned int)(200));
+        puVar1 = TypedBulkCall_7771e0((short)(0x1e), (char)('\x01'));
+        ((CTypedBulkCall_6025c0*)(param_1))->Call((int)(puVar1[5]));
+        return;
+      }
+      if (gTypedDraft_9e0ca6 != '\0') {
+        ((CTypedBulkCall_604eb0*)(param_1))->Call((unsigned int)(0x23), (unsigned int)(200));
+        puVar1 = TypedBulkCall_7771e0((short)(0x23), (char)('\x01'));
+        ((CTypedBulkCall_6025c0*)(param_1))->Call((int)(puVar1[5]));
+        return;
+      }
+      ((CTypedBulkCall_604eb0*)(param_1))->Call((unsigned int)(0x16), (unsigned int)(200));
+      puVar1 = TypedBulkCall_7771e0((short)(0x16), (char)('\x01'));
+      ((CTypedBulkCall_6025c0*)(param_1))->Call((int)(puVar1[5]));
+    }
+    return;
 }

@@ -264,3 +264,81 @@ void CVehicleRendering_70ac::RenderWithDirt() {
     SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
     vehicle->CEntity::Render();
 }
+
+extern unsigned char gDraft_bc5b34; // 0xbc5b34
+extern unsigned char gDraft_bc5b35; // 0xbc5b35
+
+// 0x70a930
+void Func_70a930(unsigned char *param_1, unsigned char *param_2) {
+    *param_1 = gDraft_bc5b34;
+    *param_2 = gDraft_bc5b35;
+    return;
+}
+
+void BulkCall_766090(int); // 0x766090
+
+// Field offsets follow the original object layout.
+class CBulkCallView_70a21d {
+public:
+    void Func_70aa10(int param_2);
+};
+
+// 0x70aa10
+void CBulkCallView_70a21d::Func_70aa10(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != *(short *)(param_1 + 0x598)) {
+      if (param_2 == -1) {
+        *(unsigned int *)(param_1 + 0x59c) = 0;
+        BulkCall_766090((int)((int)*(short *)(param_1 + 0x598)));
+        *(unsigned short *)(param_1 + 0x598) = 0xffff;
+      }
+      *(short *)(param_1 + 0x59a) = (short)param_2;
+    }
+    return;
+}
+
+extern unsigned int gIndexedDraft_cb9470; // 0xcb9470
+
+// 0x70a810
+unsigned int Func_70a810(int param_1) {
+    return *(unsigned int *)(&gIndexedDraft_cb9470 + param_1 * 0x94) >> 2 & 0xffffff01;
+}
+
+class CEhBulkCall_4fb500 {
+public:
+    void Call(); // 0x4fb500
+};
+class CEhBulkCall_4fefa0 {
+public:
+    void Call(); // 0x4fefa0
+};
+class CEhBulkCall_507550 {
+public:
+    void Call(); // 0x507550
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8a3170[]; // 0x8a3170
+extern void* gDraftVtable_8ad618[]; // 0x8ad618
+
+// Field offsets follow the original object layout.
+class CEhBulkView_70a21d {
+public:
+    void Func_70a840();
+};
+
+// 0x70a840
+void CEhBulkView_70a21d::Func_70a840() {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        *param_1 = (unsigned int)gDraftVtable_8ad618;
+        if ((char)param_1[0x29] != '\0') {
+          ((CEhBulkCall_507550*)((int)param_1))->Call();
+        }
+        ((CEhBulkCall_4fefa0*)(param_1 + 0x61))->Call();
+        *param_1 = (unsigned int)gDraftVtable_8a3170;
+        ((CEhBulkCall_4fb500*)((int)(param_1 + 2)))->Call();
+        return;
+    } catch (...) {
+        gta_missing_at(0x898966, "unwritten exception cleanup for 0x70a840");
+    }
+}

@@ -9,10 +9,18 @@ class CUnk_655e00 { // placeholder: class unknown (row 0x655e00)
 public:
     int Func_656090();
     int Func_656570();
-    char pad_0[0x10];
+    void Func_656580(CUnk_655e00* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    char pad_c[0x4];
     int field_10; // +0x10
     char pad_14[0x14];
     int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
 };
 
 class CUnk_627771 { // placeholder: class unknown
@@ -165,5 +173,69 @@ bool CTaskSimpleIKLookAt::Vfunc9(void* ped) {
 // 0x656570
 int CUnk_655e00::Func_656570() { return field_28; }
 
+// 0x656580
+void CUnk_655e00::Func_656580(CUnk_655e00* p0) { p0->field_0 = field_30; p0->field_4 = field_34; p0->field_8 = field_38; }
+
 // 0x656690
 int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
+
+class CBranchBulkCall_568cf0 {
+public:
+    void Call(void *); // 0x568cf0
+};
+class CBranchBulkCall_635b80 {
+public:
+    void Call(int); // 0x635b80
+};
+class CBranchBulkCall_635bc0 {
+public:
+    void Call(char); // 0x635bc0
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_655e00 {
+public:
+    void Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, unsigned int param_11, int param_12, int unused0);
+};
+
+// 0x6564b0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, unsigned int param_11, int param_12, int unused0) {
+    int param_1 = (int)this;
+    int *piVar1;
+    int iVar2;
+
+    piVar1 = (int *)(param_1 + 0x28);
+    if (*(void **)(param_1 + 0x28) != (void *)0x0) {
+      ((CBranchBulkCall_568cf0*)(*(void **)(param_1 + 0x28)))->Call((void *)(piVar1));
+    }
+    *piVar1 = (int)param_4;
+    if (param_4 == (void *)0x0) {
+      *(unsigned char *)(param_1 + 0x40) = 0;
+    }
+    else {
+      (gta_missing_at(0x6564d1, "unwritten call in bulk reconstruction"));
+      *(unsigned char *)(param_1 + 0x40) = 1;
+    }
+    *(unsigned int *)(param_1 + 0x3c) = param_11;
+    *(unsigned int *)(param_1 + 0x30) = param_7;
+    *(unsigned char *)(param_1 + 0x58) = param_10;
+    *(unsigned int *)(param_1 + 0x2c) = param_6;
+    *(unsigned int *)(param_1 + 0x34) = param_8;
+    *(int *)(param_1 + 8) = param_5;
+    *(unsigned int *)(param_1 + 0x38) = param_9;
+    *(int *)(param_1 + 0xc) = param_12;
+    iVar2 = gBranchDraft_c0fd74;
+    *(unsigned int *)(param_1 + 0x4c) = 0x3f800000;
+    *(int *)(param_1 + 0x48) = param_5 + iVar2;
+    *(int *)(param_1 + 0x50) = iVar2 + param_12;
+    *(unsigned int *)(param_1 + 0x54) = 0;
+    if (*(int *)(param_1 + 0x10) != 0) {
+      ((CBranchBulkCall_635b80*)(*(int *)(param_1 + 0x10)))->Call((int)(*piVar1));
+      (gta_missing_at(0x656557, "unwritten call in bulk reconstruction"));
+      ((CBranchBulkCall_635bc0*)(*(void **)(param_1 + 0x10)))->Call((char)('\x01'));
+    }
+    return;
+}

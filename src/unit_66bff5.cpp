@@ -1,0 +1,41 @@
+// Unit 0x66bff5–0x66c0b0: reconstructed game code.
+
+extern double gDraft_8a1f70; // 0x8a1f70
+float * BulkCall_674f20(float *, int *, int); // 0x674f20
+
+// Field offsets follow the original object layout.
+class CBulkCallView_66bff5 {
+public:
+    void Func_66c000(float *param_2);
+};
+
+// 0x66c000
+void CBulkCallView_66bff5::Func_66c000(float *param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    float fVar3;
+    float fVar4;
+    float fVar5;
+    float *pfVar6;
+    float local_28;
+    float local_24;
+    float local_20;
+
+    BulkCall_674f20((float *)(&local_28), (int *)(*(unsigned int *)(*(int *)(param_1 + 0xc) + 8)), (int)(*(unsigned int *)(*(int *)(param_1 + 0xc) + 0xc)));
+    iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 8);
+    iVar2 = *(int *)(iVar1 + 0x14);
+    if (iVar2 == 0) {
+      pfVar6 = (float *)(iVar1 + 4);
+    }
+    else {
+      pfVar6 = (float *)(iVar2 + 0x30);
+    }
+    fVar3 = pfVar6[1];
+    fVar4 = pfVar6[2];
+    fVar5 = (float)2.0;
+    *param_2 = (local_28 - *pfVar6) * fVar5 + *pfVar6;
+    param_2[1] = fVar3 + (local_24 - fVar3) * fVar5;
+    param_2[2] = fVar4 + fVar5 * (local_20 - fVar4);
+    return;
+}

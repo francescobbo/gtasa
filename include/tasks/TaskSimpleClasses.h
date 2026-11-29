@@ -80,7 +80,7 @@ public:
 
 class CTaskSimpleNone : public CTaskSimple { // vtable 0x8a3650
 public:
-    CTaskSimpleNone();
+    CTaskSimpleNone() {} // 0x468440; inlined at every call site in the original (0x468440 itself is never called)
     ~CTaskSimpleNone() {}
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
@@ -92,6 +92,7 @@ class CTaskSimpleAbseil : public CTaskSimpleRunAnim { // vtable 0x8ba568
 public:
     CTaskSimpleAbseil() : CTaskSimpleRunAnim(0, 152, 4.0f, 423, "Abseil", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    virtual bool Vfunc9(int a0); // 0x67f960 (false)
 };
 
 class CTaskSimpleAchieveHeading : public CTaskSimple { // vtable 0x8baf04
@@ -103,6 +104,7 @@ public:
     bool Vfunc6(void* a, int b, void* c); // 0x691560
     bool Vfunc7(void* ped);               // 0x691740
     void Func_6915d0(void* ped);          // 0x6915d0 look along the heading
+    void Func_691520(void* ped);          // 0x691520 the look (flag 1) aborted
     float field_8; // +0x8
     float field_c; // +0xc
     float field_10; // +0x10
@@ -130,8 +132,25 @@ public:
 
 class CTaskSimpleBeHit : public CTaskSimple { // vtable 0x8b8674
 public:
+    CTaskSimpleBeHit(CReferenced* attacker, int a, int b, int c); // 0x640540
+    ~CTaskSimpleBeHit(); // 0x6405d0
+    CTask* Clone(); // 0x643270
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x640650
+    bool Vfunc7(void* p); // 0x640800
+    void Func_6406e0(CPed* ped); // 0x6406e0 picks (+0x10, +0x14) and starts the hit anim
+    CReferenced* field_8; // +0x8 the attacker
+    char field_c; // +0xc finished
+    char field_d; // +0xd anim started
+    char pad_e[0x2];
+    int field_10; // +0x10 anim id (0xbf: not chosen yet)
+    int field_14; // +0x14 anim group
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+    CUnk_4d8050* field_24; // +0x24 the anim
 };
+typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 ? 1 : -1];
 
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
@@ -171,14 +190,16 @@ public:
     bool Vfunc6(void*, int, void*);
     bool Vfunc7(void* ped);   // 0x672a80
     bool Vfunc8(void* ped);   // 0x66dec0
-    char pad_8[0x4];
-    CTaskSimpleBikeJacked* field_c; // +0xc anim (only its +0x1c, blend delta, is used through this type)
-    char pad_10[0xc];
-    float field_1c; // +0x1c
+    char pad_8[0x4];       // +0x8 [0]: anim finished
+    CUnk_4d8050* field_c;  // +0xc anim
+    int field_10;          // +0x10 anim id (0xbf: none)
+    CReferenced* field_14; // +0x14 vehicle (referenced)
+    int field_18;          // +0x18 door
+    int field_1c;          // +0x1c
     CReferenced* field_20; // +0x20 ped (referenced)
     char field_24;         // +0x24
     char pad_25[3];
-    int field_28;          // +0x28
+    struct CDriveTargetDtor* field_28; // +0x28 a 0x1c drive target (0x676300), deleted by the dtor
 };
 typedef char CTaskSimpleBikeJacked_size_check[sizeof(CTaskSimpleBikeJacked) == 0x2c ? 1 : -1];
 
@@ -203,6 +224,8 @@ class CTaskSimpleCarCloseDoorFromInside : public CTaskSimple { // vtable 0x8b9d6
 public:
     ~CTaskSimpleCarCloseDoorFromInside();
     CTaskSimpleCarCloseDoorFromInside(CReferenced* a0, int a1, CUnk_6749a5* a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    void GetAnimIds_66b420(int* group, int* anim); // 0x66b420
+    void StartAnim_670850(CPed* ped); // 0x670850
     int GetTaskType();
     bool Vfunc8(void*);
     CTask* Clone();
@@ -225,6 +248,7 @@ public:
     CTask* Clone();
     bool Vfunc6(void*, int, void*); // 0x670970
     void GetAnimIds_66b610(int* group, int* anim); // 0x66b610
+    void StartAnim_6709e0(CPed* ped); // 0x6709e0
     bool Vfunc7(void*);
     char field_8; // +0x8
     char pad_9[0x3];
@@ -244,6 +268,8 @@ public:
     bool Vfunc7(void* ped);               // 0x669290
     bool Vfunc8(void* p);                 // 0x65ff60
     void Func_65fcf0(CPed* ped);          // 0x65fcf0 now and then a look at the player / the target car
+    void Func_65fe40(CPed* ped);          // 0x65fe40 the ped's IK look (0xca21e0) stopped in 250
+    void Func_6600b0(CPed* ped, int* start, int* period); // 0x6600b0 +0x20 / +0x28 of the ped's 0x2c5 task
     void Func_660110();                   // 0x660110 the phase (+0x2c) and side (+0x30) of the +0x20 period
     void Func_666e40(CPed* ped);          // 0x666e40 the start anim (0x182), finish callback 0x660030
     void Func_666ea0(CPed* ped);          // 0x666ea0
@@ -299,20 +325,29 @@ public:
     bool Vfunc7(void* p); // 0x6749b0
     bool Vfunc6(void* a, int b, void* c); // 0x672dd0
     CTask* Clone(); // 0x66f780
+    CTaskSimpleCarFallOut(CReferenced* veh, int door, CUnk_6749a5* a); // 0x66df20 (0x1c)
     ~CTaskSimpleCarFallOut();
     int GetTaskType();
-    char pad_8[0x8];
+    void GetAnimIds_66e050(int* group, int* anim); // 0x66e050
+    void StartAnim_672e50(CPed* ped);              // 0x672e50
+    char field_8; // +0x8 anim finished
+    char pad_9[3];
+    CUnk_4d8050* field_c; // +0xc anim
     CReferenced* field_10; // +0x10
+    int field_14; // +0x14 door
+    CUnk_6749a5* field_18; // +0x18
 };
 
 class CTaskSimpleCarForcePedOut : public CTaskSimple { // vtable 0x8b9f28
 public:
     bool Vfunc7(void* p); // 0x66c8e0
     CTask* Clone(); // 0x66f2f0
+    CTaskSimpleCarForcePedOut(CReferenced* veh, int door); // 0x66c800 (0x10)
     ~CTaskSimpleCarForcePedOut();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
     CReferenced* field_8; // +0x8
+    int field_c; // +0xc door
 };
 
 class CTaskSimpleCarGetIn : public CTaskSimple { // vtable 0x8b9dbc
@@ -336,18 +371,35 @@ public:
 
 class CTaskSimpleCarGetOut : public CTaskSimple { // vtable 0x8b9ed4
 public:
+    CTaskSimpleCarGetOut(CReferenced* veh, int door, CUnk_6749a5* a); // 0x66c290 (0x20)
+    ~CTaskSimpleCarGetOut();                         // 0x66c310
+    CTask* Clone();                                  // 0x66f240
+    bool Vfunc7(void* ped);                          // 0x6742f0
+    bool Vfunc8(void* ped);                          // 0x66c3b0
+    void GetAnimIds_66c3f0(int* group, int* anim);   // 0x66c3f0
+    void StartAnim_671a10(CPed* ped);                // 0x671a10
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
-    char pad_8[0x4];
-    CTaskSimpleCarGetOut* field_c; // +0xc
-    char pad_10[0xc];
-    float field_1c; // +0x1c
+    char field_8; // +0x8 anim finished
+    char field_9; // +0x9 (0x6754f0)
+    char pad_a[2];
+    CUnk_4d8050* field_c; // +0xc anim
+    char field_10; // +0x10 upside down
+    char pad_11[3];
+    CReferenced* field_14; // +0x14 vehicle (referenced)
+    int field_18; // +0x18 door
+    CUnk_6749a5* field_1c; // +0x1c
 };
 
 class CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse : public CTaskSimple { // vtable 0x8b9e5c
 public:
+    ~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(); // 0x66bf10 (deleting 0x670f40)
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    bool Vfunc7(void* ped);          // 0x670fc0
+    void Func_66c000(CVector* out);  // 0x66c000 a point between the vehicle and its door
+    CTask* field_8; // +0x8 a go-to-point task (+0xc target, +0x18 radius, +0x1c flags), owned
+    class CTaskSimpleCarWaitForDoorNotToBeInUse* field_c; // +0xc owned
 };
 
 class CTaskSimpleCarJumpOut : public CTaskSimple { // vtable 0x8b9efc
@@ -381,16 +433,26 @@ public:
     bool Vfunc6(void* a, int b, void* c); // 0x670420
     bool Vfunc7(void* p);                 // 0x673d40
     bool Vfunc8(void*);
-    char pad_8[0x4];
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x8];
+    void GetAnimIds_66af20(int* group, int* anim); // 0x66af20
+    static void FinishAnimCB_66afb0(void* assoc, void* data); // 0x66afb0 anim finish callback (pushed by 0x6704b0)
+    void StartAnim_6704b0(CPed* ped);              // 0x6704b0
+    char field_8; // +0x8 anim finished
+    char pad_9[3];
+    int field_c; // +0xc anim (CUnk_4d8050)
+    int field_10; // +0x10 vehicle (referenced)
+    int field_14; // +0x14 door
+    char field_18; // +0x18
+    char field_19; // +0x19 the player's flag 0x4000000 (+0x474) taken
+    char pad_1a[2];
     CUnk_6749a5* field_1c; // +0x1c
+    float field_20; // +0x20 the door's open ratio at the start
 };
 
 class CTaskSimpleCarOpenLockedDoorFromOutside : public CTaskSimple { // vtable 0x8b9d1c
 public:
     CTaskSimpleCarOpenLockedDoorFromOutside(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskSimpleCarOpenLockedDoorFromOutside(); // 0x66b0d0 (deleting 0x670550)
+    void StartAnim_6705d0(CPed* ped); // 0x6705d0
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
     CTask* Clone();
@@ -463,20 +525,30 @@ class CTaskSimpleCarSetPedSlowDraggedOut : public CTaskSimple { // vtable 0x8b9f
 public:
     bool Vfunc7(void* p); // 0x672160
     CTask* Clone(); // 0x66f580
+    CTaskSimpleCarSetPedSlowDraggedOut(CReferenced* veh, int door); // 0x66d490 (0x10)
     ~CTaskSimpleCarSetPedSlowDraggedOut();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
     CReferenced* field_8; // +0x8
+    int field_c; // +0xc door
 };
 
 class CTaskSimpleCarSetTempAction : public CTaskSimpleCarDrive { // vtable 0x8b9a8c
 public:
+    CTaskSimpleCarSetTempAction(CReferenced* veh, int action, int time); // 0x661110 (0x68)
+    CTask* Clone();                       // 0x661ca0
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x6611e0
+    bool Vfunc7(void* ped);               // 0x66a250
+    int field_60; // +0x60 the temp action
+    int field_64; // +0x64 its time
 };
 
 class CTaskSimpleCarShuffle : public CTaskSimple { // vtable 0x8b9de4
 public:
     CTaskSimpleCarShuffle(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskSimpleCarShuffle(); // 0x66b8e0 (deleting 0x670d80)
+    void StartAnim_670e00(CPed* ped); // 0x670e00
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
     CTask* Clone();
@@ -496,11 +568,20 @@ public:
     bool Vfunc7(void* p); // 0x674800
     bool Vfunc6(void* a, int b, void* c); // 0x671f20
     CTask* Clone(); // 0x66f4d0
+    CTaskSimpleCarSlowBeDraggedOut(CReferenced* veh, int door, CUnk_6749a5* a, bool b); // 0x66d300 (0x20)
     ~CTaskSimpleCarSlowBeDraggedOut();
     int GetTaskType();
-    char pad_8[0x4];
+    void GetAnimIds_66d400(int* group, int* anim); // 0x66d400
+    void StartAnim_672040(CPed* ped);              // 0x672040
+    char field_8; // +0x8 anim finished
+    char pad_9[3];
     CUnk_4d8050* field_c; // +0xc
     CReferenced* field_10; // +0x10
+    int field_14; // +0x14 door
+    char field_18; // +0x18
+    char field_19; // +0x19 the anim's flag 0x800
+    char pad_1a[2];
+    CUnk_6749a5* field_1c; // +0x1c
 };
 
 class CTaskSimpleCarSlowDragPedOut : public CTaskSimple { // vtable 0x8b9f84
@@ -512,16 +593,21 @@ public:
     ~CTaskSimpleCarSlowDragPedOut();
     int GetTaskType();
     bool Vfunc8(void*);
-    char pad_8[0x4];
+    void GetAnimIds_66d1d0(int* group, int* anim); // 0x66d1d0
+    void StartAnim_671df0(CPed* ped);              // 0x671df0
+    char field_8; // +0x8 anim finished
+    char pad_9[3];
     int field_c; // +0xc
     int field_10; // +0x10
-    char pad_14[0x4];
+    int field_14; // +0x14 door
     CUnk_6749a5* field_18; // +0x18
+    char field_1c; // +0x1c
 };
 
 class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple { // vtable 0x8b9e34
 public:
     CTaskSimpleCarWaitForDoorNotToBeInUse(CReferenced* a0, int a1, int a2) { field_8 = a0; field_c = a1; field_10 = a2; if (field_8) field_8->AddReference(&field_8); } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskSimpleCarWaitForDoorNotToBeInUse(); // 0x66bc90 (deleting 0x670ed0)
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
     CTask* Clone();
@@ -550,6 +636,7 @@ class CTaskSimpleChat : public CTaskSimpleRunTimedAnim { // vtable 0x8b7438
 public:
     CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    virtual bool Vfunc9(int a0); // 0x611cf0 (false)
     char pad_10[0x10];
     int field_20; // +0x20
     char pad_24[0xf];
@@ -560,13 +647,18 @@ typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->fiel
 class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
     CTaskSimpleChoking(int, unsigned char); // 0x63ff80
+    ~CTaskSimpleChoking(); // 0x640050
+    void Func_6403d0(CPed* ped, int attacker, unsigned char b); // 0x6403d0 new attacker, choking anim restarted
     int GetTaskType();
     CTask* Clone();
     bool Vfunc6(void*, int, void*);
     bool Vfunc7(void*);
-    int field_8; // +0x8
-    char pad_c[0xc];
+    int field_8; // +0x8 the attacker (CPed*, registered reference)
+    CUnk_4d8050* field_c; // +0xc the choking anim
+    unsigned field_10; // +0x10 time left (ms)
+    int field_14; // +0x14 start time
     unsigned char field_18; // +0x18
+    unsigned char field_19; // +0x19 finished
 };
 
 class CTaskSimpleClearLookAt : public CTaskSimple { // vtable 0x8b9398
@@ -610,8 +702,21 @@ typedef char CTaskSimpleCower_field_1f_check[(size_t)&((CTaskSimpleCower*)0)->fi
 
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple { // vtable 0x8ba134
 public:
+    CTaskSimpleCreateCarAndGetIn(CVector* pos, int model); // 0x66e5a0 (0x34)
+    ~CTaskSimpleCreateCarAndGetIn(); // 0x673110
+    CTask* Clone();         // 0x66f9a0
+    bool Vfunc7(void* ped); // 0x6731a0
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    CVector field_8; // +0x8 where
+    int field_14;    // +0x14 model
+    int field_18;    // +0x18 the created vehicle
+    CVector field_1c; // +0x1c the path node's position
+    int field_28;    // +0x28 timer start
+    int field_2c;    // +0x2c timer duration
+    char field_30;   // +0x30 timer running
+    char field_31;   // +0x31 timer restart
+    char pad_32[2];
 };
 
 class CTaskSimpleDead : public CTaskSimple { // vtable 0x8b8d94
@@ -626,14 +731,34 @@ public:
     char field_c; // +0xc
 };
 
-class CTaskSimpleDie : public CTaskSimple { // vtable 0x8b8c94
+class CTaskSimpleDie : public CTaskSimple { // vtable 0x8b8c94 (0x28)
 public:
+    CTaskSimpleDie(int group, int id, float blend, float speed);             // 0x651c20
+    CTaskSimpleDie(void* hier, int flags, float blend, float speed);         // 0x651d00 (anim id 0xf)
+    ~CTaskSimpleDie();      // 0x651d50 (inlined in the deleting dtors)
     int GetTaskType();
+    CTask* Clone();         // 0x658320
+    bool Vfunc6(void* ped, int b, void* ev); // 0x651db0
+    bool Vfunc7(void* ped); // 0x65cc50
+    void Func_659f30(void* ped); // 0x659f30 starts the death anim
+    int field_8;     // +0x8 anim group
+    int field_c;     // +0xc anim id
+    void* field_10;  // +0x10 anim hierarchy (named variant), else 0
+    int field_14;    // +0x14 its anim flags
+    float field_18;  // +0x18 blend delta
+    float field_1c;  // +0x1c anim speed
+    unsigned char field_20; // +0x20 bit 0: anim finished, bit 1: death event sent
+    char pad_21[3];
+    CUnk_4d8050* field_24; // +0x24 the anim
 };
+typedef char CTaskSimpleDie_size_check[sizeof(CTaskSimpleDie) == 0x28 ? 1 : -1];
 
 class CTaskSimpleDieInCar : public CTaskSimpleDie { // vtable 0x8b8cbc
 public:
+    CTaskSimpleDieInCar(int group, int id); // 0x651e40
     int GetTaskType();
+    CTask* Clone();         // 0x6584c0
+    bool Vfunc7(void* ped); // 0x65cd70
 };
 
 class CTaskSimpleDoHandSignal : public CTaskSimple { // vtable 0x8babc4
@@ -647,9 +772,13 @@ public:
     char field_8; // +0x8
 };
 
-class CTaskSimpleDrown : public CTaskSimpleDie { // vtable 0x8b8d14
+class CTaskSimpleDrown : public CTaskSimpleDie { // vtable 0x8b8d14 (0x2c)
 public:
+    CTaskSimpleDrown();     // 0x652150
     int GetTaskType();
+    CTask* Clone();         // 0x658430
+    bool Vfunc7(void* ped); // 0x65cd80
+    char field_28; // +0x28 the drown state is still to be cleared
 };
 
 class CTaskSimpleDrownInCar : public CTaskSimple { // vtable 0x8b8d3c
@@ -664,8 +793,25 @@ public:
 
 class CTaskSimpleDuck : public CTaskSimple { // vtable 0x8bbeec
 public:
+    CTaskSimpleDuck(char a, unsigned short time, short b); // 0x6c0290
     int GetTaskType();
+    CTask* Clone();
+    bool Vfunc6(void* a, int b, void* c);
+    bool Vfunc7(void* p);
+    // ctor 0x6c0290 (+0x6c09d0); the fields it stores
+    unsigned int field_8;        // +0x8 gTimeMs at construction
+    unsigned short field_c;      // +0xc
+    short field_e;               // +0xe
+    int field_10;                // +0x10
+    int field_14;                // +0x14
+    char field_18[4];            // +0x18 = {0, 0, 1, 1} (dword 0x1010000)
+    float field_1c;              // +0x1c
+    float field_20;              // +0x20
+    char field_24;               // +0x24 the ctor's first argument
+    char field_25;               // +0x25 = 0xff
+    char pad_26[2];
 };
+typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 ? 1 : -1];
 
 class CTaskSimpleDuckToggle : public CTaskSimple { // vtable 0x8b8c6c
 public:
@@ -747,7 +893,44 @@ public:
 
 class CTaskSimpleFight : public CTaskSimple { // vtable 0x8b848c
 public:
+    // fields from the ctor (0x63bcc0)
+    CTaskSimpleFight(CReferenced* target, int a, unsigned time); // 0x63bcc0
+    ~CTaskSimpleFight(); // 0x63bd70
+    CTask* Clone(); // 0x642e20
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x643ba0
+    bool Vfunc7(void* p); // 0x64ab10
+    void Func_63c220(CPed* ped); // 0x63c220
+    static void Func_63d4c0(void* assoc, void* task); // 0x63d4c0 the fight anims' finish callback
+    void Func_643cd0(CPed* ped, char move); // 0x643cd0 starts a move (+0x26 the pending state)
+    bool Func_6442c0(CPed* ped, CVector* pos); // 0x6442c0 the strike: hits what is in range of pos (always false)
+    short Func_644930(CPed* ped); // 0x644930 the next combo move (-1 none); turns a targetless ped to the nearest ped in front
+    int Func_644cb0(CPed* ped); // 0x644cb0 a random attack choice (0..3) from the combo's flags
+    bool Func_63d030(CPed* ped); // 0x63d030
+    void Func_63cf50(float radius); // 0x63cf50
+    CPed* Func_63c450(CPed* ped, CPed* victim, CVector* pos, CVector* dir, int a); // 0x63c450 hits a ped
+    void Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b); // 0x63ca30 hits a vehicle
+    void Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b); // 0x63cd20 hits an object
+    int GetComboAnimGroup(); // 0x4b34f0 the melee combo's (+0x24) anim group
+    bool Func_4b3510();      // 0x4b3510 the combo's flag 0x10 << move (+0x25)
+    int Func_4b3540();       // 0x4b3540 the combo's flag 0x1000 << move, moves 0-2 only
+    char field_8; // +0x8
+    char field_9; // +0x9 (1 in the ctor)
+    char field_a; // +0xa
+    char pad_b;
+    int field_c; // +0xc anim group (0x21 in the ctor)
+    unsigned short field_10; // +0x10 time (at most 60000)
+    short field_12; // +0x12 (+0x12..+0x15 cleared as one dword by the ctor)
+    char field_14; // +0x14
+    char field_15; // +0x15
+    char pad_16[0x2];
+    CReferenced* field_18; // +0x18 the target
+    CUnk_4d8050* field_1c; // +0x1c the attack anim
+    CUnk_4d8050* field_20; // +0x20 the idle/stance anim
+    char field_24; // +0x24 combo (melee combo index + 4, -1 none)
+    char field_25; // +0x25 move in the combo
+    char field_26; // +0x26 the ctor's second argument
+    char field_27; // +0x27
 };
 
 class CTaskSimpleFightingControl : public CTaskSimple { // vtable 0x8b8514
@@ -757,8 +940,17 @@ public:
     CTask* Clone(); // 0x642e90
     ~CTaskSimpleFightingControl();
     int GetTaskType();
-    char pad_8[0x4];
+    CTaskSimpleFightingControl(CReferenced* target, float a, float b); // 0x63d6f0 (inlined into Clone)
+    int Func_644e20(CPed* ped); // 0x644e20 the move to make against the target (-1 none)
+    char field_8; // +0x8
+    char pad_9;
+    short field_a; // +0xa
     CReferenced* field_c; // +0xc
+    float field_10; // +0x10
+    float field_14; // +0x14
+    float field_18; // +0x18 (1.0 in the ctor)
+    int field_1c; // +0x1c
+    int field_20; // +0x20
 };
 
 class CTaskSimpleFinishBrain : public CTaskSimpleNone { // vtable 0x8a3678
@@ -771,7 +963,43 @@ public:
 
 class CTaskSimpleGangDriveBy : public CTaskSimple { // vtable 0x8b8790
 public:
+    CTaskSimpleGangDriveBy(CReferenced* target, CVector* pos, float f, char a, char b, char c); // 0x641740
+    ~CTaskSimpleGangDriveBy(); // 0x641820
+    CTask* Clone(); // 0x643800
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x64eb80
+    bool Vfunc7(void* p); // 0x64eca0
+    void Func_6418c0(CPed* ped); // 0x6418c0 the drive-by anim (+0x24) from the camera's aim relative to the vehicle
+    bool Func_641aa0(CPed* ped, CVector* target); // 0x641aa0 line of sight to the target (rechecked on a timer)
+    void Func_6481d0(CPed* ped); // 0x6481d0 the side to shoot at (+0x24 anim, +0xb shoot, +0xf 7: give up)
+    char field_8; // +0x8
+    char field_9; // +0x9 holds an anim block ref (+0x28)
+    char field_a; // +0xa
+    char field_b; // +0xb (+0xb..+0xe cleared as one dword by the ctor)
+    char field_c; // +0xc
+    char field_d; // +0xd
+    char field_e; // +0xe
+    char field_f; // +0xf
+    char field_10; // +0x10
+    char field_11; // +0x11
+    char field_12; // +0x12
+    char field_13; // +0x13
+    char field_14; // +0x14
+    char pad_15;
+    short field_16; // +0x16
+    int field_18; // +0x18
+    char field_1c; // +0x1c
+    char pad_1d[0x3];
+    float field_20; // +0x20
+    int field_24; // +0x24 anim id
+    int field_28; // +0x28 anim group
+    CUnk_4d8050* field_2c; // +0x2c the anim
+    int field_30; // +0x30
+    CReferenced* field_34; // +0x34 the target
+    CVector field_38; // +0x38
+    CVector field_44; // +0x44
+    unsigned field_50; // +0x50 time
+    unsigned field_54; // +0x54 time
 };
 
 class CTaskSimpleGetUp : public CTaskSimple { // vtable 0x8bb5ec
@@ -796,10 +1024,13 @@ public:
     ~CTaskSimpleGiveCPR();
     CTaskSimpleGiveCPR(int);
     int GetTaskType();
+    void Func_67fb40(void* ped);  // 0x67fb40 the accident's ped revived (event 0x4b64b0)
+    void Func_6811b0(void* ped);  // 0x6811b0 starts the CPR anim (+0x10)
     char field_8; // +0x8
     char pad_9[0x3];
-    int field_c; // +0xc
+    int field_c; // +0xc the accident entry (0x515b40)
     int field_10; // +0x10
+    float field_14; // +0x14 the ped's health (+0x540) at the start
 };
 
 class CTaskSimpleGoTo : public CTaskSimple { // vtable 0x8bae9c
@@ -807,7 +1038,7 @@ public:
     CTaskSimpleGoTo(int moveState, CVector* target, float radius) : field_8(moveState), field_c(*target), field_18(radius) {
         field_1c &= 0xc0;
     } // inline (out-of-line copy 0x691060)
-    ~CTaskSimpleGoTo() {}
+    ~CTaskSimpleGoTo();
     bool HasCircledTarget(class CPed* ped);   // 0x6910b0 flags 1|2|4|8 once on both sides in x and y
     void Func_691170(class CPed* ped);        // 0x691170 the ped looks at a point beyond the target
     void Func_691350(class CPed* ped);        // 0x691350 that look aborted
@@ -843,13 +1074,28 @@ public:
 
 class CTaskSimpleGunControl : public CTaskSimple { // vtable 0x8b8584
 public:
+    CTaskSimpleGunControl(CEntity* e, CVector* pos, int a, int b, int c, int time); // 0x63eff0
     bool Vfunc7(void* p); // 0x6456d0
     bool Vfunc6(void* a, int b, void* c); // 0x63f120
     CTask* Clone(); // 0x642fc0
     ~CTaskSimpleGunControl();
     int GetTaskType();
-    char pad_8[0x4];
+    // fields from the ctor (0x63eff0)
+    char field_8; // +0x8
+    char pad_9[0x3];
     CReferenced* field_c; // +0xc
+    CVector field_10; // +0x10
+    CVector field_1c; // +0x1c
+    int field_28; // +0x28
+    short field_2c; // +0x2c
+    char field_2e; // +0x2e
+    char pad_2f;
+    float field_30; // +0x30
+    unsigned field_34; // +0x34 time of the next burst (-1: reloading)
+    char field_38; // +0x38 (1 in the ctor: the command changed)
+    char field_39; // +0x39
+    char field_3a; // +0x3a
+    char pad_3b;
 };
 
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
@@ -902,6 +1148,7 @@ class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim { // vtable 0x8b95ac
 public:
     CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(0, 32, 4.0f, 404, "HitFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    virtual bool Vfunc9(void* p); // 0x659bf0 (false)
 };
 
 class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8a50
@@ -1022,6 +1269,10 @@ class CTaskSimpleIKManager : public CTaskSimple { // vtable 0x8b92dc (0x1c)
 public:
     int GetTaskType();
     bool Vfunc7(void* ped); // 0x655d10
+    CTaskSimpleIKManager() : field_18(0) { field_8[0] = 0; field_8[1] = 0; field_8[2] = 0; field_8[3] = 0; } // inlined in Clone
+    CTask* Clone();         // 0x65c520
+    bool Vfunc6(void* ped, int b, void* ev); // 0x655cd0
+    void Func_65c5f0(int slot, int time); // 0x65c5f0 blends the slot's chain out
     CTask* field_8[4]; // +0x8 the IK chain tasks
     bool field_18;     // +0x18 done
 };
@@ -1171,10 +1422,20 @@ public:
     int GetTaskType();
 };
 
-class CTaskSimplePlayerOnFire : public CTaskSimple { // vtable 0x8b92b4
+class CTaskSimplePlayerOnFire : public CTaskSimple { // vtable 0x8b92b4 (0x18)
 public:
+    CTaskSimplePlayerOnFire() : field_8(0), field_c(0), field_10(0), field_11(0), field_14(0) {} // inlined in Clone 0x659720
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    CTask* Clone(); // 0x659720
+    bool Vfunc7(void* ped); // 0x655a10
+    int field_8;   // +0x8
+    int field_c;   // +0xc
+    char field_10; // +0x10
+    char field_11; // +0x11
+    char pad_12[2];
+    char field_14; // +0x14
+    char pad_15[3];
 };
 
 class CTaskSimplePlayerOnFoot : public CTaskSimple { // vtable 0x8bbbac
@@ -1220,6 +1481,16 @@ typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) 
 
 class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
+    // 0x493c40 out of line, inlined in 0x4c1d40
+    CTaskSimpleSay(int a, int b) : field_8(a), field_c(b), field_10(0), field_14(0), field_18(0) {}
+    int field_8;    // +0x8
+    int field_c;    // +0xc
+    int field_10;   // +0x10
+    int field_14;   // +0x14
+    short field_18; // +0x18
+    CTask* Clone();         // 0x493d10
+    bool Vfunc7(void* ped); // 0x493d20
+    bool Vfunc8(void* ped); // 0x493d30
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
 };
@@ -1263,8 +1534,13 @@ public:
 
 class CTaskSimpleSetPedAsAutoDriver : public CTaskSimple { // vtable 0x8ba0ac
 public:
+    CTaskSimpleSetPedAsAutoDriver(CReferenced* veh); // 0x66e110 (0xc)
+    ~CTaskSimpleSetPedAsAutoDriver(); // 0x66e190
+    CTask* Clone();         // 0x66f810
+    bool Vfunc7(void* ped); // 0x66e1f0
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    CReferenced* field_8; // +0x8 the vehicle (referenced)
 };
 
 class CTaskSimpleSetStayInSamePlace : public CTaskSimple { // vtable 0x8b8c1c
@@ -1306,19 +1582,33 @@ public:
     int field_c; // +0xc
 };
 
-class CTaskSimpleSitIdle : public CTaskSimple { // vtable 0x8b8e24
+class CTaskSimpleSitIdle : public CTaskSimple { // vtable 0x8b8e24 (0x20)
 public:
+    CTaskSimpleSitIdle(int time, bool b); // 0x653210
+    bool Vfunc6(void* ped, int b, void* ev); // 0x653290
+    bool Vfunc7(void* ped); // 0x65a780
     int GetTaskType();
+    CTask* Clone(); // 0x658870
+    char field_8;  // +0x8
+    char pad_9[3];
+    int field_c;   // +0xc time
+    int field_10;  // +0x10
+    int field_14;  // +0x14
+    int field_18;  // +0x18
+    short field_1c; // +0x1c
+    char pad_1e[2];
 };
 
 class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim { // vtable 0x8bb1b4
 public:
+    ~CTaskSimpleSlideToCoord();
     int GetTaskType();
 };
 
 class CTaskSimpleStandStill : public CTaskSimple { // vtable 0x8b8bf4 (0x20; ctor 0x651550 staged in build/exe/pending)
 public:
     CTaskSimpleStandStill(int time, bool looped, bool idle, float blend); // 0x651550
+    ~CTaskSimpleStandStill();                                             // 0x6515a0 (out of line; locals and deleting dtors call it)
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
     CTask* Clone();         // 0x658270
@@ -1337,6 +1627,8 @@ public:
 
 class CTaskSimpleOnEscalator : public CTaskSimpleStandStill { // vtable 0x8a5434
 public:
+    CTaskSimpleOnEscalator() : CTaskSimpleStandStill(0, true, false, 8.0f) {} // inline (Clone 0x4c16b0, 0x4c5380)
+    CTask* Clone(); // 0x4c16b0
     int GetTaskType();
 };
 
@@ -1362,10 +1654,16 @@ public:
     CTask* Clone(); // 0x643970
     ~CTaskSimpleStealthKill();
     int GetTaskType();
-    char pad_8[0x4];
-    CReferenced* field_c; // +0xc
-    char pad_10[0x8];
-    CUnk_4d8050* field_18; // +0x18
+    CTaskSimpleStealthKill(char a, CReferenced* target, int b); // 0x6425b0
+    char field_8; // +0x8
+    char pad_9[0x3];
+    CReferenced* field_c; // +0xc the target
+    int field_10; // +0x10
+    char field_14; // +0x14 aborted
+    char field_15; // +0x15
+    char pad_16[0x2];
+    CUnk_4d8050* field_18; // +0x18 the anim
+    int field_1c; // +0x1c
 };
 
 class CTaskSimpleSwim : public CTaskSimple { // vtable 0x8bbbe4
@@ -1379,7 +1677,12 @@ public:
     int field_14; // +0x14
     char pad_18[0x8];
     int field_20; // +0x20
-    char pad_24[0x3f];
+    char pad_24[0x14];
+    CEntity* field_38; // +0x38 the entity to climb out onto (0x657610)
+    CVector field_3c;  // +0x3c climb point
+    float field_48;    // +0x48 climb heading
+    unsigned char field_4c; // +0x4c
+    char pad_4d[0x16];
     char field_63; // +0x63
 };
 
@@ -1405,14 +1708,33 @@ public:
     CTask* Clone(); // 0x643030
     ~CTaskSimpleThrowProjectile();
     int GetTaskType();
-    char pad_8[0x4];
+    CTaskSimpleThrowProjectile(CReferenced* target, CVector pos); // 0x63f260
+    void Func_645ee0(CPed* ped); // 0x645ee0 starts the throw anim (+0xc)
+    char field_8; // +0x8
+    char field_9; // +0x9
+    char field_a; // +0xa
+    char pad_b;
     CUnk_4d8050* field_c; // +0xc
     CReferenced* field_10; // +0x10
+    CVector field_14; // +0x14
+    int field_20; // +0x20 start time
 };
 
-class CTaskSimpleTired : public CTaskSimple { // vtable 0x8b8dd4
+class CTaskSimpleTired : public CTaskSimple { // vtable 0x8b8dd4 (0x1c)
 public:
+    CTaskSimpleTired(int time); // 0x652fb0
+    bool Vfunc6(void* ped, int b, void* ev); // 0x653090
     int GetTaskType();
+    CTask* Clone();         // 0x658770
+    bool Vfunc7(void* ped); // 0x65a620
+    void Func_653000(void* ped); // 0x653000 starts the anim
+    int field_8;   // +0x8 time
+    int field_c;   // +0xc start time
+    int field_10;  // +0x10 duration
+    char field_14; // +0x14 timer running
+    char field_15; // +0x15 restart the timer
+    char pad_16[2];
+    void* field_18; // +0x18 the anim
 };
 
 class CTaskSimpleTogglePedThreatScanner : public CTaskSimple { // vtable 0x8a3be8
@@ -1437,6 +1759,7 @@ public:
 class CTaskSimpleTurn180 : public CTaskSimple { // vtable 0x8b8f4c
 public:
     CTask* Clone(); // 0x658b50
+    void Func_65af00(void* ped); // 0x65af00 starts the turn anim
     ~CTaskSimpleTurn180();
     CTaskSimpleTurn180();
     int GetTaskType();
@@ -1465,16 +1788,42 @@ public:
 
 class CTaskSimpleUseGun : public CTaskSimple { // vtable 0x8b853c
 public:
+    CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c); // 0x63d9a0
+    void Func_63db60(CPed* ped, CEntity* target, char mode); // 0x63db60
+    bool Func_63dbe0(class CVector2D* v); // 0x63dbe0
+    void Func_63e4a0(CPed* ped, float blend); // 0x63e4a0
+    void Func_63e6f0(CPed* ped, int hand); // 0x63e6f0
+    void Func_645130(CPed* ped, CReferenced* target, CVector v, int unused, short b); // 0x645130 a new target / command
+    void Func_6452c0(CPed* ped); // 0x6452c0 the pending anim state (+0xf) started
     bool Vfunc8(void* p); // 0x645250
     bool Vfunc7(void* p); // 0x64b640
     bool Vfunc6(void* a, int b, void* c); // 0x6451a0
     CTask* Clone(); // 0x642f30
     ~CTaskSimpleUseGun();
     int GetTaskType();
-    char pad_8[0x14];
-    CReferenced* field_1c; // +0x1c
-    char pad_20[0xc];
+    // fields from the ctor (0x63d9a0)
+    char field_8; // +0x8
+    char field_9; // +0x9 (1 in the ctor)
+    char field_a; // +0xa
+    char field_b; // +0xb
+    char field_c; // +0xc
+    char field_d; // +0xd bits 0, 1: a hand (0x63e6f0) to finish
+    char field_e; // +0xe
+    char field_f; // +0xf
+    char field_10; // +0x10 (-1 in the ctor)
+    char pad_11[0x3];
+    float field_14; // +0x14
+    float field_18; // +0x18
+    CReferenced* field_1c; // +0x1c the target
+    CVector field_20; // +0x20
     CUnk_4d8050* field_2c; // +0x2c
+    void* field_30; // +0x30 the weapon info in use
+    short field_34; // +0x34
+    short field_36; // +0x36 (+0x36..+0x39 = 0xff0000 in the ctor)
+    char field_38; // +0x38
+    char field_39; // +0x39
+    char field_3a; // +0x3a
+    char field_3b; // +0x3b
 };
 
 class CTaskSimpleWaitForBus : public CTaskSimple { // vtable 0x8b910c
@@ -1488,31 +1837,55 @@ public:
     int field_8; // +0x8
 };
 
-class CTaskSimpleWaitForPizza : public CTaskSimple { // vtable 0x8b913c
+class CTaskSimpleWaitForPizza : public CTaskSimple { // vtable 0x8b913c (0x14)
 public:
+    CTaskSimpleWaitForPizza() : field_8(0), field_c(0), field_10(0), field_11(0) {} // inlined in Clone 0x659400
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    CTask* Clone(); // 0x659400
+    bool Vfunc7(void* ped); // 0x654ef0
+    int field_8;   // +0x8
+    int field_c;   // +0xc
+    char field_10; // +0x10
+    char field_11; // +0x11
+    char pad_12[2];
 };
 
 class CTaskSimpleWaitUntilAreaCodesMatch : public CTaskSimpleStandStill { // vtable 0x8b94f4
 public:
+    // inline (Clone 0x659a80, the deleting dtor 0x65cb50); out-of-line copies 0x657a50, 0x657af0
+    CTaskSimpleWaitUntilAreaCodesMatch(CPed* ped);
+    ~CTaskSimpleWaitUntilAreaCodesMatch();
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
+    CTask* Clone();         // 0x659a80
+    bool Vfunc7(void* ped); // 0x657b50
+    CPed* field_20; // +0x20 (referenced) whose area code the ped waits for
 };
 
 class CTaskSimpleWaitUntilLeaderAreaCodesMatch : public CTaskSimpleWaitUntilAreaCodesMatch { // vtable 0x8b749c
 public:
     int GetTaskType();
+    CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader); // 0x611e80
+    ~CTaskSimpleWaitUntilLeaderAreaCodesMatch();             // 0x611eb0
+    CTask* Clone();                                          // 0x611ec0
+    bool Vfunc6(void* ped, int b, void* ev); // 0x657ba0
+    bool Vfunc7(void* ped);                  // 0x657bc0
+    char field_24; // +0x24
+    char pad_25[0xf];
+    char field_34; // +0x34 the leader's task found
 };
 
 class CTaskSimpleWaitUntilPedIsInCar : public CTaskSimple { // vtable 0x8ba184
 public:
+    CTaskSimpleWaitUntilPedIsInCar(CReferenced* ped); // 0x66e7e0 (0x10)
     bool Vfunc7(void* p); // 0x66e8c0
     CTask* Clone(); // 0x66fad0
     ~CTaskSimpleWaitUntilPedIsInCar();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
-    CReferenced* field_8; // +0x8
+    CReferenced* field_8; // +0x8 the ped (referenced)
+    char field_c; // +0xc the ped got in (task 0x320 seen)
 };
 
 class CTaskSimpleWaitUntilPedIsOutCar : public CTaskSimple { // vtable 0x8ba15c
@@ -1523,5 +1896,8 @@ public:
     ~CTaskSimpleWaitUntilPedIsOutCar();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
-    CReferenced* field_8; // +0x8
+    CReferenced* field_8; // +0x8 the ped (referenced)
+    char field_c; // +0xc first call
+    char pad_d[3];
+    CVector field_10; // +0x10
 };

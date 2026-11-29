@@ -27,6 +27,7 @@ public:
     void Func_4d8df0(int, int); // 0x4d8df0
     void Func_4d8e10(int, int); // 0x4d8e10
     void Func_4d8c70(float t);  // 0x4d8c70 (SetCurrentTime elsewhere)
+    void Func_4d8d90(float t);  // 0x4d8d90 flag 1, then 0x4d8c70
     // fields as the land anim queries read them (0x6a4720, 0x6a4760; an anim association?)
     char pad_0[0x14];
     struct CUnk_4d8050_14 { char pad_0[0x10]; float field_10; }* field_14; // +0x14 (0x6ac750: its +0x10 vs the current time)

@@ -56,7 +56,10 @@ public:
     void Func_406f90(char a0);
     void Func_407160(short a0);
     float Func_406f70();
-    char pad_0[0xc];
+    void SetKey_406fd0(const char* name);
+    char pad_0[0x4];
+    unsigned field_4; // +0x4 HashKeyUpper of a name (0x406fd0)
+    char pad_8[0x4];
     char field_c; // +0xc
     char pad_d[0xb];
     float field_18; // +0x18
@@ -141,6 +144,20 @@ unsigned CdStreamSync_4064e0(int ch) {
     return 0;
 }
 
+// ring of queued channel numbers (the one at 0x95bbe4): add at the write index
+// 0x406560
+void AddToQueue_406560(CUnk_4063e0_2* q, int v) {
+    q->field_0[q->field_8] = v;
+    q->field_8 = (q->field_8 + 1) % q->field_c;
+}
+
+// 0x406580
+int GetFirstInQueue_406580(CUnk_4063e0_2* q) {
+    if (q->field_4 == q->field_8)
+        return -1;
+    return q->field_0[q->field_4];
+}
+
 // Reader thread ("CdStream" semaphore, see 0x4069d0): takes queued channels off the ring and reads
 // them (overlapped + wait, or blocking), then releases the channel's sync semaphore if waited for.
 // 0x4065a0
@@ -149,6 +166,13 @@ int Func_4065a0(CUnk_4063e0_2* p0) {
         return -1;
     }
     return p0->field_0[p0->field_8 - 1 == -1 ? p0->field_c - 1 : p0->field_8 - 1];
+}
+
+// 0x4065d0
+void RemoveFirstInQueue_4065d0(CUnk_4063e0_2* q) {
+    if (q->field_4 == q->field_8)
+        return;
+    q->field_4 = (q->field_4 + 1) % q->field_c;
 }
 
 // 0x4065f0
@@ -348,11 +372,31 @@ int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
 extern short gPedGroupCounts[];      // 0xc9bfd0
 extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
+// 0x406de0
+float Abs_406de0(float a0) { return (float)fabs(a0); }
+
+// 0x406df0
+float Floor_406df0(float a0) { return (float)floor(a0); }
+
 // 0x406e10
 float Func_406e10(float a0) { return sqrt(a0); }
 
+// 0x406e50
+float Floor_406e50(float a0) { return (float)floor(a0); }
+
 // 0x406e70
 float Func_406e70(float a0) { return sqrt(a0); }
+
+// 0x406e90
+float Abs_406e90(float a0) { return (float)fabs(a0); }
+
+// 0x406ea0
+CVector* CVector::Set_406ea0(float x, float y, float z) {
+    this->x = x;
+    this->y = y;
+    this->z = z;
+    return this;
+}
 
 // 0x406f70
 float CUnk_4063e0::Func_406f70() { return (float)(field_18 * g_bfc538); }
@@ -360,11 +404,21 @@ float CUnk_4063e0::Func_406f70() { return (float)(field_18 * g_bfc538); }
 // 0x406f90
 void CUnk_4063e0::Func_406f90(char a0) { field_c = a0; }
 
+unsigned HashKeyUpper(const char* s); // 0x54d090
+// 0x406fd0
+void CUnk_4063e0::SetKey_406fd0(const char* name) { field_4 = HashKeyUpper(name); }
+
 // 0x407020
 int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }
 
+// 0x407050
+bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1] == 2000; }
+
 // 0x407080
 int Func_407080(int a0, int a1) { return g_c9c090[a0 * 23 + a1]; }
+
+// 0x4070a0
+bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return g_c9c090[a0 * 23 + a1] == 2000; }
 
 // 0x4070c0
 int Func_4070c0(int a0, int a1) { return gGroupCounts[g_945cc0[a1 + a0 * 2 + a0]]; }
@@ -395,6 +449,10 @@ CVector& CVector::operator-=(const CVector& v) {
 float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
 
 extern int gCurrArea; // 0xbffbe4
+extern char gAnimBlocks[][0x20]; // 0xbd4b90
+// 0x407130
+char* GetAnimBlock_407130(int i) { return gAnimBlocks[i]; }
+
 // the entity's area (+0x2f) is the current one or 13
 // 0x407160
 void CUnk_4063e0::Func_407160(short a0) { field_2c = a0; }
@@ -402,6 +460,14 @@ void CUnk_4063e0::Func_407160(short a0) { field_2c = a0; }
 // 0x4071a0
 bool CEntity::IsInCurrentArea() {
     if (((unsigned char*)this)[0x2f] != gCurrArea && ((unsigned char*)this)[0x2f] != 13)
+        return false;
+    return true;
+}
+
+
+// 0x4071c0
+bool CEntity::IsInArea_4071c0(int area) {
+    if (m_areaCode != area && m_areaCode != 13)
         return false;
     return true;
 }

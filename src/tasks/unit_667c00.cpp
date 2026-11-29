@@ -65,7 +65,7 @@ struct CVehDamage_669 { int Func_6f5530(int door); }; // 0x6f5530 (vehicle +0x5a
 int Func_65d7f0_669(int group, int id);        // 0x65d7f0 the anim of a vehicle anim group
 void* Func_4e07c0_669(void* clump, int id);    // 0x4e07c0 the clump's anim by id
 void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 blends in an anim
-int Func_444000();                         // 0x444000
+int  Func_444000();                         // 0x444000
 extern char gCams[];                // 0xbfc5c8 camera mode word, 0x238 apart
 extern unsigned char gActiveCam;           // 0xbfc4a1
 extern unsigned short gModelId;     // 0x93ffb4 CJ_CIGGY
@@ -434,4 +434,145 @@ bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
     if (Func_667a90(ped, (CEntity**)(in + 0x130), 16))
         return true;
     return Func_667a90(ped, (CEntity**)(in + 0xe0), 16) != 0;
+}
+
+class CVtBulkCall_65fc50 {
+public:
+    void Call(); // 0x65fc50
+};
+class CVtBulkCall_661d60 {
+public:
+    void Call(); // 0x661d60
+};
+extern void* gDraftVtable_8b9a8c[]; // 0x8b9a8c
+extern void* gDraftVtable_8b9acc[]; // 0x8b9acc
+extern void* gDraftVtable_8b9b00[]; // 0x8b9b00
+extern void* gDraftVtable_8b9b34[]; // 0x8b9b34
+extern void* gDraftVtable_8b9b68[]; // 0x8b9b68
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_667c00 {
+public:
+    unsigned int * Func_668060(unsigned char param_2);
+    unsigned int * Func_668590(unsigned char param_2);
+    unsigned int * Func_6685c0(unsigned char param_2);
+    unsigned int * Func_6685f0(unsigned char param_2);
+    unsigned int * Func_668620(unsigned char param_2);
+};
+
+// 0x668060
+unsigned int * CVtBulkView_667c00::Func_668060(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b9a8c;
+    ((CVtBulkCall_65fc50*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x668590
+unsigned int * CVtBulkView_667c00::Func_668590(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b9acc;
+    ((CVtBulkCall_661d60*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x6685c0
+unsigned int * CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b9b00;
+    ((CVtBulkCall_661d60*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x6685f0
+unsigned int * CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b9b34;
+    ((CVtBulkCall_661d60*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x668620
+unsigned int * CVtBulkView_667c00::Func_668620(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b9b68;
+    ((CVtBulkCall_661d60*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+class CEhBulkCall_568cf0 {
+public:
+    void Call(int); // 0x568cf0
+};
+class CEhBulkCall_639a50 {
+public:
+    void Call(); // 0x639a50
+};
+class CEhBulkCall_661d60 {
+public:
+    void Call(); // 0x661d60
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8b9b9c[]; // 0x8b9b9c
+extern void* gDraftVtable_8b9c44[]; // 0x8b9c44
+void EhBulkCall_4680f0(int); // 0x4680f0
+void EhBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CEhBulkView_667c00 {
+public:
+    unsigned int * Func_668650(unsigned char param_2);
+    unsigned int * Func_66a1e0(unsigned char param_2);
+};
+
+// 0x668650
+unsigned int * CEhBulkView_667c00::Func_668650(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        *param_1 = (unsigned int)gDraftVtable_8b9b9c;
+        if (param_1[0x14] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[0x14]))->Call((int)((int)(param_1 + 0x14)));
+        }
+        ((CEhBulkCall_661d60*)(param_1))->Call();
+        if ((param_2 & 1) != 0) {
+          EhBulkCall_639c10((int)((int)param_1));
+        }
+        return param_1;
+    } catch (...) {
+        gta_missing_at(0x890278, "unwritten exception cleanup for 0x668650");
+    }
+}
+
+// 0x66a1e0
+unsigned int * CEhBulkView_667c00::Func_66a1e0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        *param_1 = (unsigned int)gDraftVtable_8b9c44;
+        if (param_1[4] != 0) {
+          EhBulkCall_4680f0((int)(param_1[4]));
+        }
+        ((CEhBulkCall_639a50*)(param_1))->Call();
+        if ((param_2 & 1) != 0) {
+          EhBulkCall_639c10((int)((int)param_1));
+        }
+        return param_1;
+    } catch (...) {
+        gta_missing_at(0x890458, "unwritten exception cleanup for 0x66a1e0");
+    }
 }

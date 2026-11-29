@@ -398,3 +398,153 @@ void CFxSystem::DoFxAudio(CVector pos) {
     if (m_bp->m_nameKey == heliDust)
         m_audio.AddAudioEvent(0x8c, &pos);
 }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_4b155f {
+public:
+    void Func_4b1c70(unsigned int *param_2);
+};
+
+// 0x4b1c70
+void CBulkView_4b155f::Func_4b1c70(unsigned int *param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    unsigned int *puVar2;
+
+    if ((*(unsigned char *)(param_1 + 0x62) & 1) != 0) {
+      puVar2 = *(unsigned int **)(param_1 + 0xc);
+      for (iVar1 = 0x10; iVar1 != 0; iVar1 = iVar1 + -1) {
+        *puVar2 = *param_2;
+        param_2 = param_2 + 1;
+        puVar2 = puVar2 + 1;
+      }
+      return;
+    }
+    *(unsigned int **)(param_1 + 0xc) = param_2;
+    return;
+}
+
+// 0x4b2060
+void Func_4b2060(int param_1, int param_2, int *param_3) {
+    float *pfVar1;
+
+    if (param_2 == 0) {
+      pfVar1 = (float *)*param_3;
+      if (*(float *)(param_1 + 0x10) < *pfVar1) {
+        *pfVar1 = *(float *)(param_1 + 0x10);
+      }
+      if (pfVar1[1] < *(float *)(param_1 + 0x10)) {
+        pfVar1[1] = *(float *)(param_1 + 0x10);
+      }
+      if (*(float *)(param_1 + 0x14) < *(float *)(*param_3 + 8)) {
+        *(unsigned int *)(*param_3 + 8) = *(unsigned int *)(param_1 + 0x14);
+      }
+      if (*(float *)(*param_3 + 0xc) < *(float *)(param_1 + 0x14)) {
+        *(unsigned int *)(*param_3 + 0xc) = *(unsigned int *)(param_1 + 0x14);
+      }
+      if (*(float *)(param_1 + 0x18) < *(float *)(*param_3 + 0x10)) {
+        *(unsigned int *)(*param_3 + 0x10) = *(unsigned int *)(param_1 + 0x18);
+      }
+      if (*(float *)(*param_3 + 0x14) < *(float *)(param_1 + 0x18)) {
+        *(unsigned int *)(*param_3 + 0x14) = *(unsigned int *)(param_1 + 0x18);
+      }
+    }
+    return;
+}
+
+class CTypedBulkCall_4b1560 {
+public:
+    void Call(unsigned char); // 0x4b1560
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_4b155f {
+public:
+    void Func_4b1c50(int param_2, unsigned char param_3);
+};
+
+// 0x4b1c50
+void CTypedBulkView_4b155f::Func_4b1c50(int param_2, unsigned char param_3) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_4b1560*)(*(int *)(*(int *)(param_1 + 0x78) + param_2 * 4)))->Call((unsigned char)(param_3));
+    return;
+}
+
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_4b155f {
+public:
+    void Func_4b2270(unsigned int *param_2);
+    void Func_4b22f0();
+};
+
+// 0x4b2270
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+    int iVar2;
+
+    if (param_2 != (unsigned int *)0x0) {
+      if (*(int *)(param_1 + 0x74) == 0) {
+        iVar2 = (gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
+        if (iVar2 == 0) {
+          iVar2 = 0;
+        }
+        else {
+          *(unsigned int *)(iVar2 + 0x10) = 0;
+        }
+        *(int *)(param_1 + 0x74) = iVar2;
+      }
+      puVar1 = *(unsigned int **)(param_1 + 0x74);
+      *puVar1 = *param_2;
+      puVar1[1] = param_2[1];
+      puVar1[2] = param_2[2];
+      puVar1[3] = param_2[3];
+      puVar1[4] = param_2[4];
+      return;
+    }
+    if (*(void **)(param_1 + 0x74) != (void *)0x0) {
+      (gta_missing_at(0x4b22cf, "unwritten call in bulk reconstruction"));
+      *(unsigned int *)(param_1 + 0x74) = 0;
+    }
+    return;
+}
+
+// 0x4b22f0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_4b155f::Func_4b22f0() {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+    unsigned int *puVar2;
+    int iVar3;
+
+    if (*(int *)(*(int *)(param_1 + 8) + 0x20) != 0) {
+      if (*(int *)(param_1 + 0x74) == 0) {
+        iVar3 = (gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
+        if (iVar3 == 0) {
+          iVar3 = 0;
+        }
+        else {
+          *(unsigned int *)(iVar3 + 0x10) = 0;
+        }
+        *(int *)(param_1 + 0x74) = iVar3;
+      }
+      puVar1 = *(unsigned int **)(*(int *)(param_1 + 8) + 0x20);
+      puVar2 = *(unsigned int **)(param_1 + 0x74);
+      *puVar2 = *puVar1;
+      puVar2[1] = puVar1[1];
+      puVar2[2] = puVar1[2];
+      puVar2[3] = puVar1[3];
+      puVar2[4] = puVar1[4];
+      return;
+    }
+    if (*(void **)(param_1 + 0x74) != (void *)0x0) {
+      (gta_missing_at(0x4b234f, "unwritten call in bulk reconstruction"));
+      *(unsigned int *)(param_1 + 0x74) = 0;
+    }
+    return;
+}

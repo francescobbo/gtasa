@@ -101,6 +101,27 @@ void* MallocAligned_778820(int size, int align, int unused) {
 // 0x778850
 void FreeAligned_778850(void* p) { free(((void**)p)[-1]); }
 
+struct CStack_778890 {
+    int items[16]; // +0x0
+    int count;     // +0x40
+    void Push_778890(int* val);
+};
+
+// 0x778890
+void CStack_778890::Push_778890(int* val) {
+    items[count] = *val;
+    count++;
+}
+
+// 0x7788c0
+int Func_7788c0(char* p) { return *(int*)(p - 0x10); }
+
+// 0x7788d0
+int Func_7788d0(char* p) { return *(int*)(p - 0x10) + 0x10; }
+
+// 0x7788e0
+int Func_7788e0(char* p) { return *(short*)(p - 0xa); }
+
 // 0x778d30
 float Func_778d30(float a0, float a1) { return pow(a0, a1); }
 

@@ -53,6 +53,20 @@ template <class T> struct ObjectPool {
     T* GetAt(int i) { return flags[i].free ? 0 : &objects[i]; }
     // 0x639b10 (task pool)
     int GetId(int i) { return flags[i].id; }
+    // 0x404880 (IPL pool), 0x4048c0 / 0x404950 (building / dummy pool): slot index of p (name ours)
+    int GetIndex(T* p) { return p - objects; }
+    // 0x404a10 (name ours)
+    bool IsFreeAt(int i) { return flags[i].free; }
+    // 0x404a50 (name ours)
+    void SetFreeAt(int i, bool v) {
+        if (v) {
+            flags[i].free = 1;
+            return;
+        }
+        flags[i].free = 0;
+    }
+    // 0x404a80 (name ours)
+    void SetIdAt(int i, unsigned char id) { flags[i].id = id; }
     // 0x639b80 (task pool), 0x405aa0 (IPL pool): next free slot after firstFree, wrapping once.
     // Goes through the flag helpers below: their inlined copies give the original's register
     // moves and memory-operand id increment (direct bitfield access: 64%; 0x403fd0 likewise).
@@ -75,7 +89,12 @@ template <class T> struct ObjectPool {
         int index = offset / (int)sizeof(T);
         if (index < 0 || index >= size)
             return false;
-        return !flags[index].free;
+        // sic: the original tests the free bit as ((byte >> 7) ^ 0xff) & 1
+        unsigned char b = *(unsigned char*)&flags[index];
+        b >>= 7;
+        b = ~b;
+        b &= 1;
+        return b;
     }
 
     // 0x639be0 (task pool)

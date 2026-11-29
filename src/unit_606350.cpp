@@ -9,6 +9,9 @@
 #include "tasks/TaskComplexClasses.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
+#include <iterator>
+#include "Unk_6077f0.h"
 
 // a ped attractor 2d effect (fields read here only; the effect's position is at +0)
 struct C2dEffectAttractor_606 {
@@ -20,30 +23,40 @@ struct C2dEffectAttractor_606 {
 // std::vector<T> as the original keeps them (MSVC 2010): first, last, end, then the allocator
 // (+0xc). Hand-written views of the instantiations; the length/bad_alloc throws are not ported.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-struct CAttrAlloc_606 { CPedAttractor** Allocate(unsigned n); }; // 0x607850
+struct CAttrAlloc_606 { __declspec(noinline) CPedAttractor** Allocate(unsigned n); }; // 0x607850
 // a list of attractors as the manager and the attractors keep them: first, last, end, allocator
 struct CAttractorList_606 {
     void Reserve(unsigned n);           // 0x608a90
     void Grow(unsigned n);              // 0x608ec0 room for n more (capacity * 1.5 at least)
-    void PushBack(CPedAttractor** v);   // 0x6091c0
+    __declspec(noinline) void PushBack(CPedAttractor** v);   // 0x6091c0
+    unsigned CapacityFor(unsigned n);   // 0x6076a0 the capacity a growth to n asks for
+    CPedAttractor*** Erase(CPedAttractor*** ret, CPedAttractor** where); // 0x6088f0
+    void Clear();                       // 0x608dd0 erase(begin, end)
     CPedAttractor** first; // +0x0
     CPedAttractor** last;  // +0x4
     CPedAttractor** end;   // +0x8
     int alval;             // +0xc
 };
-struct CPedAlloc_606 { CPed** Allocate(unsigned n); }; // 0x6076d0
+struct CPedAlloc_606 { __declspec(noinline) CPed** Allocate(unsigned n); }; // 0x6076d0
 // the attractor's ped lists (+0xc, +0x1c)
 struct CPedList_606 {
     void Reserve(unsigned n);  // 0x608990
     void Grow(unsigned n);     // 0x608e00
-    void PushBack(CPed** v);   // 0x6090e0
+    __declspec(noinline) void PushBack(CPed** v);   // 0x6090e0
+    unsigned CapacityFor(unsigned n);   // 0x607580
+    CPed*** Erase(CPed*** ret, CPed** where); // 0x608810
+    CPed*** Erase(CPed*** ret, CPed** from, CPed** to); // 0x608930
     CPed** first; CPed** last; CPed** end; int alval;
 };
 class CTask;
-struct CTaskAlloc_606 { CTask** Allocate(unsigned n); }; // 0x607790
+struct CTaskAlloc_606 { __declspec(noinline) CTask** Allocate(unsigned n); }; // 0x607790
 // the tasks the attractors handed out and nobody took yet (0xc9671c)
 struct CTaskList_606 {
     void Reserve(unsigned n);  // 0x608a10
+    unsigned CapacityFor(unsigned n);   // 0x607610
+    CTask*** Erase(CTask*** ret, CTask** where); // 0x608880
+    void Grow(unsigned n);     // 0x608e60
+    void PushBack(CTask** v);  // 0x609150
     CTask** first; CTask** last; CTask** end; int alval;
 };
 extern CTaskList_606 g_c9671c; // 0xc9671c
@@ -55,13 +68,15 @@ struct CPedTaskPair_606 {
     int field_c;   // +0xc 0
     bool taken;    // +0x10 the task was fetched (no longer in 0xc9671c)
 };
-struct CPairAlloc_606 { CPedTaskPair_606* Allocate(unsigned n); }; // 0x607730
-CPedTaskPair_606* Func_608b30(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest, void* al, int a4, unsigned a5); // 0x608b30 uninitialised copy
+struct CPairAlloc_606 { __declspec(noinline) CPedTaskPair_606* Allocate(unsigned n); }; // 0x607730
+__declspec(noinline) CPedTaskPair_606* Func_608b30(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest, void* al, int a4, unsigned a5); // 0x608b30 uninitialised copy
 struct CPairList_606 {
-    CPedTaskPair_606** Erase(CPedTaskPair_606** ret, CPedTaskPair_606* where); // 0x6095d0
+    __declspec(noinline) CPedTaskPair_606** Erase(CPedTaskPair_606** ret, CPedTaskPair_606* where); // 0x6095d0
     void Reserve(unsigned n);              // 0x609650
     void Grow(unsigned n);                 // 0x609c40
     void PushBack(CPedTaskPair_606* v);    // 0x60a770
+    unsigned CapacityFor(unsigned n);      // 0x6075c0
+    CPedTaskPair_606* UMove(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest); // 0x609280
     CPedTaskPair_606* first; CPedTaskPair_606* last; CPedTaskPair_606* end; int alval;
 };
 // the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
@@ -71,11 +86,16 @@ public:
     bool Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606e00
     CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606eb0
     CPedAttractor* Func_606f50(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606f50
+    bool Func_606cc0(C2dEffectAttractor_606* fx, CAttractorList_606* list); // 0x606cc0 clears the +0x2c entries of fx's attractors
+    CPed* Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606ef0 the queue head of (fx, e)
+    bool Func_607cf0(C2dEffectAttractor_606* fx); // 0x607cf0 0x606cc0 on fx's list
     bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e); // 0x607dd0
     bool Func_607e90(C2dEffectAttractor_606* fx, CEntity* e); // 0x607e90
     bool Func_607fa0(CPed* ped); // 0x607fa0
     bool Func_608060(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e); // 0x608060
+    CPed* Func_608160(C2dEffectAttractor_606* fx, CEntity* e); // 0x608160 0x606ef0 on fx's list
     CPedAttractor* Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e); // 0x608260
+    void Func_6092e0(); // 0x6092e0 rebuilds the lists from the attractor pool
     bool Func_608d00(CPed* ped, CPedAttractor* a, CAttractorList_606* list); // 0x608d00
     bool Func_608fa0(CPed* ped, CPedAttractor* a); // 0x608fa0
     bool Func_609b40(CPed* ped, CPedAttractor* a, CAttractorList_606* list); // 0x609b40
@@ -138,6 +158,10 @@ public:
     int Func_6086e0(int* p0, int* p1, int a2);
     int Func_608710(int* p0, int* p1, int a2);
     int Func_608740(int* p0, int* p1, int a2);
+    CUnk_606350* Func_608410(CUnk_606350* p0, int a1);
+    CUnk_606350* Func_608430(CUnk_606350* p0, int a1);
+    CUnk_606350* Func_608490(CUnk_606350* p0, int a1);
+    CUnk_606350* Func_6084d0(CUnk_606350* p0, int a1);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -181,7 +205,7 @@ public:
 
 class CPedAtmAttractor : public CPedAttractor { // vtable 0x8b71b8
 public:
-    CPedAtmAttractor(void* fx, CEntity* e, int a3); // 0x609d40
+    __declspec(noinline) CPedAtmAttractor(void* fx, CEntity* e, int a3); // 0x609d40
     ~CPedAtmAttractor() {} // declared: the ??_G stores the vtable before the base dtor
     int Vfunc0();
 };
@@ -227,6 +251,10 @@ public:
     CPedShelterAttractor(void* fx, CEntity* e, int a3); // 0x60a0e0
     ~CPedShelterAttractor() {} // declared: the ??_G stores the vtable before the base dtor
     int Vfunc0();
+    bool Vfunc2(int a0); // 0x605bc0
+    void Vfunc3(int a0, int a1); // 0x60ba00
+    void Vfunc4(int a0, int a1); // 0x605bd0
+    bool Vfunc5(int a0); // 0x60b350
 };
 
 class CPedStepAttractor : public CPedAttractor { // vtable 0x8b72b8
@@ -257,6 +285,57 @@ public:
     unsigned char* field_4; // +0x4
 };
 
+// std::_Allocate instances (unreferenced copies; element size by the max count)
+// 0x606350
+void* Func_606350(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0x3fffffff || !(p = operator new(n * 4)))
+            gta_missing_at(0x60637b, "std::bad_alloc throw");
+    }
+    return p;
+}
+
+// 0x6063b0
+void* Func_6063b0(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0xccccccc || !(p = operator new(n * 0x14)))
+            gta_missing_at(0x6063db, "std::bad_alloc throw");
+    }
+    return p;
+}
+
+// 0x606410
+void* Func_606410(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0x3fffffff || !(p = operator new(n * 4)))
+            gta_missing_at(0x60643b, "std::bad_alloc throw");
+    }
+    return p;
+}
+
+// 0x606470
+void* Func_606470(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0x15555555 || !(p = operator new(n * 0xc)))
+            gta_missing_at(0x60649b, "std::bad_alloc throw");
+    }
+    return p;
+}
+
+// 0x6064d0
+void* Func_6064d0(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0x3fffffff || !(p = operator new(n * 4)))
+            gta_missing_at(0x6064fb, "std::bad_alloc throw");
+    }
+    return p;
+}
+
 // 0x606530
 unsigned char CUnk_606350_2::Func_606530(int a0) { return field_4[a0] & 127; }
 
@@ -273,6 +352,10 @@ CUnk_606350* CUnk_606350::Func_606560(CUnk_606350* p0, CUnk_606350* p1) {
 
 // 0x606580
 int Func_606580(int a0) { return a0; }
+
+// std::_Iter_cat instances: return an (uninitialised) empty iterator tag
+// 0x606590
+std::random_access_iterator_tag Func_606590(const void* it) { std::random_access_iterator_tag t; return t; }
 
 // 0x6065a0
 int Func_6065a0(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
@@ -294,6 +377,9 @@ CUnk_606350* CUnk_606350::Func_6065e0(CUnk_606350* p0, CUnk_606350* p1) {
 
 // 0x606610
 int Func_606610(int a0) { return a0; }
+
+// 0x606620
+std::random_access_iterator_tag Func_606620(const void* it) { std::random_access_iterator_tag t; return t; }
 
 // 0x606630
 int Func_606630(int a0) { return a0; }
@@ -339,8 +425,14 @@ CUnk_606350* CUnk_606350::Func_6066d0(CUnk_606350* p0, CUnk_606350* p1) {
 // 0x6066f0
 int Func_6066f0(int a0) { return a0; }
 
+// 0x606700
+std::random_access_iterator_tag Func_606700(const void* it) { std::random_access_iterator_tag t; return t; }
+
 // 0x606710
 int Func_606710(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+
+// 0x606760
+std::random_access_iterator_tag Func_606760(const void* it) { std::random_access_iterator_tag t; return t; }
 
 // 0x606770
 CUnk_606350* Func_606770(CUnk_606350* p0, CUnk_606350* p1) {
@@ -407,6 +499,19 @@ int Func_606930(int a0) { return a0; }
 int Func_606940(int a0) { return a0; }
 
 static inline float RandRange_606(float lo, float hi) { return (hi - lo) * (float)(rand() / 32767.0) + lo; }
+// 0x606980
+bool CPedAttractor::Func_606980(CPed* ped) {
+    int n = field_10 - field_c;
+    for (int i = 0; i < n; i++)
+        if (ped == field_c[i])
+            return true;
+    n = field_20 - field_1c;
+    for (int i = 0; i < n; i++)
+        if (ped == field_1c[i])
+            return true;
+    return false;
+}
+
 // the ped's place a1 (a CVector*) in the queue: slot a0 steps of +0x40 back along the queue
 // direction from the effect, jittered by +0x54 across (not for the head)
 // 0x6069e0
@@ -454,11 +559,50 @@ void CPedAttractor::Vfunc4(int a0, int a1) {
 // 0x606bb0
 bool CPedAttractor::Vfunc2(int a0) { return (int)field_1c[0] == a0; }
 
+// 0x606bd0
+int CPedAttractor::Func_606bd0(CPed* ped) {
+    int n = field_20 - field_1c;
+    int r = -1;
+    if (n > 0) {
+        for (r = 0; field_1c[r] != ped; ) {
+            if (++r >= n)
+                return -1;
+        }
+    }
+    return r;
+}
+
 // 0x606c10
 CPed* CPedAttractor::Func_606c10() {
     if ((unsigned)(field_20 - field_1c) < 1)
         return 0;
     return field_1c[0];
+}
+
+// 0x606c50
+void CPedAttractor::Func_606c50() {
+    CPairList_606* l = (CPairList_606*)&field_2c;
+    int n = l->last - l->first;
+    for (int i = 0; i < n; i++) {
+        CPedTaskPair_606* p = &l->first[i];
+        CTask* t = p->task;
+        p->ped = 0;
+        if (t)
+            delete t;
+        p->task = 0;
+        p->field_8 = -1;
+    }
+}
+
+// 0x606cc0
+bool CPedAttractorManager_606::Func_606cc0(C2dEffectAttractor_606* fx, CAttractorList_606* list) {
+    int n = list->last - list->first;
+    for (int i = 0; i < n; i++) {
+        CPedAttractor* a = list->first[i];
+        if ((C2dEffectAttractor_606*)a->field_4 == fx)
+            a->Func_606c50();
+    }
+    return false;
 }
 
 // whether ped is in either ped list of any attractor in the list
@@ -506,6 +650,17 @@ CPedAttractor* CPedAttractorManager_606::FindAttractor(C2dEffectAttractor_606* f
         CPedAttractor* a = list->first[i];
         if (a->field_4 == fx && a->field_8 == e)
             return a;
+    }
+    return 0;
+}
+
+// 0x606ef0
+CPed* CPedAttractorManager_606::Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list) {
+    int n = list->last - list->first;
+    for (int i = 0; i < n; i++) {
+        CPedAttractor* a = list->first[i];
+        if (a->field_4 == fx && a->field_8 == e)
+            return a->Func_606c10();
     }
     return 0;
 }
@@ -567,6 +722,8 @@ bool Func_624a40(CVector* pos);                             // 0x624a40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
 float LimitAngle(float a);                                  // 0x54ca40
 #include "Matrix.h"
+CPedTaskPair_606* Func_608b30(CPedTaskPair_606*, CPedTaskPair_606*, CPedTaskPair_606*, void*, int, unsigned); // 0x608b30
+__declspec(noinline) CVector* Func_608b70(CVector* first, CVector* last, CVector* dest, void* al, int a4, unsigned a5); // 0x608b70 uninitialised copy
 // 0x607180
 void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
     CMatrix m;
@@ -635,6 +792,52 @@ CUnk_606350* CUnk_606350::Func_607530(int a0, int a1) { field_0 = a0; return thi
 // 0x607550
 bool CUnk_606350::Func_607550(CUnk_606350* p0) { return field_0 == p0->field_0; }
 
+// std::vector capacity for a growth to n (capacity * 1.5, or n): one per instance
+// 0x607580
+unsigned CPedList_606::CapacityFor(unsigned n) {
+    unsigned cap = end - first;
+    cap = 0x3fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
+    if (cap < n)
+        cap = n;
+    return cap;
+}
+
+// 0x6075c0
+unsigned CPairList_606::CapacityFor(unsigned n) {
+    unsigned cap = end - first;
+    cap = 0xccccccc - cap / 2 < cap ? 0 : cap + cap / 2;
+    if (cap < n)
+        cap = n;
+    return cap;
+}
+
+// 0x607610
+unsigned CTaskList_606::CapacityFor(unsigned n) {
+    unsigned cap = end - first;
+    cap = 0x3fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
+    if (cap < n)
+        cap = n;
+    return cap;
+}
+
+// 0x607650
+unsigned CVectorList_606::CapacityFor(unsigned n) {
+    unsigned cap = end - first;
+    cap = 0x15555555 - cap / 2 < cap ? 0 : cap + cap / 2;
+    if (cap < n)
+        cap = n;
+    return cap;
+}
+
+// 0x6076a0
+unsigned CAttractorList_606::CapacityFor(unsigned n) {
+    unsigned cap = end - first;
+    cap = 0x3fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
+    if (cap < n)
+        cap = n;
+    return cap;
+}
+
 // 0x6076d0
 CPed** CPedAlloc_606::Allocate(unsigned n) {
     void* p = 0;
@@ -665,6 +868,16 @@ CTask** CTaskAlloc_606::Allocate(unsigned n) {
     return (CTask**)p;
 }
 
+// 0x6077f0
+CVector* CVectorAlloc_606::Allocate(unsigned n) {
+    void* p = 0;
+    if (n) {
+        if (n > 0x15555555 || !(p = operator new(n * 0xc)))
+            gta_missing_at(0x60781b, "std::bad_alloc throw");
+    }
+    return (CVector*)p;
+}
+
 // 0x607850
 CPedAttractor** CAttrAlloc_606::Allocate(unsigned n) {
     void* p = 0;
@@ -677,6 +890,8 @@ CPedAttractor** CAttrAlloc_606::Allocate(unsigned n) {
 
 template struct ObjectPool<CPedAttractorSlot>;
 // 0x6078b0 target: ?New@?$ObjectPool@UCPedAttractorSlot@@@@QAEPAUCPedAttractorSlot@@XZ
+
+// 0x607910 target: ?Delete@?$ObjectPool@UCPedAttractorSlot@@@@QAEXPAUCPedAttractorSlot@@@Z
 
 // 0x607940
 CUnk_606350* Func_607940(int a0, CUnk_606350* p1, CUnk_606350* p2) {
@@ -776,6 +991,14 @@ CUnk_606350* CUnk_606350::Func_607b10(CUnk_606350* p0, CUnk_606350* p1) {
     return p0;
 }
 
+// std::copy of +0x2c entries (two identical instances)
+// 0x607b30
+CPedTaskPair_606* Func_607b30(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest) {
+    for (; first != last; first++, dest++)
+        *dest = *first;
+    return dest;
+}
+
 // 0x607b70
 int Func_607b70(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
@@ -805,6 +1028,27 @@ CUnk_606350* CUnk_606350::Func_607c50(CUnk_606350* p0, CUnk_606350* p1) {
         p0->field_8 = p1->field_8;
     }
     return p0;
+}
+
+// CPedAttractor::operator delete, out of line
+// 0x607cb0
+void Func_607cb0(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
+
+// 0x607cf0
+bool CPedAttractorManager_606::Func_607cf0(C2dEffectAttractor_606* fx) {
+    switch (fx->type) {
+    case 0: return Func_606cc0(fx, &lists[1]);
+    case 1: return Func_606cc0(fx, &lists[0]);
+    case 2: return Func_606cc0(fx, &lists[2]);
+    case 3: return Func_606cc0(fx, &lists[3]);
+    case 4: return Func_606cc0(fx, &lists[4]);
+    case 5: return Func_606cc0(fx, &lists[5]);
+    case 6: return Func_606cc0(fx, &lists[6]);
+    case 7: return Func_606cc0(fx, &lists[7]);
+    case 8: return Func_606cc0(fx, &lists[8]);
+    case 9: return Func_606cc0(fx, &lists[9]);
+    }
+    return false;
 }
 
 // 0x607dd0
@@ -913,6 +1157,23 @@ bool CPedAttractorManager_606::Func_608060(CPed* ped, C2dEffectAttractor_606* fx
     return Func_606e00(ped, fx, e, &lists[9]) ? true : false;
 }
 
+// 0x608160
+CPed* CPedAttractorManager_606::Func_608160(C2dEffectAttractor_606* fx, CEntity* e) {
+    switch (fx->type) {
+    case 0: return Func_606ef0(fx, e, &lists[1]);
+    case 1: return Func_606ef0(fx, e, &lists[0]);
+    case 2: return Func_606ef0(fx, e, &lists[2]);
+    case 3: return Func_606ef0(fx, e, &lists[3]);
+    case 4: return Func_606ef0(fx, e, &lists[4]);
+    case 5: return Func_606ef0(fx, e, &lists[5]);
+    case 6: return Func_606ef0(fx, e, &lists[6]);
+    case 7: return Func_606ef0(fx, e, &lists[7]);
+    case 8: return Func_606ef0(fx, e, &lists[8]);
+    case 9: return Func_606ef0(fx, e, &lists[9]);
+    }
+    return 0;
+}
+
 // the attractor for (fx, e) that has ped (lists 1, 0, 2..9)
 // 0x608260
 CPedAttractor* CPedAttractorManager_606::Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e) {
@@ -947,14 +1208,26 @@ CUnk_606350* CUnk_606350::Func_6083f0(CUnk_606350* p0) { p0->field_0 = field_0; 
 // 0x608400
 CUnk_606350* CUnk_606350::Func_608400(CUnk_606350* p0) { p0->field_0 = field_4; return p0; }
 
+// 0x608410
+CUnk_606350* CUnk_606350::Func_608410(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
+
+// 0x608430
+CUnk_606350* CUnk_606350::Func_608430(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
+
 // 0x608450
 CUnk_606350* CUnk_606350::Func_608450(CUnk_606350* p0, int a1) { p0->field_0 = field_0 + a1 * 4; return p0; }
 
 // 0x608470
 bool CUnk_606350::Func_608470(CUnk_606350* p0) { return field_0 != p0->field_0; }
 
+// 0x608490
+CUnk_606350* CUnk_606350::Func_608490(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 20; return p0; } // post-increment
+
 // 0x6084b0
 bool CUnk_606350::Func_6084b0(CUnk_606350* p0) { return field_0 != p0->field_0; }
+
+// 0x6084d0
+CUnk_606350* CUnk_606350::Func_6084d0(CUnk_606350* p0, int a1) { p0->field_0 = field_0; field_0 += 4; return p0; } // post-increment
 
 // 0x6084f0
 bool CUnk_606350::Func_6084f0(CUnk_606350* p0) { return field_0 != p0->field_0; }
@@ -1016,6 +1289,13 @@ CUnk_606350* Func_608610(int a0, CUnk_606350* p1, CUnk_606350* p2) {
         p1->field_10 = p2->field_10;
     }
     return p1;
+}
+
+// 0x608640
+CPedTaskPair_606* Func_608640(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest) {
+    for (; first != last; first++, dest++)
+        *dest = *first;
+    return dest;
 }
 
 // 0x608680
@@ -1085,6 +1365,15 @@ void CUnk_606350::Func_6087e0() {
     field_8 = 0;
 }
 
+// vector::erase(where) instances (4-byte elements; which list is which is a guess by instance order)
+// 0x608810 target: ?Erase@CPedList_606@@QAEPAPAPAVCPed@@PAPAPAV2@PAPAV2@@Z
+CPed*** CPedList_606::Erase(CPed*** ret, CPed** where) {
+    memmove(where, where + 1, (last - (where + 1)) * 4);
+    last--;
+    *ret = where;
+    return ret;
+}
+
 // 0x608850
 void CUnk_606350::Func_608850() {
     if (field_0) {
@@ -1095,6 +1384,14 @@ void CUnk_606350::Func_608850() {
     field_8 = 0;
 }
 
+// 0x608880
+CTask*** CTaskList_606::Erase(CTask*** ret, CTask** where) {
+    memmove(where, where + 1, (last - (where + 1)) * 4);
+    last--;
+    *ret = where;
+    return ret;
+}
+
 // 0x6088c0
 void CUnk_606350::Func_6088c0() {
     if (field_0) {
@@ -1103,6 +1400,25 @@ void CUnk_606350::Func_6088c0() {
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;
+}
+
+// 0x6088f0
+CPedAttractor*** CAttractorList_606::Erase(CPedAttractor*** ret, CPedAttractor** where) {
+    memmove(where, where + 1, (last - (where + 1)) * 4);
+    last--;
+    *ret = where;
+    return ret;
+}
+
+// 0x608930 target: ?Erase@CPedList_606@@QAEPAPAPAVCPed@@PAPAPAV2@PAPAV2@1@Z
+CPed*** CPedList_606::Erase(CPed*** ret, CPed** from, CPed** to) {
+    if (from != to) {
+        int n = last - to;
+        memmove(from, to, n * 4);
+        last = from + n;
+    }
+    *ret = from;
+    return ret;
 }
 
 // 0x608990
@@ -1155,6 +1471,15 @@ void CAttractorList_606::Reserve(unsigned n) {
 
 // 0x608b30
 CPedTaskPair_606* Func_608b30(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest, void* al, int a4, unsigned a5) {
+    for (; first != last; first++, dest++)
+        if (dest)
+            *dest = *first;
+    return dest;
+}
+
+// uninitialised copy of CVectors
+// 0x608b70
+CVector* Func_608b70(CVector* first, CVector* last, CVector* dest, void* al, int a4, unsigned a5) {
     for (; first != last; first++, dest++)
         if (dest)
             *dest = *first;
@@ -1259,11 +1584,37 @@ bool CPedAttractorManager_606::Func_608d00(CPed* ped, CPedAttractor* a, CAttract
     return true;
 }
 
+// 0x608dd0
+void CAttractorList_606::Clear() {
+    CPedAttractor** f = first;
+    CPedAttractor** l = last;
+    if (f != l) {
+        int n = l - l; // sic: erase(begin, end) moves the (empty) tail
+        memmove(f, l, n * 4);
+        last = f + n;
+    }
+}
+
 // 0x608e00
 void CPedList_606::Grow(unsigned n) {
     unsigned size = last - first;
     if (0x3fffffff - n < size)
         gta_missing_at(0x608e1d, "std::_Xlength_error");
+    size += n;
+    unsigned cap = end - first;
+    if (size > cap) {
+        cap = 0x3fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
+        if (cap < size)
+            cap = size;
+        Reserve(cap);
+    }
+}
+
+// 0x608e60
+void CTaskList_606::Grow(unsigned n) {
+    unsigned size = last - first;
+    if (0x3fffffff - n < size)
+        gta_missing_at(0x608e7d, "std::_Xlength_error");
     size += n;
     unsigned cap = end - first;
     if (size > cap) {
@@ -1287,6 +1638,19 @@ void CAttractorList_606::Grow(unsigned n) {
             cap = size;
         Reserve(cap);
     }
+}
+
+// std::_Uninit_move wrappers (the last argument is an uninitialised iterator tag)
+// 0x608f40
+CPedTaskPair_606* Func_608f40(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest, void* al) {
+    unsigned tag;
+    return Func_608b30(first, last, dest, al, 0, tag);
+}
+
+// 0x608f70
+CVector* Func_608f70(CVector* first, CVector* last, CVector* dest, void* al) {
+    unsigned tag;
+    return Func_608b70(first, last, dest, al, 0, tag);
 }
 
 // the ped is done with a: 0x608d00 on a's list (by its type)
@@ -1313,6 +1677,23 @@ bool CPedAttractorManager_606::Func_608fa0(CPed* ped, CPedAttractor* a) {
 
 // 0x6090e0
 void CPedList_606::PushBack(CPed** v) {
+    if (v < last && first <= v) {
+        int i = v - first;
+        if (last == end)
+            Grow(1);
+        if (last)
+            *last = first[i];
+    } else {
+        if (last == end)
+            Grow(1);
+        if (last)
+            *last = *v;
+    }
+    last++;
+}
+
+// 0x609150
+void CTaskList_606::PushBack(CTask** v) {
     if (v < last && first <= v) {
         int i = v - first;
         if (last == end)
@@ -1355,6 +1736,41 @@ void CUnk_606350::Func_609240() {
     field_8 = 0;
 }
 
+// 0x609280
+CPedTaskPair_606* CPairList_606::UMove(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest) {
+    return Func_608b30(first, last, dest, &alval, 0, (unsigned)dest);
+}
+
+// 0x6092b0
+CVector* CVectorList_606::UMove(CVector* first, CVector* last, CVector* dest) {
+    return Func_608b70(first, last, dest, &alval, 0, (unsigned)dest);
+}
+
+// 0x6092e0
+void CPedAttractorManager_606::Func_6092e0() {
+    for (int k = 0; k < 10; k++)
+        lists[k].Clear();
+    ObjectPool<CPedAttractorSlot>* pool = gPedAttractorPool;
+    for (int i = pool->size; i; ) {
+        i--;
+        CPedAttractor* a = pool->flags[i].free ? 0 : (CPedAttractor*)&pool->objects[i];
+        if (!a)
+            continue;
+        switch (a->Vfunc0()) {
+        case 0: lists[1].PushBack(&a); break;
+        case 1: lists[0].PushBack(&a); break;
+        case 2: lists[2].PushBack(&a); break;
+        case 3: lists[3].PushBack(&a); break;
+        case 4: lists[4].PushBack(&a); break;
+        case 5: lists[5].PushBack(&a); break;
+        case 6: lists[6].PushBack(&a); break;
+        case 7: lists[7].PushBack(&a); break;
+        case 8: lists[8].PushBack(&a); break;
+        case 9: lists[9].PushBack(&a); break;
+        }
+    }
+}
+
 // 0x6095a0
 void CUnk_606350::Func_6095a0() {
     if (field_0) {
@@ -1394,6 +1810,22 @@ void CPairList_606::Reserve(unsigned n) {
     if ((unsigned)(end - first) < n) {
         CPedTaskPair_606* p = ((CPairAlloc_606*)&alval)->Allocate(n);
         Func_608b30(first, last, p, &alval, 0, n);
+        int size = last - first;
+        if (first)
+            operator delete(first);
+        end = p + n;
+        last = p + size;
+        first = p;
+    }
+}
+
+// 0x609740
+void CVectorList_606::Reserve(unsigned n) {
+    if (n > 0x15555555)
+        gta_missing_at(0x60976e, "std::_Xlength_error");
+    if ((unsigned)(end - first) < n) {
+        CVector* p = ((CVectorAlloc_606*)&alval)->Allocate(n);
+        Func_608b70(first, last, p, &alval, 0, n);
         int size = last - first;
         if (first)
             operator delete(first);
@@ -1549,14 +1981,59 @@ void CPairList_606::Grow(unsigned n) {
     }
 }
 
+// 0x609cc0
+void CVectorList_606::Grow(unsigned n) {
+    unsigned size = last - first;
+    if (0x15555555 - n < size)
+        gta_missing_at(0x609cea, "std::_Xlength_error");
+    size += n;
+    unsigned cap = end - first;
+    if (size > cap) {
+        cap = 0x15555555 - cap / 2 < cap ? 0 : cap + cap / 2;
+        if (cap < size)
+            cap = size;
+        Reserve(cap);
+    }
+}
+
+extern float g_8b7050; // 0x8b7050 30000
+extern float g_8b7054; // 0x8b7054 3000
+extern float g_8b7064; // 0x8b7064 0.1
+extern float g_8b7078; // 0x8b7078 0.125
+extern float g_8b7058; // 0x8b7058 0.2
+extern float g_8b705c; // 0x8b705c 0.15
+extern float g_8b70dc; // 0x8b70dc 0.5
+extern float g_8b70e0; // 0x8b70e0 6.28
+// 0x609d40
+CPedAtmAttractor::CPedAtmAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b705c, g_8b7064, g_8b7064) {}
+
 // 0x609db0
 int CPedAtmAttractor::Vfunc0() { return 0; }
+
+// 0x609dd0 target: ??_GCPedAtmAttractor@@UAEPAXI@Z
+
+// 0x609e30
+CPedSeatAttractor::CPedSeatAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x609e90
 int CPedSeatAttractor::Vfunc0() { return 1; }
 
+// 0x609eb0 target: ??_GCPedSeatAttractor@@UAEPAXI@Z
+
+// 0x609f10
+CPedStopAttractor::CPedStopAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
+
 // 0x609f70
 int CPedStopAttractor::Vfunc0() { return 2; }
+
+// 0x609f90 target: ??_GCPedStopAttractor@@UAEPAXI@Z
+
+// 0x609ff0
+CPedPizzaAttractor::CPedPizzaAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a050
 int CPedPizzaAttractor::Vfunc0() { return 3; }
@@ -1564,16 +2041,26 @@ int CPedPizzaAttractor::Vfunc0() { return 3; }
 // 0x60a060
 float CPedPizzaAttractor::Vfunc6() { return 2000.0f; }
 
+// 0x60a080 target: ??_GCPedPizzaAttractor@@UAEPAXI@Z
+
+// 0x60a0e0
+CPedShelterAttractor::CPedShelterAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b70dc, g_8b70e0, g_8b7064, g_8b7064) {}
+
 // 0x60a150
 int CPedShelterAttractor::Vfunc0() { return 4; }
+
+// 0x60a170 target: ??_GCPedShelterAttractor@@UAEPAXI@Z
+
+// 0x60a1d0
+CPedTriggerScriptAttractor::CPedTriggerScriptAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a230
 int CPedTriggerScriptAttractor::Vfunc0() { return 5; }
 
-extern float g_8b7050; // 0x8b7050 30000
-extern float g_8b7054; // 0x8b7054 3000
-extern float g_8b7064; // 0x8b7064 0.1
-extern float g_8b7078; // 0x8b7078 0.125
+// 0x60a250 target: ??_GCPedTriggerScriptAttractor@@UAEPAXI@Z
+
 // 0x60a2b0
 CPedLookAtAttractor::CPedLookAtAttractor(void* fx, CEntity* e, int a3)
     : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
@@ -1583,11 +2070,23 @@ int CPedLookAtAttractor::Vfunc0() { return 6; }
 
 // 0x60a330 target: ??_GCPedLookAtAttractor@@UAEPAXI@Z
 
+// 0x60a390
+CPedScriptedAttractor::CPedScriptedAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+
 // 0x60a3f0
 int CPedScriptedAttractor::Vfunc0() { return 7; }
 
+// 0x60a410 target: ??_GCPedScriptedAttractor@@UAEPAXI@Z
+
+// 0x60a470
+CPedParkAttractor::CPedParkAttractor(void* fx, CEntity* e, int a3)
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+
 // 0x60a4d0
 int CPedParkAttractor::Vfunc0() { return 8; }
+
+// 0x60a4f0 target: ??_GCPedParkAttractor@@UAEPAXI@Z
 
 // 0x60a550
 CPedStepAttractor::CPedStepAttractor(void* fx, CEntity* e, int a3)
@@ -1676,6 +2175,23 @@ static void TaskListPushBack_606(CTask** v) {
     }
     l.last++;
 }
+// 0x60a820
+void CVectorList_606::PushBack(CVector* v) {
+    if (v < last && first <= v) {
+        int i = v - first;
+        if (last == end)
+            Grow(1);
+        if (last)
+            *last = first[i];
+    } else {
+        if (last == end)
+            Grow(1);
+        if (last)
+            *last = *v;
+    }
+    last++;
+}
+
 // 0x60a8b0
 void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
     CPairList_606* l = (CPairList_606*)&field_2c;
@@ -1737,6 +2253,46 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
 }
 
 extern float g_8a251c; // 0x8a251c 8.0
+// the ped joins the queue (+0x1c, leaving +0xc: the others there get their places again) and is
+// given the task that uses the attractor
+// 0x60ace0
+bool CPedAttractor::Func_60ace0(CPed* ped) {
+    CPed** it;
+    for (it = field_1c; it != field_20; it++)
+        if (*it == ped)
+            goto queued;
+    ((CPedList_606*)&field_1c)->PushBack(&ped);
+    for (it = field_c; it != field_10; it++) {
+        if (*it == ped) {
+            memmove(it, it + 1, (field_10 - (it + 1)) * 4);
+            field_10--;
+            break;
+        }
+    }
+    for (it = field_c; it != field_10; ) {
+        CPed* p = *it++;
+        int slot = field_20 - field_1c;
+        CVector pos;
+        Vfunc3(slot, (int)&pos);
+        float heading;
+        Vfunc4(slot, (int)&heading);
+        float f = field_44;
+        Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
+    }
+queued:
+    CTask* t;
+    if (Vfunc2((int)ped)) {
+        if (Vfunc0() == 7)
+            t = new CTaskComplexUsePairedAttractor((int)this);
+        else
+            t = new CTaskComplexUseAttractor((int)this);
+    } else {
+        t = new CTaskComplexWaitAtAttractor((int)this, Func_606bd0(ped));
+    }
+    Func_60a8b0(ped, t);
+    return true;
+}
+
 // 0x60aee0
 bool CPedAttractor::Vfunc5(int a0) {
     CPed* ped = (CPed*)a0;
@@ -1787,6 +2343,79 @@ bool CPedAttractor::Vfunc5(int a0) {
         void* m = CTask::operator new(0x2c);
         CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, slot, 4) : 0;
         Func_60a8b0(p, t);
+    }
+    return true;
+}
+
+// the shelter's places: 5 random points within 2 of the centre, at least 1 apart (made on first use)
+__declspec(noinline) CVector* Func_60b1c0(int i);
+// 0x60b1c0
+CVector* Func_60b1c0(int i) {
+    if (g_c9672c.last - g_c9672c.first == 0) {
+        for (int k = 0; k < 5; k++) {
+            CVector v;
+            bool close;
+            do {
+                close = false;
+                float a = (float)((float)(rand() / 32767.0) * ((double)6.2831855f - 0.0f) + 0.0);
+                float r = (float)((float)(rand() / 32767.0) * (2.0 - 0.0f) + 0.0);
+                v.x = (float)cos(a) * r;
+                v.y = (float)sin(a) * r;
+                v.z = 0.0f;
+                int n = g_c9672c.last - g_c9672c.first;
+                for (int j = 0; j < n; j++) {
+                    CVector* p = &g_c9672c.first[j];
+                    CVector d;
+                    d.x = p->x - v.x;
+                    d.y = p->y - v.y;
+                    d.z = p->z - 0.0f;
+                    if (d.x * d.x + d.y * d.y + d.z * d.z < 1.0f) {
+                        close = true;
+                        break;
+                    }
+                }
+            } while (close);
+            g_c9672c.PushBack(&v);
+        }
+    }
+    return &g_c9672c.first[i];
+}
+
+// the ped leaves the queue (+0x1c); the peds waiting in +0xc get their places again
+// 0x60b350
+bool CPedShelterAttractor::Vfunc5(int a0) {
+    CPed* ped = (CPed*)a0;
+    int n = field_20 - field_1c;
+    int idx;
+    for (idx = 0; idx < n; idx++)
+        if (field_1c[idx] == ped)
+            break;
+    if (idx == n)
+        return false;
+    if (idx < 0)
+        return false;
+    CPairList_606* l = (CPairList_606*)&field_2c;
+    for (CPedTaskPair_606* p = l->first; p != l->last; p++) {
+        if (p->ped == ped) {
+            for (CPedTaskPair_606* q = p + 1; q != l->last; q++)
+                q[-1] = *q;
+            l->last--;
+            break;
+        }
+    }
+    CPed** it = &field_1c[idx];
+    memmove(it, it + 1, (field_20 - (it + 1)) * 4);
+    field_20--;
+    int m = field_10 - field_c;
+    for (int i = 0; i < m; i++) {
+        CPed* p = field_c[i];
+        int slot = field_20 - field_1c;
+        CVector pos;
+        Vfunc3(slot, (int)&pos);
+        float heading;
+        Vfunc4(slot, (int)&heading);
+        float f = field_44;
+        Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
     return true;
 }
@@ -1893,5 +2522,19 @@ CPedAttractor* CPedAttractorManager_606::Func_60b760(CPed* ped, C2dEffectAttract
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_94522c; // 0x94522c
+// place a0: the shelter's point a0 (0x60b1c0) around the effect
+// 0x60ba00
+void CPedShelterAttractor::Vfunc3(int a0, int a1) {
+    if (!field_4)
+        return;
+    CVector* d = Func_60b1c0(a0);
+    CVector v;
+    v.x = d->x + field_5c.x;
+    v.y = d->y + field_5c.y;
+    v.z = d->z + field_5c.z;
+    *(CVector*)a1 = v;
+}
+
 // 0x89ba90 target: ??__Eg_c96718@@YAXXZ
 float g_c96718 = g_94522c * 10.0; // 0xc96718
+

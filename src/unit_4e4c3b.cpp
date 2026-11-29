@@ -10,7 +10,7 @@ public:
     char Func_4e6720();
     void Func_4e5230(unsigned char a0, short a1);
     char Func_4e6730();
-    unsigned short Func_4e51d0(unsigned char k); // 0x4e51d0
+    __declspec(noinline) unsigned short Func_4e51d0(unsigned char k); // 0x4e51d0
     char pad_0[0x8];
     int field_8; // +0x8
     char pad_c[0x70];
@@ -42,6 +42,7 @@ public:
     void Func_4e6820(int streamState); // 0x4e6820
     void Func_4e6950(int track, int wait); // 0x4e6950
     void Func_4e6af0(int id, int wait);    // 0x4e6af0
+    void Func_4e6770(char v);              // 0x4e6770
     char pad_0[0x1];
     char field_1; // +0x1
     char pad_2[0x2];
@@ -73,6 +74,10 @@ struct CSurfaces_4e6 {
     int Func_5771f0(int s);    // 0x5771f0
     int Func_577270(int s);    // 0x577270
     int Func_577290(int s);    // 0x577290
+    int Func_577250(int s);    // 0x577250
+    int Func_5771d0(int s);    // 0x5771d0
+    int Func_577230(int s);    // 0x577230
+    int Func_5772d0(int s);    // 0x5772d0
 };
 extern CSurfaces_4e6 gSurfaceInfos;                      // 0xc0c750
 struct CEntPhys_4e6 { int Func_4e4770(); };             // 0x4e4770 (vehicle, ped or object)
@@ -565,3 +570,214 @@ float g_bd8940 = g_91e684 * 10.0; // 0xbd8940
 // 0x899ec0 target: ??__EgStatic_899ec0@@YAXXZ
 // 0x89d560 target: ??__FgStatic_899ec0@@YAXXZ
 CStaticE_899ec0 gStatic_899ec0;
+
+#include "AECollision.h"
+#include "AudioEngine.h"
+#include "Placeable.h"
+#include "Physical.h"
+#include "Intel.h"
+#include "Ped.h"
+extern CAudioEngine gAudio;               // 0x93c998
+extern void* gModelInfos_b12818[];        // 0xb12818 (CBaseModelInfo*; +0x14 the col model)
+bool RandomBool(float p);                 // 0x4e42c0 (random: true with probability p)
+#define COLL_TEMPSOUND ((CAESound_4fb*)((char*)this + 8))
+static inline CVector* EntityPos_4e5(CEntity* e) {
+    CPlaceable* p = (CPlaceable*)e;
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
+
+// the hardness of surface class s as a volume: sqrt(hardness / 100) * 20
+// 0x4e4cd0
+float Func_4e4cd0(unsigned char s) {
+    float f = (float)(gCollisionTable_91da20[s][1] / 100.0);
+    f = sqrtf(f);
+    return (float)(f * 20.0);
+}
+
+// a sound for an entity hit by something: the model 0x158 and other entities by their first collision
+// surface (sphere, box or triangle), model 0x93ff7c its own two sounds
+// 0x4e52f0
+void CAECollisionAudioEntity::Func_4e52f0(CObject* o) {
+    CEntity* e = (CEntity*)o;
+    if (!e)
+        return;
+    unsigned char surf;
+    short sfx;
+    if (e->m_modelIndex == 0x158) {
+        surf = 0x2d;
+    } else if (e->m_modelIndex == gModelC) {
+        CVector* p = EntityPos_4e5(e);
+        COLL_TEMPSOUND->Initialise(2, 0x38, this, p->x, p->y, p->z, (float)gFrontendVolumes[0x7d], 1.5f, 0.75f, 1.0f,
+                                   false, 0, 0.0f, 0);
+        gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+        p = EntityPos_4e5(e);
+        COLL_TEMPSOUND->Initialise(2, RandomTrackIndex(15, 18), this, p->x, p->y, p->z, (float)gFrontendVolumes[0x80],
+                                   1.5f, 0.56f, 1.0f, false, 0, 0.0f, 0);
+        COLL_TEMPSOUND->field_1c = 0.0f;
+        COLL_TEMPSOUND->field_10 = (float)(gTimeMs + 600);
+        COLL_TEMPSOUND->field_56 = 4;
+        COLL_TEMPSOUND->field_c = 0x80;
+        gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+        return;
+    } else {
+        char* col = *(char**)((char*)gModelInfos_b12818[e->m_modelIndex] + 0x14);
+        short* data = *(short**)(col + 0x2c);
+        if (!data)
+            return;
+        if (data[0] > 0)
+            surf = *(unsigned char*)(*(char**)(data + 4) + 0x10); // the first sphere's surface
+        else if (data[1] > 0)
+            surf = *(unsigned char*)(*(char**)(data + 6) + 0x18); // the first box's
+        else if (data[2] > 0)
+            surf = *(unsigned char*)(*(char**)(data + 0xc) + 6); // the first triangle's
+        else
+            return;
+    }
+    switch (surf) {
+    case 0x2a:
+    case 0x46:
+    case 0xac:
+    case 0xad:
+    case 0xae:
+        sfx = RandomTrackIndex(0x29, 0x2c);
+        if (sfx < 0)
+            return;
+        break;
+    case 0x2d:
+        sfx = 0xb;
+        break;
+    default:
+        return;
+    }
+    CVector* p = EntityPos_4e5(e);
+    COLL_TEMPSOUND->Initialise(2, sfx, this, p->x, p->y, p->z, (float)gFrontendVolumes[0x74], 2.0f, 1.0f, 1.0f, false, 0,
+                               0.0588f, 0);
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+}
+
+// the bank 0x27 hit sounds (sfx 0x43, then 0x42 delayed) for an entity; vol -100: from its move speed.
+// Without force, not while the entity has such a sound (events 1..3) unless it is still and vol is -100.
+// 0x4e5600
+void CAECollisionAudioEntity::Func_4e5600(CEntity* e, float vol, char force) {
+    CPhysical* ph = (CPhysical*)e;
+    if (ph->m_moveSpeed[2] > -0.1 && vol == -100.0) {
+        if (!force)
+            return;
+    } else if (!force) {
+        if (gSoundManager_bf2278.Func_4fb460(1, this, e) || gSoundManager_bf2278.Func_4fb460(2, this, e)
+            || gSoundManager_bf2278.Func_4fb460(3, this, e))
+            return;
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)) {
+        if (!gAudio.Func_512dd0())
+            gAudioHardware_bd6f60.LoadSoundBank(0x27, 2);
+        return;
+    }
+    float base = (float)gFrontendVolumes[0x76];
+    unsigned time = gTimeMs;
+    unsigned char type = e->m_typeStatus & 7;
+    float speed;
+    int ev;
+    if (type == 3) {
+        if (!force)
+            return;
+        if (((CIntel*)((CPed*)e)->m_intelligence)->Func_61d410())
+            return;
+        speed = 1.26f;
+        base = (float)(base - 6.0);
+        time += 0xa6;
+        ev = 2;
+    } else if (type == 2) {
+        speed = 0.94f;
+        time += 0xf8;
+        ev = 3;
+    } else {
+        speed = 1.26f;
+        base = (float)(base - 12.0);
+        time += 0xa6;
+        ev = 2;
+    }
+    if (vol <= -100.0) {
+        CVector* mv = (CVector*)ph->m_moveSpeed;
+        float m = mv->Magnitude();
+        if (!(m < 0.6f))
+            m = 0.6f;
+        vol = (float)(sqrtf((float)(m / (double)0.6f)) * 20.0);
+        if (!(-18.0 < vol))
+            vol = -18.0f;
+    }
+    vol += base;
+    CVector* p = EntityPos_4e5(e);
+    COLL_TEMPSOUND->Initialise(2, 0x43, this, p->x, p->y, p->z, vol, 2.5f, speed, 1.0f, false, 0x84, 0.0f, 0);
+    COLL_TEMPSOUND->Func_4fb6d0(e);
+    COLL_TEMPSOUND->field_c = 1;
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+    p = EntityPos_4e5(e);
+    COLL_TEMPSOUND->Initialise(2, 0x42, this, p->x, p->y, p->z, vol, 2.5f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    COLL_TEMPSOUND->Func_4fb6d0(e);
+    COLL_TEMPSOUND->field_c = ev;
+    COLL_TEMPSOUND->field_10 = (float)time;
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+}
+
+// a footstep-like hit on surface s at pos (bank slot 3): a random sfx of the surface's range, never the
+// last one (+0x202); angle (degrees) only picks between two ranges
+// 0x4e6030
+void CAECollisionAudioEntity::Func_4e6030(unsigned char s, CVector* pos, float angle) {
+    CAESound_4fb sound;
+    float a6 = 1.5f;
+    short sfx;
+    if (s < 0xc3) {
+        float vol = (float)gFrontendVolumes[0x75];
+        if (s == 0x3e) {
+            do
+                sfx = RandomTrackIndex(7, 9);
+            while (sfx == field_202);
+        } else if (gSurfaceInfos.Func_577270(s)) {
+            do
+                sfx = RandomTrackIndex(0x10, 0x12);
+            while (sfx == field_202);
+            vol = (float)(vol + 6.0);
+            a6 = 2.0f;
+        } else if (gSurfaceInfos.Func_577250(s)) {
+            do
+                sfx = RandomTrackIndex(0x13, 0x15);
+            while (sfx == field_202);
+        } else if (gSurfaceInfos.Func_577290(s)) {
+            if (RandomBool((float)((90.0 - angle) / 180.0))) {
+                do
+                    sfx = RandomTrackIndex(10, 0xc);
+                while (sfx == field_202);
+            } else {
+                do
+                    sfx = RandomTrackIndex(4, 6);
+                while (sfx == field_202);
+            }
+        } else if (gSurfaceInfos.Func_5771d0(s) || gSurfaceInfos.Func_577230(s) || gSurfaceInfos.Func_5772d0(s)) {
+            do
+                sfx = RandomTrackIndex(0xd, 0xf);
+            while (sfx == field_202);
+        } else {
+            do
+                sfx = RandomTrackIndex(1, 3);
+            while (sfx == field_202);
+        }
+        if (sfx >= 0) {
+            sound.Initialise(3, sfx, this, pos->x, pos->y, pos->z, vol, a6, 1.0f, 1.0f, false, 0, 0.02f, 0);
+            gSoundManager_bf2278.RequestNewSound(&sound);
+            field_202 = sfx;
+        }
+    }
+}
+
+// 0x4e6660
+void CAECollisionAudioEntity::Func_4e6660(CEntity* e, unsigned char s, CVector* pos, float angle) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x1b, 3))
+        return;
+    if (e && (e->m_typeStatus & 7) == 2)
+        s = *(int*)((char*)e + 0x594) == 10 ? 0xbc : 0x3f; // vehicle +0x594: its subtype
+    Func_4e6030(s, pos, angle);
+}
+
+// 0x4e6770
+void CUnk_4e4c3b_2::Func_4e6770(char v) { field_1 = v; }

@@ -56,6 +56,11 @@ public:
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d);
     char* Vfunc11();                     // 0x4d39f0 CreateInstance with the chosen extras
     void Func_4d2c70(const char* name);  // 0x4d2c70
+    bool GetFramePos_4d20f0(CVector* out, int id); // 0x4d20f0
+    bool IsUpgradeAvailable_4d2530(int i);  // 0x4d2530
+    int CountField2fa_4d2990();             // 0x4d2990
+    void* DeletingDtor_4d3170(unsigned char flags); // 0x4d3170 (??_G)
+    void SetupPlate_4d37b0();               // 0x4d37b0
     char pad_4[0x38];
     int field_3c; // +0x3c
     char pad_40[0x8];
@@ -71,6 +76,8 @@ public:
 struct CVehicleStructure_4d3 {
     CVehicleStructure_4d3();
     void Destroy(); // 0x4d1620
+    static void operator delete(void* p);      // 0x4d38b0 back to the pool at 0xbc5bbc
+    void* DeletingDtor_4d3be0(unsigned char flags); // 0x4d3be0 (??_G)
     float dummyPos[15][3];
     struct Upgrade { int d[7]; int parent; } upgrades[18];
     int extras[6];
@@ -754,7 +761,7 @@ int* Func_4d2b90(int* mat, unsigned brightness) {
 }
 
 // 0x4d2be0
-int Func_4d2be0(int a0) { return a0; }
+int Func_4d2be0(int a0, int) { return a0; }
 
 void  SetVehicleAtomicRender(void* clump);               // 0x5f18d0
 void* RwFrameCreate_4d2();                                   // 0x824c20
@@ -930,6 +937,7 @@ CVehicleStructure_4d3::CVehicleStructure_4d3() {
 }
 struct CVehicleStructPool_4d3 {
     void* New();
+    void Delete(void* p); // 0x4d3870
     char* objects;
     unsigned char* flags;
     int size;
@@ -1254,4 +1262,112 @@ void CVehicleModelInfo::Vfunc8() {
         structure = 0;
     }
     CClumpModelInfo::Vfunc8();
+}
+
+// ---- bulk pass (slice 3)
+extern short gOldWeather; // 0xd0d070
+extern short gNewWeather; // 0xd0d06c
+extern void* const gVtbl_CBaseModelInfo_8a5714[]; // 0x8a5714
+
+// rw atomic callback: rendered (4) unless the atomic's flags have one of the mask bits
+// 0x4d1a10
+void* SetAtomicRenderByFlags_4d1a10(char* atomic, unsigned mask) {
+    atomic[2] = (GetAtomicFlags_4d2(atomic) & mask) ? 0 : 4;
+    return atomic;
+}
+
+// the modelling position of the clump's frame with this id
+// 0x4d20f0
+bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
+    char* f = (char*)GetFrameById(*(void**)((char*)this + 0x1c), id);
+    if (f) {
+        out->x = *(float*)(f + 0x40);
+        out->y = *(float*)(f + 0x44);
+        out->z = *(float*)(f + 0x48);
+        return true;
+    }
+    return false;
+}
+
+// false for 2 unless the old or new weather is 16 or 8
+// 0x4d2130
+bool Func_4d2130(int a) {
+    if (a - 2 == 0) {
+        short o = gOldWeather;
+        if (o != 16) {
+            short n = gNewWeather;
+            if (n != 16 && o != 8 && n != 8)
+                return false;
+        }
+    }
+    return true;
+}
+
+// 0x4d2530
+bool CVehicleModelInfo::IsUpgradeAvailable_4d2530(int i) {
+    return (*(CVehicleStructure_4d3**)pad_5c)->upgrades[i].parent >= 0;
+}
+
+// the number of the shorts at +0x2fa before the first -1 (at most 4)
+// 0x4d2990
+int CVehicleModelInfo::CountField2fa_4d2990() {
+    short* s = (short*)((char*)this + 0x2fa);
+    int n;
+    for (n = 0; *s != -1 && n < 4; n++)
+        s++;
+    return n;
+}
+
+// appends the material to the list (the walk to its end is unused)
+// 0x4d2e20
+int AppendMaterial_4d2e20(CMaterialList_4d2* list, void* material) {
+    void** end = list->materials;
+    for (int i = list->num; i > 0; i--)
+        end++;
+    RpMaterialListAppendMaterial_4d2(list, material);
+    return 0;
+}
+
+// the scalar deleting dtor (vtable slot 0); the dtor only leaves CBaseModelInfo's vtable
+// 0x4d3170
+void* CVehicleModelInfo::DeletingDtor_4d3170(unsigned char flags) {
+    *(void* const**)this = gVtbl_CBaseModelInfo_8a5714; // hand-written: the model infos are raw slots (unit_4ce300.cpp)
+    if (flags & 1)
+        ::operator delete(this);
+    return this;
+}
+
+// a new random plate on the clump (+0x24 its material, +0x31 plate type)
+// 0x4d37b0
+void CVehicleModelInfo::SetupPlate_4d37b0() {
+    char* self = (char*)this;
+    *(int*)(self + 0x24) = 0;
+    self[0x28] = 0;
+    self[0x31] = (char)0xff;
+    char plate[9];
+    strcpy(plate, "DEFAULT");
+    plate[8] = 0;
+    GeneratePlateText(plate, 8);
+    void* m = SetupClumpPlates(*(void**)(self + 0x1c), plate, (unsigned char)self[0x31]);
+    if (m)
+        *(void**)(self + 0x24) = m;
+}
+
+// 0x4d3870
+void CVehicleStructPool_4d3::Delete(void* p) {
+    int i = ((char*)p - objects) / 0x314;
+    flags[i] |= 0x80;
+    if (i < firstFree)
+        firstFree = i;
+}
+
+// 0x4d38b0 target: ??3CVehicleStructure_4d3@@SAXPAX@Z
+void CVehicleStructure_4d3::operator delete(void* p) { gVehicleStructPool->Delete(p); }
+
+// 0x4d3be0
+void* CVehicleStructure_4d3::DeletingDtor_4d3be0(unsigned char flags) {
+    Destroy();
+    if (flags & 1)
+        operator delete(this);
+    return this;
 }

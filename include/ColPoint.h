@@ -17,5 +17,8 @@ public:
     unsigned char field_24[4];    // +0x24
     float field_28;               // +0x28 depth (0x5547c0, name from behaviour pending)
     void Assign(void* o); // 0x41aa00  (from Ped.cpp)
+    void GetSurfaceA_410460(unsigned char* out);      // 0x410460 the 3 bytes at +0x20
+    void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23
+    void GetSurfaceB_4104c0(unsigned char* out);      // 0x4104c0
 };
 typedef char CColPoint_size_check[sizeof(CColPoint) == 0x2c ? 1 : -1];

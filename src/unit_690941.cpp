@@ -92,3 +92,94 @@ void CUnk_690941_2::Func_690f80(int a0) {
         field_0 = a0;
     }
 }
+
+// ---- bulk pass (agent 10): the rest of the row on the real classes
+#include <string.h>
+#include "Ped.h"
+#include "PointRoute.h"
+#include "PatrolRoute.h"
+#include "tasks/TaskComplexClasses.h"
+
+// 0x6909e0
+void CPed::Func_6909e0(float v) { field_560 = v; }
+
+// 0x690a00
+bool CNamePair_697::Equals(const CNamePair_697* o) {
+    if (strcmp(name, o->name) == 0 && strcmp(name2, o->name2) == 0)
+        return true;
+    return false;
+}
+
+// 0x690aa0
+bool CNamePair_697::IsEmpty() { return strcmp(name, "") == 0; }
+
+// same as the ctor's check (0x691f50): a new target unless unchanged and not forced
+// 0x690be0
+void CTaskComplexGoToPointAiming::SetTarget(CVector* p, float r, float r2, bool force) {
+    if (force || p->x != field_20.x || p->y != field_20.y || p->z != field_20.z || r != field_2c || r2 != field_30) {
+        field_20 = *p;
+        field_2c = r;
+        field_34 |= 1;
+        field_30 = r2;
+    }
+}
+
+// 0x690c70
+void CTaskComplexGoToPointAndStandStillAndAchieveHeading::SetTarget(CVector* p, float radius, float heading,
+                                                                     float a, float b, bool force) {
+    if (force || p->x != field_10.x || p->y != field_10.y || p->z != field_10.z || radius != field_1c
+        || heading != field_20 || a != field_24 || b != field_28) {
+        field_10 = *p;
+        field_1c = radius;
+        field_2c |= 1;
+        field_20 = heading;
+        field_24 = a;
+        field_28 = b;
+    }
+}
+
+// 0x690d20
+bool CPointRoute::Equals_690d20(const CPointRoute* o) {
+    if (count != o->count)
+        return false;
+    for (int i = 0; i < count; i++) {
+        if (points[i].x != o->points[i].x || points[i].y != o->points[i].y || points[i].z != o->points[i].z)
+            return false;
+    }
+    return true;
+}
+
+// 0x690db0
+void CPointRoute::Reverse_690db0() {
+    for (int i = 0, j = count - 1; i < j; i++, j--) {
+        CVector t = points[i];
+        points[i] = points[j];
+        points[j] = t;
+    }
+}
+
+// the implicit dtor: the pairs' eh vector dtor
+// 0x690e10 target: ??1CPatrolRoute@@QAE@XZ
+
+// 0x690e30
+bool CPatrolRoute::Equals(CPatrolRoute* o) {
+    int n = count;
+    if (n != o->count)
+        return false;
+    for (int i = 0; i < n; i++) {
+        if (points[i].x != o->points[i].x || points[i].y != o->points[i].y || points[i].z != o->points[i].z)
+            return false;
+        if (!pairs[i].Equals(&o->pairs[i]))
+            return false;
+    }
+    return true;
+}
+
+// 0x690fa0
+void CNodeRoute::Reverse_690fa0() {
+    for (int i = 0, j = count - 1; i < j; i++, j--) {
+        unsigned t = nodes[i];
+        nodes[i] = nodes[j];
+        nodes[j] = t;
+    }
+}

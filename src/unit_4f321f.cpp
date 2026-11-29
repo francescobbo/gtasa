@@ -1,3 +1,4 @@
+#include "AEAudioEntity.h"
 #include "AESound.h"
 #include "AESoundManager.h"
 #include "Audio.h"
@@ -47,10 +48,10 @@ public:
     void Func_4f6f30(); // 0x4f6f30
     void Func_4f71b0(); // 0x4f71b0
     int Func_4f4a60(int a); // 0x4f4a60
-    void Func_4f4d00(char station, char id); // 0x4f4d00
-    void Func_4f4d60(char station, int track); // 0x4f4d60
-    void Func_4f4df0(char station, int track); // 0x4f4df0
-    void Func_4f4e40(char station, int track); // 0x4f4e40
+    __declspec(noinline) void Func_4f4d00(char station, char id); // 0x4f4d00
+    __declspec(noinline) void Func_4f4d60(char station, int track); // 0x4f4d60
+    __declspec(noinline) void Func_4f4df0(char station, int track); // 0x4f4df0
+    __declspec(noinline) void Func_4f4e40(char station, int track); // 0x4f4e40
     void Func_4f5cc0(); // 0x4f5cc0
     void Func_4f60e0(); // 0x4f60e0
     bool Func_4f6470(char station, int a); // 0x4f6470
@@ -65,7 +66,8 @@ public:
     char Func_4f4300();                        // 0x4f4300 (station 11's pick)
     char Func_4f5930(char station);            // 0x4f5930 a DJ / ident set index
     int Func_4f59f0(char station);             // 0x4f59f0 an advert / news / special track
-    bool Func_4f5da0(char station, char* n, char kind, int* list); // 0x4f5da0 adds tracks of a kind to the queue
+    __declspec(noinline) bool Func_4f5da0(char station, char* n, char kind, int* list); // 0x4f5da0 adds tracks of a kind to the queue
+    void Func_4f3760(char station); // 0x4f3760 a scripted station change (+0x7c), or pending while paused (+0x78)
     char field_0; // +0x0
     char pad_1[0x3];
     char field_4; // +0x4
@@ -189,8 +191,8 @@ extern char gArr_bf2253[0x16];             // 0xbf2253 .. 0xbf2268
 // resets the radio: the time snapshot, the 14 stations' track histories and state (0x2c each at
 // +0x10c), a random current station (1..13 at +0xad), the 5 queued tracks
 // tracks that never play (cut content ranges)
-// 0x4f32c0
-bool Func_4f32c0(int t) {
+// 0x4f32c0 target: ?Func_4f32c0@@YA_NH@Z
+__declspec(noinline) bool Func_4f32c0(int t) {
     return (t >= 0x126 && t <= 300) || (t >= 0x201 && t <= 0x207) || (t >= 0x20f && t <= 0x215)
         || (t >= 0x350 && t <= 0x356) || (t >= 0x373 && t <= 0x379) || (t >= 0x3a4 && t <= 0x3aa)
         || (t >= 0x45e && t <= 0x464) || (t >= 0x480 && t <= 0x485) || (t >= 0x515 && t <= 0x522)
@@ -262,6 +264,34 @@ void CUnk_4f321f::Func_4f33b0() {
     g_bf2250 = -1;
     for (int i = 0x15; i >= 0; i--)
         gArr_bf2253[i] = 0;
+}
+
+extern char g_c0fd3a; // 0xc0fd3a
+extern char g_c0fd39; // 0xc0fd39
+extern int gTime2;                         // 0xc0fd78
+extern unsigned short g_bfaf4e; // 0xbfaf4e
+// the same reset as the end of 0x4f33b0
+// 0x4f36d0
+void Func_4f36d0() {
+    g_bf2269 = 0;
+    g_bf2252 = -1;
+    g_bf2251 = -1;
+    g_bf2250 = -1;
+    for (int i = 0x15; i >= 0; i--)
+        gArr_bf2253[i] = 0;
+}
+
+// 0x4f3760
+void CUnk_4f321f::Func_4f3760(char station) {
+    char* d = (char*)this;
+    if (station == 12 && g_bfaf4e <= 1)
+        station = 13;
+    if (!g_c0fd3a && !g_c0fd39) {
+        *(int*)(d + 0x7c) = station;
+        return;
+    }
+    *(int*)(d + 0x78) = station;
+    *(int*)(d + 0x5c) = gTime2;
 }
 
 // 0x4f37b0
@@ -603,8 +633,8 @@ void CUnk_4f321f::Func_4f4e40(char station, int track) {
 }
 
 // is a retune request pending (its state +0x1b 0, 2 or 3)?
-// 0x4f4ea0
-bool Func_4f4ea0() {
+// 0x4f4ea0 target: ?Func_4f4ea0@@YA_NXZ
+__declspec(noinline) bool Func_4f4ea0() {
     char* r = (char*)Func_5008c0();
     if (r) {
         char st = r[0x1b];
@@ -615,9 +645,6 @@ bool Func_4f4ea0() {
 }
 
 extern CAudio gAudio;        // 0x93c998
-extern char g_c0fd3a; // 0xc0fd3a
-extern char g_c0fd39; // 0xc0fd39
-extern int gTime2;                         // 0xc0fd78
 extern char g_abaa48;                       // 0xabaa48
 extern unsigned char gClockHours; // 0xbfd4c7 hour?
 extern unsigned char gClockDay; // 0xbfd4c8 day?
@@ -1762,23 +1789,10 @@ bool Func_4e4310(int* id, int* bank, int* sfx, int slot); // 0x4e4310 (mission a
 // an audio entity owning 4 sound slots (0x20 each at +0x90) and an entity at +0x110 (class unknown)
 // (CAEScriptAudioEntity, vtable 0x8ad81c, inside the audio engine at +0x2a0; slot i at +0x90 + i * 0x20:
 // position, +0xc the entity, +0x10 the playing sound, +0x14 the id, +0x18 bank, +0x1c sound; bank slots 0x1a..)
-class CUnk_4f7ab0 {
-public:
-    char Func_4f78b0(int slot); // 0x4f78b0
-    bool Func_4f7930(int slot); // 0x4f7930
-    void Func_4f79a0(int slot); // 0x4f79a0
-    void Func_4f7b50(int slot, int id); // 0x4f7b50
-    void Func_4f7c30(int slot); // 0x4f7c30
-    void Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0
-    void Func_4f8340(CAESound_4fb* s, int playPos); // 0x4f8340 (its vtable slot 0: the sound update callback)
-    void Func_4f7ab0(); // 0x4f7ab0
-    void Func_4f82c0(); // 0x4f82c0
-    void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
-                     float a6, float a7, int a8, float a9); // 0x4f7f30
-};
+// the script audio entity: CAEScriptAudioEntity (AEAudioEntity.h)
 #define SLOT_4f7(i) ((char*)this + 0x90 + (i) * 0x20)
 // 0x4f78b0
-char CUnk_4f7ab0::Func_4f78b0(int slot) {
+char CAEScriptAudioEntity::Func_4f78b0(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return 1;
@@ -1790,8 +1804,8 @@ char CUnk_4f7ab0::Func_4f78b0(int slot) {
     return gAEHw_4f7.Func_4e2ce0(*(unsigned short*)(t + 0x18), (unsigned short)(i + 0x1a));
 }
 
-// 0x4f7930
-bool CUnk_4f7ab0::Func_4f7930(int slot) {
+// 0x4f7930 target: ?Func_4f7930@CAEScriptAudioEntity@@QAE_NH@Z
+__declspec(noinline) bool CAEScriptAudioEntity::Func_4f7930(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return true;
@@ -1801,7 +1815,7 @@ bool CUnk_4f7ab0::Func_4f7930(int slot) {
 }
 
 // 0x4f79a0
-void CUnk_4f7ab0::Func_4f79a0(int slot) {
+void CAEScriptAudioEntity::Func_4f79a0(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return;
@@ -1814,9 +1828,18 @@ void CUnk_4f7ab0::Func_4f79a0(int slot) {
     *(float*)(t + 8) = -1000.0f;
 }
 
+// 0x4f7a60
+void CAEScriptAudioEntity::Func_4f7a60(unsigned char slot, void* entity) {
+    char* t = SLOT_4f7(slot);
+    *(float*)(t + 0) = -1000.0f;
+    *(void**)(t + 0xc) = entity;
+    *(float*)(t + 4) = -1000.0f;
+    *(float*)(t + 8) = -1000.0f;
+}
+
 // resets the 4 sounds (bank slots 0x1a..0x1d) and the entity
 // 0x4f7ab0
-void CUnk_4f7ab0::Func_4f7ab0() {
+void CAEScriptAudioEntity::Func_4f7ab0() {
     char* d = (char*)this;
     for (int i = 0; i < 4; i++) {
         gSoundManager_4f7.Func_4fbb90((short)(i + 0x1a), true);
@@ -1836,7 +1859,7 @@ void CUnk_4f7ab0::Func_4f7ab0() {
 extern signed char* gFrontendVolumes;      // 0xc5d0fc per-event volume offsets
 bool Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 // 0x4f7b50
-void CUnk_4f7ab0::Func_4f7b50(int slot, int id) {
+void CAEScriptAudioEntity::Func_4f7b50(int slot, int id) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4 || !Func_4f7930(slot))
         return;
@@ -1856,7 +1879,7 @@ void CUnk_4f7ab0::Func_4f7b50(int slot, int id) {
 
 // slots 0 / 1 sound in the world (at the entity, else at the position, else front end), 2 / 3 front end
 // 0x4f7c30
-void CUnk_4f7ab0::Func_4f7c30(int slot) {
+void CAEScriptAudioEntity::Func_4f7c30(int slot) {
     CAESound_4fb snd;
     bool frontEnd = false, world = false;
     unsigned char i = (unsigned char)slot;
@@ -1909,10 +1932,28 @@ void CUnk_4f7ab0::Func_4f7c30(int slot) {
     *(CAESound_4fb**)(t + 0x10) = gSoundManager_bf2278.RequestNewSound(&snd);
 }
 
+// the slot's position: its entity's, else its own unless unset (-1000) or zero
+extern double g_8a8d20; // 0x8a8d20 -1000.0
+// 0x4f7e70
+void* CAEScriptAudioEntity::Func_4f7e70(unsigned char slot) {
+    char* t = SLOT_4f7(slot);
+    char* e = *(char**)(t + 0xc);
+    if (e) {
+        char* m = *(char**)(e + 0x14);
+        return m ? (float*)(m + 0x30) : (float*)(e + 4);
+    }
+    float* p = (float*)t;
+    if (p[0] == g_8a8d20 && p[1] == g_8a8d20 && p[2] == g_8a8d20)
+        return 0;
+    if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f)
+        return 0;
+    return p;
+}
+
 // plays sfx (bank slot a0, bank a1) as this entity's sound at +8: at the entity, else at pos (the
 // listener when pos is unset / zero)
 // 0x4f7f30
-void CUnk_4f7ab0::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
+void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
                               float a6, float a7, int a8, float a9) {
     char* d = (char*)this;
     bool frontEnd = false;
@@ -1956,8 +1997,81 @@ void CUnk_4f7ab0::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, f
     gSoundManager_bf2278.RequestNewSound(s);
 }
 
+// plays sound a3 of bank slot 0x1a + a4 (slots 2 / 3 only) as this entity's sound at +8: at the
+// entity a2, else at pos (the listener when pos is unset / zero / (-1,0,0) / (1,0,0)); a5: not if
+// this event is already playing
+// 0x4f80c0
+void CAEScriptAudioEntity::Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8) {
+    char* d = (char*)this;
+    bool frontEnd = false;
+    unsigned char slot = (unsigned char)a4;
+    if ((unsigned char)(slot - 2) > 1)
+        return;
+    if ((char)a5 && gSoundManager_bf2278.Func_4fb3f0((short)ev, (CAEAudioEntity*)this))
+        return;
+    unsigned short bankSlot = (unsigned short)(slot + 0x1a);
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(*(unsigned short*)(SLOT_4f7(slot) + 0x18), bankSlot))
+        return;
+    int id = (unsigned short)ev;
+    float vol = (float)gFrontendVolumes[id] + a6;
+    float x, y, z;
+    char* e = (char*)a2;
+    if (e) {
+        char* m = *(char**)(e + 0x14);
+        float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+        x = p[0];
+        y = p[1];
+        z = p[2];
+    } else {
+        CVector v;
+        v.x = v.y = v.z = -1000.0f;
+        if (Func_46fd30((CVector*)pos, &v)) {
+            x = 0.0f;
+            y = 1.0f;
+            z = 0.0f;
+            frontEnd = true;
+        } else {
+            v.x = v.y = v.z = 0.0f;
+            if (Func_46fd30((CVector*)pos, &v)) {
+                x = 0.0f;
+                y = 1.0f;
+                z = 0.0f;
+                frontEnd = true;
+            } else {
+                v.x = -1.0f;
+                v.y = v.z = 0.0f;
+                if (!Func_46fd30((CVector*)pos, &v)) {
+                    v.x = 1.0f;
+                    v.y = v.z = 0.0f;
+                    if (!Func_46fd30((CVector*)pos, &v)) {
+                        x = pos[0];
+                        y = pos[1];
+                        z = pos[2];
+                        goto play;
+                    }
+                }
+                x = pos[0];
+                y = pos[1];
+                z = pos[2];
+                frontEnd = true;
+            }
+        }
+    }
+play:
+    CAESound_4fb* s = (CAESound_4fb*)(d + 8);
+    s->Initialise(bankSlot, (short)a3, this, x, y, z, vol, a7, a8, 1.0f, false, 0, 0.0f, 0);
+    s->field_56 = 6;
+    s->Func_4fb0f0(1, frontEnd);
+    if (a2) {
+        s->Func_4fb0f0(0x80, 1);
+        s->Func_4fb6d0((void*)a2);
+    }
+    *(int*)(d + 0x14) = id;
+    gSoundManager_bf2278.RequestNewSound(s);
+}
+
 // 0x4f82c0
-void CUnk_4f7ab0::Func_4f82c0() {
+void CAEScriptAudioEntity::Func_4f82c0() {
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
     void* e = *(void**)((char*)this + 0x110);
     if (e && (short)gSoundManager_4f7.Func_4fb3f0(0x3fb, this) == 0)
@@ -1968,7 +2082,8 @@ void CUnk_4f7ab0::Func_4f82c0() {
 // the other script sounds by event (+0x80 their start time, +0x84 / +0x88 volume and speed, +0x8c a mode)
 extern unsigned gTimeInMs_4f8;   // 0xc0fd74
 // 0x4f8340
-void CUnk_4f7ab0::Func_4f8340(CAESound_4fb* s, int playPos) {
+void CAEScriptAudioEntity::Vfunc0(int sound, int playPos) {
+    CAESound_4fb* s = (CAESound_4fb*)sound;
     char* d = (char*)this;
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
     if (!s)

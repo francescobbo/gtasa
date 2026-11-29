@@ -6,5 +6,7 @@ class CPedPool {
 public:
     int GetIndex(const char* ped); // 0x460f90
     char* objects; // +0x0
+    unsigned char* flags; // +0x4 one per slot, bit 7: free
+    int size; // +0x8
     char* AtHandle(int h); // 0x4049e0  (from unit_46ad39.cpp)
 };

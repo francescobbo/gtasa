@@ -9,7 +9,7 @@ public:
     void Func_6e5500(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp)
     virtual void SetModelIndex(int id); // 0x6e71a0
     virtual void ProcessControl(); // 0x6e7b10 (name from behaviour)
-    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x6ebac0 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3); // 0x6ebac0 (name from behaviour)
     virtual void PreRender(); // 0x6ebbd0 (name from behaviour)
     virtual void Render(); // 0x6eca70 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
@@ -64,4 +64,8 @@ public:
     void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp)
     bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp)
     void Func_71be90(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp)
+    char pad_5a0[0x7c0 - 0x5a0];
+    CEntity* field_7c0[4];   // +0x7c0 an entity per wheel (0x413790 looks one up)
+    char pad_7d0[0x804 - 0x7d0];
+    unsigned char field_804; // +0x804 (0x4b7910: a knocked-off rider keeps his flag 0x80000000 clear while set)
 };

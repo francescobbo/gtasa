@@ -8,3 +8,27 @@ int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
 
 // 0x6559f0
 bool CTaskSimplePlayerOnFire::Vfunc6(void* a, int b, void* c) { return false; }
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+extern void* gDraftVtable_8b92b4[]; // 0x8b92b4
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6559b0 {
+public:
+    unsigned int * Func_6559b0();
+};
+
+// 0x6559b0
+unsigned int * CVtBulkView_6559b0::Func_6559b0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    *param_1 = (unsigned int)gDraftVtable_8b92b4;
+    param_1[2] = 0;
+    param_1[3] = 0;
+    *(unsigned short *)(param_1 + 4) = 0;
+    *(unsigned char *)(param_1 + 5) = 0;
+    return param_1;
+}

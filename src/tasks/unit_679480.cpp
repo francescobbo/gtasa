@@ -356,10 +356,10 @@ int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970
 // 0x67a130
 bool CTaskComplexHitPedWithCar::Func_67a130(void* p) {
     CPed* ped = (CPed*)p;
-    float threshold = ped->IsPlayer() ? g_8ba204 : g_8ba1fc;
+    float threshold = ped->IsPlayer() ? 1e+01f : 6.0f;
     if (threshold < field_10)
         return true;
-    return *(float*)((char*)ped + 0xe8) < g_8a1f68 && g_8a1d44 < field_10;
+    return *(float*)((char*)ped + 0xe8) < -0.800000011920929 && 3.0f < field_10;
 }
 
 // 0x67a1a0
@@ -426,16 +426,16 @@ void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
     if (!component)
         return;
 
-    float random = (float)(rand() / g_8a1f20);
+    float random = (float)(rand() / 32767.0);
     const CMatrix& matrix = *((CEntity*)field_8)->m_matrix;
-    float lateral = (float)g_8a1d10;
-    if (random <= g_8a1e20)
+    float lateral = (float)0.10000000149011612;
+    if (random <= 0.5f)
         lateral = -lateral;
-    float upward = (float)g_8a1dd0;
+    float upward = (float)0.5;
     component->m_moveSpeed[0] = ped->m_moveSpeed[0] + matrix.right.x * lateral + matrix.at.x * upward;
     component->m_moveSpeed[1] = ped->m_moveSpeed[1] + matrix.right.y * lateral + matrix.at.y * upward;
     component->m_moveSpeed[2] = ped->m_moveSpeed[2] + matrix.right.z * lateral + matrix.at.z * upward;
-    float turn = (float)g_8a17c8;
+    float turn = (float)10.0;
     CVector force = {matrix.at.x * turn, matrix.at.y * turn, matrix.at.z * turn};
     component->ApplyTurnForce(force, matrix.up);
 }
@@ -611,9 +611,9 @@ void* CTaskComplexWalkRoundCar::Vfunc10(void* p) {
         const CVector& position = *(matrix ? &matrix->pos : (CVector*)&car->m_placement);
         CVector delta = {field_30.x - position.x, field_30.y - position.y, field_30.z - position.z};
         // The original only rejects values strictly beyond these tolerances.
-        if (!(delta.MagnitudeSqrInline() > g_8ba220) &&
-            !(g_8a1e08 > DotProductInline(field_3c, matrix->up)) &&
-            !(g_8a1e08 > DotProductInline(field_48, matrix->right)) && replanReason == keepCurrentRoute)
+        if (!(delta.MagnitudeSqrInline() > 0.0625f) &&
+            !(0.8999999761581421 > DotProductInline(field_3c, matrix->up)) &&
+            !(0.8999999761581421 > DotProductInline(field_48, matrix->right)) && replanReason == keepCurrentRoute)
             return field_8;
     }
     if (!field_8->Vfunc6(ped, 1, 0))
@@ -1998,7 +1998,7 @@ void* CTaskComplexDiveFromAttachedEntityAndGetUp::Vfunc9(void* p) {
         if ((attached->m_typeStatus & 7) == 2 && (side == 2 || side == 0)) {
             const float* speed = attached->m_moveSpeed;
             float outwardSpeed = speed[0] * field_14.x + speed[1] * field_14.y + speed[2] * field_14.z;
-            if (outwardSpeed > g_8a1d68) {
+            if (outwardSpeed > 0.0f) {
                 const CVector* position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 GetObjectOutlinePlanes(position->z, attached, normals, distances);
                 CMatrix* matrix = ped->m_matrix;
@@ -2020,7 +2020,7 @@ void* CTaskComplexDiveFromAttachedEntityAndGetUp::Vfunc9(void* p) {
         field_14 = ped->m_matrix->up;
     }
     if (ped->m_attachedTo)
-        *(float*)((char*)ped + 0x77c) = g_8a1f34_67e;
+        *(float*)((char*)ped + 0x77c) = 6.2831855f;
     return CTaskComplexEvasiveDiveAndGetUp::Vfunc9(p);
 }
 
@@ -2073,11 +2073,11 @@ void* CTaskComplexWalkRoundFire::Vfunc10(void* p) {
     FindDetourPoint((CPed*)p, &target);
     CTaskSimpleGoToPoint* subtask = (CTaskSimpleGoToPoint*)field_8;
     if (target.x == subtask->field_c.x && target.y == subtask->field_c.y
-        && target.z == subtask->field_c.z && subtask->field_18 == g_8badf0)
+        && target.z == subtask->field_c.z && subtask->field_18 == 0.5f)
         return subtask;
 
     subtask->field_c = target;
-    subtask->field_18 = g_8badf0;
+    subtask->field_18 = 0.5f;
     subtask->field_1c = (subtask->field_1c & 0xf0) | 0x20;
     return field_8;
 }

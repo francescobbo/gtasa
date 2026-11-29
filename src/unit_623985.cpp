@@ -68,7 +68,7 @@ extern float g_c97e7c_623;                            // 0xc97e7c
 bool IsPlayerInSpecialArea();                                   // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);             // 0x620010
 bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
-int GetPedTypeBit(int a0);                              // 0x6251d0
+__declspec(noinline) int GetPedTypeBit(int a0);         // 0x6251d0
 struct CPedSlots_623 { void Update(CPed* ped); };   // 0x639840
 CPedSlots_623* GetPedSlots();               // 0x639950
 extern CStatic_624cb0 g_c98580[128];               // 0xc98580
@@ -86,7 +86,7 @@ public:
     void Func_6259e0(int a0);
     void Func_6259f0(float a0);
     void Func_624ea0(int a0);
-    int Func_625320(int a0);
+    __declspec(noinline) int Func_625320(int a0);
     void Func_625310(int a0, int a1);
     int Func_625350(int a0);
     void Func_625330(int a0, int a1);
@@ -140,7 +140,7 @@ void CIntel::Func_623990() {
 void PedIntelligenceDelete(void* p) { gIntelPool_623->Delete((CIntelSlot_623*)p); }
 
 // 0x623a90
-char* IntelPoolNew() { return g_c018d8->Func_622420(); }
+char* IntelPoolNew(unsigned size) { return g_c018d8->Func_622420(); } // cdecl(size), the size is ignored
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 #include <string.h>
@@ -155,7 +155,9 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     unsigned char flags[6][2];         // +0x30
 };
 struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CDecisionMakers_5dcab0 {
+    static void* operator new(unsigned size) { return operator_new_8535ae(size); }
     CDecisionMakers_5dcab0();
     void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
     void Func_61cb60();                                                  // 0x61cb60
@@ -486,8 +488,8 @@ extern float g_8a36b8; // 0x8a36b8 -100
 extern float g_8aef50_624; // 0x8aef50 -99
 // 0x624a40
 bool Func_624a40(CVector* pos) {
-    float z1 = g_8a36b8;
-    float z2 = g_8a36b8;
+    float z1 = -1e+02f;
+    float z2 = -1e+02f;
     char cp[0x2c];
     CEntity* hit;
     CVector start;
@@ -501,7 +503,7 @@ bool Func_624a40(CVector* pos) {
     if (ProcessVerticalLine(&start, (float)(pos->z - 100.0), cp, &hit, true, true, false, false, true, false, 0))
         z2 = *(float*)(cp + 8);
     float z = z2 < z1 ? z1 : z2;
-    if (!(z > g_8aef50_624))
+    if (!(z > -99.0f))
         return false;
     pos->z = (float)(z + 1.0);
     return true;
@@ -894,3 +896,137 @@ CStatic_624cb0 g_c98580[128]; // 0xc98580
 
 // 0x624c60
 CStatic_624cb0::~CStatic_624cb0() {}
+
+extern unsigned int gDraft_c98f84; // 0xc98f84
+
+// Field offsets follow the original object layout.
+class CBulkView_623985 {
+public:
+    long double Func_625970(char param_2);
+    long double Func_6259a0(char param_2);
+};
+
+// 0x625200
+int Func_625200(unsigned char *param_1) {
+    unsigned char bVar1;
+    unsigned char *pbVar2;
+    int iVar3;
+    unsigned char *pbVar4;
+    unsigned short uVar5;
+    bool bVar6;
+
+    uVar5 = 0;
+    do {
+      pbVar2 = (unsigned char *)((unsigned int)uVar5 * 0x34 + 4 + gDraft_c98f84);
+      pbVar4 = param_1;
+      do {
+        bVar1 = *pbVar2;
+        bVar6 = bVar1 < *pbVar4;
+        if (bVar1 != *pbVar4) {
+LAB_00625240:
+          iVar3 = (1 - (unsigned int)bVar6) - (unsigned int)(bVar6 != 0);
+          goto LAB_00625245;
+        }
+        if (bVar1 == 0) break;
+        bVar1 = pbVar2[1];
+        bVar6 = bVar1 < pbVar4[1];
+        if (bVar1 != pbVar4[1]) goto LAB_00625240;
+        pbVar2 = pbVar2 + 2;
+        pbVar4 = pbVar4 + 2;
+      } while (bVar1 != 0);
+      iVar3 = 0;
+LAB_00625245:
+      if (iVar3 == 0) {
+        return (unsigned int)uVar5 * 0x34 + gDraft_c98f84;
+      }
+      uVar5 = uVar5 + 1;
+      if (0x2a < uVar5) {
+        return 0;
+      }
+    } while( true );
+}
+
+// 0x6252e0
+int Func_6252e0(int param_1) {
+    int iVar1;
+    int iVar2;
+
+    iVar1 = 0;
+    iVar2 = gDraft_c98f84;
+    do {
+      if (param_1 == iVar2) {
+        return iVar1;
+      }
+      iVar1 = iVar1 + 1;
+      iVar2 = iVar2 + 0x34;
+    } while (iVar1 < 0x2b);
+    return 0;
+}
+
+// 0x625970
+long double CBulkView_623985::Func_625970(char param_2) {
+    int param_1 = (int)this;
+    if (param_2 != '\0') {
+      return (long double)*(float *)(param_1 + 0x4c);
+    }
+    return (long double)*(float *)(param_1 + 0x40);
+}
+
+// 0x6259a0
+long double CBulkView_623985::Func_6259a0(char param_2) {
+    int param_1 = (int)this;
+    if (param_2 != '\0') {
+      return (long double)*(float *)(param_1 + 0x50);
+    }
+    return (long double)*(float *)(param_1 + 0x44);
+}
+
+int BulkCall_6250f0(unsigned char *); // 0x6250f0
+
+// 0x625430
+int Func_625430(unsigned int param_1) {
+    int iVar1;
+
+    iVar1 = BulkCall_6250f0((unsigned char *)(param_1));
+    if (iVar1 < 0x20) {
+      return 1 << ((unsigned char)iVar1 & 0x1f);
+    }
+    return 0;
+}
+
+extern unsigned int gGlobalDraft_c98f80; // 0xc98f80
+
+// 0x625390
+unsigned int Func_625390(int param_1, int param_2) {
+    return *(unsigned int *)(gGlobalDraft_c98f80 + param_1 * 4 + param_2 * 0x14);
+}
+
+class CLayoutBulkCall_4b2db0 {
+public:
+    bool Call(int); // 0x4b2db0
+};
+class CLayoutBulkCall_6ad9e0 {
+public:
+    bool Call(void *); // 0x6ad9e0
+};
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_623985 {
+public:
+    void Func_624c90(void *param_2);
+    void Func_624ca0(int param_2);
+};
+
+// 0x624c90
+void CLayoutBulkView_623985::Func_624c90(void *param_2) {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_6ad9e0*)((void *)(param_1 + 4)))->Call((void *)(param_2));
+    return;
+}
+
+// 0x624ca0
+void CLayoutBulkView_623985::Func_624ca0(int param_2) {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_4b2db0*)((void *)(param_1 + 0x68)))->Call((int)(param_2));
+    return;
+}

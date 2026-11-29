@@ -36,7 +36,7 @@ public:
     int field_c; // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
-    char pad_18[0x4];
+    CUnk_5c04d8* field_18; // +0x18
     unsigned int : 27;
     unsigned int field_1c_b27 : 1; // +0x1c
     unsigned int : 4;
@@ -764,6 +764,9 @@ extern CCamera gCamera_bfc448_5cb3; // 0xbfc448
 // the cutscene skipped: with the cutscene camera loaded the cutscene time jumps to the camera's end
 // (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
 // the player info's 0x561590 runs with (0, 10000.0)
+// 0x5cb390
+void Func_5cb390(CUnk_5c04d8* p0, CUnk_5c04d8* p1) { p0->field_180 = 0; p0->field_17c = p1->field_18->field_4; }
+
 // 0x5cb3c0
 void Func_5cb3c0() {
     if (gCutCamLoaded) {
@@ -1305,3 +1308,78 @@ CStatic_541ba0 gPlayerImgDir; // 0xc4ed14
 // 0x89b7a0 target: ??__EgS_c5107c@@YAXXZ
 // 0x89da90 target: ??__FgS_c5107c@@YAXXZ
 CStatic_4d7f70 gS_c5107c; // 0xc5107c
+
+
+
+// 0x5ca8b0
+int Func_5ca8b0(unsigned char *param_1, unsigned char *param_2) {
+    unsigned char bVar1;
+    bool bVar2;
+
+    while( true ) {
+      bVar1 = *param_1;
+      bVar2 = bVar1 < *param_2;
+      if (bVar1 != *param_2) break;
+      if (bVar1 == 0) {
+        return 0;
+      }
+      bVar1 = param_1[1];
+      bVar2 = bVar1 < param_2[1];
+      if (bVar1 != param_2[1]) break;
+      param_1 = param_1 + 2;
+      param_2 = param_2 + 2;
+      if (bVar1 == 0) {
+        return 0;
+      }
+    }
+    return (1 - (unsigned int)bVar2) - (unsigned int)(bVar2 != 0);
+}
+
+// 0x5ca950
+char * Func_5ca950(char *param_1, char *param_2) {
+    char cVar1;
+
+    for (; (*param_1 == '\n' || (*param_1 == '\r')); param_1 = param_1 + 1) {
+    }
+    cVar1 = *param_1;
+    if (cVar1 == '\0') {
+      return (char *)0x0;
+    }
+    while (((cVar1 != '\n' && (cVar1 != '\r')) && (cVar1 != '\0'))) {
+      param_1 = param_1 + 1;
+      *param_2 = cVar1;
+      param_2 = param_2 + 1;
+      cVar1 = *param_1;
+    }
+    *param_2 = '\0';
+    return param_1;
+}
+
+unsigned int BulkCall_4e0b70(unsigned int, unsigned int); // 0x4e0b70
+
+// 0x5cb360
+void Func_5cb360(int param_1, int param_2, unsigned int param_3) {
+    unsigned int uVar1;
+    int iVar2;
+
+    iVar2 = BulkCall_4e0b70((unsigned int)(*(unsigned int *)(param_2 + 0x18)), (unsigned int)(param_3));
+    uVar1 = *(unsigned int *)(iVar2 + 0x10);
+    *(unsigned int *)(param_1 + 0x180) = 0;
+    *(unsigned int *)(param_1 + 0x17c) = uVar1;
+    return;
+}
+
+int MoreBulkCall_7f99a0(int, int); // 0x7f99a0
+unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
+
+// 0x5cb330
+void Func_5cb330(int param_1, int param_2, unsigned int param_3) {
+    unsigned int uVar1;
+    unsigned int uVar2;
+
+    uVar1 = MoreBulkCall_761890((unsigned int)(*(unsigned int *)(param_2 + 0x18)));
+    uVar2 = MoreBulkCall_7f99a0((int)(uVar1), (int)(param_3));
+    *(int *)(param_1 + 0x180) = param_2;
+    *(unsigned int *)(param_1 + 0x17c) = uVar2;
+    return;
+}

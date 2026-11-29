@@ -80,3 +80,41 @@ void Func_542390(char a0) { gCreatingDamaged = a0; }
 
 // 0x5423a0
 char Func_5423a0(CUnk_5420c3_2* p0) { return (gModelInfos[p0->field_22]->field_12 & 30720) == 10240; }
+
+#include "PtrList.h"
+#include "PtrListDouble.h"
+
+// 0x542290
+void CPtrNode::AddToList(CPtrList* list) {
+    next = list->head;
+    list->head = this;
+}
+
+// 0x5422b0
+void CPtrNode::RemoveFromList(CPtrList* list, CPtrNode* prev) {
+    if (list->head == this) {
+        list->head = next;
+        return;
+    }
+    if (prev)
+        prev->next = next;
+}
+
+// 0x5422e0
+void CPtrNodeDouble::AddToList(CPtrListDouble* list) {
+    prev = 0;
+    next = list->first;
+    if (list->first)
+        list->first->prev = this;
+    list->first = this;
+}
+
+// 0x542310
+void CPtrNodeDouble::RemoveFromList(CPtrListDouble* list) {
+    if (list->first == this)
+        list->first = next;
+    if (prev)
+        prev->next = next;
+    if (next)
+        next->prev = prev;
+}

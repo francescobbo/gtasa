@@ -31,6 +31,7 @@ public:
     bool ApplyFriction(float f, void* colPoint); // 0x5563b0 (name from behaviour)
     bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
     void ApplyMoveForce(CVector f);     // 0x5539e0 (a move impulse) (name from behaviour)
+    void ApplyMoveForceXYZ(float x, float y, float z); // 0x4b32e0 ApplyMoveForce with a built vector
     void ApplyFrictionMoveForce(CVector f);     // 0x554020 (the same into the push move speed +0x5c) (name from behaviour)
     void ApplyFrictionTurnForce(CVector f, CVector point); // 0x554080 (the turn part of 0x554180) (name from behaviour)
     void ApplyForce(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point) (name from behaviour)

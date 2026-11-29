@@ -8,6 +8,13 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Pool.h"
+#include "Matrix.h"
+#include "Wanted.h"
+#include "FireMgr.h"
+#include "World.h"
+#include "Object.h"
+#include "Automobile.h"
+#include "Unk_unit_466292.h"
 class CUnk_466292_4_e4;
 class CUnk_466292;
 extern CUnk_466292* g_c018c8; // 0xc018c8
@@ -34,6 +41,7 @@ public:
     void Func_467df0(int a0, char a1);
     void Func_467e80(int a0, char a1);
     void Func_467f10(int a0, char a1);
+    void Func_4681f0(char a0);
     int field_0; // +0x0
     PoolFlags* field_4; // +0x4
     char pad_8[0x14];
@@ -42,6 +50,8 @@ public:
     float field_24; // +0x24
     char pad_28[0x2];
     char field_2a; // +0x2a
+    char pad_2b[0xcc5];
+    char field_cf0; // +0xcf0
 };
 
 class CUnk_466292_2 { // placeholder: class unknown (row 0x466292)
@@ -98,6 +108,415 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
     r.y = p.y + s * d.y;
     r.z = p.z + s * d.z;
     return r;
+}
+
+extern unsigned char gStreamingInfo_95c8b0[]; // 0x95c8b0
+extern char* gModelInfos_b12818[]; // 0xb12818
+extern unsigned int gTimeMs_c0fd74; // 0xc0fd74
+extern unsigned short gRoadBlockBarrelModel_93fe08; // 0x93fe08
+extern unsigned short gRoadBlockBarrierModel_93fe04; // 0x93fe04
+extern int gNumTempObjects_c41b10; // 0xc41b10
+extern CFireMgr gFireMgr_bc9770; // 0xbc9770
+
+extern const double g_8a1dd0; // 0x8a1dd0
+extern const float g_8a1d68; // 0x8a1d68
+extern const double g_8a1df8; // 0x8a1df8
+extern const double g_8a1f70; // 0x8a1f70
+extern const double g_8a1fc0; // 0x8a1fc0
+extern const float g_8a3610; // 0x8a3610
+extern const double g_8a1eb8; // 0x8a1eb8
+extern const double g_8a3600; // 0x8a3600
+extern const double g_8a3608; // 0x8a3608
+extern const double g_8a2300; // 0x8a2300
+extern const double g_8a3618; // 0x8a3618
+extern const double g_8a2248; // 0x8a2248
+extern const double g_8a23c8; // 0x8a23c8
+extern const double g_8a1cf8; // 0x8a1cf8
+extern const double g_8a35f0; // 0x8a35f0
+extern const float g_8a35f8; // 0x8a35f8
+extern const double g_8a1f28; // 0x8a1f28
+extern const double g_8a1e28; // 0x8a1e28
+
+int ChoosePoliceCarModel_407ef0(int a0); // 0x407ef0
+int ChooseGangCarModel_6322b0(); // 0x6322b0
+bool IsAreaClearForRoadBlock_465a30(CVector a, CVector b); // 0x465a30
+void* VehicleOpNew_71d270(unsigned int size); // 0x71d270
+void Func_4314d0(void* veh); // 0x4314d0
+void Func_767200(void* rwObj, int a1); // 0x767200
+float FindGroundZFor3DCoord_582a50(float x, float y, float z, char* found, void* entity); // 0x582a50
+
+// 0x466360
+void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
+    CMatrix mat;
+    mat.m_attached = 0;
+    mat.m_ownsAttached = 0;
+
+    CVector diff;
+    diff.x = b.x - a.x;
+    diff.y = b.y - a.y;
+    diff.z = b.z - a.z;
+    float dist = (float)sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+
+    CVector dir = diff;
+    float half = (float)g_8a1dd0;
+    CVector mid;
+    mid.x = (a.x + b.x) * half;
+    mid.y = (a.y + b.y) * half;
+    mid.z = (a.z + b.z) * half;
+
+    dir.Normalise();
+
+    CVector perp;
+    perp.x = dir.y;
+    perp.y = -dir.x;
+    perp.z = 0.0f;
+    perp.Normalise();
+
+    CVector playerPos;
+    CVector* pPos = FindPlayerCoors_560ce0(&playerPos, -1);
+    float dot = perp.x * (pPos->x - mid.x) + perp.y * (pPos->y - mid.y) + perp.z * (pPos->z - mid.z);
+    if (dot < g_8a1d68) {
+        float neg = (float)g_8a1df8;
+        perp.x *= neg;
+        perp.y *= neg;
+        perp.z *= neg;
+    }
+
+    int modelId;
+    if (!flag) {
+        CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
+        if (wanted->Func_57b0e0()) {
+            modelId = 433; // barracks
+        } else if (((CWanted*)FindPlayerWanted(-1))->Func_57b0c0()) {
+            modelId = 490; // fbiranch
+        } else if (((CWanted*)FindPlayerWanted(-1))->Func_57b0a0()) {
+            modelId = 427; // enforcer
+        } else {
+            modelId = ChoosePoliceCarModel_407ef0(0);
+        }
+        if (gStreamingInfo_95c8b0[modelId * 0x14] != 1) {
+            modelId = ChoosePoliceCarModel_407ef0(0);
+        }
+        if (modelId == 523) {
+            return;
+        }
+    } else {
+        modelId = ChooseGangCarModel_6322b0();
+        if (modelId == -1) {
+            return;
+        }
+    }
+
+    float* colBox = *(float**)(gModelInfos_b12818[modelId] + 0x14);
+    CVector bbMin, bbMax;
+    bbMin.x = colBox[0];
+    bbMin.y = colBox[1];
+    bbMin.z = colBox[2];
+    bbMax.x = colBox[3];
+    bbMax.y = colBox[4];
+    bbMax.z = colBox[5];
+
+    float vehWidth = (bbMax.x - bbMin.x) + (float)g_8a1f70;
+    float vehLen = (bbMax.y - bbMin.y) + (float)g_8a1fc0;
+    if (flag) {
+        vehLen += (float)g_8a1dd0;
+    }
+
+    unsigned char orientedPerp[8];
+    float remDist = dist;
+    int numVehs = 0;
+    for (int i = 0; i < 5; ++i) {
+        if (modelId == 433 || flag) {
+            orientedPerp[i] = 0;
+        } else {
+            orientedPerp[i] = (unsigned char)(rand() & 1);
+        }
+        float slotLen = orientedPerp[i] ? vehWidth : vehLen;
+        if (remDist < slotLen) {
+            break;
+        }
+        remDist -= slotLen;
+        ++numVehs;
+        if (numVehs == 5) {
+            break;
+        }
+    }
+
+    float gap = remDist / (float)(numVehs + 1);
+    float offset = gap;
+    if (numVehs > 0) {
+        float halfLen = vehLen * (float)g_8a1dd0;
+        float stepAfter = gap + halfLen;
+        for (int i = 0; i < numVehs; ++i) {
+            bool flipped = false;
+            float angle;
+            if (!orientedPerp[i]) {
+                offset += halfLen;
+                if (flag) {
+                    flipped = ((unsigned char)rand()) < 0x40;
+                }
+                mat.up = dir;
+                if (flipped) {
+                    mat.right.x = 0.0f;
+                    mat.right.y = 0.0f;
+                    mat.right.z = 1.0f;
+                    mat.at.x = -dir.y;
+                    mat.at.y = dir.x;
+                    mat.at.z = 0.0f;
+                } else {
+                    mat.right.x = dir.y;
+                    mat.right.y = -dir.x;
+                    mat.right.z = 0.0f;
+                    mat.at.x = 0.0f;
+                    mat.at.y = 0.0f;
+                    mat.at.z = 1.0f;
+                }
+                if (rand() & 1) {
+                    if (flipped) {
+                        mat.Func_5b14e0(g_8a3610);
+                    } else {
+                        mat.RotateZ(g_8a3610);
+                    }
+                }
+                unsigned char r = (unsigned char)rand();
+                if (!flag) {
+                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3600;
+                } else {
+                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3608;
+                }
+            } else {
+                offset += vehWidth * (float)g_8a1dd0;
+                mat.up = perp;
+                mat.right.x = perp.y;
+                mat.right.y = -perp.x;
+                mat.right.z = 0.0f;
+                mat.at.x = 0.0f;
+                mat.at.y = 0.0f;
+                mat.at.z = 1.0f;
+                unsigned char r = (unsigned char)rand();
+                if (!flag) {
+                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a2300;
+                } else {
+                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3618;
+                }
+            }
+            mat.RotateZ(angle);
+            mat.SetTranslateOnly(offset * dir.x + a.x, offset * dir.y + a.y, offset * dir.z + a.z);
+            float minZ = flipped ? bbMin.x : bbMin.z;
+            mat.pos.z += ((float)g_8a2248 - minZ);
+            offset += stepAfter;
+
+            CVector tmpMin, tmpMax;
+            Func_5b32c0(&tmpMin, &bbMin, &mat);
+            CVector worldMin;
+            worldMin.x = tmpMin.x + mat.pos.x;
+            worldMin.y = tmpMin.y + mat.pos.y;
+            worldMin.z = tmpMin.z + mat.pos.z;
+
+            Func_5b32c0(&tmpMax, &bbMax, &mat);
+            CVector worldMax;
+            worldMax.x = tmpMax.x + mat.pos.x;
+            worldMax.y = tmpMax.y + mat.pos.y;
+            worldMax.z = tmpMax.z + mat.pos.z;
+
+            if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
+                if (!flag || (!flipped && ((unsigned char)rand()) > 0x3f)) {
+                    void* mem = VehicleOpNew_71d270(0x988);
+                    CAutomobile* veh = mem ? (CAutomobile*)((CAutoHelper_466292*)mem)->Ctor_6def80(modelId, 1, true) : 0;
+                    *(unsigned char*)((char*)veh + 0x36) = (*(unsigned char*)((char*)veh + 0x36) & 7) | 0x20;
+
+                    typedef float (__thiscall *GetHeightFn)(void*);
+                    float heightAboveRoad = ((GetHeightFn)(*(void***)veh)[0xd4 / 4])(veh);
+                    mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
+
+                    ((CMatrix*)((char*)veh + 0x14))->Func_5b1e10(&mat);
+                    veh->AutomobileSetup();
+                    typedef void (__thiscall *Vfunc10Fn)(void*, int);
+                    ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
+
+                    void* rwObj = *(void**)((char*)veh + 0x18);
+                    if (rwObj) {
+                        float* rwMat = (float*)(*(int*)((char*)rwObj + 4) + 0x10);
+                        CMatrix* entMat = *(CMatrix**)((char*)veh + 0x14);
+                        if (!entMat) {
+                            ((CPlaceable*)veh)->UpdateRwMatrix(rwMat);
+                        } else {
+                            entMat->UpdateRwMatrix(rwMat);
+                        }
+                    }
+
+                    *(int*)((char*)veh + 0x4f8) = 1;
+                    Func_4314d0(veh);
+                    *(unsigned char*)((char*)veh + 0x42c) |= 0x40;
+                    *(int*)((char*)veh + 0x3c8) = 0;
+                    *(unsigned char*)((char*)veh + 0x428) &= 0xe7;
+                    bool onFire = false;
+                    *(unsigned short*)((char*)veh + 0x3ba) = 0;
+                    *(unsigned short*)((char*)veh + 0x3b7) = 0;
+                    *(unsigned char*)((char*)veh + 0x3d0) = 0;
+
+                    if (!flag) {
+                        if (((CVehicle*)veh)->Func_7124a0() && (rand() & 1)) {
+                            *(unsigned char*)((char*)veh + 0x42d) |= 0x80;
+                        }
+                    } else {
+                        int r = (int)((float)(unsigned short)rand() * (float)g_8a1cf8);
+                        if (r == 0) {
+                            veh->Func_6d03f0(1);
+                        } else {
+                            typedef void (__thiscall *VfuncA8Fn)(void*, int, int, int, int);
+                            ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
+                            *(int*)((char*)veh + 0x4d8) += 1000000;
+                            onFire = true;
+                        }
+                    }
+
+                    CMatrix* vMat = *(CMatrix**)((char*)veh + 0x14);
+                    if (vMat->at.z <= (float)g_8a35f0) {
+                        typedef void (__thiscall *DtorFn)(void*, int);
+                        ((DtorFn)(*(void***)veh)[0])(veh, 1);
+                    } else {
+                        Func_767200(*(void**)((char*)veh + 0x18), 0);
+                        WorldAdd((CEntity*)veh);
+                        *(unsigned char*)((char*)veh + 0x42a) |= 0x10;
+                        *(unsigned int*)((char*)veh + 0x4d0) = gTimeMs_c0fd74 + 7000;
+                        *(unsigned char*)((char*)veh + 0x4ae) = (numVehs < 4) ? 2 : 1;
+
+                        if (!orientedPerp[i]) {
+                            CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
+                            CVector pTmp;
+                            CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
+                            float sideDot = vMat->right.x * (vPos->x - pp->x)
+                                          + vMat->right.y * (vPos->y - pp->y)
+                                          + vMat->right.z * (vPos->z - pp->z);
+                            *(unsigned char*)((char*)veh + 0x4ad) = (sideDot >= 0.0f) ? 1 : 0;
+                        } else {
+                            *(unsigned char*)((char*)veh + 0x4ad) = 2;
+                            typedef void (__thiscall *OpenDoorFn)(void*, int, int, int, float, int);
+                            int node2 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(2);
+                            if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
+                                ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
+                            }
+                            if (*(unsigned char*)((char*)veh + 0x4ae) > 1) {
+                                int node3 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(3);
+                                if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
+                                    ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
+                                }
+                            }
+                        }
+
+                        if (onFire) {
+                            gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
+                            char* fire = *(char**)((char*)veh + 0x490);
+                            if (fire) {
+                                *(unsigned char*)(fire + 0x21) = 0x5c;
+                            }
+                        }
+                    }
+                } else {
+                    CObject* obj = new CObject(gRoadBlockBarrelModel_93fe08, true);
+                    ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
+                    CMatrix* oMat = *(CMatrix**)((char*)obj + 0x14);
+                    if (!oMat) {
+                        *(float*)((char*)obj + 4) = mat.pos.x;
+                        *(float*)((char*)obj + 8) = mat.pos.y;
+                        *(float*)((char*)obj + 12) = mat.pos.z;
+                    } else {
+                        oMat->pos = mat.pos;
+                    }
+                    typedef void (__thiscall *Vfunc10Fn)(void*, int);
+                    ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
+                    ++gNumTempObjects_c41b10;
+                    *(unsigned char*)((char*)obj + 0x13c) = 3;
+                    *(unsigned int*)((char*)obj + 0x150) = gTimeMs_c0fd74 + 600000;
+                    WorldAdd((CEntity*)obj);
+                    gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
+                    char* fire = *(char**)((char*)obj + 0x164);
+                    if (fire) {
+                        *(unsigned char*)(fire + 0x21) = 0x5c;
+                    }
+                }
+            }
+        }
+    }
+
+    if (!flag) {
+        unsigned int barrierModel = gRoadBlockBarrierModel_93fe04;
+        float* bCol = *(float**)(gModelInfos_b12818[barrierModel] + 0x14);
+        bbMin.x = bCol[0];
+        bbMin.y = bCol[1];
+        bbMin.z = bCol[2];
+        bbMax.x = bCol[3];
+        bbMax.y = bCol[4];
+        bbMax.z = bCol[5];
+
+        float barrierWidth = (bbMax.x - bbMin.x) + (float)g_8a1dd0;
+        int numBarriers = (int)(dist / barrierWidth);
+        if (numBarriers > 8) {
+            numBarriers = 8;
+        }
+        float bGap = (dist - (float)numBarriers * barrierWidth) / (float)(numBarriers + 1);
+        Func_5b8ae0(mid.x, mid.y, mid.z, dist * 0.5f);
+
+        for (int i = 0; i < numBarriers; ++i) {
+            float posAlong = (float)(i + 1) * bGap + ((float)i + (float)g_8a1dd0) * barrierWidth;
+            mat.SetUnity();
+            mat.SetTranslate(0.0f, 0.0f, 0.0f);
+            mat.up.x = dir.y;
+            mat.up.y = -dir.x;
+            mat.up.z = 0.0f;
+            mat.right = dir;
+            mat.at.x = 0.0f;
+            mat.at.y = 0.0f;
+            mat.at.z = 1.0f;
+            unsigned char r = (unsigned char)rand();
+            mat.RotateZ(((float)r - (float)g_8a1eb8) * (float)g_8a3600);
+
+            float perpOff = (float)g_8a1f28;
+            mat.SetTranslateOnly(
+                perp.x * perpOff + a.x + posAlong * dir.x,
+                perp.y * perpOff + a.y + posAlong * dir.y,
+                perp.z * perpOff + a.z + posAlong * dir.z
+            );
+            mat.pos.x += (float)(rand() & 0xf) * (float)g_8a1e28;
+            mat.pos.y += (float)(rand() & 0xf) * (float)g_8a1e28;
+
+            char found = 0;
+            mat.pos.z = FindGroundZFor3DCoord_582a50(mat.pos.x, mat.pos.y, mat.pos.z + (float)g_8a1f70, &found, 0);
+            if (found) {
+                mat.pos.z -= bbMin.z;
+                CVector tmpMin, tmpMax;
+                Func_5b32c0(&tmpMin, &bbMin, &mat);
+                CVector worldMin;
+                worldMin.x = tmpMin.x + mat.pos.x;
+                worldMin.y = tmpMin.y + mat.pos.y;
+                worldMin.z = tmpMin.z + mat.pos.z;
+
+                Func_5b32c0(&tmpMax, &bbMax, &mat);
+                CVector worldMax;
+                worldMax.x = tmpMax.x + mat.pos.x;
+                worldMax.y = tmpMax.y + mat.pos.y;
+                worldMax.z = tmpMax.z + mat.pos.z;
+
+                if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
+                    CObject* obj = new CObject(barrierModel, true);
+                    ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
+                    CMatrix* oMat = *(CMatrix**)((char*)obj + 0x14);
+                    if (!oMat) {
+                        *(float*)((char*)obj + 4) = mat.pos.x;
+                        *(float*)((char*)obj + 8) = mat.pos.y;
+                        *(float*)((char*)obj + 12) = mat.pos.z;
+                    } else {
+                        oMat->pos = mat.pos;
+                    }
+                    ++gNumTempObjects_c41b10;
+                    *(unsigned char*)((char*)obj + 0x13c) = 3;
+                    *(unsigned int*)((char*)obj + 0x150) = gTimeMs_c0fd74 + 600000;
+                    WorldAdd((CEntity*)obj);
+                }
+            }
+        }
+    }
 }
 
 // 0x467280
@@ -334,6 +753,9 @@ void CUnk_466292_3::Func_4681d0(float a0, float a1, float a2) { field_0 = a0; fi
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
 
 
+// 0x4681f0
+void CUnk_466292::Func_4681f0(char a0) { field_cf0 = a0; }
+
 // 0x468240
 int CUnk_466292::IsStaticOrWaitingForCollision() {
     if (!(field_1c & 4) && !(field_1c & 0x40000)) {
@@ -432,8 +854,7 @@ CTask* CUnk_61bb76::Func_468400(int type) {
     return ((CUnk_6ac4b8_2*)&field_4)->FindTaskByTypeInSlot(3, type);
 }
 
-// 0x468440
-CTaskSimpleNone::CTaskSimpleNone() {}
+// 0x468440 target: ??0CTaskSimpleNone@@QAE@XZ
 
 // 0x468460 target: ??1CTaskSimpleNone@@UAE@XZ
 
@@ -475,3 +896,21 @@ CTask* CTaskSimpleFinishBrain::Clone() { return new CTaskSimpleFinishBrain; }
 int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
 
 // 0x4685e0 target: ??_GCTaskSimpleFinishBrain@@UAEPAXI@Z
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_466292 {
+public:
+    void Func_468210(unsigned char *param_2);
+};
+
+// 0x468210
+void CBulkView_466292::Func_468210(unsigned char *param_2) {
+    unsigned char *param_1 = (unsigned char *)this;
+    param_1[0] = param_2[0];
+    param_1[1] = param_2[1];
+    param_1[2] = param_2[2];
+    param_1[3] = param_2[3];
+    return;
+}

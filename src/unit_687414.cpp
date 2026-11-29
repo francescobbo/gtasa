@@ -55,5 +55,46 @@ void CUnk_687414::Func_687570(char a0) { field_3d_b2 = a0; }
 // 0x6875c0
 int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 
+// 0x687620
+float Func_687620(int a0) {
+    switch (a0) {
+    case 4:
+        return 1.0f;
+    case 6:
+        return 2.0f;
+    case 7:
+        return 3.0f;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+    default:
+        return 0.0f;
+    }
+}
+
 // 0x687b10
 void CUnk_687414::Func_687b10(float a0) { field_20 = a0; }
+
+extern float gDraft_8badf0; // 0x8badf0
+
+// Field offsets follow the original object layout.
+class CBulkView_687414 {
+public:
+    void Func_687a90(float param_2, float param_3, float param_4);
+};
+
+// 0x687a90
+void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) {
+    int param_1 = (int)this;
+    if ((((param_2 != *(float *)(param_1 + 0xc)) || (param_3 != *(float *)(param_1 + 0x10))) ||
+        (param_4 != *(float *)(param_1 + 0x14))) || (*(float *)(param_1 + 0x18) != gDraft_8badf0)) {
+      *(float *)(param_1 + 0x18) = gDraft_8badf0;
+      *(float *)(param_1 + 0xc) = param_2;
+      *(float *)(param_1 + 0x10) = param_3;
+      *(float *)(param_1 + 0x14) = param_4;
+      *(unsigned char *)(param_1 + 0x1c) = *(unsigned char *)(param_1 + 0x1c) & 0xf0 | 0x20;
+    }
+    return;
+}

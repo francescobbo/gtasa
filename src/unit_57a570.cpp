@@ -208,3 +208,29 @@ const char* CUnk_56061a::GetPauseMapZoneName(float x, float y) {
     char* zone = FindSmallestZone(mapPosition, 0);
     return (const char*)((CUnk_56061a*)zone)->Func_585a00();
 }
+
+class CNextBulkCall_585a00 {
+public:
+    int Call(); // 0x585a00
+};
+void NextBulkCall_594c80(int, int); // 0x594c80
+
+// Field offsets follow the original object layout.
+class CNextBulkView_57a570 {
+public:
+    void Func_57ab70();
+};
+
+// 0x57ab70
+void CNextBulkView_57a570::Func_57ab70() {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    if ((void *)*param_1 != (void *)0x0) {
+      iVar1 = ((CNextBulkCall_585a00*)((void *)*param_1))->Call();
+      NextBulkCall_594c80((int)(iVar1), (int)(0));
+      return;
+    }
+    NextBulkCall_594c80((int)((int)param_1), (int)(0));
+    return;
+}

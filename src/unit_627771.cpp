@@ -404,7 +404,7 @@ bool Func_625f00();               // 0x625f00
 int Func_560da0_62a5(int a, int b); // 0x560da0
 short Func_468270();              // 0x468270
 int Func_43fa60();           // 0x43fa60
-int Func_444000();           // 0x444000
+int  Func_444000();           // 0x444000
 int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
 char* FindPlayerPed(int player); // 0x560ee0 the player's ped
 struct CPedPool_62a5 { char* objects; unsigned char* flags; int size; };
@@ -574,7 +574,7 @@ void SetupPlayerPed(int idx) {
     void* m = PedPoolNew();
     char* p = 0;
     if (m)
-        p = (char*)new (m) CPlayerPed(idx, false);
+        p = (char*)::new (m) CPlayerPed(idx, false);
     *(char**)gPlayers_62a[idx] = p;
     if (idx == 1)
         *(int*)(p + 0x598) = 1;
@@ -914,4 +914,89 @@ void CPlayerPed::ProcessControl() {
     }
     if (!(field_46c & 0x100) && self->GetTotalLighting() <= 0.05 && !Func_440df0())
         Say(0x152, 0, 1.0f, 0, 0, 0);
+}
+
+class CTypedBulkCall_600510 {
+public:
+    void Call(unsigned int *, int, char); // 0x600510
+};
+class CTypedBulkCall_628270 {
+public:
+    void Call(unsigned int); // 0x628270
+};
+extern double gTypedDraft_8a1e18; // 0x8a1e18
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_627771 {
+public:
+    void Func_62a0f0(int param_2);
+};
+
+// 0x62a0f0
+void CTypedBulkView_627771::Func_62a0f0(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != -1) {
+      ((CTypedBulkCall_628270*)(param_1))->Call((unsigned int)(*(unsigned int *)(param_1 + 0x5a0 + param_2 * 0x1c)));
+    }
+    return;
+}
+
+bool NextBulkCall_584a90(float *, float *, void *, unsigned int *, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
+class CNextBulkCall_600510 {
+public:
+    void * Call(unsigned int *, int, bool); // 0x600510
+};
+extern double gNextDraft_8a1e18; // 0x8a1e18
+
+// 0x6283b0
+bool Func_6283b0(int param_1, int param_2) {
+    int iVar1;
+    bool bVar2;
+    unsigned int *puVar3;
+    unsigned char local_48 [44];
+    unsigned int local_1c;
+    unsigned int local_18;
+    unsigned int local_14;
+    unsigned int local_10;
+    unsigned int local_c;
+    float local_8;
+
+    iVar1 = param_1;
+    if ((*(unsigned char *)(param_1 + 0x36) & 7) == 3) {
+      ((CNextBulkCall_600510*)((void *)param_1))->Call((unsigned int *)(&local_10), (int)(4), (bool)(false));
+      if ((*(unsigned int *)(iVar1 + 0x46c) & 0x4000000) != 0) {
+        local_8 = local_8 + (float)gNextDraft_8a1e18;
+      }
+    }
+    else {
+      if (*(int *)(param_1 + 0x14) == 0) {
+        puVar3 = (unsigned int *)(param_1 + 4);
+      }
+      else {
+        puVar3 = (unsigned int *)(*(int *)(param_1 + 0x14) + 0x30);
+      }
+      local_10 = *puVar3;
+      local_c = puVar3[1];
+      local_8 = (float)puVar3[2];
+    }
+    iVar1 = param_2;
+    if ((*(unsigned char *)(param_2 + 0x36) & 7) == 3) {
+      ((CNextBulkCall_600510*)((void *)param_2))->Call((unsigned int *)(&local_1c), (int)(4), (bool)(false));
+    }
+    else {
+      if (*(int *)(param_2 + 0x14) == 0) {
+        puVar3 = (unsigned int *)(param_2 + 4);
+      }
+      else {
+        puVar3 = (unsigned int *)(*(int *)(param_2 + 0x14) + 0x30);
+      }
+      local_1c = *puVar3;
+      local_18 = puVar3[1];
+      local_14 = puVar3[2];
+    }
+    bVar2 = NextBulkCall_584a90((float *)(&local_10), (float *)(&local_1c), (void *)(local_48), (unsigned int *)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
+    if (!bVar2) {
+      return false;
+    }
+    return param_1 != iVar1;
 }

@@ -1,5 +1,6 @@
 #pragma once
 struct CVector;
+class CEntity;
 // CCam: shared class of the units' copies CCam_5187, CCam_52a, CCam_530, CCam_534, CCam_5397, CCam_5ca, CCam_626, CCam_75d, CCam_768 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -44,4 +45,24 @@ public:
     CVector* GetRight(CVector* out); // 0x41db90  (from unit_5105d8.cpp)
     bool Func_516350(); // 0x516350  (from unit_516ff4.cpp)
     CVector* GetUp(CVector* out); // 0x51adb0  (from unit_7296c0.cpp)
+    // src/unit_5154c2.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
+    bool Func_516250(float* out); // 0x516250 the target's flying handling's +0x20 (false: none)
+    bool Func_516af0(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target
+    // fields by offset, only what the functions above touch
+    char pad_0[4];
+    char field_4;      // +0x4 set when the target turned away, cleared once the heading caught up (0x516af0)
+    char pad_5[0x28 - 0x5];
+    int field_28;      // +0x28 the mode
+    char pad_2c[0x9c - 0x2c];
+    float field_9c;    // +0x9c a heading
+    char pad_a0[0xbc - 0xa0];
+    float field_bc;    // +0xbc the heading
+    float field_c0;    // +0xc0 its speed
+    char pad_c4[0x19c - 0xc4];
+    float field_19c;   // +0x19c source x
+    float field_1a0;   // +0x1a0 source y
+    char pad_1a4[0x21c - 0x1a4];
+    class CEntity* m_target; // +0x21c the target entity
+    char pad_220[0x238 - 0x220];
 };
+typedef char CCam_size_check[sizeof(CCam) == 0x238 ? 1 : -1];

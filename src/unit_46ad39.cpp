@@ -208,10 +208,7 @@ static char* PedAt_46ad(int h) {
 }
 // 0x46ad60
 void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
-    if (pedHandle == -1) {
-        gSequences_46ad[gOpenSequence].AddTask((CTask*)task);
-        return;
-    }
+    if (pedHandle != -1) {
     char* ped = PedAt_46ad(pedHandle);
     char* group = FindPedGroupOf(ped);
     char* brainPed = 0;
@@ -225,22 +222,26 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
     }
     if (brainPed && bt == 5) {
         if (SetScriptedBrainTask(ped, task))
-            g_c98580[GetScriptedTaskSlot()].AddBrainTask(ped, command, task);
+            { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddBrainTask(ped, command, task); }
         return;
     }
     if (group && !((CPed*)ped)->IsPlayer()) {
         CGroupIntel_46ad* gi = (CGroupIntel_46ad*)(group + 0x30);
         gi->SetScriptCommandTask(ped, task);
         void* t = gi->GetTaskScriptCommand(ped);
-        g_c98580[GetScriptedTaskSlot()].AddGroupTask(ped, command, t);
+        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddGroupTask(ped, command, t); }
         if (task)
             ((CTaskDel_46ad*)task)->DeletingDtor(1);
         return;
     }
     CEventScriptCommand_46ad ev(3, task, false);
-    void* e = ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add((CEvent *)(&ev), 0);
+    char* evGroup = *(char**)(ped + 0x47c);
+    void* e = ((CEventGroup*)(evGroup + 0x68))->Add((CEvent *)(&ev), 0);
     if (e)
-        g_c98580[GetScriptedTaskSlot()].AddEventTask(ped, command, e);
+        { int slot = GetScriptedTaskSlot(); g_c98580[slot].AddEventTask(ped, command, e); }
+    } else {
+        gSequences_46ad[gOpenSequence].AddTask((CTask*)task);
+    }
 }
 
 // commands 0-99: wait, jumps, gosub / return, start / end script, variable assignment, arithmetic
@@ -963,37 +964,39 @@ static char* AtHandle_46d3(CPool_46d3* pool, int h, int size) {
 }
 // 0x46d390
 void CMissionCleanup_46d::Process() {
+    // zero: a zero-initialised local the original keeps in ebx for all its zero stores and args
+    struct { int v; } zero = {};
     if (gFadeInAfterMission) {
         char s = g_c101ac;
-        gFadeInAfterMission = 0;
+        gFadeInAfterMission = zero.v;
         if (s != 2 && s != 1)
             gCamera_46d3.Fade(0.5f, 1);
     }
-    *(unsigned short*)(GetPad_46d3(0) + 0x10e) &= 0xffdf;
-    Func_706060(0);
+    *(unsigned short*)(GetPad_46d3(zero.v) + 0x10e) &= 0xffdf;
+    Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);
     g_945cb0 = 1.0f;
     g_9141a4 = 1.0f;
     if (g_9e2631) {
-        g_9e2631 = 0;
+        g_9e2631 = zero.v;
         Func_585ee0(g_9e2630 == 0);
     }
     g_945cb4 = -1;
-    g_9e2633_46d3 = 0;
+    g_9e2633_46d3 = zero.v;
     Func_446f00();
-    g_c9d00a = 0;
-    g_c9d00b = 0;
-    g_c9d00c = 0;
-    g_9e3a75 = 0;
+    g_c9d00a = zero.v;
+    g_c9d00b = zero.v;
+    g_c9d00c = zero.v;
+    g_9e3a75 = zero.v;
     Func_44bb30(1);
-    g_d13785 = 0;
+    g_d13785 = zero.v;
     *(float*)(FindPlayerWanted_46d3(-1) + 0x14) = 1.0f;
     Func_45b550();
     Func_4658a0();
-    Func_407fb0(0);
+    Func_407fb0(zero.v);
     g_bffc44_46d3 = 1;
-    g_c41b12_46d3 = 0;
+    g_c41b12_46d3 = zero.v;
     g_9435be_46d3 = 1;
     gPaths.Func_451680();
     gPaths.Func_450d00();
@@ -1093,9 +1096,9 @@ void CMissionCleanup_46d::Process() {
         *(float*)(r + 0xc) = -5000.0f;
         *(int*)(r + 0x10) = -1;
         *(float*)(r + 0x14) = 0.0f;
-        *(int*)(r + 0x18) = 0;
-        *(int*)(r + 0x1c) = 0;
-        *(short*)(r + 0x20) = 0;
+        *(int*)(r + 0x18) = zero.v;
+        *(int*)(r + 0x1c) = zero.v;
+        *(short*)(r + 0x20) = zero.v;
     }
     g_940296 = 1;
     g_cb92e8 = 0;
@@ -1655,7 +1658,10 @@ char CRunningScript_46e::Process() {
     if (*(int*)(b + 0xd8) && IsSkipPressed()) {
         g_c35e68 = 0;
         int t = *(int*)(b + 0xd8);
-        *(char**)(b + 0x14) = t < 0 ? *(char**)(b + 0x10) - t : gScriptSpace_46e + t;
+        if (t < 0)
+            *(char**)(b + 0x14) = *(char**)(b + 0x10) - t;
+        else
+            *(char**)(b + 0x14) = gScriptSpace_46e + t;
         *(int*)(b + 0xd8) = 0;
         *(int*)(b + 0xcc) = 0;
     }

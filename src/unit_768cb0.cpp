@@ -32,6 +32,39 @@ static inline void ForgetDeadOwner_76(char*& owner) {
 // and more; likely several objects.
 // 8 records of 0x2c at 0xd14260: type +0 = 0x16, +4 / +8 / +0xc cleared (placeholder)
 extern char gFxRecords_d14260[8][0x2c]; // 0xd14260
+// 0x768d70
+void Func_768d70() {}
+
+// 0x769660
+void Func_769660() {}
+
+extern char g_d143d8[1][0x7c]; // 0xd143d8
+
+// 0x769690
+void Func_769690(unsigned char i) { g_d143d8[i][0x29] = 0; }
+
+// 0x7696d0
+int Func_7696d0(unsigned char i) { return *(int*)g_d143d8[i]; }
+
+// 0x76ced0
+void Func_76ced0() {}
+
+struct CFxSys_76de50 { void Kill_4b1a10(); }; // 0x4b1a10
+struct CWeapon_76de50 {
+    int type;              // +0x0
+    char pad_4[0x14];
+    CFxSys_76de50* fxSys;  // +0x18
+    void Func_76de50();
+};
+
+// 0x76de50
+void CWeapon_76de50::Func_76de50() {
+    if (fxSys && type != 18) {
+        fxSys->Kill_4b1a10();
+        fxSys = 0;
+    }
+}
+
 // 0x768cb0
 void InitFxRecords_768cb0() {
     for (int i = 0; i < 8; i++) {
@@ -403,7 +436,7 @@ void TriggerExplosion_5847d0_76a(CVector* pos, float radius, float damage, char*
                                  float f); // 0x5847d0
 void Func_57e8f0_76a(float x, float y, float z, float r, char* owner); // 0x57e8f0
 float RandomFloat(float lo, float hi);                            // 0x41cc40
-void StartFireAt(CVector pos, int gen, int a, int script, float strength); // 0x54a170
+char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
 void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
                   void* entity); // 0x73f180
 void AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, int a, float b,

@@ -84,6 +84,34 @@ extern char g_9e6a6f; // 0x9e6a6f
 extern int g_9ef5b0; // 0x9ef5b0
 extern int g_9ef5b4; // 0x9ef5b4
 extern int g_9ef5b8; // 0x9ef5b8
+class CUnk_44a000_e1c { // placeholder: struct array element, size 0x1c (flags at +0x18..+0x1a)
+public:
+    char pad_0[0x8];
+    short field_8;  // +0x8
+    short field_a;  // +0xa
+    short field_c;  // +0xc
+    short field_e;  // +0xe
+    short field_10; // +0x10
+    short field_12; // +0x12
+    short field_14; // +0x14
+    unsigned char field_16; // +0x16
+    char field_17; // +0x17
+    unsigned char : 4;
+    unsigned char f18_4 : 1;
+    unsigned char f18_5 : 1;
+    unsigned char f18_6 : 1;
+    unsigned char f18_7 : 1;
+    unsigned char f19_0 : 1;
+    unsigned char f19_1 : 1;
+    unsigned char f19_2 : 1;
+    unsigned char f19_3 : 1;
+    unsigned char f19_45 : 2;
+    unsigned char : 2;
+    unsigned char f1a_lo : 4;
+    unsigned char f1a_hi : 4;
+    char pad_1b;
+};
+extern double gD44a_8a24b0; // 0x8a24b0
 struct CEntry216 {
     char pad[0x4d];
     unsigned char field4d;
@@ -169,6 +197,9 @@ struct CPathFind_456 {
     void UnloadAll();
     void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
     void LoadNodes(void* stream, int area);                                // 0x456780
+    void Func_456d30(int area);                                            // 0x456d30
+    unsigned int* FindNodeClosestToCoors(unsigned int* out, CVector pos, unsigned char type, float maxDist,
+                                         bool a, bool unused, bool b, bool c, bool noInteriors); // 0x453020
     void UpdateStreaming(char force);                                      // 0x454630
     void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y); // 0x451390
     CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);  // 0x454540
@@ -201,7 +232,7 @@ extern unsigned gNumGarages_9e3ab4;  // 0x9e3ab4
 // garage fields used here (float index): base 0..1, bottom z 2, edge directions 3..4 / 5..6, top z 7,
 // edge lengths 8, 9; type byte +0x4c
 struct CGarage_44b {
-    bool IsPointInsideGarage(float x, float y, float z, float margin); // 0x44b6a0
+    __declspec(noinline) bool IsPointInsideGarage(CVector pos, float margin); // 0x44b6a0 (every caller copies the CVector by value)
     bool IsVehicleAccepted(char* v); // 0x44a5f0
     float CalcDistToGarageRectangleSquared(float x, float y); // 0x44ac70
     bool IsEntityEntirelyOutside(CEntity* e, float margin);   // 0x44bd90
@@ -209,13 +240,13 @@ struct CGarage_44b {
     bool IsEntityEntirelyInside3D(CEntity* e, float margin);  // 0x44bc40
     bool IsStaticPlayerCarEntirelyInside();                   // 0x44dbe0
     void Update(int index);                                   // 0x44dfa0
-    bool IsPointInside(CVector p);                            // 0x44b600
+    __declspec(noinline) bool IsPointInside(CVector p);       // 0x44b600
     void RemoveWreckedOrTippedCarsInside();                   // 0x44cdf0
     void RemoveWreckedCarsInside();                           // 0x44cec0
     void Func_44b210(char* storedCars);                       // 0x44b210
     bool Func_44b420(char* storedCars);                       // 0x44b420
     bool Func_44b490(char* storedCars);                       // 0x44b490
-    bool Func_44bf80(char* v);                                // 0x44bf80
+    __declspec(noinline) bool Func_44bf80(char* v);           // 0x44bf80
     bool IsCarTooBig(char* v, float margin);                  // 0x44c100
     bool Func_44c1b0(char* except);                           // 0x44c1b0
     void Func_44c2d0(char* v);                                // 0x44c2d0
@@ -297,19 +328,15 @@ short FindGarageIndex(const char* name) {
 void SetGarageType(short i, unsigned char type) {
     char* g = gGarages_9e3ac0[i];
     g[0x4c] = type;
-    if (type > 1) {
-        if (type < 6) {
-            if (g[0x4d])
-                return;
-            g[0x4d] = 1;
-            *(float*)(g + 0x38) = 1.0f;
+    if (type < 2 || (type > 5 && type != 0x2b)) {
+        g[0x4d] = 0;
+        *(float*)(g + 0x38) = 0.0f;
+    } else if (type <= 5) {
+        if (g[0x4d])
             return;
-        }
-        if (type == 0x2b)
-            return;
+        g[0x4d] = 1;
+        *(float*)(g + 0x38) = 1.0f;
     }
-    g[0x4d] = 0;
-    *(float*)(g + 0x38) = 0.0f;
 }
 
 extern char* gModelInfos_44a5[20000]; // 0xb12818 (+0x4a: handling index)
@@ -320,16 +347,21 @@ extern char gHandling_caca24[][0xe0]; // 0xcaca24 (+0xd0: flags)
 bool CGarage_44b::IsVehicleAccepted(char* v) {
     if (!v)
         return false;
-    char t = ((char*)this)[0x4c];
-    unsigned f = *(unsigned*)(gHandling_caca24[(unsigned char)gModelInfos_44a5[*(short*)(v + 0x22)][0x4a]] + 0xd0);
-    if (t == '$') {
-        if (f & 0x2000000)
+    char* h = gHandling_caca24[(unsigned char)gModelInfos_44a5[*(short*)(v + 0x22)][0x4a]];
+    switch ((unsigned char)((char*)this)[0x4c]) {
+    case '$':
+        if (*(unsigned*)(h + 0xd0) & 0x2000000)
             return true;
-    } else if (t == '%') {
-        if (f & 0x4000000)
+        break;
+    case '%':
+        if (*(unsigned*)(h + 0xd0) & 0x4000000)
             return true;
-    } else if (t == '&' && !(f & 0x6000000))
-        return true;
+        break;
+    case '&':
+        if (!(*(unsigned*)(h + 0xd0) & 0x6000000))
+            return true;
+        break;
+    }
     return false;
 }
 
@@ -363,14 +395,14 @@ void PrintGarageMessages() {
         gMsg_44a6[0] = 0;
         return;
     }
+    unsigned int c; // CRGBA without a constructor call: GetRGBA fills it
     FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0 * 1.399999976158142));
     Font_736e80(1);
     Font_736e90(0, 0);
     Font_736d80((float)((float)gScreenW - (float)gScreenW / 640.0 * 230.0));
     Font_736ef0(0);
     Font_736d30(2);
-    CRGBA_72f340 c(0, 0, 0, 0);
-    FontSetColor(*gHudColours.GetRGBA(&c, 3));
+    FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&c, 3));
     Font_736e60(2);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     const unsigned short* s;
@@ -413,16 +445,23 @@ static CMatrix* MatrixOf_44a(CPlaceable* p) {
 // tips a garage door object: at = (-sin a * up.y, sin a * up.x, cos a) with a = -f * pi/2, right = up x at
 // 0x44a8e0
 void TiltDoor_44a8e0(CPlaceable* door, float f) {
-    float a = (float)(-f * 1.5707963705062866);
-    float s = sin(a);
-    float c = cos(a);
-    float* up = (float*)MatrixOf_44a(door) + 4;
+    f = (float)(-f * 1.5707963705062866);
+    float s = (float)sin(f);
+    f = (float)cos(f); // the original keeps cos in the parameter's slot
+    float c = f;
+    MatrixOf_44a(door);
+    float* mp = (float*)door->m_matrix; // sic: the original reuses this pointer after its null path
+    if (!mp) {
+        door->AllocateMatrix();
+        door->m_placement.UpdateMatrix((CMatrix*)door->m_matrix);
+    }
     CVector at;
-    at.y = s * up[0];
-    at.x = -s * ((float*)MatrixOf_44a(door))[5];
+    f = s * mp[4]; // at.y goes through the parameter's slot
+    at.y = f;
+    at.x = -s * mp[5];
     at.z = c;
     CVector r;
-    CrossProduct_5b3220(&r, (CVector*)((float*)MatrixOf_44a(door) + 4), &at);
+    CrossProduct_5b3220(&r, (CVector*)(mp + 4), &at);
     float* m = (float*)MatrixOf_44a(door);
     m[0] = r.x;
     ((float*)MatrixOf_44a(door))[1] = r.y;
@@ -442,25 +481,29 @@ extern unsigned gTimeInMs_44aa;     // 0xc0fd74
 // back once older than that)
 // 0x44aa80
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2) {
+    bool same = strcmp(key, gGarageMsg_9e3aa4) == 0;
     unsigned now = gTimeInMs_44aa;
-    if (!strcmp(key, gGarageMsg_9e3aa4) && now >= gGarageMsgStart_9e3ab0 && now <= gGarageMsgEnd_9e3aac) {
+    unsigned end;
+    if (same && now >= gGarageMsgStart_9e3ab0 && now <= gGarageMsgEnd_9e3aac) {
         if (now - gGarageMsgStart_9e3ab0 <= 500)
             return;
         gGarageMsgStart_9e3ab0 = now - 500;
+        end = gGarageMsgStart_9e3ab0 + time;
     } else {
         strcpy(gGarageMsg_9e3aa4, key);
         gGarageMsgStart_9e3ab0 = now;
+        end = time + gGarageMsgStart_9e3ab0;
     }
     gMsgNum2 = num2;
     gMsgNum1 = num1;
-    gGarageMsgEnd_9e3aac = gGarageMsgStart_9e3ab0 + time;
+    gGarageMsgEnd_9e3aac = end;
 }
 
 // 0x44ab80
 bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
 
 // 0x44aba0
-void SetGarageFlag2(short i) { gGarages_9e3ac0[i][0x4e] |= 2; }
+void SetGarageFlag2(short i) { char* g = gGarages_9e3ac0[i]; g[0x4e] |= 2; }
 
 // flag 2 cleared; a type 0xb garage with its door state 0 gets state 3
 // 0x44abc0
@@ -474,10 +517,11 @@ void ClearGarageFlag2(short i) {
 // the garage's door state (+0x4d) is 1 or 4
 // 0x44abf0
 bool IsGarageDoorState1Or4(short i) {
-    char s = gGarages_9e3ac0[i][0x4d];
-    if (s != 1 && s != 4)
-        return false;
-    return true;
+    CEntry216* g = &g_entries216[i];
+    unsigned char s = g->field4d;
+    if (s == 1 || s == 4)
+        return true;
+    return false;
 }
 
 // 0x44ac20
@@ -514,17 +558,19 @@ void CUnk_4437ab::Func_44ac60() {
 // squared 2D distance from the garage's xy bounds (+0x28..+0x34)
 // 0x44ac70
 float CGarage_44b::CalcDistToGarageRectangleSquared(float x, float y) {
-    float dx, dy = 0.0f;
+    float dx, dy;
     if (x < f[10])
         dx = x - f[10];
-    else if (x <= f[11])
-        dx = 0.0f;
-    else
+    else if (f[11] < x)
         dx = x - f[11];
+    else
+        dx = 0.0f;
     if (y < f[12])
         dy = y - f[12];
     else if (f[13] < y)
         dy = y - f[13];
+    else
+        dy = 0.0f;
     return dx * dx + dy * dy;
 }
 
@@ -534,7 +580,8 @@ void  RequestModel_44ad(int id, int flags);    // 0x408b00
 void  RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool  HasVehicleUpgradeLoaded(int id);    // 0x407a30
 extern char gStreamingInfo[][0x14];       // 0x95c8a0 (+0x10 load state)
-extern char g_916448, g_916449;      // 0x916448, 0x916449 (the next vehicle's colours)
+extern char g_916448;                // 0x916448 (the next vehicle's colours)
+extern char g_916449;                // 0x916449 (the next vehicle's colours)
 extern char* gModelInfos_44ad[];               // 0xb12818
 void* VehicleNew(unsigned size);          // 0x71d270
 // a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
@@ -695,15 +742,15 @@ void CGarage_44b::Func_44b210(char* sc) {
     c.x = c.x - d.x;
     c.y = c.y - d.y;
     c.z = c.z - d.z;
-    for (int k = 0; k < 3 && *(short*)(sc + k * 0x40 + 0x12); k++) {
-        char* r = sc + k * 0x40;
+    char* r = sc + 4; // the original walks a pointer 4 bytes into each record
+    for (int k = 0; k < 3 && *(short*)(r + 0xe); k++, r += 0x40) {
         float f = (float)k;
-        *(float*)r = f * d.x + c.x;
-        *(float*)(r + 4) = f * d.y + c.y;
-        *(float*)(r + 8) = f * d.z + c.z;
-        r[0x3c] = (char)(int)(fx * 100.0);
-        r[0x3d] = (char)(int)(fy * 100.0);
-        r[0x3e] = (char)(int)(0.0f * 100.0);
+        *(float*)(r - 4) = f * d.x + c.x;
+        *(float*)r = f * d.y + c.y;
+        *(float*)(r + 4) = f * d.z + c.z;
+        r[0x38] = (char)(int)(fx * 100.0);
+        r[0x39] = (char)(int)(fy * 100.0);
+        r[0x3a] = (char)(int)(0.0f * 100.0);
     }
 }
 
@@ -773,27 +820,27 @@ void GiveDetonator_44b530() {
 // 0x44b600
 bool CGarage_44b::IsPointInside(CVector p) {
     float* g = (float*)this;
-    if (!(g[2] <= p.z) || !(g[7] >= p.z))
+    if (p.z < g[2] || g[7] < p.z)
         return false;
-    float a = g[4] * (p.y - g[1]) + g[3] * (p.x - g[0]);
-    if (!(a >= 0.0f) || g[8] < a)
+    float a = g[3] * (p.x - g[0]) + g[4] * (p.y - g[1]);
+    if (a < 0.0f || g[8] < a)
         return false;
     float b = g[5] * (p.x - g[0]) + g[6] * (p.y - g[1]);
-    if (!(b >= 0.0f) || !(g[9] >= b))
+    if (b < 0.0f || g[9] < b)
         return false;
     return true;
 }
 
 // the point is inside the garage box, grown by margin
 // 0x44b6a0
-bool CGarage_44b::IsPointInsideGarage(float x, float y, float z, float margin) {
-    if (!(f[2] - margin <= z) || !(f[7] + margin >= z))
+bool CGarage_44b::IsPointInsideGarage(CVector pos, float margin) {
+    if (!(pos.z >= f[2] - margin) || !(f[7] + margin >= pos.z))
         return false;
-    float a = f[4] * (y - f[1]) + f[3] * (x - f[0]);
+    float a = f[4] * (pos.y - f[1]) + f[3] * (pos.x - f[0]);
     float m = -margin;
-    if (!(m <= a) || f[8] + margin < a)
+    if (!(a >= m) || f[8] + margin < a)
         return false;
-    a = f[5] * (x - f[0]) + f[6] * (y - f[1]);
+    a = f[5] * (pos.x - f[0]) + f[6] * (pos.y - f[1]);
     if (!(a >= m) || !(a <= f[9] + margin))
         return false;
     return true;
@@ -805,20 +852,22 @@ extern CGarage_44b gGarages_44b7[50]; // 0x9e3ac0
 // p inside a garage of one of the car storing / tuning types
 // 0x44b7e0
 bool IsPointInsideAnyGarage(const CVector* p) {
-    for (int i = 0; i < 50; i++) {
-        float* g = (float*)&gGarages_44b7[i];
-        switch (((unsigned char*)g)[0x4c]) {
+    // loop pointer sits on f[7] (the 0x44b7e0 loop runs over it); f[k] = g[k - 7]
+    for (float* g = gGarages_44b7[0].f + 7; g < gGarages_44b7[50].f + 7; g += 54) {
+        switch (((unsigned char*)g)[0x30]) {
         case 0x10: case 0x11: case 0x12: case 0x18: case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d:
-        case 0x1e: case 0x1f: case 0x20: case 0x27: case 0x28: case 0x29: case 0x2a: case 0x2d:
-            if (g[2] <= p->z && g[7] >= p->z) {
-                float a = g[4] * (p->y - g[1]) + g[3] * (p->x - g[0]);
-                if (a >= 0.0f && g[8] >= a) {
-                    float b = (p->x - g[0]) * g[5] + g[6] * (p->y - g[1]);
-                    if (b >= 0.0f && g[9] >= b)
+        case 0x1e: case 0x1f: case 0x20: case 0x27: case 0x28: case 0x29: case 0x2a: case 0x2d: {
+            CVector q = *p;
+            if (q.z <= g[0] && q.z >= g[-5]) {
+                float a = g[-3] * (q.y - g[-6]) + g[-4] * (q.x - g[-7]);
+                if (a >= 0.0f && g[1] >= a) {
+                    float b = (q.x - g[-7]) * g[-2] + g[-1] * (q.y - g[-6]);
+                    if (b >= 0.0f && g[2] >= b)
                         return true;
                 }
             }
             break;
+        }
         }
     }
     return false;
@@ -896,21 +945,28 @@ extern short gGarageCars_9e267a[]; // 0x9e267a: 4 x 20 stored cars (0x100 apart,
 // garages back to their initial state (types 2-5 start closed with a full door)
 // 0x44bb60
 void InitGarages() {
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
-        char* g = gGarages_9e3ac0[i];
+    char* g = gGarages_9e3ac0[0];
+    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++, g += 0xd8) {
         g[0x4c] = g[0x4f];
         g[0x4d] = 0;
         *(int*)(g + 0x3c) = 0;
         g[0x4e] = (g[0x4e] & 0x39) | 0x40;
-        unsigned char t = (unsigned char)g[0x4c];
-        if (t >= 1 && t <= 0x2d && t != 0xd) {
-            if (t >= 2 && t <= 5) {
-                g[0x4d] = 1;
-                *(float*)(g + 0x38) = 1.0f;
-            } else {
-                g[0x4d] = 0;
-                *(float*)(g + 0x38) = 0.0f;
-            }
+        switch ((unsigned char)g[0x4c]) {
+        case 2: case 3: case 4: case 5:
+            g[0x4d] = 1;
+            *(float*)(g + 0x38) = 1.0f;
+            break;
+        case 1: case 6: case 7: case 8: case 9: case 10: case 0xb: case 0xc:
+        case 0xe: case 0xf: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14:
+        case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1a: case 0x1b:
+        case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x20: case 0x21: case 0x22:
+        case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x28: case 0x29:
+        case 0x2a: case 0x2b: case 0x2c: case 0x2d:
+            g[0x4d] = 0;
+            *(float*)(g + 0x38) = 0.0f;
+            break;
+        default:
+            break;
         }
         ((CAEDoorAudio_44b*)(g + 0x50))->Initialise();
     }
@@ -933,7 +989,7 @@ bool CGarage_44b::IsEntityEntirelyInside3D(CEntity* e, float margin) {
         for (short i = 0; i < *(short*)data; i++) {
             CVector t;
             CVector* p = Func_5b3320(&t, e->GetMatrix(), (CVector*)(*(char**)(data + 8) + i * 0x14));
-            if (!IsPointInsideGarage(p->x, p->y, p->z, margin - *(float*)(*(char**)(data + 8) + 0xc + i * 0x14)))
+            if (!IsPointInsideGarage(*p, margin - *(float*)(*(char**)(data + 8) + 0xc + i * 0x14)))
                 return false;
         }
     return true;
@@ -951,8 +1007,8 @@ bool CGarage_44b::IsEntityEntirelyOutside(CEntity* e, float margin) {
         for (short i = 0; i < *(short*)data; i++) {
             char* s = *(char**)(data + 8);
             CVector t;
-            CVector* p = Func_5b3320(&t, e->GetMatrix(), (CVector*)(s + i * 0x14));
-            if (IsPointInsideGarage(p->x, p->y, p->z, *(float*)(*(char**)(data + 8) + 0xc + i * 0x14) + margin))
+            CVector* p = Func_5b3320(&t, MatrixOf_44a((CPlaceable*)e), (CVector*)(s + i * 0x14));
+            if (IsPointInsideGarage(*p, *(float*)(*(char**)(data + 8) + 0xc + i * 0x14) + margin))
                 return false;
         }
     return true;
@@ -989,7 +1045,7 @@ bool CGarage_44b::Func_44bf80(char* v) {
         }
         CVector t;
         CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
-        if (IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc)))
+        if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc)))
             return true;
     }
     return false;
@@ -1009,7 +1065,7 @@ bool CGarage_44b::IsCarTooBig(char* v, float margin) {
         CVector t;
         CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
         float r = *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) + margin;
-        if (!IsPointInsideGarage(c->x, c->y, c->z, r))
+        if (!IsPointInsideGarage(*c, r))
             return true;
     }
     return false;
@@ -1029,8 +1085,9 @@ bool CGarage_44b::Func_44c1b0(char* except) {
         char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
-            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
-            if (IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+            CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
+            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), sp);
+            if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                 return true;
         }
     }
@@ -1042,7 +1099,6 @@ extern float gTimeStep; // 0xc0fd50
 // centre (speed += dir * 0.02 * timestep)
 // 0x44c2d0
 void CGarage_44b::Func_44c2d0(char* except) {
-    float* g = (float*)this;
     CPool_44c* p = gVehiclePool_44c;
     for (int i = p->size; i;) {
         i--;
@@ -1055,11 +1111,11 @@ void CGarage_44b::Func_44c2d0(char* except) {
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
-            if (IsPointInsideGarage(c->x, c->y, c->z, 0.0f))
+            if (IsPointInsideGarage(*c, 0.0f))
                 continue;
             CVector d;
-            d.x = ((CPlaceable*)v)->GetPosition()->x - (float)((g[11] + g[10]) * 0.5);
-            d.y = ((CPlaceable*)v)->GetPosition()->y - (float)((g[13] + g[12]) * 0.5);
+            d.x = ((CPlaceable*)v)->GetPosition()->x - (float)((((float*)this)[11] + ((float*)this)[10]) * 0.5);
+            d.y = ((CPlaceable*)v)->GetPosition()->y - (float)((((float*)this)[13] + ((float*)this)[12]) * 0.5);
             d.z = 0.0f;
             d.Normalise();
             float s = (float)0.019999999552965164;
@@ -1090,8 +1146,9 @@ bool CGarage_44b::Func_44c590() {
         char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
-            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
-            if (!IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+            int off = k * 0x14;
+            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + off));
+            if (!IsPointInsideGarage(*c, *(float*)(off + *(char**)(data + 8) + 0xc)))
                 return true;
         }
     }
@@ -1155,10 +1212,9 @@ void CStoredCar_44b::StoreCar(char* v) {
     *(float*)(r + 4) = p->y;
     p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
     *(float*)(r + 8) = p->z;
-    float* m = *(float**)(v + 0x14);
-    r[0x3c] = (char)(int)(m[4] * 100.0);
-    r[0x3d] = (char)(int)(m[5] * 100.0);
-    r[0x3e] = (char)(int)(m[6] * 100.0);
+    r[0x3c] = (char)(int)(((float*)*(char**)(v + 0x14))[4] * 100.0);
+    r[0x3d] = (char)(int)(((float*)*(char**)(v + 0x14))[5] * 100.0);
+    r[0x3e] = (char)(int)(((float*)*(char**)(v + 0x14))[6] * 100.0);
     r[0x32] = v[0x434];
     r[0x33] = v[0x435];
     r[0x34] = v[0x436];
@@ -1168,9 +1224,8 @@ void CStoredCar_44b::StoreCar(char* v) {
     r[0x37] = v[0x438];
     r[0x38] = v[0x439];
     unsigned short& fl = *(unsigned short*)(r + 0x10);
-    unsigned f40 = *(unsigned*)(v + 0x40);
     fl = 0;
-    if (f40 & 0x40000)
+    if (*(unsigned*)(v + 0x40) & 0x40000)
         fl = 1;
     if (*(unsigned*)(v + 0x40) & 0x80000)
         fl |= 2;
@@ -1261,21 +1316,30 @@ void CGarage_44b::Func_44cb10(char* sc, int max) {
 // ignored, the rest through 0x44b6a0 (margin 0.5)
 // 0x44cc60
 bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
-    for (CGarage_44b* g = (CGarage_44b*)gGarages_9e3ac0[0]; g < (CGarage_44b*)gGarages_9e3ac0[50]; g++) {
-        unsigned char t = ((unsigned char*)g)[0x4c];
-        if (t == 0)
+    for (char* p = gGarages_9e3ac0[0] + 0x1c; p < gGarages_9e3ac0[50] + 0x1c; p += 0xd8) {
+        CGarage_44b* g = (CGarage_44b*)(p - 0x1c);
+        switch ((unsigned char)p[0x30]) {
+        case 0:
             continue;
-        if (t == 8 || t == 9 || t == 10 || t == 0x16) {
+        case 8:
+        case 9:
+        case 10:
+        case 0x16:
             if (g->f[2] - 0.5 <= z && z <= g->f[7] + 0.5) {
-                float a = g->f[4] * (y - g->f[1]) + g->f[3] * (x - g->f[0]);
+                float a = g->f[3] * (x - g->f[0]) + g->f[4] * (y - g->f[1]);
                 if (-0.5f <= a && a <= g->f[8] + 0.5) {
                     a = (x - g->f[0]) * g->f[5] + g->f[6] * (y - g->f[1]);
                     if (-0.5f <= a && a <= g->f[9] + 0.5)
                         return true;
                 }
             }
-        } else if (g->IsPointInsideGarage(x, y, z, 0.5f))
-            return true;
+            break;
+        default:
+            CVector pt = { x, y, z };
+            if (g->IsPointInsideGarage(pt, 0.5f))
+                return true;
+            break;
+        }
     }
     return false;
 }
@@ -1312,23 +1376,21 @@ void CGarage_44b::RemoveWreckedOrTippedCarsInside() {
 // 0x44cec0
 void CGarage_44b::RemoveWreckedCarsInside() {
     CPool_44c* p = gVehiclePool_44c;
-    for (int i = p->size - 1; i; i--) {
+    for (int i = p->size - 1, off = i * 0xa18; i; i--, off -= 0xa18) {
         if (p->flags[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
+        char* v = p->objects + off;
         if (!v || (*(int*)(v + 0x590) != 0 && *(int*)(v + 0x590) != 9))
             continue;
         if ((v[0x36] & 0xf8) != 0x28 || !Func_44bf80(v))
             continue;
+        char out = 0;
         if (((char*)this)[0x4d]) {
-            char out = 0;
             char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
-            if (*(short*)data <= 0)
-                continue;
+            CVector t;
             for (int k = 0; k < *(short*)data; k++) {
-                CVector t;
                 CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
-                if (!IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+                if (!IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                     out = 1;
             }
             if (!out)
@@ -1397,10 +1459,11 @@ int Func_44d460(char type) {
 int FindGarageForObject_44d5a0(char* obj) {
     float best = 99999.8984375f;
     int found = -1;
-    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
-        float* g = (float*)&gGarages_44d[i];
-        CVector* p = ((CPlaceable*)obj)->GetPosition();
-        if (!gGarages_44d[i].IsPointInsideGarage(p->x, p->y, p->z, 7.0f))
+    CGarage_44b* gp = gGarages_44d;
+    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++, gp++) {
+        float* g = (float*)gp;
+        CVector c0 = *((CPlaceable*)obj)->GetPosition();
+        if (!gp->IsPointInsideGarage(c0, 7.0f))
             continue;
         float a = (float)(g[8] * 0.5), b = (float)(g[9] * 0.5);
         CVector c;
@@ -1410,7 +1473,7 @@ int FindGarageForObject_44d5a0(char* obj) {
         c.x = g[5] * b + c.x;
         c.y = g[6] * b + c.y;
         c.z = b * 0.0f + c.z;
-        p = ((CPlaceable*)obj)->GetPosition();
+        CVector* p = ((CPlaceable*)obj)->GetPosition();
         float dx = p->x - c.x, dy = p->y - c.y, dz = p->z - c.z;
         float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
         if (best > d) {
@@ -1431,25 +1494,27 @@ void CGarageDoor_44d::Update() {
     char* obj = (char*)this;
     if (obj[0x147] < 0)
         obj[0x147] = (char)FindGarageForObject_44d8(obj);
-    if (obj[0x147] < 0)
+    signed char idx = obj[0x147];
+    if (idx < 0)
         return;
     char* base = *(char**)(obj + 0x170);
-    CVector* bp = *(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4);
-    float bx = bp->x, bz = bp->z;
-    char* g = (char*)&gGarages_44d[obj[0x147]];
+    CVector bpv = *(*(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4));
+    char* g = (char*)&gGarages_44d[idx];
     char* bbox = *(char**)(gModelInfos_44d8[*(short*)(obj + 0x22)] + 0x14);
     float h = (float)((*(float*)(bbox + 0x14) - *(float*)(bbox + 8)) - 0.10000000149011612);
-    float door = *(float*)(g + 0x38);
-    float* m = *(float**)(obj + 0x14);
     if (!(g[0x4e] & 8)) {
+        float* m = *(float**)(obj + 0x14);
+        float door = *(float*)(g + 0x38);
         if ((unsigned char)g[0x4c] == 0x2c)
-            m[14] = bz - door * h;
+            m[14] = bpv.z - door * h;
         else if ((unsigned char)g[0x4c] == 0x2d)
-            m[12] = (float)(bx - door * m[0] * 14.0);
+            m[12] = (float)(bpv.x - door * m[0] * 14.0);
         else
-            m[14] = (float)(door * h / 1.100000023841858 + bz);
+            m[14] = (float)(door * h / 1.100000023841858 + bpv.z);
     } else {
-        m[14] = (float)(door * h * 0.47999998927116394 + bz);
+        float* m = *(float**)(obj + 0x14);
+        float door = *(float*)(g + 0x38);
+        m[14] = (float)(door * h * 0.47999998927116394 + bpv.z);
         float a = *(float*)((char*)&gGarages_44d[obj[0x147]] + 0x38);
         if (((char*)&gGarages_44d[obj[0x147]])[0x4e] & 0x10)
             a = -a;
@@ -1474,8 +1539,12 @@ struct CAEDoorAudio_44d { void AddAudioEvent(int id, CVector* pos, float vol, fl
 // 0x44da00
 bool CGarage_44b::Func_44da00() {
     char* g = (char*)this;
-    float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0010999999940395355f : 0.010999999940395355f;
-    *(float*)(g + 0x38) = gTimeStep * k + *(float*)(g + 0x38);
+    double step = gTimeStep;
+    if ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d)
+        step = step * 0.0010999999940395355;
+    else
+        step = step * 0.010999999940395355;
+    *(float*)(g + 0x38) = step + *(float*)(g + 0x38);
     char* d1 = 0;
     char* d2 = 0;
     bool done = !(1.0f > *(float*)(g + 0x38));
@@ -1493,8 +1562,13 @@ bool CGarage_44b::Func_44da00() {
 // 0x44daf0
 bool CGarage_44b::Func_44daf0() {
     char* g = (char*)this;
-    float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0013000000035390258f : 0.013000000268220901f;
-    *(float*)(g + 0x38) = *(float*)(g + 0x38) - gTimeStep * k;
+    double x = *(float*)(g + 0x38);
+    double step = gTimeStep;
+    if ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d)
+        step = step * 0.0013000000035390258;
+    else
+        step = step * 0.013000000268220901;
+    *(float*)(g + 0x38) = x - step;
     char* d1 = 0;
     char* d2 = 0;
     bool done = !(0.0f < *(float*)(g + 0x38));
@@ -1613,19 +1687,38 @@ void FindObjectsIntersectingCube_44dd(CVector* mn, CVector* mx, short* count, sh
 // 0x44dd90
 bool CGarage_44b::Func_44dd90() {
     float* g = (float*)this;
-    CVector mx, mn;
+    char* list[16];
+    short count;
+    CVector box[2];
+    CVector& mn = box[0];
+    CVector& mx = box[1];
     mx.x = g[11];
     mx.y = g[13];
     mx.z = g[7];
     mn.x = g[10];
     mn.y = g[12];
     mn.z = g[2];
-    char* list[16];
-    short count;
     FindObjectsIntersectingCube_44dd(&mn, &mx, &count, 16, list, false, true, true, false, false);
-    for (short i = 0; i < count; i++)
-        if (Func_44bf80(list[i]))
-            return false;
+    for (int i = 0; (short)i < count; i++) {
+        char* v = list[(short)i];
+        float r = *(float*)(*(char**)(gModelInfos_44bf[*(short*)(v + 0x22)] + 0x14) + 0x24);
+        if (PosOf_44b((CEntity*)v)->x < g[10] - r || PosOf_44b((CEntity*)v)->x > r + g[11]
+            || PosOf_44b((CEntity*)v)->y < g[12] - r || PosOf_44b((CEntity*)v)->y > g[13] + r
+            || PosOf_44b((CEntity*)v)->z < g[2] - r || PosOf_44b((CEntity*)v)->z > g[7] + r)
+            continue;
+        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
+        for (int k = 0; k < *(short*)data; k++) {
+            char* s = *(char**)(data + 8) + k * 0x14;
+            CPlaceable* e = (CPlaceable*)v;
+            if (!e->m_matrix) {
+                e->AllocateMatrix();
+                e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
+            }
+            CVector* c = Func_5b3320(&mn, (CMatrix*)e->m_matrix, (CVector*)s);
+            if (IsPointInsideGarage(*c, *(float*)(s + 0xc)))
+                return false;
+        }
+    }
     return true;
 }
 
@@ -2373,14 +2466,17 @@ struct CObj_c0fd80 {
 // 0x450350
 void CObj_c0fd80::Func_450350() {
     field_151 = 0;
-    for (int i = 0; i < 4; i++) {
-        entries[i].a = 0;
-        entries[i].b = 0;
-        entries[i].c = 0;
-        entries[i].d = 0;
-        entries[i].e = 0;
-        entries[i].f3e = 0x100;
-    }
+    char* e = (char*)entries + 4; // walks the entries from their b field
+    int n = 4;
+    do {
+        *(int*)(e - 4) = 0;
+        *(int*)(e + 0) = 0;
+        *(int*)(e + 4) = 0;
+        *(int*)(e + 8) = 0;
+        *(int*)(e + 0xc) = 0;
+        *(short*)(e + 0x3a) = 0x100;
+        e += sizeof(Entry);
+    } while (--n);
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;
@@ -2406,6 +2502,8 @@ struct COnscreenDisplay_450 { void Process(); }; // 0x4503a0
 // 0x4503a0
 void COnscreenDisplay_450::Process() {
     char* t = (char*)this;
+    int max;
+    int n;
     if (!gHudOn)
         return;
     t[0x150] = 0;
@@ -2418,20 +2516,24 @@ void COnscreenDisplay_450::Process() {
         t[0x150] = 1;
     }
     char* c = t + 0x40;
-    for (int n = 4; n; n--, c += 0x44) {
+    for (n = 4; n; n--, c += 0x44) {
         c[0x3e] = 0;
         if (!*(int*)c)
             continue;
         int v = *(int*)(gScriptSpace_4503 + *(int*)c);
         v = v < 0 ? 0 : v;
-        unsigned short type = *(unsigned short*)(c + 0x12);
-        int max;
+        int type = *(unsigned short*)(c + 0x12);
         if (type == 2)
             max = *(int*)(gScriptSpace_4503 + *(int*)(c + 4));
-        if (type < 2)
+        switch (type) {
+        case 0:
+        case 1:
             sprintf(c + 0x14, "%d", v);
-        else if (type == 2)
+            break;
+        case 2:
             sprintf(c + 0x14, "%d / %d", v, max);
+            break;
+        }
         c[0x3e] = 1;
         t[0x150] = 1;
     }
@@ -2446,7 +2548,7 @@ void COnscreenTimer_450::Process() {
     if (!off)
         return;
     int old = *(int*)(gScriptSpace_ac12d0 + off);
-    int dt = (int)(__int64)(gTimeStep / 50.0 * 1000.0);
+    int dt = (int)(gTimeStep / 50.0 * 1000.0);
     unsigned secs = old / 1000;
     if (!b[0x39]) {
         *(int*)(gScriptSpace_ac12d0 + off) = old + dt;
@@ -2477,8 +2579,8 @@ struct COnscreenCmds_450 {
 // the timer (one) on script variable var with a text label, counting down when down; nothing if one is on
 // 0x4505c0
 void COnscreenCmds_450::Func_4505c0(int var, const char* label, bool down) {
-    char* t = (char*)this;
-    for (unsigned short i = 0; i < 1; i++, t += 0x40) {
+    for (unsigned short i = 0; i < 1; i++) {
+        char* t = (char*)this + i * 0x40;
         if (*(int*)t)
             continue;
         *(int*)t = var;
@@ -2504,7 +2606,8 @@ void COnscreenCmds_450::Func_450610(int var, int type, const char* label, int sl
         c[8] = 0;
     *(int*)(c + 4) = 0;
     *(short*)(c + 0x12) = (short)type;
-    *(short*)(c + 0x3f) = 0x301;
+    c[0x3f] = 1;
+    c[0x40] = 3;
 }
 
 // the timer on var cleared
@@ -2513,23 +2616,26 @@ void COnscreenCmds_450::Func_4506e0(int var) {
     char* t = (char*)this;
     if (*(int*)t != var)
         return;
-    *(int*)t = 0;
-    t[4] = 0;
-    *(short*)(t + 0x38) = 0x100;
+    struct { int v; } zero = {};
+    *(int*)t = zero.v;
+    t[4] = (char)zero.v;
+    ((unsigned char*)t)[0x38] = 0;
+    ((unsigned char*)t)[0x39] = 1;
 }
 
 // every counter on var cleared
 // 0x450700
 void COnscreenCmds_450::Func_450700(int var) {
     char* c = (char*)this + 0x40;
-    for (int n = 4; n; n--, c += 0x44) {
-        if (*(int*)c != var)
-            continue;
-        *(int*)c = 0;
-        *(int*)(c + 4) = 0;
-        c[8] = 0;
-        *(short*)(c + 0x12) = 0;
-        c[0x3e] = 0;
+    for (int n = 4; n; n--) {
+        if (*(int*)c == var) {
+            *(int*)c = 0;
+            *(int*)(c + 4) = 0;
+            c[8] = 0;
+            *(short*)(c + 0x12) = 0;
+            c[0x3e] = 0;
+        }
+        c += 0x44;
     }
 }
 
@@ -2614,12 +2720,18 @@ void RwFree(void* p); // 0x778680
 // 0x4509e0
 void CPathFind_456::UnLoadNodes(int area) {
     char* s = (char*)this;
-    static const int offs[6] = { 0x804, 0x924, 0xa44, 0xda4, 0xb64, 0xc84 };
-    for (int k = 0; k < 6; k++)
-        if (*(void**)(s + offs[k] + area * 4))
-            RwFree(*(void**)(s + offs[k] + area * 4));
-    for (int k = 0; k < 6; k++)
-        *(void**)(s + offs[k] + area * 4) = 0;
+    if (*(void**)(s + 0x804 + area * 4)) RwFree(*(void**)(s + 0x804 + area * 4));
+    if (*(void**)(s + 0x924 + area * 4)) RwFree(*(void**)(s + 0x924 + area * 4));
+    if (*(void**)(s + 0xa44 + area * 4)) RwFree(*(void**)(s + 0xa44 + area * 4));
+    if (*(void**)(s + 0xda4 + area * 4)) RwFree(*(void**)(s + 0xda4 + area * 4));
+    if (*(void**)(s + 0xb64 + area * 4)) RwFree(*(void**)(s + 0xb64 + area * 4));
+    if (*(void**)(s + 0xc84 + area * 4)) RwFree(*(void**)(s + 0xc84 + area * 4));
+    *(void**)(s + 0x804 + area * 4) = 0;
+    *(void**)(s + 0x924 + area * 4) = 0;
+    *(void**)(s + 0xa44 + area * 4) = 0;
+    *(void**)(s + 0xda4 + area * 4) = 0;
+    *(void**)(s + 0xb64 + area * 4) = 0;
+    *(void**)(s + 0xc84 + area * 4) = 0;
 }
 
 // 0x450aa0
@@ -2727,14 +2839,23 @@ static int PathAreaD_4514(double v) {
 // narrower width (+0x16) of the two nodes (addresses: area | node << 16)
 // 0x451390
 void CPathFind_456::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y) {
-    if ((short)a == -1 || !NodesOf(a & 0xffff) || (short)b == -1 || !NodesOf(b & 0xffff))
+    unsigned short ia = (unsigned short)a, ib = (unsigned short)b;
+    if (ia == 0xffff)
         return;
-    unsigned char* na = (unsigned char*)NodesOf(a & 0xffff) + (a >> 16) * 0x1c;
-    unsigned char* nb = (unsigned char*)NodesOf(b & 0xffff) + (b >> 16) * 0x1c;
+    char** sa = (char**)((char*)this + 0x804) + ia;
+    if (!*(int*)sa)
+        return;
+    if (ib == 0xffff)
+        return;
+    char** sb = (char**)((char*)this + 0x804) + ib;
+    if (!*(int*)sb)
+        return;
+    unsigned char* na = (unsigned char*)*sa + (a >> 16) * 0x1c;
+    unsigned char* nb = (unsigned char*)*sb + (b >> 16) * 0x1c;
     unsigned char w = na[0x16] < nb[0x16] ? na[0x16] : nb[0x16];
-    *x = *x + (int)(((lanes & 0xfu) - 7) * w) * 0.00775f;
-    w = nb[0x16] <= na[0x16] ? nb[0x16] : na[0x16];
-    *y = 0.00775f * (int)((((lanes >> 4) & 0xfu) - 7) * w) + *y;
+    *x = *x + (int)(((lanes & 0xf) - 7) * w) * 0.00775;
+    w = na[0x16] < nb[0x16] ? na[0x16] : nb[0x16];
+    *y = 0.00775 * (int)((((lanes >> 4) & 0xf) - 7) * w) + *y;
 }
 
 // a car path link's lane width from its lane counts (+0xb bits 0-2 / 3-5) or its width byte (+0xa)
@@ -2781,21 +2902,27 @@ struct CPathLoadCheck_451 {
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY);
 };
 
-static int PathAreaFromCoordinate_4516(float coordinate) {
-    int index = (int)((coordinate + 3000.0) / 750.0);
-    return index < 0 ? 0 : index > 7 ? 7 : index;
-}
+static int ClampPathCoordinate_4511(float coordinate);
+
+extern double gPathAreaOrigin_8a32a8; // 0x8a32a8
 
 // 0x451690
 bool CPathLoadCheck_451::ArePathsLoaded(float minX, float maxX, float minY, float maxY) {
-    int firstX = PathAreaFromCoordinate_4516(minX);
-    int firstY = PathAreaFromCoordinate_4516(minY);
-    int lastX = PathAreaFromCoordinate_4516(maxX);
-    int lastY = PathAreaFromCoordinate_4516(maxY);
-    void** nodes = (void**)((char*)this + 0x804);
+    int firstX = (int)((minX - gPathAreaOrigin_8a32a8) / 750.0);
+    firstX = firstX > 0 ? firstX : 0;
+    if (firstX >= 7) firstX = 7;
+    int firstY = (int)((minY - gPathAreaOrigin_8a32a8) / 750.0);
+    firstY = firstY > 0 ? firstY : 0;
+    if (firstY >= 7) firstY = 7;
+    int lastX = (int)((maxX - gPathAreaOrigin_8a32a8) / 750.0);
+    lastX = lastX > 0 ? lastX : 0;
+    if (lastX >= 7) lastX = 7;
+    int lastY = (int)((maxY - gPathAreaOrigin_8a32a8) / 750.0);
+    lastY = lastY > 0 ? lastY : 0;
+    if (lastY >= 7) lastY = 7;
     for (int x = firstX; x <= lastX; ++x) {
         for (int y = firstY; y <= lastY; ++y) {
-            if (!nodes[x + y * 8])
+            if (!*(void**)((char*)this + 0x804 + (x + y * 8) * 4))
                 return false;
         }
     }
@@ -2831,14 +2958,16 @@ bool CVehicle::Func_450e40() {
         return false;
 
     unsigned current = *(unsigned*)((char*)this + 0x390);
-    unsigned next = *(unsigned*)((char*)this + 0x394);
-    if (!gPathNodes[current & 0xffff] || !gPathNodes[next & 0xffff])
+    if (!gPathNodes[current & 0xffff])
+        return false;
+    unsigned short next = *(unsigned short*)((char*)this + 0x394);
+    if (!gPathNodes[next])
         return false;
     if (HasTrafficLightOnPathLink_450(current, next))
         return true;
 
-    unsigned previous = *(unsigned*)((char*)this + 0x398);
-    unsigned area = previous & 0xffff;
+    unsigned short previous = *(unsigned short*)((char*)this + 0x398);
+    unsigned area = previous;
     return area != 0xffff && gPathNodes[area]
         && HasTrafficLightOnPathLink_450(previous, current);
 }
@@ -2925,19 +3054,19 @@ void CUnk_4437ab::Func_451fa0() { field_3c6c = 0; field_3568 = 0; }
 
 // 0x451fb0
 void CPathFind_456::TrimRouteStart(CVector position, unsigned* route, short* count) {
-    if (*count <= 1)
+    if (*count < 2)
         return;
     char** areas = (char**)((char*)this + 0x804);
-    char* a = areas[route[0] & 0xffff];
-    char* b = areas[route[1] & 0xffff];
-    if (!a || !b)
+    if (!areas[route[0] & 0xffff])
         return;
-    short* first = (short*)(a + (route[0] >> 16) * 0x1c + 8);
-    short* second = (short*)(b + (route[1] >> 16) * 0x1c + 8);
-    float ax = (float)(first[0] * 0.125 - position.x);
-    float ay = (float)(first[1] * 0.125 - position.y);
-    float bx = (float)(second[0] * 0.125 - position.x);
-    float by = (float)(second[1] * 0.125 - position.y);
+    if (!areas[route[1] & 0xffff])
+        return;
+    short* first = (short*)(areas[route[0] & 0xffff] + (route[0] >> 16) * 0x1c + 8);
+    short* second = (short*)(areas[route[1] & 0xffff] + (route[1] >> 16) * 0x1c + 8);
+    float by = (float)(second[1] * 0.125) - position.y;
+    float ay = (float)(first[1] * 0.125) - position.y;
+    float bx = (float)(second[0] * 0.125) - position.x;
+    float ax = (float)(first[0] * 0.125) - position.x;
     if (ax * bx + ay * by < 0.0f) {
         --*count;
         for (short i = 0; i < *count; ++i)
@@ -3060,39 +3189,45 @@ bool CPathFind_456::GeneratePedCreationCoors(float px, float py, float minR, flo
 // times its lanes (both directions, navi node +0xb), / 2500
 // 0x452b10
 float CPathFind_456::CalcRoadDensity(float x, float y) {
-    char* self = (char*)this;
     float sum = 0.0f;
-    for (int area = 0; area < 0x40; area++) {
-        char* nodes = *(char**)(self + 0x804 + area * 4);
-        int count = *(int*)(self + 0x10c4 + area * 4);
-        if (!nodes || count <= 0)
-            continue;
-        for (int i = 0; i < count; i++) {
-            char* n = nodes + i * 0x1c;
-            float nx = (float)(*(short*)(n + 8) * 0.125), ny = (float)(*(short*)(n + 10) * 0.125);
-            if (!(fabs(nx - x) < 80.0f) || !(fabs(ny - y) < 80.0f))
-                continue;
-            int links = n[0x18] & 0xf;
-            short base = *(short*)(n + 0x10);
-            for (int k = 0; k < links; k++) {
-                unsigned la = (*(unsigned**)(self + 0xa44 + area * 4))[base + k];
-                char* on = *(char**)(self + 0x804 + (la & 0xffff) * 4);
-                if (!on)
-                    continue;
-                char* o = on + (la >> 16) * 0x1c;
-                float dx = (float)(*(short*)(n + 8) * 0.125) - (float)(*(short*)(o + 8) * 0.125);
-                float dy = (float)(*(short*)(n + 10) * 0.125) - (float)(*(short*)(o + 10) * 0.125);
-                float d = (float)sqrt(dx * dx + dy * dy);
-                unsigned short navi = (*(unsigned short**)(self + 0xda4 + area * 4))[base + k];
-                unsigned na = navi >> 10;
-                if (*(char**)(self + 0x804 + na * 4)) {
-                    unsigned char lanes = *(unsigned char*)(*(char**)(self + 0x924 + na * 4) + 0xb + (navi & 0x3ff) * 0xe);
-                    sum = sum + d * (float)(lanes & 7) + (float)(lanes >> 3 & 7) * d;
+    int* piVar6 = (int*)((char*)this + 0x804);
+    int areas = 0x40;
+    do {
+        if (*piVar6 != 0 && piVar6[0x230] > 0) {
+            int count = piVar6[0x230];
+            short* psVar7 = (short*)(*piVar6 + 8);
+            do {
+                float nx = (float)(psVar7[0] * 0.125), ny = (float)(psVar7[1] * 0.125);
+                if (fabs(nx - x) < 80.0f && fabs(ny - y) < 80.0f && (*(unsigned char*)(psVar7 + 8) & 0xf) != 0) {
+                    unsigned links = *(unsigned char*)(psVar7 + 8) & 0xf;
+                    int idx = psVar7[4] * 2;
+                    unsigned* puVar4 = (unsigned*)(piVar6[0x90] + psVar7[4] * 4);
+                    do {
+                        if (*(int*)((char*)this + 0x804 + (*puVar4 & 0xffff) * 4) != 0) {
+                            char* o = *(char**)((char*)this + 0x804 + (*puVar4 & 0xffff) * 4) + (*puVar4 >> 16) * 0x1c;
+                            float dx = (float)(psVar7[0] * 0.125) - (float)(*(short*)(o + 8) * 0.125);
+                            float dy = (float)(psVar7[1] * 0.125) - (float)(*(short*)(o + 10) * 0.125);
+                            float d = (float)sqrt(dx * dx + dy * dy);
+                            unsigned uVar5 = *(unsigned short*)(idx + piVar6[0x168]) >> 10;
+                            if (*(int*)((char*)this + 0x804 + uVar5 * 4) != 0) {
+                                unsigned char bVar1 = *(unsigned char*)(*(int*)((char*)this + 0x924 + uVar5 * 4) + 0xb
+                                                                        + (*(unsigned short*)(idx + piVar6[0x168]) & 0x3ff) * 0xe);
+                                sum = sum + d * (float)(bVar1 & 7) + (float)(bVar1 >> 3 & 7) * d;
+                            }
+                        }
+                        puVar4 = puVar4 + 1;
+                        idx = idx + 2;
+                        links--;
+                    } while (links != 0);
                 }
-            }
+                psVar7 = psVar7 + 0xe;
+                count--;
+            } while (count != 0);
         }
-    }
-    return (float)(sum / 2500.0);
+        piVar6 = piVar6 + 1;
+        areas--;
+    } while (areas != 0);
+    return sum / 2500.0f;
 }
 
 // distance of pos from the nearest of the node's links (segments to the linked nodes, link addresses at
@@ -3100,18 +3235,19 @@ float CPathFind_456::CalcRoadDensity(float x, float y) {
 // 0x452d50
 float CPathFind_456::DistToNodeLinks(const char* node, CVector pos) {
     float best = 999999.875f;
-    for (int i = 0; i < (node[0x18] & 0xf); i++) {
+    for (int i = 0; i < ((unsigned char)node[0x18] & 0xf); i++) {
         unsigned l = (*(unsigned**)((char*)this + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10) + i];
-        if (!NodesOf(l & 0xffff))
+        char* nodes = NodesOf((unsigned short)l);
+        if (!nodes)
             continue;
-        const char* n2 = NodesOf(l & 0xffff) + (l >> 16) * 0x1c;
+        const char* n2 = nodes + (l >> 16) * 0x1c;
         CVector a, b;
-        a.x = *(short*)(node + 8) * 0.125f;
-        a.y = *(short*)(node + 0xa) * 0.125f;
-        a.z = *(short*)(node + 0xc) * 0.125f;
-        b.y = *(short*)(n2 + 0xa) * 0.125f;
-        b.z = *(short*)(n2 + 0xc) * 0.125f;
-        b.x = *(short*)(n2 + 8) * 0.125f;
+        a.x = (float)(*(short*)(node + 8) * 0.125);
+        a.y = (float)(*(short*)(node + 0xa) * 0.125);
+        a.z = (float)(*(short*)(node + 0xc) * 0.125);
+        b.y = (float)(*(short*)(n2 + 0xa) * 0.125);
+        b.z = (float)(*(short*)(n2 + 0xc) * 0.125);
+        b.x = (float)(*(short*)(n2 + 8) * 0.125);
         float d = DistSqPointSegment(a, b, pos);
         if (d <= best)
             best = d;
@@ -3269,8 +3405,9 @@ CNodeAddress_456 CPathFind_456::FindNodeClosestToCoorsFavourDirection(CVector po
         }
         for (int i = start; i < end; i++) {
             short* n = (short*)(NodesOf(ar) + i * 0x1c + 8);
-            float d = (float)fabs(n[0] * 0.125 - pos.x) + (float)fabs(n[1] * 0.125 - pos.y)
-                      + (float)(fabs(n[2] * 0.125 - pos.z) * 3.0);
+            float t0 = (float)fabs(n[0] * 0.125 - pos.x);
+            float t1 = (float)fabs(n[1] * 0.125 - pos.y);
+            float d = (float)(t0 + t1 + (float)(fabs(n[2] * 0.125 - pos.z) * 3.0));
             if (!(d < best))
                 continue;
             float dx = (float)(n[0] * 0.125 - pos.x), dy = (float)(n[1] * 0.125 - pos.y);
@@ -3297,15 +3434,19 @@ CNodeAddress_456 CPathFind_456::FindNodeClosestToCoorsFavourDirection(CVector po
 int CPathFind_456::Func_454000(char* node) {
     char* self = (char*)this;
     int n = 0;
-    int cnt = node[0x18] & 0xf;
-    unsigned* l = &(*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10)];
-    for (int k = 0; k < cnt; k++, l++) {
-        char* a = *(char**)(self + 0x804 + (*l & 0xffff) * 4);
-        if (!a)
-            continue;
-        unsigned char t = (unsigned char)a[(*l >> 16) * 0x1c + 0x1a] >> 4;
-        if (t != 1 && t != 2)
-            n++;
+    int cnt = (unsigned char)node[0x18] & 0xf;
+    if (cnt > 0) {
+        unsigned* l = &(*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10)];
+        do {
+            unsigned v = *l;
+            char** tab = (char**)(self + 0x804);
+            if (!tab[(unsigned short)v])
+                continue;
+            unsigned char t = (unsigned char)tab[(unsigned short)v][(v >> 16) * 0x1c + 0x1a] >> 4;
+            if (t != 1 && t != 2)
+                n++;
+            l++;
+        } while (--cnt != 0);
     }
     return n;
 }
@@ -3408,7 +3549,10 @@ bool CPathFind_456::Func_4549a0(CVector pos, float radius) {
             char* n = nodes + i * 0x1c;
             if (!(n[0x18] & 0x80))
                 continue;
-            float dx = pos.x - (float)(*(short*)(n + 8) * 0.125), dy = pos.y - (float)(*(short*)(n + 10) * 0.125);
+            float sx = (float)(*(short*)(n + 8) * 0.125);
+            float sy = (float)(*(short*)(n + 10) * 0.125);
+            float dx = pos.x - sx;
+            float dy = pos.y - sy;
             if (radius > (float)sqrt(dx * dx + dy * dy))
                 return true;
         }
@@ -3690,10 +3834,7 @@ void CPathFind_456::FindNodePairClosestToCoors(float x, float y, float z, unsign
     *(unsigned short*)&n[2] = 0xffff;
     *(unsigned short*)&n[1] = 0xffff;
     *(unsigned short*)&n[3] = 0xffff;
-    CVector pos;
-    pos.x = x;
-    pos.y = y;
-    pos.z = z;
+    CVector pos = *(CVector*)&x;
     FindNthNodesClosestToCoors(pos, 0, 4, n, 999999.875f, a, 0, 0, 1);
     if ((short)n[0] == -1) {
         *(unsigned short*)first = 0xffff;
@@ -3776,40 +3917,43 @@ void CPathFind_456::SwitchNodesInBox(float x0, float x1, float y0, float y1, flo
     if (!NodesOf(area))
         return;
     char offv = (char)off; // off and vehicleNodes are reused below as the out slots of 0x455ef0
-    int i, end;
-    if ((char)vehicleNodes) {
-        end = Count(0x10c4, area);
-        i = 0;
-    } else {
-        i = Count(0x10c4, area);
+    int start, end;
+    if (!(char)vehicleNodes) {
+        start = Count(0x10c4, area);
         end = Count(0xfa4, area);
+    } else {
+        end = Count(0x10c4, area);
+        start = 0;
     }
-    for (; i < end; i++) {
-        char* n = NodesOf(area) + i * 0x1c;
-        float x = (float)(*(short*)(n + 8) * 0.125);
-        if (!(x0 <= x) || x1 < x)
-            continue;
-        float y = (float)(*(short*)(n + 0xa) * 0.125);
-        if (!(y0 <= y) || y1 < y)
-            continue;
-        float z = (float)(*(short*)(n + 0xc) * 0.125);
-        if (!(z0 <= z))
-            continue;
-        CVector p;
-        if (z1 < ((CPathNode*)n)->GetPos().z || !Func_450ce0(n))
-            continue;
-        bool same;
-        if ((char)c)
-            same = !(((n[0x18] >> 5) ^ n[0x19]) & 1);
-        else
-            same = ((n[0x18] >> 5) & 1) == offv;
-        if (same)
-            continue;
-        Func_455ef0(n, (char**)&vehicleNodes, (char**)&off, offv, c);
-        while (vehicleNodes)
-            Func_455ef0((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
-        while (off)
-            Func_455ef0((char*)off, (char**)&off, 0, offv, c);
+    if (start < end) {
+        int n = end - start;
+        int ofs = start * 0x1c;
+        do {
+            char* nd = NodesOf(area) + ofs;
+            float x = (float)(*(short*)(nd + 8) * 0.125);
+            if (x0 <= x && x <= x1) {
+                float y = (float)(*(short*)(nd + 0xa) * 0.125);
+                if (y0 <= y && y <= y1) {
+                    float z = (float)(*(short*)(nd + 0xc) * 0.125);
+                    if (z0 <= z && ((CPathNode*)nd)->GetPos().z <= z1 && Func_450ce0(nd)) {
+                        bool same;
+                        if ((char)c)
+                            same = !(((nd[0x18] >> 5) ^ nd[0x19]) & 1);
+                        else
+                            same = ((nd[0x18] >> 5) & 1) == offv;
+                        if (!same) {
+                            Func_455ef0(nd, (char**)&vehicleNodes, (char**)&off, offv, c);
+                            while (vehicleNodes)
+                                Func_455ef0((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
+                            while (off)
+                                Func_455ef0((char*)off, (char**)&off, 0, offv, c);
+                        }
+                    }
+                }
+            }
+            ofs += 0x1c;
+            n--;
+        } while (n != 0);
     }
 }
 
@@ -3854,8 +3998,8 @@ void CPathFind_456::LoadNodes(void* stream, int area) {
         *l3 = 0;
         *l4 = 0;
     }
-    for (int i = 0; i < Count(0xfa4, area); i++) {
-        char* n = NodesOf(area) + i * 0x1c;
+    for (int off = 0, i = 0; i < Count(0xfa4, area); i++, off += 0x1c) {
+        unsigned char* n = (unsigned char*)NodesOf(area) + off;
         n[0x19] ^= ((n[0x18] >> 5) ^ n[0x19]) & 1;
     }
 
@@ -3993,9 +4137,9 @@ void CUnk_44a000::Func_458d10(float a0, float a1, float a2) { field_10 = (int)(a
 // 0x458d50
 CVector* CPickupPos::GetPosn(CVector* out) {
     short* p = (short*)((char*)this + 0x10);
-    out->x = (float)p[0] * 0.125f;
-    out->y = (float)p[1] * 0.125f;
-    out->z = (float)p[2] * 0.125f;
+    out->x = p[0] * 0.125;
+    out->y = p[1] * 0.125;
+    out->z = p[2] * 0.125;
     return out;
 }
 
@@ -4042,3 +4186,2682 @@ SUnk_9ea710 gS_9ef5bc[8]; // 0x9ef5bc
 
 // 0x4582d0
 CStatic_4582c0::~CStatic_4582c0() {}
+
+extern double gDraft_8a1ed8; // 0x8a1ed8
+
+// Field offsets follow the original object layout.
+class CBulkView_44a000 {
+public:
+    void Func_4508c0(float param_2);
+    void Func_454f70(short *param_2, int param_3, short param_4);
+    void Func_4512c0(float param_2, float param_3, float param_4, float param_5, char param_6);
+    void Func_451aa0(unsigned int param_2, unsigned int param_3);
+};
+
+// 0x4508c0
+void CBulkView_44a000::Func_4508c0(float param_2) {
+    float *param_1 = (float *)this;
+    *param_1 = param_2 * *param_1;
+    param_1[1] = param_2 * param_1[1];
+    return;
+}
+
+// 0x4512c0
+void CBulkView_44a000::Func_4512c0(float param_2, float param_3, float param_4, float param_5, char param_6) {
+    int param_1 = (int)this;
+    float fVar1;
+    float fVar2;
+    int iVar3;
+    int *piVar4;
+    int iVar5;
+    int iVar6;
+    int local_8;
+
+    fVar2 = (float)0.125;
+    piVar4 = (int *)(param_1 + 0x1304);
+    local_8 = 0x40;
+    do {
+      if ((piVar4[-0x2c0] != 0) && (iVar5 = 0, 0 < *piVar4)) {
+        iVar6 = 0;
+        do {
+          iVar3 = piVar4[-0x278] + iVar6;
+          fVar1 = (float)(int)*(short *)(piVar4[-0x278] + iVar6) * fVar2;
+          if ((((param_2 < fVar1) && (fVar1 < param_3)) &&
+              (fVar1 = (float)(int)*(short *)(iVar3 + 2) * fVar2, param_4 < fVar1)) &&
+             (fVar1 < param_5)) {
+            *(unsigned char *)(iVar3 + 0xc) =
+                 *(unsigned char *)(iVar3 + 0xc) ^ (param_6 * '\x04' ^ *(unsigned char *)(iVar3 + 0xc)) & 4;
+          }
+          iVar5 = iVar5 + 1;
+          iVar6 = iVar6 + 0xe;
+        } while (iVar5 < *piVar4);
+      }
+      piVar4 = piVar4 + 1;
+      local_8 = local_8 + -1;
+    } while (local_8 != 0);
+    return;
+}
+
+// 0x451aa0
+void CBulkView_44a000::Func_451aa0(unsigned int param_2, unsigned int param_3) {
+    int param_1 = (int)this;
+    int iVar1;
+    unsigned char bVar2;
+    short sVar3;
+    unsigned int uVar4;
+    int iVar5;
+    int *piVar6;
+    int iVar7;
+    int iVar8;
+    int iVar9;
+    short *psVar10;
+    int local_10;
+    int local_c;
+
+    uVar4 = param_2 & 0xffff;
+    iVar8 = *(int *)(param_1 + 0x1424 + uVar4 * 4);
+    iVar1 = *(int *)(param_1 + 0x804 + uVar4 * 4) + (param_2 >> 0x10) * 0x1c;
+    iVar9 = (int)*(short *)(iVar1 + 0x10);
+    iVar7 = iVar9;
+    if (iVar9 < iVar8) {
+      psVar10 = (short *)(*(int *)(param_1 + 0xa44 + uVar4 * 4) + iVar8 * 4);
+      iVar7 = 0;
+      sVar3 = *psVar10;
+      while (sVar3 != -1) {
+        psVar10 = psVar10 + 0x18;
+        iVar7 = iVar7 + 1;
+        sVar3 = *psVar10;
+      }
+      iVar7 = *(int *)(param_1 + 0x1424 + uVar4 * 4) + iVar7 * 0xc;
+      iVar8 = 0;
+      if ((*(unsigned char *)(iVar1 + 0x18) & 0xf) != 0) {
+        local_10 = iVar7 * 4;
+        local_c = iVar9 * 4;
+        do {
+          iVar5 = *(int *)(param_1 + 0xa44 + uVar4 * 4);
+          *(unsigned int *)(local_10 + iVar5) = *(unsigned int *)(local_c + iVar5);
+          iVar5 = *(int *)(param_1 + 0xb64 + uVar4 * 4) + iVar8;
+          *(unsigned char *)(iVar5 + iVar7) = *(unsigned char *)(iVar5 + iVar9);
+          iVar5 = *(int *)(param_1 + 0xc84 + uVar4 * 4) + iVar8;
+          *(unsigned char *)(iVar5 + iVar7) = *(unsigned char *)(iVar5 + iVar9);
+          local_c = local_c + 4;
+          local_10 = local_10 + 4;
+          iVar8 = iVar8 + 1;
+        } while (iVar8 < (int)(*(unsigned char *)(iVar1 + 0x18) & 0xf));
+      }
+      if (uVar4 < 0x40) {
+        iVar8 = 0;
+        piVar6 = (int *)(uVar4 * 0x40 + 0x1544 + param_1);
+        do {
+          if (*piVar6 < 0) {
+            iVar8 = iVar8 + uVar4 * 0x10;
+            *(int *)(param_1 + 0x1544 + iVar8 * 4) = (int)*(short *)(iVar1 + 0x10);
+            *(int *)(param_1 + 0x2544 + iVar8 * 4) = iVar7;
+            break;
+          }
+          iVar8 = iVar8 + 1;
+          piVar6 = piVar6 + 1;
+        } while (iVar8 < 0x10);
+      }
+    }
+    *(unsigned int *)
+     (*(int *)(param_1 + 0xa44 + uVar4 * 4) + ((*(unsigned char *)(iVar1 + 0x18) & 0xf) + iVar7) * 4) = param_3
+    ;
+    *(unsigned char *)((*(unsigned char *)(iVar1 + 0x18) & 0xf) + *(int *)(param_1 + 0xb64 + uVar4 * 4) + iVar7) =
+         5;
+    *(unsigned char *)((*(unsigned char *)(iVar1 + 0x18) & 0xf) + *(int *)(param_1 + 0xc84 + uVar4 * 4) + iVar7) =
+         0;
+    bVar2 = *(unsigned char *)(iVar1 + 0x18);
+    *(short *)(iVar1 + 0x10) = (short)iVar7;
+    *(unsigned char *)(iVar1 + 0x18) = (bVar2 + 1 ^ bVar2) & 0xf ^ bVar2;
+    return;
+}
+
+// 0x454f70
+void CBulkView_44a000::Func_454f70(short *param_2, int param_3, short param_4) {
+    int param_1 = (int)this;
+    int *piVar1;
+    int iVar2;
+
+    *param_2 = -1;
+    iVar2 = 0;
+    piVar1 = (int *)(param_1 + 0x3548);
+    do {
+      if (*piVar1 == param_3) {
+        param_2[1] = param_4;
+        *param_2 = (short)iVar2 + 0x40;
+        return;
+      }
+      iVar2 = iVar2 + 1;
+      piVar1 = piVar1 + 1;
+    } while (iVar2 < 8);
+    *param_2 = 0xffff;
+    return;
+}
+
+// 0x456dc0
+void Func_456dc0(int param_1, short param_2, int param_3) {
+    int iVar1;
+
+    iVar1 = param_3 + param_2 * 0x10;
+    *(unsigned int *)(param_1 + 8) = *(unsigned int *)(param_3 + 8 + param_2 * 0x10);
+    *(int *)(param_1 + 0xc) = iVar1;
+    if (*(int *)(iVar1 + 8) != 0) {
+      *(int *)(*(int *)(iVar1 + 8) + 0xc) = param_1;
+    }
+    *(int *)(iVar1 + 8) = param_1;
+    *(short *)(param_1 + 4) = param_2;
+    return;
+}
+
+struct Node_456e00 {
+    char kind;         // +0
+    char pad1[3];
+    short index;       // +4
+    short pad6;
+    Node_456e00 *next; // +8
+    Node_456e00 *prev; // +0xc
+};
+// 0x456e00
+// target: ?Func_456e00@@YAXPAUNode_456e00@@FH@Z
+void Func_456e00(Node_456e00 *n, short idx, int table) {
+    if (n->kind != 0) return;
+    short cur = n->index;
+    if (idx < cur) {
+        if (cur != 0x7fff) {
+            n->prev->next = n->next;
+            if (n->next) n->next->prev = n->prev;
+        }
+        Node_456e00 *h = (Node_456e00 *)((char *)(table + idx * 16));
+        n->next = h->next;
+        n->prev = h;
+        if (h->next != 0) h->next->prev = n;
+        h->next = n;
+        n->index = idx;
+    }
+}
+
+extern unsigned char gIndexedDraft_9e3b0e; // 0x9e3b0e
+extern unsigned int gIndexedDraft_9e74d4; // 0x9e74d4
+
+// Field offsets follow the original object layout.
+class CBulkIndexedView_44a000 {
+public:
+    bool Func_450bf0(int param_2, int param_3);
+};
+
+struct Bit2_44ad00 { unsigned char lo : 2; unsigned char b2 : 1; };
+
+// 0x44ad00
+unsigned char Func_44ad00(short param_1) {
+    unsigned char r = ((Bit2_44ad00*)&(&gIndexedDraft_9e3b0e)[param_1 * 0xd8])->b2;
+    ((Bit2_44ad00*)&(&gIndexedDraft_9e3b0e)[param_1 * 0xd8])->b2 = 0;
+    return r;
+}
+
+// 0x450bf0
+bool CBulkIndexedView_44a000::Func_450bf0(int param_2, int param_3) {
+    int param_1 = (int)this;
+    int iVar1;
+    unsigned int uVar2;
+    int iVar3;
+    unsigned int *puVar4;
+    int local_8;
+    int n;
+
+    do {
+      iVar3 = 0;
+      local_8 = 0;
+      n = *(unsigned char *)(param_2 + 0x18) & 0xf;
+      if (iVar3 < n) {
+        puVar4 = (unsigned int *)(*(int *)((char *)&gIndexedDraft_9e74d4 + (unsigned int)*(unsigned short *)(param_2 + 0x12) * 4) +
+                         *(short *)(param_2 + 0x10) * 4);
+        do {
+          uVar2 = *puVar4 & 0xffff;
+          if ((((*(int *)(param_1 + 0x804 + uVar2 * 4) != 0) &&
+               (iVar1 = *(int *)(param_1 + 0x804 + uVar2 * 4) + (*puVar4 >> 0x10) * 0x1c, iVar1 != 0))
+              && (iVar1 != param_3)) &&
+             (*(unsigned char *)(iVar1 + 0x1a) >> 4 == 0 || (10 < *(unsigned char *)(iVar1 + 0x1a) >> 4))) {
+            if (local_8 != 0) {
+              return false;
+            }
+            local_8 = iVar1;
+          }
+          puVar4 = puVar4 + 1;
+          iVar3++;
+        } while (iVar3 < n);
+      }
+      if (local_8 == 0) {
+        return true;
+      }
+      param_3 = param_2;
+      param_2 = local_8;
+    } while( true );
+}
+
+class CTypedBulkCall_451aa0 {
+public:
+    void Call(unsigned int, unsigned int); // 0x451aa0
+};
+class CTypedBulkCall_600740 {
+public:
+    void Call(int); // 0x600740
+};
+extern float gTypedDraft_8a1e20; // 0x8a1e20
+extern float gTypedDraft_8a2478; // 0x8a2478
+unsigned short * TypedBulkCall_550530(int); // 0x550530
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_44a000 {
+public:
+    void Func_454f40(unsigned int param_2, unsigned int param_3);
+};
+
+// 0x454f40
+void CTypedBulkView_44a000::Func_454f40(unsigned int param_2, unsigned int param_3) {
+    CTypedBulkCall_451aa0* self = (CTypedBulkCall_451aa0*)this;
+    self->Call((unsigned int)(param_2), (unsigned int)(param_3));
+    self->Call((unsigned int)(param_3), (unsigned int)(param_2));
+    return;
+}
+
+// 0x458260
+void Func_458260(int param_1, int param_2) {
+    unsigned short *puVar3;
+
+    *(float *)(param_1 + 0x1c) = -1e+03f;
+    *(unsigned short *)(param_1 + 0x2e) = *(unsigned short *)(param_1 + 0x2e) | 4;
+    puVar3 = TypedBulkCall_550530((int)(0));
+    puVar3[0x87] = puVar3[0x87] & 0xffbf;
+    if (0.5f > *(float *)(param_1 + 0x18)) {
+      *(unsigned int *)(param_2 + 0x46c) = *(unsigned int *)(param_2 + 0x46c) | 0x4000;
+    }
+    if (*(int *)(param_2 + 0x530) == 0x13) {
+      ((CTypedBulkCall_600740*)(param_2))->Call((int)(1));
+    }
+    return;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_44a000 {
+public:
+    void Func_450ad0(unsigned int *param_2, unsigned short param_3);
+};
+
+// 0x450ad0
+void CMoreBulkView_44a000::Func_450ad0(unsigned int *param_2, unsigned short param_3) {
+    int param_1 = (int)this;
+    int *piVar1;
+    short idx = (short)(param_3 & 0x1ff);
+
+    piVar1 = (int *)(param_1 + 4 + idx * 4);
+    *param_2 = *(unsigned int *)(param_1 + 4 + idx * 4);
+    param_2[1] = (unsigned int)piVar1;
+    if (*piVar1 != 0) {
+      *(unsigned int **)(*piVar1 + 4) = param_2;
+    }
+    *piVar1 = (int)param_2;
+    *(unsigned short *)((int)param_2 + 0xe) = param_3;
+    *(int *)(param_1 + 0x3544) = *(int *)(param_1 + 0x3544) + 1;
+    return;
+}
+
+extern float gGlobalDraft_8a1e20; // 0x8a1e20
+extern float gGlobalDraft_8a251c; // 0x8a251c
+extern unsigned char gGlobalDraft_9e6a88; // 0x9e6a88
+extern unsigned char gGlobalDraft_9ef5ec; // 0x9ef5ec
+extern unsigned char gGlobalDraft_9ef5ed; // 0x9ef5ed
+extern unsigned int gGlobalDraft_9e6518; // 0x9e6518
+extern unsigned int gGlobalDraft_9e651c; // 0x9e651c
+extern unsigned int gGlobalDraft_9e69e0; // 0x9e69e0
+extern unsigned int gGlobalDraft_9e69e4; // 0x9e69e4
+extern unsigned int gGlobalDraft_9ef5e8; // 0x9ef5e8
+extern unsigned int gGlobalDraft_9ef5f0; // 0x9ef5f0
+extern unsigned int gGlobalDraft_9ef5f4; // 0x9ef5f4
+extern unsigned int gGlobalDraft_c0fd74; // 0xc0fd74
+int * GlobalBulkCall_4de870(int, int, int, float); // 0x4de870
+void GlobalBulkCall_6ccaa0(unsigned int, unsigned int, unsigned short, char); // 0x6ccaa0
+
+// Field offsets follow the original object layout.
+class CGlobalBulkView_44a000 {
+public:
+    void Func_451930(unsigned int param_2);
+};
+
+// 0x451930
+void CGlobalBulkView_44a000::Func_451930(unsigned int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+
+    gGlobalDraft_9e69e4 = param_2;
+    gGlobalDraft_9e69e0 = 0;
+    gGlobalDraft_9e6a88 = 1;
+    gGlobalDraft_9e651c = 0;
+    gGlobalDraft_9e6518 = 0;
+    iVar1 = *(int *)(param_1 + 0x3548);
+    while (iVar1 != -1) {
+      gGlobalDraft_9e69e0 = gGlobalDraft_9e69e0 + 1;
+      iVar1 = *(int *)(param_1 + 0x3548 + gGlobalDraft_9e69e0 * 4);
+    }
+    return;
+}
+
+// 0x458160
+void Func_458160(int param_1, int param_2) {
+    unsigned int *puVar4;
+    int iVar3;
+    unsigned int uVar5;
+
+    iVar3 = param_2;
+    uVar5 = 0;
+    puVar4 = (unsigned int *)(param_2 + 0xc);
+    param_2 = 6;
+    do {
+      if (*puVar4 != 0) {
+        GlobalBulkCall_6ccaa0((unsigned int)(*puVar4), (unsigned int)(3000), (unsigned short)(0), (char)('\x01'));
+        uVar5 = uVar5 + 3000;
+      }
+      puVar4 = puVar4 + 1;
+      param_2 = param_2 + -1;
+    } while (param_2 != 0);
+    if (*(int *)(iVar3 + 0x2c) == 4) {
+      gGlobalDraft_9ef5f4 = (uVar5 & 0xffff) + gGlobalDraft_c0fd74;
+      gGlobalDraft_9ef5ed = 1;
+      gGlobalDraft_9ef5f0 = iVar3;
+      gGlobalDraft_9ef5ec = 0;
+      *(unsigned int *)(iVar3 + 0x2c) = 7;
+    }
+    else {
+      gGlobalDraft_9ef5f4 = (uVar5 & 0xffff) + gGlobalDraft_c0fd74;
+      gGlobalDraft_9ef5ed = 1;
+      gGlobalDraft_9ef5f0 = iVar3;
+      gGlobalDraft_9ef5ec = 0;
+      *(unsigned int *)(iVar3 + 0x2c) = 8;
+      *(int *)(iVar3 + 0x24) = gGlobalDraft_c0fd74;
+    }
+    iVar3 = gGlobalDraft_9ef5e8;
+    *(unsigned int *)(gGlobalDraft_9ef5e8 + 0x534) = 1;
+    GlobalBulkCall_4de870((int)(*(int *)(iVar3 + 0x18)), (int)(*(int *)(iVar3 + 0x4d4)), (int)(3), (float)(gGlobalDraft_8a251c));
+    if (gGlobalDraft_8a1e20 < *(float *)(param_1 + 0x18)) {
+      if (gGlobalDraft_9ef5e8 != 0) {
+        GlobalBulkCall_4de870((int)(*(int *)(gGlobalDraft_9ef5e8 + 0x18)), (int)(0), (int)(0x93), (float)(gGlobalDraft_8a251c));
+      }
+      gGlobalDraft_9ef5e8 = 0;
+      return;
+    }
+    gGlobalDraft_9ef5e8 = 0;
+    return;
+}
+
+#include <string.h>
+
+// Field offsets follow the original object layout.
+class CMathBulkView_44a000 {
+public:
+    void Func_450670(unsigned int param_2, unsigned int param_3, char *param_4, unsigned short param_5);
+};
+
+// 0x450670
+void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_3, char *param_4, unsigned short param_5) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+
+    puVar1 = (unsigned int *)(param_1 + 0x40 + (unsigned int)param_5 * 0x44);
+    if (*(int *)(param_1 + 0x40 + (unsigned int)param_5 * 0x44) == 0) {
+      *puVar1 = param_2;
+      puVar1[1] = param_3;
+      if (param_4 != (char *)0x0) {
+        strncpy((char*)((char *)(puVar1 + 2)), (const char*)(param_4), (size_t)(10));
+        *(unsigned short *)((int)puVar1 + 0x12) = 2;
+        *(unsigned char *)((int)puVar1 + 0x3f) = 1;
+        return;
+      }
+      *(unsigned char *)(puVar1 + 2) = 0;
+      *(unsigned short *)((int)puVar1 + 0x12) = 2;
+      *(unsigned char *)((int)puVar1 + 0x3f) = 1;
+    }
+    return;
+}
+
+class CNextBulkCall_6f55a0 {
+public:
+    void Call(int); // 0x6f55a0
+};
+class CNextBulkCall_6f55c0 {
+public:
+    int Call(); // 0x6f55c0
+};
+extern float gNextDraft_8a2450; // 0x8a2450
+
+// 0x44b770
+void Func_44b770(int param_1) {
+    void *pvVar1;
+    float fVar2;
+    unsigned int uVar3;
+    int iVar4;
+
+    *(float *)(param_1 + 0x8e4) = 0.0f;
+    fVar2 = 3e+02f;
+    if (*(float *)(param_1 + 0x4c0) > 3e+02f) {
+      fVar2 = *(float *)(param_1 + 0x4c0);
+    }
+    pvVar1 = (void *)(param_1 + 0x5a0);
+    *(float *)(param_1 + 0x4c0) = fVar2;
+    uVar3 = ((CNextBulkCall_6f55c0*)(pvVar1))->Call();
+    if (uVar3 < 0x113) {
+      ((CNextBulkCall_6f55a0*)(pvVar1))->Call((int)(0x113));
+      return;
+    }
+    iVar4 = ((CNextBulkCall_6f55c0*)(pvVar1))->Call();
+    ((CNextBulkCall_6f55a0*)(pvVar1))->Call((int)(iVar4));
+    return;
+}
+
+extern char gLayoutDraft_9e3b0d; // 0x9e3b0d
+extern unsigned char gLayoutAddress_9e653d; // 0x9e653d
+extern unsigned int gLayoutDraft_9e3aac; // 0x9e3aac
+extern unsigned int gLayoutDraft_9e3ab0; // 0x9e3ab0
+
+// 0x44d000
+void Func_44d000() {
+    unsigned char *p = (unsigned char *)&gLayoutDraft_9e3b0d;
+    do {
+        if (p[-1] != 0) {
+            switch (p[-1]) {
+            case 2: case 3: case 4: case 5: case 13:
+                if ((*p == 0) || ((unsigned char)(*p - 2U) <= 1)) {
+                    *p = 3;
+                }
+                break;
+            case 1:
+            case 6: case 7: case 8: case 9: case 10: case 11: case 12:
+            case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21:
+            case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29:
+            case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37:
+            case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
+                if ((unsigned char)(*p - 1U) <= 2) {
+                    *p = 2;
+                }
+            }
+        }
+        p += 0xd8;
+    } while ((int)p < (int)&gLayoutAddress_9e653d);
+    gLayoutDraft_9e3aac = 0;
+    gLayoutDraft_9e3ab0 = 0;
+}
+
+class CBranchBulkCall_5b3380 {
+public:
+    void Call(); // 0x5b3380
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern double gBranchDraft_8a1ed8; // 0x8a1ed8
+extern double gBranchDraft_8a1fa8; // 0x8a1fa8
+extern double gBranchDraft_8a2b68; // 0x8a2b68
+extern unsigned char gBranchDraft_9e3b0d; // 0x9e3b0d
+extern unsigned int gBranchDraft_9e3b00; // 0x9e3b00
+extern unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_44a000 {
+public:
+    long double Func_453e30(unsigned int param_2);
+    void Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8);
+};
+
+struct CRefHolder_44a000 { void RegisterReference(char** ref); }; // 0x568e60
+
+// 0x44ab30
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_44ab30(short param_1, int param_2) {
+    int iVar1;
+
+    if (param_2 == 0) {
+      (&gBranchDraft_9e3b00)[param_1 * 0x36] = param_2;
+      return;
+    }
+    iVar1 = param_1 * 0xd8;
+    (&gBranchDraft_9e3b00)[param_1 * 0x36] = param_2;
+    ((CRefHolder_44a000*)param_2)->RegisterReference((char**)&(&gBranchDraft_9e3b00)[param_1 * 0x36]);
+    if ((&gBranchDraft_9e3b0d)[iVar1] == '\x05') {
+      (&gBranchDraft_9e3b0d)[iVar1] = 0;
+    }
+    return;
+}
+
+// 0x453e30
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+long double CBranchBulkView_44a000::Func_453e30(unsigned int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    unsigned char bVar3;
+    float fVar4;
+    unsigned int uVar5;
+    unsigned int uVar6;
+    unsigned int uVar7;
+    int iVar8;
+    unsigned short *puVar9;
+    long double fVar10;
+    float local_1c;
+    float local_18;
+    unsigned int local_14;
+    int local_10;
+    int local_c;
+    int local_8;
+
+    uVar6 = param_2 & 0xffff;
+    if (*(int *)(param_1 + 0x804 + uVar6 * 4) == 0) {
+      return (long double)0;
+    }
+    local_8 = *(int *)(param_1 + 0x804 + uVar6 * 4) + (param_2 >> 0x10) * 0x1c;
+    if ((*(unsigned char *)(local_8 + 0x18) & 0xf) != 0) {
+      iVar8 = (*(unsigned char *)(local_8 + 0x18) & 0xf) - 1;
+      local_c = 0;
+      if (0 < iVar8) {
+        puVar9 = (unsigned short *)(*(int *)(param_1 + 0xda4 + uVar6 * 4) + *(short *)(local_8 + 0x10) * 2);
+        do {
+          uVar7 = (unsigned int)(*puVar9 >> 10);
+          if (*(int *)(param_1 + 0x804 + uVar7 * 4) != 0) {
+            uVar5 = *puVar9 & 0x3ff;
+            iVar2 = *(int *)(param_1 + 0x924 + uVar7 * 4);
+            iVar1 = iVar2 + uVar5 * 0xe;
+            if ((*(short *)(iVar2 + 4 + uVar5 * 0xe) == (short)param_2) &&
+               (*(short *)(iVar1 + 6) == (*(unsigned short*)((char*)&param_2 + 2)))) {
+              bVar3 = *(unsigned char *)(iVar1 + 0xb) & 0x38;
+            }
+            else {
+              bVar3 = *(unsigned char *)(iVar1 + 0xb) & 7;
+            }
+            if (bVar3 != 0) break;
+          }
+          local_c = local_c + 1;
+          puVar9 = puVar9 + 1;
+        } while (local_c < iVar8);
+      }
+      uVar6 = *(unsigned int *)(*(int *)(param_1 + 0xa44 + uVar6 * 4) +
+                       (*(short *)(local_8 + 0x10) + local_c) * 4);
+      iVar8 = *(int *)(param_1 + 0x804 + (uVar6 & 0xffff) * 4);
+      if (iVar8 != 0) {
+        iVar8 = iVar8 + (uVar6 >> 0x10) * 0x1c;
+        fVar4 = (float)gBranchDraft_8a1ed8;
+        local_10 = (int)*(short *)(iVar8 + 0xc);
+        local_1c = (float)(int)*(short *)(iVar8 + 8) * fVar4 -
+                   (float)(int)*(short *)(local_8 + 8) * fVar4;
+        local_18 = (float)(int)*(short *)(iVar8 + 10) * fVar4 -
+                   (float)(int)*(short *)(local_8 + 10) * fVar4;
+        local_14 = 0;
+        ((CBranchBulkCall_5b3380*)(&local_1c))->Call();
+        fVar10 = (long double)(gta_missing_at(0x453fd4, "unwritten call in bulk reconstruction"), (double)0);
+        return (long double)(((float)fVar10 * (float)gBranchDraft_8a2b68) / (float)gBranchDraft_8a1fa8);
+      }
+    }
+    return (long double)0;
+}
+
+// 0x455060
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_44a000::Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
+    int param_1 = (int)this;
+    float fVar1;
+    float fVar2;
+    bool bVar3;
+    unsigned int *puVar4;
+    int iVar5;
+    int iVar6;
+    int iVar7;
+    unsigned char local_48 [12];
+    unsigned char local_3c [12];
+    unsigned int local_30;
+    unsigned int local_2c;
+    unsigned int local_28;
+    unsigned int local_24;
+    unsigned int local_20;
+    unsigned int local_1c;
+    float local_18;
+    int local_14;
+    int *local_10;
+    int local_c;
+    char local_5;
+
+    fVar2 = (float)gBranchDraft_8a1ed8;
+    iVar5 = 0;
+    bVar3 = false;
+    local_10 = (int *)(param_1 + 0x804);
+    local_c = 0;
+    local_5 = '\0';
+    local_14 = 0x40;
+    do {
+      iVar6 = *local_10;
+      if ((iVar6 != 0) && (iVar7 = local_10[0x230], 0 < iVar7)) {
+        do {
+          fVar1 = (float)(int)*(short *)(iVar6 + 8) * fVar2;
+          if (((param_3 < fVar1) &&
+              (((fVar1 < param_4 &&
+                (fVar1 = (float)(int)*(short *)(iVar6 + 10) * fVar2, param_5 < fVar1)) &&
+               (fVar1 < param_6)))) &&
+             (((local_18 = (float)(int)*(short *)(iVar6 + 0xc) * fVar2, param_7 < local_18 &&
+               (local_18 < param_8)) && ((*(unsigned char *)(iVar6 + 0x1a) & 0xf0) == 0x20)))) {
+            if (iVar5 == 0) {
+              puVar4 = (unsigned int *)(gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (unsigned int *)0);
+              fVar2 = (float)gBranchDraft_8a1ed8;
+              local_2c = puVar4[1];
+              local_30 = *puVar4;
+              local_28 = puVar4[2];
+              bVar3 = true;
+              iVar5 = local_c;
+            }
+            if (iVar5 == gBranchDraft_9ef5dc) {
+              puVar4 = (unsigned int *)(gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (unsigned int *)0);
+              fVar2 = (float)gBranchDraft_8a1ed8;
+              local_24 = *puVar4;
+              local_20 = puVar4[1];
+              local_1c = puVar4[2];
+              local_5 = '\x01';
+              iVar5 = local_c;
+            }
+            iVar5 = iVar5 + 1;
+            local_c = iVar5;
+          }
+          iVar6 = iVar6 + 0x1c;
+          iVar7 = iVar7 + -1;
+        } while (iVar7 != 0);
+      }
+      local_10 = local_10 + 1;
+      local_14 = local_14 + -1;
+    } while (local_14 != 0);
+    gBranchDraft_9ef5dc = gBranchDraft_9ef5dc + 1;
+    if (iVar5 <= gBranchDraft_9ef5dc) {
+      gBranchDraft_9ef5dc = 0;
+    }
+    if (bVar3) {
+      if (local_5 == '\0') {
+        *param_2 = local_30;
+        param_2[1] = local_2c;
+        param_2[2] = local_28;
+        return;
+      }
+      *param_2 = local_24;
+      param_2[1] = local_20;
+      param_2[2] = local_1c;
+      return;
+    }
+    *param_2 = 0;
+    param_2[1] = 0;
+    param_2[2] = 0;
+    return;
+}
+
+extern unsigned char gCastDraft_9ef5ec; // 0x9ef5ec
+extern unsigned char gCastDraft_9ef5ed; // 0x9ef5ed
+extern unsigned int gCastDraft_9ef5e8; // 0x9ef5e8
+extern unsigned int gCastDraft_9ef5f0; // 0x9ef5f0
+extern unsigned int gCastDraft_c018b0; // 0xc018b0
+extern unsigned short gCastDraft_93fde8; // 0x93fde8
+
+// Field offsets follow the original object layout.
+class CCastBulkView_44a000 {
+public:
+    void Func_458560();
+};
+
+// 0x458560
+void CCastBulkView_44a000::Func_458560() {
+    int *param_1 = (int *)this;
+    int iVar1;
+    int *piVar2;
+    int iVar3;
+    int iVar4;
+    int *piVar5;
+    int iVar6;
+
+    *param_1 = 0;
+    piVar2 = reinterpret_cast<int *>(gCastDraft_c018b0);
+    param_1[1] = 0;
+    iVar6 = piVar2[2];
+    gCastDraft_9ef5ed = 0;
+    gCastDraft_9ef5f0 = 0;
+    gCastDraft_9ef5ec = 0;
+    gCastDraft_9ef5e8 = 0;
+    if (iVar6 != 0) {
+      iVar3 = iVar6 * 0x38;
+      do {
+        iVar6 = iVar6 + -1;
+        iVar3 = iVar3 + -0x38;
+        if ((((*(unsigned char *)(iVar6 + piVar2[1]) & 0x80) == 0) && (iVar4 = *piVar2 + iVar3, iVar4 != 0)) &&
+           ((int)*(short *)(iVar4 + 0x22) == (unsigned int)gCastDraft_93fde8)) {
+          param_1[(*param_1 + 1) * 0xd] = 0;
+          iVar1 = *(int *)(iVar4 + 0x14);
+          piVar5 = (int *)(iVar1 + 0x30);
+          if (iVar1 == 0) {
+            piVar5 = (int *)(iVar4 + 4);
+          }
+          iVar1 = *param_1;
+          param_1[iVar1 * 0xd + 2] = *piVar5;
+          param_1[iVar1 * 0xd + 3] = piVar5[1];
+          param_1[iVar1 * 0xd + 4] = piVar5[2];
+          param_1[*param_1 * 0xd + 0xc] = iVar4;
+          *param_1 = *param_1 + 1;
+        }
+      } while (iVar6 != 0);
+    }
+    return;
+}
+
+#include "Unk_unit_44a000.h"
+
+extern int* gD44a_c018a8; // 0xc018a8
+extern double gD44a_8a1dd0; // 0x8a1dd0
+extern double gD44a_8a2238; // 0x8a2238
+extern float gD44a_8a1e10; // 0x8a1e10
+extern char gD44a_9e3b0c[]; // 0x9e3b0c
+extern char gD44a_9e2668[]; // 0x9e2668
+extern float gD44a_8a2488; // 0x8a2488
+extern unsigned int gD44a_9e3ab4; // 0x9e3ab4
+extern unsigned int gD44a_9e3ac0[]; // 0x9e3ac0
+extern unsigned short gD44a_9e267a[]; // 0x9e267a
+extern short gD44a_9e26ba[]; // 0x9e26ba
+extern char gD44a_9e26fa[]; // 0x9e26fa
+extern char gD44a_9e26a8[]; // 0x9e26a8
+extern char gD44a_9e26e8[]; // 0x9e26e8
+extern char gD44a_ac12d0[]; // 0xac12d0
+extern float gD44a_c0fd50; // 0xc0fd50
+extern double gD44a_8a1d38; // 0x8a1d38
+extern double gD44a_8a1ee0; // 0x8a1ee0
+extern char gD44a_bfc485; // 0xbfc485
+extern int gD44a_9e7294[]; // 0x9e7294
+extern int gD44a_9e74d4[]; // 0x9e74d4
+extern int gD44a_9e7834[]; // 0x9e7834
+extern char gD44a_9e6520[]; // 0x9e6520
+extern int gD44a_9e651c; // 0x9e651c
+extern double gD44a_8a1ed8; // 0x8a1ed8
+extern float gD44a_8a1fdc; // 0x8a1fdc
+extern double gD44a_8a1b28; // 0x8a1b28
+extern double gD44a_8a32c0; // 0x8a32c0
+extern double gD44a_8a1f70; // 0x8a1f70
+extern float gD44a_8a1d44; // 0x8a1d44
+extern float gD44a_8a2014; // 0x8a2014
+extern double gD44a_8a2220; // 0x8a2220
+extern double gD44a_8a2b68; // 0x8a2b68
+extern double gD44a_8a1fa8; // 0x8a1fa8
+extern float gD44a_8a23c0; // 0x8a23c0
+extern double gD44a_8a32d0; // 0x8a32d0
+extern double gD44a_8a32c8; // 0x8a32c8
+extern double gD44a_8a1dd8; // 0x8a1dd8
+extern unsigned int gD44a_9e68e0[]; // 0x9e68e0
+extern unsigned char gD44a_9e66a0[]; // 0x9e66a0
+extern unsigned int gD44a_9e67e0[]; // 0x9e67e0
+extern unsigned int gD44a_9e66e0[]; // 0x9e66e0
+extern int gD44a_9e69e0; // 0x9e69e0
+extern unsigned int gD44a_9e69e4; // 0x9e69e4
+extern int gD44a_9e75d4[]; // 0x9e75d4
+extern int gD44a_9e76f4[]; // 0x9e76f4
+extern int gD44a_9e7814[]; // 0x9e7814
+extern int gD44a_9e7394[]; // 0x9e7394
+extern float gD44a_8a32dc; // 0x8a32dc
+extern double gD44a_8a3248; // 0x8a3248
+extern short gD44a_9e6a68; // 0x9e6a68
+extern float gD44a_8a1f30; // 0x8a1f30
+extern float gD44a_8a24c8; // 0x8a24c8
+extern unsigned int gD44a_914840; // 0x914840
+extern double gD44a_8a2228; // 0x8a2228
+extern int gD44a_9e6518; // 0x9e6518
+extern unsigned short gD44a_9ef5bc[]; // 0x9ef5bc
+extern unsigned short gD44a_9ef5be; // 0x9ef5be
+extern char gD44a_9e6521[]; // 0x9e6521
+extern unsigned short gD44a_9e64f8[]; // 0x9e64f8
+extern int gD44a_9e6a88; // 0x9e6a88
+extern char gD44a_bfe9b0[]; // 0xbfe9b0
+extern double gD44a_8a2248; // 0x8a2248
+extern int gD44a_b12818[]; // 0xb12818
+extern double gD44a_8a3318; // 0x8a3318
+extern double gD44a_8a2270; // 0x8a2270
+extern unsigned short gD44a_c100c0; // 0xc100c0
+extern float gD44a_8a3320; // 0x8a3320
+extern double gD44a_8a2580; // 0x8a2580
+extern double gD44a_8a1d30; // 0x8a1d30
+extern unsigned int gD44a_c2c5f0[]; // 0xc2c5f0
+extern unsigned int gD44a_c2c5f8[]; // 0xc2c5f8
+extern float gD44a_8a24f0; // 0x8a24f0
+extern int gD44a_9ef628[]; // 0x9ef628
+extern char gD44a_9ef5ed; // 0x9ef5ed
+extern unsigned int gD44a_9ef5f4; // 0x9ef5f4
+extern unsigned int gD44a_c0fd74; // 0xc0fd74
+extern int gD44a_9ef5f0; // 0x9ef5f0
+extern float gD44a_8a1e20; // 0x8a1e20
+extern float gD44a_8a251c; // 0x8a251c
+extern unsigned int gD44a_c0fd40; // 0xc0fd40
+extern int gD44a_bfc45c; // 0xbfc45c
+extern float gD44a_bfc44c[]; // 0xbfc44c
+extern double gD44a_8a3330; // 0x8a3330
+extern char gD44a_9ef5ec; // 0x9ef5ec
+extern double gD44a_8a3340; // 0x8a3340
+extern double gD44a_8a1dc0; // 0x8a1dc0
+extern double gD44a_8a3338; // 0x8a3338
+extern double gD44a_8a2448; // 0x8a2448
+extern double gD44a_8a1fb0; // 0x8a1fb0
+extern float gD44a_8a24b8; // 0x8a24b8
+extern int gD44a_9ef5e8; // 0x9ef5e8
+
+extern char FuncD44a_44bf80(int a0); // 0x44bf80
+extern int FuncD44a_545010(); // 0x545010
+extern unsigned int* FuncD44a_5b3320(void* a0, unsigned int a1, int a2); // 0x5b3320
+extern unsigned long long FuncD44a_44b6a0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3); // 0x44b6a0
+extern unsigned int FuncD44a_560da0(unsigned int a0, int a1); // 0x560da0
+extern char FuncD44a_44c1b0(unsigned int a0); // 0x44c1b0
+extern unsigned int FuncD44a_560ee0(unsigned int a0); // 0x560ee0
+extern char FuncD44a_44bc40(int a0, float a1); // 0x44bc40
+extern void FuncD44a_4259e0(void* a0); // 0x4259e0
+extern int FuncD44a_44b9c0(char a0, int a1); // 0x44b9c0
+extern int FuncD44a_44b9c0_1(char a0); // 0x44b9c0
+extern void FuncD44a_44c9c0(void* a0, unsigned int a1); // 0x44c9c0
+extern void FuncD44a_44c720(); // 0x44c720
+extern void FuncD44a_404b30(); // 0x404b30
+extern void FuncD44a_44c810(unsigned int a0); // 0x44c810
+extern void FuncD44a_512f80(int a0, int a1, int a2); // 0x512f80
+extern unsigned int FuncD44a_853e30(); // 0x853e30
+extern void FuncD44a_778680(unsigned int a0); // 0x778680
+extern int FuncD44a_853e0c(); // 0x853e0c
+extern float FuncD44a_582a50(float a0, float a1, float a2, int a3, int a4); // 0x582a50
+extern unsigned int* FuncD44a_453020(unsigned int* a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, float a5, unsigned int a6, unsigned int a7, int a8, unsigned int a9, unsigned int a10); // 0x453020
+extern void FuncD44a_5b3380(); // 0x5b3380
+extern float FuncD44a_8547ea(); // 0x8547ea
+extern float* FuncD44a_421b80(void* a0); // 0x421b80
+extern void FuncD44a_451f20(); // 0x451f20
+extern void FuncD44a_454630(int a0); // 0x454630
+extern void FuncD44a_455230(float a0, unsigned int a1, unsigned int a2, unsigned int a3, int a4, unsigned int a5, unsigned int a6, unsigned int a7, int a8, short* a9, int a10, float* a11, float a12, int a13, float a14, int a15, unsigned int a16, int a17, int a18); // 0x455230
+extern unsigned int FuncD44a_778660(int a0, int a1); // 0x778660
+extern void FuncD44a_451aa0(unsigned int a0, unsigned int a1); // 0x451aa0
+extern void FuncD44a_57a7e0(); // 0x57a7e0
+extern unsigned int FuncD44a_821700(int a0, int a1, char* a2); // 0x821700
+extern void FuncD44a_821630(unsigned int a0, int a1); // 0x821630
+extern void FuncD44a_57a810(); // 0x57a810
+extern void FuncD44a_560570(); // 0x560570
+extern void FuncD44a_5600f0(unsigned int a0); // 0x5600f0
+extern float* FuncD44a_543cd0(void* a0); // 0x543cd0
+extern void FuncD44a_57c660(); // 0x57c660
+extern double FuncD44a_853c10(double a0); // 0x853c10
+extern void FuncD44a_456e00(void* a0, int a1, void* a2); // 0x456e00
+extern void FuncD44a_561590(int a0, float a1); // 0x561590
+extern void FuncD44a_5188d0(); // 0x5188d0
+extern int FuncD44a_4e07c0(unsigned int a0, int a1); // 0x4e07c0
+extern int FuncD44a_550530(int a0); // 0x550530
+extern void FuncD44a_600740(int a0); // 0x600740
+extern int FuncD44a_4de870(unsigned int a0, int a1, int a2, float a3); // 0x4de870
+extern void FuncD44a_4d8e10(void* a0, void* a1); // 0x4d8e10
+extern void FuncD44a_458260(); // 0x458260
+extern void FuncD44a_458160(); // 0x458160
+extern void FuncD44a_560070(int a0); // 0x560070
+extern void FuncD44a_5b11d0(int a0); // 0x5b11d0
+extern void FuncD44a_542460(); // 0x542460
+extern char FuncD44a_5ff670(); // 0x5ff670
+extern int FuncD44a_410120(); // 0x410120
+extern float FuncD44a_4219e0(); // 0x4219e0
+extern float FuncD44a_54cbd0(float a0, float a1); // 0x54cbd0
+extern void FuncD44a_440a80(float a0); // 0x440a80
+extern void FuncD44a_5188c0(); // 0x5188c0
+
+// 0x44c480
+unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
+    short* psVar1;
+    char cVar2;
+    int iVar3;
+    unsigned int* puVar4;
+    int iVar5;
+    int iVar6;
+    int iVar7;
+    int* piVar8;
+    unsigned long long uVar9;
+    unsigned char local_28[12];
+    int local_1c;
+    int local_18;
+    int local_14;
+    int* local_10;
+    int local_c;
+
+    iVar6 = gD44a_c018a8[2];
+    local_10 = gD44a_c018a8;
+    if (iVar6 != 0) {
+        local_14 = iVar6 * 0x7c4;
+        piVar8 = gD44a_c018a8;
+        do {
+            iVar6 = iVar6 - 1;
+            local_14 = local_14 - 0x7c4;
+            if ((((*(unsigned char*)(iVar6 + piVar8[1]) & 0x80) == 0) &&
+                 (iVar5 = *piVar8 + local_14, iVar5 != 0)) &&
+                (iVar5 != param_2) &&
+                (local_1c = iVar6, local_18 = iVar5, cVar2 = FuncD44a_44bf80(iVar5), cVar2 != '\0')) {
+                iVar3 = FuncD44a_545010();
+                psVar1 = *(short**)(iVar3 + 0x2c);
+                local_c = 0;
+                piVar8 = local_10;
+                if (0 < *psVar1) {
+                    iVar3 = *(int*)(psVar1 + 4);
+                    iVar7 = 0;
+                    do {
+                        puVar4 = FuncD44a_5b3320(local_28, *(unsigned int*)(iVar5 + 0x14), iVar3 + iVar7);
+                        uVar9 = FuncD44a_44b6a0(*puVar4, puVar4[1], puVar4[2],
+                                                *(unsigned int*)(iVar7 + 0xc + *(int*)(psVar1 + 4)));
+                        iVar3 = (int)(uVar9 >> 32);
+                        if ((char)uVar9 != '\0') {
+                            return 1;
+                        }
+                        local_c = local_c + 1;
+                        iVar7 = iVar7 + 0x14;
+                        iVar5 = local_18;
+                        iVar6 = local_1c;
+                        piVar8 = local_10;
+                    } while (local_c < *psVar1);
+                }
+            }
+        } while (iVar6 != 0);
+    }
+    return 0;
+}
+
+// 0x44d0a0
+void CUnk_unit_44a000::Func_44d0a0(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    float fVar2;
+    char cVar3;
+    unsigned int uVar4;
+    float* pfVar5;
+    unsigned int* puVar6;
+    int iVar7;
+    float fVar8;
+    unsigned int local_28[3];
+    float local_1c;
+    float local_18;
+    float local_14;
+    float local_10;
+    float local_c;
+    float local_8;
+
+    uVar4 = FuncD44a_560da0(0xffffffff, 0);
+    cVar3 = FuncD44a_44c1b0(uVar4);
+    if (cVar3 == '\0') {
+        uVar4 = FuncD44a_560ee0(0xffffffff);
+        cVar3 = (char)Func_44c480((int)uVar4);
+        if (cVar3 == '\0') {
+            iVar1 = *(int*)(param_2 + 0x14);
+            puVar6 = (unsigned int*)(iVar1 + 0x30);
+            if (iVar1 == 0) {
+                puVar6 = (unsigned int*)(param_2 + 4);
+            }
+            local_28[0] = *puVar6;
+            local_28[1] = puVar6[1];
+            local_28[2] = puVar6[2];
+            local_10 = (*(float*)(param_1 + 0x2c) + *(float*)(param_1 + 0x28)) * (float)gD44a_8a1dd0;
+            local_c = (*(float*)(param_1 + 0x34) + *(float*)(param_1 + 0x30)) * (float)gD44a_8a1dd0;
+            iVar7 = iVar1 + 0x30;
+            if (iVar1 == 0) {
+                iVar7 = param_2 + 4;
+            }
+            local_8 = *(float*)(iVar7 + 8);
+            if (iVar1 == 0) {
+                pfVar5 = (float*)(param_2 + 4);
+            } else {
+                pfVar5 = (float*)(iVar1 + 0x30);
+            }
+            local_1c = local_10 - *pfVar5;
+            local_18 = local_c - pfVar5[1];
+            local_14 = local_8 - pfVar5[2];
+            fVar8 = sqrtf(local_1c * local_1c + local_18 * local_18 + local_14 * local_14);
+            iVar1 = *(int*)(param_2 + 0x14);
+            if ((float)gD44a_8a2238 <= fVar8) {
+                fVar2 = (float)gD44a_8a2238 / fVar8;
+                *(float*)(iVar1 + 0x30) = local_1c * fVar2 + *(float*)(iVar1 + 0x30);
+                *(float*)(*(int*)(param_2 + 0x14) + 0x34) =
+                    fVar2 * local_18 + *(float*)(*(int*)(param_2 + 0x14) + 0x34);
+            } else {
+                *(float*)(iVar1 + 0x30) = local_10;
+                *(float*)(*(int*)(param_2 + 0x14) + 0x34) = local_c;
+            }
+            cVar3 = FuncD44a_44bc40(param_2, gD44a_8a1e10);
+            if (cVar3 == '\0') {
+                FuncD44a_4259e0(local_28);
+            }
+        }
+    }
+}
+
+// 0x44d3c0
+void Func_44d3c0() {
+    char* pcVar3 = gD44a_9e3b0c;
+    do {
+        char cVar1 = *pcVar3;
+        if (((cVar1 == 0x10) || (cVar1 == 0x11) || (cVar1 == 0x12) ||
+             (cVar1 == 0x18) || (cVar1 == 0x19) || (cVar1 == 0x1a) ||
+             (cVar1 == 0x1b) || (cVar1 == 0x1c) || (cVar1 == 0x1d) ||
+             (cVar1 == 0x1e) || (cVar1 == 0x1f) || (cVar1 == 0x20) ||
+             (cVar1 == 0x27) || (cVar1 == 0x28) || (cVar1 == 0x29) ||
+             (cVar1 == 0x2a) || (cVar1 == 0x2d)) && (pcVar3[1] != '\0')) {
+            pcVar3[1] = '\0';
+            ((CGarage_44b*)(pcVar3 - 0x4c))->Func_44c9c0(gD44a_9e2668 + StoredCarsIndex_44b9c0((unsigned char)cVar1) * 0x100, 4);
+            ((CGarage_44b*)(pcVar3 - 0x4c))->Func_44c720();
+        }
+        *(float*)(pcVar3 - 0x14) = 0.0f;
+        pcVar3 = pcVar3 + 0xd8;
+    } while ((int)pcVar3 < 0x9e653c);
+}
+
+struct CStoredRec_44d { unsigned int d[16]; }; // one 0x40-byte stored car record
+CVector* __fastcall Func_404b30(unsigned int p); // 0x404b30
+// 0x44d740
+void Func_44d740(unsigned int param_1) {
+    float best = gD44a_8a2488;
+    int nearest = -1;
+    for (unsigned int i = 0; i < gNumGarages_9e3ab4; i++) {
+        char* g = gGarages_9e3ac0[i];
+        if ((unsigned char)(g[0x4c] - 0x21) < 3) {
+            float x0 = ((float*)g)[0];
+            float y0 = ((float*)g)[1];
+            CVector* p = Func_404b30(param_1);
+            float dx = p->x - x0;
+            float dy = p->y - y0;
+            float d2 = dx * dx + dy * dy;
+            float dist = (float)sqrt(d2);
+            if (dist < best) {
+                best = dist;
+                nearest = i;
+            }
+        }
+    }
+    if (nearest < 0)
+        return;
+    char* g = gGarages_9e3ac0[nearest];
+    char* slot = gStoredCars[StoredCarsIndex_44b9c0((unsigned char)g[0x4c])];
+    int n = 0;
+    if (*(unsigned short*)(slot + 0x12) > 0)
+        n = 1;
+    if (*(unsigned short*)(slot + 0x52) > 0)
+        n++;
+    if (*(unsigned short*)(slot + 0x92) > 0)
+        n++;
+    int k = n;
+    if (n == 3) {
+        *(CStoredRec_44d*)slot = *(CStoredRec_44d*)(slot + 0x40);
+        *(CStoredRec_44d*)(slot + 0x40) = *(CStoredRec_44d*)(slot + 0x80);
+        k = 2;
+    }
+    ((CStoredCar_44b*)(slot + k * 0x40))->StoreCar((char*)param_1);
+}
+
+// 0x450200
+void CUnk_unit_44a000::Func_450200(unsigned int param_2) {
+    int* param_1 = (int*)this;
+    int val = *(int*)(gD44a_ac12d0 + *param_1);
+    unsigned int uVar1 = (val < 0) ? 0u : (unsigned int)val;
+    unsigned short hw = (unsigned short)param_2;
+    unsigned int uVar2;
+    if (hw == 2) {
+        uVar2 = *(unsigned int*)(gD44a_ac12d0 + param_1[1]);
+    } else {
+        uVar2 = param_2;
+    }
+    int w = hw;
+    if (w < 0) return;
+    if (w > 1) {
+        if (w == 2) sprintf((char*)(param_1 + 5), "%d / %d", uVar1, uVar2);
+    } else {
+        sprintf((char*)(param_1 + 5), "%d", uVar1);
+    }
+}
+
+struct CAudio_44a { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+extern CAudio_44a gAudio_44a; // 0x93c998
+
+// 0x450280
+void CUnk_unit_44a000::Func_450280() {
+    int* param_1 = (int*)this;
+    int iVar1 = *param_1;
+    if (iVar1 != 0) {
+        int iVar2 = *(int*)(gD44a_ac12d0 + iVar1);
+        int local_10 = (int)(long long)(gD44a_c0fd50 / gD44a_8a1d38 * gD44a_8a1ee0);
+        if (*(char*)((int)param_1 + 0x39) == '\0') {
+            *(int*)(gD44a_ac12d0 + iVar1) = iVar2 + local_10;
+        } else {
+            *(int*)(gD44a_ac12d0 + iVar1) = iVar2 - local_10;
+            if (*(int*)(gD44a_ac12d0 + *param_1) < 0) {
+                *(unsigned int*)(gD44a_ac12d0 + *param_1) = 0;
+                *param_1 = 0;
+                *(unsigned char*)(param_1 + 1) = 0;
+                *(unsigned char*)(param_1 + 0xe) = 0;
+                return;
+            }
+            if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gD44a_bfc485 == '\0')) {
+                gAudio_44a.Func_512f80(0x21, 0.0f, 1.0f);
+                return;
+            }
+        }
+    }
+}
+
+// 0x450b10
+bool __stdcall Func_450b10(unsigned int param_1, unsigned int param_2) {
+    unsigned short idx = (unsigned short)param_1;
+    int iVar1 = gD44a_9e7294[idx] + (param_1 >> 16) * 0x1c;
+    int iVar4 = 0;
+    int cnt = *(unsigned char*)(iVar1 + 0x18) & 0xf;
+    if (cnt > 0) {
+        short* psVar3 = (short*)(gD44a_9e74d4[idx] + *(short*)(iVar1 + 0x10) * 4);
+        unsigned short* pw = (unsigned short*)&param_2;
+        do {
+            if ((*psVar3 == (short)pw[0]) && (psVar3[1] == (short)pw[1])) {
+                return true;
+            }
+            iVar4 = iVar4 + 1;
+            psVar3 = psVar3 + 2;
+        } while (iVar4 < cnt);
+    }
+    return false;
+}
+
+// 0x451190
+int __stdcall Func_451190(float x, float y) {
+    int column = ClampPathCoordinate_4511(x);
+    return column + ClampPathCoordinate_4511(y) * 8;
+}
+
+// 0x451980
+void __stdcall Func_451980(int param_1, int param_2) {
+    int iVar2 = 0;
+    int iVar3 = param_1 * 6;
+    char cVar1 = gD44a_9e6520[iVar3];
+    while ((cVar1 >= 0) && (iVar2 < 6)) {
+        iVar2 = iVar2 + 1;
+        cVar1 = gD44a_9e6520[iVar2 + iVar3];
+    }
+    gD44a_9e6520[iVar2 + iVar3] = (char)param_2;
+    iVar3 = 0;
+    int idx2 = param_2 * 6;
+    cVar1 = gD44a_9e6520[idx2];
+    while ((cVar1 >= 0) && (iVar3 < 6)) {
+        iVar3 = iVar3 + 1;
+        cVar1 = gD44a_9e6520[iVar3 + idx2];
+    }
+    gD44a_9e6520[iVar3 + idx2] = (char)param_1;
+}
+
+// 0x451a10
+void __stdcall Func_451a10(int param_1) {
+    int iVar1 = gD44a_9e651c;
+    int iVar4 = 0;
+    if (0 < iVar1) {
+        char* puVar3 = gD44a_9e6520;
+        do {
+            int iVar2 = 0;
+            do {
+                if ((iVar4 == param_1) || ((int)puVar3[iVar2] == param_1)) {
+                    puVar3[iVar2] = (char)0xff;
+                }
+                iVar2 = iVar2 + 1;
+            } while (iVar2 < 6);
+            iVar4 = iVar4 + 1;
+            puVar3 = puVar3 + 6;
+        } while (iVar4 < iVar1);
+    }
+}
+
+// 0x451c30
+void CUnk_unit_44a000::Func_451c30(int param_2) {
+    int param_1 = (int)this;
+    unsigned int* puVar11 = (unsigned int*)(param_1 + 0x904);
+    int local_14 = 0;
+    do {
+        if ((int)puVar11[0xb11] == param_2) {
+            int* local_10 = (int*)(param_1 + 0x2544);
+            puVar11[0xb11] = 0xffffffff;
+            int local_c = 0x551;
+            int* piVar10 = (int*)(param_1 + 0x804);
+            do {
+                if ((*piVar10 != 0) && (piVar10[0x230] < piVar10[0x1e8])) {
+                    int local_20 = piVar10[0x230];
+                    int iVar7 = local_20 * 0x1c;
+                    do {
+                        int iVar5 = *piVar10 + iVar7;
+                        if (piVar10[0x308] <= (int)*(short*)(*piVar10 + 0x10 + iVar7)) {
+                            bool bVar3 = false;
+                            bool bVar4 = false;
+                            int local_18 = 0;
+                            if ((*(unsigned char*)(iVar5 + 0x18) & 0xf) != 0) {
+                                do {
+                                    unsigned int uVar2 = *(unsigned int*)(piVar10[0x90] + (*(short*)(iVar5 + 0x10) + local_18) * 4);
+                                    if ((uVar2 & 0xffff) == (unsigned int)(local_14 + 0x40)) {
+                                        int iVar6 = local_18;
+                                        if (local_18 < (int)((*(unsigned char*)(iVar5 + 0x18) & 0xf) - 1)) {
+                                            do {
+                                                int iVar8 = *(short*)(iVar5 + 0x10) + iVar6;
+                                                *(unsigned int*)(param_1 + 0xa44 + iVar8 * 4) =
+                                                    *(unsigned int*)(param_1 + 0xa48 + iVar8 * 4);
+                                                iVar6 = iVar6 + 1;
+                                            } while (iVar6 < (int)((*(unsigned char*)(iVar5 + 0x18) & 0xf) - 1));
+                                        }
+                                        unsigned char bVar1 = *(unsigned char*)(iVar5 + 0x18);
+                                        bVar3 = true;
+                                        *(unsigned char*)(iVar5 + 0x18) = ((bVar1 - 1) ^ bVar1) & 0xf ^ bVar1;
+                                        local_18 = local_18 - 1;
+                                    } else {
+                                        unsigned short local_2c = (unsigned short)uVar2;
+                                        if (0x3f < local_2c) {
+                                            bVar4 = true;
+                                        }
+                                    }
+                                    local_18 = local_18 + 1;
+                                } while (local_18 < (int)(*(unsigned char*)(iVar5 + 0x18) & 0xf));
+                                if (bVar3 && !bVar4) {
+                                    int iVar6 = 0;
+                                    do {
+                                        int base = *(short*)(iVar5 + 0x10) + iVar6;
+                                        *(unsigned short*)(piVar10[0x90] + base * 4) = 0xffff;
+                                        *(unsigned short*)(piVar10[0x90] + 4 + base * 4) = 0xffff;
+                                        *(unsigned short*)(piVar10[0x90] + 8 + base * 4) = 0xffff;
+                                        *(unsigned short*)(piVar10[0x90] + 0xc + base * 4) = 0xffff;
+                                        *(unsigned short*)(piVar10[0x90] + 0x10 + base * 4) = 0xffff;
+                                        *(unsigned short*)(piVar10[0x90] + 0x14 + base * 4) = 0xffff;
+                                        iVar6 = iVar6 + 6;
+                                    } while (iVar6 < 0xc);
+                                    iVar6 = 0;
+                                    int* piVar9 = local_10;
+                                    do {
+                                        if (*piVar9 == (int)*(short*)(iVar5 + 0x10)) {
+                                            *(unsigned short*)(iVar5 + 0x10) = *(unsigned short*)(param_1 + (local_c + iVar6) * 4);
+                                            *(unsigned int*)(param_1 + (local_c + iVar6) * 4) = 0xffffffff;
+                                            *(unsigned int*)(param_1 + 0x1000 + (local_c + iVar6) * 4) = 0xffffffff;
+                                            break;
+                                        }
+                                        iVar6 = iVar6 + 1;
+                                        piVar9 = piVar9 + 1;
+                                    } while (iVar6 < 0x10);
+                                }
+                            }
+                        }
+                        local_20 = local_20 + 1;
+                        iVar7 = iVar7 + 0x1c;
+                    } while (local_20 < piVar10[0x1e8]);
+                }
+                local_10 = local_10 + 0x10;
+                local_c = local_c + 0x10;
+                piVar10 = piVar10 + 1;
+            } while (local_c < 0x951);
+            FuncD44a_778680(*puVar11);
+            *puVar11 = 0;
+            FuncD44a_778680(puVar11[0x90]);
+            puVar11[0x90] = 0;
+            FuncD44a_778680(puVar11[0xd8]);
+            puVar11[0xd8] = 0;
+            FuncD44a_778680(puVar11[0x120]);
+            puVar11[0x120] = 0;
+            puVar11[0x1e8] = 0;
+            puVar11[0x230] = 0;
+            puVar11[0x278] = 0;
+            puVar11[0x2c0] = 0;
+            puVar11[0x308] = 0;
+        }
+        local_14 = local_14 + 1;
+        puVar11 = puVar11 + 1;
+    } while (local_14 <= 7);
+}
+
+// 0x4520f0
+void CUnk_unit_44a000::Func_4520f0(char param_2) {
+    int local_10 = 0x40;
+    int param_1 = (int)this;
+    int iVar9 = 0x40;
+    int* piVar11 = (int*)(param_1 + 0x10c4);
+    int iVar7 = 0;
+    do {
+        if (param_2 == '\0') {
+            iVar9 = *piVar11;
+            iVar7 = 0;
+        } else if (param_2 == '\x01') {
+            iVar7 = *piVar11;
+            iVar9 = piVar11[-0x48];
+        }
+        if (iVar7 < iVar9) {
+            int iVar4 = iVar7 * 0x1c;
+            int iVar8 = iVar9 - iVar7;
+            do {
+                *(unsigned char*)(iVar4 + 0x17 + piVar11[-0x230]) = 0;
+                iVar4 = iVar4 + 0x1c;
+                iVar8 = iVar8 - 1;
+            } while (iVar8 != 0);
+        }
+        piVar11 = piVar11 + 1;
+        local_10 = local_10 - 1;
+    } while (local_10 != 0);
+
+    char cVar2 = '\0';
+    local_10 = iVar9;
+    int local_c = iVar7;
+    do {
+        cVar2 = cVar2 + 1;
+        int local_18 = 0;
+        piVar11 = (int*)(param_1 + 0x10c4);
+        unsigned int* puVar5 = 0;
+        while (true) {
+            if (param_2 == '\0') {
+                iVar9 = *piVar11;
+                iVar7 = 0;
+                local_10 = iVar9;
+                local_c = iVar7;
+            } else if (param_2 == '\x01') {
+                iVar7 = *piVar11;
+                iVar9 = piVar11[-0x48];
+                local_10 = iVar9;
+                local_c = iVar7;
+            }
+            if (iVar7 < iVar9) {
+                puVar5 = (unsigned int*)(piVar11[-0x230] + iVar7 * 0x1c);
+                int iVar4 = iVar7;
+                while (*(char*)((int)puVar5 + 0x17) != '\0') {
+                    iVar4 = iVar4 + 1;
+                    puVar5 = puVar5 + 7;
+                    if (iVar9 <= iVar4) {
+                        puVar5 = 0;
+                        break;
+                    }
+                }
+                if (puVar5 != 0) break;
+            }
+            local_18 = local_18 + 1;
+            piVar11 = piVar11 + 1;
+            if (0x3f < local_18) {
+                return;
+            }
+        }
+        *puVar5 = 0;
+        *(char*)((int)puVar5 + 0x17) = cVar2;
+        do {
+            unsigned int* puVar12 = (unsigned int*)*puVar5;
+            short sVar10 = 0;
+            if ((*(unsigned char*)(puVar5 + 6) & 0xf) != 0) {
+                int iVar4 = 0;
+                do {
+                    unsigned int uVar3 = *(unsigned int*)(*(int*)(param_1 + 0xa44 + (unsigned int)*(unsigned short*)((int)puVar5 + 0x12) * 4) +
+                                                          (*(short*)(puVar5 + 4) + iVar4) * 4);
+                    unsigned int uVar6 = uVar3 >> 16;
+                    int nodeBase = *(int*)(param_1 + 0x804 + (uVar3 & 0xffff) * 4);
+                    unsigned int* puVar1 = (unsigned int*)(nodeBase + uVar6 * 0x1c);
+                    if (*(char*)(nodeBase + 0x17 + uVar6 * 0x1c) == '\0') {
+                        *(char*)((int)puVar1 + 0x17) = cVar2;
+                        if (cVar2 == '\0') {
+                            *(unsigned char*)((int)puVar1 + 0x17) = 0x80;
+                        }
+                        *puVar1 = (unsigned int)puVar12;
+                        puVar12 = puVar1;
+                    }
+                    sVar10 = sVar10 + 1;
+                    iVar4 = (int)sVar10;
+                    iVar7 = local_c;
+                    iVar9 = local_10;
+                } while (iVar4 < (int)(*(unsigned char*)(puVar5 + 6) & 0xf));
+            }
+            puVar5 = puVar12;
+        } while (puVar5 != 0);
+    } while (true);
+}
+
+// 0x4527c0
+unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7) {
+    int param_1 = (int)this;
+    (void)param_5;
+    (void)param_6;
+    unsigned int local_14 = 0;
+    int uVar16 = (int)FuncD44a_853e30();
+    if (uVar16 < 0) uVar16 = 0;
+    if (6 < uVar16) uVar16 = 7;
+    int uVar17 = (int)FuncD44a_853e30();
+    if (uVar17 < 0) uVar17 = 0;
+    if (6 < uVar17) uVar17 = 7;
+    int iVar1 = uVar16 + uVar17 * 8;
+    float* pfVar14 = param_4;
+    do {
+        if ((*(int*)(param_1 + 0x804 + iVar1 * 4) != 0) &&
+            (*(int*)(param_1 + 0x11e4 + iVar1 * 4) != 0)) {
+            int iVar18 = FuncD44a_853e0c();
+            int iVar7 = *(int*)(param_1 + 0x804 + iVar1 * 4);
+            int iVar19 = ((iVar18 >> 6) % *(int*)(param_1 + 0x11e4 + iVar1 * 4)) +
+                         *(int*)(param_1 + 0x10c4 + iVar1 * 4);
+            iVar18 = iVar7 + iVar19 * 0x1c;
+            float fVar13 = (float)gD44a_8a1ed8;
+            float fVar11 = (float)(int)*(short*)(iVar7 + 8 + iVar19 * 0x1c) * fVar13 - param_2;
+            float fVar12 = (float)(int)*(short*)(iVar18 + 10) * fVar13 - param_3;
+            if ((fVar12 * fVar12 + fVar11 * fVar11 < gD44a_8a1fdc) &&
+                ((float)gD44a_8a1b28 < (float)(int)*(short*)(iVar18 + 0xc) * fVar13)) {
+                unsigned char bVar2 = *(unsigned char*)(iVar18 + 0x18);
+                if ((bVar2 & 0xf) != 0) {
+                    int local_c = 0;
+                    do {
+                        unsigned int link = *(unsigned int*)(*(int*)(param_1 + 0xa44 + iVar1 * 4) +
+                                                             (*(short*)(iVar18 + 0x10) + local_c) * 4);
+                        if (((unsigned short)link < 0x40) && (*(int*)(param_1 + 0x804 + (link & 0xffff) * 4) != 0)) {
+                            iVar7 = *(int*)(param_1 + 0x804 + (link & 0xffff) * 4) + (link >> 16) * 0x1c;
+                            int local_8 = 0;
+                            do {
+                                unsigned char bVar15 = (unsigned char)FuncD44a_853e0c();
+                                fVar12 = (float)bVar15 * (float)gD44a_8a32c0;
+                                *param_7 = fVar12;
+                                short sVar3 = *(short*)(iVar7 + 10);
+                                short sVar4 = *(short*)(iVar7 + 0xc);
+                                fVar13 = (float)gD44a_8a1ed8;
+                                short sVar5 = *(short*)(iVar18 + 10);
+                                short sVar6 = *(short*)(iVar18 + 0xc);
+                                fVar11 = 1.0f - fVar12;
+                                *pfVar14 = fVar11 * (float)(int)*(short*)(iVar18 + 8) * fVar13 +
+                                           fVar12 * (float)(int)*(short*)(iVar7 + 8) * fVar13;
+                                pfVar14[1] = (float)(int)sVar5 * fVar13 * fVar11 +
+                                             (float)(int)sVar3 * fVar13 * fVar12;
+                                pfVar14[2] = fVar11 * (float)(int)sVar6 * fVar13 +
+                                             fVar12 * (float)(int)sVar4 * fVar13;
+                                char found = 0;
+                                float fVar20 = FuncD44a_582a50(*pfVar14, pfVar14[1], pfVar14[2] + (float)gD44a_8a1f70, (int)&found, 0);
+                                if (found != '\0') {
+                                    fVar11 = fabsf(fVar20 - pfVar14[2]);
+                                    if (fVar11 < gD44a_8a1d44) {
+                                        pfVar14[2] = fVar20;
+                                        return 1;
+                                    }
+                                }
+                                local_8 = local_8 + 1;
+                            } while (local_8 < 5);
+                        }
+                        local_c = local_c + 1;
+                    } while (local_c < (int)(bVar2 & 0xf));
+                }
+            }
+        }
+        local_14 = local_14 + 1;
+    } while ((int)local_14 < 200);
+    return 0;
+}
+
+// 0x4533f0
+unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
+    int param_1 = (int)this;
+    unsigned int* puVar2 = (unsigned int*)(param_1 + 0x10c4);
+    int local_c = 0x48;
+    unsigned int uVar5 = param_6;
+    unsigned int uVar6 = param_6;
+    int iVar3 = param_10;
+    do {
+        if (puVar2[-0x230] != 0) {
+            if ((param_6 & 0xff) == 0) {
+                uVar5 = *puVar2;
+                uVar6 = 0;
+            } else if ((param_6 & 0xff) == 1) {
+                uVar6 = *puVar2;
+                uVar5 = puVar2[-0x48];
+            }
+            if ((int)uVar6 < (int)uVar5) {
+                int off = uVar6 * 0x1c;
+                int iVar4 = uVar5 - uVar6;
+                do {
+                    unsigned char* pbVar1 = (unsigned char*)(puVar2[-0x230] + 0x19 + off);
+                    *pbVar1 = *pbVar1 & 0xfd;
+                    off = off + 0x1c;
+                    iVar4 = iVar4 - 1;
+                } while (iVar4 != 0);
+            }
+        }
+        puVar2 = puVar2 + 1;
+        local_c = local_c - 1;
+    } while (local_c != 0);
+    while (true) {
+        if (iVar3 < 1) {
+            FuncD44a_453020(param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, 0);
+            return param_2;
+        }
+        unsigned int tmp = 0;
+        puVar2 = FuncD44a_453020(&tmp, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, param_12);
+        uVar6 = *puVar2;
+        if (param_13 != 0) {
+            *param_13 = uVar6;
+        }
+        if ((short)uVar6 == -1) break;
+        unsigned char* pbVar1 = (unsigned char*)(*(int*)(param_1 + 0x804 + (uVar6 & 0xffff) * 4) + 0x19 + (uVar6 >> 16) * 0x1c);
+        *pbVar1 = *pbVar1 | 2;
+        iVar3 = iVar3 - 1;
+    }
+    *param_2 = uVar6;
+    return param_2;
+}
+
+// 0x453650
+int CUnk_unit_44a000::Func_453650(float* param_2, float param_3, char param_4, int param_5, int param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int) {
+    int param_1 = (int)this;
+    (void)param_8;
+    float fVar5 = param_3;
+    unsigned char bVar6 = (unsigned char)(param_10 & 0xff);
+    float fVar4 = (float)0.125;
+    int iVar9 = 0;
+    int* piVar8 = (int*)(param_1 + 0x10c4);
+    int local_8 = 0;
+    int startIdx = 0;
+    int endIdx = 0;
+    do {
+        if (piVar8[-0x230] != 0) {
+            if (param_4 == '\0') {
+                endIdx = *piVar8;
+                startIdx = 0;
+            } else if (param_4 == '\x01') {
+                startIdx = *piVar8;
+                endIdx = piVar8[-0x48];
+            }
+            if (startIdx < endIdx) {
+                int iVar11 = startIdx * 0x1c;
+                int idx = startIdx;
+                do {
+                    int iVar7 = piVar8[-0x230] + iVar11;
+                    if (((param_7 == '\0') || ((*(unsigned char*)(iVar7 + 0x18) & 0x20) == 0)) &&
+                        ((param_9 == '\0') || ((*(unsigned char*)(iVar7 + 0x19) & 2) == 0)) &&
+                        (bVar6 == (*(unsigned char*)(iVar7 + 0x18) >> 7))) {
+                        float fVar1 = *param_2 - (float)(int)*(short*)(iVar7 + 8) * fVar4;
+                        float fVar2 = param_2[1] - (float)(int)*(short*)(iVar7 + 10) * fVar4;
+                        float fVar3 = param_2[2] - (float)(int)*(short*)(iVar7 + 0xc) * fVar4;
+                        if (fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1 < fVar5 * fVar5) {
+                            *(unsigned short*)(param_6 + iVar9 * 4) = (unsigned short)local_8;
+                            *(short*)(param_6 + 2 + iVar9 * 4) = (short)idx;
+                            iVar9 = iVar9 + 1;
+                        }
+                        if (iVar9 == param_5) {
+                            return iVar9;
+                        }
+                    }
+                    idx = idx + 1;
+                    iVar11 = iVar11 + 0x1c;
+                } while (idx < endIdx);
+            }
+        }
+        local_8 = local_8 + 1;
+        piVar8 = piVar8 + 1;
+    } while (local_8 <= 0x47);
+    return iVar9;
+}
+
+// 0x453a60
+void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
+    int param_1 = (int)this;
+    (void)param_12;
+    float local_20 = 1e+04f;
+    double fVar4 = 0.125;
+    int* piVar7 = (int*)(param_1 + 0x10c4);
+    unsigned int local_8 = 0xffff;
+    unsigned int local_24 = 0xffff;
+    int local_18 = 0;
+    int local_14 = 0;
+    int local_10 = 0;
+    do {
+        if (piVar7[-0x230] != 0) {
+            if (param_5 == '\0') {
+                local_14 = *piVar7;
+                local_10 = 0;
+            } else if (param_5 == '\x01') {
+                local_10 = *piVar7;
+                local_14 = piVar7[-0x48];
+            }
+            if (local_10 < local_14) {
+                unsigned char* pbVar6 = (unsigned char*)(piVar7[-0x230] + 0x18 + local_10 * 0x1c);
+                int iVar8 = local_10;
+                do {
+                    unsigned char bVar2 = *pbVar6;
+                    if (((param_11 == '\0') || ((bVar2 & 0x20) == 0)) && (param_13 == (bVar2 >> 7))) {
+                        float fA = (float)(int)*(short*)(pbVar6 - 0xe) * fVar4;
+                        float fB = (float)(int)*(short*)(pbVar6 - 0x10) * fVar4;
+                        float fC = (float)(int)*(short*)(pbVar6 - 0xc) * fVar4;
+                        float fVar5 = (fabsf(fB - param_2) + fabsf(fA - param_3)) + fabsf(fC - param_4) * 3.0;
+                        unsigned int local_38 = bVar2 & 0xf;
+                        if ((fVar5 < local_20) && (local_38 != 0)) {
+                            unsigned int* puVar9 = (unsigned int*)(piVar7[-0x1a0] + *(short*)(pbVar6 - 8) * 4);
+                            do {
+                                unsigned int uVar3 = *puVar9;
+                                if (*(int*)(param_1 + 0x804 + (uVar3 & 0xffff) * 4) != 0) {
+                                    int iVar1 = *(int*)(param_1 + 0x804 + (uVar3 & 0xffff) * 4) + (uVar3 >> 16) * 0x1c;
+                                    if (((param_11 == '\0') || ((*(unsigned char*)(iVar1 + 0x18) & 0x20) == 0)) &&
+                                        (param_13 == (*(unsigned char*)(iVar1 + 0x18) >> 7))) {
+                                        float dx = fB - (float)(int)*(short*)(iVar1 + 8) * fVar4;
+                                        float dy = fA - (float)(int)*(short*)(iVar1 + 10) * fVar4;
+                                        float dz = fC - (float)(int)*(short*)(iVar1 + 12) * fVar4;
+                                        float s = (dx * dx + dy * dy) + dz * dz;
+                                        float fVar10 = (float)sqrt(s);
+                                        if (param_9 < fVar10) {
+                                            local_8 = ((unsigned int)(unsigned short)iVar8 << 16) | (unsigned short)local_18;
+                                            local_24 = uVar3;
+                                            local_20 = fVar5;
+                                        }
+                                        fVar4 = 0.125;
+                                    }
+                                }
+                                puVar9 = puVar9 + 1;
+                                local_38 = local_38 - 1;
+                            } while (local_38 != 0);
+                        }
+                    }
+                    iVar8 = iVar8 + 1;
+                    pbVar6 = pbVar6 + 0x1c;
+                } while (iVar8 < local_14);
+            }
+        }
+        local_18 = local_18 + 1;
+        piVar7 = piVar7 + 1;
+    } while (local_18 < 0x48);
+    if (param_10 <= local_20) {
+        *(unsigned short*)param_6 = 0xffff;
+        *(unsigned short*)param_7 = 0xffff;
+        *param_8 = 0.0f;
+        return;
+    }
+    *param_6 = local_8;
+    *param_7 = local_24;
+    FuncD44a_5b3380();
+    float fVar10 = FuncD44a_8547ea();
+    *param_8 = (fVar10 * (float)180.0) / (float)3.1415927410125732;
+}
+
+// 0x454080
+unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    int param_1 = (int)this;
+    // the three float arguments are read as floats; the result is written over the first one (the out pointer)
+    CVector pos = {*(float*)&param_2, *(float*)&param_3, *(float*)&param_4};
+    ((CPathFind_456*)this)->FindNodeClosestToCoors((unsigned int*)&param_2, pos, 0, gD44a_8a23c0, false, false, false, false, false);
+    if ((unsigned short)param_2 != 0xffff) {
+        int iVar2 = *(int*)(param_1 + 0x804 + (param_2 & 0xffff) * 4);
+        unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (param_2 >> 16) * 0x1c);
+        *pbVar1 = *pbVar1 | 4;
+        param_2 = (unsigned int)pbVar1;
+    }
+    return param_2;
+}
+
+// 0x454110
+float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsigned char* param_4) {
+    int param_1 = (int)this;
+    unsigned char local_30[12];
+    unsigned char local_24[12];
+    float local_18;
+
+    if (((unsigned short)param_3 == 0xffff) || (*(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) == 0)) {
+        if (param_4 != 0) {
+            *param_4 = 0;
+        }
+        *param_2 = 0.0f;
+        param_2[1] = 0.0f;
+        param_2[2] = 0.0f;
+        return param_2;
+    }
+    if (param_4 != 0) {
+        *param_4 = 1;
+    }
+    unsigned int uVar7 = param_3 & 0xffff;
+    int iVar6 = *(int*)(param_1 + 0x804 + uVar7 * 4);
+    int iVar4 = (param_3 >> 16) * 0x1c;
+    unsigned char bVar3 = *(unsigned char*)(iVar6 + 0x16 + iVar4);
+    if ((bVar3 != 0) && ((*(unsigned char*)(iVar6 + iVar4 + 0x18) & 0xf) != 0) &&
+        (*(int*)(param_1 + 0x804 + (*(unsigned int*)(*(int*)(param_1 + 0xa44 + uVar7 * 4) +
+                                    *(short*)(gD44a_9e7294[uVar7] + 0x10 + iVar4) * 4) & 0xffff) * 4) != 0)) {
+        float* pfVar5 = FuncD44a_421b80(&local_18);
+        float dx = *pfVar5;
+        pfVar5 = FuncD44a_421b80(local_24);
+        dx = dx - *pfVar5;
+        pfVar5 = FuncD44a_421b80(local_24);
+        float dy = pfVar5[1];
+        pfVar5 = FuncD44a_421b80(local_30);
+        dy = dy - pfVar5[1];
+        FuncD44a_451f20();
+        if (dx < 0.0f) {
+            dx = -dx;
+            dy = -dy;
+        }
+        float scale = (float)bVar3 * (float)0.0625 + (float)2.700000047683716;
+        float ox = scale * -dy;
+        float oy = scale * dx;
+        float oz = scale * (float)0.0;
+        pfVar5 = FuncD44a_421b80(local_30);
+        *param_2 = pfVar5[0] + ox;
+        param_2[1] = pfVar5[1] + oy;
+        param_2[2] = pfVar5[2] + oz;
+        return param_2;
+    }
+    FuncD44a_421b80(param_2);
+    return param_2;
+}
+
+// 0x4542d0
+float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsigned short param_4, float* param_5, unsigned char* param_6) {
+    int param_1 = (int)this;
+    unsigned char local_4c[12];
+    unsigned char local_40[12];
+    unsigned char local_34[12];
+    unsigned char local_28[12];
+
+    if (((short)param_3 == -1) || (param_4 == 0xffff) ||
+        (*(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) == 0) ||
+        (*(int*)(param_1 + 0x804 + (unsigned int)param_4 * 4) == 0)) {
+        if (param_6 != 0) {
+            *param_6 = 0;
+        }
+        *param_2 = 0.0f;
+        param_2[1] = 0.0f;
+        param_2[2] = 0.0f;
+        return param_2;
+    }
+    if (param_6 != 0) {
+        *param_6 = 1;
+    }
+    int iVar1 = *(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) + (param_3 >> 16) * 0x1c;
+    float* pfVar4 = FuncD44a_421b80(local_28);
+    float fVar3 = *pfVar4;
+    pfVar4 = FuncD44a_421b80(local_34);
+    float fVar2 = *pfVar4;
+    (void)(fVar3 - fVar2);
+    FuncD44a_421b80(local_40);
+    FuncD44a_421b80(local_4c);
+    float fVar6 = FuncD44a_8547ea();
+    *param_5 = (fVar6 * (float)180.0) / (float)3.1415927410125732;
+    if (*(char*)(iVar1 + 0x16) == '\0') {
+        FuncD44a_421b80(param_2);
+        return param_2;
+    }
+    pfVar4 = FuncD44a_421b80(local_4c);
+    float dx = *pfVar4;
+    pfVar4 = FuncD44a_421b80(local_40);
+    float local_10 = dx - *pfVar4;
+    pfVar4 = FuncD44a_421b80(local_4c);
+    float dy = pfVar4[1];
+    pfVar4 = FuncD44a_421b80(local_40);
+    dy = dy - pfVar4[1];
+    FuncD44a_5b3380();
+    float local_24 = -local_10;
+    float scale = (float)*(unsigned char*)(iVar1 + 0x16) * (float)0.0625 + (float)2.700000047683716;
+    float local_1c = scale * dy;
+    float oy = local_24 * scale;
+    float oz = scale * (float)0.0;
+    pfVar4 = FuncD44a_421b80(local_4c);
+    *param_2 = local_1c + pfVar4[0];
+    param_2[1] = pfVar4[1] + oy;
+    param_2[2] = pfVar4[2] + oz;
+    return param_2;
+}
+
+struct CObj_44a000_454 { void Func_454630(int a); }; // 0x454630
+
+// 0x454930
+void CUnk_unit_44a000::Func_454930(float param_2, float param_3, float param_4, float param_5) {
+    int param_1 = (int)this;
+    *(float*)(param_1 + 0x3c70) = param_2;
+    *(unsigned char*)(param_1 + 0x3c6c) = 1;
+    *(float*)(param_1 + 0x3c74) = param_3;
+    *(float*)(param_1 + 0x3c78) = param_4;
+    *(float*)(param_1 + 0x3c7c) = param_5;
+    ((CObj_44a000_454*)this)->Func_454630(1);
+}
+
+// 0x454a80
+void __stdcall Func_454a80(short* param_1, float param_2, float param_3, float param_4,
+                 unsigned char param_5, unsigned char param_6, unsigned char param_7, unsigned char param_8,
+                 unsigned char param_9, unsigned char param_10, unsigned char param_11) {
+    ((float*)gD44a_9e68e0)[gD44a_9e651c] = param_2;
+    gD44a_9e66a0[gD44a_9e651c] = param_5;
+    ((float*)gD44a_9e67e0)[gD44a_9e651c] = param_3;
+    gD44a_9e6520[gD44a_9e651c * 6] = (char)param_6;
+    ((float*)gD44a_9e66e0)[gD44a_9e651c] = param_4;
+    gD44a_9e6521[gD44a_9e651c * 6] = (char)param_7;
+    gD44a_9e6521[gD44a_9e651c * 6 + 1] = (char)param_8;
+    gD44a_9e6521[gD44a_9e651c * 6 + 2] = (char)param_9;
+    gD44a_9e6521[gD44a_9e651c * 6 + 3] = (char)param_10;
+    gD44a_9e6521[gD44a_9e651c * 6 + 4] = (char)param_11;
+    param_1[1] = (short)gD44a_9e651c;
+    *param_1 = (short)(gD44a_9e69e0 + 0x40);
+    gD44a_9e651c = gD44a_9e651c + 1;
+}
+
+// 0x454b10
+unsigned int __stdcall Func_454b10(unsigned int param_1, int param_2) {
+    CVector pos;
+    pos.x = ((float*)gD44a_9e68e0)[param_2];
+    pos.y = ((float*)gD44a_9e67e0)[param_2];
+    pos.z = ((float*)gD44a_9e66e0)[param_2];
+    gPaths.FindNodeClosestToCoors((unsigned int*)param_1, pos, 1, gD44a_8a1d44, 0, 0, 0, 0, 1);
+    return param_1;
+}
+
+// 0x454b80
+void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, unsigned short param_4, int param_5, int* param_6) {
+    (void)param_1;
+    unsigned short* puVar1 = (unsigned short*)(gD44a_9e75d4[param_5] + *param_6 * 4);
+    *puVar1 = param_3;
+    puVar1[1] = param_4;
+    float fVar5 = sqrtf(0.0f);
+    float fVar4 = gD44a_8a32dc;
+    if (fVar5 <= (float)gD44a_8a3248) {
+        fVar4 = fVar5;
+    }
+    char len = (char)(int)floorf(fVar4 + 0.5f);
+    if (len == '\0') {
+        len = 1;
+    }
+    *(char*)(gD44a_9e76f4[param_5] + *param_6) = len;
+    *(unsigned char*)(gD44a_9e7814[param_5] + *param_6) = 0;
+    unsigned char* pbVar2 = (unsigned char*)(gD44a_9e7394[param_5] + 0x18 + param_2 * 0x1c);
+    unsigned char bVar3 = *pbVar2;
+    *pbVar2 = ((bVar3 + 1) ^ bVar3) & 0xf ^ bVar3;
+    *param_6 = *param_6 + 1;
+}
+
+// 0x454fc0
+void CUnk_unit_44a000::Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
+    int param_1 = (int)this;
+    *param_2 = 0xffff;
+    unsigned int uVar2 = param_3 & 0xffff;
+    // param_4 is read as two words in memory (the original does the same)
+    unsigned short* w4 = (unsigned short*)&param_4;
+    if ((*(int*)(param_1 + 0x804 + uVar2 * 4) != 0) &&
+        (*(int*)(param_1 + 0x804 + w4[0] * 4) != 0)) {
+        int iVar3 = 0;
+        while (true) {
+            short* psVar1 = (short*)(gD44a_9e74d4[uVar2] +
+                                     (*(short*)(gD44a_9e7294[uVar2] + 0x10 + (param_3 >> 16) * 0x1c) + iVar3) * 4);
+            if ((*psVar1 == (short)w4[0]) && (psVar1[1] == (short)w4[1])) break;
+            iVar3 = iVar3 + 1;
+        }
+        *param_2 = *(unsigned short*)(gD44a_9e7834[uVar2] +
+                                      (*(short*)(gD44a_9e7294[uVar2] + 0x10 + (param_3 >> 16) * 0x1c) + iVar3) * 2);
+    }
+}
+
+// 0x455d20
+int __stdcall Func_455d20(unsigned int param_1, unsigned int param_2, unsigned int param_3, float param_4,
+                unsigned int param_5, unsigned int param_6, unsigned int param_7) {
+    FuncD44a_455230(param_4, param_5, param_6, param_7, 0xffff, param_1, param_2, param_3,
+                    0, &gD44a_9e6a68, 0, &param_4, gD44a_8a1f30, 0, gD44a_8a24c8, 0, gD44a_914840, 0, 0);
+    if (param_4 < gD44a_8a2228) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x455ff0
+void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+        *param_2 = 0xffff;
+    }
+    if (gD44a_9e651c != 0) {
+        char cVar7 = (char)gD44a_9e69e0 + 'd';
+        if (0 < gD44a_9e6518) {
+            cVar7 = *(char*)(*(int*)(param_1 + 0x804 + (unsigned int)gD44a_9ef5bc[0] * 4) + 0x17 +
+                             (unsigned int)gD44a_9ef5be * 0x1c);
+        }
+        *(unsigned int*)(param_1 + 0x3548 + gD44a_9e69e0 * 4) = gD44a_9e69e4;
+        unsigned int uVar4 = FuncD44a_778660(gD44a_9e651c * 0x1c, 0);
+        *(unsigned int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) = uVar4;
+        int iVar8 = 0;
+        if (0 < gD44a_9e651c) {
+            int iVar9 = 0;
+            do {
+                float fVar1 = ((float*)gD44a_9e67e0)[iVar8];
+                float fVar2 = ((float*)gD44a_9e66e0)[iVar8];
+                CUnk_44a000_e1c* ent = (CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9);
+                ent->field_8 = (unsigned short)(int)(((float*)gD44a_9e68e0)[iVar8] * gD44a_8a24b0);
+                ent->field_a = (unsigned short)(int)(fVar1 * gD44a_8a24b0);
+                ent->field_c = (unsigned short)(int)(fVar2 * gD44a_8a24b0);
+                int iVar2 = gD44a_9e69e0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_14 = (short)iVar8;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_12 = (short)iVar2 + 0x40;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_16 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_17 = cVar7;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_4 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_5 = 1;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_0 = 1;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_6 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f18_7 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_1 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_2 = gD44a_9e66a0[iVar8];
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_3 = 1;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_45 = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_lo = 0xf;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_hi = 0;
+                ((CUnk_44a000_e1c*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->field_e = 0x7ffe;
+                iVar8 = iVar8 + 1;
+                iVar9 = iVar9 + 0x1c;
+            } while (iVar8 < gD44a_9e651c);
+        }
+        iVar8 = gD44a_9e651c;
+        int iVar9 = 0;
+        if (0 < iVar8) {
+            param_2 = (unsigned short*)gD44a_9e6520; // the dead parameter slot holds linkPtr in the original
+            do {
+                int iVar10 = 0;
+                do {
+                    if (-1 < ((char*)param_2)[iVar10]) {
+                        int iVar5 = 0;
+                        int iVar2 = ((char*)param_2)[iVar10] * 6;
+                        bool found = false;
+                        do {
+                            if (gD44a_9e6520[iVar5 + iVar2] == (char)iVar9) {
+                                found = true;
+                                break;
+                            }
+                            iVar5 = iVar5 + 1;
+                        } while (iVar5 < 6);
+                        if (!found) {
+                            iVar5 = 0;
+                            do {
+                                if (gD44a_9e6520[iVar5 + iVar2] < '\0') {
+                                    gD44a_9e6520[iVar5 + iVar2] = (char)iVar9;
+                                    break;
+                                }
+                                iVar5 = iVar5 + 1;
+                            } while (iVar5 < 6);
+                        }
+                    }
+                    iVar10 = iVar10 + 1;
+                } while (iVar10 < 6);
+                param_2 = (unsigned short*)((char*)param_2 + 6);
+                iVar9 = iVar9 + 1;
+            } while (iVar9 < iVar8);
+        }
+        iVar9 = 0;
+        int local_14 = 0;
+        if (0 < iVar8) {
+            char* pcVar6 = gD44a_9e6521;
+            do {
+                if (-1 < pcVar6[-1]) iVar9++;
+                if (-1 < pcVar6[0]) iVar9++;
+                if (-1 < pcVar6[1]) iVar9++;
+                if (-1 < pcVar6[2]) iVar9++;
+                if (-1 < pcVar6[3]) iVar9++;
+                if (-1 < pcVar6[4]) iVar9++;
+                pcVar6 = pcVar6 + 6;
+                iVar8 = iVar8 - 1;
+                local_14 = iVar9;
+            } while (iVar8 != 0);
+        }
+        iVar8 = local_14 + 0xc0;
+        *(unsigned int*)(param_1 + 0xb44 + gD44a_9e69e0 * 4) = FuncD44a_778660(iVar8 * 4, 0);
+        *(unsigned int*)(param_1 + 0xc64 + gD44a_9e69e0 * 4) = FuncD44a_778660(iVar8, 0);
+        *(unsigned int*)(param_1 + 0xd84 + gD44a_9e69e0 * 4) = FuncD44a_778660(iVar8, 0);
+        int local_8 = 0;
+        int local_c = 0;
+        if (0 < gD44a_9e651c) {
+            int local_10 = 0;
+            param_2 = (unsigned short*)gD44a_9e6520; // the dead parameter slot holds linkPtr in the original
+            do {
+                int base = *(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4);
+                *(unsigned short*)(base + 0x10 + local_10) = (unsigned short)local_8;
+                unsigned char* pbVar1 = (unsigned char*)(base + 0x18 + local_10);
+                *pbVar1 = *pbVar1 & 0xf0;
+                iVar8 = 0;
+                do {
+                    if (-1 < ((char*)param_2)[iVar8]) {
+                        Func_454b80((unsigned int)(gD44a_9e69e0 + 0x40), (char)local_c,
+                                    (unsigned short)(gD44a_9e69e0 + 0x40), (unsigned short)((char*)param_2)[iVar8],
+                                    gD44a_9e69e0, &local_8);
+                    }
+                    iVar8 = iVar8 + 1;
+                } while (iVar8 < 6);
+                param_2 = (unsigned short*)((char*)param_2 + 6);
+                local_c = local_c + 1;
+                local_10 = local_10 + 0x1c;
+            } while (local_c < gD44a_9e651c);
+        }
+        for (iVar8 = local_14; iVar8 < local_14 + 0xc0; iVar8 = iVar8 + 1) {
+            *(unsigned short*)(*(int*)(param_1 + 0xb44 + gD44a_9e69e0 * 4) + iVar8 * 4) = 0xffff;
+        }
+        *(int*)(param_1 + 0x10a4 + gD44a_9e69e0 * 4) = gD44a_9e651c;
+        *(unsigned int*)(param_1 + 0x11c4 + gD44a_9e69e0 * 4) = 0;
+        *(int*)(param_1 + 0x12e4 + gD44a_9e69e0 * 4) = gD44a_9e651c;
+        *(unsigned int*)(param_1 + 0x1404 + gD44a_9e69e0 * 4) = 0;
+        *(int*)(param_1 + 0x1524 + gD44a_9e69e0 * 4) = local_14;
+        iVar8 = 0;
+        if (0 < gD44a_9e6518) {
+            do {
+                unsigned int uVarA = *(unsigned int*)(gD44a_9ef5bc + iVar8 * 2);
+                unsigned int uVarB = ((unsigned int)gD44a_9e64f8[iVar8 * 2] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
+                FuncD44a_451aa0(uVarB, uVarA);
+                FuncD44a_451aa0(uVarA, uVarB);
+                iVar8 = iVar8 + 1;
+            } while (iVar8 < gD44a_9e6518);
+        }
+    }
+    gD44a_9e6a88 = 0;
+}
+
+// 0x456d30
+void CPathFind_456::Func_456d30(int area) {
+    FuncD44a_57a7e0();
+    sprintf(gD44a_bfe9b0, "data\\paths\\nodes%d.dat", area);
+    unsigned int uVar1 = FuncD44a_821700(2, 1, gD44a_bfe9b0);
+    LoadNodes((void*)uVar1, area);
+    FuncD44a_821630(uVar1, 0);
+    FuncD44a_57a810();
+}
+
+// 0x456e70
+void Func_456e70(int param_1, char* param_2, float* param_3) {
+    unsigned char local_44[12];
+    int iVar5 = FuncD44a_545010();
+    float local_1c = *(float*)(iVar5 + 0x10) + (float)0.30000001192092896;
+    iVar5 = FuncD44a_545010();
+    float local_20 = *(float*)(iVar5 + 4) - (float)0.30000001192092896;
+    iVar5 = FuncD44a_545010();
+    float local_18 = *(float*)(iVar5 + 0xc) + (float)0.30000001192092896;
+    if (*(int*)(param_1 + 0x14) == 0) {
+        FuncD44a_560570();
+        FuncD44a_5600f0(*(unsigned int*)(param_1 + 0x14));
+    }
+    float* mat = *(float**)(param_1 + 0x14);
+    float local_38 = mat[4];
+    float local_34 = mat[5];
+    float local_2c = mat[0];
+    float local_28 = mat[1];
+    float local_c = *param_3 - mat[12];
+    float local_10 = param_3[1] - mat[13];
+    float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24);
+    float* pfVar6 = FuncD44a_543cd0(local_44);
+    if ((*param_3 <= *pfVar6 + fVar1) &&
+        (param_3[1] <= pfVar6[1] + fVar1) &&
+        (*pfVar6 - fVar1 <= *param_3 + (float)28.0) &&
+        (pfVar6[1] - fVar1 <= param_3[1] + (float)28.0)) {
+        float step = (float)0.699999988079071;
+        for (int ix = 0; ix < 0x28; ix++) {
+            for (int iy = 0; iy < 0x28; iy++) {
+                if (*param_2 == '\0') {
+                    float fVar3 = (float)ix * step + local_c;
+                    float fVar4 = (float)iy * step + local_10;
+                    float fVar2 = fabsf(fVar3 * local_2c + fVar4 * local_28);
+                    if (fVar2 < local_18) {
+                        fVar2 = fVar3 * local_38 + local_34 * fVar4;
+                        if ((fVar2 < local_1c) && (local_20 < fVar2)) {
+                            *param_2 = '\x01';
+                        }
+                    }
+                }
+                param_2 = param_2 + 0x10;
+            }
+        }
+    }
+}
+
+// 0x457140
+void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
+    unsigned char local_4c[12];
+    int* local_10 = (int*)*param_1;
+    while (local_10 != 0) {
+        int iVar6 = *local_10;
+        local_10 = (int*)local_10[1];
+        if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
+            *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
+            int iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            float local_24 = *(float*)(iVar4 + 0x10) + gD44a_8a2248;
+            iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            float local_28 = *(float*)(iVar4 + 4) - gD44a_8a2248;
+            iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            float local_20 = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
+            if (*(int*)(iVar6 + 0x14) == 0) {
+                FuncD44a_560570();
+                FuncD44a_5600f0(*(unsigned int*)(iVar6 + 0x14));
+            }
+            float* mat = *(float**)(iVar6 + 0x14);
+            float local_40 = mat[4];
+            float local_3c = mat[5];
+            float local_34 = mat[0];
+            float local_30 = mat[1];
+            float local_14 = *param_3 - mat[12];
+            float local_18 = param_3[1] - mat[13];
+            float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(iVar6 + 0x22)] + 0x14) + 0x24);
+            float* pfVar5 = FuncD44a_543cd0(local_4c);
+            if ((*param_3 <= *pfVar5 + fVar1) &&
+                (param_3[1] <= pfVar5[1] + fVar1) &&
+                (*pfVar5 - fVar1 <= *param_3 + gD44a_8a3318) &&
+                (pfVar5[1] - fVar1 <= param_3[1] + gD44a_8a3318)) {
+                float step = (float)gD44a_8a2270;
+                char* pcVar7 = param_2;
+                for (int ix = 0; ix < 0x28; ix++) {
+                    for (int iy = 0; iy < 0x28; iy++) {
+                        if (*pcVar7 == '\0') {
+                            float fVar2 = (float)ix * step + local_14;
+                            float fVar3 = (float)iy * step + local_18;
+                            float local_c = fabsf(fVar2 * local_34 + fVar3 * local_30);
+                            if (local_c < local_20) {
+                                float local_1c = fVar2 * local_40 + local_3c * fVar3;
+                                if ((local_1c < local_24) && (local_28 < local_1c)) {
+                                    *pcVar7 = '\x01';
+                                }
+                            }
+                        }
+                        pcVar7 = pcVar7 + 0x10;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// the body of the 0x457140 loop for one entity (param_1); starting from the entity's own col model
+// 0x457450
+void Func_457450(int param_1, char* param_2, float* param_3) {
+    unsigned char local_48[12];
+    float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_14, local_10;
+    if ((*(unsigned char*)(param_1 + 0x36) & 7) == 1) {
+        int iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        local_20 = *(float*)(iVar4 + 0x10) + gD44a_8a2248;
+        iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        local_24 = *(float*)(iVar4 + 4) - gD44a_8a2248;
+        iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        local_1c = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
+        if (*(int*)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_3c = *(float*)(*(int*)(param_1 + 0x14) + 0x10);
+        if (*(int*)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_38 = *(float*)(*(int*)(param_1 + 0x14) + 0x14);
+        if (*(int*)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_30 = **(float**)(param_1 + 0x14);
+        if (*(float**)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_2c = *(float*)(*(int*)(param_1 + 0x14) + 4);
+        if (*(int*)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_10 = *param_3 - *(float*)(*(int*)(param_1 + 0x14) + 0x30);
+        if (*(int*)(param_1 + 0x14) == 0) {
+            ((CPlaceable*)param_1)->AllocateMatrix();
+            ((CPlaceable*)param_1)->m_placement.UpdateMatrix(((CPlaceable*)param_1)->m_matrix);
+        }
+        local_14 = param_3[1] - *(float*)(*(int*)(param_1 + 0x14) + 0x34);
+        float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24);
+        float* pfVar6 = FuncD44a_543cd0(local_48);
+        if ((*param_3 <= *pfVar6 + fVar1) &&
+            (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
+             param_3[1] <= FuncD44a_543cd0(local_48)[1] + fVar1) &&
+            (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
+             *FuncD44a_543cd0(local_48) - fVar1 <= *param_3 + gD44a_8a3318) &&
+            (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
+             FuncD44a_543cd0(local_48)[1] - fVar1 <= param_3[1] + gD44a_8a3318)) {
+            int ix = 0;
+            float step = (float)gD44a_8a2270;
+            int outer = 0x28;
+            do {
+                param_1 = 0;
+                int inner = 0x28;
+                do {
+                    if (*param_2 == '\0') {
+                        float fVar3 = (float)ix * step + local_10;
+                        float fVar4 = (float)param_1 * step + local_14;
+                        float fVar2 = fVar3 * local_30 + fVar4 * local_2c;
+                        if (fVar2 < 0.0f)
+                            fVar2 = -fVar2;
+                        if ((fVar2 < local_1c) && ((fVar2 = fVar3 * local_3c + local_38 * fVar4), fVar2 < local_20) &&
+                            (local_24 < fVar2)) {
+                            *param_2 = '\x01';
+                        }
+                    }
+                    param_1++;
+                    param_2 += 0x10;
+                    inner--;
+                } while (inner != 0);
+                ix++;
+                outer--;
+            } while (outer != 0);
+        }
+    }
+}
+
+// 0x457720
+void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
+    unsigned char local_4c[12];
+    int* local_10 = (int*)*param_1;
+    while (local_10 != 0) {
+        int iVar6 = *local_10;
+        local_10 = (int*)local_10[1];
+        if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
+            *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
+            if ((*(unsigned char*)(iVar6 + 0x36) & 7) == 1) {
+                int iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                float local_24 = *(float*)(iVar4 + 0x10) + 0.30000001192092896;
+                iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                float local_28 = *(float*)(iVar4 + 4) - 0.30000001192092896;
+                iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                float local_20 = *(float*)(iVar4 + 0xc) + 0.30000001192092896;
+                if (*(int*)(iVar6 + 0x14) == 0) {
+                    FuncD44a_560570();
+                    FuncD44a_5600f0(*(unsigned int*)(iVar6 + 0x14));
+                }
+                float* mat = *(float**)(iVar6 + 0x14);
+                float local_40 = mat[4];
+                float local_3c = mat[5];
+                float local_34 = mat[0];
+                float local_30 = mat[1];
+                float local_14 = *param_3 - mat[12];
+                float local_18 = param_3[1] - mat[13];
+                float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(iVar6 + 0x22)] + 0x14) + 0x24);
+                float* pfVar5 = FuncD44a_543cd0(local_4c);
+                if ((*param_3 <= *pfVar5 + fVar1) &&
+                    (param_3[1] <= pfVar5[1] + fVar1) &&
+                    (*pfVar5 - fVar1 <= *param_3 + 28.0) &&
+                    (pfVar5[1] - fVar1 <= param_3[1] + 28.0)) {
+                    float step = (float)0.699999988079071;
+                    char* pcVar7 = param_2;
+                    for (int ix = 0; ix < 0x28; ix++) {
+                        for (int iy = 0; iy < 0x28; iy++) {
+                            if (*pcVar7 == '\0') {
+                                float fVar2 = (float)ix * step + local_14;
+                                float fVar3 = (float)iy * step + local_18;
+                                float local_c = fabsf(fVar2 * local_34 + fVar3 * local_30);
+                                if (local_c < local_20) {
+                                    float local_1c = fVar2 * local_40 + local_3c * fVar3;
+                                    if ((local_1c < local_24) && (local_28 < local_1c)) {
+                                        *pcVar7 = '\x01';
+                                    }
+                                }
+                            }
+                            pcVar7 = pcVar7 + 0x10;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 0x457a40
+unsigned int Func_457a40(char param_1, float param_2, float param_3, float param_4, float param_5, float param_6,
+                         float param_7, int param_8, short* param_9, short param_10) {
+    unsigned char grid[0x28 * 0x28 * 0x10];
+    unsigned char buckets[0x1a0 * 16 + 8];
+    unsigned char** bucketPtrs = (unsigned char**)(buckets + 8);
+    float origin[3];
+
+    float d1 = param_5 - param_2;
+    *param_9 = 0;
+    float d2 = param_6 - param_3;
+    float d3 = param_7 - param_4;
+    float fVar3 = d1 < 0 ? -d1 : d1;
+    float fVar4 = d2 < 0 ? -d2 : d2;
+    float dz = d3 < 0 ? -d3 : d3;
+    if ((fVar3 <= 23.800001f) && (fVar4 <= 23.800001f) && (dz <= 23.800001f)) {
+        float half = (float)0.5;
+        origin[0] = (param_5 + param_2) * half - (float)14.0;
+        origin[1] = (param_6 + param_3) * half - (float)14.0;
+        origin[2] = (param_4 + param_7) * half - (float)0.0;
+        float maxX = origin[0] + (float)28.0;
+        float maxY = origin[1] + (float)28.0;
+        unsigned short uVar5 = (unsigned short)FuncD44a_853e30();
+        unsigned short uVar6 = (unsigned short)FuncD44a_853e30();
+        unsigned short uVar7 = (unsigned short)FuncD44a_853e30();
+        unsigned short uVar8 = (unsigned short)FuncD44a_853e30();
+        if ((uVar5 != uVar7) || (uVar6 != uVar8)) {
+            for (short sVar15 = 0; sVar15 < 0x28; sVar15++) {
+                for (short sVar14 = 0; sVar14 < 0x28; sVar14++) {
+                    unsigned char* cell = grid + (sVar15 * 0x28 + sVar14) * 0x10;
+                    cell[0] = 0;
+                    cell[1] = (unsigned char)sVar15;
+                    cell[2] = (unsigned char)sVar14;
+                    *(unsigned short*)(cell + 4) = 0x7fff;
+                }
+            }
+            if (gD44a_c100c0 < 0xffff) {
+                gD44a_c100c0 = gD44a_c100c0 + 1;
+            } else {
+                FuncD44a_57c660();
+                gD44a_c100c0 = 1;
+            }
+            FuncD44a_853c10((double)(origin[0] / (float)50.0 + (float)60.0));
+            int minSecX = (int)FuncD44a_853e30();
+            if (minSecX < 0) minSecX = 0;
+            FuncD44a_853c10((double)(origin[1] / (float)50.0 + (float)60.0));
+            int minSecY = (int)FuncD44a_853e30();
+            if (minSecY < 0) minSecY = 0;
+            FuncD44a_853c10((double)(maxX / (float)50.0 + (float)60.0));
+            int maxSecX = (int)FuncD44a_853e30();
+            if (0x76 < maxSecX) maxSecX = 0x77;
+            FuncD44a_853c10((double)(maxY / (float)50.0 + (float)60.0));
+            int maxSecY = (int)FuncD44a_853e30();
+            if (0x76 < maxSecY) maxSecY = 0x77;
+            if (param_1 != '\x01') {
+                for (int sy = minSecY; sy <= maxSecY; sy++) {
+                    for (int sx = minSecX; sx <= maxSecX; sx++) {
+                        int iVar11 = (sx & 0xf) + (sy & 0xf) * 0x10;
+                        Func_457140(gD44a_c2c5f0 + iVar11 * 3, (char*)grid, origin);
+                        Func_457140(gD44a_c2c5f8 + iVar11 * 3, (char*)grid, origin);
+                    }
+                }
+            }
+            for (int i = 0; i < 0x1a0; i++) {
+                bucketPtrs[i * 4] = 0;
+                bucketPtrs[i * 4 + 1] = 0;
+            }
+            unsigned char* startCell = grid + ((int)(short)uVar6 + (short)uVar5 * 0x28) * 0x10;
+            int endIdx = (int)(short)uVar8 + (short)uVar7 * 0x28;
+            unsigned char* endCell = grid + endIdx * 0x10;
+            *endCell = 0;
+            *(unsigned short*)(endCell + 4) = 0;
+            bucketPtrs[0] = endCell;
+            *(int*)(endCell + 8) = 0;
+            *(int*)(endCell + 12) = (int)buckets;
+            int distIdx = 0;
+            int cost = 5;
+            while (true) {
+                for (unsigned char* puVar2 = bucketPtrs[distIdx * 4]; puVar2 != 0; puVar2 = *(unsigned char**)(puVar2 + 8)) {
+                    if (puVar2 == startCell) {
+                        *param_9 = 0;
+                        if (startCell == endCell) {
+                            return 1;
+                        }
+                        float step = (float)0.699999988079071;
+                        unsigned char* cur = startCell;
+                        while (*param_9 < param_10) {
+                            unsigned char* next = 0;
+                            short curCost = *(short*)(cur + 4);
+                            if ((0 < (char)cur[1]) && (*(short*)(cur - 0x27c) + 5 == (int)curCost)) {
+                                next = cur - 0x280;
+                            } else if (((char)cur[1] < 0x27) && (*(short*)(cur + 0x284) + 5 == (int)curCost)) {
+                                next = cur + 0x280;
+                            } else if ((0 < (char)cur[2]) && (*(short*)(cur - 0xc) + 5 == (int)curCost)) {
+                                next = cur - 0x10;
+                            } else if (((char)cur[2] < 0x27) && (*(short*)(cur + 0x14) + 5 == (int)curCost)) {
+                                next = cur + 0x10;
+                            } else if ((0 < (char)cur[1]) && (0 < (char)cur[2]) && (*(short*)(cur - 0x28c) + 7 == (int)curCost)) {
+                                next = cur - 0x290;
+                            } else if ((0 < (char)cur[1]) && ((char)cur[2] < 0x27) && (*(short*)(cur - 0x26c) + 7 == (int)curCost)) {
+                                next = cur - 0x270;
+                            } else if (((char)cur[1] < 0x27) && (0 < (char)cur[2]) && (*(short*)(cur + 0x274) + 7 == (int)curCost)) {
+                                next = cur + 0x270;
+                            } else if (((char)cur[1] < 0x27) && ((char)cur[2] < 0x27) && (*(short*)(cur + 0x294) + 7 == (int)curCost)) {
+                                next = cur + 0x290;
+                            }
+                            if (next == 0) break;
+                            int outIdx = (int)*param_9;
+                            *(float*)(param_8 + outIdx * 0xc) = origin[0] + (float)(int)(char)next[1] * step;
+                            *(float*)(param_8 + outIdx * 0xc + 4) = origin[1] + (float)(int)(char)next[2] * step;
+                            *(float*)(param_8 + outIdx * 0xc + 8) = origin[2];
+                            *param_9 = *param_9 + 1;
+                            cur = next;
+                            if (cur == endCell) {
+                                return 1;
+                            }
+                        }
+                        return 1;
+                    }
+                    if ('\0' < (char)puVar2[1]) {
+                        FuncD44a_456e00(puVar2 - 0x280, cost, buckets);
+                        if ('\0' < (char)puVar2[2]) FuncD44a_456e00(puVar2 - 0x290, cost + 2, buckets);
+                        if ((char)puVar2[2] < 0x27) FuncD44a_456e00(puVar2 - 0x270, cost + 2, buckets);
+                    }
+                    if ((char)puVar2[1] < 0x27) {
+                        FuncD44a_456e00(puVar2 + 0x280, cost, buckets);
+                        if ('\0' < (char)puVar2[2]) FuncD44a_456e00(puVar2 + 0x270, cost + 2, buckets);
+                        if ((char)puVar2[2] < 0x27) FuncD44a_456e00(puVar2 + 0x290, cost + 2, buckets);
+                    }
+                    if ('\0' < (char)puVar2[2]) FuncD44a_456e00(puVar2 - 0x10, cost, buckets);
+                    if ((char)puVar2[2] < 0x27) FuncD44a_456e00(puVar2 + 0x10, cost, buckets);
+                }
+                if ((short)cost == 0x1a3) break;
+                distIdx = distIdx + 1;
+                cost = cost + 1;
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// 0x4582f0
+bool CUnk_unit_44a000::Func_4582f0(float param_2, float param_3, float) {
+    int* param_1 = (int*)this;
+    int iVar3 = 0;
+    if (0 < *param_1) {
+        float* pfVar2 = (float*)(param_1 + 3);
+        do {
+            if ((param_2 == pfVar2[-1]) && (param_3 == *pfVar2)) {
+                return 1;
+            }
+            iVar3 = iVar3 + 1;
+            pfVar2 = pfVar2 + 0xd;
+        } while (iVar3 < *param_1);
+    }
+    return 0;
+}
+
+struct Row13_458340 { int v[13]; };  // 0x34-byte record swapped by Func_458340
+
+// 0x458340
+int CUnk_unit_44a000::Func_458340(float param_2, float param_3) {
+    int* param_1 = (int*)this;
+    float local_c = gD44a_8a24c8;
+    int iVar2 = param_1[1];
+    int iVar4 = -1;
+    if (iVar2 < *param_1) {
+        float* local_8 = (float*)(param_1 + iVar2 * 0xd + 3);
+        do {
+            float dx = local_8[-1] - param_2;
+            float dy = *local_8 - param_3;
+            float dist = sqrtf(dx * dx + dy * dy);
+            if (dist < local_c) {
+                local_c = dist;
+                iVar4 = iVar2;
+            }
+            local_8 = local_8 + 0xd;
+            iVar2 = iVar2 + 1;
+        } while (iVar2 < *param_1);
+    }
+    param_1[iVar4 * 0xd + 0xd] = 3;
+    iVar2 = param_1[1];
+    Row13_458340 tmp = *(Row13_458340*)(param_1 + iVar2 * 0xd + 2);
+    *(Row13_458340*)(param_1 + iVar2 * 0xd + 2) = *(Row13_458340*)(param_1 + iVar4 * 0xd + 2);
+    *(Row13_458340*)(param_1 + iVar4 * 0xd + 2) = tmp;
+    param_1[1] = param_1[1] + 1;
+    return param_1[1] - 1;
+}
+
+// 0x458620
+int CUnk_unit_44a000::Func_458620(const float* pos) {
+    int* param_1 = (int*)this;
+    int iVar1 = *param_1;
+    float local_8 = gD44a_8a24f0;
+    int iVar4 = 0;
+    int local_c = -1;
+    if (0 < iVar1) {
+        float* piVar3 = (float*)(param_1 + 3);
+        do {
+            if (*(int*)(((int)gD44a_9ef628 - (int)param_1) + (int)piVar3) == 0) {
+                float d[3];
+                d[0] = piVar3[-1] - pos[0];
+                d[1] = piVar3[0] - pos[1];
+                d[2] = 0.0f;
+                float fVar5 = sqrt(d[1] * d[1] + d[0] * d[0] + d[2] * d[2]);
+                if (fVar5 < local_8) {
+                    local_c = iVar4;
+                    local_8 = fVar5;
+                }
+            }
+            iVar4 = iVar4 + 1;
+            piVar3 = piVar3 + 0xd;
+        } while (iVar4 < iVar1);
+    }
+    return local_c;
+}
+
+// 0x4586d0
+void CUnk_unit_44a000::Func_4586d0() {
+    int iVar8 = (int)FuncD44a_560ee0(0xffffffff);
+    CPlayerInfo* curPlayer = (CPlayerInfo*)gPlayers[gPlayerIndex_44c9];
+    if ((gD44a_9ef5ed != '\0') && (gD44a_9ef5f4 < gD44a_c0fd74)) {
+        curPlayer->Func_561590(0, 1e+04f);
+        FuncD44a_5188d0();
+        gD44a_9ef5ed = '\0';
+        gD44a_9ef5f0 = 0;
+        int iVar9 = FuncD44a_4e07c0(*(unsigned int*)(iVar8 + 0x18), 0x93);
+        if ((iVar9 == 0) || (*(float*)(iVar9 + 0x18) <= 0.5f)) {
+            iVar9 = FuncD44a_550530(0);
+            *(unsigned short*)(iVar9 + 0x10e) = *(unsigned short*)(iVar9 + 0x10e) & 0xffbf;
+            if (*(int*)(iVar8 + 0x530) == 0x13) {
+                FuncD44a_600740(1);
+            }
+        } else {
+            iVar9 = FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x92, 8.0f);
+            *(unsigned short*)(iVar9 + 0x2e) = *(unsigned short*)(iVar9 + 0x2e) & 0xfffb;
+            FuncD44a_4d8e10((void*)FuncD44a_458260, (void*)iVar8);
+        }
+    }
+    int iVar9 = (int)FuncD44a_560da0(0xffffffff, 0);
+    bool bVar6;
+    float local_10;
+    float fVar1;
+    if (iVar9 == 0) {
+        bVar6 = true;
+        int mat = *(int*)(iVar8 + 0x14);
+        float* pos = (mat == 0) ? (float*)(iVar8 + 4) : (float*)(mat + 0x30);
+        local_10 = pos[0];
+        fVar1 = pos[1];
+    } else {
+        bVar6 = false;
+        int mat = *(int*)(iVar9 + 0x14);
+        float* pos = (mat == 0) ? (float*)(iVar9 + 4) : (float*)(mat + 0x30);
+        local_10 = pos[0];
+        fVar1 = pos[1];
+    }
+    int local_1c = 0;
+    if (0 < *(int*)((int)this + 4)) {
+        int* piVar12 = (int*)((int)this + 0x30);
+        do {
+            if ((char)piVar12[2] == '\0') {
+                if (((unsigned int)*(unsigned short*)(*piVar12 + 0x20) + gD44a_c0fd40 & 0xf) == 0) {
+                    float* pfVar11 = (gD44a_bfc45c == 0) ? gD44a_bfc44c : (float*)(gD44a_bfc45c + 0x30);
+                    float dx = pfVar11[0] - *(float*)&piVar12[-10];
+                    float dy = pfVar11[1] - *(float*)&piVar12[-9];
+                    if (dx * dx + dy * dy < (float)6400.0) {
+                        *(unsigned char*)(piVar12 + 2) = 1;
+                    }
+                }
+            } else {
+                switch (piVar12[1]) {
+                case 4:
+                case 5:
+                case 6: {
+                    if ((gD44a_9ef5ec == '\0') && (((gD44a_c0fd74 / 0x758) & 1) != 0)) {
+                        unsigned int uStack_14 = (unsigned int)FuncD44a_853e0c() & 0x3ff;
+                        int obj = *piVar12;
+                        if (*(int*)(obj + 0x14) == 0) {
+                            FuncD44a_560570();
+                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                        }
+                        *(float*)(*(int*)(obj + 0x14) + 0x28) =
+                            (float)uStack_14 / (float)16000.0 + (float)1.0;
+                    } else {
+                        int obj = *piVar12;
+                        if (*(int*)(obj + 0x14) == 0) {
+                            FuncD44a_560570();
+                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                        }
+                        *(float*)(*(int*)(obj + 0x14) + 0x28) = 1.0f;
+                    }
+                    int rwObj = *(int*)(*piVar12 + 0x18);
+                    if (rwObj != 0) {
+                        int frame = *(int*)(rwObj + 4) + 0x10;
+                        if (*(int*)(*piVar12 + 0x14) == 0) {
+                            FuncD44a_560070(frame);
+                        } else {
+                            FuncD44a_5b11d0(frame);
+                        }
+                    }
+                    FuncD44a_542460();
+                    if (bVar6 && (gD44a_9ef5ec == '\0') && (FuncD44a_5ff670() != '\0')) {
+                        float fVar4 = local_10 - *(float*)&piVar12[-10];
+                        if (fabsf(fVar4) < 1.0f) {
+                            float fVar5 = fVar1 - *(float*)&piVar12[-9];
+                            if (fabsf(fVar5) < 1.0f) {
+                                int c1 = FuncD44a_410120();
+                                int c2 = FuncD44a_410120();
+                                float fVar2 = *(float*)(c2 + 0x14);
+                                float fVar3 = *(float*)(c1 + 0x10);
+                                float fVar13 = FuncD44a_4219e0();
+                                if ((fVar3 * fVar4 + fVar2 * fVar5) / fVar13 < (float)-0.8500000238418579) {
+                                    int obj = *piVar12;
+                                    int mat = *(int*)(obj + 0x14);
+                                    float* pos = (mat == 0) ? (float*)(obj + 4) : (float*)(mat + 0x30);
+                                    float ang = FuncD44a_54cbd0(local_10 - pos[0], fVar1 - pos[1]) + (float)1.5707963705062866;
+                                    if ((float)6.2831854820251465 < ang) {
+                                        ang = ang - (float)6.2831854820251465;
+                                    }
+                                    *(float*)(iVar8 + 0x558) = ang;
+                                    *(float*)(iVar8 + 0x55c) = ang;
+                                    FuncD44a_440a80(ang);
+                                    FuncD44a_600740(0x13);
+                                    int pad = FuncD44a_550530(0);
+                                    *(unsigned short*)(pad + 0x10e) = *(unsigned short*)(pad + 0x10e) | 0x40;
+                                    FuncD44a_5188c0();
+                                    FuncD44a_561590(1, 1e+04f);
+                                    FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x91, 4.0f);
+                                    FuncD44a_4d8e10((void*)FuncD44a_458160, piVar12 - 10);
+                                    gD44a_9ef5ec = '\x01';
+                                    gD44a_9ef5e8 = iVar8;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
+                case 8:
+                    if (60000 < gD44a_c0fd74 - (unsigned int)piVar12[-1]) {
+                        piVar12[1] = 6;
+                    }
+                    break;
+                case 9: {
+                    if (((gD44a_c0fd74 / 0x758) & 1) == 0) {
+                        int obj = *piVar12;
+                        if (*(int*)(obj + 0x14) == 0) {
+                            FuncD44a_560570();
+                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                        }
+                        *(float*)(*(int*)(obj + 0x14) + 0x28) = 1.0f;
+                    } else {
+                        unsigned int uStack_14 = (unsigned int)FuncD44a_853e0c() & 0x3ff;
+                        int obj = *piVar12;
+                        if (*(int*)(obj + 0x14) == 0) {
+                            FuncD44a_560570();
+                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                        }
+                        *(float*)(*(int*)(obj + 0x14) + 0x28) =
+                            (float)uStack_14 / (float)16000.0 + (float)1.0;
+                    }
+                    int rwObj = *(int*)(*piVar12 + 0x18);
+                    if (rwObj != 0) {
+                        int frame = *(int*)(rwObj + 4) + 0x10;
+                        if (*(int*)(*piVar12 + 0x14) != 0) {
+                            FuncD44a_5b11d0(frame);
+                            FuncD44a_542460();
+                            break;
+                        }
+                        FuncD44a_560070(frame);
+                    }
+                    FuncD44a_542460();
+                    break;
+                }
+                }
+                float* pfVar11 = (gD44a_bfc45c == 0) ? gD44a_bfc44c : (float*)(gD44a_bfc45c + 0x30);
+                float dx = pfVar11[0] - *(float*)&piVar12[-10];
+                float dy = pfVar11[1] - *(float*)&piVar12[-9];
+                if (1e+04f < dx * dx + dy * dy) {
+                    *(unsigned char*)(piVar12 + 2) = 0;
+                }
+            }
+            local_1c = local_1c + 1;
+            piVar12 = piVar12 + 0xd;
+        } while (local_1c < *(int*)((int)this + 4));
+    }
+}

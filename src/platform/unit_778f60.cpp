@@ -96,6 +96,9 @@ int CameraBeginUpdate_7791f0(void* unused) {
     return 1;
 }
 
+// 0x779500
+char Func_779500() { return '\\'; }
+
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 int ShowCameraRaster(void* cam) {

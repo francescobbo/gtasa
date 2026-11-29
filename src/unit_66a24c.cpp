@@ -38,10 +38,41 @@ extern SUnk_cb9470 g_cb9470[]; // 0xcb9470
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include <math.h>
+#include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "Vehicle.h"
+#include "VehicleAnimGroup.h"
+extern int gTimeMs; // 0xc0fd74
 float Func_41dd60(void* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
 float Func_41df00(void* veh, CVector* target, int style, int a3); // 0x41df00
 float Func_41e040(void* veh, CVector* target, int style, int a3); // 0x41e040
 float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
+// 0x66a250
+bool CTaskSimpleCarSetTempAction::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_8) {
+        field_8 = (CReferenced*)ped->field_58c;
+        if (field_8)
+            field_8->AddReference(&field_8);
+    }
+    if (CTaskSimpleCarDrive::Vfunc7(ped) && field_8) {
+        ((CVehicle*)field_8)->field_3bb = 0;
+        ((CVehicle*)field_8)->field_3bc = gTimeMs;
+        return true;
+    }
+    if (field_8) {
+        if (field_60) {
+            ((CVehicle*)field_8)->field_3bb = (unsigned char)field_60;
+            ((CVehicle*)field_8)->field_3bc = field_64 + gTimeMs;
+            field_60 = 0;
+            return false;
+        }
+        if (field_8 && !((CVehicle*)field_8)->field_3bb)
+            return true;
+    }
+    return false;
+}
+
 // 0x66a300
 void* CTaskComplexDriveToPoint::Vfunc13(void* ped) {
     char* q = (char*)this;
@@ -80,11 +111,24 @@ void* CTaskComplexDriveToPoint::Vfunc13(void* ped) {
 // 0x66a4b0
 CUnk_66a24c* CUnk_66a24c::Func_66a4b0(int a0, CUnk_66a24c* p1, CUnk_66a24c* p2) { p1->field_0 = field_20[a0]; p2->field_0 = field_30[a0]; return p2; }
 
+// the entry point of a vehicle anim group
+// 0x66a500
+CVector Func_66a500(int group, int index) { return gVehicleAnimGroups[group].GetEntryPoint_71e460(index); }
+
+// 0x66a530
+void Func_66a530(int group, int i, float* a, float* b) {
+    *a = (&gVehicleAnimGroups[group].field_20)[i];
+    *b = gVehicleAnimGroups[group].field_30[i];
+}
+
 // 0x66a560
 int Func_66a560(int a0) { return ~g_cb9470[a0].field_0 & 1; }
 
 // 0x66a5a0
 int Func_66a5a0(int a0) { return ~((unsigned)g_cb9470[a0].field_0 >> 6) & 1; }
+
+// 0x66a580
+int Func_66a580(int a0) { return ~((unsigned)g_cb9470[a0].field_0 >> 1) & 1; }
 
 // 0x66a5e0
 void CUnk_66a24c::Func_66a5e0(char a0) { field_14 = a0; }
@@ -101,3 +145,4 @@ void CUnk_66a24c_2::Func_66a600(CVector* p, float r, bool force) {
         field_1c = (field_1c & 0xf0) | 0x20;
     }
 }
+

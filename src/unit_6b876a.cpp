@@ -4,9 +4,15 @@
 class CUnk_6b876a { // placeholder: class unknown (row 0x6b876a)
 public:
     int Func_6b87c0(int a0);
+    void Func_6b8790(char a0);
     char pad_0[0x7ac];
     int field_7ac[1]; // +0x7ac
+    char pad_7b0[0x10];
+    char field_7c0; // +0x7c0
 };
+
+// 0x6b8790
+void CUnk_6b876a::Func_6b8790(char a0) { field_7c0 = a0; }
 
 // 0x6b87c0
 int CUnk_6b876a::Func_6b87c0(int a0) { return field_7ac[a0]; }

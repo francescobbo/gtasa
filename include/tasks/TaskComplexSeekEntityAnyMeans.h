@@ -1,0 +1,26 @@
+#pragma once
+// CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> (RTTI, vtable 0x8bc03c, 0x34 bytes):
+// drives to the entity's offset position (members in src/tasks/unit_6c30d0.cpp).
+#include "Task.h"
+#include "EntitySeekPosCalculator.h"
+#include "tasks/TaskComplexSeekEntity.h" // CSeekEntityTimer
+
+#pragma warning(disable : 4661)
+template <class T> class CTaskComplexSeekEntityAnyMeans : public CTaskComplex {
+public:
+    CTaskComplexSeekEntityAnyMeans(CEntity* e, int retargetTime, float radius); // 0x6c3d50
+    ~CTaskComplexSeekEntityAnyMeans();  // 0x6c3df0
+    CTask* Clone();                     // 0x6c4990
+    int GetTaskType();                  // 0x6c3de0
+    void* Vfunc8(void* ped);            // 0x6c3e50
+    void* Vfunc9(void* ped);            // 0x6c4a50
+    void* Vfunc10(void* ped);           // 0x6c4b00
+    void GetSeekPos(CPed* ped, CVector* out); // 0x6c3ee0
+
+    CEntity* entity;           // +0xc (referenced)
+    int retargetTime;          // +0x10
+    float radius;              // +0x14
+    CSeekEntityTimer timer;    // +0x18
+    T calc;                    // +0x24
+};
+typedef char CTaskComplexSeekEntityAnyMeans_size_check[sizeof(CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset_68a>) == 0x34 ? 1 : -1];

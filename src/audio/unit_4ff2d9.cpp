@@ -19,6 +19,24 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Vehicle.h"
+#include "Unk_unit_4ff2d9.h"
+
+struct CVectorGrow_4ffc80 {
+    int* first; // +0x0
+    int* last;  // +0x4
+    int* end;   // +0x8
+    unsigned GrowTo_4ffc80(unsigned count);
+};
+
+// 0x4ffc80
+unsigned CVectorGrow_4ffc80::GrowTo_4ffc80(unsigned count) {
+    unsigned cap = (unsigned)(end - first);
+    unsigned half = cap >> 1;
+    cap = (0x3fffffff - half < cap) ? 0 : cap + half;
+    if (cap < count)
+        cap = count;
+    return cap;
+}
 
 struct CVehicleSiren_500 {
     int Func_5005e0();
@@ -43,6 +61,7 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param); // 0x5002f0, gets the object as it
 class CThreadStarter_500470 { // placeholder name
 public:
     bool Start();
+    int ScanUserTrackDirectory(const char* directory, CIntVector_4ff* entries, FILE* index, long* offset, int depth); // 0x4fffb0
     char   pad_0[0x8];
     DWORD  threadId; // +0x8, CreateThread lpThreadId
     HANDLE hThread;  // +0xc
@@ -147,6 +166,27 @@ extern int g_93beb4;                                // 0x93beb4
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
 
+// 0x8ab3a0
+extern char g_vt_bad_alloc_8ab3a0[];
+// 0x85633a
+struct CExceptionCtor_85633a { void Func_85633a(const char* const& message); };
+
+// 0x4ff2f0 target: ?Func_4ff2f0@@YIPAVbad_alloc@std@@PAV12@HPBD@Z
+std::bad_alloc* __fastcall Func_4ff2f0(std::bad_alloc* self, int /*edx*/, const char* message) {
+    reinterpret_cast<CExceptionCtor_85633a*>(self)->Func_85633a(message);
+    *(void**)self = g_vt_bad_alloc_8ab3a0;
+    return self;
+}
+
+// 0x4ff320
+std::bad_alloc* __fastcall Func_4ff320(std::bad_alloc* self, int, unsigned char flags) {
+    self->bad_alloc::~bad_alloc();
+    if (flags & 1) {
+        operator delete(self);
+    }
+    return self;
+}
+
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
 
@@ -198,41 +238,46 @@ struct UserTrackExtension {
 extern const UserTrackExtension gUserTrackExtensions_93bea0[8]; // 0x93bea0
 extern const CLSID gShellLinkClass_8d484c; // 0x8d484c
 
+void* Func_852ef2(unsigned int sz); // 0x852ef2
 // 0x4ff520
-char* ResolveUserTrackShortcut(const char* path) {
-    IShellLinkA* link = 0;
+char* __stdcall ResolveUserTrackShortcut(const char* path) {
+    IShellLinkA* link;
     if (FAILED(CoCreateInstance(gShellLinkClass_8d484c, 0, CLSCTX_INPROC_SERVER,
                                 __uuidof(IShellLinkA), (void**)&link)))
         return 0;
-    char* target = 0;
-    IPersistFile* file = 0;
-    if (SUCCEEDED(link->QueryInterface(__uuidof(IPersistFile), (void**)&file))) {
-        wchar_t widePath[MAX_PATH];
-        if (MultiByteToWideChar(CP_ACP, 0, path, -1, widePath, MAX_PATH) &&
-            SUCCEEDED(file->Load(widePath, STGM_READ))) {
-            WIN32_FIND_DATAA data;
-            target = (char*)malloc(MAX_PATH);
-            if (target && FAILED(link->GetPath(target, MAX_PATH, &data, SLGP_SHORTPATH))) {
-                free(target);
-                target = 0;
-            }
-        }
-        file->Release();
+    IPersistFile* file;
+    if (FAILED(link->QueryInterface(__uuidof(IPersistFile), (void**)&file))) {
+        link->Release();
+        return 0;
     }
+    wchar_t widePath[MAX_PATH];
+    MultiByteToWideChar(CP_ACP, 0, path, -1, widePath, MAX_PATH);
+    if (FAILED(file->Load(widePath, STGM_READ))) {
+        file->Release();
+        link->Release();
+        return 0;
+    }
+    WIN32_FIND_DATAA data;
+    char* target = (char*)Func_852ef2(MAX_PATH); // sic: result not checked
+    HRESULT hr = link->GetPath(target, MAX_PATH, &data, SLGP_SHORTPATH);
+    file->Release();
     link->Release();
-    return target;
+    return hr < 0 ? 0 : target;
 }
 
 // 0x4ff610
-int GetUserTrackDecoder(const char* path) {
-    const char* extension = strrchr(path, '.');
-    if (!extension)
+int __stdcall GetUserTrackDecoder(const char* path) {
+    path = strrchr(path, '.');
+    if (!path)
         return 0;
-    for (int i = 0; i < 8; ++i)
-        if (!_stricmp(gUserTrackExtensions_93bea0[i].extension, extension))
+    int i = 0;
+    const UserTrackExtension* e = gUserTrackExtensions_93bea0;
+    for (unsigned off = 0; off < 0x60; off += 0xc, ++i, ++e)
+        if (!_stricmp(e->extension, path))
             return gUserTrackExtensions_93bea0[i].decoder;
     return 0;
 }
+
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
 int RandomTrackIndex_4ff(int first, int last); // 0x4e4240
 bool Func_4f32c0(int track); // 0x4f32c0
@@ -240,28 +285,21 @@ bool Func_4f32c0(int track); // 0x4f32c0
 // 0x4ff470
 char* CUnk_4ff2d9::LoadTrackFilename(int track) {
     CUserTracks* tracks = reinterpret_cast<CUserTracks*>(this);
-    if (track < 0 || track >= (unsigned short)tracks->m_nTracks || !tracks->m_pTracks)
+    if (track >= (unsigned short)tracks->m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
     SetWorkDir("");
-    if (!file)
+    if ((int)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
-    const UserTrackEntry& entry = ((const UserTrackEntry*)tracks->m_pTracks)[track];
-    char* path = 0;
-    if (entry.length <= 0x7fffffff && !FileSeek(file, entry.offset, SEEK_SET)) {
-        path = (char*)malloc(entry.length + 1);
-        if (path) {
-            if ((unsigned)FileRead(file, path, (int)entry.length) == entry.length)
-                path[entry.length] = 0;
-            else {
-                free(path);
-                path = 0;
-            }
-        }
-    }
+    const UserTrackEntry* entry = &((const UserTrackEntry*)tracks->m_pTracks)[track];
+    // sic: malloc result, seek and read results are not checked
+    char* path = (char*)malloc(entry->length + 1);
+    FileSeek(file, entry->offset, SEEK_SET);
+    FileRead(file, path, entry->length);
     FileClose(file);
+    path[entry->length] = 0;
     return path;
 }
 
@@ -271,16 +309,15 @@ char* CUnk_4ff2d9::LoadTrackFilename(int track) {
 int CUnk_4ff2d9::Func_4ff700() {
     CUserTracks* tracks = reinterpret_cast<CUserTracks*>(this);
     int count = (unsigned short)tracks->m_nTracks;
-    if (!count || g_c339e4 < 0 || g_c339e4 > 2)
+    if (!count || g_c339e4 < 0)
         return -1;
-    if (g_c339e4 == 2) {
-        unsigned track = (unsigned)g_c339e0;
+    if (g_c339e4 > 1) {
+        if (g_c339e4 != 2)
+            return -1;
         for (int i = 0; i < count; ++i) {
-            track = (track + 1) % count;
-            if (!Func_4f32c0(track)) {
-                g_c339e0 = track;
-                return track;
-            }
+            g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % (unsigned)tracks->m_nTracks);
+            if (!Func_4f32c0(g_c339e0))
+                return g_c339e0;
         }
         return -1;
     }
@@ -328,6 +365,24 @@ void CUnk_4ff2d9::Func_4ff880(int a0, int a1) { operator delete((void*)a0); }
 // 0x4ff8b0
 int Func_4ff8b0(int a0) { return a0; }
 
+// 0x4ff8c0
+void* Func_4ff8c0(unsigned int count) {
+    void* p = 0;
+    if (count != 0 && (count > 0x3fffffff || (p = operator new(count * 4)) == 0))
+        throw std::bad_alloc((const char*)0);
+    return p;
+}
+
+// 0x856442
+struct CExceptionCopy_856442 { void Func_856442(const std::bad_alloc* other); };
+
+// 0x4ff920
+std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad_alloc* other) {
+    reinterpret_cast<CExceptionCopy_856442*>(self)->Func_856442(other);
+    *(void**)self = g_vt_bad_alloc_8ab3a0;
+    return self;
+}
+
 // 0x4ff940
 int Func_4ff940(int a0) { return a0; }
 
@@ -341,6 +396,13 @@ CUnk_4ff2d9* CUnk_4ff2d9::Func_4ff950(CUnk_4ff2d9* p0, CUnk_4ff2d9* p1) {
 
 // 0x4ff970
 int Func_4ff970(int a0) { return a0; }
+
+// 0x4ff980
+unsigned char __fastcall Func_4ff980(unsigned int value) {
+    union { unsigned int u; unsigned char b[4]; } v;
+    v.u = value;
+    return v.b[3];
+}
 
 // 0x4ff9a0
 CUnk_4ff2d9* Func_4ff9a0(CUnk_4ff2d9* p0, CUnk_4ff2d9* p1) {
@@ -358,51 +420,67 @@ void CUserTracks::Initialise() {
     unsigned char ok = LoadUserTracks();
     field_19 = ok;
     field_18 = ok;
-    field_0 = field_1 = field_2 = m_bWMAAvailable = 0;
+    struct { int v; } zero = {};
+    *(int*)this = zero.v; // field_0..m_bWMAAvailable cleared in one dword store
     m_bQTAvailable = 0;
     field_1 = 1;
     field_2 = 1;
     m_bWMAAvailable = Func_512720();
     m_bQTAvailable = Func_4f2fb0();
-    if (!m_bQTAvailable)
+    if (!m_bQTAvailable) {
         g_93beb4 = 3;
+    }
 }
 
 // 0x4ffa40
 CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
-    if (!field_18 || !m_pTracks || track < 0 || track >= (unsigned short)m_nTracks)
+    if (!field_18)
         return 0;
-    int type = ((const UserTrackEntry*)m_pTracks)[track].decoder;
-    if (type < 1 || type > 4 || !((const unsigned char*)this)[type])
+    if (track < 0 || track >= (unsigned short)m_nTracks)
+        return 0;
+    if (!((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder])
         return 0;
     char* file = ((CUnk_4ff2d9*)this)->LoadTrackFilename(track);
     if (!file)
         return 0;
-    if (type == 4) {
-        CAEQTDecoder* decoder = new(std::nothrow) CAEQTDecoder(file, track);
-        if (!decoder)
-            free(file);
+    CAEStreamingDecoder* decoder = 0;
+    if (((const UserTrackEntry*)m_pTracks)[track].decoder == 4) {
+        decoder = new CAEQTDecoder(file, track);
         return decoder;
     }
-    CAEDataStream* stream = new(std::nothrow) CAEDataStream(track, file, 0, 0, false);
-    if (!stream) {
-        free(file);
-        return 0;
-    }
-    SetUserFilesWorkDir();
-    bool ready = stream->Initialise();
-    SetWorkDir("");
-    CAEStreamingDecoder* decoder = 0;
-    if (ready) {
-        switch (type) {
-        case 1: decoder = new(std::nothrow) CAEVorbisDecoder(stream, true); break;
-        case 2: decoder = new(std::nothrow) CAEWaveDecoder(stream); break;
-        case 3: decoder = new(std::nothrow) CAEWMADecoder(stream); break;
+    CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
+    if (stream) {
+        SetUserFilesWorkDir();
+        bool ready = stream->Initialise();
+        SetWorkDir("");
+        if (ready) {
+            switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
+            case 1: decoder = new CAEVorbisDecoder(stream, true); break;
+            case 2: decoder = new CAEWaveDecoder(stream); break;
+            case 3: decoder = new CAEWMADecoder(stream); break;
+            }
+        }
+        if (!decoder) {
+            stream->~CAEDataStream();
+            operator delete(stream);
         }
     }
-    if (!decoder)
-        delete stream;
     return decoder;
+}
+
+// 0x4ffcb0 target: ?Func_4ffcb0@CAllocator_4ffcb0@@QAEPAXI@Z
+// the original calls it with ecx = the caller's this+0xc (a thiscall member of another object; this is unused)
+struct CAllocator_4ffcb0 {
+    __declspec(noinline) void* Func_4ffcb0(unsigned int count);
+};
+void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
+__declspec(noinline) void* CAllocator_4ffcb0::Func_4ffcb0(unsigned int count) {
+    void* p = 0;
+    if (count != 0) {
+        if (count > 0x3fffffff || !(p = operator_new_8535ae(count * 4)))
+            throw std::bad_alloc((const char*)0);
+    }
+    return p;
 }
 
 // 0x4ffd10
@@ -445,6 +523,27 @@ void CUnk_4ff2d9_4::Func_4ffe00() {
     field_8 = 0;
 }
 
+__declspec(noreturn) void ThrowLengthError_853034(const char* msg); // 0x853034
+
+// 0x4ffe30
+void CIntVector_4ff::Reserve_4ffe30(unsigned int count) {
+    if (count > 0x3fffffff) {
+        ThrowLengthError_853034("vector<T> too long");
+    }
+    unsigned int cap = (unsigned int)(end - first);
+    if (cap < count) {
+        int* dst = (int*)((CAllocator_4ffcb0*)((char*)this + 0xc))->Func_4ffcb0(count);
+        memcpy(dst, first, (last - first) * sizeof(int));
+        int size = last - first;
+        if (first) {
+            operator delete(first);
+        }
+        first = dst;
+        end = dst + count;
+        last = dst + size;
+    }
+}
+
 // 0x4ffeb0
 void CUnk_4ff2d9_4::Func_4ffeb0() {
     if (field_0) {
@@ -455,62 +554,139 @@ void CUnk_4ff2d9_4::Func_4ffeb0() {
     field_8 = 0;
 }
 
+// 0x4ffee0
+void CIntVector_4ff::GrowReserve_4ffee0(unsigned int count) {
+    unsigned int size = (unsigned int)(last - first);
+    if (0x3fffffff - count < size) {
+        ThrowLengthError_853034("vector<T> too long");
+    }
+    size += count;
+    unsigned int cap = (unsigned int)(end - first);
+    if (size > cap) {
+        unsigned int half = cap >> 1;
+        cap = (0x3fffffff - half < cap) ? 0 : cap + half;
+        if (cap < size) {
+            cap = size;
+        }
+        Reserve_4ffe30(cap);
+    }
+}
+
+// 0x4fff40
+void CIntVector_4ff::PushBack_4fff40(const int* value) {
+    if (value < last && first <= value) {
+        int idx = (int)(value - first);
+        if (last == end) {
+            GrowReserve_4ffee0(1);
+        }
+        if (last) {
+            *last = first[idx];
+        }
+        ++last;
+        return;
+    }
+    if (last == end) {
+        GrowReserve_4ffee0(1);
+    }
+    if (last) {
+        *last = *value;
+    }
+    ++last;
+}
+
 int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
+void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 extern char gWorkDir[128]; // 0xbfed40
 
 // Write the packed path and index files in the same traversal order.
+// The original calls strlen/strcpy/strcat out of line (through their import slots).
+#pragma function(strlen, strcpy, strcat)
 // 0x4fffb0
-bool ScanUserTrackDirectory(const char* directory, FILE* paths, FILE* index, long& offset, int depth) {
-    if (depth > 14)
-        return true;
-    size_t base = strlen(directory);
-    char* path = (char*)malloc(base + MAX_PATH + 2);
-    if (!path)
-        return false;
-    memcpy(path, directory, base);
-    path[base++] = '\\';
-    strcpy(path + base, "*.*");
-
+int CThreadStarter_500470::ScanUserTrackDirectory(const char* directory, CIntVector_4ff* entries, FILE* index, long* offset, int depth) {
+    if (depth >= 15)
+        return 0;
+    int count = 0;
+    char* search = (char*)malloc(strlen(directory) + 6);
+    strcpy(search, directory);
+    strcat(search, "\\*.*");
     WIN32_FIND_DATAA data;
-    HANDLE find = FindFirstFileA(path, &data);
-    bool ok = true;
-    if (find != INVALID_HANDLE_VALUE) {
-        do {
-            if (data.cFileName[0] == '.')
+    HANDLE find = FindFirstFileA(search, &data);
+    free(search);
+    if (find == INVALID_HANDLE_VALUE)
+        return count;
+    long* total = offset; // the caller's offset, kept in ebx
+    do {
+        if (data.cFileName[0] == '.')
+            continue;
+        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
+            strcpy(path, directory);
+            strcat(path, "\\");
+            strcat(path, data.cFileName);
+            count += ScanUserTrackDirectory(path, entries, index, total, depth + 1);
+            free(path);
+            continue;
+        }
+        const char* extension = strrchr(data.cFileName, '.');
+        if (!depth && extension && !_stricmp(extension, ".lnk")) {
+            char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
+            strcpy(path, directory);
+            strcat(path, "\\");
+            strcat(path, data.cFileName);
+            offset = (long*)path; // the original reuses the parameter slot for this
+            char* target = ResolveUserTrackShortcut(path);
+            free(offset);
+            if (!target)
                 continue;
-            strcpy(path + base, data.cFileName);
-            char* shortcut = 0;
-            DWORD attributes = data.dwFileAttributes;
-            const char* extension = strrchr(data.cFileName, '.');
-            if (!depth && !(attributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                extension && !_stricmp(extension, ".lnk")) {
-                shortcut = ResolveUserTrackShortcut(path);
-                if (!shortcut)
-                    continue;
-                attributes = GetFileAttributesA(shortcut);
+            const DWORD attributes = GetFileAttributesA(target);
+            if (attributes == INVALID_FILE_ATTRIBUTES) {
+                free(target);
+                continue;
             }
-            const char* entryPath = shortcut ? shortcut : path;
-            if (attributes != INVALID_FILE_ATTRIBUTES) {
-                if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
-                    ok = ScanUserTrackDirectory(entryPath, paths, index, offset, depth + 1);
-                } else {
-                    const int decoder = GetUserTrackDecoder(entryPath);
-                    if (decoder) {
-                        const unsigned size = (unsigned)strlen(entryPath);
-                        const UserTrackEntry entry = {offset, size, decoder};
-                        ok = FileWrite(paths, entryPath, size) == (int)size &&
-                             FileWrite(index, &entry, sizeof(entry)) == sizeof(entry);
-                        offset += size;
-                    }
-                }
+            if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
+                count += ScanUserTrackDirectory(target, entries, index, total, 1);
+                free(target);
+                continue;
             }
-            free(shortcut);
-        } while (ok && FindNextFileA(find, &data));
-        FindClose(find);
-    }
-    free(path);
-    return ok;
+            if (!GetUserTrackDecoder(target)) {
+                free(target);
+                continue;
+            }
+            const unsigned size = (unsigned short)strlen(target);
+            UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
+            entry->offset = *total;
+            entry->length = size;
+            offset = (long*)entry;
+            ((UserTrackEntry*)offset)->decoder = GetUserTrackDecoder(target);
+            FileWrite(index, target, size);
+            entries->PushBack_4fff40((const int*)&offset);
+            ++count;
+            *total += size;
+            free(target);
+            continue;
+        }
+        if (!GetUserTrackDecoder(data.cFileName))
+            continue;
+        char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
+        strcpy(path, directory);
+        strcat(path, "\\");
+        strcat(path, data.cFileName);
+        const unsigned size = (unsigned short)strlen(path);
+        UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
+        entry->offset = *total;
+        entry->length = size;
+        offset = (long*)entry;
+        ((UserTrackEntry*)offset)->decoder = GetUserTrackDecoder(path);
+        FileWrite(index, path, size);
+        free(path);
+        entries->PushBack_4fff40((const int*)&offset);
+        ++count;
+        *total += size;
+    } while (FindNextFileA(find, &data));
+    FindClose(find);
+    return count;
 }
+#pragma intrinsic(strlen, strcpy, strcat)
 
 // 0x5002f0
 DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
@@ -525,7 +701,8 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
         strcpy(directory, gWorkDir);
         strcat(directory, "\\User Tracks\\");
         long offset = 0;
-        ok = ScanUserTrackDirectory(directory, paths, index, offset, 0);
+        CIntVector_4ff entries = {0, 0, 0};
+        ok = scan->ScanUserTrackDirectory(directory, &entries, index, &offset, 0) >= 0;
         if (FileClose(index))
             ok = false;
     }
@@ -592,18 +769,18 @@ short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
             gVehBankSlots[i].users++;
             return i + 7;
         }
-        if (gVehBankSlots[i].users < 1)
+        if (gVehBankSlots[i].users <= 0)
             freeSlot = (unsigned short)i;
     }
     if ((short)freeSlot == -1)
         return -1;
     for (short k = 0; k < 10; k++) {
-        int j = (k + gVehBankNext_bfaf5c) % 10;
+        unsigned short j = (k + gVehBankNext_bfaf5c) % 10;
         short js = (short)j;
-        if (gVehBankSlots[js].users < 1) {
+        if (gVehBankSlots[js].users <= 0) {
             gVehBankSlots[js].users++;
             gVehBankNext_bfaf5c = (short)((js + 1) % 10);
-            freeSlot = j & 0xffff;
+            freeSlot = j;
             break;
         }
     }
@@ -692,29 +869,29 @@ void* CAEVehicleAudioEntity::CopyModelAudioSettings(void* out, short model) {
     return memcpy(out, gVehAudioSettings_8ab410 + (model - 400) * 0x24, 0x24);
 }
 
-extern float gVehSpeedUp_93bf84, gVehSpeedDown_93bf88; // 0x93bf84 0x93bf88
+extern float gVehSpeedUp_93bf84; // 0x93bf84
+extern float gVehSpeedDown_93bf88; // 0x93bf88
 // the vehicle's (+0x49c) absolute speed into its smoothed copy (+0x964 for type 0, +0x808 for type 9),
 // rising by at most 0x93bf84 and falling by 0x93bf88 per call
 // 0x501890
 void __stdcall Func_501890(char* vehicle, int type) { // original: thiscall (this unused), ret 8
     float v = fabsf(*(float*)(vehicle + 0x49c));
     float* p;
-    if (type == 0)
-        p = (float*)(vehicle + 0x964);
-    else if (type == 9)
+    if (type != 0) {
+        if (type != 9)
+            return;
         p = (float*)(vehicle + 0x808);
-    else
-        return;
-    if (v <= *p) {
-        float t = *p - gVehSpeedDown_93bf88;
-        if (v < t) {
-            *p = t;
+    } else {
+        p = (float*)(vehicle + 0x964);
+    }
+    if (!(v <= *p)) {
+        if (*p + gVehSpeedUp_93bf84 < v) {
+            *p = *p + gVehSpeedUp_93bf84;
             return;
         }
     } else {
-        float t = *p + gVehSpeedUp_93bf84;
-        if (t < v) {
-            *p = t;
+        if (v < *p - gVehSpeedDown_93bf88) {
+            *p = *p - gVehSpeedDown_93bf88;
             return;
         }
     }
@@ -1012,7 +1189,7 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
     VA(int, 0x17c) = 0;
     VA(int, 0x240) = 0;
     VA(int, 0x180) = 0;
-    short model = *(short*)((char*)vehicle + 0x22);
+    int model = *(short*)((char*)vehicle + 0x22);
     memcpy((char*)this + 0x80, gVehAudioSettings_8ab410 + (model - 400) * 0x24, 0x24);
     VA(char, 0xc8) = ((CVehicle*)vehicle)->Func_7124a0();
     if (VA(char, 0x9b) == 2)
@@ -1148,14 +1325,14 @@ void CAEVehicleAudioEntity::Func_504060(short sfx, float speed, float vol) {
 }
 
 // a looped bank 0x13 sound kept in slot/sound (+0x15c/+0x160, +0x164/+0x168): restarted on a new sfx
-static inline void LoopSound_504(CAEVehicleAudioEntity* self, int slotOff, int soundOff, short sfx, float speed,
-                                 float vol, float a18) {
+__forceinline void LoopSound_504(CAEVehicleAudioEntity* self, int slotOff, int soundOff, short sfx, float speed,
+                                 float vol, const float& a18) {
     char* me = (char*)self;
     CAESound_4fb s;
     vol = *(float*)(me + 0xd8) + vol;
     CAESound_4fb*& cur = *(CAESound_4fb**)(me + soundOff);
     if (*(short*)(me + slotOff) == sfx) {
-        if (*(short*)(me + slotOff) != -1 && cur) {
+        if (-1 != *(short*)(me + slotOff) && cur) {
             *(float*)((char*)cur + 0x1c) = speed;
             *(float*)((char*)cur + 0x14) = vol;
         }
@@ -1234,12 +1411,11 @@ void CAEVehicleAudioEntity::Func_504770(char* params) {
 // 0x5045c0
 void CAEVehicleAudioEntity::Func_5045c0(char* params) {
     float vol = -100.0f;
-    char* v = VP(char*, 0x10);
     bool hit = false;
     switch (VA(char, 0x80)) {
     case 0:
         for (unsigned char w = 0; w < 4; w++)
-            if (((CVehDamage_504*)VP(char*, 0x10))->Func_6f54b0(w) == 1 && 0.0f < *(float*)(VP(char*, 0x10) + 0x7f4 + w * 4)) {
+            if (((CVehDamage_504*)(VP(char*, 0x10) + 0x5a0))->Func_6f54b0(w) == 1 && !(*(float*)(VP(char*, 0x10) + 0x7f4 + w * 4) <= 0.0f)) {
                 hit = true;
                 break;
             }
@@ -1252,10 +1428,12 @@ void CAEVehicleAudioEntity::Func_5045c0(char* params) {
                 break;
             }
         break;
+    case 3: case 4: case 5: case 6: case 7: case 8:
+        break;
     case 9:
-        if (*(short*)(v + 0x22) == 0x1c9)
+        if (*(short*)(VP(char*, 0x10) + 0x22) == 0x1c9)
             for (unsigned char w = 0; w < 4; w++)
-                if (((CVehDamage_504*)VP(char*, 0x10))->Func_6f54b0(w) == 1 && 0.0f < *(float*)(VP(char*, 0x10) + 0x7f4 + w * 4)) {
+                if (((CVehDamage_504*)(VP(char*, 0x10) + 0x5a0))->Func_6f54b0(w) == 1 && *(float*)(VP(char*, 0x10) + 0x7f4 + w * 4) > 0.0f) {
                     hit = true;
                     break;
                 }
@@ -1290,7 +1468,18 @@ void CAEVehicleAudioEntity::Func_504b90(char* params) {
     unsigned char n;
     char* v = VP(char*, 0x10);
     int stateRear;
-    if (VP(int, 4) == 0) {
+    if (VP(int, 4) != 0) {
+        if (VP(int, 4) != 9)
+            return;
+        skidType = *(float*)(v + 0x808);
+        on = v[0x804];
+        stateRear = *(int*)(v + 0x810);
+        states = (int*)(v + 0x80c);
+        n = 2;
+        skids = v + 0x730;
+        if (stateRear == 2)
+            notTank = false;
+    } else {
         skidType = *(float*)(v + 0x964);
         on = v[0x960];
         states = (int*)(v + 0x968);
@@ -1303,17 +1492,6 @@ void CAEVehicleAudioEntity::Func_504b90(char* params) {
             if (stateRear == 2)
                 notTank = false;
         }
-    } else {
-        if (VP(int, 4) != 9)
-            return;
-        skidType = *(float*)(v + 0x808);
-        on = v[0x804];
-        stateRear = *(int*)(v + 0x810);
-        states = (int*)(v + 0x80c);
-        n = 2;
-        skids = v + 0x730;
-        if (stateRear == 2)
-            notTank = false;
     }
     if (!on || g_c0fd58 == 0.0f || n == 0)
         sum = 0.0f;
@@ -1424,11 +1602,19 @@ extern float g_93c40c; // 0x93c40c
 extern float g_93c264; // 0x93c264
 extern short g_93c0fc; // 0x93c0fc
 
+// the sound request at +0x8 with the position passed by value (0x4fbd90 takes a CVector, not x, y, z)
+struct CAESound_503 {
+    void Initialise(short bank, short sfx, void* owner, CVector pos, float vol, float a6, float a7, float a8, bool a9,
+                    unsigned short flags, float a11, short a12); // 0x4fbd90
+};
+
 // a random engine-ignition sputter (bank 6, sfx 0xc-0xf, event 0x8e) every 0x93c0fc calls
 // 0x504f70
 void CAEVehicleAudioEntity::Func_504f70(char* params) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x69, 6))
+        return;
     float vol = g_93c698;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x69, 6) || !(-100.0 < g_93c698))
+    if (!(-100.0 < vol))
         return;
     VA(short, 0xb2)++;
     vol = vol + g_93c100;
@@ -1436,8 +1622,7 @@ void CAEVehicleAudioEntity::Func_504f70(char* params) {
         return;
     VA(short, 0xb2) = 0;
     short sfx = (short)Func_4e4240_504(0xc, 0xf);
-    CVector* p = VehPos_504(VEH);
-    SND.Initialise(6, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    ((CAESound_503*)&SND)->Initialise(6, sfx, this, *VehPos_504(VEH), vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
     VA(float, 0x28) = 0.1f;
     VA(float, 0x20) = 1.0f;
     VA(int, 0x14) = 0x8e;
@@ -1551,6 +1736,17 @@ void CAEVehicleAudioEntity::Func_506cb0(char* params) {
     VA(char, 0x244) = 1;
 }
 
+static inline float Abs_506(float x) {
+    float f = fabsf(x);
+    float c = f;
+    c = 1.0f < f ? 1.0f : f;
+    if (c < 0.0)
+        return 0.0f;
+    float g = f;
+    if (1.0f < f) g = 1.0f;
+    return g;
+}
+
 // the hydraulics / tow-truck arm sound (slot 11) of six models, from the arm movement (+0x86c - +0x86e)
 // 0x506eb0
 void CAEVehicleAudioEntity::Func_506eb0(char* params) {
@@ -1559,55 +1755,49 @@ void CAEVehicleAudioEntity::Func_506eb0(char* params) {
     if (m != 0x1bb && m != 0x1e6 && m != 0x196 && m != 0x20c && m != 0x250 && m != 0x212)
         return;
     float d = (float)((int)*(unsigned short*)(v + 0x86c) - (int)*(unsigned short*)(v + 0x86e)) / g_93c3bc;
-    float a = fabsf(d), c = a;
-    if (1.0f < a)
-        c = 1.0f;
-    if (0.0 <= c) {
-        if (1.0f < a)
-            a = 1.0f;
-    } else
-        a = 0.0f;
-    float cur = VA(float, 0x238), n;
-    if (a <= cur) {
-        n = cur - g_93c3b8;
-        if (n < a)
-            n = a;
-    } else {
-        n = cur + g_93c3b4;
-        if (a < n)
-            n = a;
-    }
-    VA(float, 0x238) = n;
-    short slot, bank = 0x8a, sfx = 0xf;
-    float speed, vol;
+    float a = Abs_506(d);
+    if (VA(float, 0x238) < a)
+        VA(float, 0x238) = VA(float, 0x238) + g_93c3b4 > a ? a : VA(float, 0x238) + g_93c3b4;
+    else
+        VA(float, 0x238) = VA(float, 0x238) - g_93c3b8 < a ? a : VA(float, 0x238) - g_93c3b8;
+    short slot, bank, sfx;
     double db;
+    float vol, speed;
     switch (*(short*)(VP(char*, 0x10) + 0x22)) {
     case 0x196:
         slot = 0x13;
-        if (d <= 0.0f) { speed = g_93c3fc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3f4; }
-        else { speed = g_93c3f8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3f0; }
+        bank = 0x8a;
+        sfx = 0xf;
+        if (0.0f < d) { speed = g_93c3f8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3f0; }
+        else { speed = g_93c3fc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3f4; }
         break;
     case 0x1bb:
         slot = 0x13;
-        if (d <= 0.0f) { speed = g_93c3dc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3d4; }
-        else { speed = g_93c3d8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3d0; }
+        bank = 0x8a;
+        sfx = 0xf;
+        if (0.0f < d) { speed = g_93c3d8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3d0; }
+        else { speed = g_93c3dc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3d4; }
         break;
     case 0x1e6:
         slot = 0x13;
-        if (d <= 0.0f) { speed = g_93c3ec; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3e4; }
-        else { speed = g_93c3e8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3e0; }
+        bank = 0x8a;
+        sfx = 0xf;
+        if (0.0f < d) { speed = g_93c3e8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3e0; }
+        else { speed = g_93c3ec; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3e4; }
         break;
     case 0x212:
         slot = VA(short, 0xe0);
         bank = 0x39;
         sfx = 2;
-        if (d <= 0.0f) { speed = g_93c3cc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3c4; }
-        else { speed = g_93c3c8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3c0; }
+        if (0.0f < d) { speed = g_93c3c8; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3c0; }
+        else { speed = g_93c3cc; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c3c4; }
         break;
     case 0x250:
         slot = 0x13;
-        if (d <= 0.0f) { speed = g_93c40c; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c404; }
-        else { speed = g_93c408; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c400; }
+        bank = 0x8a;
+        sfx = 0xf;
+        if (0.0f < d) { speed = g_93c408; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c400; }
+        else { speed = g_93c40c; db = Func_4e44b0(VA(float, 0x238)) * 20.0 + g_93c404; }
         break;
     default:
         return; // 0x20c too (sic: let through by the first test, no case)
@@ -1662,8 +1852,10 @@ extern float g_93c494[]; // 0x93c494
 extern float g_93c4bc[]; // 0x93c4bc
 float Func_4e43e0(float x, int n, float* curve); // 0x4e43e0 (piecewise curve)
 static inline float Clamp01_500(float f) {
-    if (1.0f <= f || 0.0f <= f)
-        return 1.0f <= f ? 1.0f : f;
+    if (1.0f <= f)
+        return 1.0f;
+    if (0.0f <= f)
+        return f;
     return 0.0f;
 }
 static inline float EngineAdjust_500(CAEVehicleAudioEntity* self, float v) {
@@ -1679,28 +1871,38 @@ static inline float EngineAdjust_500(CAEVehicleAudioEntity* self, float v) {
 // 0x500be0
 float CAEVehicleAudioEntity::Func_500be0(float a, float b) {
     if (*(short*)((char*)field_4 + 0x22) == 0x1c9)
-        return (float)(g_93bf5c - 30.0);
-    float v = Clamp01_500(a / g_93bf4c) * g_bfafc0 + g_93bf5c;
-    double d;
-    if (VA(char, 0xa9) == 2)
-        d = Func_4e44b0(Func_4e43e0(b, 5, g_93c444)) * 20.0;
-    else if (0.9900000095367432f < b)
-        d = 0.0;
+    {
+        b = (float)(g_93bf5c - 30.0);
+        return b;
+    }
+    double x = a / g_93bf4c;
+    a = 1.0 <= x ? 1.0 : 0.0 <= x ? x : 0.0;
+    a = a * g_bfafc0 + g_93bf5c;
+    if (VA(char, 0xa9) == 2) {
+        b = Func_4e43e0(b, 5, g_93c444);
+        b = Func_4e44b0(b) * 20.0;
+    } else if (0.99 < b)
+        b = 0.0f;
     else
-        d = Func_4e44b0(b) * 10.0;
-    v = EngineAdjust_500(this, v);
-    return (float)((float)d + v + VA(float, 0xa0));
+        b = Func_4e44b0(b) * 10.0;
+    a = EngineAdjust_500(this, a);
+    return (float)(b + a + VA(float, 0xa0));
 }
 
 // 0x500d00
 float CAEVehicleAudioEntity::Func_500d00(float a, float b) {
     if (*(short*)((char*)field_4 + 0x22) == 0x1c9)
         return 1.0f;
-    float v = Clamp01_500(a / g_93bf4c) * g_bfafbc + g_93bf54;
-    float k = VA(char, 0xa9) == 2 ? Func_4e43e0(b, 5, g_93c46c) : 1.0f;
+    double x = a / g_93bf4c;
+    a = x < 1.0 ? (x < 0.0 ? 0.0 : x) : 1.0;
+    a = a * g_bfafbc + g_93bf54;
+    if (VA(char, 0xa9) == 2)
+        b = Func_4e43e0(b, 5, g_93c46c);
+    else
+        b = 1.0f;
     if (((unsigned char*)field_4)[0x42b] & 0x40)
-        v = g_93bfa8 * v;
-    return k * v;
+        a = g_93bfa8 * a;
+    return a * b;
 }
 
 // the gas-on engine loop's volume / speed (0x500ed0)
@@ -1735,34 +1937,34 @@ void CAEVehicleAudioEntity::Func_500fa0(unsigned short a) {
     short len = -1;
     if (s)
         len = *(short*)((char*)s + 0x70);
-    if (a >= 0xc)
+    if (a > 0xb)
         return;
     StopSlot_506(s);
-    if (a == 4) {
-        VA(short, 0x154) = VA(short, 0x148);
-        VA(unsigned, 0x150) = gTimeMs_504;
-        VA(short, 0x148) = -1;
-        VA(short, 0x14a) = -1;
-        if (0 < len) {
-            float r = (float)VA(short, 0x154) / (float)len;
-            if (!(r < 1.0f))
-                r = 1.0f;
-            if (r < 0.0)
-                r = 0.0f;
-            VA(short, 0x14e) = (short)(int)(r * 100.0);
-            return;
-        }
-        VA(short, 0x14e) = 0;
+    if (a != 4)
+        return;
+    VA(short, 0x154) = VA(short, 0x148);
+    VA(unsigned, 0x150) = gTimeMs_504;
+    VA(short, 0x148) = -1;
+    VA(short, 0x14a) = -1;
+    if (len > 0) {
+        float r = (float)VA(short, 0x154) / (float)len;
+        float one = 1.0f;
+        float* pr = &r;
+        *pr = *pr < one ? *pr : one;
+        *pr = *pr < 0.0 ? 0.0f : (one < *pr ? one : *pr);
+        VA(short, 0x14e) = (short)(int)(r * 100.0);
+        return;
     }
+    VA(short, 0x14e) = 0;
 }
 
 // 0x5010c0
 void CAEVehicleAudioEntity::Func_5010c0(short slot, float speed, float vol) {
-    float add = VA(float, 0xd8);
+    vol = VA(float, 0xd8) + vol;
     CAESound_4fb* s = VA(CAESound_4fb*, 0xe8 + slot * 8);
     if (s) {
         *(float*)((char*)s + 0x1c) = speed;
-        *(float*)((char*)s + 0x14) = add + vol;
+        *(float*)((char*)s + 0x14) = vol;
     }
 }
 
@@ -1770,8 +1972,9 @@ void CAEVehicleAudioEntity::Func_5010c0(short slot, float speed, float vol) {
 // 0x503b00
 void CAEVehicleAudioEntity::Func_503b00(short slot, float speed, float vol) {
     CAESound_4fb snd;
+    int s = slot;
     vol = VA(float, 0xd8) + vol;
-    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + slot * 8);
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + s * 8);
     if (cur) {
         *(float*)((char*)cur + 0x1c) = speed;
         *(float*)((char*)cur + 0x14) = vol;
@@ -1779,10 +1982,10 @@ void CAEVehicleAudioEntity::Func_503b00(short slot, float speed, float vol) {
     }
     short sfx;
     float a18;
-    if (slot == 1) {
+    if (s == 1) {
         sfx = 0;
         a18 = g_93bf90;
-    } else if (slot == 2) {
+    } else if (s == 2) {
         sfx = 1;
         a18 = g_93bf8c;
     } else
@@ -1803,8 +2006,8 @@ void CAEVehicleAudioEntity::Func_501c80(char* out, char* params) {
         return;
     }
     char* v = VP(char*, 0x10);
-    short h = *(short*)(v + 0x45c);
-    if ((h == 0 || h == -1 || ((unsigned char)v[0x36] & 0xf8) == 0x28) && *(unsigned*)(v + 0x514)) {
+    unsigned short h = *(unsigned short*)(v + 0x45c);
+    if ((h == 0 || h == 0xffff ||((unsigned char)v[0x36] & 0xf8) == 0x28) && *(unsigned*)(v + 0x514)) {
         if ((unsigned char)v[0x36] & 0xf8) {
             if (0x2c < *(unsigned*)(v + 0x514))
                 *(unsigned*)(v + 0x514) = 0x2c;
@@ -1942,27 +2145,29 @@ float CAEVehicleAudioEntity::Func_501900(CVehicle* v, int wheelState, float skid
         return r;
     switch (wheelState) {
     case 1:
-        if (0.4 < skid)
-            r = (float)((float)((skid - 0.4) / 0.6) * 0.75);
+        // the 0.4 / 0.6 constants are float literals widened to double in the original
+        if ((double)0.4f < skid) {
+            speed = (float)((skid - (double)0.4f) / (double)0.6f);
+            r = (float)(speed * 0.75);
+        }
         r = g_93c0f0 * r;
         break;
     case 2: {
-        speed = fabsf(speed);
-        float f = speed;
-        if (1.0 < f)
-            f = 1.0f;
-        r = f;
+        speed = (float)fabs((double)speed);
+        if (1.0 < speed)
+            r = 1.0f;
+        else
+            r = speed;
         speed = (float)(r * 0.75);
         r = speed * g_93c0ec;
-        return r;
+        break;
     }
     case 3: {
         speed = fabsf(speed);
-        float lim = 0.04f;
-        if (speed > lim)
+        if (speed > 0.04f)
             r = (float)(1.0 < speed * 5.0 ? 1.0 : speed * 5.0);
         r = g_93c0f4 * r;
-        return r;
+        break;
     }
     }
     return r;
@@ -1976,15 +2181,15 @@ float CAEVehicleAudioEntity::Func_501a40(CVehicle* v, int wheelState, void* tran
         return r;
     switch (wheelState) {
     case 2: {
-        speed = fabsf(speed);
-        float f = speed;
-        if (1.0 < f)
-            f = 1.0f;
-        r = f;
+        speed = (float)fabs((double)speed);
+        if (1.0 < speed)
+            r = 1.0f;
+        else
+            r = speed;
         speed = (float)(r * 0.75);
         r = speed * g_93c0ec;
         if (VA(char, 0x80) == 2)
-            r = (float)(r * 0.2);
+            r = (float)(r * (double)0.2f);
         break;
     }
     case 3: {
@@ -1993,7 +2198,7 @@ float CAEVehicleAudioEntity::Func_501a40(CVehicle* v, int wheelState, void* tran
         if (speed > lim)
             r = (float)(1.0 < speed * 5.0 ? 1.0 : speed * 5.0);
         r = g_93c0f4 * r;
-        return r;
+        break;
     }
     }
     return r;
@@ -2069,7 +2274,7 @@ void CAEVehicleAudioEntity::Func_504a80(char* params) {
                 f = VP(float, 0x1c) / *(float*)(VP(char*, 0x14) + 0x60);
             else {
                 if ((unsigned char)v[0x962] > 0)
-                    *(float*)(v + 0x964) = (float)(*(float*)(v + 0x964) * 0.4);
+                    *(float*)(v + 0x964) = (float)(*(float*)(v + 0x964) * (double)0.4f);
                 f = *(float*)(v + 0x964);
             }
             if (f < 0.0f)
@@ -2078,7 +2283,7 @@ void CAEVehicleAudioEntity::Func_504a80(char* params) {
             if (!(*(float*)(VP(char*, 0x10) + 0x49c) < 0.0f))
                 sfx = 0x14;
             speed = g_93c094 * f + g_93c090;
-            if (0.0f < f)
+            if (f > 0.0f)
                 vol = (float)(Func_4e44b0(f) * 20.0 + g_93c098);
         }
     }
@@ -2099,58 +2304,60 @@ extern float g_d0d07c_505; // 0xd0d07c
 // started when its bank is loaded, else updated
 // 0x505b20
 void CAEVehicleAudioEntity::Func_505b20(short idx, short bankSlot, short sfx, float speed, float vol) {
-    if (VA(char, 0x80) != 6 && idx != 6 && VA(short, 0xe0) == -1)
-        return;
-    vol = VA(float, 0xd8) + vol;
-    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
-    if (cur) {
-        *(float*)((char*)cur + 0x14) = vol;
-        *(float*)((char*)cur + 0x1c) = speed;
-        return;
+    if (VA(char, 0x80) == 6 || idx == 6 || VA(short, 0xe0) != -1) {
+        vol = VA(float, 0xd8) + vol;
+        CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+        if (cur) {
+            *(float*)((char*)cur + 0x14) = vol;
+            *(float*)((char*)cur + 0x1c) = speed;
+        } else {
+            float a6 = 0.0f;
+            bool ok = true;
+            switch (idx) {
+            case 6:
+                ok = gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2);
+                a6 = g_93c254;
+                break;
+            case 3:
+                ok = gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13);
+                a6 = g_93c250;
+                break;
+            case 2:
+                ok = gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0));
+                a6 = g_93c24c;
+                break;
+            default:
+                ok = false;
+                break;
+            }
+            if (ok) {
+                CVector* p = VehPos_504(VEH);
+                SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                VA(float, 0x20) = a6;
+                VA(short, 0x5e) = 4;
+                VA(float, 0x1c) = vol;
+                VA(float, 0x24) = speed;
+                cur = gSoundManager_bf2278.RequestNewSound(&SND);
+            }
+        }
     }
-    float a6;
-    switch (idx) {
-    case 2:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
-            return;
-        a6 = g_93c24c;
-        break;
-    case 3:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
-            return;
-        a6 = g_93c250;
-        break;
-    case 6:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2))
-            return;
-        a6 = g_93c254;
-        break;
-    default:
-        return;
-    }
-    CVector* p = VehPos_504(VEH);
-    SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-    VA(float, 0x20) = a6;
-    VA(short, 0x5e) = 4;
-    VA(float, 0x1c) = vol;
-    VA(float, 0x24) = speed;
-    cur = gSoundManager_bf2278.RequestNewSound(&SND);
 }
 
 // the slot 6 loop (bank slot 2, sfx 3) by the speed, while +0x5ac bit 0; louder / slower in the rain
 // 0x505d50
 void CAEVehicleAudioEntity::Func_505d50(char* params) {
-    float f = fabsf(VP(float, 0x1c));
     char* v = VP(char*, 0x10);
+    float f = fabsf(VP(float, 0x1c));
     f = f < 0.75f ? f : 0.75f;
     float r = (float)(f / 0.75);
     float vol;
-    if (!(v[0x5ac] & 1) || 9.999999747378752e-06f > r)
+    if ((v[0x5ac] & 1) && 9.999999747378752e-06f < r) {
+        if (VA(char, 0x80) == 6)
+            vol = (float)(Func_4e44b0(r) * 20.0 + g_93c248);
+        else
+            vol = (float)(Func_4e44b0(r) * 20.0 + g_93c244);
+    } else
         vol = -100.0f;
-    else if (VA(char, 0x80) == 6)
-        vol = (float)(Func_4e44b0(r) * 20.0 + g_93c248);
-    else
-        vol = (float)(Func_4e44b0(r) * 20.0 + g_93c244);
     float speed = (float)(r * 0.19999998807907104 + 0.800000011920929);
     if (!(0.5f > g_d0d07c_505)) {
         speed = g_93c258 * speed;
@@ -2176,40 +2383,42 @@ extern float g_bfb028; // 0xbfb028
 // a looped sound in engine slot idx 1 / 2 (the vehicle's bank, needs it loaded) or 3; bank 0x85 has its own +0x18
 // 0x505e50
 void CAEVehicleAudioEntity::Func_505e50(short idx, short bankSlot, short sfx, float speed, float vol) {
-    if (VA(short, 0xe0) == -1)
-        return;
-    vol = VA(float, 0xd8) + vol;
-    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
-    if (cur) {
-        *(float*)((char*)cur + 0x14) = vol;
-        *(float*)((char*)cur + 0x1c) = speed;
-        return;
+    if (VA(short, 0xe0) != -1) {
+        vol = VA(float, 0xd8) + vol;
+        CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+        if (cur) {
+            *(float*)((char*)cur + 0x14) = vol;
+            *(float*)((char*)cur + 0x1c) = speed;
+        } else {
+            float a6 = 0.0f;
+            bool ok = true;
+            switch (idx) {
+            case 3:
+                a6 = g_93c260;
+                break;
+            case 2:
+                ok = gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0));
+                a6 = VA(short, 0xdc) == 0x85 ? g_93c288 : g_93c26c;
+                break;
+            case 1:
+                ok = gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0));
+                a6 = VA(short, 0xdc) == 0x85 ? g_93c284 : g_93c268;
+                break;
+            default:
+                ok = false;
+                break;
+            }
+            if (ok) {
+                CVector* p = VehPos_504(VEH);
+                SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                VA(float, 0x20) = a6;
+                VA(short, 0x5e) = 4;
+                VA(float, 0x1c) = vol;
+                VA(float, 0x24) = speed;
+                cur = gSoundManager_bf2278.RequestNewSound(&SND);
+            }
+        }
     }
-    float a6;
-    switch (idx) {
-    case 1:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
-            return;
-        a6 = VA(short, 0xdc) == 0x85 ? g_93c284 : g_93c268;
-        break;
-    case 2:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
-            return;
-        a6 = VA(short, 0xdc) == 0x85 ? g_93c288 : g_93c26c;
-        break;
-    case 3:
-        a6 = g_93c260;
-        break;
-    default:
-        return;
-    }
-    CVector* p = VehPos_504(VEH);
-    SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-    VA(float, 0x20) = a6;
-    VA(short, 0x5e) = 4;
-    VA(float, 0x1c) = vol;
-    VA(float, 0x24) = speed;
-    cur = gSoundManager_bf2278.RequestNewSound(&SND);
 }
 
 // the train engine loop (slot 2, sfx 2 of the vehicle's bank) by the speed (+0x5a4) and the carriage count
@@ -2284,9 +2493,9 @@ float CAEVehicleAudioEntity::Func_501b40(float x) {
     for (i = 0; i < 5; i++)
         if (g_93c504[i * 2 + 2] > x)
             break;
-    if (1.0f < x || i == 5)
+    if (x > 1.0f || i == 5)
         return g_93c504[11];
-    if (0.0f > x || i == 0)
+    if (x < 0.0f || i == 0)
         return g_93c504[3];
     float t = (x - g_93c504[i * 2]) / (g_93c504[i * 2 + 2] - g_93c504[i * 2]);
     return t * (g_93c504[i * 2 + 3] - g_93c504[i * 2 + 1]) + g_93c504[i * 2 + 1];
@@ -2414,18 +2623,25 @@ extern int g_bfaf50; // 0xbfaf50 (the driver of the vehicle the radio follows)
 void CAEVehicleAudioEntity::Func_5014f0() {
     g_bfaf50 = *(int*)((char*)field_4 + 0x460);
     g_bfaf60 = (int)((char*)this + 0x80);
-    switch (VA(char, 0x9b)) {
+    int mode = VA(char, 0x9b);
+    switch (mode) {
     case 0:
+        gAudio.Func_5140f0((int)((char*)this + 0x80));
+        break;
     case 2:
+        gAudio.Func_5140f0((int)((char*)this + 0x80));
+        break;
     case 3:
         gAudio.Func_5140f0((int)((char*)this + 0x80));
+        break;
     }
 }
 
 // the vehicle stops being the radio's
 // 0x501530
 void CAEVehicleAudioEntity::Func_501530() {
-    switch (VA(char, 0x9b)) {
+    int mode = VA(char, 0x9b);
+    switch (mode) {
     case 0:
     case 2:
     case 3:
@@ -2440,11 +2656,17 @@ void CAEVehicleAudioEntity::Func_501570() {
     VA(char, 0xa7) = 1;
     if (!VA(char, 0xa5))
         return;
-    switch (VA(char, 0x9b)) {
+    int mode = VA(char, 0x9b);
+    switch (mode) { // one body per case: only that gives the original's compare chain
     case 0:
+        gAudio.Func_5130f0((int)((char*)this + 0x80), 0);
+        break;
     case 2:
+        gAudio.Func_5130f0((int)((char*)this + 0x80), 0);
+        break;
     case 3:
         gAudio.Func_5130f0((int)((char*)this + 0x80), 0);
+        break;
     }
     g_bfaf50 = 0;
     g_bfaf60 = 0;
@@ -3189,4 +3411,543 @@ extern float g_93c440; // 0x93c440
 void InitAudioRanges_89a5e0() {
     g_93c438 = g_93c2e0;
     g_93c440 = g_93c2e4;
+}
+
+// ---- bulk pass (agent 3): the rest of the row
+#include "AEUserTracks.h"
+#include "Ped.h"
+#include "Physical.h"
+extern char g_abaa48;     // 0xabaa48 (1: scripts not processed)
+extern float g_93c4dc[];  // 0x93c4dc (a curve of 5 {x, y} points from 0x93c4e4; 0x93c4dc is point -1)
+extern float g_bfb008;    // 0xbfb008
+extern float g_bfafe8;    // 0xbfafe8
+extern float g_bfafe0;    // 0xbfafe0
+extern float g_bfafdc;    // 0xbfafdc
+extern float g_93bfac;    // 0x93bfac
+extern short g_93c02c;    // 0x93c02c
+extern short g_93c028;    // 0x93c028
+extern unsigned g_93c038; // 0x93c038
+extern short g_93c034;    // 0x93c034
+extern float g_93bf8c;    // 0x93bf8c
+extern float g_93bf94;    // 0x93bf94
+extern float g_93bf98;    // 0x93bf98
+extern float g_93bf9c;    // 0x93bf9c
+extern short g_93c0b8;    // 0x93c0b8 (the component node for type-4 vehicles)
+
+// a path ending in ".lnk" (callee-popped: ret 4)
+// 0x4ff680
+bool __stdcall IsShortcutPath_4ff680(const char* path) {
+    const char* ext = strrchr(path, '.');
+    if (ext && !_stricmp(ext, ".lnk"))
+        return true;
+    return false;
+}
+
+// the scan thread killed, both scan files deleted
+// 0x4ff6c0
+void CUserTracks::StopScan_4ff6c0() {
+    TerminateThread(m_hScanThread, 0);
+    SetUserFilesWorkDir();
+    DeleteFileA("sa-ufiles.dat");
+    DeleteFileA("sa-utrax.dat");
+    SetWorkDir("");
+    m_scanState = 0;
+}
+
+// false while bank slot 0x28 holds the +0xde bank and the vehicle (params) idles in neutral
+// 0x500960
+bool CAEVehicleAudioEntity::Func_500960(char* params) {
+    if (gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28) && VP(short, 0x22) <= 0
+        && !VP(char, 0x39) && VP(float, 0x40) <= 5.0f && VP(char, 0x46))
+        return false;
+    return true;
+}
+
+// the gas / brake pedals (params +0x20 / +0x22, 0..255): the vehicle's own when scripts don't run,
+// else the player's pad
+// 0x500a70
+void CAEVehicleAudioEntity::Func_500a70(char* params) {
+    if (g_abaa48 == 1) {
+        char* v = VP(char*, 0x10);
+        float f = *(float*)(v + 0x49c) > 1.0f ? 1.0f : *(float*)(v + 0x49c);
+        f = f < 0.0f ? 0.0f : (*(float*)(v + 0x49c) > 1.0f ? f : *(float*)(v + 0x49c));
+        VP(short, 0x20) = (short)(f * 255.0);
+        f = *(float*)(v + 0x4a0) > 1.0f ? 1.0f : *(float*)(v + 0x4a0);
+        if (f < 0.0f)
+            f = 0.0f;
+        VP(short, 0x22) = (short)(f * 255.0);
+        return;
+    }
+    CPed* player = (CPed*)gPlayerPedAudio;
+    if (player && !VA(char, 0xa7) && player->m_pedState != 0x3f && player->IsAlive()) {
+        CPad* pad = ((CPed*)gPlayerPedAudio)->GetPad();
+        VP(short, 0x20) = pad->Func_550e10();
+        VP(short, 0x22) = pad->Func_550a90();
+        return;
+    }
+    VP(int, 0x20) = 0;
+}
+
+// the 5-point curve at 0x93c4e4 at x (as 0x501b40)
+// 0x501640
+float CAEVehicleAudioEntity::Func_501640(float x) {
+    short i;
+    for (i = 0; i < 5; i++)
+        if (g_93c4dc[i * 2 + 2] > x)
+            break;
+    if (x > 1.0f || i == 5)
+        return g_93c4dc[11];
+    if (x < 0.0f || i == 0)
+        return g_93c4dc[3];
+    float t = (x - g_93c4dc[i * 2]) / (g_93c4dc[i * 2 + 2] - g_93c4dc[i * 2]);
+    return t * (g_93c4dc[i * 2 + 3] - g_93c4dc[i * 2 + 1]) + g_93c4dc[i * 2 + 1];
+}
+
+// a volume by kind (1..5; 5 = kind 2), offset by the vehicle's state and +0xa0 / +0x248
+// 0x5016e0 target: ?Func_5016e0@CAEVehicleAudioEntity@@QAEMPADF@Z
+__declspec(noinline) float CAEVehicleAudioEntity::Func_5016e0(char* params, short kind) {
+    float vol;
+    switch (kind) {
+    case 1:
+        vol = VP(float, 0x3c) * g_bfb008 + g_93c010;
+        break;
+    case 2:
+        if (VP(CEntity*, 0x10)->m_modelIndex == 0x1c9)
+            vol = (float)(g_93bfdc - 30.0);
+        else
+            vol = VP(float, 0x2c) * g_bfafe8 + g_93bfdc;
+        break;
+    case 3:
+        if (VA(char, 0xb0))
+            vol = g_bfafe0;
+        else
+            vol = VA(float, 0xac) * g_bfaff8 + g_93bfec;
+        break;
+    case 4:
+        if (VA(char, 0xb0))
+            vol = g_bfafe0;
+        else
+            vol = (float)VA(unsigned char, 0xaa) * g_bfafdc + g_93bfc8;
+        break;
+    case 5: {
+        float same = Func_5016e0(params, 2);
+        return same;
+    }
+    }
+    char* v = (char*)field_4;
+    if (v[0x42b] & 0x40)
+        vol = vol - g_93bfa4;
+    vol = VA(float, 0xa0) + vol;
+    if (*(int*)(v + 0x4c8))
+        vol = g_93bfa0 + vol;
+    if (VA(char, 0x244) && !(VA(float, 0x248) > 1.0f) && !(VA(float, 0x248) < 0.0f))
+        vol = g_93bfac * VA(float, 0x248) + vol;
+    return vol;
+}
+
+// counts frames (+0x14c) up to 0x93c02c; then true (and restarts) once the gear sound's position
+// passes +0x148 - 0x93c028
+// 0x501830
+bool CAEVehicleAudioEntity::Func_501830() {
+    if (VA(short, 0x14c) < g_93c02c) {
+        VA(short, 0x14c)++;
+        return false;
+    }
+    if (VA(short, 0x148) < 0 || VA(short, 0x14a) < 0 || !VA(char*, 0x108))
+        return false;
+    if (VA(short, 0x148) <= *(short*)(VA(char*, 0x108) + 0x70) - g_93c028)
+        return false;
+    VA(short, 0x14c) = 0;
+    return true;
+}
+
+// a volume from the entity's turn speed (+0x50), capped
+// 0x501be0
+float CAEVehicleAudioEntity::Func_501be0(CAEAudioEntity* e) {
+    float* t = (float*)((char*)e + 0x50);
+    float sq = t[0] * t[0] + t[1] * t[1] + t[2] * t[2];
+    float v = 0.5625f > sq ? t[0] * t[0] + t[1] * t[1] + t[2] * t[2] : 0.5625f;
+    v = (float)(v / 0.5625);
+    if (v >= 1e-10)
+        return (float)(Func_4e44b0(v) * 10.0);
+    return -100.0f;
+}
+
+// event 0x5d (a flying component, obj): sfx 0xc of bank slot 0x13
+// the sound request at +0x8 with the position passed by value (0x4fbd90 takes a CVector, not x, y, z)
+
+// 0x503100
+void CAEVehicleAudioEntity::Func_503100(int ev, CPhysical* obj) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13) || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)
+        || ev != 0x5d)
+        return;
+    float base = (float)gFrontendVolumes_504[0x5d];
+    if (!obj)
+        return;
+    float vol = Func_501be0((CAEAudioEntity*)obj);
+    ((CAESound_503*)&SND)->Initialise(0x13, 0xc, this, *VehPos_504(obj), vol + base, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    *(float*)((char*)&SND + 0x18) = 0.85f;
+    *(short*)((char*)&SND + 0x56) = 0x84;
+    SND.Func_4fb6d0(obj);
+    SND.field_c = 0x5d;
+    gSoundManager_bf2278.RequestNewSound(&SND);
+}
+
+// the engine sound idx (1..5) started in its slot (+0xe8 + idx * 8): 1 / 2 from the vehicle's bank
+// (+0xdc, slot +0xe0), 3..5 from bank +0xde in slot 0x28; -1 when the bank isn't loaded
+// 0x503630
+int CAEVehicleAudioEntity::Func_503630(short idx, float speed, float vol) {
+    CAESound_4fb s;
+    short slot = VA(short, 0xe0);
+    if (slot == -1)
+        return -1;
+    int i = idx;
+    switch (i - 1) {
+    case 0:
+    case 1:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), slot))
+            return -1;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28))
+            return -1;
+        break;
+    }
+    vol = VA(float, 0xd8) + vol;
+    if (VA(CAESound_4fb*, 0xe8 + i * 8) && idx != 5)
+        Func_500fa0(idx);
+    CVector* p;
+    switch (i - 1) {
+    case 0:
+        p = VehPos_504(VEH);
+        s.Initialise(VA(short, 0xe0), 0, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.field_56 = 4;
+        s.field_14 = vol;
+        s.field_1c = speed;
+        *(float*)((char*)&s + 0x18) = g_93bf90;
+        break;
+    case 1:
+        p = VehPos_504(VEH);
+        s.Initialise(VA(short, 0xe0), 1, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.field_56 = 4;
+        s.field_14 = vol;
+        s.field_1c = speed;
+        *(float*)((char*)&s + 0x18) = g_93bf8c;
+        break;
+    case 2:
+        p = VehPos_504(VEH);
+        s.Initialise(0x28, 1, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.field_14 = vol;
+        s.field_1c = speed;
+        *(float*)((char*)&s + 0x18) = g_93bf98;
+        s.field_56 = 4;
+        break;
+    case 3: {
+        p = VehPos_504(VEH);
+        s.Initialise(0x28, 0, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.field_14 = vol;
+        s.field_1c = speed;
+        VA(short, 0x14c) = 0;
+        *(float*)((char*)&s + 0x18) = g_93bf94;
+        s.field_56 = 0x24;
+        if (g_93c038 + VA(unsigned, 0x150) > gTimeMs_504) {
+            float elapsed = (float)(gTimeMs_504 - VA(unsigned, 0x150));
+            float dur = (float)g_93c038;
+            float t = dur > elapsed ? elapsed : dur;
+            t = 0.0f > t ? 0.0f : (elapsed < dur ? elapsed : dur);
+            float r = 1.0f - t / dur;
+            float x = (float)g_93c034 > (float)VA(short, 0x14e) * r ? (float)VA(short, 0x14e) * r : (float)g_93c034;
+            float pos = 0.0f > x ? 0.0f : x;
+            s.field_5c = (short)pos;
+            if (pos > 10.0f)
+                VA(short, 0x14c) = g_93c02c + 1;
+        }
+        break;
+    }
+    case 4:
+        p = VehPos_504(VEH);
+        s.Initialise(0x28, 2, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        s.field_14 = vol;
+        s.field_1c = speed;
+        *(float*)((char*)&s + 0x18) = g_93bf9c;
+        s.field_56 = 4;
+        break;
+    }
+    VA(CAESound_4fb*, 0xe8 + i * 8) = gSoundManager_bf2278.RequestNewSound(&s);
+    return 0;
+}
+
+// where the vehicle's sounds play: type 4 (+0x80) the component 0x93c0b8's position, else the vehicle's
+// 0x505350
+CVector* CAEVehicleAudioEntity::Func_505350(CVector* out) {
+    if (VA(char, 0x80) == 4) {
+        ((CVehicle*)field_4)->Vfunc25(g_93c0b8, (int)out); // slot 25: a component's position
+        return out;
+    }
+    *out = *VehPos_504(VEH);
+    return out;
+}
+
+extern short g_bfafcc;   // 0xbfafcc
+extern float g_bfafe4;   // 0xbfafe4
+extern float g_bfaffc;   // 0xbfaffc
+extern float g_bfb000;   // 0xbfb000
+extern float g_bfb00c;   // 0xbfb00c
+extern float g_93bfb0;   // 0x93bfb0
+extern float g_93bfbc;   // 0x93bfbc
+extern float g_93c00c;   // 0x93c00c
+extern float g_93c018;   // 0x93c018
+extern float g_93c024;   // 0x93c024
+extern float g_93c0a8;   // 0x93c0a8
+extern float g_93c0ac;   // 0x93c0ac
+extern float g_93c0b0;   // 0x93c0b0
+extern float g_93c0d8;   // 0x93c0d8
+extern float g_93c0dc;   // 0x93c0dc
+extern float g_93c564[]; // 0x93c564 (by gear +0xaa)
+
+// a speed (pitch) by kind (1..5) from the per-frame params: the acceleration (+0x28) tilt, the wheel
+// spin (+0x648) for type 1, the gas pedal (+0x20)
+// 0x503c20
+float CAEVehicleAudioEntity::Func_503c20(char* params, short kind) {
+    float wobble = 0.0f;
+    bool reverse = -0.001f > VP(float, 0x1c);
+    float tilt;
+    if (VP(float, 0x28) > 0.0f) {
+        if (g_93c0ac > VP(float, 0x28))
+            tilt = -(VP(float, 0x28) / g_93c0ac * g_93c0a8);
+        else
+            tilt = -(g_93c0ac / g_93c0ac * g_93c0a8);
+    } else {
+        float x = g_93c0b0 < VP(float, 0x28) ? VP(float, 0x28) : g_93c0b0;
+        tilt = x / g_93c0b0 * g_93c0a8;
+    }
+    if (reverse)
+        tilt = -tilt;
+    float r = VP(float, 0x24) / *(float*)(VP(char*, 0x14) + 0x10);
+    tilt = (1.0f < r ? 1.0f : r) * tilt;
+    if (VA(char, 0x80) == 1) {
+        char* v = VP(char*, 0x10);
+        wobble = (float)sin(*(float*)(v + 0x648));
+        if (wobble < 0.0f)
+            wobble = -wobble;
+        wobble = wobble * g_93c0d8;
+        if (v[0x614] & 0x20)
+            wobble = g_93c0dc + wobble;
+        wobble = (1.0f < r ? 1.0f : r) * wobble;
+    }
+    float speed;
+    switch (kind) {
+    case 1:
+        if (VP(float, 0x40) <= 5.0f)
+            speed = (float)(VP(float, 0x40) / 5.0 * g_93c018 + g_93c00c) * (tilt + 1.0f);
+        else
+            speed = (float)((VP(float, 0x40) - 5.0) / 5.0 * g_bfb00c + g_93c01c + g_93c00c) * (tilt + 1.0f);
+        speed = (wobble + 1.0f) * speed;
+        if (VP(short, 0x20) > (short)g_93bfb4)
+            speed = ((float)(VP(short, 0x20) - g_bfafd0) / (float)g_bfafcc * g_93bfbc + 1.0f) * speed;
+        break;
+    case 2: {
+        float c = Func_501640(VP(float, 0x2c));
+        speed = (wobble + 1.0f) * (tilt + 1.0f) * (c * g_bfafe4 + g_93bfd4);
+        if (VP(CEntity*, 0x10)->m_modelIndex == 0x1c9)
+            speed = 1.0f;
+        break;
+    }
+    case 3: {
+        float b = VA(char, 0xb0) ? g_bfaffc : g_93bfe4;
+        speed = (wobble + 1.0f) * (tilt + 1.0f)
+              * (float)(VP(float, 0x40) / 5.0 * g_93c024 + VA(float, 0xac) * g_bfaff4 + b);
+        if (VP(short, 0x20) > (short)g_93bfb4)
+            speed = ((float)(VP(short, 0x20) - g_bfafd0) / (float)g_bfafcc * g_93bfbc + 1.0f) * speed;
+        break;
+    }
+    case 4: {
+        float b;
+        if (!VA(char, 0xb0))
+            b = (float)(VP(float, 0x40) / 5.0 * g_93c024 + g_93c564[VA(unsigned char, 0xaa)] + g_93bfc0);
+        else
+            b = (float)(VP(float, 0x40) / 5.0 * g_93c024 + g_93bfd0);
+        speed = (wobble + 1.0f) * (tilt + 1.0f) * b;
+        if (VP(short, 0x20) > (short)g_93bfb4)
+            speed = ((float)(VP(short, 0x20) - g_bfafd0) / (float)g_bfafcc * g_93bfbc + 1.0f) * speed;
+        break;
+    }
+    case 5:
+        speed = (wobble + 1.0f) * (tilt + 1.0f) * (VP(float, 0x2c) * g_bfb000 + g_93bffc);
+        break;
+    }
+    if (((char*)field_4)[0x42b] & 0x40)
+        speed = g_93bfa8 * speed;
+    if (VA(char, 0x244) && !(1.0f < VA(float, 0x248)) && !(0.0f > VA(float, 0x248)))
+        return (VA(float, 0x248) * g_93bfb0 + 1.0f) * speed;
+    return speed;
+}
+
+// a looped sound in engine slot idx (1..5 at the vehicle, 7 at (0, 1, 0)) started, else its volume
+// and speed updated
+// 0x505080
+void CAEVehicleAudioEntity::Func_505080(short idx, short bankSlot, short sfx, float vol, float speed) {
+    CAESound_4fb s;
+    CVector up = { 0.0f, 1.0f, 0.0f };
+    int i = idx;
+    CAESound_4fb* cur = VA(CAESound_4fb*, 0xe8 + i * 8);
+    if (cur) {
+        cur->field_14 = vol;
+        VA(CAESound_4fb*, 0xe8 + i * 8)->field_1c = speed;
+        return;
+    }
+    CVector* p;
+    switch (i) {
+    case 1:
+        p = VehPos_504(VEH);
+        s.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x18) = 6.0f;
+        break;
+    case 2:
+    case 4:
+        p = VehPos_504(VEH);
+        s.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x18) = 4.0f;
+        break;
+    case 3:
+        p = VehPos_504(VEH);
+        s.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x18) = 1.0f;
+        *(float*)((char*)&s + 0x50) = 0.4f;
+        break;
+    case 5:
+        p = VehPos_504(VEH);
+        s.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x18) = 4.5f;
+        break;
+    case 7:
+        s.Initialise(bankSlot, sfx, this, up.x, up.y, up.z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x18) = 50.0f;
+        break;
+    }
+    s.field_14 = vol;
+    s.field_56 = 4;
+    s.field_1c = speed;
+    VA(CAESound_4fb*, 0xe8 + i * 8) = gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+extern float g_bfafb4; // 0xbfafb4
+extern float g_93c2d4; // 0x93c2d4
+extern float g_93c2d8; // 0x93c2d8
+
+// the vehicle's bank (+0xdc) in its slot (+0xe0): false (and a new slot asked for) when not loaded
+// unless the slot still holds it; shared by the two per-frame engines below
+static bool EngineBankReady_506(CAEVehicleAudioEntity* self, char* va) {
+    short& slot = *(short*)(va + 0xe0);
+    unsigned short bank = *(unsigned short*)(va + 0xdc);
+    if (slot == -1) {
+        slot = CAEVehicleAudioEntity::RequestBankSlot(bank);
+        if (slot == -1)
+            return false;
+    }
+    if (gAudioHardware_bd6f60.IsSoundBankLoaded(*(unsigned short*)(va + 0xdc), slot))
+        return true;
+    unsigned short i = (unsigned short)(slot - 7);
+    if (i <= 9 && gVehBankSlots[(short)i].bank == *(short*)(va + 0xdc))
+        return false;
+    slot = CAEVehicleAudioEntity::RequestBankSlot(*(unsigned short*)(va + 0xdc));
+    va[0xa9] = 0;
+    return false;
+}
+
+// a helicopter-like engine (type +0x80 = 4..6?): one loop in slot 2, its volume from the rotor speed
+// (+0x9c4) and its speed from the tilt (the matrix's z rows) and pedals, eased by 0.00533 a frame (+0x22c)
+// 0x506430
+void CAEVehicleAudioEntity::Func_506430(char* params) {
+    float pedal = 0.0f;
+    if (!EngineBankReady_506(this, (char*)this))
+        return;
+    if (VA(char, 0xa8)) {
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        return;
+    }
+    float rotor = *(float*)(VP(char*, 0x10) + 0x9c4) / 0.3400000035762787;
+    if (gPlayerPedAudio && VA(char, 0xa5))
+        Func_500a70(params);
+    else
+        VP(int, 0x20) = 0;
+    if (VP(short, 0x20) > 0)
+        pedal = 0.1f;
+    if (VP(short, 0x22) > 0)
+        pedal = -0.05f;
+    float* m = *(float**)(VP(char*, 0x10) + 0x14);
+    float fz = -(m[4] * 0.0f + m[5] * 0.0f + m[6]);
+    float rz = m[0] * 0.0f + m[1] * 0.0f + m[2];
+    if (rz < 0.0f)
+        rz = rz * -1.0;
+    if (rotor > 1.0f)
+        rotor = 1.0f;
+    float g = rotor >= 0.2000000029802322 ? (float)((rotor - 0.2000000029802322) / 0.800000011920929) : 0.0f;
+    g = 0.2 < g ? g : 0.2;
+    float vol = (float)(Func_4e44b0(g) * 20.0 + g_bfafb4);
+    float speed = (float)(fz * 0.15000000596046448 + 1.0 + rz * 0.1000000014901161 + pedal);
+    if (0.0f > VA(float, 0x22c))
+        VA(float, 0x22c) = speed;
+    float lim;
+    if (VA(float, 0x22c) > speed) {
+        lim = (float)(VA(float, 0x22c) - 0.005333332344889641);
+        if (lim > speed)
+            speed = lim;
+    } else {
+        lim = (float)(VA(float, 0x22c) + 0.005333332344889641);
+        if (lim < speed)
+            speed = lim;
+    }
+    VA(float, 0x22c) = speed;
+    Func_505080(2, VA(short, 0xe0), 0, vol, speed);
+}
+
+// as 0x506430 for the other engine: the rotor (+0x84c) / 0.22 and the nose-down tilt (1 - the at row's z)
+// 0x5066d0
+void CAEVehicleAudioEntity::Func_5066d0(char* params) {
+    float pedal = 0.0f;
+    if (!EngineBankReady_506(this, (char*)this))
+        return;
+    if (VA(char, 0xa8)) {
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        return;
+    }
+    float rotor = *(float*)(VP(char*, 0x10) + 0x84c) / 0.2199999988079071;
+    if (gPlayerPedAudio && VA(char, 0xa5))
+        Func_500a70(params);
+    else
+        VP(int, 0x20) = 0;
+    if (VP(short, 0x20) > 0)
+        pedal = 0.1f;
+    if (VP(short, 0x22) > 0)
+        pedal = -0.05f;
+    float* m = *(float**)(VP(char*, 0x10) + 0x14);
+    float az = m[8] * 0.0f + m[9] * 0.0f + m[10];
+    float tilt = (float)((1.0f - az) * 0.5) / g_93c2d8;
+    if (!(tilt < 1.0f))
+        tilt = 1.0f;
+    if (rotor > 1.0f)
+        rotor = 1.0f;
+    float g = rotor >= 0.2000000029802322 ? (float)((rotor - 0.2000000029802322) / 0.800000011920929) : 0.0f;
+    g = 0.2 < g ? g : 0.2;
+    float vol = (float)(Func_4e44b0(g) * 20.0 + g_93c2d4);
+    float speed = (float)(g * 0.19999998807907104 + 0.800000011920929 + tilt * 0.2000000029802322 + pedal);
+    if (0.0f > VA(float, 0x22c))
+        VA(float, 0x22c) = speed;
+    float lim;
+    if (VA(float, 0x22c) > speed) {
+        lim = (float)(VA(float, 0x22c) - 0.005333332344889641);
+        if (lim > speed)
+            speed = lim;
+    } else {
+        lim = (float)(VA(float, 0x22c) + 0.005333332344889641);
+        if (lim < speed)
+            speed = lim;
+    }
+    VA(float, 0x22c) = speed;
+    Func_505080(2, VA(short, 0xe0), 0, vol, speed);
 }

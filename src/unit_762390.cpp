@@ -182,6 +182,120 @@ extern float gDirColOut_d13bec[4]; // 0xd13bec
 extern float gAmbColOut_d13bfc[4]; // 0xd13bfc
 extern float gTcAmbBase[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
 // fixed lights for the 3d markers: ambient 0.6 grey, directional white (the argument is not read)
+// 0x7628c0
+void Func_7628c0(float f) {
+    gAmbColOut_d13bfc[0] = gAmbientCol[0] * f;
+    gAmbColOut_d13bfc[1] = gAmbientCol[1] * f;
+    gAmbColOut_d13bfc[2] = gAmbientCol[2] * f;
+    gDirColOut_d13bec[0] = gDirCol_d13c0c[0] * f;
+    gDirColOut_d13bec[1] = gDirCol_d13c0c[1] * f;
+    gDirColOut_d13bec[2] = f * gDirCol_d13c0c[2];
+    RpLightSetColor_786280(gAmbientLight, gAmbColOut_d13bfc);
+    RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
+}
+
+// 0x762e70
+char* Func_762e70(char* p) { return p - 0x10; }
+
+// 0x762e80
+char* Func_762e80(char* p) { return p + 0x10; }
+
+// 0x762e90
+char* Func_762e90(char* p) { return p - 0x10; }
+
+struct CNode_762 {
+    unsigned size;    // +0x0
+    char field_4;     // +0x4
+    char pad_5;       // +0x5
+    short field_6;    // +0x6
+    char pad_8[8];    // +0x8
+    CNode_762* next;  // +0x10
+    CNode_762* prev;  // +0x14
+    char pad_18[0x14];// +0x18
+    CNode_762* head;  // +0x2c
+    unsigned blockSz; // +0x30
+    int field_34;     // +0x34
+    int count;        // +0x38
+    void Init_762ea0(unsigned sz);
+    void Insert_762ef0(CNode_762* n);
+    CNode_762* Find_762f10(unsigned sz);
+    void Replace_762f90(CNode_762* n);
+    void InsertCount_7633c0(CNode_762* n);
+};
+
+// 0x762ea0
+void CNode_762::Init_762ea0(unsigned sz) {
+    next = (CNode_762*)((char*)this + 0x18);
+    head = this;
+    blockSz = sz;
+    field_34 = 0;
+    count = 0;
+}
+
+// 0x762ef0
+void CNode_762::Insert_762ef0(CNode_762* n) {
+    n->next = next;
+    next->prev = n;
+    n->prev = this;
+    next = n;
+}
+
+// 0x762f10
+CNode_762* CNode_762::Find_762f10(unsigned sz) {
+    CNode_762* p = next;
+    while (p->size < sz)
+        p = p->next;
+    return p;
+}
+
+// 0x762f90
+void CNode_762::Replace_762f90(CNode_762* n) {
+    n->next = next;
+    next->prev = n;
+    n->prev = prev;
+    prev->next = n;
+}
+
+// 0x7632b0
+void Func_7632b0(char* p, int v) { *(int*)(p - 8) = v; }
+
+// 0x7632c0
+int Func_7632c0(char* p) { return *(int*)(p - 8); }
+
+// 0x7633c0
+void CNode_762::InsertCount_7633c0(CNode_762* n) {
+    n->next = next;
+    next->prev = n;
+    n->prev = this;
+    count++;
+    next = n;
+}
+
+extern unsigned g_d13c68; // 0xd13c68
+struct CHeap_7637e0 {
+    char pad_0[0x44];
+    int field_44; // +0x44
+    void Func_763400(CNode_762* dst, char* end, unsigned sz); // 0x763400
+    void Func_763610(void* p); // 0x763610
+    void* MoveBlock_7637e0(CNode_762* dst, CNode_762* src);
+};
+
+// 0x7637e0
+void* CHeap_7637e0::MoveBlock_7637e0(CNode_762* dst, CNode_762* src) {
+    int saved = field_44;
+    field_44 = src->field_6;
+    dst->next->prev = dst->prev;
+    dst->prev->next = dst->next;
+    void* dstData = (char*)dst + 0x10;
+    Func_763400(dst, (char*)dst + dst->size + 0x10, src->size);
+    field_44 = saved;
+    void* srcData = (char*)src + 0x10;
+    memcpy(dstData, srcData, src->size);
+    g_d13c68 += src->size;
+    Func_763610(srcData);
+    return dstData;
+}
+
 // 0x762a80
 void Func_762a80(float unused) {
     gAmbColOut_d13bfc[0] = 0.6f;

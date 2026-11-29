@@ -14,7 +14,7 @@ public:
     virtual ~CAutomobile();
     virtual void SetModelIndex(int id); // 0x6d44b0
     virtual void ProcessControl(); // 0x6dfe40 (name from behaviour)
-    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x6d7e60 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3); // 0x6d7e60 (name from behaviour)
     virtual void PreRender(); // 0x6d8e40 (name from behaviour)
     virtual void Render(); // 0x6d0760 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
@@ -22,7 +22,7 @@ public:
     virtual void Vfunc24(int a0); // 0x6dbd20
     virtual void Vfunc25(int a0, int a1); // 0x6cfe00
     virtual bool Vfunc26(int a0); // 0x6cfe40
-    virtual void Vfunc27(int a0, int a1, int a2, int a3, int a4); // 0x6d4a20
+    virtual void Vfunc27(int a0, int a1, int a2, float a3, int a4); // 0x6d4a20
     virtual float Vfunc29(int a0); // 0x6d41c0
     virtual float Vfunc30(int a0); // 0x6cfe60
     virtual bool Vfunc31(int a0); // 0x6d4270
@@ -41,7 +41,7 @@ public:
     virtual bool Vfunc44(int a0, int a1); // 0x6d0f80
     virtual bool Vfunc45(int a0, int a1); // 0x6d15d0
     virtual void Vfunc48(); // 0x6d44d0
-    virtual void Vfunc49(int a0, int a1); // 0x6cfae0
+    virtual CVector* Vfunc49(int a0, int a1); // 0x6cfae0
     virtual void Vfunc50(); // 0x6d1140
     virtual void Vfunc51(); // 0x6e2570
     virtual void Vfunc52(); // 0x6d2550
@@ -54,8 +54,8 @@ public:
     virtual bool Vfunc61(int a0, int a1); // 0x6e2a70
     virtual bool Vfunc62(); // 0x6d2150
     virtual float Vfunc63(int a0); // 0x6d3f50
-    virtual void Vfunc64(); // 0x5f04e0
-    virtual void Vfunc65(); // 0x5ee450
+    virtual bool Vfunc64(); // 0x5f04e0 save
+    virtual bool Vfunc65(); // 0x5ee450 load
     virtual bool Vfunc66(int* flags); // 0x6e2e00 (ProcessControl returns when it does)
     virtual void Vfunc67(); // 0x6d06e0
     virtual void Vfunc68(); // 0x6d65d0
@@ -86,4 +86,35 @@ public:
     void Func_6dc660();     // 0x6dc660
     short Func_6e2640(void* list); // 0x6e2640
     short Func_6e2c30();    // 0x6e2c30
+    void Func_6d0130(char a0); // 0x6d0130
+    void Func_6d03f0(char a0); // 0x6d03f0
+    void Func_6d0bd0(); // 0x6d0bd0
+    void Func_6d12d0(int a0, int a1); // 0x6d12d0
+    void Func_6d13b0(int a0, int a1); // 0x6d13b0
+    void Func_6d2270(); // 0x6d2270
+    void Func_6dc760(void* a0); // 0x6dc760
+    void Func_6dd820(); // 0x6dd820
+    void Func_6de070(); // 0x6de070
+    void Func_6de170(); // 0x6de170
+    void Func_6deb10(float a0, float a1); // 0x6deb10
+    void Func_6df9f0(int a0, char a1); // 0x6df9f0
+    void Func_6dfb70(int a0, char a1); // 0x6dfb70
+    void Func_6e28b0(); // 0x6e28b0
+
+    char field_5a0[0x18];        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
+    char pad_5b8[0x678 - 0x5b8];
+    int field_678;               // +0x678 (CQuadBike)
+    int field_67c;               // +0x67c (CQuadBike)
+    char pad_680[0x69c - 0x680];
+    void* field_69c;             // +0x69c a frame (model 0x220: the ped attached to it follows its LTM, 0x5fbad0)
+    char pad_6a0[0x838 - 0x6a0];
+    float field_838[4];          // +0x838 per wheel (CMonsterTruck)
+    char pad_848[0x888 - 0x848];
+    float field_888[4];          // +0x888 per wheel (CMonsterTruck)
+    char pad_898[0x8e8 - 0x898];
+    CEntity* field_8e8[4];       // +0x8e8 an entity per wheel (0x413790 looks one up)
+    char pad_8f8[0x960 - 0x8f8];
+    unsigned char field_960;     // +0x960 (0x4b7910, like CBike +0x804)
+    char pad_961[0x988 - 0x961];
 };
+typedef char CAutomobile_size_check[sizeof(CAutomobile) == 0x988 ? 1 : -1]; // CHeli / CPlane / CQuadBike / CMonsterTruck / CTrailer fields start at +0x988

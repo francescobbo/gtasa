@@ -9,7 +9,7 @@
 
 class CUnk_4b02b2 { // placeholder: list helpers not typed yet (row 0x4b02b2)
 public:
-    int Func_4b03d0();
+    __declspec(noinline) int Func_4b03d0();
     void Func_4b03c0();
     int Func_4b0510(CUnk_4b02b2* p0);
     int field_0; // +0x0
@@ -34,8 +34,8 @@ public:
     int field_44; // +0x44
 };
 
-// 0x4b02c0
-CFxListItem::CFxListItem() { prev = 0; next = 0; }
+// 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
+__declspec(noinline) CFxListItem::CFxListItem() { prev = 0; next = 0; }
 
 // 0x4b02d0
 CFxListItem::~CFxListItem() {}
@@ -47,8 +47,8 @@ CList_4b0300::CList_4b0300() { head = 0; tail = 0; count = 0; }
 CList_4b0300::~CList_4b0300() {}
 
 struct CListNode_4b0300 { CListNode_4b0300* prev; CListNode_4b0300* next; };
-// 0x4b0300
-void CList_4b0300::AddToFront(CListNode_4b0300* node) {
+// 0x4b0300 target: ?AddToFront@CList_4b0300@@QAEXPAUCListNode_4b0300@@@Z
+__declspec(noinline) void CList_4b0300::AddToFront(CListNode_4b0300* node) {
     CListNode_4b0300* old = head;
     head = node;
     node->prev = 0;
@@ -60,8 +60,8 @@ void CList_4b0300::AddToFront(CListNode_4b0300* node) {
     count++;
 }
 
-// 0x4b0340
-void CList_4b0300::Remove(CListNode_4b0300* node) {
+// 0x4b0340 target: ?Remove@CList_4b0300@@QAEXPAUCListNode_4b0300@@@Z
+__declspec(noinline) void CList_4b0300::Remove(CListNode_4b0300* node) {
     CListNode_4b0300* next = node->next;
     CListNode_4b0300* prev = node->prev;
     if (next)
@@ -103,8 +103,8 @@ int CUnk_4b02b2::Func_4b03d0() { return field_8; }
 // 0x4b0510
 int CUnk_4b02b2::Func_4b0510(CUnk_4b02b2* p0) { return p0->field_0; }
 
-// 0x4b0520
-CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
+// 0x4b0520 target: ?GetAt@CList_4b0300@@QAEPAUCListNode_4b0300@@_NH@Z
+__declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
     if (fromHead) {
         CListNode_4b0300* n = head;
         for (int k = 0; k < i; k++) {
@@ -341,8 +341,8 @@ void Func_4b1270() {}
 
 void* RwMalloc(int size, int hint);           // 0x778660
 void* RwRealloc_fx1(void* p, int size, int hint); // 0x778690
-// 0x4b1280
-bool CFxMemoryPool::Init() {
+// 0x4b1280 target: ?Init@CFxMemoryPool@@QAE_NXZ
+__declspec(noinline) bool CFxMemoryPool::Init() {
     m_size = 0x100000;
     m_used = 0;
     m_data = (char*)RwMalloc(0x100000, 0);
@@ -369,4 +369,206 @@ void* CFxMemoryPool::GetMem(int size, int align) {
 void CFxMemoryPool::Optimise() {
     m_data = (char*)RwRealloc_fx1(m_data, m_used, 0);
     m_size = m_used;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_4b02b2 {
+public:
+    void Func_4b0480(int *param_2, int *param_3);
+};
+
+// 0x4b0480
+void CBulkView_4b02b2::Func_4b0480(int *param_2, int *param_3) {
+    int *param_1 = (int *)this;
+    int iVar1;
+    int *piVar2;
+
+    piVar2 = (int *)*param_1;
+    if (piVar2 != (int *)0x0) {
+      while (param_3 != piVar2) {
+        piVar2 = (int *)piVar2[1];
+        if (piVar2 == (int *)0x0) {
+          param_1[2] = param_1[2] + 1;
+          return;
+        }
+      }
+      if (piVar2 != (int *)0x0) {
+        iVar1 = *piVar2;
+        *piVar2 = (int)param_2;
+        *param_2 = iVar1;
+        param_2[1] = (int)piVar2;
+        if (iVar1 != 0) {
+          *(int **)(iVar1 + 4) = param_2;
+          param_1[2] = param_1[2] + 1;
+          return;
+        }
+        *param_1 = (int)param_2;
+      }
+    }
+    param_1[2] = param_1[2] + 1;
+    return;
+}
+
+class CTypedBulkCall_4b02c0 {
+public:
+    void Call(); // 0x4b02c0
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_4b02b2 {
+public:
+    unsigned int Func_4b0620();
+};
+
+// 0x4b0620
+unsigned int CTypedBulkView_4b02b2::Func_4b0620() {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_4b02c0*)((unsigned int *)param_1))->Call();
+    return param_1;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_4b02b2 {
+public:
+    void Func_4b03e0(int *param_2);
+};
+
+// 0x4b03e0
+void CMoreBulkView_4b02b2::Func_4b03e0(int *param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int uVar1;
+
+    uVar1 = param_1[1];
+    param_1[1] = (unsigned int)param_2;
+    *param_2 = uVar1;
+    param_2[1] = 0;
+    if (uVar1 != 0) {
+      *(int **)(uVar1 + 4) = param_2;
+      param_1[2] = param_1[2] + 1;
+      return;
+    }
+    *param_1 = (unsigned int)param_2;
+    param_1[2] = param_1[2] + 1;
+    return;
+}
+
+class CLayoutBulkCall_4b03c0 {
+public:
+    void Call(); // 0x4b03c0
+};
+class CLayoutBulkCall_4b0e40 {
+public:
+    void Call(); // 0x4b0e40
+};
+class CLayoutBulkCall_4b12c0 {
+public:
+    void Call(); // 0x4b12c0
+};
+unsigned int LayoutBulkCall_827260(unsigned int); // 0x827260
+void LayoutBulkCall_766310(int); // 0x766310
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_4b02b2 {
+public:
+    void Func_4b1020();
+};
+
+// 0x4b1020
+void CLayoutBulkView_4b02b2::Func_4b1020() {
+    void *param_1 = (void *)this;
+    int iVar1;
+    unsigned int *puVar2;
+
+    ((CLayoutBulkCall_4b0e40*)((int)param_1))->Call();
+    ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
+    *(unsigned int *)((int)param_1 + 0x18) = 0;
+    ((CLayoutBulkCall_4b03c0*)((void *)((int)param_1 + 0x1c)))->Call();
+    LayoutBulkCall_766310((int)(*(int *)((int)param_1 + 0x28)));
+    puVar2 = (unsigned int *)((int)param_1 + 0x8c);
+    iVar1 = 8;
+    do {
+      LayoutBulkCall_827260((unsigned int)(*puVar2));
+      puVar2 = puVar2 + 1;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    ((CLayoutBulkCall_4b12c0*)((int *)((int)param_1 + 0xac)))->Call();
+    return;
+}
+
+class CBranchBulkCall_4b1880 {
+public:
+    void Call(); // 0x4b1880
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_4b02b2 {
+public:
+    unsigned int Func_4b08d0(unsigned char param_2);
+    void Func_4b12c0();
+};
+
+// 0x4b08d0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CBranchBulkCall_4b1880*)((void *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
+    }
+    return param_1;
+}
+
+// 0x4b12c0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_4b02b2::Func_4b12c0() {
+    int *param_1 = (int *)this;
+    if ((void *)*param_1 != (void *)0x0) {
+      (gta_missing_at(0x4b12c7, "unwritten call in bulk reconstruction"));
+    }
+    return;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CCastBulkView_4b02b2 {
+public:
+    void Func_4b0420(int *param_2, int param_3);
+};
+
+// 0x4b0420
+void CCastBulkView_4b02b2::Func_4b0420(int *param_2, int param_3) {
+    int *param_1 = (int *)this;
+    unsigned int *puVar1;
+    int iVar2;
+
+    iVar2 = *param_1;
+    if (iVar2 != 0) {
+      while (param_3 != iVar2) {
+        iVar2 = *(int *)(iVar2 + 4);
+        if (iVar2 == 0) {
+          param_1[2] = param_1[2] + 1;
+          return;
+        }
+      }
+      if (iVar2 != 0) {
+        puVar1 = *(unsigned int **)(iVar2 + 4);
+        *(int **)(iVar2 + 4) = param_2;
+        *param_2 = iVar2;
+        param_2[1] = (int)puVar1;
+        if (puVar1 != (unsigned int *)0x0) {
+          *puVar1 = reinterpret_cast<unsigned int>(param_2);
+          param_1[2] = param_1[2] + 1;
+          return;
+        }
+        param_1[1] = (int)param_2;
+      }
+    }
+    param_1[2] = param_1[2] + 1;
+    return;
 }

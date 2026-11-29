@@ -552,3 +552,62 @@ bool CUnk_566000_2::Func_567f90(CUnk_566000_2* p0) {
 
 // 0x89acc0 target: ??__Eg_c018e0@@YAXXZ
 float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_566000 {
+public:
+    void Func_567d80(int param_2);
+    void Func_567e00(int param_2);
+    void Func_567c30(int *param_2);
+};
+
+// 0x567c30
+void CBulkView_566000::Func_567c30(int *param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+
+    iVar2 = *param_2;
+    if (iVar2 == param_1) {
+      *param_2 = *(int *)(param_1 + 4);
+      return;
+    }
+    if (iVar2 != 0) {
+      while (iVar1 = *(int *)(iVar2 + 4), iVar1 != param_1) {
+        iVar2 = iVar1;
+        if (iVar1 == 0) {
+          return;
+        }
+      }
+      *(unsigned int *)(iVar2 + 4) = *(unsigned int *)(param_1 + 4);
+    }
+    return;
+}
+
+// 0x567d80
+void CBulkView_566000::Func_567d80(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = param_2 - *param_1 >> 3;
+    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    if (iVar1 < param_1[3]) {
+      param_1[3] = iVar1;
+    }
+    return;
+}
+
+// 0x567e00
+void CBulkView_566000::Func_567e00(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = (param_2 - *param_1) / 0xc;
+    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    if (iVar1 < param_1[3]) {
+      param_1[3] = iVar1;
+    }
+    return;
+}

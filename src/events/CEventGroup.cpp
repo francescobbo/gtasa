@@ -7,13 +7,15 @@ public:
     void Flush(bool keepScriptCommand);
     CEvent* Add(CEvent* e, bool unused);  // 0x4b2b30 a clone of the event, if the ped accepts it
     void Remove(CEvent* e);               // 0x4b2cb0
+    bool Func_4b2d00(CEvent* e);          // 0x4b2d00
     CEvent* GetEventOfType(int type);     // 0x4b2d70
     void TickEvents();                    // 0x4b2de0 every event's +4 counter + 1
     void Compact();                       // 0x4b2e00 nulls removed, order kept
     void RemoveInvalidEvents(bool onlyScript); // 0x4b2e60
     CEvent* GetHighestPriorityEvent();    // 0x4b2ee0
-    int HasScriptCommandOfTaskType(int taskType); // 0x4b2f70
+    bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70
     void AddToEventHandler(char* group);  // 0x4b2fd0 copies to group +0x30 (0x612ef0)
+    float Func_4b3030(void* entity, CVector* pos); // 0x4b3030
     void CopyToPed(char* ped);            // 0x4b3130 copies into the ped's intelligence +0x68 group
     virtual ~CEventGroup(); // 0x4b3190 (scalar deleting dtor in the vtable)
     void* field_4;          // +0x4: the owning ped (CPedIntelligence 0x6236b0 passes it)
@@ -45,16 +47,17 @@ void CEventGroup::Flush(bool keep) {
             if (e->GetEventType() == 0x20) {
                 CTaskV_4b2* t = *(CTaskV_4b2**)((char*)e + 0x10);
                 if (t && t->GetTaskType() == 0xf3) {
-                    kept = e;
+                    kept = (CEventV_4b2*)field_c[i];
                     field_c[i] = 0;
                     break;
                 }
             }
         }
     for (int i = 0; i < field_8; i++) {
-        if (field_c[i])
+        if (field_c[i]) {
             ((CEventV_4b2*)field_c[i])->DeletingDtor(1);
-        field_c[i] = 0;
+            field_c[i] = 0;
+        }
     }
     field_8 = 0;
     if (kept) {
@@ -123,12 +126,28 @@ void CEventGroup::Remove(CEvent* e) {
         }
 }
 
+// 0x4b2d00
+bool CEventGroup::Func_4b2d00(CEvent* e) {
+    if (!e)
+        return true;
+    for (int i = 0; i < field_8; i++) {
+        CEvent* c = (CEvent*)field_c[i];
+        if (e->GetEventType() == c->GetEventType())
+            return true;
+    }
+    return false;
+}
+
 // 0x4b2d70
 CEvent* CEventGroup::GetEventOfType(int type) {
-    for (int i = 0; i < field_8; i++)
-        if (type == ((CEvent*)field_c[i])->GetEventType())
-            return (CEvent*)field_c[i];
-    return 0;
+    CEvent* r = 0;
+    for (int i = 0; i < field_8; i++) {
+        if (type == ((CEvent*)field_c[i])->GetEventType()) {
+            r = (CEvent*)field_c[i];
+            break;
+        }
+    }
+    return r;
 }
 
 // 0x4b2de0
@@ -171,10 +190,14 @@ CEvent* CEventGroup::GetHighestPriorityEvent() {
     for (int i = 0; i < field_8; i++) {
         CEvent* e = (CEvent*)field_c[i];
         int pri = e->GetEventPriority();
-        bool better = e->GetEventType() == 0x20 ? bestPri < pri : bestPri <= pri;
-        if (better && ((CEvent*)field_c[i])->Vfunc5(field_4)) {
-            best = e;
+        if (e->GetEventType() == 0x20) {
+            if (pri > bestPri && ((CEvent*)field_c[i])->Vfunc5(field_4)) {
+                best = e;
+                bestPri = pri;
+            }
+        } else if (pri >= bestPri && ((CEvent*)field_c[i])->Vfunc5(field_4)) {
             bestPri = pri;
+            best = e;
         }
     }
     return best;
@@ -182,16 +205,18 @@ CEvent* CEventGroup::GetHighestPriorityEvent() {
 
 // a script command event (0x20) whose task (+0x10) is of this type
 // 0x4b2f70
-int CEventGroup::HasScriptCommandOfTaskType(int taskType) {
+bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
+    bool found = false;
     for (int i = 0; i < field_8; i++) {
-        CEvent* e = (CEvent*)field_c[i];
-        if (e && e->GetEventType() == 0x20) {
-            CTaskV_4b2* t = *(CTaskV_4b2**)((char*)e + 0x10);
-            if (t && t->GetTaskType() == taskType)
-                return 1;
+        if (field_c[i] && ((CEvent*)field_c[i])->GetEventType() == 0x20) {
+            CTaskV_4b2* t = *(CTaskV_4b2**)((char*)field_c[i] + 0x10);
+            if (t && t->GetTaskType() == taskType) {
+                found = true;
+                break;
+            }
         }
     }
-    return 0;
+    return found;
 }
 
 // 0x4b2fd0
@@ -205,13 +230,31 @@ void CEventGroup::AddToEventHandler(char* group) {
     }
 }
 
+extern float Func_4b37b0(float a, float b); // 0x4b37b0
+
+// 0x4b3030
+float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
+    float total = 0.0f;
+    for (int i = 0; i < field_8; i++) {
+        CEvent* e = (CEvent*)field_c[i];
+        if (e->Vfunc10() == entity || entity == 0) {
+            float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
+            if (level > 0.0f) {
+                total += Func_4b37b0(total, level);
+            }
+        }
+    }
+    return total;
+}
+
 // 0x4b30c0 target: ??1CEventGroup@@UAE@XZ
 CEventGroup::~CEventGroup() { Flush(false); }
 
 struct CEventGroupAlias_4b3 { CEvent* Add(CEvent* e, bool unused); }; // 0x4b2b30 (alias: called, not inlined)
 // 0x4b3130
 void CEventGroup::CopyToPed(char* ped) {
-    CEventGroupAlias_4b3* g = (CEventGroupAlias_4b3*)(*(char**)(ped + 0x47c) + 0x68);
+    ped = *(char**)(ped + 0x47c) + 0x68;
+    CEventGroupAlias_4b3* g = (CEventGroupAlias_4b3*)ped;
     for (int i = 0; i < field_8; i++) {
         CEvent* c = ((CEvent*)field_c[i])->Clone();
         g->Add(c, false);
@@ -221,3 +264,22 @@ void CEventGroup::CopyToPed(char* ped) {
 }
 
 // 0x4b3190 target: ??_GCEventGroup@@UAEPAXI@Z
+
+class CUnk_4b2a30 { // placeholder: class unknown (row 0x4b2a30)
+public:
+    bool Func_4b2db0(int a0);
+    char pad_0[0x8];
+    int field_8; // +0x8
+    int field_c[1]; // +0xc
+};
+
+// 0x4b2db0
+bool CUnk_4b2a30::Func_4b2db0(int a0) {
+    int n = field_8;
+    for (int i = 0; i < n; i++) {
+        if (field_c[i] == a0) {
+            return true;
+        }
+    }
+    return false;
+}

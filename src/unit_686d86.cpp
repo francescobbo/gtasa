@@ -9,7 +9,35 @@ int IsStreamingBusy(); // 0x4078a0
 extern unsigned short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE (see tasks/unit_688710.cpp)
 extern unsigned short gModelId; // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);       // 0x407320
+class CUnk_686d86 { // placeholder: class unknown (row 0x686d86)
+public:
+    char pad_0[0x22];
+    short field_22; // +0x22
+};
+
 // a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
+// 0x686d90
+int Func_686d90(CUnk_686d86* p0) {
+    if ((p0->field_22 - 103)) {
+        if (!(p0->field_22 - 103 - 2)) {
+            return 301;
+        }
+        return 299;
+    }
+    return 301;
+}
+
+// 0x686db0
+int Func_686db0(CUnk_686d86* p0) {
+    if ((p0->field_22 - 103)) {
+        if (!(p0->field_22 - 103 - 2)) {
+            return 302;
+        }
+        return 300;
+    }
+    return 302;
+}
+
 // 0x686dd0
 int ChooseStareGesture(CPed* ped, CEntity* held) {
     if (held) {
@@ -90,4 +118,35 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
     if (p && 4.0f > d && !((CPed*)ped)->IsPlayer())
         return p;
     return 0;
+}
+
+class CNextBulkCall_60bd00 {
+public:
+    int Call(short, int, float, char, char, char); // 0x60bd00
+};
+void * NextBulkCall_560ee0(int); // 0x560ee0
+
+// 0x687090
+void Func_687090(int param_1, int param_2) {
+    int iVar1;
+    void *pvVar2;
+
+    if ((((param_1 != 0) && (param_2 != 0)) && (6 < *(int *)(param_1 + 0x598))) &&
+       ((*(int *)(param_1 + 0x598) < 0x11 &&
+        (((6 < *(int *)(param_2 + 0x598) && (*(int *)(param_2 + 0x598) < 0x11)) ||
+         (pvVar2 = NextBulkCall_560ee0((int)(0)), (void *)param_2 == pvVar2)))))) {
+      iVar1 = *(int *)(param_2 + 0x598);
+      if (iVar1 == 7) {
+        ((CNextBulkCall_60bd00*)((void *)param_1))->Call((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+        return;
+      }
+      if (iVar1 == 9) {
+        ((CNextBulkCall_60bd00*)((void *)param_1))->Call((short)(0x12), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+        return;
+      }
+      if (iVar1 == 0xe) {
+        ((CNextBulkCall_60bd00*)((void *)param_1))->Call((short)(0x13), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+      }
+    }
+    return;
 }

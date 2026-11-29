@@ -108,3 +108,45 @@ chosen:
     }
     return CreateSubTask(type, ped);
 }
+
+class CEhBulkCall_568cf0 {
+public:
+    void Call(int); // 0x568cf0
+};
+class CEhBulkCall_639a50 {
+public:
+    void Call(); // 0x639a50
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8bbd2c[]; // 0x8bbd2c
+void EhBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CEhBulkView_6bd391 {
+public:
+    unsigned int * Func_6bd3c0(unsigned char param_2);
+};
+
+// 0x6bd3c0
+unsigned int * CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        *param_1 = (unsigned int)gDraftVtable_8bbd2c;
+        if (param_1[3] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+        }
+        if (param_1[4] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[4]))->Call((int)((int)(param_1 + 4)));
+        }
+        if (param_1[5] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((int)(param_1 + 5)));
+        }
+        ((CEhBulkCall_639a50*)(param_1))->Call();
+        if ((param_2 & 1) != 0) {
+          EhBulkCall_639c10((int)((int)param_1));
+        }
+        return param_1;
+    } catch (...) {
+        gta_missing_at(0x896a38, "unwritten exception cleanup for 0x6bd3c0");
+    }
+}

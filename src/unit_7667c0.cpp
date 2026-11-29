@@ -25,6 +25,31 @@ extern int gPlugin_94d884; // 0x94d884
 
 // ---- Callbacks of plugins 0x253f200 (two shorts: -1, 0), 0x253f202 (an int), 0x253f201 (a
 // function pointer and 0xff).
+struct CNode_7674f0 {
+    char pad_0[0xc];
+    CNode_7674f0* prev; // +0xc
+    CNode_7674f0* next; // +0x10
+    void InsertAfter_7674f0(CNode_7674f0* n);
+};
+
+// 0x7674f0
+void CNode_7674f0::InsertAfter_7674f0(CNode_7674f0* n) {
+    n->next = next;
+    next->prev = n;
+    n->prev = this;
+    next = n;
+}
+
+extern float g_d1404c; // 0xd1404c
+
+// 0x767530
+void Func_767530(char* atomic, float f) {
+    if (f < g_d1404c)
+        *(unsigned short*)(atomic + gPlugin_94d87c + 2) &= ~0x2000;
+    else
+        *(unsigned short*)(atomic + gPlugin_94d87c + 2) |= 0x2000;
+}
+
 // 0x7667c0
 void* Func_7667c0(void* obj, int, int) {
     *(short*)((char*)obj + gPlugin_94d87c) = -1;
@@ -215,6 +240,8 @@ void RenderClumpWithAlpha_766d60(char* model, char* clump, int alpha) {
     if (model[0x12] & 4)
         (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
 }
+
+__declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
 
 // Signed component of the atom-to-camera offset along the clump axes enabled by the visibility plugin.
 // 0x766db0

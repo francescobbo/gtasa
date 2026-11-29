@@ -2970,3 +2970,182 @@ float g_c5d100 = g_943f40 * 10.0; // 0xc5d100
 extern float g_943f88; // 0x943f88
 // 0x89b840 target: ??__Eg_c5d108@@YAXXZ
 float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
+
+class CTypedBulkCall_61c9a0 {
+public:
+    void Call(int); // 0x61c9a0
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5d7270 {
+public:
+    unsigned int Func_5d7430(unsigned int param_2);
+    void Func_5d7450(int param_2);
+    void Func_5dab80(int param_2);
+    void Func_5dabb0(int param_2);
+    void Func_5dabe0(int param_2);
+    void Func_5dac10(int param_2);
+    void Func_5dac40(int param_2);
+    int Func_5dab40(int param_2);
+};
+
+// 0x5d7430
+unsigned int CTypedBulkView_5d7270::Func_5d7430(unsigned int param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_61c9a0*)(param_1))->Call((int)(param_2));
+    return param_1;
+}
+
+// 0x5d7450
+void CTypedBulkView_5d7270::Func_5d7450(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+
+    iVar2 = param_2 - param_1;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(param_1))->Call((int)(iVar2 + param_1));
+      param_1 = param_1 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+// 0x5dab40
+int CTypedBulkView_5d7270::Func_5dab40(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+
+    iVar1 = 0x29;
+    iVar2 = param_1;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)((param_2 - param_1) + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return param_1;
+}
+
+// 0x5dab80
+void CTypedBulkView_5d7270::Func_5dab80(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    iVar2 = param_1 + 0xc1b4;
+    iVar3 = param_2 - iVar2;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)(iVar3 + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+// 0x5dabb0
+void CTypedBulkView_5d7270::Func_5dabb0(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    iVar2 = param_1 + 0xcb50;
+    iVar3 = param_2 - iVar2;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)(iVar3 + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+// 0x5dabe0
+void CTypedBulkView_5d7270::Func_5dabe0(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    iVar2 = param_1 + 0xd4ec;
+    iVar3 = param_2 - iVar2;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)(iVar3 + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+// 0x5dac10
+void CTypedBulkView_5d7270::Func_5dac10(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    iVar2 = param_1 + 0xde88;
+    iVar3 = param_2 - iVar2;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)(iVar3 + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+// 0x5dac40
+void CTypedBulkView_5d7270::Func_5dac40(int param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    iVar2 = param_1 + 0xe824;
+    iVar3 = param_2 - iVar2;
+    iVar1 = 0x29;
+    do {
+      ((CTypedBulkCall_61c9a0*)(iVar2))->Call((int)(iVar3 + iVar2));
+      iVar2 = iVar2 + 0x3c;
+      iVar1 = iVar1 + -1;
+    } while (iVar1 != 0);
+    return;
+}
+
+int NextBulkCall_824c20(); // 0x824c20
+int NextBulkCall_82fa80(unsigned int, unsigned int, unsigned int, unsigned int); // 0x82fa80
+unsigned char * NextBulkCall_822d00(); // 0x822d00
+void NextBulkCall_763e50(void *); // 0x763e50
+void NextBulkCall_839740(int, int); // 0x839740
+
+// 0x5d78c0
+int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
+    void *pvVar1;
+    unsigned int uVar2;
+
+    pvVar1 = (void *)NextBulkCall_822d00();
+    if (pvVar1 != (void *)0x0) {
+      uVar2 = NextBulkCall_824c20();
+      NextBulkCall_839740((int)(pvVar1), (int)(uVar2));
+      uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
+      *(unsigned int *)((int)pvVar1 + 0x60) = uVar2;
+      if (param_3 != 0) {
+        uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
+        *(unsigned int *)((int)pvVar1 + 100) = uVar2;
+      }
+      if ((((*(int *)((int)pvVar1 + 4) != 0) && (*(int **)((int)pvVar1 + 0x60) != (int *)0x0)) &&
+          (**(int **)((int)pvVar1 + 0x60) != 0)) &&
+         ((param_3 == 0 ||
+          ((*(int **)((int)pvVar1 + 100) != (int *)0x0 && (**(int **)((int)pvVar1 + 100) != 0)))))) {
+        return (int)pvVar1;
+      }
+    }
+    NextBulkCall_763e50((void *)(pvVar1));
+    return 0;
+}

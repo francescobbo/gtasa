@@ -20,6 +20,7 @@ public:
 class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
 public:
     CTask* Func_468400(int type); // 0x468400
+    CTask* FindTaskByType_410760(int type); // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task); // 0x46f350
     void SetSecondaryTask4(CTask* task); // 0x46f370
     int Func_61c120();
@@ -45,6 +46,7 @@ public:
     void Func_61d1a0(CTask* t, int a);    // 0x61d1a0 primary slot 2
     void Func_61d1c0(CTask* t, bool b);   // 0x61d1c0 the task as a script command (a group member's through the group)
     CTask* Func_61d280(int type);         // 0x61d280 in primary slots 4, 3, 1, 2
+    int Func_61e0c0();                    // 0x61e0c0
     CTask* Func_61d2d0();                 // 0x61d2d0 primary slot 0 if type 0x3f8
     CTask* Func_61d310();                 // 0x61d310 primary slot 0 if type 0x3f9
     CTask* Func_61d390(char a);           // 0x61d390
@@ -58,6 +60,11 @@ public:
     void Func_61e4c0();                   // 0x61e4c0 looks at interesting entities
     bool Func_61d550();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
     int Func_61dfb0(CPed* p);             // 0x61dfb0 respects / likes p (or same ped type)
+    bool Func_61e080(CPed* p);            // 0x61e080 the ped's acquaintances (0) include p's ped type
+    void Func_61ae40(CTask* t);           // 0x61ae40 secondary task slot 1
+    CTask* Func_61ae60(int type);         // 0x61ae60 a task of the type in secondary slot 1, else 2
+    CTask* Func_61ae90(int type);         // 0x61ae90 a task of the type in secondary slot 4
+    bool Func_61aeb0(class CEvent* e);    // 0x61aeb0 0x4b2d00 on the event group (+0x68)
     int Func_61e020(CPed* p);             // 0x61e020 dislikes / hates p
     bool Func_61d070();
     void Func_61d810(bool primary, bool secondary); // 0x61d810 clears the tasks (script)
@@ -67,7 +74,9 @@ public:
     int field_0; // +0x0
     int field_4; // +0x4
     char field_8; // +0x8
-    char pad_9[0x43];
+    char pad_9[0xb];
+    CTask* field_14; // +0x14 the task manager's primary slot 4 (0x683a00)
+    char pad_18[0x34];
     int field_4c; // +0x4c
     char pad_50[0x64];
     int field_b4; // +0xb4
@@ -76,8 +85,16 @@ public:
     float field_c0; // +0xc0
     int field_c4; // +0xc4
     float field_c8; // +0xc8
-    char pad_cc[0xec];
+    char pad_cc[0x14];
+    CPed* field_e0[16]; // +0xe0 peds (0x682570 scans them for one at a point)
+    char pad_120[0x98];
     int field_1b8; // +0x1b8
     char pad_1bc[0xcc];
     int field_288[1]; // +0x288
+    CUnk_6ac4b8_2* GetTaskManager() { return (CUnk_6ac4b8_2*)&field_4; } // the task manager at +0x4
+    class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); } // the event group at +0x68 (inside pad_50)
+    struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
+    struct CEventHistory_4cd* GetEventHistory() { return (struct CEventHistory_4cd*)((char*)this + 0x38); } // its history (handler +0x4)
+    float Func_4b35f0(); // 0x4b35f0 the larger of +0xbc and +0xc0
+    float Func_621a80(class CEntity* e, bool b); // 0x621a80 (> 0: e can be seen / heard)
 };

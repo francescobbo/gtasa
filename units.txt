@@ -59,17 +59,17 @@
 004b3370 004b9905    361  wip   events/unit_4b3370.cpp (254 annotated, including scripted event validity, bike knock-off eligibility, trivial virtuals, dtors, pool delete; ??_G at 0x4bd420-0x4bf690 annotated here)  CEvent,CEventAcquaintancePed,CEventAttractor,CEventBuildingCollision,CEventCarUpsideDown,CEventChatPartner,CEventCopCarBeingStolen,CEventDamage,CEventDeadPed,CEventDeath,CEventDraggedOutCar,CEventFireNearby,CEventGotKnockedOverByCar,CEventGroupEvent,CEventGunAimedAt,CEventGunShot,CEventHitByWaterCannon,CEventInAir,CEventInWater,CEventKnockOffBike,CEventObjectCollision,CEventPedCollisionWithPed,CEventPedEnteredMyVehicle,CEventPedToChase,CEventPedToFlee,CEventPotentialGetRunOver,CEventPotentialWalkIntoFire,CEventPotentialWalkIntoObject,CEventPotentialWalkIntoPed,CEventPotentialWalkIntoVehicle,CEventRevived,CEventScriptCommand,CEventSexyPed,CEventSexyVehicle,CEventSpecial,CEventStuckInAir,CEventVehicleCollision,CEventVehicleDamage,CEventVehicleDied,CEventVehicleHitAndRun,CEventVehicleOnFire,CEventVehicleThreat,CEventVehicleToSteal
 004b9905 004b99d0      1  ?     unit_4b9905
 004b99d0 004b9a06      4  class CEventGunShotWhizzedBy  CEventGunShotWhizzedBy
-004b9a06 004b9a70      1  ?     unit_4b9a06
+004b9a06 004b9a70      1  wip   unit_4b9a06.cpp  bulk reconstruction drafts
 004b9a70 004b9b16      5  class CEventSeenPanickedPed  CEventSeenPanickedPed
-004b9b16 004b9b80      1  ?     unit_4b9b16
+004b9b16 004b9b80      1  wip   unit_4b9b16.cpp  bulk reconstruction drafts
 004b9b80 004b9d80      6  class CEventAreaCodes  CEventAreaCodes
 004b9d80 004b9dc0      2  ?     unit_4b9d80
 004b9dc0 004b9f25      7  class CEventPlayerCommandToGroup  CEventPlayerCommandToGroup
-004b9f25 004ba010      3  ?     unit_4b9f25
-004ba010 004ba135      6  class CEventDanger  CEventDanger
+004b9f25 004ba010      3  wip   unit_4b9f25.cpp  bulk: 3 written, compiles
+004ba010 004ba135      6  wip   events/unit_4ba010.cpp  CEventDanger; bulk: 3 written, compiles
 004ba135 004c12b0    148  wip   events/unit_4b3370.cpp  (70 annotated)
-004c12b0 004c5f0e     94  wip   unit_4c12b0.cpp  (36 annotated) CEventLeaderExitedCarAsDriver,object collision response (0x4c2350),event history type check (0x4c1bc0),potential object collision response (0x4c4da0),CTaskComplexCarDriveMissionFleeScene,CTaskComplexCarDriveMissionKillPed,CTaskComplexUseClosestFreeScriptedAttractorRun,CTaskComplexUseClosestFreeScriptedAttractorSprint,CTaskSimpleOnEscalator
-004c5f0e 004ce300     29  wip   unit_4c5f0e.cpp  ped event handler and potential vehicle collision response (0x4ca0b0)
+004c12b0 004c5f0e     94  wip   unit_4c12b0.cpp  bulk: 62 written, compiles; CEventLeaderExitedCarAsDriver,object collision response (0x4c2350),event history type check (0x4c1bc0),potential object collision response (0x4c4da0),CTaskComplexCarDriveMissionFleeScene,CTaskComplexCarDriveMissionKillPed,CTaskComplexUseClosestFreeScriptedAttractorRun,CTaskComplexUseClosestFreeScriptedAttractorSprint,CTaskSimpleOnEscalator
+004c5f0e 004ce300     29  wip   unit_4c5f0e.cpp  ped event handler and potential vehicle collision response (0x4ca0b0); bulk: 14 written, compiles
 004ce300 004d159c    165  class CClumpModelInfo  CAtomicModelInfo,CBaseModelInfo,CClumpModelInfo,CDamageAtomicModelInfo,CLodAtomicModelInfo,CLodTimeModelInfo,CPedModelInfo,CTimeModelInfo,CWeaponModelInfo
 004d159c 004d1810      7  ?     unit_4d159c
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
@@ -97,19 +97,19 @@
 004f2820 004f28bf      1  class CAEPoliceScannerAudioEntity  CAEPoliceScannerAudioEntity
 004f28bf 004f2a20      1  ?     unit_4f28bf
 004f2a20 004f321f     18  done  audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
-004f321f 004f8340     55  ?     unit_4f321f
+004f321f 004f8340     55  wip   unit_4f321f.cpp  bulk: 5 written, compiles (CAEScriptAudioEntity methods now on the AEAudioEntity.h class)
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
-004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (20 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h); sound manager shutdown at 0x4fb9b0; 0x4fa510 and 0x4fafa0 match
+004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (20 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h); sound manager shutdown at 0x4fb9b0; 0x4fa510 and 0x4fafa0 match; bulk: 13 written, compiles
 004fcb00 004fd1b1     11  wip   audio/AEStaticChannel.cpp  CAEStaticChannel (1/11: ctor; layout AEAudioChannel.h); static channel destructor
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
-004fd1c0 004fe331     25  wip   audio/AEStreamingChannel.cpp  CAEStreamingChannel (11 annotated, 6 MATCH; layout AEAudioChannel.h); streaming channel destructor
+004fd1c0 004fe331     25  wip   audio/AEStreamingChannel.cpp  CAEStreamingChannel (11 annotated, 6 MATCH; layout AEAudioChannel.h); streaming channel destructor; bulk: 4 written, compiles
 004fe331 004fe340      0  ?     unit_4fe331
 004fe340 004fe3e2      3  done  audio/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
-004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown
-004fef00 004ff2d9      6  class CAETwinLoopSoundEntity  CAETwinLoopSoundEntity
-004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (41 annotated; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h); user-track selection, scanning, decoder creation and shutdown; sound-bank slots, vehicle audio selection, sound stop helpers, and four audio range initializers match
+004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
+004fef00 004ff2d9      6  wip   unit_4fef00.cpp  CAETwinLoopSoundEntity; bulk: 1 written, compiles
+004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (41 annotated; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h); user-track selection, scanning, decoder creation and shutdown; sound-bank slots, vehicle audio selection, sound stop helpers, and four audio range initializers match; bulk: 15 written, compiles (std::vector<UserTrackEntry*> instantiation 0x4ff2f0..0x4fff40 not written: <vector> needs the SDK's missing ammintrin.h)
 00507360 0050754c      1  class CAEVehicleAudioEntity  CAEVehicleAudioEntity
-0050754c 0050e040     35  ?     unit_50754c
+0050754c 0050e040     35  wip   unit_50754c.cpp  CAEVehicleAudioEntity engines (audioV); bulk: 17 written, compiles
 0050e040 0050e3c5     15  done  audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
 0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)
 0050e3e0 0050e40c      1  class CAEWaterCannonAudioEntity  CAEWaterCannonAudioEntity
@@ -121,7 +121,7 @@
 00511160 00511fb8      1  class CAEWeatherAudioEntity  CAEWeatherAudioEntity
 00511fb8 00512320      1  ?     unit_511fb8
 00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 99.2%, registers right; first min has branch arms reversed)
-00512af7 00512c10      2  ?     unit_512af7
+00512af7 00512c10      2  wip   unit_512af7.cpp  bulk reconstruction drafts
 00512c10 00512cae      4  class CAEAudioEntity  CAEAudioEntity
 00512cae 00515120    112  wip   audio/unit_512cae.cpp  ambience stop 0x5133b0 reconstructed; menu radio preview and audio engine shutdown
 00515120 005154c2      8  class CBugstarInterface  CBugstarInterface
@@ -225,7 +225,7 @@
 0063eff0 0063f1d2      4  wip   tasks/TaskSimpleGunControl.cpp  (1 annotated) CTaskSimpleGunControl
 0063f1d2 0063f260      1  ?     unit_63f1d2
 0063f260 0063f423      4  wip   tasks/TaskSimpleThrowProjectile.cpp  (1 annotated) CTaskSimpleThrowProjectile
-0063f423 0063f4d0      2  ?     unit_63f423
+0063f423 0063f4d0      2  wip   unit_63f423.cpp  bulk reconstruction drafts
 0063f4d0 0063f82d      5  wip   tasks/TaskSimpleThrowControl.cpp  (1 annotated) CTaskSimpleThrowControl
 0063f82d 0063f830      0  ?     unit_63f82d
 0063f830 0063fa54      7  wip   tasks/TaskSimpleBeKickedOnGround.cpp  (1 annotated) CTaskSimpleBeKickedOnGround
@@ -303,14 +303,14 @@
 00655760 006557b6      4  wip   tasks/TaskComplexUseScriptedAttractor.cpp  (3 annotated) CTaskComplexUseScriptedAttractor
 006557b6 006559b0      4  ?     unit_6557b6
 006559b0 00655bc7      4  wip   tasks/TaskSimplePlayerOnFire.cpp  (2 annotated) CTaskSimplePlayerOnFire
-00655bc7 00655c20      2  ?     unit_655bc7
+00655bc7 00655c20      2  wip   unit_655bc7.cpp  bulk reconstruction drafts
 00655c20 00655d1f      5  wip   tasks/TaskSimpleIKManager.cpp  (1 annotated) CTaskSimpleIKManager
 00655d1f 00655e00      5  ?     unit_655d1f
 00655e00 0065682d     20  wip   unit_655e00.cpp  (9 annotated) CTaskSimpleIKChain,CTaskSimpleIKLookAt,CTaskSimpleIKPointArm
 0065682d 00656900      1  ?     unit_65682d
 00656900 00656b1f      6  wip   tasks/TaskSimpleTriggerLookAt.cpp  (2 annotated) CTaskSimpleTriggerLookAt
 00656b1f 00656b20      0  ?     unit_656b1f
-00656b20 0065d753    211  wip   tasks/unit_652200.cpp,tasks/unit_654b70.cpp,tasks/unit_656b20.cpp  (50 annotated) CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch
+00656b20 0065d753    211  wip   tasks/unit_652200.cpp,tasks/unit_654b70.cpp,tasks/unit_656b20.cpp  (50 annotated; bulk: 152 written, compiles)CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch
 0065d753 0065d940      7  ?     unit_65d753
 0065d940 0065da26      7  class CEventLeaderQuitEnteringCarAsDriver  CEventLeaderQuitEnteringCarAsDriver
 0065da26 0065da60      1  ?     unit_65da26
@@ -327,7 +327,7 @@
 00664210 00664246      2  class CTaskComplexOpenPassengerDoor  CTaskComplexOpenPassengerDoor
 00664246 00664260      0  ?     unit_664246
 00664260 006643e8      4  class CTaskComplexDragPedFromCar  CTaskComplexDragPedFromCar
-006643e8 00665280     14  ?     unit_6643e8
+006643e8 00665280     14  wip   unit_6643e8.cpp  bulk reconstruction drafts
 00665280 0066668a      6  class CTaskComplexLeaveCar  CTaskComplexLeaveCar
 0066668a 00667c00     25  ?     unit_66668a
 00667c00 0066a24c     39  wip   tasks/unit_65e5f0.cpp,tasks/unit_667c00.cpp  (2 annotated) CTaskComplexDrivePointRoute
@@ -349,13 +349,13 @@
 0066b6b0 0066b7ed      5  wip   tasks/TaskSimpleCarGetIn.cpp  (1 annotated) CTaskSimpleCarGetIn
 0066b7ed 0066b860      2  ?     unit_66b7ed
 0066b860 0066b9cd      5  wip   tasks/TaskSimpleCarShuffle.cpp  (1 annotated) CTaskSimpleCarShuffle
-0066b9cd 0066ba00      1  ?     unit_66b9cd
+0066b9cd 0066ba00      1  wip   unit_66b9cd.cpp  bulk reconstruction drafts
 0066ba00 0066bbf6      6  wip   tasks/TaskSimpleCarWaitToSlowDown.cpp  (1 annotated) CTaskSimpleCarWaitToSlowDown
 0066bbf6 0066bc00      0  ?     unit_66bbf6
 0066bc00 0066bd7c      7  wip   tasks/TaskSimpleCarWaitForDoorNotToBeInUse.cpp  (2 annotated) CTaskSimpleCarWaitForDoorNotToBeInUse
 0066bd7c 0066bef0      2  ?     unit_66bd7c
 0066bef0 0066bff5      4  wip   tasks/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp  (2 annotated) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
-0066bff5 0066c0b0      1  ?     unit_66bff5
+0066bff5 0066c0b0      1  wip   unit_66bff5.cpp  bulk reconstruction drafts
 0066c0b0 006749a5    215  wip   tasks/unit_66c0b0.cpp  (32 annotated) CTaskComplexCarSlowBeDraggedOut,CTaskComplexCarSlowBeDraggedOutAndStandUp,CTaskComplexGetOnBoatSeat,CTaskComplexGoToBoatSteeringWheel,CTaskSimpleBikeJacked,CTaskSimpleCarFallOut,CTaskSimpleCarForcePedOut,CTaskSimpleCarGetOut,CTaskSimpleCarJumpOut,CTaskSimpleCarSetPedInAsDriver,CTaskSimpleCarSetPedInAsPassenger,CTaskSimpleCarSetPedOut,CTaskSimpleCarSetPedSlowDraggedOut,CTaskSimpleCarSlowBeDraggedOut,CTaskSimpleCarSlowDragPedOut,CTaskSimpleCreateCarAndGetIn,CTaskSimpleSetPedAsAutoDriver,CTaskSimpleWaitUntilPedIsInCar,CTaskSimpleWaitUntilPedIsOutCar
 006749a5 006793c0     48  wip   unit_6749a5.cpp  car door positions (0x674f20), door usable (0x676ba0), door a ped would use (0x678d90); bring-up (behavioural)
 006793c0 00679435      2  class CTaskSimpleHitFromBehind  CTaskSimpleHitFromBehind
@@ -381,7 +381,7 @@
 00688710 00690941    113  wip   tasks/unit_688710.cpp  (11 annotated) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine
 00690941 00690ff0     22  ?     unit_690941
 00690ff0 00691013      1  class CEntitySeekPosCalculatorFixedPos  CEntitySeekPosCalculatorFixedPos
-00691013 00691060      1  ?     unit_691013
+00691013 00691060      1  wip   unit_691013.cpp  bulk reconstruction drafts
 00691060 0069140b      8  class CTaskSimpleGoTo  CTaskSimpleGoTo
 0069140b 006914d0      1  ?     unit_69140b
 006914d0 00692737     26  wip   tasks/unit_6914d0.cpp  (4 annotated) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading
@@ -429,7 +429,7 @@
 006e3ee0 006eb39e     46  wip   unit_6e3ee0.cpp  (32 annotated) CBike, including contact cleanup (0x6e4ec0)
 006eb39e 006ee540     12  wip   unit_6eb39e.cpp  CBike constructor and placement on the road
 006ee540 006f0f6c     14  class CBmx  CBmx [src/entities/unit_6ee540.cpp]
-006f0f6c 006f0fc0      1  ?     unit_6f0f6c
+006f0f6c 006f0fc0      1  wip   unit_6f0f6c.cpp  bulk reconstruction drafts
 006f0fc0 006f3e47     41  class CVehicle  CBoat,CVehicle
 006f3e47 006f8a10     84  wip   unit_6f3e47.cpp (door and engine damage state, door closure)
 006f8a10 006fc28b     24  class CHeli  CHeli

@@ -24,6 +24,20 @@ extern int   gWeaponTargets_d16278[2][11]; // 0xd16278: two crosshair records (0
 extern void* gTargetTex_d16270;            // 0xd16270
 extern void* gLockonTex_d16268;            // 0xd16268
 extern void* gLockonFireTex_d1626c;        // 0xd1626c
+// a weapon-effect record (2 of 0x2c at 0xd16278)
+struct CWeaponTarget_776 {
+    char active;            // +0x0
+    char pad_1[3];
+    unsigned time;          // +0x4: 0 none, ~0 forever
+    CVector pos;            // +0x8
+    unsigned char r, g, b, a; // +0x14
+    float size;             // +0x18
+    float rot;              // +0x1c
+    float lockDist;         // +0x20
+    float locked;           // +0x24
+    char mode;              // +0x28: 1 lock-on sprite, else crosshair ring
+    char pad_29[3];
+};
 // the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
 // 0x775da0
 void InitWeaponEffects() {
@@ -91,23 +105,16 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void DrawTriangle_776(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);         // 0x404350 (the smaller)
-int Func_444000();                   // 0x444000 (two players)
+int  Func_444000();                   // 0x444000 (two players)
 char* GetWeaponInfo_776(int type, unsigned char skill); // 0x7771e0
 void* FindTarget_7715e0_776(float sx, float sy, float range, CVector pos, int a, int b); // 0x7715e0
-// a weapon-effect record (2 of 0x2c at 0xd16278)
-struct CWeaponTarget_776 {
-    char active;            // +0x0
-    char pad_1[3];
-    unsigned time;          // +0x4: 0 none, ~0 forever
-    CVector pos;            // +0x8
-    unsigned char r, g, b, a; // +0x14
-    float size;             // +0x18
-    float rot;              // +0x1c
-    float lockDist;         // +0x20
-    float locked;           // +0x24
-    char mode;              // +0x28: 1 lock-on sprite, else crosshair ring
-    char pad_29[3];
-};
+// 0x775f00
+unsigned char Func_775f00(int index) {
+    CWeaponTarget_776* targets = (CWeaponTarget_776*)gWeaponTargets_d16278;
+    int v = (int)targets[index].locked;
+    return (unsigned char)v;
+}
+
 // Copy position as words to reproduce the original integer moves.
 // 0x775f30
 void Func_775f30(int index, CVector position, unsigned char r, unsigned char g,
@@ -150,9 +157,11 @@ static CVector* EntityPos_776(char* e) {
 void RenderWeaponEffects() {
     if (g_bfc485)
         return;
-    CWeaponTarget_776* t = (CWeaponTarget_776*)gWeaponTargets_d16278;
-    for (int i = 0; i < 2; i++, t++) {
-        char* ped = gPlayers[i * 100];
+    // loop pointers: record i's fields are at pf[-4..] (pf = record + 0x10), pped steps 0x190 bytes
+    float* pf = (float*)gWeaponTargets_d16278 + 4;
+    char** pped = gPlayers;
+    for (int i = 0; i < 2; i++, pf += 11, pped += 100) {
+        CWeaponTarget_776* t = (CWeaponTarget_776*)((char*)pf - 0x10);
         if (t->time && t->time < gTimeMs) {
             gCrosshairExtra_d162e0[i] = 0.0f;
             t->active = 0;
@@ -160,7 +169,7 @@ void RenderWeaponEffects() {
         }
         if (t->time != 0xffffffff)
             gCrosshairExtra_d162e0[i] = 0.0f;
-        if (!ped)
+        if (!*pped)
             t->active = 0;
         if (!t->active)
             continue;
@@ -229,7 +238,7 @@ void RenderWeaponEffects() {
                 d.z = t->pos.z - cm[14];
                 float a1 = atan2f(d.y * cm[9] + d.x * cm[8] + d.z * cm[10], d.y * cm[1] + d.x * cm[0] + d.z * cm[2]);
                 float s1 = sinf(a1), c1 = cosf(a1);
-                CVector* pp = EntityPos_776(ped);
+                CVector* pp = EntityPos_776(*pped);
                 d.x = t->pos.x - pp->x;
                 d.y = t->pos.y - pp->y;
                 d.z = t->pos.z - pp->z;
@@ -263,7 +272,7 @@ void RenderWeaponEffects() {
             float outer = (float)(sz * 25.0);
             if (!(2.5f <= sc.z))
                 sc.z = 2.5f;
-            float spread = ((CPed*)ped)->GetCrosshairScale();
+            float spread = ((CPed*)*pped)->GetCrosshairScale();
             if (spread > 0.0f) {
                 inner = spread * gSpreadScale_94da08;
                 outer = (float)(t->size * 20.0 + inner);
@@ -379,6 +388,7 @@ void Func_7771d0() {}
 
 // 0x7771e0
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
+    int i = 0x2f;
     if (skill == 0)
         return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 25)];
     if (skill == 1)
@@ -386,8 +396,21 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
     if (skill == 2)
         return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 36)];
     if (skill == 3)
-        return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 47)];
-    return 0; // the original indexes with an unset register here
+        i = type + i;
+    return &gWeaponInfos_d164e8_777[(short)(unsigned short)i];
+}
+
+// 0x777250
+int Func_777250(int weaponType) {
+    if ((unsigned)(weaponType - 0x16) > 10u)
+        return -1;
+    if (weaponType < 0x20)
+        return weaponType + 0x2f;
+    if (weaponType == 0x20)
+        return 0x4b;
+    if (weaponType == 0x21)
+        return 0x51;
+    return weaponType + 0x45;
 }
 
 // weapon type by name (0 if unknown)
@@ -397,6 +420,37 @@ int FindWeaponType(const char* name) {
         if (!_stricmp(name, gWeaponNames_94da20[i]))
             return i;
     return 0;
+}
+
+extern double g_8a4008; // 0x8a4008
+// 0x7772e0
+float __fastcall Func_7772e0(CWeaponInfo* info) {
+    int n = *(int*)((char*)info + 0x30) + 2;
+    double d = n;
+    double t = info->range * 0.03999999910593033;
+    return (float)(d * t);
+}
+
+extern char gAimOffsets_d162e8[]; // 0xd162e8: aim offset records (0x18 bytes each)
+// 0x777310
+int CWeaponInfo::Func_777310() {
+    unsigned f = flags;
+    if ((f >> 12) & 1)
+        return 1000 + ((f >> 11) & 1) * 1000;
+    if ((f >> 15) & 1)
+        return 1000;
+    char* rec = (char*)gAimOffsets_d162e8 + field_6c * 0x18;
+    int v = *(unsigned short*)(rec + 0x10);
+    if (v + 100 > 400)
+        return v + 100;
+    v = *(unsigned short*)(rec + 0x14);
+    if (v + 100 > 400)
+        return v + 100;
+    v = *(unsigned short*)(rec + 0x12);
+    if (v + 100 > 400)
+        return v + 100;
+    v = *(unsigned short*)(rec + 0x16);
+    return (v + 100 > 400) ? v + 100 : 400;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

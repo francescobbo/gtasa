@@ -9,14 +9,14 @@
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
 struct CEntry_6347f0 {
-    CEntry_6347f0();
+    CEntry_6347f0(); ~CEntry_6347f0();
     CPair_4b02c0 field_0;   // +0x0
     char pad_c[0x30 - 0xc];
     CList_4b0300 field_30;  // +0x30
     char pad_3c[0x94 - 0x3c];
     float field_94;         // +0x94
     float Func_634970();    // 0x634970
-    void Func_6350a0();     // 0x6350a0
+    __declspec(noinline) void Func_6350a0();     // 0x6350a0
     void Func_634990(void* parent); // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
     void Func_635130(bool x, bool y, bool z); // 0x635130
     void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
@@ -347,4 +347,126 @@ void CEntry_6347f0::Func_635420(float unused) {
     if (zlo > v.z) v.z = zlo;
     if (v.z > zhi) v.z = zhi;
     Func_635230(&v, (float*)(q + 0x10));
+}
+
+class CTypedBulkCall_4b0300 {
+public:
+    void Call(unsigned int *); // 0x4b0300
+};
+class CTypedBulkCall_4b03c0 {
+public:
+    void Call(); // 0x4b03c0
+};
+class CTypedBulkCall_6adda0 {
+public:
+    void Call(unsigned int *, int); // 0x6adda0
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6347f0 {
+public:
+    void Func_634890(int param_2);
+    void Func_6355b0(unsigned int *param_2);
+    void Func_635040();
+};
+
+// 0x634890
+void CTypedBulkView_6347f0::Func_634890(int param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    *(unsigned int *)(param_2 + 0x2c) = param_1;
+    ((CTypedBulkCall_4b0300*)((unsigned int *)(param_1 + 0x30)))->Call((unsigned int *)((unsigned int *)param_2));
+    return;
+}
+
+// 0x635040
+void CTypedBulkView_6347f0::Func_635040() {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+    int iVar2;
+
+    puVar1 = (unsigned int *)(param_1 + 0x4c00);
+    ((CTypedBulkCall_4b03c0*)(puVar1))->Call();
+    iVar2 = 0x80;
+    do {
+      ((CTypedBulkCall_4b0300*)(puVar1))->Call((unsigned int *)((unsigned int *)param_1));
+      param_1 = param_1 + 0x98;
+      iVar2 = iVar2 + -1;
+    } while (iVar2 != 0);
+    return;
+}
+
+// 0x6355b0
+void CTypedBulkView_6347f0::Func_6355b0(unsigned int *param_2) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(5));
+    return;
+}
+
+
+// 0x634840
+CEntry_6347f0::~CEntry_6347f0() {}
+
+class CLayoutBulkCall_4b03c0 {
+public:
+    void Call(); // 0x4b03c0
+};
+extern short gLayoutDraft_945e60; // 0x945e60
+extern unsigned char gLayoutAddress_946360; // 0x946360
+extern unsigned char gLayoutDraft_946360; // 0x946360
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_6347f0 {
+public:
+    void Func_635030();
+    void Func_635130(char param_2, char param_3, char param_4);
+};
+
+// 0x635030
+void CLayoutBulkView_6347f0::Func_635030() {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_4b03c0*)((void *)(param_1 + 0x4c00)))->Call();
+    return;
+}
+
+// 0x635130
+void CLayoutBulkView_6347f0::Func_635130(char param_2, char param_3, char param_4) {
+    int param_1 = (int)this;
+    short *psVar1;
+    int iVar2;
+    int iVar3;
+    unsigned int *puVar4;
+    unsigned int *puVar5;
+    unsigned int local_2c [10];
+
+    if (gLayoutDraft_946360 == '\0') {
+      iVar2 = 0;
+      psVar1 = &gLayoutDraft_945e60;
+      do {
+        if (*(int *)(param_1 + 8) == (int)*psVar1) goto LAB_00635165;
+        psVar1 = psVar1 + 0x14;
+        iVar2 = iVar2 + 1;
+      } while ((int)psVar1 < ((unsigned int)&gLayoutAddress_946360));
+      iVar2 = -1;
+LAB_00635165:
+      puVar4 = (unsigned int *)(&gLayoutDraft_945e60 + iVar2 * 0x14);
+      puVar5 = local_2c;
+      for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
+        *puVar5 = *puVar4;
+        puVar4 = puVar4 + 1;
+        puVar5 = puVar5 + 1;
+      }
+      if (param_2 != '\0') {
+        *(unsigned int *)(param_1 + 0x88) = local_2c[1];
+        *(unsigned int *)(param_1 + 0x7c) = local_2c[1];
+      }
+      if (param_3 != '\0') {
+        *(unsigned int *)(param_1 + 0x8c) = local_2c[2];
+        *(unsigned int *)(param_1 + 0x80) = local_2c[2];
+      }
+      if (param_4 != '\0') {
+        *(unsigned int *)(param_1 + 0x90) = local_2c[3];
+        *(unsigned int *)(param_1 + 0x84) = local_2c[3];
+      }
+    }
+    return;
 }

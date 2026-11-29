@@ -6,4 +6,5 @@ struct CVector;
 class CColSphere {
 public:
     void Set(float r, const CVector& c); // 0x41aa60  (from unit_4ce300.cpp)
+    void Set_41aa80(float r, const CVector& c, unsigned char surface, unsigned char piece, unsigned char light); // 0x41aa80
 };

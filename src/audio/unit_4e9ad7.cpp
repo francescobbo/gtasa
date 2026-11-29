@@ -36,6 +36,10 @@ public:
     int Func_4eb050(unsigned short sound, short slot);           // 0x4eb050
     void Func_4eb120(short* ids, short* lengths, short* loops);  // 0x4eb120
     class CAEDataStream* Func_4eb9c0(unsigned track);            // 0x4eb9c0
+    int Func_4eaa80(unsigned short sound, int* size);            // 0x4eaa80 (another view of the object: +0 entries 0x12d4 apart)
+    void* Func_4eae60(unsigned short sound);                     // 0x4eae60 entry (+4, 0xc each)
+    bool Func_4eb830(int track);                                 // 0x4eb830 (the track table entry's +8 >= 5000)
+    bool Func_4eb860();                                          // 0x4eb860 the stream pack on the game CD
     char field_0; // +0x0
     char pad_1[0xf];
     int field_10; // +0x10
@@ -137,6 +141,41 @@ static inline float Dist2_4e9(CVector* a, CVector* b) {
     return d.MagnitudeSqr();
 }
 // the per-frame ambience state machine at 0xbf098c (0 idle, 1 gunfire burst, 2-4 the gate sound, 5 the plane)
+extern signed char* gFrontendVolumes;    // 0xc5d0fc (per event, dB)
+extern float gSpeeds_91e754[3];          // 0x91e754
+// distant gunfire of weapon type 0x13 / 0x14 at the entity: the next of three speeds (+0xa4), bank 0x8f
+// slot 5 sfx 0x44, with the crackle (bank 0x8a slot 0x13, sfx 0x1a) when loaded
+// 0x4e9b60
+void CGlobalWeapon_4e9::Func_4e9b60(int type, int entity, int ev) {
+    signed char vol = gFrontendVolumes[ev];
+    if (type <= 0x12 || type >= 0x15)
+        return;
+    char& next = *((char*)this + 0xa4);
+    next = (char)((next + 1) % 3);
+    char i = next;
+    CAESound_4fb* sound = (CAESound_4fb*)((char*)this + 8);
+    CPlaceable* e = (CPlaceable*)entity;
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
+        if (!gAudio.Func_512dd0())
+            gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+        return;
+    }
+    CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    sound->Initialise(5, 0x44, this, p->x, p->y, p->z, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false, 0x80,
+                      0.02f, 0);
+    sound->Func_4fb6d0(e);
+    gSoundManager_bf2278.RequestNewSound(sound);
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13)) {
+        gAudioHardware_bd6f60.LoadSoundBank(0x8a, 0x13);
+        return;
+    }
+    p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    sound->Initialise(0x13, 0x1a, this, p->x, p->y, p->z, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25), 1.0f,
+                      false, 0x80, 0.02f, 0);
+    sound->Func_4fb6d0(e);
+    gSoundManager_bf2278.RequestNewSound(sound);
+}
+
 // 0x4e9d60
 void CGlobalWeapon_4e9::Func_4e9d60() {
     if (!(gStatic_bf09d0 & 1)) {
@@ -739,6 +778,33 @@ bool CUnk_4e9ad7::Func_4eb7b0() {
     return true;
 }
 
+// 0x4eb830
+bool CUnk_4e9ad7::Func_4eb830(int track) {
+    if (track == -1)
+        return false;
+    return *(unsigned*)((char*)QD(0xc) + track * 0xc + 8) >= 5000;
+}
+
+// the stream pack (+0x10) on the game CD (its root +0x18): +0x14 set when it opens
+// 0x4eb860
+bool CUnk_4e9ad7::Func_4eb860() {
+    char path[0x104];
+    QD(0x18) = (int)FindGameCdDrive();
+    if (QD(0x18)) {
+        lstrcpyA(path, (char*)QD(0x18));
+        lstrcatA(path, "AUDIO\\STREAMS\\");
+        lstrcatA(path, (char*)QD(0x10));
+        FILE* f = FileOpen(path, "rb");
+        if ((int)f > 0) {
+            QB(0x14) = 1;
+            FileClose(f);
+            return QB(0x14) != 0;
+        }
+    }
+    QB(0x14) = 0;
+    return QB(0x14) != 0;
+}
+
 // stream packs from AUDIO\STREAMS\, else from the game CD (+0x14 set, +0x18 its root)
 // 0x4eb8f0
 bool CUnk_4e9ad7::Func_4eb8f0() {
@@ -841,3 +907,106 @@ int CUnk_4e9ad7::Func_4ebb80(int a0) {
 extern float g_91e76c; // 0x91e76c
 // 0x899ef0 target: ??__Eg_bf097c@@YAXXZ
 float g_bf097c = g_91e76c * 10.0; // 0xbf097c
+
+// the bank slot table view: +0 the slots (0x12d4 each: +0 offset, +4 size), +0xc count, +0x14 loaded,
+// +0x1c the data
+// 0x4eaa80
+int CUnk_4e9ad7::Func_4eaa80(unsigned short sound, int* size) {
+    if (QB(0x14)) {
+        if ((int)sound < QW(0xc)) {
+            char* e = (char*)QD(0) + sound * 0x12d4;
+            *size = *(int*)(e + 4);
+            return *(int*)e + QD(0x1c);
+        }
+        *size = 0;
+    }
+    return 0;
+}
+
+// 0x4eae60
+void* CUnk_4e9ad7::Func_4eae60(unsigned short sound) {
+    if (!QB(0x14) || (int)sound >= QW(0xe))
+        return 0;
+    return (char*)QD(4) + sound * 0xc;
+}
+
+#include "AEAudioEntity.h"
+#include "AESound.h"
+#include <math.h>
+extern float g_91e7c0; // 0x91e7c0 (the ped's three loops: limits and steps)
+extern float g_91e7c4; // 0x91e7c4
+extern float g_91e7c8; // 0x91e7c8
+extern float g_91e7d0; // 0x91e7d0
+extern float g_91e7d4; // 0x91e7d4
+extern float g_91e7d8; // 0x91e7d8
+extern float g_91e7e0; // 0x91e7e0
+extern float g_91e7e4; // 0x91e7e4
+extern float g_91e7e8; // 0x91e7e8
+extern float g_91e7ec; // 0x91e7ec
+extern float g_91e7f0; // 0x91e7f0
+extern float g_91e7f4; // 0x91e7f4
+extern float g_91e7f8; // 0x91e7f8
+extern float g_91e7fc; // 0x91e7fc
+extern float g_91e800; // 0x91e800
+extern float g_91e804; // 0x91e804
+extern float g_91e808; // 0x91e808
+extern float g_91e80c; // 0x91e80c
+extern float g_91e810; // 0x91e810
+extern float g_bf09d8; // 0xbf09d8
+extern float g_bf09f0; // 0xbf09f0
+
+// the three loops (+0x9c, +0xa0, +0xa4) eased toward their upper (a > 0.5) or lower limits; their speeds
+// from |sin(angle)|
+// 0x4ebbe0
+void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
+    if (!field_98 || !field_a0)
+        return;
+    CAESound_4fb* s0 = (CAESound_4fb*)field_9c;
+    if (!s0 || !field_a4)
+        return;
+    float v;
+    if (a > 0.5f) {
+        v = field_84 + g_91e810;
+        field_84 = g_91e7d4 > v ? v : g_91e7d4;
+        v = field_88 - g_91e804;
+        field_88 = g_91e7c0 < v ? v : g_91e7c0;
+        v = field_8c + g_91e7f8;
+        field_8c = g_91e7e4 > v ? v : g_91e7e4;
+        v = field_90 + g_91e7fc;
+        field_90 = g_91e7ec > v ? v : g_91e7ec;
+    } else {
+        v = field_84 - g_91e80c;
+        field_84 = g_91e7d0 < v ? v : g_91e7d0;
+        v = g_91e808 + field_88;
+        field_88 = g_91e7c4 > v ? v : g_91e7c4;
+        v = field_8c - g_91e7f4;
+        field_8c = g_91e7e0 < v ? v : g_91e7e0;
+        v = field_90 - g_91e800;
+        field_90 = g_91e7e8 < v ? v : g_91e7e8;
+    }
+    float sn = sinf(angle);
+    float speed = (0.0f > sn ? -sn : sn) * g_bf09f0 + g_91e7d8;
+    float abs = 0.0f > sn ? -sn : sn;
+    s0->field_14 = field_84 + g_bf09d8;
+    ((CAESound_4fb*)field_9c)->field_1c = speed;
+    ((CAESound_4fb*)field_a0)->field_14 = g_bf09d8 + field_88;
+    ((CAESound_4fb*)field_a0)->field_1c = g_91e7c8;
+    ((CAESound_4fb*)field_a4)->field_14 = g_bf09d8 + field_8c;
+    ((CAESound_4fb*)field_a4)->field_1c = (float)((abs * g_91e7f0 + 1.0) * field_90);
+}
+
+// 0x4ebe40
+void CAEPedAudioEntity::Func_4ebe40() {
+    if (field_9c) {
+        ((CAESound_4fb*)field_9c)->StopSoundAndForget();
+        field_9c = 0;
+    }
+    if (field_a0) {
+        ((CAESound_4fb*)field_a0)->StopSoundAndForget();
+        field_a0 = 0;
+    }
+    if (field_a4) {
+        ((CAESound_4fb*)field_a4)->StopSoundAndForget();
+        field_a4 = 0;
+    }
+}

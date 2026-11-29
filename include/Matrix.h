@@ -45,6 +45,7 @@ public:
     void ScaleRotation_45db80(float s);        // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void Func_5b1920();                        // 0x5b1920 (two sqrt: re-orthonormalises the rows)
     CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
+    CMatrix& operator*=(const CMatrix& m);     // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
     void Func_552eb0(CVector* v);              // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
     void Func_5b1ab0(CVector v);                // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))

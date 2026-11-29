@@ -632,3 +632,73 @@ clamp:
 
 #undef PAD_SHORT
 #undef BIKE_AT
+
+class CTypedBulkCall_43bee0 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int); // 0x43bee0
+};
+void TypedBulkCall_57c410(int *); // 0x57c410
+void TypedBulkCall_57c480(int *); // 0x57c480
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6eb39e {
+public:
+    void Func_6ebac0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
+};
+
+// 0x6ebac0
+void CTypedBulkView_6eb39e::Func_6ebac0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
+    int param_1 = (int)this;
+    TypedBulkCall_57c480((int *)((int *)param_1));
+    if (*(int *)(param_1 + 0x14) == 0) {
+      *(unsigned int *)(param_1 + 4) = param_2;
+      *(unsigned int *)(param_1 + 8) = param_3;
+      *(unsigned int *)(param_1 + 0xc) = param_4;
+    }
+    else {
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+    }
+    if (param_5 != '\0') {
+      ((CTypedBulkCall_43bee0*)(param_1))->Call((unsigned int)(0), (unsigned int)(0), (unsigned int)(0));
+    }
+    *(unsigned int *)(param_1 + 0x44) = 0;
+    *(unsigned int *)(param_1 + 0x48) = 0;
+    *(unsigned int *)(param_1 + 0x4c) = 0;
+    *(unsigned int *)(param_1 + 0x50) = 0;
+    *(unsigned int *)(param_1 + 0x54) = 0;
+    *(unsigned int *)(param_1 + 0x58) = 0;
+    *(unsigned int *)(param_1 + 0x750) = 0;
+    *(unsigned int *)(param_1 + 0x754) = 0;
+    *(unsigned int *)(param_1 + 0x80c) = 0;
+    *(unsigned int *)(param_1 + 0x810) = 0;
+    *(unsigned int *)(param_1 + 0x710) = 0x3f800000;
+    *(unsigned int *)(param_1 + 0x714) = 0x3f800000;
+    *(unsigned int *)(param_1 + 0x718) = 0x3f800000;
+    *(unsigned int *)(param_1 + 0x71c) = 0x3f800000;
+    *(unsigned int *)(param_1 + 0x730) = 0;
+    *(unsigned int *)(param_1 + 0x734) = 0;
+    *(unsigned int *)(param_1 + 0x738) = 0;
+    *(unsigned int *)(param_1 + 0x73c) = 0;
+    TypedBulkCall_57c410((int *)((int *)param_1));
+    return;
+}
+
+void LayoutBulkCall_6e5ab0(void *, void *, void *, void *, int); // 0x6e5ab0
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_6eb39e {
+public:
+    void Func_6ee060(void *param_2, int unused0);
+};
+
+// 0x6ee060
+void CLayoutBulkView_6eb39e::Func_6ee060(void *param_2, int unused0) {
+    void *param_1 = (void *)this;
+    if (((*(unsigned int *)((int)param_1 + 0x1c) & 0x20000) == 0) ||
+       ((*(unsigned char *)((int)param_1 + 0x36) & 0xf8) == 0)) {
+      LayoutBulkCall_6e5ab0((void *)(param_2), (void *)(param_1), (void *)((void *)((int)param_1 + 0x640)), (void *)(*(void **)((int)param_1 + 0x63c)), (int)(0));
+    }
+    return;
+}

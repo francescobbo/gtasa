@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Text.h"
+#include "Unk_636e90.h"
 #include <string.h>
 #include <stdio.h>
 #include "Placeable.h"
@@ -64,7 +65,7 @@ extern char gSaveSlotDates[8][0x46];             // 0xca2ed0
 extern int g_ca3da0;                                    // 0xca3da0
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
 // 0x636f30
-void Func_636f30() {
+void CUnk_636e90::Func_636f30() {
     const char* month = 0;
     g_ca3da0 = 0;
     for (int i = 0; i < 8; i++) {
@@ -137,3 +138,87 @@ void Func_6372f0(CVector2_7793e0* v) { SetMousePosition(v); }
 extern float g_946394; // 0x946394
 // 0x89be50 target: ??__Eg_ca3c94@@YAXXZ
 float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_636ad0 {
+public:
+    void Func_636c10(unsigned char *param_2, unsigned char *param_3, unsigned char *param_4, unsigned char *param_5, unsigned char *param_6, short param_7);
+    unsigned int Func_636b10(unsigned int *param_2);
+    unsigned int Func_636b70(unsigned int *param_2);
+};
+
+// 0x636b10
+unsigned int CBulkView_636ad0::Func_636b10(unsigned int *param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    if ((param_1[5] <= param_2[5]) &&
+       ((param_1[5] != param_2[5] ||
+        ((param_1[4] <= param_2[4] &&
+         ((param_1[4] != param_2[4] ||
+          ((param_1[3] <= param_2[3] &&
+           ((param_1[3] != param_2[3] ||
+            ((param_1[2] <= param_2[2] &&
+             ((param_1[2] != param_2[2] ||
+              ((param_1[1] <= param_2[1] && ((param_1[1] != param_2[1] || (*param_1 <= *param_2)))))))
+             ))))))))))))) {
+      return 0;
+    }
+    return 1;
+}
+
+// 0x636b70
+unsigned int CBulkView_636ad0::Func_636b70(unsigned int *param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    if ((param_2[5] <= param_1[5]) &&
+       ((param_1[5] != param_2[5] ||
+        ((param_2[4] <= param_1[4] &&
+         ((param_1[4] != param_2[4] ||
+          ((param_2[3] <= param_1[3] &&
+           ((param_1[3] != param_2[3] ||
+            ((param_2[2] <= param_1[2] &&
+             ((param_1[2] != param_2[2] ||
+              ((param_2[1] <= param_1[1] && ((param_1[1] != param_2[1] || (*param_2 <= *param_1)))))))
+             ))))))))))))) {
+      return 0;
+    }
+    return 1;
+}
+
+// 0x636c10
+void CBulkView_636ad0::Func_636c10(unsigned char *param_2, unsigned char *param_3, unsigned char *param_4, unsigned char *param_5, unsigned char *param_6, short param_7) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)*param_2;
+    param_1[1] = (unsigned int)*param_3;
+    param_1[2] = (unsigned int)*param_4;
+    param_1[3] = (unsigned int)*param_5;
+    param_1[4] = (unsigned int)*param_6;
+    param_1[5] = (int)param_7;
+    return;
+}
+
+extern unsigned char gIndexedDraft_9463d0; // 0x9463d0
+extern unsigned char gIndexedDraft_9464d0; // 0x9464d0
+
+// 0x637230
+unsigned char Func_637230(unsigned char param_1, int param_2) {
+    if (param_2 != 0) {
+      return (&gIndexedDraft_9464d0)[param_1];
+    }
+    return (&gIndexedDraft_9463d0)[param_1];
+}
+
+int CallShared_5ec940(int); // 0x5ec940
+void * CallShared_636ae0(int); // 0x636ae0
+
+// 0x636ad0
+void * Func_636ad0(int arg0) {
+    // The original has its own copy of 0x636ae0's body here (not a call to it).
+    return gSaveSlotDates[arg0];
+}
+
+// 0x636e10
+int Func_636e10(int arg0) {
+    // The original instruction stream and referenced addresses are the same at 0x5ec940.
+    return CallShared_5ec940(arg0);
+}

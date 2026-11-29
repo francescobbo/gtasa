@@ -29,50 +29,54 @@ static void LinkAfter_560(CMatrixLink* l, CMatrixLink* head) {
 bool CPlaceable::IsWithinArea_5601c0(float x1, float y1, float x2, float y2) {
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector pos = *p;
-    if (x2 < x1) {
+    if (x1 > x2) {
         float t = x1;
         x1 = x2;
         x2 = t;
     }
-    if (y2 < y1) {
+    if (y1 > y2) {
         float t = y1;
         y1 = y2;
         y2 = t;
     }
-    return pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2;
+    if (pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2)
+        return true;
+    return false;
 }
 
 // 0x560290
 bool CPlaceable::IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2) {
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector pos = *p;
-    if (x2 < x1) {
+    if (x1 > x2) {
         float t = x1;
         x1 = x2;
         x2 = t;
     }
-    if (y2 < y1) {
+    if (y1 > y2) {
         float t = y1;
         y1 = y2;
         y2 = t;
     }
-    if (z2 < z1) {
+    if (z1 > z2) {
         float t = z1;
         z1 = z2;
         z2 = t;
     }
-    return pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2;
+    if (pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2)
+        return true;
+    return false;
 }
 
 // 0x5603c0
 void CPlaceable::FreeMatrix() {
     CMatrixLink* l = m_matrix;
-    float px = l->pos.x, py = l->pos.y, pz = l->pos.z;
-    float h = (float)atan2(-l->up.x, l->up.y);
-    m_placement.x = px;
-    m_placement.y = py;
-    m_placement.z = pz;
-    m_placement.heading = h;
+    CSimpleTransform t; // copied as a whole, like the original's temporaries
+    t.x = l->pos.x;
+    t.y = l->pos.y;
+    t.z = l->pos.z;
+    t.heading = (float)atan2(-l->up.x, l->up.y);
+    m_placement = t;
     m_matrix = 0;
     l->owner = 0;
     Unlink_560(l);
@@ -95,8 +99,9 @@ CPlaceable::~CPlaceable() {
 // 0x5604d0
 void CPlaceable::AllocateStaticMatrix() {
     if (m_matrix) {
-        Unlink_560(m_matrix);
-        LinkAfter_560(m_matrix, &gMatrixLinks.keepHead);
+        CMatrixLink* l = m_matrix;
+        Unlink_560(l);
+        LinkAfter_560(l, &gMatrixLinks.keepHead);
         return;
     }
     CMatrixLink* l = gMatrixLinks.freeHead.next;
@@ -118,17 +123,16 @@ void CPlaceable::AllocateStaticMatrix() {
 void CPlaceable::AllocateMatrix() {
     if (m_matrix)
         return;
-    if (gMatrixLinks.freeHead.next == &gMatrixLinks.freeTail) {
+    if (gMatrixLinks.freeHead.next == &gMatrixLinks.freeTail)
         gMatrixLinks.usedTail.prev->owner->FreeMatrix();
-        if (gMatrixLinks.freeHead.next == &gMatrixLinks.freeTail) {
-            ((CMatrixLink*)0)->owner = this; // sic: the original writes through NULL here
-            m_matrix = 0;
-            return;
-        }
+    CMatrixLink* l;
+    if (gMatrixLinks.freeHead.next != &gMatrixLinks.freeTail) {
+        l = gMatrixLinks.freeHead.next;
+        Unlink_560(l);
+        LinkAfter_560(l, &gMatrixLinks.usedHead);
+    } else {
+        l = 0; // sic: the original writes through NULL here
     }
-    CMatrixLink* l = gMatrixLinks.freeHead.next;
-    Unlink_560(l);
-    LinkAfter_560(l, &gMatrixLinks.usedHead);
     l->owner = this;
     m_matrix = l;
 }

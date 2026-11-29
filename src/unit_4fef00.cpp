@@ -10,11 +10,28 @@ extern char gVtbl_CAEAudioEntity[];     // 0x8a3170 CAEAudioEntity vtable
 #define TWIN_S(o) (*(short*)((char*)this + (o)))
 #define TWIN_P(o) (*(CAESound_4fb**)((char*)this + (o)))
 
-// the destructor's body (stops both sounds, then the base's sound at +8); written as a method because a
-// C++ destructor on these classes would also run inside CPed's hand-written teardown (Ped.cpp)
+// 0x4fef00
+CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(short bank, short sfx1, short sfx2, CAEAudioEntity* parent, short a4,
+                                               short a5, short a6, short a7) {
+    TWIN_S(0x7c) = bank;
+    TWIN_S(0x7e) = sfx1;
+    TWIN_S(0x80) = sfx2;
+    *(CAEAudioEntity**)((char*)this + 0x84) = parent;
+    TWIN_S(0x8e) = a4;
+    TWIN_S(0x90) = a5;
+    TWIN_S(0x8a) = -1;
+    field_a0 = 0;
+    field_a4 = 0;
+    TWIN_S(0x8c) = -1;
+    TWIN_S(0x9a) = a6;
+    *((unsigned char*)this + 0x98) = 1;
+    TWIN_S(0x9c) = a7;
+    field_88 = 1;
+}
+
+// the destructor: stops both sounds (the base's sound at +8 goes with the inline base dtor)
 // 0x4fefa0
-void CAETwinLoopSoundEntity::Dtor_4fefa0() {
-    *(void**)this = gVtblTwinLoop_8a912c;
+CAETwinLoopSoundEntity::~CAETwinLoopSoundEntity() {
     if (field_88) {
         if (field_a0) {
             TWIN_P(0xa0)->StopSoundAndForget();
@@ -26,8 +43,6 @@ void CAETwinLoopSoundEntity::Dtor_4fefa0() {
         }
         field_88 = 0;
     }
-    *(void**)this = gVtbl_CAEAudioEntity;
-    ((CAESound_4fb*)((char*)this + 8))->~CAESound_4fb();
 }
 
 // the other loop takes over the volume, the next switch at a random time in [+0x8e, +0x90] ms

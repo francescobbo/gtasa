@@ -22,8 +22,23 @@ public:
 class CUnk_6fdb00 { // placeholder: class unknown (row 0x6fdb00)
 public:
     void Func_6ff930();
-    char pad_0[0x9c0];
+    void Func_6ffa10();
+    void Func_6ff9d0();
+    char pad_0[0x10];
+    float field_10; // +0x10
+    char pad_14[0x1c];
+    float field_30; // +0x30
+    char pad_34[0x64];
+    float field_98; // +0x98
+    char pad_9c[0x2e8];
+    CUnk_6fdb00* field_384; // +0x384
+    CUnk_6fdb00* field_388; // +0x388
+    char pad_38c[0x219];
+    int field_5a5; // +0x5a5
+    char pad_5ac[0x414];
     int field_9c0; // +0x9c0
+    char pad_9c4[0x8];
+    float field_9cc; // +0x9cc
 };
 
 // 0x6fde30
@@ -40,6 +55,16 @@ void CUnk_6fdb00::Func_6ff930() { field_9c0 = gTimeMs + -20000; }
 
 // 0x6ff9c0
 void CPlane::Vfunc51() { field_42a &= 0xfe; }
+
+// 0x6ff9d0
+void CUnk_6fdb00::Func_6ff9d0() {
+    field_9cc = 1.0f;
+    field_5a5 = 0x2020202;
+    field_98 = field_384->field_10 * 0.5 / 1000.0 * field_388->field_30;
+}
+
+// 0x6ffa10
+void CUnk_6fdb00::Func_6ffa10() { field_9cc = 0.0f; field_5a5 = 0; field_98 = field_384->field_10 * 0.5 / 1000.0; }
 
 // 0x6ffb30
 void Func_6ffb30() { gPlaneState = 0; gLastPlaneTime = 0; g_94b3e8 = 1; }
@@ -110,3 +135,106 @@ void Func_701af0(char on) {
 extern float g_94b428; // 0x94b428
 // 0x89c7b0 target: ??__Eg_cb9190@@YAXXZ
 float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
+
+class CTypedBulkCall_6f53d0 {
+public:
+    void Call(); // 0x6f53d0
+};
+class CTypedBulkCall_6f54c0 {
+public:
+    void Call(unsigned int, unsigned char); // 0x6f54c0
+};
+class CTypedBulkCall_6fde50 {
+public:
+    void Call(); // 0x6fde50
+};
+void TypedBulkCall_71d2e0(int); // 0x71d2e0
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6fdb00 {
+public:
+    unsigned int Func_6ffb50(unsigned char param_2);
+    void Func_6ff950();
+};
+
+// 0x6ff950
+void CTypedBulkView_6fdb00::Func_6ff950() {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_6f53d0*)(param_1 + 0x5a0))->Call();
+    if ((*(unsigned int *)(*(int *)(param_1 + 900) + 0xcc) & 0x100) != 0) {
+      ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
+      ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(3), (unsigned char)(4));
+      ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));
+      ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(5), (unsigned char)(4));
+    }
+    *(unsigned char *)(param_1 + 0x42a) = *(unsigned char *)(param_1 + 0x42a) & 0xfe;
+    return;
+}
+
+// 0x6ffb50
+unsigned int CTypedBulkView_6fdb00::Func_6ffb50(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6fde50*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_71d2e0((int)(param_1));
+    }
+    return param_1;
+}
+
+class CEhBulkCall_5b1130 {
+public:
+    void Call(); // 0x5b1130
+};
+class CEhBulkCall_5b1390 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int); // 0x5b1390
+};
+class CEhBulkCall_5b1e00 {
+public:
+    void Call(); // 0x5b1e00
+};
+class CEhBulkCall_5b2770 {
+public:
+    int Call(unsigned int, unsigned int); // 0x5b2770
+};
+class CEhBulkCall_6d4a20 {
+public:
+    void Call(int, int, int, float, char); // 0x6d4a20
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern unsigned char gEhDraft_cb9194; // 0xcb9194
+
+// Field offsets follow the original object layout.
+class CEhBulkView_6fdb00 {
+public:
+    void Func_6ffa40(unsigned int param_2, int param_3, int param_4, unsigned int param_5, unsigned int param_6);
+};
+
+// 0x6ffa40
+void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int param_4, unsigned int param_5, unsigned int param_6) {
+    int param_1 = (int)this;
+    try {
+        unsigned int local_64 [12];
+        unsigned int local_34;
+        float local_30;
+        unsigned int local_2c;
+        unsigned int local_1c;
+        float local_18;
+        unsigned int local_14;
+
+        ((CEhBulkCall_6d4a20*)(param_1))->Call((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
+        if ((*(short *)(param_1 + 0x22) == 0x201) && (gEhDraft_cb9194 != '\0')) {
+          ((CEhBulkCall_5b2770*)((int)local_64))->Call((unsigned int)(*(int *)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
+          local_1c = local_34;
+          local_14 = local_2c;
+          local_18 = (*(float *)(param_1 + 0x5c4 + param_4 * 0x18) -
+                     *(float *)(param_1 + param_4 * 0x18 + 0x5c8)) + local_30;
+          ((CEhBulkCall_5b1390*)(local_64))->Call((unsigned int)(local_34), (unsigned int)((unsigned int)local_18), (unsigned int)(local_2c));
+          ((CEhBulkCall_5b1e00*)((int)local_64))->Call();
+          ((CEhBulkCall_5b1130*)((int)local_64))->Call();
+        }
+        return;
+    } catch (...) {
+        gta_missing_at(0x898728, "unwritten exception cleanup for 0x6ffa40");
+    }
+}

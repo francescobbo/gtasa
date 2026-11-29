@@ -1,5 +1,7 @@
 #include "StaticObjects.h"
+#include "Weapon.h"
 #include "EntryExit.h"
+#include "QuadTreeNode.h"
 #include "Camera.h"
 #include "Physical.h"
 #include <math.h>
@@ -34,11 +36,88 @@ extern float gCamFront_bfcdcc, gCamFrontY; // 0xbfcdcc, 0xbfcdd0
 extern char  gCamMat[], gCamMatrix2[]; // 0xbfce94, 0xbfcedc
 extern CCamera gCamera; // 0xbfc448
 char* GetPad(int i);         // 0x550530
-int   Func_444000();         // 0x444000
+int  Func_444000();         // 0x444000
 bool  GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void  PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                           unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 char* FindPlayerPed(int player); // 0x560ee0
+extern int* g_9e22b0; // 0x9e22b0
+extern int g_9e22a0; // 0x9e22a0
+void operator_delete_arr_443(void* p); // 0x8533b5
+void operator_delete_443(void* p); // 0x8534bd
+void Func_441cc0(char flag); // 0x441cc0
+void Func_441810(); // 0x441810
+
+#include "Pool.h"
+extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
+// 0x4437b0
+void ShutdownEntryExits_4437b0() {
+    ObjectPool<CEntryExit>* pool = gEntryExitPool_4437b0;
+    int i = pool->size;
+    if (i != 0) {
+        do {
+            i--;
+            if (!pool->flags[i].free) {
+                CEntryExit* item = &pool->objects[i];
+                if (item) {
+                    ((CQuadTreeNode*)gEntryExitTree)->DeleteItem(item);
+                    pool = gEntryExitPool_4437b0;
+                }
+            }
+        } while (i != 0);
+    }
+    if (pool) {
+        pool->Flush();
+        operator delete(pool);
+    }
+    gEntryExitPool_4437b0 = 0;
+    if (gEntryExitTree) {
+        CQuadTreeNode* tree = (CQuadTreeNode*)gEntryExitTree;
+        tree->~CQuadTreeNode();
+        CQuadTreeNode::operator delete(tree);
+    }
+    g_9e22a0 = 0;
+    gEntryExitTree = 0;
+}
+
+// 0x443870
+void ShutdownEntryExitsLevel_443870() {
+    int* pool = g_9e22b0;
+    int i = pool[2];
+    if (i != 0) {
+        int off = i * 0x3c;
+        do {
+            i--;
+            off -= 0x3c;
+            if ((*(unsigned char*)(i + pool[1]) & 0x80) == 0) {
+                char* entry = (char*)pool[0] + off;
+                if (entry != 0) {
+                    *(unsigned short*)(entry + 0x30) |= 0x4000;
+                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + g_9e22b0[1]) >= 0) {
+                        char* item = (char*)g_9e22b0[0] + off;
+                        ((CQuadTreeNode*)gEntryExitTree)->DeleteItem(item);
+                        int* p = g_9e22b0;
+                        int idx = (item - (char*)p[0]) / 0x3c;
+                        *(unsigned char*)(p[1] + idx) |= 0x80;
+                        if (idx < p[3]) {
+                            p[3] = idx;
+                        }
+                    }
+                }
+            }
+            pool = g_9e22b0;
+        } while (i != 0);
+    }
+    Func_441cc0(0);
+    if (gEntryExitActive_9e22ac != 0) {
+        Func_441810();
+        g_9e22a4 = 0;
+        gEntryExitActive_9e22ac = 0;
+    }
+    g_9e22a0 = 0;
+    g_9e2212 = 0;
+}
+
 // entry exits: markers for the enabled ones (flag 0x4000) within 40 m in view ahead of the camera (time
 // window, area), then the one the player stands in starts its transition; state 3 -> 4 when none
 // 0x443960
@@ -123,9 +202,8 @@ int CUnk_4437ab::Func_443d40() {
 
 // 0x443d90
 void CPhysical::SetMoveSpeed(float x, float y, float z) {
-    m_moveSpeed[0] = x;
-    m_moveSpeed[1] = y;
-    m_moveSpeed[2] = z;
+    float v[3] = { x, y, z };
+    memcpy(m_moveSpeed, v, sizeof v);
 }
 
 // 0x443dc0
@@ -144,4 +222,4 @@ void CUnk_4437ab::Func_443e00(char a0) { field_14 = a0; }
 int CUnk_4437ab_2::Func_443e10(int a0) { return field_0[a0]; }
 
 // 0x443df0
-CStatic_444ba0::~CStatic_444ba0() {}
+CWeapon::~CWeapon() {} // the same dtor as ~CStatic_444ba0 (the weapon slot array g_9e2458)

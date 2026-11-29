@@ -19,3 +19,66 @@ int CTaskComplexDie::GetTaskType() { return 217; }
 
 // 0x652890
 void* CTaskComplexDie::Vfunc10(void* p) { return field_8; }
+
+bool NextBulkCall_54d750(); // 0x54d750
+class CNextBulkCall_4ed9e0 {
+public:
+    void Call(int, float, float, int, int, int, int); // 0x4ed9e0
+};
+class CNextBulkCall_5fb9a0 {
+public:
+    bool Call(); // 0x5fb9a0
+};
+class CNextBulkCall_60bd00 {
+public:
+    int Call(short, int, float, char, char, char); // 0x60bd00
+};
+class CNextBulkCall_626c50 {
+public:
+    unsigned int * Call(); // 0x626c50
+};
+void * NextBulkCall_560ee0(int); // 0x560ee0
+
+// Field offsets follow the original object layout.
+class CNextBulkView_652310 {
+public:
+    void Func_6523d0(unsigned int param_2);
+};
+
+// 0x6523d0
+void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
+    int param_1 = (int)this;
+    bool bVar1;
+    void *pvVar2;
+
+    switch(*(unsigned int *)(param_1 + 0xc)) {
+    case 0x31:
+    case 0x32:
+      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+      return;
+    case 0x33:
+      goto switchD_006523e2_caseD_33;
+    default:
+      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x157), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+      return;
+    case 0x35:
+      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+      return;
+    case 0x36:
+      bVar1 = ((CNextBulkCall_5fb9a0*)((void *)param_2))->Call();
+      if (bVar1) {
+        pvVar2 = NextBulkCall_560ee0((int)(-1));
+        pvVar2 = ((CNextBulkCall_626c50*)(pvVar2))->Call();
+        if (*(char *)((int)pvVar2 + 0x146) != '\0') {
+          return;
+        }
+      }
+      ((CNextBulkCall_60bd00*)((void *)param_2))->Call((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+      bVar1 = NextBulkCall_54d750();
+      if (bVar1) {
+        ((CNextBulkCall_4ed9e0*)((void *)(param_2 + 0x138)))->Call((int)(0x77), (float)(0.0), (float)(1.0), (int)(param_2), (int)(0), (int)(0), (int)(0));
+      }
+switchD_006523e2_caseD_33:
+      return;
+    }
+}

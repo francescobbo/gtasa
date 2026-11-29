@@ -13,6 +13,8 @@
 #include <float.h>
 #include "Vector.h"
 #include "Entity.h"
+#include <string.h>
+#include "AEStreamingDecoder.h"
 // the collision audio entity's sound slots (thiscall at the audio engine +0x4bc; class name unknown)
 struct CCollisionSlots_4e4a {
     void Func_4e4a20(); // 0x4e4a20
@@ -31,6 +33,7 @@ struct CStreamThread_4e3 {
     int GetStreamID();       // 0x4fe790
     int GetActiveStreamID(); // 0x4fe7a0
     void Stop();             // 0x4fe7b0
+    bool Func_4fe7d0();      // 0x4fe7d0
     void Shutdown();         // 0x4fe7e0
     DWORD Wait();            // 0x4fe440
     char data[0x50];
@@ -67,7 +70,7 @@ public:
     void Func_4e3ac0(float a0);
     void Func_4e3b00(float a0);
     void Func_4e3b10(float a0);
-    bool Func_4e2cd0(int a0, int a1); // 0x4e2cd0 is the bank loaded in the slot (0x4eaed0)
+    __declspec(noinline) bool Func_4e2cd0(int a0, int a1); // 0x4e2cd0 is the bank loaded in the slot (0x4eaed0)
     bool Func_4e2ce0(int a0, int a1);
     float Func_4e32a0(int a0, int a1); // 0x4e32a0 the bank sample's loop/volume value (0x4eae90)
     bool Func_4e3360(int a0, int a1, int a2); // 0x4e3360 (0x4eb080: is the sound loaded)
@@ -75,7 +78,7 @@ public:
     unsigned char Func_4e3b30();
     void Func_4e2da0(); // 0x4e2da0
     void Func_4e3ba0();
-    void Func_4e2cb0(int a0, int a1);
+    __declspec(noinline) void Func_4e2cb0(int a0, int a1);
     void Func_4e3340(int a0, int a1, int a2);
     int Func_4e4770();
     void Func_4e32d0(unsigned short a0, short a1, short a2);
@@ -95,6 +98,8 @@ public:
     void Func_4e3b50();
     void Func_4e3d50();
     void Func_4e3e40();                                       // 0x4e3e40 per-frame service
+    void Func_4e3430(int* out);                               // 0x4e3430 the beat info (0x2b dwords from +0xf64)
+    void Func_4e3a10();                                       // 0x4e3a10
     char field_0; // +0x0
     char field_1; // +0x1
     char pad_2[0xa];
@@ -129,7 +134,12 @@ public:
     CUnk_4e20f2* field_d9c; // +0xd9c
     char pad_da0[0xe14 - 0xda0];
     CStreamThread_4e3 m_streamThread; // +0xe14
-    char pad_e64[0x1011 - 0xe64];
+    char pad_e64[0xf64 - 0xe64];
+    int m_beats[20][2]; // +0xf64 {time relative to the play position, type} around the play position
+    int field_1004;     // +0x1004 beat info present
+    int field_1008;     // +0x1008 the type of the beat just passed
+    int field_100c;     // +0x100c index of the next beat (-1)
+    char pad_1010;
     char field_1011; // +0x1011
 };
 
@@ -519,7 +529,7 @@ void CUnk_4e20f2::Func_4e2d70(short bank, unsigned short i, float v) {
 }
 
 void Func_4e2320(char* type, int* level); // 0x4e2320
-float Func_4e44b0(float x); // 0x4e44b0
+__declspec(noinline) float Func_4e44b0(float x); // 0x4e44b0
 // the channel volumes for this frame: per bank class (flag 1) the loudest playing channel sets the
 // headroom (decaying by 1.2 dB, or 0.5 dB after a flag-0x80 peak, per frame), linear gains scaled down
 // when their sum would clip 16383, then the master/class gains (+0x410..+0x424) and the speeds
@@ -720,6 +730,67 @@ int CUnk_4e20f2::Func_4e3400() { return STREAM_THREAD->GetStreamID(); }
 // 0x4e3410
 int CUnk_4e20f2::Func_4e3410() { return STREAM_THREAD->GetActiveStreamID(); }
 
+// the beats of the playing stream around its play position: up to 10 passed (+0xf64..) and 10 coming
+// (+0xfb4..), copied with the flags behind them to out
+// 0x4e3430
+void CUnk_4e20f2::Func_4e3430(int* out) {
+    if (STREAM_THREAD->Func_4fe7d0() || STREAM_THREAD->GetStreamID() == -1) {
+        field_1004 = 0;
+        memset(m_beats, 0, sizeof(m_beats));
+    } else {
+        CAEStreamingChannel* chan = *(CAEStreamingChannel**)((char*)this + 0xe10);
+        int* beats = chan->m_pDecoder ? (int*)chan->m_pDecoder->Slot8() : 0;
+        int pos = STREAM_THREAD->GetPlayTime();
+        int n = 0;
+        if (pos < 0 || beats[0] < 0) {
+            if (pos != -7) {
+                field_1004 = 0;
+                memset(m_beats, 0, sizeof(m_beats));
+            }
+        } else {
+            int last = field_100c;
+            if (last >= 0) {
+                pos -= 50;
+                if (pos < 0)
+                    pos = 0;
+            }
+            field_1008 = 0;
+            field_1004 = 1;
+            field_100c = -1;
+            memset(m_beats, 0, sizeof(m_beats));
+            while (beats[n * 2] < pos && beats[n * 2 + 1] > 0)
+                n++;
+            if (beats[n * 2 + 1] > 0) {
+                if (n != last && n > 0)
+                    field_1008 = beats[n * 2 - 1];
+                for (int i = 1; i <= 10; i++) {
+                    if (n - i >= 0) {
+                        m_beats[10 - i][0] = beats[(n - i) * 2] - pos;
+                        m_beats[10 - i][1] = beats[(n - i) * 2 + 1];
+                    }
+                }
+                for (int i = 0; i < 10; i++) {
+                    if (n + i < 1000 && beats[(n + i) * 2 + 1] > 0) {
+                        m_beats[10 + i][0] = beats[(n + i) * 2] - pos;
+                        m_beats[10 + i][1] = beats[(n + i) * 2 + 1];
+                    }
+                }
+                field_100c = n;
+            } else if (n > 0) {
+                for (int i = 1; i <= 10; i++) {
+                    if (n - i >= 0) {
+                        m_beats[10 - i][0] = beats[(n - i) * 2] - pos;
+                        m_beats[10 - i][1] = beats[(n - i) * 2 + 1];
+                    }
+                }
+            }
+        }
+    }
+    int* src = &m_beats[0][0];
+    for (int i = 0; i < 0x2b; i++)
+        *out++ = *src++;
+}
+
 // 0x4e3990
 void CUnk_4e20f2::Func_4e3990(char mode, float gain) {
     char* hardware = (char*)this;
@@ -739,6 +810,10 @@ void CUnk_4e20f2::Func_4e39c0() {
     *(int*)(self + 0xd90) = b;
     *(float*)(self + 0xd94) = a;
 }
+
+// unreferenced: the stored mode and gain onto the streaming channel again (0x4e3990 inlined)
+// 0x4e3a10
+void CUnk_4e20f2::Func_4e3a10() { Func_4e3990(*((char*)this + 0xd90), *(float*)((char*)this + 0xd94)); }
 
 // 0x4e3a60
 void CUnk_4e20f2::Func_4e3a60(short bank, unsigned short i, short v) {
@@ -866,8 +941,26 @@ struct CBankLoader2_4e3 {
     void Func_4eb120(void* a, void* b, void* c); // 0x4eb120
     void Func_4eaad0(); // 0x4eaad0
 };
-struct CBankLoader { void Shutdown(); }; // 0x4ea780
-struct CTrackTable { void Shutdown(); }; // 0x4eb700
+struct CBankLoader { void Shutdown(); void* DeletingDtor(unsigned flags); }; // 0x4ea780 (its destructor body)
+struct CTrackTable { void Shutdown(); void* DeletingDtor(unsigned flags); }; // 0x4eb700 (its destructor body)
+
+// unreferenced scalar deleting destructor of the bank loader (destructor body 0x4ea780)
+// 0x4e2a30
+void* CBankLoader::DeletingDtor(unsigned flags) {
+    Shutdown();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// the same for the track table (0x4eb700)
+// 0x4e2a60
+void* CTrackTable::DeletingDtor(unsigned flags) {
+    Shutdown();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
 
 // 0x4e3d50
 void CUnk_4e20f2::Func_4e3d50() {
@@ -1106,6 +1199,15 @@ int Func_4e4610(int bytes, int rate, unsigned short channels) {
     return (int)floor(b / (n * 0.002f));
 }
 
+// an unreferenced second copy of 0x4e45a0
+// 0x4e4670
+int Func_4e4670(int ms, int rate, unsigned short channels) {
+    float n = (float)(unsigned)(channels * rate);
+    float m = (float)(unsigned)ms;
+    int v = (int)floor(m * n * 0.002f);
+    return v + v % (int)(channels * 2);
+}
+
 // 0x4e46f0
 void CUnk_4e20f2::Func_4e46f0(float a0) { field_14 = a0; }
 
@@ -1200,3 +1302,67 @@ CUnk_4e20f2 g_bd6f60; // 0xbd6f60
 // 0x899e40 target: ??__EgVolumeFader_bd7f78@@YAXXZ
 // 0x89d550 target: ??__FgVolumeFader_bd7f78@@YAXXZ
 CVolumeFader gVolumeFader_bd7f78; // 0xbd7f78
+
+#include "AECollision.h"
+#include "AESound.h"
+#include "AudioEngine.h"
+extern signed char* gFrontendVolumes; // 0xc5d0fc
+extern CAudioEngine gAudio;          // 0x93c998
+int RandomTrackIndex(int lo, int hi); // 0x4e4240 (random in [lo, hi])
+#define COLL_TEMPSOUND ((CAESound_4fb*)((char*)this + 8))
+
+// 0x4e47b0
+void CAECollisionAudioEntity::Func_4e47b0(int ev, CVector* pos, int time) {
+    float speed = 1.0f;
+    short sfx;
+    switch (ev) {
+    case 0x7b:
+        sfx = 0x33;
+        break;
+    case 0x7c:
+        sfx = 0x44;
+        break;
+    case 0x7d:
+        sfx = 0x38;
+        speed = 0.75f;
+        break;
+    case 0x7e:
+        sfx = 0x38;
+        break;
+    case 0x7f:
+        sfx = RandomTrackIndex(15, 18);
+        break;
+    case 0x80:
+        sfx = RandomTrackIndex(15, 18);
+        speed = 0.56f;
+        break;
+    default:
+        return;
+    }
+    COLL_TEMPSOUND->Initialise(2, sfx, this, pos->x, pos->y, pos->z, (float)gFrontendVolumes[ev], 1.5f, speed, 1.0f,
+                               false, 0, 0.0f, 0);
+    if (time) {
+        COLL_TEMPSOUND->field_1c = 0.0f;
+        COLL_TEMPSOUND->field_10 = (float)(gTimeMs + time);
+        COLL_TEMPSOUND->field_c = ev;
+        COLL_TEMPSOUND->field_56 = 4;
+    }
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+}
+
+// 0x4e48e0
+void CAECollisionAudioEntity::Func_4e48e0(CVector pos, float vol) {
+    if (!g_bd6f60.Func_4e2cd0(0x27, 2)) {
+        if (!gAudio.Func_512dd0())
+            g_bd6f60.Func_4e2cb0(0x27, 2);
+        return;
+    }
+    vol = gFrontendVolumes[0x76] + vol;
+    COLL_TEMPSOUND->Initialise(2, 0x43, this, pos.x, pos.y, pos.z, vol, 2.5f, 1.26f, 1.0f, false, 4, 0.0f, 0);
+    COLL_TEMPSOUND->field_c = 1;
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+    COLL_TEMPSOUND->Initialise(2, 0x42, this, pos.x, pos.y, pos.z, vol, 2.5f, 0.0f, 1.0f, false, 4, 0.0f, 0);
+    COLL_TEMPSOUND->field_c = 2;
+    COLL_TEMPSOUND->field_10 = (float)(gTimeMs + 166);
+    gSoundManager_bf2278.RequestNewSound(COLL_TEMPSOUND);
+}

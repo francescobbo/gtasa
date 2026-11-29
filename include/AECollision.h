@@ -5,3 +5,22 @@
 class CAECollision {
 public:
 };
+
+#include "AEAudioEntity.h"
+class CObject;
+// the collision audio entity (RTTI CAECollisionAudioEntity, vtable 0x8ad834; the audio engine's +0x4bc,
+// ctor inlined in 0x513890). The one-shot sounds are built in the base's sound at +0x8.
+// src/unit_4e4c3b.cpp keeps the older placeholder CAECollision_4e6 for the same object.
+class CAECollisionAudioEntity : public CAEAudioEntity {
+public:
+    void Func_4e47b0(int ev, CVector* pos, int time);   // 0x4e47b0 (events 0x7b..0x80)
+    void Func_4e48e0(CVector pos, float vol);           // 0x4e48e0 (bank 0x27 slot 2: sfx 0x43, then 0x42)
+    void Func_4e4a90();                                 // 0x4e4a90 (0x513ea0: stop)
+    void Func_4e52f0(CObject* o);                       // 0x4e52f0 (ret 4; 0x513030 passes an object on) a hit entity's surface sound
+    void Func_4e5600(CEntity* e, float vol, char force); // 0x4e5600 (e: reads its +0x4c) bank 0x27 hit sounds (vol -100: from the move speed)
+    void Func_4e6030(unsigned char surface, CVector* pos, float angle); // 0x4e6030 a random sfx of the surface (bank slot 3)
+    void Func_4e6660(CEntity* e, unsigned char surface, CVector* pos, float angle); // 0x4e6660 (ret 0x10) vehicles by subtype
+    char pad_7c[0x202 - 0x7c];
+    short field_202;                                    // +0x202 the last sfx of 0x4e6030
+};
+float Func_4e4cd0(unsigned char surfaceClass); // 0x4e4cd0 sqrt(hardness / 100) * 20 (the 0x91da20 table)

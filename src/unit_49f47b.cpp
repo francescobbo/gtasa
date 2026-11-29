@@ -1684,3 +1684,842 @@ CStatic_4b02e0 g_b12624; // 0xb12624
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
 SUnk_b0d068 g_b0d068[210]; // 0xb0d068
+
+extern double gDraft_8a1d30; // 0x8a1d30
+extern double gDraft_8a3e80; // 0x8a3e80
+extern float gDraft_8a1bf8; // 0x8a1bf8
+extern float gDraft_8a3e7c; // 0x8a3e7c
+extern unsigned char gDraft_b120c1; // 0xb120c1
+extern unsigned int gDraft_b120b8; // 0xb120b8
+extern unsigned int gDraft_b120bc; // 0xb120bc
+extern unsigned int gDraft_b120c4; // 0xb120c4
+extern unsigned int gDraft_b120c8; // 0xb120c8
+extern unsigned int gDraft_b120cc; // 0xb120cc
+extern unsigned int gDraft_b120d0; // 0xb120d0
+
+// Field offsets follow the original object layout.
+class CBulkView_49f47b {
+public:
+    int Func_4a2720(int param_2);
+};
+
+// 0x4a0a30
+unsigned int Func_4a0a30(int param_1) {
+    unsigned int local_1c [6];
+
+    local_1c[0] = 0x15;
+    local_1c[1] = 0x42;
+    local_1c[2] = 0x50;
+    local_1c[3] = 0x14f;
+    local_1c[4] = 0x16;
+    local_1c[5] = 0xf5;
+    return local_1c[param_1];
+}
+
+// 0x4a2720
+int CBulkView_49f47b::Func_4a2720(int param_2) {
+    int *param_1 = (int *)this;
+    return (param_2 - *param_1) / 0x44;
+}
+
+// 0x4a2f00
+void Func_4a2f00() {
+    int *piVar1;
+    int *piVar2;
+    unsigned char *pbVar3;
+    int iVar4;
+
+    piVar1 = (int *)(gDraft_b120b8 + 8);
+    iVar4 = 0;
+    if (0 < *piVar1) {
+      piVar2 = (int *)(gDraft_b120b8 + 4);
+      do {
+        pbVar3 = (unsigned char *)(*piVar2 + iVar4);
+        *pbVar3 = *pbVar3 | 0x80;
+        pbVar3 = (unsigned char *)(*piVar2 + iVar4);
+        *pbVar3 = *pbVar3 & 0x80;
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < *piVar1);
+    }
+    gDraft_b120bc = 0;
+    gDraft_b120c1 = 0;
+    gDraft_b120c4 = 0;
+    gDraft_b120c8 = 0;
+    gDraft_b120cc = 0;
+    gDraft_b120d0 = 0;
+    return;
+}
+
+// 0x4a39a0
+unsigned int Func_4a39a0(float param_1) {
+    if (((float)60.0 < param_1) && (param_1 < 1.5e+02f)) {
+      return 1;
+    }
+    if (((float)240.0 < param_1) && (param_1 < 3.3e+02f)) {
+      return 1;
+    }
+    return 2;
+}
+
+int BulkCall_4cf9a0(unsigned int, int *); // 0x4cf9a0
+int BulkCall_7772a0(char *); // 0x7772a0
+unsigned int BulkCall_54d090(unsigned char *); // 0x54d090
+void BulkCall_40a060(int); // 0x40a060
+void BulkCall_573ee0(unsigned int, float); // 0x573ee0
+void BulkCall_766a20(int, unsigned short); // 0x766a20
+
+// 0x4a0910
+void Func_4a0910(int param_1) {
+    BulkCall_40a060((int)(param_1 + 0x63e7));
+    return;
+}
+
+// 0x4a09d0
+int Func_4a09d0(unsigned int param_1, int param_2) {
+    int iVar1;
+
+    if (((param_2 != 4) && (param_2 != 6)) && (param_2 != 5)) {
+      if (param_2 == 9) {
+        iVar1 = BulkCall_7772a0((char *)(param_1));
+        return iVar1;
+      }
+      if (param_2 != 2) {
+        param_2 = -1;
+        BulkCall_4cf9a0((unsigned int)(param_1), (int *)(&param_2));
+      }
+      return param_2;
+    }
+    iVar1 = BulkCall_54d090((unsigned char *)(param_1));
+    return iVar1;
+}
+
+// 0x4a0f50
+void Func_4a0f50(int param_1, int param_2) {
+    if (param_1 != -1) {
+      if ((param_1 == 0x42) || (param_1 == 0x50)) {
+        param_2 = param_2 * 10;
+      }
+      BulkCall_573ee0((unsigned int)(param_1), (float)((float)param_2));
+    }
+    return;
+}
+
+// 0x4a1ef0
+void Func_4a1ef0(int param_1, int param_2) {
+    int iVar1;
+    int local_1c [6];
+
+    if (param_1 != -1) {
+      local_1c[0] = 0x15;
+      local_1c[1] = 0x42;
+      local_1c[2] = 0x50;
+      local_1c[3] = 0x14f;
+      local_1c[4] = 0x16;
+      local_1c[5] = 0xf5;
+      iVar1 = local_1c[param_1];
+      param_1 = param_2;
+      if (iVar1 != -1) {
+        if ((iVar1 == 0x42) || (iVar1 == 0x50)) {
+          param_1 = param_2 * 10;
+        }
+        BulkCall_573ee0((unsigned int)(iVar1), (float)((float)param_1));
+      }
+    }
+    return;
+}
+
+// 0x4a3190
+void Func_4a3190(unsigned int param_1, unsigned char param_2) {
+    BulkCall_766a20((int)(param_1), (unsigned short)(param_2));
+    return;
+}
+
+extern float gIndexedDraft_8a3e6c; // 0x8a3e6c
+extern unsigned int gIndexedDraft_b0fe98; // 0xb0fe98
+extern unsigned int gIndexedDraft_b0fe9c; // 0xb0fe9c
+extern unsigned int gIndexedDraft_b12018; // 0xb12018
+extern unsigned int gIndexedDraft_b120d0; // 0xb120d0
+extern unsigned int gIndexedDraft_b120d8; // 0xb120d8
+extern unsigned int gIndexedDraft_b12588; // 0xb12588
+
+// 0x4a0c50
+void Func_4a0c50(int param_1) {
+    int iVar1;
+    int iVar2;
+
+    iVar1 = 0;
+    if (0 < gIndexedDraft_b12018) {
+      do {
+        if (param_1 == (&gIndexedDraft_b0fe98)[iVar1 * 2]) break;
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < gIndexedDraft_b12018);
+    }
+    if ((iVar1 != gIndexedDraft_b12018) && (iVar2 = gIndexedDraft_b12018 + -1, gIndexedDraft_b12018 = iVar2, 0 < iVar2)) {
+      (&gIndexedDraft_b0fe98)[iVar1 * 2] = (&gIndexedDraft_b0fe98)[iVar2 * 2];
+      (&gIndexedDraft_b0fe9c)[iVar1 * 2] = (&gIndexedDraft_b0fe9c)[iVar2 * 2];
+    }
+    return;
+}
+
+// 0x4a3320
+int Func_4a3320(int param_1) {
+    int iVar1;
+
+    iVar1 = *(int *)(*(int *)(&gIndexedDraft_b120d8 + param_1 * 8) + 0x14);
+    if (iVar1 != 0) {
+      return iVar1 + 0x30;
+    }
+    return *(int *)(&gIndexedDraft_b120d8 + param_1 * 8) + 4;
+}
+
+// 0x4a35e0
+unsigned int Func_4a35e0(float *param_1) {
+    int iVar1;
+    float fVar2;
+    int iVar3;
+    int iVar4;
+    float fVar5;
+    float *pfVar6;
+    int iVar7;
+
+    iVar4 = -1;
+    fVar5 = gIndexedDraft_8a3e6c;
+    iVar7 = gIndexedDraft_b12588;
+    while (iVar7 != 0) {
+      iVar3 = iVar7 * 2;
+      iVar1 = *(int *)((&gIndexedDraft_b120d0)[iVar3] + 0x14);
+      iVar7 = iVar7 + -1;
+      if (iVar1 == 0) {
+        pfVar6 = (float *)((&gIndexedDraft_b120d0)[iVar3] + 4);
+      }
+      else {
+        pfVar6 = (float *)(iVar1 + 0x30);
+      }
+      fVar2 = (*param_1 - *pfVar6) * (*param_1 - *pfVar6) +
+              (param_1[1] - pfVar6[1]) * (param_1[1] - pfVar6[1]);
+      if (fVar2 < fVar5) {
+        iVar4 = iVar7;
+        fVar5 = fVar2;
+      }
+    }
+    return *(unsigned int *)(&gIndexedDraft_b120d8 + iVar4 * 8);
+}
+
+class CTypedBulkCall_4b02e0 {
+public:
+    void Call(); // 0x4b02e0
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_49f47b {
+public:
+    unsigned int Func_4a4bc0();
+};
+
+// 0x4a4bc0
+unsigned int CTypedBulkView_49f47b::Func_4a4bc0() {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_4b02e0*)((unsigned int *)(param_1 + 0x44)))->Call();
+    return param_1;
+}
+
+extern unsigned char gMoreDraft_b0ed18; // 0xb0ed18
+extern unsigned char gMoreDraft_b0ed19; // 0xb0ed19
+extern unsigned char gMoreDraft_b0ed1a; // 0xb0ed1a
+extern unsigned char gMoreDraft_b0ed1b; // 0xb0ed1b
+extern unsigned char gMoreDraft_b120dc; // 0xb120dc
+extern unsigned int gMoreDraft_b120d0; // 0xb120d0
+extern unsigned int gMoreDraft_b12588; // 0xb12588
+extern unsigned int gMoreDraft_b1258c; // 0xb1258c
+void MoreBulkCall_4a1ef0(int, int); // 0x4a1ef0
+void MoreBulkCall_766a20(int, unsigned short); // 0x766a20
+
+// 0x4a1f60
+void Func_4a1f60(int param_1, char param_2) {
+    if (param_2 != '\0') {
+      MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed18)[param_1 * 4]), (int)((int)(char)(&gMoreDraft_b0ed19)[param_1 * 4]));
+      MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed1a)[param_1 * 4]), (int)((int)(char)(&gMoreDraft_b0ed1b)[param_1 * 4]));
+      return;
+    }
+    MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed18)[param_1 * 4]), (int)(-(int)(char)(&gMoreDraft_b0ed19)[param_1 * 4]));
+    MoreBulkCall_4a1ef0((int)((int)(char)(&gMoreDraft_b0ed1a)[param_1 * 4]), (int)(-(int)(char)(&gMoreDraft_b0ed1b)[param_1 * 4]));
+    return;
+}
+
+// 0x4a3460
+void Func_4a3460(float *param_1, unsigned char param_2) {
+    int iVar1;
+    float *pfVar2;
+    int iVar3;
+
+    iVar3 = gMoreDraft_b12588;
+    while (iVar3 != 0) {
+      iVar1 = (&gMoreDraft_b120d0)[iVar3 * 2];
+      iVar3 = iVar3 + -1;
+      if (*(int *)(iVar1 + 0x14) == 0) {
+        pfVar2 = (float *)(iVar1 + 4);
+      }
+      else {
+        pfVar2 = (float *)(*(int *)(iVar1 + 0x14) + 0x30);
+      }
+      if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
+         (pfVar2[1] <= param_1[1])) {
+        if (*(int *)(iVar1 + 0x18) != 0) {
+          MoreBulkCall_766a20((int)(*(int *)(iVar1 + 0x18)), (unsigned short)((unsigned short)param_2));
+        }
+        (&gMoreDraft_b120dc)[iVar3 * 8] = param_2;
+      }
+    }
+    gMoreDraft_b1258c = 0;
+    iVar3 = gMoreDraft_b12588;
+    while (iVar3 != 0) {
+      iVar3 = iVar3 + -1;
+      if (0xe4 < (unsigned char)(&gMoreDraft_b120dc)[iVar3 * 8]) {
+        gMoreDraft_b1258c = gMoreDraft_b1258c + 1;
+      }
+    }
+    return;
+}
+
+// 0x4a36e0
+unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
+    float fVar1;
+    unsigned short uVar2;
+
+    fVar1 = ((param_6 - param_2) * (param_3 - param_1) - (param_5 - param_1) * (param_4 - param_2)) *
+            ((param_8 - param_2) * (param_3 - param_1) - (param_7 - param_1) * (param_4 - param_2));
+    uVar2 = (unsigned short)(0.0 < fVar1) << 8 | (unsigned short)((fVar1) != (fVar1)) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
+    if (0.0 >= fVar1) {
+      fVar1 = ((param_7 - param_5) * (param_4 - param_6) - (param_3 - param_5) * (param_8 - param_6))
+              * ((param_2 - param_6) * (param_7 - param_5) - (param_1 - param_5) * (param_8 - param_6)
+                );
+      uVar2 = (unsigned short)(fVar1 < 0.0) << 8 | (unsigned short)((fVar1) != (fVar1)) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
+      if (fVar1 < 0.0 || (fVar1 == 0.0) != 0) {
+        return ((unsigned short)(((unsigned short)(unsigned char)((char)(uVar2 >> 8)) << 8) | (unsigned char)(1)));
+      }
+    }
+    return uVar2;
+}
+
+extern unsigned char gGlobalDraft_b120dc; // 0xb120dc
+extern unsigned int gGlobalDraft_b12588; // 0xb12588
+extern unsigned int gGlobalDraft_b1258c; // 0xb1258c
+
+// 0x4a3260
+void Func_4a3260() {
+    int iVar1;
+
+    gGlobalDraft_b1258c = 0;
+    iVar1 = gGlobalDraft_b12588;
+    while (iVar1 != 0) {
+      iVar1 = iVar1 + -1;
+      if (0xe4 < (unsigned char)(&gGlobalDraft_b120dc)[iVar1 * 8]) {
+        gGlobalDraft_b1258c = gGlobalDraft_b1258c + 1;
+      }
+    }
+    return;
+}
+
+extern unsigned char gNextDraft_b12020; // 0xb12020
+extern unsigned int gNextDraft_b12010; // 0xb12010
+extern void* gNextData_9151f0; // 0x9151f0
+int NextBulkCall_4ddac0(void *); // 0x4ddac0
+void NextBulkCall_40a060(int); // 0x40a060
+
+// 0x4a0db0
+void Func_4a0db0() {
+    int iVar1;
+
+    gNextDraft_b12020 = 0;
+    iVar1 = NextBulkCall_4ddac0((void *)((&gNextData_9151f0)[gNextDraft_b12010]));
+    if (iVar1 != -1) {
+      NextBulkCall_40a060((int)(iVar1 + 0x63e7));
+    }
+    gNextDraft_b12010 = 0;
+    return;
+}
+
+extern int gLayoutDraft_b0ff38; // 0xb0ff38
+extern unsigned char gLayoutDraft_b0eac1; // 0xb0eac1
+extern unsigned char gLayoutDraft_c100bc; // 0xc100bc
+extern unsigned int gLayoutDraft_b0fe98; // 0xb0fe98
+extern unsigned int gLayoutDraft_b0fe9c; // 0xb0fe9c
+extern unsigned int gLayoutDraft_b0ff3c; // 0xb0ff3c
+extern unsigned int gLayoutDraft_b0ff40; // 0xb0ff40
+extern unsigned int gLayoutDraft_b0ff44; // 0xb0ff44
+extern unsigned int gLayoutDraft_b12014; // 0xb12014
+extern unsigned int gLayoutDraft_b12018; // 0xb12018
+extern unsigned int gLayoutDraft_b12040; // 0xb12040
+extern unsigned int gLayoutDraft_c100d0; // 0xc100d0
+
+// 0x4a0ca0
+int Func_4a0ca0(int param_1) {
+    int iVar1;
+    int *piVar2;
+
+    iVar1 = 0;
+    if (0 < gLayoutDraft_b12014) {
+      piVar2 = &gLayoutDraft_b0ff38;
+      do {
+        if (*piVar2 == param_1) {
+          return iVar1;
+        }
+        iVar1 = iVar1 + 1;
+        piVar2 = piVar2 + 6;
+      } while (iVar1 < gLayoutDraft_b12014);
+    }
+    return -1;
+}
+
+// 0x4a0d60
+unsigned int Func_4a0d60(int param_1, int param_2) {
+    int iVar1;
+    int *piVar2;
+
+    iVar1 = 0;
+    if (0 < gLayoutDraft_b12014) {
+      piVar2 = &gLayoutDraft_b0ff38;
+      do {
+        if (*piVar2 == param_1) goto LAB_004a0d87;
+        iVar1 = iVar1 + 1;
+        piVar2 = piVar2 + 6;
+      } while (iVar1 < gLayoutDraft_b12014);
+    }
+    iVar1 = -1;
+LAB_004a0d87:
+    if (param_2 == 0) {
+      return (&gLayoutDraft_b0ff40)[iVar1 * 6];
+    }
+    if (param_2 == 1) {
+      return (&gLayoutDraft_b0ff44)[iVar1 * 6];
+    }
+    return 0;
+}
+
+// 0x4a11d0
+void Func_4a11d0() {
+    int iVar1;
+    unsigned int *puVar2;
+    unsigned int *puVar3;
+
+    puVar2 = &gLayoutDraft_b12040;
+    puVar3 = *(unsigned int **)(*(int *)((&gLayoutDraft_c100d0)[(unsigned int)gLayoutDraft_c100bc * 100] + 0x480) + 4);
+    for (iVar1 = 0x1e; iVar1 != 0; iVar1 = iVar1 + -1) {
+      *puVar3 = *puVar2;
+      puVar2 = puVar2 + 1;
+      puVar3 = puVar3 + 1;
+    }
+    gLayoutDraft_b0eac1 = 0;
+    return;
+}
+
+// 0x4a1dc0
+void Func_4a1dc0(int param_1, unsigned int param_2) {
+    int iVar1;
+    int iVar2;
+    int *piVar3;
+
+    iVar2 = gLayoutDraft_b12018;
+    iVar1 = 0;
+    if (0 < gLayoutDraft_b12018) {
+      do {
+        if (param_1 == (&gLayoutDraft_b0fe98)[iVar1 * 2]) {
+          (&gLayoutDraft_b0fe9c)[iVar1 * 2] = param_2;
+          break;
+        }
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < gLayoutDraft_b12018);
+    }
+    if (iVar1 == iVar2) {
+      (&gLayoutDraft_b0fe98)[iVar2 * 2] = param_1;
+      (&gLayoutDraft_b0fe9c)[iVar2 * 2] = param_2;
+      gLayoutDraft_b12018 = iVar2 + 1;
+    }
+    iVar2 = 0;
+    if (0 < gLayoutDraft_b12014) {
+      piVar3 = &gLayoutDraft_b0ff38;
+      while (*piVar3 != param_1) {
+        iVar2 = iVar2 + 1;
+        piVar3 = piVar3 + 6;
+        if (gLayoutDraft_b12014 <= iVar2) {
+          return;
+        }
+      }
+      if (iVar2 != -1) {
+        (&gLayoutDraft_b0ff3c)[iVar2 * 6] = param_2;
+      }
+    }
+    return;
+}
+
+#include <string.h>
+bool BranchBulkCall_54d750(); // 0x54d750
+class CBranchBulkCall_4b1a90 {
+public:
+    void Call(void *, void *, float, void *, float, float, float, bool); // 0x4b1a90
+};
+class CBranchBulkCall_4b2990 {
+public:
+    void * Call(float, float, float, float, float, float, float); // 0x4b2990
+};
+class CBranchBulkCall_6f54b0 {
+public:
+    int Call(int); // 0x6f54b0
+};
+class CBranchBulkCall_6f5530 {
+public:
+    int Call(int); // 0x6f5530
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern double gBranchDraft_8a1d10; // 0x8a1d10
+extern double gBranchDraft_8a1dc0; // 0x8a1dc0
+extern double gBranchDraft_8a1dd0; // 0x8a1dd0
+extern double gBranchDraft_8a1fc0; // 0x8a1fc0
+extern double gBranchDraft_8a2248; // 0x8a2248
+extern double gBranchDraft_8a2270; // 0x8a2270
+extern double gBranchDraft_8a22b0; // 0x8a22b0
+extern double gBranchDraft_8a23f0; // 0x8a23f0
+extern float gBranchDraft_8a1dc8; // 0x8a1dc8
+extern float gBranchDraft_8a1e20; // 0x8a1e20
+extern float gBranchDraft_8a1fc8; // 0x8a1fc8
+extern float gBranchDraft_8a23c4; // 0x8a23c4
+extern float gBranchDraft_8a2400; // 0x8a2400
+extern float gBranchDraft_8a2408; // 0x8a2408
+extern float gBranchDraft_8a24b8; // 0x8a24b8
+extern float gBranchDraft_8a2564; // 0x8a2564
+extern float gBranchDraft_8a38d4; // 0x8a38d4
+extern float gBranchDraft_8a4000; // 0x8a4000
+extern float gBranchDraft_bfc44c; // 0xbfc44c
+extern unsigned char gBranchAddress_b0eae2; // 0xb0eae2
+extern unsigned char gBranchDraft_b0eaa8; // 0xb0eaa8
+extern unsigned int gBranchDraft_b125e0; // 0xb125e0
+extern unsigned int gBranchDraft_bfc45c; // 0xbfc45c
+extern unsigned int gBranchDraft_cdb310; // 0xcdb310
+extern unsigned short gBranchDraft_b0eac4; // 0xb0eac4
+extern void* gNextData_9151f0; // 0x9151f0
+int BranchBulkCall_7772a0(char *); // 0x7772a0
+unsigned int BranchBulkCall_853e0c(); // 0x853e0c
+void * BranchBulkCall_4cf9a0(void *, int *); // 0x4cf9a0
+void * BranchBulkCall_560da0(int, bool); // 0x560da0
+void BranchBulkCall_4a0c50(int); // 0x4a0c50
+void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_49f47b {
+public:
+    void Func_4a2cb0();
+    void Func_4a50a0(float *param_2, float *param_3, int param_4, unsigned int param_5);
+};
+
+// 0x4a1210
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_4a1210() {
+    unsigned char uVar1;
+    void *pvVar2;
+    unsigned short *puVar3;
+    int iVar4;
+    unsigned short *puVar5;
+    int iVar6;
+    unsigned char *puVar7;
+    int local_8;
+
+    pvVar2 = BranchBulkCall_560da0((int)(-1), (bool)(false));
+    puVar3 = &gBranchDraft_b0eac4;
+    puVar5 = (unsigned short *)((int)pvVar2 + 0x43a);
+    do {
+      *puVar3 = *puVar5;
+      puVar3 = puVar3 + 1;
+      puVar5 = puVar5 + 1;
+    } while ((int)puVar3 < ((unsigned int)&gBranchAddress_b0eae2));
+    if (*(int *)((int)pvVar2 + 0x590) == 0) {
+      puVar7 = &gBranchDraft_b0eaa8;
+      iVar6 = -2;
+      local_8 = 0x19;
+      do {
+        switch(iVar6) {
+        case 0:
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(2));
+          *puVar7 = (char)iVar4;
+          break;
+        default:
+          *puVar7 = 0;
+          break;
+        case 2:
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(3));
+          *puVar7 = (char)iVar4;
+          break;
+        case 3:
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(0));
+          *puVar7 = (char)iVar4;
+          break;
+        case 5:
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(1));
+          *puVar7 = (char)iVar4;
+          break;
+        case 10:
+          uVar1 = (gta_missing_at(0x4a12d7, "unwritten call in bulk reconstruction"), (unsigned char)0);
+          *puVar7 = uVar1;
+          break;
+        case 0xb:
+          uVar1 = (gta_missing_at(0x4a12d7, "unwritten call in bulk reconstruction"), (unsigned char)0);
+          *puVar7 = uVar1;
+          break;
+        case 0xe:
+          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(0));
+          *puVar7 = (char)iVar4;
+          break;
+        case 0xf:
+          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(1));
+          *puVar7 = (char)iVar4;
+        }
+        iVar6 = iVar6 + 1;
+        puVar7 = puVar7 + 1;
+        local_8 = local_8 + -1;
+      } while (local_8 != 0);
+    }
+    return;
+}
+
+// 0x4a1e40
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_4a1e40(unsigned int param_1, char *param_2) {
+    int iVar1;
+    int iVar2;
+    int local_8;
+
+    iVar2 = 0;
+    do {
+      iVar1 = _stricmp((const char*)(param_2), (const char*)((&gNextData_9151f0)[iVar2]));
+      if (iVar1 == 0) {
+        if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
+          iVar2 = (gta_missing_at(0x4a1ece, "unwritten call in bulk reconstruction"), (int)0);
+          BranchBulkCall_4a0c50((int)(iVar2));
+          return;
+        }
+        if (iVar2 == 9) {
+          iVar2 = BranchBulkCall_7772a0((char *)((void *)param_1));
+          BranchBulkCall_4a0c50((int)(iVar2));
+          return;
+        }
+        if (iVar2 == 2) goto LAB_004a1eb8;
+        break;
+      }
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xb);
+    local_8 = -1;
+    BranchBulkCall_4cf9a0((void *)((void *)param_1), (int *)(&local_8));
+LAB_004a1eb8:
+    BranchBulkCall_4a0c50((int)(local_8));
+    return;
+}
+
+// 0x4a25b0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_4a25b0(unsigned int param_1, char *param_2, unsigned int param_3) {
+    int iVar1;
+    int iVar2;
+    int local_8;
+
+    iVar2 = 0;
+    do {
+      iVar1 = _stricmp((const char*)(param_2), (const char*)((&gNextData_9151f0)[iVar2]));
+      if (iVar1 == 0) {
+        if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
+          iVar2 = (gta_missing_at(0x4a2646, "unwritten call in bulk reconstruction"), (int)0);
+          BranchBulkCall_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+          return;
+        }
+        if (iVar2 == 9) {
+          iVar2 = BranchBulkCall_7772a0((char *)((void *)param_1));
+          BranchBulkCall_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+          return;
+        }
+        if (iVar2 == 2) goto LAB_004a262c;
+        break;
+      }
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < 0xb);
+    local_8 = -1;
+    BranchBulkCall_4cf9a0((void *)((void *)param_1), (int *)(&local_8));
+LAB_004a262c:
+    BranchBulkCall_4a1dc0((int)(local_8), (unsigned int)(param_3));
+    return;
+}
+
+// 0x4a2cb0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_49f47b::Func_4a2cb0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x4a2ccb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x4a2ccb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x4a50a0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_49f47b::Func_4a50a0(float *param_2, float *param_3, int param_4, unsigned int param_5) {
+    int param_1 = (int)this;
+    float fVar1;
+    bool bVar2;
+    float *pfVar3;
+    int iVar4;
+    unsigned int uVar5;
+    unsigned char local_3c [16];
+    float local_2c;
+    float local_20;
+    float local_1c;
+    float local_18;
+    float local_14;
+    float local_10;
+    float local_c;
+    int local_8;
+
+    local_8 = param_1;
+    bVar2 = BranchBulkCall_54d750();
+    if (bVar2) {
+      if (gBranchDraft_bfc45c == 0) {
+        pfVar3 = (float *)&gBranchDraft_bfc44c;
+      }
+      else {
+        pfVar3 = (float *)(gBranchDraft_bfc45c + 0x30);
+      }
+      local_20 = *pfVar3 - *param_2;
+      local_1c = pfVar3[1] - param_2[1];
+      local_18 = pfVar3[2] - param_2[2];
+      if (local_18 * local_18 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
+        ((CBranchBulkCall_4b2990*)(local_3c))->Call((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
+        if (0 < param_4) {
+          do {
+            iVar4 = BranchBulkCall_853e0c();
+            local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
+                       (float)0.699999988079071;
+            local_18 = (float)1.5;
+            local_20 = *param_3 * local_18;
+            local_1c = param_3[1] * local_18;
+            local_18 = local_18 * param_3[2];
+            iVar4 = BranchBulkCall_853e0c();
+            fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
+            local_20 = ((fVar1 + fVar1) - (float)1.0) + local_20;
+            iVar4 = BranchBulkCall_853e0c();
+            fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
+            local_1c = ((fVar1 + fVar1) - (float)1.0) + local_1c;
+            iVar4 = BranchBulkCall_853e0c();
+            fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
+            local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
+            ((CBranchBulkCall_4b1a90*)(gBranchDraft_b125e0))->Call((void *)(param_2), (void *)(&local_20), (float)(0.0), (void *)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+            param_4 = param_4 + -1;
+            param_1 = local_8;
+          } while (param_4 != 0);
+        }
+        local_18 = (float)0.5;
+        local_20 = *param_3 * local_18;
+        local_1c = param_3[1] * local_18;
+        local_18 = local_18 * param_3[2];
+        local_14 = *param_2 + local_20;
+        local_10 = param_2[1] + local_1c;
+        local_c = param_2[2] + local_18;
+        iVar4 = BranchBulkCall_853e0c();
+        local_14 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+                   (float)0.10000000149011612) + local_14;
+        iVar4 = BranchBulkCall_853e0c();
+        *(int *)(param_1 + 0x50) = *(int *)(param_1 + 0x50) + 1;
+        uVar5 = *(unsigned int *)(param_1 + 0x50) & 7;
+        local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+                   (float)0.10000000149011612) + local_10;
+        local_c = local_c + (float)1.0;
+        if (uVar5 == 5) {
+          uVar5 = BranchBulkCall_853e0c();
+          (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
+          return;
+        }
+        if (uVar5 == 2) {
+          uVar5 = BranchBulkCall_853e0c();
+          (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
+        }
+      }
+    }
+    return;
+}
+
+extern unsigned char gCastDraft_b120dc; // 0xb120dc
+extern unsigned char gCastDraft_bfc485; // 0xbfc485
+extern unsigned int gCastDraft_b120d8; // 0xb120d8
+extern unsigned int gCastDraft_b12588; // 0xb12588
+extern unsigned int gCastDraft_b1258c; // 0xb1258c
+void CastBulkCall_44aa80(unsigned char *, short, unsigned short, short); // 0x44aa80
+void CastBulkCall_766a20(void *, short); // 0x766a20
+
+// 0x4a3100
+unsigned char * Func_4a3100(int param_1) {
+    int iVar1;
+
+    iVar1 = gCastDraft_b12588;
+    do {
+      if (iVar1 == 0) {
+        return (unsigned char *)0x0;
+      }
+      iVar1 = iVar1 + -1;
+    } while (*(int *)(&gCastDraft_b120d8 + iVar1 * 8) != param_1);
+    return reinterpret_cast<unsigned char *>(&gCastDraft_b120d8 + iVar1 * 8);
+}
+
+// 0x4a3340
+void Func_4a3340(int param_1, unsigned char param_2) {
+    bool bVar1;
+    int iVar2;
+    int iVar3;
+    unsigned char *puVar4;
+
+    bVar1 = false;
+    iVar3 = gCastDraft_b12588;
+    if (*(void **)(param_1 + 0x18) != (void *)0x0) {
+      CastBulkCall_766a20((void *)(*(void **)(param_1 + 0x18)), (short)((unsigned short)param_2));
+      iVar3 = gCastDraft_b12588;
+    }
+    do {
+      iVar2 = gCastDraft_b12588;
+      if (iVar3 == 0) {
+        puVar4 = (unsigned char *)0x0;
+        goto LAB_004a3381;
+      }
+      iVar3 = iVar3 + -1;
+    } while (*(int *)(&gCastDraft_b120d8 + iVar3 * 8) != param_1);
+    puVar4 = reinterpret_cast<unsigned char *>(&gCastDraft_b120d8 + iVar3 * 8);
+LAB_004a3381:
+    if ((0xe4 < param_2) && ((unsigned char)puVar4[4] < 0xe5)) {
+      bVar1 = true;
+    }
+    puVar4[4] = param_2;
+    gCastDraft_b1258c = 0;
+    iVar3 = iVar2;
+    while (iVar3 != 0) {
+      iVar3 = iVar3 + -1;
+      if (0xe4 < (unsigned char)(&gCastDraft_b120dc)[iVar3 * 8]) {
+        gCastDraft_b1258c = gCastDraft_b1258c + 1;
+      }
+    }
+    if ((bVar1) && (gCastDraft_bfc485 == '\0')) {
+      if (gCastDraft_b1258c == iVar2) {
+        CastBulkCall_44aa80((unsigned char *)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
+        return;
+      }
+      CastBulkCall_44aa80((unsigned char *)("TAG_ONE"), (short)((short)gCastDraft_b1258c), (unsigned short)(5000), (short)((short)iVar2));
+    }
+    return;
+}
+
+float CallShared_4e1ac0(float); // 0x4e1ac0
+
+// 0x4a7bd0
+float Func_4a7bd0(float arg0) {
+    // The original instruction stream and referenced addresses are the same at 0x4e1ac0.
+    return CallShared_4e1ac0(arg0);
+}

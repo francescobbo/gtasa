@@ -20,3 +20,21 @@ void CUnk_651345::Func_651370(char a0, char a1, char a2) { field_c = a0; field_d
 
 // 0x6513a0
 void CUnk_651345::Func_6513a0(char a0, char a1, char a2) { field_244 = a0; field_245 = a1; field_246 = a2; }
+
+class CLayoutBulkCall_6ad9d0 {
+public:
+    int Call(int); // 0x6ad9d0
+};
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_651345 {
+public:
+    void Func_651390(int param_2);
+};
+
+// 0x651390
+void CLayoutBulkView_651345::Func_651390(int param_2) {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_6ad9d0*)((void *)(param_1 + 4)))->Call((int)(param_2));
+    return;
+}

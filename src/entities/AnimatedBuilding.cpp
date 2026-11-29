@@ -83,6 +83,21 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
 // operator delete out of line)
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
+#include "Unk_9e055c.h"
+extern ObjectPool<CUnk_9e055c>* gColPool_9e055c; // 0x9e055c
+// the first model of collision slot i (a free slot reads through a null pointer, sic)
+// 0x547a50
+short GetColSlotMinId_547a50(int i) {
+    CUnk_9e055c* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+    return d->minId;
+}
+
+// 0x547a80
+short GetColSlotMaxId_547a80(int i) {
+    CUnk_9e055c* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+    return d->maxId;
+}
+
 // 0x547ab0
 void LoadCollisionModelVer4(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x5c, 4);

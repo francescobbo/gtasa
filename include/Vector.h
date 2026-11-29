@@ -3,6 +3,7 @@
 class CMatrix;
 struct CVector {
     float x, y, z;
+    CVector* Set_406ea0(float x, float y, float z); // 0x406ea0 (a ctor in the original: returns this; CVector stays an aggregate)
     void Func_5b3160(CMatrix* m, CVector* v); // 0x5b3160 m * v plus m's translation
     void Func_5b31c0(CMatrix* m, CVector* v); // 0x5b31c0 m * v, rotation only
     void Normalise();                         // 0x5b3380 to unit length (1, 0, 0 when zero)
@@ -11,6 +12,7 @@ struct CVector {
     CVector& operator-=(const CVector& v);    // 0x406f00
     CVector& operator+=(const CVector& v) { x += v.x; y += v.y; z += v.z; return *this; } // inline in the original (0x555cd0)
     CVector& operator/=(float f);             // 0x410410
+    CVector& operator*=(float f);             // 0x41ab70
     float MagnitudeSqr();                     // 0x406f30
     float Magnitude();                        // 0x408600
     float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it
@@ -21,6 +23,7 @@ inline float DotProductInline(const CVector& a, const CVector& b) { return a.y *
 CVector operator+(const CVector& a, const CVector& b);    // 0x410200
 CVector operator-(const CVector& a, const CVector& b);    // 0x410240
 CVector operator*(float f, const CVector& v);             // 0x410280
+CVector operator*(const CVector& v, float f);             // 0x4102b0
 CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // the same by value, as the original declared it, and the inline wrapper the original called it
 // through (argument register order; result temporaries share stack slots as in the original)

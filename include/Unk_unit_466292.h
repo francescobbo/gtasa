@@ -1,0 +1,7 @@
+#pragma once
+
+class CAutoHelper_466292 {
+public:
+    void* Ctor_6def80(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    int GetDoorNode_6f5a40(int door); // 0x6f5a40
+};

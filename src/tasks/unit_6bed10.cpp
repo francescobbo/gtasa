@@ -780,3 +780,403 @@ float g_ca6d98 = g_949650 * 10.0; // 0xca6d98
 extern float g_949714; // 0x949714
 // 0x89c310 target: ??__Eg_ca6e24@@YAXXZ
 float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
+
+extern unsigned int gDraft_c0fd74; // 0xc0fd74
+
+// Field offsets follow the original object layout.
+class CBulkView_6bed10 {
+public:
+    void Func_6c07f0(unsigned char param_2, char param_3);
+    unsigned char Func_6c0820(char param_2);
+};
+
+// 0x6c07f0
+void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
+    int param_1 = (int)this;
+    unsigned char bVar1;
+
+    bVar1 = param_2;
+    if ((param_3 != '\0') && (bVar1 = *(unsigned char *)(param_1 + 0x25), param_2 <= *(unsigned char *)(param_1 + 0x25))
+       ) {
+      *(unsigned char *)(param_1 + 0x25) = param_2;
+      return;
+    }
+    *(unsigned char *)(param_1 + 0x25) = bVar1;
+    return;
+}
+
+// 0x6c0820
+unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
+    int param_1 = (int)this;
+    unsigned int uVar1;
+
+    if ((*(char *)(param_1 + 0x18) == '\0') && (*(char *)(param_1 + 0x19) == '\0')) {
+      if (param_2 == '\x04') {
+        *(unsigned short *)(param_1 + 0xc) = 0;
+      }
+      uVar1 = gDraft_c0fd74;
+      *(char *)(param_1 + 0x24) = param_2;
+      *(unsigned int *)(param_1 + 8) = uVar1;
+      *(unsigned char *)(param_1 + 0x1b) = 1;
+      return 1;
+    }
+    return 0;
+}
+
+class CTypedBulkCall_4d8df0 {
+public:
+    void Call(unsigned int, unsigned int); // 0x4d8df0
+};
+class CTypedBulkCall_6bf820 {
+public:
+    void Call(); // 0x6bf820
+};
+class CTypedBulkCall_6c0300 {
+public:
+    void Call(); // 0x6c0300
+};
+class CTypedBulkCall_6c2a30 {
+public:
+    unsigned int Call(int *); // 0x6c2a30
+};
+extern float gTypedDraft_8a24b8; // 0x8a24b8
+int * TypedBulkCall_4de870(int, int, int, float); // 0x4de870
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6bed10 {
+public:
+    unsigned int Func_6c1b90(unsigned char param_2);
+    unsigned int Func_6c1bc0(unsigned char param_2);
+    unsigned int Func_6c1fb0(unsigned char param_2);
+    void Func_6c2ce0(int param_2);
+    void Func_6c1240(int param_2);
+};
+
+// 0x6c1240
+void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
+    int param_1 = (int)this;
+    unsigned short *puVar1;
+    int *piVar2;
+
+    piVar2 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
+    *(int **)(param_1 + 0xc) = piVar2;
+    *(unsigned short *)((int)piVar2 + 0x2e) = *(unsigned short *)((int)piVar2 + 0x2e) | 8;
+    puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
+    *puVar1 = *puVar1 | 4;
+    ((CTypedBulkCall_4d8df0*)(*(int *)(param_1 + 0xc)))->Call((unsigned int)(0x6bee00), (unsigned int)(param_1));
+    return;
+}
+
+// 0x6c1b90
+unsigned int CTypedBulkView_6bed10::Func_6c1b90(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6bf820*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x6c1bc0
+unsigned int CTypedBulkView_6bed10::Func_6c1bc0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6bf820*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x6c1fb0
+unsigned int CTypedBulkView_6bed10::Func_6c1fb0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6c0300*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x6c2ce0
+void CTypedBulkView_6bed10::Func_6c2ce0(int param_2) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    if (*(int *)(param_1 + 0x10) == 0) {
+      piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x8d), (float)(gTypedDraft_8a24b8));
+      *(int **)(param_1 + 0x10) = piVar1;
+      ((CTypedBulkCall_4d8df0*)((int)piVar1))->Call((unsigned int)(0x6c0880), (unsigned int)(param_1));
+    }
+    ((CTypedBulkCall_6c2a30*)((int *)param_1))->Call((int *)((int *)param_2));
+    return;
+}
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+class CVtBulkCall_6bf5a0 {
+public:
+    unsigned int * Call(unsigned int, unsigned int *, unsigned char, unsigned char, unsigned int, unsigned int, unsigned char); // 0x6bf5a0
+};
+class CVtBulkCall_6bf670 {
+public:
+    unsigned int * Call(unsigned int, unsigned int *, unsigned char, unsigned char, unsigned int, unsigned int, unsigned int); // 0x6bf670
+};
+class CVtBulkCall_6bf750 {
+public:
+    unsigned int * Call(unsigned int, unsigned int *, unsigned char, unsigned char, int, unsigned int, unsigned int); // 0x6bf750
+};
+class CVtBulkCall_6c0300 {
+public:
+    void Call(); // 0x6c0300
+};
+extern unsigned int gVtDraft_c0fd74; // 0xc0fd74
+extern void* gDraftVtable_8bbe68[]; // 0x8bbe68
+extern void* gDraftVtable_8bbe90[]; // 0x8bbe90
+extern void* gDraftVtable_8bbeec[]; // 0x8bbeec
+extern void* gDraftVtable_8bbf1c[]; // 0x8bbf1c
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6bed10 {
+public:
+    unsigned int * Func_6c2190(unsigned char param_2);
+    unsigned int * Func_6bfab0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8);
+    unsigned int * Func_6bfb10(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9);
+    unsigned int * Func_6bfb50(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9);
+    unsigned int * Func_6bf9a0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8);
+    unsigned int * Func_6bfa10(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9);
+    unsigned int * Func_6bfa60(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9);
+    unsigned int * Func_6c0290(unsigned char param_2, unsigned short param_3, unsigned short param_4);
+    unsigned int * Func_6c09d0(unsigned short param_2);
+};
+
+// 0x6bf9a0
+unsigned int * CVtBulkView_6bed10::Func_6bf9a0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf5a0*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned char)(0));
+    param_1[0xf] = param_8;
+    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    param_1[0x10] = 0;
+    param_1[0x11] = 0;
+    param_1[0x12] = 0;
+    return param_1;
+}
+
+// 0x6bfa10
+unsigned int * CVtBulkView_6bed10::Func_6bfa10(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf670*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
+    param_1[0xf] = param_9;
+    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    param_1[0x10] = 0;
+    param_1[0x11] = 0;
+    param_1[0x12] = 0;
+    return param_1;
+}
+
+// 0x6bfa60
+unsigned int * CVtBulkView_6bed10::Func_6bfa60(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf750*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
+    param_1[0xf] = param_9;
+    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    param_1[0x10] = 0;
+    param_1[0x11] = 0;
+    param_1[0x12] = 0;
+    return param_1;
+}
+
+// 0x6bfab0
+unsigned int * CVtBulkView_6bed10::Func_6bfab0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf5a0*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned char)(0));
+    param_1[0xf] = param_8;
+    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    return param_1;
+}
+
+// 0x6bfb10
+unsigned int * CVtBulkView_6bed10::Func_6bfb10(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf670*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
+    param_1[0xf] = param_9;
+    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    return param_1;
+}
+
+// 0x6bfb50
+unsigned int * CVtBulkView_6bed10::Func_6bfb50(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_6bf750*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
+    param_1[0xf] = param_9;
+    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    return param_1;
+}
+
+// 0x6c0290
+unsigned int * CVtBulkView_6bed10::Func_6c0290(unsigned char param_2, unsigned short param_3, unsigned short param_4) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    *param_1 = (unsigned int)gDraftVtable_8bbeec;
+    param_1[6] = 0x1010000;
+    param_1[7] = 0;
+    param_1[8] = 0;
+    *(unsigned char *)(param_1 + 9) = param_2;
+    *(unsigned char *)((int)param_1 + 0x25) = 0xff;
+    param_1[2] = gVtDraft_c0fd74;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    *(unsigned short *)(param_1 + 3) = param_3;
+    *(unsigned short *)((int)param_1 + 0xe) = param_4;
+    return param_1;
+}
+
+// 0x6c09d0
+unsigned int * CVtBulkView_6bed10::Func_6c09d0(unsigned short param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    *param_1 = (unsigned int)gDraftVtable_8bbeec;
+    param_1[6] = 0x1010000;
+    param_1[7] = 0;
+    param_1[8] = 0;
+    *(unsigned short *)(param_1 + 9) = 0xff00;
+    param_1[2] = gVtDraft_c0fd74;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    *(unsigned short *)(param_1 + 3) = param_2;
+    *(unsigned short *)((int)param_1 + 0xe) = 0xffff;
+    *param_1 = (unsigned int)gDraftVtable_8bbf1c;
+    return param_1;
+}
+
+// 0x6c2190
+unsigned int * CVtBulkView_6bed10::Func_6c2190(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8bbf1c;
+    ((CVtBulkCall_6c0300*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+
+
+// 0x6c0880
+void Func_6c0880(int param_1, int param_2) {
+    if (param_2 == 0) {
+      return;
+    }
+    if (param_1 == 0) {
+      return;
+    }
+    switch(*(unsigned short *)(param_1 + 0x2c)) {
+    case 0x37:
+    case 0x8d:
+      *(unsigned int *)(param_2 + 0x10) = 0;
+      if (*(int *)(param_2 + 0x14) != 0) {
+        if (*(char *)(param_2 + 0x19) != '\0') {
+          return;
+        }
+        *(unsigned char *)(param_2 + 0x18) = 1;
+        return;
+      }
+      goto LAB_006c08cd;
+    case 0x38:
+    case 0x3a:
+      goto switchD_006c08a6_caseD_38;
+    case 0x39:
+    case 0x3b:
+      *(unsigned int *)(param_2 + 0x1c) = 0;
+switchD_006c08a6_caseD_38:
+      *(unsigned int *)(param_2 + 0x14) = 0;
+      if (*(char *)(param_2 + 0x19) != '\0') {
+LAB_006c08cd:
+        *(unsigned char *)(param_2 + 0x18) = 1;
+      }
+switchD_006c08a6_caseD_3c:
+      return;
+    default:
+      goto switchD_006c08a6_caseD_3c;
+    }
+}
+
+class CLayoutBulkCall_4d8e10 {
+public:
+    void Call(int, int); // 0x4d8e10
+};
+extern float gLayoutDraft_8a2590; // 0x8a2590
+extern float gLayoutDraft_8a3ed4; // 0x8a3ed4
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_6bed10 {
+public:
+    unsigned int Func_6beda0(unsigned int param_2, int param_3, int unused0);
+    void Func_6c0630(int unused0);
+};
+
+// 0x6beda0
+unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param_3, int unused0) {
+    int param_1 = (int)this;
+    if ((param_3 != 1) && (param_3 != 2)) {
+      if (*(int *)(param_1 + 0xc) != 0) {
+        *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
+      }
+      return 0;
+    }
+    if (*(int *)(param_1 + 0xc) != 0) {
+      *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
+      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0xc)))->Call((int)(0x4db9e0), (int)(0));
+      *(unsigned int *)(param_1 + 0xc) = 0;
+    }
+    return 1;
+}
+
+// 0x6c0630
+void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
+    int param_1 = (int)this;
+    if (*(void **)(param_1 + 0x10) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x10)))->Call((int)(0x4db9e0), (int)(0));
+      *(unsigned int *)(param_1 + 0x10) = 0;
+    }
+    if (*(int *)(param_1 + 0x14) != 0) {
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -8.0f;
+      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
+      *(unsigned int *)(param_1 + 0x14) = 0;
+    }
+    *(unsigned char *)(param_1 + 0x1a) = 1;
+    *(unsigned char *)(param_1 + 0x18) = 1;
+    return;
+}
+
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
+unsigned int BranchBulkCall_853e0c(); // 0x853e0c
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_6bed10 {
+public:
+    int Func_6c0680(int param_2);
+};
+
+// 0x6c0680
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+int CBranchBulkView_6bed10::Func_6c0680(int param_2) {
+    int param_1 = (int)this;
+    short sVar1;
+
+    if (*(char *)(param_1 + 0x1a) != '\0') {
+      *(unsigned int *)(param_2 + 0x46c) = *(unsigned int *)(param_2 + 0x46c) | 0x4000000;
+      *(unsigned char *)(param_1 + 0x1a) = 0;
+    }
+    *(unsigned int *)(param_1 + 8) = gBranchDraft_c0fd74;
+    if (-1 < *(short *)(param_1 + 0xe)) {
+      BranchBulkCall_853e0c();
+      sVar1 = (gta_missing_at(0x6c06ce, "unwritten call in bulk reconstruction"), (short)0);
+      *(short *)(param_1 + 0xe) = 1000 - sVar1;
+    }
+    return param_1;
+}

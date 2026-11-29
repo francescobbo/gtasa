@@ -47,6 +47,7 @@ extern unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
 extern unsigned short gWaterBlockLists_cbdc88[];  // 0xcbdc88
 extern int gNumWaterBlockList_cbdbf4;             // 0xcbdbf4
 
+__declspec(noinline) void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type); // 0x71fe90
 // 0x71fe90
 void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type) {
     unsigned short& b = gWaterBlocks_cbe200[by + bx * 12];
@@ -1036,6 +1037,7 @@ extern unsigned gStaticGuard_cc3f64;     // 0xcc3f64
 extern CVector gFirstPlayerPos_cc3f58;   // 0xcc3f58
 char* FindPlayerPed(int player);     // 0x560ee0
 // a function-local static: the player position the first time this runs
+__declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
 void Func_7251b0() {
     char* ped = FindPlayerPed(-1);
@@ -1722,3 +1724,34 @@ void RenderBoatWakes_7271a0() {
 
 // 0x729690
 CStatic_729e20::~CStatic_729e20() {}
+
+extern double gDraft_8a1de8; // 0x8a1de8
+extern float gDraft_8a22e0; // 0x8a22e0
+extern unsigned int gDraft_94bd40; // 0x94bd40
+
+// 0x7214a0
+long double Func_7214a0(float param_1) {
+    param_1 = param_1 / (float)gDraft_94bd40;
+    if (1.0 < param_1) {
+      return (long double)0.0;
+    }
+    if (gDraft_8a22e0 < param_1) {
+      return (long double)((1.0 - param_1) * (float)gDraft_8a1de8);
+    }
+    return (long double)1.0;
+}
+
+unsigned int BulkCall_721d60(float *, int); // 0x721d60
+unsigned int BulkCall_724eb0(float *, unsigned int *, unsigned char *, float); // 0x724eb0
+
+// 0x724f30
+unsigned int Func_724f30(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int uVar1;
+
+    uVar1 = BulkCall_721d60((float *)(param_1), (int)(0));
+    if ((char)uVar1 != '\0') {
+      return uVar1 & 0xffffff00;
+    }
+    uVar1 = BulkCall_724eb0((float *)(param_1), (unsigned int *)(param_2), (unsigned char *)(param_3), (float)(param_4));
+    return uVar1;
+}

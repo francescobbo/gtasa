@@ -18,6 +18,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Unk_unit_46f3a0.h"
 class CUnk_46f3a0_3_e3x14;
 extern int g_abc2b0; // 0xabc2b0
 extern int g_abc2b4; // 0xabc2b4
@@ -122,9 +123,17 @@ public:
 class CUnk_46f3a0_2 { // placeholder: class unknown (row 0x46f3a0)
 public:
     void Func_46f460(int a0, int a1);
-    char pad_0[0x10];
+    void Func_470200(CUnk_46f3a0_2* p0);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    char pad_c[0x4];
     int field_10; // +0x10
     int field_14; // +0x14
+    char pad_18[0x18];
+    float field_30; // +0x30
+    float field_34; // +0x34
+    float field_38; // +0x38
 };
 
 class CUnk_46f3a0_3 { // placeholder: class unknown (row 0x46f3a0)
@@ -157,6 +166,10 @@ void RequestModel(int id, int flags); // 0x408b00
 // 0x46f4b0
 void RequestStreamedScript(int index, int flags) { RequestModel(index + 0x6676, flags); }
 
+extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
+// 0x46f4d0
+bool Func_46f4d0(int a0) { return gStreamedScriptLoaded[a0][0] == 1; }
+
 // 0x46f500
 int Func_46f500(int a0) { return g_b11b60[a0]; }
 
@@ -174,6 +187,8 @@ CTask* CTaskComplexClimb::Clone() { return new CTaskComplexClimb(); }
 // 0x46f610
 int CTaskComplexClimb::GetTaskType() { return 267; }
 
+// 0x46f620 target: ??_GCTaskComplexClimb@@UAEPAXI@Z
+
 struct CModelVirt_46f { virtual void v0(); virtual char* AsAtomic(); };
 extern CModelVirt_46f* gModelInfos[20000]; // 0xb12818
 // an object (type 4) whose atomic model is a glass model (part flags 0x2000 / 0x2800)
@@ -184,8 +199,7 @@ bool IsGlassModel(char* e) {
     char* a = gModelInfos[*(short*)(e + 0x22)]->AsAtomic();
     if (!a)
         return false;
-    unsigned short k = *(unsigned short*)(a + 0x12) & 0x7800;
-    return k == 0x2000 || k == 0x2800;
+    return (*(short*)(a + 0x12) & 0x7800) == 0x2000 || (*(short*)(a + 0x12) & 0x7800) == 0x2800;
 }
 
 // 0x46f720
@@ -364,9 +378,7 @@ void CUnk_46f9::Add(short id, short a, short b, char c, char d, float t) {
     *(short*)(r + 0xc) = a;
     r[2] = c;
     r[4] = 1;
-    if (t <= 0.0f)
-        t = 5.0f;
-    *(float*)(r + 8) = t;
+    *(float*)(r + 8) = t <= 0.0f ? 5.0f : t;
 }
 
 // 0x46fa20
@@ -385,10 +397,12 @@ void CUnk_46f9::AddNamed(short id, const char* name, char c) {
         return;
     char* r = (char*)this + i * 0x14;
     *(short*)r = id;
-    strcpy(r + 0xc, name);
-    *(float*)(r + 8) = 5.0f;
+    char* dst = r + 0xc;
+    strcpy(dst, name);
     r[2] = c;
-    *(short*)(r + 3) = 0x1ff;
+    *(float*)(r + 8) = 5.0f;
+    r[3] = (char)0xff;
+    r[4] = 1;
 }
 
 extern char* gWaitingEntities[0x96][2];   // 0xabf020 (entity, brain short at +4)
@@ -412,12 +426,14 @@ void AddToWaitingForBrain(char* e, short brain) {
 // drops the entity from the brain waiting list (entries for that brain)
 // 0x46fc20
 void RemoveFromWaitingForBrain(char* e, short brain) {
-    for (int i = 0; i < 0x96; i++) {
-        if (gWaitingEntities[i][0] == e && *(short*)&gWaitingEntities[i][1] == brain) {
-            if (gWaitingEntities[i][0])
-                ((CEntity*)gWaitingEntities[i][0])->CleanUpOldReference((void **)(&gWaitingEntities[i][0]));
-            gWaitingEntities[i][0] = 0;
-            *(short*)&gWaitingEntities[i][1] = -1;
+    char** p = (char**)gWaitingEntities;
+    for (int n = 0x96; n != 0; n--, p += 2) {
+        char* ent = p[0];
+        if (ent == e && *(short*)&p[1] == brain) {
+            if (ent)
+                ((CEntity*)ent)->CleanUpOldReference((void **)p);
+            p[0] = 0;
+            *(short*)&p[1] = -1;
         }
     }
 }
@@ -443,22 +459,27 @@ int Func_46fd30(CUnk_46f3a0* p0, CUnk_46f3a0* p1) {
 // the two vectors differ
 // 0x46fd70
 bool VectorsDiffer(const CVector* a, const CVector* b) {
-    return !(b->x == a->x && b->y == a->y && b->z == a->z);
+    if (a->x == b->x) {
+        if (a->y == b->y) {
+            if (a->z == b->z)
+                return false;
+        }
+    }
+    return true;
 }
 
 // the go-to target (+0x10), radius +0x1c / +0x20; flag 4 of +0x24 marks it new (unless unchanged and not forced)
 struct CGoToTarget_46f { void SetTarget(CVector* p, float r, float r2, char force); char b[0x28]; }; // 0x46fdd0
 // 0x46fdd0
 void CGoToTarget_46f::SetTarget(CVector* p, float r, float r2, char force) {
-    if (!force && p->x == *(float*)(b + 0x10) && p->y == *(float*)(b + 0x14) && p->z == *(float*)(b + 0x18)
-        && r2 == *(float*)(b + 0x20))
+    // the self-compare of +0x1c is in the original (a NaN-aware test); kept for the match
+    if (!force && *(float*)(b + 0x10) == p->x && *(float*)(b + 0x14) == p->y && *(float*)(b + 0x18) == p->z
+        && *(float*)(b + 0x1c) == *(float*)(b + 0x1c) && *(float*)(b + 0x20) == r2)
         return;
-    *(float*)(b + 0x10) = p->x;
-    *(float*)(b + 0x14) = p->y;
+    *(CVector*)(b + 0x10) = *p;
     *(float*)(b + 0x1c) = r;
     b[0x24] |= 4;
     *(float*)(b + 0x20) = r2;
-    *(float*)(b + 0x18) = p->z;
 }
 
 // 0x46fe50
@@ -466,13 +487,7 @@ void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46fe80
 CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CReferenced* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0) {
-    duration = time;
-    startTime = 0;
-    interval = 0;
-    timerStarted = false;
-    timerReset = false;
-}
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
 
 // 0x46fec0
 CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
@@ -490,18 +505,20 @@ extern unsigned gTimeMs; // 0xc0fd74
 // 0x46ff70
 bool CTaskSimpleCarDriveTimed::Vfunc7(void* ped) {
     if (!timerStarted) {
-        startTime = gTimeMs;
         interval = duration;
+        startTime = gTimeMs;
         timerStarted = true;
     }
+    bool out = false;
     if (timerStarted) {
         if (timerReset) {
             startTime = gTimeMs;
             timerReset = false;
         }
-        if (startTime + interval <= gTimeMs)
-            return true;
+        out = startTime + interval <= gTimeMs;
     }
+    if (out)
+        return true;
     return CTaskSimpleCarDrive::Vfunc7(ped);
 }
 
@@ -564,10 +581,45 @@ struct CNamePair_697 {
 // 0x46f2b0
 CNamePair_697::~CNamePair_697() {}
 
+// 0x470200
+void CUnk_46f3a0_2::Func_470200(CUnk_46f3a0_2* p0) {
+    float t1 = p0->field_4;
+    float t2 = p0->field_8;
+    field_30 = field_30 + p0->field_0;
+    field_34 = field_34 + t1;
+    field_38 = field_38 + t2;
+}
+
 // 0x470240
 CNamePair_697::CNamePair_697() {
     name[0] = 0;
     name2[0] = 0;
+}
+
+// 0x470290
+bool CAnimPosList_470290::Add(const CVector* pos, const CNamePairEntry_470290* namesIn) {
+    if (count < 8) {
+        positions[count] = *pos;
+        char c;
+        CNamePairEntry_470290* e = &names[count];
+        char* s = (char*)namesIn->name;
+        int off = e->name - s;
+        do {
+            c = *s;
+            s[off] = c;
+            s++;
+        } while (c != 0);
+        s = (char*)namesIn->name2;
+        off = e->name2 - s;
+        do {
+            c = *s;
+            s[off] = c;
+            s++;
+        } while (c != 0);
+        count++;
+        return true;
+    }
+    return false;
 }
 
 struct CPoolT_4703 { char* objects; signed char* flags; };
@@ -769,12 +821,15 @@ void CScriptsForBrains_472::StartPedBrainByName(const char* name, char* ped, boo
 // the object's brain (+0x168) is of type 1 and the player is within its radius (+8 of the brain record)
 // 0x470800
 bool CScriptsForBrains_472::IsWithinActivationRange(char* e, CVec_472* player) {
-    char* r = gBrains[*(short*)(e + 0x168)];
+    int idx = (short)*(unsigned short*)(e + 0x168);
+    char* r = (char*)this + idx * 0x14;
     if (r[2] != 1)
         return false;
     CVec_472* p = *(char**)(e + 0x14) ? (CVec_472*)(*(char**)(e + 0x14) + 0x30) : (CVec_472*)(e + 4);
-    float dx = player->x - p->x, dy = player->y - p->y, dz = player->z - p->z;
-    float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    CVec_472 pv = *p;
+    float dx = player->x - pv.x, dy = player->y - pv.y, dz = player->z - pv.z;
+    float sum = dx * dx + dy * dy + dz * dz;
+    float d = sqrt(sum);
     if (*(float*)(r + 8) > d)
         return true;
     return false;
@@ -1063,3 +1118,64 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
 // 0x472170 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEPAVCTask@@HPAVCPed@@@Z
 
 template class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>;
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_46f3a0 {
+public:
+    void Func_470250(char *param_2);
+};
+
+// 0x470250
+void CBulkView_46f3a0::Func_470250(char *param_2) {
+    int param_1 = (int)this;
+    char cVar1;
+    char *pcVar2;
+    int iVar3;
+
+    pcVar2 = param_2;
+    do {
+      cVar1 = *pcVar2;
+      pcVar2[param_1 - (int)param_2] = cVar1;
+      pcVar2 = pcVar2 + 1;
+    } while (cVar1 != '\0');
+    param_2 = param_2 + 0x18;
+    iVar3 = (param_1 + 0x18) - (int)param_2;
+    do {
+      cVar1 = *param_2;
+      param_2[iVar3] = cVar1;
+      param_2 = param_2 + 1;
+    } while (cVar1 != '\0');
+}
+
+
+class CMoreBulkCall_46fa90 {
+public:
+    unsigned short Call(char *, char); // 0x46fa90
+};
+extern unsigned char gMoreDraft_abf4d4; // 0xabf4d4
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_46f3a0 {
+public:
+    void Func_46fb40(unsigned int param_2);
+};
+
+// 0x46fb40
+void CMoreBulkView_46f3a0::Func_46fb40(unsigned int param_2) {
+    int param_1 = (int)this;
+    unsigned short uVar1;
+    int iVar2;
+
+    uVar1 = ((CMoreBulkCall_46fa90*)(param_1))->Call((char *)((char *)param_2), (char)('\x05'));
+    short sIdx = (short)uVar1;
+    if (sIdx >= 0) {
+      iVar2 = *(short *)(param_1 + sIdx * 0x14) * 0x20;
+      unsigned char c = (&gMoreDraft_abf4d4)[iVar2];
+      if (c != '\0') {
+        (&gMoreDraft_abf4d4)[iVar2] = c - 1;
+      }
+    }
+    return;
+}

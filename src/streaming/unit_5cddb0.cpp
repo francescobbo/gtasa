@@ -13,6 +13,12 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
+int Func_821700(int, int, int); // 0x821700
+int Func_821ae0(int, int, int, int); // 0x821ae0
+int Func_77fc10(int); // 0x77fc10
+void Func_77e360(int, int, int); // 0x77e360
+void Func_77eb00(int); // 0x77eb00
+int Func_821630(int, int); // 0x821630
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
@@ -92,6 +98,18 @@ void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water); // 0x5cea
 void Load2dEffect_5d2050(const char* l);     // 0x5d2050: 2dfx
 void LoadTxdParent_5d1fc0(const char* l);    // 0x5d1fc0: txdp
 // base model info flags (+0x12) from the IDE flags
+// 0x5ce030
+int Func_5ce030(int a0) {
+    int r0 = Func_821700(2, 1, a0);
+    if (Func_821ae0(r0, 16, 0, 0)) {
+        if (Func_77fc10(r0)) {
+            Func_77e360(Func_77fc10(r0), 0x5cdf90, Func_77fc10(r0));
+            Func_77eb00(Func_77fc10(r0));
+        }
+    }
+    return Func_821630(r0, 0);
+}
+
 // 0x5ce130
 void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
     unsigned short* p = (unsigned short*)(m + 0x12);
@@ -287,7 +305,7 @@ void LoadGarage_5cebe0(const char* l) {
         AddGarage_44a0c0(x1, y1, z1, x2, y2, x3, y3, zt, (char)type, 0, name, (unsigned char)flags);
 }
 
-int GenerateNewPickup(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
 // pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
 // 0x5cee20
@@ -346,7 +364,8 @@ void LoadPickup_5cee20(const char* l) {
     case 0x37: m = 0x173; break;
     default: return;
     }
-    GenerateNewPickup(x, y, z, (short)m, 2, 0, 0, false, 0);
+    CVector pos = {x, y, z};
+    GenerateNewPickup(pos, (short)m, 2, 0, 0, false, 0);
 }
 
 // zone line: "name type x1 y1 z1 x2 y2 z2 level text"
@@ -1470,7 +1489,7 @@ int  AddIplSlot_405b90(const char* name);   // 0x405b90
 int  RegisterAnimBlock(const char* name); // 0x4ddfe0
 int  RegisterCarRecording_45e5b0(const char* name); // 0x45e5b0
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                        float ez, float eangle, char area, unsigned flags, char c1, char c2, char c3, char c4,
+                        float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
                         const char* name); // 0x442610
 struct CEntryExitPool_5d2 {
     char* objects;
@@ -1493,7 +1512,7 @@ void LoadEntryExit_5d2980(const char* l) {
         n = name + 1;
     }
     int i = AddEntryExit(x, y, z, angle, w, h, unused, ex, ey, ez, eangle, (char)area, flags, (char)c1,
-                                (char)c2, (char)c3, (char)c4, n);
+                                (char)c2, c3, (char)c4, n);
     char* e = (gEntryExits->flags[i] & 0x80) ? 0 : gEntryExits->objects + i * 0x3c;
     for (unsigned bit = 1; bit <= 0x80; bit <<= 1)
         if (flags & bit)
@@ -2041,3 +2060,49 @@ float g_c510e8 = g_943c1c * 10.0; // 0xc510e8
 extern float g_943c30; // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
+
+void BulkCall_5ce130(int, unsigned int); // 0x5ce130
+
+// 0x5ce300
+void Func_5ce300(int param_1, unsigned int param_2) {
+    BulkCall_5ce130((int)(param_1), (unsigned int)(param_2));
+    if ((param_2 & 0x20) != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) | 0x400;
+      return;
+    }
+    *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xfbff;
+    return;
+}
+
+bool CastBulkCall_821630(unsigned int *, unsigned int *); // 0x821630
+unsigned int * CastBulkCall_821700(unsigned int, int, unsigned int *); // 0x821700
+unsigned int CastBulkCall_839240(unsigned int, unsigned int); // 0x839240
+
+// 0x5cdf10
+void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
+    int iVar1;
+
+    iVar1 = reinterpret_cast<int>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int *)(param_2)));
+    if (iVar1 != 0) {
+      CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
+      CastBulkCall_821630((unsigned int *)(iVar1), (unsigned int *)(0));
+    }
+    return;
+}
+
+class CSharedCode_414800 {
+public:
+    void CallShared_414800(int); // 0x414800
+};
+
+// Field offsets follow the original object layout.
+class CSharedBulkView_5cddb0 {
+public:
+    void Func_5d2ff0(int arg0);
+};
+
+// 0x5d2ff0
+void CSharedBulkView_5cddb0::Func_5d2ff0(int arg0) {
+    // The original instruction stream and referenced addresses are the same at 0x414800.
+    ((CSharedCode_414800*)this)->CallShared_414800(arg0);
+}

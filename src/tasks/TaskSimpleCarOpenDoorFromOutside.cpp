@@ -26,6 +26,8 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback; +0x19 set: cleared and
 // the player's ped gets flag 0x4000000 (+0x474) back
+// 0x6703f0 target: ??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z
+
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     char* t = (char*)this;

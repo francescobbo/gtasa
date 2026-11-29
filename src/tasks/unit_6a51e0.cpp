@@ -88,7 +88,7 @@ CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) { p1->field_2c = 0; return p1;
 int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 
 void Func_45d1e0_6a6(float x, float y, float z, float* ox, float* oy, float* oz); // 0x45d1e0 (unwritten) pickup coords near a point
-int GenerateNewPickup(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
 // unless +0x8 is set, a jet pack pickup (model 0x172, type 5) near the ped; then MakeAbortable
 // (priority 1) and +0x10 / +0xd / +0xe cleared
@@ -99,7 +99,8 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
         CVector* p = ((CPlaceable*)ped)->GetPosition();
         float x, y, z;
         Func_45d1e0_6a6(p->x, p->y, p->z, &x, &y, &z);
-        GenerateNewPickup(x, y, z, 0x172, 5, 0, 0, true, 0);
+        CVector pos = {x, y, z};
+        GenerateNewPickup(pos, 0x172, 5, 0, 0, true, 0);
     }
     Vfunc6(ped, 1, 0);
     *(float*)(t + 0x10) = 0.0f;
@@ -606,3 +607,117 @@ CColModel_41a gColModel_ca6ca0; // 0xca6ca0
 // 0x89c210 target: ??__EgColModel_ca6cd0@@YAXXZ
 // 0x89ddf0 target: ??__FgColModel_ca6cd0@@YAXXZ
 CColModel_41a gColModel_ca6cd0; // 0xca6cd0
+
+extern float gIndexedDraft_8a2590; // 0x8a2590
+
+// Field offsets follow the original object layout.
+class CBulkIndexedView_6a51e0 {
+public:
+    bool Func_6a5290(unsigned int param_2, int param_3, int unused0);
+};
+
+// 0x6a5290
+bool CBulkIndexedView_6a51e0::Func_6a5290(unsigned int param_2, int param_3, int unused0) {
+    int param_1 = (int)this;
+    unsigned short *puVar1;
+    unsigned int uVar2;
+
+    uVar2 = *(const unsigned int*)&gIndexedDraft_8a2590;
+    if (*(int *)(param_1 + 0x28) != 0) {
+      puVar1 = (unsigned short *)(*(int *)(param_1 + 0x28) + 0x2e);
+      *puVar1 = *puVar1 | 4;
+      *(unsigned int *)(*(int *)(param_1 + 0x28) + 0x1c) = uVar2;
+    }
+    return param_3 == 2;
+}
+
+class CTypedBulkCall_6aa3f0 {
+public:
+    void Call(); // 0x6aa3f0
+};
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6a51e0 {
+public:
+    unsigned int Func_6ac2c0(unsigned char param_2);
+};
+
+// 0x6ac2c0
+unsigned int CTypedBulkView_6a51e0::Func_6ac2c0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6aa3f0*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+class CVtBulkCall_639a50 {
+public:
+    void Call(); // 0x639a50
+};
+extern void* gDraftVtable_8bb674[]; // 0x8bb674
+extern void* gDraftVtable_8bb6a4[]; // 0x8bb6a4
+extern void* gDraftVtable_8bb754[]; // 0x8bb754
+extern void* gDraftVtable_8bb784[]; // 0x8bb784
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6a51e0 {
+public:
+    unsigned int * Func_6a87c0(unsigned char param_2);
+    unsigned int * Func_6a8880(unsigned char param_2);
+    unsigned int * Func_6a9230(unsigned char param_2);
+    unsigned int * Func_6a51e0(unsigned char param_2);
+};
+
+// 0x6a51e0
+unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[7] = 0;
+    param_1[8] = 0;
+    *(unsigned char *)((int)param_1 + 0x25) = 0;
+    param_1[10] = 0;
+    *param_1 = (unsigned int)gDraftVtable_8bb784;
+    *(unsigned char *)(param_1 + 9) = param_2;
+    return param_1;
+}
+
+// 0x6a87c0
+unsigned int * CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8bb674;
+    ((CVtBulkCall_639a50*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x6a8880
+unsigned int * CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8bb6a4;
+    ((CVtBulkCall_639a50*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x6a9230
+unsigned int * CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8bb754;
+    ((CVtBulkCall_639a50*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}

@@ -14,6 +14,7 @@ CAEVorbisDecoder::~CAEVorbisDecoder() {
     }
 }
 
+void* operator_new_8535ae(unsigned size); // 0x8535ae
 // 0x50e0b0 target: ?GetStreamID@CAEDataStream@@QAEHXZ
 
 // 0x50e0c0
@@ -42,7 +43,7 @@ bool CAEVorbisDecoder::Initialise() {
         long count;
         bool flag;
     } zero = {};
-    m_pFile = new OggVorbis_File;
+    m_pFile = (OggVorbis_File*)operator_new_8535ae(sizeof(OggVorbis_File));
     if (ov_open_callbacks(field_20, m_pFile, zero.ptr, zero.count, m_callbacks) == 0) {
         m_pInfo = ov_info(m_pFile, -1);
         field_1c = true;

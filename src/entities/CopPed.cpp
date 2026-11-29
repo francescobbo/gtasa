@@ -1,5 +1,6 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
 #include "Ped.h"
+#include "Vehicle.h"
 #include "PedIntel.h"
 #include "Camera.h"
 #include "Weapon.h"
@@ -12,6 +13,9 @@ public:
     virtual ~CCopPed();
     virtual void ProcessControl();
     void Func_5fa030(); // 0x5fa030
+    void Func_5f9e50(CCopPed* partner);   // 0x5f9e50
+    int Func_5f9e80(CPed* ped);           // 0x5f9e80
+    void Func_5fa000(CPed* unused, int slot); // 0x5fa000
 };
 
 int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
@@ -153,4 +157,73 @@ void CCopPed::ProcessControl() {
             return;
     }
     MarkForRemoval();
+}
+
+
+// the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
+// already covers these subclass fields, so they are reached by offset as in the ctor above
+static CCopPed*& Partner_5f9(CCopPed* c) { return *(CCopPed**)((char*)c + 0x7a8); }
+static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
+
+// 0x5f9e50
+void CCopPed::Func_5f9e50(CCopPed* partner) {
+    CCopPed*& slot = Partner_5f9(this);
+    if (slot)
+        slot->CleanUpOldReference((void**)&slot);
+    slot = partner;
+    if (partner)
+        partner->RegisterReference((void**)&slot);
+}
+
+extern float g_8a1e10_68f; // 0x8a1e10 0.3
+extern unsigned g_c0fd74;  // 0xc0fd74 game time (ms)
+// adds ped to the criminals (dead ones dropped first); its slot, or -1
+// 0x5f9e80
+int CCopPed::Func_5f9e80(CPed* ped) {
+    int freeSlot = -1;
+    if (!ped || ped->IsPlayer() || ped->m_pedType == 6 || ped->m_pedType == 0x12 || ped->m_pedType == 0x13
+        || ped->m_pedType >= 0x18 || ped->m_createdBy == 2)
+        return -1;
+    CPed** c = Criminals_5f9(this);
+    for (int i = 5; i != 0; i--, c++) {
+        if (*c && (*c)->field_540 <= 0.0f) {
+            (*c)->CleanUpOldReference((void**)c);
+            *c = 0;
+        }
+    }
+    if (!(ped->field_540 > 0.0f))
+        return -1;
+    c = Criminals_5f9(this);
+    for (int i = 0; i < 5; i++) {
+        if (!c[i] && freeSlot == -1)
+            freeSlot = i;
+        else if (c[i] == ped)
+            return i;
+    }
+    if (freeSlot != -1) {
+        CPed** s = &Criminals_5f9(this)[freeSlot];
+        *s = ped;
+        ped->RegisterReference((void**)s);
+        ped->field_478 |= 0x800;
+        ped->field_790 = g_8a1e10_68f;
+        ped->field_54c = g_c0fd74 + 300000;
+        ped->field_470 |= 0x40;
+        if (ped->field_58c) {
+            CVehicle* v = (CVehicle*)ped->field_58c;
+            v->field_4a6 = 0xff;
+            v->field_42c |= 0x40;
+        }
+        if (Partner_5f9(this))
+            Partner_5f9(this)->Func_5f9e80(ped);
+    }
+    return freeSlot;
+}
+
+// 0x5fa000
+void CCopPed::Func_5fa000(CPed* unused, int slot) {
+    CPed** c = &Criminals_5f9(this)[slot];
+    if (*c) {
+        (*c)->CleanUpOldReference((void**)c);
+        *c = 0;
+    }
 }

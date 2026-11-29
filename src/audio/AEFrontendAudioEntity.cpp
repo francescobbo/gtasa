@@ -1,6 +1,7 @@
+#include "Vector.h"
 // units.txt row 0x4e98a0 (class CAEFrontendAudioEntity, RTTI; vtable 0x8ad814): its sound callback.
 // The class layout is not declared yet; fields by offset.
-struct CAESoundF_4e98 { void Func_4fb700(); void Func_4fb740(float x, float y, float z); }; // 0x4fb700 0x4fb740
+struct CAESoundF_4e98 { void Func_4fb700(); void Func_4fb740(CVector v); }; // 0x4fb700 0x4fb740
 extern unsigned gTimeMs; // 0xc0fd74
 struct CFrontendEntity_4e98 { void Vfunc0(CAESoundF_4e98* sound, unsigned short pos); };
 
@@ -26,7 +27,7 @@ void CFrontendEntity_4e98::Vfunc0(CAESoundF_4e98* sound, unsigned short pos) {
         x = -0.1f;
         t = (float)((short)pos / 350.0);
         t = (float)(t + t - 1.0);
-        sound->Func_4fb740(x, 0.0f, t);
+        { CVector v = {x, 0.0f, t}; sound->Func_4fb740(v); }
         break;
     case 0x1c:
         if (pos > 0x15e)
@@ -34,7 +35,7 @@ void CFrontendEntity_4e98::Vfunc0(CAESoundF_4e98* sound, unsigned short pos) {
         x = -0.1f;
         t = (float)((short)pos / 350.0);
         t = 1.0f - (t + t);
-        sound->Func_4fb740(x, 0.0f, t);
+        { CVector v = {x, 0.0f, t}; sound->Func_4fb740(v); }
         break;
     case 0x1d:
         if (pos > 0x15e)
@@ -42,7 +43,7 @@ void CFrontendEntity_4e98::Vfunc0(CAESoundF_4e98* sound, unsigned short pos) {
         x = 0.1f;
         t = (float)((short)pos / 350.0);
         t = (float)(t + t - 1.0);
-        sound->Func_4fb740(x, 0.0f, t);
+        { CVector v = {x, 0.0f, t}; sound->Func_4fb740(v); }
         break;
     case 0x1e:
         if (pos > 0x15e)
@@ -50,7 +51,7 @@ void CFrontendEntity_4e98::Vfunc0(CAESoundF_4e98* sound, unsigned short pos) {
         x = 0.1f;
         t = (float)((short)pos / 350.0);
         t = 1.0f - (t + t);
-        sound->Func_4fb740(x, 0.0f, t);
+        { CVector v = {x, 0.0f, t}; sound->Func_4fb740(v); }
         break;
     case 0x21:
         if ((short)pos < 1)

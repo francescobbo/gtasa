@@ -69,14 +69,8 @@ int CTaskSimpleStandStill::GetTaskType() { return 203; }
 // facial task told to stop; then done when the timer ran out (unless looped), or with field_19
 // once the idle anim is almost fully blended in
 // CTaskSimpleStandStill's dtor (out of line here: the vtable store, then ~CTaskSimple)
-struct CTaskSimpleD_651 { void Destruct(); };            // 0x639a20
-extern char gTaskSimpleStandStillVtbl[];           // 0x8b8bf4
-struct CTaskSimpleStandStillD_651 { void Destruct(); }; // 0x6515a0
 // 0x6515a0
-void CTaskSimpleStandStillD_651::Destruct() {
-    *(char**)this = gTaskSimpleStandStillVtbl;
-    ((CTaskSimpleD_651*)this)->Destruct();
-}
+CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 
 // 0x6515b0
 bool CTaskSimpleStandStill::Vfunc7(void* p) {
@@ -161,3 +155,156 @@ int CTaskComplexDieInCar::GetTaskType() { return 215; }
 
 // 0x652190
 int CTaskSimpleDrown::GetTaskType() { return 213; }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_6513d0 {
+public:
+    unsigned int Func_651810(int param_2);
+};
+
+// 0x651810
+unsigned int CBulkView_6513d0::Func_651810(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(param_2 + 0x46c) =
+         *(unsigned int *)(param_2 + 0x46c) ^
+         ((unsigned int)*(unsigned char *)(param_1 + 8) << 0x15 ^ *(unsigned int *)(param_2 + 0x46c)) & 0x200000;
+    return 1;
+}
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+class CVtBulkCall_639a30 {
+public:
+    void Call(); // 0x639a30
+};
+class CVtBulkCall_65f0d0 {
+public:
+    unsigned int * Call(int, unsigned int, unsigned int, unsigned char, unsigned char); // 0x65f0d0
+};
+class CVtBulkCall_65f180 {
+public:
+    void Call(); // 0x65f180
+};
+extern float gVtDraft_8a24b8; // 0x8a24b8
+extern void* gDraftVtable_8b8bc4[]; // 0x8b8bc4
+extern void* gDraftVtable_8b8c94[]; // 0x8b8c94
+extern void* gDraftVtable_8b8cbc[]; // 0x8b8cbc
+extern void* gDraftVtable_8b8ce4[]; // 0x8b8ce4
+extern void* gDraftVtable_8b8d14[]; // 0x8b8d14
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6513d0 {
+public:
+    unsigned int * Func_651490(unsigned char param_2);
+    unsigned int * Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    unsigned int * Func_651f00(unsigned int param_2);
+    unsigned int * Func_651c20(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
+    unsigned int * Func_652150();
+    unsigned int * Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
+    unsigned int * Func_651e40(unsigned int param_2, unsigned int param_3);
+};
+
+// 0x6513d0
+unsigned int * CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_65f0d0*)(param_1))->Call((int)(param_2), (unsigned int)(param_3), (unsigned int)(param_4), (unsigned char)(0), (unsigned char)(1));
+    *param_1 = (unsigned int)gDraftVtable_8b8bc4;
+    *(unsigned char *)((int)param_1 + 0x1a) = 1;
+    return param_1;
+}
+
+// 0x651490
+unsigned int * CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b8bc4;
+    ((CVtBulkCall_65f180*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x651c20
+unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[6] = param_4;
+    param_1[2] = param_2;
+    param_1[7] = param_5;
+    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    param_1[9] = 0;
+    *param_1 = (unsigned int)gDraftVtable_8b8c94;
+    param_1[3] = param_3;
+    return param_1;
+}
+
+// 0x651d00
+unsigned int * CVtBulkView_6513d0::Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[6] = param_4;
+    param_1[7] = param_5;
+    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    param_1[2] = 0;
+    param_1[9] = 0;
+    *param_1 = (unsigned int)gDraftVtable_8b8c94;
+    param_1[3] = 0xf;
+    param_1[4] = param_2;
+    param_1[5] = param_3;
+    return param_1;
+}
+
+// 0x651e40
+unsigned int * CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int param_3) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[6] = 4.0f;
+    param_1[2] = param_2;
+    param_1[7] = 0;
+    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    param_1[9] = 0;
+    param_1[3] = param_3;
+    *param_1 = (unsigned int)gDraftVtable_8b8cbc;
+    return param_1;
+}
+
+// 0x651f00
+unsigned int * CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a30*)(param_1))->Call();
+    param_1[3] = param_2;
+    *param_1 = (unsigned int)gDraftVtable_8b8ce4;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    *(unsigned short *)(param_1 + 6) = 0;
+    return param_1;
+}
+
+// 0x652150
+unsigned int * CVtBulkView_6513d0::Func_652150() {
+    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int uVar1;
+
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    uVar1 = 4.0f;
+    *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
+    param_1[6] = uVar1;
+    param_1[2] = 0;
+    param_1[7] = 0;
+    param_1[4] = 0;
+    param_1[5] = 0;
+    param_1[9] = 0;
+    param_1[3] = 0x8c;
+    *param_1 = (unsigned int)gDraftVtable_8b8d14;
+    *(unsigned char *)(param_1 + 10) = 1;
+    return param_1;
+}

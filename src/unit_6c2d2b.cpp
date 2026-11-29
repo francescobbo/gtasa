@@ -2,6 +2,9 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
+#include <math.h>
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a); // 0x54ca40
 bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
 void Func_611320(CPed* ped, CVector* target, CVector* out); // 0x611320 target moved clear of nearby entities
 
@@ -21,10 +24,44 @@ void CEntitySeekPosCalculatorXYOffset_68a::Compute(CPed* ped, CEntity* e, CVecto
     Func_611320(ped, &t, out);
 }
 
+// the entity's position plus radius at angle from its heading, moved clear of the entities near the ped
+// 0x6c2d90
+void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, CVector* out) {
+    CVector dir;
+    if (e->m_matrix) {
+        dir = e->m_matrix->up;
+    } else {
+        dir.x = -(float)sin(e->m_placement.heading);
+        dir.y = (float)cos(e->m_placement.heading);
+    }
+    float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
+    a = LimitAngle(angle + a);
+    dir.x = -(float)sin(a);
+    dir.y = (float)cos(a);
+    float r = radius;
+    dir.x = r * dir.x;
+    dir.y = r * dir.y;
+    dir.z = (float)(r * 0.0);
+    CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    CVector t;
+    t.x = p->x + dir.x;
+    t.y = p->y + dir.y;
+    t.z = p->z + dir.z;
+    Func_611320(ped, &t, out);
+}
+
+// 0x6c2ec0
+void CEntitySeekPosCalculator::Func_6c2ec0(CPed* ped, CEntity* e, CVector* out) {
+    Func_611320(ped, e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement, out);
+}
+
 // 0x6c2ef0
 bool CUnk_6c2d2b::Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) {
     return NearestObjectOutlinePointToPed(subject, entity, closest);
 }
+
+// 0x6c2f10
+void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { Func_611320(ped, &pos, out); }
 
 // x, y offsets of the gang follower slots (16 pairs, unit_611790.cpp reads the first 7) and their
 // spacing (+0x80); one global at 0xca6da0, built by its static initializer

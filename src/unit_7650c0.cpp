@@ -38,6 +38,14 @@ extern int   gTexReadCount;        // 0xd14000
 extern float gTexReadAvg;          // 0xd13ffc: average seconds per texture (state 8 only)
 extern bool  gField_d1400c;        // 0xd1400c: anisotropic filtering wanted
 
+void  RwTextureDestroy(void* tex);                     // 0x828060
+
+// 0x7650c0
+void* Func_7650c0(void* tex, void* data) {
+    RwTextureDestroy(tex);
+    return 0;
+}
+
 // Reads a texture dictionary chunk: textures one by one, filter modes 1 -> 2 and 3 -> 4, optional
 // anisotropy; times the reads in state 8. NULL (dictionary destroyed) on error.
 // 0x765230

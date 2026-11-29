@@ -4,7 +4,7 @@
 struct CStreamingInfo_407 {
     int GetFlags(int mask);                   // 0x407260
     void Init();
-    void AddToList(CStreamingInfo_407* head);  // 0x407660
+    __declspec(noinline) void AddToList(CStreamingInfo_407* head);  // 0x407660
     bool GetCdPosnAndSize(int* pos, int* size); // 0x407780
     void SetCdPosnAndSize(int pos, int size);   // 0x4077c0
     short next, prev, nextOnCd;

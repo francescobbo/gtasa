@@ -15,6 +15,13 @@ class CPedMember_50c {
 public:
     CPedMember_50c(CPed* ped); // 0x6197d0 (unit_617381.cpp)
     void Func_61a140();        // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped)
+    void Func_619840(float* m, float* a, float* b); // 0x619840 the matrix's angles about x and z (acos, signed)
+    int Func_619950(float* cur, float x, float y, float* lim); // 0x619950 cur steps towards (x, y), clamped to lim
+    int Func_619a70(float* out, float x, float y, float* lim, float s); // 0x619a70 out = (x, y) * s clamped to lim
+    char Func_619b30(float yaw, float pitch, bool b, float s); // 0x619b30 points the arm (frame 16) at yaw / pitch
+    void Func_619d50(char* frame, float* ang, bool replace); // 0x619d50 rotates a bone frame by the two angles
+    void Func_619de0(struct CVector* target, float s); // 0x619de0 aims the current weapon at target (0x619b30)
+    void Func_619f90(struct CVector* target); // 0x619f90 turns the head (frame 1) towards target
     CPed* m_ped;      // +0x0
     float field_4;    // +0x4
     float field_8;    // +0x8
@@ -27,8 +34,12 @@ public:
 typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
+    static void* operator new(unsigned size, int handle); // 0x6009a0 the ped pool slot of a handle
+    bool Func_5fa440(CEntity* e); // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
     void AttachHeadClump_5ff7b0(int model, char* visible); // 0x5ff7b0
     void Func_5ff800(); // 0x5ff800
+    bool Func_5ffde0(); // 0x5ffde0
+    bool Func_600030(); // 0x600030
     void Func_6023d0(); // 0x6023d0
     CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon); // 0x6040f0
     CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
@@ -42,7 +53,7 @@ public:
     virtual void SetModelIndex(int id); // 0x600b20
     virtual void DeleteRwObject(); // 0x5fac90
     virtual void ProcessControl(); // 0x605200 (name from behaviour)
-    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x5fff30 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3); // 0x5fff30 (name from behaviour)
     virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x5ffbd0 (name from behaviour)
     virtual void PreRender(); // 0x604f20 (name from behaviour)
@@ -52,8 +63,8 @@ public:
     virtual void MarkForRemoval(); // 0x603fc0 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void Vfunc23(); // 0x600cb0
-    virtual void Vfunc24(); // 0x5f1450
-    virtual void Vfunc25(); // 0x5f0350
+    virtual bool Vfunc24(); // 0x5f1450 save
+    virtual bool Vfunc25(); // 0x5f0350 load
     // non-virtual members (Ped.cpp); names only where behaviour shows them
     void Func_5fafd0();               // 0x5fafd0 clears flag 0x10 (sets 0x20)
     void Func_5fd600();               // 0x5fd600 clears flag 4 (sets 8) with a timer
@@ -77,7 +88,7 @@ public:
     void ProcessFootsteps();               // 0x601ba0 (name from behaviour)
     void UpdateHeadingAndLean();               // 0x600f10 (name from behaviour)
     void AddFootstepEffects(int foot, int a); // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
-    CVector* GetBonePosition_600510(CVector* out, int bone, bool update); // 0x600510
+    void GetBonePosition_600510(CVector* out, int bone, bool update); // 0x600510
     unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1); // 0x5ff940
     void RemoveWeaponModel(int model);      // 0x5ff6a0 (name from behaviour)
@@ -93,10 +104,12 @@ public:
     void DoPreRender();               // 0x602990 per-frame pre-render (slot 17's body) (name from behaviour)
     int SaveWeaponAndSelectUnarmed();                // 0x602910 (name from behaviour)
     unsigned char GetCurrentWeaponSkill();      // 0x602970 the current weapon's skill (name from behaviour)
+    void Func_6909e0(float v);                  // 0x6909e0 sets field_560 (unreferenced)
     void Func_603e00(float a0);       // 0x603e00
     bool IsAlive();               // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();               // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
+    void Func_626ca0(bool b);         // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();               // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
     void DisableAllSpeech(int a); // 0x60bca0  (from unit_47a1b1.cpp) (name from behaviour)
@@ -123,6 +136,8 @@ public:
     float GetCrosshairScale(); // 0x6268d0  (from unit_586ad0.cpp) (name from behaviour)
     bool Func_6261a0(); // 0x6261a0  (from unit_59f8b0.cpp)
     void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from unit_47a1b1.cpp)
+    void Func_60be60(int a0, int a1); // 0x60be60 marks bone frame a0 for removal
+    char Func_60bec0(struct CVector* p); // 0x60bec0 the head bone against p's height
     void RemoveWeapon(int a); // 0x602690  (from unit_47a1b1.cpp) (name from behaviour)
     void RenderAimedAtPedMarker(); // 0x628900  (from unit_5483f0.cpp) (name from behaviour)
     void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_47a1b1.cpp)
@@ -143,11 +158,12 @@ public:
     void MoveToNearbyFreeSpot(); // 0x5fd040  (from unit_611790.cpp) (name from behaviour)
     void Func_5fba70(); // 0x5fba70  (from unit_664260.cpp)
     void Func_5fadf0(); // 0x5fadf0  (from unit_66c0b0.cpp)
+    void Func_5fbee0(); // 0x5fbee0 (0x672160: called on the ped)
     void RestoreSavedWeapon(); // 0x602890  (from unit_66c0b0.cpp) (name from behaviour)
     float GetWalkAnimationSpeed(); // 0x5fc1e0  (from unit_62d160.cpp) (name from behaviour)
     bool IsPlayingHandSignalAnim(); // 0x5fc190  (from unit_688710.cpp) (name from behaviour)
-    char* Func_600870(); // 0x600870  (from Ped.cpp)
     void Func_629d70(); // 0x629d70  (from unit_627771.cpp)
+    void Func_6016a0(); // 0x6016a0 (defined on a placeholder in Ped.cpp)  (from unit_656b20.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
@@ -161,6 +177,7 @@ public:
     unsigned field_474;     // +0x474 flags (0x2000: has a blip)
     unsigned field_478;     // +0x478 flags
     void* m_intelligence;   // +0x47c CPedIntelligence (ctor 0x6236b0)
+    class CUnk_61bb76* GetIntelligence() { return (CUnk_61bb76*)m_intelligence; } // PedIntelligence.h
     char* m_playerData;     // +0x480
     char m_createdBy;       // +0x484 1 random, 2 mission
     char pad_485[3];
@@ -209,7 +226,7 @@ public:
     char field_71a;         // +0x71a 0x3c in the ctor
     char pad_71b;
     int field_71c;          // +0x71c
-    char pad_720[0xc];
+    CVector field_720;      // +0x720 where the last melee strike was tested (0x6442c0)
     char field_72c;         // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
     char field_72d;         // +0x72d
     char field_72e;         // +0x72e
@@ -232,7 +249,11 @@ public:
     char pad_761[3];
     int field_764;          // +0x764
     int field_768;          // +0x768
-    char pad_76c[0x784 - 0x76c];
+    CVector m_attachOffset; // +0x76c (0x5fbad0)
+    short m_attachType;     // +0x778 1..3: heading offset of 90, 180, -90 degrees
+    char pad_77a[2];
+    float m_attachHeadingRange; // +0x77c
+    char pad_780[4];
     int field_784;          // +0x784
     void* field_788;        // +0x788 (0x638830 on death)
     int field_78c;          // +0x78c

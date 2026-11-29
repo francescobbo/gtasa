@@ -5,6 +5,7 @@ class CPed;
 class CPad {
 public:
     bool IsCutsceneSkipKeyPressed(); // 0x4dfb00 tests two keyboard edge transitions
+    bool IsStdKeyJustDown_4dfb30(unsigned char key); // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
     short Func_550550(); // 0x550550 the steering stick  (from unit_6eb39e.cpp)
     short Func_550590(); // 0x550590 the lean stick  (from unit_6eb39e.cpp)
     short Func_550a50(); // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from unit_6eb39e.cpp)
@@ -24,7 +25,7 @@ public:
     short Func_550610();              // 0x550610  (from unit_6ce0a7.cpp)
     bool Func_550910();               // 0x550910  (from unit_6ce0a7.cpp)
     bool Func_550980();               // 0x550980  (from unit_6ce0a7.cpp)
-    void Func_550480(int dur, unsigned char freq, int c); // 0x550480  (from unit_47a1b1.cpp)
+    void Func_550480(short dur, unsigned char freq, int c); // 0x550480  (from unit_47a1b1.cpp)
     short Func_550700(); // 0x550700  (from unit_6a51e0.cpp)
     void Func_54fce0();  // 0x54fce0 +0x120 = now (last touched)  (from TaskSimplePlayerOnFoot.cpp)
     int Func_54fcf0();   // 0x54fcf0 now - +0x120  (from TaskSimplePlayerOnFoot.cpp)
@@ -67,13 +68,20 @@ public:
     void Func_550470(int a); // 0x550470  (from unit_46ad39.cpp)
     bool Func_550fe0(); // 0x550fe0  (from unit_4f321f.cpp)
     bool Func_551010(); // 0x551010  (from unit_4f321f.cpp)
-    char pad_0[0x12];
+    short field_0; // +0x0 (0x6709e0: a stick, any non-zero = input)
+    short field_2; // +0x2
+    char pad_4[0xc];
+    short field_10; // +0x10
     short field_12; // +0x12 (from unit_627771.cpp)
-    char pad_14[0x16];
+    short field_14; // +0x14
+    short field_16; // +0x16
+    char pad_18[0x12];
     short field_2a; // +0x2a (from TaskSimplePlayerOnFoot.cpp)
     char pad_2c[0x16];
     short field_42; // +0x42 (from unit_627771.cpp)
-    char pad_44[0xca];
+    char pad_44[0xc6];
+    short field_10a; // +0x10a (saved with the simple variables, 0x5ed5f0)
+    char pad_10c[2];
     short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
     char pad_110[0x24];
 };

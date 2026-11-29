@@ -252,3 +252,86 @@ void CPed::ProcessBuoyancy() {
     if (m_moveSpeed[2] < 0.0f)
         m_moveSpeed[2] = f * m_moveSpeed[2];
 }
+
+class CTypedBulkCall_61ce70 {
+public:
+    void Call(int); // 0x61ce70
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5fc40e {
+public:
+    void Func_5fc410();
+};
+
+// 0x5fc410
+void CTypedBulkView_5fc40e::Func_5fc410() {
+    int param_1 = (int)this;
+    if ((*(int *)(param_1 + 0x598) != 0) && (*(int *)(param_1 + 0x598) != 1)) {
+      if (*(char *)(param_1 + 0x484) != '\x02') {
+        ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)((int)*(char *)(*(int *)(param_1 + 0x59c) + 0x32)));
+        return;
+      }
+      ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)(-1));
+      return;
+    }
+    ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)(-2));
+    return;
+}
+
+class CNextBulkCall_550650 {
+public:
+    short Call(); // 0x550650
+};
+class CNextBulkCall_550700 {
+public:
+    short Call(); // 0x550700
+};
+extern float gNextDraft_8a3410; // 0x8a3410
+extern float gNextDraft_8b6f00; // 0x8b6f00
+float NextBulkCall_54ca40(float); // 0x54ca40
+float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
+unsigned short * NextBulkCall_550530(int); // 0x550530
+
+// Field offsets follow the original object layout.
+class CNextBulkView_5fc40e {
+public:
+    long double Func_5fd6a0(float param_2);
+};
+
+// 0x5fd6a0
+long double CNextBulkView_5fc40e::Func_5fd6a0(float param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    float fVar2;
+    short sVar3;
+    void *pvVar4;
+    long double fVar5;
+
+    if (((*(int *)(param_1 + 0x598) == 0) || (*(int *)(param_1 + 0x598) == 1)) &&
+       (*(int *)(param_1 + 0x480) != 0)) {
+      pvVar4 = NextBulkCall_550530((int)(0));
+      sVar3 = ((CNextBulkCall_550650*)(pvVar4))->Call();
+      fVar2 = (float)(int)sVar3;
+      pvVar4 = NextBulkCall_550530((int)(0));
+      sVar3 = ((CNextBulkCall_550700*)(pvVar4))->Call();
+      if ((float)(int)sVar3 == 0.0) {
+        if (fVar2 <= 0.0) {
+          if (fVar2 < 0.0) {
+            *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x50) = 1.5707964f;
+          }
+        }
+        else {
+          *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x50) = -1.5707964f;
+        }
+      }
+      else {
+        iVar1 = *(int *)(param_1 + 0x480);
+        fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
+        *(float *)(iVar1 + 0x50) = (float)fVar5;
+      }
+      fVar5 = (long double)NextBulkCall_54ca40((float)(*(float *)(*(int *)(param_1 + 0x480) + 0x50) + param_2));
+      return fVar5;
+    }
+    return (long double)0;
+}

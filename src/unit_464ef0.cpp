@@ -68,21 +68,23 @@ extern int gListBValue_abac18[];    // 0xabac18
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030
 void AddToListA(const CVector* pos, float r, int v) {
-    unsigned short n = gNumListA_abac14;
-    gListAPos_abacb8[n] = *pos;
-    gNumListA_abac14 = n + 1;
-    gListARadius_abac90[n] = r;
-    gListAValue_abac68[n] = v;
+    *(int*)&gListAPos_abacb8[gNumListA_abac14].x = *(int*)&pos->x;
+    *(int*)&gListAPos_abacb8[gNumListA_abac14].y = *(int*)&pos->y;
+    *(int*)&gListAPos_abacb8[gNumListA_abac14].z = *(int*)&pos->z;
+    gListARadius_abac90[gNumListA_abac14] = r;
+    gNumListA_abac14++;
+    gListAValue_abac68[gNumListA_abac14 - 1] = v;
 }
 
 // the same for list B (count 0xabac10)
 // 0x465080
 void AddToListB(const CVector* pos, float r, int v) {
-    unsigned short n = gNumListB_abac10;
-    gListBPos_abad30[n] = *pos;
-    gNumListB_abac10 = n + 1;
-    gListBRadius_abac40[n] = r;
-    gListBValue_abac18[n] = v;
+    *(int*)&gListBPos_abad30[gNumListB_abac10].x = *(int*)&pos->x;
+    *(int*)&gListBPos_abad30[gNumListB_abac10].y = *(int*)&pos->y;
+    *(int*)&gListBPos_abad30[gNumListB_abac10].z = *(int*)&pos->z;
+    gListBRadius_abac40[gNumListB_abac10] = r;
+    gNumListB_abac10++;
+    gListBValue_abac18[gNumListB_abac10 - 1] = v;
 }
 
 // 0x4650d0
@@ -103,6 +105,119 @@ void Func_465120(int a0, int a1, int a2) { g_ababf8 = 1; g_abadcc = a0; g_abadd0
 
 // 0x465150
 void Func_465150() { g_ababf8 = 0; }
+
+extern CVector g_abadb4_464; // 0xabadb4
+extern float g_abac04_464; // 0xabac04
+extern double g_8a1d58; // 0x8a1d58
+extern float g_8a2530; // 0x8a2530
+int Func_585c80(const CVector* pos); // 0x585c80
+float GetStatValue(unsigned short stat); // 0x56f540
+
+// 0x465160
+void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
+    short bestIdx = -1;
+    if (g_ababfb != 0) {
+        *(int*)&outPos->x = g_abada8_464;
+        *(int*)&outPos->y = g_abadac_464;
+        *(int*)&outPos->z = g_abadb0_464;
+        *(int*)outHeading = g_abac0c_464;
+        g_ababfb = 0;
+        return;
+    }
+    if (g_ababf8 != 0) {
+        *(int*)&pos.x = g_abadcc;
+        *(int*)&pos.y = g_abadd0;
+        *(int*)&pos.z = g_abadd4;
+        g_ababf8 = 0;
+    }
+    float extraRadius = *(float*)&gFloat;
+    if (extraRadius > 0.0f) {
+        float dx = pos.x - g_abadb4_464.x;
+        float dy = pos.y - g_abadb4_464.y;
+        float dz = pos.z - g_abadb4_464.z;
+        if ((float)sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
+            *outPos = g_abadb4_464;
+            *outHeading = g_abac04_464;
+            return;
+        }
+    }
+    int posZone = Func_585c80(&pos);
+    float bestDist = 1e+07f;
+    for (unsigned short i = 0; i < gNumListA_abac14; i++) {
+        if ((double)gListAValue_abac68[i] <= GetStatValue(0xb5)) {
+            float dx = pos.x - gListAPos_abacb8[i].x;
+            float dy = pos.y - gListAPos_abacb8[i].y;
+            float dz = pos.z - gListAPos_abacb8[i].z;
+            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+            if (posZone != 0 && posZone != Func_585c80(&gListAPos_abacb8[i])) {
+                dist = dist * (float)6.0;
+            }
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = (short)i;
+            }
+        }
+    }
+    if (bestIdx >= 0) {
+        *outPos = gListAPos_abacb8[bestIdx];
+        *outHeading = gListARadius_abac90[bestIdx];
+    }
+}
+
+extern CVector g_abadc0_464; // 0xabadc0
+extern float g_ababfc_464; // 0xababfc
+extern float g_8a2488; // 0x8a2488
+
+// 0x465390
+void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
+    short bestIdx = -1;
+    if (g_ababfb != 0) {
+        *(int*)&outPos->x = g_abada8_464;
+        *(int*)&outPos->y = g_abadac_464;
+        *(int*)&outPos->z = g_abadb0_464;
+        *(int*)outHeading = g_abac0c_464;
+        g_ababfb = 0;
+        return;
+    }
+    if (g_ababf8 != 0) {
+        *(int*)&pos.x = g_abadcc;
+        *(int*)&pos.y = g_abadd0;
+        *(int*)&pos.z = g_abadd4;
+        g_ababf8 = 0;
+    }
+    float extraRadius = *(float*)&gFloat_abac00;
+    if (extraRadius > 0.0f) {
+        float dx = pos.x - g_abadc0_464.x;
+        float dy = pos.y - g_abadc0_464.y;
+        float dz = pos.z - g_abadc0_464.z;
+        if ((float)sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
+            *outPos = g_abadc0_464;
+            *outHeading = g_ababfc_464;
+            return;
+        }
+    }
+    int posZone = Func_585c80(&pos);
+    float bestDist = 99999.9f;
+    for (unsigned short i = 0; i < gNumListB_abac10; i++) {
+        if ((float)gListBValue_abac18[i] <= GetStatValue(0xb5)) {
+            float dx = pos.x - gListBPos_abad30[i].x;
+            float dy = pos.y - gListBPos_abad30[i].y;
+            float dz = pos.z - gListBPos_abad30[i].z;
+            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+            if (posZone != 0 && posZone != Func_585c80(&gListBPos_abad30[i])) {
+                dist = dist * (float)6.0;
+            }
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = (short)i;
+            }
+        }
+    }
+    if (bestIdx >= 0) {
+        *outPos = gListBPos_abad30[bestIdx];
+        *outHeading = gListBRadius_abac40[bestIdx];
+    }
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

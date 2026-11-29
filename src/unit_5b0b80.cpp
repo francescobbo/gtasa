@@ -93,10 +93,12 @@ void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
 // 0x5b0e10
 void CMatrix::Func_5b0e10(float x, float y, float z, unsigned order) {
     float M[3][3];
-    unsigned f = order & 1;
-    unsigned s = (order >> 1) & 1;
-    unsigned n = (order >> 2) & 1;
-    unsigned i = gEulSafe_8b1c00[(order >> 3) & 3];
+    int f = order & 1;
+    unsigned o1 = order >> 1;
+    unsigned s = o1 & 1;
+    unsigned o2 = o1 >> 1;
+    unsigned n = o2 & 1;
+    unsigned i = gEulSafe_8b1c00[(o2 >> 1) & 3];
     unsigned j = gEulNext_8b1bf8[i + n];
     unsigned k = gEulNext_8b1bf8[i + 1 - n];
     if (f == 1) {
@@ -348,9 +350,9 @@ void CMatrix::RotateZ(float a) {
 // Rotates all four vectors using the same Euler basis as SetRotateXYZ.
 // 0x5b16b0
 void CMatrix::Func_5b16b0(float x, float y, float z) {
-    float cx = cosf(x), sx = sinf(x);
-    float cy = cosf(y), sy = sinf(y);
-    float cz = cosf(z), sz = sinf(z);
+    float sx = sinf(x), cx = cosf(x);
+    float sy = sinf(y), cy = cosf(y);
+    float sz = sinf(z), cz = cosf(z);
     float sinXSinZ = sx * sz;
     float sinXCosZ = sx * cz;
     float xx = cy * cz - sy * sinXSinZ;
@@ -391,29 +393,34 @@ void CMatrix::Func_5b16b0(float x, float y, float z) {
 // re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right
 // 0x5b1920
 void CMatrix::Func_5b1920() {
-    float ax = up.z * right.y - up.y * right.z;
-    float ay = right.z * up.x - right.x * up.z;
-    float az = up.y * right.x - up.x * right.y;
-    float k = 1.0f / sqrtf(ay * ay + ax * ax + az * az);
-    ax *= k;
-    ay *= k;
-    az *= k;
-    float rx = up.y * az - ay * up.z;
-    float ry = ax * up.z - up.x * az;
-    float rz = up.x * ay - ax * up.y;
-    k = 1.0f / sqrtf(ry * ry + rx * rx + rz * rz);
-    rx *= k;
-    ry *= k;
-    rz *= k;
-    right.x = rx;
-    right.y = ry;
-    right.z = rz;
-    up.x = ay * rz - az * ry;
-    up.y = az * rx - ax * rz;
-    up.z = ax * ry - ay * rx;
-    at.x = ax;
-    at.y = ay;
-    at.z = az;
+    float k;
+    CVector a, r, u;
+    a.x = up.z * right.y - up.y * right.z;
+    a.y = right.z * up.x - right.x * up.z;
+    a.z = up.y * right.x - up.x * right.y;
+    k = 1.0f / sqrtf(a.y * a.y + a.x * a.x + a.z * a.z);
+    a.x *= k;
+    a.y *= k;
+    a.z *= k;
+    r.x = up.y * a.z - a.y * up.z;
+    r.y = a.x * up.z - up.x * a.z;
+    r.z = up.x * a.y - a.x * up.y;
+    k = 1.0f / sqrtf(r.y * r.y + r.x * r.x + r.z * r.z);
+    r.x *= k;
+    r.y *= k;
+    r.z *= k;
+    u.x = a.y * r.z - a.z * r.y;
+    u.y = a.z * r.x - a.x * r.z;
+    u.z = a.x * r.y - a.y * r.x;
+    right.x = r.x;
+    right.y = r.y;
+    right.z = r.z;
+    up.x = u.x;
+    up.y = u.y;
+    up.z = u.z;
+    at.x = a.x;
+    at.y = a.y;
+    at.z = a.z;
 }
 
 // out = inverse of the rigid transform m (transposed rotation, -R^T pos); returns out
@@ -602,17 +609,19 @@ void CMatrix::SetRotateZ(float h) {
 // rotation from angles about x, y and z, translation cleared
 // 0x5b20b0
 void CMatrix::SetRotateXYZ(float x, float y, float z) {
-    float cx = cosf(x), sx = sinf(x);
-    float cy = cosf(y), sy = sinf(y);
-    float cz = cosf(z), sz = sinf(z);
-    right.x = cy * cz - sy * sx * sz;
-    right.y = sz * cy + cz * sx * sy;
+    float cx = cos(x), sx = sin(x);
+    float cy = cos(y), sy = sin(y);
+    float cz = cos(z), sz = sin(z);
+    float sxsz = sx * sz;
+    float sxcz = sx * cz;
+    right.x = cy * cz - sy * sxsz;
+    right.y = sz * cy + sy * sxcz;
     right.z = -cx * sy;
     up.x = -sz * cx;
     up.y = cz * cx;
     up.z = sx;
-    at.x = sx * sz * cy + sy * cz;
-    at.y = sy * sz - cz * sx * cy;
+    at.x = sy * cz + sxsz * cy;
+    at.y = sy * sz - cy * sxcz;
     at.z = cx * cy;
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -622,19 +631,23 @@ void CMatrix::SetRotateXYZ(float x, float y, float z) {
 // rotation from a quaternion (x, y, z, w)
 // 0x5b21c0
 void CMatrix::SetRotate(const float* q) {
-    float x = q[0], y = q[1], z = q[2], w = q[3];
-    float y2 = y + y, z2 = z + z;
-    float xx2 = (x + x) * x;
-    float wx2 = w * (x + x);
-    right.x = 1.0f - (y2 * y + z2 * z);
-    right.y = y2 * x + w * z2;
-    right.z = z2 * x - w * y2;
-    up.x = y2 * x - w * z2;
-    up.y = 1.0f - (xx2 + z2 * z);
-    up.z = z2 * y + wx2;
-    at.x = w * y2 + z2 * x;
-    at.y = z2 * y - wx2;
-    at.z = 1.0f - (y2 * y + xx2);
+    float fVar1 = q[0];
+    float fVar2 = q[1];
+    float fVar3 = q[2];
+    float fVar4 = q[3];
+    float fVar6 = fVar2 + fVar2;
+    float fVar8 = fVar3 + fVar3;
+    float fVar5 = (fVar1 + fVar1) * fVar1;
+    float fVar7 = fVar4 * (fVar1 + fVar1);
+    right.x = 1.0f - (fVar6 * fVar2 + fVar8 * fVar3);
+    right.y = fVar6 * fVar1 + fVar4 * fVar8;
+    right.z = fVar8 * fVar1 - fVar4 * fVar6;
+    up.x = fVar6 * fVar1 - fVar4 * fVar8;
+    up.y = 1.0f - (fVar5 + fVar8 * fVar3);
+    up.z = fVar8 * fVar2 + fVar7;
+    at.x = fVar4 * fVar6 + fVar8 * fVar1;
+    at.y = fVar8 * fVar2 - fVar7;
+    at.z = 1.0f - (fVar6 * fVar2 + fVar5);
 }
 
 // rows into the rw matrix, then RwMatrixUpdate; returns rw
@@ -683,7 +696,10 @@ void CMatrix::AttachAndUpdateRwMatrix(float* rw, bool owns) {
 // out = the inverse of m (through a local built by 0x5b1b70), returned by value
 // 0x5b2530
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
-    CMatrix t;
+    // raw storage, no dtor call (the original destroys it inline, no EH frame)
+    float raw[0x13];
+    CMatrix& t = *(CMatrix*)raw;
+    *(int*)&raw[0x12] = 0; // trailing 4 bytes of the original's 0x4c local
     t.m_attached = 0;
     t.m_ownsAttached = 0;
     CMatrix* r = InvertMatrix(m, &t);
@@ -717,6 +733,7 @@ CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b) {
 
 // 0x5b26e0
 CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right) {
+    volatile int zero = 0; // unused 4-byte zero the original stores to its frame (only the store is kept)
     out->m_attached = 0;
     out->m_ownsAttached = 0;
     out->right.x = left->right.x + right->right.x;
@@ -744,7 +761,10 @@ CMatrix::CMatrix(float* rw, bool owns) {
 struct CQuaternion_5b2 {
     void Set(const float* m);
     void Get(float* m); // 0x5b27a0
+    void Func_5b2930(const float* m); // 0x5b2930
+    void Func_5b2d00(float rx, float ry, float rz); // 0x5b2d00
     void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
+    void Func_5b2e80(float* rx, float* ry, float* rz); // 0x5b2e80
     void GetAxisAngle(CVector* axis, float* angle); // 0x5b2f90
     void SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t); // 0x5b3110
     void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
@@ -754,17 +774,24 @@ struct CQuaternion_5b2 {
 // 0x5b27a0
 void CQuaternion_5b2::Get(float* m) {
     float x2 = x + x, y2 = y + y, z2 = z + z;
-    float xx2 = x2 * x;
+    float xx2 = x * x2;
+    float xy2 = x * y2;
+    float xz2 = x * z2;
+    float yy2 = y * y2;
+    float yz2 = y * z2;
+    float zz2 = z * z2;
     float wx2 = w * x2;
-    m[0] = 1.0f - (y * y2 + z * z2);
-    m[4] = y2 * x - z2 * w;
-    m[8] = y2 * w + z2 * x;
-    m[1] = z2 * w + y2 * x;
-    m[5] = 1.0f - (xx2 + z * z2);
-    m[9] = y * z2 - wx2;
-    m[2] = z2 * x - y2 * w;
-    m[6] = y * z2 + wx2;
-    m[10] = 1.0f - (y * y2 + xx2);
+    float wy2 = w * y2;
+    float wz2 = w * z2;
+    m[0] = 1.0f - (yy2 + zz2);
+    m[4] = xy2 - wz2;
+    m[8] = wy2 + xz2;
+    m[1] = wz2 + xy2;
+    m[5] = 1.0f - (xx2 + zz2);
+    m[9] = yz2 - wx2;
+    m[2] = xz2 - wy2;
+    m[6] = yz2 + wx2;
+    m[10] = 1.0f - (yy2 + xx2);
 }
 
 // 0x5b2890
@@ -778,13 +805,47 @@ void CUnk_5b0b80::Func_5b2890(CUnk_5b0b80* p0, CUnk_5b0b80* p1) {
     field_c = p1->field_c * p0->field_c - (p0->field_0 * p1->field_0 + p1->field_4 * p0->field_4 + p0->field_8 * p1->field_8);
 }
 
+// 0x5b2930
+void CQuaternion_5b2::Func_5b2930(const float* m) {
+    float trace = m[0] + m[5] + m[10] + 1.0f;
+    if (trace > 1e-5f) {
+        float s = sqrtf(trace) * 2.0f;
+        x = (m[9] - m[6]) / s;
+        y = (m[2] - m[8]) / s;
+        z = (m[4] - m[1]) / s;
+        w = s * 0.25f;
+        return;
+    }
+    if (m[0] > m[5] && m[0] > m[10]) {
+        float s = sqrtf(1.0f + m[0] - m[5] - m[10]) * 2.0f;
+        x = 0.25f * s;
+        y = (m[1] + m[4]) / s;
+        z = (m[8] + m[2]) / s;
+        w = (m[9] - m[6]) / s;
+        return;
+    }
+    if (m[5] > m[10]) {
+        float s = sqrtf(1.0f + m[5] - m[0] - m[10]) * 2.0f;
+        x = (m[1] + m[4]) / s;
+        y = 0.25f * s;
+        z = (m[6] + m[9]) / s;
+        w = (m[2] - m[8]) / s;
+        return;
+    }
+    float s = sqrtf(1.0f + m[10] - m[0] - m[5]) * 2.0f;
+    x = (m[8] + m[2]) / s;
+    y = (m[6] + m[9]) / s;
+    z = 0.25f * s;
+    w = (m[4] - m[1]) / s;
+}
+
 // 0x5b2b10
 void CQuaternion_5b2::Set(const float* m) {
-    float t = m[10] + (m[0] + m[5]);
+    float t = (m[0] + m[5]) + m[10];
     if (t >= 0.0f) {
-        float s = sqrtf(t + 1.0f);
-        w = s * 0.5f;
-        float k = 0.5f / s;
+        float s = (float)sqrt(t + 1.0);
+        w = (float)(s * 0.5);
+        float k = (float)(0.5 / s);
         x = k * (m[6] - m[9]);
         y = (m[8] - m[2]) * k;
         z = (m[1] - m[4]) * k;
@@ -792,9 +853,9 @@ void CQuaternion_5b2::Set(const float* m) {
     }
     t = m[0] - m[5] - m[10];
     if (t >= 0.0f) {
-        float s = sqrtf(t + 1.0f);
-        x = s * 0.5f;
-        float k = 0.5f / s;
+        float s = (float)sqrt(t + 1.0);
+        x = (float)(s * 0.5);
+        float k = (float)(0.5 / s);
         y = k * (m[4] + m[1]);
         z = (m[8] + m[2]) * k;
         w = (m[6] - m[9]) * k;
@@ -802,20 +863,39 @@ void CQuaternion_5b2::Set(const float* m) {
     }
     t = m[5] - m[0] - m[10];
     if (t >= 0.0f) {
-        float s = sqrtf(t + 1.0f);
-        y = s * 0.5f;
-        float k = 0.5f / s;
+        float s = (float)sqrt(t + 1.0);
+        y = (float)(s * 0.5);
+        float k = (float)(0.5 / s);
         w = k * (m[8] - m[2]);
         x = (m[4] - m[1]) * k;
         z = (m[9] + m[6]) * k;
         return;
     }
-    float s = sqrtf(m[10] - m[0] - m[5] + 1.0f);
-    z = s * 0.5f;
-    float k = 0.5f / s;
+    float s = (float)sqrt(m[10] - m[0] - m[5] + 1.0);
+    z = (float)(s * 0.5);
+    float k = (float)(0.5 / s);
     w = k * (m[1] - m[4]);
     x = (m[8] + m[2]) * k;
     y = (m[9] + m[6]) * k;
+}
+
+// 0x5b2d00
+// the original calls cos (0x854350) three times, then sin (0x854480)
+void CQuaternion_5b2::Func_5b2d00(float rx, float ry, float rz) {
+    float cx = cosf(rx * 0.5f);
+    float cy = cosf(ry * 0.5f);
+    float cz = cosf(rz * 0.5f);
+    float sx = sinf(rx * 0.5f);
+    float sy = sinf(ry * 0.5f);
+    float sz = sinf(rz * 0.5f);
+    float cxcy = cx * cy;
+    float sxsy = sx * sy;
+    float sxcy = sx * cy;
+    float cxsy = cx * sy;
+    w = sz * sxsy + cz * cxcy;
+    x = cxcy * sz - cz * sxsy;
+    y = sxcy * cz + cxsy * sz;
+    z = cxsy * cz - sxcy * sz;
 }
 
 // spherical interpolation from a to b by t (theta = their angle, 1/sin(theta) given); b when theta is 0,
@@ -828,6 +908,31 @@ void CQuaternion_5b2::SetAxisAngle(CVector* axis, float angle) {
     y = axis->y * sinHalf;
     z = axis->z * sinHalf;
     w = (float)cos(half);
+}
+
+extern double gBranchDraft_8a1fb0; // 0x8a1fb0 (2pi as a double)
+// 0x5b2e80
+void CQuaternion_5b2::Func_5b2e80(float* rx, float* ry, float* rz) {
+    float m[16];
+    Get(m);
+    float az = atan2(m[1], m[5]);
+    *rz = az;
+    if (az < 0.0f) {
+        *rz = az + gBranchDraft_8a1fb0;
+    }
+    float sz = sin(*rz);
+    float cz = cos(*rz);
+    float s = sz * m[1] + cz * m[5];
+    *rx = atan2(-m[9], s);
+    if (*rx < 0.0f) {
+        *rx = *rx + gBranchDraft_8a1fb0;
+    }
+    float t = sz * m[6] - cz * m[2];
+    float u = cz * m[0] - sz * m[4];
+    *ry = atan2(t, u);
+    if (*ry < 0.0f) {
+        *ry = *ry + gBranchDraft_8a1fb0;
+    }
 }
 
 // 0x5b2f90
@@ -973,16 +1078,178 @@ float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
 void CMatrix::Func_5b13f0(float angle) {
     float c = (float)cos(angle);
     float s = (float)sin(angle);
-    float rightY = right.y;
-    float upY = up.y;
-    float atY = at.y;
-    float posY = pos.y;
-    right.y = c * right.y - s * right.z;
-    right.z = right.z * c + rightY * s;
-    up.y = up.y * c - up.z * s;
-    up.z = upY * s + up.z * c;
-    at.y = at.y * c - at.z * s;
-    at.z = atY * s + at.z * c;
-    pos.y = pos.y * c - pos.z * s;
-    pos.z = c * pos.z + posY * s;
+    float t[8];
+    t[0] = c * right.y - s * right.z;
+    t[1] = right.y * s + right.z * c;
+    t[2] = up.y * c - up.z * s;
+    t[3] = up.z * c + up.y * s;
+    t[4] = at.y * c - at.z * s;
+    t[5] = at.y * s + at.z * c;
+    t[6] = pos.y * c - pos.z * s;
+    t[7] = c * pos.z + pos.y * s;
+    right.y = t[0];
+    right.z = t[1];
+    up.y = t[2];
+    up.z = t[3];
+    at.y = t[4];
+    at.z = t[5];
+    pos.y = t[6];
+    pos.z = t[7];
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5b0b80 {
+public:
+    void Func_5b1ab0(float param_2, float param_3, float param_4);
+    void Func_5b22d0(float *param_2);
+};
+
+// 0x5b1ab0
+void CBulkView_5b0b80::Func_5b1ab0(float param_2, float param_3, float param_4) {
+    float *param_1 = (float *)this;
+    float fVar1;
+    float fVar2;
+    float fVar3;
+
+    fVar3 = param_4 * param_1[5] - param_3 * param_1[6];
+    fVar2 = param_2 * param_1[6] - param_4 * param_1[4];
+    fVar1 = param_3 * param_1[4] - param_2 * param_1[5];
+    *param_1 = fVar3;
+    param_1[1] = fVar2;
+    param_1[2] = fVar1;
+    param_1[4] = fVar1 * param_3 - fVar2 * param_4;
+    param_1[5] = fVar3 * param_4 - fVar1 * param_2;
+    param_1[6] = fVar2 * param_2 - fVar3 * param_3;
+    param_1[8] = param_2;
+    param_1[9] = param_3;
+    param_1[10] = param_4;
+    return;
+}
+
+// 0x5b22d0
+void CBulkView_5b0b80::Func_5b22d0(float *param_2) {
+    float *param_1 = (float *)this;
+    float fVar1;
+    float fVar2;
+    float fVar3;
+    float fVar4;
+    float fVar5;
+    float fVar6;
+    float fVar7;
+    float fVar8;
+
+    fVar1 = *param_2;
+    fVar2 = param_2[1];
+    fVar3 = param_2[2];
+    fVar4 = param_2[3];
+    fVar6 = fVar2 + fVar2;
+    fVar8 = fVar3 + fVar3;
+    fVar5 = (fVar1 + fVar1) * fVar1;
+    fVar7 = fVar4 * (fVar1 + fVar1);
+    *param_1 = 1.0 - (fVar6 * fVar2 + fVar8 * fVar3);
+    param_1[1] = fVar6 * fVar1 + fVar4 * fVar8;
+    param_1[2] = fVar8 * fVar1 - fVar4 * fVar6;
+    param_1[4] = fVar6 * fVar1 - fVar4 * fVar8;
+    param_1[5] = 1.0 - (fVar5 + fVar8 * fVar3);
+    param_1[6] = fVar8 * fVar2 + fVar7;
+    param_1[8] = fVar4 * fVar6 + fVar8 * fVar1;
+    param_1[9] = fVar8 * fVar2 - fVar7;
+    param_1[10] = 1.0 - (fVar6 * fVar2 + fVar5);
+    return;
+}
+
+class CTypedBulkCall_6df8c0 {
+public:
+    void Call(unsigned int, char); // 0x6df8c0
+};
+class CTypedBulkCall_6df9f0 {
+public:
+    void Call(int, char); // 0x6df9f0
+};
+
+// 0x5b34c0
+void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
+    unsigned int uVar1;
+    char cVar2;
+
+    cVar2 = (char)param_3;
+    if ((*(unsigned int *)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
+      *(unsigned int *)(param_2 + 0x5b4) = *(unsigned int *)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
+      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(0), (char)(cVar2));
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf0) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
+      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(1), (char)(cVar2));
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf00) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00);
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf000) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000);
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf0000) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
+      ((CTypedBulkCall_6df9f0*)(param_2))->Call((int)(4), (char)(cVar2));
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf00000) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf00000);
+      ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(5), (char)(cVar2));
+    }
+    uVar1 = *(unsigned int *)(param_2 + 0x5b4);
+    if ((uVar1 ^ param_1) & 0xf000000) {
+      *(unsigned int *)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf000000);
+      ((CTypedBulkCall_6df8c0*)(param_2))->Call((unsigned int)(6), (char)(cVar2));
+    }
+    return;
+}
+
+class CCastBulkCall_5b1920 {
+public:
+    void Call(); // 0x5b1920
+};
+extern double gCastDraft_8a3480; // 0x8a3480
+void * CastBulkCall_5b3220(float *, float *, float *); // 0x5b3220
+
+// Field offsets follow the original object layout.
+class CCastBulkView_5b0b80 {
+public:
+    void Func_5b1c60(float *param_2);
+};
+
+// 0x5b1c60
+void CCastBulkView_5b0b80::Func_5b1c60(float *param_2) {
+    float *param_1 = (float *)this;
+    float *pfVar2;
+    unsigned char local_20 [12];
+    float local_14;
+    float local_10;
+    float local_c;
+    int local_8;
+
+    local_8 = (int)*(char *)(param_1 + 3);
+    *param_2 = (float)local_8 / 127.0;
+    param_2[1] = (float)(int)*(char *)((int)param_1 + 0xd) / 127.0;
+    param_2[2] = (float)(int)*(char *)((int)param_1 + 0xe) / 127.0;
+    param_2[4] = (float)(int)*(char *)((int)param_1 + 0xf) / 127.0;
+    param_2[5] = (float)(int)*(char *)(param_1 + 4) / 127.0;
+    param_2[6] = (float)(int)*(char *)((int)param_1 + 0x11) / 127.0;
+    pfVar2 = reinterpret_cast<float *>(CastBulkCall_5b3220((float *)(local_20), (float *)(param_2), (float *)(param_2 + 4)));
+    local_14 = *pfVar2;
+    local_10 = pfVar2[1];
+    local_c = pfVar2[2];
+    param_2[8] = local_14;
+    param_2[9] = local_10;
+    param_2[10] = local_c;
+    param_2[0xc] = *param_1;
+    param_2[0xd] = param_1[1];
+    param_2[0xe] = param_1[2];
+    ((CCastBulkCall_5b1920*)(param_2))->Call();
+    return;
 }

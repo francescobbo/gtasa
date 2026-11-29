@@ -64,3 +64,45 @@ int Func_654450() {
         return 1;
     return 0;
 }
+
+class CEhBulkCall_568cf0 {
+public:
+    void Call(int); // 0x568cf0
+};
+class CEhBulkCall_639a50 {
+public:
+    void Call(); // 0x639a50
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8
+void EhBulkCall_4de160(int); // 0x4de160
+
+// Field offsets follow the original object layout.
+class CEhBulkView_654296 {
+public:
+    void Func_654360();
+};
+
+// 0x654360
+void CEhBulkView_654296::Func_654360() {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        *param_1 = (unsigned int)gDraftVtable_8b8fe8;
+        if (param_1[0xd] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((int)(param_1 + 0xd)));
+          *(unsigned char *)(param_1[0xd] + 0x13c) = 3;
+        }
+        if (*(char *)((int)param_1 + 0xe) != '\0') {
+          EhBulkCall_4de160((int)(param_1[0xb]));
+          *(unsigned char *)((int)param_1 + 0xe) = 0;
+        }
+        if (*(char *)((int)param_1 + 0xf) != '\0') {
+          EhBulkCall_4de160((int)(param_1[0xc]));
+          *(unsigned char *)((int)param_1 + 0xf) = 0;
+        }
+        ((CEhBulkCall_639a50*)(param_1))->Call();
+        return;
+    } catch (...) {
+        gta_missing_at(0x88dd08, "unwritten exception cleanup for 0x654360");
+    }
+}

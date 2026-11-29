@@ -5,3 +5,54 @@
 
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+extern void* gDraftVtable_8b8dd4[]; // 0x8b8dd4
+
+// Field offsets follow the original object layout.
+class CVtBulkView_652fb0 {
+public:
+    unsigned int * Func_652fb0(unsigned int param_2);
+};
+
+// 0x652fb0
+unsigned int * CVtBulkView_652fb0::Func_652fb0(unsigned int param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[2] = param_2;
+    *param_1 = (unsigned int)gDraftVtable_8b8dd4;
+    param_1[3] = 0;
+    param_1[4] = 0;
+    *(unsigned short *)(param_1 + 5) = 0;
+    param_1[6] = 0;
+    return param_1;
+}
+
+extern float gLayoutDraft_8a2590; // 0x8a2590
+unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_652fb0 {
+public:
+    unsigned int Func_653090(int param_2, int unused0, int unused1);
+};
+
+// 0x653090
+unsigned int CLayoutBulkView_652fb0::Func_653090(int param_2, int unused0, int unused1) {
+    int param_1 = (int)this;
+    void *pvVar1;
+    void *pvVar2;
+
+    if (*(int *)(param_1 + 0x18) != 0) {
+      pvVar1 = *(void **)(param_1 + 0x18);
+      pvVar2 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(10));
+      if (pvVar1 == pvVar2) {
+        *(unsigned int *)((int)pvVar1 + 0x1c) = -4.0f;
+      }
+      return 1;
+    }
+    return 1;
+}

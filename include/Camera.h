@@ -11,6 +11,7 @@ struct CCam_51ae10 {
     CCam_51ae10() { Func_51ae10(); } // 0x524790
     ~CCam_51ae10() {}                // 0x515d30
     void Func_51ae10();
+    void Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
     char pad[0x238];
 };
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
@@ -76,6 +77,7 @@ public:
     char Func_519690(CEntity* e); // 0x519690  (from unit_40ff50.cpp)
     bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)  (from unit_4224e0.cpp)
     bool IsSphereVisible(CVector* c, float r);           // 0x421f00  (from unit_4224e0.cpp)
+    bool Func_74d2b0(CVector* c, float r);               // 0x74d2b0 0x421df0 with the matrix at +0xa4c
     int Func_5175b0(); // 0x5175b0  (from unit_4224e0.cpp)
     void Func_5186d0(int a, int b, int c, int d, int e); // 0x5186d0  (from unit_443e60.cpp)
     void SetCameraDirectlyBehindForFollowPed(); // 0x518480  (from unit_47a1b1.cpp)

@@ -16,3 +16,18 @@ void CUnk_6864a3::Func_6864c0(int a0, int a1, int a2) { field_4 = a0; field_8 = 
 
 // 0x6864e0
 int CUnk_6864a3::Func_6864e0(int a0) { return (int)this + a0 * 8 + 64; }
+
+extern void* gDraftVtable_8a3748[]; // 0x8a3748
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6864a3 {
+public:
+    void Func_6864b0();
+};
+
+// 0x6864b0
+void CVtBulkView_6864a3::Func_6864b0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8a3748;
+    return;
+}

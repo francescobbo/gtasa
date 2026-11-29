@@ -3,6 +3,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "Entity.h"
 
 // 0x4ba080
 int CEventDanger::GetEventType() { return 75; }
@@ -12,3 +13,27 @@ int CEventDanger::Vfunc3() { return 0; }
 
 // 0x4ba0a0
 int CEventDanger::GetEventPriority() { return 20; }
+
+// 0x4ba010
+CEventDanger::CEventDanger(CReferenced* entity, float f) : field_14(entity) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+    field_18 = f;
+}
+
+// 0x4ba0b0
+CEventDanger::~CEventDanger() {
+    if (field_14)
+        field_14->RemoveReference(&field_14);
+}
+
+// 0x4ba110
+void* CEventDanger::Vfunc10() {
+    CEntity* e = (CEntity*)field_14;
+    if (!e)
+        return e;
+    unsigned char t = e->m_typeStatus & 7;
+    if (t != 3 && t == 2 && *(CEntity**)((char*)e + 0x460)) // vehicle: its driver (+0x460)
+        e = *(CEntity**)((char*)e + 0x460);
+    return e;
+}

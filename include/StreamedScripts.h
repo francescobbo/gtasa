@@ -4,6 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CStreamedScripts {
 public:
+    int Func_475e90(); // 0x475e90 clears the entries (unit_4756df.cpp has it on its own copy)
     void Init(); // 0x475e50  (from unit_5cddb0.cpp)
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from unit_4071e0.cpp)
     unsigned short FindByBase(char* base); // 0x476130  (from unit_468550.cpp)

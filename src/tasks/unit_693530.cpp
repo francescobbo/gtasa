@@ -8,6 +8,8 @@ extern char* gPathNodes[]; // 0x9e7294 path nodes per area (0x1c each)
 extern unsigned gFrameCounter; // 0xc0fd40
 extern CPathFind gPaths; // 0x9e6a90
 
+// 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
+
 // 0x693530
 CTaskComplexWander::~CTaskComplexWander() {}
 
@@ -61,5 +63,21 @@ void CWanderDirection_693::SetDirection(unsigned dir) {
     if (task[0x10] != dir) {
         task[0x24] |= 2;
         task[0x10] = dir;
+    }
+}
+
+// takes over the other wander's nodes (+0x18 previous, +0x1c current, as two shorts each) and
+// direction (+0x10) when they differ, with flag 4 of +0x24 (raw offsets: the derived classes in
+// tasks/TaskComplexClasses.h still declare +0xc.. as their own)
+// 0x693560
+void CTaskComplexWander::Func_693560(CTaskComplexWander* other) {
+    unsigned char* b = (unsigned char*)this;
+    unsigned char* o = (unsigned char*)other;
+    if (*(short*)(b + 0x18) != *(short*)(o + 0x18) || *(short*)(b + 0x1a) != *(short*)(o + 0x1a)
+        || *(short*)(b + 0x1c) != *(short*)(o + 0x1c) || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
+        *(int*)(b + 0x18) = *(int*)(o + 0x18);
+        *(int*)(b + 0x1c) = *(int*)(o + 0x1c);
+        b[0x24] |= 4;
+        b[0x10] = o[0x10];
     }
 }

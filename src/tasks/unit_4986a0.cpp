@@ -456,3 +456,283 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
 
 // 0x49be00
 CUnk_4986a0* CUnk_4986a0::Func_49be00(CUnk_4986a0* p0) { field_44 = p0->field_4; field_48 = p0->field_8; return p0; }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_4986a0 {
+public:
+    void Func_49b9b0(int param_2);
+};
+
+// 0x499200
+unsigned int Func_499200() {
+    return 0x38b;
+}
+
+// 0x49b9b0
+void CBulkView_4986a0::Func_49b9b0(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(param_1 + 4) = *(unsigned int *)(param_2 + 4);
+    *(unsigned int *)(param_1 + 8) = *(unsigned int *)(param_2 + 8);
+    return;
+}
+
+int BulkCall_498c60(float *, int); // 0x498c60
+unsigned int BulkCall_488d00(unsigned int, unsigned char); // 0x488d00
+
+// 0x4993c0
+unsigned int Func_4993c0(unsigned int param_1, int param_2) {
+    char cVar1;
+    int iVar2;
+    unsigned int *puVar3;
+    unsigned int local_10;
+    unsigned int local_c;
+    unsigned int local_8;
+
+    iVar2 = BulkCall_488d00((unsigned int)(param_1), (unsigned char)(2));
+    if (-1 < iVar2) {
+      if (*(int *)(param_2 + 0x14) == 0) {
+        puVar3 = (unsigned int *)(param_2 + 4);
+      }
+      else {
+        puVar3 = (unsigned int *)(*(int *)(param_2 + 0x14) + 0x30);
+      }
+      local_10 = *puVar3;
+      local_c = puVar3[1];
+      local_8 = puVar3[2];
+      cVar1 = BulkCall_498c60((float *)(&local_10), (int)(iVar2));
+      if (cVar1 != '\0') {
+        return 1;
+      }
+    }
+    return 0;
+}
+
+extern unsigned char gMoreDraft_abbaa0; // 0xabbaa0
+extern unsigned int gMoreDraft_abbaa4; // 0xabbaa4
+unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
+
+// 0x498940
+void Func_498940(unsigned int param_1) {
+    char cVar1;
+    unsigned int uVar2;
+
+    uVar2 = 0;
+    cVar1 = gMoreDraft_abbaa0;
+    while ((cVar1 != '\0' && (uVar2 < 0x20))) {
+      uVar2 = uVar2 + 1;
+      cVar1 = (&gMoreDraft_abbaa0)[uVar2 * 8];
+    }
+    (&gMoreDraft_abbaa0)[uVar2 * 8] = 1;
+    (&gMoreDraft_abbaa4)[uVar2 * 2] = param_1;
+    MoreBulkCall_488ad0((unsigned int)(uVar2), (unsigned char)(1));
+    return;
+}
+
+class CVtBulkCall_679c40 {
+public:
+    unsigned int * Call(int, unsigned int, unsigned int *, unsigned char); // 0x679c40
+};
+class CVtBulkCall_679cd0 {
+public:
+    void Call(); // 0x679cd0
+};
+extern void* gDraftVtable_8a3748[]; // 0x8a3748
+extern void* gDraftVtable_8a3c10[]; // 0x8a3c10
+extern void* gDraftVtable_8a3c40[]; // 0x8a3c40
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_4986a0 {
+public:
+    void Func_498910();
+    void Func_4988f0(unsigned int param_2, unsigned int param_3);
+    unsigned int * Func_4988a0(unsigned char param_2);
+    unsigned int * Func_4987d0(unsigned int param_2);
+};
+
+// 0x4987d0
+unsigned int * CVtBulkView_4986a0::Func_4987d0(unsigned int param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    unsigned int local_10 [3];
+
+    local_10[0] = 0;
+    local_10[1] = 0;
+    local_10[2] = 0;
+    ((CVtBulkCall_679c40*)(param_1))->Call((int)(0), (unsigned int)(param_2), (unsigned int *)(local_10), (unsigned char)(1));
+    *param_1 = (unsigned int)gDraftVtable_8a3c10;
+    return param_1;
+}
+
+// 0x4988a0
+unsigned int * CVtBulkView_4986a0::Func_4988a0(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8a3c10;
+    ((CVtBulkCall_679cd0*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
+}
+
+// 0x4988f0
+void CVtBulkView_4986a0::Func_4988f0(unsigned int param_2, unsigned int param_3) {
+    unsigned int *param_1 = (unsigned int *)this;
+    param_1[1] = param_2;
+    *param_1 = (unsigned int)gDraftVtable_8a3c40;
+    param_1[2] = param_3;
+    return;
+}
+
+// 0x498910
+void CVtBulkView_4986a0::Func_498910() {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8a3748;
+    return;
+}
+
+class CCastBulkCall_5600f0 {
+public:
+    void Call(void *); // 0x5600f0
+};
+class CCastBulkCall_560570 {
+public:
+    void Call(); // 0x560570
+};
+extern float gCastDraft_8a3c44; // 0x8a3c44
+extern int gCastDraft_b0c704; // 0xb0c704
+extern unsigned char gCastDraft_abba00; // 0xabba00
+extern unsigned int gCastDraft_abba04; // 0xabba04
+extern unsigned short gCastDraft_abb9f8; // 0xabb9f8
+float * CastBulkCall_74f0c0(float, short, float *, float *, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short); // 0x74f0c0
+int CastBulkCall_488ad0(int, unsigned char); // 0x488ad0
+void * CastBulkCall_5b3260(float *, float *, float *); // 0x5b3260
+void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float, float, float, unsigned int, float, float *, float *, float *, unsigned int, float); // 0x6fa220
+
+// 0x498fb0
+unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
+    char cVar1;
+    float fVar2;
+    float *pfVar3;
+    unsigned int uVar4;
+    float local_28;
+    unsigned int local_24;
+    unsigned int local_20;
+    float local_1c;
+    unsigned int local_18;
+    unsigned int local_14;
+    unsigned int local_10;
+    unsigned int local_c;
+    unsigned int local_8;
+
+    uVar4 = 0;
+    cVar1 = gCastDraft_abba00;
+    while ((cVar1 != '\0' && (uVar4 < 0x14))) {
+      uVar4 = uVar4 + 1;
+      cVar1 = (&gCastDraft_abba00)[uVar4 * 8];
+    }
+    (&gCastDraft_abba00)[uVar4 * 8] = 1;
+    fVar2 = (float)CastBulkCall_488ad0((int)(uVar4), (unsigned char)(3));
+    local_28 = (float)param_1;
+    local_24 = param_2;
+    local_10 = param_4;
+    local_1c = (float)param_4;
+    local_c = param_5;
+    local_8 = param_6;
+    local_20 = param_3;
+    local_18 = param_5;
+    local_14 = param_6;
+    switch(param_8) {
+    case 0:
+    case 1:
+    case 2:
+      param_1 = 0x20;
+      break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+      param_1 = 0x60;
+      break;
+    default:
+      goto switchD_00499040_default;
+    }
+    param_2 = 0;
+    param_3 = 0;
+    param_4 = 0xff;
+switchD_00499040_default:
+    pfVar3 = CastBulkCall_74f0c0((float)(fVar2), (short)((short)param_8), (float *)(&local_28), (float *)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
+    gCastDraft_abb9f8 = gCastDraft_abb9f8 + 1;
+    (&gCastDraft_abba04)[uVar4 * 2] = reinterpret_cast<unsigned int>(pfVar3);
+    return (unsigned int)fVar2;
+}
+
+// 0x499910
+void Func_499910() {
+    float *pfVar1;
+    float *pfVar2;
+    unsigned int uVar3;
+    int *piVar4;
+    void *pvVar5;
+    unsigned char local_20 [12];
+    float local_14;
+    float local_10;
+    float local_c;
+    int local_8;
+
+    piVar4 = &gCastDraft_b0c704;
+    local_8 = 8;
+    uVar3 = 0x216;
+    do {
+      if ((char)piVar4[-0x11] != '\0') {
+        pvVar5 = (void *)*piVar4;
+        if ((pvVar5 == (void *)0x0) && (pvVar5 = (void *)piVar4[4], pvVar5 == (void *)0x0)) {
+          CastBulkCall_6fa220((unsigned int)(uVar3), (float)((float)piVar4[-0xf]), (float)((float)piVar4[-0xe]), (float)((float)piVar4[-0xd]), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((int)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((int)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+        }
+        else {
+          local_14 = (float)piVar4[-0xf];
+          local_10 = (float)piVar4[-0xe];
+          local_c = (float)piVar4[-0xd];
+          if (*(int *)((int)pvVar5 + 0x14) == 0) {
+            ((CCastBulkCall_560570*)(pvVar5))->Call();
+            ((CCastBulkCall_5600f0*)((void *)((int)pvVar5 + 4)))->Call((void *)(*(void **)((int)pvVar5 + 0x14)));
+          }
+          pfVar1 = reinterpret_cast<float *>(CastBulkCall_5b3260((float *)(local_20), (float *)(*(void **)((int)pvVar5 + 0x14)), (float *)(&local_14)));
+          if (*(int *)((int)pvVar5 + 0x14) == 0) {
+            pfVar2 = (float *)((int)pvVar5 + 4);
+          }
+          else {
+            pfVar2 = (float *)(*(int *)((int)pvVar5 + 0x14) + 0x30);
+          }
+          local_14 = *pfVar2 + *pfVar1;
+          local_10 = pfVar2[1] + pfVar1[1];
+          local_c = pfVar2[2] + pfVar1[2];
+          CastBulkCall_6fa220((unsigned int)(uVar3), (float)(local_14), (float)(local_10), (float)(local_c), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((int)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((int)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+        }
+      }
+      piVar4 = piVar4 + 0x1f;
+      uVar3 = uVar3 + 1;
+      local_8 = local_8 + -1;
+    } while (local_8 != 0);
+    return;
+}
+
+class CSharedCode_470070 {
+public:
+    bool CallShared_470070(void *, int, void *); // 0x470070
+};
+
+// Field offsets follow the original object layout.
+class CSharedBulkView_4986a0 {
+public:
+    bool Func_499270(void * arg0, int arg1, void * arg2);
+};
+
+// 0x499270
+bool CSharedBulkView_4986a0::Func_499270(void * arg0, int arg1, void * arg2) {
+    // The original instruction stream and referenced addresses are the same at 0x470070.
+    return ((CSharedCode_470070*)this)->CallShared_470070(arg0, arg1, arg2);
+}

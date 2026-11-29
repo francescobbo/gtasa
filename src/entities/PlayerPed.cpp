@@ -71,7 +71,7 @@ public:
 
 extern SUnk_c100d0 gPlayers[]; // 0xc100d0
 extern char g_9e2307;            // 0x9e2307
-bool Func_444000();                  // 0x444000
+int  Func_444000();                  // 0x444000
 float GetStatModifier(int stat);         // 0x570260 (a stat as float)
 extern float gTimeStep;           // 0xc0fd50 time step
 extern unsigned char gPlayerIndex; // 0xc100bc
@@ -470,3 +470,95 @@ float CUnk_625f30::Func_627570(int a0) {
 extern float g_945aec; // 0x945aec
 // 0x89bcd0 target: ??__Eg_c98f88@@YAXXZ
 float g_c98f88 = g_945aec * 10.0; // 0xc98f88
+
+float GetStatModifier(int); // 0x570260
+
+class CUnkBulk_625f30 { // placeholder: class unknown (row 0x625f30)
+public:
+    void Func_626ca0(char a0);
+    void Func_6275f0();
+    char pad_0[0x25];
+    char field_25; // +0x25
+    char pad_26[0xe];
+    unsigned int field_34; // +0x34
+    char pad_38[0xc];
+    float field_44; // +0x44
+    char pad_48[0x438];
+    CUnkBulk_625f30* field_480; // +0x480
+    char pad_484[0x118];
+    CUnkBulk_625f30* field_59c; // +0x59c
+};
+
+// 0x626ca0
+void CUnkBulk_625f30::Func_626ca0(char a0) {
+    if (field_59c->field_25 >= 52) {
+        if (a0) {
+            if (field_59c->field_25 < 55) {
+                field_59c->field_25++;
+            } else {
+                field_59c->field_25 = 46;
+            }
+            return;
+        } else {
+            return;
+        }
+    }
+    field_59c->field_25++;
+}
+
+// 0x6275f0
+void CUnkBulk_625f30::Func_6275f0() { field_480->field_44 = GetStatModifier(8); field_480->field_34 &= 0xffffff7f; }
+
+
+
+// 0x6269c0
+unsigned int Func_6269c0(int param_1) {
+    int iVar1;
+
+    if (((*(unsigned int *)(param_1 + 0x46c) & 0x100) != 0) &&
+       ((iVar1 = *(int *)(param_1 + 0x58c), iVar1 == 0 ||
+        ((*(int *)(iVar1 + 0x590) != 9 && ((*(unsigned char *)(iVar1 + 0x42d) & 4) == 0)))))) {
+      return 0;
+    }
+    return 1;
+}
+
+class CTypedBulkCall_625f30 {
+public:
+    void Call(); // 0x625f30
+};
+class CTypedBulkCall_771290 {
+public:
+    unsigned int Call(); // 0x771290
+};
+void TypedBulkCall_600a00(int); // 0x600a00
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_625f30 {
+public:
+    unsigned int Func_627750(unsigned char param_2);
+    void Func_626390();
+};
+
+// 0x626390
+void CTypedBulkView_625f30::Func_626390() {
+    int param_1 = (int)this;
+    unsigned int uVar1;
+
+    uVar1 = ((CTypedBulkCall_771290*)((unsigned int *)(param_1 + 0x5a0 + *(char *)(*(int *)(param_1 + 0x480) + 0x20) * 0x1c
+                                 )))->Call();
+    if ((char)uVar1 == '\0') {
+      *(unsigned char *)(*(int *)(param_1 + 0x480) + 0x20) = 0;
+    }
+    return;
+}
+
+// 0x627750
+unsigned int CTypedBulkView_625f30::Func_627750(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_625f30*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_600a00((int)(param_1));
+    }
+    return param_1;
+}

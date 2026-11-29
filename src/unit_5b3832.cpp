@@ -293,3 +293,348 @@ void CBreakManager_5b5::Render(char pass) {
 
 // 0x5b3c60
 CStatic_5b3c50::~CStatic_5b3c50() {}
+
+extern unsigned int gMoreDraft_c41300; // 0xc41300
+unsigned int * MoreBulkCall_821340(unsigned int *, unsigned int *, unsigned int); // 0x821340
+
+// 0x5b38e0
+unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3) {
+    int iVar1;
+    int *piVar2;
+
+    piVar2 = (int *)(gMoreDraft_c41300 + param_3);
+    MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(piVar2), (unsigned int)(4));
+    iVar1 = *piVar2;
+    if (iVar1 != 0) {
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(iVar1), (unsigned int)(0x34));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 8)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 4) * 0xc));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0xc)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 4) * 8));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x10)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 4) * 4));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x18)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 0x14) * 6));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x1c)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 0x14) * 2));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x28)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 0x20) << 5));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x2c)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 0x20) << 5));
+      MoreBulkCall_821340((unsigned int *)(param_1), (unsigned int *)(*(unsigned int *)(iVar1 + 0x30)), (unsigned int)((unsigned int)*(unsigned short *)(iVar1 + 0x20) * 0xc));
+    }
+    return param_1;
+}
+
+class CBranchBulkCall_4b1a90 {
+public:
+    void Call(void *, void *, float, void *, float, float, float, bool); // 0x4b1a90
+};
+class CBranchBulkCall_4b2990 {
+public:
+    void * Call(float, float, float, float, float, float, float); // 0x4b2990
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern double gBranchDraft_8a1dc0; // 0x8a1dc0
+extern double gBranchDraft_8a1dd0; // 0x8a1dd0
+extern double gBranchDraft_8a1e28; // 0x8a1e28
+extern double gBranchDraft_8a1f20; // 0x8a1f20
+extern double gBranchDraft_8a2220; // 0x8a2220
+extern double gBranchDraft_8a2248; // 0x8a2248
+extern double gBranchDraft_8a4058; // 0x8a4058
+extern float gBranchDraft_8a1dc8; // 0x8a1dc8
+extern float gBranchDraft_8a1e10; // 0x8a1e10
+extern float gBranchDraft_8a1f38; // 0x8a1f38
+extern float gBranchDraft_8a1fc8; // 0x8a1fc8
+extern float gBranchDraft_8a2290; // 0x8a2290
+extern float gBranchDraft_8a240c; // 0x8a240c
+extern float gBranchDraft_8a2550; // 0x8a2550
+extern float gBranchDraft_8a2564; // 0x8a2564
+extern float gBranchDraft_943534; // 0x943534
+extern float gBranchDraft_943538; // 0x943538
+extern float gBranchDraft_94353c; // 0x94353c
+extern unsigned int gBranchDraft_b12604; // 0xb12604
+long double BranchBulkCall_8221c0(float *, float *); // 0x8221c0
+long double BranchBulkCall_8222d0(float *); // 0x8222d0
+unsigned int BranchBulkCall_828060(int *); // 0x828060
+unsigned int BranchBulkCall_853e0c(); // 0x853e0c
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_5b3832 {
+public:
+    void Func_5b3f40(unsigned int *param_2, unsigned int *param_3, float param_4);
+    void Func_5b4850();
+    void Func_5b48c0(int param_2, float param_3, float *param_4, float param_5);
+    void Func_5b55e0();
+};
+
+// 0x5b3f40
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_5b3832::Func_5b3f40(unsigned int *param_2, unsigned int *param_3, float param_4) {
+    int param_1 = (int)this;
+    float *pfVar1;
+    float fVar2;
+    float fVar3;
+    int iVar4;
+    unsigned int *puVar5;
+    unsigned int *puVar6;
+    int local_10;
+    int local_c;
+
+    local_10 = 0;
+    if (0 < *(int *)(param_1 + 4)) {
+      local_c = 0;
+      do {
+        puVar5 = param_2;
+        puVar6 = (unsigned int *)(*(int *)(param_1 + 8) + local_c);
+        for (iVar4 = 0x10; iVar4 != 0; iVar4 = iVar4 + -1) {
+          *puVar6 = *puVar5;
+          puVar5 = puVar5 + 1;
+          puVar6 = puVar6 + 1;
+        }
+        (gta_missing_at(0x5b3f7a, "unwritten call in bulk reconstruction"));
+        if (param_3 == (unsigned int *)0x0) {
+          fVar2 = -param_4;
+          iVar4 = BranchBulkCall_853e0c();
+          fVar3 = param_4 - fVar2;
+          *(float *)(local_c + 0x40 + *(int *)(param_1 + 8)) =
+               fVar3 * ((float)iVar4 / (float)gBranchDraft_8a1f20) + fVar2;
+          iVar4 = BranchBulkCall_853e0c();
+          *(float *)(local_c + 0x44 + *(int *)(param_1 + 8)) =
+               ((float)iVar4 / (float)gBranchDraft_8a1f20) * fVar3 + fVar2;
+          iVar4 = BranchBulkCall_853e0c();
+          *(float *)(local_c + 0x48 + *(int *)(param_1 + 8)) =
+               ((float)iVar4 / (float)gBranchDraft_8a1f20) * fVar3 + fVar2;
+        }
+        else {
+          puVar5 = (unsigned int *)(local_c + 0x40 + *(int *)(param_1 + 8));
+          *puVar5 = *param_3;
+          puVar5[1] = param_3[1];
+          puVar5[2] = param_3[2];
+          if (param_4 != 0.0) {
+            fVar2 = -param_4;
+            iVar4 = BranchBulkCall_853e0c();
+            pfVar1 = (float *)(local_c + 0x40 + *(int *)(param_1 + 8));
+            fVar3 = param_4 - fVar2;
+            *pfVar1 = fVar3 * ((float)iVar4 / (float)gBranchDraft_8a1f20) + fVar2 + *pfVar1;
+            iVar4 = BranchBulkCall_853e0c();
+            pfVar1 = (float *)(local_c + 0x44 + *(int *)(param_1 + 8));
+            *pfVar1 = ((float)iVar4 / (float)gBranchDraft_8a1f20) * fVar3 + fVar2 + *pfVar1;
+            iVar4 = BranchBulkCall_853e0c();
+            pfVar1 = (float *)(local_c + 0x48 + *(int *)(param_1 + 8));
+            *pfVar1 = ((float)iVar4 / (float)gBranchDraft_8a1f20) * fVar3 + fVar2 + *pfVar1;
+          }
+        }
+        iVar4 = BranchBulkCall_853e0c();
+        *(float *)(local_c + 0x60 + *(int *)(param_1 + 8)) =
+             (float)gBranchDraft_8a2220 + ((float)iVar4 / (float)gBranchDraft_8a1f20) * (float)gBranchDraft_8a2220;
+        iVar4 = BranchBulkCall_853e0c();
+        *(float *)(local_c + 100 + *(int *)(param_1 + 8)) =
+             ((float)iVar4 / (float)gBranchDraft_8a1f20 + (float)iVar4 / (float)gBranchDraft_8a1f20) -
+             (float)gBranchDraft_8a1dc0;
+        iVar4 = BranchBulkCall_853e0c();
+        *(float *)(local_c + 0x68 + *(int *)(param_1 + 8)) =
+             ((float)iVar4 / (float)gBranchDraft_8a1f20 + (float)iVar4 / (float)gBranchDraft_8a1f20) -
+             (float)gBranchDraft_8a1dc0;
+        iVar4 = BranchBulkCall_853e0c();
+        *(float *)(local_c + 0x6c + *(int *)(param_1 + 8)) =
+             ((float)iVar4 / (float)gBranchDraft_8a1f20 + (float)iVar4 / (float)gBranchDraft_8a1f20) -
+             (float)gBranchDraft_8a1dc0;
+        iVar4 = local_c + 100 + *(int *)(param_1 + 8);
+        BranchBulkCall_8221c0((float *)(iVar4), (float *)(iVar4));
+        *(unsigned char *)(local_c + 0x4c + *(int *)(param_1 + 8)) = 0;
+        local_10 = local_10 + 1;
+        local_c = local_c + 0x74;
+      } while (local_10 < *(int *)(param_1 + 4));
+    }
+    return;
+}
+
+// 0x5b4850
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_5b3832::Func_5b4850() {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+
+    if (*(int *)(param_1 + 8) != 0) {
+      iVar2 = 0;
+      if (0 < *(int *)(param_1 + 4)) {
+        iVar3 = 0;
+        do {
+          iVar1 = *(int *)(iVar3 + 0x54 + *(int *)(param_1 + 8));
+          if (iVar1 != 0) {
+            BranchBulkCall_828060((int *)(iVar1));
+            *(unsigned int *)(iVar3 + 0x54 + *(int *)(param_1 + 8)) = 0;
+          }
+          iVar1 = *(int *)(iVar3 + 0x50 + *(int *)(param_1 + 8));
+          if (iVar1 != 0) {
+            (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
+          }
+          iVar2 = iVar2 + 1;
+          iVar3 = iVar3 + 0x74;
+        } while (iVar2 < *(int *)(param_1 + 4));
+      }
+      (gta_missing_at(0x5b48a5, "unwritten call in bulk reconstruction"));
+    }
+    *(unsigned char *)(param_1 + 1) = 0;
+    return;
+}
+
+// 0x5b48c0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_5b3832::Func_5b48c0(int param_2, float param_3, float *param_4, float param_5) {
+    char *param_1 = (char *)this;
+    float fVar1;
+    float fVar2;
+    int iVar3;
+    int iVar4;
+    unsigned int uVar5;
+    long double fVar6;
+    unsigned int uVar7;
+    unsigned int uVar8;
+    unsigned int uVar9;
+    unsigned int uVar10;
+    unsigned int uVar11;
+    unsigned int uVar12;
+    unsigned char local_60 [28];
+    unsigned int local_44;
+    unsigned int local_40;
+    unsigned int local_3c;
+    float local_38;
+    float local_34;
+    unsigned int local_30;
+    float local_2c;
+    float local_28;
+    unsigned int local_24;
+    float local_20;
+    float local_1c;
+    float local_18;
+    float local_14;
+    float local_10;
+    float local_c;
+    char *local_8;
+
+    fVar1 = *(float *)(param_2 + 0x40) * *param_4 + *(float *)(param_2 + 0x44) * param_4[1] +
+            *(float *)(param_2 + 0x48) * param_4[2];
+    fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
+    local_14 = *(float *)(param_2 + 0x40) - fVar1 * *param_4;
+    local_10 = *(float *)(param_2 + 0x44) - param_4[1] * fVar1;
+    local_c = *(float *)(param_2 + 0x48) - fVar1 * param_4[2];
+    local_8 = param_1;
+    iVar3 = BranchBulkCall_853e0c();
+    local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+               (float)1.0;
+    iVar3 = BranchBulkCall_853e0c();
+    local_1c = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+               (float)1.0;
+    iVar3 = BranchBulkCall_853e0c();
+    local_18 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+               (float)1.0;
+    BranchBulkCall_8221c0((float *)(&local_20), (float *)(&local_20));
+    fVar1 = gBranchDraft_943538 * param_3;
+    local_20 = local_20 * fVar1;
+    local_1c = local_1c * fVar1;
+    local_18 = fVar1 * local_18;
+    fVar6 = (long double)BranchBulkCall_8222d0((float *)(&local_14));
+    fVar1 = (float)fVar6;
+    local_14 = local_20 + local_14;
+    local_10 = local_1c + local_10;
+    local_c = local_18 + local_c;
+    BranchBulkCall_8221c0((float *)(&local_14), (float *)(&local_14));
+    fVar2 = gBranchDraft_943534;
+    local_14 = fVar1 * local_14;
+    local_10 = fVar1 * local_10;
+    local_c = fVar1 * local_c;
+    *(float *)(param_2 + 0x40) = gBranchDraft_943534 * local_14;
+    *(float *)(param_2 + 0x44) = fVar2 * local_10;
+    *(float *)(param_2 + 0x48) = fVar2 * local_c;
+    *(float *)(param_2 + 0x38) = *(float *)(param_2 + 0x5c) + param_5;
+    *(unsigned int *)(param_2 + 0x60) = 0;
+    if (fVar1 < (float)0.05000000074505806) {
+      *(unsigned char *)(param_2 + 0x4c) = 1;
+      if (*param_1 == '\0') goto LAB_005b4a9c;
+      BranchBulkCall_853e0c();
+      iVar3 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
+      *(int *)(param_2 + 0x70) = 0x20 - iVar3;
+    }
+    if (*param_1 != '\0') {
+      return;
+    }
+LAB_005b4a9c:
+    ((CBranchBulkCall_4b2990*)(local_60))->Call((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
+    iVar3 = 4;
+    do {
+      local_2c = *(float *)(param_2 + 0x30);
+      local_28 = *(float *)(param_2 + 0x34);
+      local_24 = *(unsigned int *)(param_2 + 0x38);
+      iVar4 = BranchBulkCall_853e0c();
+      local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;
+      iVar4 = BranchBulkCall_853e0c();
+      local_28 = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_28;
+      iVar4 = BranchBulkCall_853e0c();
+      local_38 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+      iVar4 = BranchBulkCall_853e0c();
+      local_34 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+      local_30 = 0;
+      ((CBranchBulkCall_4b1a90*)(gBranchDraft_b12604))->Call((void *)(&local_2c), (void *)(&local_38), (float)(0.0), (void *)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+      iVar3 = iVar3 + -1;
+    } while (iVar3 != 0);
+    if (local_8[2] != '\0') {
+      BranchBulkCall_8222d0((float *)((float *)(param_2 + 0x40)));
+      local_44 = *(unsigned int *)(param_2 + 0x30);
+      local_3c = *(unsigned int *)(param_2 + 0x38);
+      local_38 = 0.0;
+      local_40 = *(unsigned int *)(param_2 + 0x34);
+      local_34 = 0.0;
+      local_30 = 0x3f800000;
+      local_2c = 0.0;
+      local_28 = 0.0;
+      local_24 = 0;
+      uVar12 = 0x3f800000;
+      uVar10 = 1;
+      uVar7 = 0;
+      uVar8 = 0;
+      uVar9 = 0;
+      uVar11 = 0.4f;
+      uVar5 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
+      (gta_missing_at(0x5b4c63, "unwritten call in bulk reconstruction"));
+    }
+    return;
+}
+
+// 0x5b55e0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_5b3832::Func_5b55e0() {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    int *piVar3;
+    int iVar4;
+    int local_8;
+
+    piVar3 = (int *)(param_1 + 8);
+    local_8 = 0x40;
+    do {
+      if (*(char *)((int)piVar3 + -7) != '\0') {
+        if (*piVar3 != 0) {
+          iVar2 = 0;
+          if (0 < piVar3[-1]) {
+            iVar4 = 0;
+            do {
+              iVar1 = *(int *)(*piVar3 + 0x54 + iVar4);
+              if (iVar1 != 0) {
+                BranchBulkCall_828060((int *)(iVar1));
+                *(unsigned int *)(*piVar3 + 0x54 + iVar4) = 0;
+              }
+              iVar1 = *(int *)(*piVar3 + 0x50 + iVar4);
+              if (iVar1 != 0) {
+                (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
+              }
+              iVar2 = iVar2 + 1;
+              iVar4 = iVar4 + 0x74;
+            } while (iVar2 < piVar3[-1]);
+          }
+          (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
+        }
+        *(unsigned char *)((int)piVar3 + -7) = 0;
+      }
+      piVar3 = piVar3 + 8;
+      local_8 = local_8 + -1;
+    } while (local_8 != 0);
+    return;
+}

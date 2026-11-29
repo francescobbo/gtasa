@@ -62,3 +62,13 @@ void CQuadBike::Vfunc51() {
 extern float g_94b4bc; // 0x94b4bc
 // 0x89c7d0 target: ??__Eg_cb9198@@YAXXZ
 float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
+
+class CEhBulkCall_6d40e0 {
+public:
+    void Call(); // 0x6d40e0
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
+void EhBulkCall_71d2e0(int); // 0x71d2e0
+
+// Field offsets follow the original object layout.

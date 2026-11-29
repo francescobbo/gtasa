@@ -12,9 +12,10 @@ public:
     int Func_4e8000();
     void Func_4e7a70();
     char Func_4e8010();
-    void Func_4e7c20(int, int); // 0x4e7c20
-    void Func_4e7dd0(int, int); // 0x4e7dd0
+    void Func_4e7c20(int ev, int pos); // 0x4e7c20 (pos: a CVector*)
+    void Func_4e7dd0(int ev, int pos); // 0x4e7dd0
     void Func_4e7f50(int a0, int a1);
+    void Vfunc0_4e7a90(void* sound, short playPos); // 0x4e7a90 (CAEFireAudioEntity's vtable slot 0)
     char pad_0[0x20];
     float field_20; // +0x20
     char pad_24[0x58];
@@ -353,4 +354,141 @@ void CAEFrontend_4e8::Func_4e8030(int ev, float vol, float speed) {
 #undef REQ
 #undef REQS
     s.Dtor_4fb500();
+}
+
+// CUnk_4e76bc is CAEFireAudioEntity (vtable 0x8a44e0): +0x7c / +0x80 its two sounds (the manager's copies),
+// +0x84 the fire's effect system
+#include "AESound.h"
+#include "AEAudioEntity.h"
+#include "Fx.h"
+#include <math.h>
+float Func_4e2220(float x);             // 0x4e2220 (distance to volume, the 0x91c350 table)
+void Func_4e2400(CVector* out, CVector* p); // 0x4e2400 (p relative to the listener)
+extern float gExplosionSpeeds_91e734[3]; // 0x91e734
+extern float gFireSpeeds_91e740[5];      // 0x91e740
+extern char gFireSpeedIndex_bf0968;      // 0xbf0968
+
+// an explosion: three sounds at pos (bank 0x34 slot 4) with the next of three speeds, and two distant
+// rumbles left and right (one of them faster), louder the nearer
+// 0x4e76c0
+void CAEExplosionAudioEntity::Func_4e76c0(int ev, CVector* pos, float vol) {
+    CVector left = {-1.0f, 0.0f, 0.0f};
+    CVector right = {1.0f, 0.0f, 0.0f};
+    CAESound_4fb sound;
+    if (ev != 0x81)
+        return;
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x34, 4)) {
+        gAudioHardware_bd6f60.LoadSoundBank(0x34, 4);
+        return;
+    }
+    vol = gFrontendVolumes[0x81] + vol;
+    field_7c = (char)((field_7c + 1) % 3);
+    int i = field_7c;
+    sound.Initialise(4, 4, this, pos->x, pos->y, pos->z, vol, 2.0f, gExplosionSpeeds_91e734[i], 1.0f, false, 4, 0.06f, 0);
+    gSoundManager_bf2278.RequestNewSound(&sound);
+    sound.Initialise(4, 3, this, pos->x, pos->y, pos->z, vol, 4.0f, gExplosionSpeeds_91e734[i], 1.0f, false, 4, 0.06f, 0);
+    gSoundManager_bf2278.RequestNewSound(&sound);
+    sound.Initialise(4, 2, this, pos->x, pos->y, pos->z, vol, 7.5f, gExplosionSpeeds_91e734[i], 1.0f, false, 4, 0.06f, 0);
+    gSoundManager_bf2278.RequestNewSound(&sound);
+    CVector rel;
+    Func_4e2400(&rel, pos);
+    float d = Func_4e2220(sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z) / 12.0f);
+    float speedL, speedR;
+    if (RandomBool(0.5f)) {
+        speedL = (float)(gExplosionSpeeds_91e734[i] * 1.189);
+        speedR = gExplosionSpeeds_91e734[i];
+    } else {
+        speedL = gExplosionSpeeds_91e734[i];
+        speedR = (float)(gExplosionSpeeds_91e734[i] * 1.189);
+    }
+    float v = (float)(d + vol - 3.0);
+    sound.Initialise(4, 1, this, left.x, left.y, left.z, v, 12.0f, speedL, 1.0f, false, 0x1405, 0.0f, 0);
+    gSoundManager_bf2278.RequestNewSound(&sound);
+    sound.Initialise(4, 1, this, right.x, right.y, right.z, v, 12.0f, speedR, 1.0f, false, 0x1405, 0.0f, 0);
+    gSoundManager_bf2278.RequestNewSound(&sound);
+}
+
+// the fire's sounds: follow the effect; 1 fades in to its target (+0x10) then becomes 2, 2 fades out and
+// stops at -30 dB, 4 is silenced and 3 fades out while the effect is stopped; ended sounds are forgotten
+// 0x4e7a90
+void CUnk_4e76bc::Vfunc0_4e7a90(void* s, short playPos) {
+    CAESound_4fb* sound = (CAESound_4fb*)s;
+    CFxSystem* fx = (CFxSystem*)field_84;
+    if (playPos > 0) {
+        if (fx) {
+            RwMatrix_fx m;
+            fx->GetCompositeMatrix(&m);
+            sound->SetPosition(m[12], m[13], m[14]);
+        }
+        int ev = sound->field_c;
+        if (ev == 1) {
+            float v = sound->field_14;
+            if (sound->field_10 > v) {
+                v = (float)(v + 2.0);
+                if (!(sound->field_10 > v))
+                    v = sound->field_10;
+                sound->field_14 = v;
+                return;
+            }
+            sound->field_c = 2;
+        } else if (ev == 2) {
+            float v = sound->field_14;
+            if (v > -30.0)
+                sound->field_14 = (float)(v - 0.75);
+            else
+                sound->StopSoundAndForget();
+        } else if (ev == 4) {
+            if (fx && fx->GetPlayStatus() == 1)
+                sound->field_14 = -100.0f;
+        } else if (ev == 3 && fx && fx->GetPlayStatus() == 1) {
+            float v = sound->field_14;
+            if (v > -100.0)
+                sound->field_14 = (float)(v - 1.0);
+        }
+    } else if (playPos == -1) {
+        if ((int)s == field_7c)
+            field_7c = 0;
+        else if ((int)s == field_80)
+            field_80 = 0;
+    }
+}
+
+// a fire flaring up: the next of five speeds (bank slot 4 sfx 0), and when bank 0x8a is in slot 0x13 a
+// fading-in crackle (sfx 0x1a) as well
+// 0x4e7c20
+void CUnk_4e76bc::Func_4e7c20(int ev, int p) {
+    CVector* pos = (CVector*)p;
+    CAESound_4fb sound;
+    gFireSpeedIndex_bf0968 = (char)((gFireSpeedIndex_bf0968 + 1) % 5);
+    signed char base = gFrontendVolumes[ev];
+    int i = gFireSpeedIndex_bf0968;
+    sound.Initialise(4, 0, this, pos->x, pos->y, pos->z, (float)base, 2.0f, gFireSpeeds_91e740[i], 1.0f, false, 4, 0.0f, 0);
+    field_7c = (int)gSoundManager_bf2278.RequestNewSound(&sound);
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13)) {
+        gAudioHardware_bd6f60.LoadSoundBank(0x8a, 0x13);
+        return;
+    }
+    float v = (float)(base + 3.0);
+    sound.Initialise(0x13, 0x1a, this, pos->x, pos->y, pos->z, (float)(v - 20.0), 2.0f,
+                     (float)(gFireSpeeds_91e740[i] * (double)0.6f), 1.0f, false, 4, 0.0f, 0);
+    sound.field_10 = (float)(v + 0.0);
+    sound.field_c = 1;
+    gSoundManager_bf2278.RequestNewSound(&sound);
+}
+
+// a fire starting (event 0x89): the two loops 3 (bank slot 2) and 4 (slot 0)
+// 0x4e7dd0
+void CUnk_4e76bc::Func_4e7dd0(int ev, int p) {
+    CVector* pos = (CVector*)p;
+    CAESound_4fb sound;
+    signed char base = gFrontendVolumes[ev];
+    float v = (float)(base + 0.0);
+    sound.Initialise(2, 3, this, pos->x, pos->y, pos->z, v, 2.0f, 0.75f, 0.6f, false, 4, 0.0f, 0);
+    sound.field_20 = 0.06f;
+    sound.field_c = 3;
+    field_7c = (int)gSoundManager_bf2278.RequestNewSound(&sound);
+    sound.Initialise(0, 0, this, pos->x, pos->y, pos->z, (float)(base + 20.0), 2.0f, 1.78f, 0.6f, false, 4, 0.0f, 0);
+    sound.field_20 = 0.06f;
+    sound.field_c = 4;
+    field_80 = (int)gSoundManager_bf2278.RequestNewSound(&sound);
 }

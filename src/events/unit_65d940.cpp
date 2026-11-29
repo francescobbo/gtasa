@@ -4,14 +4,22 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+// 0x65d940
+CEventLeaderQuitEnteringCarAsDriver::CEventLeaderQuitEnteringCarAsDriver() {}
+
 // 0x65d970
 int CEventLeaderQuitEnteringCarAsDriver::GetEventType() { return 57; }
 
 // 0x65d980
 int CEventLeaderQuitEnteringCarAsDriver::Vfunc3() { return 0; }
 
+// 0x65d990
+CEvent* CEventLeaderQuitEnteringCarAsDriver::Clone() { return new CEventLeaderQuitEnteringCarAsDriver(); }
+
 // 0x65d9e0
 bool CEventLeaderQuitEnteringCarAsDriver::Vfunc5(void* p) { return false; }
+
+// 0x65d9f0 target: ??_GCEventLeaderQuitEnteringCarAsDriver@@UAEPAXI@Z
 
 // 0x65da20
 int CEventLeaderQuitEnteringCarAsDriver::GetEventPriority() { return 48; }

@@ -10,6 +10,7 @@ public:
     void* Func_541f50(); // pool New (0x38-byte objects)
     bool Func_541e80(int a0);
     void Func_541ef0(int a0, char a1);
+    void Func_541fb0(char* p); // 0x541fb0 Delete (p's slot free again)
     char* field_0;      // +0x0 objects
     PoolFlags* field_4; // +0x4
     int field_8;        // +0x8 size
@@ -66,6 +67,25 @@ void* CUnk_541e50::Func_541f50() {
     return field_0 + field_c * 0x38;
 }
 
+// 0x541f10
+bool IsValidPoolDummy_541f10(CEntity* entity) {
+    if (!entity)
+        return false;
+    CUnk_541e50* pool = gDummyPool;
+    int index = ((char*)entity - pool->field_0) / 0x38;
+    if (index >= 0 && index <= pool->field_8)
+        return true;
+    return false;
+}
+
+// 0x541fb0
+void CUnk_541e50::Func_541fb0(char* p) {
+    int i = (p - field_0) / 0x38;
+    field_4[i].free = 1;
+    if (i < field_c)
+        field_c = i;
+}
+
 // 0x541fe0 target: ??2CDummy@@SAPAXI@Z
 void* CDummy::operator new(unsigned int) { return gDummyPool->Func_541f50(); }
 
@@ -91,3 +111,4 @@ bool IsValidPoolDummy_542030(CEntity* entity) {
 
 // CDummy scalar deleting destructor: ~CDummy and operator delete inlined
 // 0x542070 target: ??_GCDummy@@UAEPAXI@Z
+

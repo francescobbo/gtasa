@@ -40,11 +40,10 @@ static inline bool TimerOutOfTime_475(CSeekEntityTimer& t) {
 // the original rounds both sides of these distance checks to float (inline helpers returning float)
 static inline float Sq_475(float x) { return x * x; }
 static inline float DistSqr2D_475(CVector* q, CVector& pos) {
-    CVector d;
-    d.x = q->x - pos.x;
-    d.y = q->y - pos.y;
-    d.z = 0.0f;
-    return d.MagnitudeSqrInline();
+    float dx = q->x - pos.x;
+    float dy = q->y - pos.y;
+    float dz = 0.0f;
+    return dx * dx + dy * dy + dz * dz;
 }
 
 static inline CVector* EntityPos_475(CEntity* e) {
@@ -67,8 +66,9 @@ template <class T> CTask* CTaskComplexSeekEntity<T>::Clone() {
 // 0x474850 target: ?Vfunc8@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
 template <class T> void* CTaskComplexSeekEntity<T>::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
+    void* r = 0;
     if (!entity)
-        return 0;
+        return r;
     switch (field_8->GetTaskType()) {
     case 0x387:
     case 0x38a: {
@@ -87,28 +87,30 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc8(void* p) {
             return CreateSubTask(0x398, ped);
         }
         bit2 = 1;
-        return 0;
+        return r;
     }
     case 0xf4:
     case 0x398:
-        return 0;
+        return r;
     case 0xdb: {
         CStandStillLocal_474 still(-1, false, false, 8.0f);
         still.ProcessPed(ped);
-        return 0;
+        return r;
     }
     case 0x2c0:
         if (ped->field_46c & 0x100)
-            return 0;
+            return r;
         return CreateSubTask(0x2cf, ped);
     case 0x2cf:
-        return Vfunc9(ped);
+        r = Vfunc9(ped);
+        return r;
     case 0xcb:
         if (ped->m_attachedTo)
             return CreateSubTask(0xcb, ped);
-        return Vfunc9(ped);
+        r = Vfunc9(ped);
+        return r;
     }
-    return 0;
+    return r;
 }
 
 // the first subtask: tired without an entity, leave the car, a look-at-and-stand when near,
@@ -116,8 +118,9 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc8(void* p) {
 // 0x474c50 target: ?Vfunc9@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
 template <class T> void* CTaskComplexSeekEntity<T>::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
+    int rt = retargetTime;
     retargetTimer.start = gTimeMs;
-    retargetTimer.length = retargetTime;
+    retargetTimer.length = rt;
     retargetTimer.set = true;
     if (time != -1) {
         limitTimer.start = gTimeMs;

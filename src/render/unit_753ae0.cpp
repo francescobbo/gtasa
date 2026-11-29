@@ -33,6 +33,9 @@ extern CIm2DVertex gQuadVerts[]; // 0xd012a8
 extern unsigned short gTempIndices[];   // 0xced2a8
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
+// the original never inlines the flush (15 calls in the exe, all out of line)
+__declspec(noinline) void FlushSpriteBatch(); // 0x753ae0
+
 // 0x753ae0
 void FlushSpriteBatch() {
     if (gBatchCount_d0baa8 <= 0)
@@ -110,6 +113,48 @@ void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, un
         v[i].color = col;
     }
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+}
+
+static inline float SpriteZ_754(float z) {
+    float nearZ = *(float*)(gRwEngineInstance + 0x18);
+    return gFarClip * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip) / ((gFarClip - gNearClip) * z) + nearZ;
+}
+// a screen triangle at camera depth z; closer than 2.3 it dims, below 1.3 not drawn
+// 0x7540f0
+void DrawTriangleSprite_7540f0(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
+                               unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a) {
+    unsigned cr, cg, cb;
+    if (z >= 2.3f) {
+        cb = b;
+        cg = g;
+        cr = r;
+    } else {
+        if (z < 1.3f)
+            return;
+        int f = (int)((z - 1.3) * 255.0);
+        cr = r * f >> 8;
+        cg = g * f >> 8;
+        cb = b * f >> 8;
+        intensity = (short)((unsigned)(intensity * f) >> 8);
+    }
+    CIm2DVertex* v = gSpriteVerts_ced230;
+    v[0].x = x0;
+    v[1].x = x1;
+    v[2].x = x2;
+    v[0].y = y0;
+    v[1].y = y1;
+    v[2].y = y2;
+    v[0].z = SpriteZ_754(z);
+    v[0].rhw = recipz;
+    v[1].rhw = recipz;
+    v[2].rhw = recipz;
+    v[0].color = (((unsigned)a << 8 | ((cr & 0xff) * intensity >> 8 & 0xff)) << 8 | ((cg & 0xff) * intensity >> 8 & 0xff)) << 8 |
+                 ((cb & 0xff) * intensity >> 8 & 0xff);
+    v[1].z = v[0].z;
+    v[1].color = v[0].color;
+    v[2].z = v[0].z;
+    v[2].color = v[0].color;
+    Im2DRenderPrimitive(3, gSpriteVerts_ced230, 3);
 }
 
 // a rotated screen sprite (half sizes w, h) at camera depth z, colour scaled by intensity / 256; closer
@@ -196,6 +241,93 @@ static unsigned SpriteColour_755(unsigned char r, unsigned char g, unsigned char
     return (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
            (b * intensity >> 8 & 0xff);
 }
+// a rotated screen sprite (half sizes w, h), no dimming; skipped when wholly off screen
+// 0x7545e0
+void DrawSpriteRotated_7545e0(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                              unsigned char b, short intensity, float recipz, float angle, unsigned char a) {
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float wc = w * c, hs = s * h, hc = h * c, ws = s * w;
+    float x0 = x - wc - hs, x1 = x - wc + hs, x2 = x + wc + hs, x3 = x + wc - hs;
+    float y0 = ws + (y - hc), y1 = y + hc + ws, y2 = y + hc - ws, y3 = y - hc - ws;
+    if (x0 < 0.0f && x1 < 0.0f && x2 < 0.0f && x3 < 0.0f)
+        return;
+    if (y0 < 0.0f && y1 < 0.0f && y2 < 0.0f && y3 < 0.0f)
+        return;
+    float sw = (float)gScreenW;
+    if (sw < x0 && sw < x1 && sw < x2 && sw < x3)
+        return;
+    float sh = (float)gScreenH;
+    if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
+        return;
+    CIm2DVertex* v = gSpriteVerts_ced230;
+    float sz = SpriteZ_754(z);
+    unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
+                   (b * intensity >> 8 & 0xff);
+    v[0].x = x0; v[0].y = y0; v[0].u = 0.0f; v[0].v = 0.0f;
+    v[1].x = x1; v[1].y = y1; v[1].u = 0.0f; v[1].v = 1.0f;
+    v[2].x = x2; v[2].y = y2; v[2].u = 1.0f; v[2].v = 1.0f;
+    v[3].x = x3; v[3].y = y3; v[3].u = 1.0f; v[3].v = 0.0f;
+    for (int i = 0; i < 4; i++) {
+        v[i].z = sz;
+        v[i].rhw = recipz;
+        v[i].color = col;
+    }
+    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+}
+
+// a colour between c1 and c2 by the vertex's position along (dx, dy): t = (dir . corner) / 2 + 1/2
+static inline unsigned GradColour_754(float t, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2,
+                                      unsigned char g2, unsigned char b2, unsigned char a) {
+    if (t <= 0.0f)
+        t = 0.0f;
+    if (t > 1.0f)
+        t = 1.0f;
+    float u = 1.0f - t;
+    return (unsigned)a << 24 | (unsigned)(unsigned char)(int)(t * r1 + u * r2) << 16 |
+           (unsigned)(unsigned char)(int)(t * g1 + u * g2) << 8 | (unsigned char)(int)(t * b1 + u * b2);
+}
+// a rotated screen sprite with a colour gradient (c1 towards (dx, dy), c2 away)
+// 0x7548d0
+void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1,
+                               unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2, float dx,
+                               float dy, float recipz, float angle, unsigned char a) {
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float k0 = -c - s, k1 = s - c, k2 = c + s, k3 = c - s;
+    float x0 = x + w * k0, x1 = w * k1 + x, x2 = k2 * w + x, x3 = w * k3 + x;
+    float y0 = y + h * k1, y1 = h * k2 + y, y2 = y + h * k3, y3 = h * k0 + y;
+    if (x0 < 0.0f && x1 < 0.0f && x2 < 0.0f && x3 < 0.0f)
+        return;
+    if (y0 < 0.0f && y1 < 0.0f && y2 < 0.0f && y3 < 0.0f)
+        return;
+    float sw = (float)gScreenW;
+    if (sw < x0 && sw < x1 && sw < x2 && sw < x3)
+        return;
+    float sh = (float)gScreenH;
+    if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
+        return;
+    CIm2DVertex* v = gSpriteVerts_ced230;
+    float sz = SpriteZ_754(z);
+    for (int i = 0; i < 4; i++) {
+        v[i].z = sz;
+        v[i].rhw = recipz;
+    }
+    v[0].color = GradColour_754((dy * k1 + dx * k0) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[1].color = GradColour_754((dy * k2 + dx * k1) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[2].color = GradColour_754((dx * k2 + dy * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[3].color = GradColour_754((dy * k0 + dx * k3) * 0.5 + 0.5, r1, g1, b1, r2, g2, b2, a);
+    v[0].u = 0.0f; v[0].v = 0.0f;
+    v[1].u = 0.0f; v[1].v = 1.0f;
+    v[2].u = 1.0f; v[2].v = 1.0f;
+    v[3].u = 1.0f; v[3].v = 0.0f;
+    v[0].x = x0; v[0].y = y0;
+    v[1].x = x1; v[1].y = y1;
+    v[2].x = x2; v[2].y = y2;
+    v[3].x = x3; v[3].y = y3;
+    Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
+}
+
 // the batched form of 0x753be0 without mirroring
 // 0x755310
 void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
@@ -266,6 +398,7 @@ void CSprite_7569b0::Func_7569b0(const char* name) {
 struct CSprite_7569f0 {
     void Func_7569f0(const char* name, const char* mask);
     void* SetAddressing(int mode);
+    void* SetAddressingUV(int u, int v); // 0x756a20
     void* texture; // +0x0
 };
 

@@ -7,8 +7,13 @@
 #include "PedGroupDefaultTaskAllocator.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include <math.h>
 #include <stdlib.h>
+#include "Weapon.h"
+#include "Unk_61aaa0.h"
+#include "EventGroup.h"
+#include "events/EventHandler_4cd.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type); // 0x619130
 extern CCamera gCamera;     // 0xbfc448
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
@@ -47,9 +52,15 @@ public:
     void Func_61aa90(int a0);
     void Func_61abc0(int a0);
     int Func_61ae00(int a0);
+    void Func_61ac90(char a0, char a1, char a2);
     int field_0; // +0x0
     int field_4; // +0x4
-    char pad_8[0x8];
+    short field_8; // +0x8
+    char pad_a[0x2];
+    char field_c; // +0xc
+    char field_d; // +0xd
+    char field_e; // +0xe
+    char pad_f[0x1];
     int field_10; // +0x10
     char pad_14[0xc020];
     int field_c034[1]; // +0xc034
@@ -100,6 +111,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p);              
 class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p);                  // 0x616500
 class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);                // 0x616720
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
+class CTaskAllocator* Func_617280(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x617280
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[*(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38)];
@@ -111,6 +123,7 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
     return g->membership.leader == o;
 }
 
+
 // event 0x5c: the leader gets the event's lean-on-vehicle task (a stand-in local; the original
 // also builds an unused CTaskSimpleNone, sic)
 // 0x6158a0
@@ -119,7 +132,10 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     if (leader) {
         char task[0x24];
         ((CTask*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
-        g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
+        {
+            CTaskSimpleNone none; // unused, the original builds one here too (sic)
+            g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
+        }
         ((CTask*)task)->Func_689740();
     }
     return 0;
@@ -156,7 +172,10 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
             if (*m && ((CVehicleSeat_615*)o->field_58c)->Func_70dd10() != -1) {
                 char task[0x18];
                 ((CTask*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
-                g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
+                {
+                    CTaskSimpleNone none; // unused, sic
+                    g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
+                }
                 ((CTask*)task)->Func_688370();
             }
         }
@@ -179,7 +198,10 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
             float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             if ((int)(r * 100.0) > 0x4b && *m) {
                 CTaskGangHasslePed task(o, 0, 8000, 12000);
-                g->intel.SetTask_612fe0(*m, &task, g->intel.pairs_c, -1, false);
+                {
+                    CTaskSimpleNone none; // unused, sic
+                    g->intel.SetTask_612fe0(*m, &task, g->intel.pairs_c, -1, false);
+                }
             }
         }
     }
@@ -231,7 +253,10 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
     CTaskComplexPartnerDeal task(g_str_8b74e0, (CReferenced*)o, true, 0.0f, zero);
-    g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
+    {
+        CTaskSimpleNone none; // unused, sic
+        g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
+    }
     CEventCreatePartnerTask ev(0, best, false, 0.0f);
     ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
     m = g->membership.members;
@@ -283,7 +308,10 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     zero.x = zero.y = zero.z = 0.0f;
     char task[0x78];
     ((CTask*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
-    g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
+    {
+        CTaskSimpleNone none; // unused, sic
+        g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
+    }
     CEventCreatePartnerTask ev(greet + 1, best, false, 0.0f);
     ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
     m = g->membership.members;
@@ -307,7 +335,10 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
             if (q && !q->IsPlayer()) {
                 char task[0x18];
                 ((CTask*)task)->Ctor(o, -1, 0);
-                g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
+                {
+                    CTaskSimpleNone none; // unused, sic
+                    g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
+                }
                 ((CTask*)task)->Func_689310();
             }
         }
@@ -485,6 +516,13 @@ class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p) {
     return 0;
 }
 
+// 0x617390
+void CPedGroup::Flush_617390() {
+    membership.Flush();
+    intel.Flush();
+    field_2d0 = 0;
+}
+
 // 0x6173e0
 int AddPedGroup() {
     int i;
@@ -521,6 +559,19 @@ void RemoveAllFollowers(int i) {
         if (m->members[k] && k != 7)
             m->RemoveMember(k);
 }
+
+// every group flushed (0x617390 inlined)
+// 0x617520
+void FlushAllGroups_617520() {
+    for (int i = 0; i < 8; i++) {
+        gPedGroups[i].membership.Flush();
+        gPedGroups[i].intel.Flush();
+        gPedGroups[i].field_2d0 = 0;
+    }
+}
+
+// 0x617560
+void CPedGroupMembership::Flush_617560() { Flush(); }
 
 // 0x6174c0
 void InitScriptMarkers() {
@@ -611,6 +662,99 @@ class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
     case 0x5de: return Func_6171a0(g, o, p, 0);
     case 0x5e1: return Func_615e70(g, o, p, 0);
     case 0x5eb: return Func_616500(g, o, p);
+    }
+    return 0;
+}
+
+// the event's ped (+0x28 slot): becomes response 0x5de (attack) when the group may (not +0x2d0, the
+// ped a player, the leader armed and not liking it); then 0x5de attack, 0x5e1 flee, 0x5e6 each alone
+// 0x617930
+CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
+    CEntity* src = (CEntity*)e->Vfunc10();
+    if (!src || (src->m_type & 7) != 3)
+        return 0;
+    CPed* o = (CPed*)src;
+    if (!g->field_2d0 && o->IsPlayer()) {
+        CPed* l = g->membership.leader;
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->Func_61dfb0(o))
+            ((CEventEditableResponse*)e)->field_e = 0x5de;
+    }
+    switch (((CEventEditableResponse*)e)->field_e) {
+    case 0x5de: return Func_6171a0(g, o, p, 0);
+    case 0x5e1: return Func_615e70(g, o, p, 0);
+    case 0x5e6: return Func_616720(e, g, p);
+    }
+    return 0;
+}
+
+// the event's ped (+0x14): 0x5de attack, 0x5e1 flee, 0x5e6 each alone
+// 0x617a20
+CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
+    CEntity* src = *(CEntity**)((char*)e + 0x14);
+    if (!src || (src->m_type & 7) != 3)
+        return 0;
+    switch (((CEventEditableResponse*)e)->field_e) {
+    case 0x5de: return Func_6171a0(g, (CPed*)src, p, 0);
+    case 0x5e1: return Func_615e70(g, (CPed*)src, p, 0);
+    case 0x5e6: return Func_616720(e, g, p);
+    }
+    return 0;
+}
+
+// as 0x617a20; 0x5de flees instead when the event's ped is a player p likes and the group may not
+// attack (+0x2d0); 0x5e7 leaves the vehicles (0x614eb0)
+// 0x617aa0
+CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
+    CPed* src = *(CPed**)((char*)e + 0x14);
+    if (!src || (src->m_type & 7) != 3)
+        return 0;
+    switch (((CEventEditableResponse*)e)->field_e) {
+    case 0x5de:
+        if (src->IsPlayer() && p && p->GetIntelligence()->Func_61e080(src) && !g->field_2d0)
+            return Func_615e70(g, src, p, 0);
+        return Func_6171a0(g, src, p, 0);
+    case 0x5e1: return Func_615e70(g, src, p, 0);
+    case 0x5e6: return Func_616720(e, g, p);
+    case 0x5e7: return Func_614eb0(e, g, p);
+    }
+    return 0;
+}
+
+// as 0x617930 for the ped at +0x14 (the switch takes the response before the change); 0x5df kills
+// it on foot
+// 0x617ba0
+CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
+    int resp = ((CEventEditableResponse*)e)->field_e;
+    CPed* src = *(CPed**)((char*)e + 0x14);
+    CTaskAllocator* r = 0;
+    if (!src || (src->m_type & 7) != 3)
+        return r;
+    if (!g->field_2d0 && src->IsPlayer()) {
+        CPed* l = g->membership.leader;
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->Func_61dfb0(src))
+            ((CEventEditableResponse*)e)->field_e = 0x5de;
+    }
+    switch (resp) {
+    case 0x5de: r = Func_6171a0(g, src, p, 1); break;
+    case 0x5df: r = Func_617280(g, src, p, 1); break;
+    case 0x5e1: r = Func_615e70(g, src, p, 1); break;
+    case 0x5e6: r = Func_616720(e, g, p); break;
+    }
+    return r;
+}
+
+// the ped at +0x18: 0x5de attack, 0x5df kill on foot, 0x5e1 flee, 0x5e6 each alone, 0x5ec drive-by
+// 0x617cd0
+CTaskAllocator* Func_617cd0(CEvent* e, CPedGroup* g, CPed* p) {
+    CPed* src = *(CPed**)((char*)e + 0x18);
+    if (!src || (src->m_type & 7) != 3)
+        return 0;
+    switch (((CEventEditableResponse*)e)->field_e) {
+    case 0x5de: return Func_6171a0(g, src, p, 1);
+    case 0x5df: return Func_617280(g, src, p, 1);
+    case 0x5e1: return Func_615e70(g, src, p, 1);
+    case 0x5e6: return Func_616720(e, g, p);
+    case 0x5ec: return Func_613550(g, src, p);
     }
     return 0;
 }
@@ -902,6 +1046,21 @@ char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
     return (char)(a2 >> 24);
 }
 
+extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
+// 0x619750
+float CWeaponInfo::Func_619750(bool duck) {
+    if (duck)
+        return *(float*)(gWeaponEffects_d162e8[field_6c] + 8);
+    return *(float*)(gWeaponEffects_d162e8[field_6c] + 0);
+}
+
+// 0x619790
+float CWeaponInfo::Func_619790(bool duck) {
+    if (duck)
+        return *(float*)(gWeaponEffects_d162e8[field_6c] + 0xc);
+    return *(float*)(gWeaponEffects_d162e8[field_6c] + 4);
+}
+
 // 0x6197d0
 CPedMember_50c::CPedMember_50c(CPed* a0) {
     field_4 = 0.0f;
@@ -933,6 +1092,227 @@ extern CVector g_9456f4;                              // 0x9456f4 (0, 0, 1)
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
 // 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
 // instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
+
+void* RwMatrixTransform_826dc0(void* m, const void* t, int combine); // 0x826dc0 (RenderWare)
+// a frame's matrix combined with its parents' (+0x4: the parent, +0x10: the matrix)
+// 0x619800
+float* Func_619800(char* frame, float* out) {
+    for (int i = 0; i < 16; i++)
+        out[i] = ((float*)(frame + 0x10))[i];
+    for (char* p = *(char**)(frame + 4); p; p = *(char**)(p + 4))
+        RwMatrixTransform_826dc0(out, p + 0x10, 2);
+    return out;
+}
+
+// 0x619840
+void CPedMember_50c::Func_619840(float* m, float* a, float* b) {
+    float d = m[4] * 0.0f + m[5] + 0.0f * m[6];
+    if (d < -1.0f)
+        d = -1.0f;
+    else if (1.0f < d)
+        d = 1.0f;
+    *a = (float)acos(d);
+    if (0.0f < m[4])
+        *a = -*a;
+    d = m[1] * 0.0f + 0.0f * m[0] + m[2];
+    if (d < -1.0f)
+        d = -1.0f;
+    else if (1.0f < d)
+        d = 1.0f;
+    *b = (float)acos(d);
+    if (0.0f < m[6])
+        *b = -*b;
+}
+
+// lim: x max, x min, x step, y max, y min, y step; 0 when clamped, 2 when x arrived, else 1
+// 0x619950
+int CPedMember_50c::Func_619950(float* cur, float x, float y, float* lim) {
+    int r = 1;
+    float d = (float)fabs(cur[0] - x);
+    if (lim[2] > d) {
+        r = 2;
+        cur[0] = x;
+    } else if (cur[0] < x) {
+        cur[0] = cur[0] + lim[2];
+    } else if (cur[0] > x) {
+        cur[0] = cur[0] - lim[2];
+    }
+    if (lim[0] < cur[0]) {
+        cur[0] = lim[0];
+        r = 0;
+    } else if (lim[1] > cur[0]) {
+        cur[0] = lim[1];
+        r = 0;
+    }
+    d = (float)fabs(cur[1] - y);
+    if (lim[5] > d) {
+        cur[1] = y;
+    } else if (cur[1] < y) {
+        cur[1] = lim[5] + cur[1];
+        r = 1;
+    } else if (cur[1] > y) {
+        cur[1] = cur[1] - lim[5];
+        r = 1;
+    }
+    if (lim[3] < cur[1]) {
+        cur[1] = lim[3];
+        return 0;
+    }
+    if (lim[4] > cur[1]) {
+        cur[1] = lim[4];
+        return 0;
+    }
+    return r;
+}
+
+// 0x619a70
+int CPedMember_50c::Func_619a70(float* out, float x, float y, float* lim, float s) {
+    int r = 1;
+    out[0] = (float)(x * s);
+    out[1] = (float)(y * s);
+    if (lim[0] < out[0]) {
+        out[0] = lim[0];
+        r = 0;
+    } else if (lim[1] > out[0]) {
+        out[0] = lim[1];
+        r = 0;
+    }
+    if (lim[3] < out[1]) {
+        out[1] = lim[3];
+        return 0;
+    }
+    if (lim[4] > out[1]) {
+        out[1] = lim[4];
+        return 0;
+    }
+    if (r && s > 0.9)
+        return 2;
+    return r;
+}
+
+float LimitAngle(float a);                                   // 0x54ca40
+void* GetAnimHierarchyFromSkinClump(void* clump);            // 0x761890
+int RpHAnimIDGetIndex(void* h, int id);                      // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);            // 0x7f9920
+void* RwMatrixCreate_827290();                               // 0x827290
+int RwMatrixDestroy_827260(void* m);                         // 0x827260
+void* RwMatrixRotate_81ffd0(void* m, const CVector* axis, float angle, int combine); // 0x81ffd0
+extern float g_945694[6];  // 0x945694 the arm limits (0x619950)
+extern CVector g_9456dc;   // 0x9456dc (1, 0, 0)
+// 0x619b30
+char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
+    bool ok = true;
+    yaw = LimitAngle(yaw - m_ped->field_558);
+    m_flags = (m_flags & ~1) | 2;
+    void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
+    int i = RpHAnimIDGetIndex(h, *(int*)(((char**)m_ped->field_488)[16] + 0x14));
+    float* m = (float*)RwMatrixCreate_827290();
+    float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
+    for (int k = 0; k < 16; k++)
+        m[k] = src[k];
+    float a, c;
+    Func_619840(m, &c, &a);
+    RwMatrixDestroy_827260(m);
+    int r;
+    if (s >= 0.0f)
+        r = Func_619a70(&field_4, yaw, pitch, g_945694, s);
+    else
+        r = Func_619950(&field_4, yaw, pitch, g_945694);
+    if (r == 0)
+        ok = false;
+    else if (r == 2)
+        m_flags |= 1;
+    float* mats = (float*)RpHAnimHierarchyGetMatrixArray(GetAnimHierarchyFromSkinClump(m_ped->m_rwObject));
+    float ang = (float)atan2(-mats[0x29], -mats[0x28]);
+    ang = -LimitAngle(ang - m_ped->field_558);
+    CVector axis;
+    axis.x = 0.0f;
+    if (b) {
+        axis.y = (float)cos(ang);
+        axis.z = (float)sin(ang);
+    } else {
+        axis.y = -(float)sin(ang);
+        axis.z = (float)cos(ang);
+    }
+    void* bone = *(void**)(((char**)m_ped->field_488)[1] + 0x10);
+    RwMatrixRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / 3.1415927410125732), 2);
+    RwMatrixRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / 3.1415927410125732), 2);
+    m_ped->field_470 |= 0x4000;
+    return ok;
+}
+
+extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
+// 0x619d50
+void CPedMember_50c::Func_619d50(char* frame, float* ang, bool replace) {
+    void* m = *(void**)(frame + 0x10);
+    RwMatrixRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / 3.1415927410125732), replace ? 1 : 0);
+    RwMatrixRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / 3.1415927410125732), 1);
+    m_ped->field_470 |= 0x4000;
+}
+
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+// 0x619de0
+void CPedMember_50c::Func_619de0(CVector* target, float s) {
+    CPed* p = m_ped;
+    CWeaponInfo* wi = GetWeaponInfo_7771e0(p->m_weapons[p->m_currentWeaponSlot].type, p->GetCurrentWeaponSkill());
+    CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+    CVector o = *pos;
+    CMatrix* m = p->m_matrix; // sic: used even when there is none
+    bool duck = (p->field_46c >> 26) & 1;
+    float k = duck ? *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 8) : *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 0);
+    o.x += m->right.x * k;
+    o.y += m->right.y * k;
+    o.z += m->right.z * k;
+    k = duck ? *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 0xc) : *(float*)(gWeaponEffects_d162e8[wi->field_6c] + 4);
+    o.x += m->at.x * k;
+    o.y += m->at.y * k;
+    o.z += m->at.z * k;
+    float yaw = GetRadianAngleBetweenPoints_54cae0(target->x, target->y, o.x, o.y);
+    float dx = o.x - target->x;
+    float dy = o.y - target->y;
+    float dist = (float)sqrt(dx * dx + dy * dy);
+    float pitch = GetRadianAngleBetweenPoints_54cae0(target->z, dist, o.z, 0.0f);
+    Func_619b30(yaw, pitch, false, s);
+}
+
+extern float g_8b751c; // 0x8b751c
+extern float g_8b7524; // 0x8b7524
+extern float g_8b7528; // 0x8b7528
+extern double g_8b7568; // 0x8b7568
+extern char g_945718;   // 0x945718
+// 0x619f90
+void CPedMember_50c::Func_619f90(CVector* target) {
+    CPed* p = m_ped;
+    CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+    float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
+    if (p->field_558 + 3.1415927410125732 < a)
+        a = (float)(a - 6.2831854820251465);
+    else if (p->field_558 - 3.1415927410125732 > a)
+        a = (float)(a + 6.2831854820251465);
+    a = a - p->field_558;
+    if (0.78539819f < a) {
+        a = (float)(a - 0.78539819f);
+        if (a > 0.78539819f)
+            a = g_8b751c;
+        else if (a == 0.0f)
+            return;
+    } else if (g_8b7524 > a) {
+        a = (float)(a - g_8b7568);
+        if (a < g_8b7528)
+            a = g_8b7528;
+        else if (a == 0.0f)
+            return;
+    } else {
+        return;
+    }
+    if (g_945718) {
+        double h = a * 0.5;
+        RwMatrixRotate_81ffd0(*(void**)(((char**)p->field_488)[17] + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
+        a = (float)h;
+    }
+    RwMatrixRotate_81ffd0(*(void**)(((char**)m_ped->field_488)[1] + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
+}
+
 // 0x61a140
 void CPedMember_50c::Func_61a140() {
     char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim);
@@ -1058,11 +1438,41 @@ void CUnk_617381::Func_61aa60(int a0) { field_4 = a0; }
 // 0x61aa90
 void CUnk_617381::Func_61aa90(int a0) { field_0 = a0; }
 
+
+// 0x61aaa0
+bool CUnk_61aaa0::Func_61aaa0(int a) {
+    if (!field_20)
+        return true;
+    for (int i = 0; i < 4; i++)
+        if (a == field_0[i])
+            return true;
+    return false;
+}
+
+// 0x61aad0
+bool CUnk_61aaa0::Func_61aad0(int a) {
+    if (!field_20)
+        return true;
+    for (int i = 0; i < 4; i++)
+        if (field_0[i] == -2 && field_10[i] == a)
+            return true;
+    return false;
+}
+
 // 0x61ab10
 CUnk_617381_3* Func_61ab10(CUnk_617381_3* p0, CUnk_617381_3* p1) { p0->field_0 = -p1->field_0; p0->field_4 = -p1->field_4; return p0; }
 
+// 0x61ab30
+bool Func_61ab30(int type) { return (unsigned)(type - 7) <= 9; }
+
+// 0x61ab50
+bool CEventHandler_4cd::HasEventOfType_61ab50(int type) { return history.HasEventOfType(type); }
+
 // 0x61abc0
 void CUnk_617381::Func_61abc0(int a0) { field_10 = a0; }
+
+// 0x61ac90
+void CUnk_617381::Func_61ac90(char a0, char a1, char a2) { field_0 = 0; field_4 = 0; field_8 = 0; field_c = a0; field_d = a1; field_e = a2; }
 
 // 0x61ae00
 int CUnk_617381::Func_61ae00(int a0) { return field_c034[a0]; }
@@ -1155,6 +1565,23 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
     }
     return 0;
 }
+
+// 0x61ae40
+void CUnk_61bb76::Func_61ae40(CTask* t) { GetTaskManager()->SetTaskSecondary(t, 1); }
+
+// 0x61ae60
+CTask* CUnk_61bb76::Func_61ae60(int type) {
+    CTask* t = GetTaskManager()->FindTaskByTypeInSlot(1, type);
+    if (!t)
+        t = GetTaskManager()->FindTaskByTypeInSlot(2, type);
+    return t;
+}
+
+// 0x61ae90
+CTask* CUnk_61bb76::Func_61ae90(int type) { return GetTaskManager()->FindTaskByTypeInSlot(4, type); }
+
+// 0x61aeb0
+bool CUnk_61bb76::Func_61aeb0(CEvent* e) { return GetEventGroup()->Func_4b2d00(e); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // 0x89bbb0 target: ??__EgPedGroups@@YAXXZ

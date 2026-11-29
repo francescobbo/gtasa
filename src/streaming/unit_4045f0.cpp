@@ -9,6 +9,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "Pool.h"
+#include "Building.h"
+#include "Dummy.h"
+#include "Object.h"
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
@@ -29,7 +32,7 @@ struct CIplDef_405 {
 };
 #pragma pack(pop)
 struct CIplPool_405a00 : ObjectPool<CIplDef_405> {
-    CIplPool_405a00(int n, const char* name); // 0x405a00
+    __declspec(noinline) CIplPool_405a00(int n, const char* name); // 0x405a00
     bool ownsArrays; // +0x10
 };
 extern CIplPool_405a00* gIplPool; // 0x95bbbc
@@ -135,6 +138,20 @@ struct CVehiclePool_404 {
     char* objects;
     signed char* flags;
 };
+// pool members, out of line here (ObjectPool<CIplDef_405> is instantiated below, at 0x405a60)
+// 0x404880 target: ?GetIndex@?$ObjectPool@UCIplDef_405@@@@QAEHPAUCIplDef_405@@@Z
+// 0x4048a0 target: ?GetAt@?$ObjectPool@UCIplDef_405@@@@QAEPAUCIplDef_405@@H@Z
+template int ObjectPool<CBuilding>::GetIndex(CBuilding* p);
+// 0x4048c0 target: ?GetIndex@?$ObjectPool@VCBuilding@@@@QAEHPAVCBuilding@@@Z
+template CBuilding* ObjectPool<CBuilding>::GetAt(int i);
+// 0x4048f0 target: ?GetAt@?$ObjectPool@VCBuilding@@@@QAEPAVCBuilding@@H@Z
+template CCutsceneObject* ObjectPool<CCutsceneObject>::GetAt(int i);
+// 0x404920 target: ?GetAt@?$ObjectPool@VCCutsceneObject@@@@QAEPAVCCutsceneObject@@H@Z
+template int ObjectPool<CDummy>::GetIndex(CDummy* p);
+// 0x404950 target: ?GetIndex@?$ObjectPool@VCDummy@@@@QAEHPAVCDummy@@@Z
+template CDummy* ObjectPool<CDummy>::GetAt(int i);
+// 0x404980 target: ?GetAt@?$ObjectPool@VCDummy@@@@QAEPAVCDummy@@H@Z
+
 // 0x4049b0
 char* CVehiclePool_404::AtHandle(int h) {
     if (flags[h >> 8] == (char)h)
@@ -154,9 +171,26 @@ char* CPedPool_404::AtHandle(int h) {
     return 0;
 }
 
+// 0x404a10 target: ?IsFreeAt@?$ObjectPool@UCIplDef_405@@@@QAE_NH@Z
+// 0x404a30 target: ?GetId@?$ObjectPool@UCIplDef_405@@@@QAEHH@Z
+// 0x404a50 target: ?SetFreeAt@?$ObjectPool@UCIplDef_405@@@@QAEXH_N@Z
+// 0x404a80 target: ?SetIdAt@?$ObjectPool@UCIplDef_405@@@@QAEXHE@Z
+// 0x404aa0 target: ?Flush@?$ObjectPool@UCIplDef_405@@@@QAEXXZ
+
+CIplDef_405* GetIplDef_404d80(int slot); // 0x404d80
+// 0x404b00
+bool IplSlotExists_404b00(int slot) { return GetIplDef_404d80(slot) != 0; }
+
+// 0x404b40
+char* GetIplName_404b40(int slot) { return GetIplDef_404d80(slot)->name; }
+
+// 0x404b70
+void SetIplInterior_404b70(int slot, char interior) { GetIplDef_404d80(slot)->field_2c = interior; }
+
 // 0x404b30
 CVector* CPlaceable::GetPosition() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
 
+__declspec(noinline) int FindIplSlot(const char* name); // 0x404ba0
 // IPL slot by name (-1 if none)
 // 0x404ba0
 int FindIplSlot(const char* name) {
@@ -225,6 +259,9 @@ void RemoveIpl_404c00(int slot) {
 }
 
 
+// 0x404d80
+CIplDef_405* GetIplDef_404d80(int slot) { return gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]; }
+
 // widens the IPL slot's building / dummy pool index range by the entity
 // 0x404da0
 void AddEntityToIplRange_404da0(int slot, char* e) {
@@ -243,6 +280,26 @@ void AddEntityToIplRange_404da0(int slot, char* e) {
         if (i > d->maxDummy)
             d->maxDummy = (short)i;
     }
+}
+
+// 0x404e50
+void SetIplEnabled_404e50(int slot, char enabled) { GetIplDef_404d80(slot)->field_2f = enabled == 0; }
+
+// IPL slot of a streamed file: path "...\<name>.ipl" -> slot "<name>_stream" (-1 if none)
+// 0x404e90
+int FindIplSlotOfFile_404e90(const char* path) {
+    const char* s = strrchr(path, '\\');
+    if (!s)
+        return -1;
+    const char* e = strchr(s, '.');
+    if (!e)
+        return -1;
+    char buf[32];
+    int n = 0;
+    for (s++; s != e; s++)
+        buf[n++] = *s;
+    strcpy(&buf[n], "_stream");
+    return FindIplSlot(buf);
 }
 
 // the binary <name>_streamN IPLs of a text IPL: given its lod array and interior flag, then loaded
@@ -437,6 +494,25 @@ void LoadIplsNow(float* pos) {
     }
 }
 
+// the required IPLs around pos are requested (not loaded right away as 0x4054f0 does)
+// 0x405610
+void RequestIplsAround_405610(float* pos, int area) {
+    SetIplsRequired_404760(pos, area);
+    for (int i = 1; i < 0x100; i++) {
+        if (gIplPool->flags[i].free)
+            continue;
+        CIplDef_405* d = &gIplPool->objects[i];
+        char* b = (char*)d;
+        if (!d || !b[0x2e])
+            continue;
+        float v[2] = {pos[0], pos[1]};
+        if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
+            v[1] <= d->bottom + -190.0)
+            RequestModel_405(i + 0x62a7, 0x18);
+        b[0x2e] = 0;
+    }
+}
+
 // 0x4056f0
 bool HasIplLoaded(float* pos, int area) {
     SetIplsRequired_404760(pos, area);
@@ -460,6 +536,15 @@ bool HasIplLoaded(float* pos, int area) {
         ((char*)d)[0x2e] = 0;
     }
     return true;
+}
+
+// IPLs not kept by their streaming flags (6) are removed
+// 0x405810
+void RemoveUnneededIpls_405810() {
+    for (int i = 1; i < 0x100; i++) {
+        if (!gIplPool->flags[i].free && &gIplPool->objects[i] && !(gStreamingInfo[i + 0x62a7].d[6] & 6))
+            RemoveModel_405(i + 0x62a7);
+    }
 }
 
 // IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
@@ -495,6 +580,21 @@ void RequestIplAndIgnore(int slot) {
     d->field_30 = 0;
 }
 
+// 0x405990
+void RemoveIplAndIgnore_405990(int slot) {
+    CIplDef_405* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
+    RemoveModel_405(slot + 0x62a7);
+    d->field_2f = 1;
+    d->field_30 = 0;
+}
+
+// 0x4059d0
+void IgnoreIplWhenDeleted_4059d0(int slot) {
+    CIplDef_405* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
+    d->field_2f = 0;
+    d->field_30 = 1;
+}
+
 // 0x405a00
 CIplPool_405a00::CIplPool_405a00(int n, const char*) {
     objects = (CIplDef_405*)operator new[](n * 0x34);
@@ -516,6 +616,8 @@ template void ObjectPool<PoolSlot_405a60>::Flush();
 // 0x405aa0 target: ?New@?$ObjectPool@UCIplDef_405@@@@QAEPAUCIplDef_405@@XZ
 
 extern CIplPool_405a00* gIplPool; // 0x95bbbc
+// 0x405b00 target: ?Delete@?$ObjectPool@UCIplDef_405@@@@QAEXPAUCIplDef_405@@@Z
+
 // new IPL slot named name; returns its index
 // 0x405b30
 CUnk_4045f0_t442540* CUnk_4045f0_t442540::Func_405b30(char a0) {
@@ -581,6 +683,16 @@ static void LinkLod_405(char* e, char** lods) {
             *gIplEntityEnd_95bb0c++ = e;
     }
 }
+// the slot's entities (if loaded) and quad tree entry go, and the slot is freed
+// 0x405c20
+void RemoveIplSlot_405c20(int slot) {
+    CIplDef_405* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
+    if (((char*)d)[0x2d])
+        RemoveIpl_404c00(slot);
+    gIplQuadTree_404->DeleteItem(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
+    gIplPool->Delete(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
+}
+
 // first load of a streamed IPL: entities created and added, and the slot's bounds computed
 // 0x405cc0
 bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
@@ -662,6 +774,24 @@ void Func_405f90() {
 struct CFileCarGenerator_405;
 void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
 void StoreIplBounds_5cd500(int slot, CIplDefCopy_404 def); // 0x5cd500
+// 0x406060
+void ShutdownIplStore_406060() {
+    RemoveUnneededIpls_405810();
+    for (int i = 0; i < 0x100; i++)
+        if (!gIplPool->flags[i].free && &gIplPool->objects[i])
+            RemoveIplSlot_405c20(i);
+    if (gIplPool) {
+        gIplPool->Flush(); // ~ObjectPool, inline
+        operator delete(gIplPool);
+    }
+    gIplPool = 0;
+    for (int i = 0; i < gNumLodArrays; i++)
+        operator delete[](gLodArrays_95bb18[i]);
+    gNumLodArrays = 0;
+    delete gIplQuadTree_404;
+    gIplQuadTree_404 = 0;
+}
+
 // a streamed IPL: entities created, linked to their lods and added; parked car generators added.
 // The first time (no bounds yet) the bounds are computed, grown, cached and put in the quad tree.
 // 0x406140

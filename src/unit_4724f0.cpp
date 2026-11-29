@@ -25,9 +25,9 @@ void RequestModel(int id, int flags);    // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
-static void StartBrain_472(char type, char* e, unsigned char brain) {
+static __forceinline void StartBrain_472(char type, char* e, unsigned char brain, unsigned flags) {
     if (type == 1)
-        *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
+        *(unsigned*)(e + 0x140) = (flags & 0xffefffff) | 0x200000;
     int script = *(short*)gBrainData_b08648[brain];
     if (gStreamedScriptLoaded[script][0] == 1)
         gBrains_b08648.StartNewStreamedScriptBrain(brain, e, false);
@@ -40,17 +40,19 @@ void AddToWaitingForBrain(char* e, short brain); // 0x46fbc0
 // objects +0x140 bits 20-21)
 // 0x4724f0
 void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, char check) {
+    char(*data)[0x14] = (char(*)[0x14])this; // the brain array is the object's own storage (0xb08648)
     if (check) {
-        if (!gBrainData_b08648[brain][4])
+        if (!data[brain][4])
             return;
         switch (type) {
         case 0:
-        case 3:
+        case 3: {
             if (*(unsigned*)(e + 0x474) & 0x800000)
                 return;
             if (*(unsigned*)(e + 0x474) & 0x1000000)
                 return;
             break;
+        }
         case 1:
         case 4:
             if (*(unsigned*)(e + 0x140) & 0x300000)
@@ -59,15 +61,14 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
         }
     }
     if (type == 1) {
-        if (!check)
-            *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
-        else {
+        if (check) {
             *(short*)(e + 0x168) = brain;
             *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffdfffff) | 0x100000;
             AddToWaitingForBrain(e, brain);
-        }
+        } else
+            *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
     }
-    int script = *(short*)gBrainData_b08648[brain];
+    int script = *(short*)data[brain];
     if (gStreamedScriptLoaded[script][0] != 1) {
         RequestModel(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
@@ -95,28 +96,36 @@ void ProcessWaitingForScriptBrain() {
     if (!*(int*)gPlayers[gPlayerIndex])
         return;
     CVec_472 player = *FindPlayerCoors_560f20(gPlayerIndex);
-    for (int i = 0; i < 0x96; i++) {
-        char* e = *(char**)gWaitingEntities[i];
-        if (!e)
-            continue;
-        char type = gBrainData_b08648[*(short*)(gWaitingEntities[i] + 4)][2];
+    char(*w)[8] = gWaitingEntities;
+    int n = 0x96;
+    do {
+        char* e = *(char**)w;
+        if (e) {
+        char type = gBrainData_b08648[*(short*)(*w + 4)][2];
         switch (type) {
         case 0:
         case 3:
-            StartBrain_472(type, e, (unsigned char)e[0x794]);
+            StartBrain_472(type, e, (unsigned char)e[0x794], *(unsigned*)(e + 0x140));
             break;
         case 1:
         case 4: {
-            unsigned mode = *(unsigned*)(e + 0x140) >> 20 & 3;
-            if (mode == 1) {
+            unsigned flags = *(unsigned*)(e + 0x140);
+            unsigned mode = flags >> 20 & 3;
+            switch (mode) {
+            case 2:
+                StartBrain_472(type, e, (unsigned char)e[0x168], flags);
+                break;
+            case 1:
                 if (gBrains_b08648.IsWithinActivationRange(e, &player))
-                    StartBrain_472(type, e, (unsigned char)e[0x168]);
-            } else if (mode == 2)
-                StartBrain_472(type, e, (unsigned char)e[0x168]);
+                    StartBrain_472(type, e, (unsigned char)e[0x168], flags);
+                break;
+            }
             break;
         }
         }
-    }
+        }
+        w++;
+    } while (--n);
 }
 
 

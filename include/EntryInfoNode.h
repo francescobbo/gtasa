@@ -16,6 +16,7 @@ public:
     void SetSector(void* sector); // 0x553110
     void SetList(CPtrListDouble* list); // 0x553120
     void InsertAtHead(CEntryInfoNode** head); // 0x553130
+    void RemoveFromList(CEntryInfoNode** head); // 0x546d00 unlinks it
     static void* operator new(unsigned size) { return EntryInfoNodeNew(size); }
     static void operator delete(void* p) { EntryInfoNodeDelete(p); }
     CPtrListDouble* list;  // +0x0 the sector list the entity is on  (from Physical.cpp)

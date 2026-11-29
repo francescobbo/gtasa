@@ -102,15 +102,18 @@ struct CAnimHier_4d8 {
 typedef char CAnimHier_4d8_size_check[sizeof(CAnimHier_4d8) == 0x18 ? 1 : -1];
 struct CStaticAssoc_4d8 {
     CStaticAssoc_4d8();
+    CStaticAssoc_4d8(void* clump, CAnimHier_4d8* h); // 0x4d9280
+    void AllocateNodes(int n);                       // 0x4d8b40
+    void* ScalarDeletingDtor(unsigned flags);        // 0x4d9240
     void Destroy();
-    void Init(void* clump, CAnimHier_4d8* h);
+    __declspec(noinline) void Init(void* clump, CAnimHier_4d8* h); // 0x4d8e50
     virtual void* DeletingDtor(unsigned flags); // 0x4d8050 (vector deleting with flag 2)
     short numNodes, animId, groupId;
     unsigned short flags;
     CAnimSeq_4d8** nodes;
     CAnimHier_4d8* hier;
 };
-// 0x4d8b10
+// 0x4d8b10 target: ??0CStaticAssoc_4d8@@QAE@XZ
 CStaticAssoc_4d8::CStaticAssoc_4d8() {
     animId = -1;
     *(void* const**)this = gVtbl_CAnimBlendStaticAssociation_8a6278;
@@ -156,6 +159,8 @@ struct CAssocGroup_4d8 {
     void DestroyAssociations();                                  // 0x4d80f0
     CStaticAssoc_4d8* GetAnimation(const char* name);            // 0x4d8140
     struct CAnimBlendAssoc_4d8* CopyAnimation(const char* name); // 0x4d81b0
+    void InitMissingNodes(void* clump);                          // 0x4d80b0
+    int GetAnimationId(const char* name);                        // 0x4d82e0
     void CreateAssociations_4d8380(const char* block);           // 0x4d8380
     void CreateAssociations_4d8520(const char* block, const char* anims, const char* models, int stride); // 0x4d8520
     CAnimBlock_4d8* block;
@@ -241,6 +246,9 @@ struct CAnimBlendAssoc_4d8 {
     void Init(CStaticAssoc_4d8& s);
     void SetCurrentTime(float t);
     void SyncAnimation(CAnimBlendAssoc_4d8* other);
+    void AllocateNodes(int n);                                 // 0x4d8be0
+    void InitFromAssoc(CAnimBlendAssoc_4d8& o);                // 0x4d90c0
+    CAnimBlendAssoc_4d8* ConstructCopy(CAnimBlendAssoc_4d8& o); // 0x4d9350 (copy ctor)
     void Destruct();
     CAnimBlendAssoc_4d8* DeletingDtor(unsigned flags);
 };
@@ -514,4 +522,103 @@ void CAssocGroup_4d8::CreateAssociations_4d8520(const char* blockName, const cha
         assocs[numAssocs].groupId = (short)groupId;
         numAssocs++;
     }
+}
+
+// ---- bulk pass (slice 3)
+// associations without nodes yet get them for the clump
+// 0x4d80b0
+void CAssocGroup_4d8::InitMissingNodes(void* clump) {
+    for (int i = 0; i < numAssocs; i++)
+        if (!assocs[i].nodes)
+            assocs[i].Init(clump, assocs[i].hier);
+}
+
+// the anim id of the named anim, -1 if none
+// 0x4d82e0
+int CAssocGroup_4d8::GetAnimationId(const char* name) {
+    CStaticAssoc_4d8* s = GetAnimation(name);
+    if (!s)
+        return -1;
+    return s->animId;
+}
+
+// unlinks a {next, prev} list link
+// 0x4d89c0
+void UnlinkAnimLink_4d89c0(void** link) {
+    if (link[1])
+        *(void**)link[1] = link[0];
+    if (link[0])
+        ((void**)link[0])[1] = link[1];
+    link[1] = 0;
+    link[0] = 0;
+}
+
+// 0x4d8b40
+void CStaticAssoc_4d8::AllocateNodes(int n) {
+    nodes = (CAnimSeq_4d8**)RwMalloc(n * 4, 0);
+    for (int i = 0; i < n; i++)
+        nodes[i] = 0;
+}
+
+// 0x4d8be0
+void CAnimBlendAssoc_4d8::AllocateNodes(int n) {
+    nodes = (CAnimBlendNode_4d8*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    for (int i = 0; i < n; i++)
+        nodes[i].Init();
+}
+
+// copies another association's anim, flags, ids and nodes (the nodes then point here)
+// 0x4d90c0
+void CAnimBlendAssoc_4d8::InitFromAssoc(CAnimBlendAssoc_4d8& o) {
+    hier = o.hier;
+    numNodes = o.numNodes;
+    int n = numNodes;
+    flags = o.flags;
+    animId = o.animId;
+    groupId = o.groupId;
+    nodes = (CAnimBlendNode_4d8*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    for (int i = 0; i < n; i++)
+        nodes[i].Init();
+    for (int i = 0; i < numNodes; i++) {
+        nodes[i] = o.nodes[i];
+        nodes[i].assoc = this;
+    }
+}
+
+// ~CAnimBlendStaticAssociation, scalar deleting
+// 0x4d9240
+void* CStaticAssoc_4d8::ScalarDeletingDtor(unsigned f) {
+    Destroy();
+    if (f & 1)
+        operator delete(this);
+    return this;
+}
+
+// CAnimBlendStaticAssociation(clump, hierarchy)
+// 0x4d9280 target: ??0CStaticAssoc_4d8@@QAE@PAXPAUCAnimHier_4d8@@@Z
+CStaticAssoc_4d8::CStaticAssoc_4d8(void* clump, CAnimHier_4d8* h) {
+    animId = -1;
+    groupId = -1;
+    *(void* const**)this = gVtbl_CAnimBlendStaticAssociation_8a6278;
+    flags = 0;
+    nodes = 0;
+    Init(clump, h);
+}
+
+// CAnimBlendAssociation(CAnimBlendAssociation&): a copy that references the anim block
+// 0x4d9350
+CAnimBlendAssoc_4d8* CAnimBlendAssoc_4d8::ConstructCopy(CAnimBlendAssoc_4d8& o) {
+    blendAmount = 1.0f;
+    blendDelta = 0.0f;
+    nodes = 0;
+    currentTime = 0.0f;
+    callback = 0;
+    timeStep = 0.0f;
+    vtbl = (void*)gVtbl_CAnimBlendAssociation;
+    speed = 1.0f;
+    next = 0;
+    prev = 0;
+    InitFromAssoc(o);
+    ReferenceAnimBlock();
+    return this;
 }

@@ -12,13 +12,19 @@ public:
     void Func_5b9e80(float a0);
     void Func_5b9e90(float a0);
     void Func_5b9ee0(char a0);
-    char pad_0[0x11];
+    void Func_5b9ea0(float a0, float a1, float a2);
+    bool Func_5ba180(float a0, float a1, float a2, float a3, float a4, float a5, float a6, int a7, float a8, float a9, int a10, float a11, float a12, float a13, CUnk_5b9e0b* p14);
+    float field_0; // +0x0
+    char pad_4[0xd];
     char field_11; // +0x11
     char pad_12[0x86];
     float field_98; // +0x98
     char pad_9c[0x4];
     float field_a0; // +0xa0
-    char pad_a4[0xa0];
+    int field_a4; // +0xa4
+    int field_a8; // +0xa8
+    int field_ac; // +0xac
+    char pad_b0[0x94];
     char field_144; // +0x144
 };
 
@@ -41,6 +47,9 @@ void CUnk_5b9e0b::Func_5b9e80(float a0) { field_98 = a0; }
 
 // 0x5b9e90
 void CUnk_5b9e0b::Func_5b9e90(float a0) { field_a0 = a0; }
+
+// 0x5b9ea0
+void CUnk_5b9e0b::Func_5b9ea0(float a0, float a1, float a2) { field_a4 = a0; field_a8 = a1; field_ac = a2; }
 
 // 0x5b9ee0
 void CUnk_5b9e0b::Func_5b9ee0(char a0) { field_144 = a0; }
@@ -164,6 +173,20 @@ struct CProcObjNode_5ba {
     CPair_4b02c0 m_node; // +0x0
     char pad_c[0x8];
 };
+// 0x5ba180
+bool CUnk_5b9e0b::Func_5ba180(float a0, float a1, float a2, float a3, float a4, float a5, float a6, int a7, float a8, float a9, int a10, float a11, float a12, float a13, CUnk_5b9e0b* p14) {
+    if (0.0f >= (float)((a3 - a1) * (a2 - a5) + (a2 - a0) * (a6 - a3))) {
+        if (0.0f >= (float)((a9 - a6) * (a5 - a0) + (a5 - a8) * (a6 - a1))) {
+            if (0.0f >= (float)((a3 - a9) * (a8 - a0) + (a9 - a1) * (a8 - a2))) {
+                p14->field_0 = (a0 * -a11 - a1 * a12 - (float)(-(a4 * a13 + (a2 * a11 + a3 * a12)))) / a13;
+                return true;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
 // 0x5ba280
 CProcObjNode_5ba::CProcObjNode_5ba() {}
 
@@ -217,3 +240,85 @@ float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
 extern float g_9435d0; // 0x9435d0
 // 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
 float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5b9e0b {
+public:
+    void Func_5ba060(float param_2, float param_3, float param_4);
+};
+
+// 0x5ba060
+void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) {
+    int param_1 = (int)this;
+    float *pfVar1;
+    int iVar2;
+
+    iVar2 = 3;
+    pfVar1 = (float *)(param_1 + 8);
+    do {
+      iVar2 = iVar2 + -1;
+      pfVar1[-2] = pfVar1[-2] * param_2;
+      pfVar1[-1] = pfVar1[-1] * param_3;
+      *pfVar1 = *pfVar1 * param_4;
+      pfVar1 = pfVar1 + 4;
+    } while (iVar2 != 0);
+    return;
+}
+
+class CTypedBulkCall_5bab40 {
+public:
+    int Call(float *); // 0x5bab40
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5b9e0b {
+public:
+    char Func_5bb3e0(int param_2);
+};
+
+// 0x5bb3e0
+char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
+    int param_1 = (int)this;
+    char cVar1;
+    int iVar2;
+    char *pcVar3;
+    int iVar4;
+    int local_8;
+
+    cVar1 = '\0';
+    iVar4 = 0;
+    local_8 = 0;
+    if (0 < *(int *)(param_1 + 4)) {
+      pcVar3 = (char *)(param_1 + 8);
+      do {
+        if (*pcVar3 == *(char *)(param_2 + 0x46)) {
+          iVar2 = ((CTypedBulkCall_5bab40*)((int)pcVar3))->Call((float *)((float *)param_2));
+          local_8 = local_8 + iVar2;
+        }
+        iVar4 = iVar4 + 1;
+        pcVar3 = pcVar3 + 0x48;
+      } while (iVar4 < *(int *)(param_1 + 4));
+      cVar1 = (char)local_8;
+    }
+    return cVar1;
+}
+
+class CLayoutBulkCall_4b0300 {
+public:
+    void Call(unsigned int *); // 0x4b0300
+};
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_5b9e0b {
+public:
+    void Func_5ba340(void *param_2);
+};
+
+// 0x5ba340
+void CLayoutBulkView_5b9e0b::Func_5ba340(void *param_2) {
+    int param_1 = (int)this;
+    ((CLayoutBulkCall_4b0300*)((void *)(param_1 + 0x4c08)))->Call((unsigned int *)(param_2));
+    return;
+}

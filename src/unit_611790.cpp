@@ -55,11 +55,6 @@ public:
     int field_298; // +0x298
 };
 
-class CTaskAllocatorKillThreatsBasicRandomGroup : public CTaskAllocatorKillThreatsBasic { // vtable 0x8b74c4
-public:
-    int Vfunc5();
-};
-
 class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
 public:
     void Vfunc0(int a0, int a1);
@@ -142,10 +137,22 @@ bool CEventCreatePartnerTask::Vfunc5(void* p) { return true; }
 // 0x611880
 CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(field_c, field_10, field_14, field_18); }
 
+// 0x6119b0
+CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CReferenced* target)
+    : CEventPlayerCommandToGroup(0, target) {}
+
+// 0x6119d0
+CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
+
 // 0x6119e0
 int CEventPlayerCommandToGroupAttack::GetEventType() { return 71; }
 
 // 0x611920 target: ??_GCEventCreatePartnerTask@@UAEPAXI@Z
+
+// 0x6119f0
+CEvent* CEventPlayerCommandToGroupAttack::CloneEditable() { return new CEventPlayerCommandToGroupAttack(field_18); }
+
+// 0x611a50 target: ??_GCEventPlayerCommandToGroupAttack@@UAEPAXI@Z
 
 // 0x611a80
 int CEventPlayerCommandToGroupAttack::GetEventPriority() { return 44; }
@@ -177,8 +184,14 @@ int CPedGroupDefaultTaskAllocatorSitInLeaderCar::Vfunc1() { return 4; }
 // 0x611bf0
 void CUnk_611790::Func_611bf0(int a0) { field_0 = a0; }
 
+// out-of-line copy of the inline ctor
+// 0x611c20 target: ??0CTaskSimpleChat@@QAE@H@Z
+
 // 0x611c70
 CTask* CTaskSimpleChat::Clone() { return new CTaskSimpleChat(field_20); }
+
+// 0x611cf0
+bool CTaskSimpleChat::Vfunc9(int a0) { return false; }
 
 // 0x611d10
 CTaskComplexBeStill::CTaskComplexBeStill() {}
@@ -191,10 +204,187 @@ int CTaskComplexBeStill::GetTaskType() { return 274; }
 
 // 0x611da0 target: ??_GCTaskComplexBeStill@@UAEPAXI@Z
 
+// 0x611e80
+CTaskSimpleWaitUntilLeaderAreaCodesMatch::CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader)
+    : CTaskSimpleWaitUntilAreaCodesMatch(leader) {
+    field_24 = 0;
+    field_34 = 0;
+}
+
+// 0x611eb0
+CTaskSimpleWaitUntilLeaderAreaCodesMatch::~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}
+
+// 0x611ec0
+CTask* CTaskSimpleWaitUntilLeaderAreaCodesMatch::Clone() { return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(field_20); }
+
+// 0x611f50 target: ??_GCTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAEPAXI@Z
+
 // the members (followers and leader) walk to where they are and face their heading, then
 // take turns: each of n rounds one random member chats while the others stand still (looped)
 // 0x611f80
 CUnk_611790_t4706a0* CUnk_611790_t4706a0::Func_611f80() { Func_6c7cd0(); return this; }
+
+// 0x611fa0
+CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomGroup(CPed* target)
+    : CTaskAllocatorKillThreatsBasic(target) {}
+
+// 0x611ff0 target: ??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z
+
+extern float g_94564c; // 0x94564c
+extern float g_945650; // 0x945650
+extern float g_945654; // 0x945654
+extern float g_945658; // 0x945658
+extern float g_94565c; // 0x94565c
+extern float g_945660; // 0x945660
+// the group default task allocator type's value (types 0..5)
+// 0x612990
+float* Func_612990(int type) {
+    switch (type) {
+    case 0: return &g_94564c;
+    case 1: return &g_945650;
+    case 2: return &g_945654;
+    case 3: return &g_945658;
+    case 4: return &g_94565c;
+    case 5: return &g_945660;
+    }
+    return 0;
+}
+
+// 0x612e70
+void CPedGroupIntelligence::SetAllocator290(CTaskAllocator* a) {
+    if (field_290)
+        delete field_290;
+    field_290 = a;
+}
+
+// 0x612eb0
+void CPedGroupIntelligence::SetAllocator294(CTaskAllocator* a) {
+    if (field_294)
+        delete field_294;
+    field_294 = a;
+}
+
+// 0x613080
+void CPedGroupIntelligence::SetPairTask(int i, CTask* t, CPedTaskPair* pairs, int slot, bool force) {
+    CPedTaskPair* pr = &pairs[i];
+    CTask* old = pr->task;
+    if (old && (force || t->GetTaskType() != old->GetTaskType())) {
+        CTask* o = pr->task;
+        pr->task = t->Clone();
+        pr->field_8 = slot;
+        if (o)
+            delete o;
+        return;
+    }
+    if (!pr->task) {
+        pr->task = t->Clone();
+        pr->field_8 = slot;
+    }
+}
+
+// 0x613110
+CTask* CPedGroupIntelligence::GetPairTask(CPed* p, CPedTaskPair* pairs) {
+    for (int i = 0; i < 8; i++)
+        if (pairs[i].ped == p)
+            return pairs[i].task;
+    return 0;
+}
+
+// 0x613150
+int CPedGroupIntelligence::GetPairField8(CPed* p, CPedTaskPair* pairs) {
+    for (int i = 0; i < 8; i++)
+        if (pairs[i].ped == p)
+            return pairs[i].field_8;
+    return -1;
+}
+
+// 0x613210
+void CPedGroupIntelligence::FlushPairTasks(CPedTaskPair* pairs) {
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].task) {
+            delete pairs[i].task;
+            pairs[i].task = 0;
+        }
+    }
+}
+
+// 0x613510
+void CPedGroupIntelligence::FlushPairTasksOf(CPedTaskPair* pairs, CPed* p) {
+    for (int i = 0; i < 8; i++) {
+        if (!p || pairs[i].ped == p) {
+            if (pairs[i].task)
+                delete pairs[i].task;
+            pairs[i].task = 0;
+        }
+    }
+}
+
+// whether the group may attack: always when +0x2d0 is 1, else when the leader's or any member's
+// current weapon fails 0x76dcb0
+// 0x6135b0
+bool Func_6135b0(CPedGroup* g, CPed* leader) {
+    if (g->field_2d0 == 1)
+        return true;
+    if (leader->m_weapons[leader->m_currentWeaponSlot].Func_76dcb0())
+        return true;
+    for (int i = 0; i < 8; i++) {
+        CPed* m = g->membership.members[i];
+        if (m && !m->m_weapons[m->m_currentWeaponSlot].Func_76dcb0())
+            return true;
+    }
+    return false;
+}
+
+// 0x613820
+void CPedGroup::Func_613820(CPed* ped, CPed* target) {
+    CEventGroupEvent ev((CReferenced*)ped, (COwned*)new CEventPlayerCommandToGroupAttack((CReferenced*)target));
+    if (intel.AddEvent(&ev) && target && target->m_pedType != 8) {
+        if (target->m_pedType >= 7 && target->m_pedType <= 16)
+            ped->Say(0x93, 0, 1.0f, 0, 0, 0);
+        else
+            ped->Say(0x94, 0, 1.0f, 0, 0, 0);
+    }
+}
+
+// 0x613910
+bool CPedGroup::Func_613910(CVehicle* v) {
+    for (int i = 0; i < 8; i++) {
+        CPed* m = membership.members[i];
+        if (!m)
+            continue;
+        if (m->field_58c && (m->field_46c & 0x100) && m->field_58c == (int)v)
+            return true;
+        CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
+        if (t && *(CVehicle**)((char*)t + 0xc) == v)
+            return true;
+        t = m->GetIntelligence()->Func_61d280(0x2bc);
+        if (t && *(CVehicle**)((char*)t + 0xc) == v)
+            return true;
+    }
+    return false;
+}
+
+// 0x613b50 target: ??_GCTaskSimpleChat@@UAEPAXI@Z
+
+// 0x613b80
+void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
+    CPed** dst = members;
+    for (int i = 0; i < 8; i++, dst++) { // the 7 followers and the leader
+        CPed* p = *(CPed**)((char*)dst + ((char*)&o - (char*)this));
+        *dst = p;
+        p->RegisterReference((void**)dst);
+        if (this != &gPedGroups[0].membership && p) {
+            // sic: searches the player group's followers and drops the result
+            for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
+                if (*q == p)
+                    break;
+        }
+        if (!(*dst)->IsPlayer())
+            (*dst)->GetIntelligence()->Func_61ce70(0);
+    }
+    group = o.group;
+    field_24 = o.field_24;
+}
 
 // 0x613dc0
 void CPedGroupDefaultTaskAllocatorChat::Vfunc0(int a0, int a1) {
@@ -263,6 +453,7 @@ void CTaskAllocator::Vfunc4() {}
 int CTaskAllocatorKillThreatsBasicRandomGroup::Vfunc5() { return 10; }
 
 // a random held object for a new group member: cigarette, bottle or none (-1)
+__declspec(noinline) int Func_612050();
 // 0x612050
 int Func_612050() {
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
@@ -658,7 +849,7 @@ CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
 void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
-        l->Teleport(*(int*)&pos->x, *(int*)&pos->y, *(int*)&pos->z, 0);
+        l->Teleport(pos->x, pos->y, pos->z, 0);
     if (intel.field_4 && (*(CEvent**)((char*)intel.field_4 + 0x10))->GetEventType() == 0x4d)
         return;
     if (l && !(l->field_46c & 0x100)) {
@@ -680,7 +871,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         float x = pos->x + gGroupOffsets_ca6da0[i][0];
         float y = pos->y + gGroupOffsets_ca6da0[i][1];
         float z = (float)(pos->z + g_8a1dd8_613);
-        p->Teleport(*(int*)&x, *(int*)&y, *(int*)&z, 0);
+        p->Teleport(x, y, z, 0);
         ((CPed*)p)->MoveToNearbyFreeSpot();
         char* intelp = (char*)p->m_intelligence;
         CTask** prim = (CTask**)(intelp + 4);

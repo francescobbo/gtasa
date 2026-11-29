@@ -27,8 +27,18 @@ class CUnk_5bfb00_2 { // placeholder: class unknown (row 0x5bfb00)
 public:
     unsigned char Func_5bfc70(int a0);
     void Func_5bfc90(int a0, char a1);
+    int Func_5bfb40();
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
+    char pad_8[0x2];
+    short field_a; // +0xa
+    short field_c; // +0xc
+    short field_e; // +0xe
+    short field_10; // +0x10
+    short field_12; // +0x12
+    short field_14; // +0x14
+    short field_16; // +0x16
+    short field_18; // +0x18
 };
 
 class CUnk_5bfb00_3 { // placeholder: class unknown (row 0x5bfb00)
@@ -49,6 +59,14 @@ public:
     char pad_0[0x4];
     PoolFlags* field_4; // +0x4
 };
+
+// 0x5bfb40
+int CUnk_5bfb00_2::Func_5bfb40() {
+    if (field_18 >= 0) {
+        return (field_16 >= 0 ? (field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1;
+    }
+    return field_16 >= 0 ? (field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_14 >= 0 ? (field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_12 >= 0 ? (field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_10 >= 0 ? (field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_e >= 0 ? (field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0) + 1 : field_c >= 0 ? (field_a >= 0 ? 1 : 0) + 1 : field_a >= 0 ? 1 : 0;
+}
 
 // 0x5bfb90
 void CUnk_5bfb00::Func_5bfb90(char a0) { field_11 = a0; }
@@ -150,4 +168,238 @@ COctTreeBase::COctTreeBase() {
     for (int i = 0; i < 8; i++)
         field_a[i] = -1;
     field_8 = 0;
+}
+
+extern unsigned int gDraft_c4ed38; // 0xc4ed38
+extern unsigned int gDraft_c4ed3c; // 0xc4ed3c
+extern unsigned int gDraft_c4ed44; // 0xc4ed44
+
+// Field offsets follow the original object layout.
+class CBulkView_5bfb00 {
+public:
+    int Func_5bfc00(int param_2);
+    void Func_5c0130(int param_2);
+    void Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4);
+    int Func_5c00d0();
+};
+
+// 0x5bfc00
+int CBulkView_5bfb00::Func_5bfc00(int param_2) {
+    int *param_1 = (int *)this;
+    return (param_2 - *param_1) / 0x28;
+}
+
+// 0x5c0090
+void CBulkView_5bfb00::Func_5c0090(int param_2, unsigned int param_3, unsigned int param_4) {
+    unsigned int *param_1 = (unsigned int *)this;
+    int iVar1;
+
+    *param_1 = param_3;
+    iVar1 = 0;
+    param_1[1] = param_4;
+    *(unsigned char *)(param_1 + 4) = 0;
+    param_1[2] = param_2;
+    param_1[3] = 0xffffffff;
+    if (0 < param_2) {
+      do {
+        *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+        *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) & 0x80;
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < param_2);
+    }
+    return;
+}
+
+// 0x5c00d0
+int CBulkView_5bfb00::Func_5c00d0() {
+    int *param_1 = (int *)this;
+    bool bVar1;
+    unsigned char *pbVar2;
+
+    bVar1 = false;
+    do {
+      param_1[3] = param_1[3] + 1;
+      if (param_1[3] == param_1[2]) {
+        param_1[3] = 0;
+        if (bVar1) {
+          return 0;
+        }
+        bVar1 = true;
+      }
+    } while ((*(unsigned char *)(param_1[1] + param_1[3]) & 0x80) == 0);
+    pbVar2 = (unsigned char *)(param_1[3] + param_1[1]);
+    *pbVar2 = *pbVar2 & 0x7f;
+    pbVar2 = (unsigned char *)(param_1[1] + param_1[3]);
+    *pbVar2 = *pbVar2 ^ (*pbVar2 + 1 ^ *pbVar2) & 0x7f;
+    return *param_1 + param_1[3] * 0x28;
+}
+
+// 0x5c0130
+void CBulkView_5bfb00::Func_5c0130(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = (param_2 - *param_1) / 0x28;
+    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    if (iVar1 < param_1[3]) {
+      param_1[3] = iVar1;
+    }
+    return;
+}
+
+// 0x5c0180
+void Func_5c0180(int param_1) {
+    int iVar1;
+
+    iVar1 = (param_1 - gDraft_c4ed38) / 0x28;
+    *(unsigned char *)(gDraft_c4ed3c + iVar1) = *(unsigned char *)(gDraft_c4ed3c + iVar1) | 0x80;
+    if (iVar1 < gDraft_c4ed44) {
+      gDraft_c4ed44 = iVar1;
+    }
+    return;
+}
+
+class CTypedBulkCall_5bfe60 {
+public:
+    void Call(int); // 0x5bfe60
+};
+extern unsigned int gTypedDraft_c4ed34; // 0xc4ed34
+
+// Field offsets follow the original object layout.
+
+class CVtBulkCall_5bfd30 {
+public:
+    void Call(); // 0x5bfd30
+};
+class CVtBulkCall_5c0130 {
+public:
+    void Call(int); // 0x5c0130
+};
+extern unsigned int gVtDraft_c4ed38; // 0xc4ed38
+extern unsigned int gVtDraft_c4ed3c; // 0xc4ed3c
+extern unsigned int gVtDraft_c4ed44; // 0xc4ed44
+extern void* gDraftVtable_8b20ac[]; // 0x8b20ac
+
+// Field offsets follow the original object layout.
+class CVtBulkView_5bfb00 {
+public:
+    void Func_5bfb00();
+    unsigned int * Func_5c0230(unsigned char param_2);
+    void Func_5bfd30();
+};
+
+// 0x5bfb00
+void CVtBulkView_5bfb00::Func_5bfb00() {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b20ac;
+    param_1[1] = 0;
+    param_1[7] = 0;
+    param_1[8] = 0;
+    param_1[9] = 0;
+    *(unsigned int *)((int)param_1 + 10) = 0xffffffff;
+    *(unsigned int *)((int)param_1 + 0xe) = 0xffffffff;
+    *(unsigned int *)((int)param_1 + 0x12) = 0xffffffff;
+    *(unsigned int *)((int)param_1 + 0x16) = 0xffffffff;
+    *(unsigned char *)(param_1 + 2) = 0;
+    return;
+}
+
+// 0x5c0230
+unsigned int * CVtBulkView_5bfb00::Func_5c0230(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    int iVar1;
+
+    *param_1 = (unsigned int)gDraftVtable_8b20ac;
+    ((CVtBulkCall_5bfd30*)((int)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      iVar1 = ((int)param_1 - gVtDraft_c4ed38) / 0x28;
+      *(unsigned char *)(gVtDraft_c4ed3c + iVar1) = *(unsigned char *)(gVtDraft_c4ed3c + iVar1) | 0x80;
+      if (iVar1 < gVtDraft_c4ed44) {
+        gVtDraft_c4ed44 = iVar1;
+      }
+    }
+    return param_1;
+}
+
+class CGlobalBulkCall_5bfdb0 {
+public:
+    void Call(); // 0x5bfdb0
+};
+extern unsigned int gGlobalDraft_c4ed28; // 0xc4ed28
+extern unsigned int gGlobalDraft_c4ed2c; // 0xc4ed2c
+extern unsigned int gGlobalDraft_c4ed34; // 0xc4ed34
+extern unsigned int gGlobalDraft_c4ed38; // 0xc4ed38
+extern unsigned int gGlobalDraft_c4ed3c; // 0xc4ed3c
+
+// Field offsets follow the original object layout.
+class CGlobalBulkView_5bfb00 {
+public:
+    void Func_5bfdb0();
+};
+
+// 0x5bfdb0
+void CGlobalBulkView_5bfb00::Func_5bfdb0() {
+    int param_1 = (int)this;
+    short sVar1;
+    int iVar2;
+    int iVar3;
+    short *psVar4;
+    int local_c;
+    int local_8;
+
+    iVar2 = 0;
+    local_8 = 0;
+    if (*(char *)(param_1 + 8) != '\x01') {
+      gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + 1;
+      psVar4 = (short *)(param_1 + 10);
+      local_c = 8;
+      do {
+        sVar1 = *psVar4;
+        if (-1 < sVar1) {
+          iVar2 = iVar2 + 1;
+          if ((*(unsigned char *)(gGlobalDraft_c4ed3c + sVar1) & 0x80) == 0) {
+            iVar3 = gGlobalDraft_c4ed38 + sVar1 * 0x28;
+          }
+          else {
+            iVar3 = 0;
+          }
+          ((CGlobalBulkCall_5bfdb0*)(iVar3))->Call();
+          local_8 = local_8 + *(int *)(iVar3 + 4);
+        }
+        psVar4 = psVar4 + 1;
+        local_c = local_c + -1;
+      } while (local_c != 0);
+      if ((1 < iVar2) && ((local_8 < gGlobalDraft_c4ed28 || (gGlobalDraft_c4ed2c == 0)))) {
+        gGlobalDraft_c4ed28 = local_8;
+        gGlobalDraft_c4ed2c = param_1;
+      }
+      gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + -1;
+    }
+    return;
+}
+
+class CNextBulkCall_5bfe60 {
+public:
+    void Call(int); // 0x5bfe60
+};
+extern unsigned int gNextDraft_c4ed34; // 0xc4ed34
+
+// Field offsets follow the original object layout.
+class CNextBulkView_5bfb00 {
+public:
+    void Func_5c0020(unsigned int *param_2);
+};
+
+// 0x5c0020
+void CNextBulkView_5bfb00::Func_5c0020(unsigned int *param_2) {
+    int param_1 = (int)this;
+    bool bVar1;
+
+    bVar1 = *(int *)(param_1 + 0x2c) != 0;
+    if (bVar1) {
+      *param_2 = 0;
+    }
+    gNextDraft_c4ed34 = (unsigned int)bVar1;
+    ((CNextBulkCall_5bfe60*)(param_1))->Call((int)((int)param_2));
+    return;
 }

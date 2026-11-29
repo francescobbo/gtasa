@@ -7,11 +7,12 @@ public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     char* Func_626c50(); // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0
     virtual void ProcessControl(); // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)
-    virtual void Vfunc24(); // 0x5f1500
-    virtual void Vfunc25(); // 0x5f03f0
+    virtual bool Vfunc24(); // 0x5f1500 save
+    virtual bool Vfunc25(); // 0x5f03f0 load
     virtual void Vfunc23(); // 0x626010
     void SetInitialState(bool groupMember); // 0x629e50
     void Func_626cd0();                     // 0x626cd0
+    void Func_626d70(class CEventDamage* e); // 0x626d70 (a damage event the player took from a ped)
     CPad* GetPad(); // 0x6260e0 the player's pad
     bool Func_6261a0();
     void RenderAimedAtPedMarker();

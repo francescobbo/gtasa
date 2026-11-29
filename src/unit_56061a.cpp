@@ -52,12 +52,12 @@ void Func_5603b0() { gMatrixLinks.Init(900); }
 void CPlaceable::SetMatrix_560620(CMatrix* m) {
     if (!m_matrix) {
         if (m->at.z == 1.0f) {
-            CVector pos = m->pos;
-            float h = atan2f(-m->up.x, m->up.y);
-            m_placement.x = pos.x;
-            m_placement.y = pos.y;
-            m_placement.z = pos.z;
-            m_placement.heading = h;
+            CSimpleTransform t;
+            t.x = m->pos.x;
+            t.y = m->pos.y;
+            t.z = m->pos.z;
+            t.heading = (float)atan2(-m->up.x, m->up.y);
+            m_placement = t;
             return;
         }
         AllocateMatrix();
@@ -94,11 +94,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 void CUnk_56061a::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
     CMatrix* pm = ped->m_matrix;
     float heading = GetATanOfXY(pm->up.x, pm->up.y);
-    CVector* vp = PosOf_560a((char*)veh);
-    CVector* pp = PosOf_560a((char*)ped);
-    float dx = vp->x - pp->x;
-    float dy = vp->y - pp->y;
-    float diff = heading - GetATanOfXY(dx, dy);
+    float diff = (double)heading - GetATanOfXY(PosOf_560a((char*)veh)->x - PosOf_560a((char*)ped)->x, PosOf_560a((char*)veh)->y - PosOf_560a((char*)ped)->y);
     while (diff > 3.1415927410125732)
         diff -= 6.2831854820251465;
     while (diff < -3.1415927410125732)
@@ -106,7 +102,7 @@ void CUnk_56061a::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestS
     if (diff < 0.0f)
         diff = -diff;
     float score = (float)((1.0 - diff / 6.2831854820251465) * (10.0 - dist));
-    if (*bestScore <= score) {
+    if (score >= *bestScore) {
         *bestScore = score;
         *best = veh;
     }
@@ -139,18 +135,15 @@ CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
     c.x = p->x + off.x;
     c.y = p->y + off.y;
     c.z = p->z + off.z;
-    float minX = (float)(c.x - 3.0), maxX = (float)(c.x + 3.0);
-    float minY = (float)(c.y - 3.0), maxY = (float)(c.y + 3.0);
-    int x0 = (int)(float)floor((float)(minX / 50.0 + 60.0));
-    if (x0 <= 0)
-        x0 = 0;
-    int y0 = (int)(float)floor((float)(minY / 50.0 + 60.0));
-    if (y0 <= 0)
-        y0 = 0;
-    int x1 = (int)(float)floor((float)(maxX / 50.0 + 60.0));
+    float cx = c.x, cy = c.y, cz = c.z;
+    int x0 = (int)(float)floor((float)((cx - 3.0) / 50.0 + 60.0));
+    x0 = x0 > 0 ? x0 : 0;
+    int y0 = (int)(float)floor((float)((cy - 3.0) / 50.0 + 60.0));
+    y0 = y0 > 0 ? y0 : 0;
+    int x1 = (int)(float)floor((float)((cx + 3.0) / 50.0 + 60.0));
     if (x1 >= 0x77)
         x1 = 0x77;
-    int y1 = (int)(float)floor((float)(maxY / 50.0 + 60.0));
+    int y1 = (int)(float)floor((float)((cy + 3.0) / 50.0 + 60.0));
     if (y1 >= 0x77)
         y1 = 0x77;
     if (gScanCode < 0xffff)
@@ -167,21 +160,18 @@ CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
                 char* e = (char*)n->item;
                 n = n->next;
                 CVector* ep = PosOf_560a(e);
-                CVector d;
-                d.x = ep->x - c.x;
-                d.y = ep->y - c.y;
-                d.z = ep->z - c.z;
+                float dx = ep->x - cx;
+                float dy = ep->y - cy;
+                float dz = ep->z - cz;
                 if (!(*(unsigned*)(e + 0x140) & 0x2000) || *(unsigned short*)(e + 0x2c) == gScanCode)
                     continue;
-                if (!(d.x * d.x + d.y * d.y + d.z * d.z < 4.5f))
+                if (!(dx * dx + dy * dy + dz * dz < 4.5f))
                     continue;
-                CMatrix* pm = ped->m_matrix;
-                float side = pm->right.y * d.y + pm->right.x * d.x + pm->right.z * d.z;
-                side = (float)(fabsf(side) * 3.0);
-                float fwd = pm->up.y * d.y + pm->up.x * d.x + pm->up.z * d.z;
-                float score = fwd < 0.0f ? (float)(10.0 - fwd) : fwd;
-                score = score + side;
-                if (score < 1000.0)
+                float fwd = dz * m->up.z + dy * m->up.y + m->up.x * dx;
+                if (m->up.z * dz + m->up.x * dx + m->up.y * dy < 0.0)
+                    fwd = (float)(10.0 - fwd);
+                float side = (float)(fabsf(m->right.z * dz + m->right.x * dx + m->right.y * dy) * 3.0);
+                if (fwd + side < 1000.0)
                     found = (CEntity*)e;
             }
         }
@@ -198,16 +188,18 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
         player = gPlayerIndex_560c;
     char* p = gPlayerPeds_560c[player * 100];
     if (!p) {
-        out[0] = out[1] = out[2] = 0;
+        out[2] = out[1] = out[0] = 0;
         return out;
     }
-    char* e = p;
-    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        e = *(char**)(p + 0x58c);
-    float* v = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
-    out[0] = v[0];
-    out[1] = v[1];
-    out[2] = v[2];
+    char* veh = 0;
+    if (*(unsigned*)(p + 0x46c) & 0x100)
+        veh = *(char**)(p + 0x58c);
+    unsigned* v = veh ? (unsigned*)(*(char**)(veh + 0x14) ? *(char**)(veh + 0x14) + 0x30 : veh + 4)
+                      : (unsigned*)(*(char**)(p + 0x14) ? *(char**)(p + 0x14) + 0x30 : p + 4);
+    unsigned* o = (unsigned*)out;
+    o[0] = v[0];
+    o[1] = v[1];
+    o[2] = v[2];
     return out;
 }
 
@@ -253,14 +245,15 @@ char* Func_560df0_41e(int player) {
 // the player's vehicle when its +0x590 type is 6, else 0
 // 0x560e30
 char* Func_560e30(int player) {
+    unsigned char cur = gField_c100bc;
     if (player < 0)
-        player = gField_c100bc;
-    char* p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+        player = cur;
+    char* p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
     if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
-        p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+        p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
         char* v = p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
         if (*(int*)(v + 0x590) == 6) {
-            p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+            p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
             if (p && (*(unsigned*)(p + 0x46c) & 0x100))
                 return *(char**)(p + 0x58c);
         }
@@ -299,18 +292,17 @@ static inline CVector* PosOf_560f(char* e) {
 // position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
 // 0x560f20
 CVector* FindPlayerCoors_560f20(int player) {
+    unsigned char cur = gField_c100bc;
     if (player < 0)
-        player = gField_c100bc;
-    if (g_9e0c01) {
-        CPlaceable* o = &gCamera;
-        return o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-    }
+        player = cur;
+    if (g_9e0c01)
+        return PosOf_560f((char*)&gCamera);
     char* e = *(char**)(gArr_c100d0 + player * 0x190 + 0xb0);
     if (e)
         return PosOf_560f(e);
-    char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);
+    char* p = *(char**)(gArr_c100d0 + cur * 0x190);
     if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        return PosOf_560f(CurrentPlayerVehicle_560f());
+        return PosOf_560f(*(char**)(*(char**)(gArr_c100d0 + cur * 0x190) + 0x58c));
     return PosOf_560f(*(char**)(gArr_c100d0 + player * 0x190));
 }
 
@@ -338,3 +330,58 @@ float Func_561100(int player) {
     return *(float*)((char*)subject + 0x10);
 }
 
+
+
+// Field offsets follow the original object layout.
+class CBulkView_56061a {
+public:
+    void Func_5606d0(unsigned char param_2);
+    void Func_560c30(unsigned int *param_2);
+    void Func_560c80(CVector* out);
+};
+
+// 0x5606d0
+void CBulkView_56061a::Func_5606d0(unsigned char param_2) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+
+    puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
+    *puVar1 = *puVar1 ^ ((unsigned int)param_2 << 4 ^ *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x34)) & 0x10;
+    return;
+}
+
+// 0x560c30
+void CBulkView_56061a::Func_560c30(unsigned int *param_2) {
+    char* ped = *(char**)this;
+    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
+        char* veh = *(char**)(ped + 0x58c);
+        if (veh) {
+            *param_2 = *(unsigned int*)(veh + 0x44);
+            unsigned int y = *(unsigned int*)(veh + 0x48);
+            unsigned int z = *(unsigned int*)(veh + 0x4c);
+            param_2[1] = y;
+            param_2[2] = z;
+            return;
+        }
+    }
+    *param_2 = *(unsigned int*)(ped + 0x44);
+    unsigned int y = *(unsigned int*)(ped + 0x48);
+    unsigned int z = *(unsigned int*)(ped + 0x4c);
+    param_2[1] = y;
+    param_2[2] = z;
+}
+
+// 0x560c80
+void CBulkView_56061a::Func_560c80(CVector* out) {
+    char* ped = *(char**)this;
+    char* veh = 0;
+    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0)
+        veh = *(char**)(ped + 0x58c);
+    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(ped));
+    unsigned int* o = (unsigned int*)out;
+    o[0] = p[0];
+    unsigned int y = p[1];
+    unsigned int z = p[2];
+    o[1] = y;
+    o[2] = z;
+}

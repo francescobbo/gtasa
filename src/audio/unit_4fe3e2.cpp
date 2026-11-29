@@ -37,6 +37,7 @@ public:
     bool  Initialise(CAEStreamingChannel* channel);  // 0x4feb60
     CAEStreamingDecoder* OpenTrack(int track, bool user);
     void  CacheStatus();
+    void  Service();                                 // 0x4fe4c0 one step of the thread's loop
 
     HANDLE               m_hThread;        // +0x0
     DWORD                m_nThreadId;      // +0x4
@@ -127,6 +128,72 @@ inline void CStreamThread::CacheStatus() {
     m_nPlayTime = m_pChannel->GetPlayTime();
     m_nStreamID = m_pChannel->GetStreamID();
     m_nLength = m_pChannel->GetLength();
+}
+
+// one step of the stream thread's work (as in its loop 0x4fe820): a stop request, a pending play request
+// (the next track and the requested one opened, the channel given them), else the cached status
+// 0x4fe4c0
+void CStreamThread::Service() {
+    CAEStreamingDecoder* nextDec = 0;
+    if (m_bStopRequest) {
+        m_bStopRequest = false;
+        m_pChannel->Stop();
+    }
+    if (!m_bRequest) {
+        if (m_bIdle)
+            return;
+        CacheStatus();
+        return;
+    }
+    EnterCriticalSection(&m_lock);
+    bool user = m_bUserTrack;
+    int track = m_nTrack, next = m_nNextTrack;
+    unsigned char flag = m_nPlayFlag;
+    unsigned startMs = m_nStartMs;
+    m_bRequest = false;
+    if (next == -1)
+        m_pChannel->SetNextStream(0);
+    else {
+        nextDec = OpenTrack(next, m_bNextUserTrack);
+        if (nextDec && !nextDec->Initialise()) {
+            delete nextDec;
+            nextDec = 0;
+        }
+        if (m_pChannel->GetActiveStreamID() == track) {
+            if (nextDec)
+                m_pChannel->SetNextStream(nextDec);
+            m_pChannel->Func_4fda20();
+            goto status;
+        }
+    }
+    {
+        CAEStreamingDecoder* dec = OpenTrack(track, user);
+        if (dec) {
+            if (dec->Initialise()) {
+                dec->SetCursor(startMs % dec->GetStreamLengthMs());
+                m_pChannel->SetNextStream(nextDec ? nextDec : 0);
+                m_pChannel->Func_4fde60(dec, flag, 1);
+                m_bIdle = false;
+                goto status;
+            }
+            delete dec;
+        }
+        m_pChannel->SetNextStream(0);
+        if (!nextDec)
+            m_bIdle = true;
+        else {
+            m_pChannel->Func_4fde60(nextDec, flag, 1);
+            m_bIdle = false;
+        }
+    }
+status:
+    if (!m_bIdle)
+        CacheStatus();
+    else if (next == -1)
+        m_nActiveStreamID = m_nStreamID = track;
+    else
+        m_nActiveStreamID = m_nStreamID = next;
+    LeaveCriticalSection(&m_lock);
 }
 
 // the channel's play time, -8 while idle
@@ -313,6 +380,14 @@ void CAETwinLoopSoundEntity::Initialise(short bank, short sfx1, short sfx2, CAEA
     TWIN_B(0x98) = 1;
     TWIN_S(0x9c) = a7;
     field_88 = 1;
+}
+
+// 0x4fed40
+void CAETwinLoopSoundEntity::StopSounds_4fed40() {
+    if (field_a0)
+        TWIN_P(0xa0)->Func_4fafa0();
+    if (field_a4)
+        TWIN_P(0xa4)->Func_4fafa0();
 }
 
 // 0x4fed70

@@ -384,3 +384,131 @@ void Func_5cdd80(int a0) { gStreamingInfoBase = a0; }
 extern float g_943c00; // 0x943c00
 // 0x89b7c0 target: ??__Eg_c510b8@@YAXXZ
 float g_c510b8 = g_943c00 * 10.0; // 0xc510b8
+
+extern unsigned int gDraft_c510c0; // 0xc510c0
+
+// Field offsets follow the original object layout.
+class CBulkView_5cd100 {
+public:
+    void Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4);
+    void Func_5cd980(int param_2);
+    void Func_5cd9b0(int param_2);
+    void Func_5cd9e0(int param_2);
+    void Func_5cda10(int param_2);
+    void Func_5cda40(int param_2);
+    void Func_5cda70(int param_2);
+    void Func_5cdad0(int param_2);
+    void Func_5cdb00(int param_2);
+};
+
+// 0x5cd980
+void CBulkView_5cd100::Func_5cd980(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xa7ff | 0x2000;
+    }
+    return;
+}
+
+// 0x5cd9b0
+void CBulkView_5cd100::Func_5cd9b0(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xafff | 0x2800;
+    }
+    return;
+}
+
+// 0x5cd9e0
+void CBulkView_5cd100::Func_5cd9e0(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xb7ff | 0x3000;
+    }
+    return;
+}
+
+// 0x5cda10
+void CBulkView_5cd100::Func_5cda10(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xbfff | 0x3800;
+    }
+    return;
+}
+
+// 0x5cda40
+void CBulkView_5cd100::Func_5cda40(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x8fff | 0x800;
+    }
+    return;
+}
+
+// 0x5cda70
+void CBulkView_5cd100::Func_5cda70(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x97ff | 0x1000;
+    }
+    return;
+}
+
+// 0x5cdad0
+void CBulkView_5cd100::Func_5cdad0(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xd7ff | 0x5000;
+    }
+    return;
+}
+
+// 0x5cdb00
+void CBulkView_5cd100::Func_5cdb00(int param_2) {
+    int param_1 = (int)this;
+    if (param_2 != 0) {
+      *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xdfff | 0x5800;
+    }
+    return;
+}
+
+// 0x5cdc10
+void CBulkView_5cd100::Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4) {
+    int param_1 = (int)this;
+    *(float *)(param_1 + 0x58) = (float)param_2;
+    *(unsigned int *)(param_1 + 0x40) = param_3;
+    *(unsigned int *)(param_1 + 0x44) = param_4;
+    return;
+}
+
+#include <string.h>
+
+// Field offsets follow the original object layout.
+class CMathBulkView_5cd100 {
+public:
+    void Func_5cdbc0(char *param_2);
+};
+
+// 0x5cdbc0
+void CMathBulkView_5cd100::Func_5cdbc0(char *param_2) {
+    int param_1 = (int)this;
+    strncpy((char*)((char *)(param_1 + 0x32)), (const char*)(param_2), (size_t)(8));
+    return;
+}
+
+extern unsigned int gNextDraft_c510c0; // 0xc510c0
+
+// 0x5cd520
+void Func_5cd520(unsigned int *param_1, int param_2) {
+    int iVar1;
+    unsigned int *puVar2;
+
+    puVar2 = (unsigned int *)(param_2 * 0x34 + gNextDraft_c510c0);
+    for (iVar1 = 0xd; iVar1 != 0; iVar1 = iVar1 + -1) {
+      *param_1 = *puVar2;
+      puVar2 = puVar2 + 1;
+      param_1 = param_1 + 1;
+    }
+    return;
+}

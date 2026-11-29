@@ -3,5 +3,10 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+// 0x6641c0
+CTaskComplexOpenDriverDoor::CTaskComplexOpenDriverDoor(CReferenced* veh) : CTaskComplexEnterCar(veh, true, true, false, false) {
+    field_1c = 10;
+}
+
 // 0x6641f0
 int CTaskComplexOpenDriverDoor::GetTaskType() { return 722; }

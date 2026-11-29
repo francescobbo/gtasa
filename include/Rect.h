@@ -5,6 +5,7 @@
 struct CRect {
     CRect* Include(const CRect* r); // 0x404200 grows this rect by r
     bool IsPointInside(float* p, float margin); // 0x4042e0
+    CRect* Set(float l, float t, float r, float b); // 0x4041c0 (a ctor in the original: returns this)
     float left, bottom, right, top;
 };
 typedef char CRect_size_check[sizeof(CRect) == 0x10 ? 1 : -1];

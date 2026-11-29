@@ -9,6 +9,7 @@
 #include <math.h>
 #include "PedIntelligence.h"
 #include "tasks/TaskPlaceholders.h"
+#include "Matrix.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 struct CDoorsView_667 { int Func_6f5550(int door); }; // 0x6f5550 (vehicle +0x5a0)
@@ -368,3 +369,117 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
 // 0x6679d0
 void* CTaskComplexCarDriveWander::Vfunc12(void* ped) { return GetWanderTaskByPedType((CPed*)ped); }
 
+bool Func_469de0();                    // 0x469de0
+
+// 0x666690 target: ??_GCTaskComplexLeaveBoat@@UAEPAXI@Z
+
+// 0x666700
+void* CTaskComplexLeaveBoat::Vfunc9(void* p) { return new CTaskSimpleCarSetPedOut(field_c, 0, true); }
+
+// ped state 0x36 (dying in the car), then CTaskComplexLeaveCar's first subtask
+// 0x666770
+void* CTaskComplexLeaveCarAndDie::Vfunc9(void* p) {
+    ((CPed*)p)->m_pedState = 0x36;
+    return CTaskComplexLeaveCar::Vfunc9(p);
+}
+
+// 0x666790 target: ??_GCTaskComplexLeaveCarAndWander@@UAEPAXI@Z
+
+// out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there
+// 0x666800
+void* CTaskComplexLeaveCarAndWander::Vfunc8(void* p) {
+    int type = field_8->GetTaskType();
+    if (type == 0xc8 || type == 0x2c0) {
+        CPed* ped = (CPed*)p;
+        CUnk_61bb76* intel = ped->GetIntelligence();
+        CTask* t = *(CTask**)((char*)intel + 0x14); // the task manager's primary task 4
+        if (!t || t->GetTaskType() != 0x390) {
+            intel = ped->GetIntelligence();
+            intel->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// 0x666870
+void* CTaskComplexLeaveCarAndWander::Vfunc9(void* p) {
+    if (((CPed*)p)->field_46c & 0x100)
+        return new CTaskComplexLeaveCar((int)field_c, field_10, field_14, field_18, 0);
+    return new CTaskSimpleNone();
+}
+
+// 0x666930 target: ??_GCTaskComplexLeaveCarAndFlee@@UAEPAXI@Z
+
+// out of a boat (+0x590 5): first a go-to-point (6) to beside it (its up row times -2 bounding radii)
+// 0x6669a0
+void* CTaskComplexLeaveCarAndFlee::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    switch (field_8->GetTaskType()) {
+    case 0x38e:
+        ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+        return 0;
+    case 0x384:
+        return CreateSubTask(0x38e);
+    case 0x2c0: {
+        CEntity* veh = (CEntity*)ped->field_58c;
+        if (!veh || *(int*)((char*)veh + 0x590) != 5)
+            return CreateSubTask(0x38e);
+        CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
+        veh = (CEntity*)ped->field_58c;
+        float r = *(float*)(*(char**)(gModelInfos_667[veh->m_modelIndex] + 0x14) + 0x24);
+        r *= -2.0;
+        up.x *= r;
+        up.y *= r;
+        up.z *= r;
+        CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+        field_14.x = pos->x + up.x;
+        field_14.y = pos->y + up.y;
+        field_14.z = pos->z + up.z;
+        return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
+    }
+    }
+    return 0;
+}
+
+// 0x666b40
+void* CTaskComplexLeaveCarAndFlee::Vfunc9(void* p) {
+    if (((CPed*)p)->field_46c & 0x100)
+        return new CTaskComplexLeaveCar((int)field_c, field_10, field_20, field_24, 1);
+    return CreateSubTask(0x38e);
+}
+
+// 0x666be0 target: ??_GCTaskComplexScreamInCarThenLeave@@UAEPAXI@Z
+
+// 0x666c50
+CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
+    switch (type) {
+    case 0x2c2: {
+        CEntity* veh;
+        if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
+            veh = (CEntity*)field_c;
+            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, false);
+        }
+        veh = (CEntity*)field_c;
+        CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+        return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, true);
+    }
+    case 0x2c5:
+        field_14.start = gTimeMs;
+        field_14.length = 5000;
+        field_14.set = true;
+        return new CTaskSimpleCarDrive(field_c, 0, 0);
+    case 0x516:
+        ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
+        return 0;
+    }
+    return 0;
+}
+
+// 0x6676e0 target: ??_GCTaskComplexCarDrive@@UAEPAXI@Z
+
+// 0x667990
+void* CTaskComplexCarDrive::Vfunc12(void* ped) { return 0; }
+
+// 0x6679f0 target: ??_GCTaskComplexCarDriveMission@@UAEPAXI@Z

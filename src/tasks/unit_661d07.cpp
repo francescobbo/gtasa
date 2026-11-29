@@ -16,6 +16,7 @@
 #include "PedIntelligence.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
+#include "PointRoute.h"
 
 char* FindPlayerPed_661(int player); // 0x560ee0
 extern char gPlayerInfos_661[][400]; // 0xc100d0
@@ -29,6 +30,14 @@ extern char gJackHelpShown_661; // 0xc98f99 the "JCK_HLP" help was shown
 extern CText gText; // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
+
+// 0x661d10
+CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
+    count = source.count;
+    for (int i = 0; i < count; ++i)
+        points[i] = source.points[i];
+    return *this;
+}
 
 // for src/tasks/unit_661d07.cpp (needs Placeable.h for CVehicle::Func_70d1d0)
 // the vehicle reference dropped (its +0x485 count down by +0x28, then 0x70d1d0(+0x44)), the +0x38

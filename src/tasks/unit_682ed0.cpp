@@ -257,6 +257,17 @@ void* CTaskComplexSmartFleeEntity::Vfunc9(void* p) {
     return CreateSubTask(910);
 }
 
+// 0x6850e0 target: ??_GCTaskComplexFleePoint@@UAEPAXI@Z
+CTaskComplexFleePoint::~CTaskComplexFleePoint() {}
+
+// 0x684960
+void* CTaskComplexFleeShooting::Vfunc9(void* p) {
+    field_48 = gTimeMs;
+    field_4c = -1;
+    field_50 = 1;
+    return CTaskComplexSmartFleeEntity::Vfunc9(p);
+}
+
 // 0x684610
 void* CTaskComplexSmartFleeEntity::Vfunc10(void* ped) {
     if (!field_c) {

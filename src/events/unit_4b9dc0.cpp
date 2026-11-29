@@ -3,6 +3,8 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "Ped.h"
+#include "PedGroup.h"
 
 // 0x4b9dc0
 CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(int cmd, CReferenced* target) : field_14(cmd), field_18(target) {
@@ -23,6 +25,20 @@ void* CEventPlayerCommandToGroup::Vfunc10() { return field_18; }
 CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {
     if (field_18)
         field_18->RemoveReference(&field_18);
+}
+
+// 0x4b9ec0
+bool CEventPlayerCommandToGroup::Vfunc6(void* group) {
+    CPedGroupMembership* m = &((CPedGroup*)group)->membership;
+    CPed* leader = m->GetLeader();
+    if (!leader || !leader->IsPlayer())
+        return false;
+    for (int i = 0; i < 7; i++) {
+        CPed* p = m->Func_6120c0(i);
+        if (p && p->m_areaCode != leader->m_areaCode)
+            return false;
+    }
+    return true;
 }
 
 // 0x4b9f20

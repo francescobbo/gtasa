@@ -1730,3 +1730,191 @@ CStatic_468200 g_c36840[6]; // 0xc36840
 // 0x89b320 target: ??__Eg_c383b8@@YAXXZ
 // 0x89d8b0 target: ??__Fg_c383b8@@YAXXZ
 CStatic_756970 g_c383b8[64]; // 0xc383b8
+
+extern double gDraft_8a1dd8; // 0x8a1dd8
+extern double gDraft_8a1df8; // 0x8a1df8
+extern float gDraft_8a1dc8; // 0x8a1dc8
+extern float gDraft_c36488; // 0xc36488
+extern float gDraft_c3648c; // 0xc3648c
+extern float gDraft_c36494; // 0xc36494
+extern float gDraft_c383b0; // 0xc383b0
+extern float gDraft_c383b4; // 0xc383b4
+
+// 0x5a0740
+void Func_5a0740(float *param_1, float *param_2) {
+    float fVar1;
+    float fVar2;
+
+    fVar2 = gDraft_c3648c;
+    fVar1 = gDraft_c36488;
+    *param_1 = gDraft_c36488 * *param_2 - gDraft_c3648c * param_2[1];
+    param_1[1] = fVar1 * param_2[1] + *param_2 * fVar2;
+    fVar2 = gDraft_c36494;
+    *param_1 = gDraft_c36494 * *param_1;
+    fVar1 = param_1[1];
+    param_1[1] = fVar1 * fVar2;
+    *param_1 = *param_1 + gDraft_c383b0;
+    param_1[1] = fVar1 * fVar2 + gDraft_c383b4;
+    return;
+}
+
+// 0x5a1dd0
+unsigned char Func_5a1dd0(int *param_1, int *param_2) {
+    unsigned char uVar1;
+
+    uVar1 = 0;
+    if (*param_1 < 0) {
+      *param_1 = 0;
+    }
+    else {
+      if (*param_1 < 0xc) goto LAB_005a1df3;
+      *param_1 = 0xb;
+    }
+    uVar1 = 1;
+LAB_005a1df3:
+    if (*param_2 < 0) {
+      *param_2 = 0;
+      return 1;
+    }
+    if (0xb < *param_2) {
+      *param_2 = 0xb;
+      uVar1 = 1;
+    }
+    return uVar1;
+}
+
+// 0x5a20c0
+unsigned int Func_5a20c0(float *param_1, float *param_2, float *param_3) {
+    float fVar1;
+    float fVar2;
+    float fVar3;
+    float fVar4;
+    unsigned int uVar5;
+    float local_c;
+
+    fVar4 = gDraft_8a1dc8;
+    local_c = 1.0;
+    fVar3 = (float)gDraft_8a1df8;
+    fVar1 = fVar3 - *param_2;
+    uVar5 = 0xffffffff;
+    if (fVar1 * (fVar3 - *param_3) < (float)gDraft_8a1dd8) {
+      fVar1 = fVar1 / (fVar1 - (fVar3 - *param_3));
+      fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
+      if (((gDraft_8a1dc8 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) &&
+         (fVar1 < 1.0 != (fVar1 == 1.0))) {
+        uVar5 = 3;
+        *param_1 = gDraft_8a1dc8;
+        param_1[1] = fVar2;
+        local_c = fVar1;
+      }
+    }
+    fVar1 = *param_2 - 1.0;
+    if (fVar1 * (*param_3 - 1.0) < (float)gDraft_8a1dd8) {
+      fVar1 = fVar1 / (fVar1 - (*param_3 - 1.0));
+      fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
+      if (((fVar4 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) && (fVar1 <= local_c)) {
+        uVar5 = 1;
+        *param_1 = 1.0;
+        param_1[1] = fVar2;
+        local_c = fVar1;
+      }
+    }
+    fVar1 = fVar3 - param_2[1];
+    if (fVar1 * (fVar3 - param_3[1]) < 0.0) {
+      fVar1 = fVar1 / (fVar1 - (fVar3 - param_3[1]));
+      fVar3 = *param_2 + fVar1 * (*param_3 - *param_2);
+      if (((fVar4 <= fVar3) && (fVar3 < 1.0 != (fVar3 == 1.0))) && (fVar1 <= local_c)) {
+        *param_1 = fVar3;
+        uVar5 = 0;
+        param_1[1] = fVar4;
+        local_c = fVar1;
+      }
+    }
+    fVar1 = param_2[1] - 1.0;
+    if (fVar1 * (param_3[1] - 1.0) < 0.0) {
+      fVar1 = fVar1 / (fVar1 - (param_3[1] - 1.0));
+      fVar3 = *param_2 + fVar1 * (*param_3 - *param_2);
+      if (fVar3 < fVar4) {
+        return uVar5;
+      }
+      if ((fVar3 < 1.0 != (fVar3 == 1.0)) && (fVar1 <= local_c)) {
+        *param_1 = fVar3;
+        param_1[1] = 1.0;
+        return 2;
+      }
+    }
+    return uVar5;
+}
+
+extern float gIndexedDraft_c36870; // 0xc36870
+extern unsigned char gIndexedDraft_c3687c; // 0xc3687c
+extern unsigned char gIndexedDraft_c3687e; // 0xc3687e
+extern unsigned int gIndexedDraft_c36878; // 0xc36878
+extern unsigned short gIndexedDraft_c3686c; // 0xc3686c
+extern unsigned short gIndexedDraft_c36874; // 0xc36874
+
+// 0x59f900
+unsigned int Func_59f900(unsigned int param_1) {
+    unsigned short uVar1;
+
+    if ((unsigned short)(&gIndexedDraft_c3686c)[param_1 * 0x14] < 0xfffe) {
+      uVar1 = (&gIndexedDraft_c3686c)[param_1 * 0x14] + 1;
+    }
+    else {
+      uVar1 = 1;
+    }
+    (&gIndexedDraft_c3686c)[param_1 * 0x14] = uVar1;
+    return (unsigned int)uVar1 << 0x10 | param_1;
+}
+
+// 0x5a5280
+void Func_5a5280(unsigned int param_1) {
+    if (param_1 < 0xaf) {
+      (&gIndexedDraft_c36870)[param_1 * 10] = 0x3f800000;
+      (&gIndexedDraft_c36874)[param_1 * 0x14] = 1;
+      (&gIndexedDraft_c3687e)[param_1 * 0x28] = (&gIndexedDraft_c3687e)[param_1 * 0x28] & 0xc0;
+      (&gIndexedDraft_c36878)[param_1 * 10] = 0;
+      *(unsigned char *)(&gIndexedDraft_c3687c + param_1 * 0x14) = 0;
+      *(unsigned char *)((int)&gIndexedDraft_c3687c + param_1 * 0x28 + 1) = 1;
+    }
+    return;
+}
+
+void TypedBulkCall_48b350(); // 0x48b350
+
+// 0x5a16b0
+void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5) {
+    TypedBulkCall_48b350();
+    TypedBulkCall_48b350();
+    TypedBulkCall_48b350();
+    TypedBulkCall_48b350();
+    return;
+}
+
+extern int gLayoutDraft_c365f8; // 0xc365f8
+void LayoutBulkCall_408cd0(int); // 0x408cd0
+
+// 0x5a1eb0
+void Func_5a1eb0() {
+    int *piVar1;
+    unsigned int uVar2;
+    int *piVar3;
+    unsigned int local_8;
+
+    piVar1 = &gLayoutDraft_c365f8;
+    local_8 = 0;
+    do {
+      uVar2 = 0;
+      piVar3 = piVar1;
+      do {
+        if (((local_8 < 0x2d) && (uVar2 < 0xc)) && (*piVar3 != -1)) {
+          LayoutBulkCall_408cd0((int)(*piVar3 + 20000));
+        }
+        uVar2 = uVar2 + 1;
+        piVar3 = piVar3 + 0xc;
+      } while ((int)uVar2 < 0xc);
+      local_8 = local_8 + 4;
+      piVar1 = piVar1 + 1;
+    } while ((int)piVar1 < 0xc36628);
+    return;
+}

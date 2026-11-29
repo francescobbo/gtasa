@@ -99,3 +99,10 @@ void CAudioEntity_50e::Init(void* owner) {
     *(short*)(b + 0x7c) = 1;
 }
 
+// 0x50e5c0
+void CAEWaterCannonAudioEntity::Func_50e5c0() {
+    for (int i = 0; i < 4; i++) {
+        if (field_90[i])
+            field_90[i]->Func_4fafa0();
+    }
+}

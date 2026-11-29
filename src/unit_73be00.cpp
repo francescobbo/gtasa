@@ -356,6 +356,7 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     return true;
 }
 
+__declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
 // 0x73bbd0
 bool ToScreen_73bbd0(CVector* in, CVector* out) {
     CVector view;
@@ -476,6 +477,27 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         CVector k4; k4.x = box[3]; k4.y = box[1]; k4.z = box[5];
         p = *Func_5b3320(&q, GetMatrix(), &k4);
         if (!vis && CornerHidden_73d(o, &p))
+            return true;
+    }
+    return false;
+}
+
+// a sphere (centre p, radius r) hidden behind one of the active occluders nearer than it
+// 0x73e3d0
+bool Func_73e3d0(CVector p, float r) {
+    if (!gNumActiveOccluders_cd42a0)
+        return false;
+    CVector in = p, out;
+    float sx, sy;
+    if (!ToScreenScaled_73bb20(&in, &out, &sx, &sy))
+        return false;
+    if (sy < sx)
+        sy = sx;
+    float screenR = r * sy;
+    double nearZ = out.z - r;
+    for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
+        CActiveOccluder_73b* o = &gActiveOccluders_cd8bd8[i];
+        if ((double)o->dist < nearZ && o->ScreenPointInside(out.x, out.y, screenR) && o->PointBehind(p, r))
             return true;
     }
     return false;

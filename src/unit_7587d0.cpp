@@ -53,6 +53,28 @@ struct CRec_758 {
 extern CRec_758* gRecFree_d0bba0;  // 0xd0bba0
 extern int gRecUsed_d0bba4;        // 0xd0bba4
 extern CRec_758 gRecs_d0bbb8[64];  // 0xd0bbb8
+void Func_75a4c0(int a); // 0x75a4c0
+
+// 0x75a5f0
+void Func_75a5f0() { Func_75a4c0(2); }
+
+// 0x75ca60
+int Func_75ca60(short a) {
+    if (a == 4 || a == 15 || a == 12 || a == 7)
+        return 1;
+    return 0;
+}
+
+// 0x75ca90
+int Func_75ca90(short a) {
+    if (a == 16 || a == 8)
+        return 1;
+    return 0;
+}
+
+// 0x75cab0
+int Func_75cab0(short a) { return a == 9; }
+
 // 0x7587d0
 bool Func_7587d0() {
     Rw_82e580(0);
@@ -95,8 +117,8 @@ typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
 // toggles the edge (a, b) in the list: removed when present in either direction (the last one moves
 // into its place), else appended. A register-argument function in the original (list in ecx, count in
 // edx, a in edi); here a same-file static.
-// 0x758860
-static void ToggleEdge_758860(short* edges, unsigned short* count, short a, short b) {
+// 0x758860 target: ?ToggleEdge_758860@@YAXPAFPAGFF@Z
+__declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short* count, short a, short b) {
     int n = *count;
     for (int i = 0; i < *count; i++) {
         short e0 = edges[i * 2];
@@ -226,8 +248,8 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     return true;
 }
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
-// 0x7588e0
-bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
+// 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCListRec_759@@PAUCVector@@@Z
+__declspec(noinline) bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
     char* e = (char*)rec->id;
     float len = 5.0f;
     if ((e[0x36] & 7) == 2 && (*(int*)(e + 0x594) == 4 || *(int*)(e + 0x594) == 3))
@@ -235,8 +257,8 @@ bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
     return BuildShadowVolume_758(rec, len, true);
 }
 // a world object's shadow volume (60 units long)
-// 0x759070
-bool BuildObjectShadow_759070(CListRec_759* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
+// 0x759070 target: ?BuildObjectShadow_759070@@YA_NPAUCListRec_759@@PAUCVector@@@Z
+__declspec(noinline) bool BuildObjectShadow_759070(CListRec_759* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
 
 extern CVector gDir; // 0x94d4c8
 // 0x759800
@@ -249,8 +271,8 @@ bool SetNormalisedDir(CVector* v) {
 
 extern CListRec_759* gRecList_d0bba4; // 0xd0bba4
 // the record with that id in the 0xd0bba4 list, else 0
-// 0x759850
-CListRec_759* FindRec_759850(int id) {
+// 0x759850 target: ?FindRec_759850@@YAPAUCListRec_759@@H@Z
+__declspec(noinline) CListRec_759* FindRec_759850(int id) {
     for (CListRec_759* r = gRecList_d0bba4; r; r = r->next)
         if (r->id == id)
             return r;
@@ -258,8 +280,8 @@ CListRec_759* FindRec_759850(int id) {
 }
 
 // moves rec from the list *from to the front of *to (links next +0x14, prev +0x18)
-// 0x759870
-void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
+// 0x759870 target: ?MoveRec_759870@@YAXPAPAUCListRec_759@@0PAU1@@Z
+__declspec(noinline) void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
     CListRec_759** prevOf = (CListRec_759**)((char*)rec + 0x18);
     CListRec_759* prev = *prevOf;
     if (prev == 0) {
@@ -301,8 +323,8 @@ static void DrawShadowBatch_759() {
     gNumTempIndices = 0;
 }
 // draws the batch first if nIdx indices / nVerts vertices would not fit
-// 0x759970
-void FlushShadowBatch_759970(int nIdx, int nVerts) {
+// 0x759970 target: ?FlushShadowBatch_759970@@YAXHH@Z
+__declspec(noinline) void FlushShadowBatch_759970(int nIdx, int nVerts) {
     if ((gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800) && gNumTempIndices &&
         gNumTempVerts)
         DrawShadowBatch_759();
@@ -395,10 +417,10 @@ static float SphereDist_75(char* e, CVector* p) {
 }
 // the original has this function twice (0x759db0 for world objects, 0x759ea0 for vehicles); the entity
 // comes in eax there, here the same-file static convention
-// 0x759db0
-static float SphereDistObj_759db0(char* e, CVector* p) { return SphereDist_75(e, p); }
-// 0x759ea0
-static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759db0 target: ?SphereDistObj_759db0@@YAMPADPAUCVector@@@Z
+__declspec(noinline) static float SphereDistObj_759db0(char* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759ea0 target: ?SphereDistVeh_759ea0@@YAMPADPAUCVector@@@Z
+__declspec(noinline) static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
 
 #include "Rgba_72f340.h"
 #include "Rect.h"
@@ -809,8 +831,8 @@ void SetWeatherRegion_75cc60(CVector* p); // 0x75cc60
 signed char* Func_75cb80();            // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                    // 0x75ce50
 float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
-bool WheelEffectsInterior();                    // 0x7608d0 (above)
-bool Func_7608e0();                    // 0x7608e0 (above)
+__declspec(noinline) bool WheelEffectsInterior();                    // 0x7608d0 (above)
+__declspec(noinline) bool Func_7608e0();                    // 0x7608e0 (above)
 static inline CVector* CamPos_75d() { return gCamera_75d.m_matrix ? &gCamera_75d.m_matrix->pos : (CVector*)&gCamera_75d.m_placement; }
 extern short gWeatherRegion; // 0xd0d064
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
@@ -1777,8 +1799,8 @@ static void SetZone_760(CCullZone_760* z, const CVector* c, float ax, float ay, 
     z->by = (short)(by * 2.0);
     z->zTop = (short)zt;
 }
-// 0x760660
-void AddAttribZone_760660(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
+// 0x760660 target: ?AddAttribZone_760660@@YAXPBUCVector@@MMMMMMG@Z
+__declspec(noinline) void AddAttribZone_760660(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                           unsigned short flags) {
     CCullZone_760* z = &gAttribZones_d0d938[gNumAttribZones_d13778++];
     SetZone_760(z, c, ax, ay, zb, bx, by, zt);

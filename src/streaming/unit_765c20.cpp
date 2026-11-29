@@ -20,6 +20,37 @@ void* Func_765c50(void*, int, int); // 0x765c50
 extern int gPlugin_d14024; // 0xd14024
 void RwTextureDestroy(void* tex); // 0x828060 (RenderWare)
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
+struct PoolSlot_765db0 { char b[0xc]; };
+struct CPool_765db0 {
+    PoolSlot_765db0* slots; // +0x0
+    unsigned char* flags;   // +0x4
+    int capacity;           // +0x8
+    int firstFree;          // +0xc
+    int GetIndex_765db0(PoolSlot_765db0* p);
+    int GetFlags_765df0(int idx);
+    void SetFlags_765e40(int idx, char v);
+    void Delete_766230(PoolSlot_765db0* p);
+};
+
+// 0x765db0
+int CPool_765db0::GetIndex_765db0(PoolSlot_765db0* p) { return p - slots; }
+
+// 0x765df0
+int CPool_765db0::GetFlags_765df0(int idx) { return flags[idx] & 0x7f; }
+
+// 0x765e40
+void CPool_765db0::SetFlags_765e40(int idx, char v) {
+    flags[idx] ^= (flags[idx] ^ v) & 0x7f;
+}
+
+// 0x766230
+void CPool_765db0::Delete_766230(PoolSlot_765db0* p) {
+    int idx = p - slots;
+    flags[idx] |= 0x80;
+    if (idx < firstFree)
+        firstFree = idx;
+}
+
 // 0x765e60 target: ?Flush@?$ObjectPool@UPoolSlot_765e60@@@@QAEXXZ
 struct PoolSlot_765e60;
 template void ObjectPool<PoolSlot_765e60>::Flush();
@@ -126,7 +157,7 @@ struct CTxdDef_766560 {
     unsigned hash;     // +0x8, HashKeyUpper of the name
 };
 struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
-    CTxdPool_766130(int n, const char* name);
+    __declspec(noinline) CTxdPool_766130(int n, const char* name);
     bool ownsMemory; // +0x10
 };
 

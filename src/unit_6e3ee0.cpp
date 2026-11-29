@@ -38,17 +38,18 @@ CBike::~CBike() {
 // 0x6e7110 target: ??_GCBike@@UAEPAXI@Z
 
 // 0x6e3f60
-void CVehicle::Vfunc27(int a0, int a1, int a2, int a3, int a4) {}
+void CVehicle::Vfunc27(int a0, int a1, int a2, float a3, int a4) {}
 
 // 0x6e3f70
 float CVehicle::Vfunc29(int a0) { return 0.0f; }
 
 // 0x6e3fa0
-void CVehicle::Vfunc49(int a0, int a1) {
+CVector* CVehicle::Vfunc49(int a0, int a1) {
     CVector* out = (CVector*)a0;
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 0.0f;
+    return out;
 }
 
 // 0x6e3fe0
@@ -458,7 +459,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     driver = *(CBikeRider_6e4**)(b + 0x460);
     if (!driver || *(int*)((char*)driver + 0x530) != 0x32)
         return false;
-    if (!(gBikeKnockOffMin_8bc6a0 < damage))
+    if (!(1e+01f < damage))
         return false;
     CBikeTaskManager_6e4* tasks = (CBikeTaskManager_6e4*)((char*)driver->m_intelligence + 4);
     if (tasks->GetActiveTask() && tasks->GetActiveTask()->GetTaskType() == 0x3fe &&
@@ -469,7 +470,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     CVector& dir = *direction;
     float k;
     float upDot = fabsf(m->up.y * dir.y + dir.x * m->up.x + m->up.z * dir.z);
-    if (upDot > gBikeKnockOffLimit_8ad750) {
+    if (upDot > 0.8500000238418579) {
         float vertical = dir.y * 0.0f + dir.x * 0.0f + dir.z;
         if (vertical < 0.0f)
             vertical = 0.0f;
@@ -477,20 +478,20 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
             CVector worldUp = {0.0f, 0.0f, 1.0f};
             vertical = DotProduct(dir, worldUp);
         }
-        if (vertical < gBikeKnockOffLimit_8ad750)
+        if (vertical < 0.8500000238418579)
             vertical = 0.0f;
         k = (float)(7.0 * vertical * vertical + (double)0.6f);
     } else
-        k = gBikeKnockOffSide_8bc6b0;
-    float back = gBikeKnockOffBack_8bc6bc;
+        k = 0.6f;
+    float back = 1.5f;
     if (m->at.z < 0.0f)
-        k = gBikeKnockOffUpsideDown_8bc6c0;
-    float front = gBikeKnockOffFront_8bc6b8;
+        k = 5.0f;
+    float front = 0.05f;
     if (bike->m_modelIndex == 468 || *(int*)(b + 0x594) == 2) {
         if (bike->m_modelIndex != 468)
             back = 3.0f;
         k = (float)(k * (double)0.65f);
-        front = gBikeKnockOffFrontSmall_8bc894;
+        front = 0.0375f;
     }
     if (*(CPed**)(b + 0x460)) {
         float up = m->up.y * dir.y + m->up.x * dir.x + m->up.z * dir.z;
@@ -511,11 +512,11 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
         damage = 0.0f;
         knocked = false;
     } else
-        knocked = gBikeKnockOffPlayer_8bc6a4 < damage;
+        knocked = 75.0f < damage;
     if (!knocked) {
         if ((driver->field_474 & 0x18000000) != 0x18000000)
             return false;
-        if (!(gBikeKnockOffMission_8bc6a8 < damage))
+        if (!(2e+01f < damage))
             return false;
     }
     driver = *(CBikeRider_6e4**)(b + 0x460);
@@ -784,17 +785,17 @@ void CBike::ProcessControl() {
         if (status == 0) {
             float* compression = (float*)(bike + 0x710);
             if (compression[0] < 1.0f || compression[1] < 1.0f) {
-                dampingScale = gBikePlayerDamping_8bc6e0;
+                dampingScale = 1e+02f;
                 float stat = (float)(GetStatModifier(13) * (double)0.2f);
                 if ((compression[2] >= 1.0f && compression[3] >= 1.0f) || m_matrix->up.z <= 0.0f)
-                    damping.x = gBikePlayerDampingBase_8bc6e4;
+                    damping.x = 0.98f;
                 else {
                     float adjustment = stat * fabsf(bikeHandling[0x2c / 4] - m_matrix->up.z);
                     damping.x -= adjustment > 0.05f ? 0.05f : adjustment;
                 }
             } else if (*(float*)(bike + 0x738) <= 0.0f && *(float*)(bike + 0x73c) <= 0.0f) {
-                dampingScale = gBikePlayerDamping_8bc6e0;
-                float limit = GetStatModifier(13) * gBikePlayerDampingScale_8bc8e8;
+                dampingScale = 1e+02f;
+                float limit = GetStatModifier(13) * 2.0f;
                 float stat = (float)(GetStatModifier(13) * 0.25);
                 if (m_matrix->up.z < 0.0f) {
                     float adjustment = stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z);
@@ -829,9 +830,9 @@ void CBike::ProcessControl() {
         // The original tests the last suspension line for all four entries.
         bool forcedRest = !(motionFlags & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && *(float*)(bike + 0x72c) != 1.0f;
-        float velocityThreshold = status == 5 ? gBikeWreckMoveEpsilon_8bc668 : gBikeRestMoveEpsilon_8adacc;
-        float turnThreshold = status == 5 ? gBikeWreckTurnEpsilon_8b5a34 : gBikeRestTurnEpsilon_8bc664;
-        float maxDistance = status == 5 ? gBikeWreckMaxDistance_8bc8e0 : gBikeRestMaxDistance_8ae860;
+        float velocityThreshold = status == 5 ? 0.006f : 0.003f;
+        float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
+        float maxDistance = status == 5 ? 0.015f : 0.005f;
         CVector& averagedSpeed = *(CVector*)(bike + 0x74);
         CVector& averagedTurn = *(CVector*)(bike + 0x80);
         averagedSpeed = 0.5f * (averagedSpeed + *(CVector*)m_moveSpeed);
@@ -897,10 +898,10 @@ void CBike::ProcessControl() {
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
         float& steer = *(float*)(bike + 0x494);
         if (m_matrix->right.z >= 0.0f) {
-            if (steer < gBikeSteerLimit_8bc8d0)
-                steer = (float)(steer + gTimeStep * gBikeSteerSpeed_8ae6f0);
-        } else if (steer > gBikeSteerLowerLimit_8bc8d8)
-            steer = (float)(steer - gTimeStep * gBikeSteerSpeed_8ae6f0);
+            if (steer < 0.4363323152065277)
+                steer = (float)(steer + gTimeStep * 0.008726646192371845);
+        } else if (steer > -0.4363323152065277)
+            steer = (float)(steer - gTimeStep * 0.008726646192371845);
     }
 
     float savedResistance = m_airResistance;
@@ -1564,9 +1565,9 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
             FallOffBike_6e5(passenger, vehicle, false);
     }
 
-    if (!getOff && fabsf(forward) < gRiderStillSpeed_8bc734) {
+    if (!getOff && fabsf(forward) < 0.02f) {
         if (AnimNeedsBlendIn_6e5(still))
-            still = BlendAnimation(ped->m_rwObject, anims->group, 0xc3, gRiderStillBlend_8bc6d8);
+            still = BlendAnimation(ped->m_rwObject, anims->group, 0xc3, 2.0f);
     } else {
         bool fade = true;
         if (forward < 0.0f) {
@@ -1626,7 +1627,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         steer = 1.0f;
     else if (steer < -1.0f)
         steer = -1.0f;
-    float keep = (float)pow(gRiderLeanDecay_8bc8a0, (double)gTimeStep);
+    float keep = (float)pow(0.8600000143051147, (double)gTimeStep);
     anims->lean = steer * (1.0f - keep) + anims->lean * keep;
 
     if (!player || *(CPed**)(v + 0x464)) {
@@ -1661,34 +1662,34 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
                 wheelie = true;
             }
         }
-        if (wheelie && pitchError < gRiderWheelieMax) {
-            if (!(gRiderWheeliePitch < pitchTarget))
-                pitchTarget = gRiderWheeliePitch;
+        if (wheelie && pitchError < 0.15f) {
+            if (!(0.25f < pitchTarget))
+                pitchTarget = 0.25f;
         } else if (0.5f < *(float*)(v + 0x4a0) && 0.01f < forward) {
             if (!(pitchTarget > (double)0.1f))
-                pitchTarget = gRiderBrakePitch;
+                pitchTarget = 0.1f;
         } else if (0.5f < *(float*)(v + 0x49c) && pitchTarget <= 0.0f &&
                    forward < *(float*)(*(char**)(v + 0x384) + 0x88) * (double)0.3f &&
-                   !(gRiderGasPitch_8bc744 > pitchTarget))
-            pitchTarget = gRiderGasPitch_8bc744;
+                   !(-0.3f > pitchTarget))
+            pitchTarget = -0.3f;
         float absSteer = fabsf(steer);
-        if (absSteer > gRiderSteerLimit) {
-            float scale = (float)(1.0 - (absSteer - (double)0.3f) / gRiderSteerRange_8b6f58);
+        if (absSteer > 0.3f) {
+            float scale = (float)(1.0 - (absSteer - (double)0.3f) / 0.25999999046325684);
             pitchTarget = 0.0f <= scale ? pitchTarget * scale : pitchTarget * 0.0f;
         }
     }
 
     if (player) {
-        float keepPitch = (float)pow(gRiderPitchDecay_8bc898, (double)gTimeStep);
+        float keepPitch = (float)pow(0.8899999856948853, (double)gTimeStep);
         anims->pitch = (1.0f - keepPitch) * pitchTarget + anims->pitch * keepPitch;
     } else
         anims->pitch = 0.0f;
 
     float pitchWeight, leanWeight;
-    if (gRiderLeanLimit_8bc758 < fabsf(anims->lean) || !player) {
+    if (0.56f < fabsf(anims->lean) || !player) {
         pitchWeight = 0.0f;
         leanWeight = 1.0f;
-    } else if (gRiderLeanLimit_8bc758 < fabsf(anims->pitch)) {
+    } else if (0.56f < fabsf(anims->pitch)) {
         pitchWeight = 1.0f;
         leanWeight = 0.0f;
     } else {
@@ -1739,7 +1740,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         leanRight->blend = 0.0f;
     }
 
-    if (forward > gRiderSteerLimit) {
+    if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
         void* frame = *(void**)(*(char**)((char*)ped + 0x490) + 0x10);
         float random = (float)(rand() / 32767.0);
@@ -1843,4 +1844,129 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
     }
     handlebar.Func_5b1130();
     frame.Func_5b1130();
+}
+
+class CTypedBulkCall_710b50 {
+public:
+    void Call(int); // 0x710b50
+};
+void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6e3ee0 {
+public:
+    void Func_6e71a0(unsigned int param_2);
+};
+
+// 0x6e71a0
+void CTypedBulkView_6e3ee0::Func_6e71a0(unsigned int param_2) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
+    *(unsigned int *)(param_1 + 0x5a0) = 0;
+    *(unsigned int *)(param_1 + 0x5a4) = 0;
+    *(unsigned int *)(param_1 + 0x5a8) = 0;
+    *(unsigned int *)(param_1 + 0x5ac) = 0;
+    *(unsigned int *)(param_1 + 0x5b0) = 0;
+    *(unsigned int *)(param_1 + 0x5b4) = 0;
+    *(unsigned int *)(param_1 + 0x5b8) = 0;
+    *(unsigned int *)(param_1 + 0x5bc) = 0;
+    *(unsigned int *)(param_1 + 0x5c0) = 0;
+    *(unsigned int *)(param_1 + 0x5c4) = 0;
+    TypedBulkCall_4cf4a0((int)(*(int *)(param_1 + 0x18)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
+    return;
+}
+
+class CMoreBulkCall_41aa80 {
+public:
+    void Call(unsigned int, unsigned int *, unsigned char, unsigned char, unsigned char); // 0x41aa80
+};
+class CMoreBulkCall_545010 {
+public:
+    unsigned char * Call(); // 0x545010
+};
+extern double gMoreDraft_8a1dd0; // 0x8a1dd0
+extern unsigned int gMoreDraft_b12818; // 0xb12818
+unsigned int * MoreBulkCall_826dc0(unsigned int *, unsigned int *, int); // 0x826dc0
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_6e3ee0 {
+public:
+    unsigned int Func_6e4f10(unsigned int *param_2);
+};
+
+// 0x6e4f10
+unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+    int iVar2;
+    unsigned short *puVar3;
+    unsigned int *puVar4;
+    int iVar5;
+    unsigned int *puVar6;
+    unsigned int *puVar7;
+    unsigned int local_5c [12];
+    unsigned int local_2c;
+    unsigned int local_28;
+    unsigned int local_24;
+    unsigned int local_1c;
+    unsigned int local_18;
+    unsigned int local_14;
+    float local_10;
+    unsigned short *local_c;
+    int local_8;
+
+    local_8 = *(int *)(param_1 + 0x5a4);
+    local_c = (unsigned short *)param_2[0xb];
+    iVar1 = (&gMoreDraft_b12818)[*(short *)(param_1 + 0x22)];
+    puVar4 = (unsigned int *)((CMoreBulkCall_545010*)(param_1))->Call();
+    param_2[6] = puVar4[6];
+    param_2[7] = puVar4[7];
+    param_2[8] = puVar4[8];
+    param_2[9] = puVar4[9];
+    *param_2 = *puVar4;
+    param_2[1] = puVar4[1];
+    param_2[2] = puVar4[2];
+    param_2[3] = puVar4[3];
+    param_2[4] = puVar4[4];
+    param_2[5] = puVar4[5];
+    iVar2 = *(int *)(param_1 + 0x5b0);
+    puVar6 = (unsigned int *)(iVar2 + 0x10);
+    puVar7 = local_5c;
+    for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
+      *puVar7 = *puVar6;
+      puVar6 = puVar6 + 1;
+      puVar7 = puVar7 + 1;
+    }
+    iVar2 = *(int *)(iVar2 + 4);
+    do {
+      if (iVar2 == 0) break;
+      MoreBulkCall_826dc0((unsigned int *)(local_5c), (unsigned int *)(iVar2 + 0x10), (int)(2));
+      iVar2 = *(int *)(iVar2 + 4);
+    } while (iVar2 != local_8);
+    local_1c = local_2c;
+    local_18 = local_28;
+    local_10 = *(float *)(iVar1 + 0x40) * (float)gMoreDraft_8a1dd0;
+    local_14 = local_24;
+    ((CMoreBulkCall_41aa80*)(*(unsigned int **)(local_c + 4)))->Call((unsigned int)((unsigned int)local_10), (unsigned int *)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
+    iVar2 = *(int *)(param_1 + 0x5b4);
+    puVar6 = (unsigned int *)(iVar2 + 0x10);
+    puVar7 = local_5c;
+    for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
+      *puVar7 = *puVar6;
+      puVar6 = puVar6 + 1;
+      puVar7 = puVar7 + 1;
+    }
+    iVar2 = *(int *)(iVar2 + 4);
+    do {
+      if (iVar2 == 0) break;
+      MoreBulkCall_826dc0((unsigned int *)(local_5c), (unsigned int *)(iVar2 + 0x10), (int)(2));
+      iVar2 = *(int *)(iVar2 + 4);
+    } while (iVar2 != local_8);
+    puVar3 = local_c;
+    local_1c = local_2c;
+    local_18 = local_28;
+    local_14 = local_24;
+    ((CMoreBulkCall_41aa80*)((unsigned int *)(*(int *)(local_c + 4) + 0x14)))->Call((unsigned int)((unsigned int)(*(float *)(iVar1 + 0x44) * (float)gMoreDraft_8a1dd0)), (unsigned int *)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
+    *puVar3 = 2;
+    return 1;
 }

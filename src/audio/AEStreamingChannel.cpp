@@ -101,6 +101,78 @@ int CAEStreamingChannel::GetActiveStreamID() {
     return -1;
 }
 
+// 0x4fd4a0
+void CAEStreamingChannel::Func_4fd4a0(bool stopping) {
+    if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+        m_pBuffer->Stop();
+    m_nPlayTime = 0;
+    if (stopping) {
+        m_nState = STREAM_STATE_STOPPING;
+        m_nStopTicks = 0;
+    }
+}
+
+extern GUID gGuidDsfxParamEq_8a278c;  // 0x8a278c
+extern GUID gIID_ParamEq_8a286c;      // 0x8a286c
+extern float gEqParams_93bd98[4][3];  // 0x93bd98 (centre, bandwidth, gain) per effect, off / on
+extern GUID g_8a295c;                 // 0x8a295c the parametric EQ effect class
+struct IDirectSoundFXParamEq_4fd {
+    virtual HRESULT __stdcall QueryInterface(const GUID& iid, void** out) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall SetAllParameters(const float* p) = 0;
+};
+// adds the two EQ effects to the buffer (stopped meanwhile if playing), their parameters the "off" ones
+// 0x4fd500
+bool CAEStreamingChannel::Func_4fd500() {
+    bool stopped = false;
+    if (field_65)
+        return true;
+    DSEFFECTDESC desc[2];
+    desc[0].dwSize = sizeof(DSEFFECTDESC);
+    desc[0].dwFlags = 0;
+    desc[0].guidDSFXClass = g_8a295c;
+    desc[0].dwReserved1 = 0;
+    desc[0].dwReserved2 = 0;
+    desc[1].dwSize = sizeof(DSEFFECTDESC);
+    desc[1].dwFlags = 0;
+    desc[1].guidDSFXClass = g_8a295c;
+    desc[1].dwReserved1 = 0;
+    desc[1].dwReserved2 = 0;
+    if (m_nBufferStatus & DSBSTATUS_PLAYING) {
+        m_pBuffer->Stop();
+        stopped = true;
+    }
+    DWORD results[2];
+    IDirectSoundBuffer8* b = (IDirectSoundBuffer8*)m_pBuffer;
+    if (b->SetFX(2, desc, results) < 0)
+        return false;
+    IDirectSoundFXParamEq_4fd* fx;
+    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, 0, gIID_ParamEq_8a286c, (void**)&fx);
+    fx->SetAllParameters(gEqParams_93bd98[0]);
+    fx->Release();
+    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, 1, gIID_ParamEq_8a286c, (void**)&fx);
+    fx->SetAllParameters(gEqParams_93bd98[1]);
+    fx->Release();
+    if (stopped)
+        m_pBuffer->Play(0, 0, DSBPLAY_LOOPING);
+    field_65 = 1;
+    return true;
+}
+
+// 0x4fd630
+void CAEStreamingChannel::Func_4fd630() {
+    bool stopped = false;
+    if (m_nBufferStatus & DSBSTATUS_PLAYING) {
+        m_pBuffer->Stop();
+        stopped = true;
+    }
+    ((IDirectSoundBuffer8*)m_pBuffer)->SetFX(0, 0, 0);
+    if (stopped)
+        m_pBuffer->Play(0, 0, DSBPLAY_LOOPING);
+    field_65 = 0;
+}
+
 // looping silent buffer at +0x60090
 // 0x4fd680
 void CAEStreamingChannel::CreateSilenceBuffer() {
@@ -183,15 +255,6 @@ unsigned CAEStreamingChannel::FillBuffer(void* buf, unsigned size) {
     return n;
 }
 
-extern GUID gGuidDsfxParamEq_8a278c;  // 0x8a278c
-extern GUID gIID_ParamEq_8a286c;      // 0x8a286c
-extern float gEqParams_93bd98[4][3];  // 0x93bd98 (centre, bandwidth, gain) per effect, off / on
-struct IDirectSoundFXParamEq_4fd {
-    virtual HRESULT __stdcall QueryInterface(const GUID& iid, void** out) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall SetAllParameters(const float* p) = 0;
-};
 // the two EQ effects on (gain scaled by a1) or removed
 // 0x4fd960
 void CAEStreamingChannel::Func_4fd960(char a0, float a1) {
@@ -211,6 +274,18 @@ void CAEStreamingChannel::Func_4fd960(char a0, float a1) {
             fx->Release();
         }
     }
+}
+
+// a stopping stream's buffer stopped now (its fades cancelled); a stopped one with a decoder starts over
+// 0x4fda20
+void CAEStreamingChannel::Func_4fda20() {
+    if (m_nState == STREAM_STATE_STOPPING) {
+        gVolumeFader.Func_4fa800(m_pBuffer);
+        m_pBuffer->Stop();
+        m_nState = STREAM_STATE_STOPPED;
+    }
+    if (m_nState == STREAM_STATE_STOPPED && m_pDecoder)
+        m_nState = -2;
 }
 
 // 0x4fda70

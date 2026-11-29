@@ -153,7 +153,7 @@ struct CList_764a50 {
     int* data;     // +0xc
 };
 struct CTexPool_d13c78 {
-    void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
+    __declspec(noinline) void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
     void Init(D3DFORMAT fmt, int size, int levels, int capacity); // 0x763f40
     void Resize(int capacity);                                  // 0x7640f0
     bool Push(IDirect3DTexture9* t);                            // 0x764d50

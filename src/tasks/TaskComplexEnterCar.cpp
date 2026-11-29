@@ -186,7 +186,7 @@ bool IsGroupLeader(CPed* p); // 0x6139b0
 bool Func_6755e0(void* veh); // 0x6755e0
 int Func_675600(void* ped);  // 0x675600
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
-static void TellGroupLeaderQuit_65e(CPed* ped) {
+static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.Func_6120d0(ped)) {
         CEventGroupEvent ge((CReferenced*)ped, (COwned*)new CEventLeaderQuitEnteringCarAsDriver);

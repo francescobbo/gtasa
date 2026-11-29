@@ -268,12 +268,22 @@ def main():
         flags = "/nologo /c " + args[i + 1]
         del args[i:i + 2]
     exe = open(EXE, "rb").read()
-    found = sorted(annotations())
+    found = sorted(annotations(), key=lambda x: (x[0], x[1]))  # (stable while other files are mid-edit)
     seen = {}
     for a, src, *_ in found:
         if a in seen:
             sys.exit(f"{a:#x} annotated twice: {seen[a]} and {src}")
         seen[a] = src
+    if args and args[0] == "--file":  # every function of one source file (one compile)
+        path = os.path.abspath(args[1])
+        n_ok = n = 0
+        for x in found:
+            if os.path.abspath(x[1]) == path:
+                ok, line = compare(*x, flags, exe, verbose=False)
+                n_ok += ok; n += 1
+                print(line)
+        print(f"\n{n_ok}/{n} functions match")
+        sys.exit(0 if n_ok == n else 1)
     if args:
         addr = int(args[0], 16)
         hit = [x for x in found if x[0] == addr]

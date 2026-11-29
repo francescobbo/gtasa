@@ -572,3 +572,20 @@ void CPedIntelligence_623::Destruct() {
     ((CTaskManagerD_622*)(b + 4))->Destruct();
 }
 
+class CTypedBulkCall_620600 {
+public:
+    void Call(int, char, float, float, float, unsigned int, unsigned short *, unsigned short *); // 0x620600
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_622500 {
+public:
+    void Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short *param_9, unsigned short *param_10);
+};
+
+// 0x6225d0
+void CTypedBulkView_622500::Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short *param_9, unsigned short *param_10) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_620600*)((float *)(param_1 + param_2 * 0x3c)))->Call((int)(param_3), (char)(param_4), (float)(param_5), (float)(param_6), (float)(param_7), (unsigned int)(param_8), (unsigned short *)(param_9), (unsigned short *)(param_10));
+    return;
+}

@@ -274,6 +274,7 @@ struct CFxSystem : CFxListItem {
     void Play();                    // 0x4b1910
     void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local); // 0x4b1a90
     void GetCompositeMatrix(RwMatrix_fx* out); // 0x4b1f70
+    int GetPlayStatus();            // 0x4b1fb0 (+0x50; 1: stopped)
     void Stop();                    // 0x4b19b0 time 0, play status 1, prims reset
     void PlayAndKill();             // 0x4b19f0 play, then kill status 1 unless the blueprint loops (+0x1a)
     void Func_4b1a10();             // 0x4b1a10 restart with play status 1, kill status 2

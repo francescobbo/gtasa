@@ -50,6 +50,7 @@ public:
     void SetFlagBit4_552(unsigned char value); // 0x552f40
     void SetFlagBit3_552(unsigned char value); // 0x552f10
     void SetFlagBit1_552(unsigned char value); // 0x552ef0
+    void SetFlagBit0_403(unsigned char value); // 0x403dc0
     CEntity();                                    // 0x5423e0
     virtual ~CEntity();                           // 0x545c80 (slot 0: 0x546c70)
     virtual void AddToSectors(const CRect* rect); // 0x544450 the world sectors the rect covers
@@ -65,7 +66,7 @@ public:
     virtual void ProcessCollision(); // 0x403e50 (name from behaviour)
     virtual void ProcessShift(); // 0x403e60 (name from behaviour)
     virtual bool TestCollision(int a0); // 0x403e70 (name from behaviour)
-    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x403e80 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3); // 0x403e80 (name from behaviour)
     virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x403e90 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
     virtual void PreRender(); // 0x545dc0 (name from behaviour)
@@ -107,6 +108,7 @@ public:
     int GetStatus();     // 0x4043f0 m_status
     int GetModelIndex(); // 0x404430 m_modelIndex (sign-extended)
     bool IsInCurrentArea(); // 0x4071a0 area byte +0x2f is the current area or 13
+    bool IsInArea_4071c0(int area); // 0x4071c0 area byte +0x2f is area or 13
     CVector* GetBoundCentre(CVector* out); // 0x543cd0 (name as in unit_468550.cpp)
     char* GetColModel(); // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
     void UpdateAnim();                       // 0x545cf0 clump animation step (name from behaviour)
@@ -136,7 +138,13 @@ public:
     CReference* m_references;     // +0x24
     int m_rwObjectListNode;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50 (name from behaviour)
     unsigned short field_2c;      // +0x2c (Physical.cpp: compared with / set to a scan code)
-    short field_2e;               // +0x2e
+    union {
+        short field_2e;           // +0x2e
+        struct {
+            char field_2e_lo;     // +0x2e
+            unsigned char m_areaCode; // +0x2f interior area (IsInCurrentArea 0x4071a0) (name from behaviour)
+        };
+    };
     CEntity* m_lod;               // +0x30
     unsigned char m_numLodChildren; // +0x34 (the lod's count drops in ~CEntity)
     unsigned char m_numLodChildrenRendered;       // +0x35 (name from behaviour)

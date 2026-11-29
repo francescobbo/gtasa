@@ -38,3 +38,25 @@ float g_ca6d88 = g_949258 * 10.0; // 0xca6d88
 extern float g_94937c; // 0x94937c
 // 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
 float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
+
+class CTypedBulkCall_6b5760 {
+public:
+    void Call(); // 0x6b5760
+};
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6b5690 {
+public:
+    unsigned int Func_6b82a0(unsigned char param_2);
+};
+
+// 0x6b82a0
+unsigned int CTypedBulkView_6b5690::Func_6b82a0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6b5760*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}

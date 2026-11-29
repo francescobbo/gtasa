@@ -14,6 +14,10 @@
 #include <math.h>
 #include "Rgba_72f340.h"
 #include "Unk_70a21d.h"
+#include "AttrMgr.h"
+#include "ColLine.h"
+#include "Sphere.h"
+#include <new>
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -37,8 +41,19 @@ struct CRecB_729740 {
     struct Sub { int a, b, c, d, e, f, pad_18, h; char flag; char pad_21[3]; };
     int field_0;  // +0x0
     Sub sub[4];   // +0x4
-    CRecB_729740();
+    __declspec(noinline) CRecB_729740();
+    void Add(const Sub* sub); // 0x7297c0
 };
+extern char g_cc6090[0x40]; // 0xcc6090
+extern char gScriptAttractors[64][0x40]; // 0xcc69d8 (script-created 2d effects)
+CAttrMgr* GetPedAttractorManager(); // 0x608cd0
+// frees script effect slot i and drops the attractors of its effect
+// 0x729710
+void Func_729710(int i) {
+    g_cc6090[i] = 0;
+    GetPedAttractorManager()->Func_607cf0(gScriptAttractors[i]);
+}
+
 // 0x729740
 CRecB_729740::CRecB_729740() {
     for (int i = 0; i < 4; i++) {
@@ -49,6 +64,15 @@ CRecB_729740::CRecB_729740() {
 }
 
 extern char gScriptAttractors[64][0x40]; // 0xcc69d8 (script-created 2d effects)
+// up to four 0x24-byte entries after a count (the layout CRecB_729740 gives as Sub)
+// 0x7297c0
+void CRecB_729740::Add(const Sub* s) {
+    if (field_0 < 4) {
+        sub[field_0] = *s;
+        field_0++;
+    }
+}
+
 // the index of a 2d effect among the 64 script ones, -1 when it is not one of them
 // 0x7297f0
 int Func_7297f0(char* fx) {
@@ -279,6 +303,43 @@ void RwFree(void* p);                      // 0x778680
 void* RpAtomicSetFrame_72a(void* a, void* f);   // 0x780710
 int RwFrameDestroy(void* f);                // 0x824db0
 int RpAtomicDestroy_72a(void* a);               // 0x77e5b0
+extern float gScrPos[0x40];   // 0xcc5dd0
+extern char  gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
+extern int   gScrIds_cc5f10[0x40];   // 0xcc5f10
+extern char  g_cc6090[0x40]; // 0xcc6090
+extern char  gScrRecA_cc60d8[0x40][0x24]; // 0xcc60d8
+extern char  gScrRecB_cc79d8[0x40][0x94]; // 0xcc79d8
+// a free script effect slot (-1 when none): records reset, radius stored
+// 0x729fb0
+int Func_729fb0(float radius) {
+    for (int i = 0; i < 0x40; i++) {
+        if (!g_cc6090[i]) {
+            int* a = (int*)gScrRecA_cc60d8[i];
+            for (int j = 0; j < 4; j++) {
+                a[j] = -1;
+                a[4 + j] = -1;
+            }
+            gScrIds_cc5f10[i] = -1;
+            g_cc6090[i] = 1;
+            gScrRecA_cc60d8[i][0x20] = 0;
+            new (gScrRecB_cc79d8[i]) CRecB_729740;
+            gScrFlags_cc5ed0[i] = 0;
+            gScrPos[i] = radius;
+            return i;
+        }
+    }
+    return -1;
+}
+
+// the record of a script 2d effect; 0xcc7944 (just before the table) when it is not one
+// 0x72a030
+CRecB_729740* Func_72a030(char* fx) {
+    for (int i = 0; i < 0x40; i++)
+        if (fx == gScriptAttractors[i])
+            return (CRecB_729740*)gScrRecB_cc79d8[i];
+    return (CRecB_729740*)0xcc7944; // sic: an address the original returns as is
+}
+
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block
 // 0x72a070
 void* Func_72a070(void* obj, int, int) {
@@ -428,6 +489,15 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
         ++gNumBirds_cc9edc;
     }
 }
+// birds: every one removed
+// 0x72a5d0
+void Func_72a5d0() {
+    for (int i = 0; i < 6; i++)
+        if (gBirds_cc9ee0[i].active)
+            gBirds_cc9ee0[i].active = 0;
+    gNumBirds_cc9edc = 0;
+}
+
 // now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
 // water; drops one far bird per frame; moves the started ones towards their wanted velocity
 // 0x72a630
@@ -535,10 +605,48 @@ extern float gWind;      // 0xd0d040 (weather wind, 0x75df20)
 extern float gTimeStep;     // 0xc0fd50
 extern float gCloudShift; // 0xcca0a0
 extern unsigned gCloudRot_cca09c; // 0xcca09c
+extern float g_8a1e20; // 0x8a1e20 0.5
+extern CVector gBirdKilledPos_cca078; // 0xcca078 where the last shot bird was
+bool TestLineSphere(const CColLine* line, const CSphere* sphere); // 0x415ae0
+// a shot along start-end kills the first bird its line passes within 0.5 of
+// 0x72b260
+void Func_72b260(const CVector& start, const CVector& end) {
+    for (int i = 0; i < 6; i++) {
+        CBird_72a& bird = gBirds_cc9ee0[i];
+        if (bird.active) {
+            CColLine line(start, end);
+            CSphere sphere;
+            sphere.center = bird.pos;
+            sphere.radius = g_8a1e20;
+            if (TestLineSphere(&line, &sphere)) {
+                gBirdKilledPos_cca078 = bird.pos;
+                gNumBirds_cc9edc--;
+                g_cc9ed8_72a = 1;
+                bird.active = 0;
+            }
+        }
+    }
+}
+
+extern void* gCloudTex_cca0a8;      // 0xcca0a8
+extern void* gCloudMaskedTex; // 0xcca0ac
+extern void* gCloudHighTex;  // 0xccb5e8
+void RwTextureDestroy_72a(void* t);             // 0x828060
+// cloud textures released
+// 0x72b3b0
+void Func_72b3b0() {
+    RwTextureDestroy_72a(gCloudTex_cca0a8);
+    gCloudTex_cca0a8 = 0;
+    RwTextureDestroy_72a(gCloudMaskedTex);
+    gCloudMaskedTex = 0;
+    RwTextureDestroy_72a(gCloudHighTex);
+    gCloudHighTex = 0;
+}
+
 // cloud drift with the wind
 // 0x72b400
 void Func_72b400() {
-    float c = cosf((float)(g_bfc598 - 0.85f));
+    float c = sinf((float)(g_bfc598 - 0.85f)); // sin: the original calls 0x854480
     gCloudShift = c * 0.001f * gWind + gCloudShift;
     gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }
@@ -548,6 +656,7 @@ extern CIm3DVertex_72b gTempVerts_72b[];     // 0xcef2a8
 extern short gTempIndices[];            // 0xced2a8
 extern int gNumTempVerts;               // 0xced22c
 extern int gNumTempIndices;             // 0xced2a0
+__declspec(noinline) void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2); // 0x72b4a0
 // buffers a quad (two triangles) with colour 1 on the first two corners and colour 2 on the others
 // 0x72b4a0
 void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
@@ -710,7 +819,7 @@ static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, flo
     out[1] = cam->y + fy * 30.0f;
     out[2] = fz * 30.0f + cam->z;
 }
-static void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, unsigned char r1, unsigned char g1,
+static __forceinline void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, unsigned char r1, unsigned char g1,
                         unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2) {
     float v[4][3];
     SkyVert_72c(v[0], cam, a[0], a[1], a[2]);
@@ -720,6 +829,27 @@ static void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, un
     AddQuad_72b4a0(v[0][0], v[0][1], v[0][2], v[1][0], v[1][1], v[1][2], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1],
                    v[3][2], r1, g1, b1, r2, g2, b2);
 }
+extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
+// 0x72b9d0
+void Func_72b9d0(CVector* out) {
+    out->x = gCloudScroll_ccd9a8[0];
+    out->y = gCloudScroll_ccd9a8[1];
+    out->z = gCloudScroll_ccd9a8[2];
+}
+
+extern char  gCloudData_ccb778[0x15e]; // 0xccb778
+// clears entry i (clamped to 0..0x15d)
+// 0x72ba20
+void Func_72ba20(int i) {
+    if (i < 0) {
+        gCloudData_ccb778[0] = 0;
+        return;
+    }
+    if (i > 0x15d)
+        i = 0x15d;
+    gCloudData_ccb778[i] = 0;
+}
+
 // the sky backdrop around the camera (30 units away): bands from the sky top colour down to the
 // bottom colour and a floor in the fog / bottom mix (by camera height 25..105), plus a ceiling
 // 0x72c930
@@ -1327,8 +1457,7 @@ extern float gLowFog;       // 0xd0d04c
 extern float gTimeStep;        // 0xc0fd50
 // drifts the fog balls, fades them in near the camera (up to their max) and out beyond 60, freeing
 // the faded ones; free slots get new balls around the camera
-// 0x72eda0
-void UpdateFogBalls_72eda0() {
+__forceinline void FogBallsStep_72eda0() {
     float wx = gCloudScroll_ccd9a8[0], wy = gCloudScroll_ccd9a8[1];
     if (gLowFog == 0.0f)
         return;
@@ -1355,6 +1484,8 @@ void UpdateFogBalls_72eda0() {
         }
     }
 }
+// 0x72eda0
+void UpdateFogBalls_72eda0() { FogBallsStep_72eda0(); }
 
 extern int gCurrArea_72e;           // 0xbffbe4
 extern float gLowFogFade_94c400;    // 0x94c400
@@ -1446,7 +1577,7 @@ void RenderLowFog() {
         RwIm3DEnd_72e();
     }
     RestoreRenderStates();
-    UpdateFogBalls_72eda0();
+    FogBallsStep_72eda0();
 }
 
 struct CFx_72e6 { int Func_4a4ff0(); };      // 0x4a4ff0 (fx quality: 0 low, 1 medium)
@@ -1639,6 +1770,12 @@ extern char  gCoronaTexMasks_94c618[10][0x1a]; // 0x94c618
 extern void* gCoronaTextures_ccdf98[10];       // 0xccdf98
 extern int   gNumCoronas;                     // 0xccdfd0
 extern char  gCoronas_ccdfe0[0x40][0x3c];      // 0xccdfe0
+extern float gSunSize_c0f6dc;            // 0xc0f6dc
+// 0x72f390
+float Func_72f390() {
+    return gSunSize_c0f6dc / 10.0;
+}
+
 // corona textures from the particle dictionary; every corona slot free
 // 0x72f420
 void InitCoronas() {
@@ -1655,6 +1792,19 @@ void InitCoronas() {
 extern unsigned char gClockMinutes_72f;  // 0xbfd4c6
 extern unsigned char gClockHours_72f;    // 0xbfd4c7
 extern unsigned short gClockSeconds_72f; // 0xbfd4c4
+extern void* gCoronaTextures_ccdf98[10];       // 0xccdf98
+void RwTextureDestroy_72a(void* t);             // 0x828060
+// corona textures released
+// 0x72f4a0
+void Func_72f4a0() {
+    for (int i = 0; i < 10; i++) {
+        if (gCoronaTextures_ccdf98[i]) {
+            RwTextureDestroy_72a(gCoronaTextures_ccdf98[i]);
+            gCoronaTextures_ccdf98[i] = 0;
+        }
+    }
+}
+
 // night amount for the coronas: 1 at night, 0 by day, ramps 6:00-7:00 and 20:00-21:00
 // 0x72f4d0
 float Func_72f4d0() {
@@ -1690,7 +1840,7 @@ struct CCorona_731 {
     unsigned char flags36;  // +0x36 bit 0 long distance, 1 only from below, 3 reflection delay, 4 attached
     char pad_37;
     char* entity;           // +0x38
-    void Update();
+    __declspec(noinline) void Update();
 };
 typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c ? 1 : -1];
 extern int gNumCoronas;           // 0xccdfd0
@@ -2638,6 +2788,18 @@ void CEntityLights_731::Func_731390() {
 }
 
 
+extern char g_cceee0;        // 0xcceee0
+// 0x7321d0
+void Func_7321d0() { g_cceee0 = 0; }
+
+extern unsigned gTimeMs_72a;             // 0xc0fd74
+extern unsigned g_cceedc;    // 0xcceedc time 0x7321e0 set 0xcceee0
+// 0x7321e0
+void Func_7321e0() {
+    g_cceee0 = 1;
+    g_cceedc = gTimeMs_72a;
+}
+
 // number plate textures from the "vehicle" dictionary; the charset raster stays locked for reading
 // 0x732200
 bool InitPlateTextures() {
@@ -2675,6 +2837,33 @@ bool GeneratePlateText(char* s, int len) {
     return true;
 }
 
+extern char* gPlateCharset_cceee4;  // 0xcceee4
+extern char* gPlateBack1_cceee8;    // 0xcceee8
+extern void* gPlateCharsetPixels_ccef00; // 0xccef00
+void* RwRasterUnlock_7338(void* raster); // 0x82f710
+void RwTextureDestroy_72a(void* t);             // 0x828060
+int   FindTxdSlot(const char* name);  // 0x765ea0
+void RemoveTxd(int slot);      // 0x7664d0
+// number plate textures released, the vehicle txd removed
+// 0x7324c0
+void Func_7324c0() {
+    if (gPlateCharset_cceee4) {
+        RwRasterUnlock_7338(*(void**)gPlateCharset_cceee4);
+        gPlateCharsetPixels_ccef00 = 0;
+        RwTextureDestroy_72a(gPlateCharset_cceee4);
+        gPlateCharset_cceee4 = 0;
+    }
+    for (int i = 0; i < 3; i++) {
+        if ((&gPlateBack1_cceee8)[i]) {
+            RwTextureDestroy_72a((&gPlateBack1_cceee8)[i]);
+            (&gPlateBack1_cceee8)[i] = 0;
+        }
+    }
+    int slot = FindTxdSlot("vehicle");
+    if (slot != -1)
+        RemoveTxd(slot);
+}
+
 // cell of a plate character in the 4-wide charset: A-Z (either case), then 0-9, anything else blank
 // (the original takes the character in al)
 // 0x732560
@@ -2694,6 +2883,44 @@ void GetPlateCharCell_732560(char c, int* x, int* y) {
 
 void* RwRasterLock_732b(void* r, int level, int mode); // 0x82fb20
 void  RwRasterUnlock_732b(void* r);                    // 0x82f710
+void  SetWorkDir(const char* dir);                  // 0x548760
+FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
+char* LoadLine(FILE* f);                              // 0x547000
+int   FileClose(FILE* f);                             // 0x548970
+// reads "r g b" lines (';' comments) up to ";the end" from DATA\<name> as colours with alpha 0x80
+// 0x732970
+bool Func_732970(const char* name, unsigned* out) {
+    SetWorkDir("DATA");
+    FILE* f = FileOpen(name, "r");
+    SetWorkDir("");
+    unsigned char r, g, b;
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (strcmp(line, ";the end") == 0)
+            break;
+        if (line[0] == ';')
+            continue;
+        char delim[] = " \t";
+        unsigned n = 0;
+        for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), n++) {
+            if (n == 0) {
+                unsigned short v = (unsigned short)atoi(tok);
+                r = v > 0xff ? 0xff : (unsigned char)v;
+            } else if (n == 1) {
+                unsigned short v = (unsigned short)atoi(tok);
+                g = v > 0xff ? 0xff : (unsigned char)v;
+            } else if (n == 2) {
+                unsigned short v = (unsigned short)atoi(tok);
+                b = v > 0xff ? 0xff : (unsigned char)v;
+            }
+        }
+        if (n < 3)
+            return false; // sic: the file stays open
+        *out++ = r | g << 8 | b << 16 | 0x80000000;
+    }
+    FileClose(f);
+    return true;
+}
+
 // draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
 // 0x732b00
 bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
@@ -2734,12 +2961,54 @@ void* RwRasterCreate(int w, int h, int d, int f);   // 0x82fa80
 void  RasterDestroy(void* r);                     // 0x82f870
 char* RwTextureCreate(void* r);                     // 0x828000
 void  RwTextureSetName(void* t, const char* name);  // 0x8280e0
+extern void* gRoadSignFont_ccef0c;     // 0xccef0c: "roadsignfont" texture (particle txd)
+extern void* gRoadSignFontPixels_ccef10; // 0xccef10: its raster, locked for reading
+extern void* gRoadSignFontPalette_ccef14; // 0xccef14: its palette, locked
+void* RwRasterUnlock_7338(void* raster); // 0x82f710
+void  RwRasterUnlockPalette_732f(void* raster); // 0x82f840
+void RwTextureDestroy_72a(void* t);             // 0x828060
+// road sign font released (palette and raster unlocked first)
+// 0x732f00
+void Func_732f00() {
+    if (gRoadSignFont_ccef0c) {
+        void* raster = *(void**)gRoadSignFont_ccef0c;
+        if (gRoadSignFontPalette_ccef14) {
+            gRoadSignFontPalette_ccef14 = 0;
+            RwRasterUnlockPalette_732f(raster);
+        }
+        if (gRoadSignFontPixels_ccef10) {
+            gRoadSignFontPixels_ccef10 = 0;
+            RwRasterUnlock_7338(raster);
+        }
+        RwTextureDestroy_72a(gRoadSignFont_ccef0c);
+        gRoadSignFont_ccef0c = 0;
+    }
+}
+
+void RpMaterialSetTexture_7823b0(void* mat, void* tex); // 0x7823b0
+// material callback: sets the texture
+// 0x732f80
+void* Func_732f80(void* material, void* texture) {
+    RpMaterialSetTexture_7823b0(material, texture);
+    return material;
+}
+
 // 0x732fa0
 void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha) {
     static_cast<unsigned char*>(material)[7] = alpha;
     return material;
 }
 
+void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha); // 0x732fa0
+void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
+// atomic: every material's alpha
+// 0x732fc0
+char* Func_732fc0(char* atomic, unsigned char alpha) {
+    ForEachMaterial_734(*(void**)(atomic + 0x18), SetRoadSignAlpha_732fa0, alpha);
+    return atomic;
+}
+
+__declspec(noinline) void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y); // 0x732ff0
 // Character cells in the road-sign glyph atlas. The original passes the character in AL.
 // 0x732ff0
 void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
@@ -2816,6 +3085,19 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count) {
     }
     RasterDestroy(raster);
     return 0;
+}
+
+char* MakeRoadSignTexture_7339c0(const char* text, int count); // 0x7339c0
+void RpGeometryForAllMaterials_733(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
+// atomic: a road sign texture for the text on every material
+// 0x733a80
+char* Func_733a80(char* atomic, const char* text, int count) {
+    void* geometry = *(void**)(atomic + 0x18);
+    char* texture = MakeRoadSignTexture_7339c0(text, count);
+    if (!texture)
+        return 0;
+    RpGeometryForAllMaterials_733(geometry, Func_732f80, texture);
+    return atomic;
 }
 
 // 0x733ac0

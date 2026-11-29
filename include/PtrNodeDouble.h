@@ -14,5 +14,6 @@ public:
     CPtrNodeDouble* next;  // +0x4
     CPtrNodeDouble* prev;  // +0x8
     void AddToList(CPtrListDouble* list); // 0x5422e0 links this node in at the list's head
+    void RemoveFromList(CPtrListDouble* list); // 0x542310 unlinks it
 };
 typedef char CPtrNodeDouble_size_check[sizeof(CPtrNodeDouble) == 0xc ? 1 : -1];

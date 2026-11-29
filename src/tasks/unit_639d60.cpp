@@ -616,3 +616,170 @@ bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
     }
     return field_c & 1;
 }
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_639d60 {
+public:
+    unsigned short Func_63a3e0();
+};
+
+// 0x63a3e0
+unsigned short CBulkView_639d60::Func_63a3e0() {
+    int param_1 = (int)this;
+    return *(unsigned short *)(param_1 + 0x6c);
+}
+
+class CTypedBulkCall_4d8d70 {
+public:
+    int Call(int); // 0x4d8d70
+};
+class CTypedBulkCall_4d8df0 {
+public:
+    void Call(unsigned int, unsigned int); // 0x4d8df0
+};
+class CTypedBulkCall_4d8e10 {
+public:
+    void Call(unsigned int, unsigned int); // 0x4d8e10
+};
+class CTypedBulkCall_4da100 {
+public:
+    void Call(float *, float); // 0x4da100
+};
+class CTypedBulkCall_639da0 {
+public:
+    void Call(); // 0x639da0
+};
+int * TypedBulkCall_4de620(int, int, unsigned int, float); // 0x4de620
+int * TypedBulkCall_4de870(int, int, int, float); // 0x4de870
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_639d60 {
+public:
+    unsigned int Func_63b490(unsigned char param_2);
+    void Func_63a020(int param_2);
+    void Func_63a330(int param_2);
+    void Func_63a4e0(int param_2);
+};
+
+// 0x63a020
+void CTypedBulkView_639d60::Func_63a020(int param_2) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x10)), (int)(*(int *)(param_1 + 0x14)), (float)(*(float *)(param_1 + 0x18)));
+    *(int **)(param_1 + 8) = piVar1;
+    ((CTypedBulkCall_4d8e10*)((int)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    return;
+}
+
+// 0x63a180
+void Func_63a180(int param_1, int param_2) {
+    int iVar1;
+
+    iVar1 = ((CTypedBulkCall_4d8d70*)(param_1))->Call((int)(0));
+    ((CTypedBulkCall_4da100*)(iVar1))->Call((float *)((float *)(param_2 + 0x50)), (float)(0.0));
+    *(unsigned char *)(param_2 + 0xc) = *(unsigned char *)(param_2 + 0xc) | 0x40;
+    *(unsigned short *)(param_1 + 0x2e) = *(unsigned short *)(param_1 + 0x2e) | 0x2000;
+    if (((*(unsigned char *)(param_1 + 0x2e) >> 3 & 1) == 0) && (*(int *)(param_1 + 0x30) != 2)) {
+      ((CTypedBulkCall_4d8df0*)(param_1))->Call((unsigned int)(0x639f60), (unsigned int)(param_2));
+      return;
+    }
+    *(unsigned char *)(param_2 + 0xc) = *(unsigned char *)(param_2 + 0xc) | 1;
+    *(unsigned int *)(param_2 + 8) = 0;
+    return;
+}
+
+// 0x63a330
+void CTypedBulkView_639d60::Func_63a330(int param_2) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x10)), (int)(*(int *)(param_1 + 0x14)), (float)(*(float *)(param_1 + 0x18)));
+    *(int **)(param_1 + 8) = piVar1;
+    ((CTypedBulkCall_4d8df0*)((int)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    return;
+}
+
+// 0x63a4e0
+void CTypedBulkView_639d60::Func_63a4e0(int param_2) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    if (*(int *)(param_1 + 0x44) == 0) {
+      piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x10)), (int)(*(int *)(param_1 + 0x14)), (float)(*(float *)(param_1 + 0x48)));
+    }
+    else {
+      piVar1 = TypedBulkCall_4de620((int)(*(int *)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x44)), (unsigned int)(*(unsigned int *)(param_1 + 0x18)), (float)(*(float *)(param_1 + 0x48)));
+    }
+    *(int **)(param_1 + 8) = piVar1;
+    ((CTypedBulkCall_4d8e10*)((int)piVar1))->Call((unsigned int)(0x639f60), (unsigned int)(param_1));
+    return;
+}
+
+// 0x63b490
+unsigned int CTypedBulkView_639d60::Func_63b490(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_639da0*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+extern void* gDraftVtable_8b8368[]; // 0x8b8368
+extern void* gDraftVtable_8b8390[]; // 0x8b8390
+
+// Field offsets follow the original object layout.
+class CVtBulkView_639d60 {
+public:
+    unsigned int * Func_63a250(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7);
+    unsigned int * Func_63a370(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned char param_8);
+};
+
+// 0x63a250
+unsigned int * CVtBulkView_639d60::Func_63a250(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned char param_7) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[6] = param_4;
+    param_1[7] = param_5;
+    *(unsigned char *)(param_1 + 3) = (param_7 & 1) * '\x04' | (unsigned char)param_1[3] & 0xf8;
+    param_1[4] = param_2;
+    param_1[5] = param_3;
+    param_1[2] = 0;
+    *param_1 = (unsigned int)gDraftVtable_8b8368;
+    param_1[8] = param_6;
+    param_1[9] = 0;
+    param_1[10] = 0;
+    *(unsigned short *)(param_1 + 0xb) = 0;
+    *(unsigned short *)(param_1 + 0xc) = 0x192;
+    return param_1;
+}
+
+// 0x63a370
+unsigned int * CVtBulkView_639d60::Func_63a370(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned char param_8) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    param_1[0x12] = param_4;
+    *(unsigned char *)(param_1 + 3) = (param_8 & 1) * '\x04' | (unsigned char)param_1[3] & 0xf8;
+    param_1[2] = 0;
+    param_1[4] = param_2;
+    param_1[5] = param_3;
+    *param_1 = (unsigned int)gDraftVtable_8b8390;
+    param_1[0x18] = 0;
+    param_1[0x19] = 0;
+    *(unsigned short *)(param_1 + 0x1a) = 0;
+    param_1[0x13] = param_5;
+    param_1[0x11] = 0;
+    param_1[0x14] = param_6;
+    param_1[6] = 0;
+    *(unsigned short *)(param_1 + 0x1b) = 0x1a8;
+    param_1[0x17] = param_7;
+    return param_1;
+}

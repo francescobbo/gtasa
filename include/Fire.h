@@ -5,5 +5,6 @@
 class CFire {
 public:
     void Func_549220(); // 0x549220  (from unit_70ad60.cpp)
-    void Render(); // 0x738e50  (from unit_738350.cpp)
+    char pad_0[0x14];
+    class CEntity* field_14; // +0x14 its creator (0x65c3c0 reports the damage to it)
 };

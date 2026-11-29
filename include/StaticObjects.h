@@ -53,6 +53,9 @@ struct CStatic_4b02e0 {
 struct CStatic_4b3850 { // 0xc bytes
     CStatic_4b3850(); // 0x4b3850
     ~CStatic_4b3850(); // 0x4ba3f0
+    void Flush(); // 0x4b3870 the same as the dtor
+    void Set(class CPed* ped, class CEvent* e, int delay); // 0x4b38b0 the event for the ped after delay ms
+    void Process(); // 0x4b38e0 the event into the ped's event group once due
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -62,8 +65,11 @@ typedef char CStatic_4b3850_size_check[sizeof(CStatic_4b3850) == 0xc ? 1 : -1];
 struct CStatic_4b3b40 { // 0x10 bytes
     CStatic_4b3b40(); // 0x4b3b40
     ~CStatic_4b3b40(); // 0x4ba440
+    void Flush(); // 0x4b3b60 the same as the dtor
+    void Set(class CPed* ped, int a, class CEvent* e, int delay); // 0x4b3ba0
+    void Process(); // 0x4ba480 a group event with a clone of the event for the ped's group once due
     int field_0; // +0x0
-    char pad_4[0x4];
+    int field_4; // +0x4 (0x4b3ba0)
     int field_8; // +0x8
     int field_c; // +0xc
 };
@@ -126,11 +132,14 @@ struct CStaticE_89ad80 {
     ~CStaticE_89ad80() {}
 };
 
+// two pointer lists whose destructors (0x567ec0 single, 0x567f20 double) free their nodes
+struct CStaticSingleList_57c { void Flush(); /* 0x567ec0 */ ~CStaticSingleList_57c() { Flush(); } int head; };
+struct CStaticDoubleList_57c { void Flush(); /* 0x567f20 */ ~CStaticDoubleList_57c() { Flush(); } int head; };
 struct CStatic_57d240 { // 0x8 bytes
     CStatic_57d240(); // 0x57d240
     ~CStatic_57d240(); // 0x57c320
-    int field_0; // +0x0
-    int field_4; // +0x4
+    CStaticSingleList_57c field_0; // +0x0
+    CStaticDoubleList_57c field_4; // +0x4
 };
 typedef char CStatic_57d240_size_check[sizeof(CStatic_57d240) == 0x8 ? 1 : -1];
 
@@ -269,10 +278,20 @@ struct CStaticE_89caf0 {
 struct CStatic_738330 { // 0x70 bytes
     CStatic_738330(); // 0x738330
     ~CStatic_738330(); // 0x738340
-    char pad_0[0x40];
+    void Update();     // 0x738470 (the matrix rows spun, falls to the ground z)
+    void Render();     // 0x738e50 (into the temp Im3D batches; was declared on CFire)
+    char pad_0[0x40];  // a CMatrix (the dtor destroys one): rows +0x0, +0x10, +0x20, position +0x30
     int field_40; // +0x40
     int field_44; // +0x44
-    char pad_48[0x28];
+    float speed[3];    // +0x48
+    float spin[3];     // +0x54
+    unsigned startTime; // +0x60
+    float groundZ;     // +0x64
+    float field_68;    // +0x68 size
+    unsigned char shape; // +0x6c one of the 5 light shapes (0x94d078, 0x18 each)
+    char active;       // +0x6d
+    char field_6e;     // +0x6e
+    char slow;         // +0x6f slowed fall, no particles on landing
 };
 typedef char CStatic_738330_size_check[sizeof(CStatic_738330) == 0x70 ? 1 : -1];
 

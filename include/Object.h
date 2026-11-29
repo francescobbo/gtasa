@@ -21,6 +21,8 @@ public:
     static void* operator new(unsigned int size); // 0x5b90b0 a slot of the object pool (0xc018b4)
     static void operator delete(void* p);         // 0x5b9120 back to the object pool
     static void* operator new(unsigned int size, int handle); // 0x5b90c0 the pool slot of a handle
+    bool Func_5ee310(); // 0x5ee310 save (0x5edc00 record)
+    bool Func_5ee350(); // 0x5ee350 load
     bool CanBeDeleted();              // 0x5b6000 false for object types 2, 4, 5, 6
     void SetDummy(CEntity* e);    // 0x5b6040 field_170 = e, registered as a reference to e (name from behaviour)
     void Init();              // 0x5b6740 the ctors' common init (name from behaviour)
@@ -48,7 +50,7 @@ public:
     virtual void SetIsStatic(int a0); // 0x5b77d0 (name from behaviour)
     virtual void CreateRwObject(); // 0x5b5ff0
     virtual void ProcessControl(); // 0x5b9320 (name from behaviour)
-    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x5b88f0 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3); // 0x5b88f0 (name from behaviour)
     virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5b6e30 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x5b7220 (name from behaviour)
     virtual void PreRender(); // 0x5b6c80 (name from behaviour)

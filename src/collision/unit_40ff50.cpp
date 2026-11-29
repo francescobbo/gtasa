@@ -10,6 +10,12 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColModel_41a.h"
+#include "ColPoint.h"
+#include "CompressedVector.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "PedIntelligence.h"
+#include "Matrix.h"
 void Func_411720(int); // 0x411720
 void ColDataFreePlanes(CColData_414*); // 0x414ab0
 
@@ -101,7 +107,7 @@ void CBox_40ffa0::Set(const CVector& mn, const CVector& mx) { min = mn; max = mx
 
 struct CBox_4100c0 {
     CBox_4100c0() {}
-    CBox_4100c0(const CVector& a, const CVector& b); // 0x4100f0
+    __declspec(noinline) CBox_4100c0(const CVector& a, const CVector& b); // 0x4100f0
     void Set(const CVector& a, const CVector& b);
     CVector a;  // +0x0
     float pad_c;
@@ -151,10 +157,15 @@ void CBox_4100c0::Set(const CVector& a_, const CVector& b_) { a = a_; b = b_; }
 void Func_41c180();        // 0x41c180
 extern int g_9dd14c_414;   // 0x9dd14c
 // Doubly linked list of 12-byte nodes (item, prev, next): used head/tail, free head/tail, array.
-struct CLinkNode_414800 { void* item; CLinkNode_414800* prev; CLinkNode_414800* next; };
+struct CLinkNode_414800 {
+    void* item; CLinkNode_414800* prev; CLinkNode_414800* next;
+    void InsertAfter_4147c0(CLinkNode_414800* n); // 0x4147c0
+};
 struct CLinkList_414800 {
     void Init(int n); // 0x414800
     CLinkNode_414800* Insert(void* const& item); // 0x4148a0 a free node with the item, after the used head (0 if none)
+    void Shutdown_414880();                      // 0x414880
+    void Remove_4148f0(CLinkNode_414800* n);     // 0x4148f0 back to the free list
     CLinkNode_414800 usedHead, usedTail, freeHead, freeTail;
     CLinkNode_414800* nodes; // +0x30
 };
@@ -281,6 +292,8 @@ CVector operator*(float f, const CVector& v) {
     r.z = f * v.z;
     return r;
 }
+
+__declspec(noinline) CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0
 
 // v / f into out (the callers' view: struct return through out); returns out
 // 0x4102e0
@@ -553,6 +566,8 @@ bool TestLineBox_411720(const float* l, const float* b) {
     }
     return false;
 }
+
+__declspec(noinline) void Func_410850(const float* box, const float* line, char* cp); // 0x410850
 
 // For a line starting inside the box, report its start and the closest face.
 // 0x410850
@@ -915,7 +930,7 @@ void ClearTempEntities() {
 
 // CBox_4100c0 seen without its ctor body: the original calls 0x4100f0 here
 struct CColLineAlias_413 {
-    CColLineAlias_413(const CVector& a, const CVector& b); // 0x4100f0
+    __declspec(noinline) CColLineAlias_413(const CVector& a, const CVector& b); // 0x4100f0
     CVector a;
     float pad_c;
     CVector b;
@@ -2626,3 +2641,356 @@ void CUnk_40ff50::Func_419b10(int a0) {
 
 // 0x899000 target: ??__Eg_9dd160@@YAXXZ
 float g_9dd160 = g_914130 * 10.0; // 0x9dd160
+
+
+// ---- written by the second bulk pass (address order) ----
+
+void LoadCollisionAt_40ff(CVector pos, int area);          // 0x41b5f0
+void LoadIpls_40ff(CVector pos, char noLookAhead);         // 0x405270
+void LoadAllRequestedModels_40ff(bool onlyPriority);       // 0x40fc00
+// collision and IPLs around pos requested, then everything loaded
+// 0x40ff50
+void LoadSceneCollision_40ff50(CVector* pos) {
+    LoadCollisionAt_40ff(*pos, 1);
+    LoadIpls_40ff(*pos, 1);
+    LoadAllRequestedModels_40ff(false);
+}
+
+// 0x4102b0 target: ??D@YA?AUCVector@@ABU0@M@Z
+CVector operator*(const CVector& v, float f) {
+    CVector r;
+    r.x = f * v.x;
+    r.y = v.y * f;
+    r.z = f * v.z;
+    return r;
+}
+
+// out-of-line copy of the inline CVector::operator+= (Vector.h); nothing here makes the compiler emit it
+// 0x410350 target: ??YCVector@@QAEAAU0@ABU0@@Z
+
+// the surface triplets (type, piece, light) of the two sides, copied as 3 bytes
+// 0x410460
+void CColPoint::GetSurfaceA_410460(unsigned char* out) {
+    out[0] = surfaceA;
+    out[1] = field_21;
+    out[2] = field_22;
+}
+
+// 0x4104a0
+void CColPoint::SetSurfaceB_4104a0(const unsigned char* in) {
+    surfaceB = in[0];
+    field_24[0] = in[1];
+    field_24[1] = in[2];
+}
+
+// 0x4104c0
+void CColPoint::GetSurfaceB_4104c0(unsigned char* out) {
+    out[0] = surfaceB;
+    out[1] = field_24[0];
+    out[2] = field_24[1];
+}
+
+// 0x4105d0 target: ??XCMatrix@@QAEAAV0@ABV0@@Z
+CMatrix& CMatrix::operator*=(const CMatrix& m) {
+    CMatrix t;
+    Func_5b1e10(Func_5b2590(&t, this, (CMatrix*)&m));
+    return *this;
+}
+
+// 0x4106c0
+CVector CCompressedVector::Uncompress() const {
+    CVector r;
+    r.x = x * 0.0078125;
+    r.y = y * 0.0078125;
+    r.z = z * 0.0078125;
+    return r;
+}
+
+// the task manager at +4 (CUnk_6ac4b8_2)
+// 0x410760
+CTask* CUnk_61bb76::FindTaskByType_410760(int type) { return ((CUnk_6ac4b8_2*)&field_4)->FindTaskByType(type); }
+
+extern CVector gCamSource_bfcdec; // 0xbfcdec
+// collision around the camera (area 0) requested and loaded
+// 0x410790
+void LoadCollisionAroundCamera_410790() {
+    LoadCollisionAt_40ff(gCamSource_bfcdec, 0);
+    LoadAllRequestedModels_40ff(false);
+}
+
+// p inside the triangle tri[0..2] (barycentric test, p assumed in the plane)
+// 0x4110a0
+bool __stdcall PointInTriangle_4110a0(const CVector* p, const CVector* tri) {
+    float ax = tri[1].x - tri[0].x, ay = tri[1].y - tri[0].y, az = tri[1].z - tri[0].z;
+    float bx = tri[2].x - tri[0].x, by = tri[2].y - tri[0].y, bz = tri[2].z - tri[0].z;
+    float aa = ay * ay + ax * ax + az * az;
+    float bb = bz * bz + by * by + bx * bx;
+    float ab = bz * az + by * ay + bx * ax;
+    float pa = (p->x - tri[0].x) * ax + (p->y - tri[0].y) * ay + (p->z - tri[0].z) * az;
+    float pb = (p->x - tri[0].x) * bx + (p->y - tri[0].y) * by + bz * (p->z - tri[0].z);
+    float u = bb * pa - ab * pb;
+    if (u < 0.0f)
+        return false;
+    float v = aa * pb - ab * pa;
+    if (v < 0.0f)
+        return false;
+    return v + u <= aa * bb - ab * ab;
+}
+
+// distance of p from the line through a and b
+// 0x411380
+float DistToLine_411380(const CVector* a, const CVector* b, const CVector* p) {
+    float lx = b->x - a->x, ly = b->y - a->y, lz = b->z - a->z;
+    float px = p->x - a->x, py = p->y - a->y, pz = p->z - a->z;
+    float d = pz * lz + lx * px + ly * py;
+    float r = (py * py + px * px + pz * pz) - d * d / (lz * lz + ly * ly + lx * lx);
+    if (r <= 0.0f)
+        return 0.0f;
+    return sqrt(r);
+}
+
+// the line (start +0, end +0x10) inside the box (min +0, max +0xc) in x / y at its start, overlapping in z
+// 0x411b40
+bool TestVerticalLineBox_411b40(const float* l, const float* box) {
+    if (!(l[0] > box[0]) || !(l[1] > box[1]) || !(l[0] < box[3]) || !(l[1] < box[4]))
+        return false;
+    float lo, hi;
+    if (l[6] <= l[2]) {
+        hi = l[2];
+        lo = l[6];
+    } else {
+        hi = l[6];
+        lo = l[2];
+    }
+    if (box[5] >= lo && box[2] <= hi)
+        return true;
+    return false;
+}
+
+// 0x412b10 for a vertical line (x / y of the start): quick x / y rejection first
+// 0x413180
+bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const char* tri_, const char* plane_, char* cp, float* minT, int* stored) {
+    const unsigned short* tri = (const unsigned short*)tri_;
+    const short* va = (const short*)(verts + tri[0] * 6);
+    const short* vb = (const short*)(verts + tri[1] * 6);
+    const short* vc = (const short*)(verts + tri[2] * 6);
+    float ax = va[0] * 0.0078125, ay = va[1] * 0.0078125, az = va[2] * 0.0078125;
+    float bx = vb[0] * 0.0078125, by = vb[1] * 0.0078125, bz = vb[2] * 0.0078125;
+    float cx = vc[0] * 0.0078125, cy = vc[1] * 0.0078125, cz = vc[2] * 0.0078125;
+    if (ax <= l[0]) {
+        if (bx < l[0] && cx < l[0])
+            return false;
+    } else if (l[0] < bx && l[0] < cx)
+        return false;
+    if (ay <= l[1]) {
+        if (by < l[1] && cy < l[1])
+            return false;
+    } else if (l[1] < by && l[1] < cy)
+        return false;
+    const short* pl = (const short*)plane_;
+    float nx = pl[0] * 0.000244140625, ny = pl[1] * 0.000244140625, nz = pl[2] * 0.000244140625;
+    float d = pl[3] * 0.0078125;
+    if (!(((nx * l[4] + ny * l[5] + nz * l[6]) - d) * ((l[2] * nz + l[1] * ny + l[0] * nx) - d) <= 0.0f))
+        return false;
+    float px = l[0];
+    float py = l[1];
+    float t = (((d - l[0] * nx) - l[1] * ny) - l[2] * nz) / ((l[6] - l[2]) * nz);
+    float pz = (l[6] - l[2]) * t + l[2];
+    float p0, p1, a0, a1, b0, b1, c0, c1;
+    switch (((const char*)pl)[8]) {
+    case 0: p0 = py; p1 = pz; a0 = ay; a1 = az; b0 = by; b1 = bz; c0 = cy; c1 = cz; break;
+    case 1: p0 = py; p1 = pz; a0 = ay; a1 = az; b0 = cy; b1 = cz; c0 = by; c1 = bz; break;
+    case 2: p0 = pz; p1 = px; a0 = az; a1 = ax; b0 = bz; b1 = bx; c0 = cz; c1 = cx; break;
+    case 3: p0 = pz; p1 = px; a0 = az; a1 = ax; b0 = cz; b1 = cx; c0 = bz; c1 = bx; break;
+    case 4: p0 = px; p1 = py; a0 = ax; a1 = ay; b0 = bx; b1 = by; c0 = cx; c1 = cy; break;
+    case 5: p0 = px; p1 = py; a0 = ax; a1 = ay; b0 = cx; b1 = cy; c0 = bx; c1 = by; break;
+    default: return false; // shortcut: the original reads uninitialised values here; axes are always 0..5
+    }
+    if ((c0 - a0) * (p1 - a1) - (c1 - a1) * (p0 - a0) < 0.0)
+        return false;
+    if ((b0 - a0) * (p1 - a1) - (b1 - a1) * (p0 - a0) > 0.0)
+        return false;
+    if (!((p1 - c1) * (b0 - c0) - (p0 - c0) * (b1 - c1) >= 0.0) || !(t < *minT))
+        return false;
+    float* f = (float*)cp;
+    f[0] = l[0] + (l[4] - l[0]) * t;
+    f[1] = (l[5] - l[1]) * t + l[1];
+    f[2] = (l[6] - l[2]) * t + l[2];
+    f[4] = nx;
+    f[5] = ny;
+    f[6] = nz;
+    cp[0x23] = (char)tri[3];
+    cp[0x24] = 0;
+    cp[0x25] = tri_[7];
+    *(short*)(cp + 0x20) = 0;
+    if (stored) {
+        float* s = (float*)stored;
+        s[0] = ax; s[1] = ay; s[2] = az;
+        s[3] = bx; s[4] = by; s[5] = bz;
+        s[6] = cx; s[7] = cy; s[8] = cz;
+        ((char*)stored)[0x24] = 1;
+        s[10] = (float)(unsigned char)tri_[7];
+    }
+    *minT = t;
+    return true;
+}
+
+// e is the entity a wheel of the vehicle stands on (automobiles +0x8e8, bikes +0x7c0)
+// 0x413790
+bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
+    if (!e || !v)
+        return false;
+    if (v->field_590 == 0) {
+        for (int i = 0; i < 4; i++)
+            if (((CAutomobile*)v)->field_8e8[i] == e)
+                return true;
+        return false;
+    }
+    if (v->field_590 == 9)
+        for (int i = 0; i < 4; i++)
+            if (((CBike*)v)->field_7c0[i] == e)
+                return true;
+    return false;
+}
+
+// 0x413980 for one repeat sector
+// 0x4137f0
+bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVector* dir) {
+    float r2 = gPedRadius_93f208 * gPedRadius_93f208;
+    CPtrNode_4139* n = gRepeatSectors_4139[(y & 0xf) * 16 + (x & 0xf)][1];
+    CVector d2 = *dir;
+    d2.z = 0.0f;
+    bool hit = false;
+    d2.Normalise();
+    for (; n; n = n->next) {
+        CEntity* e = n->item;
+        if (*(unsigned short*)((char*)e + 0x2c) == gCurrentScanCode_4139)
+            continue;
+        *(unsigned short*)((char*)e + 0x2c) = gCurrentScanCode_4139;
+        if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
+            continue;
+        CVector c;
+        CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
+        float dx = pos[0] - bc->x;
+        float dy = pos[1] - bc->y;
+        if (!(dx * dx + dy * dy < r2) || !(Func_519e30_4139(e) <= 0.0f))
+            continue;
+        gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
+        e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+        hit = true;
+        gNumTempEntities_9dd154++;
+        char* o = ((CPedIntelligence_4139*)*(char**)((char*)e + 0x47c))->Func_61d390(0);
+        if (o) {
+            CEntity* e2 = *(CEntity**)(o + 8);
+            if (e2 && (e2->m_flags >> 7 & 1)) {
+                e2->m_flags &= ~0x80u;
+                gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
+                e2->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                gNumTempEntities_9dd154++;
+            }
+        }
+        e->m_flags &= ~0x80u;
+    }
+    return hit;
+}
+
+// the line from p along dir hits the plane (point q, normal n) within it; p moves to the hit
+// 0x413c70
+bool MoveToPlane_413c70(CVector* p, const CVector* dir, int unused, const CVector* n, const CVector* q) {
+    float a = (q->z - p->z) * n->z + (q->y - p->y) * n->y + n->x * (q->x - p->x);
+    if (a > 0.0f)
+        return false;
+    float b = dir->z * n->z + dir->x * n->x + dir->y * n->y;
+    if (a >= b)
+        return false;
+    a = a / b;
+    p->x = p->x + a * dir->x;
+    p->y = dir->y * a + p->y;
+    p->z = p->z + a * dir->z;
+    return true;
+}
+
+// 0x4147c0
+void CLinkNode_414800::InsertAfter_4147c0(CLinkNode_414800* n) {
+    n->next = next;
+    next->prev = n;
+    n->prev = this;
+    next = n;
+}
+
+// 0x414880
+void CLinkList_414800::Shutdown_414880() {
+    operator delete[](nodes);
+    nodes = 0;
+}
+
+// 0x4148f0
+void CLinkList_414800::Remove_4148f0(CLinkNode_414800* n) {
+    n->next->prev = n->prev;
+    n->prev->next = n->next;
+    freeHead.InsertAfter_4147c0(n);
+}
+
+void Func_41c260_4149(); // 0x41c260
+extern CLinkList_414800 gPlanesList_9dd494; // 0x9dd494 (used head; used tail at 0x9dd4a0, its prev +4)
+// every col model's triangle planes freed, then the planes list
+// 0x414960
+void ShutdownCollision_414960() {
+    for (CLinkNode_414800* n = gPlanesList_9dd494.usedTail.prev; n != &gPlanesList_9dd494.usedHead; n = n->prev)
+        if (n->item)
+            ((CColData_414*)n->item)->RemoveTrianglePlanes();
+    gPlanesList_9dd494.Shutdown_414880();
+    Func_41c260_4149();
+}
+
+// the entity's col model against a sphere: spheres, boxes, triangles (with the data's flag 2 only those of
+// the boxes hit), true on the first hit. sic: the sphere argument is never used, the test sphere is left
+// unset (the original builds the inverse matrix and drops it)
+// 0x418ff0
+bool TestSphereEntity_418ff0(const float* unused, char* ent) {
+    CEntity* e = (CEntity*)ent;
+    if (!(e->m_flags & 1) || gCamera.Func_519690(e))
+        return false;
+    if (!e->m_matrix) {
+        e->AllocateMatrix();
+        e->m_placement.UpdateMatrix(e->m_matrix);
+    }
+    {
+        CMatrix inv;
+        inv.m_attached = 0;
+        inv.m_ownsAttached = 0;
+        Func_5b1b70(e->m_matrix, &inv);
+    }
+    float s[5]; // sic: never set
+    char* data = *(char**)(e->GetColModel() + 0x2c);
+    if (!data)
+        return false;
+    for (int i = *(short*)data - 1; i >= 0; i--)
+        if (TestSphereSphere_4107d0(s, (const float*)(*(char**)(data + 8) + i * 0x14)))
+            return true;
+    for (int i = *(short*)(data + 2) - 1; i >= 0; i--)
+        if (TestSphereBox(s, (const float*)(*(char**)(data + 0xc) + i * 0x1c)))
+            return true;
+    if (data)
+        ColDataGetTrianglePlanes_4149b0((CColData_414*)data);
+    char* verts = *(char**)(data + 0x14);
+    char* tris = *(char**)(data + 0x18);
+    char* planes = *(char**)(data + 0x1c);
+    if (!*(short*)(data + 4))
+        return false;
+    if (!(data[7] & 2)) {
+        for (int i = *(short*)(data + 4) - 1; i >= 0; i--)
+            if (TestSphereTriangle(s, verts, tris + i * 8, planes + i * 10))
+                return true;
+        return false;
+    }
+    for (int k = 0; k < ((CColData_414*)data)->Func_410340(); k++) {
+        char* box = *(char**)(data + 0x18) - k * 0x1c - 0x20;
+        if (!TestSphereBox(s, (const float*)box))
+            continue;
+        for (int i = *(short*)(box + 0x18); i <= *(short*)(box + 0x1a); i++)
+            if (TestSphereTriangle(s, verts, tris + i * 8, planes + i * 10))
+                return true;
+    }
+    return false;
+}

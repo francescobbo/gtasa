@@ -14,3 +14,20 @@ CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
         return;
     }
 }
+
+class CSharedCode_6af7b0 {
+public:
+    bool CallShared_6af7b0(void *, int, void *); // 0x6af7b0
+};
+
+// Field offsets follow the original object layout.
+class CSharedBulkView_687b20 {
+public:
+    bool Func_687c30(void * arg0, int arg1, void * arg2);
+};
+
+// 0x687c30
+bool CSharedBulkView_687b20::Func_687c30(void * arg0, int arg1, void * arg2) {
+    // The original instruction stream and referenced addresses are the same at 0x6af7b0.
+    return ((CSharedCode_6af7b0*)this)->CallShared_6af7b0(arg0, arg1, arg2);
+}

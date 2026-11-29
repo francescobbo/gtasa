@@ -9,7 +9,9 @@ public:
     void SwitchOnWithCount(unsigned short count); // 0x481870
     char pad_0[0x1a];
     unsigned short count; // +0x1a
-    char pad_1c[4];
+    unsigned char field_1c; // +0x1c (saved only when 0 with +0x1d set, 0x5ef520)
+    unsigned char field_1d; // +0x1d
+    char pad_1e[2];
 
 };
 typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 ? 1 : -1];

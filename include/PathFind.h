@@ -20,4 +20,11 @@ public:
     void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir); // 0x4557c0  (from unit_693530.cpp)
     float ColumnMin(int column); // 0x451250  (from unit_427520.cpp)
     float RowMin(int row); // 0x451270  (from unit_427520.cpp)
+    int* FindNodeClosestToCoors_453020(int* out, CVector pos, unsigned char type, float maxDist, bool a, bool b, bool c, bool d, bool e); // 0x453020 (the node address, a 4-byte class, by hidden pointer)
+    CVector* NodeCoors_454110(CVector* out, int node, bool* ok); // 0x454110
+    bool Func_5ef120(); // 0x5ef120 save the +0x3568 records
+    bool Func_5ef160(); // 0x5ef160 load them
+    char pad_0[0x3568];
+    int field_3568;                 // +0x3568 count of the 0x1c-byte records at +0x356c
+    char field_356c[1][0x1c];       // +0x356c (length unknown)
 };

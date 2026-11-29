@@ -10,6 +10,17 @@ public:
     void Vfunc28(int a0, int a1, int a2, int a3, int a4);
 };
 
+class CUnk_6f0fc0 { // placeholder: class unknown (row 0x6f0fc0)
+public:
+    void Func_6f1dc0(CUnk_6f0fc0* p0);
+    char pad_0[0xa0];
+    float field_a0; // +0xa0
+    char pad_a4[0x2e0];
+    CUnk_6f0fc0* field_384; // +0x384
+    char pad_388[0x2b4];
+    char field_63c; // +0x63c
+};
+
 // 0x6f1060
 void CVehicle::Vfunc23(int a0) {}
 
@@ -86,6 +97,13 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 // Collects up to four vehicles of type 5 (+0x590) with +0x644 set that lie in front of the camera
 // (-15..100 along its x/y direction) within 80 units; when full, the nearest listed one is replaced
 // by a nearer one or by one whose status bits are 0.
+// 0x6f1dc0
+void CUnk_6f0fc0::Func_6f1dc0(CUnk_6f0fc0* p0) {
+    if (field_63c == 4) {
+        field_384->field_a0 = field_384->field_a0 + 1.0f;
+    }
+}
+
 // 0x6f3810
 void Func_6f3810() {
     gNearBoats[0] = 0;
@@ -141,3 +159,228 @@ void Func_6f3810() {
 extern float g_94a600; // 0x94a600
 // 0x89c600 target: ??__Eg_ca88a0@@YAXXZ
 float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
+
+extern float gDraft_c0fd50; // 0xc0fd50
+
+// Field offsets follow the original object layout.
+class CBulkView_6f0fc0 {
+public:
+    void Func_6f1e00();
+};
+
+// 0x6f1e00
+void CBulkView_6f0fc0::Func_6f1e00() {
+    int param_1 = (int)this;
+    float *pfVar1;
+    unsigned short uVar2;
+
+    uVar2 = 0;
+    while( true ) {
+      pfVar1 = (float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
+      if (*(float *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
+        *(unsigned short *)(param_1 + 0x644) = uVar2;
+        return;
+      }
+      if (*pfVar1 <= gDraft_c0fd50) break;
+      uVar2 = uVar2 + 1;
+      *pfVar1 = *pfVar1 - gDraft_c0fd50;
+      if (0x1f < uVar2) {
+        return;
+      }
+    }
+    *(unsigned int *)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
+    *(unsigned short *)(param_1 + 0x644) = uVar2;
+    return;
+}
+
+extern double gIndexedDraft_8a1df8; // 0x8a1df8
+extern unsigned int gIndexedDraft_b12818; // 0xb12818
+
+// Field offsets follow the original object layout.
+class CBulkIndexedView_6f0fc0 {
+public:
+    long double Func_6f21c0();
+};
+
+// 0x6f21c0
+long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
+    int param_1 = (int)this;
+    return (long double)(*(float *)(*(int *)((&gIndexedDraft_b12818)[*(short *)(param_1 + 0x22)] + 0x14) + 8) *
+                    (float)gIndexedDraft_8a1df8);
+}
+
+class CTypedBulkCall_43bee0 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int); // 0x43bee0
+};
+class CTypedBulkCall_6f0fc0 {
+public:
+    void Call(); // 0x6f0fc0
+};
+class CTypedBulkCall_710b50 {
+public:
+    void Call(int); // 0x710b50
+};
+void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
+void TypedBulkCall_57c410(int *); // 0x57c410
+void TypedBulkCall_57c480(int *); // 0x57c480
+void TypedBulkCall_71d2e0(int); // 0x71d2e0
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6f0fc0 {
+public:
+    unsigned int Func_6f21f0(unsigned char param_2);
+    void Func_6f2220(unsigned int param_2);
+    void Func_6f31d0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
+};
+
+// 0x6f21f0
+unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6f0fc0*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_71d2e0((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x6f2220
+void CTypedBulkView_6f0fc0::Func_6f2220(unsigned int param_2) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
+    *(unsigned int *)(param_1 + 0x5b0) = 0;
+    *(unsigned int *)(param_1 + 0x5b4) = 0;
+    *(unsigned int *)(param_1 + 0x5b8) = 0;
+    *(unsigned int *)(param_1 + 0x5bc) = 0;
+    *(unsigned int *)(param_1 + 0x5c0) = 0;
+    *(unsigned int *)(param_1 + 0x5c4) = 0;
+    *(unsigned int *)(param_1 + 0x5c8) = 0;
+    *(unsigned int *)(param_1 + 0x5cc) = 0;
+    *(unsigned int *)(param_1 + 0x5d0) = 0;
+    *(unsigned int *)(param_1 + 0x5d4) = 0;
+    *(unsigned int *)(param_1 + 0x5d8) = 0;
+    *(unsigned int *)(param_1 + 0x5dc) = 0;
+    TypedBulkCall_4cf4a0((int)(*(int *)(param_1 + 0x18)), (unsigned int)((unsigned int)(param_1 + 0x5b0)));
+    return;
+}
+
+// 0x6f31d0
+void CTypedBulkView_6f0fc0::Func_6f31d0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
+    int param_1 = (int)this;
+    TypedBulkCall_57c480((int *)((int *)param_1));
+    if (*(int *)(param_1 + 0x14) == 0) {
+      *(unsigned int *)(param_1 + 4) = param_2;
+      *(unsigned int *)(param_1 + 8) = param_3;
+      *(unsigned int *)(param_1 + 0xc) = param_4;
+    }
+    else {
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+    }
+    if (param_5 != '\0') {
+      ((CTypedBulkCall_43bee0*)(param_1))->Call((unsigned int)(0), (unsigned int)(0), (unsigned int)(0));
+    }
+    *(unsigned int *)(param_1 + 0x44) = 0;
+    *(unsigned int *)(param_1 + 0x48) = 0;
+    *(unsigned int *)(param_1 + 0x4c) = 0;
+    *(unsigned int *)(param_1 + 0x50) = 0;
+    *(unsigned int *)(param_1 + 0x54) = 0;
+    *(unsigned int *)(param_1 + 0x58) = 0;
+    TypedBulkCall_57c410((int *)((int *)param_1));
+    return;
+}
+
+int MoreBulkCall_8251a0(int); // 0x8251a0
+
+// Field offsets follow the original object layout.
+class CMoreBulkView_6f0fc0 {
+public:
+    void Func_6f11f0(int param_2, unsigned int *param_3);
+};
+
+// 0x6f11f0
+void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int *param_3) {
+    int param_1 = (int)this;
+    unsigned int uVar1;
+    unsigned int uVar2;
+    int iVar3;
+
+    iVar3 = MoreBulkCall_8251a0((int)(*(unsigned int *)(param_1 + 0x5b0 + param_2 * 4)));
+    uVar1 = *(unsigned int *)(iVar3 + 0x34);
+    uVar2 = *(unsigned int *)(iVar3 + 0x38);
+    *param_3 = *(unsigned int *)(iVar3 + 0x30);
+    param_3[1] = uVar1;
+    param_3[2] = uVar2;
+    return;
+}
+
+class CEhBulkCall_4b1a10 {
+public:
+    void Call(); // 0x4b1a10
+};
+class CEhBulkCall_507550 {
+public:
+    void Call(); // 0x507550
+};
+class CEhBulkCall_71cff0 {
+public:
+    void Call(); // 0x71cff0
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern void* gDraftVtable_8bcab4[]; // 0x8bcab4
+
+// Field offsets follow the original object layout.
+class CEhBulkView_6f0fc0 {
+public:
+    void Func_6f0fc0();
+};
+
+// 0x6f0fc0
+void CEhBulkView_6f0fc0::Func_6f0fc0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        int iVar1;
+        unsigned int *puVar2;
+
+        *param_1 = (unsigned int)gDraftVtable_8bcab4;
+        if (param_1[0x15f] != 0) {
+          ((CEhBulkCall_4b1a10*)(param_1[0x15f]))->Call();
+          param_1[0x15f] = 0;
+        }
+        puVar2 = param_1 + 0x18a;
+        iVar1 = 2;
+        do {
+          if (*puVar2 != 0) {
+            ((CEhBulkCall_4b1a10*)(*puVar2))->Call();
+            *puVar2 = 0;
+          }
+          puVar2 = puVar2 + 1;
+          iVar1 = iVar1 + -1;
+        } while (iVar1 != 0);
+        ((CEhBulkCall_507550*)((int)(param_1 + 0x4e)))->Call();
+        ((CEhBulkCall_71cff0*)(param_1))->Call();
+        return;
+    } catch (...) {
+        gta_missing_at(0x8983d8, "unwritten exception cleanup for 0x6f0fc0");
+    }
+}
+
+#include <stdio.h>
+
+// Field offsets follow the original object layout.
+class CMathBulkView_6f0fc0 {
+public:
+    void Func_6f1d60();
+};
+
+// 0x6f1d60
+void CMathBulkView_6f0fc0::Func_6f1d60() {
+    int param_1 = (int)this;
+    char local_44 [64];
+
+    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float *)(*(int *)(param_1 + 900) + 0x7c) *
+                     *(float *)(*(int *)(param_1 + 900) + 4)));
+    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float *)(*(int *)(param_1 + 900) + 0xa0));
+    return;
+}

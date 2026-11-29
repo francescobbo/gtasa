@@ -10,3 +10,11 @@ CEventPedCollisionWithPlayer::CEventPedCollisionWithPlayer(short a, float b, CRe
 
 // 0x61af10
 int CEventPedCollisionWithPlayer::GetEventType() { return 3; }
+
+// 0x61af00
+CEventPedCollisionWithPlayer::~CEventPedCollisionWithPlayer() {}
+
+// 0x61af20
+CEvent* CEventPedCollisionWithPlayer::Clone() { return new CEventPedCollisionWithPlayer(field_c, field_10, field_14, &field_18, &field_24, field_30, field_32); }
+
+// 0x61afa0 target: ??_GCEventPedCollisionWithPlayer@@UAEPAXI@Z

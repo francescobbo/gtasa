@@ -53,7 +53,7 @@ const CVector* FindMapPlayerPosition(int player) {
     return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
 }
 
-int Func_444000();                    // 0x444000
+int  Func_444000();                    // 0x444000
 void SetModelIsDeletable(int id);             // 0x40a060
 struct CPlayerInfo_562 {
     void Clear();
@@ -65,8 +65,8 @@ struct CPlayerInfo_562 {
     void Func_561d40(int player);
     void Func_5626e0(int player);   // 0x5626e0
     void Func_561590(char on, float radius); // 0x561590
-    void Func_5619e0();             // 0x5619e0
-    void Func_5622f0(struct CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
+    __declspec(noinline) void Func_5619e0(); // 0x5619e0
+    __declspec(noinline) void Func_5622f0(struct CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
                      float* bestScore, CVehicle** best); // 0x5622f0
     void EnterExitButton_562(CPed* ped, int player);
     int d[100];
@@ -1287,3 +1287,445 @@ template void ObjectPool<PoolSlot_5656e0>::Flush();
 // 0x565840 target: ?Flush@?$ObjectPool@UPoolSlot_565840@@@@QAEXXZ
 struct PoolSlot_565840;
 template void ObjectPool<PoolSlot_565840>::Flush();
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_560fe0 {
+public:
+    void Func_561860(int param_2);
+};
+
+// 0x561860
+void CBulkView_560fe0::Func_561860(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+    float fVar2;
+    float fVar3;
+    float fVar4;
+
+    iVar1 = *param_1;
+    fVar2 = (float)param_2 + *(float *)(iVar1 + 0x540);
+    fVar4 = (float)*(unsigned char *)((int)param_1 + 0x14f);
+    fVar3 = fVar4;
+    if (fVar2 < fVar4) {
+      fVar3 = fVar2;
+    }
+    if (*(float *)(iVar1 + 0x540) <= fVar3) {
+      if (fVar4 <= fVar2) {
+        *(float *)(iVar1 + 0x540) = fVar4;
+        return;
+      }
+      *(float *)(iVar1 + 0x540) = fVar2;
+      return;
+    }
+    *(unsigned int *)(iVar1 + 0x540) = *(unsigned int *)(iVar1 + 0x540);
+    return;
+}
+
+class CTypedBulkCall_562070 {
+public:
+    void Call(); // 0x562070
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_560fe0 {
+public:
+    unsigned int * Func_562610();
+};
+
+// 0x562610
+unsigned int * CTypedBulkView_560fe0::Func_562610() {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = 0;
+    param_1[1] = 0;
+    param_1[0x12] = 0;
+    param_1[0x13] = 0;
+    ((CTypedBulkCall_562070*)((int)param_1))->Call();
+    param_1[0x18] = 0;
+    param_1[0x25] = 0;
+    param_1[0x26] = 0;
+    param_1[0x28] = 0x80000000;
+    return param_1;
+}
+
+#include <string.h>
+int MathBulkCall_73e970(unsigned char *); // 0x73e970
+unsigned int MathBulkCall_828060(int *); // 0x828060
+
+// Field offsets follow the original object layout.
+class CMathBulkView_560fe0 {
+public:
+    void Func_5647a0(char *param_2);
+};
+
+// 0x5647a0
+void CMathBulkView_560fe0::Func_5647a0(char *param_2) {
+    int param_1 = (int)this;
+    int iVar1;
+
+    strncpy((char*)((char *)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
+    if (*(int *)(param_1 + 0x184) != 0) {
+      MathBulkCall_828060((int *)(*(int *)(param_1 + 0x184)));
+      *(unsigned int *)(param_1 + 0x184) = 0;
+    }
+    iVar1 = MathBulkCall_73e970((unsigned char *)((unsigned char *)(param_1 + 0x164)));
+    *(int *)(param_1 + 0x184) = iVar1;
+    return;
+}
+
+void NextBulkCall_4404e0(); // 0x4404e0
+void NextBulkCall_4493d0(char); // 0x4493d0
+void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
+
+// Field offsets follow the original object layout.
+class CNextBulkView_560fe0 {
+public:
+    void Func_5612d0();
+};
+
+// 0x5612d0
+void CNextBulkView_560fe0::Func_5612d0() {
+    int param_1 = (int)this;
+    if (*(char *)(param_1 + 0xdc) == '\0') {
+      *(unsigned char *)(param_1 + 0xdc) = 2;
+      *(unsigned char *)(param_1 + 0x154) = 0;
+      NextBulkCall_4404e0();
+      NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
+      NextBulkCall_4493d0((char)('\0'));
+    }
+    return;
+}
+
+class CBranchBulkCall_4f2090 {
+public:
+    void Call(); // 0x4f2090
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_560fe0 {
+public:
+    unsigned int Func_562650(unsigned char param_2);
+    void Func_5626a0();
+    void Func_5647f0();
+    void Func_5653e0();
+    void Func_5654a0();
+    void Func_565560();
+    void Func_565620();
+    void Func_565780();
+    void Func_5658e0();
+    void Func_5659a0();
+    void Func_565a60();
+    void Func_565b20();
+    void Func_565be0();
+    void Func_565ca0();
+    void Func_565d60();
+    void Func_565e20();
+    void Func_565ee0();
+    void Func_565fa0();
+};
+
+// 0x562650
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CBranchBulkCall_4f2090*)((unsigned int *)(param_1 + 0x21c)))->Call();
+    if ((param_2 & 1) != 0) {
+      (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
+    }
+    return param_1;
+}
+
+// 0x5626a0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5626a0() {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = *param_1;
+    if (iVar1 != 0) {
+      ((CBranchBulkCall_4f2090*)((unsigned int *)(iVar1 + 0x21c)))->Call();
+      (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+    }
+    *param_1 = 0;
+    if (param_1[1] != 0) {
+      (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+    }
+    param_1[1] = 0;
+    return;
+}
+
+// 0x5647f0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5647f0() {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = *param_1;
+    if (iVar1 != 0) {
+      ((CBranchBulkCall_4f2090*)((unsigned int *)(iVar1 + 0x21c)))->Call();
+      (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+      *param_1 = 0;
+    }
+    if (param_1[1] != 0) {
+      (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+      param_1[1] = 0;
+    }
+    return;
+}
+
+// 0x5653e0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5653e0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x5653fb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x5654a0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5654a0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x5654bb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565560
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565560() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x56557b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565620
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565620() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x56563b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565780
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565780() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x56579b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x5658e0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5658e0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x5658fb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x5659a0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_5659a0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x5659bb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565a60
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565a60() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565a7b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565b20
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565b20() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565b3b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565be0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565be0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565bfb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565ca0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565ca0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565cbb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565d60
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565d60() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565d7b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565e20
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565e20() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565e3b, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565ee0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565ee0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565efb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}
+
+// 0x565fa0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_560fe0::Func_565fa0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    if (0 < (int)param_1[2]) {
+      if ((char)param_1[4] != '\0') {
+        (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
+        (gta_missing_at(0x565fbb, "unwritten call in bulk reconstruction"));
+      }
+      *param_1 = 0;
+      param_1[1] = 0;
+      param_1[2] = 0;
+      param_1[3] = 0;
+    }
+    return;
+}

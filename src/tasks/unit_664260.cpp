@@ -5,11 +5,34 @@
 #include "TaskInit.h"
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+
+// 0x664260
+CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CReferenced* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
+    field_50 = ped;
+    if (ped)
+        ped->AddReference(&field_50);
+    field_20 = a;
+}
 
 // 0x664320
 int CTaskComplexDragPedFromCar::GetTaskType() { return 703; }
 
-#include "Ped.h"
+// 0x664330
+CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
+    if (field_50)
+        field_50->RemoveReference(&field_50);
+}
+
+// while the dragged ped is still out of a car (+0x46c bit 0x100 clear) and the subtask aborts,
+// a 200 (0xc8) subtask; else the base
+// 0x664390
+void* CTaskComplexDragPedFromCar::Vfunc10(void* p) {
+    if (!(char)field_28 && field_50 && !(((CPed*)field_50)->field_46c & 0x100) && field_8->Vfunc6(p, 1, 0))
+        return CreateSubTask(200, (CPed*)p);
+    return CTaskComplexEnterCar::Vfunc10(p);
+}
+
 
 #include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"

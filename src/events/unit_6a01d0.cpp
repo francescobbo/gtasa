@@ -4,14 +4,27 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+
+// 0x6a01d0
+CEventInteriorUseInfo::CEventInteriorUseInfo(void* a, void* b, void* c, bool d)
+    : field_c(a), field_10(b), field_14(c), field_18(d) {}
+
+// 0x6a0200
+CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
+
 // 0x6a0210
 int CEventInteriorUseInfo::GetEventType() { return 81; }
 
 // 0x6a0220
 int CEventInteriorUseInfo::Vfunc3() { return 0; }
 
+// 0x6a0230
+CEvent* CEventInteriorUseInfo::Clone() { return new CEventInteriorUseInfo(field_c, field_10, field_14, field_18); }
+
 // 0x6a02b0
 bool CEventInteriorUseInfo::Vfunc5(void* p) { return true; }
+
+// 0x6a02c0 target: ??_GCEventInteriorUseInfo@@UAEPAXI@Z
 
 // 0x6a02f0
 int CEventInteriorUseInfo::GetEventPriority() { return 9; }

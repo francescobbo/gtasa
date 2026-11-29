@@ -684,8 +684,8 @@ bool CBmx::Vfunc66(int* flags) {
             float* suspension = &BMX_FIELD(float, 0x710);
             if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
                 float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
-                if ((spin < gBmxSpinLimit_8bc90c && pad->Func_550550() < 0.0) ||
-                    (spin > gBmxSpinLimitNeg_8bca84 && pad->Func_550550() > 0.0)) {
+                if ((spin < 0.04f && pad->Func_550550() < 0.0) ||
+                    (spin > -0.04f && pad->Func_550550() > 0.0)) {
                     float step = gTimeStep;
                     CMatrixLink* matrix = m_matrix;
                     CVector point = matrix->up;
@@ -696,7 +696,7 @@ bool CBmx::Vfunc66(int* flags) {
             }
             Func_6ef340();
             char* hop = FindBmxAnimation_6ee(BMX_FIELD(CPed*, 0x460)->m_rwObject, 0xd0);
-            if (player->Func_6272f0(1) > gBmxSprintTap_8bc918 ||
+            if (player->Func_6272f0(1) > 1.2f ||
                 (player->Func_627570(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
                 bikeFlags |= 0x20;
                 sprint = *(float*)(player->m_playerData + 0x1c);
@@ -706,12 +706,12 @@ bool CBmx::Vfunc66(int* flags) {
                     rate = 0.5f;
                 player->Func_6271e0(false, rate);
                 if (player->Func_627570(1) > 0.0f) {
-                    sprint = gBmxSprint_8bca80;
+                    sprint = 4.9f;
                     if (gas == 0.0f && brake == 0.0f)
                         gas = 1.0f;
                 } else if (*(float*)(player->m_playerData + 0x18) < 0.0f) {
                     if (pad->Func_550e60())
-                        sprint = gBmxSprint_8bca80;
+                        sprint = 4.9f;
                     else {
                         float decayed = (float)(sprint - 0.4000000059604645);
                         if (decayed < 0.0)
@@ -763,7 +763,7 @@ bool CBmx::Vfunc66(int* flags) {
         } else
             bikeFlags &= ~8;
         if (sprint > 0.0f) {
-            float step = (sprint > gBmxBoostThreshold_8bc93c || (BMX_FIELD(unsigned char, 0x42f) & 2))
+            float step = (sprint > 5.0f || (BMX_FIELD(unsigned char, 0x42f) & 2))
                 ? 0.02f : 0.01f;
             sprint -= gTimeStep * step;
             if (sprint < 0.0f)
@@ -832,12 +832,12 @@ bool CBmx::Vfunc66(int* flags) {
             return true;
         }
     }
-    if (sprint > gBmxBoostThreshold_8bc93c &&
+    if (sprint > 5.0f &&
         !(BMX_FIELD(float, 0x718) >= 1.0f && BMX_FIELD(float, 0x71c) >= 1.0f)) {
         float scale = (float)((2.3999996185302734 -
             DotProduct(speed, m_matrix->up) / *(float*)(BMX_FIELD(char*, 0x384) + 0x88)) * 1.5);
-        if (scale > gBmxBoostLimit_8bc940)
-            scale = gBmxBoostLimit_8bc940;
+        if (scale > 2.0f)
+            scale = 2.0f;
         else if (scale < 0.0f)
             scale = 0.0f;
         if ((m_typeStatus >> 3) == 0)

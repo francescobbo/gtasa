@@ -4,4 +4,8 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAcquaintance {
 public:
+    unsigned GetAcquaintances(int how);          // 0x625320 the bits of relation how (respect, like, neutral, dislike, hate)
+    void SetAcquaintances(int how, unsigned bits); // 0x625310
+    unsigned m_bits[5]; // +0x0 (0x14 per ped type at *0xc98f80)
 };
+typedef char CAcquaintance_size_check[sizeof(CAcquaintance) == 0x14 ? 1 : -1];

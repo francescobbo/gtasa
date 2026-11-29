@@ -52,6 +52,44 @@ void  RwImageDestroy(void* img);                                     // 0x836f90
 // 0x73e840
 void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
+extern char* gSkinClump_cd9f7c;   // 0xcd9f7c the player skin preview clump
+extern float gSkinAngle_cd9f80;   // 0xcd9f80 degrees
+extern unsigned gSkinTime_cd9f84; // 0xcd9f84
+extern unsigned gTime2_c0fd78;    // 0xc0fd78
+extern char* gRwCamera_73e;       // 0xca3da8 main camera
+void* RwFrameTransform(void* frame, void* m, int combine); // 0x825780
+void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
+void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
+void* RwFrameUpdateObjects(void* f);                // 0x825120
+void SetAmbientColour(const float* rgba);     // 0x762c00
+void* RpClumpRender(void* clump);                   // 0x77e310
+// the skin preview: the clump in front of the camera, turned 2 degrees every 8 ms (wrapping past 360),
+// lit grey
+// 0x73e870
+void Func_73e870() {
+    float axis[3] = {0.0f, 1.0f, 0.0f};
+    float offset[3];
+    float ambient[4];
+    char* frame = *(char**)(gSkinClump_cd9f7c + 4);
+    offset[0] = 1.35f;
+    offset[1] = 0.1f;
+    offset[2] = 7.725f;
+    ambient[0] = ambient[1] = ambient[2] = 0.65f;
+    ambient[3] = 1.0f;
+    if (gTime2_c0fd78 - gSkinTime_cd9f84 > 7) {
+        gSkinAngle_cd9f80 = gSkinAngle_cd9f80 + 2.0;
+        if (gSkinAngle_cd9f80 > 360.0f)
+            gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
+        gSkinTime_cd9f84 = gTime2_c0fd78;
+    }
+    RwFrameTransform(frame, *(char**)(gRwCamera_73e + 4) + 0x10, 0);
+    RwFrameTranslate(frame, offset, 1);
+    RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
+    RwFrameUpdateObjects(frame);
+    SetAmbientColour(ambient);
+    RpClumpRender(gSkinClump_cd9f7c);
+}
+
 // 0x73e970
 char* GetPlayerSkinTexture(const char* name) {
     PushCurrentTxd();

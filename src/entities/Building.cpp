@@ -46,7 +46,7 @@ void CEntity::ProcessShift() {}
 bool CEntity::TestCollision(int a0) { return false; }
 
 // 0x403e80
-void CEntity::Teleport(int a0, int a1, int a2, int a3) {}
+void CEntity::Teleport(float x, float y, float z, char a3) {}
 
 // 0x403e90
 void CEntity::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {}

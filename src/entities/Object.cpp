@@ -1075,8 +1075,7 @@ void CObject::Func_5b86b0(float damage, CEntity* creator) {
 
 // out of the world, to (x, y, z), back in (a3 unused)
 // 0x5b88f0
-void CObject::Teleport(int a0, int a1, int a2, int a3) {
-    float x = *(float*)&a0, y = *(float*)&a1, z = *(float*)&a2; // floats in the original (base slot placeholders)
+void CObject::Teleport(float x, float y, float z, char a3) {
     WorldRemove(this);
     if (m_matrix) {
         m_matrix->pos.x = x;

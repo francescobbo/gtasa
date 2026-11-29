@@ -3,6 +3,7 @@
 #include "PedAttractor.h"
 #include "PedGroup.h"
 #include "Task.h"
+#include <stdlib.h>
 class CUnk_56061a;
 
 class CUnk_605a20 { // placeholder: class unknown (row 0x605a20)
@@ -28,8 +29,17 @@ public:
     void Func_6060f0(int a0, int a1);
     void Func_606150(int a0, int a1);
     void Func_6061a0(int a0, int a1);
+    void Func_605a20(int a0, int a1, int a2);
+    float Func_605b20();
+    float Func_605b70();
     int field_0; // +0x0
     int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0x43];
+    float field_54; // +0x54
+    float field_58; // +0x58
 };
 
 class CPedShelterAttractor : public CPedAttractor { // vtable 0x8b722c
@@ -58,6 +68,9 @@ public:
     float field_48; // +0x48
 };
 
+// 0x605a20
+void CUnk_605a20::Func_605a20(int a0, int a1, int a2) { field_0 = a0; field_8 = a2; field_4 = a1; field_c = 0; field_10 = 0; }
+
 // 0x605a90
 void CPedTaskPair::SetTask(CTask* t) {
     if (task) {
@@ -83,6 +96,16 @@ void CUnk_605a20_2::Func_605af0(int a0, char a1, CUnk_605a20_2* p2) {
         return;
     }
     p2->field_0 = field_44;
+}
+
+// 0x605b20
+float CUnk_605a20::Func_605b20() {
+    return (float)((float)(-field_54) + (field_54 - (float)(-field_54)) * (float)(rand() / 32767.0));
+}
+
+// 0x605b70
+float CUnk_605a20::Func_605b70() {
+    return (float)((float)(-field_58) + (field_58 - (float)(-field_58)) * (float)(rand() / 32767.0));
 }
 
 // 0x605bc0
@@ -201,3 +224,59 @@ int Func_606330(int a0) { return a0; }
 
 // 0x606340
 int Func_606340(int a0) { return a0; }
+
+void * CastBulkCall_5b3260(float *, float *, float *); // 0x5b3260
+
+// 0x605c30
+void Func_605c30(int param_1, unsigned int param_2, unsigned int *param_3) {
+    unsigned int *puVar1;
+    unsigned char local_1c [12];
+    unsigned int local_10;
+    unsigned int local_c;
+    unsigned int local_8;
+
+    local_10 = *(unsigned int *)(param_1 + 0x1c);
+    local_c = *(unsigned int *)(param_1 + 0x20);
+    local_8 = *(unsigned int *)(param_1 + 0x24);
+    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3260((float *)(local_1c), (float *)((void *)param_2), (float *)(&local_10)));
+    *param_3 = *puVar1;
+    param_3[1] = puVar1[1];
+    param_3[2] = puVar1[2];
+    return;
+}
+
+// 0x605c80
+void Func_605c80(int param_1, unsigned int param_2, unsigned int *param_3) {
+    unsigned int *puVar1;
+    unsigned char local_1c [12];
+    unsigned int local_10;
+    unsigned int local_c;
+    unsigned int local_8;
+
+    local_10 = *(unsigned int *)(param_1 + 0x10);
+    local_c = *(unsigned int *)(param_1 + 0x14);
+    local_8 = *(unsigned int *)(param_1 + 0x18);
+    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3260((float *)(local_1c), (float *)((void *)param_2), (float *)(&local_10)));
+    *param_3 = *puVar1;
+    param_3[1] = puVar1[1];
+    param_3[2] = puVar1[2];
+    return;
+}
+
+// 0x605cd0
+void Func_605cd0(int param_1, unsigned int param_2, unsigned int *param_3) {
+    unsigned int *puVar1;
+    unsigned char local_1c [12];
+    unsigned int local_10;
+    unsigned int local_c;
+    unsigned int local_8;
+
+    local_10 = *(unsigned int *)(param_1 + 0x28);
+    local_c = *(unsigned int *)(param_1 + 0x2c);
+    local_8 = *(unsigned int *)(param_1 + 0x30);
+    puVar1 = reinterpret_cast<unsigned int *>(CastBulkCall_5b3260((float *)(local_1c), (float *)((void *)param_2), (float *)(&local_10)));
+    *param_3 = *puVar1;
+    param_3[1] = puVar1[1];
+    param_3[2] = puVar1[2];
+    return;
+}

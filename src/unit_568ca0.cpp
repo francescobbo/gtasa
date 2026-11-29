@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Unk_56061a.h"
+#include "Unk_unit_568ca0.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -58,12 +59,15 @@ extern int g_c07770;                     // 0xc07770
 void Func_568ca0() {
     CNode_568ca0* n = gNodes_c019b8;
     gFreeNodes_c07778 = n;
-    for (int i = 3000; i; i--) {
-        n->next = n + 1;
+    int i = 3000;
+    do {
+        CNode_568ca0* next = n + 1;
+        n->next = next;
         n->value = 0;
-        n++;
-    }
-    g_c07770 = 0;
+        n = next;
+        i--;
+    } while (i);
+    g_c07770 = i;
 }
 
 // References (CReference, Placeable.h): nodes at 0xc019b8, free list 0xc07778
@@ -354,9 +358,12 @@ extern char* gPlayerPed_569;       // 0xc100d0 (player 0's ped)
 void Func_569dd0() {
     if (!gEntity_c07790)
         return;
-    bool w = *(int*)(gPlayerPed_569 + 0x5a0 + gPlayerPed_569[0x718] * 0x1c) == 0x1c;
-    if (w)
+    bool w = false;
+    char* ped = gPlayerPed_569;
+    if (*(int*)(ped + 0x5a0 + ped[0x718] * 0x1c) == 0x1c) {
+        w = true;
         RW_STATE_569(0x1e, 0x50);
+    }
     RW_STATE_569(0xe, 1);
     RW_STATE_569(8, 1);
     RW_STATE_569(6, 1);
@@ -365,19 +372,20 @@ void Func_569dd0() {
     RW_STATE_569(0xb, 6);
     RenderOneEntity_569290(gEntity_c07790);
     RW_STATE_569(0xe, 0);
-    if (w)
+    if (w == true)
         RW_STATE_569(0x1e, 0);
 }
 
 // 0x569ea0
 bool CEntity::SetupLighting() {
-    if (!(m_flags & 0x10000000))
-        return false;
-    Func_762b20();
-    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-    float l = GenerateLightsAffectingObject_73eb90(p, 0, this);
-    SetLightsWithScale(l * 0.5f);
-    return true;
+    if (m_flags & 0x10000000) {
+        Func_762b20();
+        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        float l = GenerateLightsAffectingObject_73eb90(p, 0, this);
+        SetLightsWithScale(l * 0.5f);
+        return true;
+    }
+    return false;
 }
 
 // 0x569f00
@@ -472,21 +480,22 @@ extern void* gCurRepB_d19c34;     // 0xd19c34
 extern void* gCurRepC_d19c2c;     // 0xd19c2c
 extern char gRepeatSectors[16 * 16][12]; // 0xc2c5f0 (3 lists each)
 // the lists of sector (x, y) (sector ones 0 outside the map) for the scan
-// 0x569590
-void SetCurrentSector_569590(int x, int y) {
-    int r = (y & 0xf) * 0x10 + (x & 0xf);
+// 0x569590 target: ?SetCurrentSector_569590@@YAXHH@Z
+__declspec(noinline) void SetCurrentSector_569590(int x, int y) {
+    char* rep = gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)];
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
-        gCurSector_d19c28 = GetSector(x, y);
-        gCurRepA_d19c30 = gRepeatSectors[r];
-        gCurRepB_d19c34 = gRepeatSectors[r] + 4;
-        gCurRepC_d19c2c = gRepeatSectors[r] + 8;
-        gCurSectorB_d19c38 = (char*)gCurSector_d19c28 + 4;
+        char* sector = (char*)GetSector(x, y);
+        gCurRepA_d19c30 = rep;
+        gCurSector_d19c28 = sector;
+        gCurRepB_d19c34 = rep + 4;
+        gCurRepC_d19c2c = rep + 8;
+        gCurSectorB_d19c38 = sector + 4;
         return;
     }
-    gCurRepA_d19c30 = gRepeatSectors[r];
-    gCurRepB_d19c34 = gRepeatSectors[r] + 4;
+    gCurRepA_d19c30 = rep;
+    gCurRepB_d19c34 = rep + 4;
     gCurSector_d19c28 = 0;
-    gCurRepC_d19c2c = gRepeatSectors[r] + 8;
+    gCurRepC_d19c2c = rep + 8;
     gCurSectorB_d19c38 = 0;
 }
 
@@ -671,8 +680,8 @@ void Func_569b30() {
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
-        if (t == 1 && (*(unsigned short*)((char*)gModelInfos_56b[e->m_modelIndex] + 0x12) & 0x100))
-            continue;
+        CModelInfoT_56b* mi56 = gModelInfos_56b[e->m_modelIndex];
+        if (!(t == 1 && (*(unsigned short*)((char*)mi56 + 0x12) & 0x100))) {
         if (t == 2 || (t == 3 && GetClumpPluginInt(e->m_rwObject) != 0xff)) {
             bool byAlpha = true;
             if ((e->m_typeStatus & 7) == 2) {
@@ -685,13 +694,29 @@ void Func_569b30() {
                 } else if (((CPhysical*)e)->m_physicalFlags & 0x8000000)
                     byAlpha = false;
             }
-            CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            float dx = gStreamPos.x - p->x, dy = gStreamPos.y - p->y, dz = gStreamPos.z - p->z;
-            float d = sqrtf(dy * dy + dx * dx + dz * dz);
-            if (byAlpha ? AddToRenderList(e, d) : Func_768410(e, d))
+            bool rendered;
+            if (byAlpha) {
+                CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+                CVector diff;
+                diff.x = gStreamPos.x - p->x;
+                diff.y = gStreamPos.y - p->y;
+                diff.z = gStreamPos.z - p->z;
+                float d = (float)sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
+                rendered = AddToRenderList(e, d);
+            } else {
+                CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+                CVector diff;
+                diff.x = gStreamPos.x - p->x;
+                diff.y = gStreamPos.y - p->y;
+                diff.z = gStreamPos.z - p->z;
+                float d = (float)sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
+                rendered = Func_768410(e, d);
+            }
+            if (rendered)
                 continue;
         }
         RenderOneEntity_569290(e);
+        }
     }
     float z = *(float*)(gRwCamera + 0x90);
     RwCameraEndUpdate(gRwCamera);
@@ -713,15 +738,21 @@ bool IsEntityInRange(char* e, float* pos, float range) {
         return false;
     CModelInfoT_56b* mi = gModelInfos_56b[*(short*)(e + 0x22)];
     unsigned char* t = mi->GetTimeInfo();
-    if (t && !GetIsTimeInRange(t[0], t[1]))
-        return false;
-    float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
-    float dx = p[0] - pos[0], dy = p[1] - pos[1], dz = p[2] - pos[2];
-    float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
+    if (t) {
+        unsigned b = t[1];
+        unsigned a = t[0];
+        if (!GetIsTimeInRange(a, b))
+            return false;
+    }
+    CVector p = *(CVector*)(*(char**)(e + 0x14) ? (*(char**)(e + 0x14) + 0x30) : (e + 4));
+    p.x -= pos[0];
+    p.y -= pos[1];
+    p.z -= pos[2];
+    float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
     float r = *(float*)(*(char**)((char*)gModelInfos_56b[*(short*)(e + 0x22)] + 0x14) + 0x24);
-    if (!(d <= r + range))
-        return false;
-    return d < *(float*)((char*)mi + 0x18) * g_bfc538;
+    if (d <= r + range && d < *(float*)((char*)mi + 0x18) * g_bfc538)
+        return true;
+    return false;
 }
 
 // 0x56b180
@@ -1091,18 +1122,20 @@ void Func_56a9b0(int x, int y) {
 // a lod cell (30 x 30 of 200 m) against the render list
 // 0x56acc0
 void Func_56acc0(int x, int y) {
-    if (x < 0 || y < 0 || x > 0x1d || y > 0x1d)
+    if (x < 0 || y < 0 || x >= 0x1e || y >= 0x1e)
         return;
     bool inView = false;
     CPtrNode_56b* n = gLodLists[x + y * 30];
     float dx = (float)((x - 15) * 200.0 + 100.0) - gStreamPos.x;
     float dy = (float)(200.0 * (y - 15) + 100.0) - gStreamPos.y;
-    if (!(dx * dx + dy * dy < 80000.0f)) {
-        float a = (float)(atan2f(-dx, dy) - gCamHeading);
-        if (!((float)fabs(LimitAngle(a)) > 0.7f))
-            inView = true;
-    } else
+    float d2 = dx * dx + dy * dy;
+    if (d2 < 80000.0f)
         inView = true;
+    else {
+        float a = (float)(atan2f(-dx, dy) - gCamHeading);
+        if ((float)fabs(LimitAngle(a)) <= 0.7f)
+            inView = true;
+    }
     for (; n; n = n->next) {
         CEntity* e = n->item;
         if (*(unsigned short*)((char*)e + 0x2c) == gScanCode)
@@ -1110,11 +1143,16 @@ void Func_56acc0(int x, int y) {
         *(unsigned short*)((char*)e + 0x2c) = gScanCode;
         float d;
         int r = Func_56a7b0(e, &d);
-        if (r == 1) {
+        switch (r) {
+        case 1:
             Func_5694f0(e, (float)(d + 0.01));
             e->m_flags &= ~0x20000u;
-        } else if (r == 3 && !gIplLoadingDisabled && inView)
-            RequestModel_56b(e->m_modelIndex, 0);
+            break;
+        case 3:
+            if (!gIplLoadingDisabled && inView)
+                RequestModel_56b(e->m_modelIndex, 0);
+            break;
+        }
     }
 }
 
@@ -1225,13 +1263,17 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
             continue;
         CModelInfoT_56b* mi = gModelInfos_56b[e->m_modelIndex];
         unsigned char* t = mi->GetTimeInfo();
-        if (t && !GetIsTimeInRange(t[0], t[1]))
-            continue;
+        if (t) {
+            unsigned b = t[1];
+            unsigned a = t[0];
+            if (!GetIsTimeInRange(a, b))
+                continue;
+        }
         CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
         p.x -= gStreamPos.x;
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
-        float d = sqrtf(p.x * p.x + p.y * p.y + p.z * p.z);
+        float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
         float r = *(float*)(*(char**)((char*)gModelInfos_56b[e->m_modelIndex] + 0x14) + 0x24);
         if (d <= r + range && d < *(float*)((char*)mi + 0x18) * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
@@ -1282,11 +1324,11 @@ void Func_56b890() {
                 g_c09aa0 = 1;
         }
         float cz = CamPos_56b8()->z;
-        if (gF_940138 < cz) {
+        if (cz > gF_940138) {
             float t = (cz - gF_940138) / (gF_94013c - gF_940138);
-            if (1.0f < t)
+            if (t > 1.0f)
                 t = 1.0f;
-            gF_940134 = t * (gF_940140 - 1.0f) + 1.0f;
+            gF_940134 = (gF_940140 - 1.0f) * t + 1.0f;
         }
     }
     gF_940134 = gF_c0f748 * gF_940134;
@@ -1374,10 +1416,12 @@ void Func_56bb20(float* m, int flags) {
     v[6][2] = inv * (b[2] * 300.0f);
     RwV3dTransformPoints(v[0], v[0], 13, m);
     float poly[6];
-    for (int k = 0; k < 3; k++) {
-        poly[k * 2] = (float)(v[k ? k + 4 : 0][0] / 50.0 + 60.0);
-        poly[k * 2 + 1] = (float)(v[k ? k + 4 : 0][1] / 50.0 + 60.0);
-    }
+    poly[0] = (float)(v[0][0] / 50.0 + 60.0);
+    poly[1] = (float)(v[0][1] / 50.0 + 60.0);
+    poly[2] = (float)(v[5][0] / 50.0 + 60.0);
+    poly[3] = (float)(v[5][1] / 50.0 + 60.0);
+    poly[4] = (float)(v[6][0] / 50.0 + 60.0);
+    poly[5] = (float)(v[6][1] / 50.0 + 60.0);
     ScanPolygon(poly, 3, Func_56bac0_56bb);
 }
 
@@ -1450,6 +1494,8 @@ struct CChain_c09ae0 {
     unsigned char flags;    // +0x327 bit 0 set up, bit 2 from the caller
     bool Func_56c2a0(CVector p, float r, CVector* out); // 0x56c2a0
     void Func_56c930();                                // 0x56c930
+    void Func_56c9b0();                                // 0x56c9b0
+    void Func_56cc70(CEntity* entity);                 // 0x56cc70
 };
 typedef char CChain_c09ae0_size_check[sizeof(CChain_c09ae0) == 0x328 ? 1 : -1];
 extern CChain_c09ae0 gChains_c09ae0[8]; // 0xc09ae0 (the same records as gRecords_c09ae0)
@@ -1521,16 +1567,17 @@ void Func_56cdc0() {
             continue;
         CPlaceable* c = &gCameraPlaceable_56cd;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
-        float* p0 = (float*)(r - 0xc0);
-        float dx = cp->x - p0[0], dy = cp->y - p0[1];
-        if (!(sqrtf(dx * dx + dy * dy) < 120.0))
+        float dx = cp->x - ((float*)r)[-0x30], dy = cp->y - ((float*)r)[-0x2f];
+        float s = dx * dx + dy * dy;
+        float d = sqrt(s);
+        if (!(d < 120.0))
             continue;
         Func_7612a0();
         for (int i = 0; i < 32; i++) {
             float* v = (float*)(gTempVerts + i * 0x24);
-            v[0] = p0[i * 3];
-            v[1] = p0[i * 3 + 1];
-            v[2] = p0[i * 3 + 2];
+            v[0] = ((float*)r)[-0x30 + i * 3];
+            v[1] = ((float*)r)[-0x2f + i * 3];
+            v[2] = ((float*)r)[-0x2e + i * 3];
             *(unsigned*)(v + 6) = 0x80000000;
         }
         RW_STATE_569(8, 1);
@@ -1546,9 +1593,9 @@ void Func_56cdc0() {
         if (r[0x265] == 6) {
             float* v0 = (float*)gTempVerts;
             float* v1 = (float*)(gTempVerts + 0x24);
-            v0[0] = p0[0];
-            v0[1] = p0[1];
-            v0[2] = p0[2];
+            v0[0] = *(float*)(r - 0xc0);
+            v0[1] = *(float*)(r - 0xbc);
+            v0[2] = *(float*)(r - 0xb8);
             *(unsigned*)(v0 + 6) = 0x80000000;
             *(unsigned*)(v1 + 6) = 0x80000000;
             v1[0] = 709.32f;
@@ -1567,23 +1614,20 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
                       unsigned char flag, CEntity* attached, int timeOffset) {
     int i;
     for (i = 0; i < 8; i++) {
-        CChain_c09ae0* c = &gChains_c09ae0[i];
-        if (c->type && c->id == id) {
+        if (gChains_c09ae0[i].type && gChains_c09ae0[i].id == id) {
+            CChain_c09ae0* c = &gChains_c09ae0[i];
+            CVector zero = {0.0f, 0.0f, 0.0f};
             c->flags |= 1;
             c->pos[0].x = x;
             c->pos[0].y = y;
             c->pos[0].z = z;
-            c->speed[0].x = 0;
-            c->speed[0].y = 0;
-            c->speed[0].z = 0;
+            c->speed[0] = zero;
             c->count = count;
             for (int k = 0; k <= c->count; k++) {
                 c->pos[k].x = x;
                 c->pos[k].y = y;
                 c->pos[k].z = z;
-                c->speed[k].x = 0;
-                c->speed[k].y = 0;
-                c->speed[k].z = 0;
+                c->speed[k] = zero;
             }
             ((CUnk_56061a_2*)c)->Func_56c180();
             return 1;
@@ -1595,14 +1639,13 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     if (i == 8)
         return 0;
     CChain_c09ae0* c = &gChains_c09ae0[i];
+    CVector zero = {0.0f, 0.0f, 0.0f};
     c->id = id;
     c->field_304 = 0;
     c->pos[0].x = x;
     c->pos[0].y = y;
     c->pos[0].z = z;
-    c->speed[0].x = 0;
-    c->speed[0].y = 0;
-    c->speed[0].z = 0;
+    c->speed[0] = zero;
     c->count = count;
     c->flags = (c->flags & 0xf9) | (flag & 1) << 2 | 1;
     c->object = 0;
@@ -2092,9 +2135,9 @@ extern char gScriptsOff_568;           // 0xabaa48 (1: scripts not processed)
 void ProcessRecords_56f490() {
     if (gScriptsOff_568 == 1)
         return;
-    for (int i = 0; i < 8; i++)
-        if (gRecords_c09ae0[i][0x325])
-            ((CUnk_56061a_2*)gRecords_c09ae0[i])->Func_56da80();
+    for (char* r = (char*)gRecords_c09ae0; r < (char*)gRecords_c09ae0 + 8 * 0x328; r += 0x328)
+        if (r[0x325])
+            ((CUnk_56061a_2*)r)->Func_56da80();
 }
 
 // 0x56f530
@@ -2128,11 +2171,13 @@ int Func_56f620() { return (int)g_lit_c0c080; }
 // float stat 0 as a percentage of stat 1 (0 when it is 0), at most 100
 // 0x56f8c0
 float Func_56f8c0() {
-    float v = 0;
-    if (g_c0c5a8[1] != 0)
+    float v;
+    if (g_c0c5a8[1] == 0)
+        v = 0;
+    else
         v = g_c0c5a8[0] * 100.0 / g_c0c5a8[1];
     if (v > 100.0)
-        return 100.0f;
+        v = 100.0f;
     return v;
 }
 
@@ -2207,6 +2252,7 @@ struct CStatMessage_56f {
 };
 extern CStatMessage_56f gStatMessages_c0b428[0x80]; // 0xc0b428
 // stat-threshold messages ("lessthan" / "morethan" in STATDISP.DAT), shown once each
+__declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
 void CheckStatMessages_56fed0() {
     if (GetPad_56f(0)[0x117] || !g_940296 || g_bfc485 || g_bd6f3e || Func_594c10() || g_c3647b)
@@ -2215,10 +2261,19 @@ void CheckStatMessages_56fed0() {
         CStatMessage_56f& m = gStatMessages_c0b428[i];
         if (m.shown)
             continue;
-        if (m.moreThan ? m.threshold <= Func_56f540(m.stat) : Func_56f540(m.stat) <= m.threshold) {
-            m.shown = 1;
-            SetHelpMessage(gText.Get(m.key), 0, 0, 0);
-            gStatMessageShown_c0c6fc = 1;
+        // the original repeats the body in both branches (tail-duplicated by the compiler)
+        if (m.moreThan) {
+            if (m.threshold <= Func_56f540(m.stat)) {
+                m.shown = 1;
+                SetHelpMessage(gText.Get(m.key), 0, 0, 0);
+                gStatMessageShown_c0c6fc = 1;
+            }
+        } else {
+            if (Func_56f540(m.stat) <= m.threshold) {
+                m.shown = 1;
+                SetHelpMessage(gText.Get(m.key), 0, 0, 0);
+                gStatMessageShown_c0c6fc = 1;
+            }
         }
     }
 }
@@ -2269,7 +2324,7 @@ void LoadStatReactions_570120() {
     FileClose(f);
 }
 
-extern float gStats_c0c5a8_570[0x52]; // 0xc0c5a8
+extern float gStats_c0c5a8_570[]; // 0xc0c5a8
 extern int gIntStats[];      // 0xc0c048 (int stats from 0x52 on, indexed by stat id)
 // float stat 64 banded: < 10: 0, < 60: 2, < 160: 3, < 330: 4, < 540: 5, < 800: 6, else 7
 // 0x5701b0
@@ -2297,11 +2352,14 @@ float GetStatModifier(int which) {
     float f;
     switch (which) {
     case 0:
-        if (gStats_c0c5a8_570[21] > 800.0)
-            return result = 2.0f;
+        if (gStats_c0c5a8_570[21] > 800.0) {
+            result = 2.0f;
+            break;
+        }
         if (gStats_c0c5a8_570[21] > 400.0)
-            return result;
-        return result = 0.0f;
+            break;
+        result = 0.0f;
+        break;
     case 1:
         f = (gStats_c0c5a8_570[21] - TUNE(0x940834)) / (1000.0 - TUNE(0x940834));
         if (f < 0.0)
@@ -2351,31 +2409,38 @@ float GetStatModifier(int which) {
             return result = 0.5f;
         break;
     case 7:
-        return result = gStats_c0c5a8_570[22] / 1000.0 * TUNE(0x9407f4) + 150.0;
+        result = gStats_c0c5a8_570[22] / 1000.0 * TUNE(0x9407f4) + 150.0;
+        break;
     case 8:
-        return result = (gStats_c0c5a8_570[22] + (float)gIntStats[225]) / 2000.0 * TUNE(0x9407f0) + 1000.0;
+        result = (gStats_c0c5a8_570[22] + (float)gIntStats[225]) / 2000.0 * TUNE(0x9407f0) + 1000.0;
+        break;
     case 9:
-        return result = gStats_c0c5a8_570[24] / 1000.0 * TUNE(0x9407ec);
+        result = gStats_c0c5a8_570[24] / 1000.0 * TUNE(0x9407ec);
+        break;
     case 10:
-        return result = TUNE(0x9407ec);
+        result = TUNE(0x9407ec);
+        break;
     case 11:
         f = (float)gIntStats[229];
         f = f / 1000.0;
         if (f > 1.0f)
             f = 1.0f;
-        return result = TUNE(0x9407e8) * f + result;
+        result = TUNE(0x9407e8) * f + result;
+        break;
     case 12:
         f = (float)gIntStats[229];
         f = f / 1000.0;
         if (f > 1.0f)
             f = 1.0f;
-        return result = f * TUNE(0x9407e4) + result;
+        result = f * TUNE(0x9407e4) + result;
+        break;
     case 13:
         f = (float)gIntStats[229];
         f = f / 1000.0;
         if (f > 1.0f)
             f = 1.0f;
-        return result = f * TUNE(0x9407e0) + result;
+        result = f * TUNE(0x9407e0) + result;
+        break;
     case 14:
         f = (float)gIntStats[160];
         result = f / 1000.0 * TUNE(0x9407dc) + 1.0;
@@ -2403,7 +2468,8 @@ void DecrementStat(int stat, float v) {
     if (s < 0x52) {
         float f = gStats_c0c5a8_570[s] - v;
         gStats_c0c5a8_570[s] = f;
-        gStats_c0c5a8_570[s] = f > 0.0f ? f : 0.0f;
+        float r = f > 0.0f ? f : 0.0f;
+        gStats_c0c5a8_570[s] = r;
     } else {
         gIntStats[s] -= (short)(int)v;
         float f = (float)gIntStats[s];
@@ -2429,17 +2495,34 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // (not below 0); 0xa5 moves int stat 165 above 1000 into stat 21
 // 0x5722b0
 void Func_5722b0(unsigned char stat) {
-    if (stat == 0x16 || stat == 0xe1) {
-        float f = (float)gIntStats[165];
-        if (f < 0) {
-            float v = gStats_c0c5a8_570[21] - 23.0;
-            gStats_c0c5a8_570[21] = v > 0 ? v : 0;
-            CheckStatMessages_56fed0();
+    switch (stat) {
+    case 0x16:
+    case 0xe1: {
+        // the float temp lives in the stat parameter's slot (sic)
+        float *f = (float *)&stat;
+        *f = (float)gIntStats[165];
+        if (*f < 0) {
+            *f = gStats_c0c5a8_570[21] - 23.0;
+            if (*f > 0) {
+                gStats_c0c5a8_570[21] = *f;
+                CheckStatMessages_56fed0();
+            } else {
+                *f = 0;
+                gStats_c0c5a8_570[21] = *f;
+                CheckStatMessages_56fed0();
+            }
         }
-    } else if (stat == 0xa5) {
-        float f = (float)gIntStats[165];
-        if (f > 1000.0)
-            IncrementStat_572cd0(0x15, f - 1000.0);
+        break;
+    }
+    case 0xa5: {
+        float *f = (float *)&stat;
+        *f = (float)gIntStats[165];
+        if (*f > 1000.0) {
+            *f = *f - 1000.0;
+            IncrementStat_572cd0(0x15, *f);
+        }
+        break;
+    }
     }
 }
 
@@ -2456,11 +2539,25 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
-    if (IsStatCapped_572((unsigned short)stat) && !(GetStatValue_572((unsigned short)stat) < 1000.0))
+    if (IsStatCapped_572((unsigned short)stat) && GetStatValue_572((unsigned short)stat) >= 1000.0)
         return;
-    if (stat > 0x150)
+    switch (stat) {
+    case 0xfc: case 0xfd: case 0xfe: case 0xff: case 0x100: case 0x101:
+        ShowStatChange_572(how, stat, value, 100.0f);
         return;
-    if (stat == 0x150) {
+    case 0xd2:
+        ShowStatChange_572(how, stat, value, 10.0f);
+        return;
+    case 0x40:
+        ShowStatChange_572(how, stat, value, 1000.0f);
+        return;
+    case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x45: case 0x46: case 0x47: case 0x48:
+    case 0x49: case 0x4a: case 0x4b: case 0x4c: case 0x4d: case 0x4e: case 0x4f: case 0x51: case 0xa0:
+    case 0xa4: case 0xa5: case 0xdf: case 0xe1: case 0xe5: case 0xe6: case 0xe9:
+        if (1.0f < value)
+            ShowStatChange_572(how, stat, value, 1000.0f);
+        return;
+    case 0x150:
         if (FindPlayerPed_572(-1)) {
             char* pd = *(char**)(FindPlayerPed_572(-1) + 0x480); // the original keeps it in edx across the call
             unsigned v = GetFatAndMuscle_572();
@@ -2468,23 +2565,6 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
                 v = *(unsigned char*)(*(char**)(FindPlayerPed_572(-1) + 0x480) + 0x43);
             ShowStatChange_572(how, 0x150, value, (float)(int)v);
         }
-        return;
-    }
-    switch (stat) {
-    case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x45: case 0x46: case 0x47: case 0x48:
-    case 0x49: case 0x4a: case 0x4b: case 0x4c: case 0x4d: case 0x4e: case 0x4f: case 0x51: case 0xa0:
-    case 0xa4: case 0xa5: case 0xdf: case 0xe1: case 0xe5: case 0xe6: case 0xe9:
-        if (value > 1.0f)
-            ShowStatChange_572(how, stat, value, 1000.0f);
-        return;
-    case 0x40:
-        ShowStatChange_572(how, stat, value, 1000.0f);
-        return;
-    case 0xd2:
-        ShowStatChange_572(how, stat, value, 10.0f);
-        return;
-    case 0xfc: case 0xfd: case 0xfe: case 0xff: case 0x100: case 0x101:
-        ShowStatChange_572(how, stat, value, 100.0f);
         return;
     }
 }
@@ -2530,16 +2610,17 @@ void Func_572980() {
         CVector pc;
         CVector* pl = FindPlayerCoors_560ce0(&pc, -1);
         float dx = p->x - pl->x, dy = p->y - pl->y;
-        if (sqrtf(dx * dx + dy * dy) < 35.0f) {
+        float s = dx * dx + dy * dy;
+        if ((float)sqrt((double)s) < 35.0f) {
             float h = *(float*)((char*)gLastVehicle_c0c744 + 0x4c0);
             float x = h + h - 1000.0;
             veh = x > 1000.0 ? 1000.0f : x;
             if (veh < 0.0)
                 veh = 0;
             switch (*((signed char*)gModelInfos_56b[gLastVehicle_c0c744->m_modelIndex] + 0x4d)) {
-            case 1: case 5: case 7: case 11: veh = veh * 0.1f; break;
+            case 1: case 5: case 7: case 11: veh = veh * 0.1; break;
             case 2: case 3: case 9: break;
-            case 4: case 6: case 10: veh = veh * 0.3f; break;
+            case 4: case 6: case 10: veh = veh * 0.3; break;
             default: veh = veh * 0.5; break;
             }
         }
@@ -2635,8 +2716,13 @@ void IncrementStat_572cd0(unsigned short stat, float v) {
 // a stat raised to v (kept when already higher)
 // 0x572f40
 void Func_572f40(unsigned short stat, float v) {
-    float cur = stat < 0x52 ? gStats_c0c5a8_570[stat] : (float)gIntStats[stat];
-    float r = v < cur ? cur : v;
+    float cur;
+    if (stat < 0x52)
+        cur = gStats_c0c5a8_570[stat];
+    else
+        cur = (float)gIntStats[stat];
+
+    float r = cur > v ? cur : v;
     if (stat < 0x52)
         gStats_c0c5a8_570[stat] = r;
     else
@@ -2665,16 +2751,22 @@ static unsigned ExerciseFrameMilliseconds_573() {
 
 // 0x572fb0
 void UpdateExerciseStats_573(int rate) {
-    if (gExerciseTime_573 <= gExerciseInterval_573 * 1000.0) {
-        gExerciseTime_573 += ExerciseFrameMilliseconds_573() * rate / 10;
-    } else {
+    if ((float)gExerciseTime_573 > gExerciseInterval_573 * 1000.0) {
         gExerciseTime_573 = 0;
         if (gStats_c0c5a8_570[0x15] <= 0.0f) {
-            DecrementStat(0x17, gExerciseMuscleLoss_573);
+            if (gExerciseMuscleLoss_573 > 0.0f) {
+                float left = gStats_c0c5a8_570[0x17] - gExerciseMuscleLoss_573;
+                gStats_c0c5a8_570[0x17] = left > 0.0f ? left : 0.0f;
+                CheckStatMessages_56fed0();
+            }
             gExerciseMessage_573 = 3;
             DisplayStatUpdate(0, 0x17, gExerciseMuscleLoss_573);
         } else {
-            DecrementStat(0x15, gExerciseFatLoss_573);
+            if (gExerciseFatLoss_573 > 0.0f) {
+                float left = gStats_c0c5a8_570[0x15] - gExerciseFatLoss_573;
+                gStats_c0c5a8_570[0x15] = left > 0.0f ? left : 0.0f;
+                CheckStatMessages_56fed0();
+            }
             IncrementStat_572cd0(0x17, gExerciseMuscleGain_573);
             if (gExerciseMessage_573 == 1) {
                 gExerciseMessage_573 = 2;
@@ -2684,8 +2776,10 @@ void UpdateExerciseStats_573(int rate) {
                 DisplayStatUpdate(0, 0x15, gExerciseFatLoss_573);
             }
         }
+    } else {
+        gExerciseTime_573 += (unsigned)(int)(gTimeStep / 50.0 * 1000.0) * rate / 10;
     }
-    if (gLungStatTime_573 <= gLungStatInterval_573 * 1000.0) {
+    if ((float)gLungStatTime_573 <= gLungStatInterval_573 * 1000.0) {
         gLungStatTime_573 += ExerciseFrameMilliseconds_573();
     } else {
         IncrementStat_572cd0(0x18, gLungStatAmount_573);
@@ -2694,15 +2788,17 @@ void UpdateExerciseStats_573(int rate) {
     }
 }
 
+__declspec(noinline) void IncrementStat_572cd0(unsigned short stat, float v);
+__declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value);
 // 0x5732c0
 void UpdateRunningStats_627() {
-    UpdateExerciseStats_573((int)(__int64)gRunExerciseRate_573);
-    if (gRunStatInterval_573 * 1000.0 < gRunStatTime_573) {
+    UpdateExerciseStats_573((unsigned)gRunExerciseRate_573);
+    if ((float)gRunStatTime_573 > gRunStatInterval_573 * 1000.0) {
         gRunStatTime_573 = 0;
         IncrementStat_572cd0(0x16, gRunStatAmount_573);
         DisplayStatUpdate(1, 0x16, gRunStatAmount_573);
     } else {
-        gRunStatTime_573 += ExerciseFrameMilliseconds_573();
+        gRunStatTime_573 += (unsigned)(gTimeStep / 50.0 * 1000.0);
     }
 }
 
@@ -2730,7 +2826,7 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     else
         exercise = false;
     if (exercise) {
-        UpdateExerciseStats_573((int)(__int64)rate);
+        UpdateExerciseStats_573((unsigned)rate);
         if (gCyclingRunTime_c0c704 <= gCyclingRunInterval_c0c1bc * 1000.0) {
             gCyclingRunTime_c0c704 += ExerciseFrameMilliseconds_573();
         } else {
@@ -3047,12 +3143,187 @@ static const char* const sSurfaceNames_574070[179] = {
     "GORE",
     "RAILTRACK"
 };
-// shortcut: a table loop instead of the original's 179 inlined strcmp calls; same result.
 // 0x574070
 int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
-    for (int i = 0; i < 179; i++)
-        if (!strcmp(name, sSurfaceNames_574070[i]))
-            return i;
+    if (!strcmp(name, "DEFAULT")) return 0;
+    if (!strcmp(name, "TARMAC")) return 1;
+    if (!strcmp(name, "TARMAC_FUCKED")) return 2;
+    if (!strcmp(name, "TARMAC_REALLYFUCKED")) return 3;
+    if (!strcmp(name, "PAVEMENT")) return 4;
+    if (!strcmp(name, "PAVEMENT_FUCKED")) return 5;
+    if (!strcmp(name, "GRAVEL")) return 6;
+    if (!strcmp(name, "FUCKED_CONCRETE")) return 7;
+    if (!strcmp(name, "PAINTED_GROUND")) return 8;
+    if (!strcmp(name, "GRASS_SHORT_LUSH")) return 9;
+    if (!strcmp(name, "GRASS_MEDIUM_LUSH")) return 10;
+    if (!strcmp(name, "GRASS_LONG_LUSH")) return 11;
+    if (!strcmp(name, "GRASS_SHORT_DRY")) return 12;
+    if (!strcmp(name, "GRASS_MEDIUM_DRY")) return 13;
+    if (!strcmp(name, "GRASS_LONG_DRY")) return 14;
+    if (!strcmp(name, "GOLFGRASS_ROUGH")) return 15;
+    if (!strcmp(name, "GOLFGRASS_SMOOTH")) return 16;
+    if (!strcmp(name, "STEEP_SLIDYGRASS")) return 17;
+    if (!strcmp(name, "STEEP_CLIFF")) return 18;
+    if (!strcmp(name, "FLOWERBED")) return 19;
+    if (!strcmp(name, "MEADOW")) return 20;
+    if (!strcmp(name, "WASTEGROUND")) return 21;
+    if (!strcmp(name, "WOODLANDGROUND")) return 22;
+    if (!strcmp(name, "VEGETATION")) return 23;
+    if (!strcmp(name, "MUD_WET")) return 24;
+    if (!strcmp(name, "MUD_DRY")) return 25;
+    if (!strcmp(name, "DIRT")) return 26;
+    if (!strcmp(name, "DIRTTRACK")) return 27;
+    if (!strcmp(name, "SAND_DEEP")) return 28;
+    if (!strcmp(name, "SAND_MEDIUM")) return 29;
+    if (!strcmp(name, "SAND_COMPACT")) return 30;
+    if (!strcmp(name, "SAND_ARID")) return 31;
+    if (!strcmp(name, "SAND_MORE")) return 32;
+    if (!strcmp(name, "SAND_BEACH")) return 33;
+    if (!strcmp(name, "CONCRETE_BEACH")) return 34;
+    if (!strcmp(name, "ROCK_DRY")) return 35;
+    if (!strcmp(name, "ROCK_WET")) return 36;
+    if (!strcmp(name, "ROCK_CLIFF")) return 37;
+    if (!strcmp(name, "WATER_RIVERBED")) return 38;
+    if (!strcmp(name, "WATER_SHALLOW")) return 39;
+    if (!strcmp(name, "CORNFIELD")) return 40;
+    if (!strcmp(name, "HEDGE")) return 41;
+    if (!strcmp(name, "WOOD_CRATES")) return 42;
+    if (!strcmp(name, "WOOD_SOLID")) return 43;
+    if (!strcmp(name, "WOOD_THIN")) return 44;
+    if (!strcmp(name, "GLASS")) return 45;
+    if (!strcmp(name, "GLASS_WINDOWS_LARGE")) return 46;
+    if (!strcmp(name, "GLASS_WINDOWS_SMALL")) return 47;
+    if (!strcmp(name, "EMPTY1")) return 48;
+    if (!strcmp(name, "EMPTY2")) return 49;
+    if (!strcmp(name, "GARAGE_DOOR")) return 50;
+    if (!strcmp(name, "THICK_METAL_PLATE")) return 51;
+    if (!strcmp(name, "SCAFFOLD_POLE")) return 52;
+    if (!strcmp(name, "LAMP_POST")) return 53;
+    if (!strcmp(name, "METAL_GATE")) return 54;
+    if (!strcmp(name, "METAL_CHAIN_FENCE")) return 55;
+    if (!strcmp(name, "GIRDER")) return 56;
+    if (!strcmp(name, "FIRE_HYDRANT")) return 57;
+    if (!strcmp(name, "CONTAINER")) return 58;
+    if (!strcmp(name, "NEWS_VENDOR")) return 59;
+    if (!strcmp(name, "WHEELBASE")) return 60;
+    if (!strcmp(name, "CARDBOARDBOX")) return 61;
+    if (!strcmp(name, "PED")) return 62;
+    if (!strcmp(name, "CAR")) return 63;
+    if (!strcmp(name, "CAR_PANEL")) return 64;
+    if (!strcmp(name, "CAR_MOVINGCOMPONENT")) return 65;
+    if (!strcmp(name, "TRANSPARENT_CLOTH")) return 66;
+    if (!strcmp(name, "RUBBER")) return 67;
+    if (!strcmp(name, "PLASTIC")) return 68;
+    if (!strcmp(name, "TRANSPARENT_STONE")) return 69;
+    if (!strcmp(name, "WOOD_BENCH")) return 70;
+    if (!strcmp(name, "CARPET")) return 71;
+    if (!strcmp(name, "FLOORBOARD")) return 72;
+    if (!strcmp(name, "STAIRSWOOD")) return 73;
+    if (!strcmp(name, "P_SAND")) return 74;
+    if (!strcmp(name, "P_SAND_DENSE")) return 75;
+    if (!strcmp(name, "P_SAND_ARID")) return 76;
+    if (!strcmp(name, "P_SAND_COMPACT")) return 77;
+    if (!strcmp(name, "P_SAND_ROCKY")) return 78;
+    if (!strcmp(name, "P_SANDBEACH")) return 79;
+    if (!strcmp(name, "P_GRASS_SHORT")) return 80;
+    if (!strcmp(name, "P_GRASS_MEADOW")) return 81;
+    if (!strcmp(name, "P_GRASS_DRY")) return 82;
+    if (!strcmp(name, "P_WOODLAND")) return 83;
+    if (!strcmp(name, "P_WOODDENSE")) return 84;
+    if (!strcmp(name, "P_ROADSIDE")) return 85;
+    if (!strcmp(name, "P_ROADSIDEDES")) return 86;
+    if (!strcmp(name, "P_FLOWERBED")) return 87;
+    if (!strcmp(name, "P_WASTEGROUND")) return 88;
+    if (!strcmp(name, "P_CONCRETE")) return 89;
+    if (!strcmp(name, "P_OFFICEDESK")) return 90;
+    if (!strcmp(name, "P_711SHELF1")) return 91;
+    if (!strcmp(name, "P_711SHELF2")) return 92;
+    if (!strcmp(name, "P_711SHELF3")) return 93;
+    if (!strcmp(name, "P_RESTUARANTTABLE")) return 94;
+    if (!strcmp(name, "P_BARTABLE")) return 95;
+    if (!strcmp(name, "P_UNDERWATERLUSH")) return 96;
+    if (!strcmp(name, "P_UNDERWATERBARREN")) return 97;
+    if (!strcmp(name, "P_UNDERWATERCORAL")) return 98;
+    if (!strcmp(name, "P_UNDERWATERDEEP")) return 99;
+    if (!strcmp(name, "P_RIVERBED")) return 100;
+    if (!strcmp(name, "P_RUBBLE")) return 101;
+    if (!strcmp(name, "P_BEDROOMFLOOR")) return 102;
+    if (!strcmp(name, "P_KIRCHENFLOOR")) return 103;
+    if (!strcmp(name, "P_LIVINGRMFLOOR")) return 104;
+    if (!strcmp(name, "P_CORRIDORFLOOR")) return 105;
+    if (!strcmp(name, "P_711FLOOR")) return 106;
+    if (!strcmp(name, "P_FASTFOODFLOOR")) return 107;
+    if (!strcmp(name, "P_SKANKYFLOOR")) return 108;
+    if (!strcmp(name, "P_MOUNTAIN")) return 109;
+    if (!strcmp(name, "P_MARSH")) return 110;
+    if (!strcmp(name, "P_BUSHY")) return 111;
+    if (!strcmp(name, "P_BUSHYMIX")) return 112;
+    if (!strcmp(name, "P_BUSHYDRY")) return 113;
+    if (!strcmp(name, "P_BUSHYMID")) return 114;
+    if (!strcmp(name, "P_GRASSWEEFLOWERS")) return 115;
+    if (!strcmp(name, "P_GRASSDRYTALL")) return 116;
+    if (!strcmp(name, "P_GRASSLUSHTALL")) return 117;
+    if (!strcmp(name, "P_GRASSGRNMIX")) return 118;
+    if (!strcmp(name, "P_GRASSBRNMIX")) return 119;
+    if (!strcmp(name, "P_GRASSLOW")) return 120;
+    if (!strcmp(name, "P_GRASSROCKY")) return 121;
+    if (!strcmp(name, "P_GRASSSMALLTREES")) return 122;
+    if (!strcmp(name, "P_DIRTROCKY")) return 123;
+    if (!strcmp(name, "P_DIRTWEEDS")) return 124;
+    if (!strcmp(name, "P_GRASSWEEDS")) return 125;
+    if (!strcmp(name, "P_RIVEREDGE")) return 126;
+    if (!strcmp(name, "P_POOLSIDE")) return 127;
+    if (!strcmp(name, "P_FORESTSTUMPS")) return 128;
+    if (!strcmp(name, "P_FORESTSTICKS")) return 129;
+    if (!strcmp(name, "P_FORRESTLEAVES")) return 130;
+    if (!strcmp(name, "P_DESERTROCKS")) return 131;
+    if (!strcmp(name, "P_FORRESTDRY")) return 132;
+    if (!strcmp(name, "P_SPARSEFLOWERS")) return 133;
+    if (!strcmp(name, "P_BUILDINGSITE")) return 134;
+    if (!strcmp(name, "P_DOCKLANDS")) return 135;
+    if (!strcmp(name, "P_INDUSTRIAL")) return 136;
+    if (!strcmp(name, "P_INDUSTJETTY")) return 137;
+    if (!strcmp(name, "P_CONCRETELITTER")) return 138;
+    if (!strcmp(name, "P_ALLEYRUBISH")) return 139;
+    if (!strcmp(name, "P_JUNKYARDPILES")) return 140;
+    if (!strcmp(name, "P_JUNKYARDGRND")) return 141;
+    if (!strcmp(name, "P_DUMP")) return 142;
+    if (!strcmp(name, "P_CACTUSDENSE")) return 143;
+    if (!strcmp(name, "P_AIRPORTGRND")) return 144;
+    if (!strcmp(name, "P_CORNFIELD")) return 145;
+    if (!strcmp(name, "P_GRASSLIGHT")) return 146;
+    if (!strcmp(name, "P_GRASSLIGHTER")) return 147;
+    if (!strcmp(name, "P_GRASSLIGHTER2")) return 148;
+    if (!strcmp(name, "P_GRASSMID1")) return 149;
+    if (!strcmp(name, "P_GRASSMID2")) return 150;
+    if (!strcmp(name, "P_GRASSDARK")) return 151;
+    if (!strcmp(name, "P_GRASSDARK2")) return 152;
+    if (!strcmp(name, "P_GRASSDIRTMIX")) return 153;
+    if (!strcmp(name, "P_RIVERBEDSTONE")) return 154;
+    if (!strcmp(name, "P_RIVERBEDSHALLOW")) return 155;
+    if (!strcmp(name, "P_RIVERBEDWEEDS")) return 156;
+    if (!strcmp(name, "P_SEAWEED")) return 157;
+    if (!strcmp(name, "DOOR")) return 158;
+    if (!strcmp(name, "PLASTICBARRIER")) return 159;
+    if (!strcmp(name, "PARKGRASS")) return 160;
+    if (!strcmp(name, "STAIRSSTONE")) return 161;
+    if (!strcmp(name, "STAIRSMETAL")) return 162;
+    if (!strcmp(name, "STAIRSCARPET")) return 163;
+    if (!strcmp(name, "FLOORMETAL")) return 164;
+    if (!strcmp(name, "FLOORCONCRETE")) return 165;
+    if (!strcmp(name, "BIN_BAG")) return 166;
+    if (!strcmp(name, "THIN_METAL_SHEET")) return 167;
+    if (!strcmp(name, "METAL_BARREL")) return 168;
+    if (!strcmp(name, "PLASTIC_CONE")) return 169;
+    if (!strcmp(name, "PLASTIC_DUMPSTER")) return 170;
+    if (!strcmp(name, "METAL_DUMPSTER")) return 171;
+    if (!strcmp(name, "WOOD_PICKET_FENCE")) return 172;
+    if (!strcmp(name, "WOOD_SLATTED_FENCE")) return 173;
+    if (!strcmp(name, "WOOD_RANCH_FENCE")) return 174;
+    if (!strcmp(name, "UNBREAKABLE_GLASS")) return 175;
+    if (!strcmp(name, "HAY_BALE")) return 176;
+    if (!strcmp(name, "GORE")) return 177;
+    if (!strcmp(name, "RAILTRACK")) return 178;
     return 0;
 }
 
@@ -3091,7 +3362,7 @@ int CUnk_56061a::Func_576e50(int a0) { return (unsigned)field_94[a0 + a0 * 2] >>
 int CUnk_56061a::Func_576e70(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 13 & 1; }
 
 // 0x576e90
-int CUnk_56061a::Func_576e90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 14 & 1; }
+bool CUnk_56061a::Func_576e90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 14 & 1; }
 
 // 0x576eb0
 int CUnk_56061a::Func_576eb0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 15 & 1; }
@@ -3142,28 +3413,28 @@ int CUnk_56061a::Func_577070(int a0) { return (unsigned)field_94[a0 + a0 * 2] >>
 int CUnk_56061a::Func_577090(int a0) { return field_98[a0 + a0 * 2] & 1; }
 
 // 0x5770b0
-int CUnk_56061a::Func_5770b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 1 & 1; }
+bool CUnk_56061a::Func_5770b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 1 & 1; }
 
 // 0x5770d0
-int CUnk_56061a::Func_5770d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 2 & 1; }
+bool CUnk_56061a::Func_5770d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 2 & 1; }
 
 // 0x5770f0
-int CUnk_56061a::Func_5770f0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 3 & 1; }
+bool CUnk_56061a::Func_5770f0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 3 & 1; }
 
 // 0x577110
-int CUnk_56061a::Func_577110(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 4 & 1; }
+bool CUnk_56061a::Func_577110(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 4 & 1; }
 
 // 0x577130
-int CUnk_56061a::Func_577130(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 5 & 1; }
+bool CUnk_56061a::Func_577130(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 5 & 1; }
 
 // 0x577150
-int CUnk_56061a::Func_577150(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 6 & 1; }
+bool CUnk_56061a::Func_577150(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 6 & 1; }
 
 // 0x577170
-int CUnk_56061a::Func_577170(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 7 & 1; }
+bool CUnk_56061a::Func_577170(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 7 & 1; }
 
 // 0x577190
-int CUnk_56061a::Func_577190(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 8 & 1; }
+bool CUnk_56061a::Func_577190(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 8 & 1; }
 
 // 0x5771b0
 int CUnk_56061a::Func_5771b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 9 & 1; }
@@ -3264,11 +3535,19 @@ void CSurfaceInfos_c0c750::LoadSurfaceAudioInfos() {
         if (line[0] == '#' || line[0] == 0)
             continue;
         sscanf(line, "%s %d %d %d %d %d %d %d %d %d", name, &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6], &b[7], &b[8]);
-        CSurfaceEntry_c0c750* e = &entries[GetSurfaceIdFromName(name)];
-        unsigned bits = 0;
-        for (int i = 0; i < 9; i++)
-            bits |= (unsigned)(b[i] & 1) << i;
-        e->flags2 = (e->flags2 & 0xfff803ff) | (bits << 10);
+        unsigned* e = &entries[GetSurfaceIdFromName(name)].flags2;
+        // the nine flags packed from b[8] down to b[0] (written out, not a loop, as the original is)
+        unsigned bits = b[8] & 1;
+        bits = bits * 2 | (b[7] & 1);
+        bits = bits * 2 | (b[6] & 1);
+        bits = bits * 2 | (b[5] & 1);
+        bits = bits * 2 | (b[4] & 1);
+        bits = bits * 2 | (b[3] & 1);
+        bits = bits * 2 | (b[2] & 1);
+        bits = bits * 2 | (b[1] & 1);
+        bits = bits * 2 | (b[0] & 1);
+        unsigned cur = *e;
+        *e = (cur & 0xfff803ff) | (bits << 10);
     }
     FileClose(f);
 }
@@ -3527,3 +3806,1454 @@ struct CRGBA_c0f69c : CRGBA_72f340 { CRGBA_c0f69c(unsigned char r, unsigned char
 // 0x89adb0 target: ??__EgFogCol@@YAXXZ
 // 0x89d720 target: ??__FgFogCol@@YAXXZ
 CRGBA_c0f69c gFogCol(70, 70, 70, 255); // 0xc0f69c
+
+
+
+// 0x569470
+void Func_569470(float *param_1, float *param_2, float param_3) {
+    float dz = param_1[2] - param_2[2];
+    float t = (param_3 - param_2[2]) / dz;
+    float dx = param_1[0] - param_2[0];
+    float dy = param_1[1] - param_2[1];
+    float x = param_2[0] + dx * t;
+    float y = param_2[1] + dy * t;
+    float z = param_2[2] + t * dz;
+    param_1[0] = x;
+    param_1[1] = y;
+    param_1[2] = z;
+}
+
+extern float gDraft_8aeb84; // 0x8aeb84
+extern unsigned int gDraft_c0b420; // 0xc0b420
+extern int gDraft_c0c2dc; // 0xc0c2dc
+int BulkCall_56d120(int, unsigned char, CVector, char, unsigned char, unsigned char, void*, int); // 0x56d120
+void BulkCall_570810(unsigned short, float); // 0x570810
+
+// 0x56f430
+int Func_56f430(unsigned int *param_1) {
+    int iVar1;
+    int iVar2;
+
+    iVar2 = gDraft_c0b420 + 100;
+    iVar1 = BulkCall_56d120(iVar2, 8, *(CVector*)param_1, 1, 0, 0, 0, 4000);
+    if (iVar1 >= 0) {
+      gDraft_c0b420 = gDraft_c0b420 + 1 & 0xff;
+      return iVar2;
+    }
+    return -1;
+}
+
+// 0x56fe90
+void Func_56fe90(char param_1) {
+    if (param_1 == -0x5b) {
+        float &f = *(float *)&param_1; // sic: the original reuses the argument slot
+        f = (float)gDraft_c0c2dc;
+        if (f < 0.0f)
+            BulkCall_570810(0x15, gDraft_8aeb84);
+    }
+}
+
+extern double gMoreDraft_8a1bc8; // 0x8a1bc8
+
+// 0x56fd00
+unsigned char Func_56fd00(float *param_1, float param_2) {
+    // *p +/- 0x8a1bc8 (double) against v; clamps *p to v, returns 1 when it did
+    unsigned char r = 0;
+    if (param_2 > *param_1 + gMoreDraft_8a1bc8) {
+        *param_1 = param_2;
+        return 1;
+    }
+    if (*param_1 - gMoreDraft_8a1bc8 > param_2) {
+        *param_1 = param_2;
+        return 1;
+    }
+    return r;
+}
+
+extern int gLayoutDraft_c0c088; // 0xc0c088
+extern unsigned int gLayoutDraft_c0c084; // 0xc0c084
+
+// 0x56f630
+int Func_56f630() {
+    int best = 0;
+    int idx = 1;
+    int n = 3;
+    const int *p = &gLayoutDraft_c0c088;
+    do {
+        for (int k = -1; k < 5; k++) {
+            if (p[k] > best) {
+                best = p[k];
+                idx = n + k - 1;
+            }
+        }
+        p += 6;
+        n += 6;
+    } while (n - 2 < 13);
+    return idx;
+}
+
+// 0x56f6a0
+int Func_56f6a0() {
+    int best = 1;
+    int min = (int)gLayoutDraft_c0c084;
+    int *a = (int *)&gLayoutDraft_c0c084;
+    int i = 1;
+    do {
+        if (a[i + -1] < min) {
+            min = a[i + -1];
+            best = i + 0;
+        }
+        if (a[i + 0] < min) {
+            min = a[i + 0];
+            best = i + 1;
+        }
+        if (a[i + 1] < min) {
+            min = a[i + 1];
+            best = i + 2;
+        }
+        if (a[i + 2] < min) {
+            min = a[i + 2];
+            best = i + 3;
+        }
+        if (a[i + 3] < min) {
+            min = a[i + 3];
+            best = i + 4;
+        }
+        if (a[i + 4] < min) {
+            min = a[i + 4];
+            best = i + 5;
+        }
+        i += 6;
+    } while (i < 13);
+    return best;
+}
+
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern double gBranchDraft_8a1ee0; // 0x8a1ee0
+extern double gBranchDraft_8a4060; // 0x8a4060
+extern float gBranchDraft_8a1ef8; // 0x8a1ef8
+extern float gBranchDraft_c0c164; // 0xc0c164
+extern float gBranchDraft_c0c168; // 0xc0c168
+extern float gBranchDraft_c0c19c; // 0xc0c19c
+extern float gBranchDraft_c0c1f0; // 0xc0c1f0
+extern float gBranchDraft_c0c21c; // 0xc0c21c
+extern float gBranchDraft_c0c220; // 0xc0c220
+extern float gBranchDraft_c0c5a8; // 0xc0c5a8
+extern float gBranchDraft_c0c608; // 0xc0c608
+extern unsigned int gBranchDraft_c0c048; // 0xc0c048
+extern unsigned int gBranchDraft_c0c72c; // 0xc0c72c
+extern unsigned int gBranchDraft_c0c730; // 0xc0c730
+extern unsigned int gBranchDraft_c0c738; // 0xc0c738
+extern unsigned int gBranchDraft_c0c73c; // 0xc0c73c
+int BranchBulkCall_444000(); // 0x444000
+int BranchBulkCall_777250(int); // 0x777250
+void BranchBulkCall_56fed0(); // 0x56fed0
+void BranchBulkCall_572cd0(unsigned short, float); // 0x572cd0
+void BranchDisplay_572370(int how, unsigned short stat, float v); // 0x572370
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_568ca0 {
+public:
+    void Func_573df0();
+};
+
+// 0x570940
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_570940(unsigned short param_1, int param_2) {
+    unsigned short idx = param_1;
+    float* tmp = (float*)&param_1; // sic: the float temps live in the parameter's slot
+    float v = idx < 0x52 ? gStats_c0c5a8_570[idx] : (float)gIntStats[idx];
+    *tmp = v;
+    if (v == 0.0f) {
+        *tmp = (float)param_2;
+        if (idx < 0x52) {
+            gStats_c0c5a8_570[idx] = *tmp;
+        } else {
+            gIntStats[idx] = (short)(int)*tmp;
+        }
+        BranchBulkCall_56fed0();
+        return;
+    }
+    float t = v;
+    *tmp = (float)param_2;
+    if (t < *tmp)
+        *tmp = t;
+    if (idx < 0x52) {
+        gStats_c0c5a8_570[idx] = *tmp;
+    } else {
+        gIntStats[idx] = (short)(int)*tmp;
+    }
+    BranchBulkCall_56fed0();
+    return;
+}
+
+// 0x570a10
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_570a10(unsigned short param_1, int param_2) {
+    float fVar1;
+    float fVar2;
+    unsigned int uVar3;
+    short sVar4;
+
+    uVar3 = (unsigned int)param_1;
+    if (param_1 < 0x52) {
+      fVar1 = (float)(&gBranchDraft_c0c5a8)[uVar3];
+    }
+    else {
+      fVar1 = (float)*(int *)(&gBranchDraft_c0c048 + uVar3 * 4);
+    }
+    if (fVar1 == 0.0) {
+      fVar2 = (float)param_2;
+      if (0x51 < param_1) {
+        sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
+        *(int *)(&gBranchDraft_c0c048 + uVar3 * 4) = (int)sVar4;
+        BranchBulkCall_56fed0();
+        return;
+      }
+    }
+    else {
+      if (param_1 < 0x52) {
+        fVar1 = (float)(&gBranchDraft_c0c5a8)[uVar3];
+      }
+      else {
+        fVar1 = (float)*(int *)(&gBranchDraft_c0c048 + uVar3 * 4);
+      }
+      fVar2 = (float)param_2;
+      if (fVar1 < fVar2) {
+        fVar2 = fVar1;
+      }
+      if (0x51 < param_1) {
+        sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
+        *(int *)(&gBranchDraft_c0c048 + uVar3 * 4) = (int)sVar4;
+        BranchBulkCall_56fed0();
+        return;
+      }
+    }
+    (&gBranchDraft_c0c5a8)[uVar3] = fVar2;
+    BranchBulkCall_56fed0();
+    return;
+}
+
+// 0x573cb0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_573cb0(unsigned int param_1) {
+    float fVar2;
+    unsigned int uVar3;
+    int iVar1;
+    int iVar4;
+
+    uVar3 = BranchBulkCall_777250((int)(param_1));
+    iVar1 = uVar3 - 0x45;
+    unsigned short us = (unsigned short)uVar3;
+    if (us < 0x52) {
+      fVar2 = (float)(&gBranchDraft_c0c5a8)[us];
+    }
+    else {
+      fVar2 = (float)(int)(&gBranchDraft_c0c048)[us];
+    }
+    iVar4 = BranchBulkCall_444000();
+    if (((char)iVar4 == '\0') && (fVar2 < gBranchDraft_8a1ee0)) {
+      BranchBulkCall_572cd0((unsigned short)((unsigned short)uVar3), (float)((&gBranchDraft_c0c168)[iVar1]));
+      if (gBranchDraft_c0c73c != iVar1) {
+        gBranchDraft_c0c73c = iVar1;
+        gBranchDraft_c0c72c = 0;
+        return;
+      }
+      fVar2 = (float)gBranchDraft_c0c72c;
+      if (gBranchDraft_c0c72c < 0) {
+        fVar2 = fVar2 + gBranchDraft_8a1ef8;
+      }
+      if (fVar2 > (&gBranchDraft_c0c1f0)[iVar1]) {
+        BranchDisplay_572370(1, us, fVar2 * (&gBranchDraft_c0c168)[iVar1]);
+        gBranchDraft_c0c72c = 0;
+        return;
+      }
+      gBranchDraft_c0c72c = gBranchDraft_c0c72c + 1;
+    }
+    return;
+}
+
+// 0x573df0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_568ca0::Func_573df0() {
+    // the counter as an unsigned value (+2^32 when negative)
+    if (gBranchDraft_c0c21c < (gBranchDraft_c0c730 < 0 ? (float)gBranchDraft_c0c730 + gBranchDraft_8a1ef8 : (float)gBranchDraft_c0c730)) {
+      if (gBranchDraft_c0c608 > gBranchDraft_8a4060) {
+        BranchBulkCall_572cd0((unsigned short)(0x18), (float)(gBranchDraft_c0c19c));
+        BranchDisplay_572370(0, 0x18, gBranchDraft_c0c19c);
+      }
+      gBranchDraft_c0c730 = 0;
+      return;
+    }
+    gBranchDraft_c0c730 = gBranchDraft_c0c730 + 1;
+    return;
+}
+
+// 0x573e70
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void Func_573e70(int param_1) {
+    float fVar1;
+
+    gBranchDraft_c0c738 = gBranchDraft_c0c738 + param_1;
+    fVar1 = (float)gBranchDraft_c0c738;
+    if (fVar1 > gBranchDraft_c0c220) {
+      BranchBulkCall_572cd0((unsigned short)(0x18), (float)(gBranchDraft_c0c164));
+      BranchDisplay_572370(1, 0x18, gBranchDraft_c0c164); // 0x572370
+      gBranchDraft_c0c738 = 0;
+    }
+    return;
+}
+
+
+// ---- 21 drafted functions for unit_568ca0.cpp ----
+CEntity* FindPlayerVehicle_568d(int player, bool b); // 0x560da0
+CEntity* FindPlayerPed_568d(int player); // 0x560ee0
+void ResetScanCodes_568d(); // 0x57c660
+void RwV3dTransformPoints_568d(void* out, void* in, int count, void* mat); // 0x8225a0
+void ScanSectors_568d(float* pts, int count, void (*cb)(int, int)); // 0x75f180
+void WorldRemove_568d(CEntity* e); // 0x57c480
+extern char g_bfc448_568d[]; // 0xbfc448 (camera object, ecx of 0x421df0)
+struct CUnk_bfc448_568d { char IsSphereVisible(CVector* pos, float radius, void* frustum); }; // 0x421df0
+void Func_7612a0_568d(); // 0x7612a0
+int RwIm3DTransform_568d(void* verts, int count, void* ltm, int flags); // 0x823c60
+void RwIm3DRenderIndexedPrimitive_568d(int primType, void* indices, int count); // 0x823d60
+void RwIm3DEnd_568d(); // 0x823d30
+CVector* MulMatrixVec_568d(CVector* out, void* mat, CVector* in); // 0x5b3320
+int* Func_5131a0_568d(); // 0x5131a0
+const char* TextFormat_568d(const char* str, int a); // 0x6cd190
+char IsMetric_568d(); // 0x54d740
+char IsCensored_568d(); // 0x54d720
+void CopyGxtStr_568d(char* dst, const char* src); // 0x735cb0
+void UpperGxtStr_568d(char* dst); // 0x736ab0
+void AsciiToGxt_568d(const char* src, char* dst); // 0x735c40
+float GetStatValue_568d(unsigned short stat); // 0x56f540
+float GetProgressMade_568d(); // 0x56f8c0
+int GetTimeMins_568d(int secs); // 0x56fc30
+int GetTimeSecs_568d(int secs); // 0x56fc50
+int GetFavRadio_568d(char* out); // 0x56f630
+int GetLeastFavRadio_568d(char* out); // 0x56f6a0
+void GetRadioName_568d(int idx, char* out); // 0x513190
+void Func_572fb0_568d(int v); // 0x572fb0
+void IncrementStat_568d(unsigned short stat, float v); // 0x572cd0
+void StatMessage_568d(int a, unsigned short stat, float v); // 0x572370
+
+extern CEntity** gEntityOut_c09aa4; // 0xc09aa4
+extern char* gCamPtr_bfcd9c; // 0xbfcd9c
+extern char* gCamMat_bfc45c; // 0xbfc45c
+extern CVector gCamPos_bfc44c; // 0xbfc44c
+extern float gF_8a2450_568d; // 0x8a2450
+extern double gD_8a1d38_568d; // 0x8a1d38
+extern double gD_8a1d30_568d; // 0x8a1d30
+extern float gTimeStep_c0fd50; // 0xc0fd50
+extern float gF_8a1f7c_568d; // 0x8a1f7c
+extern char gCamFrustumA_bfce94[]; // 0xbfce94
+extern char g_bfcdb8_568d; // 0xbfcdb8
+extern char gCamFrustumB_bfcedc[]; // 0xbfcedc
+extern double gD_8a1e70_568d; // 0x8a1e70
+extern unsigned int gIm3DVerts_cef2a8[]; // 0xcef2a8
+extern unsigned short gRopeIndices_940160[]; // 0x940160
+extern float g_8aea38_568d; // 0x8aea38
+extern float g_8aea34_568d; // 0x8aea34
+extern float g_8aea30_568d; // 0x8aea30
+extern char gStatNameBuf_bfe9b0[]; // 0xbfe9b0
+extern char gStatValBuf_bfe850[]; // 0xbfe850
+extern int gIntStats_c0c080[]; // 0xc0c080
+extern int gPlayerMoney_c10188[]; // 0xc10188
+extern unsigned char gPlayerId_c100bc; // 0xc100bc
+extern char gCheated_9e0cb4; // 0x9e0cb4
+extern int gStat_c0c25c; // 0xc0c25c
+extern int gStat_c0c264; // 0xc0c264
+extern int gStat_c0c238; // 0xc0c238
+extern int gStat_c0c2a4; // 0xc0c2a4
+extern int gStat_c0c2a8; // 0xc0c2a8
+extern int gStat_c0c2c0; // 0xc0c2c0
+extern int gStat_c0c2c4; // 0xc0c2c4
+extern int gStat_c0c30c; // 0xc0c30c
+extern float gStat_c0c26c; // 0xc0c26c
+extern float gStat_c0c240; // 0xc0c240
+extern float gStat_c0c248; // 0xc0c248
+extern float gStat_c0c5ac; // 0xc0c5ac
+extern int gStat_c0c2ec; // 0xc0c2ec
+extern double gD_8a2228_568d; // 0x8a2228
+extern double gD_8a2248_568d; // 0x8a2248
+extern char gGxtBuf1_ca7c48[]; // 0xca7c48
+extern char gGxtBuf2_ca7a20[]; // 0xca7a20
+extern unsigned short gCurrStatId_c0c6f4; // 0xc0c6f4
+extern unsigned int gTimeInMs_c0fd74; // 0xc0fd74
+extern CStatEntry_568ca0 gStatCat0_940200[]; // 0x940200
+extern CStatEntry_568ca0 gStatCat1_940298[]; // 0x940298
+extern CStatEntry_568ca0 gStatCat2_940310[]; // 0x940310
+extern CStatEntry_568ca0 gStatCat3_940338[]; // 0x940338
+extern CStatEntry_568ca0 gStatCat4_9403d0[]; // 0x9403d0
+extern CStatEntry_568ca0 gStatCat5_940428[]; // 0x940428
+extern CStatEntry_568ca0 gStatCat6_940558[]; // 0x940558
+extern CStatEntry_568ca0 gStatCat7_940768[]; // 0x940768
+extern float gStat_c0c300; // 0xc0c300
+extern float gStat_c0c288; // 0xc0c288
+extern float gStat_c0c28c; // 0xc0c28c
+extern int gTotalJumps_b120cc; // 0xb120cc
+extern float gStat_c0c304; // 0xc0c304
+extern float gStat_c0c39c; // 0xc0c39c
+extern float gStat_c0c3e4; // 0xc0c3e4
+extern float gStat_c0c3e8; // 0xc0c3e8
+extern float gStat_c0c40c; // 0xc0c40c
+extern float gStat_c0c410; // 0xc0c410
+extern float gStat_c0c414; // 0xc0c414
+extern float gStat_c0c418; // 0xc0c418
+extern float gF_8a1d68_568d; // 0x8a1d68
+extern int gTagsSprayed_b1258c; // 0xb1258c
+extern int gTotalTags_b12588; // 0xb12588
+extern unsigned int gGangKills_c0c0d4[]; // 0xc0c0d4
+extern int gStat_c0c108; // 0xc0c108
+extern int gGangTopIdx_9e20ac[]; // 0x9e20ac
+extern int gGangTopVal_9e20a0[]; // 0x9e20a0
+extern float g_9e263c_568d; // 0x9e263c
+extern float g_c0c1b0_568d; // 0xc0c1b0
+extern float g_c0c1c4_568d; // 0xc0c1c4
+extern float g_c0c140_568d; // 0xc0c140
+extern int g_c0c700_568d; // 0xc0c700
+extern float gF_8a1ef8_568d; // 0x8a1ef8
+extern double gD_8a1ee0_568d; // 0x8a1ee0
+extern float g_c0c1ac_568d; // 0xc0c1ac
+extern float g_c0c1a8_568d; // 0xc0c1a8
+extern int g_c0c70c_568d; // 0xc0c70c
+extern float g_c0c1c0_568d; // 0xc0c1c0
+extern float g_c0c13c_568d; // 0xc0c13c
+extern int g_c0c710_568d; // 0xc0c710
+extern float g_c0c1e8_568d; // 0xc0c1e8
+extern float g_c0c160_568d; // 0xc0c160
+extern float g_c0c1b8_568d; // 0xc0c1b8
+extern char gPedGroups_c96780[][0x2d4]; // 0xc96780
+
+// 0x568dc0
+void Func_568dc0() {
+    CEntity* veh = FindPlayerVehicle_568d(-1, false);
+    if (veh)
+        FindPlayerVehicle_568d(-1, false)->ResolveReferences();
+    CEntity* ped = FindPlayerPed_568d(-1);
+    if (ped) {
+        FindPlayerPed_568d(-1)->ResolveReferences();
+        int idx = *(int*)(*(char**)((char*)FindPlayerPed_568d(-1) + 0x480) + 0x38);
+        CUnkPedView_568ca0* p1 = (CUnkPedView_568ca0*)(gPedGroups_c96780[0] + idx * 0x2d4 + 8);
+        CEntity* p2 = FindPlayerPed_568d(-1);
+        p1->Func_617570(p2);
+        idx = *(int*)(*(char**)((char*)FindPlayerPed_568d(-1) + 0x480) + 0x38);
+        ((CUnkPedView_568ca0*)(gPedGroups_c96780[idx]))->Func_618480();
+    }
+}
+
+// 0x569620
+void Func_569620(int x, int y) {
+    int i = 5;
+    SetCurrentSector_569590(x, y);
+    CEntity** out = gEntityOut_c09aa4;
+    void** lp = gCurLists_d19c28;
+    for (; i; lp++) {
+        i--;
+        CPtrNode_56b** list = (CPtrNode_56b**)*lp;
+        if (list) {
+            CPtrNode_56b* n = *list;
+            while (n) {
+                CEntity* e = n->item;
+                CPtrNode_56b* next = n->next;
+                if (*(unsigned short*)((char*)e + 0x2c) != gScanCode) {
+                    *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+                    if (e->m_areaCode == gCurrArea || e->m_areaCode == 0xd)
+                        *out++ = e;
+                }
+                n = next;
+            }
+        }
+    }
+    gEntityOut_c09aa4 = out;
+}
+
+// 0x5696b0
+void Func_5696b0(int x, int y) {
+    int i = 5;
+    SetCurrentSector_569590(x, y);
+    void** lp = gCurLists_d19c28;
+    for (; i; ) {
+        i--;
+        CPtrNode_56b** list = (CPtrNode_56b**)*lp;
+        if (list) {
+            lp++; // sic: the step happens when the list pointer is set, before its first node is tested
+            CPtrNode_56b* n = *list;
+            while (n) {
+                CEntity* e = n->item;
+                n = n->next;
+                if (*(unsigned short*)((char*)e + 0x2c) != gScanCode) {
+                    *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+                    if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && ((CUnkEntView_568ca0*)e)->Func_546c10()) {
+                        CEntity** o = gEntityOut_c09aa4;
+                        *o = e;
+                        gEntityOut_c09aa4 = o + 1;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 0x56ae40
+int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
+    char* cam = gCamPtr_bfcd9c;
+    CVector pts[13];
+    pts[0].x = 0.0f; pts[0].y = 0.0f; pts[0].z = 0.0f;
+    pts[1].x = -*(float*)(cam + 0x68) * dist; pts[1].y = *(float*)(cam + 0x6c) * dist; pts[1].z = dist;
+    pts[2].x = *(float*)(cam + 0x68) * dist;  pts[2].y = *(float*)(cam + 0x6c) * dist; pts[2].z = dist;
+    pts[3].x = *(float*)(cam + 0x68) * dist;  pts[3].y = -*(float*)(cam + 0x6c) * dist; pts[3].z = dist;
+    pts[4].x = -*(float*)(cam + 0x68) * dist; pts[4].y = -*(float*)(cam + 0x6c) * dist; pts[4].z = dist;
+    memset(&pts[5], 0, 8 * sizeof(CVector));
+    if (gScanCode < 0xffff) {
+        gScanCode++;
+    } else {
+        ResetScanCodes_568d();
+        gScanCode = 1;
+        cam = gCamPtr_bfcd9c;
+    }
+    void* mat = matrix ? matrix : (void*)(*(char**)(cam + 4) + 0x10);
+    CVector* pos = gCamMat_bfc45c ? (CVector*)(gCamMat_bfc45c + 0x30) : &gCamPos_bfc44c;
+    gStreamPos = *pos;
+    gStreamRange = gF_8a2450_568d;
+    if (*(float*)((char*)mat + 0x28) > 0.0f) {
+        pts[1] = pts[4];
+        pts[2] = pts[3];
+    }
+    RwV3dTransformPoints_568d(pts, pts, 13, mat);
+    gEntityOut_c09aa4 = outEntities;
+    float tri[6];
+    tri[0] = pts[0].x / gD_8a1d38_568d + gD_8a1d30_568d;
+    tri[1] = pts[0].y / gD_8a1d38_568d + gD_8a1d30_568d;
+    tri[2] = pts[1].x / gD_8a1d38_568d + gD_8a1d30_568d;
+    tri[3] = pts[1].y / gD_8a1d38_568d + gD_8a1d30_568d;
+    tri[4] = pts[2].x / gD_8a1d38_568d + gD_8a1d30_568d;
+    tri[5] = pts[2].y / gD_8a1d38_568d + gD_8a1d30_568d;
+    ScanSectors_568d(tri, 3, matrix ? Func_569620 : Func_5696b0);
+    return (int)(gEntityOut_c09aa4 - outEntities);
+}
+
+// 0x56bf00
+void Func_56bf00(int id, float x, float y, float z) {
+    for (int i = 0; i < 8; i++) {
+        if (gChains_c09ae0[i].type && gChains_c09ae0[i].id == id) {
+            gChains_c09ae0[i].speed[0] = *(CVector*)&x; // the three float args copied as one struct
+            return;
+        }
+    }
+}
+
+// 0x56bf50
+bool Func_56bf50(int id, float t, CVector* outPos, CVector* outSpeed) {
+    for (int idx = 0; idx < 8; idx++) {
+        if (gChains_c09ae0[idx].type && gChains_c09ae0[idx].id == id) {
+            if (0.0 > t)
+                t = 0.0f;
+            if (t > 0.999)
+                t = 0.999f;
+            float tmp = t * 31.0;
+            int seg = (int)tmp;
+            float frac = tmp - (float)seg;
+            CVector& p1 = gChains_c09ae0[idx].pos[seg + 1];
+            CVector b = {p1.x * frac, p1.y * frac, p1.z * frac};
+            CVector& p0 = gChains_c09ae0[idx].pos[seg];
+            float inv = 1.0f - frac;
+            CVector a = {p0.x * inv, p0.y * inv, p0.z * inv};
+            CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
+            *outPos = r;
+            if (outSpeed)
+                *outSpeed = gChains_c09ae0[idx].speed[seg + 1];
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x56c2a0
+bool CChain_c09ae0::Func_56c2a0(CVector p, float r, CVector* out) {
+    (void)r;
+    int start = count;
+    CVector base = pos[start];
+    float maxLen = (float)(31 - start) * segLength;
+    CVector diff = {p.x - base.x, p.y - base.y, p.z - base.z};
+    float dist = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    pos[31] = p;
+    if (maxLen <= dist) {
+        float s = maxLen / dist;
+        out->x = diff.x * s + base.x;
+        out->y = diff.y * s + base.y;
+        out->z = diff.z * s + base.z;
+        for (int i = start + 1; i < 32; i++) {
+            ((CUnkVecView_568ca0*)&diff)->Normalize();
+            diff.x *= segLength;
+            diff.y *= segLength;
+            diff.z *= segLength;
+            float k = (float)(i - start);
+            pos[i].x = diff.x * k + base.x;
+            pos[i].y = diff.y * k + base.y;
+            pos[i].z = diff.z * k + base.z;
+        }
+        return true;
+    }
+    for (int iter = 0; iter < 6; iter++) {
+        for (int i = 31; i > (int)count + 1; i--) {
+            CVector old = pos[i - 1];
+            float dx = old.x - pos[i].x;
+            float dy = old.y - pos[i].y;
+            float dz = old.z - pos[i].z;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d <= segLength)
+                break;
+            float s = segLength / d;
+            pos[i - 1].x = pos[i].x + dx * s;
+            pos[i - 1].y = pos[i].y + dy * s;
+            pos[i - 1].z = pos[i].z + dz * s;
+            float invDt = 1.0f / gTimeStep_c0fd50;
+            speed[i - 1].x = (pos[i - 1].x - old.x) * invDt;
+            speed[i - 1].y = (pos[i - 1].y - old.y) * invDt;
+            speed[i - 1].z = (pos[i - 1].z - old.z) * invDt;
+        }
+        for (int i = count + 1; i < 31; i++) {
+            float dx = pos[i].x - pos[i - 1].x;
+            float dy = pos[i].y - pos[i - 1].y;
+            float dz = pos[i].z - pos[i - 1].z;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d > segLength) {
+                float s = segLength / d;
+                pos[i].x = pos[i - 1].x + dx * s;
+                pos[i].y = pos[i - 1].y + dy * s;
+                pos[i].z = pos[i - 1].z + dz * s;
+            }
+        }
+    }
+    for (int i = 31; i > (int)count + 1; i--) {
+        float dx = pos[i - 1].x - pos[i].x;
+        float dy = pos[i - 1].y - pos[i].y;
+        float dz = pos[i - 1].z - pos[i].z;
+        float d = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (d <= segLength)
+            return false;
+        float s = segLength / d;
+        pos[i - 1].x = pos[i].x + dx * s;
+        pos[i - 1].y = pos[i].y + dy * s;
+        pos[i - 1].z = pos[i].z + dz * s;
+    }
+    return false;
+}
+
+// 0x56c930
+void CChain_c09ae0::Func_56c930() {
+    type = 0;
+    if (held) {
+        ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
+        ((CPhysical*)held)->m_physicalFlags &= 0x7fffffff;
+        held = 0;
+        object->m_flags |= 1;
+        field_326 = 0x3c;
+    }
+    if (object) {
+        WorldRemove_568d(object);
+        if (object)
+            ((void(__thiscall*)(CObject*, int))(*(void***)object)[0])(object, 1);
+        object = 0;
+    }
+}
+
+// 0x56c9b0
+void CChain_c09ae0::Func_56c9b0() {
+    if (!((CUnk_bfc448_568d*)g_bfc448_568d)->IsSphereVisible(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
+        !(g_bfcdb8_568d && ((CUnk_bfc448_568d*)g_bfc448_568d)->IsSphereVisible(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
+        return;
+    CVector* camPos = gCamMat_bfc45c ? (CVector*)(gCamMat_bfc45c + 0x30) : &gCamPos_bfc44c;
+    CVector diff;
+    diff.x = camPos->x - pos[0].x;
+    diff.y = camPos->y - pos[0].y;
+    float dist = diff.y * diff.y + diff.x * diff.x;
+    dist = sqrtf(dist);
+    if (!(dist < gD_8a1e70_568d))
+        return;
+    Func_7612a0_568d();
+    CVector* src = pos;
+    for (unsigned int* v = gIm3DVerts_cef2a8; v < gIm3DVerts_cef2a8 + 32 * 9; v += 9, src++) {
+        v[6] = 0x80000000;
+        *(float*)(v + 0) = src->x;
+        *(float*)(v + 1) = src->y;
+        *(float*)(v + 2) = src->z;
+    }
+    RW_STATE_569(8, 1);
+    RW_STATE_569(0xc, 1);
+    RW_STATE_569(10, 5);
+    RW_STATE_569(0xb, 6);
+    RW_STATE_569(9, 2);
+    RW_STATE_569(1, 0);
+    if (RwIm3DTransform_568d(gIm3DVerts_cef2a8, 0x20, 0, 0)) {
+        RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 0x3e);
+        RwIm3DEnd_568d();
+    }
+    if (type == 6) {
+        gIm3DVerts_cef2a8[6] = 0x80000000;
+        *(float*)(gIm3DVerts_cef2a8 + 0) = pos[0].x;
+        *(float*)(gIm3DVerts_cef2a8 + 1) = pos[0].y;
+        *(float*)(gIm3DVerts_cef2a8 + 2) = pos[0].z;
+        gIm3DVerts_cef2a8[15] = 0x80000000;
+        *(float*)(gIm3DVerts_cef2a8 + 9) = g_8aea38_568d;
+        *(float*)(gIm3DVerts_cef2a8 + 10) = g_8aea34_568d;
+        *(float*)(gIm3DVerts_cef2a8 + 11) = g_8aea30_568d;
+        if (RwIm3DTransform_568d(gIm3DVerts_cef2a8, 2, 0, 0)) {
+            RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 2);
+            RwIm3DEnd_568d();
+        }
+    }
+}
+
+// 0x56cc70
+void CChain_c09ae0::Func_56cc70(CEntity* entity) {
+    if (held == entity)
+        return;
+    if (held) {
+        ((CPhysical*)held)->m_physicalFlags &= 0xfdffffff;
+        ((CPhysical*)held)->m_physicalFlags &= 0x7fffffff;
+        held = 0;
+        object->m_flags |= 1;
+        field_326 = 0x3c;
+    }
+    held = entity;
+    entity->RegisterReference((void**)&held);
+    CVector local = {0.0f, 0.0f, *(float*)(*(char**)((char*)gModelInfos_56b[entity->m_modelIndex] + 0x14) + 0x14)};
+    CVector worldPos;
+    MulMatrixVec_568d(&worldPos, held->m_matrix, &local);
+    if (object->m_matrix)
+        object->m_matrix->pos = worldPos;
+    else {
+        object->m_placement.x = worldPos.x;
+        object->m_placement.y = worldPos.y;
+        object->m_placement.z = worldPos.z;
+    }
+    object->m_flags &= ~1u;
+    ((CPhysical*)held)->m_physicalFlags |= 0x2000000;
+    unsigned char ts = entity->m_typeStatus;
+    if ((ts & 7) == 2) {
+        if ((ts & 0xf8) == 0x10)
+            entity->m_typeStatus = (ts & 7) | 0x18;
+    } else if ((ts & 7) == 4) {
+        unsigned int flags = held->m_flags;
+        if ((flags & 4) || (flags & 0x40000)) {
+            ((void(__thiscall*)(CEntity*, int))(*(void***)held)[4])(held, 0);
+            ((CUnkEntView_568ca0*)held)->Func_5537f0();
+            ((char*)held)[0xb8] = 0;
+        }
+    }
+}
+
+// 0x56d0b0
+void Func_56d0b0() {
+    // the body of CChain_c09ae0::Func_56c930, inlined in the original loop
+    for (int i = 0; i < 8; i++) {
+        CChain_c09ae0* c = &gChains_c09ae0[i];
+        if (c->type) {
+            c->type = 0;
+            if (c->held) {
+                ((CPhysical*)c->held)->m_physicalFlags &= 0xfdffffff;
+                ((CPhysical*)c->held)->m_physicalFlags &= 0x7fffffff;
+                c->held = 0;
+                c->object->m_flags |= 1;
+                c->field_326 = 0x3c;
+            }
+            if (c->object) {
+                WorldRemove_568d(c->object);
+                if (c->object)
+                    ((void(__thiscall*)(CObject*, int))(*(void***)c->object)[0])(c->object, 1);
+                c->object = 0;
+            }
+        }
+    }
+}
+
+// 0x56f4e0
+char* Func_56f4e0(unsigned short stat) {
+    if (stat < 0x52)
+        sprintf(gStatNameBuf_bfe9b0, "stat_f_%d", (unsigned int)stat);
+    else
+        sprintf(gStatNameBuf_bfe9b0, "stat_i_%d", (unsigned int)stat);
+    return gStatNameBuf_bfe9b0;
+}
+
+// 0x56f5c0
+bool Func_56f5c0() {
+    bool allZero = true;
+    int* src = gAudioEngine_572.GetRadioStats();
+    for (int i = 0; i < 7; i++) {
+        int v = src[2 * i];
+        gIntStats_c0c080[2 * i] = v;
+        if (v != 0)
+            allZero = false;
+        v = src[2 * i + 1];
+        gIntStats_c0c080[2 * i + 1] = v;
+        if (v != 0)
+            allZero = false;
+    }
+    return allZero;
+}
+
+// 0x56f710
+int Func_56f710() {
+    int rating = gPlayerMoney_c10188[gPlayerId_c100bc * 100] / 5000
+        + (int)((float)gStat_c0c25c * 30.0f)
+        + (int)((float)gStat_c0c264 * 30.0f)
+        + gStat_c0c238
+        - (int)((float)gStat_c0c2a4 * 3.0f)
+        - (int)((float)gStat_c0c2a8 * 3.0f)
+        + (int)((float)gStat_c0c2c0 * 2.0f)
+        + (int)((float)gStat_c0c2c4 * 5.0f)
+        + gStat_c0c30c;
+    if (gCheated_9e0cb4 || gStat_c0c26c > 0.0f) {
+        rating -= (int)(gStat_c0c26c * 10.0f);
+        if (rating < -9999)
+            rating = -10000;
+    } else if (rating < 1) {
+        rating = 0;
+    }
+    if (gStat_c0c240 > (float)100.0)
+        rating += (int)(gStat_c0c248 / gStat_c0c240 * 5.0f);
+    if (gStat_c0c5ac != 0.0f)
+        rating += (int)(gStat_c0c5ac * 10.0f);
+    return rating;
+}
+
+// 0x56f920
+void Func_56f920(const char* key, void* val1, int type, void* val2, int isTime) {
+    if (!key)
+        return;
+    gStatValBuf_bfe850[0] = 0;
+    if (isTime == 1) {
+        int a = *(int*)val1;
+        int b = *(int*)val2;
+        sprintf(gStatValBuf_bfe850, b < 10 ? "%d:0%d" : "%d:%d", a, b);
+    } else if (val2) {
+        if (type == 0) {
+            const char* of = TextFormat_568d(gText.Get("FEST_OO"), 0);
+            sprintf(gStatValBuf_bfe850, " %d %s %d", *(int*)val1, of, *(int*)val2);
+        } else if (type == 1) {
+            const char* of = TextFormat_568d(gText.Get("FEST_OO"), 0);
+            sprintf(gStatValBuf_bfe850, "%.2f %s %.2f", (double)*(float*)val1, of, (double)*(float*)val2);
+        } else if (type == 3) {
+            const char* of = TextFormat_568d(gText.Get("FEST_OO"), 0);
+            sprintf(gStatValBuf_bfe850, "$%.2f %s $%.2f", (double)*(float*)val1, of, (double)*(float*)val2);
+        }
+    } else if (val1) {
+        switch (type) {
+        case 0:
+            sprintf(gStatValBuf_bfe850, "%d", *(int*)val1);
+            break;
+        case 1:
+            sprintf(gStatValBuf_bfe850, "%.2f", (double)*(float*)val1);
+            break;
+        case 2:
+            sprintf(gStatValBuf_bfe850, "%0.2f%%", (double)*(float*)val1);
+            break;
+        case 3:
+            sprintf(gStatValBuf_bfe850, "$%.2f", (double)*(float*)val1);
+            break;
+        case 4:
+            sprintf(gStatValBuf_bfe850, "%d|", *(int*)val1);
+            break;
+        case 5:
+            sprintf(gStatValBuf_bfe850, IsMetric_568d() ? "%dkg" : "%dlbs", *(int*)val1);
+            break;
+        case 6: {
+            const char* unit = TextFormat_568d(gText.Get("ST_MILE"), 0);
+            sprintf(gStatValBuf_bfe850, "%.2f %s", (double)*(float*)val1, unit);
+            break;
+        }
+        case 7:
+            sprintf(gStatValBuf_bfe850, "%.2fm", (double)*(float*)val1);
+            break;
+        case 8:
+            sprintf(gStatValBuf_bfe850, "%.2fft", (double)(*(float*)val1 / (float)0.30000001192092896));
+            break;
+        case 9: {
+            const char* unit = TextFormat_568d(gText.Get("ST_SECS"), 0);
+            sprintf(gStatValBuf_bfe850, "%d %s", *(int*)val1, unit);
+            break;
+        }
+        }
+    }
+    CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(key));
+    UpperGxtStr_568d(gGxtBuf1_ca7c48);
+    AsciiToGxt_568d(gStatValBuf_bfe850, gGxtBuf2_ca7a20);
+}
+
+// 0x56fc90
+bool Func_56fc90(unsigned char stat) {
+    if (IsCensored_568d()) {
+        switch (stat) {
+        case 0xa7:
+        case 0xa8:
+        case 0xb1:
+        case 0xcd:
+        case 0xce:
+        case 0xcf:
+        case 0xd0:
+        case 0xd1:
+            return false;
+        }
+    }
+    return true;
+}
+
+// 0x570ae0
+const char* Func_570ae0() {
+    int r = Func_56f710();
+    if (r < 0) {
+        if (r > -500) return gText.Get("RATNG53");
+        if (r > -2000) return gText.Get("RATNG54");
+        if (r > -4000) return gText.Get("RATNG55");
+        if (r > -6000) return gText.Get("RATNG56");
+        return gText.Get("RATNG57");
+    }
+    if (r < 20) return gText.Get("RATNG1");
+    if (r < 50) return gText.Get("RATNG2");
+    if (r < 75) return gText.Get("RATNG3");
+    if (r < 100) return gText.Get("RATNG4");
+    if (r < 120) return gText.Get("RATNG5");
+    if (r < 150) return gText.Get("RATNG6");
+    if (r < 200) return gText.Get("RATNG7");
+    if (r < 240) return gText.Get("RATNG8");
+    if (r < 270) return gText.Get("RATNG9");
+    if (r < 300) return gText.Get("RATNG10");
+    if (r < 335) return gText.Get("RATNG11");
+    if (r < 370) return gText.Get("RATNG12");
+    if (r < 400) return gText.Get("RATNG13");
+    if (r < 450) return gText.Get("RATNG14");
+    if (r < 500) return gText.Get("RATNG15");
+    if (r < 550) return gText.Get("RATNG16");
+    if (r < 600) return gText.Get("RATNG17");
+    if (r < 610) return gText.Get("RATNG18");
+    if (r < 650) return gText.Get("RATNG19");
+    if (r < 700) return gText.Get("RATNG20");
+    if (r < 850) return gText.Get("RATNG21");
+    if (r < 1000) return gText.Get("RATNG22");
+    if (r < 1005) return gText.Get("RATNG23");
+    if (r < 1150) return gText.Get("RATNG24");
+    if (r < 1300) {
+        float f = (float)gStat_c0c25c; // float spill in the original (frame, push ecx)
+        return gText.Get(f > 0.0f ? "RATNG24" : "RATNG25");
+    }
+    if (r < 1500) return gText.Get("RATNG26");
+    if (r < 1700) return gText.Get("RATNG27");
+    if (r < 2000) return gText.Get("RATNG28");
+    if (r < 2100) return gText.Get("RATNG29");
+    if (r < 2300) return gText.Get("RATNG30");
+    if (r < 2500) return gText.Get("RATNG31");
+    if (r < 2750) return gText.Get("RATNG32");
+    if (r < 3000) return gText.Get("RATNG33");
+    if (r < 3500) return gText.Get("RATNG34");
+    if (r < 4000) return gText.Get("RATNG35");
+    if (r < 5000) return gText.Get("RATNG36");
+    if (r < 7500) return gText.Get("RATNG37");
+    if (r < 10000) return gText.Get("RATNG38");
+    if (r < 20000) return gText.Get("RATNG39");
+    if (r < 30000) return gText.Get("RATNG40");
+    if (r < 40000) return gText.Get("RATNG41");
+    if (r < 50000) return gText.Get("RATNG42");
+    if (r < 65000) return gText.Get("RATNG43");
+    if (r < 80000) return gText.Get("RATNG44");
+    if (r < 100000) return gText.Get("RATNG45");
+    if (r < 150000) return gText.Get("RATNG46");
+    if (r < 200000) return gText.Get("RATNG47");
+    if (r < 300000) return gText.Get("RATNG48");
+    if (r < 375000) return gText.Get("RATNG49");
+    if (r < 500000) {
+        float f = (float)gStat_c0c2ec;
+        return gText.Get((int)(f / 60000.0 / 60.0) > 10 ? "RATNG50" : "RATNG49");
+    }
+    if (r > 999999 && gPlayerMoney_c10188[gPlayerId_c100bc * 100 + 1] > 10000000)
+        return gText.Get("RATNG52");
+    return gText.Get("RATNG51");
+}
+
+// 0x571120
+int Func_571120(int targetIndex, unsigned char category) {
+    CStatEntry_568ca0* table;
+    switch (category) {
+    case 0: table = gStatCat0_940200; break;
+    case 1: table = gStatCat1_940298; break;
+    case 2: table = gStatCat2_940310; break;
+    case 3: table = gStatCat3_940338; break;
+    case 4: table = gStatCat4_9403d0; break;
+    case 5: table = gStatCat5_940428; break;
+    case 6: table = gStatCat6_940558; break;
+    default: table = gStatCat7_940768; break;
+    }
+    int row = 0;
+    for (int idx = 0; table[idx].id != 0xff9d; idx++) {
+        CStatEntry_568ca0* entry = &table[idx];
+        unsigned short id = entry->id;
+        if (!entry->alwaysShow) {
+            float val = (id < 0x52) ? g_c0c5a8[id] : (float)gIntStats[id];
+            if (!(val > 0.0f))
+                continue;
+        }
+        int sid = (short)id;
+        if (sid < 10)
+            sprintf(gStatNameBuf_bfe9b0, "STAT00%d", sid);
+        else if (sid < 100)
+            sprintf(gStatNameBuf_bfe9b0, "STAT0%d", sid);
+        else
+            sprintf(gStatNameBuf_bfe9b0, "STAT%d", sid);
+        if (!Func_56fc90((unsigned char)id))
+            continue;
+        gCurrStatId_c0c6f4 = 0;
+        if (!entry->special) {
+            if (row == targetIndex) {
+                switch (entry->type) {
+                case 1: {
+                    float v = GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 1, 0, 0);
+                    return 0;
+                }
+                case 3: {
+                    float v = GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 3, 0, 0);
+                    return 0;
+                }
+                case 4: {
+                    int v = (int)GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 4, 0, 0);
+                    return 0;
+                }
+                case 5: {
+                    int v = (int)GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 5, 0, 0);
+                    return 0;
+                }
+                case 6: {
+                    float v = GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 6, 0, 0);
+                    return 0;
+                }
+                case 7: {
+                    float v = GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, IsMetric_568d() ? 7 : 8, 0, 0);
+                    return 0;
+                }
+                case 9: {
+                    int s = (int)GetStatValue_568d(id);
+                    int m = GetTimeMins_568d(s);
+                    int rem = GetTimeSecs_568d(s);
+                    Func_56f920(gStatNameBuf_bfe9b0, &m, 0, &rem, 1);
+                    return 0;
+                }
+                case 10: {
+                    gCurrStatId_c0c6f4 = id;
+                    int v = (int)GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 0, 0, 0);
+                    return 0;
+                }
+                default: {
+                    int v = (int)((id < 0x52) ? g_c0c5a8[id] : (float)gIntStats[id]);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 0, 0, 0);
+                    return 0;
+                }
+                }
+            } else if (entry->type == 10) {
+                gCurrStatId_c0c6f4 = id;
+            }
+            row++;
+            continue;
+        }
+        switch (sid) {
+        case 0:
+            if (row == targetIndex) {
+                float v = GetProgressMade_568d();
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 2, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0x8f: {
+            if (row == targetIndex) {
+                Func_56f920(gStatNameBuf_bfe9b0, 0, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            int stunt = (int)GetStatValue_568d(0x8f);
+            static const char* kStunts[9] = {
+                "NOSTUC", "INSTUN", "PRINST", "DBINST", "DBPINS",
+                "TRINST", "PRTRST", "QUINST", "PQUINS"
+            };
+            const char* key = (stunt >= 1 && stunt <= 8) ? kStunts[stunt] : kStunts[0];
+            if (row == targetIndex) {
+                gGxtBuf1_ca7c48[0] = 0;
+                CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
+                return 0;
+            }
+            row++;
+            break;
+        }
+        case 0x90:
+        case 0x91:
+            if (row == targetIndex) {
+                int a = (int)(sid == 0x90 ? gStat_c0c288 : gStat_c0c28c);
+                int b = gTotalJumps_b120cc;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xa4:
+            if (row == targetIndex) {
+                int v = (int)((id < 0x52) ? g_c0c5a8[id] : (float)gIntStats[id]);
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xa9: {
+            int mins = (int)GetStatValue_568d(0xa9);
+            if (row == targetIndex) {
+                int h = mins / 60;
+                int m = mins % 60;
+                Func_56f920(gStatNameBuf_bfe9b0, &h, 0, &m, 1);
+                return 0;
+            }
+            row++;
+            break;
+        }
+        case 0xad: {
+            int mins = (int)GetStatValue_568d(0xad);
+            if (mins / 60 > 0 || mins % 60 > 0) {
+                if (row == targetIndex) {
+                    int h = mins / 60;
+                    int m = mins % 60;
+                    Func_56f920(gStatNameBuf_bfe9b0, &h, 0, &m, 1);
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        }
+        case 0xae:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c300, b = 12;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xaf:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c304, b = 25;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xd5:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c39c, b = 30;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xe7:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c3e4, b = (int)gStat_c0c3e8;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xf1:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c40c, b = (int)gStat_c0c410;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xf3:
+            if (row == targetIndex) {
+                int a = (int)gStat_c0c414, b = (int)gStat_c0c418;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0xfc:
+        case 0xfd:
+        case 0xfe:
+        case 0xff:
+        case 0x100:
+        case 0x101:
+            if (GetStatValue_568d(id) > gF_8a1d68_568d) {
+                if (row == targetIndex) {
+                    float v = GetStatValue_568d(id);
+                    Func_56f920(gStatNameBuf_bfe9b0, &v, 2, 0, 0);
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        case 0x140: {
+            int h = (int)((gTimeInMs_c0fd74 / 60000) / 60);
+            int m = (int)((gTimeInMs_c0fd74 / 60000) % 60);
+            if (row == targetIndex) {
+                Func_56f920(gStatNameBuf_bfe9b0, &h, 0, &m, 1);
+                return 0;
+            }
+            row++;
+            break;
+        }
+        case 0x142:
+            if (row == targetIndex) {
+                int a = gTagsSprayed_b1258c, b = gTotalTags_b12588;
+                Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0x143: {
+            int best = 0;
+            unsigned int bestVal = 0;
+            for (int g = 0; g < 8; g++) {
+                if (gGangKills_c0c0d4[g] > bestVal) {
+                    bestVal = gGangKills_c0c0d4[g];
+                    best = g + 7;
+                }
+            }
+            if (best != 0) {
+                if (row == targetIndex) {
+                    Func_56f920(gStatNameBuf_bfe9b0, 0, 0, 0, 0);
+                    return 0;
+                }
+                row++;
+                if (row == targetIndex) {
+                    char key[16];
+                    sprintf(key, "ST_GNG%d", best - 7);
+                    gGxtBuf1_ca7c48[0] = 0;
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        }
+        case 0x144:
+            if (row == targetIndex) {
+                int sum = 0;
+                for (int g = 0; g < 9; g++)
+                    sum += (int)gGangKills_c0c0d4[g];
+                Func_56f920(gStatNameBuf_bfe9b0, &sum, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0x145:
+            if (row == targetIndex) {
+                int v = gStat_c0c108;
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        case 0x146:
+        case 0x147:
+            if (!Func_56f5c0()) {
+                if (row == targetIndex) {
+                    Func_56f920(gStatNameBuf_bfe9b0, 0, 0, 0, 0);
+                    return 0;
+                }
+                row++;
+                char rbuf[16];
+                int rIdx = (sid == 0x146) ? GetFavRadio_568d(rbuf) : GetLeastFavRadio_568d(rbuf);
+                GetRadioName_568d(rIdx, rbuf);
+                if (row == targetIndex) {
+                    gGxtBuf1_ca7c48[0] = 0;
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(rbuf));
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        case 0x148: {
+            char* ped = (char*)FindPlayerPed_568d(-1);
+            unsigned int w = *(unsigned short*)(ped + 0x5a0 + ped[0x718] * 0x1c);
+            if (w == 0x20)
+                w = 0x1c;
+            else if (w < 0x16 || w > 0x20)
+                break;
+            w -= 0x15;
+            if (row == targetIndex) {
+                int v = (int)GetStatValue_568d((unsigned short)((w & 0xff) + 0x44));
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            ped = (char*)FindPlayerPed_568d(-1);
+            if (*(int*)(ped + 0x5a0 + ped[0x718] * 0x1c) == 0x20)
+                sprintf(gStatNameBuf_bfe9b0, "STWE0%d", 11);
+            else if ((unsigned char)w < 10)
+                sprintf(gStatNameBuf_bfe9b0, "STWE00%d", w & 0xff);
+            else
+                sprintf(gStatNameBuf_bfe9b0, "STWE0%d", w & 0xff);
+            if (row == targetIndex) {
+                gGxtBuf1_ca7c48[0] = 0;
+                CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(gStatNameBuf_bfe9b0));
+                return 0;
+            }
+            row++;
+            break;
+        }
+        case 0x149:
+            if (row == targetIndex) {
+                Func_56f920(gStatNameBuf_bfe9b0, 0, 0, 0, 0);
+                return 0;
+            }
+            row++;
+            for (unsigned short w = 1; w < 11; w++) {
+                sprintf(gStatNameBuf_bfe9b0, w < 10 ? "STWE00%d" : "STWE0%d", (unsigned int)w);
+                char lvl = ((CUnkPedView_568ca0*)FindPlayerPed_568d(-1))->Func_5ff890(w + 0x15);
+                const char* sk = (lvl == 1) ? "WS_STD" : (lvl == 2 ? "WS_PRO" : "WS_POOR");
+                if (row == targetIndex) {
+                    CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(gStatNameBuf_bfe9b0));
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(sk));
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        case 0x14a: {
+            int total = (int)GetStatValue_568d(0xa9);
+            int h = total / 60;
+            int m = total % 60;
+            if (h > 0 || m > 4) {
+                if (row == targetIndex) {
+                    Func_56f920(gStatNameBuf_bfe9b0, 0, 0, 0, 0);
+                    return 0;
+                }
+                row++;
+                const char* key = "ST_PR19";
+                if (h == 0 && m < 10) key = "ST_PR01";
+                else if (h == 0 && m < 20) key = "ST_PR02";
+                else if (h == 0 && m < 30) key = "ST_PR03";
+                else if (h < 2 && m < 0) key = "ST_PR04";
+                else if (h < 2 && m < 30) key = "ST_PR05";
+                else if (h < 3 && m < 0) key = "ST_PR06";
+                else if (h < 3 && m < 30) key = "ST_PR07";
+                else if (h < 4 && m < 0) key = "ST_PR08";
+                else if (h < 4 && m < 30) key = "ST_PR09";
+                else if (h < 5 && m < 0) key = "ST_PR10";
+                else if (h < 6 && m < 0) key = "ST_PR11";
+                else if (h < 11 && m < 0) key = "ST_PR12";
+                else if (h < 21 && m < 0) key = "ST_PR13";
+                else if (h < 26 && m < 0) key = "ST_PR14";
+                else if (h < 31 && m < 0) key = "ST_PR15";
+                else if (h < 50 && m < 2) key = "ST_PR16";
+                else if (h < 51 && m < 0) key = "ST_PR17";
+                else if (h < 101 && m < 0) key = "ST_PR18";
+                if (row == targetIndex) {
+                    gGxtBuf1_ca7c48[0] = 0;
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        }
+        case 0x14b:
+        case 0x14c:
+        case 0x14d: {
+            int gIdx = gGangTopIdx_9e20ac[sid];
+            int gVal = gGangTopVal_9e20a0[sid];
+            if (gIdx >= 0) {
+                sprintf(gStatValBuf_bfe850, "ST_GNG%d", gIdx);
+                sprintf(gStatNameBuf_bfe9b0, "ST_LAB%d", sid - 0x14b);
+                if (row == targetIndex) {
+                    CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(gStatNameBuf_bfe9b0));
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(gStatValBuf_bfe850));
+                    return 0;
+                }
+                row++;
+                sprintf(gStatNameBuf_bfe9b0, "%d", gVal);
+                AsciiToGxt_568d(gStatNameBuf_bfe9b0, gGxtBuf2_ca7a20);
+                if (row == targetIndex) {
+                    gGxtBuf1_ca7c48[0] = 0;
+                    CopyGxtStr_568d(gGxtBuf2_ca7a20, gGxtBuf2_ca7a20);
+                    return 0;
+                }
+                row++;
+            }
+            break;
+        }
+        case 0x14e: {
+            float v = GetStatValue_568d(0x23) - GetStatValue_568d(0x25);
+            if (v < 0.0f) v = 0.0f;
+            if (row == targetIndex) {
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 3, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        }
+        case 0x151:
+            if (row == targetIndex) {
+                float v = g_9e263c_568d * (float)gD_8a2228_568d;
+                Func_56f920(gStatNameBuf_bfe9b0, &v, 2, 0, 0);
+                return 0;
+            }
+            row++;
+            break;
+        default:
+            break;
+        }
+    }
+    return row;
+}
+
+// 0x5731f0
+void Func_5731f0() {
+    Func_572fb0_568d((unsigned)g_c0c1b0_568d);
+    double t = (unsigned)g_c0c700_568d;
+    if (t > g_c0c1c4_568d * gD_8a1ee0_568d) {
+        g_c0c700_568d = 0;
+        IncrementStat_568d(0x16, g_c0c140_568d);
+        StatMessage_568d(1, 0x16, g_c0c140_568d);
+        return;
+    }
+    g_c0c700_568d += (unsigned)((gTimeStep_c0fd50 / gD_8a1d38_568d) * gD_8a1ee0_568d);
+}
+
+// 0x573620
+void Func_573620(char a, char b) {
+    float v = (!a && !b) ? g_c0c1a8_568d : g_c0c1ac_568d;
+    Func_572fb0_568d((unsigned)v);
+    double t = g_c0c70c_568d;
+    if (g_c0c70c_568d < 0)
+        t += 4.2949673e+09f;
+    if (t <= g_c0c1c0_568d * 1000.0) {
+        g_c0c70c_568d += (int)((gTimeStep_c0fd50 / (float)50.0) * 1000.0);
+    } else {
+        g_c0c70c_568d = 0;
+        IncrementStat_568d(0x16, g_c0c13c_568d);
+        StatMessage_568d(1, 0x16, g_c0c13c_568d);
+    }
+    if (!a)
+        return;
+    t = (float)g_c0c710_568d;
+    if (g_c0c710_568d < 0)
+        t += 4.2949673e+09f;
+    if (t <= g_c0c1e8_568d * 1000.0) {
+        g_c0c710_568d += (int)((gTimeStep_c0fd50 / (float)50.0) * 1000.0);
+        return;
+    }
+    g_c0c710_568d = 0;
+    IncrementStat_568d(0xe1, g_c0c160_568d);
+    StatMessage_568d(1, 0xe1, g_c0c160_568d);
+}
+
+// 0x573db0
+void Func_573db0() {
+    Func_572fb0_568d((unsigned)g_c0c1b8_568d);  // unsigned: inline fistp, not _ftol2
+}

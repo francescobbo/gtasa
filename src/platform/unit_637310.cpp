@@ -213,3 +213,52 @@ extern InputHandler gField_ca3de4; // 0xca3de4
 // 0x89beb0 target: ??__EgListHead@@YAXXZ
 // 0x89dd30 target: ??__FgListHead@@YAXXZ
 CStatic_d567f20 gListHead; // 0xca3e04
+
+extern unsigned int gGlobalDraft_946600; // 0x946600
+extern unsigned int gGlobalDraft_ca3dec; // 0xca3dec
+unsigned int GlobalBulkCall_637600(int, int); // 0x637600
+
+// 0x6376d0
+bool Func_6376d0(int param_1) {
+    unsigned int uVar1;
+
+    if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
+      gGlobalDraft_946600 = gGlobalDraft_946600 + 1;
+      if (gGlobalDraft_ca3dec <= gGlobalDraft_946600) {
+        gGlobalDraft_946600 = 0;
+      }
+      uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+      return uVar1 != 0;
+    }
+    return false;
+}
+
+// 0x637710
+bool Func_637710(int param_1) {
+    unsigned int uVar1;
+
+    if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
+      gGlobalDraft_946600 = gGlobalDraft_946600 + -1;
+      if (gGlobalDraft_946600 < 0) {
+        gGlobalDraft_946600 = gGlobalDraft_ca3dec + -1;
+      }
+      uVar1 = GlobalBulkCall_637600((int)(param_1), (int)(gGlobalDraft_946600));
+      return uVar1 != 0;
+    }
+    return false;
+}
+
+int LayoutBulkCall_7792a0(); // 0x7792a0
+void LayoutBulkCall_7794e0(int); // 0x7794e0
+
+// 0x637420
+void Func_637420(int param_1) {
+    LayoutBulkCall_7794e0((int)(param_1));
+    return;
+}
+
+// 0x637980
+void Func_637980() {
+    LayoutBulkCall_7792a0();
+    return;
+}

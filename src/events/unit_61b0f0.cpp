@@ -4,5 +4,16 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+// 0x61b0f0
+CEventScriptedAttractor::CEventScriptedAttractor(char* effect, CReferenced* entity) : CEventAttractor(effect, entity, false) {}
+
+// 0x61b120
+CEventScriptedAttractor::~CEventScriptedAttractor() {}
+
 // 0x61b130
 int CEventScriptedAttractor::GetEventType() { return 48; }
+
+// 0x61b140
+CEvent* CEventScriptedAttractor::CloneEditable() { return new CEventScriptedAttractor(field_14, field_18); }
+
+// 0x61b1a0 target: ??_GCEventScriptedAttractor@@UAEPAXI@Z

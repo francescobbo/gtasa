@@ -76,6 +76,37 @@ void RpClumpForAllAtomics_77e360(void* clump, AtomicCB_761 cb, void* data); // 0
 void RwFrameForAllChildren(void* frame, FrameCB_761 cb, void* data); // 0x8255d0
 void* RpHAnimFrameGetHierarchy_761(void* frame);                         // 0x7f9960
 extern int g_cc60d0; // 0xcc60d0
+char* RpGeometryLock_780fc0(char* geom, int mode); // 0x780fc0
+char* RpGeometryUnlock_780ff0(char* geom);         // 0x780ff0
+
+// 0x761ac0
+void* Func_761ac0(void* atomic, bool* out) {
+    char* geom = *(char**)((char*)atomic + 0x18);
+    unsigned flags = *(unsigned*)(geom + 8);
+    if ((flags & 0x1000000) || !(flags & 1)) {
+        *out = false;
+        return atomic;
+    }
+    geom = RpGeometryLock_780fc0(geom, 0xfff);
+    *(unsigned*)(geom + 8) = flags & ~1u;
+    RpGeometryUnlock_780ff0(geom);
+    return atomic;
+}
+
+// 0x761b40
+void* Func_761b40(void* atomic, bool* out) {
+    char* geom = *(char**)((char*)atomic + 0x18);
+    unsigned flags = *(unsigned*)(geom + 8);
+    if ((flags & 0x1000000) || (flags & 1)) {
+        *out = false;
+        return atomic;
+    }
+    geom = RpGeometryLock_780fc0(geom, 0xfff);
+    *(unsigned*)(geom + 8) = flags | 1u;
+    RpGeometryUnlock_780ff0(geom);
+    return atomic;
+}
+
 // 0x761680
 void* GetFirstAtomicCB_761680(void* atomic, void* data) {
     *(void**)data = atomic;

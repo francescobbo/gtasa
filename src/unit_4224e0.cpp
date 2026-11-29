@@ -40,6 +40,27 @@ extern CIdList_422 gGangCars[11]; // 0xc9bd80
 extern CIdList_422 gIdList_c9bd50;      // 0xc9bd50
 extern CIdList_422 gInappropriateCars;      // 0xc9bd20
 extern CIdList_422 gSpecialCars;      // 0xc9bcf0
+class CUnk_4224e0 { // placeholder: class unknown (row 0x4224e0)
+public:
+    int field_0; // +0x0
+    char pad_4[0x1c];
+    short field_20; // +0x20
+    char pad_22[0x406];
+    char field_428; // +0x428
+    char pad_429[0x563];
+    float field_98c; // +0x98c
+    float field_990; // +0x990
+    float field_994; // +0x994
+    float field_998; // +0x998
+    char pad_99c[0x78];
+    float field_a14; // +0xa14
+};
+
+class CUnk_4224e0_2 { // placeholder: class unknown (row 0x4224e0)
+public:
+    float field_0; // +0x0
+};
+
 // 0x4224e0
 void Func_4224e0() {
     g_9141a4 = 1.0f;
@@ -185,6 +206,49 @@ int ChooseCarModelFromGroup(int group) {
 
 CWanted* FindPlayerWanted(int i); // 0x560f00
 extern char g_95ea0c_422, g_95def4_422, g_95eef8_422, g_95df08_422, g_95ea70_422, g_95ea84_422, g_95df1c_422;
+// 0x423b60
+void Func_423b60(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, CUnk_4224e0_2* p8, CUnk_4224e0_2* p9) {
+    p8->field_0 = a2 * ((float)(a2 * a7 - a3 * a6) != 0.0f ? (float)(a7 * (a4 - a0) - a6 * (a5 - a1)) / (float)(a2 * a7 - a3 * a6) : 0.0f) + a0;
+    p9->field_0 = a1 + a3 * ((float)(a2 * a7 - a3 * a6) != 0.0f ? (float)(a7 * (a4 - a0) - a6 * (a5 - a1)) / (float)(a2 * a7 - a3 * a6) : 0.0f);
+}
+
+// 0x425020
+void Func_425020(CUnk_4224e0* p0) {
+    p0->field_990 = -0.30000001192092896f;
+    p0->field_98c = !(p0->field_20 & 1) ? -p0->field_a14 : p0->field_a14;
+    if ((p0->field_20 & 1)) {
+        p0->field_994 = 1.0f;
+    } else {
+        p0->field_994 = -1.0f;
+    }
+    p0->field_998 = -0.5f;
+}
+
+// 0x425750
+bool Func_425750(CUnk_4224e0* p0, CUnk_4224e0* p1) {
+    if ((p0->field_428 & 1)) {
+        p1->field_0 = 2;
+        return true;
+    }
+    if ((p0->field_428 & 8)) {
+        p1->field_0 = 3;
+    } else {
+        p1->field_0 = 1;
+    }
+    return true;
+}
+
+// 0x425900
+bool Func_425900(int a0) {
+    if ((a0 - 454)) {
+        if ((a0 - 454 - 30)) {
+            return false;
+        }
+        return true;
+    }
+    return true;
+}
+
 // 0x95ea0c, 0x95def4, 0x95eef8, 0x95df08, 0x95ea70, 0x95ea84, 0x95df1c: load states of the models below
 int GetLoadedCopCar(int noFifth); // 0x407ef0
 // the police car model for the wanted level: 0x1ab (1 in 3) at 4 stars, 0x1ea at 5, 0x1b0 / 0x1b1 at 6
@@ -551,14 +615,14 @@ bool CUnk_422467_2::Func_4259a0(int a0) { return field_4[a0].free; }
 
 // 0x4259e0
 void CPlaceable::SetPosnV(CVector* v) {
-    float y = v->y, z = v->z;
+    float x = v->x, y = v->y, z = v->z;
     if (m_matrix) {
-        m_matrix->pos.x = v->x;
+        m_matrix->pos.x = x;
         m_matrix->pos.y = y;
         m_matrix->pos.z = z;
         return;
     }
-    m_placement.x = v->x;
+    m_placement.x = x;
     m_placement.y = y;
     m_placement.z = z;
 }
@@ -1076,3 +1140,93 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
 
 // 0x899250 target: ??__Eg_9e0bac@@YAXXZ
 float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_4224e0 {
+public:
+    int Func_425970(int param_2);
+};
+
+// 0x425970
+int CBulkView_4224e0::Func_425970(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = (param_2 - *param_1) / 0xa18;
+    return (unsigned int)*(unsigned char *)(param_1[1] + iVar1) + iVar1 * 0x100;
+}
+
+void BulkCall_424610(float); // 0x424610
+
+float NextBulkCall_54cbd0(float, float); // 0x54cbd0
+void NextBulkCall_424610(float); // 0x424610
+
+// 0x424ea0
+void Func_424ea0(int param_1) {
+    int iVar1;
+    float *pfVar2;
+    int iVar3;
+    long double fVar4;
+
+    iVar1 = *(int *)(param_1 + 0x14);
+    iVar3 = iVar1 + 0x30;
+    if (iVar1 == 0) {
+      iVar3 = param_1 + 4;
+      pfVar2 = (float *)(param_1 + 4);
+    }
+    else {
+      pfVar2 = (float *)(iVar1 + 0x30);
+    }
+    fVar4 = (long double)NextBulkCall_54cbd0((float)(*(float *)(param_1 + 0x3ec) - *pfVar2), (float)(*(float *)(param_1 + 0x3f0) - *(float *)(iVar3 + 4)));
+    *(float *)(param_1 + 0x9b4) = (float)fVar4;
+    NextBulkCall_424610((float)((float)param_1));
+    return;
+}
+
+// 0x424f10
+void Func_424f10(int param_1) {
+    int iVar1;
+    int iVar2;
+    int iVar3;
+    float *pfVar4;
+    int iVar5;
+    float *pfVar6;
+    int iVar7;
+    long double fVar8;
+
+    iVar1 = *(int *)(param_1 + 0x41c);
+    iVar2 = *(int *)(iVar1 + 0x14);
+    iVar5 = iVar2 + 0x30;
+    if (iVar2 == 0) {
+      iVar5 = iVar1 + 4;
+    }
+    iVar3 = *(int *)(param_1 + 0x14);
+    iVar7 = iVar3 + 0x30;
+    if (iVar3 == 0) {
+      iVar7 = param_1 + 4;
+    }
+    if (iVar2 == 0) {
+      pfVar6 = (float *)(iVar1 + 4);
+    }
+    else {
+      pfVar6 = (float *)(iVar2 + 0x30);
+    }
+    pfVar4 = (float *)(iVar3 + 0x30);
+    if (iVar3 == 0) {
+      pfVar4 = (float *)(param_1 + 4);
+    }
+    fVar8 = (long double)NextBulkCall_54cbd0((float)(*pfVar6 - *pfVar4), (float)(*(float *)(iVar5 + 4) - *(float *)(iVar7 + 4)));
+    *(float *)(param_1 + 0x9b4) = (float)fVar8;
+    iVar5 = *(int *)(*(int *)(param_1 + 0x41c) + 0x14);
+    if (iVar5 == 0) {
+      iVar5 = *(int *)(param_1 + 0x41c) + 4;
+    }
+    else {
+      iVar5 = iVar5 + 0x30;
+    }
+    *(unsigned int *)(param_1 + 0x9a8) = *(unsigned int *)(iVar5 + 8);
+    NextBulkCall_424610((float)((float)param_1));
+    return;
+}

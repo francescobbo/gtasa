@@ -20,7 +20,7 @@ struct CQuadTreeSearch_568 {
     void** items;                  // list nodes {item, next}
     CQuadTreeSearch_568* child[4];
     int level;
-    int FindSector(float* pos);
+    __declspec(noinline) int FindSector(float* pos);
     void ForAllMatching(float* pos, void (*cb)(float*, void*));
 };
 class CUnk_567fe0_2 { // placeholder: class unknown (row 0x567fe0)
@@ -80,7 +80,7 @@ CUnk_56061a_3* CUnk_56061a_3::Func_568320(CUnk_56061a_3* p0, int a1) {
 }
 
 struct CQuadTreePool_5686f0 : CPoolRaw_566000 {
-    CQuadTreePool_5686f0(int n, const char* name); // 0x5686f0: 0x28-byte quad tree nodes
+    __declspec(noinline) CQuadTreePool_5686f0(int n, const char* name); // 0x5686f0: 0x28-byte quad tree nodes
     void* New();
 };
 // Quad tree node (0x28): bounds, four lists of entries (+0x10), children (+0x14..+0x20), depth +0x24.
@@ -89,7 +89,7 @@ typedef CPtrNode_568 CPtrNode_568_fwd;
 struct CQuadTreeNode_568 {
     CQuadTreeNode_568(const CRect& r, int depth); // 0x568320
     static void* operator new(size_t size);
-    bool InSector(const CRect& r, int sector);
+    __declspec(noinline) bool InSector(const CRect& r, int sector);
     void AddItem(void* item, const CRect& r);
     void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out);  // 0x5683c0
     void GetAllMatchingPos(float* pos, CPtrNode_568_fwd** out);   // 0x568440
@@ -295,4 +295,227 @@ bool CUnk_567fe0_2::Func_568b40(float a0, float a1, float a2) {
         return false;
     }
     return false;
+}
+
+extern double gDraft_8a1dd0; // 0x8a1dd0
+
+// Field offsets follow the original object layout.
+class CBulkView_567fe0 {
+public:
+    void Func_5687b0(int param_2);
+    void Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7);
+    unsigned int Func_568060(float *param_2);
+};
+
+// 0x568060
+unsigned int CBulkView_567fe0::Func_568060(float *param_2) {
+    float *param_1 = (float *)this;
+    float fVar1;
+    float fVar2;
+    bool bVar3;
+
+    fVar1 = (param_1[2] + *param_1) * (float)0.5;
+    fVar2 = (param_1[3] + param_1[1]) * (float)0.5;
+    if (param_1[9] != 0.0) {
+      if (fVar2 <= param_2[1]) {
+        if (param_2[3] <= fVar2) {
+          return 0xffffffff;
+        }
+        bVar3 = true;
+      }
+      else {
+        bVar3 = false;
+      }
+      if (param_2[2] < fVar1) {
+        return bVar3 - 1 & 2;
+      }
+      if (fVar1 < *param_2) {
+        return (unsigned int)!bVar3 * 2 + 1;
+      }
+    }
+    return 0xffffffff;
+}
+
+// 0x5687b0
+void CBulkView_567fe0::Func_5687b0(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1;
+
+    iVar1 = (param_2 - *param_1) / 0x28;
+    *(unsigned char *)(param_1[1] + iVar1) = *(unsigned char *)(param_1[1] + iVar1) | 0x80;
+    if (iVar1 < param_1[3]) {
+      param_1[3] = iVar1;
+    }
+    return;
+}
+
+// 0x568bb0
+void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = param_2;
+    param_1[1] = param_3;
+    param_1[3] = param_5;
+    param_1[2] = param_4;
+    param_1[4] = param_6;
+    param_1[5] = param_7;
+    return;
+}
+
+class CTypedBulkCall_542f00 {
+public:
+    void Call(int); // 0x542f00
+};
+class CTypedBulkCall_568680 {
+public:
+    void Call(int, unsigned int); // 0x568680
+};
+
+// Field offsets follow the original object layout.
+
+class CEhBulkCall_567ec0 {
+public:
+    void Call(); // 0x567ec0
+};
+class CEhBulkCall_567fe0 {
+public:
+    void Call(); // 0x567fe0
+};
+class CEhBulkCall_5687b0 {
+public:
+    void Call(int); // 0x5687b0
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern unsigned int gEhDraft_c019b0; // 0xc019b0
+
+// Field offsets follow the original object layout.
+class CEhBulkView_567fe0 {
+public:
+    void Func_567fe0();
+};
+
+// 0x567fe0
+void CEhBulkView_567fe0::Func_567fe0() {
+    int param_1 = (int)this;
+    try {
+        int iVar1;
+        int iVar2;
+        int *piVar3;
+
+        piVar3 = (int *)(param_1 + 0x14);
+        iVar2 = 4;
+        do {
+          iVar1 = *piVar3;
+          if (iVar1 != 0) {
+            ((CEhBulkCall_567fe0*)(iVar1))->Call();
+            ((CEhBulkCall_5687b0*)(gEhDraft_c019b0))->Call((int)(iVar1));
+          }
+          piVar3 = piVar3 + 1;
+          iVar2 = iVar2 + -1;
+        } while (iVar2 != 0);
+        ((CEhBulkCall_567ec0*)((int *)(param_1 + 0x10)))->Call();
+        return;
+    } catch (...) {
+        gta_missing_at(0x8898db, "unwritten exception cleanup for 0x567fe0");
+    }
+}
+
+class CNextBulkCall_542f00 {
+public:
+    void Call(void *); // 0x542f00
+};
+class CNextBulkCall_568180 {
+public:
+    bool Call(float *, int); // 0x568180
+};
+class CNextBulkCall_568680 {
+public:
+    void Call(int, unsigned int); // 0x568680
+};
+
+// Field offsets follow the original object layout.
+class CNextBulkView_567fe0 {
+public:
+    void Func_568680(int param_2, unsigned int param_3);
+};
+
+// 0x568680
+void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
+    int param_1 = (int)this;
+    bool bVar1;
+    int *piVar2;
+    int iVar3;
+
+    piVar2 = *(int **)(param_1 + 0x10);
+    if (piVar2 == (int *)0x0) {
+LAB_005686b5:
+      iVar3 = 0;
+      piVar2 = (int *)(param_1 + 0x14);
+    }
+    else {
+      do {
+        if (*piVar2 == param_2) {
+          ((CNextBulkCall_542f00*)((void *)(param_1 + 0x10)))->Call((void *)((void *)param_2));
+          goto LAB_005686b5;
+        }
+        piVar2 = (int *)piVar2[1];
+      } while (piVar2 != (int *)0x0);
+      iVar3 = 0;
+      piVar2 = (int *)(param_1 + 0x14);
+    }
+    do {
+      bVar1 = ((CNextBulkCall_568180*)((void *)param_1))->Call((float *)((void *)param_3), (int)(iVar3));
+      if (bVar1) {
+        ((CNextBulkCall_568680*)(*piVar2))->Call((int)(param_2), (unsigned int)(param_3));
+      }
+      iVar3 = iVar3 + 1;
+      piVar2 = piVar2 + 1;
+    } while (iVar3 < 4);
+    return;
+}
+
+class CBranchBulkCall_568360 {
+public:
+    void Call(unsigned int *); // 0x568360
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_567fe0 {
+public:
+    void Func_568360(unsigned int *param_2);
+};
+
+// 0x568360
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_567fe0::Func_568360(unsigned int *param_2) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+    unsigned int uVar2;
+    unsigned int *puVar3;
+    int *piVar4;
+    int iVar5;
+
+    for (puVar1 = *(unsigned int **)(param_1 + 0x10); puVar1 != (unsigned int *)0x0;
+        puVar1 = (unsigned int *)puVar1[1]) {
+      uVar2 = *puVar1;
+      puVar3 = (unsigned int *)(gta_missing_at(0x568378, "unwritten call in bulk reconstruction"), (unsigned int *)0);
+      if (puVar3 == (unsigned int *)0x0) {
+        puVar3 = (unsigned int *)0x0;
+      }
+      else {
+        *puVar3 = uVar2;
+      }
+      puVar3[1] = *param_2;
+      *param_2 = (unsigned int)puVar3;
+    }
+    piVar4 = (int *)(param_1 + 0x14);
+    iVar5 = 4;
+    do {
+      if (*piVar4 != 0) {
+        ((CBranchBulkCall_568360*)(*piVar4))->Call((unsigned int *)(param_2));
+      }
+      piVar4 = piVar4 + 1;
+      iVar5 = iVar5 + -1;
+    } while (iVar5 != 0);
+    return;
 }

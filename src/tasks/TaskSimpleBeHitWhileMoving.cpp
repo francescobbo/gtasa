@@ -27,3 +27,59 @@ bool CTaskSimpleBeHitWhileMoving::Vfunc7(void* p0) {
     }
     return false;
 }
+
+class CVtBulkCall_639a10 {
+public:
+    void Call(); // 0x639a10
+};
+extern void* gDraftVtable_8b8624[]; // 0x8b8624
+
+// Field offsets follow the original object layout.
+class CVtBulkView_63fa60 {
+public:
+    unsigned int * Func_63fa60(unsigned int param_2, unsigned int param_3);
+};
+
+// 0x63fa60
+unsigned int * CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CVtBulkCall_639a10*)(param_1))->Call();
+    *(unsigned char *)(param_1 + 2) = 0;
+    param_1[5] = 0;
+    *param_1 = (unsigned int)gDraftVtable_8b8624;
+    param_1[3] = param_2;
+    param_1[4] = param_3;
+    return param_1;
+}
+
+class CLayoutBulkCall_4d8e10 {
+public:
+    void Call(int, int); // 0x4d8e10
+};
+extern float gLayoutDraft_8a2590; // 0x8a2590
+
+// Field offsets follow the original object layout.
+class CLayoutBulkView_63fa60 {
+public:
+    unsigned int Func_63fb10(unsigned int param_2, int param_3, int unused0);
+};
+
+// 0x63fb10
+unsigned int CLayoutBulkView_63fa60::Func_63fb10(unsigned int param_2, int param_3, int unused0) {
+    int param_1 = (int)this;
+    unsigned short *puVar1;
+
+    if ((param_3 != 1) && (param_3 != 2)) {
+      if (*(int *)(param_1 + 0x14) != 0) {
+        puVar1 = (unsigned short *)(*(int *)(param_1 + 0x14) + 0x2e);
+        *puVar1 = *puVar1 | 4;
+        *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -4.0f;
+      }
+      return 0;
+    }
+    if (*(void **)(param_1 + 0x14) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
+      *(unsigned int *)(param_1 + 0x14) = 0;
+    }
+    return 1;
+}

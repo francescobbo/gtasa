@@ -19,7 +19,11 @@ public:
     virtual void Vfunc3(int a0, int a1); // 0x6069e0
     virtual void Vfunc4(int a0, int a1); // 0x606b00
     virtual bool Vfunc5(int a0); // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
+    bool Func_606980(class CPed* ped);               // 0x606980 ped is in +0xc or the queue (+0x1c)
+    int Func_606bd0(class CPed* ped);                // 0x606bd0 ped's index in the queue (+0x1c), -1
     class CPed* Func_606c10();                       // 0x606c10 the queue's head (+0x1c), 0 when empty
+    void Func_606c50();                              // 0x606c50 clears every +0x2c entry (deletes its task)
+    bool Func_60ace0(class CPed* ped);               // 0x60ace0 the ped joins the queue (+0x1c) and uses the attractor
     class CTask* Func_608c20(class CPed* ped);       // 0x608c20 the ped's task (taken off 0xc9671c)
     bool Func_609ac0(class CPed* ped);               // 0x609ac0 the ped leaves (+0x2c entry, +0xc or the queue)
     void Func_60a8b0(class CPed* ped, class CTask* task); // 0x60a8b0 the ped's task (+0x2c entry, 0xc9671c)

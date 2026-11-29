@@ -83,7 +83,7 @@ public:
 // ---- merged from the exe bring-up (build/exe/pending) ----
 class CClass_bd6f60 { public: void Func_4e3a90(float v); void Func_4e3aa0(float v); void Func_4e3ac0(float v); }; // 0x4e3a90 0x4e3aa0 0x4e3ac0
 class CClass_93b9e0 { public: void Func_4f37b0(char v); void Func_4f5470(char v); void Func_4f3760(char v); }; // 0x4f37b0 0x4f5470 0x4f3760
-class CClass_91e68c { public: char Func_4e6730(); }; // 0x4e6730
+class CClass_91e68c { public: char Func_4e6730(); void Func_4e6770(unsigned char a); }; // 0x4e6730 0x4e6770
 extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
 extern CClass_93b9e0 gObj_93b9e0; // 0x93b9e0
 extern CClass_91e68c gObj_91e68c; // 0x91e68c
@@ -341,7 +341,7 @@ int CAudioEngine_513::Func_513220(int a) {
 }
 
 // 0x5132f0
-bool Func_5132f0() { return g_91e68c.Func_4e6720(); }
+bool CAudio::Func_5132f0() { return g_91e68c.Func_4e6720(); }
 
 // 0x513300
 char Func_513300() { return g_91e68c.Func_4e6730(); }
@@ -825,3 +825,234 @@ void Init_89a800() {
 
 // 0x89d600
 void Func_89d600() { gAudio.DestroyEntities(); }
+
+// ---- bulk pass: the audio engine's member wrappers and the rest of the row (onto Audio.h's CAudio and
+// the shared audio headers)
+#include "AESound.h"
+#include "Unk_514c50.h"
+#include <stdio.h>
+extern char gVtblGlobalWeapon_8ad824[]; // 0x8ad824 (declared above)
+extern CRadio gRadio_5140;             // 0x93b9e0 (declared above)
+
+// 0x512e00
+CAEGlobalWeaponAudioEntity* CAEGlobalWeaponAudioEntity::Func_512e00(unsigned char flags) {
+    *(void**)this = gVtblGlobalWeapon_8ad824;
+    if (field_a0)
+        delete field_a0;
+    *(void**)this = gVtbl_CAEAudioEntity;
+    ((CAESound_4fb*)((char*)this + 8))->~CAESound_4fb();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// 0x512f20
+void CAudio::Func_512f20(float v) { gAudioHardware_bd6f60.Func_4e3b00(v); }
+
+// 0x512f40
+void CAudio::Func_512f40(float v) { gAudioHardware_bd6f60.Func_4e3b10(v); }
+
+// 0x513000
+void CAudio::Func_513000(CEntity* e, unsigned char surface, CVector* pos, float angle) {
+    m_collisionAudio.Func_4e6660(e, surface, pos, angle);
+}
+
+// 0x513030
+void CAudio::Func_513030(CObject* o) { m_collisionAudio.Func_4e52f0(o); }
+
+// 0x513040
+void CAudio::Func_513040(int ev, CVector* pos) { m_collisionAudio.Func_4e47b0(ev, pos, 0); }
+
+// 0x513060
+void CAudio::Func_513060(CPed* p, float v, int a) { m_collisionAudio.Func_4e5600((CEntity*)p, v, (char)a); }
+
+// 0x513090
+void CAudio::Func_513090(CVector pos, float vol) { m_collisionAudio.Func_4e48e0(pos, vol); }
+
+// 0x5130d0
+void CAudio::Func_5130d0(CObject* o) { m_doorAudio.Func_4e74a0(0xa3, (CEntity*)o); }
+
+// 0x513140
+void CAudio::Func_513140(int a) { gRadio_5140.Func_4f3810(a); }
+
+// 0x513190
+void CAudio::Func_513190(int a, int b) { gRadio_5140.Func_4f3860(a, b); }
+
+// 0x5131d0
+bool Func_5131d0() { return gRadio_5140.Func_4f4ea0(); }
+
+// 0x513390
+void CAudio::Func_513390(unsigned char a) { gObj_91e68c.Func_4e6770(a); }
+
+// 0x513470
+int CAudio::Func_513470(int i) { return m_scriptAudio.Func_4f7980((unsigned char)i); }
+
+// 0x513480
+void* CAudio::Func_513480(int i) { return m_scriptAudio.Func_4f7e70((unsigned char)i); }
+
+// 0x5134a0
+void CAudio::Func_5134a0(unsigned char slot, void* pos) { m_scriptAudio.Func_4f7a20(slot, pos); }
+
+// 0x5134c0
+void CAudio::Func_5134c0(unsigned char slot, char* obj) { m_scriptAudio.Func_4f7a60(slot, obj); }
+
+// 0x5134d0
+void CAudio::Func_5134d0(unsigned char slot, char* obj) { m_scriptAudio.Func_4f7a60(slot, obj); }
+
+// 0x513520
+void CAudio::Func_513520(unsigned short sfx, char* ped) { m_scriptAudio.Func_4fa510(sfx, ped, 0.0f, 1.0f); }
+
+// 0x513550
+void CAudio::Func_513550(int ev, void* entity) { m_scriptAudio.Func_4fa510(ev, entity, 0.0f, 1.0f); }
+
+// 0x513580
+void CAudio::Func_513580(int event, CEntity* e, float a, float b) { m_scriptAudio.Func_4fa510(event, e, a, b); }
+
+// 0x5135b0
+short CAudio::Func_5135b0(int a, int b, int c, int d, float e, int f, char g, char h) {
+    return m_pedlessSpeechAudio.Func_4f12f0(a, b, c, d, e, f, g, h);
+}
+
+// 0x513710
+CAEScriptAudioEntity::CAEScriptAudioEntity() {
+    field_110 = 0;
+    field_84 = 0;
+    field_80 = 0;
+    field_88 = 1.0f;
+    field_7e = 0;
+    field_7c = 0;
+    field_8c = 0;
+}
+
+// 0x513ea0
+void CAudio::Func_513ea0() {
+    gSoundManager_bf2278.Func_4fbf30();
+    m_collisionAudio.Func_4e4a90();
+    m_frontendAudio.Func_4e8030(0x24, 0.0f, 1.0f);
+    m_frontendAudio.Func_4e8030(0x23, 0.0f, 1.0f);
+    m_frontendAudio.Func_4e7fd0();
+    m_scriptAudio.Func_4f7ab0();
+    Func_5109c0();
+    Func_4ee5f0();
+    gSoundManager_bf2278.Func_4fb340();
+    gSoundManager_bf2278.Func_4fbf30();
+    gSoundManager_bf2278.Func_4fb380(1);
+}
+
+// the zones named name on (bit 0 of the flags) or off: spheres, then boxes
+// 0x514630
+void Func_514630(const char* name, unsigned char on) {
+    int i;
+    for (i = 0; i < gNumAudioSpheres; i++)
+        if (!_stricmp(name, gAudioSpheres_bfbfe0[i].name))
+            gAudioSpheres_bfbfe0[i].flags = (on & 1) | (gAudioSpheres_bfbfe0[i].flags & 0xfffe);
+    for (i = 0; i < gNumAudioBoxes; i++)
+        if (!_stricmp(name, gAudioBoxes_bfb110[i].name))
+            gAudioBoxes_bfb110[i].flags = (on & 1) | (gAudioBoxes_bfb110[i].flags & 0xfffe);
+}
+
+// 0x514c50
+void CUnk_514c50::Func_514c50(const void* data, size_t n) {
+    char* p = (char*)operator new(m_size + n);
+    memset(p, 0, m_size + n);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, data, n);
+    operator delete(m_data);
+    m_size += n;
+    m_data = p;
+}
+
+// 0x514cb0
+void CUnk_514c50::Func_514cb0(int type, const void* data, size_t n) {
+    size_t total = n + 8;
+    int* f = (int*)operator new(total);
+    f[0] = type;
+    f[1] = n;
+    memcpy(f + 2, data, n);
+    char* p = (char*)operator new(m_size + total);
+    memset(p, 0, m_size + total);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, f, total);
+    operator delete(m_data);
+    m_size += total;
+    m_data = p;
+    operator delete(f);
+}
+
+// 0x514d90
+void CUnk_514c50::Func_514d90(const char* s) { Func_514cb0(0, s, strlen(s)); }
+
+// 0x514dc0
+void CUnk_514c50::Func_514dc0(const char* s) { Func_514cb0(6, s, strlen(s)); }
+
+// 0x514df0
+void CUnk_514c50::Func_514df0(const char* fmt, ...) {
+    char buf[2048];
+    vsprintf(buf, fmt, (va_list)(&fmt + 1));
+    Func_514cb0(9, buf, strlen(buf));
+}
+
+// 0x514e40
+void CUnk_514c50::Func_514e40(const char* s) { Func_514cb0(10, s, strlen(s)); }
+
+// 0x514e70
+void CUnk_514c50::Func_514e70(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xb, buf, strlen(buf));
+}
+
+// 0x514ed0
+void CUnk_514c50::Func_514ed0(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xc, buf, strlen(buf));
+}
+
+// 0x514f30
+void CUnk_514c50::Func_514f30(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xe, buf, strlen(buf));
+}
+
+// 0x514f90
+void CUnk_514c50::Func_514f90(const char* a, const char* b) {
+    size_t na = strlen(a);
+    size_t nb = strlen(b);
+    int total = nb + 8 + na;
+    char* f = (char*)operator new(total);
+    *(size_t*)f = na;
+    memcpy(f + 4, a, na);
+    *(size_t*)(f + na + 4) = nb;
+    memcpy(f + na + 8, b, nb);
+    Func_514cb0(0x11, f, total);
+    operator delete(f);
+}
+
+// 0x515040
+void CUnk_514c50::Func_515040() {
+    char* p = (char*)operator new(m_size + 4);
+    memset(p, 0, m_size + 4);
+    memcpy(p, m_data, m_size);
+    *(int*)(p + m_size) = 0;
+    operator delete(m_data);
+    m_size += 4;
+    m_data = p;
+}
+
+// 0x515090
+void CUnk_514c50::Func_515090(const void* data, size_t n) {
+    size_t total = n + 4;
+    size_t* f = (size_t*)operator new(total);
+    *f = n;
+    memcpy(f + 1, data, n);
+    char* p = (char*)operator new(m_size + total);
+    memset(p, 0, m_size + total);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, f, total);
+    operator delete(m_data);
+    m_size += total;
+    m_data = p;
+    operator delete(f);
+}

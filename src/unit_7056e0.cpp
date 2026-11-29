@@ -145,6 +145,7 @@ void Func_705b80() {}
 // 0x706060
 void Func_706060(char a0) { gTrain = a0; }
 
+__declspec(noinline) void Func_7060e0(CUnk_7056e0* p0, float a1); // 0x7060e0
 // 0x7060e0
 void Func_7060e0(CUnk_7056e0* p0, float a1) {
     p0->field_5a4 = (float)(a1 / 50.0);
@@ -428,7 +429,7 @@ void RequestModel(int id, int flags);         // 0x408b00
 void SetModelIsDeletable(int id);             // 0x40a060
 void SetModelTxdIsDeletable(int id);          // 0x40a0c0
 int CullZoneAttribs(CVector p);               // 0x760270
-struct CTrainS_707 { bool Func_705e30(float* maxSpeed); };
+struct CTrainS_707 { __declspec(noinline) bool Func_705e30(float* maxSpeed); };
 
 // The usable speed decreases as the train approaches a station on track 0.
 // 0x705e30
@@ -1049,4 +1050,228 @@ void CTrain::ProcessControl() {
     }
     if (!(train[0x429] & 0x20))
         Func_42ecb0(train);
+}
+
+
+
+// 0x7060b0
+void Func_7060b0(int param_1) {
+    for (; param_1 != 0; param_1 = *(int *)(param_1 + 0x5d4)) {
+      *(unsigned char *)(param_1 + 0x5b8) = *(unsigned char *)(param_1 + 0x5b8) & 0xdf;
+    }
+    return;
+}
+
+// 0x706150
+void Func_706150(int param_1) {
+    int iVar1;
+
+    for (iVar1 = *(int *)(param_1 + 0x5d4); iVar1 != 0; iVar1 = *(int *)(iVar1 + 0x5d4)) {
+    }
+    return;
+}
+
+// 0x706170
+void Func_706170(int param_1) {
+    int iVar1;
+
+    for (iVar1 = *(int *)(param_1 + 0x5d0); iVar1 != 0; iVar1 = *(int *)(iVar1 + 0x5d0)) {
+    }
+    return;
+}
+
+// 0x706190
+int Func_706190(int param_1, unsigned char param_2) {
+    unsigned char bVar1;
+
+    bVar1 = 0;
+    if (param_2 != 0) {
+      while( true ) {
+        param_1 = *(int *)(param_1 + 0x5d4);
+        if (param_1 == 0) break;
+        bVar1 = bVar1 + 1;
+        if (param_2 <= bVar1) {
+          return param_1;
+        }
+      }
+      param_1 = 0;
+    }
+    return param_1;
+}
+
+extern double gIndexedDraft_8a1ed8; // 0x8a1ed8
+extern double gIndexedDraft_8a2220; // 0x8a2220
+extern unsigned int gIndexedDraft_cb91c8; // 0xcb91c8
+extern unsigned int gIndexedDraft_cb91d8; // 0xcb91d8
+
+// 0x705c80
+void Func_705c80(float param_1, unsigned short *param_2, float *param_3) {
+    short *psVar1;
+    short sVar2;
+    short sVar3;
+    short sVar4;
+    short sVar5;
+    int iVar6;
+    int iVar7;
+    float fVar8;
+    float fVar9;
+    float fVar10;
+    float fVar11;
+    int iVar12;
+    int iVar13;
+
+    iVar6 = (&gIndexedDraft_cb91c8)[(int)param_2];
+    iVar12 = 0;
+    if (0 < iVar6) {
+      iVar7 = (&gIndexedDraft_cb91d8)[(int)param_2];
+      param_2 = (unsigned short *)(iVar7 + 6);
+      while( true ) {
+        iVar13 = (iVar12 + 1) % iVar6;
+        fVar9 = param_1 - (float)*param_2 / (float)3.0;
+        fVar8 = (float)*(unsigned short *)(iVar7 + 6 + iVar13 * 10) / (float)3.0 - param_1;
+        if ((0.0 <= fVar9) && (0.0 <= fVar8)) break;
+        param_2 = param_2 + 5;
+        iVar12 = iVar12 + 1;
+        if (iVar6 <= iVar12) {
+          return;
+        }
+      }
+      psVar1 = (short *)(iVar7 + iVar13 * 10);
+      sVar2 = psVar1[1];
+      fVar11 = (float)0.125;
+      sVar3 = psVar1[2];
+      iVar6 = iVar7 + iVar12 * 10;
+      sVar4 = *(short *)(iVar6 + 2);
+      sVar5 = *(short *)(iVar6 + 4);
+      fVar10 = 1.0 / (fVar9 + fVar8);
+      *param_3 = fVar10 * ((float)(int)*(short *)(iVar7 + iVar12 * 10) * fVar11 * fVar8 +
+                          (float)(int)*psVar1 * fVar11 * fVar9);
+      param_3[1] = ((float)(int)sVar4 * fVar11 * fVar8 + (float)(int)sVar2 * fVar11 * fVar9) * fVar10;
+      param_3[2] = fVar10 * ((float)(int)sVar5 * fVar11 * fVar8 + (float)(int)sVar3 * fVar11 * fVar9);
+    }
+    return;
+}
+
+class CTypedBulkCall_43bee0 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int); // 0x43bee0
+};
+class CTypedBulkCall_706f90 {
+public:
+    void Call(); // 0x706f90
+};
+class CTypedBulkCall_710b50 {
+public:
+    void Call(int); // 0x710b50
+};
+void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
+void TypedBulkCall_57c410(int *); // 0x57c410
+void TypedBulkCall_57c480(int *); // 0x57c480
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_7056e0 {
+public:
+    void Func_705780(unsigned int param_2);
+    void Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
+};
+
+// 0x705780
+void CTypedBulkView_7056e0::Func_705780(unsigned int param_2) {
+    int param_1 = (int)this;
+    ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
+    *(unsigned int *)(param_1 + 0x668) = 0;
+    *(unsigned int *)(param_1 + 0x66c) = 0;
+    *(unsigned int *)(param_1 + 0x670) = 0;
+    *(unsigned int *)(param_1 + 0x674) = 0;
+    *(unsigned int *)(param_1 + 0x678) = 0;
+    *(unsigned int *)(param_1 + 0x67c) = 0;
+    *(unsigned int *)(param_1 + 0x680) = 0;
+    *(unsigned int *)(param_1 + 0x684) = 0;
+    *(unsigned int *)(param_1 + 0x688) = 0;
+    *(unsigned int *)(param_1 + 0x68c) = 0;
+    *(unsigned int *)(param_1 + 0x690) = 0;
+    *(unsigned int *)(param_1 + 0x694) = 0;
+    *(unsigned int *)(param_1 + 0x698) = 0;
+    *(unsigned int *)(param_1 + 0x69c) = 0;
+    *(unsigned int *)(param_1 + 0x6a0) = 0;
+    *(unsigned int *)(param_1 + 0x6a4) = 0;
+    *(unsigned int *)(param_1 + 0x6a8) = 0;
+    TypedBulkCall_4cf4a0((int)(*(int *)(param_1 + 0x18)), (unsigned int)((unsigned int)(param_1 + 0x668)));
+    return;
+}
+
+// 0x707480
+void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+    if (*(int *)(param_1 + 0x14) != 0) {
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+      ((CTypedBulkCall_706f90*)(param_1))->Call();
+      return;
+    }
+    *(unsigned int *)(param_1 + 4) = param_2;
+    *(unsigned int *)(param_1 + 8) = param_3;
+    *(unsigned int *)(param_1 + 0xc) = param_4;
+    ((CTypedBulkCall_706f90*)(param_1))->Call();
+    return;
+}
+
+// 0x7074e0
+void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
+    int param_1 = (int)this;
+    TypedBulkCall_57c480((int *)((int *)param_1));
+    if (*(int *)(param_1 + 0x14) == 0) {
+      *(unsigned int *)(param_1 + 4) = param_2;
+      *(unsigned int *)(param_1 + 8) = param_3;
+      *(unsigned int *)(param_1 + 0xc) = param_4;
+    }
+    else {
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
+      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+    }
+    if (param_5 != '\0') {
+      ((CTypedBulkCall_43bee0*)(param_1))->Call((unsigned int)(0), (unsigned int)(0), (unsigned int)(0));
+    }
+    *(unsigned int *)(param_1 + 0x44) = 0;
+    *(unsigned int *)(param_1 + 0x48) = 0;
+    *(unsigned int *)(param_1 + 0x4c) = 0;
+    *(unsigned int *)(param_1 + 0x50) = 0;
+    *(unsigned int *)(param_1 + 0x54) = 0;
+    *(unsigned int *)(param_1 + 0x58) = 0;
+    TypedBulkCall_57c410((int *)((int *)param_1));
+    return;
+}
+
+bool NextBulkCall_5807f0(float *, float, void *, void *, bool, bool, bool, bool, bool, bool, void *); // 0x5807f0
+extern double gNextDraft_8a2228; // 0x8a2228
+
+// Field offsets follow the original object layout.
+class CNextBulkView_7056e0 {
+public:
+    __declspec(noinline) bool Func_706660();
+};
+
+// 0x706660
+bool CNextBulkView_7056e0::Func_706660() {
+    int param_1 = (int)this;
+    int iVar1;
+    bool bVar2;
+    void *pvVar3;
+    int iVar4;
+    unsigned char local_34 [44];
+    float local_8;
+
+    iVar1 = *(int *)(param_1 + 0x14);
+    iVar4 = iVar1 + 0x30;
+    if (iVar1 == 0) {
+      iVar4 = param_1 + 4;
+      pvVar3 = (void *)(param_1 + 4);
+    }
+    else {
+      pvVar3 = (void *)(iVar1 + 0x30);
+    }
+    local_8 = *(float *)(iVar4 + 8) + (float)100.0;
+    bVar2 = NextBulkCall_5807f0((float *)(pvVar3), (float)(local_8), (void *)(local_34), (void *)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void *)((void *)0x0));
+    return bVar2;
 }

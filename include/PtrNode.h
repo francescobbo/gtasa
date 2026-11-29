@@ -6,4 +6,6 @@ class CPtrNode {
 public:
     void* item;     // +0x0
     CPtrNode* next; // +0x4
+    void AddToList(class CPtrList* list);                      // 0x542290 at the list's head
+    void RemoveFromList(class CPtrList* list, CPtrNode* prev); // 0x5422b0 prev: the node before it
 };

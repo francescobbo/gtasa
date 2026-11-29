@@ -74,6 +74,16 @@ int CAEAudioChannel::Func_4e1c60(int ms) {
 }
 
 // sets the buffer frequency unless it already is freq
+// 0x4e1c80
+bool CAEAudioChannel::RestoreBuffer() {
+    while (true) {
+        if (m_pBuffer->Restore() == DSERR_BUFFERLOST)
+            Sleep(10);
+        if (m_pBuffer->Restore() != DSERR_BUFFERLOST)
+            return true;
+    }
+}
+
 // 0x4e1cc0
 void CAEAudioChannel::Func_4e1cc0(unsigned short freq) {
     if (m_nBufferFrequency != freq) {
@@ -154,6 +164,8 @@ void CAEAudioChannel::UpdateStatus() {
 }
 
 // volume in dB; with flag 1, jumps over 60 dB fade (up: step -2, down: step -1)
+// 0x4e1e80 target: ??_GCAEAudioChannel@@UAEPAXI@Z
+
 // 0x4e1ee0
 void CAEAudioChannel::SetVolume(float volume) {
     void* buf = m_pBuffer;

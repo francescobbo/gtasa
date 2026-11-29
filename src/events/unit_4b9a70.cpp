@@ -4,6 +4,12 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+// 0x4b9a70
+CEventSeenPanickedPed::CEventSeenPanickedPed(CReferenced* ped) : field_14(ped) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
 // 0x4b9ae0
 int CEventSeenPanickedPed::GetEventType() { return 65; }
 

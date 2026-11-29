@@ -1,0 +1,28 @@
+#pragma once
+// A patrol route (CTaskComplexFollowPatrolRoute +0x1c; pool 0xc018cc of 0x1a4-byte records, and the
+// global at 0xca6508): a count, an anim per point (two names) and the points. Names from behaviour.
+#include "Vector.h"
+
+// two names (0x18 + 0x10 chars): the anim and its block (both given to CTaskSimpleRunNamedAnim)
+struct CNamePair_697 {
+    CNamePair_697();  // 0x470240 both names cleared
+    ~CNamePair_697(); // 0x46f2b0 (empty)
+    bool Equals(const CNamePair_697* o); // 0x690a00 both names equal
+    bool IsEmpty();   // 0x690aa0 no anim name
+    char name[0x18];  // +0x0
+    char name2[0x10]; // +0x18
+};
+
+class CPatrolRoute {
+public:
+    CPatrolRoute(); // 0x697000
+    static void* operator new(unsigned int size); // 0x468130 the pool at 0xc018cc
+    static void operator delete(void* p);         // 0x468140
+    void Assign(const CPatrolRoute* o); // 0x697070 count, then points and names up to it
+    void Reverse();                     // 0x697100
+    bool Equals(CPatrolRoute* o);       // 0x690e30 count, points and names up to it
+    int count;              // +0x0
+    CNamePair_697 pairs[8]; // +0x4
+    CVector points[8];      // +0x144
+};
+typedef char CPatrolRoute_size_check[sizeof(CPatrolRoute) == 0x1a4 ? 1 : -1];

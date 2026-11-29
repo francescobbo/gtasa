@@ -787,8 +787,8 @@ void* CTaskComplexPartner::Vfunc10(void* p) {
 
 extern const char g_partnerDealAnimBlock[]; // 0x8baa88 "gangs"
 
-// 0x6b0740
-CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CReferenced* partner,
+// 0x6b0740 target: ??0CTaskComplexPartnerDeal@@QAE@PBDPAVCReferenced@@_NMUCVector@@@Z
+__declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CReferenced* partner,
                                                bool lead, float distance, CVector point)
     : CTaskComplexPartner(name, partner, lead, distance, 1, true, point) {
     field_34 = 1202;
@@ -1032,8 +1032,8 @@ static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     return (CTask*)s;
 }
 
-// 0x6b1a60
-CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
+// 0x6b1a60 target: ?Func_6b1a60@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAX@Z
+__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
     CPed* ped = (CPed*)p;
     void* m;
     switch (type) {
@@ -1181,4 +1181,58 @@ void* CTaskComplexWalkAlongsidePed::Vfunc8(void* p) {
     }
     }
     return 0;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_6ae120 {
+public:
+    void Func_6ae660(unsigned char param_2);
+    void Func_6ae160(unsigned int *param_2);
+};
+
+// 0x6ae160
+void CBulkView_6ae120::Func_6ae160(unsigned int *param_2) {
+    int param_1 = (int)this;
+    unsigned int uVar1;
+
+    *param_2 = *(unsigned int *)(param_1 + 0x14);
+    uVar1 = *(unsigned int *)(param_1 + 0x1c);
+    param_2[1] = *(unsigned int *)(param_1 + 0x18);
+    param_2[2] = uVar1;
+    return;
+}
+
+// 0x6ae660
+void CBulkView_6ae120::Func_6ae660(unsigned char param_2) {
+    int param_1 = (int)this;
+    if (*(char *)(param_1 + 0x5a) == -1) {
+      *(unsigned char *)(param_1 + 0x5a) = param_2;
+    }
+    return;
+}
+
+class CVtBulkCall_6affa0 {
+public:
+    void Call(); // 0x6affa0
+};
+extern void* gDraftVtable_8bbab4[]; // 0x8bbab4
+void VtBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CVtBulkView_6ae120 {
+public:
+    unsigned int * Func_6b1a30(unsigned char param_2);
+};
+
+// 0x6b1a30
+unsigned int * CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8bbab4;
+    ((CVtBulkCall_6affa0*)(param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      VtBulkCall_639c10((int)((int)param_1));
+    }
+    return param_1;
 }

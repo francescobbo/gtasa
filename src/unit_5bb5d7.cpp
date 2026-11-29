@@ -27,11 +27,11 @@ extern CUnk_5bfb00 g_c4ece4; // 0xc4ece4
 
 class CUnk_5bb5d7 { // placeholder: class unknown (row 0x5bb5d7)
 public:
-    int Func_5bb650(int a0, int a1);
-    void Func_5bb660(const char* name, int i);                  // 0x5bb660
+    __declspec(noinline) int Func_5bb650(int a0, int a1);
+    __declspec(noinline) void Func_5bb660(const char* name, int i); // 0x5bb660
     bool Func_5bb690();                                         // 0x5bb690
     void Func_5bbef0(const char* tex, const char* model, int slot); // 0x5bbef0
-    void Func_5bbec0(int tex, int model, int slot);             // 0x5bbec0
+    __declspec(noinline) void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0
     int field_0[1]; // +0x0
     char pad_4[0x8];
     int field_c; // +0xc
@@ -46,7 +46,7 @@ public:
 
 // player clothes description (0x78, created by 0x564830): 28 ints and two floats
 struct CUnk_5bb5f0 {
-    CUnk_5bb5f0();
+    __declspec(noinline) CUnk_5bb5f0();
     void Init();
     int field_0[28];  // +0x0
     float field_70;   // +0x70
@@ -1252,4 +1252,59 @@ void* Func_5bf730(void* clump, void* txd, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, i
             RpMaterialDestroy(mats[i]);
     }
     return newClump;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5bb5d7 {
+public:
+    bool Func_5bb710();
+};
+
+// 0x5bb710
+bool CBulkView_5bb5d7::Func_5bb710() {
+    int param_1 = (int)this;
+    if (((((*(int *)(param_1 + 0x38) == 0) && (*(int *)(param_1 + 0x3c) == 0)) &&
+         (*(int *)(param_1 + 0x40) == 0)) &&
+        ((*(int *)(param_1 + 0x44) == 0 && (*(int *)(param_1 + 0x48) == 0)))) &&
+       ((*(int *)(param_1 + 0x4c) == 0 &&
+        ((*(int *)(param_1 + 0x50) == 0 && (*(int *)(param_1 + 0x54) == 0)))))) {
+      return *(int *)(param_1 + 0x58) != 0;
+    }
+    return true;
+}
+
+// 0x5bcfb0
+void Func_5bcfb0(int param_1, int param_2, float param_3, unsigned int param_4) {
+    int iVar1;
+
+    if (param_3 == 0.0) {
+      return;
+    }
+    iVar1 = 0;
+    do {
+      if (*(float *)(param_1 + iVar1 * 4) == 0.0) {
+        *(char *)(iVar1 + param_2) = (char)param_4;
+        *(unsigned int *)(param_1 + 4 + iVar1 * 4) = 0;
+        *(float *)(param_1 + iVar1 * 4) = param_3 + *(float *)(param_1 + iVar1 * 4);
+        return;
+      }
+    } while ((*(unsigned char *)(iVar1 + param_2) != param_4) && (iVar1 = iVar1 + 1, iVar1 < 8));
+    *(float *)(param_1 + iVar1 * 4) = param_3 + *(float *)(param_1 + iVar1 * 4);
+    return;
+}
+
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+// 0x5beae0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+unsigned int Func_5beae0(unsigned char *param_1) {
+    unsigned int uVar1;
+
+    if (param_1[3] == 0) {
+      return 0;
+    }
+    uVar1 = (gta_missing_at(0x5beb03, "unwritten call in bulk reconstruction"), (unsigned int)0);
+    return uVar1;
 }

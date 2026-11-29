@@ -372,3 +372,62 @@ void Func_586ab0(float a0) { g_940130 = a0; }
 
 // 0x586ac0
 int Func_586ac0(int a0) { return gSaveSlotState[a0]; }
+
+// bulk pass (agent 5)
+// 0x585a50
+void Func_585a50() {
+    g_c2eff4 = 0;
+    memset(g_c30938_586, 0, 100);
+}
+
+// the nav zone's record
+// 0x586100
+CZone_586* Func_586100(unsigned short i) { return &gNavZones_c309a0[i]; }
+
+// distance between two zones' boxes (per axis the gap when they don't overlap)
+// 0x586140
+float Func_586140(CZone_586* a, CZone_586* b) {
+    float dx = 0.0f;
+    float dy = 0.0f;
+    if (a->x1 > b->x2)
+        dx = (float)(a->x1 - b->x2) + 0.0f;
+    else if (a->x2 < b->x1)
+        dx = (float)(b->x1 - a->x2) + 0.0f;
+    if (a->y1 > b->y2)
+        dy = 0.0f + (a->y1 - b->y2);
+    else if (a->y2 < b->y1)
+        dy = 0.0f + (b->y1 - a->y2);
+    return sqrtf(dx * dx + dy * dy);
+}
+
+bool Func_585be0(CUnk_585a10* p0, CUnk_585a10* p1); // 0x585be0
+// pos in a nav zone of that name (type 0: the label +8, type 2: the name +0; 8 bytes compared)
+// 0x586790
+bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
+    if (type == 0) {
+        unsigned short n = (unsigned short)g_c30934_586;
+        for (unsigned short i = 0; i < n; i++) {
+            CZone_586* z = &gNavZones_c309a0[i];
+            if (*(int*)z->label == nameLo && *(int*)(z->label + 4) == nameHi && Func_585be0((CUnk_585a10*)pos, (CUnk_585a10*)z))
+                return true;
+        }
+    } else if (type == 2) {
+        unsigned short n = (unsigned short)g_c30934_586;
+        for (unsigned short i = 0; i < n; i++) {
+            CZone_586* z = &gNavZones_c309a0[i];
+            if (*(int*)z->name == nameLo && *(int*)(z->name + 4) == nameHi && Func_585be0((CUnk_585a10*)pos, (CUnk_585a10*)z))
+                return true;
+        }
+    }
+    return false;
+}
+
+// the zone's info: colour (r +0xb, g +0xc, b +0xd) and bits 5-6 of +0xf
+// 0x5868c0
+void Func_5868c0(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
+    CZoneInfo_586* info = &gZoneInfo_c2eff8[(unsigned short)gNavZones_c309a0[zone].field_1c];
+    info->b[0xb] = r;
+    info->flags0f ^= ((bits << 5) ^ info->flags0f) & 0x60;
+    info->b[0xc] = g;
+    info->b[0xd] = b;
+}

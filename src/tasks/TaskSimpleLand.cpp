@@ -5,6 +5,8 @@
 #include "tasks/TaskSimpleClasses.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
+// 0x6a4600 target: ??0CTaskSimpleLand@@QAE@H@Z
+
 // 0x6a4640
 int CTaskSimpleLand::GetTaskType() { return 242; }
 
@@ -34,3 +36,4 @@ bool CTaskSimpleLand::Vfunc6(void* ped, int priority, void* event) {
 }
 
 // 0x6a9010 target: ??_GCTaskSimpleLand@@UAEPAXI@Z
+

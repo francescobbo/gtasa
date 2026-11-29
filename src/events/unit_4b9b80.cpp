@@ -3,13 +3,66 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "tasks/TaskComplexClasses.h"
 char Func_4c5610(CEvent*); // 0x4c5610
+
+// 0x4b9b80
+CEventAreaCodes::CEventAreaCodes(CPed* ped) : field_c(ped) {
+    if (field_c)
+        field_c->RegisterReference((void**)&field_c);
+}
 
 // 0x4b9be0
 int CEventAreaCodes::GetEventType() { return 67; }
 
 // 0x4b9bf0
 int CEventAreaCodes::Vfunc3() { return 0; }
+
+// 0x4b9c00
+CEventAreaCodes::~CEventAreaCodes() {
+    if (field_c)
+        field_c->CleanUpOldReference((void**)&field_c);
+}
+
+// 0x4b9c60
+bool CEventAreaCodes::Vfunc5(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c)
+        return false;
+    CPed* target = 0;
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->FindTaskByType(1000);
+    if (t) {
+        target = (CPed*)((CTaskComplexKillPedOnFoot*)t)->field_10;
+        if (target != field_c) {
+            t = ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x44d);
+            if (t)
+                target = (CPed*)((CTaskComplexArrestPed*)t)->field_10;
+        }
+    }
+    if (target != field_c)
+        return false;
+    if (field_c->GetIntelligence()->Func_61d280(0x3a4))
+        return true;
+    CEntity* v = (CEntity*)ped->field_584;
+    if (v) {
+        CEntity* v2 = (CEntity*)field_c->field_584;
+        if (v2 && v->m_areaCode == v2->m_areaCode)
+            return false;
+    }
+    if (!field_c->IsAlive())
+        return false;
+    if (!ped->IsAlive())
+        return false;
+    v = (CEntity*)ped->field_584;
+    if (v && v->m_areaCode == 13)
+        return false;
+    v = (CEntity*)field_c->field_584;
+    if (v && v->m_areaCode == 13)
+        return false;
+    return true;
+}
 
 // 0x4b9d40
 bool CEventAreaCodes::TakesPriorityOver(CEvent* p0) {

@@ -190,7 +190,7 @@ void* Func_4e07c0_6b26(void* clump, int id); // 0x4e07c0 the clump's association
 void* Func_4de870_6b26(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4dbc50_6b26(void* clump);         // 0x4dbc50
 bool Func_63dd30(CPed* ped, CEntity* target); // 0x63dd30
-int Func_444000();                       // 0x444000
+int  Func_444000();                       // 0x444000
 bool Func_6269c0(CEntity* e);                 // 0x6269c0
 bool Func_54d790();                           // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c); // 0x541920

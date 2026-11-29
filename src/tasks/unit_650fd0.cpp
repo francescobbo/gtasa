@@ -5,3 +5,20 @@
 
 // 0x650fd0
 CTask* CTaskSimpleHitFromRight::Clone() { return new CTaskSimpleHitFromRight(); }
+
+class CSharedCode_403e70 {
+public:
+    bool CallShared_403e70(int); // 0x403e70
+};
+
+// Field offsets follow the original object layout.
+class CSharedBulkView_650fd0 {
+public:
+    bool Func_651040(int arg0);
+};
+
+// 0x651040
+bool CSharedBulkView_650fd0::Func_651040(int arg0) {
+    // The original instruction stream and referenced addresses are the same at 0x403e70.
+    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+}

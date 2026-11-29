@@ -93,3 +93,231 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
 
 // emitted with the vtable here; its address is in the 0x6bd391 row
 // 0x6be920 target: ??_GCTaskComplexPolicePursuit@@UAEPAXI@Z
+
+class CTypedBulkCall_6b8880 {
+public:
+    void Call(); // 0x6b8880
+};
+class CTypedBulkCall_6b90e0 {
+public:
+    void Call(); // 0x6b90e0
+};
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_6b8810 {
+public:
+    unsigned int Func_6b9ff0(unsigned char param_2);
+    unsigned int Func_6bac30(unsigned char param_2);
+};
+
+// 0x6b9ff0
+unsigned int CTypedBulkView_6b8810::Func_6b9ff0(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6b8880*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+// 0x6bac30
+unsigned int CTypedBulkView_6b8810::Func_6bac30(unsigned char param_2) {
+    unsigned int param_1 = (unsigned int)this;
+    ((CTypedBulkCall_6b90e0*)((unsigned int *)param_1))->Call();
+    if ((param_2 & 1) != 0) {
+      TypedBulkCall_639c10((int)(param_1));
+    }
+    return param_1;
+}
+
+class CEhBulkCall_568cf0 {
+public:
+    void Call(int); // 0x568cf0
+};
+class CEhBulkCall_639a50 {
+public:
+    void Call(); // 0x639a50
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern unsigned int gEhDraft_c0fd74; // 0xc0fd74
+extern void* gDraftVtable_8bbcfc[]; // 0x8bbcfc
+void EhBulkCall_4314d0(unsigned int *); // 0x4314d0
+
+// Field offsets follow the original object layout.
+class CEhBulkView_6b8810 {
+public:
+    void Func_6b90e0();
+};
+
+// 0x6b90e0
+void CEhBulkView_6b8810::Func_6b90e0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    try {
+        unsigned int *puVar1;
+        unsigned char *pbVar2;
+        int iVar3;
+
+        *param_1 = (unsigned int)gDraftVtable_8bbcfc;
+        if (param_1[3] != 0) {
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+        }
+        puVar1 = param_1 + 4;
+        if (param_1[4] != 0) {
+          *(unsigned int *)(param_1[4] + 0x54c) = gEhDraft_c0fd74;
+          *(unsigned int *)(*puVar1 + 0x470) = *(unsigned int *)(*puVar1 + 0x470) & 0xffffffbf;
+          *(unsigned int *)(*puVar1 + 0x790) = 0x3f800000;
+          if (*(int *)(*puVar1 + 0x58c) != 0) {
+            *(unsigned short *)(*(int *)(*puVar1 + 0x58c) + 0x4a6) = 0;
+            pbVar2 = (unsigned char *)(*(int *)(*puVar1 + 0x58c) + 0x42c);
+            *pbVar2 = *pbVar2 & 0xbf;
+            iVar3 = *(int *)(*puVar1 + 0x58c);
+            if (*(unsigned int *)(iVar3 + 0x460) == *puVar1) {
+              *(unsigned char *)(iVar3 + 0x3b9) = 2;
+              *(unsigned char *)(*(int *)(*puVar1 + 0x58c) + 0x3ba) = 1;
+              *(unsigned char *)(*(int *)(*puVar1 + 0x58c) + 0x3d0) = 10;
+              if ((*(unsigned char *)((int)*(unsigned int **)(*puVar1 + 0x58c) + 0x36) & 0xf8) != 0x10) {
+                EhBulkCall_4314d0((unsigned int *)(*(unsigned int **)(*puVar1 + 0x58c)));
+              }
+              pbVar2 = (unsigned char *)(*(int *)(*puVar1 + 0x58c) + 0x42d);
+              *pbVar2 = *pbVar2 & 0x7f;
+            }
+          }
+          if (*puVar1 != 0) {
+            ((CEhBulkCall_568cf0*)(*puVar1))->Call((int)((int)puVar1));
+          }
+        }
+        ((CEhBulkCall_639a50*)(param_1))->Call();
+        return;
+    } catch (...) {
+        gta_missing_at(0x896558, "unwritten exception cleanup for 0x6b90e0");
+    }
+}
+
+class CBranchBulkCall_4d8df0 {
+public:
+    void Call(int, int); // 0x4d8df0
+};
+class CBranchBulkCall_57b430 {
+public:
+    bool Call(int); // 0x57b430
+};
+class CBranchBulkCall_57be20 {
+public:
+    void Call(int); // 0x57be20
+};
+class CBranchBulkCall_57be60 {
+public:
+    void Call(); // 0x57be60
+};
+class CBranchBulkCall_5fb100 {
+public:
+    bool Call(); // 0x5fb100
+};
+class CBranchBulkCall_5fb9a0 {
+public:
+    bool Call(); // 0x5fb9a0
+};
+class CBranchBulkCall_600740 {
+public:
+    void Call(int); // 0x600740
+};
+class CBranchBulkCall_60bd00 {
+public:
+    int Call(short, int, float, char, char, char); // 0x60bd00
+};
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern float gBranchDraft_8a24b8; // 0x8a24b8
+int * BranchBulkCall_4de870(void *, int, int, float); // 0x4de870
+unsigned char BranchBulkCall_760870(); // 0x760870
+void * BranchBulkCall_560ee0(int); // 0x560ee0
+void * BranchBulkCall_560f00(int); // 0x560f00
+
+// Field offsets follow the original object layout.
+class CBranchBulkView_6b8810 {
+public:
+    void Func_6b89e0(int param_2);
+    void Func_6b8f70(int param_2);
+};
+
+// 0x6b89e0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_6b8810::Func_6b89e0(int param_2) {
+    int param_1 = (int)this;
+    unsigned int *puVar1;
+    int iVar2;
+    bool bVar3;
+    void *pvVar4;
+    int *piVar5;
+
+    pvVar4 = BranchBulkCall_4de870((void *)(*(void **)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
+    *(void **)(param_1 + 0x10) = pvVar4;
+    *(unsigned short *)((int)pvVar4 + 0x2e) = *(unsigned short *)((int)pvVar4 + 0x2e) | 1;
+    ((CBranchBulkCall_4d8df0*)(*(void **)(param_1 + 0x10)))->Call((int)(0x6b89c0), (int)(param_1));
+    bVar3 = ((CBranchBulkCall_5fb9a0*)(*(void **)(param_1 + 8)))->Call();
+    if (bVar3) {
+      ((CBranchBulkCall_60bd00*)((void *)param_2))->Call((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
+    }
+    bVar3 = ((CBranchBulkCall_5fb100*)(*(void **)(param_1 + 8)))->Call();
+    if (bVar3) {
+      ((CBranchBulkCall_600740*)(*(void **)(param_1 + 8)))->Call((int)(0x3f));
+    }
+    if (*(int *)(param_2 + 0x598) == 6) {
+      iVar2 = *(int *)(*(int *)(param_1 + 8) + 0x598);
+      if (((iVar2 == 0) || (iVar2 == 1)) &&
+         (iVar2 = *(int *)(*(int *)(param_1 + 8) + 0x480), *(int *)(iVar2 + 8) == 0)) {
+        piVar5 = (int *)(iVar2 + 8);
+        *piVar5 = param_2;
+        (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
+      }
+    }
+    puVar1 = (unsigned int *)(*(int *)(param_1 + 8) + 0x474);
+    *puVar1 = *puVar1 | 0x40;
+    ((CBranchBulkCall_600740*)((void *)param_2))->Call((int)(0x31));
+    return;
+}
+
+// 0x6b8f70
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CBranchBulkView_6b8810::Func_6b8f70(int param_2) {
+    int param_1 = (int)this;
+    unsigned char bVar1;
+    void *pvVar2;
+    void *pvVar3;
+
+    pvVar2 = BranchBulkCall_560f00((int)(-1));
+    if (*(float *)(param_2 + 0x540) <= 0.0) {
+LAB_006b8fc9:
+      pvVar3 = BranchBulkCall_560ee0((int)(-1));
+      if (pvVar3 != (void *)0x0) {
+        pvVar3 = BranchBulkCall_560f00((int)(-1));
+        ((CBranchBulkCall_57be20*)(pvVar3))->Call((int)(param_2));
+      }
+    }
+    else {
+      bVar1 = BranchBulkCall_760870();
+      if ((bVar1 == 0) || ((*(unsigned char *)(param_1 + 0xc) & 1) != 0)) {
+        if ((*(unsigned char *)(param_1 + 0xc) & 2) != 0) {
+          bVar1 = BranchBulkCall_760870();
+          if (bVar1 == 0) {
+            *(unsigned char *)(param_1 + 0xc) = *(unsigned char *)(param_1 + 0xc) & 0xfc;
+            goto LAB_006b8fc9;
+          }
+        }
+        if (((*(int *)((int)pvVar2 + 0x2c) != 0) ||
+            (bVar1 = *(unsigned char *)(param_1 + 0xc), (bVar1 & 1) == 0)) || ((bVar1 & 2) != 0))
+        goto LAB_006b9009;
+        bVar1 = bVar1 & 0xfc;
+      }
+      else {
+        if ((*(unsigned int *)(param_2 + 0x46c) & 0x800) == 0) goto LAB_006b9009;
+        bVar1 = *(unsigned char *)(param_1 + 0xc) | 3;
+      }
+      *(unsigned char *)(param_1 + 0xc) = bVar1;
+      (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
+    }
+LAB_006b9009:
+    ((CBranchBulkCall_57be60*)(pvVar2))->Call();
+    ((CBranchBulkCall_57b430*)(pvVar2))->Call((int)(param_2));
+    return;
+}

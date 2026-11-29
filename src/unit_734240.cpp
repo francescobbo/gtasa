@@ -14,6 +14,10 @@
 #include <math.h>
 #include "Rgba_72f340.h"
 #include "Unk_70a21d.h"
+#include "Matrix.h"
+#include "Object.h"
+#include "Camera.h"
+#include "ObjectPoolSlot.h"
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
@@ -51,7 +55,7 @@ void Func_7342d0() {}
 // the last 16 positions of something moving (one every 2 s) and their times; 0x100 bytes
 extern unsigned gTimeMs; // 0xc0fd74
 struct CPosHistory_734 {
-    void Render(float brightness);
+    __declspec(noinline) void Render(float brightness);
     void Add(CVector p);
     CVector pos[16];     // +0x0
     unsigned time[16];   // +0xc0
@@ -122,6 +126,12 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                            CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+extern CPosHistory_734 gPlaneTrails_cd1950[3]; // 0xcd1950
+// 0x7346a0
+void Func_7346a0(CVector p, int trail) {
+    gPlaneTrails_cd1950[trail].Add(p);
+}
+
 // three lights circling in the sky (positions from the time), with trails; at night their coronas
 // blink (registered every 0x200 ms phase, else only moved)
 // 0x7346d0
@@ -245,13 +255,19 @@ void Func_734b80() { Func_734590_734b(); }
 // +0x7c..+0x84, id +0xa4, the objects from +0xa8
 struct CUnk_ccef50 {
     void Func_735340(); // 0x735340
-    char pad[0x78];
+    void Init(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag, CEntity* owner); // 0x734cb0
+    CVector p[4];       // +0x0 four points (z lowered by the step model's height)
+    CMatrix matrix;     // +0x30 heading from p[0] - p[1]
     char active;        // +0x78
     char created;       // +0x79
-    char pad_7a[2];
+    char flag;          // +0x7a
+    char pad_7b;
     int count[3];       // +0x7c
-    char pad_88[0x1c];
-    int id;             // +0xa4
+    char pad_88[8];
+    CVector center;     // +0x90 middle of p[0] and p[3]
+    float radius;       // +0x9c
+    float phase;        // +0xa0 step movement, 0..1
+    int id;             // +0xa4 the owner (a registered reference)
     char* objects[42];  // +0xa8
 };
 typedef char CUnk_ccef50_size_check[sizeof(CUnk_ccef50) == 0x150 ? 1 : -1];
@@ -306,6 +322,67 @@ void RemoveAllObjGroups_734c30() {
     }
 }
 void ClearSomething_73eab0(); // 0x73eab0
+extern char* gModelInfos_734[]; // 0xb12818
+extern unsigned short gModelId_93fefc;        // 0x93fefc
+extern unsigned short gModelId_93ff00;        // 0x93ff00
+static inline float Dist_734(const CVector& a, const CVector& b) {
+    float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
+    return sqrt(x * x + y * y + z * z);
+}
+// four points (lowered by the step model's bounding box top, its col model +0x14), step counts from the
+// lengths, heading matrix, bounding sphere; the owner gets a registered reference
+// 0x734cb0
+void CUnk_ccef50::Init(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag_, CEntity* owner) {
+    active = 1;
+    p[0] = a;
+    p[1] = b;
+    p[2] = c;
+    p[3] = d;
+    char* colModel = *(char**)(gModelInfos_734[gModelId_93fefc] + 0x14);
+    float h = *(float*)(colModel + 0x14);
+    p[0].z -= h;
+    p[1].z -= h;
+    p[2].z -= h;
+    p[3].z -= h;
+    count[0] = (int)(Dist_734(p[1], p[2]) / 0.4 + 1.0);
+    count[1] = 1 - (int)(Dist_734(p[0], p[1]) / -3.2);
+    count[2] = 1 - (int)(Dist_734(p[2], p[3]) / -3.2);
+    CVector dir;
+    dir.x = a.x - b.x;
+    dir.y = a.y - b.y;
+    dir.z = a.z - b.z;
+    dir.z = 0.0f;
+    dir.Normalise();
+    matrix.at.x = 0.0f;
+    matrix.at.y = 0.0f;
+    flag = flag_;
+    matrix.at.z = 1.0f;
+    matrix.up = dir;
+    matrix.right.x = dir.y;
+    matrix.right.y = -dir.x;
+    matrix.right.z = 0.0f;
+    matrix.pos.z = 0.0f;
+    matrix.pos.y = 0.0f;
+    matrix.pos.x = 0.0f;
+    center.x = (p[3].x + p[0].x) * 0.5;
+    center.y = (p[3].y + p[0].y) * 0.5;
+    center.z = (p[0].z + p[3].z) * 0.5;
+    radius = Dist_734(p[0], center);
+    id = (int)owner;
+    owner->RegisterReference((void**)&id);
+}
+
+// a free record set up
+// 0x734fe0
+void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool flag, CEntity* owner) {
+    for (int i = 0; i < 32; i++) {
+        if (!gRecs_ccef50[i].active) {
+            gRecs_ccef50[i].Init(*a, *b, *c, *d, flag, owner);
+            return;
+        }
+    }
+}
+
 // 0x734fa0
 void Func_734fa0() { RemoveAllObjGroups_734c30(); }
 
@@ -318,6 +395,168 @@ void InitObjGroups() {
         gObjGroups_ccef50[g].Remove();
 }
 extern char g_abaa48;         // 0xabaa48
+extern CCamera gCamera; // 0xbfc448
+extern float gTimeStep;  // 0xc0fd50
+extern ObjectPool<CObjectPoolSlot>* gObjectPool; // 0xc018b4
+void WorldAdd(CEntity* e);    // 0x57c410
+// CEntity::UpdateRW (0x449e50) as the original inlines it, then the frame and the sector lists
+static inline void UpdateStep_735(CObject* o) {
+    if (o->m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)o->m_rwObject + 4) + 0x10);
+        if (o->m_matrix)
+            o->m_matrix->UpdateRwMatrix(rw);
+        else
+            o->m_placement.UpdateRwMatrix(rw);
+    }
+    o->UpdateRwFrame();
+    o->UpdateSectorEntries();
+}
+// near the camera: the step objects created (when the object pool has room); then the steps moved
+// along the three runs by the phase (+0xa0); far away: removed again
+// 0x735340
+void CUnk_ccef50::Func_735340() {
+    if (!created) {
+        CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        if (Dist_734(*cam, center) < radius + 20.0) {
+            int size = gObjectPool->size;
+            int used = 0;
+            for (int i = 0; i < size; i++)
+                if (!gObjectPool->flags[i].free)
+                    used++;
+            if (size - used > count[0] + count[1] + count[2] + 10) {
+                phase = 0.0f;
+                created = 1;
+                for (int i = 0; i < count[0]; i++) {
+                    CObject* o = new CObject(gModelId_93fefc, true);
+                    objects[i] = (char*)o;
+                    if (o) {
+                        o->SetPosnV(&p[1]);
+                        WorldAdd((CEntity*)objects[i]);
+                        ((CObject*)objects[i])->m_objectType = 5;
+                    }
+                }
+                for (int i = 0; i < count[1] + count[2]; i++) {
+                    objects[count[0] + i] = (char*)new CObject(gModelId_93ff00, true);
+                    if (objects[count[0] + i]) {
+                        CObject* o = (CObject*)objects[count[0] + i];
+                        float x = p[1].x, y = p[1].y, z = p[1].z;
+                        if (o->m_matrix) {
+                            o->m_matrix->pos.x = x;
+                            o->m_matrix->pos.y = y;
+                            o->m_matrix->pos.z = z;
+                        } else {
+                            o->m_placement.x = x;
+                            o->m_placement.y = y;
+                            o->m_placement.z = z;
+                        }
+                        WorldAdd((CEntity*)objects[count[0] + i]);
+                        ((CObject*)objects[count[0] + i])->m_objectType = 5;
+                    }
+                }
+            }
+        }
+        if (!created)
+            return;
+    }
+    float step = gTimeStep * 0.04;
+    if (flag) {
+        float v = phase - step + 1.0;
+        phase = v - (int)v;
+    } else {
+        float v = phase + step;
+        phase = v - (int)v;
+    }
+    // the middle run: p[2] back towards p[1]
+    for (int i = 0; i < count[0]; i++) {
+        CVector dir;
+        dir.x = p[2].x - p[1].x;
+        dir.y = p[2].y - p[1].y;
+        dir.z = p[2].z - p[1].z;
+        dir.Normalise();
+        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        if (flag) {
+            sx = -sx;
+            sy = -sy;
+            sz = -sz;
+        }
+        CObject* o = (CObject*)objects[i];
+        if (o) {
+            float t = ((i - phase) + 1.0) * 0.4;
+            CVector pos;
+            pos.x = p[2].x - t * dir.x;
+            pos.y = p[2].y - t * dir.y;
+            pos.z = p[2].z - t * dir.z;
+            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->pos = pos;
+            o->m_moveSpeed[0] = sx;
+            o->m_moveSpeed[1] = sy;
+            o->m_moveSpeed[2] = sz;
+            UpdateStep_735(o);
+        }
+    }
+    // the bottom run: from p[0] along p[0] -> p[1]
+    for (int i = 0, k = 4; i < count[1]; i++, k += 8) {
+        int n = count[0] + i;
+        CVector dir;
+        dir.x = p[1].x - p[0].x;
+        dir.y = p[1].y - p[0].y;
+        dir.z = p[1].z - p[0].z;
+        dir.Normalise();
+        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        if (flag) {
+            sx = -sx;
+            sy = -sy;
+            sz = -sz;
+        }
+        if (objects[n]) {
+            float t = k * 0.4 + 0.4 * phase;
+            CVector pos;
+            pos.x = t * dir.x + p[0].x;
+            pos.y = t * dir.y + p[0].y;
+            pos.z = t * dir.z + p[0].z;
+            CObject* o = (CObject*)objects[n];
+            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->pos = pos;
+            o->m_moveSpeed[0] = sx;
+            o->m_moveSpeed[1] = sy;
+            o->m_moveSpeed[2] = sz;
+            UpdateStep_735(o);
+        }
+    }
+    // the top run: from p[2] along p[2] -> p[3]
+    for (int i = 0, k = 4; i < count[2]; i++, k += 8) {
+        int n = count[0] + i + count[1];
+        CVector dir;
+        dir.x = p[3].x - p[2].x;
+        dir.y = p[3].y - p[2].y;
+        dir.z = p[3].z - p[2].z;
+        dir.Normalise();
+        float sx = dir.x * 0.016, sy = dir.y * 0.016, sz = dir.z * 0.016;
+        if (flag) {
+            sx = -sx;
+            sy = -sy;
+            sz = -sz;
+        }
+        if (objects[n]) {
+            float t = k * 0.4 + 0.4 * phase;
+            CVector pos;
+            pos.x = t * dir.x + p[2].x;
+            pos.y = t * dir.y + p[2].y;
+            pos.z = t * dir.z + p[2].z;
+            CObject* o = (CObject*)objects[n];
+            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->pos = pos;
+            o->m_moveSpeed[0] = sx;
+            o->m_moveSpeed[1] = sy;
+            o->m_moveSpeed[2] = sz;
+            UpdateStep_735(o);
+        }
+    }
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    if (Dist_734(*cam, center) > radius + 23.0)
+        ((CObjGroup_734*)this)->Remove(); // 0x734b00 (the file's other view of this record)
+}
+
 // 0x735bc0
 void Func_735bc0() {
     Func_7346d0();
@@ -344,6 +583,44 @@ char* GxtStrcat_735c70(char* dst, const char* s) {
         d++;
     GxtStrcpy(s, d);
     return dst;
+}
+
+// GXT string copy
+// 0x735cb0
+void Func_735cb0(char* dst, const char* src) {
+    while (*src)
+        *dst++ = *src++;
+    *dst = 0;
+}
+
+// copy to dst + offset (when positive)
+// 0x735d00
+void Func_735d00(char* dst, const char* src, int offset) {
+    if (offset > 0)
+        dst += offset;
+    while (*src)
+        *dst++ = *src++;
+    *dst = 0;
+}
+
+// copy in upper case
+// 0x735d40
+void Func_735d40(unsigned char* dst, const unsigned char* src) {
+    for (; *src; src++, dst++) {
+        unsigned char c = *src;
+        if (c >= 'a' && c <= 'z')
+            c -= 0x20;
+        *dst = c;
+    }
+    *dst = 0;
+}
+
+// in place to lower case
+// 0x735da0
+void Func_735da0(unsigned char* s) {
+    for (; *s; s++)
+        if (*s >= 'A' && *s <= 'Z')
+            *s += 0x20;
 }
 
 // 0x735ce0
@@ -595,6 +872,14 @@ CFontRunCopy_7365e0& CFontRunCopy_7365e0::Copy(const CFontRun* src) {
     return *this;
 }
 
+// the end of the word: first ' ', '~' or terminator
+// 0x736660
+const char* Func_736660(const char* s) {
+    while (*s != ' ' && *s && *s != '~')
+        s++;
+    return s;
+}
+
 // parses a ~x~ token at s: icon tokens set 0xcd1c54, colour tokens change *color (unless shadow);
 // returns the character after the token
 // 0x736690
@@ -655,6 +940,24 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
     while (*p != '~')
         p++;
     return *p ? p + 1 : p + 2;
+}
+
+// removes the ~x~ format tokens in place
+// 0x736ab0
+void Func_736ab0(char* s) {
+    char buf[256];
+    Func_735cb0(buf, s);
+    int n = 0;
+    for (char* p = buf; *p; p++) {
+        if (*p == '~') {
+            p++;
+            while (*p != '~')
+                p++;
+        } else {
+            s[n++] = *p;
+        }
+    }
+    s[n] = 0;
 }
 
 // character code -> glyph index for the alternative character sets (mode 1: extra remaps)
@@ -858,6 +1161,16 @@ struct CScriptText_736f50 {       // 0x44 bytes at 0xb08d40 (script text lines)
 };
 extern CScriptText_736f50 gScriptText[]; // 0xb08d40
 extern unsigned short gScriptTextIndex;  // 0xabc4d8
+// font character remap: 0x91 -> '@', beyond 0x9b -> 0
+// 0x736f30
+unsigned char Func_736f30(unsigned char c) {
+    if (c == 0x91)
+        return 0x40;
+    if (c > 0x9b)
+        c = 0;
+    return c;
+}
+
 // glyph width of a script-text character (current script text line's style)
 // 0x736f50
 float ScriptTextCharWidth(unsigned char c) {
@@ -1286,6 +1599,13 @@ extern unsigned char gFontCentre_cd2051;    // 0xcd2051 (= gFont_cd2051[0])
 extern unsigned char gFontRight_cd2052;     // 0xcd2052 (= gFont_cd2051[1])
 extern unsigned char gFontCentre_cd2051;    // 0xcd2051 (= gFont_cd2051[0])
 extern unsigned char gFontRight_cd2052;     // 0xcd2052 (= gFont_cd2051[1])
+int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
+// draws the string
+// 0x738080
+void Func_738080(float x, float y, const char* s) {
+    ProcessString_737b90(1, x, y, s);
+}
+
 // bounding rect of a string drawn at (x, y)
 // 0x7380b0
 void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {

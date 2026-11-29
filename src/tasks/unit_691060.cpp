@@ -15,6 +15,10 @@ extern float g_8a34c8; // 0x8a34c8 9.0
 extern float g_ca649c;     // 0xca649c
 extern float g_8a1f3c; // 0x8a1f3c 0.25
 
+// 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z
+
+// 0x6910a0 target: ??1CTaskSimpleGoTo@@UAE@XZ
+
 // 0x6910b0
 bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -54,7 +58,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     d.x = field_c.x - q->x;
     d.y = dy;
     d.z = dz;
-    if (!(d.MagnitudeSqr() > g_8a34c8))
+    if (!(d.MagnitudeSqr() > 9.0f))
         return;
     d.Normalise();
     CMatrixLink* m = ped->m_matrix;
@@ -66,7 +70,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     at.y = field_c.y + d.y * 2.0;
     float z = (float)(2.0 * d.z + q->z);
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.Func_636750((int)"TaskGoTo", ped, 0, 5000, -1, &at, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750((int)"TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     field_1c |= 0x10;
 }
 
@@ -88,6 +92,9 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float
 
 // 0x6913f0
 int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
+
+// a second out-of-line copy of the CTaskSimpleGoTo dtor
+// 0x691400 target: ??1CTaskSimpleGoTo@@UAE@XZ
 
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 struct CStandStillLocal_691 {
@@ -113,3 +120,4 @@ bool CTaskSimpleGoToPoint::Vfunc6(void* a, int b, void* c) {
 }
 
 // 0x697290 target: ??_GCTaskSimpleGoToPoint@@UAEPAXI@Z
+

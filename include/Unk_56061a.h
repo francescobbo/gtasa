@@ -23,14 +23,14 @@ public:
     int Func_576d40(int a0);
     int Func_577070(int a0);
     int Func_577090(int a0);
-    int Func_5770b0(int a0); // 0x5770b0
+    bool Func_5770b0(int a0); // 0x5770b0
     int Func_576dd0(int a0);
     int Func_576df0(int a0);
     int Func_576e10(int a0);
     int Func_576e30(int a0);
     int Func_576e50(int a0);
     int Func_576e70(int a0);
-    int Func_576e90(int a0);
+    bool Func_576e90(int a0);
     int Func_576eb0(int a0);
     int Func_576ed0(int a0);
     int Func_576ef0(int a0);
@@ -45,13 +45,13 @@ public:
     int Func_577010(int a0);
     int Func_577030(int a0);
     int Func_577050(int a0);
-    int Func_5770d0(int a0);
-    int Func_5770f0(int a0);
-    int Func_577110(int a0);
-    int Func_577130(int a0);
-    int Func_577150(int a0);
-    int Func_577170(int a0);
-    int Func_577190(int a0);
+    bool Func_5770d0(int a0);
+    bool Func_5770f0(int a0);
+    bool Func_577110(int a0);
+    bool Func_577130(int a0);
+    bool Func_577150(int a0);
+    bool Func_577170(int a0);
+    bool Func_577190(int a0);
     int Func_5771b0(int a0);
     int Func_5771d0(int a0);
     int Func_5771f0(int a0);

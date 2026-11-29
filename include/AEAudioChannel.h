@@ -30,7 +30,7 @@ public:
     bool Func_4e1d20(char type, int level); // 0x4e1d20 the EAX environment
     void Func_4e1dd0(bool on);              // 0x4e1dd0 (an EAX property on the buffer)
     bool IsPlaying(); // 0x4e1c00: m_nBufferStatus & DSBSTATUS_PLAYING
-    void RestoreBuffer(); // 0x4e1c80
+    bool RestoreBuffer(); // 0x4e1c80 (true)
     void UpdateStatus(); // 0x4e1e50: GetStatus into m_nBufferStatus, restores a lost buffer
 
     IDirectSound8*      m_pDirectSound;     // +0x4
@@ -88,6 +88,7 @@ public:
     void FadeOutAndStop(); // 0x4fdbe0
     bool Func_4fd500(); // 0x4fd500 (adds the EQ effects)
     void Func_4fd630(); // 0x4fd630 (removes them)
+    void Func_4fd4a0(bool stopping); // 0x4fd4a0 fades out and stops (state STOPPING when stopping)
 
     unsigned char        field_60;          // +0x60 set once the buffer is created
     unsigned char        field_61;          // +0x61 Play() a1 & 1

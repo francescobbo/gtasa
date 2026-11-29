@@ -4,6 +4,47 @@ Source shapes that change the generated code. When a function almost matches, wa
 before touching flags (flags are settled project-wide). Addresses are examples where the
 pattern was proven.
 
+## Float to integer conversions (checked with cl, 2026-11-28)
+
+- `(int)f`, `(short)f`, `(char)f`, `(__int64)f` call `_ftol2`/`_ftol2_sse` (`call 0x853e30`).
+- `(unsigned int)f` is inlined: `fnstcw; or 0xc00; fldcw; fistp QWORD PTR; fldcw` (64-bit store,
+  low dword used). `(unsigned char)f` / `(unsigned short)f` give the same sequence with
+  `fistp DWORD PTR`. So an inline `fnstcw`/`fistp` in the original means an unsigned target type.
+
+## Fixes that worked repeatedly in the 60–79% pass (2026-11-28)
+
+- **Find wrong/inlined calls first**: `python3 -I tools/calldiff.py <addr>` lists call targets that
+  differ from the original (MISSING = the original calls it, ours not; EXTRA = ours calls it, the
+  original inlines it or calls something else; `[unit]` = defined in the same file, so it's an
+  inline decision). Fix those before touching anything else.
+- **Constructors the original always inlines**: when a ctor's own address is never called in the
+  original (e.g. `CTaskSimpleNone` 0x468440: callers call the base ctor 0x639a10 and store the
+  vtable), define it inline in the header and annotate the out-of-line copy with `target:`.
+  That one change raised ~25 functions (3 to MATCH).
+- **Float-widened double constants**: a QWORD constant whose bytes end like `000000a09999c93f` is a
+  float value widened to double: write `(double)0.2f`, not `0.2` (`0x501a40`, `0x70be30`).
+  relocs.py reports these as `constant ... differ`.
+- **`do { } while` loops**: a loop whose test is at the bottom (no initial jump to the test) is a
+  do-while in the source (`0x446850`, `0x475e10`, `0x4ffcb0` single return).
+- **Stack frame size**: a frame a few bytes off usually means the original had CVector/struct
+  locals for temporaries (`CVector a, r, u;` gave 0x5b1920's 0x28 frame; `0x441c00`, `0x61cf20`,
+  `0x447220`), or reused a dead parameter slot for a local (write that local as the parameter).
+- **Separate switch-case bodies** give the original's `sub eax,1; je` compare chain; merged cases
+  give a range check (`0x5014f0`, `0x501570`).
+- **Runs of zero stores** may be `memset(p, 0, n)` (`0x5f27a0`); per-field zeroing instead of
+  int/short casts (`0x5526e0`).
+- **Re-read globals/fields at each use** instead of caching them in a local when the original
+  reloads them (`0x59dbf0`, `0x620a50`).
+- **`(unsigned)` conversion** where the original has an inline `fistp` (see the section below;
+  `0x573db0`).
+
+## Callers depend on their callees' bodies
+
+- MSVC tracks which registers a function defined earlier in the same file clobbers, and its
+  callers keep values (e.g. `this` in `ecx`) across the call when the callee leaves them alone.
+  Rewriting a callee can therefore break matching callers (`0x53d8d0` rewrite broke `0x53eaf0`,
+  `0x53ff90`, `0x541470`): after any edit, re-check the whole file (`./match --file <src>`).
+
 ## Comparisons and zero
 
 - `return x == 0;` ≠ `if (x) return false; return true;` (`0x44ac20`): the first gives
@@ -298,3 +339,22 @@ pattern was proven.
   the shared headers (PtrNodeDouble.h, PtrListDouble.h, EntryInfoNode.h, EntryInfoList.h; `0x555980`).
 - **Two adjacent byte members zeroed with one `mov WORD`** made the ctor pick ebx (byte-capable) for its
   zero register: +0xb8 / +0xb9 of CPhysical are two bytes, not a short (`0x5531f0`).
+
+## Fixes that worked repeatedly in the small-function pass (2026-11-28)
+
+- **Float constants are literals, not externs.** An `extern float g_8a....; // 0x8a....` for a value in
+  .rdata (0x8a0000–0x913cde) makes MSVC emit `fld g; fcompp`, where the original has `fcomp [mem]`.
+  Write the literal (`150.0f` for a dword, `0.5` for a qword). A double that holds a widened float
+  is `(double)40.743664f`. The script `scratchpad/fix/litfix.py` did this automatically for 122 functions.
+  Constant-first compares (`if (0.5 > g)`) gave `fld g; fcomp qword [c]`.
+- **`shr al,N; test al,1` flag tests:** copy the field into a local, then `unsigned char b = f >> N; if (b & 1)`.
+  A plain `f & (1<<N)` folds to `test byte,mask`.
+- **Pool slots:** type the flags as `PoolFlags*` and use PoolIsFree/PoolSetFree/PoolSetId (include/Pool.h).
+- **16-bit constant stores** that MSVC hoists into a register (`mov edx,0x1ff`): write them as two byte stores.
+- **Hidden struct return:** a 12-byte result returned in the eax hidden pointer is a by-value struct return,
+  not an out parameter.
+- **Float→byte conversion:** `(unsigned char)(x * 255.0)` stored through an `unsigned char*` gives an inline
+  fistp; an `int : 8` bitfield store calls `_ftol2`.
+- Still unsolved, so skip them: register allocation swaps; `mov eax,1 / xor eax,eax` tails with three epilogues;
+  vptr stores in the middle of a ctor (probably an inlined base ctor); u16 down-counting loops
+  (`add eax,0xffff; mov cx,ax`).

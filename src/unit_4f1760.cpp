@@ -375,3 +375,203 @@ void Func_4f2420(char a0, int a1) {
 extern float g_938380; // 0x938380
 // 0x89a110 target: ??__Eg_bf1300@@YAXXZ
 float g_bf1300 = g_938380 * 10.0; // 0xbf1300
+
+// ---- written in the bulk pass
+#include "Vehicle.h"
+#include "IntelView.h"
+#include "Weapon.h"
+
+// the ped weapon audio's events by the ped's current weapon (+0xa0 initialised, +0xa4 the ped)
+// 0x4f1c70
+void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
+    if (!field_a0 || !m_ped)
+        return;
+    CWeapon* w = &m_ped->m_weapons[m_ped->m_currentWeaponSlot];
+    if (!w)
+        return;
+    switch (ev) {
+    case 0x91: case 0x96: case 0x97:
+        Func_510610(w->type, (CEntity*)m_ped, ev);
+        return;
+    case 0x92: case 0x93:
+        Func_50ebf0(w->type, (CEntity*)m_ped, ev);
+        return;
+    case 0x99: case 0x9a: case 0x9b:
+        Func_50ee90((CEntity*)m_ped, ev);
+        return;
+    case 0x9c:
+        Func_50f0b0(w->type, (CEntity*)m_ped, ev);
+        return;
+    }
+}
+
+extern int g_bf1340[5];                // 0xbf1340 (the report's first list, 5 {bank, sfx})
+// the two lists of a report, unless one is going on
+// 0x4f1de0
+void Func_4f1de0(int* a, int* b) {
+    if (g_bf1358)
+        return;
+    for (int i = 0; i < 5; i++) {
+        g_bf1340[i] = a[i];
+        ((int*)gArr_bf132c)[i] = b[i];
+    }
+}
+
+// the states of the current list's sounds: 1 none, 0 to load
+// 0x4f1e40
+void Func_4f1e40() {
+    short* r = (short*)g_bf131c;
+    if (!r)
+        return;
+    short* state = (short*)&g_bf1320;
+    for (int i = 0; i < 5; i++, r += 2)
+        state[i] = r[0] < 0 || r[1] < 0 ? 1 : 0;
+}
+
+// a report going on is cut (its sound stopped when stopNow)
+// 0x4f2050
+void Func_4f2050(int stopNow) {
+    if (!g_bf1358)
+        return;
+    g_bf1308 = 1;
+    if (!(char)stopNow)
+        return;
+    if (g_bf130c) {
+        g_bf130c->Func_4fb700();
+        g_bf130c = 0;
+    }
+    Func_4f1eb0();
+}
+
+extern void* gVtbl_CAEPoliceScannerAudioEntity_8a9000[]; // 0x8a9000
+extern void* gVtbl_CAEAudioEntity_8a3170[];              // 0x8a3170
+// 0x4f2090
+void CAEPoliceScannerAudioEntity::Dtor_4f2090() {
+    *(void**)this = gVtbl_CAEPoliceScannerAudioEntity_8a9000;
+    if ((void*)g_bf1354 == this && g_bf1358) {
+        g_bf1308 = 1;
+        if (g_bf130c) {
+            g_bf130c->Func_4fb700();
+            g_bf130c = 0;
+        }
+        Func_4f1eb0();
+    }
+    *(void**)this = gVtbl_CAEAudioEntity_8a3170;
+    ((CAESound_4fb*)((char*)this + 8))->~CAESound_4fb();
+}
+
+extern unsigned g_93838c; // 0x93838c
+int RandomTrackIndex(int lo, int hi); // 0x4e4240
+// 0x4f2160
+void CAEPoliceScannerAudioEntity::Func_4f2160(short* a, short* b) {
+    unsigned now = gTimeMs;
+    if (g_bf1358 || now < g_bf135c || g_bfc485 || g_bf1309)
+        return;
+    Func_4f1de0((int*)a, (int*)b);
+    g_bf1310 = 0;
+    g_bf131c = (int)g_bf1340;
+    g_bf1354 = (int)this;
+    Func_4f1e40();
+    g_bf1318 = now + g_93838c;
+    g_bf1314 = now + g_938390;
+    g_bf1358 = 2;
+}
+
+char* FindSmallestZone_585d70(CVector* pos, int a);        // 0x585d70 (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
+char* GetPlayerInfo_560f00(int i);                          // 0x560f00 (+0x21c its police scanner)
+extern short gScannerRand_9383a8[4];                        // 0x9383a8
+extern short gScannerCrime_9383b0[];                        // 0x9383b0
+extern int gScannerZoneLabels_9383e0[0xc2][2];              // 0x9383e0 ("ALDEA", ...)
+extern short gScannerZoneSfx_9389f0[0xc2];                  // 0x9389f0
+extern char gScannerZoneDir_938b78[0xc2];                   // 0x938b78
+extern short gScannerVehSfx_938c40[0x2e];                   // 0x938c40
+extern char gScannerVehColoured_938c9c[0x2e];               // 0x938c9c
+extern short gScannerColourSfx_938cd0[0x7f];                // 0x938cd0
+// a crime report (event 0xa4, crimes 2..0x16): "a crime" + the crime, the zone (with a direction for
+// big ones), then the suspect: on foot / in a vehicle of a kind and colour
+// 0x4f2460
+void CAEPoliceScannerAudioEntity::Func_4f2460(int ev, int crime, CVector* pos) {
+    short a[5][2], b[5][2];
+    for (int i = 0; i < 5; i++)
+        a[i][0] = a[i][1] = b[i][0] = b[i][1] = -1;
+    bool northSouth = false;
+    CPed* ped = 0;
+    if (ev != 0xa4 || (unsigned)(crime - 2) > 0x14)
+        return;
+    a[0][0] = 0x96;
+    a[0][1] = gScannerRand_9383a8[RandomTrackIndex(0, 3)];
+    a[1][0] = 0x97;
+    a[1][1] = gScannerCrime_9383b0[crime];
+    char* z = FindSmallestZone_585d70(pos, 1);
+    if (!z)
+        return;
+    int* label = (int*)(z + 8);
+    short* box = (short*)(z + 0x10);
+    int i;
+    for (i = 0; label[0] != gScannerZoneLabels_9383e0[i][0] || label[1] != gScannerZoneLabels_9383e0[i][1]
+                || gScannerZoneSfx_9389f0[i] < 0;) {
+        if (++i > 0xc1)
+            return;
+    }
+    if (gScannerZoneDir_938b78[i]) {
+        float w = (float)(box[3] - box[0]);
+        float h = (float)(box[4] - box[1]);
+        float cx = (float)(box[0] + w * 0.5);
+        float cy = (float)(box[1] + h * 0.5);
+        w = (float)(w * 0.25);
+        h = (float)(h * 0.25);
+        if (pos->y > cy + h) {
+            a[2][0] = 0x95; a[2][1] = 2;
+            northSouth = true;
+        } else if (pos->y < cy - h) {
+            a[2][0] = 0x95; a[2][1] = 3;
+            northSouth = true;
+        }
+        if (pos->x > cx + w) {
+            a[3][0] = 0x95; a[3][1] = 1;
+        } else if (pos->x < cx - w) {
+            a[3][0] = 0x95; a[3][1] = 4;
+        } else if (!northSouth) {
+            a[3][0] = 0x95; a[3][1] = 0;
+        }
+    }
+    a[4][1] = gScannerZoneSfx_9389f0[i];
+    a[4][0] = 0x93;
+    for (int p = 0; p < 2; p++)
+        if (GetPlayerInfo_560f00(p) + 0x21c == (char*)this)
+            ped = (CPed*)FindPlayerPed(p);
+    if (ped) {
+        if (!(*(unsigned*)((char*)ped + 0x46c) & 0x100)) {
+            CIntelView* in = (CIntelView*)ped->m_intelligence;
+            if (in->Func_61d410()) {
+                b[4][0] = 0x96; b[4][1] = 2;
+            } else {
+                if (in->Func_61d4b0())
+                    goto report;
+                b[4][0] = 0x96; b[4][1] = 4;
+            }
+            b[0][0] = 0x96; b[0][1] = 7;
+        } else {
+            CVehicle* v = *(CVehicle**)((char*)ped + 0x58c);
+            unsigned k;
+            if (v && (k = (unsigned)*((char*)v + 0x1d4)) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
+                b[0][0] = 0x96; b[0][1] = 7;
+                b[1][0] = 0x96;
+                b[1][1] = k == 0x19 || k == 0x1d || k == 0x1e || k == 0x25 || k == 0x29 || k == 0x22 ? 3 : 1;
+                if (gScannerVehColoured_938c9c[k]) {
+                    if (v->Func_70a9c0() == -1) {
+                        unsigned char c = *((unsigned char*)v + 0x434);
+                        if (c && c < 0x7f && gScannerColourSfx_938cd0[c] >= 0) {
+                            b[3][0] = 0x94; b[3][1] = gScannerColourSfx_938cd0[c];
+                        }
+                    } else {
+                        b[3][0] = 0x94; b[3][1] = 4;
+                    }
+                }
+                b[4][0] = 0x98; b[4][1] = gScannerVehSfx_938c40[k];
+            }
+        }
+    }
+report:
+    Func_4f2160(&a[0][0], &b[0][0]);
+}

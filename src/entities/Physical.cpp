@@ -2824,8 +2824,16 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
         if (!(m_physicalFlags & 4))
             ApplyForce(forceA, offsetA, true);
         if (!(other->m_physicalFlags & 4)) {
-            if (other->m_flags & 0x20)
-                other->UnapplySpeed();
+            if (other->m_flags & 0x20) { // UnapplySpeed inlined here (the original does not call it)
+                CVector* ms = (CVector*)other->m_moveSpeed;
+                CVector* ts = (CVector*)other->m_turnSpeed;
+                ms->x *= -1.0; ms->y *= -1.0; ms->z *= -1.0;
+                ts->x *= -1.0; ts->y *= -1.0; ts->z *= -1.0;
+                other->ApplySpeed();
+                ms->x *= -1.0; ms->y *= -1.0; ms->z *= -1.0;
+                ts->x *= -1.0; ts->y *= -1.0; ts->z *= -1.0;
+                other->m_flags &= ~0x20u;
+            }
             other->ApplyForce(forceB, offsetB, true);
         }
     }
@@ -3719,4 +3727,174 @@ CStatic_d55f9b0::~CStatic_d55f9b0() {
     char* matrices = (char*)this;
     for (int offset = 0x1a4; offset >= 0; offset -= 0x54)
         ((CMatrix*)(matrices + offset))->Func_5b1130();
+}
+
+#include <math.h>
+class CUnk_5531f0_2_e0xc;
+
+class CUnk_5531f0_2_e0xc { // placeholder: struct array element, size 0xc
+public:
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+};
+
+class CUnk_5531f0 { // placeholder: class unknown (row 0x5531f0)
+public:
+    void Func_55fc60(CUnk_5531f0* p0);
+    void Func_560130(CUnk_5531f0* p0);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float field_10; // +0x10
+    float field_14; // +0x14
+    char pad_18[0x18];
+    float field_30; // +0x30
+    float field_34; // +0x34
+    float field_38; // +0x38
+};
+
+class CUnk_5531f0_2 { // placeholder: class unknown (row 0x5531f0)
+public:
+    CUnk_5531f0_2_e0xc field_0[1]; // +0x0
+    float field_c; // +0xc
+};
+
+// 0x55fc60
+void CUnk_5531f0::Func_55fc60(CUnk_5531f0* p0) {
+    field_0 = p0->field_30;
+    field_4 = p0->field_34;
+    field_8 = p0->field_38;
+    field_c = atan2(-p0->field_10, p0->field_14);
+}
+
+// 0x55fdc0
+void Func_55fdc0(CUnk_5531f0* p0, CUnk_5531f0* p1, CUnk_5531f0* p2) {
+    p0->field_0 = p2->field_0 * cos(p1->field_c) - sin(p1->field_c) * p2->field_4 + p1->field_0;
+    p0->field_4 = sin(p1->field_c) * p2->field_0 + cos(p1->field_c) * p2->field_4 + p1->field_4;
+    p0->field_8 = p1->field_8 + p2->field_8;
+}
+
+// 0x55ff30
+void Func_55ff30(CUnk_5531f0* p0, CUnk_5531f0* p1, CUnk_5531f0* p2) {
+    p0->field_0 = p2->field_0 * cos(p1->field_c) - sin(p1->field_c) * p2->field_4;
+    p0->field_4 = sin(p1->field_c) * p2->field_0 + cos(p1->field_c) * p2->field_4;
+    p0->field_8 = p2->field_8;
+}
+
+// 0x55ff90
+void Func_55ff90(CUnk_5531f0* p0, CUnk_5531f0* p1, CUnk_5531f0* p2) {
+    p0->field_0 = p2->field_0 * cos(p1->field_c) - sin(p1->field_c) * p2->field_4;
+    p0->field_4 = sin(p1->field_c) * p2->field_0 + cos(p1->field_c) * p2->field_4;
+    p0->field_8 = p2->field_8;
+}
+
+// 0x55fff0
+void Func_55fff0(CUnk_5531f0_2* p0, int a1, CUnk_5531f0_2* p2, CUnk_5531f0_2* p3) {
+    if (a1) {
+        int i;
+        for (i = 0; i < a1; i++) {
+            p0->field_0[i].field_0 = p3->field_0[i].field_0 * cos(p2->field_c) - p3->field_0[i].field_4 * sin(p2->field_c);
+            p0->field_0[i].field_4 = p3->field_0[i].field_0 * sin(p2->field_c) + p3->field_0[i].field_4 * cos(p2->field_c);
+            p0->field_0[i].field_8 = p3->field_0[i].field_8;
+        }
+    }
+}
+
+// 0x560130
+void CUnk_5531f0::Func_560130(CUnk_5531f0* p0) {
+    field_0 = -p0->field_0 * cos(p0->field_c) - p0->field_4 * sin(p0->field_c);
+    field_4 = sin(p0->field_c) * p0->field_0 - cos(p0->field_c) * p0->field_4;
+    field_8 = -p0->field_8;
+    field_c = -p0->field_c;
+}
+
+
+
+// Field offsets follow the original object layout.
+class CBulkView_5531f0 {
+public:
+    void Func_55f730(int param_2);
+    void Func_55f8a0(int param_2);
+    void Func_55f8d0(int param_2);
+    void Func_55f910(int param_2);
+};
+
+// 0x55f730
+void CBulkView_5531f0::Func_55f730(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
+    *(int *)(*(int *)(param_1 + 0x50) + 0x4c) = param_2;
+    *(int *)(param_2 + 0x4c) = param_1;
+    *(int *)(param_1 + 0x50) = param_2;
+    return;
+}
+
+// 0x55f8a0
+void CBulkView_5531f0::Func_55f8a0(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
+    *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
+    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
+    *(int *)(*(int *)(param_1 + 0x50) + 0x4c) = param_2;
+    *(int *)(param_2 + 0x4c) = param_1;
+    *(int *)(param_1 + 0x50) = param_2;
+    return;
+}
+
+// 0x55f8d0
+void CBulkView_5531f0::Func_55f8d0(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
+    *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
+    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0xf8);
+    *(int *)(*(int *)(param_1 + 0xf8) + 0x4c) = param_2;
+    *(int *)(param_2 + 0x4c) = param_1 + 0xa8;
+    *(int *)(param_1 + 0xf8) = param_2;
+    return;
+}
+
+// 0x55f910
+void CBulkView_5531f0::Func_55f910(int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
+    *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
+    *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x1a0);
+    *(int *)(*(int *)(param_1 + 0x1a0) + 0x4c) = param_2;
+    *(int *)(param_2 + 0x4c) = param_1 + 0x150;
+    *(int *)(param_1 + 0x1a0) = param_2;
+    return;
+}
+
+class CTypedBulkCall_5b1320 {
+public:
+    void Call(unsigned int); // 0x5b1320
+};
+class CTypedBulkCall_5b1390 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int); // 0x5b1390
+};
+
+// Field offsets follow the original object layout.
+class CTypedBulkView_5531f0 {
+public:
+    int Func_55fc00(unsigned int param_2);
+    void Func_55fc30(unsigned int *param_2);
+};
+
+// 0x55fc00
+int CTypedBulkView_5531f0::Func_55fc00(unsigned int param_2) {
+    int param_1 = (int)this;
+    *(unsigned int *)(param_1 + 0x40) = 0;
+    *(unsigned int *)(param_1 + 0x44) = 0;
+    ((CTypedBulkCall_5b1320*)((unsigned int *)param_1))->Call((unsigned int)(param_2));
+    return param_1;
+}
+
+// 0x55fc30
+void CTypedBulkView_5531f0::Func_55fc30(unsigned int *param_2) {
+    unsigned int *param_1 = (unsigned int *)this;
+    ((CTypedBulkCall_5b1390*)(param_1))->Call((unsigned int)(*param_2), (unsigned int)(param_2[1]), (unsigned int)(param_2[2]));
+    return;
 }

@@ -8,18 +8,25 @@ struct CVector;
 // weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
 struct CWeaponInfo {
     int fireType; // +0x0 (from TaskSimplePlayerOnFoot.cpp)
-    char pad_4[0x8];
+    char pad_4[0x4];
+    float range;    // +0x8 (squared against the target distance, 0x6456d0)
     int model;      // +0xc  (-1: none)
     int model2;     // +0x10 (-1: none)
     int slot;       // +0x14 the ped weapon slot (CPed::m_weapons)
     unsigned flags; // +0x18
     int animGroup;  // +0x1c
+    float Func_625970(bool duck); // 0x625970 duck ? +0x4c : +0x40
     int Func_6b2350(); // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
     int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
+    float Func_619750(bool duck); // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
+    float Func_619790(bool duck); // 0x619790 the same for +0xc / +0x4
     short clipSize; // +0x20
-    char pad_22[0x70 - 0x22];
+    char pad_22[0x6c - 0x22];
+    short field_6c; // +0x6c the aim offset record (0x18 bytes at 0xd162e8)
+    char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
+    char pad_6f;
 };
 typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 ? 1 : -1];
 // skill 0..3 picks record type + 25 / type / type + 36 / type + 47
@@ -29,6 +36,7 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 class CWeapon {
 public:
     CWeapon();       // 0x444ba0 (fx fields cleared)
+    ~CWeapon();      // 0x443df0 out of line, empty
     CWeapon(int type, int ammo); // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void Shutdown(); // 0x76d690 drops the weapon: model refs released, slot cleared
