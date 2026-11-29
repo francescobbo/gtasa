@@ -1475,6 +1475,7 @@ void CBike::ProcessControl() {
         }
     }
     memset(field_7c0, 0, sizeof(field_7c0));
+    float& leanTarget = m_leanTarget;
     float adjustment = 0.0f;
     if (m_driver) {
         char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
@@ -1490,12 +1491,11 @@ void CBike::ProcessControl() {
         groundNormal = CrossProductV_5b3220(right, m_matrix->up);
         groundNormal.Normalise();
     }
-    float& leanTarget = m_leanTarget;
     if (!(flags & 2) && !(bikeFlags & 8)) {
         if (bikeFlags & 0x10) {
             float weight = (float)pow((double)0.97f, (double)gTimeStep);
             float angle = IdBike((float)asin(m_matrix->right.z));
-            leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
+            m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
             float decay = (float)pow((double)0.95f, (double)gTimeStep);
             leanTarget *= decay;

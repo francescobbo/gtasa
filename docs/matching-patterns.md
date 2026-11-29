@@ -781,3 +781,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   original computes the address. This improved full alignment from 90.72% to
   90.86% while every operand-order verdict stayed the same. Address scheduling
   and the order of the operands in the addition can be checked independently.
+- At `0x6ea3be`, taking the lean-target reference before the animation adjustment
+  fixed the decay multiply. Using the field directly in the adjacent 0.97 branch
+  isolated the change to one load/multiply pair and kept the function size.
+  The original also copies the result of `pow` from `-0x1c` to `-0x54`. A scratch
+  compile reproduced that copy with `pow(0.95f, gTimeStep)` and one weight local
+  shared by the three post-wheel branches. It moved other stack locals, reducing
+  slot agreement to 63.1%.
