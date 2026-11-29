@@ -1227,8 +1227,8 @@ void CBike::ProcessControl() {
     rearLocal.z = (float)(lines[2].top.z - ratio[rearLine] * m_springLength[2] -
                           0.5 * wheelDiameter);
     rearLocal = MulRotation_5b3260(*m_matrix, rearLocal);
-    float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     float& lean = m_leanInput;
+    float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     const float& steer = m_steerAngle;
     status = m_status;
     if (status != 0 && (bikeFlags & 0x10) && !(bikeFlags & 8)) {

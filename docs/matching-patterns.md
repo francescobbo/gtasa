@@ -765,3 +765,9 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   load and `fmulp st(2)`. This changed the operand order without changing the
   expression. Recompile and compare the full function: the local sequence grew by
   two bytes, although alignment padding kept the total size at 14,484.
+- In the steering block, moving the `m_leanInput` reference one line above the grip
+  calculation fixed the two multiplies at `0x6e95b2` and `0x6e972a`. Each now
+  loads the bike field first and multiplies by the stack local. Those were the
+  only two instruction pairs that changed. When testing a commutative vector
+  helper, check all three components. Swapping the addition arguments at
+  `0x6e804e` fixed X but reversed the already matching Y and Z.
