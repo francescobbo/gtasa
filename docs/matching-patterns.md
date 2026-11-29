@@ -788,3 +788,9 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   compile reproduced that copy with `pow(0.95f, gTimeStep)` and one weight local
   shared by the three post-wheel branches. It moved other stack locals, reducing
   slot agreement to 63.1%.
+- For the burnout multiply at `0x6e9c21`, moving the uninitialized `grip`
+  declaration ahead of the wheel loop left the compiled bytes identical. Giving
+  it the neutral value just before computing the front and rear grip factors, and
+  using it in both, changed its first reference and fixed the multiply. The
+  steering multiply at `0x6e95b2` then reversed. Both traces had 108 of 127 readable
+  orders correct. Compare the original instruction addresses as well as the totals.
