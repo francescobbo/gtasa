@@ -801,6 +801,9 @@ static __forceinline CVector ZeroBikeVector() {
 static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { return x * x; } // the original rounds x and x*x to float
 
+// arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b; }
+
 // 0x6e7b10
 void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
@@ -899,13 +902,15 @@ void CBike::ProcessControl() {
     unsigned char& motionFlags = field_428b[3];
     if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
         // The original tests the last suspension line for all four entries.
+        // Open: with 3+ uses of 1.0f here our MSVC hoists fld1 above the branch near 0x6e7c71 (the
+        // original keeps only fldz there); writing two compares avoids it but the original has four.
         bool forcedRest = false;
         if (!(motionFlags & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
-            (1.0f != m_previousCompression[3] ||
-             1.0f != m_previousCompression[3] ||
-             1.0f != m_previousCompression[3] ||
-             1.0f != m_previousCompression[3]))
+            (m_previousCompression[3] != 1.0f ||
+             m_previousCompression[3] != 1.0f ||
+             m_previousCompression[3] != 1.0f ||
+             m_previousCompression[3] != 1.0f))
             forcedRest = true;
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
@@ -1152,8 +1157,8 @@ void CBike::ProcessControl() {
             ++offsets;
         } while (--remaining != 0);
     }
-    float forwardSpeed = m_matrix->up.y * m_moveSpeed[1] +
-                         m_matrix->up.x * m_moveSpeed[0] + m_matrix->up.z * m_moveSpeed[2];
+    float forwardSpeed = m_moveSpeed[1] * m_matrix->up.y +
+                         m_moveSpeed[0] * m_matrix->up.x + m_moveSpeed[2] * m_matrix->up.z;
     CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
     float drive = transmission->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
@@ -1169,13 +1174,12 @@ void CBike::ProcessControl() {
     field_804 = m_rearWheelContact = 0;
     CVector& groundNormal = m_groundNormal;
     for (unsigned short i = 0; i < 4; ++i) {
-        if (m_suspensionCompression[i] >= 1.0f) {
-            float remaining = m_contactTime[i] - gTimeStep;
-            m_contactTime[i] = remaining > 0.0f ? remaining : 0.0f;
+        if (m_suspensionCompression[i] < 1.0f) {
+            m_contactTime[i] = 4.0f;
+        } else {
+            m_contactTime[i] = m_contactTime[i] - gTimeStep > 0.0f ? m_contactTime[i] - gTimeStep : 0.0f;
             if (m_contactTime[i] <= 0.0f)
                 continue;
-        } else {
-            m_contactTime[i] = 4.0f;
         }
         ++field_804;
         if (i == 2 || i == 3)
@@ -1184,9 +1188,7 @@ void CBike::ProcessControl() {
         if (field_804 == 1) {
             groundNormal = normal;
         } else {
-            // Keeping the X load separate reproduces the original contact loop's size.
-            float normalX = normal.x;
-            groundNormal.x += normalX;
+            groundNormal.x += normal.x;
             groundNormal.y += normal.y;
             groundNormal.z += normal.z;
         }
@@ -1204,8 +1206,8 @@ void CBike::ProcessControl() {
     }
     const unsigned char frontLine = ratio[0] < ratio[1] ? 0 : 1;
     CVector frontLocal;
-    frontLocal.x = 0.0f;
     frontLocal.y = lines[0].top.y;
+    frontLocal.x = 0.0f;
     float frontDiameter = *(float*)(model + 0x40);
     frontLocal.z = (float)(lines[0].top.z - ratio[frontLine] * m_springLength[0] -
                            0.5 * frontDiameter);
@@ -1472,10 +1474,7 @@ void CBike::ProcessControl() {
             m_wheelRotation[0] += spin * gTimeStep;
         }
     }
-    field_7c0[0] = 0;
-    field_7c0[1] = 0;
-    field_7c0[2] = 0;
-    field_7c0[3] = 0;
+    memset(field_7c0, 0, sizeof(field_7c0));
     float adjustment = 0.0f;
     if (m_driver) {
         char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
@@ -1495,7 +1494,7 @@ void CBike::ProcessControl() {
     if (!(flags & 2) && !(bikeFlags & 8)) {
         if (bikeFlags & 0x10) {
             float weight = (float)pow((double)0.97f, (double)gTimeStep);
-            float angle = (float)asin(m_matrix->right.z);
+            float angle = IdBike((float)asin(m_matrix->right.z));
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
             float decay = (float)pow((double)0.95f, (double)gTimeStep);
@@ -1550,7 +1549,7 @@ void CBike::ProcessControl() {
         int n = 2;
         do { *dst++ = *src++; } while (--n);
     }
-    if (m_wheelState[1] == 1 && m_gasPedal < 0.0f)
+    if (m_gasPedal < 0.0f && m_wheelState[1] == 1)
         m_wheelState[1] = 0;
     if ((m_typeStatus & 0xf8) == 0)
         Func_71ab90(1);
@@ -1565,7 +1564,8 @@ commonTail:
         if (field_594 != 10) {
             RwMatrix_fx* parent = m_rwObject ? (RwMatrix_fx*)(*(char**)((char*)m_rwObject + 4) + 0x10) : 0;
             if (!fire && parent) {
-                const char* modelData = *(char**)(gBikeModelInfos_b12818[m_modelIndex] + 0x5c);
+                char* mi = gBikeModelInfos_b12818[m_modelIndex];
+                const char* modelData = *(char**)(mi + 0x5c);
                 CVector offset = *(const CVector*)(modelData + 0x54);
                 fire = gFxManager.CreateFxSystemByName("fire_bike", &offset, parent, false);
                 if (fire) {
@@ -1589,24 +1589,25 @@ commonTail:
     Func_70b320();
 
     float* compression = m_suspensionCompression;
-    float* lastCompression = m_previousCompression;
+    float* lastCompression = m_previousCompression; // unused; only here because it shifts register allocation as in the original
+    (void)lastCompression;
     float impact = 0.0f;
     float roughness = 0.0f;
     CVector& moveSpeed = *(CVector*)m_moveSpeed;
     float speedSquared = moveSpeed.MagnitudeSqrInline();
-    for (int i = 0; i < 4; ++i) {
-        float delta = lastCompression[i] - compression[i];
+    for (int i = 0; i < 4; ++i, ++compression) { // pointer walks, like the original
+        float delta = compression[4] - compression[0];
         if (delta > 0.3f && (i == 0 || i == 2) && speedSquared > 0.040000003f &&
             ((m_typeStatus >> 3) == 0 || (m_typeStatus >> 3) == 3) && impact < delta)
             impact = delta;
-        if (compression[i] < 1.0f && (m_typeStatus & 0xf8) == 0) {
+        if (compression[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
             unsigned char surface = m_wheelColPoints[i].surfaceB;
             float value = (float)(gSurfaceInfos.Func_576fb0(surface) * (double)0.1f);
-            if (roughness <= value)
+            if (!(roughness > value))
                 roughness = value;
         }
-        lastCompression[i] = compression[i];
-        compression[i] = 1.0f;
+        compression[4] = compression[0]; // m_previousCompression follows
+        compression[0] = 1.0f;
     }
     if ((gBikeFrameCounter_6e & 0x7ff) > 800) {
         if (roughness >= 0.29f)
@@ -1647,7 +1648,7 @@ commonTail:
         *(CVector*)(m_turnSpeed + 6) = ZeroBikeVector();
     } else if (!rest && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(moveSpeed.x) < 0.005f && fabsf(moveSpeed.y) < 0.005f && fabsf(moveSpeed.z) < 0.005f &&
-               (!(m_collisionImpulse > 0.0f) || m_collisionEntity != (int)FindPlayerPed(-1))) {
+               (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), m_collisionEntity))) {
         moveSpeed = ZeroBikeVector();
         m_turnSpeed[2] = 0.0f;
     }

@@ -621,3 +621,11 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   identity `inline float f(float x) { return x; }` around the read reproduced it (+1.1% alignment at once).
 - **Look for wrong member offsets too:** a turn force applied at `centre + right` where the original
   uses `centre + up` (`[eax+0x10]`). Listing aligned instructions whose `[reg+disp]` differ finds these.
+- **References to array elements** (`CColPoint& hit = m_wheelColPoints[i]`) make MSVC keep a base register;
+  the original indexes each access (`m_wheelColPoints[i].normal.x`), folding the offset into the displacement.
+- **`xor ebx,ebx` kept as a zero register** (`cmp eax,ebx`, `cmp byte,bl`): four `= 0` stores to an array
+  caused it; `memset(a, 0, sizeof(a))` (inlined, no call) gives the original's `xor eax,eax` / `test`.
+- **x87 constant hoist:** 3+ uses of `1.0f` in one `||` chain made MSVC load `fld1` far above (and keep it
+  live across branches), which the original didn't. Still open for the bike's four `prev[3] != 1.0f`.
+- **Parallel regions:** splitting one big function into 4, then 8 address windows (one Sonnet agent each,
+  own file copy, scored on its window + whole function) and 3-way merging kept ~90% of the summed gains.
