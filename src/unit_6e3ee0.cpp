@@ -920,8 +920,8 @@ void CBike::ProcessControl() {
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
         float maxDistance = status == 5 ? 0.015f : 0.005f;
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
-        CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
         { float ax = averagedSpeed.x + m_moveSpeed[0]; float ay = averagedSpeed.y + m_moveSpeed[1]; float az = averagedSpeed.z + m_moveSpeed[2]; averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8); }
+        CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
         averagedTurn = DivideVectorV_4102e0(AddBikeVectorC(averagedTurn, *(CVector*)m_turnSpeed), gBikeRestAverageDivisor_8bc6d8);
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqr() <= SqBike(turnThreshold * gTimeStep) &&

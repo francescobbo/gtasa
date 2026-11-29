@@ -776,3 +776,8 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   multiply at `0x6e8774` and reversed a multiply at `0x6e7ff5`. Across the
   function, c2scope read 107 matching operand orders, up from 106. Leaving the
   unused reference declaration in the trial produced different code.
+- At `0x6e8228`, binding the second average vector immediately after the first
+  division puts `lea ebx,[esi+0x80]` after the first component addition, where the
+  original computes the address. This improved full alignment from 90.72% to
+  90.86% while every operand-order verdict stayed the same. Address scheduling
+  and the order of the operands in the addition can be checked independently.
