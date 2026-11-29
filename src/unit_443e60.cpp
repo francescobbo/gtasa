@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "DraftArg.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
 #include "Intel.h"
@@ -1440,7 +1441,7 @@ class CLayoutBulkCall_626390 {
 public:
     void Call(); // 0x626390
 };
-extern unsigned char gLayoutAddress_9e25c4; // 0x9e25c4
+extern float gLayoutAddress_9e25c4; // 0x9e25c4
 extern unsigned int gLayoutDraft_9e2458; // 0x9e2458
 void * LayoutBulkCall_560ee0(int); // 0x560ee0
 
@@ -1553,7 +1554,7 @@ extern short g_c9c018_d[]; // 0xc9c018
 extern unsigned short g_c9c6b0_d[]; // 0xc9c6b0
 extern int g_9e2660_d; // 0x9e2660
 extern unsigned char* g_9e262c_d; // 0x9e262c
-extern float g_9e265c_d; // 0x9e265c
+extern int g_9e265c_d; // 0x9e265c
 extern float g_9e2620_d; // 0x9e2620
 extern unsigned char g_944164_d[]; // 0x944164
 extern unsigned char g_944170_d[]; // 0x944170
@@ -1632,7 +1633,7 @@ void Call_572cd0_d(int, float); // 0x572cd0
 void Call_53b260_d(unsigned int, unsigned int, unsigned int); // 0x53b260
 void Call_459580_d(int); // 0x459580
 int Call_7771e0_d(unsigned int, int); // 0x7771e0
-void Call_573df0_d(); // 0x573df0
+static inline void Call_573df0_d() { DRAFT_NO_THIS(0x573df0); } // stub (0x573df0): a thiscall member whose object the draft lost
 void Call_409870_d(int); // 0x409870
 void Call_44d000_d(); // 0x44d000
 void Call_4a0db0_d(); // 0x4a0db0
@@ -1643,7 +1644,7 @@ void Call_578940_d(int); // 0x578940
 void Call_740290_d(); // 0x740290
 void Call_5bc2b0_d(void*); // 0x5bc2b0
 void Call_724300_d(); // 0x724300
-unsigned int Call_422900_d(unsigned short); // 0x422900
+void Call_422900_d(int); // 0x422900
 int Call_422930_d(int); // 0x422930
 float Call_586140_d(void*, void*); // 0x586140
 int Call_853e0c_d(); // 0x853e0c
@@ -1653,10 +1654,12 @@ int Call_5a09f0_v(int, CVector, int, unsigned int, const char*); // 0x5a09f0 (th
 extern CVector gAttackPos_9e2654; // 0x9e2654: the x, y, z words of g_9e2654_4495, g_9e2658, g_9e265c_d
 void Call_5a0f50_d(int, int); // 0x5a0f50
 void* Call_639c00_d(int); // 0x639c00
-char Call_451690_d(float, float, float, float); // 0x451690
+// callee is a thiscall member (0x451690); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Call_451690_d(float a0, float a1, float a2, float a3) { DRAFT_NO_THIS(0x451690); }
 void Call_408b00_d(int, int); // 0x408b00
 char Call_425a60_d(float, float, float, float, int, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
-char Call_421f00_d(void*, float); // 0x421f00
+// callee is a thiscall member (0x421f00); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Call_421f00_d(void * a0, float a1) { DRAFT_NO_THIS(0x421f00); }
 float Call_582a50_d(float, float, float, int, int); // 0x582a50
 void* Call_600990_d(int); // 0x600990
 float Call_41cc40_d(float, float); // 0x41cc40
@@ -1673,13 +1676,12 @@ int Call_434170_d(int, float, float, float, int); // 0x434170
 unsigned char* Call_585e90_d(CVector*, char**); // 0x585e90
 
 // local views of the 0x6260e0 / 0x550510 thiscalls: the first returns the object the second is called on
-struct CThis_444030_550510_0 { void Call(); }; // 0x550510
+struct CThis_444030_550510_0 { void Call(int); }; // 0x550510
 
 // 0x444030
 void Func_444030() {
     if (g_c10260 != 0) {
-        void* p = ((CThis_444030_6260e0*)g_c10260)->Call(1);
-        ((CThis_444030_550510_0*)p)->Call();
+        ((CThis_444030_550510_0*)((CThis_444030_6260e0*)g_c10260)->Call())->Call(1); // one expression: the 1 is pushed before the first call
         Call_57c480_d((void*)g_c10260);
         if (g_c10260 != 0) {
             ((void (__thiscall*)(void*, int))(*(void***)g_c10260)[0])((void*)g_c10260, 1);

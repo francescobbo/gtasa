@@ -790,7 +790,8 @@ void* CTaskComplexWalkRoundBuildingAttempt::Vfunc9(void* p) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        field_14.Func_5b3160(e->m_matrix, &field_3c);
+        CMatrixLink* m = e->m_matrix; // a local: the matrix reuses e's register (edi), not edx
+        field_14.Func_5b3160(m, &field_3c);
     }
     ped->field_478 |= 0x40;
     CTask* t = 0;
@@ -1136,7 +1137,7 @@ void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
 // 0x67c920 target: ??_GCTaskSimpleEvasiveDive@@UAEPAXI@Z
 
 struct CWanted_67c {
-    void ReportCrime(int crime, CVector* pos, CEntity* victim, bool police); // 0x57b540
+    void ReportCrime(int crime, CVector* pos, CEntity* victim, unsigned int police); // 0x57b540
 };
 CWanted_67c* FindPlayerWanted_67c(int player); // 0x560f00
 

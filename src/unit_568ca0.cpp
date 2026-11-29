@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "DraftArg.h"
 #include "VecMag.h"
 #include "AudioEngine.h"
 #include "Text.h"
@@ -3827,7 +3828,7 @@ extern float gDraft_8aeb84; // 0x8aeb84
 extern unsigned int gDraft_c0b420; // 0xc0b420
 extern int gDraft_c0c2dc; // 0xc0c2dc
 int BulkCall_56d120(int, unsigned char, CVector, char, unsigned char, unsigned char, void*, int); // 0x56d120
-void BulkCall_570810(unsigned short, float); // 0x570810
+void BulkCall_570810(int, float); // 0x570810
 
 // 0x56f430
 int Func_56f430(unsigned int *param_1) {
@@ -4121,8 +4122,8 @@ void RwIm3DEnd_568d(); // 0x823d30
 CVector* MulMatrixVec_568d(CVector* out, void* mat, CVector* in); // 0x5b3320
 int* Func_5131a0_568d(); // 0x5131a0
 const char* TextFormat_568d(const char* str, int a); // 0x6cd190
-char IsMetric_568d(); // 0x54d740
-char IsCensored_568d(); // 0x54d720
+bool IsMetric_568d(); // 0x54d740
+bool IsCensored_568d(); // 0x54d720
 void CopyGxtStr_568d(char* dst, const char* src); // 0x735cb0
 void UpperGxtStr_568d(char* dst); // 0x736ab0
 void AsciiToGxt_568d(const char* src, char* dst); // 0x735c40
@@ -4132,10 +4133,11 @@ int GetTimeMins_568d(int secs); // 0x56fc30
 int GetTimeSecs_568d(int secs); // 0x56fc50
 int GetFavRadio_568d(char* out); // 0x56f630
 int GetLeastFavRadio_568d(char* out); // 0x56f6a0
-void GetRadioName_568d(int idx, char* out); // 0x513190
+// callee is a thiscall member (0x513190); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void GetRadioName_568d(int a0, char * a1) { DRAFT_NO_THIS(0x513190); }
 void Func_572fb0_568d(int v); // 0x572fb0
 void IncrementStat_568d(unsigned short stat, float v); // 0x572cd0
-void StatMessage_568d(int a, unsigned short stat, float v); // 0x572370
+void StatMessage_568d(int a, unsigned int stat, float v); // 0x572370
 
 extern CEntity** gEntityOut_c09aa4; // 0xc09aa4
 extern char* gCamPtr_bfcd9c; // 0xbfcd9c

@@ -3,7 +3,7 @@
 struct CUnkPedView_568ca0 {
     void Func_617570(void* ped); // 0x617570
     void Func_618480();          // 0x618480
-    char Func_5ff890(int weapon); // 0x5ff890
+    unsigned char Func_5ff890(int weapon); // 0x5ff890
 };
 
 struct CUnkEntView_568ca0 {

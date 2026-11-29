@@ -199,7 +199,7 @@ public:
 };
 class CEhBulkCall_6d4a20 {
 public:
-    void Call(int, int, int, float, char); // 0x6d4a20
+    void Call(int, int, int, float, int); // 0x6d4a20
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gEhDraft_cb9194; // 0xcb9194

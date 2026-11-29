@@ -337,7 +337,7 @@ class CBulkView_56061a {
 public:
     void Func_5606d0(unsigned char param_2);
     void Func_560c30(unsigned int *param_2);
-    void Func_560c80(CVector* out);
+    CVector* Func_560c80(CVector* out);
 };
 
 // 0x5606d0
@@ -372,7 +372,7 @@ void CBulkView_56061a::Func_560c30(unsigned int *param_2) {
 }
 
 // 0x560c80
-void CBulkView_56061a::Func_560c80(CVector* out) {
+CVector* CBulkView_56061a::Func_560c80(CVector* out) {
     char* ped = *(char**)this;
     char* veh = 0;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0)
@@ -384,4 +384,5 @@ void CBulkView_56061a::Func_560c80(CVector* out) {
     unsigned int z = p[2];
     o[1] = y;
     o[2] = z;
+    return out;
 }

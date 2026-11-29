@@ -13,7 +13,7 @@ struct CPathFind_427520 {
                       int maxNodes, float* outDist, float maxDist, unsigned* targetNode,
                       float maxTargetDist, bool oneSideOnly, unsigned forbiddenNode,
                       bool includeWater, bool waterOnly); // 0x455230
-    unsigned short* FindCarPathLink(unsigned short* out, unsigned nodeA, unsigned nodeB); // 0x454fc0
+    void FindCarPathLink(unsigned short* out, unsigned nodeA, unsigned nodeB); // 0x454fc0
 };
 
 struct CCarPathLink_427520 {

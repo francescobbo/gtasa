@@ -35,17 +35,38 @@ struct CArrestPedInit_6be { // CTaskComplexArrestPed (0x24)
     CArrestPedInit_6be(void* ped);            // 0x6b8bb0
     char pad[0x24];
 };
+// The original's CreateSubTask (0x6baa60, state order: arrest, run-anim 0x1a5, 0x38b, stand-still 0xcb)
+// inlined twice (a constant each) in Vfunc9: its table has 8 states, only the first `new` live.
+// Only the arrest case is real code here; the other cases exist for the EH states (shapes from 0x6baa60).
+struct CSeek_6be { // 0x4c bytes: ctor 0x46fc70
+    CSeek_6be(char* ped, int a, int b, float r, float c, float d, char e, char f); // 0x46fc70
+    char pad[0x4c];
+};
+static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed* ped) {
+    switch (type) {
+    case 0x44d:
+        if (!t->field_14)
+            return 0;
+        return (CTask*)new CArrestPedInit_6be((void*)t->field_14);
+    case 0x1a5:
+        return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, (const char*)0x8a39c4, 0);
+    case 0x38b:
+        return (CTask*)new CSeek_6be((char*)ped, 0xc350, 1000, 2.0f, 2.0f, 2.0f, 1, 1);
+    case 0xcb:
+        return new CTaskSimpleStandStill(0, false, false, 8.0f);
+    }
+    return 0;
+}
 // the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
 // 0x6be9c0
 void* CTaskComplexPolicePursuit::Vfunc9(void* ped) {
     field_10 = (int)ped;
     if (Func_6b8e00(ped)) {
-        if (field_14)
-            return new CArrestPedInit_6be((void*)field_14);
+        return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
     } else {
         field_c &= ~4;
     }
-    return 0;
+    return CreateSubTask_6be9c0(this, 0x516, (CPed*)ped);
 }
 
 struct CWanted_6be {

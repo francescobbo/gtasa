@@ -778,7 +778,7 @@ extern CAudio gAudio_93c998;          // 0x93c998
 bool Func_7608e0();     // 0x7608e0
 bool WheelEffectsInterior();     // 0x7608d0
 bool IsPlayerInSpecialArea();     // 0x4449a0
-char Func_56f630();     // 0x56f630
+int Func_56f630();     // 0x56f630
 float Func_4e2220(float x);              // 0x4e2220
 void Func_4e2400(CVector* out, CVector* p); // 0x4e2400
 extern float g_d0d044;  // 0xd0d044
@@ -3855,7 +3855,7 @@ void Func_583470(void* centre, float radius, bool a3); // 0x583470
 void Func_41bbb0(); // 0x41bbb0
 extern char g_c100b5; // 0xc100b5
 void Func_40be70(); // 0x40be70
-char Func_40d220(); // 0x40d220
+bool Func_40d220(); // 0x40d220
 void Func_5a1eb0(); // 0x5a1eb0
 void Func_40a060(int modelId); // 0x40a060
 void Func_40a0c0(int modelId); // 0x40a0c0

@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "DraftArg.h"
 #include "PathNode.h"
 #include "PathFind.h"
 #include "ModelInfo.h"
@@ -134,7 +135,7 @@ extern CPool_42e* gVehiclePool;        // 0xc018ac
 void RemoveDistantCar(char* v);        // 0x426990
 CVector* FindPlayerCentreOfWorld_42e(int player); // 0x560f20
 extern unsigned char gCurrentPlayer_42e;   // 0xc100bc
-void Func_465b80_42e(char* v, unsigned char a, int b); // 0x465b80
+void Func_465b80_42e(char* v, int a, int b); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 // 0x42eb80
@@ -3032,7 +3033,7 @@ extern unsigned gTimeInMs_427520; // 0xc0fd74
 extern unsigned gPrevTimeInMs_427520; // 0xc0fd6c
 extern float gTimeStep_427520; // 0xc0fd50
 extern unsigned char gCurrentPlayer_427520; // 0xc100bc
-extern int gMissionFlag_d0d064; // 0xd0d064
+extern short gMissionFlag_d0d064; // 0xd0d064
 extern unsigned gForbiddenNode_914840; // 0x914840
 extern char gStreamingInfo_95c8b0[]; // 0x95c8b0
 extern int gNumAmbulances_9e0be8; // 0x9e0be8
@@ -3162,9 +3163,11 @@ void Ext_41cf20(void* v, int a2); // 0x41cf20
 void Ext_41d350(void* v); // 0x41d350
 void Ext_41d4b0(void* v); // 0x41d4b0
 void Ext_41d610(char* v); // 0x41d610
-float Ext_4219e0(); // 0x4219e0
-char Ext_421a90(void* p); // 0x421a90
-char Ext_421f00(const float* pos, float radius); // 0x421f00
+static inline float Ext_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): a thiscall member whose object the draft lost
+// callee is a thiscall member (0x421a90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Ext_421a90(void * a0) { DRAFT_NO_THIS(0x421a90); }
+// callee is a thiscall member (0x421f00); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Ext_421f00(float const * a0, float a1) { DRAFT_NO_THIS(0x421f00); }
 void* Ext_422640(int modelIndex, int a2); // 0x422640
 void Ext_422980(void* v, int a2, int a3, int a4, int a5, int a6); // 0x422980
 int Ext_422b70(int a1); // 0x422b70

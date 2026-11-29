@@ -186,6 +186,13 @@ CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CReferenced* a, CReferenced
 
 // 0x6c62d0
 CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
+    // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
+    if (type == 202) {
+        int time = 0;
+        if (ped->field_58c && (ped->field_46c & 0x100))
+            time = RandomRange(1000, 2000);
+        return new CTaskSimplePause(time);
+    }
     if (type < 903) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
@@ -193,12 +200,6 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
             ped->field_55c = h;
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
-        }
-        if (type == 202) {
-            int time = 0;
-            if (ped->field_58c && (ped->field_46c & 0x100))
-                time = RandomRange(1000, 2000);
-            return new CTaskSimplePause(time);
         }
         if (type == 704)
             return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
@@ -302,6 +303,13 @@ void* CTaskComplexInvestigateDeadPed::Vfunc10(void* p) {
 
 // 0x6c6e10
 CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
+    // Pause first: the original's EH state 0 (the copy inlined in Vfunc9 keeps only that `new`)
+    if (type == 202) {
+        int time = 0;
+        if (ped->field_58c && (ped->field_46c & 0x100))
+            time = RandomRange(1000, 2000);
+        return new CTaskSimplePause(time);
+    }
     if (type < 903) {
         if (type == 902) {
             CVector* p = Pos_6c5ce0(ped);
@@ -313,12 +321,6 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
         if (type < 414) {
             if (type == 413)
                 return new CTaskSimpleHandsUp(RandomRange(3000, 5000));
-            if (type == 202) {
-                int time = 0;
-                if (ped->field_58c && (ped->field_46c & 0x100))
-                    time = RandomRange(1000, 2000);
-                return new CTaskSimplePause(time);
-            }
             if (type == 412)
                 return new CTaskSimpleCower();
         } else if (type == 704) {
@@ -372,12 +374,9 @@ void* CTaskComplexWaitForBackup::Vfunc8(void* p) {
 void* CTaskComplexWaitForBackup::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     field_18.start = gTimeMs;
-    int time = 0;
     field_18.length = 20000;
     field_18.set = true;
-    if (ped->field_58c && (ped->field_46c & 0x100))
-        time = RandomRange(1000, 2000);
-    return new CTaskSimplePause(time);
+    return CreateSubTask(202, ped); // inlined: the other cases' EH states stay with null actions
 }
 
 // 0x6c75a0
@@ -470,11 +469,7 @@ void* CTaskComplexReactToGunAimedAt::Vfunc8(void* p) {
 
 // 0x6c7aa0
 void* CTaskComplexReactToGunAimedAt::Vfunc9(void* p) {
-    CPed* ped = (CPed*)p;
-    int time = 0;
-    if (ped->field_58c && (ped->field_46c & 0x100))
-        time = RandomRange(1000, 2000);
-    return new CTaskSimplePause(time);
+    return CreateSubTask(202, (CPed*)p); // inlined: the other cases' EH states stay with null actions
 }
 
 // 0x6c7b30

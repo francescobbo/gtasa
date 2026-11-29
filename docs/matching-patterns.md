@@ -40,6 +40,15 @@ pattern was proven.
 
 ## Aligning large functions between calls
 
+- Count how many times a zero vector is constructed. In the bike physics
+  reset at `0x6eaabe`, x87 keeps zero on the stack while four groups of
+  three float stores write to the same temporary. Each group feeds a
+  different destination vector. Giving each assignment its own zero vector
+  reproduces the repeated work that a shared zero local folds away. The
+  two-vector reset at `0x6e850d` shows the same pattern. In the exact-size
+  bike build, an inline function returns each zero vector by value. The
+  four-vector reset's surrounding call interval is 263 bytes against 265
+  in the original, up from 201 bytes with the shared local.
 - Count call sites by resolved target before tuning expressions. At `0x6e7b10`
   the three `ProcessBikeWheel` sites recovered the front/rear phase ordering.
   A single wheel loop hid the late front pass and its different airborne spin
@@ -72,6 +81,10 @@ pattern was proven.
   adding. That reproduced all 18 instructions between the adjacent
   square-root calls by count, including the fresh component loads.
   It also grew the otherwise exact frame from `0x198` to `0x1a0`.
+  Assigning that sum to either of two dead float locals or passing it
+  directly to `sqrtf` produced the same frame growth even with an
+  entirely float expression. Inspect the emitted spills before inferring
+  the type of a local from the frame-size delta.
 - Stage vector scaling at the points where the original stores intermediate
   components. At `0x6e7ee0–0x6e8047`, the original scales the angular damping
   vector first by the angular delta and then by turn mass. Multiplying those
@@ -92,12 +105,15 @@ pattern was proven.
   `0.2f`, whereas the draft's first call feeds the rear-wheel limit.
   Pairing those by target alone showed a spurious 209-byte gap. Repeating
   the absolute-value expressions in the clamp arms recovered code, but
-  the call order still differed.
+  the call order still differed. Negating the front-compression condition
+  and swapping the two source bodies emitted identical bytes here.
 - A shared call can appear before a cold branch in the binary even when both
   branches compute its arguments first. At `0x6ea9ff`, the rough-road
   conversion sits after the pad call and jumps backward to it. Moving the
   conversion after the call in source with labels and a backward jump did
-  not reproduce that layout under MSVC.
+  not reproduce that layout under MSVC. Sharing the conversion through
+  three locals for rate, limit, and duration also put it before the call
+  and removed one conversion sequence present in the original.
 - Match the branch that contains a call before comparing its neighboring
   instructions. Testing spring compression first, taking the collision
   branch on a sufficiently steep normal, and computing the axle index
@@ -276,6 +292,24 @@ pattern was proven.
 - **Same code, different EH table:** a function whose code is one case of a same-TU `CreateSubTask`
   but whose `__ehfuncinfo` has all of that function's states is `return CreateSubTask(type);`, inlined
   (`0x679a30`, `0x67bde0`). `./match` passes either way; `relocs.py` shows the EH difference.
+- **Extra EH states with a null action** (`__ehfuncinfo` with N entries where ours has 1; `relocs.py`
+  MISMATCH, code identical): entry 0 is the live `new`'s delete funclet, every other entry is `(-1,
+  action 0)`. They are the `new`s of a **`CreateSubTask(type)` inlined with a constant** (the other
+  cases fold away but keep their unwind entries, so N = the number of `new`s in that function) and the
+  live case is the *first* `new` in source order. `return CreateSubTask(0x1a7, ped);` (`0x681ae0`,
+  `0x682ab0`, `0x6c74d0`, `0x6c7aa0`: the case order of the unwritten/unmatched CreateSubTask is
+  free to reorder: Pause first) or a file-static helper with the right news (`0x653c10`, `0x697d80`,
+  `0x666b40`, `0x6be9c0`: two inlined copies = 8 states). The helper must take `this` (read fields
+  through it): by-value float parameters change the arg temps. Count the original's entries first
+  (dump `__ehfuncinfo`: magic, count, map ptr; entry = {toState, action}).
+- **An unwind entry that no store uses** (`CCamera::CCamera` 0x527ae0: 10 entries, the last member's
+  entry exists but the state is never written): a call after the last member that may throw but was
+  folded away (`if (field_ca0 == 0) Extern();` with a callee from another TU). A nothrow-inferred
+  callee (defined earlier in the same TU) does not count: the entry is dropped.
+- **`delete[]` vs `delete`**: without `<new>` (declares `operator delete[]`), MSVC 2010 compiles even
+  `delete[] p` / `operator delete[](p)` to `??3` (0x8534bd); the original's `delete[]` calls the
+  `??_V` thunk 0x8533b5. Pool.h includes `<new>` for this; a few pools use scalar delete
+  (`PoolFreesScalar<T>`).
 - **A call result spilled to a temp before the other arguments** (`fstp [ebp-x]`, constant loads, then
   `fld [ebp-x]`): pass it through an inline pass-through function (`AngleArg_679`, `0x679a30`).
 - **Switch return-block order:** In `0x70e070`, listing the cases in the order of their original
@@ -434,6 +468,9 @@ pattern was proven.
 Same instructions, two registers exchanged. Levers that **worked**, most reliable first (n = functions
 in history; the measured inert/active tables in "Register allocation" above still apply):
 
+- **A loaded pointer reuses the dead base's register only through a named local** (`0x67afe0`):
+  `CMatrixLink* m = e->m_matrix; F(m, ...)` gives `mov edi,[edi+0x14]; push edi` like the original;
+  `F(e->m_matrix, ...)` loads into a fresh `edx`. Reassigning the base variable works the same.
 - **Read the value into a local inside the branch that uses it** (n=2): `if (a && !f) { void* c = m_rw; Use(c); }`
   instead of `Use(m_rw)` gave the original's esi/ecx reuse for the reloaded field (`UpdateRpHAnim`, 7c83c39;
   the same function went 62% -> 97% earlier from `bool r = false; if (a) r = ...;`, cd00213).

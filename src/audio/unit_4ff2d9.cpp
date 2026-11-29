@@ -533,7 +533,7 @@ void CIntVector_4ff::Reserve_4ffe30(unsigned int count) {
     unsigned int cap = (unsigned int)(end - first);
     if (cap < count) {
         int* dst = (int*)((CAllocator_4ffcb0*)((char*)this + 0xc))->Func_4ffcb0(count);
-        memcpy(dst, first, (last - first) * sizeof(int));
+        memmove(dst, first, (last - first) * sizeof(int));
         int size = last - first;
         if (first) {
             operator delete(first);

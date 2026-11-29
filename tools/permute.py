@@ -31,7 +31,7 @@ def original_bytes(addr):
         a, size, _ = l.split("\t")
         if int(a, 16) == addr:
             return bytes(M.exe_bytes(EXE, addr, int(size))).rstrip(b"\xcc")
-    sys.exit(f"{addr:#x} not in build/functions.tsv")
+    return b""  # Ghidra missed it: rate() then compares as long as ours, with ./match's PREFIX guard
 
 
 # ---------------------------------------------------------------- source handling
@@ -144,7 +144,7 @@ def m_temp(b):
         return None
     i, m = random.choice(cands)
     name = f"t{random.randint(0, 999)}"
-    b.insert(i, " " * indent(b[i]) + f"unsigned {name} = {m.group(0)};")
+    b.insert(i, " " * indent(b[i]) + f"auto {name} = {m.group(0)};")
     b[i + 1] = b[i + 1][:m.start()] + name + b[i + 1][m.end():]
     return b
 
@@ -167,7 +167,7 @@ def m_ternary_temp(b):
         return None
     i, m = random.choice(cands)
     name = f"n{random.randint(0, 999)}"
-    b.insert(i, " " * indent(b[i]) + f"unsigned {name} = {m.group(0)};")
+    b.insert(i, " " * indent(b[i]) + f"auto {name} = {m.group(0)};")
     b[i + 1] = b[i + 1][:m.start()] + name + b[i + 1][m.end():]
     return b
 
@@ -327,7 +327,7 @@ def m_temp_expr(b):
         return None
     i, m = random.choice(cands)
     name = f"e{random.randint(0, 999)}"
-    b.insert(i, " " * indent(b[i]) + f"unsigned {name} = {m.group(0)};")
+    b.insert(i, " " * indent(b[i]) + f"auto {name} = {m.group(0)};")
     b[i + 1] = b[i + 1][:m.start()] + name + b[i + 1][m.end():]
     return b
 
@@ -344,12 +344,31 @@ def m_comma(b):
     return b
 
 
+MEMBER = re.compile(r"\b(?:this->)?\w+(?:\[\w+\])?(?:(?:->|\.)\w+)+\b(?!\s*\()(?!\s*[-+*/&|^]?=[^=])")
+
+
+def m_member_local(b):
+    """Read a member chain (`e->m_matrix`, `p.field_14`) into a named local just before its statement:
+    the loaded value may then reuse a dead base's register (0x67afe0: `F(e->m)` -> edx, `T m = e->m; F(m)` -> edi)."""
+    cands = [(i, m) for i, l in enumerate(b) if simple(l) or re.match(r"^\s*(if|return)\b", l.strip()) and not DECL.match(l)
+             for m in MEMBER.finditer(l)]
+    if not cands:
+        return None
+    i, m = random.choice(cands)
+    name = f"r{random.randint(0, 999)}"
+    b.insert(i, " " * indent(b[i]) + f"auto {name} = {m.group(0)};")
+    b[i + 1] = b[i + 1][:m.start()] + name + b[i + 1][m.end():]
+    return b
+
+
 MUTATIONS = [m_swap_adjacent, m_move_decl, m_swap_operands, m_flip_relation, m_compound, m_temp,
              m_swap_any_decls, m_ternary_temp, m_this_arrow, m_continue_to_if, m_decl_into_loop,
              m_inline_var, m_swap_and,
-             m_self_assign, m_dup_assign, m_xor_zero, m_pad_decl, m_type, m_split_assign, m_temp_expr, m_comma]
+             m_self_assign, m_dup_assign, m_xor_zero, m_pad_decl, m_type, m_split_assign, m_temp_expr, m_comma,
+             m_member_local]
 WEIGHTS = [4, 3, 3, 2, 1, 1, 2, 1, 2, 1, 2, 2, 1,
-           2, 2, 2, 2, 2, 2, 3, 1]
+           2, 2, 2, 2, 2, 2, 3, 1,
+           4]
 
 
 def mutate(body, n=None):
@@ -404,9 +423,15 @@ def rate(addr, mine):
     """Score of function bytes against the original: differing instructions, 0 = MATCH."""
     if addr not in ORIG:
         ORIG[addr] = original_bytes(addr)
-    theirs = ORIG[addr]  # full original, so a shorter/longer variant can't look like a match
-    if bytes(mine) == theirs:
-        return 0
+    # like ./match: the original's window as long as ours (Ghidra's size stops before a trailing switch
+    # jump table, 0x67afe0), never shorter than Ghidra's, so a shorter variant can't score well
+    mine = bytes(mine)
+    theirs = bytes(M.exe_bytes(EXE, addr, max(len(mine), len(ORIG[addr]))))
+    if mine == theirs:
+        end = addr + len(mine)  # ./match's PREFIX guard: the original must end here
+        if M.exe_bytes(EXE, end, 1) in (b"\xcc", b"") or end in M._starts():
+            return 0
+        return 1
     a = normalize(M.disasm(theirs, addr))
     b = normalize(M.disasm(bytes(mine), addr))
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)

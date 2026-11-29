@@ -1,4 +1,5 @@
 #include "Unk_unit_468550.h"
+#include "DraftArg.h"
 #include "UpsideDownCarCheck.h"
 #include "StuckCarCheck.h"
 #include "StaticObjects.h"
@@ -1253,7 +1254,8 @@ CRunningScript_469* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
     return s;
 }
 
-bool __stdcall IsCarUpsideDownFree_468750(char* v); // 0x468750 (the body of IsCarUpsideDown, called here without ecx set; ret 4, callee pops)
+
+bool __stdcall IsCarUpsideDownFree_468750(char* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
     CPool_46a* p = gVehiclePool_46a;

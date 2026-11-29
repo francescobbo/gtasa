@@ -1053,7 +1053,14 @@ extern unsigned short g_c2eff0;         // 0xc2eff0 zone infos in use
 extern char gNavigZones_c309a0[][0x20]; // 0xc309a0
 extern unsigned short g_c30934;         // 0xc30934 navigation zones in use
 extern int g_9e2648, g_9e264c, g_9e2650, g_9e2624, g_9e25f0, g_9e25f8, g_9e25f4, g_9e25ec; // 0x9e2648..
-extern int g_9e25e8, g_9e2654, g_9e2658, g_9e265c, g_9e25e4, g_9e2638, g_9e263c, g_9e2620; // 0x9e25e8..
+extern float g_9e25e8; // 0x9e25e8
+extern int g_9e2654; // 0x9e2654
+extern float g_9e2658; // 0x9e2658
+extern int g_9e265c; // 0x9e265c
+extern int g_9e25e4; // 0x9e25e4
+extern int g_9e2638; // 0x9e2638
+extern float g_9e263c; // 0x9e263c
+extern float g_9e2620; // 0x9e2620
 
 // 0x5ee100
 void CUnk_5ee100::Func_5ee100() {
@@ -1540,7 +1547,10 @@ extern float g_abac40[];                // 0xabac40
 extern int g_abac18[];                  // 0xabac18
 extern char g_ababfb, g_ababfa, g_ababf9; // 0xababfb 0xababfa 0xababf9
 extern CVector g_abada8, g_abadb4, g_abadc0; // 0xabada8 0xabadb4 0xabadc0
-extern int g_abac08, g_abac04, g_abac00, g_ababfc; // 0xabac08 0xabac04 0xabac00 0xababfc
+extern int g_abac08; // 0xabac08
+extern float g_abac04; // 0xabac04
+extern int g_abac00; // 0xabac00
+extern float g_ababfc; // 0xababfc
 void Func_464ef0();                     // 0x464ef0
 
 // 0x5ef280
@@ -1689,7 +1699,7 @@ bool CPlayerInfo::Func_5ef770() {
 float GetStatValue(unsigned short stat);          // 0x56f540
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(int stat, float v);             // 0x570900
-void Func_56f5c0();                               // 0x56f5c0
+bool Func_56f5c0();                               // 0x56f5c0
 extern char g_c0c5a8[0x148];            // 0xc0c5a8
 extern char g_c0c228[0x37c];            // 0xc0c228
 extern char g_c0c0b8[0x80];             // 0xc0c0b8

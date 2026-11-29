@@ -1,4 +1,5 @@
 #include "Weapon.h"
+#include "DraftArg.h"
 #include "Ped.h"
 #include "PlayerPed.h"
 #include "FrontEndAudio.h"
@@ -507,7 +508,7 @@ void Func_7771e0_45a(int a, int b);            // 0x7771e0 (with the weapon mode
 CEntity* CreateObject(int model, bool b);  // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot); // 0x565280
 void* ObjectNewAtHandle_45a(unsigned size, int handle); // 0x5b90c0
-struct CObjectCtor_45a { void* Construct(unsigned short model, bool b); }; // 0x5b8f40 (ctor on this, returns it)
+struct CObjectCtor_45a { void* Construct(int model, bool b); }; // 0x5b8f40 (ctor on this, returns it)
 extern unsigned short gModel_93ffdc; // 0x93ffdc
 extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
@@ -2092,7 +2093,7 @@ extern float gLayoutDraft_8a1dc8; // 0x8a1dc8
 extern float gLayoutDraft_8a24b8; // 0x8a24b8
 extern int gLayoutDraft_9f02dc; // 0x9f02dc
 extern short gLayoutDraft_9f02e8; // 0x9f02e8
-extern unsigned char gLayoutAddress_9f505c; // 0x9f505c
+extern unsigned int gLayoutAddress_9f505c; // 0x9f505c
 extern unsigned char gLayoutAddress_9f5064; // 0x9f5064
 extern unsigned char gLayoutAddress_9f5068; // 0x9f5068
 extern unsigned int gLayoutDraft_9f02e4; // 0x9f02e4
@@ -2253,7 +2254,8 @@ void Unk458_IncrementStat(unsigned short stat, float amount); // 0x572cd0
 float Unk458_GetStatValue(unsigned short stat); // 0x56f540
 void Unk458_ShowCollectableMsg(const char* key, int a, int b, int c); // 0x44aa80
 void Unk458_AddShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
-char Unk458_IsSphereVisible(CVector* center, float radius, void* frustum); // 0x421df0
+// callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Unk458_IsSphereVisible(struct CVector * a0, float a1, void * a2) { DRAFT_NO_THIS(0x421df0); }
 void Unk458_ResetAdrenaline(); // 0x6271c0
 void Unk458_AddHealthStat(int delta); // 0x573e70
 void* Unk458_TaskPoolNew(unsigned size); // 0x639c00
@@ -2266,8 +2268,8 @@ int Unk458_RwIm3DRenderIndexedPrimitive(int primType, short* indices, int numInd
 int Unk458_RwIm3DEnd(); // 0x823d30
 void Unk458_FindNearestRecordingPoint(int slot, float x, float y, float z); // 0x45e900
 void Unk458_FreeRecordingData(void* ptr); // 0x778680
-char Unk458_IsHeliModel(short model); // 0x4cfb90
-char Unk458_IsBikeModel(short model); // 0x4cfbd0
+char Unk458_IsHeliModel(int model); // 0x4cfb90
+char Unk458_IsBikeModel(int model); // 0x4cfbd0
 void* Unk458_VehPoolNew(unsigned size); // 0x71d270
 void Unk458_SetupRemoteVehicle(void* veh); // 0x4314d0
 

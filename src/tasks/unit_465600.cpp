@@ -228,7 +228,7 @@ void Func_604eb0(int, int); // 0x604eb0
 int Func_7771e0(int, int); // 0x7771e0
 void Func_6025c0(unsigned int); // 0x6025c0
 void Func_57c410(int); // 0x57c410
-unsigned int Func_560ee0(unsigned int, unsigned int, int, int, int, int); // 0x560ee0
+unsigned int Func_560ee0(unsigned int); // 0x560ee0
 unsigned int Func_640c70(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x640c70
 void Func_4b82d0(int, unsigned int, int); // 0x4b82d0
 void Func_4b2b30(unsigned char*, int); // 0x4b2b30
@@ -245,7 +245,7 @@ struct S325This {
     void Call568e60(int* p); // 0x568e60
     void Call604eb0(int a, int b); // 0x604eb0
     void Call6025c0(unsigned int a); // 0x6025c0
-    unsigned int Call640c70(unsigned int a); // 0x640c70
+    unsigned int Call640c70(unsigned int target, int a, int b, int c, int d, char e); // 0x640c70 (the ctor of CTaskComplexKillPedOnFoot, ret 0x18)
     void Call4b2b30(void* ev, int a); // 0x4b2b30
 };
 // the local CEvent-like object (ctor 0x4b82d0, dtor 0x4b8320); layout unknown
@@ -500,7 +500,7 @@ LAB_00465da0:
                 if (p38 == 0) {
                     uVar5b = 0;
                 } else {
-                    uVar5b = ((S325This*)p38)->Call640c70(Func_560ee0(0xffffffff, 0xffffffff, 0, 0, 0, 1));
+                    uVar5b = ((S325This*)p38)->Call640c70(Func_560ee0(0xffffffff), 0xffffffff, 0, 0, 0, 1);
                 }
                 S325Ev ev(3, uVar5b, 0);
                 ((S325This*)(*(int*)(obj + 0x47c) + 0x68))->Call4b2b30(&ev, 0);

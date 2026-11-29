@@ -402,7 +402,7 @@ CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 struct CAcqView_62a5 { void Func_625330(int how, unsigned bits); }; // 0x625330 (clears the bits)
 bool Func_625f00();               // 0x625f00
 int Func_560da0_62a5(int a, int b); // 0x560da0
-short Func_468270();              // 0x468270
+unsigned Func_468270();              // 0x468270
 int Func_43fa60();           // 0x43fa60
 int  Func_444000();           // 0x444000
 int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit

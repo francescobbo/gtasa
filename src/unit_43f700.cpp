@@ -453,10 +453,10 @@ extern char g_9e1539; // 0x9e1539
 extern int g_c0c0b8[]; // 0xc0c0b8
 extern int g_c0c108; // 0xc0c108
 extern int g_c100d0; // 0xc100d0
-void DecrementStat_43f(unsigned short stat, float value); // 0x570810
-void DisplayStatUpdate_43f(int how, unsigned short stat, float value); // 0x572370
+void DecrementStat_43f(int stat, float value); // 0x570810
+void DisplayStatUpdate_43f(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState_43f(char keep); // 0x4441f0
-bool IsTwoPlayerMode_43f(); // 0x444000
+int IsTwoPlayerMode_43f(); // 0x444000
 void Func_4456e0_43f(char a0); // 0x4456e0
 void Func_4467b0_43f(int a0); // 0x4467b0
 void Func_62de70_43f(); // 0x62de70

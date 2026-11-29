@@ -1057,8 +1057,8 @@ void Func_461eb0(unsigned int *param_1) {
 // ---- Drafted functions (29) ----
 
 // Externs for drafted functions
-extern unsigned int g_c007c4_45f; // 0xc007c4
-extern unsigned int g_c007c8_45f; // 0xc007c8
+extern float g_c007c4_45f; // 0xc007c4
+extern float g_c007c8_45f; // 0xc007c8
 extern float g_c007c4_f_45f; // 0xc007c4
 extern float g_c007c8_f_45f; // 0xc007c8
 extern char g_c007b8_45f; // 0xc007b8

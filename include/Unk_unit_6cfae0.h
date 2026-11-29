@@ -3,15 +3,15 @@
 
 struct CDamageMgr_6cfae0 {
     void Reset_6f53d0(); // 0x6f53d0
-    void SetPanelStatus_6f5440(int panel, unsigned char status); // 0x6f5440
+    void SetPanelStatus_6f5440(int panel, int status); // 0x6f5440
     unsigned char GetPanelStatus_6f5470(int panel); // 0x6f5470
     void SetWheelStatus_6f5490(int wheel, unsigned char status); // 0x6f5490
     int GetWheelStatus_6f54b0(int wheel); // 0x6f54b0
     void SetDoorStatus_6f54c0(int door, unsigned char status); // 0x6f54c0
     int GetDoorStatus_6f5530(int door); // 0x6f5530
     void FuckCarCompletely_6f5910(bool skip); // 0x6f5910
-    int GetPanelNode_6f59e0(int panel); // 0x6f59e0
-    int GetDoorNode_6f5a40(int door); // 0x6f5a40
+    static int GetPanelNode_6f59e0(int panel); // 0x6f59e0 (cdecl, no this)
+    static int GetDoorNode_6f5a40(int door); // 0x6f5a40 (cdecl, no this)
 };
 
 struct CDoor_6cfae0 {

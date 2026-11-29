@@ -4,7 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CUpsideDownCarCheck {
 public:
-    bool IsCarUpsideDown(char* vehicle); // 0x468750
+    static bool __stdcall IsCarUpsideDown(char* vehicle); // 0x468750 (stdcall: the original never reads ecx)
     void Add(int handle); // 0x4687f0
     void Remove(int handle); // 0x468830
     char HasBeenUpsideDown(int handle); // 0x468860

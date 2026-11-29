@@ -45,9 +45,9 @@ struct CUnk458_Ped {
 };
 
 struct CUnk458_Vehicle {
-    void* Ctor_Automobile(short model, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    void* Ctor_Automobile(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
     void* Ctor_Bike(short model, unsigned char createdBy); // 0x6fdb00
-    void* Ctor_Heli(short model, unsigned char createdBy); // 0x6f8a10
+    void* Ctor_Heli(int model, unsigned int createdBy); // 0x6f8a10
     float GetHeightAboveRoad(); // 0x546c30
     void SetHeading(float angle); // 0x5b1f00
     void RegisterReference(void** ref); // 0x568e60

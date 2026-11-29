@@ -2308,7 +2308,7 @@ extern float g_c0f6e4;              // 0xc0f6e4
 extern unsigned gFrameCounter_731;           // 0xc0fd40
 extern unsigned gTimeMs_731;                 // 0xc0fd74
 bool IsPlayerInSpecialArea();                      // 0x4449a0
-bool Func_41cae0_731();                      // 0x41cae0 (returns false)
+unsigned char Func_41cae0_731();                      // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
                          float b, char fog, char shadows, void* entity); // 0x73f180
 bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,

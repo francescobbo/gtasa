@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "DraftArg.h"
 #include "PathNode.h"
 #include "PickupPos.h"
 #include "VehCtor.h"
@@ -5012,7 +5013,7 @@ extern unsigned short gD44a_9ef5bc[]; // 0x9ef5bc
 extern unsigned short gD44a_9ef5be; // 0x9ef5be
 extern char gD44a_9e6521[]; // 0x9e6521
 extern unsigned short gD44a_9e64f8[]; // 0x9e64f8
-extern int gD44a_9e6a88; // 0x9e6a88
+extern char gD44a_9e6a88; // 0x9e6a88
 extern char gD44a_bfe9b0[]; // 0xbfe9b0
 extern double gD44a_8a2248; // 0x8a2248
 extern int gD44a_b12818[]; // 0xb12818
@@ -5045,15 +5046,20 @@ extern double gD44a_8a1fb0; // 0x8a1fb0
 extern float gD44a_8a24b8; // 0x8a24b8
 extern int gD44a_9ef5e8; // 0x9ef5e8
 
-extern char FuncD44a_44bf80(int a0); // 0x44bf80
-extern int FuncD44a_545010(); // 0x545010
+// callee is a thiscall member (0x44bf80); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char FuncD44a_44bf80(int a0) { DRAFT_NO_THIS(0x44bf80); }
+static inline int FuncD44a_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): a thiscall member whose object the draft lost
 extern unsigned int* FuncD44a_5b3320(void* a0, unsigned int a1, int a2); // 0x5b3320
-extern unsigned long long FuncD44a_44b6a0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3); // 0x44b6a0
+// callee is a thiscall member (0x44b6a0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline unsigned __int64 FuncD44a_44b6a0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) { DRAFT_NO_THIS(0x44b6a0); }
 extern unsigned int FuncD44a_560da0(unsigned int a0, int a1); // 0x560da0
-extern char FuncD44a_44c1b0(unsigned int a0); // 0x44c1b0
+// callee is a thiscall member (0x44c1b0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char FuncD44a_44c1b0(unsigned int a0) { DRAFT_NO_THIS(0x44c1b0); }
 extern unsigned int FuncD44a_560ee0(unsigned int a0); // 0x560ee0
-extern char FuncD44a_44bc40(int a0, float a1); // 0x44bc40
-extern void FuncD44a_4259e0(void* a0); // 0x4259e0
+// callee is a thiscall member (0x44bc40); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char FuncD44a_44bc40(int a0, float a1) { DRAFT_NO_THIS(0x44bc40); }
+// callee is a thiscall member (0x4259e0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_4259e0(void * a0) { DRAFT_NO_THIS(0x4259e0); }
 extern int FuncD44a_44b9c0(char a0, int a1); // 0x44b9c0
 extern int FuncD44a_44b9c0_1(char a0); // 0x44b9c0
 extern void FuncD44a_44c9c0(void* a0, unsigned int a1); // 0x44c9c0
@@ -5065,42 +5071,54 @@ extern unsigned int FuncD44a_853e30(); // 0x853e30
 extern void FuncD44a_778680(unsigned int a0); // 0x778680
 extern int FuncD44a_853e0c(); // 0x853e0c
 extern float FuncD44a_582a50(float a0, float a1, float a2, int a3, int a4); // 0x582a50
-extern unsigned int* FuncD44a_453020(unsigned int* a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, float a5, unsigned int a6, unsigned int a7, int a8, unsigned int a9, unsigned int a10); // 0x453020
-extern void FuncD44a_5b3380(); // 0x5b3380
+// callee is a thiscall member (0x453020); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline unsigned int * FuncD44a_453020(unsigned int * a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, float a5, unsigned int a6, unsigned int a7, int a8, unsigned int a9, unsigned int a10) { DRAFT_NO_THIS(0x453020); }
+static inline void FuncD44a_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
 extern float FuncD44a_8547ea(); // 0x8547ea
-extern float* FuncD44a_421b80(void* a0); // 0x421b80
-extern void FuncD44a_451f20(); // 0x451f20
+struct TT_FuncD44a_421b80 { struct CVector M(); }; // 0x421b80 thiscall on the first argument
+static inline float * FuncD44a_421b80(void * a0) { static struct CVector v; v = ((TT_FuncD44a_421b80*)(int)a0)->M(); return (float *)&v; }
+static inline void FuncD44a_451f20() { DRAFT_NO_THIS(0x451f20); } // stub (0x451f20): a thiscall member whose object the draft lost
 extern void FuncD44a_454630(int a0); // 0x454630
-extern void FuncD44a_455230(float a0, unsigned int a1, unsigned int a2, unsigned int a3, int a4, unsigned int a5, unsigned int a6, unsigned int a7, int a8, short* a9, int a10, float* a11, float a12, int a13, float a14, int a15, unsigned int a16, int a17, int a18); // 0x455230
+// callee is a thiscall member (0x455230); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_455230(float a0, unsigned int a1, unsigned int a2, unsigned int a3, int a4, unsigned int a5, unsigned int a6, unsigned int a7, int a8, short * a9, int a10, float * a11, float a12, int a13, float a14, int a15, unsigned int a16, int a17, int a18) { DRAFT_NO_THIS(0x455230); }
 extern unsigned int FuncD44a_778660(int a0, int a1); // 0x778660
-extern void FuncD44a_451aa0(unsigned int a0, unsigned int a1); // 0x451aa0
+// callee is a thiscall member (0x451aa0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_451aa0(unsigned int a0, unsigned int a1) { DRAFT_NO_THIS(0x451aa0); }
 extern void FuncD44a_57a7e0(); // 0x57a7e0
 extern unsigned int FuncD44a_821700(int a0, int a1, char* a2); // 0x821700
 extern void FuncD44a_821630(unsigned int a0, int a1); // 0x821630
-extern void FuncD44a_57a810(); // 0x57a810
-extern void FuncD44a_560570(); // 0x560570
-extern void FuncD44a_5600f0(unsigned int a0); // 0x5600f0
-extern float* FuncD44a_543cd0(void* a0); // 0x543cd0
+void FuncD44a_57a810(); // 0x57a810
+static inline void FuncD44a_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
+// callee is a thiscall member (0x5600f0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_5600f0(unsigned int a0) { DRAFT_NO_THIS(0x5600f0); }
+// callee is a thiscall member (0x543cd0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline float * FuncD44a_543cd0(void * a0) { DRAFT_NO_THIS(0x543cd0); }
 extern void FuncD44a_57c660(); // 0x57c660
 extern double FuncD44a_853c10(double a0); // 0x853c10
 extern void FuncD44a_456e00(void* a0, int a1, void* a2); // 0x456e00
-extern void FuncD44a_561590(int a0, float a1); // 0x561590
-extern void FuncD44a_5188d0(); // 0x5188d0
+// callee is a thiscall member (0x561590); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_561590(int a0, float a1) { DRAFT_NO_THIS(0x561590); }
+static inline void FuncD44a_5188d0() { DRAFT_NO_THIS(0x5188d0); } // stub (0x5188d0): a thiscall member whose object the draft lost
 extern int FuncD44a_4e07c0(unsigned int a0, int a1); // 0x4e07c0
 extern int FuncD44a_550530(int a0); // 0x550530
-extern void FuncD44a_600740(int a0); // 0x600740
+// callee is a thiscall member (0x600740); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_600740(int a0) { DRAFT_NO_THIS(0x600740); }
 extern int FuncD44a_4de870(unsigned int a0, int a1, int a2, float a3); // 0x4de870
-extern void FuncD44a_4d8e10(void* a0, void* a1); // 0x4d8e10
+// callee is a thiscall member (0x4d8e10); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_4d8e10(void * a0, void * a1) { DRAFT_NO_THIS(0x4d8e10); }
 extern void FuncD44a_458260(); // 0x458260
 extern void FuncD44a_458160(); // 0x458160
-extern void FuncD44a_560070(int a0); // 0x560070
-extern void FuncD44a_5b11d0(int a0); // 0x5b11d0
-extern void FuncD44a_542460(); // 0x542460
-extern char FuncD44a_5ff670(); // 0x5ff670
-extern int FuncD44a_410120(); // 0x410120
-extern float FuncD44a_4219e0(); // 0x4219e0
+// callee is a thiscall member (0x560070); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_560070(int a0) { DRAFT_NO_THIS(0x560070); }
+// callee is a thiscall member (0x5b11d0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_5b11d0(int a0) { DRAFT_NO_THIS(0x5b11d0); }
+static inline void FuncD44a_542460() { DRAFT_NO_THIS(0x542460); } // stub (0x542460): a thiscall member whose object the draft lost
+static inline char FuncD44a_5ff670() { DRAFT_NO_THIS(0x5ff670); } // stub (0x5ff670): a thiscall member whose object the draft lost
+static inline int FuncD44a_410120() { DRAFT_NO_THIS(0x410120); } // stub (0x410120): a thiscall member whose object the draft lost
+static inline float FuncD44a_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): a thiscall member whose object the draft lost
 extern float FuncD44a_54cbd0(float a0, float a1); // 0x54cbd0
-extern void FuncD44a_440a80(float a0); // 0x440a80
+// callee is a thiscall member (0x440a80); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void FuncD44a_440a80(float a0) { DRAFT_NO_THIS(0x440a80); }
 extern void FuncD44a_5188c0(); // 0x5188c0
 
 // 0x44c480

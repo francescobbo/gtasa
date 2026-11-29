@@ -115,7 +115,7 @@ extern char* gModelInfos_b12818[]; // 0xb12818
 extern unsigned int gTimeMs_c0fd74; // 0xc0fd74
 extern unsigned short gRoadBlockBarrelModel_93fe08; // 0x93fe08
 extern unsigned short gRoadBlockBarrierModel_93fe04; // 0x93fe04
-extern int gNumTempObjects_c41b10; // 0xc41b10
+extern short gNumTempObjects_c41b10; // 0xc41b10
 extern CFireMgr gFireMgr_bc9770; // 0xbc9770
 
 extern const double g_8a1dd0; // 0x8a1dd0

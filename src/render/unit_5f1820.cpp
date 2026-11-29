@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "DraftArg.h"
 #include "FxQuality.h"
 #include "ColData.h"
 #include "SurfaceInfos.h"
@@ -1140,18 +1141,24 @@ void CUnk_5cd0de_5::Func_5f4b60(int index, char id) {
     field_4[index] ^= (field_4[index] ^ id) & 0x7f;
 }
 
+// These six pools free their arrays with the scalar operator delete (0x8534bd) where the generic
+// ObjectPool::Flush (Pool.h) calls the array one (0x8533b5): same body, other callee.
+#define FLUSH_SCALAR_DELETE(T) \
+    template <> struct PoolFreesScalar<T> { enum { value = 1 }; }; \
+    template void ObjectPool<T>::Flush();
+
 // Pool constructors (all slots free; the name is unused).
 // 0x5f4b80 target: ?Flush@?$ObjectPool@UPoolSlot_5f4b80@@@@QAEXXZ
 struct PoolSlot_5f4b80;
-template void ObjectPool<PoolSlot_5f4b80>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4b80)
 
 // 0x5f4bc0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4bc0@@@@QAEXXZ
 struct PoolSlot_5f4bc0;
-template void ObjectPool<PoolSlot_5f4bc0>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4bc0)
 
 // 0x5f4c00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4c00@@@@QAEXXZ
 struct PoolSlot_5f4c00;
-template void ObjectPool<PoolSlot_5f4c00>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4c00)
 
 // 0x5f4c40
 CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
@@ -1169,7 +1176,7 @@ CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
 // pool New (see include/Pool.h)
 // 0x5f4ca0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4ca0@@@@QAEXXZ
 struct PoolSlot_5f4ca0;
-template void ObjectPool<PoolSlot_5f4ca0>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4ca0)
 
 // 0x5f4ce0
 void* CEnvMatPool_5f4::New() {
@@ -1223,7 +1230,7 @@ extern CEnvAtmPool_5f4* gEnvAtmPool_5f4; // 0xc8fc8c
 // pool New (see include/Pool.h)
 // 0x5f4dd0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4dd0@@@@QAEXXZ
 struct PoolSlot_5f4dd0;
-template void ObjectPool<PoolSlot_5f4dd0>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4dd0)
 
 // 0x5f4e10
 void* CEnvAtmPool_5f4::New() {
@@ -1297,7 +1304,7 @@ extern CSpecPool_5f4* gSpecPool_5f4; // 0xc8fc90
 // pool New (see include/Pool.h)
 // 0x5f4f00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4f00@@@@QAEXXZ
 struct PoolSlot_5f4f00;
-template void ObjectPool<PoolSlot_5f4f00>::Flush();
+FLUSH_SCALAR_DELETE(PoolSlot_5f4f00)
 
 // 0x5f4f40
 void* CSpecPool_5f4::New() {
@@ -4251,7 +4258,8 @@ void Func_5f6800(char* atomic, int data, int val) {
     Func_780f80(*(int*)(atomic + 0x18), (int)Func_5f67d0_cb, (int)&data);
 }
 
-char Func_421df0_5f(void*, int, void*); // 0x421df0
+// callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char Func_421df0_5f(void * a0, int a1, void * a2) { DRAFT_NO_THIS(0x421df0); }
 extern int g_bfce94_5f; // 0xbfce94
 extern char g_bfcdb8_5f; // 0xbfcdb8
 extern int g_bfcedc_5f; // 0xbfcedc
@@ -4291,7 +4299,7 @@ extern int* g_c908e8_5f; // 0xc908e8
 extern int* g_c908ec_5f; // 0xc908ec
 extern int g_c908f0_5f[16]; // 0xc908f0
 extern int g_c90940_5f[16]; // 0xc90940
-void Func_5f7610_5f(); // 0x5f7610
+static inline void Func_5f7610_5f() { DRAFT_NO_THIS(0x5f7610); } // stub (0x5f7610): a thiscall member whose object the draft lost
 void Func_780710_5f(int, int); // 0x780710
 void Func_824db0_5f(int); // 0x824db0
 void Func_77e5b0_5f(int); // 0x77e5b0
@@ -4362,12 +4370,15 @@ void Func_5f7d10(CEntity* e) {
 
 void Func_5f7d40_5f(int*, int, int, int, int); // 0x5f7d40
 void Func_5f86e0_5f(int*, int, int, int, int); // 0x5f86e0
-void Func_560570_5f(); // 0x560570
-void Func_5600f0_5f(int); // 0x5600f0
+static inline void Func_560570_5f() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
+// callee is a thiscall member (0x5600f0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void Func_5600f0_5f(int a0) { DRAFT_NO_THIS(0x5600f0); }
 void Func_55fb20_5f(void*, int, int, void*); // 0x55fb20
-void Func_40ffa0_5f(void*, void*); // 0x40ffa0
+// callee is a thiscall member (0x40ffa0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void Func_40ffa0_5f(void * a0, void * a1) { DRAFT_NO_THIS(0x40ffa0); }
 void Func_40ffd0_5f(); // 0x40ffd0
-void Func_41aa60_5f(float, int); // 0x41aa60
+// callee is a thiscall member (0x41aa60); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void Func_41aa60_5f(float a0, int a1) { DRAFT_NO_THIS(0x41aa60); }
 char Func_4109f0_5f(void*, void*); // 0x4109f0
 extern float g_8a24c8_5f; // 0x8a24c8
 

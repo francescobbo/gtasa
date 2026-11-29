@@ -4927,7 +4927,7 @@ public:
 };
 class CTypedBulkCall_6f5470 {
 public:
-    unsigned int Call(char); // 0x6f5470
+    unsigned int Call(int); // 0x6f5470
 };
 class CTypedBulkCall_70c870 {
 public:
@@ -5287,7 +5287,7 @@ extern int d6c_c100b0; // 0xc100b0
 extern char d6c_c101bc[]; // 0xc101bc
 extern char d6c_c10210[]; // 0xc10210
 extern char d6c_c10218[]; // 0xc10218
-extern int d6c_c41b10; // 0xc41b10
+extern short d6c_c41b10; // 0xc41b10
 extern float d6c_ca8298; // 0xca8298
 extern float d6c_ca829c; // 0xca829c
 extern float d6c_ca82a0; // 0xca82a0
@@ -5298,7 +5298,8 @@ extern char d6c_bfc44c[]; // 0xbfc44c
 extern int d6c_bfc45c; // 0xbfc45c
 extern float d6c_bfc74c[]; // 0xbfc74c
 
-float d6c_406ec0(float x, float y); // 0x406ec0
+// callee is a thiscall member (0x406ec0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline float d6c_406ec0(float a0, float a1) { gta_missing_at(0x406ec0, "draft call: object (ecx) not recovered"); return 0; }
 float d6c_410150(void* a, void* b); // 0x410150
 void d6c_425790(void* v); // 0x425790
 void d6c_43bee0(int a, int b, int c); // 0x43bee0
@@ -5306,21 +5307,24 @@ void d6c_4408d0(void* v, int a); // 0x4408d0
 char d6c_444bb0(void* ped, float x, float y, float z, int a); // 0x444bb0
 int d6c_4d1a10(int a, int b); // 0x4d1a10
 void d6c_541920(int a, void* b, void* c); // 0x541920
-void d6c_549da0(void* a, void* b, float c, int d, int e, int f); // 0x549da0
+// callee is a thiscall member (0x549da0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void d6c_549da0(void * a0, void * a1, float a2, int a3, int a4, int a5) { gta_missing_at(0x549da0, "draft call: object (ecx) not recovered"); }
 void d6c_572cd0(int stat, float val); // 0x572cd0
-char d6c_576e90(unsigned char mat); // 0x576e90
+// callee is a thiscall member (0x576e90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline char d6c_576e90(unsigned char a0) { gta_missing_at(0x576e90, "draft call: object (ecx) not recovered"); return 0; }
 void d6c_57c410(void* e); // 0x57c410
 void d6c_57c480(void* e); // 0x57c480
 char d6c_5807f0(void* pos, float dist, void* colPoint, void* hitEnt, int a, int b, int c, int d, int e, int f, int g); // 0x5807f0
 void* d6c_5b32c0(void* out, void* v, void* m); // 0x5b32c0
 void* d6c_5b90b0(unsigned int size); // 0x5b90b0
-void d6c_685fd0(float a, float b, float c, float d, float e, float f); // 0x685fd0
+// callee is a thiscall member (0x685fd0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void d6c_685fd0(float a0, float a1, float a2, float a3, float a4, float a5) { gta_missing_at(0x685fd0, "draft call: object (ecx) not recovered"); }
 int d6c_6ce120(int a, int b); // 0x6ce120
 char d6c_725b30(float x, float y, float z, float* outZ, int a, int b); // 0x725b30
 void d6c_739f50(void* v, int a); // 0x739f50
 void d6c_766980(void* clump, int flags); // 0x766980
 void d6c_7701d0(void* a, void* b, void* c, void* d); // 0x7701d0
-void d6c_772e30(void* a, void* b, void* c, int d, int e, int f, int g, int h); // 0x772e30
+static inline void d6c_772e30(void* a, void* b, void* c, int d, int e, int f, int g, int h) { gta_missing_at(0x772e30, "draft call: object (ecx) not recovered"); } // stub (0x772e30): a thiscall member whose object the draft lost
 void d6c_77e360(void* clump, int (*cb)(int, int), int data); // 0x77e360
 int d6c_853e0c(); // 0x853e0c (rand)
 double d6c_853c10(double x); // 0x853c10 (floor)

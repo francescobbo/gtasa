@@ -283,7 +283,7 @@ struct CColModel_5cf {
     CColModel_5cf(); // 0x41a8c0
     char b[0x30];
 };
-void* ColModelNew(size_t size);  // 0x41a9b0
+void* ColModelNew(size_t);  // 0x41a9b0
 char* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 void LoadCollisionModel_547620(char* buf, CColModel_5cf* col, const char* name); // 0x547620: COLL
 void LoadCollisionModelVer2_547e90(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
@@ -1480,9 +1480,9 @@ extern int  g_95c878_5d2[5];         // 0x95c878
 extern unsigned g_95c850_5d2;        // 0x95c850: size of GTA3.IMG (bytes, then sectors)
 extern int  g_95c84c_5d2;            // 0x95c84c
 extern int  gMaxEntrySize;    // 0x95c88c: largest entry (sectors)
-unsigned GetFileSizeSlot0();         // 0x4063e0
+DWORD GetFileSizeSlot0();         // 0x4063e0
 void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
-int  FindColSlot_41b0e0(const char* name);  // 0x41b0e0
+int FindColSlot_41b0e0(const char*);  // 0x41b0e0
 int  AddColSlot_41bed0(const char* name);   // 0x41bed0
 int  FindIplSlot(const char* name);  // 0x404ba0
 int  AddIplSlot_405b90(const char* name);   // 0x405b90

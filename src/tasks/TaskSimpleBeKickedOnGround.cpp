@@ -42,8 +42,8 @@ public:
 extern float gMoreDraft_8a251c; // 0x8a251c
 int * MoreBulkCall_4de870(int, int, int, float); // 0x4de870
 int MoreBulkCall_7f99a0(int, int); // 0x7f99a0
-unsigned char MoreBulkCall_54d790(); // 0x54d790
-unsigned int * MoreBulkCall_4e09a0(int, unsigned short); // 0x4e09a0
+bool MoreBulkCall_54d790(); // 0x54d790
+unsigned int * MoreBulkCall_4e09a0(int, int); // 0x4e09a0
 unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
 unsigned int MoreBulkCall_7f9920(int); // 0x7f9920
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0

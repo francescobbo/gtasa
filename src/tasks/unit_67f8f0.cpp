@@ -498,11 +498,11 @@ CTask* CTaskComplexMedicTreatInjuredPed::Func_681490(void* p, CUnk_515960* excep
 
 // 0x681670
 CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, void* ped) {
-    switch (type) {
-    case 0x19d:
-        return new CTaskSimpleHandsUp(3000);
+    switch (type) { // case order = EH state order (0x682ab0's inlined copy keeps only the 0x386 `new` as state 0)
     case 0x386:
         return new CTaskSimpleAchieveHeading(Func_680500(ped), 0.5f, 0.2f);
+    case 0x19d:
+        return new CTaskSimpleHandsUp(3000);
     case 0x516:
         return 0;
     }
@@ -544,7 +544,7 @@ void* CTaskComplexUseSwatRope::Vfunc8(void* p) {
 }
 
 // 0x681ae0
-void* CTaskComplexUseSwatRope::Vfunc9(void* ped) { return new CTaskSimpleAbseil(); }
+void* CTaskComplexUseSwatRope::Vfunc9(void* ped) { return CreateSubTask(0x1a7, ped); } // CreateSubTask inlined: its other cases' EH states stay (null actions)
 
 // 0x681b50
 void* CTaskComplexUseSwatRope::Vfunc10(void* p) {
@@ -821,7 +821,7 @@ void* CTaskComplexPresentIDToCop::Vfunc8(void* p) {
 
 // 0x682ab0
 void* CTaskComplexPresentIDToCop::Vfunc9(void* ped) {
-    return new CTaskSimpleAchieveHeading(Func_680500(ped), 0.5f, 0.2f);
+    return CreateSubTask(0x386, ped); // inlined
 }
 
 // 0x682b50

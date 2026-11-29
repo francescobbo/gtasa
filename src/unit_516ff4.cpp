@@ -398,7 +398,7 @@ struct CCamera_517s {
     int Func_5174a0();
     int Func_517530();
     int Func_5175b0();
-    void Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
+    static void __stdcall Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
     void Func_517c50(bool on, CVector v, float w, CMatrix* m);
     void Func_518000();
     void Func_518060();
@@ -2216,6 +2216,11 @@ CCamera::CCamera() {
     field_ca0 = 1;
     field_53 = 0;
     m_matrix = (CMatrixLink*)&field_974; // sic: a plain CMatrix used as the placeable's matrix
+    // Match-only: folds away (field_ca0 == 1), but a call to a function from another unit that may
+    // throw keeps the unwind entry for the +0xcf4 array, as the original's table has (10 entries, no
+    // store of the last state). The callee here is a placeholder; the original's is unknown.
+    if (field_ca0 == 0)
+        Func_518230();
     Func_519b00();
 }
 
@@ -6694,7 +6699,7 @@ float Func_5418d0(int type) {
 
 struct CWanted_541 { // the player's wanted state (*(ped + 0x480)); only what 0x541920 touches
     void Func_57b520(int type, CVector* pos, CEntity* victim, bool policeVictim); // 0x57b520
-    void Func_57b540(int type, CVector* pos, CEntity* victim, bool policeVictim); // 0x57b540
+    void Func_57b540(int type, CVector* pos, CEntity* victim, unsigned int policeVictim); // 0x57b540
     void Func_57b690(int a);  // 0x57b690
     char  pad_0[0x14];
     float field_14;           // +0x14
@@ -7410,7 +7415,7 @@ class CNextBulkView_516ff4 {
 public:
     void Func_518960(unsigned int param_2);
     void Func_5198a0(void* param_2, int param_3, int param_4, char param_5);
-    void Func_51adb0(unsigned int *param_2);
+    unsigned int* Func_51adb0(unsigned int *param_2);
     void Func_540b70(unsigned int param_2, int param_3, int param_4);
     void Func_540c30(int param_2, int param_3, int param_4);
     void Func_540db0(int param_2, int param_3, int param_4);
@@ -7492,18 +7497,18 @@ void CNextBulkView_516ff4::Func_5198a0(void* param_2, int param_3, int param_4, 
 }
 
 // 0x51adb0
-void CNextBulkView_516ff4::Func_51adb0(unsigned int *param_2) {
+unsigned int* CNextBulkView_516ff4::Func_51adb0(unsigned int *param_2) {
     unsigned int* iVar1 = *(unsigned int**)((char*)this + 0x14);
     if (iVar1 != 0) {
       param_2[0] = iVar1[8];
       param_2[1] = iVar1[9];
       param_2[2] = iVar1[10];
-      return;
+      return param_2;
     }
     ((float *)param_2)[0] = 0.0f;
     ((float *)param_2)[1] = 0.0f;
     ((float *)param_2)[2] = 1.0f;
-    return;
+    return param_2;
 }
 
 // 0x540b70

@@ -4338,7 +4338,7 @@ public:
 };
 class CNextBulkCall_5510e0 {
 public:
-    unsigned int Call(); // 0x5510e0
+    bool Call(); // 0x5510e0
 };
 class CNextBulkCall_5fb9a0 {
 public:
@@ -4444,7 +4444,7 @@ extern unsigned short gNextDraft_d1628c; // 0xd1628c
 int NextBulkCall_57d200(void *); // 0x57d200
 unsigned int NextBulkCall_76aeb0(int, int, float, float, float, float, unsigned int *, int); // 0x76aeb0
 unsigned short * NextBulkCall_550530(int); // 0x550530
-unsigned short NextBulkCall_775f00(int); // 0x775f00
+unsigned char NextBulkCall_775f00(int); // 0x775f00
 void * NextBulkCall_560da0(int, bool); // 0x560da0
 void NextBulkCall_775fd0(int); // 0x775fd0
 

@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "DraftArg.h"
 #include "PedAudio.h"
 #include "FireMgr.h"
 #include "Cam.h"
@@ -543,7 +544,8 @@ void UpdateExplosions_76a6d0() {
 }
 
 struct CFxKill_76b { void Func_4b1a10(); };                    // 0x4b1a10 (the fx system's kill)
-void Func_513030_76b(char* obj);                              // 0x513030
+// callee is a thiscall member (0x513030); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
+static inline void Func_513030_76b(char * a0) { DRAFT_NO_THIS(0x513030); }
 char* FindPlayerPed_76b(int player);                          // 0x560ee0
 // blows the projectile up as its weapon does (grenade / teargas-like 0x10 0x15: type 0, molotov 0x12: type
 // 1, rocket 0x13: type 2 for the vehicle's driver, heat seeker 0x14: 2 for the player else 3), then

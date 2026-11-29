@@ -30,8 +30,8 @@ extern char* gVehiclePool_43c; // 0xc018ac
 extern unsigned char gStreamingInfo_95c8a6[]; // 0x95c8a6
 extern unsigned char gStreamingInfo_95c8b0[]; // 0x95c8b0
 extern char* gModelInfos[]; // 0xb12818
-extern float g_8a1f70; // 0x8a1f70
-extern float g_8a2448; // 0x8a2448
+extern double g_8a1f70; // 0x8a1f70
+extern double g_8a2448; // 0x8a2448
 extern float g_8a269c; // 0x8a269c
 struct CPed_43d;
 CPed_43d* FindPlayerPed(int player); // 0x560ee0

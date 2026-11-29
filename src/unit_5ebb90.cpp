@@ -25,7 +25,7 @@ extern JSAMPLE g_c5d120[];         // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4
 int FileOpen(const char* name, const char* mode);  // 0x5488a0
 int FileRead(int f, void* buf, int size);          // 0x5488f0
 int FileWrite(int f, const void* buf, int size);    // 0x548910
-int FileSeek(int f, long offset, int origin);      // 0x548930
+bool FileSeek(int f, long offset, int origin);      // 0x548930
 int FileClose(int f);                               // 0x548970
 CImage_5eb* Func_637980(void* camera);                // 0x637980
 int RwImageDestroy(CImage_5eb* image);                   // 0x836f90

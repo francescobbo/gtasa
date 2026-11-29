@@ -93,7 +93,7 @@ extern unsigned int gGlobalDraft_ca4908; // 0xca4908
 extern unsigned short gGlobalDraft_ca498c; // 0xca498c
 unsigned char * GlobalBulkCall_4dda70(char *); // 0x4dda70
 unsigned char * GlobalBulkCall_4ddb90(int); // 0x4ddb90
-unsigned int * GlobalBulkCall_7771e0(short, char); // 0x7771e0
+unsigned int * GlobalBulkCall_7771e0(int, char); // 0x7771e0
 void GlobalBulkCall_408b00(int, unsigned int); // 0x408b00
 void GlobalBulkCall_4de140(int); // 0x4de140
 void GlobalBulkCall_4de160(int); // 0x4de160

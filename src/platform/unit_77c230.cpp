@@ -74,7 +74,7 @@ extern unsigned char gMouseOld; // byte
 class CClass_c007e8 {
 public:
     bool Func_4dfb00();      // 0x4dfb00, al
-    bool Func_4dfb30(int a); // 0x4dfb30, al, ret 4
+    static bool __stdcall Func_4dfb30(int a); // 0x4dfb30, al, ret 4 (a plain stdcall: it never reads ecx)
     bool Func_54fb40();      // 0x54fb40, al
     bool Func_778d50();      // 0x778d50, al
     bool Func_778d90();      // 0x778d90, al

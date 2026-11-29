@@ -96,5 +96,5 @@ public:
     struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
     struct CEventHistory_4cd* GetEventHistory() { return (struct CEventHistory_4cd*)((char*)this + 0x38); } // its history (handler +0x4)
     float Func_4b35f0(); // 0x4b35f0 the larger of +0xbc and +0xc0
-    float Func_621a80(class CEntity* e, bool b); // 0x621a80 (> 0: e can be seen / heard)
+    float Func_621a80(class CEntity* e, int b); // 0x621a80 (> 0: e can be seen / heard)
 };

@@ -590,7 +590,7 @@ static inline CVector* EntityPos_4e5(CEntity* e) {
 // 0x4e4cd0
 float Func_4e4cd0(unsigned char s) {
     float f = (float)(gCollisionTable_91da20[s][1] / 100.0);
-    f = sqrtf(f);
+    f = log10f(f);
     return (float)(f * 20.0);
 }
 

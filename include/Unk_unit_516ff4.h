@@ -6,8 +6,8 @@ struct CDraftObj_516ff4 {
     int DraftCall_005600f0(void*); // 0x5600f0 ret 0x4 (matrix)
     int DraftCall_00600510(void*, int, bool); // 0x600510 ret 0xc (out vector, bone, update)
     int DraftCall_00518f70(void*, short, int, int); // 0x518f70 ret 0x10 (entity, mode, ...)
-    int DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
-    int DraftCall_0051a6c0(void*, void*, float, float, float, float); // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
+    void DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
+    void DraftCall_0051a6c0(void*, void*, float, float, float, float); // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
     int DraftCall_005b11d0(void*); // 0x5b11d0 ret 0x4
     int DraftCall_00560070(void*); // 0x560070 ret 0x4
     int DraftCall_0052adc0(int, int); // 0x52adc0 ret 0x8
@@ -36,7 +36,7 @@ struct CDraftObj_516ff4 {
     unsigned char DraftCall_0051fca0(int, bool); // 0x51fca0 ret 0x8
     int DraftCall_0051ee50(DArg, DArg, DArg, DArg); // 0x51ee50 ret 0x10
     int DraftCall_0051aaf0(DArg); // 0x51aaf0 ret 0x4
-    int DraftCall_0041aa80(float, void*, bool, bool, bool); // 0x41aa80 ret 0x14
+    void DraftCall_0041aa80(float, void*, bool, bool, bool); // 0x41aa80 ret 0x14
 };
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 void* FindPlayerVehicle_560da0(int, bool); // 0x560da0
@@ -157,15 +157,15 @@ public:
 };
 
 // External globals referenced by drafted functions
-extern unsigned int gDraft_DAT_008a1d68; // 0x8a1d68
-extern unsigned int gDraft_DAT_00914117; // 0x914117
-extern unsigned int gDraft_DAT_0091411c; // 0x91411c
-extern unsigned int gDraft_DAT_0091411e; // 0x91411e
+extern float gDraft_DAT_008a1d68; // 0x8a1d68
+extern unsigned char gDraft_DAT_00914117; // 0x914117
+extern unsigned char gDraft_DAT_0091411c; // 0x91411c
+extern unsigned char gDraft_DAT_0091411e; // 0x91411e
 extern unsigned int gDraft_DAT_009146a8; // 0x9146a8
 extern signed char gDraft_DAT_0093ea11; // 0x93ea11
 extern signed char gDraft_DAT_0093ea13; // 0x93ea13
 extern unsigned int gDraft_DAT_0093ea14; // 0x93ea14
-extern unsigned int gDraft_DAT_0093eb11; // 0x93eb11
+extern unsigned char gDraft_DAT_0093eb11; // 0x93eb11
 extern unsigned int gDraft_DAT_0093eb14; // 0x93eb14
 extern unsigned int gDraft_DAT_0093ebbc; // 0x93ebbc
 extern unsigned int gDraft_DAT_0093ebc0; // 0x93ebc0
@@ -213,13 +213,13 @@ extern int gDraft_DAT_0093f644; // 0x93f644
 extern unsigned int gDraft_DAT_009e2368; // 0x9e2368
 extern unsigned int gDraft_DAT_009e236c; // 0x9e236c
 extern unsigned int gDraft_DAT_00b12818; // 0xb12818
-extern unsigned int gDraft_DAT_00bfc060; // 0xbfc060
+extern unsigned char gDraft_DAT_00bfc060; // 0xbfc060
 extern char gDraft_DAT_00bfc062; // 0xbfc062
 extern char gDraft_DAT_00bfc063; // 0xbfc063
 extern unsigned int gDraft_DAT_00bfc068; // 0xbfc068
-extern unsigned int gDraft_DAT_00bfc070; // 0xbfc070
+extern unsigned char gDraft_DAT_00bfc070; // 0xbfc070
 extern char gDraft_DAT_00bfc072; // 0xbfc072
-extern unsigned int gDraft_DAT_00bfc074; // 0xbfc074
+extern float gDraft_DAT_00bfc074; // 0xbfc074
 extern unsigned int gDraft_DAT_00bfc078; // 0xbfc078
 extern unsigned int gDraft_DAT_00bfc080; // 0xbfc080
 extern unsigned int gDraft_DAT_00bfc08c; // 0xbfc08c
@@ -248,7 +248,7 @@ extern unsigned char gDraft_DAT_00bfc486; // 0xbfc486
 extern char gDraft_DAT_00bfc487; // 0xbfc487
 extern char gDraft_DAT_00bfc499; // 0xbfc499
 extern char gDraft_DAT_00bfc4a0; // 0xbfc4a0
-extern unsigned int gDraft_DAT_00bfc4a1; // 0xbfc4a1
+extern unsigned char gDraft_DAT_00bfc4a1; // 0xbfc4a1
 extern unsigned int gDraft_DAT_00bfc4d8; // 0xbfc4d8
 extern unsigned int gDraft_DAT_00bfc510; // 0xbfc510
 extern unsigned int gDraft_DAT_00bfc5c8; // 0xbfc5c8
@@ -323,7 +323,7 @@ extern unsigned int gDraft_DAT_00c018ac; // 0xc018ac
 extern unsigned int gDraft_DAT_00c0fd40; // 0xc0fd40
 extern unsigned int gDraft_DAT_00c0fd74; // 0xc0fd74
 extern unsigned int gDraft_DAT_00c100b0; // 0xc100b0
-extern unsigned int gDraft_DAT_00c100bc; // 0xc100bc
+extern unsigned char gDraft_DAT_00c100bc; // 0xc100bc
 extern unsigned int gDraft_DAT_00c100d0; // 0xc100d0
 extern unsigned int gDraft_DAT_00c10260; // 0xc10260
 extern unsigned int gDraft_DAT_00c2e598; // 0xc2e598
@@ -333,10 +333,10 @@ extern char gDraft_DAT_00c33994; // 0xc33994
 extern char gDraft_DAT_00c3552a; // 0xc3552a
 extern char gDraft_DAT_00c35ee8; // 0xc35ee8
 extern unsigned int gDraft_DAT_00ca3da8; // 0xca3da8
-extern unsigned int gDraft_DAT_00ccef37; // 0xccef37
+extern unsigned char gDraft_DAT_00ccef37; // 0xccef37
 extern unsigned int gDraft_DAT_00cdb304; // 0xcdb304
 extern unsigned int gDraft_DAT_00d1627c; // 0xd1627c
-extern unsigned int gDraft_DAT_00d1628e; // 0xd1628e
+extern unsigned char gDraft_DAT_00d1628e; // 0xd1628e
 extern unsigned int gDraft_DAT_00d1dc98; // 0xd1dc98
 extern unsigned int gDraft_DAT_00d1dc9c; // 0xd1dc9c
 extern double gDraft__DAT_008a17c8; // 0x8a17c8
@@ -666,7 +666,7 @@ extern float gDraft__DAT_00bfc050; // 0xbfc050
 extern float gDraft__DAT_00bfc054; // 0xbfc054
 extern float gDraft__DAT_00bfc058; // 0xbfc058
 extern float gDraft__DAT_00bfc05c; // 0xbfc05c
-extern float gDraft__DAT_00bfc064; // 0xbfc064
+extern int gDraft__DAT_00bfc064; // 0xbfc064
 extern float gDraft__DAT_00bfc074; // 0xbfc074
 extern float gDraft__DAT_00bfc084; // 0xbfc084
 extern float gDraft__DAT_00bfc094; // 0xbfc094
@@ -737,46 +737,46 @@ extern float gDraft__DAT_00d1628c; // 0xd1628c
 extern float gDraft__DAT_00d1629c; // 0xd1629c
 
 // External functions referenced by drafted functions
-extern int __cdecl DraftCall_00410120(...); // 0x410120
-extern int __cdecl DraftCall_0041cd20(...); // 0x41cd20
-extern double __cdecl DraftCall_00444b40(...); // 0x444b40
-extern int __cdecl DraftCall_00449e50(...); // 0x449e50
-extern int __cdecl DraftCall_00516050(...); // 0x516050
-extern int __cdecl DraftCall_00516200(...); // 0x516200
-extern int __cdecl DraftCall_00516290(...); // 0x516290
+static inline int __cdecl DraftCall_00410120(...) { DRAFT_NO_THIS(0x410120); } // stub (0x410120): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0041cd20(...) { DRAFT_NO_THIS(0x41cd20); } // stub (0x41cd20): a thiscall member whose object the draft lost
+static inline double __cdecl DraftCall_00444b40(...) { DRAFT_NO_THIS(0x444b40); } // stub (0x444b40): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00449e50(...) { DRAFT_NO_THIS(0x449e50); } // stub (0x449e50): a thiscall member whose object the draft lost
+extern void __cdecl DraftCall_00516050(...); // 0x516050
+static inline int __cdecl DraftCall_00516200(...) { DRAFT_NO_THIS(0x516200); } // stub (0x516200): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00516290(...) { DRAFT_NO_THIS(0x516290); } // stub (0x516290): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_00517000(...); // 0x517000
-extern double __cdecl DraftCall_00517410(...); // 0x517410
-extern int __cdecl DraftCall_00517f90(...); // 0x517f90
-extern int __cdecl DraftCall_0051a180(...); // 0x51a180
+static inline double __cdecl DraftCall_00517410(...) { DRAFT_NO_THIS(0x517410); } // stub (0x517410): a thiscall member whose object the draft lost
+extern bool __cdecl DraftCall_00517f90(...); // 0x517f90
+static inline int __cdecl DraftCall_0051a180(...) { DRAFT_NO_THIS(0x51a180); } // stub (0x51a180): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_0051a9c0(...); // 0x51a9c0
 extern double __cdecl DraftCall_0051abe0(float, float, float, float); // 0x51abe0 cdecl
 extern double __cdecl DraftCall_00523a00(...); // 0x523a00
-extern int __cdecl DraftCall_00524900(...); // 0x524900
-extern int __cdecl DraftCall_00542460(...); // 0x542460
-extern int __cdecl DraftCall_00542480(...); // 0x542480
-extern int __cdecl DraftCall_00544140(...); // 0x544140
-extern int __cdecl DraftCall_00545010(...); // 0x545010
-extern double __cdecl DraftCall_0054cbd0(...); // 0x54cbd0
+static inline int __cdecl DraftCall_00524900(...) { DRAFT_NO_THIS(0x524900); } // stub (0x524900): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00542460(...) { DRAFT_NO_THIS(0x542460); } // stub (0x542460): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00542480(...) { DRAFT_NO_THIS(0x542480); } // stub (0x542480): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00544140(...) { DRAFT_NO_THIS(0x544140); } // stub (0x544140): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_00545010(...) { DRAFT_NO_THIS(0x545010); } // stub (0x545010): a thiscall member whose object the draft lost
+extern float __cdecl DraftCall_0054cbd0(...); // 0x54cbd0
 extern int __cdecl DraftCall_00550530(...); // 0x550530
 extern int __cdecl DraftCall_005509a0(...); // 0x5509a0
-extern int __cdecl DraftCall_00560570(...); // 0x560570
+static inline int __cdecl DraftCall_00560570(...) { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_005831a0(...); // 0x5831a0
-extern int __cdecl DraftCall_005b3380(...); // 0x5b3380
-extern int __cdecl DraftCall_005fb9a0(...); // 0x5fb9a0
+static inline int __cdecl DraftCall_005b3380(...) { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_005fb9a0(...) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_005fbad0(...); // 0x5fbad0
-extern int __cdecl DraftCall_00602970(...); // 0x602970
-extern int __cdecl DraftCall_0061d2d0(...); // 0x61d2d0
-extern int __cdecl DraftCall_0061d310(...); // 0x61d310
-extern int __cdecl DraftCall_0061d410(...); // 0x61d410
-extern int __cdecl DraftCall_0061d4b0(...); // 0x61d4b0
+static inline int __cdecl DraftCall_00602970(...) { DRAFT_NO_THIS(0x602970); } // stub (0x602970): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0061d2d0(...) { DRAFT_NO_THIS(0x61d2d0); } // stub (0x61d2d0): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0061d310(...) { DRAFT_NO_THIS(0x61d310); } // stub (0x61d310): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0061d410(...) { DRAFT_NO_THIS(0x61d410); } // stub (0x61d410): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0061d4b0(...) { DRAFT_NO_THIS(0x61d4b0); } // stub (0x61d4b0): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_00641820(...); // 0x641820
-extern int __cdecl DraftCall_006ccc90(...); // 0x6ccc90
-extern int __cdecl DraftCall_006e5920(...); // 0x6e5920
-extern int __cdecl DraftCall_0070b040(...); // 0x70b040
-extern int __cdecl DraftCall_0070be30(...); // 0x70be30
-extern int __cdecl DraftCall_00746960(...); // 0x746960
+extern void __cdecl DraftCall_006ccc90(...); // 0x6ccc90
+static inline int __cdecl DraftCall_006e5920(...) { DRAFT_NO_THIS(0x6e5920); } // stub (0x6e5920): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0070b040(...) { DRAFT_NO_THIS(0x70b040); } // stub (0x70b040): a thiscall member whose object the draft lost
+static inline int __cdecl DraftCall_0070be30(...) { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): a thiscall member whose object the draft lost
+extern void __cdecl DraftCall_00746960(...); // 0x746960
 extern int __cdecl DraftCall_00760860(...); // 0x760860
-extern int __cdecl DraftCall_0076dcb0(...); // 0x76dcb0
+static inline int __cdecl DraftCall_0076dcb0(...) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): a thiscall member whose object the draft lost
 extern double __cdecl DraftCall_007715e0(...); // 0x7715e0
 extern int __cdecl DraftCall_00772c40(...); // 0x772c40
 extern int __cdecl DraftCall_00775f30(...); // 0x775f30

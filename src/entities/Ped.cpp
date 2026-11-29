@@ -2900,7 +2900,7 @@ public:
 };
 extern unsigned char gTypedDraft_9e0ca5; // 0x9e0ca5
 extern unsigned char gTypedDraft_9e0ca6; // 0x9e0ca6
-unsigned int * TypedBulkCall_7771e0(short, char); // 0x7771e0
+unsigned int * TypedBulkCall_7771e0(int, char); // 0x7771e0
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_5fe210 {

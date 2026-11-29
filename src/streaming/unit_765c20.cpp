@@ -53,10 +53,12 @@ void CPool_765db0::Delete_766230(PoolSlot_765db0* p) {
 
 // 0x765e60 target: ?Flush@?$ObjectPool@UPoolSlot_765e60@@@@QAEXXZ
 struct PoolSlot_765e60;
+template <> struct PoolFreesScalar<PoolSlot_765e60> { enum { value = 1 }; }; // scalar delete (0x8534bd), see Pool.h
 template void ObjectPool<PoolSlot_765e60>::Flush();
 
 // 0x766190 target: ?Flush@?$ObjectPool@UPoolSlot_766190@@@@QAEXXZ
 struct PoolSlot_766190;
+template <> struct PoolFreesScalar<PoolSlot_766190> { enum { value = 1 }; }; // scalar delete (0x8534bd), see Pool.h
 template void ObjectPool<PoolSlot_766190>::Flush();
 
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,

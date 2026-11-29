@@ -1153,7 +1153,7 @@ void CBulkView_46f3a0::Func_470250(char *param_2) {
 
 class CMoreBulkCall_46fa90 {
 public:
-    unsigned short Call(char *, char); // 0x46fa90
+    short Call(char *, char); // 0x46fa90
 };
 extern unsigned char gMoreDraft_abf4d4; // 0xabf4d4
 

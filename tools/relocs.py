@@ -15,6 +15,10 @@ checks it against what our symbol must be:
   defined in our obj (strings, __real@, EH data/funclets, statics, inline fns)
                  = same bytes at the target, relocs inside checked recursively
   else UNKNOWN; names seen at two addresses are MISMATCH, two names at one address ALIAS.
+  Exception: a `__real@` / `__xmm@` constant at several addresses is fine: every object file of the
+  original has its own copy of 0.5f, and each use was already compared byte for byte. Likewise the EH
+  symbols of a function annotated at two addresses (the original has two identical copies of it, each
+  with its own tables, e.g. CTaskAllocatorAttack's dtor 0x6c9c70 / 0x6caab0).
 Objects go to build/relocs/. Exit 1 on any MISMATCH.
 """
 import collections, os, re, struct, sys
@@ -238,6 +242,7 @@ class Checker:
         self.known = {}            # mangled -> annotated address
         self.seen = collections.defaultdict(lambda: collections.defaultdict(list))  # name -> addr -> uses
         self.cats = collections.Counter()
+        self.twice = set()         # functions annotated at two addresses (identical copies in the original)
         self.unknown_names = set()  # external names nothing could verify
 
     def known_addr(self, name, src=None):
@@ -294,7 +299,7 @@ class Checker:
             return
         if sym["cls"] != 3 or sym["value"] or not name.startswith("."):  # named symbol, not section+addend
             # static (file-local) symbols of the same name in two units are different things
-            self.seen[f"{name} [{os.path.basename(unit.src)}]" if sym["cls"] == 3 and sym["sec"] > 0 and not name.startswith(".") else name][target].append(where)
+            self.seen[f"{name} [{os.path.basename(unit.src)}]" if sym["cls"] == 3 and sym["sec"] > 0 and not name.startswith(".") else name][target].append(f"{fn['addr']:#x}{where}")
         addrs, src = self.known_addr(name, unit.src)
         if not addrs and not (name.startswith("__") and "$" in name):  # placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
             m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
@@ -380,6 +385,8 @@ def main():
         if isinstance(got, str):
             continue
         mine, theirs, _, fnsym = got
+        if ck.known.get(fnsym["name"], addr) != addr:
+            ck.twice.add(fnsym["name"])
         ck.known[fnsym["name"]] = addr
         ck.known[(src, fnsym["name"])] = addr
         nxt = exe.read(addr + len(mine), 1)
@@ -415,10 +422,15 @@ def main():
     for name, addrs in sorted(ck.seen.items()):
         for a in addrs:
             by_addr[a].add(name)
-        if len(addrs) > 1:
+        eh_of = re.match(r"__\w+\$(.+?)(?:\$\d+)?(?: \[.*\])?$", name)  # EH symbol of function X: `__ehhandler$X`
+        if len(addrs) > 1 and not name.startswith(("__real@", "__xmm@")) \
+                and not (eh_of and eh_of.group(1) in ck.twice):  # constants: each copy was byte-checked
             conflicts += 1
             print(f"    MISMATCH {name} used at several original addresses: "
-                  + ", ".join(f"{a:#x} ({', '.join(w[:3])})" for a, w in sorted(addrs.items())))
+                  + ", ".join(f"{a:#x} ({', '.join(w[:3])}{', ...' if len(w) > 3 else ''})" for a, w in sorted(addrs.items())))
+            if os.environ.get("RELOCS_SITES"):  # every use site: <function address>+<offset>
+                for a, w in sorted(addrs.items()):
+                    print(f"        {a:#x}: " + " ".join(w))
     for a, names in sorted(by_addr.items()):
         if len(names) > 1:
             print(f"    ALIAS    {a:#x} has several names (ok if the linker folded identical code/data): "

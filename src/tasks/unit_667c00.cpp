@@ -14,7 +14,7 @@
 #include "PedIntelligence.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
-struct CUpsideDownCheck_669 { bool Func_468750(CEntity* v); char b[0x30]; }; // 0x468750 (a local check object)
+struct CUpsideDownCheck_669 { static bool __stdcall Func_468750(CEntity* v); char b[0x30]; }; // 0x468750 (a local check object)
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
 struct CTaskComplexInit_669 { void Func_639a30(); };     // 0x639a30 CTaskComplex ctor
 void Func_4680f0(int); // 0x4680f0

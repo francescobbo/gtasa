@@ -1,7 +1,7 @@
 #pragma once
 
 struct CThis_444030_550510 { void Call(int); }; // 0x550510
-struct CThis_444030_6260e0 { void* Call(int); }; // 0x6260e0
+struct CThis_444030_6260e0 { void* Call(); }; // 0x6260e0
 struct CThis_444ac0_602710 { void Call(); }; // 0x602710
 struct CThis_444ac0_602450 { int Call(int, int, int); }; // 0x602450
 struct CThis_444e10_518690 { void Call(char, char, char); }; // 0x518690
@@ -23,7 +23,7 @@ struct CThis_444e10_5fba40 { void Call(); }; // 0x5fba40
 struct CThis_444e10_518480 { void Call(); }; // 0x518480
 struct CThis_444e10_518230 { void Call(); }; // 0x518230
 struct CThis_444e10_5bbec0 { void Call(int, int, int); }; // 0x5bbec0
-struct CThis_444e10_5146d0 { void Call(int, float, float, float); }; // 0x5146d0
+struct CThis_444e10_5146d0 { static void Call(bool, float, float, float); }; // 0x5146d0 (cdecl, no this)
 struct CThis_444e10_513620 { void Call(int); }; // 0x513620
 struct CThis_445170_568e60 { void Call(void*); }; // 0x568e60
 struct CThis_4457c0_560c80 { void* Call(void*); }; // 0x560c80

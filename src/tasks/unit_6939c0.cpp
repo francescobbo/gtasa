@@ -2767,10 +2767,24 @@ void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::Vfunc8(void* ped) {
     return 0;
 }
 
+// The original's CreateSubTask(type) inlined with a constant (0x697d80's table has 3 states, only the
+// first `new` live): GoToPoint (type 0x384) is state 0, then the two Vfunc8 creates. Types from Vfunc8.
+static CTask* CreateSubTask_697d80(CTaskComplexGoToPointAndStandStillAndAchieveHeading* t, int type) {
+    switch (type) {
+    case 0x384:
+        return new CTaskSimpleGoToPoint(t->field_c, &t->field_10, t->field_1c, 0, 0);
+    case 0xcb:
+        return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
+    case 0x386:
+        return new CTaskSimpleAchieveHeading(t->field_20, t->field_24, t->field_28);
+    }
+    return 0;
+}
+
 // 0x697d80
 void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::Vfunc9(void* ped) {
     field_2c &= ~1;
-    return new CTaskSimpleGoToPoint(field_c, &field_10, field_1c, 0, 0);
+    return CreateSubTask_697d80(this, 0x384);
 }
 
 // ---- CTaskComplexFollowPatrolRoute

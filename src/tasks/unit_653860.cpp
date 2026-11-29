@@ -71,9 +71,18 @@ void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc8(void* p) {
 #include "tasks/TaskSimpleClasses.h"
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
+// the original's CreateSubTask(type) inlined with a constant: its second case keeps an EH state
+// with a null action (0x653c10's table has 2 entries). Case order = state order.
+static CTask* CreateSubTask_653c10(CTaskComplexObserveTrafficLightsAndAchieveHeading* t, int type) {
+    if (type == 0x386)
+        return new CTaskSimpleAchieveHeading(t->field_10, g_8badf4, g_8badf8);
+    if (type == 0xe0)
+        return new CTaskComplexObserveTrafficLights();
+    return 0;
+}
 // 0x653c10
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc9(void* p) {
-    return new CTaskSimpleAchieveHeading(field_10, g_8badf4, g_8badf8);
+    return CreateSubTask_653c10(this, 0x386);
 }
 
 // 0x653c90

@@ -442,10 +442,32 @@ void* CTaskComplexLeaveCarAndFlee::Vfunc8(void* p) {
     return 0;
 }
 
+extern float g_9484cc; // 0x9484cc
+extern int g_8ba79c;   // 0x8ba79c
+// The original inlines a copy of CreateSubTask (0x65f8a0) with the constant 0x2c0 here: its table has
+// 4 states, only the first `new` live (the other cases' states keep a null action). Shape of the copy
+// from 0x65f8a0 (same 4 news, LeaveCar first); the 0x38e path still calls the out-of-line one.
+static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
+    switch (type) {
+    case 0x2c0:
+        return new CTaskComplexLeaveCar((int)t->field_c, t->field_10, t->field_20, t->field_24, 1);
+    case 0x384:
+        return new CTaskSimpleGoToPoint(6, &t->field_14, 0.5f, false, false);
+    case 0x38e:
+        if (t->field_24) {
+            CEntity* veh = (CEntity*)t->field_c;
+            CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
+            return new CTaskComplexSmartFleePoint(pos, false, g_9484cc, g_8ba79c);
+        }
+        return new CTaskComplexSmartFleePoint(&t->field_14, false, g_9484cc, g_8ba79c);
+    }
+    return 0;
+}
+
 // 0x666b40
 void* CTaskComplexLeaveCarAndFlee::Vfunc9(void* p) {
     if (((CPed*)p)->field_46c & 0x100)
-        return new CTaskComplexLeaveCar((int)field_c, field_10, field_20, field_24, 1);
+        return CreateSubTask_666b40(this, 0x2c0);
     return CreateSubTask(0x38e);
 }
 

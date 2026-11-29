@@ -4070,7 +4070,7 @@ extern double gDraft_8a30d0; // 0x8a30d0
 extern double gDraft_8a1d48; // 0x8a1d48
 extern float gDraft_93fd5c; // 0x93fd5c
 extern float gDraft_93fd58; // 0x93fd58
-extern int gDraft_b02d9c; // 0xb02d9c
+extern short gDraft_b02d9c; // 0xb02d9c
 extern int gDraft_b12818[]; // 0xb12818
 extern char gDraft_bd6f3d; // 0xbd6f3d
 extern float gDraft_bfc44c[]; // 0xbfc44c
@@ -4127,7 +4127,7 @@ extern unsigned short gDraft_c0f6ca; // 0xc0f6ca
 extern unsigned short gDraft_c0f6cc; // 0xc0f6cc
 extern unsigned short gDraft_c0f6ce; // 0xc0f6ce
 extern float gDraft_c0f6f0; // 0xc0f6f0
-extern int gDraft_c0f6f4; // 0xc0f6f4
+extern float gDraft_c0f6f4; // 0xc0f6f4
 extern int gDraft_c0fd74; // 0xc0fd74
 extern char gDraft_c100bb; // 0xc100bb
 extern char gDraft_c100bc; // 0xc100bc
@@ -4150,7 +4150,7 @@ extern int gDraft_ca3db4; // 0xca3db4
 extern int gDraft_ca5088; // 0xca5088
 extern int gDraft_ca5094; // 0xca5094
 extern int gDraft_cb9044; // 0xcb9044
-extern int gDraft_cb92e8; // 0xcb92e8
+extern char gDraft_cb92e8; // 0xcb92e8
 extern float gDraft_ccef24; // 0xccef24
 extern char gDraft_ce9504; // 0xce9504
 extern int gDraft_d23664; // 0xd23664
@@ -4890,7 +4890,7 @@ extern char gDraft_c3c788; // 0xc3c788
 extern char gDraft_c44d20; // 0xc44d20
 extern char gDraft_cba5c8; // 0xcba5c8
 extern char gDraft_c33938; // 0xc33938
-extern char gDraft_b125e0; // 0xb125e0
+extern int gDraft_b125e0; // 0xb125e0
 extern char gDraft_c41308; // 0xc41308
 extern char gDraft_c9d5c8; // 0xc9d5c8
 extern char gDraft_ca21e0; // 0xca21e0

@@ -248,7 +248,7 @@ void CClass_ca21e0::Func_635ed0(void* chain) {
     char* c = (char*)chain;
     for (int i = 0; i < *(int*)(c + 0xc); i++)
         gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
-    operator delete(*(void**)(c + 0x10));
+    operator delete[](*(void**)(c + 0x10));
     *(void**)(c + 0x10) = 0;
     ((CList_4b0300*)((char*)this + 0xb00))->Remove((CListNode_4b0300*)chain);
     ((CList_4b0300*)((char*)this + 0xb0c))->AddToFront((CListNode_4b0300*)chain);

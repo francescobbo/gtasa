@@ -19,7 +19,7 @@ unsigned GetPedTypeBit(int pedType);            // 0x6251d0
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
 struct CUnk_468750 {                                // a 0x30-byte local of 0x6776b0
-    bool Func_468750(CVehicle* v);                  // 0x468750
+    static bool __stdcall Func_468750(CVehicle* v);                  // 0x468750
     char b[0x30];
 };
 struct CPedIntelligence_677 {

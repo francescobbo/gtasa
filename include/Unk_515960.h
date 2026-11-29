@@ -17,7 +17,7 @@ public:
     // the nearest free entry to pos, except `except`; notFlag8000: skip peds with +0x46c flag 0x8000
     int Func_515a70(); // 0x515a70
     CUnk_515960* Func_515b40(CVector* pos, CUnk_515960* except, bool notFlag8000); // 0x515b40
-    CUnk_515960* Func_515c20(CVector* pos, bool notFlag8000); // 0x515c20 = Func_515b40(pos, 0, b)
+    CUnk_515960* Func_515c20(CVector* pos, int notFlag8000); // 0x515c20 = Func_515b40(pos, 0, b)
     CUnk_515960 field_0[16]; // +0x0
 };
 CUnk_515ab0* Func_515ab0(); // 0x515ab0 the list at 0xbfc040, created on first use

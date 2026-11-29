@@ -105,7 +105,7 @@ struct CAEEntity2a0_513 {                    // the mission audio entity (4 slot
     bool Func_4f7930(int slot);              // 0x4f7930 (finished)
     void Func_4f79a0(int slot);              // 0x4f79a0 (clear)
     void Func_4f7a60(unsigned char slot, char* ped); // 0x4f7a60
-    int Func_4fa4e0(int a0, int a1);         // 0x4fa4e0
+    void Func_4fa4e0(int a0, int a1);         // 0x4fa4e0
     void Func_4fa510(int a0, void* a1, float a2, float a3); // 0x4fa510
 };
 struct CAEGlobalWeapon_513 { void Func_4e9d60(); void Func_4ea6f0(int ev, int a, int b); void Func_50e9c0(); void Func_50ea00(); }; // 0x4e9d60 0x4ea6f0 0x50e9c0 0x50ea00

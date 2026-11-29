@@ -1,4 +1,5 @@
 #pragma once
+void __cdecl operator delete[](void*); // declared: without it `delete[]` compiles to the scalar ??3 (0x8534bd); the original's calls ??_V (0x8533b5). (<new> would also turn `new T[n]` into ??_U.)
 // Fixed-size object pool (names ours). Out-of-line instances for the task pool (0x80-byte slots)
 // are in the CTask unit (0x639af0-0x639be0); Delete is also inlined into the CEvent scalar
 // deleting dtors (0x4c0bb0). Each slot has a flag byte: bit 7 = free, bits 0-6 a counter bumped
@@ -21,6 +22,10 @@ template <class P> inline void PoolSetFree(P* p, int i, char v) {
 }
 template <class P> inline void PoolSetId(P* p, int i, char id) { p->flags[i].id = id; }
 
+// A few pools free their arrays with the scalar operator delete (0x8534bd) where Flush calls the
+// array one (0x8533b5): specialise this to 1 for them (src/render/unit_5f1820.cpp).
+template <class T> struct PoolFreesScalar { enum { value = 0 }; };
+
 template <class T> struct ObjectPool {
     T*         objects;   // +0x0
     PoolFlags* flags;     // +0x4, one per slot
@@ -34,8 +39,13 @@ template <class T> struct ObjectPool {
     void Flush() {
         if (size > 0) {
             if (ownsArrays) {
-                operator delete[](objects);
-                operator delete[](flags);
+                if (PoolFreesScalar<T>::value) {
+                    operator delete(objects);
+                    operator delete(flags);
+                } else {
+                    operator delete[](objects);
+                    operator delete[](flags);
+                }
             }
             objects = 0;
             flags = 0;

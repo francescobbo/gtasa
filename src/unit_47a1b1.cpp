@@ -2351,7 +2351,7 @@ int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned ch
                           bool forced, const char* name); // 0x45b650
 extern char gPlayers_483[2][0x190]; // 0xc100d0
 struct CScriptModels_b3 {
-    void Add(int model, unsigned short id, int a);       // 0x475cb0
+    void Add(int model, int id, int a);       // 0x475cb0
     bool Func_475d10(int model, int id, int a); // 0x475d10 removed from the script's list (and unused)
 };
 extern CScriptModels_b3 gScriptModels_b3;     // 0xabff18
