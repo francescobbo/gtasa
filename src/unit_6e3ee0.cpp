@@ -1210,17 +1210,17 @@ void CBike::ProcessControl() {
     CVector frontLocal;
     frontLocal.y = lines[0].top.y;
     frontLocal.x = 0.0f;
-    float frontDiameter = *(float*)(model + 0x40);
+    float wheelDiameter = *(float*)(model + 0x40);
     frontLocal.z = (float)(lines[0].top.z - ratio[frontLine] * m_springLength[0] -
-                           0.5 * frontDiameter);
+                           0.5 * wheelDiameter);
     frontLocal = MulRotation_5b3260(*m_matrix, frontLocal);
     const unsigned char rearLine = ratio[2] < ratio[3] ? 2 : 3;
     CVector rearLocal;
     rearLocal.x = 0.0f;
     rearLocal.y = lines[3].top.y;
-    float rearDiameter = *(float*)(model + 0x44);
+    wheelDiameter = *(float*)(model + 0x44);
     rearLocal.z = (float)(lines[2].top.z - ratio[rearLine] * m_springLength[2] -
-                          0.5 * rearDiameter);
+                          0.5 * wheelDiameter);
     rearLocal = MulRotation_5b3260(*m_matrix, rearLocal);
     float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     float& lean = m_leanInput;
@@ -1243,9 +1243,8 @@ void CBike::ProcessControl() {
             if (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 4)
                 adhesion *= bikeHandling[0x24 / 4];
             float target = adhesion / (forwardSpeed * forwardSpeed);
-            if (target > 1.0f)
-                target = 1.0f;
-            float angle = (float)asin(target);
+            float limitedTarget = 1.0f < target ? 1.0f : target;
+            float angle = (float)asin(limitedTarget);
             steeringScale = (float)(angle / (handling[0xa0 / 4] * (double)3.1415927f / 180.0));
             if ((steer < 0.0f && m_leanAngle < 0.0f) || (steer > 0.0f && m_leanAngle > 0.0f))
                 steeringScale += steeringScale;
@@ -1274,11 +1273,11 @@ void CBike::ProcessControl() {
                 forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 normalProjection = DotProductInline(forward, normal);
-                CVector normalComponent = {normalProjection * normal.x, normal.y * normalProjection, normalProjection * normal.z};
-                forward.x -= normalComponent.x;
-                forward.y -= normalComponent.y;
-                float normalComponentZ = normalComponent.z;
-                forward.z -= normalComponentZ;
+                // Each projected component rounds to float before the subtraction in all three passes.
+                float projectedY = normal.y * normalProjection;
+                forward.x -= (float)(normalProjection * normal.x);
+                forward.y -= projectedY;
+                forward.z -= (float)(normalProjection * normal.z);
                 forward.Normalise();
                 right = CrossProductV_5b3220(forward, normal);
                 right.Normalise();
@@ -1327,14 +1326,13 @@ void CBike::ProcessControl() {
             float rearAxleBrake = brake;
             forward = forwardVector;
             right = m_matrix->right;
-            normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
-            CVector normalComponent = {normalProjection * m_wheelColPoints[rearLine].normal.x, m_wheelColPoints[rearLine].normal.y * normalProjection, normalProjection * m_wheelColPoints[rearLine].normal.z};
-            float normalComponentX = normalComponent.x;
-            forward.x -= normalComponentX;
-            forward.y -= normalComponent.y;
-            forward.z -= normalComponent.z;
+            const CVector& normal = m_wheelColPoints[rearLine].normal;
+            normalProjection = DotProductInline(forward, normal);
+            forward.x -= IdBike(normalProjection * normal.x);
+            forward.y -= IdBike(normal.y * normalProjection);
+            forward.z -= IdBike(normalProjection * normal.z);
             forward.Normalise();
-            right = CrossProductV_5b3220(forward, m_wheelColPoints[rearLine].normal);
+            right = CrossProductV_5b3220(forward, normal);
             right.Normalise();
             if (horizontalForce)
                 right.z = 0.0f;
@@ -1427,12 +1425,9 @@ void CBike::ProcessControl() {
                 forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 normalProjection = DotProductInline(forward, normal);
-                float nx = normalProjection * normal.x;
-                float ny = normal.y * normalProjection;
-                float nz = normalProjection * normal.z;
-                forward.z -= nz;
-                forward.y -= ny;
-                forward.x -= nx;
+                forward.x -= (float)(normalProjection * normal.x);
+                forward.y -= (float)(normal.y * normalProjection);
+                forward.z -= (float)(normalProjection * normal.z);
                 forward.Normalise();
                 CVector frontRight = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
                 frontRight.Normalise();
@@ -1504,7 +1499,7 @@ void CBike::ProcessControl() {
         CVector& leanAxis = m_leanAxis;
         leanAxis = CrossProductV_5b3220(m_matrix->up, groundNormal);
         leanAxis.Normalise();
-        float lateral = 0.0f;
+        float lateral;
         if (m_attachedTo == 0) {
             if (field_804 == 0) {
                 lateral = (float)(steer / (handling[0xa0 / 4] * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
@@ -1523,22 +1518,24 @@ void CBike::ProcessControl() {
                 }
                 lateral = DotProductInline(leanAxis, displacement);
             }
+        } else {
+            lateral = 0.0f;
         }
         float minimumStep = (double)0.01f > gTimeStep ? 0.01f : gTimeStep;
-        float target = (float)(lateral / (minimumStep * (double)0.008f));
+        lateral = (float)(lateral / (minimumStep * (double)0.008f));
         if (m_wheelStatus[0] == 1) {
-            if (bikeHandling[0x14 / 4] * (double)0.4f < target)
-                target = (float)(bikeHandling[0x14 / 4] * (double)0.4f);
-            else if (target < -bikeHandling[0x14 / 4] * (double)0.4f)
-                target = (float)(-bikeHandling[0x14 / 4] * (double)0.4f);
+            if (bikeHandling[0x14 / 4] * (double)0.4f < lateral)
+                lateral = (float)(bikeHandling[0x14 / 4] * (double)0.4f);
+            else if (lateral < -bikeHandling[0x14 / 4] * (double)0.4f)
+                lateral = (float)(-bikeHandling[0x14 / 4] * (double)0.4f);
         } else {
-            if (target > bikeHandling[0x14 / 4])
-                target = bikeHandling[0x14 / 4];
-            else if (target < -bikeHandling[0x14 / 4])
-                target = -bikeHandling[0x14 / 4];
+            if (lateral > bikeHandling[0x14 / 4])
+                lateral = bikeHandling[0x14 / 4];
+            else if (lateral < -bikeHandling[0x14 / 4])
+                lateral = -bikeHandling[0x14 / 4];
         }
         float weight = pow(bikeHandling[0x1c / 4], gTimeStep);
-        float angle = (float)asin(target);
+        float angle = (float)asin(lateral);
         leanTarget = (float)(weight * leanTarget + (1.0 - weight) * (angle - adjustment));
     }
     m_leanAngle = leanTarget;
@@ -1652,9 +1649,9 @@ commonTail:
     if ((flags & 2) || (bikeFlags & 0x18)) {
         const CVector& groundNormal = m_groundNormal;
         float alignment = DotProductInline(groundNormal, m_matrix->right);
-        if (alignment > 1.0f)
+        if (1.0f < alignment)
             alignment = 1.0f;
-        else if (-1.0f > alignment)
+        else if (alignment < -1.0f)
             alignment = -1.0f;
         CVector centre;
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
@@ -1695,7 +1692,7 @@ commonTail:
                 return;
             }
             if (contactTime[2] <= 0.0f && contactTime[3] <= 0.0f && m_matrix->up.z < 0.0f &&
-                (0.0f < contactTime[0] || contactTime[1] > 0.0f)) {
+                (contactTime[0] > 0.0f || contactTime[1] > 0.0f)) {
                 float error = bikeHandling[0x30 / 4] - m_matrix->up.z;
                 if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;

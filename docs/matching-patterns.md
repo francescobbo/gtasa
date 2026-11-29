@@ -643,13 +643,14 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
 
 ## Stack slots (MSVC 2010 /O2), from `tools/stackmap.py` and small lab functions (2026-11-29)
 
-- Declaration order inside a scope has no effect. Address-taken locals: smaller size sits nearer ebp,
-  then more static uses (a loop doesn't weight them), then earlier first use. Spill homes of floats live
-  across calls: more uses nearer ebp, ties by first definition. `$T` return temps go below named locals.
-- Non-overlapping lifetimes share one slot ("group"); the listing shows dozens of `tv`/`$T`/named
-  symbols per offset. In the bike, ours and the original have mostly the same groups (same first use,
-  similar use counts) stacked in a different order: the ordering rule for big groups is still unknown
-  (not use count, first use or symbol id alone).
+- The VS2010 SP1 back-end trace replays all 347 frame elements and 32 colours in the bike at
+  `a0694d6`. A colour is one stack allocation shared by elements with compatible lifetimes.
+  The packer visits elements by increasing size, then decreasing static use count, with ties
+  broken by the first to reach that count in block layout order. It tries the newest compatible
+  colour first. It can join when its size is at most twice the colour's size and no member conflicts.
+  For a frame over 128 bytes it orders the resulting colours by decreasing integer
+  `1000 * uses / size`. Equal keys can change order in the unstable sort. Declaration order
+  and symbol number are absent from these sort keys.
 - Hoisting a local's declaration far up the function changes the frame in coarse steps (bike arrays
   before ~line 1008: frame 0x198 -> 0x184).
 - Recover an indexed array's base from its call arguments. In the bike, `edi` advances by 12 per
@@ -692,19 +693,41 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   locals' scope after the last pass gave 39.3% and 96.26%. A short-lived float passed by
   address to `CalcDriveAcceleration`, followed by a copy of its post-call value for steering,
   recovered the four remaining frame bytes in the version with a separate final right vector.
-- Check a density estimate against the aligned operands. In the 22.5% build, the busiest
-  four-byte group near EBP had 126 measured uses at `-0x18`. In the exact-size, exact-frame
-  47.8% build, the group at `-0x1c` had 132 uses (density key 33,000), and 121 of 128
-  aligned accesses to the original `-0x1c` used that offset. The group at `-0x18` had 57 uses
-  (key 14,250). This high-key group sits farther from EBP than its neighbour even though both
-  are four bytes wide. The listing gives a density estimate. Measuring VS2010's internal use
-  counts and conflict sets requires a back-end trace.
-- The next three groups gave a testable density prediction. In the 47.8% build, the 12-byte
-  vector group at `-0x34` had 154 uses (key 12,833). Computing each normal component at the
-  subtraction in the first front and rear passes lowered that to 142 uses (11,833). The vector
-  moved to its original `-0x38` and slot agreement rose to 54.5%. Sharing the diameter scalar
-  between the front and rear calculations then gave the neighbouring four-byte groups 53 uses
-  apiece (13,250). The model-pointer group moved to its original `-0x28` and the other group
-  to `-0x2c`, with 33/40 and 44/47 exact accesses respectively. That trial reached 61.5% slots
-  at a `0x198` frame, two bytes short and 94.39% mnemonic alignment. Check the instruction
-  alignment whenever a change flips two similar-density groups.
+- Find the colour's base before computing its density. In the 47.8% build, 121 of 128
+  aligned accesses to the original `-0x1c` used that offset. It is the third word of the
+  12-byte colour at `-0x24`. The packer counted 171 uses across that colour (key 14,250).
+  The four-byte neighbour at `-0x18` had 63 uses (15,750). Counting listing operands
+  separately at each displacement had made these appear out of order.
+- In the same build the 12-byte colour at `-0x34` had 155 packer uses (12,916).
+  Computing normal components at the subtraction in the first front and rear passes moved
+  the colour to its original `-0x38` and raised slot agreement to 54.5%. Sharing the
+  diameter scalar between those passes then gave 61.5% slots at a `0x198` frame, two bytes
+  short and 94.39% mnemonic alignment. The trace of that version shows 143 vector-colour
+  uses (11,916). The model-pointer colour at `-0x28` and the scalar at `-0x2c` have 54
+  and 53 uses respectively. A single packer use accounts for the ordering.
+- Test a predicted edit on both sides of compilation. Use c2scope's `c2slots.py what` on a
+  snapshot, compile the source variant with `stackmap.py --try`, then trace the variant to
+  see which elements changed. Giving rear-wheel side grip a default assignment on each
+  path raised its packer uses from four to five. The what-if and the compiler both placed
+  four more elements at their inferred original offsets (127 to 131 of 211). Aligned stack
+  operands rose from 47.8% to 49.4%, at a cost of 11 bytes. Reducing `rest` from five uses
+  to three also predicted four more elements. The source rewrite introduced a second live
+  flag and slot agreement fell to 46.0%. The original stores the default side grip at
+  `0x6e9d22`, before the surface test. That instruction also distinguishes the two source forms.
+- When two variables should share storage, inspect every member of the candidate colour.
+  The post-wheel horizontal-force `right` and the early damping `angular` both have votes
+  for `-0x44`. Two vector return temporaries in the damping-force expressions conflict with
+  `angular`. Removing both conflicts in the model puts the vectors together at `-0x34`.
+  Matching their inferred original offset requires a further change to the colour order.
+- Check the rounding points when replacing a temporary vector with scalars. On the first
+  front-wheel pass the original stores the projected X, Y and Z products at `-0x28`,
+  `-0x50` and `-0x74` before subtracting them. On the rear pass it uses `-0x28`,
+  `-0x14` and `-0x68`. Both passes round each product to float. A direct
+  `forward.x -= projection * normal.x` can keep the product at x87 precision through the
+  subtraction. Check for a four-byte store between multiply and subtract in the listing.
+- Trace again after a change moves a whole colour. On the exact-size 60.4% bike trial,
+  the trace ranked the steering `target` above the earlier `rest` lead. The compiler
+  counted four uses for an in-place clamp and two when the upper-bound selection went
+  directly into `asin`. The model predicted eleven additional elements at their original
+  offsets. The compiled variant moved from 156/217 to 166/216 and from 60.4% to 64.1%
+  aligned stack operands. At this point it was eight bytes over the original size.
