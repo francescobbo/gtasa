@@ -1156,10 +1156,11 @@ void CBike::ProcessControl() {
         int remaining = 4;
         do {
             CVector& contactSpeed = speed[i];
-            contactSpeed = GetSpeedAtPointV(points[i]);
+            CVector pointSpeed = GetSpeedAtPointV(points[i]);
+            contactSpeed = pointSpeed;
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                SubBikeInto(contactSpeed, contact->GetSpeedAtPointV(*offsets));
+                SubBikeInto(contactSpeed, *contact->GetSpeedAtPoint(&pointSpeed, *offsets));
             }
             ++i;
             ++contacts;
@@ -1705,7 +1706,7 @@ commonTail:
             if (contactTime[2] <= 0.0f && contactTime[3] <= 0.0f && m_matrix->up.z < 0.0f &&
                 (contactTime[0] > 0.0f || contactTime[1] > 0.0f)) {
                 float error = bikeHandling[0x30 / 4] - m_matrix->up.z;
-                if (0.15f < error) {
+                if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
                 } else if (error < -0.15f) {
                     error = -0.3f - error > 0.0f ? 0.0f : -0.3f - error;

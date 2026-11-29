@@ -844,3 +844,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   guards gained 332 positional bytes overall in this trial; the address-based
   comparison gained 35 exact instructions and lost 19. The return slot is
   still a separate discrepancy to fix.
+- In the second contact-speed pass, save the bike's point speed to the wheel
+  array, then reuse that result vector for the contacted object's point speed.
+  Both calls resolve to `0x553ca0`. This trial was four bytes short. Writing
+  the stoppie test as `error > 0.15f` reproduced the original x87 threshold
+  sequence at `0x6eb163` and recovered the four bytes. The mnemonic-aligned
+  instructions stayed at the original addresses from `0x6ead5f` until the
+  next reported drift at `0x6eb26e`.
