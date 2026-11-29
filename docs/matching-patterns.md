@@ -640,3 +640,71 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   interval then matched the original's 27 instructions and 95 bytes.
 - **Parallel regions:** splitting one big function into 4, then 8 address windows (one Sonnet agent each,
   own file copy, scored on its window + whole function) and 3-way merging kept ~90% of the summed gains.
+
+## Stack slots (MSVC 2010 /O2), from `tools/stackmap.py` and small lab functions (2026-11-29)
+
+- Declaration order inside a scope has no effect. Address-taken locals: smaller size sits nearer ebp,
+  then more static uses (a loop doesn't weight them), then earlier first use. Spill homes of floats live
+  across calls: more uses nearer ebp, ties by first definition. `$T` return temps go below named locals.
+- Non-overlapping lifetimes share one slot ("group"); the listing shows dozens of `tv`/`$T`/named
+  symbols per offset. In the bike, ours and the original have mostly the same groups (same first use,
+  similar use counts) stacked in a different order: the ordering rule for big groups is still unknown
+  (not use count, first use or symbol id alone).
+- Hoisting a local's declaration far up the function changes the frame in coarse steps (bike arrays
+  before ~line 1008: frame 0x198 -> 0x184).
+- Recover an indexed array's base from its call arguments. In the bike, `edi` advances by 12 per
+  contact. At `0x6e8f15`, the first pointer pushed for `ApplySpringDamping` is
+  `[ebp+edi-0x138]`, or `&speed[i]`. The next two pointers identify `points` at `-0x108` and
+  `axis` at `-0x168`. The scalar spring-force array starts at `-0x178`. At commit `81a309e`
+  the corresponding bases were `-0xf4`, `-0x124`, `-0x160` and `-0x170`. The slot percentage
+  in `stackmap.py` counts plain EBP operands, so it omits these indexed uses.
+- Aggregate slot-map rows by **offset** before interpreting the per-symbol counts. For this build,
+  114 of 127 aligned uses of the original `-0x1c` mapped to our `-0x24`. A store of the rear
+  brake factor at `0x6e910e` and much later x87 conversion spills belong to that same group.
+- Verify the original end address in the executable before tuning a small size difference. The bike's
+  `functions.tsv` entry gives 14,478 bytes. Its final `ret` is at `0x6eb3a3`, making the function
+  14,484 bytes through the return.
+- When a vector rotation returns by value, try giving its input and result separate lifetimes.
+  In the bike's rear-wheel calculation, the offset dies at the rotation call and the result lives
+  through the wheel passes. Combined with binding each contact speed by reference and walking the
+  damping arrays by pointer, this raised exact stack operands from 184/1128 to 255/1133 at the
+  original size and frame. Of those gains, 95 accesses were at four offsets from `-0x4c` to
+  `-0x3c`. Of 126 aligned accesses to the original `-0x1c`, 113 now map to `-0x18`.
+  A separate trial used one normal for all four suspension checks and reused the right vector
+  across wheel passes. It reached 39.0% exact slots and 14,484 bytes, but grew the frame by four
+  bytes and lowered mnemonic alignment to 94.14%.
+- A counted copy can establish the extent of a global array. At `0x6ea5ed` the bike loads
+  `0xca82fc`, then copies two consecutive four-byte wheel states. Declaring one `int[2]` lets
+  both wheel passes and the copy use the same object. This produced the same masked instructions
+  as the version that advanced a pointer from one declared scalar into the next.
+- Check how a constant vector reaches an out-of-line helper before changing its storage. At
+  `0x6eb2f3` the original writes `(0, 0, 1)` to three stack slots immediately before the cross
+  product call. Making the automatic vector `const` produced identical code in the baseline.
+  Making it `static const` moved it to data and shrank the frame to `0x18c`.
+- Read the pointer arguments at every wheel pass before sharing a vector. At `0x6e99ed`,
+  `0x6e9e92`, and `0x6ea222`, all three calls to `0x711490` take forward at `ebp-0x64` and
+  wheel speed at `ebp-0x80`. Their right-vector arguments are `-0x38`, `-0x38`, and `-0x44`.
+  The two front passes also exchange the roles of `-0x38` and `-0x44` between the steering-axis
+  input and the cross-product result. These addresses establish storage reuse. The compiler
+  can assign distinct source variables to the same address when their lifetimes permit it.
+- Test the scope boundary as a separate step. On the 39.0% trial, sharing forward across all
+  wheel passes gave 42.3% slot agreement and 95.59% mnemonic alignment. Ending the wheel
+  locals' scope after the last pass gave 39.3% and 96.26%. A short-lived float passed by
+  address to `CalcDriveAcceleration`, followed by a copy of its post-call value for steering,
+  recovered the four remaining frame bytes in the version with a separate final right vector.
+- Check a density estimate against the aligned operands. In the 22.5% build, the busiest
+  four-byte group near EBP had 126 measured uses at `-0x18`. In the exact-size, exact-frame
+  47.8% build, the group at `-0x1c` had 132 uses (density key 33,000), and 121 of 128
+  aligned accesses to the original `-0x1c` used that offset. The group at `-0x18` had 57 uses
+  (key 14,250). This high-key group sits farther from EBP than its neighbour even though both
+  are four bytes wide. The listing gives a density estimate. Measuring VS2010's internal use
+  counts and conflict sets requires a back-end trace.
+- The next three groups gave a testable density prediction. In the 47.8% build, the 12-byte
+  vector group at `-0x34` had 154 uses (key 12,833). Computing each normal component at the
+  subtraction in the first front and rear passes lowered that to 142 uses (11,833). The vector
+  moved to its original `-0x38` and slot agreement rose to 54.5%. Sharing the diameter scalar
+  between the front and rear calculations then gave the neighbouring four-byte groups 53 uses
+  apiece (13,250). The model-pointer group moved to its original `-0x28` and the other group
+  to `-0x2c`, with 33/40 and 44/47 exact accesses respectively. That trial reached 61.5% slots
+  at a `0x198` frame, two bytes short and 94.39% mnemonic alignment. Check the instruction
+  alignment whenever a change flips two similar-density groups.

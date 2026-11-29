@@ -719,8 +719,7 @@ struct CBikeDriveTransmission_6e {
 };
 extern unsigned char gCheat; // 0x9e0c74
 extern float gBikeGripScale; // 0xca8898
-extern int gBikeFrontWheelState_6e; // 0xca82fc
-extern int gBikeRearWheelState_6e; // 0xca8300
+extern int gBikeWheelStates_6e[2]; // 0xca82fc
 extern float gBikeSideGrip_8bc6f8; // 0x8bc6f8
 extern float gBikeSideGrip_8bc6fc; // 0x8bc6fc
 extern float gBikeWheelDrive_6e; // 0xca830c
@@ -806,6 +805,7 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b;
 
 // 0x6e7b10
 void CBike::ProcessControl() {
+    CVector point;
     char* collisionData = *(char**)(GetColModel() + 0x2c);
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     int flags = 0;
@@ -1077,65 +1077,65 @@ void CBike::ProcessControl() {
         int i = 0;
         int remaining = 4;
         do {
-            speed[i] = GetSpeedAtPointV(points[i]);
+            CVector& contactSpeed = speed[i];
+            contactSpeed = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                CVector otherSpeed = contact->GetSpeedAtPointV(*offsets);
-                speed[i].x -= otherSpeed.x;
-                speed[i].y -= otherSpeed.y;
-                speed[i].z -= otherSpeed.z;
+                SubBikeInto(contactSpeed, contact->GetSpeedAtPointV(*offsets));
             }
             ++i;
             ++contacts;
             ++offsets;
         } while (--remaining != 0);
     }
+    CVector suspensionNormal;
     if (ratio[0] < 1.0f || m_suspensionCompression[1] < 1.0f) {
-        CVector firstNormal;
         if (ratio[0] < 1.0f)
-            firstNormal = m_wheelColPoints[0].normal;
+            suspensionNormal = m_wheelColPoints[0].normal;
         else
-            firstNormal = m_wheelColPoints[1].normal;
-        if (firstNormal.z > 0.35f) {
-            axis[0] = NegateBikeVector(firstNormal);
+            suspensionNormal = m_wheelColPoints[1].normal;
+        if (suspensionNormal.z > 0.35f) {
+            axis[0] = NegateBikeVector(suspensionNormal);
         }
-        CVector secondNormal;
         if (m_suspensionCompression[1] < 1.0f)
-            secondNormal = m_wheelColPoints[1].normal;
+            suspensionNormal = m_wheelColPoints[1].normal;
         else
-            secondNormal = m_wheelColPoints[0].normal;
-        if (secondNormal.z > 0.35f) {
-            axis[1] = NegateBikeVector(secondNormal);
+            suspensionNormal = m_wheelColPoints[0].normal;
+        if (suspensionNormal.z > 0.35f) {
+            axis[1] = NegateBikeVector(suspensionNormal);
         }
     }
     if (m_suspensionCompression[2] < 1.0f || m_suspensionCompression[3] < 1.0f) {
-        CVector firstNormal;
         if (m_suspensionCompression[2] < 1.0f)
-            firstNormal = m_wheelColPoints[2].normal;
+            suspensionNormal = m_wheelColPoints[2].normal;
         else
-            firstNormal = m_wheelColPoints[3].normal;
-        if (firstNormal.z > 0.35f) {
-            axis[2] = NegateBikeVector(firstNormal);
+            suspensionNormal = m_wheelColPoints[3].normal;
+        if (suspensionNormal.z > 0.35f) {
+            axis[2] = NegateBikeVector(suspensionNormal);
         }
-        CVector secondNormal;
         if (m_suspensionCompression[3] < 1.0f)
-            secondNormal = m_wheelColPoints[3].normal;
+            suspensionNormal = m_wheelColPoints[3].normal;
         else
-            secondNormal = m_wheelColPoints[2].normal;
-        if (secondNormal.z > 0.35f) {
-            axis[3] = NegateBikeVector(secondNormal);
+            suspensionNormal = m_wheelColPoints[2].normal;
+        if (suspensionNormal.z > 0.35f) {
+            axis[3] = NegateBikeVector(suspensionNormal);
         }
     }
     {
-        float* r = ratio;
+        float* wheelSpringForce = springForce;
+        CVector* wheelAxis = axis;
+        CVector* wheelPoints = points;
+        float* compression = ratio;
         int i = 0;
-        int remaining = 4;
-        do {
-            if (*r < 1.0f)
-                ApplySpringDamping(handling[0xb0 / 4], springForce[i], &axis[i], &points[i], &speed[i]);
+        for (int remaining = 4; remaining != 0; --remaining) {
+            if (*compression < 1.0f)
+                ApplySpringDamping(handling[0xb0 / 4], *wheelSpringForce, wheelAxis, wheelPoints, &speed[i]);
+            ++wheelSpringForce;
+            ++wheelAxis;
+            ++wheelPoints;
+            ++compression;
             ++i;
-            ++r;
-        } while (--remaining != 0);
+        }
     }
     {
         CEntity** contacts = field_7c0;
@@ -1143,24 +1143,27 @@ void CBike::ProcessControl() {
         int i = 0;
         int remaining = 4;
         do {
-            speed[i] = GetSpeedAtPointV(points[i]);
+            CVector& contactSpeed = speed[i];
+            contactSpeed = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                CVector otherSpeed = contact->GetSpeedAtPointV(*offsets);
-                speed[i].x -= otherSpeed.x;
-                speed[i].y -= otherSpeed.y;
-                speed[i].z -= otherSpeed.z;
+                SubBikeInto(contactSpeed, contact->GetSpeedAtPointV(*offsets));
             }
             ++i;
             ++contacts;
             ++offsets;
         } while (--remaining != 0);
     }
-    float forwardSpeed = m_moveSpeed[1] * m_matrix->up.y +
-                         m_moveSpeed[0] * m_matrix->up.x + m_moveSpeed[2] * m_matrix->up.z;
-    CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
-    float drive = transmission->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
-        &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
+    float drive;
+    float forwardSpeed;
+    {
+        float transmissionSpeed = m_moveSpeed[1] * m_matrix->up.y +
+                             m_moveSpeed[0] * m_matrix->up.x + m_moveSpeed[2] * m_matrix->up.z;
+        CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
+        drive = transmission->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
+            &m_gearChangeTime, &transmissionSpeed, 0, 0, m_rearWheelContact, gCheat);
+        forwardSpeed = transmissionSpeed;
+    }
     drive /= field_94;
     float brake = handling[0x94 / 4] * m_brakePedal * gTimeStep;
     bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (*(unsigned*)((char*)handling + 0xd0) & 8);
@@ -1255,33 +1258,120 @@ void CBike::ProcessControl() {
         lean = steer * steeringScale;
     }
     CVector preWheelSpeed = *(CVector*)m_moveSpeed;
-    // The front wheel runs on either side of the rear wheel, with different airborne integration.
-    bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
-    CVector wheelSpeed;
-    if (!rearFirst) {
-        if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
-            float sine = (float)sin(lean);
-            float cosine = (float)cos(lean);
-            CVector axis = {-sine, cosine, 0.0f};
-            CVector forward = MulRotation_5b3260(*m_matrix, axis);
-            CVector& normal = m_wheelColPoints[frontLine].normal;
-            float projection = DotProductInline(forward, normal);
-            CVector normalComponent = {projection * normal.x, normal.y * projection, projection * normal.z};
-            forward.x -= normalComponent.x;
+    {
+        CVector forward;
+        CVector right;
+        // The front wheel runs on either side of the rear wheel, with different airborne integration.
+        bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
+        CVector wheelSpeed;
+        float normalProjection;
+        float wheelAdhesion;
+        if (!rearFirst) {
+            if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
+                float sine = (float)sin(lean);
+                float cosine = (float)cos(lean);
+                CVector axis = {-sine, cosine, 0.0f};
+                forward = MulRotation_5b3260(*m_matrix, axis);
+                CVector& normal = m_wheelColPoints[frontLine].normal;
+                normalProjection = DotProductInline(forward, normal);
+                CVector normalComponent = {normalProjection * normal.x, normal.y * normalProjection, normalProjection * normal.z};
+                forward.x -= normalComponent.x;
+                forward.y -= normalComponent.y;
+                float normalComponentZ = normalComponent.z;
+                forward.z -= normalComponentZ;
+                forward.Normalise();
+                right = CrossProductV_5b3220(forward, normal);
+                right.Normalise();
+                if (horizontalForce)
+                    right.z = 0.0f;
+                gBikeWheelDrive_6e = 0.0f;
+                m_wheelColPoints[frontLine].surfaceA = 0x3c;
+                wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
+                float sideGrip = 1.0f;
+                if (field_7b0 > 0.0f) {
+                    switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
+                    case 1:
+                    case 3:
+                        sideGrip = gBikeSideGrip_8bc6fc;
+                        break;
+                    case 2:
+                        sideGrip = gBikeSideGrip_8bc6f8;
+                        break;
+                    }
+                }
+                if ((m_typeStatus & 0xf8) == 0)
+                    wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
+                if (m_wheelStatus[0] == 1)
+                    wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
+                gBikeWheelStates_6e[0] = m_wheelState[0];
+                wheelSpeed = GetSpeedAtPointV(frontLocal);
+                CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
+                if (contact) {
+                    SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
+                }
+                ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &frontLocal, 2,
+                    gBikeWheelDrive_6e, frontBrake * brake,
+                    wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
+                    &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
+                if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
+                    gBikeWheelStates_6e[0] = 0;
+            } else {
+                float& spin = m_wheelSpeed[0];
+                spin = (float)(spin * (double)0.95f);
+                m_wheelRotation[0] += spin;
+            }
+        }
+        if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
+            const CVector& forwardVector = m_matrix->up;
+            float rearAxleGrip = grip;
+            float rearAxleBrake = brake;
+            forward = forwardVector;
+            right = m_matrix->right;
+            normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
+            CVector normalComponent = {normalProjection * m_wheelColPoints[rearLine].normal.x, m_wheelColPoints[rearLine].normal.y * normalProjection, normalProjection * m_wheelColPoints[rearLine].normal.z};
+            float normalComponentX = normalComponent.x;
+            forward.x -= normalComponentX;
             forward.y -= normalComponent.y;
-            float normalComponentZ = normalComponent.z;
-            forward.z -= normalComponentZ;
+            forward.z -= normalComponent.z;
             forward.Normalise();
-            CVector right = CrossProductV_5b3220(forward, normal);
+            right = CrossProductV_5b3220(forward, m_wheelColPoints[rearLine].normal);
             right.Normalise();
             if (horizontalForce)
                 right.z = 0.0f;
-            gBikeWheelDrive_6e = 0.0f;
-            m_wheelColPoints[frontLine].surfaceA = 0x3c;
-            float adhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
+
+            if (field_428b[0] & 0x20) {
+                rearAxleBrake = 20000.0f;
+                m_burnout = 1.0f;
+            } else {
+                float yaw;
+                if (field_7a8 != 0) {
+                    rearAxleBrake = 0.0f;
+                    rearAxleGrip = 0.0f;
+                    yaw = m_steerAngle;
+                    goto burn;
+                }
+                if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
+                    rearAxleGrip *= m_burnout;
+                    yaw = (1.0f - m_burnout) * m_steerAngle;
+                burn:
+                    {
+                    float force = (float)(yaw * m_turnMass * (double)-0.0007f);
+                    CVector impulse = {force * m_matrix->right.x, m_matrix->right.y * force, force * m_matrix->right.z};
+                    impulse.y *= gTimeStep;
+                    impulse.x *= gTimeStep;
+                    impulse.z *= gTimeStep;
+                    ApplyTurnForce(points[2], impulse); // sic: the original passes the point first
+                    }
+                }
+            }
+            if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
+                brake = 0.0f;
+            gBikeWheelDrive_6e = drive;
+            m_wheelColPoints[rearLine].surfaceA = 0x3c;
+            wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[rearLine]) * rearAxleGrip;
             float sideGrip = 1.0f;
             if (field_7b0 > 0.0f) {
-                switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
+                switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB)) {
                 case 1:
                 case 3:
                     sideGrip = gBikeSideGrip_8bc6fc;
@@ -1292,183 +1382,96 @@ void CBike::ProcessControl() {
                 }
             }
             if ((m_typeStatus & 0xf8) == 0)
-                adhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
-            if (m_wheelStatus[0] == 1)
-                adhesion = (float)(adhesion * (double)0.4f);
-            gBikeFrontWheelState_6e = m_wheelState[0];
-            wheelSpeed = GetSpeedAtPointV(frontLocal);
-            CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
+                wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[rearLine].surfaceB);
+            if (m_wheelStatus[1] == 1)
+                wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
+            gBikeWheelStates_6e[1] = m_wheelState[1];
+            wheelSpeed = GetSpeedAtPointV(rearLocal);
+            CPhysical* contact = static_cast<CPhysical*>(field_7c0[rearLine]);
             if (contact) {
-                const CVector& otherSpeed = contact->GetSpeedAtPointV(m_contactOffsets[frontLine]);
-                wheelSpeed.x -= otherSpeed.x;
-                wheelSpeed.y -= otherSpeed.y;
-                wheelSpeed.z -= otherSpeed.z;
+                SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
             }
-            ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &frontLocal, 2,
-                gBikeWheelDrive_6e, frontBrake * brake,
-                adhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
-                &gBikeFrontWheelState_6e, 0, m_wheelStatus[0]);
-            if ((flags & 4) && (gBikeFrontWheelState_6e == 1 || gBikeFrontWheelState_6e == 2))
-                gBikeFrontWheelState_6e = 0;
+            ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &rearLocal, 2,
+                gBikeWheelDrive_6e, rearBrake * rearAxleBrake,
+                wheelAdhesion * rearGrip, sideGrip, 1, &m_wheelSpeed[1],
+                &gBikeWheelStates_6e[1], 1, m_wheelStatus[1]);
+            if ((flags & 4) && (gBikeWheelStates_6e[1] == 1 || gBikeWheelStates_6e[1] == 2))
+                gBikeWheelStates_6e[1] = 0;
         } else {
-            float& spin = m_wheelSpeed[0];
-            spin = (float)(spin * (double)0.95f);
-            m_wheelRotation[0] += spin;
-        }
-    }
-    if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
-        const CVector& forwardVector = m_matrix->up;
-        float rearAxleGrip = grip;
-        float rearAxleBrake = brake;
-        CVector forward = forwardVector;
-        CVector right = m_matrix->right;
-        float projection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
-        CVector normalComponent = {projection * m_wheelColPoints[rearLine].normal.x, m_wheelColPoints[rearLine].normal.y * projection, projection * m_wheelColPoints[rearLine].normal.z};
-        float normalComponentX = normalComponent.x;
-        forward.x -= normalComponentX;
-        forward.y -= normalComponent.y;
-        forward.z -= normalComponent.z;
-        forward.Normalise();
-        right = CrossProductV_5b3220(forward, m_wheelColPoints[rearLine].normal);
-        right.Normalise();
-        if (horizontalForce)
-            right.z = 0.0f;
-
-        if (field_428b[0] & 0x20) {
-            rearAxleBrake = 20000.0f;
-            m_burnout = 1.0f;
-        } else {
-            float yaw;
-            if (field_7a8 != 0) {
-                rearAxleBrake = 0.0f;
-                rearAxleGrip = 0.0f;
-                yaw = m_steerAngle;
-                goto burn;
-            }
-            if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
-                rearAxleGrip *= m_burnout;
-                yaw = (1.0f - m_burnout) * m_steerAngle;
-            burn:
-                {
-                float force = (float)(yaw * m_turnMass * (double)-0.0007f);
-                CVector impulse = {force * m_matrix->right.x, m_matrix->right.y * force, force * m_matrix->right.z};
-                impulse.y *= gTimeStep;
-                impulse.x *= gTimeStep;
-                impulse.z *= gTimeStep;
-                ApplyTurnForce(points[2], impulse); // sic: the original passes the point first
+            float& spin = m_wheelSpeed[1];
+            if (field_428b[0] & 0x20)
+                spin = 0.0f;
+            else if (drive != 0.0f) {
+                if (drive > 0.0f) {
+                    if (spin < 1.0f)
+                        spin = (float)(spin - (double)0.1f);
+                } else if (spin > -1.0f) {
+                    spin = (float)(spin + (double)0.05f);
                 }
             }
+            m_wheelRotation[1] += spin * gTimeStep;
         }
-        if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
-            brake = 0.0f;
-        gBikeWheelDrive_6e = drive;
-        m_wheelColPoints[rearLine].surfaceA = 0x3c;
-        float adhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[rearLine]) * rearAxleGrip;
-        float sideGrip = 1.0f;
-        if (field_7b0 > 0.0f) {
-            switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB)) {
-            case 1:
-            case 3:
-                sideGrip = gBikeSideGrip_8bc6fc;
-                break;
-            case 2:
-                sideGrip = gBikeSideGrip_8bc6f8;
-                break;
-            }
-        }
-        if ((m_typeStatus & 0xf8) == 0)
-            adhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[rearLine].surfaceB);
-        if (m_wheelStatus[1] == 1)
-            adhesion = (float)(adhesion * (double)0.4f);
-        gBikeRearWheelState_6e = m_wheelState[1];
-        wheelSpeed = GetSpeedAtPointV(rearLocal);
-        CPhysical* contact = static_cast<CPhysical*>(field_7c0[rearLine]);
-        if (contact) {
-            SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
-        }
-        ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &rearLocal, 2,
-            gBikeWheelDrive_6e, rearBrake * rearAxleBrake,
-            adhesion * rearGrip, sideGrip, 1, &m_wheelSpeed[1],
-            &gBikeRearWheelState_6e, 1, m_wheelStatus[1]);
-        if ((flags & 4) && (gBikeRearWheelState_6e == 1 || gBikeRearWheelState_6e == 2))
-            gBikeRearWheelState_6e = 0;
-    } else {
-        float& spin = m_wheelSpeed[1];
-        if (field_428b[0] & 0x20)
-            spin = 0.0f;
-        else if (drive != 0.0f) {
-            if (drive > 0.0f) {
-                if (spin < 1.0f)
-                    spin = (float)(spin - (double)0.1f);
-            } else if (spin > -1.0f) {
-                spin = (float)(spin + (double)0.05f);
-            }
-        }
-        m_wheelRotation[1] += spin * gTimeStep;
-    }
 
-    if (field_7a8 != 0 && m_wheelState[1] == 1) {
-        m_burnout = (float)(m_burnout - gTimeStep * (double)0.002f);
-        if (m_burnout < 0.0f)
-            m_burnout = 0.0f;
-    } else if (m_burnout < 1.0f) {
-        m_burnout = (float)(m_burnout + gTimeStep * (double)0.005f);
-    }
-    if (rearFirst) {
-        if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
-            float sine = (float)sin(lean);
-            float cosine = (float)cos(lean);
-            CVector axis = {-sine, cosine, 0.0f};
-            CVector forward = MulRotation_5b3260(*m_matrix, axis);
-            CVector& normal = m_wheelColPoints[frontLine].normal;
-            float projection = DotProductInline(forward, normal);
-            float nx = projection * normal.x;
-            float ny = normal.y * projection;
-            float nz = projection * normal.z;
-            forward.z -= nz;
-            forward.y -= ny;
-            forward.x -= nx;
-            forward.Normalise();
-            CVector right = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
-            right.Normalise();
-            gBikeWheelDrive_6e = 0.0f;
-            m_wheelColPoints[frontLine].surfaceA = 0x3c;
-            float adhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
-            float sideGrip = 1.0f;
-            if (field_7b0 > 0.0f) {
-                switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
-                case 1:
-                case 3:
-                    sideGrip = gBikeSideGrip_8bc6fc;
-                    break;
-                case 2:
-                    sideGrip = gBikeSideGrip_8bc6f8;
-                    break;
+        if (field_7a8 != 0 && m_wheelState[1] == 1) {
+            m_burnout = (float)(m_burnout - gTimeStep * (double)0.002f);
+            if (m_burnout < 0.0f)
+                m_burnout = 0.0f;
+        } else if (m_burnout < 1.0f) {
+            m_burnout = (float)(m_burnout + gTimeStep * (double)0.005f);
+        }
+        if (rearFirst) {
+            if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
+                float sine = (float)sin(lean);
+                float cosine = (float)cos(lean);
+                CVector axis = {-sine, cosine, 0.0f};
+                forward = MulRotation_5b3260(*m_matrix, axis);
+                CVector& normal = m_wheelColPoints[frontLine].normal;
+                normalProjection = DotProductInline(forward, normal);
+                float nx = normalProjection * normal.x;
+                float ny = normal.y * normalProjection;
+                float nz = normalProjection * normal.z;
+                forward.z -= nz;
+                forward.y -= ny;
+                forward.x -= nx;
+                forward.Normalise();
+                CVector frontRight = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
+                frontRight.Normalise();
+                gBikeWheelDrive_6e = 0.0f;
+                m_wheelColPoints[frontLine].surfaceA = 0x3c;
+                wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
+                float sideGrip = 1.0f;
+                if (field_7b0 > 0.0f) {
+                    switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
+                    case 1:
+                    case 3:
+                        sideGrip = gBikeSideGrip_8bc6fc;
+                        break;
+                    case 2:
+                        sideGrip = gBikeSideGrip_8bc6f8;
+                        break;
+                    }
                 }
+                if ((m_typeStatus & 0xf8) == 0)
+                    wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
+                if (m_wheelStatus[0] == 1)
+                    wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
+                gBikeWheelStates_6e[0] = m_wheelState[0];
+                wheelSpeed = GetSpeedAtPointV(frontLocal);
+                CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
+                if (contact) {
+                    SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
+                }
+                ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &frontRight, &wheelSpeed, &frontLocal, 2,
+                    gBikeWheelDrive_6e, frontBrake * brake,
+                    wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
+                    &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
+                if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
+                    gBikeWheelStates_6e[0] = 0;
+            } else {
+                float& spin = m_wheelSpeed[0];
+                spin = (float)(spin * (double)0.95f);
+                m_wheelRotation[0] += spin * gTimeStep;
             }
-            if ((m_typeStatus & 0xf8) == 0)
-                adhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
-            if (m_wheelStatus[0] == 1)
-                adhesion = (float)(adhesion * (double)0.4f);
-            gBikeFrontWheelState_6e = m_wheelState[0];
-            wheelSpeed = GetSpeedAtPointV(frontLocal);
-            CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
-            if (contact) {
-                CVector otherSpeed = contact->GetSpeedAtPointV(m_contactOffsets[frontLine]);
-                wheelSpeed.x -= otherSpeed.x;
-                wheelSpeed.y -= otherSpeed.y;
-                wheelSpeed.z -= otherSpeed.z;
-            }
-            ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &frontLocal, 2,
-                gBikeWheelDrive_6e, frontBrake * brake,
-                adhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
-                &gBikeFrontWheelState_6e, 0, m_wheelStatus[0]);
-            if ((flags & 4) && (gBikeFrontWheelState_6e == 1 || gBikeFrontWheelState_6e == 2))
-                gBikeFrontWheelState_6e = 0;
-        } else {
-            float& spin = m_wheelSpeed[0];
-            spin = (float)(spin * (double)0.95f);
-            m_wheelRotation[0] += spin * gTimeStep;
         }
     }
     memset(field_7c0, 0, sizeof(field_7c0));
@@ -1540,8 +1543,7 @@ void CBike::ProcessControl() {
     }
     m_leanAngle = leanTarget;
     {
-        // the front and rear states are adjacent globals (0xca82fc, 0xca8300), copied as one array
-        const int* src = &gBikeFrontWheelState_6e;
+        const int* src = gBikeWheelStates_6e;
         int* dst = m_wheelState;
         int n = 2;
         do { *dst++ = *src++; } while (--n);
@@ -1650,21 +1652,20 @@ commonTail:
     if ((flags & 2) || (bikeFlags & 0x18)) {
         const CVector& groundNormal = m_groundNormal;
         float alignment = DotProductInline(groundNormal, m_matrix->right);
-        if (1.0f < alignment)
+        if (alignment > 1.0f)
             alignment = 1.0f;
-        else if (alignment < -1.0f)
+        else if (-1.0f > alignment)
             alignment = -1.0f;
         CVector centre;
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
-        CVector point = AddBikeVector(centre, m_matrix->right);
+        point = AddBikeVector(centre, m_matrix->right);
         if (flags & 2) {
             float force = (float)(alignment * (double)-0.07f * m_turnMass);
             ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->at)), point);
             bikeFlags &= 0xef;
         } else {
             float force = (float)(alignment * (double)-0.1f * m_turnMass);
-            const CVector& upVector = m_matrix->at;
-            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, upVector)), point);
+            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->at)), point);
         }
         if ((m_typeStatus & 0xf8) == 0) {
             float* contactTime = m_contactTime;
@@ -1694,7 +1695,7 @@ commonTail:
                 return;
             }
             if (contactTime[2] <= 0.0f && contactTime[3] <= 0.0f && m_matrix->up.z < 0.0f &&
-                (contactTime[0] > 0.0f || contactTime[1] > 0.0f)) {
+                (0.0f < contactTime[0] || contactTime[1] > 0.0f)) {
                 float error = bikeHandling[0x30 / 4] - m_matrix->up.z;
                 if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
@@ -1708,7 +1709,6 @@ commonTail:
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * correction * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
-                CVector point;
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);
                 point.Normalise();
                 ApplyTurnForce(ScaleBikeVector(-damping, m_matrix->right), ScaleBikeVector(-1.0f, point));
