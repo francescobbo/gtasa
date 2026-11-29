@@ -7,10 +7,10 @@
 // 0x66af20
 void CTaskSimpleCarOpenDoorFromOutside::GetAnimIds_66af20(int* group, int* anim) {
     switch (field_14) {
-    case 8: *anim = 0x164; break;
-    case 9: *anim = 0x166; break;
     case 10: *anim = 0x163; break;
     case 11: *anim = 0x165; break;
+    case 8: *anim = 0x164; break;
+    case 9: *anim = 0x166; break;
     }
     *group = gVehicleAnimGroups[((CVehicle*)field_10)->field_384[0xde]].Func_71e250(*anim);
 }

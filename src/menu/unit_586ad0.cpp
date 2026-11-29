@@ -6414,7 +6414,7 @@ void CClass_c33938::ShowMessage_58cfd0(const char* key, char black, char inFrame
     Sprite2dInitPerFrame();
     Func_737110();
     Func_7615a0();
-    CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+    CRGBA_72f340 white(0xff, 0xff, 0xff, 0xff); // named: gives the original's stack slot
     if (black) {
         CRect r;
         r.left = 0.0f;

@@ -756,7 +756,7 @@ int* Func_4d2b20(int* mat, int data) {
 // 0x4d2b90
 int* Func_4d2b90(int* mat, unsigned brightness) {
     if (RpMatFXMaterialGetEffects((int)mat) == 2)
-        Func_846eb0_4d2(mat, (float)(brightness / 1000.0));
+        Func_846eb0_4d2(mat, (float)((float)brightness / 1000.0));
     return mat;
 }
 

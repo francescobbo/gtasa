@@ -268,7 +268,7 @@ void CPedGroupIntelligence::SetAllocator294(CTaskAllocator* a) {
 void CPedGroupIntelligence::SetPairTask(int i, CTask* t, CPedTaskPair* pairs, int slot, bool force) {
     CPedTaskPair* pr = &pairs[i];
     CTask* old = pr->task;
-    if (old && (force || t->GetTaskType() != old->GetTaskType())) {
+    if (old && (force || old->GetTaskType() != t->GetTaskType())) {
         CTask* o = pr->task;
         pr->task = t->Clone();
         pr->field_8 = slot;

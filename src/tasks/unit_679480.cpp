@@ -951,6 +951,7 @@ float CTaskComplexWalkRoundObject::BuildRoute(CPed* ped) {
     CVector* point = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     int side = FindObjectOutlineSide(point, (CEntity*)field_1c);
     position = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    
     const CVector& plane = normals[side];
     float distance = plane.x * position->x + plane.y * position->y + plane.z * position->z;
     distance += distances[side];

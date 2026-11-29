@@ -298,8 +298,8 @@ float CTaskComplexPresentIDToCop::Func_680500(void* ped) {
 
 // 0x680570
 CTaskComplexDriveFireTruck::CTaskComplexDriveFireTruck(CReferenced* veh, CReferenced* partner, char a2) {
-    field_10 = a2;
     field_c = veh;
+    field_10 = a2;
     field_14 = partner;
     field_18 = 0;
     if (field_c)

@@ -1352,8 +1352,8 @@ void Func_443e90() {
 
     iVar1 = gGlobalDraft_c0fd74;
     (&gGlobalDraft_c101ac)[(unsigned int)gGlobalDraft_c100bc * 400] = 1;
-    gGlobalDraft_9e2360 = iVar1 + -0xbb9;
     gGlobalDraft_9e2307 = 1;
+    gGlobalDraft_9e2360 = iVar1 + -0xbb9;
     ((CGlobalBulkCall_518690*)(((unsigned int)&gBulkAddress_bfc448)))->Call((char)('\0'), (char)('\0'), (char)('\0'));
     ((CGlobalBulkCall_5172f0*)(((unsigned int)&gBulkAddress_bfc448)))->Call((float)(gGlobalDraft_8a24b8), (short)(0));
     return;

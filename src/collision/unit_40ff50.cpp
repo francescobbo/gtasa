@@ -331,10 +331,10 @@ char* CUnk_410400::Func_410400() { return (char*)this + 0x10; }
 
 // 0x410410 target: ??_0CVector@@QAEAAU0@M@Z
 CVector& CVector::operator/=(float f) {
-    f = 1.0f / f;
-    x = f * x;
-    y = y * f;
-    z = f * z;
+    float g = 1.0f / f;
+    x = x * g;
+    y = y * g;
+    z = z * g;
     return *this;
 }
 

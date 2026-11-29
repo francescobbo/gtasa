@@ -305,7 +305,7 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     CPed* ped = (CPed*)a3;
     *(CPed**)(q + 8) = ped;
     void* clump = *(void**)((char*)ped + 0x18);
-    char* skin = *(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10);
+    char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
     if ((*skin & 0x20) || !(*skin & 0x80) || !(*(unsigned*)((char*)ped + 0x474) & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(clump);
@@ -317,8 +317,8 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     *(int*)(q + 0x10) = 0;
     Func_635a20(a4, v1, a6, skin);
     *(float*)(q + 0x18) = 0.0f;
-    *(CVector*)(q + 0x20) = v1;
     *(short*)(q + 0x1c) = (short)a4;
+    *(CVector*)(q + 0x20) = v1;
     *(int*)(q + 0x30) = a7;
     if (a7)
         ((CReferenced*)a7)->AddReference((CReferenced**)(q + 0x30));

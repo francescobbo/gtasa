@@ -549,8 +549,8 @@ void UnlinkAnimLink_4d89c0(void** link) {
         *(void**)link[1] = link[0];
     if (link[0])
         ((void**)link[0])[1] = link[1];
-    link[1] = 0;
     link[0] = 0;
+    link[1] = 0;
 }
 
 // 0x4d8b40

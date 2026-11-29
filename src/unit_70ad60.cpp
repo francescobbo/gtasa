@@ -2356,7 +2356,7 @@ bool CVehicleModel_712::Func_7124a0() {
         return false;
     }
     switch (m) {
-    case 427: case 430: case 433: case 490: case 523: case 528:
+    case 427: case 430: case 432: case 433: case 490: case 523: case 528:
     case 596: case 597: case 598: case 599: case 601:
         return true;
     }

@@ -225,8 +225,8 @@ void CAEStaticChannel::Stop() {
     m_pBuffer = 0;
     if (field_c)
         field_c->Release();
-    field_38 = 0;
     field_c = 0;
+    field_38 = 0;
 }
 
 // 0x4fd190 target: ??_GCAEStaticChannel@@UAEPAXI@Z

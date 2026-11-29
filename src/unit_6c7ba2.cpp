@@ -420,7 +420,7 @@ int Func_6c8a10(float x, float y, float z, float* total) {
         if (!g_ca6e78.taken[i]) {
             CVector* p = &g_ca6e78.list.points[i];
             CVector d = V3(p->x - x, p->y - y, p->z - z);
-            float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
+            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist < best) {
                 found = i;
                 best = dist;

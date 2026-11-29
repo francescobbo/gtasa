@@ -1532,8 +1532,8 @@ extern char* gRwEngineInstance; // 0xd23664 (+0x20 render state set, +0x24 get)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
-void FxRenderBegin(int raster, int a1, int a2) {
-    int old;
+void FxRenderBegin(int old, int a1, int a2) {
+    int raster = old; // sic: the original passes the address of the argument for the read-back
     g_b12648 = a1;
     g_b1263c = 0;
     g_b12638 = 0;
@@ -2031,7 +2031,8 @@ void Func_4a0db0() {
     int iVar1;
 
     gNextDraft_b12020 = 0;
-    iVar1 = NextBulkCall_4ddac0((void *)((&gNextData_9151f0)[gNextDraft_b12010]));
+    void* p = (&gNextData_9151f0)[gNextDraft_b12010]; // local only to match the register
+    iVar1 = NextBulkCall_4ddac0(p);
     if (iVar1 != -1) {
       NextBulkCall_40a060((int)(iVar1 + 0x63e7));
     }

@@ -462,8 +462,7 @@ void CIntel::Func_624900() {
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
     ((CIntelSub_623*)(intel + 0x34))->Func_4cdf00();
     ((CIntelSub_623*)(intel + 4))->ManageTasks();
-    ped = *(CPed**)intel;
-    GetPedSlots()->Update(ped);
+    GetPedSlots()->Update(*(CPed**)intel);
     ((CIntelSub_623*)intel)->Func_61e4c0();
     g_bffc28.Func_54d1e0(0);
 }

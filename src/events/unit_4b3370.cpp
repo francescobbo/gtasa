@@ -1824,12 +1824,16 @@ extern char* gModelInfos_4ba[]; // 0xb12818
 bool Func_4bacc0(void* building) {
     if (*(unsigned*)((char*)building + 0x1c) & 0x400000)
         return true;
-    struct CBox_4ba { CVector min, max; };
+    CVector bmin, bmax;
     CVector size;
-    CBox_4ba box = **(CBox_4ba**)(gModelInfos_4ba[*(short*)((char*)building + 0x22)] + 0x14);
-    size.x = box.max.x - box.min.x;
-    size.y = box.max.y - box.min.y;
-    size.z = box.max.z - box.min.z;
+    {
+        CVector* bb = *(CVector**)(gModelInfos_4ba[*(short*)((char*)building + 0x22)] + 0x14);
+        bmin = bb[0];
+        bmax = bb[1];
+    }
+    size.x = bmax.x - bmin.x;
+    size.y = bmax.y - bmin.y;
+    size.z = bmax.z - bmin.z;
     bool r = false;
     float sx = fabsf(size.x);
     float sy = fabsf(size.y);

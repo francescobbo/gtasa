@@ -290,6 +290,16 @@ static void SetMouseBinding(CClass_bfd4e0* c, int action, int button) {
     c->field_b78[action][2].priority = n + 1;
     c->field_b78[action][2].key = button;
 }
+// The last binding of each block stores the key before the priority in the original (sic).
+static void SetMouseBindingLast(CClass_bfd4e0* c, int action, int button) {
+    int n = 0;
+    if (c->field_b78[action][0].key != 0x420) n = 1;
+    if (c->field_b78[action][1].key != 0x420) n++;
+    if (c->field_b78[action][2].key != 0) n++;
+    if (c->field_b78[action][3].key != 0) n++;
+    c->field_b78[action][2].key = button;
+    c->field_b78[action][2].priority = n + 1;
+}
 
 
 
@@ -6202,15 +6212,15 @@ void CClass_bfd4e0::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
     if (mouse.b[0]) {
         field_12e8 = 1;
         SetMouseBinding(this, 0x0, 1);
-        SetMouseBinding(this, 0x12, 1);
+        SetMouseBindingLast(this, 0x12, 1);
     }
     if (mouse.b[1]) {
         SetMouseBinding(this, 0x2d, 3);
-        SetMouseBinding(this, 0x25, 3);
+        SetMouseBindingLast(this, 0x25, 3);
     }
     if (mouse.b[2]) {
         SetMouseBinding(this, 0x24, 2);
-        SetMouseBinding(this, 0xe, 2);
+        SetMouseBindingLast(this, 0xe, 2);
     }
     if (mouse.b[3] || mouse.b[4]) {
         SetMouseBinding(this, 0x3, 4);
@@ -6218,7 +6228,7 @@ void CClass_bfd4e0::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
         SetMouseBinding(this, 0x1a, 4);
         SetMouseBinding(this, 0x1b, 5);
         SetMouseBinding(this, 0x8, 4);
-        SetMouseBinding(this, 0x9, 5);
+        SetMouseBindingLast(this, 0x9, 5);
     }
 }
 
@@ -19537,20 +19547,13 @@ bool __stdcall Draft_53d520(int param_1,unsigned int param_2) {
 // 0x53d570
 int __stdcall Draft_53d570(unsigned int param_1) {
   switch(param_1) {
-  case 0:
-  case 1:
-  case 4:
-  case 5:
-  case 6:
-  case 7:
-  case 8:
-  case 9:
-  case 0x20:
-  case 0x21:
-  case 0x2d:
-  case 0x33:
-  case 0x34:
-    return 5;
+  case 0xb:
+  case 0x2e:
+  case 0x36:
+  case 0x37:
+  case 0x38:
+  case 0x39:
+    return 4;
   case 2:
   case 3:
   case 0xc:
@@ -19567,15 +19570,6 @@ int __stdcall Draft_53d570(unsigned int param_1) {
   case 0x31:
   case 0x32:
     return 1;
-  case 10:
-    return 3;
-  case 0xb:
-  case 0x2e:
-  case 0x36:
-  case 0x37:
-  case 0x38:
-  case 0x39:
-    return 4;
   case 0x12:
   case 0x13:
   case 0x14:
@@ -19599,6 +19593,22 @@ int __stdcall Draft_53d570(unsigned int param_1) {
   case 0x28:
   case 0x29:
     return 2;
+  case 10:
+    return 3;
+  case 0:
+  case 1:
+  case 4:
+  case 5:
+  case 6:
+  case 7:
+  case 8:
+  case 9:
+  case 0x20:
+  case 0x21:
+  case 0x2d:
+  case 0x33:
+  case 0x34:
+    return 5;
   default:
     return 6;
   }

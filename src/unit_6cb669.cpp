@@ -1282,8 +1282,8 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
             if (i < 4) {
                 gArr_ca74c0[style][i].field_0 = text;
                 gArr_ca74c0[style][i].field_4 = 0;
-                gArr_ca74c0[style][i].field_c = gTimeMs;
                 gArr_ca74c0[style][i].field_8 = time;
+                gArr_ca74c0[style][i].field_c = gTimeMs;
                 gArr_ca74c0[style][i].num[0] = -1;
                 gArr_ca74c0[style][i].num[1] = -1;
                 gArr_ca74c0[style][i].num[2] = -1;

@@ -492,7 +492,9 @@ extern CHandlingMgr gHandlingMgr; // 0xcaca10
 bool CCam::Func_516250(float* out) {
     if (m_target) {
         // +0x4a of the vehicle model info: its handling index
-        void* h = gHandlingMgr.Func_6f8920(*(short*)(gModelInfos[m_target->m_modelIndex] + 0x4a));
+        char* mi = gModelInfos[m_target->m_modelIndex];
+        int hi = *(short*)(mi + 0x4a);
+        void* h = gHandlingMgr.Func_6f8920(hi);
         if (h) {
             *out = *(float*)((char*)h + 0x20);
             return true;

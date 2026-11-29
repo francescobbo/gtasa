@@ -139,7 +139,8 @@ extern CFrontEndAudio gAudio_4590;            // 0x93c998
 // the first time, the default ammo) and a sound; the ammo is used up
 // 0x459000
 void CPickup_459::Func_459000(CEntity* ped) {
-    int w = GetWeaponTypeForPickupModel_458ee0(((CEntity*)object)->m_modelIndex);
+    CEntity* o = (CEntity*)object;
+    int w = GetWeaponTypeForPickupModel_458ee0(o->m_modelIndex);
     int slot = *(int*)(GetWeaponInfo_4590(w, 1) + 0x14);
     if (type == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;

@@ -2167,11 +2167,12 @@ void* RwCameraEndUpdate(void* cam);   // 0x822990
 void Func_7612a0(); void Func_54e2b0_753(); void Func_7676a0_753(); // 0x7612a0 0x54e2b0 0x7676a0
 struct CList_d1421c_753 { void Func_54ec70(); }; // 0x54ec70
 extern CList_d1421c_753 gList;      // 0xd1421c
+extern float gFlt_8a1d44_752; // 0x8a1d44: 3.0f
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
 // 0x752240
 void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
                         unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac) {
-    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
+    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / gFlt_8a1d44_752), pulse, pulseFrac, 1, 0.0f,
                        0.0f, 0.0f, false);
 }
 

@@ -48,7 +48,8 @@ bool CPlane::Vfunc43(int a0) { return false; }
 bool CPlane::Vfunc44(int a0, int a1) { return false; }
 
 // 0x6ff910
-void CPlane::Render() { field_4d0 = gTimeMs + 3000; Func_70ad10(); }
+void CPlane::Render() { *(int*)((char*)this + 0x4d0) = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
+    Func_70ad10(); }
 
 // 0x6ff930
 void CUnk_6fdb00::Func_6ff930() { field_9c0 = gTimeMs + -20000; }

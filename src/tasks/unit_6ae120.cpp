@@ -300,8 +300,8 @@ void* CTaskComplexPartnerGreet::Vfunc13() {
 // 0x6af0c0
 CTaskComplexChat::CTaskComplexChat(char first, CReferenced* partner, int a, short line) {
     field_c = first;
-    field_14 = a;
     field_10 = partner;
+    field_14 = a;
     field_18 = line;
     if (partner)
         partner->AddReference(&field_10);

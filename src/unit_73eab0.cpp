@@ -2143,7 +2143,9 @@ void CShadowCamera_745::Func_745540() {
     void* r = *(void**)(camera + 0x60);
     if (!r)
         return;
-    void* img = RwImageCreate_745(*(int*)((char*)r + 0xc), *(int*)((char*)r + 0x10), 0x20);
+    int w = *(int*)((char*)r + 0xc);
+    int h = *(int*)((char*)r + 0x10);
+    void* img = RwImageCreate_745(w, h, 0x20);
     if (!img)
         return;
     RwImageAllocatePixels_745(img);
@@ -2321,8 +2323,8 @@ void* CRealTimeShadow_745::SetLightAngle(float angle, float unused, char update)
     x.z = 0.0f;
     CVector z;
     z.x = 0.0f;
-    z.z = 1.0f;
-    z.y = 0.0f;
+    z.y = 1.0f;
+    z.z = 0.0f;
     char* frame = *(char**)(light + 4);
     if (!frame)
         return 0;

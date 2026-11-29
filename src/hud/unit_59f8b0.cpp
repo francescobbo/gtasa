@@ -285,7 +285,7 @@ void Func_5a2e50() {
     float pos[3];
     Func_5610d0(pos, 0);
     if (g_abbe21 || g_abbe24)
-        pos[1] = pos[0] = 0.0f;
+        pos[0] = pos[1] = 0.0f;
     float w[2] = {pos[0], pos[1]};
     float r[2];
     Func_5a06c0(r, w);

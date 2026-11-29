@@ -901,6 +901,7 @@ bool Func_44b8f0(CVector* position) {
 // 0x44b9c0
 int StoredCarsIndex_44b9c0(int type) {
     switch (type) {
+    case 0x10: return 0;
     case 0x11: return 1;
     case 0x12: return 2;
     case 0x18: return 3;
@@ -1069,7 +1070,8 @@ bool CGarage_44b::IsCarTooBig(char* v, float margin) {
             e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
         }
         CVector t;
-        CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
+        CMatrix* m = (CMatrix*)e->m_matrix;
+        CVector* c = Func_5b3320(&t, m, (CVector*)s);
         float r = *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) + margin;
         if (!IsPointInsideGarage(*c, r))
             return true;
@@ -1092,7 +1094,8 @@ bool CGarage_44b::Func_44c1b0(char* except) {
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
-            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), sp);
+            CMatrix* m = *(CMatrix**)(v + 0x14);
+            CVector* c = Func_5b3320(&t, m, sp);
             if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                 return true;
         }
@@ -4537,10 +4540,10 @@ void CGlobalBulkView_44a000::Func_451930(unsigned int param_2) {
     int iVar1;
 
     gGlobalDraft_9e69e4 = param_2;
-    gGlobalDraft_9e69e0 = 0;
     gGlobalDraft_9e6a88 = 1;
     gGlobalDraft_9e651c = 0;
     gGlobalDraft_9e6518 = 0;
+    gGlobalDraft_9e69e0 = 0;
     iVar1 = *(int *)(param_1 + 0x3548);
     while (iVar1 != -1) {
       gGlobalDraft_9e69e0 = gGlobalDraft_9e69e0 + 1;
@@ -4615,11 +4618,9 @@ void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_
       puVar1[1] = param_3;
       if (param_4 != (char *)0x0) {
         strncpy((char*)((char *)(puVar1 + 2)), (const char*)(param_4), (size_t)(10));
-        *(unsigned short *)((int)puVar1 + 0x12) = 2;
-        *(unsigned char *)((int)puVar1 + 0x3f) = 1;
-        return;
+      } else {
+        *(unsigned char *)(puVar1 + 2) = 0;
       }
-      *(unsigned char *)(puVar1 + 2) = 0;
       *(unsigned short *)((int)puVar1 + 0x12) = 2;
       *(unsigned char *)((int)puVar1 + 0x3f) = 1;
     }
@@ -5408,17 +5409,15 @@ void __stdcall Func_451a10(int param_1) {
     int iVar1 = gD44a_9e651c;
     int iVar4 = 0;
     if (0 < iVar1) {
-        char* puVar3 = gD44a_9e6520;
         do {
             int iVar2 = 0;
             do {
-                if ((iVar4 == param_1) || ((int)puVar3[iVar2] == param_1)) {
-                    puVar3[iVar2] = (char)0xff;
+                if ((iVar4 == param_1) || ((int)gD44a_9e6520[iVar4 * 6 + iVar2] == param_1)) {
+                    gD44a_9e6520[iVar4 * 6 + iVar2] = (char)0xff;
                 }
                 iVar2 = iVar2 + 1;
             } while (iVar2 < 6);
             iVar4 = iVar4 + 1;
-            puVar3 = puVar3 + 6;
         } while (iVar4 < iVar1);
     }
 }

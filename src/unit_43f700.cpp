@@ -851,6 +851,9 @@ void Func_4408d0(void* vehicle, int playerIndex) {
     g_9e1540[playerIndex + *(short*)((char*)vehicle + 0x22) * 2] += 1;
     int vehType = ((CUnk_43f700_70b040*)vehicle)->Call();
     switch (vehType) {
+    case 4:
+        IncrementStat(0x7b, 1.0f);
+        break;
     case 1:
     case 2:
         IncrementStat(0x7a, 1.0f);
@@ -858,9 +861,6 @@ void Func_4408d0(void* vehicle, int playerIndex) {
     case 3:
     case 5:
         IncrementStat(0x7c, 1.0f);
-        break;
-    case 4:
-        IncrementStat(0x7b, 1.0f);
         break;
     }
     if (g_9e21f4 == 1 || g_9e21f4 == 4) {

@@ -437,8 +437,8 @@ void CTaskSimpleCarDrive::Func_660110() {
 CTaskComplexCarDrive::CTaskComplexCarDrive(CReferenced* veh, float speed, int a, int style) {
     char* q = (char*)this;
     *(float*)(q + 0x10) = speed;
-    *(int*)(q + 0x14) = a;
     *(CReferenced**)(q + 0xc) = veh;
+    *(int*)(q + 0x14) = a;
     *(int*)(q + 0x18) = style;
     q[0x1c] = 1;
     q[0x20] = 0;

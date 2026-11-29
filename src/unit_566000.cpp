@@ -397,7 +397,7 @@ struct CPtrList_567 {
 // 0x567cb0
 bool CPtrList_567::IsMember(void* item) {
     for (CPtrNode_567* n = head; n; n = n->next)
-        if (n->item == item)
+        if (item == n->item)
             return true;
     return false;
 }

@@ -21,7 +21,7 @@ public:
     void Func_7104f0(); // 0x7104f0
     void Func_71be90(CMatrix*, unsigned); // 0x71be90
     void PreRender();
-    char pad_138[0x480];
+    char pad_5a0[0x18]; // CVehicle is 0x5a0 long
     char field_5b8; // +0x5b8
 };
 

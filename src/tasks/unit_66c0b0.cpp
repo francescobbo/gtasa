@@ -1411,8 +1411,8 @@ CTaskSimpleCarSetPedSlowDraggedOut::CTaskSimpleCarSetPedSlowDraggedOut(CReferenc
 
 // 0x66d570
 CTaskComplexCarSlowBeDraggedOut::CTaskComplexCarSlowBeDraggedOut(CReferenced* a0, int a1, char a2) {
-    field_10 = a1;
     field_c = a0;
+    field_10 = a1;
     field_14 = a2;
     field_18 = 0;
     if (field_c)

@@ -15,10 +15,7 @@ public:
     void Func_6dfb70(int, int); // 0x6dfb70
     void Vfunc51();
     void Vfunc46(int, int);
-    char pad_138[0x540];
-    int field_678; // +0x678
-    int field_67c; // +0x67c
-    char pad_680[0x308];
+    // field_678 / field_67c: CAutomobile (Automobile.h); the fields below follow the base (0x988)
     int field_988; // +0x988
     int field_98c; // +0x98c
     char pad_990[0x18];

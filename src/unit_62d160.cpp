@@ -302,7 +302,7 @@ char* FindPlayerPed(int player);                   // 0x560ee0 the player's ped
 // with 0x469de0, nor with 0x43fa60)
 // 0x62dcf0
 int Func_62dcf0() {
-    int n = gPedCountTable[(g_c98fe0 + g_c98fe4 * 2) * 0x14 + g_c98fdc];
+    int n = gPedCountTable[(g_c98fe4 * 2 + g_c98fe0) * 0x14 + g_c98fdc];
     float f = sqrtf(g_d0d074);
     f = (float)(1.0 - f * g_8b7fa0_62d);
     if (Func_469de0()) {
@@ -313,7 +313,7 @@ int Func_62dcf0() {
                 f = 1.0f;
         }
     }
-    if (Func_43fa60())
+    if (Func_43fa60() & 0xff)
         f = 1.0f;
     return (int)(n * f);
 }

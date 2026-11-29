@@ -581,8 +581,7 @@ void CUnk_61bb76::Func_61d1a0(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->Set
 // (3, t, b) into the event group
 // 0x61d1c0
 void CUnk_61bb76::Func_61d1c0(CTask* t, bool b) {
-    CPed* ped = (CPed*)field_0;
-    CPedGroup* g = FindPedGroupOf(ped);
+    CPedGroup* g = FindPedGroupOf((CPed*)field_0);
     if (!((CPed*)field_0)->IsPlayer() && g) {
         g->intel.SetScriptCommandTask((CPed*)field_0, t);
         delete t;
@@ -926,7 +925,8 @@ int CUnk_61bb76::Func_61dfb0(CPed* p) {
 int CUnk_61bb76::Func_61e020(CPed* p) {
     int dislike = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(3);
     int hate = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(4);
-    int bit = Func_6251d0(p->m_pedType);
+    int ty = p->m_pedType; // named temp: only to get the original's scratch register
+    int bit = Func_6251d0(ty);
     if ((dislike & bit) || (hate & bit))
         return 1;
     return 0;
@@ -2514,7 +2514,8 @@ bool CTypedBulkView_61bb76::Func_61e080(int param_2) {
     unsigned int uVar2;
 
     uVar1 = ((CTypedBulkCall_625320*)(*param_1 + 0x4e0))->Call((int)(0));
-    uVar2 = TypedBulkCall_6251d0((int)(*(int *)(param_2 + 0x598)));
+    int ty = *(int *)(param_2 + 0x598);
+    uVar2 = TypedBulkCall_6251d0(ty);
     if (uVar1 & uVar2)
         return true;
     return false;
