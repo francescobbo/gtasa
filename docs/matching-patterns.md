@@ -50,6 +50,20 @@ pattern was proven.
   following line. That second store ran unconditionally. Another candidate
   moved the air-resistance snapshot past the physics call, so the restore
   read back the modified value. Both passed compilation and scored better.
+- Check operator precedence in the first improving candidate before taking
+  its descendants. In an exact-size bike run, `swap_operands` changed the
+  fire timer from `gTimeStep / 50.0 * 1000.0` to
+  `gTimeStep / 1000.0 * 50.0`. A later rewrite turned `!(bikeFlags & 8)`
+  into `!8 & (bikeFlags)`, disabling the entire rest check. Replaying
+  individual rewrites on the saved body shows which gains survive with
+  the original arithmetic and branches.
+- To isolate a `member_local` gain, remove just that local from the
+  retained combination and recompile. In the bike's contact loop,
+  `float normalX = normal.x; groundNormal.x += normalX;` brought the
+  transmission-to-wheel-rotation interval to the original 788 bytes.
+  Restoring `groundNormal.x += normal.x;` alone produced 782 bytes.
+  The 788-byte version still has 233 instructions against the original
+  228.
 - Verify a member's element count against the next known field. The four
   bike suspension contacts run from `+0x660` to `+0x710`, exactly four
   `CColPoint` objects. Their position, normal and two surface bytes agree
@@ -570,3 +584,40 @@ meaningless until the structure lines up; track mnemonic alignment (difflib over
   A scalar `V.y`/`V.z` via float temps, `V.x` straight into the vector, matches `V = q + W*r`. `if (LOS1) A = V; else { recompute; if (LOS2) A = V }`
   written as `bool clear = LOS1; if (!clear) {...; clear = LOS2;} if (clear) A = V;` shares one copy like the original (alignment +0.01).
   Not tried to fixpoint: moving `bool found` to function scope (+4 frame), `C = tmp` via a fresh `CVector` (+0x10 frame; reusing `W` as the temp +4).
+
+### Resolve repeated call targets by their return values
+
+At `0x6e7d16`, the bike damping code makes three calls to the same stat getter. Identify each by the multiplier applied to its return value. The apparent 209-byte gap between calls came from pairing the wrong occurrences. Decoding the x87 status test showed the first path requires both front suspension ratios to be at least one. Correcting the predicate brought the interval within eight bytes.
+
+At `0x6ea9ff`, the second vibration calculation jumps backward to a shared pad call. Writing the call at the end of each source branch let MSVC merge the identical tails into one machine-code call. Keeping the rate in double precision through the clamp reproduced the original 175 bytes and 53 instructions before `GetPad` in length and count.
+
+### Distinguish vector initialization from assignment after a by-value call
+
+At the bike's three wheel-speed sites, the original copies three dwords from the address returned in `eax` before checking the contact entity. With `CVector wheelSpeed = GetSpeedAtPointV(...)`, MSVC can construct the result directly in the destination. Declaring the vector first and assigning the call result in a second statement restored the copies. In an isolated comparison the three call intervals went from 17 instructions each to 23 each, matching the original count.
+
+At `0x6eae95` and `0x6eb030`, all three velocity components are loaded again between square roots. After staging the vector arithmetic, spelling out the second sum from the bike's float members at both sites reproduced the reloads and recovered the original `0x198` frame. An explicit double multiply in those sums had kept the square-root calls distinct while concealing the missing loads.
+
+The bike's contact-normal block at `0x6e8c11` also illustrates how to distinguish scalar staging from an ordinary vector copy. Each of four negations stores x, y and z to separate stack slots, then reloads them into a contiguous vector. Naming the three float results in evaluation order and passing them by const reference to an inline vector-construction helper reproduced all 31 `fld` and 35 `fstp` instructions by count. Direct aggregate initialization was 81 bytes short across the block. The staged version was five bytes short.
+
+### Check the counter width when a short loop gets unrolled
+
+In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, `cmp cx,4`, and an unsigned backward branch. An `int` index made MSVC emit four copies of the contact-count increment. An `unsigned short` index restored one copy and brought the interval between the surrounding calls from 352 instructions to 225, against 228 in the original. The whole function had been exactly the right size before this change. Compare intervals between corresponding calls to spot size errors that cancel.
+
+## `CBike::ProcessControl` (0x6e7b10), hand pass (2026-11-29)
+
+- **Wrong constants hide in non-matching functions:** `relocs.py` only checks matched ones, so
+  `* 2.0` / `+ 1.0` stood where the original has `(double)0.075f` / `(double)0.9f` (a behaviour bug).
+  Compare the FP constants a big function loads against the original's, in order, before polishing layout.
+- **`fstp [t]; fld [t]` around a square** (`v*ts` and `(v*ts)^2` both rounded): an inline
+  `float Sq(float x) { return x * x; }` reproduces both roundings.
+- **Sum built in place** (`fld; fstp` straight into the call's temporary, no int copy): return a
+  `struct : CVector` with a real constructor from the inline helper; an aggregate `CVector` gets
+  an extra return copy.
+- **`mov reg,[e+0x14]; lea ecx,[reg+0x30]; test; ... lea ecx/eax,[esi+4]` twice:** an inline
+  position getter called once per argument (`f(Pos(this)->x, Pos(this)->y)`).
+- **`fldz; fcom [x]; test ah,1; jne`** is `x <= 0.0f`; `!(x > 0.0f || ...)` gives `test ah,5`.
+- **`fld [member]; fstp [t]; fld [t]` before a compare** (anim blend/time, gas pedal, moved distance):
+  the original read the float through an inline getter, whose return is rounded through memory. An
+  identity `inline float f(float x) { return x; }` around the read reproduced it (+1.1% alignment at once).
+- **Look for wrong member offsets too:** a turn force applied at `centre + right` where the original
+  uses `centre + up` (`[eax+0x10]`). Listing aligned instructions whose `[reg+disp]` differ finds these.
