@@ -1,6 +1,7 @@
 #pragma once
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
+class CAEVehicleAudioEntity;
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
@@ -140,8 +141,13 @@ public:
     void Func_75bf90(void* fire); // 0x75bf90 (a fire truck at a fire, 0x681d90)
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
+    // Vehicle audio is serviced at +0x138. Its standalone layout still overlaps +0x384.
+    CAEVehicleAudioEntity& GetVehicleAudio() { return reinterpret_cast<CAEVehicleAudioEntity&>(pad_138); }
     char pad_138[0x384 - 0x138];
-    unsigned char* field_384;   // +0x384 the handling data (+0xde: a class byte, 0xf/0x10 read by 0x614eb0)
+    union {
+        unsigned char* field_384; // +0x384 handling data (+0xde is the handling class)
+        float* m_handlingData;    // numeric fields used by the suspension and transmission
+    };
     char pad_388[0x3ba - 0x388];
     unsigned char field_3ba;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char field_3bb;    // +0x3bb a temp action (0x66a250)
@@ -150,8 +156,19 @@ public:
     union {
         int field_428;              // +0x428
         unsigned char field_428b[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
+        struct {
+            unsigned char : 8;
+            unsigned char : 5;
+            unsigned char m_scannedForPeds : 1; // +0x429 bit 5, set by 0x42ecb0
+        };
     };
-    int field_42c;              // +0x42c
+    union {
+        int field_42c;              // +0x42c
+        struct {
+            unsigned char : 1;
+            unsigned char m_hasWheelContactEntity : 1; // +0x42c bit 1, set in the wheel contact loop
+        };
+    };
     char pad_430[4];
     unsigned char field_434;    // +0x434
     unsigned char field_435;    // +0x435
@@ -167,20 +184,26 @@ public:
     char pad_486[2];
     unsigned char field_488;   // +0x488 the number of passenger seats
     char pad_489[0x494 - 0x489];
-    int field_494;              // +0x494
+    union { int field_494; float m_steerAngle; }; // +0x494
     char pad_498[4];
-    int field_49c;              // +0x49c
-    int field_4a0;              // +0x4a0
+    union { int field_49c; float m_gasPedal; };   // +0x49c
+    union { int field_4a0; float m_brakePedal; }; // +0x4a0
     unsigned char field_4a4;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
     short field_4a6;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
-    char pad_4a8[0x4c0 - 0x4a8];
+    char pad_4a8[0x4b4 - 0x4a8];
+    unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration
+    char pad_4b5[3];
+    float m_gearChangeTime;      // +0x4b8
+    char pad_4bc[4];
     float field_4c0;            // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
     CVehicle* field_4c4;        // +0x4c4 a vehicle linked to this one (0x4b5c60)
     CVehicle* field_4c8;        // +0x4c8 likewise
     char pad_4cc[0x4d0 - 0x4cc];
     int field_4d0;              // +0x4d0 (CPlane 0x6ff9d0)
-    char pad_4d4[0x57c - 0x4d4];
+    char pad_4d4[0x514 - 0x4d4];
+    int m_hornTimer;            // +0x514 counted down by the horn update
+    char pad_518[0x57c - 0x518];
     class CFxSystem* field_57c; // +0x57c an fx system (0x614eb0: still playing = flee)
     char pad_580[0x590 - 0x580];
     int field_590;              // +0x590 the vehicle type (9: a bike, 0x4b7850)

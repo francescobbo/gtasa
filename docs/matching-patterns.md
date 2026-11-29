@@ -40,6 +40,21 @@ pattern was proven.
 
 ## Aligning large functions between calls
 
+- Read the permuter log's parent score when attributing a gain. A single
+  `member_local` in the bike's stoppie path copied the matrix right vector
+  before its dot product. Its parent scored 2,892 differing instructions
+  and the child scored 2,841. The immediately preceding best, 2,885,
+  belonged to another variant.
+- Check the unbraced branches in a permuter result before keeping its score.
+  At `0x6e7b10`, `dup_assign` copied a conditional brake reset onto the
+  following line. That second store ran unconditionally. Another candidate
+  moved the air-resistance snapshot past the physics call, so the restore
+  read back the modified value. Both passed compilation and scored better.
+- Verify a member's element count against the next known field. The four
+  bike suspension contacts run from `+0x660` to `+0x710`, exactly four
+  `CColPoint` objects. Their position, normal and two surface bytes agree
+  with the shared type. The pointer arithmetic in the draft can then be
+  expressed as array indexing and ordinary member access.
 - Count how many times a zero vector is constructed. In the bike physics
   reset at `0x6eaabe`, x87 keeps zero on the stack while four groups of
   three float stores write to the same temporary. Each group feeds a
@@ -526,3 +541,32 @@ Counts are functions/commits where the change was shown to matter.
   zero `CVector` temporaries in scope (5b5447a, f6fe743, 8d80d0a).
 - **Object pool `New()` via the Pool.h accessors** (n=6, 0x41a920, 0x4d3810, 0x567d20, 0x567da0, 0x568750, 0x405aa0): `PoolIsFree/SetFree/SetId` in a
   `do { } while (!PoolIsFree(..))`, not hand-written flag bit twiddling.
+
+## Big hand-written function bring-up: `CCamera::Func_536010` (0x536010, 14 KB; 2026-11-29)
+
+15.4% -> 13.7% bytes but size gap 5794 -> 848, instruction alignment 0.52 -> 0.82, calldiff 14 lines -> 1: the byte % is
+meaningless until the structure lines up; track mnemonic alignment (difflib over mnemonics) and the call sequence instead.
+
+- **Missing `gta_missing_at` branches were 5.9 KB of the gap**: the two garage / cull-zone camera setups (`0x5363cc`
+  vehicle, `0x537271` ped, plus the ped's second "between the two doors" part at `0x537959`). Callees there:
+  `CGarage::Func_44d210(&door1, &door2)`, zone `0x75fea0(&out)` (centre), `0x406ec0` (Magnitude2D), `0x410120` (GetMatrix,
+  `->right`), `0x582a50` (GroundZ), `0x583820` x2 (line of sight, args `1,0,0,0,0,0,1`), `0x5b3380` (Normalise).
+- **Invented helpers must be `__forceinline`** (`Approach_536`, `ApplyMode_536` were calls): the original inlines them and
+  that also restores the `0x568cf0`/`0x568e60` counts. A clamp helper that takes the target by `const float&` (not by value)
+  reloads `[esi+0xd8]` at each use like the original; keep the step in the FPU (`double v = gTimeStep * (double)0.12f + *cur`),
+  no `float step` local; `if (*cur < target) { increase } else { decrease }` gives the original's fall-through order.
+- **`if (a != 1) { A; goto done; } B; C; done:` vs `if (a == 1) { B; C } else { A }`**: the original lays out the `== 1`
+  arm first (the `!=` arm is the forward jump target). Alignment 0.756 -> 0.795 from that alone (`0x538719`/`0x5392ab`).
+- **Small vectors returned by value** (`VecAdd/VecSub/VecScale` as `__forceinline` returning `CVector`) reproduce the
+  original's temporaries and stack moves for `V = q + W * r` / `V = q - W * r` (0x536542..0x5366f5): +100 bytes, closer shape.
+- **`switch (zoom) { case 1: ..; case 3: ..; default: .. }` with one `char* ac = AC(0)` base** gives `dec eax; je; sub eax,2; je`
+  and a single `imul` for the base; a nested `?:` re-derives the base per arm (0x537000).
+- **Two `call; jmp done` tails with the same argument are merged by cl** (`0x539293`/`0x5392a1`, `0x53939f`/`0x5393d4`:
+  the original keeps four `Func_522050` call sites, ours merges to two). Not solved; try a different argument expression per site.
+- Constants: `qword` operands holding widened floats are `(double)0.7f`, `(double)2.1f`, `(double)3.1f`, `(double)0.2f`;
+  exact doubles `3.75`, `13.0`, `0.5` stay plain.
+- **Round 2 (0x536010)**: an abs of fields re-read at each use (`#define ZABS(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i])`,
+  terms in the order `2,4 > 3,5`) reproduced the original's reload of the stored `zone` slot AND fixed the frame (0xc4 -> 0xc0), gap 848 -> 566.
+  A scalar `V.y`/`V.z` via float temps, `V.x` straight into the vector, matches `V = q + W*r`. `if (LOS1) A = V; else { recompute; if (LOS2) A = V }`
+  written as `bool clear = LOS1; if (!clear) {...; clear = LOS2;} if (clear) A = V;` shares one copy like the original (alignment +0.01).
+  Not tried to fixpoint: moving `bool found` to function scope (+4 frame), `C = tmp` via a fresh `CVector` (+0x10 frame; reusing `W` as the temp +4).

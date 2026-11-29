@@ -3915,6 +3915,37 @@ struct CEnt_536 {
     float GetHeading();                       // 0x444b40
     float* GetPosition();                     // 0x404b30
 };
+bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
+float GroundZ(float, float, float, bool*, CEntity**); // 0x582a50
+// small vector results by value, as the original's inlined helpers (their temporaries cost stack and moves)
+static __forceinline CVector VecAdd_536(const CVector& a, const CVector& b) {
+    CVector r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+static __forceinline CVector VecSub_536(const CVector& a, const CVector& b) {
+    CVector r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+static __forceinline CVector VecScale_536(const CVector& a, float f) {
+    CVector r;
+    r.x = a.x * f;
+    r.y = f * a.y;
+    r.z = f * a.z;
+    return r;
+}
+struct CCullZone_536 {
+    CVector* Func_75fea0(CVector* out); // 0x75fea0 the zone's centre (written to out, returned)
+};
+struct CGarage_536 {
+    float f[0x36];
+    void Func_44d210(char** door1, char** door2); // 0x44d210 the two door objects nearest the garage
+};
 struct CTaskMgr_536 {
     int Func_6ad9d0(int i);       // 0x6ad9d0 primary task i
     char* FindTaskByType(int t);  // 0x6ad8f0
@@ -3948,6 +3979,10 @@ extern float g_93ea98_536[];        // 0x93ea98
 extern float gTimeStep;  // 0xc0fd50
 extern unsigned gTimeMs_c0fd74_536; // 0xc0fd74
 extern float g_93f65c_536;          // 0x93f65c
+extern float g_93f664_536;          // 0x93f664 -10
+extern float g_93f660_536;          // 0x93f660 2
+extern float g_93f658_536;          // 0x93f658 -10
+extern float g_93f654_536;          // 0x93f654 2
 extern float g_93f650_536;          // 0x93f650
 extern float g_93f64c_536;          // 0x93f64c
 extern float g_93eafc_536;          // 0x93eafc
@@ -3967,6 +4002,7 @@ static float* EntPos_536(char* e) { // the entity's matrix position, else its pl
 }
 #define AC_536(o) (this_ + B(0x59) * 0x238 + (o))              /* active sub-camera, camera-relative offset */
 #define OC_536(o) (this_ + ((B(0x59) + 1) % 2) * 0x238 + (o))  /* the other sub-camera */
+#define ZABS_536(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i]) /* the zone's extents, re-read at each use */
 #define TGT_536 (*(char**)(this_ + 0x958))
 #define PLAYERPED_536 (gPlayers_c100d0_536[gCurrentPlayer_c100bc_536].ped)
 #define TYPE_536(e) (*(unsigned char*)((e) + 0x36) & 7)
@@ -3986,11 +4022,11 @@ struct CCamera_536 {
     void Func_534cb0();  // 0x534cb0
     void Func_534810();  // 0x534810
     void Func_534690();  // 0x534690
-    void ApplyMode_536(char b176);
+    __forceinline void ApplyMode_536(char b176);
 };
 
 // switches the active sub-camera to gMode (inlined three times in the original)
-void CCamera_536::ApplyMode_536(char b176) {
+__forceinline void CCamera_536::ApplyMode_536(char b176) {
     char* this_ = (char*)this;
     *(short*)AC_536(0x180) = gMode_bfd4b8_536;
     B(0x2a) = 1;
@@ -4008,19 +4044,18 @@ void CCamera_536::ApplyMode_536(char b176) {
 }
 
 // approaches *cur towards target by the frame step (0.12 per frame unit)
-static void Approach_536(float* cur, float target) {
-    float step = gTimeStep * 0.12f;
-    float f;
-    if (target <= *cur) {
-        f = *cur - step;
-        if (f < target)
-            f = target;
+static __forceinline void Approach_536(float* cur, const float& target) {
+    double v;
+    if (*cur < target) {
+        v = gTimeStep * (double)0.12f + *cur;
+        if (target < v)
+            v = target;
     } else {
-        f = step + *cur;
-        if (target < f)
-            f = target;
+        v = *cur - gTimeStep * (double)0.12f;
+        if (v < target)
+            v = target;
     }
-    *cur = f;
+    *cur = (float)v;
 }
 
 // 0x536010
@@ -4121,8 +4156,148 @@ void CCamera_536::Func_536010() {
                         B(0x4e) = 0;
                         gMode_bfd4b8_536 = 0x12;
                     } else {
-                        if (((!B(0x4e) && B(0x2b) == 1) || D(0xb0) == 2) && (D(0x81c) || zone))
-                            gta_missing_at(0x5363cc, "0x536010: vehicle in garage / cull zone camera setup");
+                        if (((!B(0x4e) && B(0x2b) == 1) || D(0xb0) == 2) && (D(0x81c) || zone)) {
+                            // camera outside the garage door (or at the cull zone) looking at the vehicle
+                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            char* d1;
+                            char* d2 = 0;
+                            CVector A, V, C, W, E, F, G, H, P;
+                            int mode;
+                            if (garage) {
+                                garage->Func_44d210(&d1, &d2);
+                                if (d1) {
+                                    mode = 1;
+                                    float* q = EntPos_536(d1);
+                                    A.x = q[0];
+                                    A.y = q[1];
+                                    A.z = 0.0f;
+                                } else if (d2)
+                                    mode = 2;
+                                else {
+                                    mode = 1;
+                                    float* q = EntPos_536(TGT_536);
+                                    A.x = q[0];
+                                    A.y = q[1];
+                                    A.z = 0.0f;
+                                }
+                            } else {
+                                float* tp = EntPos_536(TGT_536);
+                                A = *(CVector*)AC_536(0x310);
+                                C.x = tp[0];
+                                C.y = tp[1];
+                                C.z = tp[2];
+                                mode = 1;
+                                V.x = C.x - A.x;
+                                V.y = C.y - A.y;
+                                V.z = C.z - A.z;
+                                if (V.Magnitude2D() > 15.0) {
+                                    float* q = EntPos_536(TGT_536);
+                                    W.x = q[0] - C.x;
+                                    W.y = q[1] - C.y;
+                                    W.z = 0.0f;
+                                    W.Normalise();
+                                    int w;
+                                    if (ZABS_536(2) + ZABS_536(4) > ZABS_536(3) + ZABS_536(5))
+                                        w = ZABS_536(2) + ZABS_536(4);
+                                    else
+                                        w = ZABS_536(3) + ZABS_536(5);
+                                    float r = (float)w;
+                                    r = r + r;
+                                    CVector V2;
+                                    V2.x = W.x * r;
+                                    V2.y = r * W.y;
+                                    V2.z = r * W.z;
+                                    q = EntPos_536(TGT_536);
+                                    float ty = q[1] + V2.y;
+                                    float tz = q[2] + V2.z;
+                                    V.x = V2.x + q[0];
+                                    V.y = ty;
+                                    V.z = tz;
+                                    q = EntPos_536(TGT_536);
+                                    bool clear = IsLineOfSightClear((CVector*)q, &V, 1, 0, 0, 0, 0, 0, 1);
+                                    if (!clear) {
+                                        V2.x = W.x * r;
+                                        V2.y = r * W.y;
+                                        V2.z = r * W.z;
+                                        q = EntPos_536(TGT_536);
+                                        V = VecSub_536(*(CVector*)q, V2);
+                                        q = EntPos_536(TGT_536);
+                                        clear = IsLineOfSightClear((CVector*)q, &V, 1, 0, 0, 0, 0, 0, 1);
+                                    }
+                                    if (clear)
+                                        A = V;
+                                }
+                            }
+                            if (garage) {
+                                W.x = (float)((garage->f[0x2c / 4] + garage->f[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage->f[0x34 / 4] + garage->f[0x30 / 4]) * 0.5);
+                                W.z = 0.0f;
+                                C = W;
+                            } else {
+                                A.z = 0.0f;
+                                if (!zone) {
+                                    float* q = EntPos_536(TGT_536);
+                                    C.x = q[0];
+                                    C.y = q[1];
+                                    C.z = 0.0f;
+                                }
+                            }
+                            CVector Dd;
+                            if (mode == 1)
+                                { Dd.x = A.x - C.x; Dd.y = A.y - C.y; Dd.z = A.z - C.z; }
+                            else
+                                { Dd.x = V.x - C.x; Dd.y = V.y - C.y; Dd.z = V.z - C.z; }
+                            float* pp = EntPos_536(TGT_536);
+                            P.x = pp[0];
+                            P.y = pp[1];
+                            P.z = pp[2];
+                            bool found;
+                            GroundZ(P.x, P.y, P.z, &found, 0); // sic: result unused
+                            Dd.z = 0.0f;
+                            Dd.Normalise();
+                            E.x = E.y = E.z = 0.0f;
+                            F.x = F.y = F.z = 0.0f;
+                            if (d1) {
+                                E = *(CVector*)EntPos_536(*(char**)(d1 + 0x170));
+                                G = *(CVector*)&((CPlaceable*)*(char**)(d1 + 0x170))->GetMatrix()->right;
+                            }
+                            if (d2) {
+                                F = *(CVector*)EntPos_536(*(char**)(d2 + 0x170));
+                                G = *(CVector*)&((CPlaceable*)*(char**)(d2 + 0x170))->GetMatrix()->right;
+                            }
+                            if (d1) {
+                                if (d2) {
+                                    V.x = F.x - E.x;
+                                    V.y = F.y - E.y;
+                                    V.z = F.z - E.z;
+                                    F.x = V.x * 0.5;
+                                    F.y = V.y * 0.5;
+                                    F.z = V.z * 0.5;
+                                    A.x = F.x + E.x;
+                                    A.y = F.y + E.y;
+                                    A.z = F.z + E.z;
+                                } else
+                                    A = E;
+                            } else if (d2)
+                                A = F;
+                            else {
+                                A = P;
+                                G.x = P.x - C.x;
+                                G.y = P.y - C.y;
+                                G.z = P.z - C.z;
+                                G.Normalise();
+                            }
+                            H.x = G.x * g_93f664_536;
+                            H.y = G.y * g_93f664_536;
+                            H.z = G.z * g_93f664_536;
+                            A.x = H.x + A.x;
+                            A.y = H.y + A.y;
+                            A.z = H.z + A.z;
+                            A.z = A.z + g_93f660_536;
+                            V.x = V.y = V.z = 0.0f;
+                            Func_518640(&A.x, &V.x);
+                            B(0x4e) = 1;
+                        }
                         if ((!Func_44b520() && !cullZone) || B(0x4e) != 1 || (B(0x2b) != 1 && D(0xb0) != 2)) {
                             if (B(0x26)) {
                                 B(0x28) = 1;
@@ -4211,7 +4386,17 @@ void CCamera_536::Func_536010() {
             }
             {
                 int zoom = D(0xc8);
-                F(0xcc) = zoom == 1 ? *(float*)AC_536(0x250) : zoom == 3 ? *(float*)AC_536(0x258) : *(float*)AC_536(0x254);
+                char* ac = AC_536(0);
+                switch (zoom) {
+                case 1:
+                    F(0xcc) = *(float*)(ac + 0x250);
+                    break;
+                case 3:
+                    F(0xcc) = *(float*)(ac + 0x258);
+                    break;
+                default:
+                    F(0xcc) = *(float*)(ac + 0x254);
+                }
                 if (B(0x38) == 1)
                     Approach_536(&F(0xd4), F(0xd8));
                 else if (!B(0x54)) {
@@ -4236,8 +4421,215 @@ void CCamera_536::Func_536010() {
                     }
                     B(0x4e) = 0;
                 } else {
-                    if (!B(0x4e) && B(0x2b) == 1 && (D(0x81c) || cullZone))
-                        gta_missing_at(0x537271, "0x536010: ped in garage / cull zone camera setup");
+                    if (!B(0x4e) && B(0x2b) == 1) {
+                        CVector C, P; // shared by both parts
+                        if (D(0x81c) || cullZone) {
+                            // camera outside the garage door (or at the cull zone) looking at the ped
+                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            char* d1;
+                            char* d2 = 0;
+                            CVector A, V, W, Dd, H;
+                            int mode;
+                            if (garage) {
+                                garage->Func_44d210(&d1, &d2);
+                                if (d1) {
+                                    mode = 1;
+                                    float* q = EntPos_536(d1);
+                                    A.x = q[0];
+                                    A.y = q[1];
+                                    A.z = 0.0f;
+                                } else if (d2)
+                                    mode = 2;
+                                else {
+                                    mode = 1;
+                                    float* q = EntPos_536(TGT_536);
+                                    A.x = q[0];
+                                    A.y = q[1];
+                                    A.z = 0.0f;
+                                }
+                            } else {
+                                A = *(CVector*)AC_536(0x310);
+                                mode = 1;
+                                if (zone) {
+                                    CVector tmp;
+                                    C = *((CCullZone_536*)zone)->Func_75fea0(&tmp);
+                                    float* q = EntPos_536(TGT_536);
+                                    W.x = q[0] - C.x;
+                                    W.y = q[1] - C.y;
+                                    W.z = 0.0f;
+                                    W.Normalise();
+                                    int w;
+                                    if (ZABS_536(2) + ZABS_536(4) > ZABS_536(3) + ZABS_536(5))
+                                        w = ZABS_536(2) + ZABS_536(4);
+                                    else
+                                        w = ZABS_536(3) + ZABS_536(5);
+                                    float r = (float)w;
+                                    r = r + r;
+                                    CVector V2;
+                                    V2.x = W.x * r;
+                                    V2.y = r * W.y;
+                                    V2.z = r * W.z;
+                                    q = EntPos_536(TGT_536);
+                                    float ty = q[1] + V2.y;
+                                    float tz = q[2] + V2.z;
+                                    V.x = V2.x + q[0];
+                                    V.y = ty;
+                                    V.z = tz;
+                                    q = EntPos_536(TGT_536);
+                                    bool clear = IsLineOfSightClear((CVector*)q, &V, 1, 0, 0, 0, 0, 0, 1);
+                                    if (!clear) {
+                                        V2.x = W.x * r;
+                                        V2.y = r * W.y;
+                                        V2.z = r * W.z;
+                                        q = EntPos_536(TGT_536);
+                                        V = VecSub_536(*(CVector*)q, V2);
+                                        q = EntPos_536(TGT_536);
+                                        clear = IsLineOfSightClear((CVector*)q, &V, 1, 0, 0, 0, 0, 0, 1);
+                                    }
+                                    if (clear)
+                                        A = V;
+                                }
+                            }
+                            if (garage) {
+                                W.x = (float)((garage->f[0x2c / 4] + garage->f[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage->f[0x34 / 4] + garage->f[0x30 / 4]) * 0.5);
+                                W.z = 0.0f;
+                                C = W;
+                            } else {
+                                A.z = 0.0f;
+                                if (!zone) {
+                                    float* q = EntPos_536(TGT_536);
+                                    C.x = q[0];
+                                    C.y = q[1];
+                                    C.z = 0.0f;
+                                }
+                            }
+                            if (mode == 1)
+                                { Dd.x = A.x - C.x; Dd.y = A.y - C.y; Dd.z = A.z - C.z; }
+                            else
+                                { Dd.x = V.x - C.x; Dd.y = V.y - C.y; Dd.z = V.z - C.z; }
+                            float* pp = EntPos_536(TGT_536);
+                            P.x = pp[0];
+                            P.y = pp[1];
+                            P.z = pp[2];
+                            bool found;
+                            float gz = GroundZ(P.x, P.y, P.z, &found, 0);
+                            if (!found)
+                                gz = (float)(P.z - (double)0.2f);
+                            Dd.z = 0.0f;
+                            CVector A2;
+                            if (mode == 1) {
+                                if (!garage && cullZone) {
+                                    Dd.Normalise();
+                                    if (zone) {
+                                        short* zs = (short*)zone;
+                                        int a4 = zs[2] < 0 ? -zs[2] : zs[2];
+                                        int a8 = zs[4] < 0 ? -zs[4] : zs[4];
+                                        int a6 = zs[3] < 0 ? -zs[3] : zs[3];
+                                        int aa = zs[5] < 0 ? -zs[5] : zs[5];
+                                        int w;
+                                        if (a8 + a4 > aa + a6)
+                                            w = a4 + a8;
+                                        else
+                                            w = a6 + aa;
+                                        float r = (float)(w * (double)0.7f + 3.75);
+                                        H.x = Dd.x * r;
+                                        H.y = Dd.y * r;
+                                        H.z = Dd.z * r;
+                                        A2.x = H.x + C.x;
+                                        A2.y = H.y + C.y;
+                                        A2.z = H.z + C.z;
+                                    } else {
+                                        H.x = Dd.x * 3.75;
+                                        H.y = Dd.y * 3.75;
+                                        H.z = Dd.z * 3.75;
+                                        A2.x = H.x + A.x;
+                                        A2.y = H.y + A.y;
+                                        A2.z = H.z + A.z;
+                                    }
+                                } else {
+                                    Dd.Normalise();
+                                    H.x = Dd.x * 13.0;
+                                    H.y = Dd.y * 13.0;
+                                    H.z = Dd.z * 13.0;
+                                    A2.x = H.x + A.x;
+                                    A2.y = H.y + A.y;
+                                    A2.z = H.z + A.z;
+                                }
+                            } else {
+                                Dd.Normalise();
+                                CVector T;
+                                T.x = Dd.x * 13.0;
+                                T.y = Dd.y * 13.0;
+                                T.z = Dd.z * 13.0;
+                                A2.x = T.x + V.x;
+                                A2.y = T.y + V.y;
+                                A2.z = T.z + V.z;
+                            }
+                            A = A2;
+                            if (D(0xc8) == 4 && !cullZone) {
+                                A = C;
+                                float* pz = EntPos_536(FindPlayerPed_536(-1));
+                                A.z = (float)(pz[2] + (double)2.1f + C.z);
+                                if (garage && garage->f[0x2c / 4] < A.z)
+                                    A.z = garage->f[0x2c / 4];
+                            } else
+                                A.z = (float)(gz + (double)3.1f);
+                            V.x = V.y = V.z = 0.0f;
+                            Func_518640(&A.x, &V.x);
+                            B(0x4e) = 1;
+                        }
+                        if (D(0x81c)) {
+                            // the camera between the two garage doors, looking along their axis
+                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            CVector P1, P2, G, A3, V, H, A4;
+                            P1.x = P1.y = P1.z = 0.0f;
+                            P2.x = P2.y = P2.z = 0.0f;
+                            char* e1;
+                            char* e2;
+                            garage->Func_44d210(&e1, &e2);
+                            if (e1) {
+                                P1 = *(CVector*)EntPos_536(*(char**)(e1 + 0x170));
+                                G = *(CVector*)&((CPlaceable*)*(char**)(e1 + 0x170))->GetMatrix()->right;
+                            }
+                            if (e2) {
+                                P2 = *(CVector*)EntPos_536(*(char**)(e2 + 0x170));
+                                G = *(CVector*)&((CPlaceable*)*(char**)(e2 + 0x170))->GetMatrix()->right;
+                            }
+                            if (e1) {
+                                if (e2) {
+                                    V.x = P2.x - P1.x;
+                                    V.y = P2.y - P1.y;
+                                    V.z = P2.z - P1.z;
+                                    P2.x = V.x * 0.5;
+                                    P2.y = V.y * 0.5;
+                                    P2.z = V.z * 0.5;
+                                    P1.x = P2.x + P1.x;
+                                    P1.y = P2.y + P1.y;
+                                    P1.z = P2.z + P1.z;
+                                }
+                                A3 = P1;
+                            } else if (e2)
+                                A3 = P2;
+                            else {
+                                A3 = P;
+                                G.x = P.x - C.x;
+                                G.y = P.y - C.y;
+                                G.z = P.z - C.z;
+                                G.Normalise();
+                            }
+                            H.x = g_93f658_536 * G.x;
+                            H.y = G.y * g_93f658_536;
+                            H.z = G.z * g_93f658_536;
+                            A4.x = A3.x + H.x;
+                            A4.y = H.y + A3.y;
+                            A4.z = A3.z + H.z;
+                            A4.z = A4.z + g_93f654_536;
+                            V.x = V.y = V.z = 0.0f;
+                            Func_518640(&A4.x, &V.x);
+                            B(0x4e) = 1;
+                        }
+                    }
                     if ((!Func_44b520() && !cullZone) || B(0x2b) != 1 || B(0x4e) != 1) {
                         if (B(0x26)) {
                             B(0x28) = 1;
@@ -4479,7 +4871,216 @@ after_37:
         allowSpecial = 0;
         g_bfc062_536 = 0;
     }
-    if (B(0x2b) != 1) {
+    if (B(0x2b) == 1) {
+    {
+            // ---- following the player: decide whether the mode change is a cut (modeChange) ----
+            short m = gMode_bfd4b8_536;
+            short cm;
+            if (m == 1 || m == 0x10 || m == 0x25)
+                modeChange = 1;
+            else if (m == 0x12 || m == 0x16) {
+                cm = *(short*)AC_536(0x180);
+                if (cm == 1 || cm == 0x10 || cm == 0x25)
+                    modeChange = 1;
+            } else if (m == 0xf) {
+                if (*(short*)AC_536(0x180) == 1)
+                    modeChange = 1;
+                goto check_30;
+            }
+            if ((m == 0x35 || m == 0x37 || m == 0x41) && TGT_536 && TYPE_536(TGT_536) == 3) {
+                bool hasTask = ((CIntel*)*(char**)(TGT_536 + 0x47c))->Func_61d4b0() != 0;
+                if (gMode_bfd4b8_536 == 0x35 && *(short*)AC_536(0x180) == 4 && !hasTask) {
+                    char* t = TGT_536;
+                    char* o = *(char**)(t + 0x71c);
+                    float h;
+                    if (o) {
+                        float* tp = EntPos_536(t);
+                        float* op = EntPos_536(o);
+                        float dx = op[0] - tp[0];
+                        float dy = op[1] - tp[1];
+                        h = (float)atan2(-dx, dy);
+                    } else
+                        h = ((CEnt_536*)t)->GetHeading();
+                    float a = (float)(h - 1.5707963705062866);
+                    float cur = *(float*)AC_536(0x230);
+                    if (a > cur + 3.1415927410125732)
+                        a = (float)(a - 6.2831854820251465);
+                    else if (a < cur - 3.1415927410125732)
+                        a = (float)(a + 6.2831854820251465);
+                    float diff = fabsf(a - cur);
+                    if (g_93eafc_536 * 3.1415927410125732 / 180.0 < diff)
+                        modeChange = 1;
+                    else {
+                        float* tp = EntPos_536(t);
+                        CVector d = { tp[0] - F(0x9a4), tp[1] - F(0x9a8), tp[2] - F(0x9ac) };
+                        if ((g_bfc51c + 2.0) * 1.5 < d.Magnitude())
+                            modeChange = 1;
+                    }
+                    if (g_bfc063_536)
+                        modeChange = 0;
+                    goto check_30;
+                }
+                modeChange = 1;
+                m = gMode_bfd4b8_536;
+            }
+            if (m == 0x30) {
+                if (*(short*)AC_536(0x180) != 0x31)
+                    modeChange = 1;
+            } else if (m == 0x31) {
+                if (*(short*)AC_536(0x180) != 0x30)
+                    modeChange = 1;
+            }
+        check_30:
+            cm = *(short*)AC_536(0x180);
+            if ((cm == 0x30 && gMode_bfd4b8_536 != 0x31) || (cm == 0x31 && gMode_bfd4b8_536 != 0x30))
+                modeChange = 1;
+            m = gMode_bfd4b8_536;
+            if (m == 1) {
+                if (cm == 0x25 || cm == 0x1d)
+                    modeChange = 0;
+                if (cm == 0x1d)
+                    modeChange = 1;
+            } else if (m == 0x25) {
+                if (cm == 1 || cm == 0x1d) {
+                    modeChange = 0;
+                    if (cm == 0x1d)
+                        modeChange = 1;
+                }
+            } else {
+                bool special = (m == 0x10 || m == 7 || m == 0x22 || m == 8 || m == 0x33 || m == 0x27 || m == 0x28 || m == 0x34
+                                || m == 0x2a || m == 0x2b || m == 0x29 || m == 0x2d || m == 0x20 || m == 0x21 || m == 0x2e);
+                if (special && TYPE_536(TGT_536) == 3)
+                    modeChange = 1;
+                else if (m == 0xf) {
+                    if (B(0x26) != 1) {
+                        if (cm == 0x1d)
+                            modeChange = 1;
+                    } else if ((cm == 7 || cm == 0x2d || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x25
+                                || cullZone || cm == 0x10 || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a
+                                || cm == 0x2b || cm == 0x29 || cm == 0x2e)
+                               && TGT_536 && TYPE_536(TGT_536) == 2)
+                        modeChange = 1;
+                } else if (m == 4) {
+                    bool turned = false;
+                    if (cm == 0x35 && ((CPed*)TGT_536)->Func_604db0()
+                        && !(*(unsigned*)(TGT_536 + 0x46c) & 0x4000000)) {
+                        char* t = TGT_536;
+                        float a = (float)(((CEnt_536*)t)->GetHeading() - 1.5707963705062866);
+                        float cur = *(float*)AC_536(0x230);
+                        if (a > cur + 3.1415927410125732)
+                            a = (float)(a - 6.2831854820251465);
+                        else if (a < cur - 3.1415927410125732)
+                            a = (float)(a + 6.2831854820251465);
+                        float diff = fabsf(a - *(float*)AC_536(0x230));
+                        if (g_93eafc_536 * 3.1415927410125732 / 180.0 < diff || !(*(unsigned char*)(t + 0x46c) & 1))
+                            turned = true;
+                        if (g_bfc063_536) {
+                            turned = false;
+                            B(0x28) = 1;
+                        }
+                    }
+                    cm = *(short*)AC_536(0x180);
+                    if ((cm == 0x10 || cm == 7 || cm == 0x22 || cm == 8 || cm == 0x33 || cm == 0x1d || cm == 0x20
+                         || cm == 0x21 || cm == 0x1e || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b
+                         || cm == 0x29 || cm == 0x2d || cm == 1 || cm == 0x25 || cm == 0x2e || turned || wasState3f)
+                        && !B(0x28)) {
+                        if (cm == 7 || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x10 || cm == 0x27 || cm == 0x28
+                            || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2d || cm == 0x2e) {
+                            float h = (float)(GetATanOfXY(*(float*)AC_536(0x304), *(float*)AC_536(0x308)) - 1.5707963705062866);
+                            *(float*)(TGT_536 + 0x558) = h;
+                            *(float*)(TGT_536 + 0x55c) = h;
+                        }
+                        B(0x37) = 1;
+                        modeChange = 1;
+                        if (*(short*)AC_536(0x180) == 0x25) {
+                            float* pp = EntPos_536(FindPlayerPed_536(-1));
+                            CVector d = { *(float*)AC_536(0x310) - pp[0], *(float*)AC_536(0x314) - pp[1], 0.0f };
+                            d.Normalise();
+                            *(float*)AC_536(0x210) = GetATanOfXY(0.001f, 1.0f); // sic: constant direction
+                        } else
+                            *(float*)AC_536(0x210) =
+                                (float)(GetATanOfXY(*(float*)AC_536(0x304), *(float*)AC_536(0x308)) + 3.1415927410125732);
+                    }
+                } else if (m == 0x26 || m == 0x20 || m == 0x21 || m == 0x1d)
+                    modeChange = 1;
+                else if (cm == 0x1d)
+                    modeChange = 1;
+            }
+        }
+        {
+            short cm = *(short*)AC_536(0x180);
+            char* camTgt = *(char**)AC_536(0x390);
+            if (gMode_bfd4b8_536 != cm && !camTgt)
+                modeChange = 1;
+            char b26 = B(0x26);
+            if (b26) {
+                char* g = *(char**)(this_ + 0x81c);
+                if (g && (g[0x4c] == 2 || g[0x4c] == 3 || g[0x4c] == 4) && TYPE_536(TGT_536) == 2
+                    && *(short*)(TGT_536 + 0x22) == 0x1a7 && gMode_bfd4b8_536 != cm)
+                    modeChange = 1;
+                if (camTgt) {
+                    float* cp = EntPos_536(camTgt);
+                    float ax = cp[0] - F(0x86c), ay = cp[1] - F(0x870), az = cp[2] - F(0x874);
+                    float* cp2 = EntPos_536(camTgt);
+                    float bx = cp2[0] - *(float*)AC_536(0x310), by = cp2[1] - *(float*)AC_536(0x314),
+                          bz = cp2[2] - *(float*)AC_536(0x318);
+                    if (bz * az + bx * ax + by * ay < 0.0f)
+                        modeChange = 1;
+                }
+            }
+            if (gMode_bfd4b8_536 == cm)
+                goto same_mode;
+            if (!B(0x58)) {
+                if (modeChange != 1) {
+                    if (!B(0x3a))
+                        Func_522050((unsigned short)gMode_bfd4b8_536);
+                    goto done;
+                }
+            } else if (modeChange != 1)
+                goto same_mode;
+            {
+                // cut to the new mode
+                short m = gMode_bfd4b8_536;
+                if ((!b26 || B(0x28)) && m != 4 && m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e && m != 0xb
+                    && m != 0x10 && m != 0x1c && m != 0x23 && !g_bfc063_536)
+                    Func_518480();
+                ApplyMode_536(B(0x2c));
+                F(0xc0) = F(0xb8);
+                F(0xd4) = F(0xcc);
+                B(0x58) = 0;
+                B(0x4f) = 0;
+                B(0x32) = 0;
+                *AC_536(0x17e) = 1;
+                goto done;
+            }
+        same_mode:
+            if (B(0x58) && gMode_bfd4b8_536 != cm) {
+                short m = gMode_bfd4b8_536;
+                if (!B(0x3a) && B(0x2b)) {
+                    float* pp = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition();
+                    CVector d;
+                    d.x = pp[0] - F(0x9a4);
+                    d.y = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[1] - F(0x9a8);
+                    d.z = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[2] - F(0x9ac);
+                    m = gMode_bfd4b8_536;
+                    if (TGT_536 && TYPE_536(TGT_536) == 3 && d.Magnitude() > 17.5f && (m == 0xb || m == 0x1c))
+                        B(0x3a) = 1;
+                }
+                if (B(0x3a) != 1) {
+                    B(0x4f) = 1;
+                    Func_522050((unsigned short)m);
+                }
+            } else {
+                if (gMode_bfd4b8_536 == 0xf && TGT_536 != *(char**)AC_536(0x390) && b26) {
+                    if (B(0x58)) {
+                        B(0x4f) = 1;
+                        Func_522050(0xf);
+                    } else
+                        Func_522050(0xf);
+                }
+            }
+        }
+} else {
         // ---- not following the player: scripted target ----
         bool force = false;
         char useReq = 0;
@@ -4537,213 +5138,7 @@ after_37:
         F(0xc0) = F(0xb8);
         F(0xd4) = F(0xcc);
         goto done;
-    }
-    {
-        // ---- following the player: decide whether the mode change is a cut (modeChange) ----
-        short m = gMode_bfd4b8_536;
-        short cm;
-        if (m == 1 || m == 0x10 || m == 0x25)
-            modeChange = 1;
-        else if (m == 0x12 || m == 0x16) {
-            cm = *(short*)AC_536(0x180);
-            if (cm == 1 || cm == 0x10 || cm == 0x25)
-                modeChange = 1;
-        } else if (m == 0xf) {
-            if (*(short*)AC_536(0x180) == 1)
-                modeChange = 1;
-            goto check_30;
         }
-        if ((m == 0x35 || m == 0x37 || m == 0x41) && TGT_536 && TYPE_536(TGT_536) == 3) {
-            bool hasTask = ((CIntel*)*(char**)(TGT_536 + 0x47c))->Func_61d4b0() != 0;
-            if (gMode_bfd4b8_536 == 0x35 && *(short*)AC_536(0x180) == 4 && !hasTask) {
-                char* t = TGT_536;
-                char* o = *(char**)(t + 0x71c);
-                float h;
-                if (o) {
-                    float* tp = EntPos_536(t);
-                    float* op = EntPos_536(o);
-                    float dx = op[0] - tp[0];
-                    float dy = op[1] - tp[1];
-                    h = (float)atan2(-dx, dy);
-                } else
-                    h = ((CEnt_536*)t)->GetHeading();
-                float a = (float)(h - 1.5707963705062866);
-                float cur = *(float*)AC_536(0x230);
-                if (a > cur + 3.1415927410125732)
-                    a = (float)(a - 6.2831854820251465);
-                else if (a < cur - 3.1415927410125732)
-                    a = (float)(a + 6.2831854820251465);
-                float diff = fabsf(a - cur);
-                if (g_93eafc_536 * 3.1415927410125732 / 180.0 < diff)
-                    modeChange = 1;
-                else {
-                    float* tp = EntPos_536(t);
-                    CVector d = { tp[0] - F(0x9a4), tp[1] - F(0x9a8), tp[2] - F(0x9ac) };
-                    if ((g_bfc51c + 2.0) * 1.5 < d.Magnitude())
-                        modeChange = 1;
-                }
-                if (g_bfc063_536)
-                    modeChange = 0;
-                goto check_30;
-            }
-            modeChange = 1;
-            m = gMode_bfd4b8_536;
-        }
-        if (m == 0x30) {
-            if (*(short*)AC_536(0x180) != 0x31)
-                modeChange = 1;
-        } else if (m == 0x31) {
-            if (*(short*)AC_536(0x180) != 0x30)
-                modeChange = 1;
-        }
-    check_30:
-        cm = *(short*)AC_536(0x180);
-        if ((cm == 0x30 && gMode_bfd4b8_536 != 0x31) || (cm == 0x31 && gMode_bfd4b8_536 != 0x30))
-            modeChange = 1;
-        m = gMode_bfd4b8_536;
-        if (m == 1) {
-            if (cm == 0x25 || cm == 0x1d)
-                modeChange = 0;
-            if (cm == 0x1d)
-                modeChange = 1;
-        } else if (m == 0x25) {
-            if (cm == 1 || cm == 0x1d) {
-                modeChange = 0;
-                if (cm == 0x1d)
-                    modeChange = 1;
-            }
-        } else {
-            bool special = (m == 0x10 || m == 7 || m == 0x22 || m == 8 || m == 0x33 || m == 0x27 || m == 0x28 || m == 0x34
-                            || m == 0x2a || m == 0x2b || m == 0x29 || m == 0x2d || m == 0x20 || m == 0x21 || m == 0x2e);
-            if (special && TYPE_536(TGT_536) == 3)
-                modeChange = 1;
-            else if (m == 0xf) {
-                if (B(0x26) != 1) {
-                    if (cm == 0x1d)
-                        modeChange = 1;
-                } else if ((cm == 7 || cm == 0x2d || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x25
-                            || cullZone || cm == 0x10 || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a
-                            || cm == 0x2b || cm == 0x29 || cm == 0x2e)
-                           && TGT_536 && TYPE_536(TGT_536) == 2)
-                    modeChange = 1;
-            } else if (m == 4) {
-                bool turned = false;
-                if (cm == 0x35 && ((CPed*)TGT_536)->Func_604db0()
-                    && !(*(unsigned*)(TGT_536 + 0x46c) & 0x4000000)) {
-                    char* t = TGT_536;
-                    float a = (float)(((CEnt_536*)t)->GetHeading() - 1.5707963705062866);
-                    float cur = *(float*)AC_536(0x230);
-                    if (a > cur + 3.1415927410125732)
-                        a = (float)(a - 6.2831854820251465);
-                    else if (a < cur - 3.1415927410125732)
-                        a = (float)(a + 6.2831854820251465);
-                    float diff = fabsf(a - *(float*)AC_536(0x230));
-                    if (g_93eafc_536 * 3.1415927410125732 / 180.0 < diff || !(*(unsigned char*)(t + 0x46c) & 1))
-                        turned = true;
-                    if (g_bfc063_536) {
-                        turned = false;
-                        B(0x28) = 1;
-                    }
-                }
-                cm = *(short*)AC_536(0x180);
-                if ((cm == 0x10 || cm == 7 || cm == 0x22 || cm == 8 || cm == 0x33 || cm == 0x1d || cm == 0x20
-                     || cm == 0x21 || cm == 0x1e || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b
-                     || cm == 0x29 || cm == 0x2d || cm == 1 || cm == 0x25 || cm == 0x2e || turned || wasState3f)
-                    && !B(0x28)) {
-                    if (cm == 7 || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x10 || cm == 0x27 || cm == 0x28
-                        || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2d || cm == 0x2e) {
-                        float h = (float)(GetATanOfXY(*(float*)AC_536(0x304), *(float*)AC_536(0x308)) - 1.5707963705062866);
-                        *(float*)(TGT_536 + 0x558) = h;
-                        *(float*)(TGT_536 + 0x55c) = h;
-                    }
-                    B(0x37) = 1;
-                    modeChange = 1;
-                    if (*(short*)AC_536(0x180) == 0x25) {
-                        float* pp = EntPos_536(FindPlayerPed_536(-1));
-                        CVector d = { *(float*)AC_536(0x310) - pp[0], *(float*)AC_536(0x314) - pp[1], 0.0f };
-                        d.Normalise();
-                        *(float*)AC_536(0x210) = GetATanOfXY(0.001f, 1.0f); // sic: constant direction
-                    } else
-                        *(float*)AC_536(0x210) =
-                            (float)(GetATanOfXY(*(float*)AC_536(0x304), *(float*)AC_536(0x308)) + 3.1415927410125732);
-                }
-            } else if (m == 0x26 || m == 0x20 || m == 0x21 || m == 0x1d)
-                modeChange = 1;
-            else if (cm == 0x1d)
-                modeChange = 1;
-        }
-    }
-    {
-        short cm = *(short*)AC_536(0x180);
-        char* camTgt = *(char**)AC_536(0x390);
-        if (gMode_bfd4b8_536 != cm && !camTgt)
-            modeChange = 1;
-        char b26 = B(0x26);
-        if (b26) {
-            char* g = *(char**)(this_ + 0x81c);
-            if (g && (g[0x4c] == 2 || g[0x4c] == 3 || g[0x4c] == 4) && TYPE_536(TGT_536) == 2
-                && *(short*)(TGT_536 + 0x22) == 0x1a7 && gMode_bfd4b8_536 != cm)
-                modeChange = 1;
-            if (camTgt) {
-                float* cp = EntPos_536(camTgt);
-                float ax = cp[0] - F(0x86c), ay = cp[1] - F(0x870), az = cp[2] - F(0x874);
-                float* cp2 = EntPos_536(camTgt);
-                float bx = cp2[0] - *(float*)AC_536(0x310), by = cp2[1] - *(float*)AC_536(0x314),
-                      bz = cp2[2] - *(float*)AC_536(0x318);
-                if (bz * az + bx * ax + by * ay < 0.0f)
-                    modeChange = 1;
-            }
-        }
-        if (gMode_bfd4b8_536 == cm)
-            goto same_mode;
-        if (!B(0x58)) {
-            if (modeChange != 1) {
-                if (!B(0x3a))
-                    Func_522050((unsigned short)gMode_bfd4b8_536);
-                goto done;
-            }
-        } else if (modeChange != 1)
-            goto same_mode;
-        {
-            // cut to the new mode
-            short m = gMode_bfd4b8_536;
-            if ((!b26 || B(0x28)) && m != 4 && m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e && m != 0xb
-                && m != 0x10 && m != 0x1c && m != 0x23 && !g_bfc063_536)
-                Func_518480();
-            ApplyMode_536(B(0x2c));
-            F(0xc0) = F(0xb8);
-            F(0xd4) = F(0xcc);
-            B(0x58) = 0;
-            B(0x4f) = 0;
-            B(0x32) = 0;
-            *AC_536(0x17e) = 1;
-            goto done;
-        }
-    same_mode:
-        if (!B(0x58) || gMode_bfd4b8_536 == cm) {
-            if (gMode_bfd4b8_536 == 0xf && TGT_536 != *(char**)AC_536(0x390) && b26) {
-                if (B(0x58))
-                    B(0x4f) = 1;
-                Func_522050(0xf);
-            }
-        } else {
-            short m = gMode_bfd4b8_536;
-            if (!B(0x3a) && B(0x2b)) {
-                float* pp = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition();
-                CVector d;
-                d.x = pp[0] - F(0x9a4);
-                d.y = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[1] - F(0x9a8);
-                d.z = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[2] - F(0x9ac);
-                m = gMode_bfd4b8_536;
-                if (TGT_536 && TYPE_536(TGT_536) == 3 && d.Magnitude() > 17.5f && (m == 0xb || m == 0x1c))
-                    B(0x3a) = 1;
-            }
-            if (B(0x3a) != 1) {
-                B(0x4f) = 1;
-                Func_522050((unsigned short)m);
-            }
-        }
-    }
 done:
     {
         CEnt_536** ref = (CEnt_536**)AC_536(0x390);
@@ -4789,6 +5184,7 @@ done:
 }
 #undef AC_536
 #undef OC_536
+#undef ZABS_536
 #undef TGT_536
 #undef PLAYERPED_536
 #undef TYPE_536

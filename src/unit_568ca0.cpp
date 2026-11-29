@@ -3950,7 +3950,7 @@ int BranchBulkCall_444000(); // 0x444000
 int BranchBulkCall_777250(int); // 0x777250
 void BranchBulkCall_56fed0(); // 0x56fed0
 void BranchBulkCall_572cd0(unsigned short, float); // 0x572cd0
-void BranchDisplay_572370(int how, unsigned short stat, float v); // 0x572370
+void BranchDisplay_572370(int how, unsigned int stat, float v); // 0x572370
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_568ca0 {
@@ -4065,7 +4065,7 @@ void Func_573cb0(unsigned int param_1) {
         fVar2 = fVar2 + gBranchDraft_8a1ef8;
       }
       if (fVar2 > (&gBranchDraft_c0c1f0)[iVar1]) {
-        BranchDisplay_572370(1, us, fVar2 * (&gBranchDraft_c0c168)[iVar1]);
+        BranchDisplay_572370(1, uVar3, fVar2 * (&gBranchDraft_c0c168)[iVar1]); // the full 0x777250 result (push esi), not `us`
         gBranchDraft_c0c72c = 0;
         return;
       }

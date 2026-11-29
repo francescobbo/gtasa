@@ -1,6 +1,7 @@
 #pragma once
 // CBike (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Vehicle.h"
+#include "ColPoint.h"
 
 class CBike : public CVehicle { // vtable 0x8bc76c
 public:
@@ -64,8 +65,54 @@ public:
     void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp)
     bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp)
     void Func_71be90(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp)
-    char pad_5a0[0x7c0 - 0x5a0];
-    CEntity* field_7c0[4];   // +0x7c0 an entity per wheel (0x413790 looks one up)
-    char pad_7d0[0x804 - 0x7d0];
-    unsigned char field_804; // +0x804 (0x4b7910: a knocked-off rider keeps his flag 0x80000000 clear while set)
+    char pad_5a0[0x5c8 - 0x5a0];
+    unsigned char field_5c8;     // +0x5c8
+    char pad_5c9[0x614 - 0x5c9];
+    unsigned char m_bikeFlags;   // +0x614
+    char pad_615[3];
+    CVector m_groundNormal;      // +0x618 average of active suspension contacts
+    CVector m_leanAxis;          // +0x624
+    CVector m_previousMoveSpeed; // +0x630
+    float* m_bikeHandling;       // +0x63c
+    char pad_640[4];
+    float m_leanInput;           // +0x644
+    float m_leanAngle;           // +0x648
+    float m_leanTarget;          // +0x64c
+    char pad_650[0x65c - 0x650];
+    unsigned char m_wheelStatus[2]; // +0x65c front, rear
+    char pad_65e[2];
+    CColPoint m_wheelColPoints[4]; // +0x660 one per suspension line
+    float m_suspensionCompression[4]; // +0x710
+    float m_previousCompression[4];   // +0x720
+    float m_contactTime[4];           // +0x730
+    char pad_740[4];
+    int m_wheelSurface[2];       // +0x744 surface group returned by 0x576dd0
+    char pad_74c[2];
+    unsigned char field_74e[2];  // +0x74e set for surface group 2
+    float m_wheelRotation[2];    // +0x750
+    float m_wheelSpeed[2];       // +0x758
+    char pad_760[0x770 - 0x760];
+    float m_springLength[4];     // +0x770
+    float m_lineLength[4];       // +0x780
+    char pad_790[4];
+    float m_gripScale;           // +0x794
+    char pad_798[0x7a8 - 0x798];
+    short field_7a8;             // +0x7a8 enables the burnout path
+    char pad_7aa[2];
+    float m_burnout;             // +0x7ac
+    float field_7b0;             // +0x7b0
+    char pad_7b4[2];
+    unsigned char field_7b6;     // +0x7b6 player rider state
+    char pad_7b7[5];
+    float m_fireTimer;           // +0x7bc
+    CEntity* field_7c0[4];       // +0x7c0 contact entity for each suspension line
+    CVector m_contactOffsets[4]; // +0x7d0 point relative to the contact entity
+    CEntity* m_fireDamageEntity; // +0x800 registered by 0x6e7780 when collision damage starts a fire
+    unsigned char field_804;     // +0x804 number of active suspension lines
+    unsigned char m_rearWheelContact; // +0x805
+    unsigned char m_previousRearWheelContact; // +0x806
+    char pad_807[5];
+    int m_wheelState[2];         // +0x80c front, rear
 };
+// CBmx's first member, its hop charge, starts at +0x814.
+typedef char CBike_size_check[sizeof(CBike) == 0x814 ? 1 : -1];
