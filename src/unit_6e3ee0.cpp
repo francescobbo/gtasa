@@ -758,12 +758,6 @@ static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) {
 struct CBikeVectorC : CVector {
     CBikeVectorC(float a, float b, float c) { x = a; y = b; z = c; }
 };
-static __forceinline CBikeVectorC AddBikeVectorC(const CVector& a, const CVector& b) {
-    float x = a.x + b.x;
-    float y = a.y + b.y;
-    float z = a.z + b.z;
-    return CBikeVectorC(x, y, z);
-}
 // CPlaceable's position, inline in the original (each use re-tests the matrix)
 static __forceinline const CVector* BikePosition(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (const CVector*)&p->m_placement;
@@ -861,10 +855,10 @@ void CBike::ProcessControl() {
                     float stat = (float)(GetStatModifier(13) * (double)0.2f);
                     if ((compression[2] < 1.0f || compression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
                         CMatrix* mm = m_matrix;
-                        if (stat * fabsf(bikeHandling[0x2c / 4] - mm->up.z) > (double)0.05f)
-                            damping.x = (float)(damping.x - (double)0.05f);
-                        else
-                            damping.x -= stat * fabsf(bikeHandling[0x2c / 4] - m_matrix->up.z);
+                        const double loss = stat * fabsf(bikeHandling[0x2c / 4] - mm->up.z) > (double)0.05f
+                            ? (double)0.05f
+                            : stat * fabsf(bikeHandling[0x2c / 4] - m_matrix->up.z);
+                        damping.x -= loss;
                     } else
                         damping.x = gBikePlayerDampingBase_8bc6e4;
                 } else if (m_contactTime[2] <= 0.0f && m_contactTime[3] <= 0.0f) {
@@ -872,8 +866,7 @@ void CBike::ProcessControl() {
                     float limit = (float)(GetStatModifier(13) * (double)0.075f);
                     float stat = (float)(GetStatModifier(13) * 0.25);
                     if (m_matrix->up.z < 0.0f) {
-                        float diff = bikeHandling[0x30 / 4] - m_matrix->up.z;
-                        if (limit < stat * fabsf(diff))
+                        if (limit < stat * fabsf((float)(bikeHandling[0x30 / 4] - m_matrix->up.z)))
                             damping.x = (float)((limit + (double)0.9f) * damping.x);
                         else
                             damping.x = (float)((stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z) + (double)0.9f) * damping.x);
@@ -923,7 +916,10 @@ void CBike::ProcessControl() {
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         { float ax = averagedSpeed.x + m_moveSpeed[0]; float ay = averagedSpeed.y + m_moveSpeed[1]; float az = averagedSpeed.z + m_moveSpeed[2]; averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8); }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
-        averagedTurn = DivideVectorV_4102e0(AddBikeVectorC(averagedTurn, *(CVector*)m_turnSpeed), gBikeRestAverageDivisor_8bc6d8);
+        point = CBikeVectorC(averagedTurn.x + m_turnSpeed[0],
+                             averagedTurn.y + m_turnSpeed[1],
+                             averagedTurn.z + m_turnSpeed[2]);
+        averagedTurn = DivideVectorV_4102e0(point, gBikeRestAverageDivisor_8bc6d8);
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqr() <= SqBike(turnThreshold * gTimeStep) &&
              IdBike(m_movedDistance) < maxDistance) || forcedRest) {

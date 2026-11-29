@@ -818,3 +818,14 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   by contrast, the load of `[edi+0x10]` directly identifies `collisionData`.
   Reading the compression array through the bike can end the competing pointer's
   live range early enough for MSVC to select EDI.
+- At `0x6e7db4` the original stores the result of `fabs` as a float, then
+  multiplies from that stack slot. Selecting the clamped loss into a named
+  `double` and subtracting it once emits that `fmul [ebp-0x10]` with both
+  float round trips intact. A named `float` for the loss also produces the
+  multiply, but adds stores to the subtraction paths and moves them out of sync.
+- Score a successful local fold together with the next source change at full
+  function size. Inlining the following clamp's pitch difference and using
+  the existing vector for the sum passed to `DivideVectorV_4102e0` recovered
+  the three averaged-turn operand orders at `0x6e8228`, `0x6e8249`, and
+  `0x6e8252`. The three edits together kept the 807-byte wheelie stretch
+  beginning at `0x6ead5f` at its original instruction positions.
