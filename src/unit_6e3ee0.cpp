@@ -901,16 +901,15 @@ void CBike::ProcessControl() {
     unsigned char& restFrames = m_restFrames;
     unsigned char& motionFlags = field_428b[3];
     if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
-        // The original tests the last suspension line for all four entries.
-        // Open: with 3+ uses of 1.0f here our MSVC hoists fld1 above the branch near 0x6e7c71 (the
-        // original keeps only fldz there); writing two compares avoids it but the original has four.
+        // The original tests the last suspension line four times (sic). The mixed operand
+        // order keeps MSVC from hoisting fld1 into the earlier damping branch.
         bool forcedRest = false;
         if (!(motionFlags & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
-            (m_previousCompression[3] != 1.0f ||
+            (1.0f != m_previousCompression[3] ||
+             1.0f != m_previousCompression[3] ||
              m_previousCompression[3] != 1.0f ||
-             m_previousCompression[3] != 1.0f ||
-             m_previousCompression[3] != 1.0f))
+             1.0f != m_previousCompression[3]))
             forcedRest = true;
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
@@ -1081,10 +1080,10 @@ void CBike::ProcessControl() {
             speed[i] = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                const CVector* otherSpeed = &contact->GetSpeedAtPointV(*offsets);
-                speed[i].x -= otherSpeed->x;
-                speed[i].y -= otherSpeed->y;
-                speed[i].z -= otherSpeed->z;
+                CVector otherSpeed = contact->GetSpeedAtPointV(*offsets);
+                speed[i].x -= otherSpeed.x;
+                speed[i].y -= otherSpeed.y;
+                speed[i].z -= otherSpeed.z;
             }
             ++i;
             ++contacts;
@@ -1147,10 +1146,10 @@ void CBike::ProcessControl() {
             speed[i] = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                const CVector* otherSpeed = &contact->GetSpeedAtPointV(*offsets);
-                speed[i].x -= otherSpeed->x;
-                speed[i].y -= otherSpeed->y;
-                speed[i].z -= otherSpeed->z;
+                CVector otherSpeed = contact->GetSpeedAtPointV(*offsets);
+                speed[i].x -= otherSpeed.x;
+                speed[i].y -= otherSpeed.y;
+                speed[i].z -= otherSpeed.z;
             }
             ++i;
             ++contacts;
@@ -1258,6 +1257,7 @@ void CBike::ProcessControl() {
     CVector preWheelSpeed = *(CVector*)m_moveSpeed;
     // The front wheel runs on either side of the rear wheel, with different airborne integration.
     bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
+    CVector wheelSpeed;
     if (!rearFirst) {
         if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
             float sine = (float)sin(lean);
@@ -1296,7 +1296,6 @@ void CBike::ProcessControl() {
             if (m_wheelStatus[0] == 1)
                 adhesion = (float)(adhesion * (double)0.4f);
             gBikeFrontWheelState_6e = m_wheelState[0];
-            CVector wheelSpeed;
             wheelSpeed = GetSpeedAtPointV(frontLocal);
             CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
             if (contact) {
@@ -1382,7 +1381,6 @@ void CBike::ProcessControl() {
         if (m_wheelStatus[1] == 1)
             adhesion = (float)(adhesion * (double)0.4f);
         gBikeRearWheelState_6e = m_wheelState[1];
-        CVector wheelSpeed;
         wheelSpeed = GetSpeedAtPointV(rearLocal);
         CPhysical* contact = static_cast<CPhysical*>(field_7c0[rearLine]);
         if (contact) {
@@ -1453,14 +1451,13 @@ void CBike::ProcessControl() {
             if (m_wheelStatus[0] == 1)
                 adhesion = (float)(adhesion * (double)0.4f);
             gBikeFrontWheelState_6e = m_wheelState[0];
-            CVector wheelSpeed;
             wheelSpeed = GetSpeedAtPointV(frontLocal);
             CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
             if (contact) {
-                const CVector* o = &contact->GetSpeedAtPointV(m_contactOffsets[frontLine]);
-                wheelSpeed.x -= o->x;
-                wheelSpeed.y -= o->y;
-                wheelSpeed.z -= o->z;
+                CVector otherSpeed = contact->GetSpeedAtPointV(m_contactOffsets[frontLine]);
+                wheelSpeed.x -= otherSpeed.x;
+                wheelSpeed.y -= otherSpeed.y;
+                wheelSpeed.z -= otherSpeed.z;
             }
             ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &frontLocal, 2,
                 gBikeWheelDrive_6e, frontBrake * brake,
@@ -1588,26 +1585,23 @@ commonTail:
     }
     Func_70b320();
 
-    float* compression = m_suspensionCompression;
-    float* lastCompression = m_previousCompression; // unused; only here because it shifts register allocation as in the original
-    (void)lastCompression;
     float impact = 0.0f;
     float roughness = 0.0f;
     CVector& moveSpeed = *(CVector*)m_moveSpeed;
     float speedSquared = moveSpeed.MagnitudeSqrInline();
-    for (int i = 0; i < 4; ++i, ++compression) { // pointer walks, like the original
-        float delta = compression[4] - compression[0];
+    for (int i = 0; i < 4; ++i) {
+        float delta = m_previousCompression[i] - m_suspensionCompression[i];
         if (delta > 0.3f && (i == 0 || i == 2) && speedSquared > 0.040000003f &&
             ((m_typeStatus >> 3) == 0 || (m_typeStatus >> 3) == 3) && impact < delta)
             impact = delta;
-        if (compression[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
+        if (m_suspensionCompression[i] < 1.0f && (m_typeStatus & 0xf8) == 0) {
             unsigned char surface = m_wheelColPoints[i].surfaceB;
             float value = (float)(gSurfaceInfos.Func_576fb0(surface) * (double)0.1f);
             if (!(roughness > value))
                 roughness = value;
         }
-        compression[4] = compression[0]; // m_previousCompression follows
-        compression[0] = 1.0f;
+        m_previousCompression[i] = m_suspensionCompression[i];
+        m_suspensionCompression[i] = 1.0f;
     }
     if ((gBikeFrameCounter_6e & 0x7ff) > 800) {
         if (roughness >= 0.29f)
@@ -1655,8 +1649,8 @@ commonTail:
 
     if ((flags & 2) || (bikeFlags & 0x18)) {
         const CVector& groundNormal = m_groundNormal;
-        float alignment = DotProductInline(m_matrix->right, groundNormal);
-        if (alignment > 1.0f)
+        float alignment = DotProductInline(groundNormal, m_matrix->right);
+        if (1.0f < alignment)
             alignment = 1.0f;
         else if (alignment < -1.0f)
             alignment = -1.0f;
@@ -1712,8 +1706,7 @@ commonTail:
                 error = bikeHandling[0x3c / 4] * limit * error;
                 float correction = GetStatModifier(12) * error;
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * correction * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
-                CVector right = m_matrix->right;
-                float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(moveSpeed, right);
+                float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
                 CVector point;
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);

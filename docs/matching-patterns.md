@@ -625,7 +625,18 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   the original indexes each access (`m_wheelColPoints[i].normal.x`), folding the offset into the displacement.
 - **`xor ebx,ebx` kept as a zero register** (`cmp eax,ebx`, `cmp byte,bl`): four `= 0` stores to an array
   caused it; `memset(a, 0, sizeof(a))` (inlined, no call) gives the original's `xor eax,eax` / `test`.
-- **x87 constant hoist:** 3+ uses of `1.0f` in one `||` chain made MSVC load `fld1` far above (and keep it
-  live across branches), which the original didn't. Still open for the bike's four `prev[3] != 1.0f`.
+- **A misplaced call can originate in an earlier floating-point comparison.** The bike tests
+  `m_previousCompression[3]` against `1.0f` four times. Putting the literal on the left in three
+  comparisons kept `fld1` out of the earlier damping branch at `0x6e7c71` and put the call to
+  `0x4258f0` back after the damping power calculation. All four suspension reads survive.
+- **Test the lifetime of a whole vector when a frame is one float too large.** Using one
+  `CVector wheelSpeed` across the three wheel passes recovered the original `0x198` frame from
+  `0x19c`. Each pass assigns the vector before using it. For another body's contact speed,
+  passing the returned vector directly to an inline subtraction or binding it to a local value
+  keeps it alive through all three component reads.
+- **Look for a vector copy on just one side of a dot product.** Between the turn-force and
+  cross-product calls at `0x6eb2af–0x6eb30e`, the original reads the right axis from the
+  matrix. Passing `m_matrix->right` directly removed six instructions and 18 bytes. The
+  interval then matched the original's 27 instructions and 95 bytes.
 - **Parallel regions:** splitting one big function into 4, then 8 address windows (one Sonnet agent each,
   own file copy, scored on its window + whole function) and 3-way merging kept ~90% of the summed gains.
