@@ -754,9 +754,9 @@ CDecisionMaker_46a130::CDecisionMaker_46a130() {
 CDecisionMakers_5dcab0::CDecisionMakers_5dcab0()
     : field_0(0) {
     for (int i = 0; i < 20; i++) {
-        g_c97e28[i] = 0;
-        g_c97e3c[i] = 1;
         g_c97e64[i] = 0;
+        g_c97e3c[i] = 1;
+        g_c97e28[i] = 0;
     }
 }
 

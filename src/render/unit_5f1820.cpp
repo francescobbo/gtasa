@@ -976,15 +976,16 @@ void Func_5f4440() {
 
 // Device caps check for the effect: D3DCAPS9 +0x94 > 1, +0x98 >= 2, bits 13 and 24 of +0x90, then
 // bit 9 of +0x38 (TextureOpCaps / blend stages / caps; raw offsets).
-// 0x5f4530
+// 0x5f4530 target: ?Func_5f4530@@YAHXZ
 __declspec(noinline) int Func_5f4530() {
     unsigned* c = (unsigned*)Func_82f570();
     if ((int)c[0x94 / 4] > 1) {
+        bool ge2 = c[0x98 / 4] >= 2;
         unsigned v = c[0x90 / 4];
         unsigned b24 = (v >> 24) & 1;
         unsigned b13 = (v >> 13) & 1;
-        if (c[0x98 / 4] >= 2 && b13 && b24)
-            return (c[0x38 / 4] >> 9) & 1;
+        if (ge2 && b13 && b24)
+            return (unsigned char)(c[0x38 / 4] >> 9) & 1;
     }
     return 0;
 }

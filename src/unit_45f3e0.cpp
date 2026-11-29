@@ -2000,8 +2000,26 @@ void Func_463a40() {
     g_9f74ae_45f = gClockMinutes;
     g_9f74b8_45f = gOldWeather;
     g_9f74b4_45f = gNewWeather;
-    for (int k = 0; k < 19; k++)
-        g_9f7440_45f[k] = g_c9bf7c_45f[1 + k];
+    // copied in the original's order (high end, middle, low end)
+    g_9f7440_45f[18] = g_c9bf7c_45f[19];
+    g_9f7440_45f[17] = g_c9bf7c_45f[18];
+    g_9f7440_45f[16] = g_c9bf7c_45f[17];
+    g_9f7440_45f[15] = g_c9bf7c_45f[16];
+    g_9f7440_45f[4] = g_c9bf7c_45f[5];
+    g_9f7440_45f[5] = g_c9bf7c_45f[6];
+    g_9f7440_45f[6] = g_c9bf7c_45f[7];
+    g_9f7440_45f[7] = g_c9bf7c_45f[8];
+    g_9f7440_45f[8] = g_c9bf7c_45f[9];
+    g_9f7440_45f[9] = g_c9bf7c_45f[10];
+    g_9f7440_45f[10] = g_c9bf7c_45f[11];
+    g_9f7440_45f[11] = g_c9bf7c_45f[12];
+    g_9f7440_45f[12] = g_c9bf7c_45f[13];
+    g_9f7440_45f[13] = g_c9bf7c_45f[14];
+    g_9f7440_45f[14] = g_c9bf7c_45f[15];
+    g_9f7440_45f[3] = g_c9bf7c_45f[4];
+    g_9f7440_45f[2] = g_c9bf7c_45f[3];
+    g_9f7440_45f[1] = g_c9bf7c_45f[2];
+    g_9f7440_45f[0] = g_c9bf7c_45f[1];
     g_9f7054_45f[0] = (int)g_c9bf7c_45f[0];
 }
 

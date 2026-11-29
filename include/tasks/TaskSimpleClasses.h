@@ -1619,8 +1619,8 @@ public:
     char field_14; // +0x14 started
     char field_15; // +0x15 restart the timer
     char pad_16[2];
-    char field_18; // +0x18 looped
-    char field_19; // +0x19 ends with the idle anim (3)
+    bool field_18; // +0x18 looped
+    bool field_19; // +0x19 ends with the idle anim (3)
     char pad_1a[2];
     float field_1c; // +0x1c blend delta
 };

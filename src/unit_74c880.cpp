@@ -593,8 +593,8 @@ void Func_74f780() {
         RasterDestroy_74f(gMirrorZRaster);
         gMirrorZRaster = 0;
     }
+    gMirrorsOn = 0; // order swapped: MSVC emits these stores in reverse of source order here
     gMirrorFlags = 0;
-    gMirrorsOn = 0;
 }
 
 char* FindPlayerPed_74f(int player); // 0x560ee0

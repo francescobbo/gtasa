@@ -1185,7 +1185,7 @@ int CPedMember_50c::Func_619a70(float* out, float x, float y, float* lim, float 
         out[1] = lim[4];
         return 0;
     }
-    if (r && s > 0.9)
+    if (r && s > (double)0.9f) // original constant is the double of 0.9f
         return 2;
     return r;
 }

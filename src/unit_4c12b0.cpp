@@ -1,3 +1,4 @@
+#define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include <stdlib.h>
 #include <math.h>
 #include "Intel.h"

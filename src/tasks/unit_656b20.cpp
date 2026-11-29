@@ -5,7 +5,20 @@
 #include "AttrMgr.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-struct CTaskStandStillInit_658 { char* Construct(int time, char looped, char a2, float blend); }; // 0x651550 (staged in build/exe/pending)
+// CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
+// 0x6513d0-0x65d753 (out-of-line copies 0x651550/0x6515a0, inlined into Clone 0x658270, the
+// local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.
+inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
+    field_8 = time;
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_15 = 0;
+    field_1c = blend;
+    field_18 = looped;
+    field_19 = idle;
+}
+inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 void Func_657d30(int); // 0x657d30
 extern int gTimeMs; // 0xc0fd74
 
@@ -137,10 +150,7 @@ CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
 
 // 0x658270
 CTask* CTaskSimpleStandStill::Clone() {
-    void* m = CTask::operator new(0x20);
-    if (!m)
-        return 0;
-    return (CTask*)((CTaskStandStillInit_658*)m)->Construct(field_8, field_18, field_19, field_1c);
+    return new CTaskSimpleStandStill(field_8, field_18, field_19, field_1c);
 }
 
 // 0x658c80

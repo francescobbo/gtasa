@@ -574,11 +574,11 @@ void CClass_c33938::Func_586e80(int resetBindings) {
         StreamingEnableTimer();
         if (MD(0x88) != 1 && MD(0x88) != 2) {
             switch (field_84) {
-            case 0: case 2: case 3: case 4:
-                Func_54d6c0();
-                break;
             case 1:
                 Func_54d6e0();
+                break;
+            case 0: case 2: case 3: case 4:
+                Func_54d6c0();
                 break;
             }
         }

@@ -240,8 +240,11 @@ class Checker:
         self.cats = collections.Counter()
         self.unknown_names = set()  # external names nothing could verify
 
-    def known_addr(self, name):
-        """(set of addresses, source) for a symbol name, or (None, None)."""
+    def known_addr(self, name, src=None):
+        """(set of addresses, source) for a symbol name, or (None, None). A name annotated in `src`
+        itself wins: file-local (static) functions of the same name exist in several units."""
+        if (src, name) in self.known:
+            return {self.known[(src, name)]}, "annotation"
         if name in self.known:
             return {self.known[name]}, "annotation"
         k = name_key(name)
@@ -290,8 +293,9 @@ class Checker:
                 yield bad(f"import {want}, original {orig:#x} is " + (f"{imp[0]}!{imp[1]}" if imp else "not an import"))
             return
         if sym["cls"] != 3 or sym["value"] or not name.startswith("."):  # named symbol, not section+addend
-            self.seen[name][target].append(where)
-        addrs, src = self.known_addr(name)
+            # static (file-local) symbols of the same name in two units are different things
+            self.seen[f"{name} [{os.path.basename(unit.src)}]" if sym["cls"] == 3 and sym["sec"] > 0 and not name.startswith(".") else name][target].append(where)
+        addrs, src = self.known_addr(name, unit.src)
         if not addrs and not (name.startswith("__") and "$" in name):  # placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
             m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
             if m and self.exe.read(int(m.group(1), 16), 1) is not None:
@@ -331,6 +335,9 @@ class Checker:
         later = [s["value"] for s in unit.syms.values() if s["sec"] == secno and s["value"] > start and s["cls"] != 6]
         end = min(later + [len(sec["data"])])
         mine = bytearray(sec["data"][start:end])
+        if not sym["func"] and not name.startswith(("??_", "__")):  # data up to the next symbol includes our alignment padding, which differs from the original's: ignore trailing zeros
+            while len(mine) > 1 and mine[-1] == 0:
+                mine.pop()
         theirs = self.exe.read(orig_start, len(mine))
         rels = [(va, si, t) for va, si, t in sec["rels"] if start <= va < end]
         masked = {k for va, _, _ in rels for k in range(va - start, va - start + 4)}
@@ -374,6 +381,7 @@ def main():
             continue
         mine, theirs, _, fnsym = got
         ck.known[fnsym["name"]] = addr
+        ck.known[(src, fnsym["name"])] = addr
         nxt = exe.read(addr + len(mine), 1)
         if mine == theirs and (nxt in (b"\xcc", b"") or addr + len(mine) in match._starts()):
             fn = next(dict(s, idx=i) for i, s in u.syms.items() if s["name"] == fnsym["name"] and s["sec"] == fnsym["sec"])

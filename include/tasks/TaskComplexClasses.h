@@ -6,6 +6,14 @@
 #include "Referenced.h"
 #include "Vector.h"
 #include "Timer.h"
+// Dtors the original calls out of line from other units' deleting dtors (~CTaskComplexJump 0x6a57a0,
+// ~CTaskComplexUseClosestFreeScriptedAttractor 0x656bd0): units that only call them define TASK_DTOR_EXTERN
+// first, so the empty body is not inlined there.
+#ifdef TASK_DTOR_EXTERN
+#define TASK_DTOR_BODY ;
+#else
+#define TASK_DTOR_BODY {}
+#endif
 class CPed;
 class CEntity;
 
@@ -328,7 +336,7 @@ typedef char CTaskComplexChat_size_check[sizeof(CTaskComplexChat) == 0x20 ? 1 : 
 class CTaskComplexJump : public CTaskComplex { // vtable 0x8bb7bc
 public:
     bool Vfunc6(void* a, int b, void* c); // 0x6a57b0
-    ~CTaskComplexJump() {}
+    ~CTaskComplexJump() TASK_DTOR_BODY // 0x6a57a0
     CTaskComplexJump(int); // 0x6a5760
     CTask* Clone();
     int GetTaskType();
@@ -344,6 +352,7 @@ public:
 class CTaskComplexClimb : public CTaskComplexJump { // vtable 0x8a3758
 public:
     CTaskComplexClimb() : CTaskComplexJump(1) {} // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexClimb() {} // explicit so the deleting dtor stores this vtable before calling ~CTaskComplexJump
     int GetTaskType();
     CTask* Clone();
 };
@@ -2327,7 +2336,7 @@ public:
 
 class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex { // vtable 0x8b93c0
 public:
-    ~CTaskComplexUseClosestFreeScriptedAttractor() {}
+    ~CTaskComplexUseClosestFreeScriptedAttractor() TASK_DTOR_BODY // 0x656bd0
     CTaskComplexUseClosestFreeScriptedAttractor(int); // 0x656ba0
     CTask* Clone();
     int GetTaskType();
@@ -2340,6 +2349,7 @@ public:
 class CTaskComplexUseClosestFreeScriptedAttractorRun : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5460
 public:
     CTaskComplexUseClosestFreeScriptedAttractorRun() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 6; } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexUseClosestFreeScriptedAttractorRun() {} // explicit: the deleting dtor stores this vtable, then calls the base dtor
     int GetTaskType();
     CTask* Clone();
 };
@@ -2347,6 +2357,7 @@ public:
 class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5490
 public:
     CTaskComplexUseClosestFreeScriptedAttractorSprint() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 7; } // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexUseClosestFreeScriptedAttractorSprint() {} // explicit: the deleting dtor stores this vtable, then calls the base dtor
     int GetTaskType();
     CTask* Clone();
 };

@@ -358,3 +358,64 @@ pattern was proven.
 - Still unsolved, so skip them: register allocation swaps; `mov eax,1 / xor eax,eax` tails with three epilogues;
   vptr stores in the middle of a ctor (probably an inlined base ctor); u16 down-counting loops
   (`add eax,0xffff; mov cx,ax`).
+
+## Register swaps: what flipped which register (from git history, 2026-11-29)
+
+Same instructions, two registers exchanged. Levers that **worked**, most reliable first (n = functions
+in history; the measured inert/active tables in "Register allocation" above still apply):
+
+- **Read the value into a local inside the branch that uses it** (n=2): `if (a && !f) { void* c = m_rw; Use(c); }`
+  instead of `Use(m_rw)` gave the original's esi/ecx reuse for the reloaded field (`UpdateRpHAnim`, 7c83c39;
+  the same function went 62% -> 97% earlier from `bool r = false; if (a) r = ...;`, cd00213).
+- **Min/clamp through a copy** (`n = left; if (length < n) n = length;`, n=1): `left` gets esi, `this` edi
+  (`0x5123d0`, 9a9b120). Costs the branch-arm order of the min, so it's a trade.
+- **Re-read the destination from the object** (n=3): `*(char**)(this+0x20) = (char*)new char[n]; strcpy(*(char**)(this+0x20), s);`
+  instead of a `char* s` local swaps the pointer registers (`0x4cf260`, `0x4d18f0`, 9b928b5).
+- **Zero in a register / byte-capable register:** two adjacent byte members zeroed by one `mov WORD` make a ctor
+  pick ebx for the zero (`0x5531f0`); `struct { T v; } zero = {};` gives the `xor ebx,ebx` hoist (`0x50e130`).
+- **Operand order and constant side** swap which operand sits in eax/ecx (n=6, see the next section):
+  `sides == blocked`, `r->right > right`, `0.1 < speed`, `x-first` dot product.
+- **Declare/define a local inside the loop** instead of before it moves a register contest (`0x67ed50`: `CPed* ped = (CPed*)p;`
+  moved into the loop, 2decf0d).
+- **Bias the base pointer** of a record loop (see below): changes which register holds the cursor vs the index.
+- Still don't flip anything (confirmed again): variable type, loop spelling, `(void)x`, where a local is declared when the
+  contest is outside loops.
+
+## Seen in the matching history (2026-11-29, ~45 commits read, ~20 diffs)
+
+Counts are functions/commits where the change was shown to matter.
+
+- **Compare direction / operand order** (n=9): `if (r->right > right)` for `if (right < r->right)` (`CRect::Include`, 9b928b5);
+  `if (hash <= k) hi = mid - 1; else lo = mid + 1;` for `if (hash > k) lo = ...` (`0x6ccf30`); `sides == blocked`,
+  `lateral > right * c` for `right * c < lateral`, `above > g` (`0x67d290`, `0x67ed50`); `0.1 < speed` (`0x55e970`);
+  `if (imp < m) imp = m;` after `m = -m` instead of `-m` in the test. A `>` against `<` flip changes `jbe/jae` arms and
+  which operand is loaded first; try both before anything else. `cmp` direction also tells you the signedness
+  (`unsigned size = FileGetSize(f)` gave `jbe` where `int` gave `jle`, `0x4ff2d9`).
+- **Early returns vs one condition** (n=3): `if (p != -1 && Reg(..) < 0) p = -1; return p != -1;` for the three-return version (`0x5b3be0`);
+  one return at the end with the value assigned per branch (the original keeps it in a register, `GetCollisionSubSteps`).
+- **Pointer-biased loop over records** (n=4, the most reusable idiom): when the original's stores are at odd negative
+  offsets (`mov [eax-4],..`; `[eax+0xd]`), start the cursor at the 2nd field: `char* e = base + 4; for (i..; e += stride) { *(int*)(e-4)=0; ...}`,
+  and keep the stores in the original's order (`0x5d4ad0`, `0x46f930`, `0x479fe0`, `0x476180`). Counting down (`for (i = 8; i; --i)`) also appeared.
+- **Statement order of two stores** (n=3): `g_pfn = f; counter = x;` against the reverse (`0x57a5b0`); ctor field order `loadState, next, prev`
+  (`0x407630`); brute-force with permute.py when more than two (`0x5531f0`).
+- **Post-increment as index and `x - 1` as the result** (n=2): `arr[n].a = ..; arr[n++].b = 0; return n - 1;` for a cached index local
+  (`0x45e5b0`, `0x404810`); the cached-local version loads/stores differently.
+- **Class-specific `operator new[]`** declared on a tiny struct binds `new T[n]` to the CRT entry the original calls (`0x404810`, `0x852ef2`).
+- **Component-wise statements, not aggregate init** (n=5): `a.x *= s; a.y *= s; a.z *= s;` or `lateral.x = ahead.x + lateral.x;` for
+  `CVector v = {..}` initialisers, and a float local between steps (`float k = rand() / 32767.0; k = k * 0.4 - 0.2;`) for one expression
+  give the original's rounding points and temp reuse (`0x67ed50` 14.9 -> 99.4%, `0x55e970`, `0x67d290`).
+- **Float literals, not extern constants** (n=3, now 250+ functions by script): `* 2.0f`, `0.35f`, `32767.0`, `16.0f` for `g_8a....`
+  externs (`0x67ed50`, `0x4d3c7e`). Single rounding: `(float)fabs((double)x)`; the float `fabs` overload rounds twice (`0x67d290`).
+- **Branch-local temps and per-branch recomputation** (n=4): compute the value in each arm (`top = origin->z + height` in the three
+  roof-height cases), re-read `vehicle->m_matrix->right` at each use, instead of hoisting; the frame size (0xc4) tells which.
+- **Case order = source order** (n=3): `TakeDamage` 15 -> 39% by moving `case 200/202` first; `Process2dEffects` cases laid out 3, 1, 7, 6, 10, 0.
+  A `switch` the original compiles to a down-counting `do { switch (--pass) {..} } while (pass)` is that source (`0x55de60`).
+- **Clamp spelling** (n=2): `cx = x <= 0 ? 0 : x; cx = cx < 0x77 ? cx : 0x77;` for two `if`s.
+- **Inline helper returns a pointer, not a reference** (`PosOf(e)` = `m ? &m->pos : (CVector*)&placement`; `0x5b8ae0` MATCH, 9f311a4):
+  a reference form re-materialises the null test per use.
+- **`bool` return type on callers' `test al,al`** (n=1, many callers): `IsStaticOrWaitingForCollision` 0x468240 `int` -> `bool` fixed the tests in `TakeDamage` (4f91f65).
+  Same for member widths: a byte field (`+0x144`) read/stored as a word merges two stores (58f0524), `unsigned char value` in a list entry (`0x4a3090`).
+- **Real ctor/dtor instead of a hand-written call** (n=4): `~CMatrix`, `CMatrix(const CMatrix&)`, `CEventDamage` with a `bool` last argument (`movzx`),
+  zero `CVector` temporaries in scope (5b5447a, f6fe743, 8d80d0a).
+- **Object pool `New()` via the Pool.h accessors** (n=6, 0x41a920, 0x4d3810, 0x567d20, 0x567da0, 0x568750, 0x405aa0): `PoolIsFree/SetFree/SetId` in a
+  `do { } while (!PoolIsFree(..))`, not hand-written flag bit twiddling.

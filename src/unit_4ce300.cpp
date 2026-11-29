@@ -152,8 +152,8 @@ void CAtomicModelInfo::Vfunc15(int atomicArg) {
     }
 }
 
-// 0x4ce3d0
-void CAtomicModelInfo::Vfunc6() { CBaseModelInfo::Vfunc6(); }
+// 0x4ce3d0 target: ?Vfunc6@CAtomicModelInfo@@UAEXXZ
+__declspec(noinline) void CAtomicModelInfo::Vfunc6() { CBaseModelInfo::Vfunc6(); } // noinline: 0x4cf530 jumps here, not to the base
 
 // 0x4ce460
 int CUnk_4ce300::Func_4ce460(float a0) {

@@ -64,6 +64,8 @@ int CTaskSimpleJump::GetTaskType() { return 210; }
 // 0x6a5760
 CTaskComplexJump::CTaskComplexJump(int a0) { field_c = a0; field_10 = 0; }
 
+// 0x6a57a0 target: ??1CTaskComplexJump@@UAE@XZ
+
 // 0x6a5790
 int CTaskComplexJump::GetTaskType() { return 211; }
 
