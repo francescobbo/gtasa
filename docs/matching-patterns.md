@@ -739,3 +739,18 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   directly into `asin`. The model predicted eleven additional elements at their original
   offsets. The compiled variant moved from 156/217 to 166/216 and from 60.4% to 64.1%
   aligned stack operands. At this point it was eight bytes over the original size.
+- Follow all the users of an adjacent pair of stack vectors. On the bike the front axle
+  point starts at `[ebp-0xb4]` and the rear at `[ebp-0xa8]`. The fire-event constructor
+  at `0x6ea704` later gets the address of the first point. A trial with `CVector axles[2]`
+  made c2 place both points and the 24-byte event in one slot, four bytes below the
+  original. It also shrank the frame by eight bytes and dropped slot agreement from
+  64.1% to 17.7%. The disassembly establishes which bytes overlap. The source
+  declaration is still open.
+- Distinguish the two by-value arguments to `ApplyTurnForce` by following the stores to
+  the outgoing argument area. At `0x6e7fe5` the force comes from `[ebp-0x64]`. The
+  lever arm comes from `[ebp-0x38]`, the same slot passed to the preceding matrix rotation.
+  Ending `angular`'s scope after the two deltas and giving each rotation its own
+  centre local raised slot agreement to 64.4% with just two extra bytes. Either lifetime
+  change alone landed farther from the original size. In the retained 14,484-byte
+  variant, c2scope places `angular` at its original `-0x44`. The post-wheel `right`
+  still sits at `-0x38`, and the rear axle point still shares `angular`'s slot.

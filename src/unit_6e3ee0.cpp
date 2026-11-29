@@ -846,51 +846,56 @@ void CBike::ProcessControl() {
         field_a8 = h[0x18 / 4];
         field_ac = bikeHandling[0x28 / 4];
     } else {
-        CVector damping = gBikeAngularDamping_94a578;
-        float dampingScale = 1.0f;
-        CVector angular;
-        Func_5b32c0(&angular, (CVector*)m_turnSpeed, m_matrix);
-        if ((m_typeStatus >> 3) == 0) {
-            float* compression = m_suspensionCompression;
-            if (compression[0] >= 1.0f && compression[1] >= 1.0f) {
-                dampingScale = gBikePlayerDamping_8bc6e0;
-                float stat = (float)(GetStatModifier(13) * (double)0.2f);
-                if ((compression[2] < 1.0f || compression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
-                    CMatrix* mm = m_matrix;
-                    if (stat * fabsf(bikeHandling[0x2c / 4] - mm->up.z) > (double)0.05f)
-                        damping.x = (float)(damping.x - (double)0.05f);
-                    else
-                        damping.x -= stat * fabsf(bikeHandling[0x2c / 4] - m_matrix->up.z);
-                } else
-                    damping.x = gBikePlayerDampingBase_8bc6e4;
-            } else if (m_contactTime[2] <= 0.0f && m_contactTime[3] <= 0.0f) {
-                dampingScale = gBikePlayerDamping_8bc6e0;
-                float limit = (float)(GetStatModifier(13) * (double)0.075f);
-                float stat = (float)(GetStatModifier(13) * 0.25);
-                if (m_matrix->up.z < 0.0f) {
-                    float diff = bikeHandling[0x30 / 4] - m_matrix->up.z;
-                    if (limit < stat * fabsf(diff))
-                        damping.x = (float)((limit + (double)0.9f) * damping.x);
-                    else
-                        damping.x = (float)((stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z) + (double)0.9f) * damping.x);
+        float rightDelta;
+        float forwardDelta;
+        {
+            CVector damping = gBikeAngularDamping_94a578;
+            float dampingScale = 1.0f;
+            CVector angular;
+            Func_5b32c0(&angular, (CVector*)m_turnSpeed, m_matrix);
+            if ((m_typeStatus >> 3) == 0) {
+                float* compression = m_suspensionCompression;
+                if (compression[0] >= 1.0f && compression[1] >= 1.0f) {
+                    dampingScale = gBikePlayerDamping_8bc6e0;
+                    float stat = (float)(GetStatModifier(13) * (double)0.2f);
+                    if ((compression[2] < 1.0f || compression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
+                        CMatrix* mm = m_matrix;
+                        if (stat * fabsf(bikeHandling[0x2c / 4] - mm->up.z) > (double)0.05f)
+                            damping.x = (float)(damping.x - (double)0.05f);
+                        else
+                            damping.x -= stat * fabsf(bikeHandling[0x2c / 4] - m_matrix->up.z);
+                    } else
+                        damping.x = gBikePlayerDampingBase_8bc6e4;
+                } else if (m_contactTime[2] <= 0.0f && m_contactTime[3] <= 0.0f) {
+                    dampingScale = gBikePlayerDamping_8bc6e0;
+                    float limit = (float)(GetStatModifier(13) * (double)0.075f);
+                    float stat = (float)(GetStatModifier(13) * 0.25);
+                    if (m_matrix->up.z < 0.0f) {
+                        float diff = bikeHandling[0x30 / 4] - m_matrix->up.z;
+                        if (limit < stat * fabsf(diff))
+                            damping.x = (float)((limit + (double)0.9f) * damping.x);
+                        else
+                            damping.x = (float)((stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z) + (double)0.9f) * damping.x);
+                    }
                 }
             }
-        }
 
-        damping.x = damping.x * (1.0f / (angular.x * dampingScale * angular.x + 1.0f));
-        damping.y = (1.0f / (1000.0f * angular.y * angular.y + 1.0f)) * damping.y;
-        damping.x = (float)pow(damping.x, gTimeStep);
-        damping.y = (float)pow(damping.y, gTimeStep);
-        float rightDelta = angular.x * damping.x - angular.x;
-        float forwardDelta = angular.y * damping.y - angular.y;
+            damping.x = damping.x * (1.0f / (angular.x * dampingScale * angular.x + 1.0f));
+            damping.y = (1.0f / (1000.0f * angular.y * angular.y + 1.0f)) * damping.y;
+            damping.x = (float)pow(damping.x, gTimeStep);
+            damping.y = (float)pow(damping.y, gTimeStep);
+            rightDelta = angular.x * damping.x - angular.x;
+            forwardDelta = angular.y * damping.y - angular.y;
+        }
         CMatrix* matrix = m_matrix;
         CVector forwardForce = ScaleBikeVector(m_turnMass,
             ScaleBikeVector(forwardDelta, ScaleBikeVector(-1.0f, matrix->at)));
-        CVector centre;
-        ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&centre, matrix, (CVector*)&m_centreOfMass), matrix->right));
+        CVector forwardCentre;
+        ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
         matrix = m_matrix;
         CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, matrix->at));
-        ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&centre, matrix, (CVector*)&m_centreOfMass)));
+        CVector rightCentre;
+        ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
         status = m_status;
         if (status != 0) {
             *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
@@ -1180,7 +1185,7 @@ void CBike::ProcessControl() {
             m_contactTime[i] = 4.0f;
         } else {
             m_contactTime[i] = m_contactTime[i] - gTimeStep > 0.0f ? m_contactTime[i] - gTimeStep : 0.0f;
-            if (m_contactTime[i] <= 0.0f)
+            if (!(m_contactTime[i] > 0.0f))
                 continue;
         }
         ++field_804;
@@ -1400,7 +1405,7 @@ void CBike::ProcessControl() {
             if (field_428b[0] & 0x20)
                 spin = 0.0f;
             else if (drive != 0.0f) {
-                if (drive > 0.0f) {
+                if (0.0f < drive) {
                     if (spin < 1.0f)
                         spin = (float)(spin - (double)0.1f);
                 } else if (spin > -1.0f) {
@@ -1649,7 +1654,7 @@ commonTail:
     if ((flags & 2) || (bikeFlags & 0x18)) {
         const CVector& groundNormal = m_groundNormal;
         float alignment = DotProductInline(groundNormal, m_matrix->right);
-        if (1.0f < alignment)
+        if (alignment > 1.0f)
             alignment = 1.0f;
         else if (alignment < -1.0f)
             alignment = -1.0f;
@@ -1694,7 +1699,7 @@ commonTail:
             if (contactTime[2] <= 0.0f && contactTime[3] <= 0.0f && m_matrix->up.z < 0.0f &&
                 (contactTime[0] > 0.0f || contactTime[1] > 0.0f)) {
                 float error = bikeHandling[0x30 / 4] - m_matrix->up.z;
-                if (error > 0.15f) {
+                if (0.15f < error) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
                 } else if (error < -0.15f) {
                     error = -0.3f - error > 0.0f ? 0.0f : -0.3f - error;
