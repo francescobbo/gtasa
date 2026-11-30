@@ -981,12 +981,12 @@ void CBike::ProcessControl() {
         horizontalForce = true;
     if (rest) {
         SkipPhysics();
-        bool tilt = (bikeFlags >> 4) & 1;
+        unsigned char tilt = bikeFlags >> 4;
         motionFlags &= 0xde;
         float& lean = m_leanInput;
-        if (tilt && lean < 0.34906587f)
+        if ((tilt & 1) && lean < 0.34906587f)
             lean = (float)(lean + gTimeStep * (double)0.017453292f);
-        if (tilt) {
+        if (tilt & 1) {
             float& leanTarget = m_leanTarget;
             float weight = pow(0.97f, gTimeStep);
             // max(-1, min(right.z, 1)) as macros: the min is evaluated twice
