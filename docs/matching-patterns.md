@@ -862,3 +862,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   aligner paired similar force calculations 228 bytes apart. The corresponding
   `ApplyTurnForce` call at `0x6eb2aa` was only four bytes early. Check the
   opcode itself because the byte scorer masks the relocated call operand.
+- At the two stoppie forces, binding the inline scale factor as a
+  `const float&` changes which operand c2 pushes last. The c2fpp diff shows
+  the first x multiply going from `fmulp ST(1)` to `fmulp ST(2); fxch`
+  (original `0x6eb268` sequence). The last x multiply goes the other way
+  and LoFinalLower folds the load into `fmul [eax]` as at `0x6eb356`.
+  Symkeys marked both multiplies unpaired. Verify these sites in the
+  disassembly as well as comparing the whole-function operand-order totals.

@@ -769,7 +769,9 @@ static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector&
     return MakeBikeVector(x, y, z);
 }
 
-static __forceinline CVector ScaleBikeVector(float scale, const CVector& v) {
+// The two stoppie forces bind the scalar by reference to match their x87 operand order.
+template <class Scalar>
+static __forceinline CVector ScaleBikeVector(Scalar scale, const CVector& v) {
     float x = scale * v.x;
     float y = v.y * scale;
     float z = scale * v.z;
@@ -889,7 +891,8 @@ void CBike::ProcessControl() {
         CVector forwardCentre;
         ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
         matrix = m_matrix;
-        CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, matrix->at));
+        const CVector& forceAxis = matrix->at;
+        CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, forceAxis));
         CVector rightCentre;
         ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
         status = m_status;
@@ -1715,12 +1718,12 @@ commonTail:
                 float limit = speed > 0.1f ? 0.1f : speed;
                 error = bikeHandling[0x3c / 4] * limit * error;
                 error *= GetStatModifier(12);
-                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
+                ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);
                 point.Normalise();
-                ApplyTurnForce(ScaleBikeVector(-damping, m_matrix->right), NegateBikeVector(point));
+                ApplyTurnForce(ScaleBikeVector<const float&>(-damping, m_matrix->right), NegateBikeVector(point));
             }
         }
     }
