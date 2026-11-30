@@ -800,7 +800,6 @@ static __forceinline CVector ZeroBikeVector() {
 // a float read through an inline getter in the original: the value is rounded through memory
 static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { return x * x; } // the original rounds x and x*x to float
-static inline float MinBikeF(float a, float b) { return a < b ? a : b; }
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
 static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b; }
@@ -1262,7 +1261,8 @@ void CBike::ProcessControl() {
             float adhesion = (float)(bikeHandling[0x20 / 4] * 4.0 * grip * surfaceAdhesion);
             if (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 4)
                 adhesion *= bikeHandling[0x24 / 4];
-            float limitedTarget = 1.0f < adhesion / (forwardSpeed * forwardSpeed) ? 1.0f : adhesion / (forwardSpeed * forwardSpeed);
+            float target = adhesion / (forwardSpeed * forwardSpeed);
+            float limitedTarget = target < 1.0f ? target : 1.0f;
             float angle = (float)asin(limitedTarget);
             steeringScale = (float)(angle / (handling[0xa0 / 4] * (double)3.1415927f / 180.0));
             if ((steer < 0.0f && m_leanAngle < 0.0f) || (steer > 0.0f && m_leanAngle > 0.0f))
