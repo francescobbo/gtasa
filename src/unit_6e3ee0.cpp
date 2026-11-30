@@ -1688,11 +1688,11 @@ commonTail:
                 }
                 float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 // The original takes a second square root with a fresh float spill.
-                float limit = speed > (double)0.1f ? 0.1f :
+                const float& limit = speed > (double)0.1f ? 0.1f :
                     sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline());
                 error = bikeHandling[0x38 / 4] * limit * error;
-                float correction = GetStatModifier(12) * error;
-                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * correction * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
+                error *= GetStatModifier(12);
+                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * m_leanInput * bikeHandling[0x34 / 4] * m_turnMass), m_matrix->right), AddBikeVector(centre, m_matrix->up));
                 speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 const CVector& right = m_matrix->right;
@@ -1711,11 +1711,11 @@ commonTail:
                 } else if (error < -0.15f) {
                     error = -0.3f - error > 0.0f ? 0.0f : -0.3f - error;
                 }
-                float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
+                const float& speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
                 error = bikeHandling[0x3c / 4] * limit * error;
-                float correction = GetStatModifier(12) * error;
-                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * correction * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
+                error *= GetStatModifier(12);
+                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);

@@ -851,3 +851,14 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   sequence at `0x6eb163` and recovered the four bytes. The mnemonic-aligned
   instructions stayed at the original addresses from `0x6ead5f` until the
   next reported drift at `0x6eb26e`.
+- In both balance branches, multiply the existing `error` by the stat
+  modifier. Bind the capped speed in the wheelie branch and the square-root
+  result in the stoppie branch to a `const float&`. Each branch recovers two
+  stack operands independently. The pair recovers all four with the same
+  function size and frame. Value locals in place of both references lost the
+  gain in a separate compile.
+- Where two blocks call the same function, check an apparent large drift
+  against the call opcodes in the disassembly. At `0x6eb26e` the sequence
+  aligner paired similar force calculations 228 bytes apart. The corresponding
+  `ApplyTurnForce` call at `0x6eb2aa` was only four bytes early. Check the
+  opcode itself because the byte scorer masks the relocated call operand.
