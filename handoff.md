@@ -1,5 +1,18 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, zero-shape experiment
+
+This branch reproduces **0 missing, 0 extra** with `python3 -I tools/shape.py 6e7b10`.
+The original and this build each have two `fld1` instructions on the control-flow
+paths between the rest-lean `pow` and `asin`. The second upper-bound comparison
+now emits the original `fcomp st(2)`. The original loads its second one before the
+first upper-bound branch. This build loads it in the capped arm.
+
+The parent `2bd32b7` has 3737/4297 exact aligned instructions. This version has
+3676/4297 and moves the block containing the call to `0x4258f0` ahead of `pow`.
+Compare the x87 cleanup on the edge from the outer rest guard to the wheel-contact
+loop before tuning the frame. All 26 matching functions in the unit still match.
+
 ## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774
 
 The full-function shape is **0 missing, 2 extra**, down from 1 missing and

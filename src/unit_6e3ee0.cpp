@@ -913,13 +913,12 @@ void CBike::ProcessControl() {
     unsigned char& restFrames = m_restFrames;
     unsigned char& motionFlags = field_428b[3];
     if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
-        // The original tests the last suspension line four times (sic). The mixed operand
-        // order keeps MSVC from hoisting fld1 into the earlier damping branch.
+        // The original tests the last suspension line four times (sic).
         bool forcedRest = false;
         if (!(motionFlags & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
-            (1.0f != m_previousCompression[3] ||
-             1.0f != m_previousCompression[3] ||
+            (m_previousCompression[3] != 1.0f ||
+             m_previousCompression[3] != 1.0f ||
              m_previousCompression[3] != 1.0f ||
              m_previousCompression[3] != 1.0f))
             forcedRest = true;
@@ -991,8 +990,10 @@ void CBike::ProcessControl() {
         if (tilt & 1) {
             float& leanTarget = m_leanTarget;
             float weight = pow(0.97f, gTimeStep);
-            // max(-1, min(right.z, 1)) as macros: the min is evaluated twice
-            float angle = (float)asin((-1.0 > (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z) ? -1.0f : (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z)));
+            // The original tests the upper bound again after testing the lower bound.
+            float upper = 1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z;
+            float angle = (float)asin(-1.0 > upper ? -1.0f :
+                (1.0f < m_matrix->right.z ? upper : m_matrix->right.z));
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
             m_leanAngle = leanTarget;
         }
