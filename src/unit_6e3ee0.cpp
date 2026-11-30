@@ -936,8 +936,7 @@ void CBike::ProcessControl() {
             float x = m_turnSpeed[12] + m_turnSpeed[0];
             float y = averagedTurn.y + m_turnSpeed[1];
             float z = averagedTurn.z + m_turnSpeed[2];
-            point = CBikeVectorC(x, y, z);
-            averagedTurn = DivideVectorV_4102e0(point, gBikeRestAverageDivisor_8bc6d8);
+            averagedTurn = DivideVectorV_4102e0(CBikeVectorC(x, y, z), gBikeRestAverageDivisor_8bc6d8);
         }
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqr() <= SqBike(turnThreshold * gTimeStep) &&

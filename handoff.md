@@ -3,9 +3,9 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `4235437`: size 14534 (orig 14484), frame 0x198 (exact), slots 71.1% (166/196 at orig),
-exact 3539 of 4297, full 90.94%, mnem 96.68%, bytes 22.05%.
-The order-free shape diff is 22 (4 missing, 18 extra), and almost all of it is allocation (spills, register choice).
+State at `4235437`+: size 14502 (orig 14484), frame 0x198 (exact), slots 71.2%,
+exact 3545 of 4297, full 91.04%, mnem 96.85%, bytes 27.35%.
+The order-free shape diff is 16 (4 missing, 12 extra), and almost all of it is allocation (spills, register choice).
 Completed in this pass:
 - **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
   *while keeping* the original `CVector right = m_matrix->right;` in the rear pass dropped each
@@ -24,6 +24,9 @@ Completed in this pass:
   `pow()` branches matches `[ebp-0x54]` at `0x6ea35e`/`0x6ea3b5`/`0x6ea5ba`, raising that colour
   from 23 to 29 uses and breaking the key-5750 tie: slots 67.7% -> 71.1% (157/198 -> 166/196 at orig),
   exact 3485 -> 3539 (+75/-21), full 90.75 -> 90.94 (`4235437`).
+- **Shape 0x6e8264 (`averagedTurn`):** passing `CBikeVectorC(x, y, z)` directly to `DivideVectorV_4102e0`
+  instead of staging through `point` removes 6 extra `mov`s: shape diff 22 -> 16 (4 missing, 12 extra),
+  size 14534 -> 14502 (-32 bytes), bytes 22.05% -> 27.35%, exact 3539 -> 3545 (+14/-8), slots 71.2%.
 
 Open:
 - **Slots:** every 4-byte colour from `-16` to `-88` now matches the original; 30 of 196 elements
