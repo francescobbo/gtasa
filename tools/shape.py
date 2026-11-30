@@ -7,6 +7,7 @@ Usage: shape.py <addr> [FILE ...] [--vs]        per file: instructions missing /
        shape.py <addr> --where [--src FILE]     the local places (mnemonic alignment) where the shape differs,
                                                 with the original's addresses, for the net differences only
        shape.py <addr> --dump LO HI [--src FILE]   our disassembly for original addresses LO..HI (absolute)
+       --end ADDR sets the exclusive original end in any mode, as in score.py.
 
 Canonicalisation removes what later compiler stages decide: registers, stack-slot offsets (incl. indexed
 `[ebp+r*s-N]`), x87 stack positions, memory folds (`fop [m]` = `fld [m]; fop`), reversed ops (fsubr = fsub),
@@ -65,7 +66,7 @@ def canon(ins, rel=None):
     return [op + " " + args]
 
 
-def load(addr, path, exe):
+def load(addr, path, exe, original=None):
     """(original, ours) as lists of (offset, text, relocated?) up to the original's int3 padding, or an error."""
     _, target, prefix = SM.find(addr)
     parsed, _ = M.compile_unit(path, M.DEFAULT_FLAGS)
@@ -83,7 +84,9 @@ def load(addr, path, exe):
             end = d[k + 1][0] if k + 1 < len(d) else off + 16
             out.append((off, i, any(off <= b < end for b in masked) if ours else None))
         return out
-    return lst(got[1], False), lst(got[0], True)
+    if original is None:
+        original = SM.orig_bytes(addr, exe=exe)
+    return lst(original, False), lst(got[0], True)
 
 
 def multiset(l):
@@ -93,16 +96,16 @@ def multiset(l):
     return c
 
 
-def diff(addr, path, exe):
-    r = load(addr, path, exe)
+def diff(addr, path, exe, original=None):
+    r = load(addr, path, exe, original)
     if isinstance(r, str):
         return path, r
     co, cu = multiset(r[0]), multiset(r[1])
     return path, (co - cu, cu - co)
 
 
-def where(addr, path, exe):
-    o, u = load(addr, path, exe)
+def where(addr, path, exe, original=None):
+    o, u = load(addr, path, exe, original)
     sm = difflib.SequenceMatcher(None, [i.split()[0] for _, i, _ in o], [i.split()[0] for _, i, _ in u], autojunk=False)
     rows, tm, te = [], collections.Counter(), collections.Counter()
     tok = lambda xs: collections.Counter(t for _, i, r in xs for t in canon(i, r))
@@ -131,13 +134,17 @@ def main():
         sys.exit(__doc__)
     addr = int(a.pop(0), 16)
     exe = open(EXE, "rb").read()
+    original = SM.orig_bytes(addr, a, exe=exe)
+    if "--end" in a:
+        i = a.index("--end")
+        del a[i:i + 2]
     src = a[a.index("--src") + 1] if "--src" in a else SM.find(addr)[0]
     if "--where" in a:
-        return where(addr, src, exe)
+        return where(addr, src, exe, original)
     if "--dump" in a:
         k = a.index("--dump")
         lo, hi = int(a[k + 1], 16), int(a[k + 2], 16)
-        r = load(addr, src, exe)
+        r = load(addr, src, exe, original)
         for off, i, _ in (r[1] if not isinstance(r, str) else []):
             if lo <= addr + off < hi:
                 print(f"{addr + off:#x}  {i}")
@@ -145,7 +152,7 @@ def main():
     vs = "--vs" in a
     files = [x for x in a if x != "--vs"] or [src]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(lambda p: diff(addr, p, exe), files))
+        res = list(ex.map(lambda p: diff(addr, p, exe, original), files))
     base = res[0][1]
     for path, r in res:
         if isinstance(r, str):

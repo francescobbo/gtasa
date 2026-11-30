@@ -159,16 +159,24 @@ def report(r, show_all):
         print(f"{o:+#7x}  {ok:>3}/{len(uses):<3}  {desc}")
 
 
-def orig_bytes(addr, args=()):
-    """The original function: up to --end, else up to the Ghidra's size
-    (Ghidra's size in functions.tsv can stop mid-epilogue, e.g. 0x6e7b10: extended to the int3 padding)."""
-    exe = open(EXE, "rb").read() if isinstance(EXE, str) else EXE
+def orig_bytes(addr, args=(), exe=None):
+    """Use --end or Ghidra's extent, extending a cut epilogue to padding.
+    For a hand-annotated start that Ghidra missed, stop at padding or the next known start."""
+    if exe is None:
+        exe = open(EXE, "rb").read() if isinstance(EXE, str) else EXE
     if "--end" in args:
         return bytes(M.exe_bytes(exe, addr, int(args[args.index("--end") + 1], 16) - addr))
     size = next((int(l.split("\t")[1]) for l in open(os.path.join(M.ROOT, "build", "functions.tsv"))
                  if l.startswith(f"{addr:08x}\t")), None)
     if size is None:
-        sys.exit(f"{addr:#x} not in build/functions.tsv")
+        starts = M._starts()
+        if addr not in starts:
+            sys.exit(f"{addr:#x} has no known function start")
+        section_end = next(va + length for _, va, length, _ in M.pe_sections(exe) if va <= addr < va + length)
+        end = min((a for a in starts if addr < a < section_end), default=section_end)
+        blob = bytes(M.exe_bytes(exe, addr, end - addr))
+        padding = next((o for o, i in disasm(blob) if i.startswith("int3")), len(blob))
+        return blob[:padding]
     blob = bytes(M.exe_bytes(exe, addr, size + 256))
     ins = disasm(blob)
     last = [i for o, i in ins if o < size][-1]

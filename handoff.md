@@ -1,5 +1,41 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, full-extent shape pass
+
+The pad-shake tail merge in `f964ba8` brought the count to 3727 exact instructions.
+With the suspension changes below it is **3733/4297 exact**, 14470/14484 bytes,
+frame `0x198`, 97.39% mnemonic alignment and 914/1148 stack operands at the
+original offset. The c2 replay finds 179/205 elements at their original offset.
+All 26 previously matching functions in the bike unit still match.
+
+- Counting through the original return at `0x6eb3a3` gives a baseline shape
+  difference of 12 at `f964ba8`. Using each variant's own size to read the
+  original had counted part of its last call as instructions. `shape.py` now
+  gets the original extent from the same helper as `score.py`.
+- Both suspension passes copy from the pointer returned by the rotation helper.
+  An explicit output vector removes the spill/reload around `0x6e8994` and
+  recovers the immediate loop count at `0x6e8b99`. Naming the current
+  suspension line gives the two address additions at `0x6e8b2e`. The
+  transmission's forward speed uses the existing inline dot product.
+- **Four net shape items remain.** Two are extra `fld1` instructions in the
+  repeated suspension comparison (around `0x6e815a`) and the rest-lean clamp
+  (around `0x6e8592`). The other two come from one matrix access at
+  `0x6e8774`. The original multiplies by `[edi+0x10]`. Our build uses the
+  address of the same component held across the preceding dot-product call.
+  Writing all four suspension comparisons with the literal on the right
+  gives three net items, but moves the rest-detection block and drops to
+  3693 exact instructions.
+- The register trace assigns `&matrix->up` to EBX across the call at
+  `0x6e873a`. Its temporary `t8271` has priority 22, with contributions of
+  12 before the call and 10 in the force block. The next experiment is to
+  inspect where c2 first reuses that address for the X component. Changing
+  the pointer spelling or dot-product prototype retained the address or
+  introduced a matrix reload. For allocation, the slot replay ranks
+  the suspension index and the temporary at its loop header first. The best
+  single simulated edit places three more elements at the original offset.
+  `c2.py colours --elem` now reports the colours actually visited and only
+  the members present at that visit.
+
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".

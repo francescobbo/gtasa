@@ -666,6 +666,18 @@ use counts. Work in stages and score each stage on its own:
    `c2slots.py what SNAP EDIT` to see what one model edit moves before turning it into source.
 3. **x87 / layout last.**
 
+Compare the same original extent for every variant. A candidate 18 bytes short at
+`0x6e7b10` cut the original's last call into three bogus instructions when the
+comparison used the candidate's size. `shape.py` and `score.py` now both include
+the return at `0x6eb3a3`. Check a net shape gain in the surrounding call interval
+as well. Moving a block or a spill can cancel a difference elsewhere in the function.
+
+For a stack-colour conflict, use the order in which the compiler tried the
+colours. The final frame sort can put a newly created colour before an older
+one. In the bike's `_rearGrip` visit, `_forwardSpeed` already held a colour and
+`_wheelSpeed` had yet to open one. `c2.py colours --elem _rearGrip` reads the
+allocator's trials and reports the members present then.
+
 Shape patterns found on the way (each verified on the original's code):
 - **A flag read once and tested twice** (`mov cl,[m]; shr cl,4; and cl,1` ... `test cl,cl`):
   `bool tilt = (flags >> 4) & 1; other &= 0xde;` gets threaded into one test by

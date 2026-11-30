@@ -1069,7 +1069,9 @@ void CBike::ProcessControl() {
             float ly = lines[i].bottom.y - lines[i].top.y;
             float lz = lines[i].bottom.z - lines[i].top.z;
             CBikeVectorC line(lx, ly, lz);
-            axis[i] = MulRotation_5b3260(*m_matrix, line);
+            // Both suspension passes copy from the rotation helper's returned pointer.
+            CVector rotatedAxis;
+            axis[i] = *Func_5b3260(&rotatedAxis, m_matrix, &line);
             axis[i].Normalise();
         }
     }
@@ -1078,24 +1080,25 @@ void CBike::ProcessControl() {
     float* ratioP = ratio;
     CColPoint* hitP = m_wheelColPoints;
     for (int i = 0; i < 4; ++i, ++ratioP, ++hitP) {
-        if (*ratioP < 1.0f) {
+        float& compression = *ratioP;
+        if (compression < 1.0f) {
             float bias = handling[0xc0 / 4];
             if (i == 2 || i == 3)
                 bias = 1.0f - bias;
-            CColPoint& hit = *hitP;
-            CVector* normal = &hit.normal;
-            if (normal->z > 0.35f)
-                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], *ratioP, bias, normal, &springForce[i]);
+            if (hitP->normal.z > 0.35f)
+                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], compression, bias, &hitP->normal, &springForce[i]);
             else
-                ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], *ratioP, bias, &springForce[i]);
+                ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], compression, bias, &springForce[i]);
             unsigned wheel = i >= 2;
-            int surface = gSurfaceInfos.Func_576dd0(hit.surfaceB);
+            int surface = gSurfaceInfos.Func_576dd0(hitP->surfaceB);
             m_wheelSurface[wheel] = surface;
             if (surface == 2)
                 field_74e[wheel] = 1;
         } else {
-            CVector& bt = lines[i].bottom;
-            points[i] = MulRotation_5b3260(*m_matrix, bt);
+            BikeSuspensionLine_6e72* line = lines + i;
+            CVector rotatedPoint;
+            CVector& bottom = line->bottom;
+            points[i] = *Func_5b3260(&rotatedPoint, m_matrix, &bottom);
         }
     }
     {
@@ -1174,8 +1177,7 @@ void CBike::ProcessControl() {
         } while (--remaining != 0);
     }
     float drive;
-    float forwardSpeed = m_moveSpeed[1] * m_matrix->up.y +
-                         m_moveSpeed[0] * m_matrix->up.x + m_moveSpeed[2] * m_matrix->up.z;
+    float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
     CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
     drive = transmission->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);

@@ -6,6 +6,11 @@ Usage: c2.py <addr> slots [--search] [ARGS]     stack-slot colouring vs the orig
        c2.py <addr> what EDIT ...                what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
        c2.py <addr> regs [ARGS]                  register allocator trace (writes rsnap.json)
+       c2.py <addr> colours [--src FILE] [--col C] [--elem RE] [--min-size N]   every frame colour in final order:
+                                                 offset, size, uses, sort key, members, the element that opened
+                                                 it and, per older colour it could have joined by size, the
+                                                 members that blocked it (live at each other's definition);
+                                                 --elem: the same question for any element
        c2.py <addr> slotscore FILE... [-e RE]     per variant file (compiled with the slots trace, in parallel): colours,
                                                  T, elements at the original's offset; -e: rows of the per-element
                                                  ours/original offset table whose name matches RE
@@ -74,12 +79,81 @@ def one(addr, mode, rest):
     if mode == "regmap":
         return c2run("c2trace.py", "regmap", src, "--func", fn, "--asm-vs", orig_s(addr, d), "--asm-func", fn,
                      *rest, "--", *FLAGS)
+    if mode == "colours":
+        return colours(addr, src, fn, img, d, rest)
     if mode == "slotscore":
         return slotscore(addr, fn, rest)
     if mode == "regs":
         return c2run("c2trace.py", "regs", src, "--func", fn, "--export", os.path.join(d, "rsnap.json"), *rest,
                      "--", *FLAGS)
     sys.exit(__doc__)
+
+
+def colours(addr, src, fn, img, d, rest):
+    """Who opened each stack colour and why its opener could not join an older one (from c2trace's snapshot)."""
+    import json
+    opt = lambda k, dflt=None: rest[rest.index(k) + 1] if k in rest else dflt
+    src = os.path.abspath(opt("--src", src))
+    snap = os.path.join(d, "colours_snap.json")
+    r = c2run("c2trace.py", "slots", src, "--func", fn, *img, "--export", snap, "--", *FLAGS, capture=True)
+    if r.returncode or not os.path.exists(snap):
+        sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
+    s = json.load(open(snap))
+    el = {int(k): v for k, v in s["elems"].items()}
+    cols = s["obs"]["cols"]
+    of = {m[0]: c["c"] for c in cols for m in c["members"]}
+    size = lambda c: max(el[m[0]]["size"] for m in c["members"])
+    uses = lambda c: sum(el[m[0]]["uses"] for m in c["members"])
+    name = lambda e: e["name"] or "#%d" % e["idx"]
+    minsz = int(opt("--min-size", 1))
+    # Tries use creation IDs. The offset events number the same colours in final frame order.
+    visits = {v["idx"]: v for v in s["obs"]["run"]}
+    visited_at = {e: i for i, e in enumerate(visits)}
+    by_creation = {v["res"][1]: of[e] for e, v in visits.items() if v["res"] and e in of}
+    if not s["obs"]["undo"]:
+        by_creation.update((i, of[e]) for i, e in enumerate(s["params"]) if e in of)
+    by_position = {c["c"]: c for c in cols}
+
+    def blockers(e):
+        """Size-compatible colours actually tried, with the members present at this visit."""
+        out = []
+        visit = visits.get(e)
+        if visit is None:
+            return out
+        for kind, made, width in visit["tries"]:
+            if width is not None and el[e]["size"] > (width if kind == "p" else 2 * width):
+                continue
+            if made not in by_creation:
+                out.append("    vs creation ID %d: final colour unavailable in trace" % made)
+                continue
+            c = by_position[by_creation[made]]
+            if visit["res"] == [kind, made]:
+                reason = "joined"
+            else:
+                bad = [name(el[m]) for m, _ in c["members"] if visited_at.get(m, -1) < visited_at[e]
+                       and (el[e]["never"] or el[m]["never"] or m in (el[e]["lod"] or ()) or e in (el[m]["lod"] or ()))]
+                reason = "blocked by " + ", ".join(bad) if bad else "rejected (no recorded live conflict)"
+            out.append("    vs c%-2d %5d (%s): %s" % (c["c"], c["base"], name(el[c["members"][0][0]]), reason))
+        return out
+
+    if "--elem" in rest:
+        pat = re.compile(opt("--elem"))
+        for e in sorted(i for i in el if pat.search(name(el[i]))):
+            if e not in of:
+                continue
+            print("%s (size %d, uses %d) in c%d:" % (name(el[e]), el[e]["size"], el[e]["uses"], of[e]))
+            print("\n".join(blockers(e)) or "    (no size-compatible colour tried)")
+        return
+    want = opt("--col")
+    print("  c   off size uses   key   n  opener (size, uses)")
+    for c in sorted(cols, key=lambda c: -c["base"]):
+        if size(c) < minsz or (want is not None and c["c"] != int(want)):
+            continue
+        op = el[c["members"][0][0]]
+        print("%3d %5d %4d %4d %5d %3d  %s (%d, %d)" % (c["c"], c["base"], size(c), uses(c), 1000 * uses(c) // size(c),
+                                                     len(c["members"]), name(op), op["size"], op["uses"]))
+        if want is not None or "--why" in rest:
+            print("\n".join(blockers(op["idx"])) or "    (no size-compatible colour tried)")
 
 
 def slotscore(addr, fn, rest):
