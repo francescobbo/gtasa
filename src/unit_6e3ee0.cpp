@@ -806,7 +806,6 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b;
 
 // 0x6e7b10
 void CBike::ProcessControl() {
-    CVector point;
     char* collisionData = *(char**)(GetColModel() + 0x2c);
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     int flags = 0;
@@ -893,13 +892,17 @@ void CBike::ProcessControl() {
         CMatrix* matrix = m_matrix;
         CVector forwardForce = ScaleBikeVector(m_turnMass,
             ScaleBikeVector(ScaleBikeVector(matrix->at, -1.0f), forwardDelta));
-        CVector forwardCentre;
-        ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
+        {
+            CVector forwardCentre;
+            ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
+        }
         matrix = m_matrix;
         const CVector& axis = matrix->at;
         CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
-        CVector rightCentre;
-        ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
+        {
+            CVector rightCentre;
+            ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
+        }
         status = m_status;
         if (status != 0) {
             *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
@@ -1269,7 +1272,7 @@ void CBike::ProcessControl() {
     }
     CVector preWheelSpeed = *(CVector*)m_moveSpeed;
     {
-        CVector forward;
+
         // The front wheel runs on either side of the rear wheel, with different airborne integration.
         bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
         CVector wheelSpeed;
@@ -1280,7 +1283,7 @@ void CBike::ProcessControl() {
                 float sine = (float)sin(lean);
                 float cosine = (float)cos(lean);
                 CVector axis = {-sine, cosine, 0.0f};
-                forward = MulRotation_5b3260(*m_matrix, axis);
+                CVector forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 // Each projected component rounds to float before the subtraction in all three passes.
@@ -1335,7 +1338,7 @@ void CBike::ProcessControl() {
             const CVector& forwardVector = m_matrix->up;
             float rearAxleGrip = grip;
             float rearAxleBrake = brake;
-            forward = forwardVector;
+            CVector forward = forwardVector;
             CVector right = m_matrix->right;
             const CVector& normal = m_wheelColPoints[rearLine].normal;
             normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
@@ -1431,7 +1434,7 @@ void CBike::ProcessControl() {
                 float sine = (float)sin(lean);
                 float cosine = (float)cos(lean);
                 CVector axis = {-sine, cosine, 0.0f};
-                forward = MulRotation_5b3260(*m_matrix, axis);
+                CVector forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 forward.x -= (float)(normalProjection * normal.x);
@@ -1663,7 +1666,7 @@ commonTail:
             alignment = -1.0f;
         CVector centre;
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
-        point = AddBikeVector(centre, m_matrix->right);
+        CVector point = AddBikeVector(centre, m_matrix->right);
         if (flags & 2) {
             float force = (float)(alignment * (double)-0.07f * m_turnMass);
             ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->at)), point);
@@ -1714,6 +1717,7 @@ commonTail:
                 ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
+                CVector point;
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);
                 point.Normalise();
                 ApplyTurnForce(ScaleBikeVector<const float&>(-damping, m_matrix->right), NegateBikeVector(point));
