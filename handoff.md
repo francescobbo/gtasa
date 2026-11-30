@@ -12,6 +12,11 @@ match from `2bd32b7`. Both have the original `0x198` frame.
 | Candidate at `40dca06` | 0 / 0 | 3676 / 4297 | 14448 |
 | Original | 0 / 0 | 4297 / 4297 | 14484 |
 
+In isolated builds of both commits, `./match` reported 8425/13269 matches.
+Only the `0x6e7b10` row differed. The other 97 functions emitted by the bike
+unit had identical bytes and relocation targets. The relocation, declaration,
+vtable, ABI, size and alias checks had the same findings in both builds.
+
 * **Rest-lean clamp.** In the main build the two upper-bound comparisons share
   a double `1.0` in GF0. The two arms that select the float `1.0f` have a
   separate allocation candidate (`_real@3f800000`). At the second entry to

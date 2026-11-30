@@ -34,9 +34,11 @@ FLAGS = (M.DEFAULT_FLAGS + " /I" + os.path.join(M.ROOT, "include")).split()
 OUT = os.path.join(M.ROOT, "build", "c2")
 
 
-def resolve(addr):
+def resolve(addr, variant=None):
     """(src, mangled name) of the annotated function at addr."""
     src, target, prefix = SM.find(addr)
+    if variant is not None:
+        src = variant
     parsed, msgs = M.compile_unit(src, M.DEFAULT_FLAGS)
     if parsed is None:
         sys.exit("\n".join(msgs))
@@ -69,13 +71,14 @@ def one(addr, mode, rest):
     img = ["--image", EXE, "--va", f"{addr:x}"]
     if mode == "what":
         return c2run("c2slots.py", "what", os.path.join(d, "snap.json"), *rest)
-    src, fn = resolve(addr)
+    variant = None
     if mode in ("regs", "il", "colours") and "--src" in rest:
         i = rest.index("--src")
         if i + 1 == len(rest) or rest[i + 1].startswith("--"):
             sys.exit("--src requires a source file")
-        src = os.path.abspath(rest[i + 1])
+        variant = os.path.abspath(rest[i + 1])
         del rest[i:i + 2]
+    src, fn = resolve(addr, variant)
     if mode == "il":
         return c2run("c2trace.py", "il", src, "--func", fn, *rest, "--", *FLAGS)
     if mode == "slots":
