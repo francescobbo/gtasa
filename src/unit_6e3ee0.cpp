@@ -1628,9 +1628,9 @@ commonTail:
         roughness = 0.0f;
     }
     if ((impact > 0.0f || roughness > 0.0f) && (m_typeStatus & 0xf8) == 0) {
-        speedSquared = moveSpeed.MagnitudeSqrInline();
-        if (speedSquared > 0.010000001f) {
-            float speed = sqrtf(speedSquared);
+        float speed = moveSpeed.MagnitudeSqrInline();
+        if (speed > 0.010000001f) {
+            speed = sqrtf(speed);
             unsigned char frequency;
             int duration;
             if (impact > 0.0f) {
