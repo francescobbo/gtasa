@@ -667,10 +667,11 @@ use counts. Work in stages and score each stage on its own:
 3. **x87 / layout last.**
 
 Shape patterns found on the way (each verified on the original's code):
-- **A flag read once and tested twice** (`mov cl,[m]; shr cl,4; and cl,1` ... `test cl,cl`) is a
-  `bool` local read before an unrelated store (`bool tilt = (flags >> 4) & 1; other &= 0xde;`).
-  The global optimiser (`dop2_PreLowerGlobalOpts`) still threads `if (b && x) ...; if (b)` into
-  one test. Unresolved at 0x6e8467.
+- **A flag read once and tested twice** (`mov cl,[m]; shr cl,4; and cl,1` ... `test cl,cl`):
+  `bool tilt = (flags >> 4) & 1; other &= 0xde;` gets threaded into one test by
+  `dop2_PreLowerGlobalOpts`. Reading `unsigned char tilt = flags >> 4;` before the unrelated store
+  and testing `(tilt & 1)` in both `if`s prevents threading while CSE still shares the masked bit
+  in `cl`, matching `0x6e8467` (+6/-0 exact, shape diff 25 -> 23).
 - **`pow(float, float)`** (the `<math.h>` C++ overload) rounds the result through a temporary
   (`fstp t; fld t; fstp var`). `(float)pow((double)a, (double)b)` does not.
 - **Two pointers stepped by the same stride** in one loop are merged by MSVC into base + invariant

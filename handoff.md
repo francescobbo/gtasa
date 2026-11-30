@@ -3,16 +3,24 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `a63f5a5`: size 14562 (orig 14484), frame 0x198 (exact), slots 41.8%, exact 3221 of 4297.
-The order-free shape diff is 25, and almost all of it is allocation (spills, register choice). Open:
-- **Shape 0x6e8467:** the original tests the rest-lean `tilt` bool twice. Ours threads it into one
-  test (`dop2_PreLowerGlobalOpts`). Tried `&&`, nested, goto, int/uchar, `!!`, `== true`, an inline
-  helper parameter, assignment in the condition.
+State at `e114e64`: size 14534 (orig 14484), frame 0x198 (exact), slots 63.3% (145/198 at orig),
+exact 3432 of 4297, full 90.70%, bytes 21.98%.
+The order-free shape diff is 23 (5 missing, 18 extra), and almost all of it is allocation (spills, register choice).
+Completed in this pass:
+- **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
+  *while keeping* the original `CVector right = m_matrix->right;` in the rear pass dropped each
+  vector below `rearLocal`'s 11 packer uses without changing shape: size 14562 -> 14534, slots
+  41.8% -> 63.3% (134/196 -> 145/198 at orig), exact 3221 -> 3426 (`e47ad17`).
+- **Shape 0x6e8467:** `unsigned char tilt = bikeFlags >> 4;` before `motionFlags &= 0xde;` with
+  `(tilt & 1)` in both `if`s stops `dop2_PreLowerGlobalOpts` from threading the second test while
+  CSE still shares the masked bit in `cl`: shape diff 25 -> 23, exact 3426 -> 3432 (+6/-0) (`e114e64`).
+
+Open:
 - **Slots:** `float target` at the steering limit (stored+reloaded, the original keeps it on the x87
-  stack) stands in for a 4-byte frame element the original has elsewhere. `c2solve slots` says 163
-  of 196 are reachable with two model edits: the rest-detect `SqBike` argument temp visited earlier,
-  and the rear-axle `right` (15 uses) visited after `rearLocal` (11). Splitting `right` or removing
-  its dead `= m_matrix->right` store did not do it.
+  stack) still stands in for a 4-byte frame element the original has elsewhere. `c2solve slots` on
+  the current 145/198 state reaches 166/198 with 1 edit (`uses:#115=5`, the `SqBike(velocityThreshold * gTimeStep)`
+  temp at L944) and 167/198 with 2 edits (adding `uses:#213=6`, `_decay` at L1515). Multiplying
+  `velocityThreshold *= gTimeStep` in place did not match the original's `[ebp-0x10]` temp at `0x6e82a2`.
 - **Allocation 0x6e872f:** the original recomputes `&matrix->up` (`ebx` busy with the `bl` flag). Ours keeps it.
 - **x87/layout:** the `groundNormal.z` operand order (0x6e9205), the fourfold `1.0` test holding one
   `fld1` (0x6e8134), the preloaded constants order before the contact loop (0x6e9147).
