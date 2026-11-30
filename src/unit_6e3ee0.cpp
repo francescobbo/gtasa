@@ -1278,7 +1278,6 @@ void CBike::ProcessControl() {
     CVector preWheelSpeed = *(CVector*)m_moveSpeed;
     {
         CVector forward;
-        CVector right;
         // The front wheel runs on either side of the rear wheel, with different airborne integration.
         bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
         CVector wheelSpeed;
@@ -1298,7 +1297,7 @@ void CBike::ProcessControl() {
                 forward.y -= projectedY;
                 forward.z -= (float)(normalProjection * normal.z);
                 forward.Normalise();
-                right = CrossProductV_5b3220(forward, normal);
+                CVector right = CrossProductV_5b3220(forward, normal);
                 right.Normalise();
                 if (horizontalForce)
                     right.z = 0.0f;
@@ -1345,7 +1344,7 @@ void CBike::ProcessControl() {
             float rearAxleGrip = grip;
             float rearAxleBrake = brake;
             forward = forwardVector;
-            right = m_matrix->right;
+            CVector right = m_matrix->right;
             const CVector& normal = m_wheelColPoints[rearLine].normal;
             normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
             forward.x -= IdBike(normalProjection * normal.x);
