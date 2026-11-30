@@ -876,3 +876,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   with the lean-target binding and named wheel-adhesion products, compare
   verdicts by original address. The final trial and its starting point had
   the same 129 readable sites: 13 changed to `same`, five to `swap`.
+- A vector-first scaling overload that forwards to the scalar-first inline
+  changes the compiler's symbol allocation at each expansion, even when the
+  multiply expressions stay the same. Using it in the two damping forces
+  corrected the add at `0x6e7f91` and the multiply at `0x6e8020`, preserving
+  all 113 previously correct orders. Compare source variants against the
+  original addresses: symkeys can also lose sight of a previously paired
+  instruction when a helper changes.

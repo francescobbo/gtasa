@@ -778,6 +778,11 @@ static __forceinline CVector ScaleBikeVector(Scalar scale, const CVector& v) {
     return MakeBikeVector(x, y, z);
 }
 
+// The vector-first overload gives the damping forces their original operand order after inlining.
+static __forceinline CVector ScaleBikeVector(const CVector& v, float factor) {
+    return ScaleBikeVector(factor, v);
+}
+
 // The original stages the three negated components before constructing the vector.
 static __forceinline CVector NegateBikeVector(const CVector& normal) {
     float x = -normal.x;
@@ -887,11 +892,11 @@ void CBike::ProcessControl() {
         }
         CMatrix* matrix = m_matrix;
         CVector forwardForce = ScaleBikeVector(m_turnMass,
-            ScaleBikeVector(forwardDelta, ScaleBikeVector(-1.0f, matrix->at)));
+            ScaleBikeVector(ScaleBikeVector(matrix->at, -1.0f), forwardDelta));
         CVector forwardCentre;
         ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
         matrix = m_matrix;
-        CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, matrix->at));
+        CVector rightForce = ScaleBikeVector(ScaleBikeVector(matrix->at, rightDelta), m_turnMass);
         CVector rightCentre;
         ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
         status = m_status;
