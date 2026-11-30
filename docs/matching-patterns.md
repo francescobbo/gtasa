@@ -869,3 +869,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   and LoFinalLower folds the load into `fmul [eax]` as at `0x6eb356`.
   Symkeys marked both multiplies unpaired. Verify these sites in the
   disassembly as well as comparing the whole-function operand-order totals.
+- Test repeated wheel passes together when moving a member reference. In
+  `ProcessControl`, taking the normal from the contact point in each dot
+  product, while keeping the local reference for the component subtractions,
+  fixed five operand orders and reversed two others. After combining this
+  with the lean-target binding and named wheel-adhesion products, compare
+  verdicts by original address. The final trial and its starting point had
+  the same 129 readable sites: 13 changed to `same`, five to `swap`.

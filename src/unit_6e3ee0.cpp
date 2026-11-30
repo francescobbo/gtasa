@@ -891,8 +891,7 @@ void CBike::ProcessControl() {
         CVector forwardCentre;
         ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
         matrix = m_matrix;
-        const CVector& forceAxis = matrix->at;
-        CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, forceAxis));
+        CVector rightForce = ScaleBikeVector(m_turnMass, ScaleBikeVector(rightDelta, matrix->at));
         CVector rightCentre;
         ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
         status = m_status;
@@ -965,6 +964,7 @@ void CBike::ProcessControl() {
     // The first argument of slot 56 is a float; the base declares it int.
     typedef void (__thiscall *Vfunc56Float)(CBike*, float, int, int, int, int, int);
     ((Vfunc56Float)(*(void***)this)[56])(this, 0.0f, 0, 0, 0, 0, 0x31);
+    float& leanTarget = m_leanTarget;
     bool horizontalForce = false;
     if (IdBike(m_collisionImpulse) > 0.0f &&
         fabsf(DotProductInline(*(CVector*)m_collisionNormal, m_matrix->right)) > 0.5f &&
@@ -1213,7 +1213,8 @@ void CBike::ProcessControl() {
     }
     if (field_804 != 0) {
         float inverseCount = 1.0f / field_804;
-        groundNormal = ScaleBikeVector(inverseCount, groundNormal);
+        groundNormal = CBikeVectorC(groundNormal.x * inverseCount, groundNormal.y * inverseCount,
+                                    groundNormal.z * inverseCount);
         if (DotProductInline(m_matrix->at, groundNormal) < -0.5f) {
             groundNormal.x = (float)(groundNormal.x * -1.0);
             groundNormal.y = (float)(groundNormal.y * -1.0);
@@ -1288,7 +1289,7 @@ void CBike::ProcessControl() {
                 CVector axis = {-sine, cosine, 0.0f};
                 forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
-                normalProjection = DotProductInline(forward, normal);
+                normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 // Each projected component rounds to float before the subtraction in all three passes.
                 float projectedY = normal.y * normalProjection;
                 forward.x -= (float)(normalProjection * normal.x);
@@ -1324,9 +1325,10 @@ void CBike::ProcessControl() {
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
+                const float& adhesion = wheelAdhesion * frontGrip;
                 ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &frontLocal, 2,
                     gBikeWheelDrive_6e, frontBrake * brake,
-                    wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
+                    adhesion, sideGrip, 0, &m_wheelSpeed[0],
                     &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
                 if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
                     gBikeWheelStates_6e[0] = 0;
@@ -1343,7 +1345,7 @@ void CBike::ProcessControl() {
             forward = forwardVector;
             right = m_matrix->right;
             const CVector& normal = m_wheelColPoints[rearLine].normal;
-            normalProjection = DotProductInline(forward, normal);
+            normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
             forward.x -= IdBike(normalProjection * normal.x);
             forward.y -= IdBike(normal.y * normalProjection);
             forward.z -= IdBike(normalProjection * normal.z);
@@ -1405,9 +1407,10 @@ void CBike::ProcessControl() {
             if (contact) {
                 SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
             }
+            const float& adhesion = wheelAdhesion * rearGrip;
             ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &rearLocal, 2,
                 gBikeWheelDrive_6e, rearBrake * rearAxleBrake,
-                wheelAdhesion * rearGrip, sideGrip, 1, &m_wheelSpeed[1],
+                adhesion, sideGrip, 1, &m_wheelSpeed[1],
                 &gBikeWheelStates_6e[1], 1, m_wheelStatus[1]);
             if ((flags & 4) && (gBikeWheelStates_6e[1] == 1 || gBikeWheelStates_6e[1] == 2))
                 gBikeWheelStates_6e[1] = 0;
@@ -1440,7 +1443,7 @@ void CBike::ProcessControl() {
                 CVector axis = {-sine, cosine, 0.0f};
                 forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
-                normalProjection = DotProductInline(forward, normal);
+                normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 forward.x -= (float)(normalProjection * normal.x);
                 forward.y -= (float)(normal.y * normalProjection);
                 forward.z -= (float)(normalProjection * normal.z);
@@ -1472,9 +1475,10 @@ void CBike::ProcessControl() {
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
+                const float& adhesion = wheelAdhesion * frontGrip;
                 ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &frontRight, &wheelSpeed, &frontLocal, 2,
                     gBikeWheelDrive_6e, frontBrake * brake,
-                    wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
+                    adhesion, sideGrip, 0, &m_wheelSpeed[0],
                     &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
                 if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
                     gBikeWheelStates_6e[0] = 0;
@@ -1486,7 +1490,6 @@ void CBike::ProcessControl() {
         }
     }
     memset(field_7c0, 0, sizeof(field_7c0));
-    float& leanTarget = m_leanTarget;
     float adjustment = 0.0f;
     if (m_driver) {
         char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
@@ -1509,7 +1512,7 @@ void CBike::ProcessControl() {
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
             float decay = (float)pow((double)0.95f, (double)gTimeStep);
-            leanTarget *= decay;
+            m_leanTarget *= decay;
         }
     } else {
         CVector& leanAxis = m_leanAxis;
