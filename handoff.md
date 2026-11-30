@@ -3,9 +3,9 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `4235437`+: size 14502 (orig 14484), frame 0x198 (exact), slots 71.2%,
-exact 3545 of 4297, full 91.04%, mnem 96.85%, bytes 27.35%.
-The order-free shape diff is 16 (4 missing, 12 extra), and almost all of it is allocation (spills, register choice).
+State at `d5c73ab`: size 14468 (orig 14484), frame 0x198 (exact, 33 colours T=413),
+slots 74.8% (167/197 at orig), exact 3572 of 4297, full 90.85%, mnem 96.70%.
+The order-free shape diff is ~14 (4 missing, 10 extra body items; extra fst/fld pair eliminated).
 Completed in this pass:
 - **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
   *while keeping* the original `CVector right = m_matrix->right;` in the rear pass dropped each
@@ -26,17 +26,23 @@ Completed in this pass:
   exact 3485 -> 3539 (+75/-21), full 90.75 -> 90.94 (`4235437`).
 - **Shape 0x6e8264 (`averagedTurn`):** passing `CBikeVectorC(x, y, z)` directly to `DivideVectorV_4102e0`
   instead of staging through `point` removes 6 extra `mov`s: shape diff 22 -> 16 (4 missing, 12 extra),
-  size 14534 -> 14502 (-32 bytes), bytes 22.05% -> 27.35%, exact 3539 -> 3545 (+14/-8), slots 71.2%.
+  size 14534 -> 14502 (-32 bytes), bytes 22.05% -> 27.35%, exact 3539 -> 3545 (+14/-8), slots 71.2% (`dc8f902`).
+- **Slots + shape (`axles[2]` + address-taken `forwardSpeed` + inline `surfaceAdhesion`, `d5c73ab`):**
+  `CVector axles[2]` puts `_event` (24B) with `axles[2]` and `_springForce` (16B) alone at `-376`,
+  matching `-360`/`-376`/`-420` and eliminating the `+36`-byte disp32 drift at `0x6e7f72..0x6e809b`;
+  address-taken `float forwardSpeed` (`0x6e9061: lea ecx,[ebp-0x9c]`) creates the 16th 4-byte colour;
+  inlining `Func_5772f0(&trialPoint)` (`0x6e9611..0x6e9643`) drops `_model` to 56 uses and removes
+  the extra `fst`/`fld` pair: size 14502 -> 14468, slots 71.2% -> 74.8% (167/197), exact 3545 -> 3572.
 
 Open:
-- **Slots:** every 4-byte colour from `-16` to `-88` now matches the original; 30 of 196 elements
-  remain wrong (mostly the 48B arrays `_axis`/`_points`/`_speed`, 24B `_event`, and 12B vectors
-  `_forward`/`_damping`/`_impulse`/`_right`/`_displacement`/`_point`). `float target` at the steering
-  limit still stands in for a 4-byte colour (removing it drops to 31 colours / `0x194` frame without
-  changing shape diff 22).
-- **Allocation 0x6e872f:** the original recomputes `&matrix->up` (`ebx` busy with the `bl` flag). Ours keeps it.
-- **x87/layout:** the `groundNormal.z` operand order (0x6e9205), the fourfold `1.0` test holding one
-  `fld1` (0x6e8134), the preloaded constants order before the contact loop (0x6e9147).
+- **Slots (30 of 197 remaining):** every 4-byte colour from `-16` to `-88` plus `_axis` (`-360`),
+  `_springForce` (`-376`), `_trialPoint` (`-420`), and `_forwardSpeed`/`_maxDistance`/`_rightDelta`
+  grouping now match. Remaining slot diffs: `_forward` (`-120`, 38 uses) vs `_wheelSpeed`/`_damping`
+  (`-100`, 64 uses) — splitting `forward` per pass (`v38/split_fwd.cpp`, shape 14, `168/199` at orig)
+  already moves `$T16957`/`$T17052` into `_forward` (`50` vs `50` tie with `_wheelSpeed`/`_damping`) —
+  plus `_points` (18) vs `_speed` (19) and `[ebp-0x68]`/`[ebp-0x6c]` density above `_rest`.
+- **Registers / x87 / layout:** `regmap` shows `_collisionData` in `ebx` (wants `edi`), `t7328` in
+  `eax` (wants `esi`), `0x6e872f` (`&matrix->up`), and `symkeys`/`c2fpp` operand-order swaps.
 
 ## 2026-11-27 unskipped intro control handoff
 

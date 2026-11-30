@@ -696,8 +696,22 @@ Allocation, found on the way:
 - **A missing 4-byte colour shifts every colour after it.** The original's top colours had 106 / 85
   / 55 references, ours 114 / 104 / 95 / 61: our extra colour was the intruder. Restoring one
   float local for the steering limit (`float target = adhesion / (fs*fs);`) brought the frame
-  back to 0x198 and the elements at the original's offset from 62 to 134 of 196. A shape fix
-  that removed that local had dropped them. So after shape work, re-check the frame first.
+  back to 0x198 and the elements at the original's offset from 62 to 134 of 196. Later, inspecting
+  `[ebp-0x9c]` (`0x6e9061: lea ecx,[ebp-0x9c]`) showed the real 16th 4-byte colour is a single
+  address-taken `float forwardSpeed` passed directly to `CalcDriveAcceleration` (rather than a
+  short-lived `transmissionSpeed` copied into `forwardSpeed`). Combined with `CVector axles[2]`
+  (so `_event` 24B joins `axles[2]` and `_springForce` 16B sits alone at `-376`, matching `-360`/
+  `-376`/`-420`), inlining `gSurfaceInfos.Func_5772f0(&trialPoint)` into `adhesion` (`0x6e9611..
+  0x6e9643`), and scaling burnout `imp` into `CBikeVectorC(imp.x * gTimeStep, ...)`, this reached
+  **74.8% slots (`167/197`), `3572` exact, exact `0x198` frame (`33 colours T=413`)**, and
+  eliminated the `+36`-byte disp32 drift at `0x6e7f72..0x6e809b` (`d5c73ab`).
+- **Sharing a local across mutually exclusive branches breaks a density tie.** On `0x6e7b10`,
+  `-84` (`_rearFirst`) and `-88` (`_brake`/`_impact`/`_alignment`/`_bias`) tied at 23 uses
+  (`key=5750`). In the original, all three post-wheel `pow()` branches (`0x6ea35e`, `0x6ea3b5`,
+  `0x6ea5ba`) store into `[ebp-0x54]`. Sharing one `float weight` across all three raised the
+  colour to 29 uses (+54 net exact, `67.7% -> 71.1%` slots, `4235437`). Similarly, reusing one
+  `float speed` for both `MagnitudeSqrInline()` and `sqrtf()` in the pad-rumble block (`0x6ea924..
+  0x6eaa11`, `[ebp-0x4c]`) swapped `-76/-80` (+50/-0 exact, `63.3% -> 67.7%` slots, `40cf5e3`).
 - `c2solve slots` edits are model knobs (`uses:#i=N`, `pos:`). "N more uses" usually means
   "visited earlier/later than element Q". `c2slots.py what` tells which single edit carries the gain.
 
