@@ -1233,19 +1233,19 @@ void CBike::ProcessControl() {
     } else {
         groundNormal = MakeBikeVector(0.0f, 0.0f, 1.0f);
     }
-    const unsigned char frontLine = ratio[0] < ratio[1] ? 0 : 1;
+    const unsigned char frontLine = m_suspensionCompression[0] < m_suspensionCompression[1] ? 0 : 1;
     CVector axles[2];
-    axles[0].y = lines[0].top.y;
     axles[0].x = 0.0f;
+    axles[0].y = lines[0].top.y;
     float wheelDiameter = *(float*)(model + 0x40);
-    axles[0].z = (float)(lines[0].top.z - ratio[frontLine] * m_springLength[0] -
+    axles[0].z = (float)(lines[0].top.z - m_suspensionCompression[frontLine] * m_springLength[0] -
                          0.5 * wheelDiameter);
     axles[0] = MulRotation_5b3260(*m_matrix, axles[0]);
     const unsigned char rearLine = m_suspensionCompression[2] < m_suspensionCompression[3] ? 2 : 3;
     axles[1].x = 0.0f;
     axles[1].y = lines[3].top.y;
     float rearWheelDiameter = *(float*)(model + 0x44);
-    axles[1].z = (float)(lines[2].top.z - ratio[rearLine] * m_springLength[2] -
+    axles[1].z = (float)(lines[2].top.z - m_suspensionCompression[rearLine] * m_springLength[2] -
                          0.5 * rearWheelDiameter);
     axles[1] = MulRotation_5b3260(*m_matrix, axles[1]);
     float& lean = m_leanInput;
