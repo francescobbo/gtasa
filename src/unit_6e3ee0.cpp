@@ -1501,8 +1501,8 @@ void CBike::ProcessControl() {
             adjustment = (float)(*(const float*)(animation + 0x18) * (double)0.17453294f);
     }
     if (horizontalForce) {
-        CVector right = {0.0f, 0.0f, 1.0f};
-        groundNormal = right;
+        groundNormal = MakeBikeVector(0.0f, 0.0f, 1.0f);
+        CVector right;
         CrossProduct_5b3220(&right, &m_matrix->up, &groundNormal);
         right.Normalise();
         groundNormal = CrossProductV_5b3220(right, m_matrix->up);
