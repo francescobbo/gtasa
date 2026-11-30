@@ -1506,14 +1506,15 @@ void CBike::ProcessControl() {
         groundNormal = CrossProductV_5b3220(right, m_matrix->up);
         groundNormal.Normalise();
     }
+    float weight;
     if (!(flags & 2) && !(bikeFlags & 8)) {
         if (bikeFlags & 0x10) {
-            float weight = pow(0.97f, gTimeStep);
+            weight = pow(0.97f, gTimeStep);
             float angle = IdBike((float)asin(m_matrix->right.z));
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
-            float decay = pow(0.95f, gTimeStep);
-            m_leanTarget *= decay;
+            weight = pow(0.95f, gTimeStep);
+            m_leanTarget *= weight;
         }
     } else {
         CVector& leanAxis = m_leanAxis;
@@ -1554,7 +1555,7 @@ void CBike::ProcessControl() {
             else if (lateral < -bikeHandling[0x14 / 4])
                 lateral = -bikeHandling[0x14 / 4];
         }
-        float weight = pow(bikeHandling[0x1c / 4], gTimeStep);
+        weight = pow(bikeHandling[0x1c / 4], gTimeStep);
         float angle = (float)asin(lateral);
         leanTarget = (float)(weight * leanTarget + (1.0 - weight) * (angle - adjustment));
     }
