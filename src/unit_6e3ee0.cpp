@@ -1188,7 +1188,6 @@ void CBike::ProcessControl() {
     float rearBrake = plain ? 1.0f : 2.0f * (1.0f - handling[0x98 / 4]);
     float frontGrip = plain ? 1.0f : 2.0f * handling[0xa8 / 4];
     float rearGrip = plain ? 1.0f : 2.0f - frontGrip;
-    CVector& groundNormal = m_groundNormal;
     float* contactTime = m_contactTime;
     m_previousRearWheelContact = m_rearWheelContact;
     field_804 = m_rearWheelContact = 0;
@@ -1205,13 +1204,14 @@ void CBike::ProcessControl() {
             m_rearWheelContact = 1;
         const CVector& normal = m_wheelColPoints[i].normal;
         if (field_804 == 1) {
-            groundNormal = normal;
+            m_groundNormal = normal;
         } else {
-            groundNormal.x += normal.x;
-            groundNormal.y += normal.y;
-            groundNormal.z += normal.z;
+            m_groundNormal.x += normal.x;
+            m_groundNormal.y += normal.y;
+            m_groundNormal.z += normal.z;
         }
     }
+    CVector& groundNormal = m_groundNormal;
     if (field_804 != 0) {
         float count = field_804;
         float inverseCount = 1.0f / count;

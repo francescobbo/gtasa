@@ -3,9 +3,9 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `e114e64`: size 14534 (orig 14484), frame 0x198 (exact), slots 63.3% (145/198 at orig),
-exact 3432 of 4297, full 90.70%, bytes 21.98%.
-The order-free shape diff is 23 (5 missing, 18 extra), and almost all of it is allocation (spills, register choice).
+State at `e114e64`+: size 14534 (orig 14484), frame 0x198 (exact), slots 63.3% (145/198 at orig),
+exact 3435 of 4297, full 90.75%, mnem 96.53%.
+The order-free shape diff is 22 (4 missing, 18 extra), and almost all of it is allocation (spills, register choice).
 Completed in this pass:
 - **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
   *while keeping* the original `CVector right = m_matrix->right;` in the rear pass dropped each
@@ -14,6 +14,9 @@ Completed in this pass:
 - **Shape 0x6e8467:** `unsigned char tilt = bikeFlags >> 4;` before `motionFlags &= 0xde;` with
   `(tilt & 1)` in both `if`s stops `dop2_PreLowerGlobalOpts` from threading the second test while
   CSE still shares the masked bit in `cl`: shape diff 25 -> 23, exact 3426 -> 3432 (+6/-0) (`e114e64`).
+- **Shape 0x6e9167:** binding `CVector& groundNormal = m_groundNormal;` after the contact loop
+  (using `m_groundNormal` directly inside the loop) recovers `0x6e9140` / `0x6e9167` (`mov edi, eax`):
+  shape diff 23 -> 22 (4 missing, 18 extra), exact 3432 -> 3435 (+9/-6), full 90.70 -> 90.75.
 
 Open:
 - **Slots:** `float target` at the steering limit (stored+reloaded, the original keeps it on the x87

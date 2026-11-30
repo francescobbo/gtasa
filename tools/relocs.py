@@ -171,6 +171,7 @@ def _scan(path, out, lo, hi):
             while text.count("(") < text.count(")") and j > 0:
                 j -= 1
                 text = re.sub(r"//.*", "", lines[j]) + " " + text
+            text = re.sub(r"__declspec\s*\([^)]*\)", "", text)  # else `__declspec(` reads as the function name
             if "(" not in text and re.search(r"[\w\]]\s*,\s*\**\s*\w", re.sub(r"\{[^}]*\}|\[[^\]]*\]", "", text)) \
                     and not re.match(r"\s*(?:class|struct|union|enum)\b", text):
                 # several declarators (`extern int a, b, c; // 0x.. 0x.. 0x..`): pair them in order with the
