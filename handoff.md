@@ -3,9 +3,9 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `d5c73ab`: size 14468 (orig 14484), frame 0x198 (exact, 33 colours T=413),
-slots 74.8% (167/197 at orig), exact 3572 of 4297, full 90.85%, mnem 96.70%.
-The order-free shape diff is ~14 (4 missing, 10 extra body items; extra fst/fld pair eliminated).
+State at `b2fdd10`+: size 14461 (orig 14484), frame 0x198 (exact, 33 colours T=413),
+slots 79.3% (171/198 at orig), exact 3625 of 4297, full 90.83%, mnem 96.94%.
+The order-free shape diff is ~14 (body items).
 Completed in this pass:
 - **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
   *while keeping* the original `CVector right = m_matrix->right;` in the rear pass dropped each
@@ -33,16 +33,22 @@ Completed in this pass:
   address-taken `float forwardSpeed` (`0x6e9061: lea ecx,[ebp-0x9c]`) creates the 16th 4-byte colour;
   inlining `Func_5772f0(&trialPoint)` (`0x6e9611..0x6e9643`) drops `_model` to 56 uses and removes
   the extra `fst`/`fld` pair: size 14502 -> 14468, slots 71.2% -> 74.8% (167/197), exact 3545 -> 3572.
+- **Slots (per-pass `forward` + scoped `turnCentre` + late `point`, `b2fdd10`):**
+  putting `_forward` at `-100` (`[ebp-0x64]`), `_centre` at `-152`, `_point` at `-204`, and
+  `_wheelSpeed`/`_damping` below `_forward`: slots 74.8% -> 79.1% (172/199), exact 3572 -> 3619,
+  mnem 96.70% -> 96.98%.
+- **Slots (reuse `steeringScale` for steering `adhesion`, `0x6e9645`):** matches `[ebp-0x14]` at
+  `0x6e9645..0x6e967e` and drops `_collisionData`'s colour from 20 to 16 uses: slots 79.1% -> 79.3%,
+  exact 3619 -> 3625 (+21/-15), size 14449 -> 14461.
 
 Open:
-- **Slots (30 of 197 remaining):** every 4-byte colour from `-16` to `-88` plus `_axis` (`-360`),
-  `_springForce` (`-376`), `_trialPoint` (`-420`), and `_forwardSpeed`/`_maxDistance`/`_rightDelta`
-  grouping now match. Remaining slot diffs: `_forward` (`-120`, 38 uses) vs `_wheelSpeed`/`_damping`
-  (`-100`, 64 uses) — splitting `forward` per pass (`v38/split_fwd.cpp`, shape 14, `168/199` at orig)
-  already moves `$T16957`/`$T17052` into `_forward` (`50` vs `50` tie with `_wheelSpeed`/`_damping`) —
-  plus `_points` (18) vs `_speed` (19) and `[ebp-0x68]`/`[ebp-0x6c]` density above `_rest`.
+- **Slots (~27 of 198 remaining):** `-16`..`-100`, `_centre` (`-152`), `_point` (`-204`), `_axis`
+  (`-360`), `_springForce` (`-376`), `_trialPoint` (`-420`), and `_forwardSpeed`/`_maxDistance`/`_rightDelta`
+  now match. Remaining slot diffs: `[ebp-0x68]` (2 vs 12 refs) and `[ebp-0x6c]` (`_rearGrip`, 10 vs 18 refs)
+  still sit below `_rest` (`-105` vs `-109`), shifting `_damping`/`_i`/`_grip`/`_flags`/`_drive`/`_axles`
+  by +4/+8 bytes; plus `_points` (18) vs `_speed` (19).
 - **Registers / x87 / layout:** `regmap` shows `_collisionData` in `ebx` (wants `edi`), `t7328` in
-  `eax` (wants `esi`), `0x6e872f` (`&matrix->up`), and `symkeys`/`c2fpp` operand-order swaps.
+  `eax` (wants `esi`), `0x6e872f` (`&matrix->up`), and 20 paired operand-order swaps (`150/170` match).
 
 ## 2026-11-27 unskipped intro control handoff
 

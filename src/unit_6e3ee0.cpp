@@ -1254,10 +1254,10 @@ void CBike::ProcessControl() {
             CColPoint trialPoint;
             trialPoint.surfaceA = 0x3c;
             trialPoint.surfaceB = 1;
-            float adhesion = (float)(bikeHandling[0x20 / 4] * 4.0 * grip * gSurfaceInfos.Func_5772f0(&trialPoint));
+            steeringScale = (float)(bikeHandling[0x20 / 4] * 4.0 * grip * gSurfaceInfos.Func_5772f0(&trialPoint));
             if (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 4)
-                adhesion *= bikeHandling[0x24 / 4];
-            float target = adhesion / (forwardSpeed * forwardSpeed);
+                steeringScale *= bikeHandling[0x24 / 4];
+            float target = steeringScale / (forwardSpeed * forwardSpeed);
             float angle = (float)asin(target < 1.0f ? target : 1.0f);
             steeringScale = (float)(angle / (handling[0xa0 / 4] * (double)3.1415927f / 180.0));
             if ((steer < 0.0f && m_leanAngle < 0.0f) || (steer > 0.0f && m_leanAngle > 0.0f))
