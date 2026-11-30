@@ -738,7 +738,7 @@ void Func_42ecb0(char* vehicle); // 0x42ecb0
 struct CBikeEventGroup_6e { CEvent* Add(CEvent* event, bool immediate); }; // 0x4b2b30
 CBikeEventGroup_6e* GetEventGlobalGroup(); // 0x4b31c0
 
-CVector DivideVectorV_4102e0(const CVector& v, float divisor); // 0x4102e0
+CVector* DivideVector(CVector* out, const CVector* v, float divisor); // 0x4102e0
 extern float gBikeRestAverageDivisor_8bc6d8; // 0x8bc6d8
 
 static __forceinline void SubBikeInto(CVector& a, const CVector& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; }
@@ -925,20 +925,26 @@ void CBike::ProcessControl() {
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
         float maxDistance = status == 5 ? 0.015f : 0.005f;
+        // Both divisions write to one result slot. The original copies each vector through the returned pointer.
+        CVector quotient;
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         {
             // Reading x through the speed fields keeps both additions in the original operand order.
             float ax = m_turnSpeed[9] + m_moveSpeed[0];
             float ay = averagedSpeed.y + m_moveSpeed[1];
             float az = averagedSpeed.z + m_moveSpeed[2];
-            averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8);
+            CBikeVectorC sum(ax, ay, az);
+            const CVector& average = *DivideVector(&quotient, &sum, gBikeRestAverageDivisor_8bc6d8);
+            averagedSpeed = average;
         }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
         {
             float x = m_turnSpeed[12] + m_turnSpeed[0];
             float y = averagedTurn.y + m_turnSpeed[1];
             float z = averagedTurn.z + m_turnSpeed[2];
-            averagedTurn = DivideVectorV_4102e0(CBikeVectorC(x, y, z), gBikeRestAverageDivisor_8bc6d8);
+            CBikeVectorC sum(x, y, z);
+            const CVector& average = *DivideVector(&quotient, &sum, gBikeRestAverageDivisor_8bc6d8);
+            averagedTurn = average;
         }
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqr() <= SqBike(turnThreshold * gTimeStep) &&

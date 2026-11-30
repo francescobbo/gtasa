@@ -1,5 +1,61 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, first improvement after the zero-shape merge
+
+Merge `c2f9b1a` made zero shape the baseline on main. The two rest-speed
+averages now call the existing `DivideVector` declaration with one shared
+output vector. After both calls to `0x4102e0`, the original copies X, Y and Z
+from the pointer returned in EAX, alternating loads and stores. The sequences
+at `0x6e8214` and `0x6e8286` now match. The full-function score rose from
+3676 to **3710/4297 exact aligned instructions** (41 gained, 7 lost), with
+**0 missing, 0 extra** canonical operations and the original `0x198` frame.
+The body is 14446/14484 bytes. Positional byte agreement fell from 13.36% to
+13.25%.
+
+The full comparison still reports 8425/13269 matches. The other 97 functions
+emitted by the bike unit retain their bytes and relocation targets. The
+relocation, vtable, ABI, size and alias reports agree with the merge baseline.
+The declaration checker reports three fewer harmless differences and the same
+18 dangerous ones.
+
+The 587 remaining original instructions fall into these groups on the
+`score.py` mnemonic alignment. The comparison normalizes direct branch
+targets and relocated addresses.
+
+| First difference | Original instructions |
+|---|---:|
+| Stack offset alone | 225 |
+| x87 stack position, allowing for stack-offset differences | 14 |
+| General-purpose register, allowing for the two differences above | 85 |
+| Same mnemonic, other operand differences | 115 |
+| Outside a matching mnemonic run | 148 |
+
+* **Block order.** Anchor the rest-frame path at its call to `0x4258f0`.
+  The original span `0x6e84aa–0x6e854c` is at offset `+0x7eb` in our object.
+  All 49 mnemonics agree in order and all eight jumps lead to the corresponding
+  instructions. The only normalized operand difference is the store of
+  `rest = true` at `0x6e8509`, at `[ebp-0x6d]` originally and `[ebp-0x65]`
+  here. The original places this path between `pow` and `asin`.
+* **Calls and data.** Comparing direct external call/jump relocations with the
+  full original body gives the same 133 targets, counting repetitions.
+  Moving the `0x4258f0` call accounts for the entire linear-order difference.
+  All four indirect calls use the corresponding vtable offsets. The 96
+  absolute references to named data agree by address and count. The 115
+  references to pooled floating-point literals agree by bit pattern and count
+  across 72 distinct literals. Checking addresses at aligned instructions
+  reveals differences hidden by the score. At `0x6e7ca8` the original reads
+  the damping vector in Z, X, Y order, while our copy reads X, Y, Z. At
+  `0x6eb0d0` the original loads the time step and multiplies by the wheelie
+  lean factor. Our code loads the factor and multiplies by the time step.
+* **Frame placement.** Of the 225 stack-only differences, `wheelSpeed` accounts
+  for 30, the damping vector for 22, and `axles` for 22. For the first two
+  vectors the compiler already shares storage. Their base is `[ebp-0x74]`
+  here and `[ebp-0x80]` in the original. Another clue for that part of the frame
+  is the lean displacement at `0x6ea47c`, `0x6ea48b`, and `0x6ea4cf`. The
+  original stores its three components at separate offsets. Inspect the
+  compiler's slot assignments for those components before changing the wheel
+  calculations.
+
 ## 2026-11-30 CBike::ProcessControl, both extra `fld1` loads
 
 Main now includes `cbike/process-control-zero-shape` (`40dca06`). Its baseline
