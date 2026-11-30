@@ -655,13 +655,13 @@ Byte, mnemonic and slot scores mix every compiler stage. In a big function an al
 undone by the next shape change, because frame keys and register priorities come from function-wide
 use counts. Work in stages and score each stage on its own:
 
-1. **Shape:** compare the original and our instructions as order-free multisets after renaming
+1. **Shape** (`tools/shape.py`; `--where` lists the places): compare the original and our instructions as order-free multisets after renaming
    registers, stack offsets, x87 stack positions, folds (`fop [m]` = `fld [m]; fop`), `fxch`,
    unconditional jumps and branch direction. Relocated operands compare as addresses (use the
    `masked` set from `match.extract`: those bytes are copied from the original by position and
-   are garbage once code has shifted). Fix what remains at source level until it is ~0. Downstream
+   are garbage once code has shifted). Fix what remains at source level until it is ~0; write candidate spellings with `tools/variants.py` and score them all at once. Downstream
    scores drop meanwhile (exact 3494 -> 2858 here). That is expected.
-2. **Allocation:** frame size, then colours: `tools/c2.py <addr> want`, `c2trace.py slots`
+2. **Allocation:** frame size, then colours: `tools/c2.py <addr> slotscore FILE...` (variants), `tools/c2.py <addr> want`, `c2trace.py slots`
    (per-element ours/original offset table at the end), `c2solve.py slots`, and
    `c2slots.py what SNAP EDIT` to see what one model edit moves before turning it into source.
 3. **x87 / layout last.**

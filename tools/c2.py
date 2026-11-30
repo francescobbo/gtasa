@@ -6,6 +6,9 @@ Usage: c2.py <addr> slots [--search] [ARGS]     stack-slot colouring vs the orig
        c2.py <addr> what EDIT ...                what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
        c2.py <addr> regs [ARGS]                  register allocator trace (writes rsnap.json)
+       c2.py <addr> slotscore FILE... [-e RE]     per variant file (compiled with the slots trace, in parallel): colours,
+                                                 T, elements at the original's offset; -e: rows of the per-element
+                                                 ours/original offset table whose name matches RE
        c2.py scan [--min PCT] [--limit N] [--from MATCH_OUT]   non-matching functions >= PCT % (default 90) whose aligned
                                                  code differs only in stack offsets or only in registers
 
@@ -71,10 +74,40 @@ def one(addr, mode, rest):
     if mode == "regmap":
         return c2run("c2trace.py", "regmap", src, "--func", fn, "--asm-vs", orig_s(addr, d), "--asm-func", fn,
                      *rest, "--", *FLAGS)
+    if mode == "slotscore":
+        return slotscore(addr, fn, rest)
     if mode == "regs":
         return c2run("c2trace.py", "regs", src, "--func", fn, "--export", os.path.join(d, "rsnap.json"), *rest,
                      "--", *FLAGS)
     sys.exit(__doc__)
+
+
+def slotscore(addr, fn, rest):
+    import concurrent.futures, tempfile
+    pat = None
+    if "-e" in rest:
+        k = rest.index("-e")
+        pat, rest = re.compile(rest[k + 1]), rest[:k] + rest[k + 2:]
+
+    def one(path):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = c2run("c2trace.py", "slots", os.path.abspath(path), "--func", fn, "--image", EXE, "--va", f"{addr:x}",
+                      "--export", os.path.join(tmp, "snap.json"), "--", *FLAGS, capture=True)
+        t = r.stdout
+        col = re.search(r"(\d+) colours, T=(\d+)", t)
+        at = re.search(r"(\d+) of (\d+) elements seen in both are at the original's offset", t)
+        rows = []
+        if pat and "## ours against" in t:
+            for l in t.split("## ours against", 1)[1].splitlines():
+                f = l.split()
+                if len(f) >= 5 and pat.search(f[0]):
+                    rows.append(f"[{f[0]} u{f[2]} {f[3]}->{f[4]}]")
+        head = (f"{col.group(1)} colours T={col.group(2)}" if col else "no trace") + \
+            (f" | {at.group(1)} of {at.group(2)} at orig" if at else "")
+        return f"{head} | {os.path.relpath(path)} {' '.join(rows)}"
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        for line in ex.map(one, rest):
+            print(line)
 
 
 def classify(orig, ours):
