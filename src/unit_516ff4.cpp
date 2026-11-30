@@ -3970,6 +3970,7 @@ char* FindPlayerVehicle_536(int player, bool remote); // 0x560da0
 float GetATanOfXY(float x, float y);      // 0x54cbd0
 int  Func_444000();                        // 0x444000
 bool IsPointInsideAnyGarage_44cc60(float x, float y, float z); // 0x44cc60
+bool IsPointInsideAnyGarageV_536(CVector pos); // 0x44cc60 (the caller passes the position as a struct copy)
 char Func_44b520();                       // 0x44b520
 bool Func_760840();                       // 0x760840
 bool Func_760850();                       // 0x760850
@@ -4045,8 +4046,8 @@ __forceinline void CCamera_536::ApplyMode_536(char b176) {
     CEnt_536** ref = (CEnt_536**)AC_536(0x390);
     if (*ref)
         (*ref)->CleanUpOldReference(ref);
-    *ref = (CEnt_536*)TGT_536;
-    (*ref)->RegisterReference(ref);
+    *(CEnt_536**)AC_536(0x390) = (CEnt_536*)TGT_536;
+    (*(CEnt_536**)AC_536(0x390))->RegisterReference((CEnt_536**)AC_536(0x390));
     memcpy(AC_536(0x2d4), this_ + 0x86c, 12);
     memcpy(AC_536(0x2e0), this_ + 0x878, 12);
     *AC_536(0x176) = b176;
@@ -4158,7 +4159,7 @@ void CCamera_536::Func_536010() {
                     if (cls == 9 && Func_760850() && (zone = Func_760500()) != 0)
                         cullZone = 1;
                     float* p = EntPos_536(TGT_536);
-                    if (!IsPointInsideAnyGarage_44cc60(p[0], p[1], p[2]) && !cullZone) {
+                    if (!IsPointInsideAnyGarageV_536(*(CVector*)p) && !cullZone) {
                         if (B(0x26)) {
                             B(0x28) = 1;
                             B(0x26) = 0;
@@ -4170,7 +4171,7 @@ void CCamera_536::Func_536010() {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
                             CGarage_536* garage = (CGarage_536*)D(0x81c);
                             char* d1;
-                            char* d2 = 0;
+                            char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, C, W, E, F, G, H, P;
                             int mode;
                             if (garage) {
@@ -4238,9 +4239,10 @@ void CCamera_536::Func_536010() {
                                         A = V;
                                 }
                             }
-                            if (garage) {
-                                W.x = (float)((garage->f[0x2c / 4] + garage->f[0x28 / 4]) * 0.5);
-                                W.y = (float)((garage->f[0x34 / 4] + garage->f[0x30 / 4]) * 0.5);
+                            CGarage_536* garage2 = (CGarage_536*)D(0x81c);
+                            if (garage2) {
+                                W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
                                 W.z = 0.0f;
                                 C = W;
                             } else {
@@ -4340,13 +4342,13 @@ void CCamera_536::Func_536010() {
                     F(0xbc) = F(0xb8);
                 if (B(0x39) == 1)
                     Approach_536(&F(0xc0), F(0xc4));
-                else if (!B(0x54)) {
+                else if (B(0x54)) {
+                    vehTarget = 0.65f;
+                    Approach_536(&F(0xc0), -0.65f);
+                } else {
                     Approach_536(&F(0xc0), F(0xb8));
                     if (zoom == 3 && F(0xb8) == 0.0f)
                         F(0xc0) = F(0xb8);
-                } else {
-                    vehTarget = 0.65f;
-                    Approach_536(&F(0xc0), -0.65f);
                 }
                 Func_516050(vehTarget, (float*)AC_536(0x1d8), (float*)AC_536(0x1dc), 0.1f, 0.25f, false);
             }
@@ -4409,13 +4411,13 @@ void CCamera_536::Func_536010() {
                 }
                 if (B(0x38) == 1)
                     Approach_536(&F(0xd4), F(0xd8));
-                else if (!B(0x54)) {
+                else if (B(0x54)) {
+                    pedTarget = 0.7f;
+                    Approach_536(&F(0xd4), g_93f65c_536);
+                } else {
                     Approach_536(&F(0xd4), F(0xcc));
                     if (zoom == 3 && F(0xcc) == 0.0f)
                         F(0xd4) = F(0xcc);
-                } else {
-                    pedTarget = 0.7f;
-                    Approach_536(&F(0xd4), g_93f65c_536);
                 }
                 Func_516050(pedTarget, (float*)AC_536(0x1d0), (float*)AC_536(0x1d4), 0.1f, 0.025f, false);
             }
@@ -4424,7 +4426,7 @@ void CCamera_536::Func_536010() {
                 if (Func_760850() && (zone = Func_760500()) != 0)
                     cullZone = 1;
                 float* p = EntPos_536(TGT_536);
-                if (!IsPointInsideAnyGarage_44cc60(p[0], p[1], p[2]) && !cullZone) {
+                if (!IsPointInsideAnyGarageV_536(*(CVector*)p) && !cullZone) {
                     if (B(0x26)) {
                         B(0x28) = 1;
                         B(0x26) = 0;
@@ -4437,7 +4439,7 @@ void CCamera_536::Func_536010() {
                             // camera outside the garage door (or at the cull zone) looking at the ped
                             CGarage_536* garage = (CGarage_536*)D(0x81c);
                             char* d1;
-                            char* d2 = 0;
+                            char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, W, Dd, H;
                             int mode;
                             if (garage) {
@@ -4500,9 +4502,10 @@ void CCamera_536::Func_536010() {
                                         A = V;
                                 }
                             }
-                            if (garage) {
-                                W.x = (float)((garage->f[0x2c / 4] + garage->f[0x28 / 4]) * 0.5);
-                                W.y = (float)((garage->f[0x34 / 4] + garage->f[0x30 / 4]) * 0.5);
+                            CGarage_536* garage2 = (CGarage_536*)D(0x81c);
+                            if (garage2) {
+                                W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
                                 W.z = 0.0f;
                                 C = W;
                             } else {
