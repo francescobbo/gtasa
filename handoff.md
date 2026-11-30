@@ -3,8 +3,8 @@
 ## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
 
 Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
-State at `e114e64`+: size 14534 (orig 14484), frame 0x198 (exact), slots 63.3% (145/198 at orig),
-exact 3435 of 4297, full 90.75%, mnem 96.53%.
+State at `4235437`: size 14534 (orig 14484), frame 0x198 (exact), slots 71.1% (166/196 at orig),
+exact 3539 of 4297, full 90.94%, mnem 96.68%, bytes 22.05%.
 The order-free shape diff is 22 (4 missing, 18 extra), and almost all of it is allocation (spills, register choice).
 Completed in this pass:
 - **Slots (rear-axle `right`):** splitting `right` between the first front pass and the rear pass
@@ -16,14 +16,21 @@ Completed in this pass:
   CSE still shares the masked bit in `cl`: shape diff 25 -> 23, exact 3426 -> 3432 (+6/-0) (`e114e64`).
 - **Shape 0x6e9167:** binding `CVector& groundNormal = m_groundNormal;` after the contact loop
   (using `m_groundNormal` directly inside the loop) recovers `0x6e9140` / `0x6e9167` (`mov edi, eax`):
-  shape diff 23 -> 22 (4 missing, 18 extra), exact 3432 -> 3435 (+9/-6), full 90.70 -> 90.75.
+  shape diff 23 -> 22 (4 missing, 18 extra), exact 3432 -> 3435 (+9/-6), full 90.70 -> 90.75 (`77f5676`).
+- **Slots (-76/-80 swap, 0x6ea924):** reusing one `float speed` local for both `MagnitudeSqrInline()`
+  and `sqrtf()` in the pad-rumble block matches `[ebp-0x4c]` at `0x6ea924..0x6eaa11`, swapping the
+  -76/-80 colours: slots 63.3% -> 67.7% (145/198 -> 157/198 at orig), exact 3435 -> 3485 (+50/-0) (`40cf5e3`).
+- **Slots (-84/-88 tie, 0x6ea35e):** sharing one `float weight` local across the three post-wheel
+  `pow()` branches matches `[ebp-0x54]` at `0x6ea35e`/`0x6ea3b5`/`0x6ea5ba`, raising that colour
+  from 23 to 29 uses and breaking the key-5750 tie: slots 67.7% -> 71.1% (157/198 -> 166/196 at orig),
+  exact 3485 -> 3539 (+75/-21), full 90.75 -> 90.94 (`4235437`).
 
 Open:
-- **Slots:** `float target` at the steering limit (stored+reloaded, the original keeps it on the x87
-  stack) still stands in for a 4-byte frame element the original has elsewhere. `c2solve slots` on
-  the current 145/198 state reaches 166/198 with 1 edit (`uses:#115=5`, the `SqBike(velocityThreshold * gTimeStep)`
-  temp at L944) and 167/198 with 2 edits (adding `uses:#213=6`, `_decay` at L1515). Multiplying
-  `velocityThreshold *= gTimeStep` in place did not match the original's `[ebp-0x10]` temp at `0x6e82a2`.
+- **Slots:** every 4-byte colour from `-16` to `-88` now matches the original; 30 of 196 elements
+  remain wrong (mostly the 48B arrays `_axis`/`_points`/`_speed`, 24B `_event`, and 12B vectors
+  `_forward`/`_damping`/`_impulse`/`_right`/`_displacement`/`_point`). `float target` at the steering
+  limit still stands in for a 4-byte colour (removing it drops to 31 colours / `0x194` frame without
+  changing shape diff 22).
 - **Allocation 0x6e872f:** the original recomputes `&matrix->up` (`ebx` busy with the `bl` flag). Ours keeps it.
 - **x87/layout:** the `groundNormal.z` operand order (0x6e9205), the fourfold `1.0` test holding one
   `fld1` (0x6e8134), the preloaded constants order before the contact loop (0x6e9147).
