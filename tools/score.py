@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Every score of one non-matching function at once, for comparing source variants.
 
-Usage: score.py <addr> [--try FILE ...]     one row per variant (first FILE = base; default: the unit itself)
+Usage: score.py <addr> [--end ADDR] [--try FILE ...]     one row per variant (first FILE = base; default: the unit itself)
        score.py <addr> --sync [--src FILE]  where our instruction boundaries drift from the original's
+       score.py <addr> --at ADDR [--src FILE]  one original instruction: our aligned one, the source names in
+                                             both slots, disp8/disp32, and the later drift that cancels it
+       score.py <addr> --pairs [--limit N] --try BASE V1 V2 ...   merge variant pairs (git merge-file) whose
+                                             gains/size deltas complement each other, compile and score them
 
 Row: size, frame, bytes (positional byte match, as ./match), mnem (instruction alignment), full (operands,
 stack offsets ignored), exact (aligned instructions identical including stack offsets), slots (stack operands
@@ -12,8 +16,11 @@ at the original's offset). With 2+ files, each variant is also compared with the
 --sync walks the aligned instructions in order and prints each point where (our offset - original offset)
 changes, with the instruction pair whose lengths differ there (e.g. a stack operand on the other side of
 -0x80: disp8 vs disp32). Bytes after a drift only count for ./match once something compensates.
+
+The original's extent is Ghidra's size, run on to the int3 padding when that stops mid-code (0x6e7b10);
+--end ADDR overrides it.
 """
-import concurrent.futures, os, re, sys
+import collections, concurrent.futures, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match as M  # noqa: E402
@@ -59,21 +66,91 @@ def sync(r):
                 prev = d
 
 
+def at(r, addr):
+    off = addr - SM.ADDR
+    pairs = {}
+    for op, i1, i2, j1, j2 in r["sm"].get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                pairs[r["orig"][i1 + k][0]] = (i1 + k, j1 + k)
+    if off not in pairs:
+        sys.exit(f"{addr:#x}: no aligned instruction starts there")
+    i, j = pairs[off]
+    sym = SM.our_syms(r)
+    (ao, ai), (bo, bi) = r["orig"][i], r["ours"][j]
+    ln = lambda L, n: (L[n + 1][0] if n + 1 < len(L) else 0) - L[n][0]
+    print(f"orig {addr:#x}  {ai}   ({ln(r['orig'], i)} bytes)")
+    print(f"ours +{bo:#x}  {bi}   ({ln(r['ours'], j)} bytes)  {sym.get(j, (0, '?', 0))[1]} line {sym.get(j, (0, 0, '?'))[2]}")
+    x, y = SM.EBP.findall(ai), SM.EBP.findall(bi)
+    if len(x) == 1 and len(y) == 1:
+        xo, yo = int(x[0], 16), int(y[0], 16)
+        w = lambda o: "disp8" if -0x80 <= o < 0x80 else "disp32"
+        print(f"slot: orig {xo:#x} ({w(xo)}), ours {yo:#x} ({w(yo)})")
+        names = collections.Counter((n, l) for o, m, n, l in SM.slot_pairs(r) if o == xo)
+        print(f"  our names the original keeps at {xo:#x}: " + ", ".join(f"{n}@{l}x{c}" for (n, l), c in names.most_common(12)))
+        here = collections.Counter((n, l) for o, m, n, l in SM.slot_pairs(r) if m == xo)
+        print(f"  our names at {xo:#x} in our build:        " + ", ".join(f"{n}@{l}x{c}" for (n, l), c in here.most_common(12)))
+    # drift before this instruction and the first later point where it comes back
+    d0 = bo - ao
+    seq = sorted((r["orig"][a][0], r["ours"][b][0] - r["orig"][a][0]) for a, b in pairs.values())
+    before = [d for o, d in seq if o < ao]
+    prev = before[-1] if before else 0
+    after = [(o, d) for o, d in seq if o > ao]
+    print(f"drift: {prev:+d} before, {d0:+d} here, {after[0][1] if after else d0:+d} after")
+    nd = after[0][1] if after else d0
+    if nd != prev:
+        back = next(((o, d) for o, d in after if d == prev), None)
+        print(f"  returns to {prev:+d} at {SM.ADDR + back[0]:#x}: whatever is just before it compensates"
+              if back else f"  never returns to {prev:+d}")
+
+
+def pairs(files, res, limit, target, prefix):
+    import itertools, subprocess, tempfile
+    base = res[0][0]
+    orig_size = len(SM.ORIG)
+    info = []
+    for f, (r, _) in zip(files[1:], res[1:]):
+        if r:
+            info.append((f, r["size"] - base["size"], r["exact"] - base["exact"], base["exact"] - r["exact"]))
+    cands = []
+    for (f1, d1, g1, l1), (f2, d2, g2, l2) in itertools.combinations(info, 2):
+        if not (g1 - g2 and g2 - g1):
+            continue  # one variant's gains contain the other's: nothing to combine
+        fit = abs(base["size"] + d1 + d2 - orig_size) < min(abs(base["size"] + d - orig_size) for d in (d1, d2))
+        cands.append((len(g1 | g2) - len(l1 | l2) + (50 if fit else 0), f1, f2))
+    cands.sort(reverse=True)
+    d = tempfile.mkdtemp(prefix="pairs", dir=SM.OUT)
+    merged = []
+    for _, f1, f2 in cands[:limit]:
+        p = subprocess.run(["git", "merge-file", "-p", f1, files[0], f2], capture_output=True, text=True)
+        if p.returncode:
+            continue  # conflicting edits
+        out = os.path.join(d, f"{os.path.basename(f1)}+{os.path.basename(f2)}")
+        open(out, "w").write(p.stdout)
+        merged.append(out)
+    print(f"\n{len(cands)} complementary pairs, {len(merged)} merged cleanly of the top {limit}:")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+        got = list(ex.map(lambda ft: run(ft[0], target, prefix, ft[1]), [(m, f"pair{i}") for i, m in enumerate(merged)]))
+    for m, (r, err) in sorted(zip(merged, got), key=lambda x: -len(x[1][0]["exact"]) if x[1][0] else 0):
+        if r:
+            print(f"{r['size']:6d} {r['frame']:#6x} {r['bytes']:6.2f} {r['mnem']:6.2f} {r['full']:6.2f} "
+                  f"{len(r['exact']):6d} {r['slots']:6.1f}  +{len(r['exact'] - base['exact'])}/-{len(base['exact'] - r['exact'])}  {m}")
+
+
 def main():
     a = sys.argv[1:]
     if not a:
         sys.exit(__doc__)
     SM.ADDR = int(a[0], 16)
     src, target, prefix = SM.find(SM.ADDR)
-    size = next((int(l.split("\t")[1]) for l in open(os.path.join(M.ROOT, "build", "functions.tsv"))
-                 if l.startswith(f"{SM.ADDR:08x}\t")), None)
-    SM.ORIG = bytes(M.exe_bytes(SM.EXE, SM.ADDR, size))
-    if "--sync" in a:
+    SM.ORIG = SM.orig_bytes(SM.ADDR, a)
+    if "--sync" in a or "--at" in a:
         if "--src" in a:
             src = os.path.abspath(a[a.index("--src") + 1])
         r, err = run(src, target, prefix, "score_sync")
-        sys.exit(err) if err else sync(r)
-        return
+        if err:
+            sys.exit(err)
+        return sync(r) if "--sync" in a else at(r, int(a[a.index("--at") + 1], 16))
     files = [os.path.abspath(f) for f in a[a.index("--try") + 1:]] if "--try" in a else [src]
     tags = [f"score{i}" for i in range(len(files))]
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
@@ -96,6 +173,8 @@ def main():
             if gain or loss:
                 h = lambda xs: " ".join(f"{SM.ADDR + x:#x}" for x in xs[:12]) + (" ..." if len(xs) > 12 else "")
                 print(f"\n{os.path.basename(f)}:\n  better: {h(gain)}\n  worse:  {h(loss)}")
+    if "--pairs" in a:
+        pairs(files, res, int(a[a.index("--limit") + 1]) if "--limit" in a else 12, target, prefix)
 
 
 if __name__ == "__main__":

@@ -108,8 +108,8 @@ def analyse(src, target, prefix, tag="main"):
                 mnem=sm.ratio() * 100, full=full.ratio() * 100), None
 
 
-def slot_pairs(r):
-    """(orig offset, our offset, our symbol, line) for every aligned instruction pair using one stack slot."""
+def our_syms(r):
+    """Our instruction index -> (mnemonic, stack symbol or None, source line) from the /FAs listing."""
     lst = listing(r["lst"], r["name"])
     ours, orig = r["ours"], r["orig"]
     # our disassembly <-> listing (same code, so near-identical mnemonic sequences)
@@ -119,6 +119,12 @@ def slot_pairs(r):
         if op == "equal":
             for k in range(i2 - i1):
                 sym[i1 + k] = lst[j1 + k]
+    return sym
+
+
+def slot_pairs(r):
+    """(orig offset, our offset, our symbol, line) for every aligned instruction pair using one stack slot."""
+    sym, orig, ours = our_syms(r), r["orig"], r["ours"]
     out = []
     for op, i1, i2, j1, j2 in r["sm"].get_opcodes():
         if op != "equal":
@@ -153,6 +159,27 @@ def report(r, show_all):
         print(f"{o:+#7x}  {ok:>3}/{len(uses):<3}  {desc}")
 
 
+def orig_bytes(addr, args=()):
+    """The original function: up to --end, else up to the Ghidra's size
+    (Ghidra's size in functions.tsv can stop mid-epilogue, e.g. 0x6e7b10: extended to the int3 padding)."""
+    exe = open(EXE, "rb").read() if isinstance(EXE, str) else EXE
+    if "--end" in args:
+        return bytes(M.exe_bytes(exe, addr, int(args[args.index("--end") + 1], 16) - addr))
+    size = next((int(l.split("\t")[1]) for l in open(os.path.join(M.ROOT, "build", "functions.tsv"))
+                 if l.startswith(f"{addr:08x}\t")), None)
+    if size is None:
+        sys.exit(f"{addr:#x} not in build/functions.tsv")
+    blob = bytes(M.exe_bytes(exe, addr, size + 256))
+    ins = disasm(blob)
+    last = [i for o, i in ins if o < size][-1]
+    if not re.match(r"(ret|jmp|int3)", last):  # cut mid-code: run on to the int3 padding or the next start
+        nxt = min((a - addr for a in M._starts() if a > addr), default=len(blob))
+        end = next((o for o, i in ins if o >= size and (i.startswith("int3") or o >= nxt)), None)
+        if end is not None and end - size <= 16:  # longer = probably a neighbour Ghidra missed: keep its size
+            return blob[:end]
+    return blob[:size]
+
+
 def main():
     global ADDR, ORIG
     args = sys.argv[1:]
@@ -160,11 +187,7 @@ def main():
         sys.exit(__doc__)
     ADDR = int(args[0], 16)
     src, target, prefix = find(ADDR)
-    size = next((int(l.split("\t")[1]) for l in open(os.path.join(M.ROOT, "build", "functions.tsv"))
-                 if l.startswith(f"{ADDR:08x}\t")), None)
-    if size is None:
-        sys.exit(f"{ADDR:#x} not in build/functions.tsv")
-    ORIG = bytes(M.exe_bytes(EXE, ADDR, size))
+    ORIG = orig_bytes(ADDR, args)
     if "--src" in args:
         src = os.path.abspath(args[args.index("--src") + 1])
     if "--try" in args:
