@@ -1,5 +1,26 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, horizontalForce split and axle compression reads (`b3bd7bb`, `bc476ca`)
+
+Two verified improvements landed on top of `d733d64`:
+
+1. **`b3bd7bb` — Split `horizontalForce` `groundNormal` init from `right`:**
+   - Replacing `CVector right = {0.0f, 0.0f, 1.0f}; groundNormal = right;` with `groundNormal = MakeBikeVector(0.0f, 0.0f, 1.0f); CVector right;` dropped `right` from 6 uses to 3 uses so it is visited after the `-0x44` (`-68`) colour opens (newest-first) and joins `-68`, matching `0x6ea2a6..0x6ea315`.
+   - Score: `3710 -> 3720/4297` exact (`+10/-0`), `slots 79.3% -> 80.2%` (`180/208` at orig), `0 missing, 0 extra` shape, `0x198` frame.
+2. **`bc476ca` — Read `m_suspensionCompression` directly in axle setup (`0x6e934c..0x6e93f7`):**
+   - `float* ratio = m_suspensionCompression;` (`t7690`) stayed live across axle setup and took `edi`, leaving `collisionData` in `ebx` and forcing `model` to reload twice into `edx` (keeping `_model` live past `wheelDiameter`, pushing `_wheelDiameter` into `#58` at `-0x2c`).
+   - Reading `m_suspensionCompression[...]` directly and setting `axles[0].x` before `axles[0].y` freed `edi` for `collisionData` (`0x6e93dd`), put `model` in `ebx` (`0x6e935b`), and moved `_wheelDiameter` into `[ebp-0x28]` (`0x6e9370`).
+   - Score: `3720 -> 3730/4297` exact (`+29/-19`), `mnem 96.39% -> 96.52%`, `full 92.35% -> 92.55%`, `slots 80.2%`, `14450/14484` bytes (`-34`), `0x198` frame, `1 missing, 0 extra` shape (`mov R, DWORD PTR [S]: 1`—removing the redundant `model` reload uncovered a missing `mov edx, [ebp-0x8c]` at `0x6e8a73`). All `27/46` matched functions in `src/unit_6e3ee0.cpp` remain intact.
+
+### Verified findings for the next pass
+
+* **Mid-frame cluster (`normproj + pxyz + imp_id + freq_split`):**
+  - Splitting `float normalProjection` per wheel pass (`0x6e97df`, `0x6e9b46`), storing `projectedX/Y/Z` in all three wheel passes, scalarizing burnout `imp` into `impX/Y/Z` + `IdBike(imp*gTimeStep)` (`0x6e9c4c..0x6e9c99`), and scoping `unsigned char frequency` inside each rumble branch (`0x6ea9b1`, `0x6eaa59`) reaches **`mnem 96.72%`, `full 92.88%`, `bytes 21.02%`** with `0x198` frame, `_rearBrake` at `-36` (`167` vs orig `166`), `#56` at exact `53`, `_model` at `52` (all 26 members match `orig -0x28` 1-for-1), `_collisionData` above `_wheelSpeed`/`_damping`, and `_axles`/`_event` at `-180`.
+  - **1-use blocker:** `#56` (`53`) still beats `_model` (`52`) by 1 use because `asin(target < 1.0f ? target : 1.0f)` (`$T17508`, `0x6e9692`) has `u=3` and joins `-0x50` (`_rearAxleBrake`) instead of `-0x28` (`_model`). Getting `$T17508` into `_model` (lifting `_model` to `55 > 53`) unblocks the whole cluster.
+  - **Lean-displacement (`0x6ea47c..0x6ea4ec`):** splitting `dx/dy/dz` per branch (`u=2` each) lands all three in their exact original slots (`_rearGrip` hits `20` uses and snaps to `-108`, `_rearBrake` stays at `-36`, `_projectedZ` rises to `12`, `slots` jumps to `83.6%`, `exact` to `3740`), but adds 11 extra instructions because `c2` does not tail-merge `DotProductInline` across distinct local symbols.
+* **Rest-average slots (`_sum` `-68 -> -204`, `_quotient` `-56 -> -216`, `_worldUp` `-312 -> -216` = `-30` of the `-34` byte deficit):**
+  - `slotwant` + `what-if` proved `_sum` (`visit 314`) and `_quotient` (`visit 322`) try `_point` (`-204`) and `_worldUp` (`-216`) first and only reject them because `_point` and `_worldUp` (at lines 1741–1742) are live-in from entry (`in_lod_of = 197`) and appear in all 43 address-taken 12B `lod` sets.
+
 ## 2026-11-30 CBike::ProcessControl, first improvement after the zero-shape merge
 
 Merge `c2f9b1a` made zero shape the baseline on main. The two rest-speed
