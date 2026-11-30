@@ -9,6 +9,7 @@
 #include "Pool.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Entity.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -1229,4 +1230,15 @@ void Func_424f10(int param_1) {
     *(unsigned int *)(param_1 + 0x9a8) = *(unsigned int *)(iVar5 + 8);
     NextBulkCall_424610((float)((float)param_1));
     return;
+}
+
+// 0x423360
+bool Func_423360(CEntity* e) {
+    switch (e->m_modelIndex) {
+    case 0x193: case 0x196: case 0x1af: case 0x1b5: case 0x1bb:
+    case 0x1c7: case 0x202: case 0x203: case 0x20c:
+        return true;
+    default:
+        return false;
+    }
 }

@@ -92,3 +92,11 @@ struct CRange_778610 { void* lo; void* hi; };
 // lo <= p < hi.
 // 0x778610
 int PtrInRange(void* p, CRange_778610* r) { return p >= r->lo && p < r->hi; }
+
+extern char* gRwEngineInstance_778130; // 0xd23664: RenderWare engine instance (function table, +0x114)
+// 0x778280
+void Func_778280() {
+    char s[15];
+    memcpy(s, "This is a test", sizeof(s));
+    (*(void (**)(char*, const char*))(gRwEngineInstance_778130 + 0x114))(s, "This is a test");
+}

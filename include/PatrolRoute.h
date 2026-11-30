@@ -16,6 +16,7 @@ struct CNamePair_697 {
 class CPatrolRoute {
 public:
     CPatrolRoute(); // 0x697000
+    ~CPatrolRoute(); // 0x6952f0 deleting dtor (pairs, then delete when flag bit 0)
     static void* operator new(unsigned int size); // 0x468130 the pool at 0xc018cc
     static void operator delete(void* p);         // 0x468140
     void Assign(const CPatrolRoute* o); // 0x697070 count, then points and names up to it

@@ -477,6 +477,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // Field offsets follow the original object layout.
 class CBranchBulkView_4b155f {
 public:
+    bool Func_4b2230(unsigned int *param_2);
     void Func_4b2270(unsigned int *param_2);
     void Func_4b22f0();
 };
@@ -547,4 +548,69 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
       *(unsigned int *)(param_1 + 0x74) = 0;
     }
     return;
+}
+
+#include "AEAudioEntity.h"
+#include "AESound.h"
+
+// 0x4b1570 target: ?Call@CThis_4b1570@@QAEXXZ
+extern char g_vtbl_8a3170[]; // 0x8a3170 (CAEAudioEntity vtable)
+struct CThis_4b1570 { void Call(); };
+void CThis_4b1570::Call() {
+    *(char**)this = g_vtbl_8a3170;
+    ((CAESound_4fb*)((char*)this + 8))->~CAESound_4fb();
+}
+
+void* Func_827290(); // 0x827290
+
+// 0x4b1d80
+void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 1000.0); } // unsigned target: inline fistp
+
+// 0x4b1f40
+void CFxSystem::Func_4b1f40() {
+    void* old = m_parent;
+    m_parent = (RwMatrix_fx*)Func_827290();
+    memcpy(m_parent, old, 0x40);
+    m_ownsParent = 1;
+}
+
+// walks the sectors of the object at +0x8 and calls cb for each entry owned by this (partial draft)
+// 0x4b1fe0 target: ?Func_4b1fe0@CUnk_4b1fe0@@QAEHP6AXHHPAH@ZH@Z
+class CUnk_4b1fe0 {
+public:
+    int Func_4b1fe0(void (*cb)(int, int, int*), int extra);
+};
+
+int CUnk_4b1fe0::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
+    int self = (int)this;
+    int count = 0;
+    int i = 0;
+    if (*(signed char*)(*(int*)(self + 8) + 0x1b) <= 0)
+        return 0;
+    do {
+        for (int n = *(int*)(*(int*)(*(int*)(*(int*)(self + 8) + 0x1c) + i * 4) + 0x20); n != 0; n = *(int*)(n + 4)) {
+            int sector = *(int*)(*(int*)(*(int*)(self + 8) + 0x1c) + i * 4);
+            signed char flag = *(signed char*)(sector + 4);
+            if (flag == 0 && self == *(int*)(n + 0x28)) {
+                cb(n, flag, &extra);
+                count++;
+            }
+        }
+        i++;
+    } while (i < *(signed char*)(*(int*)(self + 8) + 0x1b));
+    return count;
+}
+
+// copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
+// 0x4b2230
+bool CBranchBulkView_4b155f::Func_4b2230(unsigned int *param_2) {
+    unsigned int *puVar1 = *(unsigned int **)(((int)this) + 0x74);
+    if (puVar1 == 0)
+        return false;
+    param_2[0] = puVar1[0];
+    param_2[1] = puVar1[1];
+    param_2[2] = puVar1[2];
+    param_2[3] = puVar1[3];
+    param_2[4] = puVar1[4];
+    return true;
 }

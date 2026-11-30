@@ -278,6 +278,17 @@ int __stdcall GetUserTrackDecoder(const char* path) {
     return 0;
 }
 
+// 0x4ff62c
+// Draft: the original takes its string in EAX and reloads it from the caller's [ebp+8] on
+// later iterations (ebp is never set up here); this uses the stack argument throughout.
+int __stdcall Func_4ff62c(const char* name) {
+    const UserTrackExtension* e = gUserTrackExtensions_93bea0;
+    for (unsigned off = 0; off < 0x60; off += 0xc, ++e)
+        if (!_stricmp(e->extension, name))
+            return e->decoder;
+    return 0;
+}
+
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
 int RandomTrackIndex_4ff(int first, int last); // 0x4e4240
 bool Func_4f32c0(int track); // 0x4f32c0

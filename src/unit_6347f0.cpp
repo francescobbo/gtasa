@@ -470,3 +470,17 @@ LAB_00635165:
     }
     return;
 }
+
+// the bone pool gBonePool (0xc9d5c8): 0x80 bones (0x98 each) at +0, the free list at +0x4c00
+struct CBonePool_634f {
+    CEntry_6347f0 bones[0x80];
+    CList_4b0300 list; // +0x4c00
+    CBonePool_634f();  // 0x634f40
+    ~CBonePool_634f(); // 0x634fa0
+};
+
+// 0x634f40
+CBonePool_634f::CBonePool_634f() {}
+
+// 0x634fa0
+CBonePool_634f::~CBonePool_634f() {}

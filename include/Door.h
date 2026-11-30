@@ -5,6 +5,12 @@ struct CDoor_6cf {
     float Func_6f62d0();              // 0x6f62d0 the open ratio
     bool Func_6f6320(); // 0x6f6320
     bool Func_6f6300();               // 0x6f6300 fully shut
+    bool Func_6f6360();               // 0x6f6360
+    float Func_6f63a0();              // 0x6f63a0
+    float Func_6f63d0();              // 0x6f63d0
+    void Func_6f6400(float ratio);    // 0x6f6400
+    bool Func_6f6a90();               // 0x6f6a90
+    bool Func_6f6ae0();               // 0x6f6ae0
     void Func_6f6270(float ratio);    // 0x6f6270
     float field_0;                    // +0x0 open angle
     float field_4;                    // +0x4

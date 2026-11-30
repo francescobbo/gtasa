@@ -239,3 +239,60 @@ void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int para
     }
     return;
 }
+
+// CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup
+extern char gVtbl_CTaskSimpleIKChain_655[];   // 0x8b89ec
+struct CTaskSimpleDtor_655 { void DestroyBase(); }; // 0x639a20 CTaskSimple dtor body
+struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
+    void Func_6562f0();
+};
+
+// 0x6562f0
+void CIKChainDtorRaw_655::Func_6562f0() {
+    *(char**)this = gVtbl_CTaskSimpleIKChain_655;
+    if (field_10) {
+        gIkMgr.Func_635ed0(field_10);
+    }
+    if (field_28) {
+        field_28->RemoveReference(&field_28);
+    }
+    ((CTaskSimpleDtor_655*)this)->DestroyBase();
+}
+
+// slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
+// 0x655ff0
+bool CTaskSimpleIKChain::Vfunc9(void* ped) {
+    int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, 3, (int)ped, field_18, field_1c, field_16, (int)field_28,
+                                   field_2c, field_30, field_3c, 3);
+    field_10 = chain;
+    if (chain)
+        return true;
+    return false;
+}
+
+// CTaskSimpleIKChain's dtor body at 0x6566a0 (the copy with an EH frame): same steps as 0x6562f0
+struct CIKChainDtorRaw2_655 : CTaskSimpleIKChain {
+    void Func_6566a0();
+};
+
+// 0x6566a0
+void CIKChainDtorRaw2_655::Func_6566a0() {
+    *(char**)this = gVtbl_CTaskSimpleIKChain_655;
+    if (field_10) {
+        gIkMgr.Func_635ed0(field_10);
+    }
+    if (field_28) {
+        field_28->RemoveReference(&field_28);
+    }
+    ((CTaskSimpleDtor_655*)this)->DestroyBase();
+}
+
+// the point-arm chain: bone 3 with the blend (field_58 selects the second arg), field_16 = 4 before the call
+// 0x6567b0
+bool CTaskSimpleIKPointArm::Vfunc9(void* ped) {
+    field_16 = 4;
+    int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, (*(int*)((char*)this + 0x58) != 0) + 1, (int)ped, field_18,
+                                   field_1c, 4, (int)field_28, field_2c, field_30, field_3c, 3);
+    field_10 = chain;
+    return chain != 0;
+}

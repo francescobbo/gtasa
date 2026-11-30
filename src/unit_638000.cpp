@@ -585,3 +585,22 @@ void CBranchBulkView_638000::Func_6387f0(int param_2) {
     (gta_missing_at(0x638820, "unwritten call in bulk reconstruction"));
     return;
 }
+
+// 0x638680
+// Byte angle from atan2(-a, b): 256 steps per turn, truncated. The original sets the x87
+// round-to-zero mode by hand; the C cast already truncates. Only al is meaningful.
+unsigned short Func_638680(float a, float b) {
+    float r = atan2f(-a, b);
+    return (unsigned char)(int)(r * 40.7436637878418);
+}
+
+// 0x6386c0
+// Writes a unit direction from a byte angle: p[0] = -sin, p[1] = cos, p[2] = 0. Angle = byte * 2pi/256.
+float * Func_6386c0(float *p, unsigned char a) {
+    float ang;
+    p[2] = 0.0f;
+    ang = (float)((int)a * 0.02454369328916073);
+    p[0] = -sinf(ang);
+    p[1] = cosf(ang);
+    return p;
+}

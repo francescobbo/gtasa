@@ -1734,3 +1734,22 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
     }
     field_24 = t;
 }
+
+extern unsigned short gModelId_93fefc; // 0x93fefc (escalator model ids)
+extern unsigned short gModelId_93ff00; // 0x93ff00
+float LimitAngle(float a); // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+
+// the stand-still, then while the ped stands on an escalator (model +0x22) it faces the way the ground moves
+// 0x651740
+bool CTaskSimpleOnEscalator::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CTaskSimpleStandStill::Vfunc7(p);
+    char* ground = (char*)ped->field_584;
+    if (ground && (*(short*)(ground + 0x22) == gModelId_93fefc || *(short*)(ground + 0x22) == gModelId_93ff00)) {
+        float a = GetRadianAngleBetweenPoints_54cae0(*(float*)(ground + 0x44), *(float*)(ground + 0x48), 0.0f, 0.0f);
+        ped->field_55c = LimitAngle(a);
+        return false;
+    }
+    return true;
+}

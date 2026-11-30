@@ -20,6 +20,12 @@ int CTaskComplexDie::GetTaskType() { return 217; }
 // 0x652890
 void* CTaskComplexDie::Vfunc10(void* p) { return field_8; }
 
+// 0x6523a0
+bool CTaskComplexDie::Vfunc6(void* a, int b, void* c) {
+    if (b != 1 && b != 2) return false;
+    return field_8->Vfunc6(a, b, c);
+}
+
 bool NextBulkCall_54d750(); // 0x54d750
 class CNextBulkCall_4ed9e0 {
 public:

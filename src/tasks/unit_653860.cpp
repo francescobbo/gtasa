@@ -58,6 +58,13 @@ CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLig
 // 0x653a50
 int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 225; }
 
+// 0x653a60
+bool CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc6(void* a, int b, void* c) {
+    if (b == 1 || b == 2)
+        return field_8->Vfunc6(a, b, c);
+    return false;
+}
+
 // 0x653b80
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc8(void* p) {
     int t = field_8->GetTaskType();

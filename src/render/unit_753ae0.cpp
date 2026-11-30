@@ -420,6 +420,17 @@ void* CSprite_7569f0::SetAddressing(int mode) {
     return texture;
 }
 
+// separate u (bits 8..11) and v (bits 12..15) addressing modes in the RwTexture word at +0x50
+// 0x756a20
+void* CSprite_7569f0::SetAddressingUV(int u, int v) {
+    if (!texture)
+        return 0;
+    unsigned* f = (unsigned*)((char*)texture + 0x50);
+    *f = *f ^ ((((unsigned)u << 8) ^ *f) & 0xf00);
+    *f = *f ^ ((((unsigned)v << 12) ^ *f) & 0xf000);
+    return texture;
+}
+
 extern float g_ced220; // 0xced220 (screen rhw)
 static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
 // a screen quad on rect (left, bottom, right, top) with a colour per corner (rgba bytes)

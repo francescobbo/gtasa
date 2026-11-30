@@ -4,7 +4,10 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
+#include "Referenced.h"
+#include "Unk_unit_439140.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+bool IsInPedGroup(CPed* p); // 0x613a80
 
 class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
 public:
@@ -73,3 +76,120 @@ CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_
 // 0x6a8300 target: ??_GCTaskSimpleGetUp@@UAEPAXI@Z
 
 // 0x6a85f0 target: ??_GCTaskComplexGetUpAndStandStill@@UAEPAXI@Z
+
+// 0x6a5220
+CTaskSimpleJump::~CTaskSimpleJump() {
+    void* assoc = *(void**)((char*)this + 0x28);
+    if (assoc) {
+        ((CUnk_4d8050*)assoc)->Func_4d8e10((int)AssocDeleteCB, 0);
+    }
+    CReferenced* ref = *(CReferenced**)((char*)this + 0x1c);
+    if (ref) {
+        ref->RemoveReference((CReferenced**)((char*)this + 0x1c));
+    }
+}
+
+#include "Event.h"
+// 0x6a57b0
+bool CTaskComplexJump::Vfunc6(void* a, int b, void* c) {
+    if (b == 1 && c) {
+        CEvent* ev = (CEvent*)c;
+        if (ev->GetEventType() == 9) {
+            if (!(((int*)c)[7] == 0x36 && ((char*)c)[0x40] && ((char*)c)[0xc])) goto dflt;
+        } else {
+            if (ev->GetEventType() != 10) goto dflt;
+        }
+        goto ok;
+    }
+dflt:
+    {
+        bool r = field_8->Vfunc6(a, b, c);
+        if (r == 1) goto ok;
+        return r;
+    }
+ok:
+    *(unsigned*)((char*)a + 0x46c) &= 0xfffff9ff;
+    return true;
+}
+
+// 0x6a58f0
+CTaskSimpleClimb::~CTaskSimpleClimb() {
+    if (field_24) ((CReferenced*)field_24)->RemoveReference((CReferenced**)&field_24);
+    void** f2c = (void**)((char*)this + 0x2c);
+    if (*f2c) {
+        ((CUnk_4d8050*)*f2c)->Func_4d8df0((int)AssocDeleteCB, 0);
+        *f2c = 0;
+    }
+}
+
+class CNextBulkCall_60bd00 {
+public:
+    int Call(short, int, float, char, char, char); // 0x60bd00
+};
+
+// 0x6a5a30
+void CTaskSimpleClimb::Func_6a5a30(void* ped) {
+    if (((CUnk_439140_5fb9a0*)ped)->Call()) {
+        int t = (signed char)field_d;
+        if (t == 3) ((CNextBulkCall_60bd00*)ped)->Call((short)0x163, 0, 1.0f, 0, 0, 0);
+        else if (t == 2) ((CNextBulkCall_60bd00*)ped)->Call((short)0x162, 0, 1.0f, 0, 0, 0);
+    }
+}
+
+// 0x6a7ca0
+CTask* CTaskSimpleGetUp::Clone() {
+    CTaskSimpleGetUp* p = (CTaskSimpleGetUp*)CTask::operator new(0x10);
+    if (p) ::new (p) CTaskSimpleGetUp();
+    return p;
+}
+
+// 0x6a7d10
+CTask* CTaskComplexGetUpAndStandStill::Clone() { return new CTaskComplexGetUpAndStandStill(); }
+
+// 0x6a7de0
+CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(field_c, field_10, field_14); }
+
+// 0x6a7e50
+CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStayDown(field_c, field_10); }
+
+// 0x6a7ec0
+CTask* CTaskComplexInAirAndLand::Clone() {
+    CTaskComplexInAirAndLand* p = (CTaskComplexInAirAndLand*)CTask::operator new(0x10);
+    if (p) ::new (p) CTaskComplexInAirAndLand(field_c != 0, field_d != 0);
+    return p;
+}
+
+extern void* gDraftVtable_8bb7bc[]; // 0x8bb7bc
+// 0x6a8150
+CTask* CTaskComplexJump::Clone() {
+    CTaskComplexJump* p = 0;
+    void* m = CTask::operator new(0x14);
+    if (m) {
+        int c = field_c;
+        ((CTask*)m)->Func_639a30();
+        p = (CTaskComplexJump*)m;
+        p->field_c = c;
+        *(void**)p = gDraftVtable_8bb7bc;
+        p->field_10 = 0;
+    }
+    p->field_10 = field_10; // sic: when the allocation fails the original stores to address 0x10
+    return p;
+}
+
+// 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
+// (body of the deleting dtor; the ~ body is the one below)
+CTaskSimpleFall::~CTaskSimpleFall() {
+    if (field_14) ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+}
+
+// 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z
+// (deleting dtor: compiler-generated from ~CTaskSimpleJump; no body here)
+
+// 0x6abda0
+void* CTaskComplexJump::Vfunc9(void* p) {
+    CTaskSimpleJump* r = 0;
+    void* m = CTask::operator new(0x2c);
+    if (m) r = ::new (m) CTaskSimpleJump(field_c == 1);
+    if (((char*)this)[0x10] != 0 || IsInPedGroup((CPed*)p)) ((char*)r)[0x25] = 1;
+    return r;
+}

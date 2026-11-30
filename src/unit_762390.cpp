@@ -220,6 +220,7 @@ struct CNode_762 {
     void Insert_762ef0(CNode_762* n);
     CNode_762* Find_762f10(unsigned sz);
     void Replace_762f90(CNode_762* n);
+    void InsertSorted_762f30(CNode_762* n);
     void InsertCount_7633c0(CNode_762* n);
 };
 
@@ -360,3 +361,78 @@ CStatic_762fc0::CStatic_762fc0() { field_0 = 0; }
 extern float g_94d808; // 0x94d808
 // 0x89cef0 target: ??__Eg_d13788@@YAXXZ
 float g_d13788 = g_94d808 * 10.0; // 0xd13788
+
+// 0x762650
+void Func_762650(void* world, float a) {
+    float col[4];
+    col[0] = a;
+    col[1] = a;
+    col[2] = a;
+    RpLightSetColor_786280(gAmbientLight, col);
+    gDirLight[2] = 0;
+}
+
+// 0x762de0
+void Func_762de0() {
+    float col[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    RpLightSetColor_786280(gAmbientLight, col);
+    RpLightSetColor_786280(gDirLight, col);
+}
+
+// 0x762e20
+void Func_762e20() {
+    float col[4] = {0.0f, 1.0f, 0.0f, 1.0f};
+    RpLightSetColor_786280(gAmbientLight, col);
+    RpLightSetColor_786280(gDirLight, col);
+}
+
+// 0x762f30
+void CNode_762::InsertSorted_762f30(CNode_762* n) {
+    CNode_762* p = next;
+    while (p->size < n->size)
+        p = p->next;
+    CNode_762* q = p->prev;
+    n->next = q->next;
+    q->next->prev = n;
+    n->prev = q;
+    q->next = n;
+}
+
+// 0x762fd0
+void __stdcall Func_762fd0(char* p) {
+    char* q = p + *(int*)p + 0x10;
+    char* prev = *(char**)(p + 0xc);
+    if (!q[4]) {
+        *(int*)(*(char**)(q + 0x10) + 0x14) = *(int*)(q + 0x14);
+        *(int*)(*(char**)(q + 0x14) + 0x10) = *(int*)(q + 0x10);
+        q += *(int*)q + 0x10;
+    }
+    if (prev && !prev[4]) {
+        *(int*)(*(char**)(prev + 0x10) + 0x14) = *(int*)(prev + 0x14);
+        *(int*)(*(char**)(prev + 0x14) + 0x10) = *(int*)(prev + 0x10);
+        p = prev;
+    }
+    *(int*)p = (int)(q - p - 0x10);
+    *(char**)(q + 0xc) = p;
+}
+
+// 0x7632d0 is a tail jump to CRT memcpy (library glue, not drafted).
+
+// 0x7633e0
+void __fastcall Func_7633e0(void** p) {
+    free(*p);
+    *p = 0;
+}
+
+// 0x7632e0
+void* __stdcall Func_7632e0(void* p);
+// 0x7637e0 (free function here; the member MoveBlock_7637e0 above is thiscall)
+void* __stdcall Func_7637e0(void* dst, void* src);
+
+// 0x763860
+int __stdcall Func_763860(int p) {
+    void* r = Func_7632e0((void*)p);
+    if (r != 0)
+        return (int)Func_7637e0(r, (void*)(p - 0x10));
+    return p;
+}

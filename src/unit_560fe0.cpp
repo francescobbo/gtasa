@@ -1403,6 +1403,8 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
+extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
+
 // Field offsets follow the original object layout.
 class CBranchBulkView_560fe0 {
 public:
@@ -1410,7 +1412,11 @@ public:
     void Func_5626a0();
     void Func_5647f0();
     void Func_5653e0();
+    CBranchBulkView_560fe0* Func_565440(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
     void Func_5654a0();
+    CBranchBulkView_560fe0* Func_565500(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
+    CBranchBulkView_560fe0* Func_5655c0(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
+    CBranchBulkView_560fe0* Func_565680(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
     void Func_565560();
     void Func_565620();
     void Func_565780();
@@ -1424,6 +1430,8 @@ public:
     void Func_565e20();
     void Func_565ee0();
     void Func_565fa0();
+    CBranchBulkView_560fe0* Func_565a00(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
+    CBranchBulkView_560fe0* Func_565ac0(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
 };
 
 // 0x562650
@@ -1492,6 +1500,22 @@ void CBranchBulkView_560fe0::Func_5653e0() {
     return;
 }
 
+// 0x565440
+// Draft: allocates a 12-byte-stride entry array and a flag array, all flag bytes set to 0x80.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565440(unsigned int count, unsigned int unused) {
+    unsigned int bytes = (count > 0x15555555u) ? 0xffffffffu : count * 0xc; // mul overflow -> all ones
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
+}
+
 // 0x5654a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_560fe0::Func_5654a0() {
@@ -1507,6 +1531,56 @@ void CBranchBulkView_560fe0::Func_5654a0() {
       param_1[3] = 0;
     }
     return;
+}
+
+// 0x565500
+// Draft: same as 0x565440 with a 20-byte stride.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565500(unsigned int count, unsigned int unused) {
+    unsigned int bytes = (count > 0x0cccccccu) ? 0xffffffffu : count * 0x14; // mul overflow -> all ones
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
+}
+
+// 0x5655c0
+// Draft: same as 0x565440 with a 0x7c4-byte stride.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_5655c0(unsigned int count, unsigned int unused) {
+    unsigned long long wide = (unsigned long long)count * 0x7c4; // mul overflow -> all ones
+    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
+}
+
+// 0x565680
+// Draft: same as 0x565440 with a 0xa18-byte stride.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565680(unsigned int count, unsigned int unused) {
+    unsigned long long wide = (unsigned long long)count * 0xa18; // mul overflow -> all ones
+    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
 }
 
 // 0x565560
@@ -1728,4 +1802,345 @@ void CBranchBulkView_560fe0::Func_565fa0() {
       param_1[3] = 0;
     }
     return;
+}
+
+struct CPlayerInfo { void Func_561280(); }; // layout in PlayerInfo.h; only this member is used here
+// Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
+extern int* gPedPoolRaw;                 // 0xc018a8: pool header, [0] objects base, [1] flags
+extern char gStr_8ae8bc[];               // 0x8ae8bc: text key for the message
+void PrintBig(const char* text, int time, int style); // 0x6ccc90
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
+void Func_45f3e0(unsigned char a);    // 0x45f3e0
+
+// 0x565160
+int Func_565160(CPed* ped) {
+    int* pool = gPedPoolRaw;
+    int idx = ((int)ped - pool[0]) / 0x7c4;
+    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+}
+
+// 0x561280
+void CPlayerInfo::Func_561280() {
+    char* self = (char*)this;
+    if (self[0xdc])
+        return;
+    self[0xdc] = 1;
+    NextBulkCall_4404e0();
+    char* text = gText.Get(gStr_8ae8bc);
+    PrintBig(text, 4000, 2);
+    IncrementStat_572cd0(0x87, 1.0f);
+    NextBulkCall_4493d0(0);
+}
+
+// class unknown: this+0xb0 is an entity pointer
+struct CUnk_560fe0_5617 {
+    void Func_5617d0(int a);
+};
+// 0x5617d0
+void CUnk_560fe0_5617::Func_5617d0(int a) {
+    char* self = (char*)this;
+    char* ent = *(char**)(self + 0xb0);
+    if (!ent || (*(unsigned*)(ent + 0x1c) & 0x800))
+        return;
+    Func_45f3e0((unsigned char)a);
+    if ((char)a) {
+        void* player = *(void**)(gPlayers[(unsigned char)gPlayerIndex]);
+        ent = *(char**)(self + 0xb0);
+        void (__thiscall* fn)(void*, int, void*) = (void (__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
+        fn(ent, 0, player);
+    }
+}
+
+// Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
+extern int* gVehPoolRaw;                  // 0xc018ac: vehicle pool header, [0] objects base, [1] flags
+class CVehicle;
+
+// 0x565190
+int Func_565190(int handle) {
+    int* pool = gPedPoolRaw;
+    int idx = handle >> 8;
+    if (((char*)pool[1])[idx] == (char)handle)
+        return idx * 0x7c4 + pool[0];
+    return 0;
+}
+
+// 0x5651c0
+int Func_5651c0(CVehicle* v) {
+    int* pool = gVehPoolRaw;
+    int idx = ((int)v - pool[0]) / 0xa18;
+    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+}
+
+// 0x5651f0
+int Func_5651f0(int handle) {
+    int* pool = gVehPoolRaw;
+    int idx = handle >> 8;
+    if (((char*)pool[1])[idx] == (char)handle)
+        return idx * 0xa18 + pool[0];
+    return 0;
+}
+
+// Draft pool helpers (object pool, slot size 0x19c), first pass.
+class CObject;
+extern int* gObjectPoolRaw;               // 0xc018b4: object pool header, [0] objects base, [1] flags
+
+// 0x565220
+int Func_565220(CObject* o) {
+    int* pool = gObjectPoolRaw;
+    int idx = ((int)o - pool[0]) / 0x19c;
+    return ((unsigned char*)pool[1])[idx] + (idx << 8);
+}
+
+// 0x565250
+CObject* Func_565250(int handle) {
+    int* pool = gObjectPoolRaw;
+    int idx = handle >> 8;
+    if (((char*)pool[1])[idx] == (char)handle)
+        return (CObject*)(pool[0] + idx * 0x19c);
+    return 0;
+}
+
+// Object pool init for 0x38-byte slots (layout of ObjectPool<T>: +0x0 objects, +0x4 flags, +0x8 size,
+// +0xc firstFree, +0x10 ownsArrays, +0x11 creating). First pass, name from the pool layout only.
+struct PoolInit38_565720 {
+    void*      objects;
+    PoolFlags* flags;
+    int        size;
+    int        firstFree;
+    bool       ownsArrays;
+    bool       creating;
+    PoolInit38_565720* Func_565720(int n, int unused);
+};
+
+// 0x565720
+PoolInit38_565720* PoolInit38_565720::Func_565720(int n, int unused) {
+    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x38;
+    objects = ::operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    flags = (PoolFlags*)::operator new((unsigned)n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
+    }
+    return this;
+}
+
+// Object pool init for 0x19c-byte slots (same layout as PoolInit38_565720). First pass.
+struct PoolInit19c_5657e0 {
+    void*      objects;
+    PoolFlags* flags;
+    int        size;
+    int        firstFree;
+    bool       ownsArrays;
+    bool       creating;
+    PoolInit19c_5657e0* Func_5657e0(int n, int unused);
+};
+
+// 0x5657e0
+PoolInit19c_5657e0* PoolInit19c_5657e0::Func_5657e0(int n, int unused) {
+    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x19c;
+    objects = ::operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    flags = (PoolFlags*)::operator new((unsigned)n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
+    }
+    return this;
+}
+
+// Object pool init for 0x38-byte slots at 0x565880 (same shape as PoolInit38_565720). First pass.
+struct PoolInit38_565880 {
+    void*      objects;
+    PoolFlags* flags;
+    int        size;
+    int        firstFree;
+    bool       ownsArrays;
+    bool       creating;
+    PoolInit38_565880* Func_565880(int n, int unused);
+};
+
+// 0x565880
+PoolInit38_565880* PoolInit38_565880::Func_565880(int n, int unused) {
+    unsigned int bytes = ((unsigned)n > 0x1249249u) ? 0xffffffffu : (unsigned)n * 0x38; // mul overflow -> all ones
+    objects = ::operator new(bytes);
+    flags = (PoolFlags*)::operator new((unsigned)n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
+    }
+    return this;
+}
+
+// Object pool init for 0x30-byte slots at 0x565940 (same shape as PoolInit38_565720). First pass.
+struct PoolInit30_565940 {
+    void*      objects;
+    PoolFlags* flags;
+    int        size;
+    int        firstFree;
+    bool       ownsArrays;
+    bool       creating;
+    PoolInit30_565940* Func_565940(int n, int unused);
+};
+
+// 0x565940
+PoolInit30_565940* PoolInit30_565940::Func_565940(int n, int unused) {
+    unsigned int bytes = ((unsigned)n > 0x1555555u) ? 0xffffffffu : (unsigned)n * 0x30; // mul overflow -> all ones
+    objects = ::operator new(bytes);
+    flags = (PoolFlags*)::operator new((unsigned)n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        ((unsigned char*)flags)[i] |= 0x80;
+        ((unsigned char*)flags)[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565a00
+// Draft: same shape as Func_565440, entry stride 0x80. Byte count is a 64-bit product; overflow saturates to all ones.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565a00(unsigned int count, unsigned int unused) {
+    unsigned long long wide = (unsigned long long)count * 0x80u;
+    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
+}
+
+// 0x565ac0
+// Draft: same shape as Func_565440, entry stride 0x44. Byte count is a 64-bit product; overflow saturates to all ones.
+CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, unsigned int unused) {
+    unsigned long long wide = (unsigned long long)count * 0x44u;
+    unsigned int bytes = (wide >> 32) ? 0xffffffffu : (unsigned int)wide;
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (unsigned int i = 0; (int)i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = (((unsigned char*)p[1])[i] | 0x80) & 0x80;
+    }
+    return this;
+}
+
+// Two-buffer table: count elements of 100 (resp. 420) bytes, then count flag bytes set to 0x80.
+// The original takes a second stack argument it never reads (ret 0x8).
+struct CUnkBits_565 {
+    unsigned int field_0;       // +0x0 element buffer
+    unsigned char* field_4;     // +0x4 flag buffer
+    int field_8;                // +0x8 count
+    int field_c;                // +0xc -1
+    unsigned char field_10;     // +0x10 1
+    CUnkBits_565* Init100(unsigned int count, int unused); // 0x565b80
+    CUnkBits_565* Init420(unsigned int count, int unused); // 0x565c40
+    CUnkBits_565* Init36(unsigned int count, int unused); // 0x565d00
+    CUnkBits_565* Init32(unsigned int count, int unused); // 0x565dc0
+    CUnkBits_565* Init660(unsigned int count, int unused); // 0x565e80
+    CUnkBits_565* Init196(unsigned int count, int unused); // 0x565f40
+};
+
+// 0x565b80
+CUnkBits_565* CUnkBits_565::Init100(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 100;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565c40
+CUnkBits_565* CUnkBits_565::Init420(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0x1a4;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565d00
+CUnkBits_565* CUnkBits_565::Init36(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0x24;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565dc0
+CUnkBits_565* CUnkBits_565::Init32(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0x20;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565e80
+CUnkBits_565* CUnkBits_565::Init660(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0x294;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
+}
+
+// 0x565f40
+CUnkBits_565* CUnkBits_565::Init196(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * 0xc4;
+    field_0 = Func_852ef2(n >> 32 ? 0xffffffffu : (unsigned int)n);
+    field_4 = (unsigned char*)Func_852ef2(count);
+    field_10 = 1;
+    field_8 = count;
+    field_c = -1;
+    for (int i = 0; i < (int)count; i++) {
+        field_4[i] |= 0x80;
+        field_4[i] &= 0x80;
+    }
+    return this;
 }

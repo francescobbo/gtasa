@@ -31,6 +31,7 @@ bool CTaskSimpleBeHitWhileMoving::Vfunc7(void* p0) {
 class CVtBulkCall_639a10 {
 public:
     void Call(); // 0x639a10
+    void Func_639a20(); // 0x639a20
 };
 extern void* gDraftVtable_8b8624[]; // 0x8b8624
 
@@ -38,6 +39,7 @@ extern void* gDraftVtable_8b8624[]; // 0x8b8624
 class CVtBulkView_63fa60 {
 public:
     unsigned int * Func_63fa60(unsigned int param_2, unsigned int param_3);
+    void Func_63faa0(); // 0x63faa0
 };
 
 // 0x63fa60
@@ -82,4 +84,15 @@ unsigned int CLayoutBulkView_63fa60::Func_63fb10(unsigned int param_2, int param
       *(unsigned int *)(param_1 + 0x14) = 0;
     }
     return 1;
+}
+
+// 0x63faa0
+void CVtBulkView_63fa60::Func_63faa0() {
+    unsigned int *param_1 = (unsigned int *)this;
+    *param_1 = (unsigned int)gDraftVtable_8b8624;
+    if (param_1[5] != 0) {
+        *(float *)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
+        ((CLayoutBulkCall_4d8e10*)(param_1[5]))->Call(0x4db9e0, 0);
+    }
+    ((CVtBulkCall_639a10*)(param_1))->Func_639a20();
 }

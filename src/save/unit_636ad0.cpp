@@ -222,3 +222,41 @@ int Func_636e10(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x5ec940.
     return CallShared_5ec940(arg0);
 }
+
+// ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----
+void Func_636d30(); // 0x636d30
+void Func_5ec890(int slot); // 0x5ec890
+char* GetUserFilesDir(); // 0x778fa0
+char Func_5ece00(int); // 0x5ece00 (the caller pushes one 0 arg; the definition in unit_5ead60.cpp takes none; its result is read as char)
+extern char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen
+
+// 0x636e50
+// asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)
+char __stdcall Func_636e50(char s) {
+    Func_5ec890(s);
+    g_ca3da0 = 0;
+    GetUserFilesDir();
+    Func_636d30();
+    char ok = Func_5ece00(0); // sic: the result is used as a char (al)
+    char m = (char)(-(ok != 0)) & (char)0xfe;
+    return (char)(m + 2);
+}
+
+// 0x636e90
+void CUnk_636e90::Func_636e90(int slot, char* path) {
+    sprintf(path, "%s%i%s", gSaveFilePrefix, slot + 1, ".b");
+}
+
+// 0x636ec0
+bool __stdcall Func_636ec0(char s) {
+    char path[260];
+    g_ca3da0 = 0;
+    sprintf(path, "%s%i.b", gSaveFilePrefix, s + 1);
+    DeleteFileA(path);
+    FILE* f = FileOpen(path, g_lit_8a3568);
+    if (f) {
+        FileClose(f);
+        return false;
+    }
+    return true;
+}

@@ -1,5 +1,7 @@
 #include "Vehicle.h"
 #include "Vector.h"
+#include "VehMI.h"
+#include "ColModel_41a.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -31,6 +33,7 @@ public:
     short field_2fa[1]; // +0x2fa
     char pad_2fc[0x6f0];
     float field_9ec; // +0x9ec
+    int Func_70a8b0(); // 0x70a8b0
 };
 
 // 0x70a220
@@ -341,4 +344,53 @@ void CEhBulkView_70a21d::Func_70a840() {
     } catch (...) {
         gta_missing_at(0x898966, "unwritten exception cleanup for 0x70a840");
     }
+}
+
+// 0x70a8b0
+int CUnk_70a21d::Func_70a8b0() {
+    float v = *(float*)((char*)this + 0x4b0);
+    long long r;
+    unsigned int cw2;
+    unsigned short cw;
+    int outv;
+    __asm {
+        fld v
+        fnstcw cw
+        movzx eax, cw
+        or eax, 0xc00
+        mov cw2, eax
+        fldcw cw2
+        fistp r
+        mov eax, dword ptr r
+        and eax, 0xf
+        mov outv, eax
+        fldcw cw
+    }
+    return outv;
+}
+
+extern char gColModelSlots_cb9338[]; // 0xcb9338
+// 0x70a9a0
+void Func_70a9a0() {
+    for (char* p = gColModelSlots_cb9338; (int)p < (int)(gColModelSlots_cb9338 + 0xc0); p += 0x30) {
+        if (*(int*)(p + 0x2c) != 0)
+            ((CColModel_41a*)p)->RemoveCollisionVolumes();
+    }
+}
+
+// 0x70a9c0
+int CVehicle::Func_70a9c0() {
+    short* self = (short*)this;
+    CVehMI* m = (CVehMI*)gModelInfos[self[0x11]];
+    int n = m->Func_4d2990();
+    int i = 0;
+    if (n > 0) {
+        do {
+            if (((short*)m)[0x17d + i] == self[0x2cc])
+                return i;
+            i++;
+            n = m->Func_4d2990();
+        } while (i < n);
+    }
+    return -1;
 }

@@ -202,6 +202,7 @@ void CUnk_6bf440::Func_6bf440() {
         ((char*)this)[0xe] = 1;
 }
 
+struct CIntelMgr_6bed10 { int pad_0; CTaskMgr taskMgr; }; // CPedIntelligence: the task manager at +0x4
 // 0x6bf460
 CTaskSimpleAffectSecondaryBehaviour::CTaskSimpleAffectSecondaryBehaviour(char a0, int a1, int a2) { field_8 = a0; field_c = a1; field_10 = a2; }
 
@@ -210,6 +211,25 @@ int CTaskSimpleAffectSecondaryBehaviour::GetTaskType() { return 306; }
 
 // 0x6bf4a0
 bool CTaskSimpleAffectSecondaryBehaviour::Vfunc6(void* a, int b, void* c) { return false; }
+
+// 0x6bf510
+bool CTaskSimpleAffectSecondaryBehaviour::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CTask* cur = ((CIntelMgr_6bed10*)ped->m_intelligence)->taskMgr.GetTaskPrimary(field_c);
+    bool r = false;
+    if (field_8) {
+        if (!cur || cur->Vfunc6(ped, 1, 0)) {
+            CTask* t = ((CTask*)field_10)->Clone();
+            ((CIntelMgr_6bed10*)ped->m_intelligence)->taskMgr.SetTaskSecondary(t, field_c);
+            r = true;
+        }
+    } else if (cur) {
+        cur->Vfunc6(ped, 0, 0);
+    } else {
+        r = true; // sic: true when there was nothing to affect
+    }
+    return r;
+}
 
 // 0x6bf5a0
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b) {
@@ -414,6 +434,100 @@ bool CTaskSimpleFacial::Vfunc7(void* p) {
     if ((unsigned)(field_c + field_8) <= (unsigned)gTimeMs) {
         a->field_1c = -4.0f;
         return true;
+    }
+    return false;
+}
+
+// 0x6c21c0
+bool CTaskSimpleShakeFist::Vfunc7(void* p) {
+    if (field_8)
+        return true;
+    if (!field_c) {
+        CUnk_4d8050* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x90, 4.0f);
+        field_c = (int)a;
+        a->field_2e |= 8;
+        ((CUnk_4d8050*)field_c)->field_2e |= 4;
+        ((CUnk_4d8050*)field_c)->Func_4d8df0((int)Func_6bee00, (int)this);
+    }
+    return false;
+}
+
+// ---- 0x6c2a30 CTaskSimpleDuck::Vfunc7 (process)
+struct CIntelHelper_6c2a30 { CTask* Func_61d310(); };  // 0x61d310 the primary task 0 if it has type 0x3f9
+struct CTaskHelper_6c2a30 { void Func_63dcc0(CPed* ped); }; // 0x63dcc0
+unsigned DrivingStatFrameTime(); // 0x41cbe0 the time step in ms
+void Func_6c0880(int param_1, int param_2); // 0x6c0880 anim finish callback
+struct CTaskDuckHelper_6c2a30 { void Func_6c0630(CPed* ped); }; // 0x6c0630 (defined above as CLayoutBulkView_6bed10::Func_6c0630)
+// 0x6c2a30
+bool CTaskSimpleDuck::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_18[0] || ped->field_540 < 1.0f) {
+        if (!field_18[1])
+            Vfunc6(ped, 1, 0);
+        if (!field_18[2])
+            ped->field_46c &= ~0x4000000;
+        return true;
+    }
+    if (field_18[2]) {
+        CTask* b;
+        CTask* a = (CTask*)((CIntelMgr_6bed10*)ped->m_intelligence)->taskMgr.GetSimplestActiveTask();
+        if (a && a->GetTaskType() != 0x19f)
+            a = 0;
+        b = ((CIntelMgr_6bed10*)ped->m_intelligence)->taskMgr.GetTaskPrimary(1);
+        if (b && b->GetTaskType() != 0x19f)
+            b = 0;
+        if (b == this && a) {
+            ((CTaskDuckHelper_6c2a30*)a)->Func_6c0630(ped);
+        } else if (a == this && b) {
+            Vfunc6(ped, 1, 0);
+            return false;
+        }
+        if (((CIntelHelper_6c2a30*)ped->m_intelligence)->Func_61d310())
+            ((CTaskHelper_6c2a30*)((CIntelHelper_6c2a30*)ped->m_intelligence)->Func_61d310())->Func_63dcc0(ped);
+        ped->field_46c |= 0x4000000;
+        field_18[2] = 0;
+    } else if (!(ped->field_46c & 0x4000000)) {
+        field_18[0] = 1;
+    }
+    if (field_18[1])
+        return false;
+    if (field_18[3]) {
+        field_25 = 4;
+        if (field_c && (unsigned)gTimeMs > field_c + field_8)
+            Vfunc6(ped, 0, 0);
+        if (field_e > 0)
+            field_e = field_c - DrivingStatFrameTime();
+        if (!field_10) {
+            CUnk_4d8050* e = Func_4e07c0(ped->m_rwObject, 0xa);
+            if (e)
+                e->field_1c = -2.0f;
+            int id = 0x37;
+            int id2 = id + 0x56;
+            if (!field_24) {
+                id = id2;
+                id2 = id - 0x56;
+            }
+            CUnk_4d8050* n = Func_4de870(ped->m_rwObject, 0, id, 4.0f);
+            field_10 = (int)n;
+            n->Func_4d8df0((int)Func_6c0880, (int)this);
+            CUnk_4d8050* o = Func_4e07c0(ped->m_rwObject, id2);
+            if (o && o->field_18 > 0.0f && o->field_1c >= 0.0f) {
+                if (o->field_2e & 0x10)
+                    o->field_1c = -4.0f;
+                else
+                    Func_4de870(ped->m_rwObject, 0, 3, 4.0f);
+            }
+        } else if (((CUnk_4d8050*)field_10)->field_18 > 0.9900000095367432) {
+            if (field_24 == 2 || field_24 == 4)
+                Func_6c1fe0(ped);
+        }
+        if (field_24 == 2)
+            field_18[3] = 0;
+    } else if (field_25-- == 0) {
+        if (Vfunc6(ped, 1, 0)) {
+            ped->field_46c &= ~0x4000000;
+            return true;
+        }
     }
     return false;
 }
@@ -837,7 +951,7 @@ public:
 };
 class CTypedBulkCall_6c2a30 {
 public:
-    unsigned int Call(int *); // 0x6c2a30
+    bool Call(int *); // 0x6c2a30
 };
 extern float gTypedDraft_8a24b8; // 0x8a24b8
 int * TypedBulkCall_4de870(int, int, int, float); // 0x4de870

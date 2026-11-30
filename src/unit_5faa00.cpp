@@ -784,6 +784,9 @@ extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 class CBranchBulkView_5faa00 {
 public:
     void Func_5faef0(int param_2, unsigned int param_3, char param_4);
+    void Func_5faf80(int param_2);
+    bool Func_5fb3e0(int param_2);
+    void Func_5fbe10(int param_2);
 };
 
 // 0x5faef0
@@ -808,4 +811,73 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
       }
     }
     return;
+}
+
+// 0x5faf80
+// Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
+void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
+    int param_1 = (int)this;
+    int *piVar1;
+
+    *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xffffffdf | 0x10;
+    piVar1 = (int *)(param_1 + 0x738);
+    if (*piVar1 != 0) {
+      ((CBranchBulkCall_568cf0*)((void *)*piVar1))->Call((void *)(piVar1));
+    }
+    *piVar1 = param_2;
+    (gta_missing_at(0x5fafb5, "unwritten call in bulk reconstruction"));
+    *(unsigned int *)(param_1 + 0x748) = 0;
+}
+
+// 0x5fb3e0
+// Returns whether slot Func_7771e0(param_2, 1)->field_14 names param_2 in the table at +0x5a0 (stride 28).
+bool CBranchBulkView_5faa00::Func_5fb3e0(int param_2) {
+    int idx = Func_7771e0(param_2, 1)->field_14;
+    if (idx == -1) {
+      return false;
+    }
+    return *(int *)((char *)this + 0x5a0 + idx * 28) == param_2;
+}
+
+// 0x5fbe10
+// Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
+void CBranchBulkView_5faa00::Func_5fbe10(int param_2) {
+    int *param_1 = (int *)this;
+    int iVar1 = (int)*(short *)((int)param_1 + 0x22);
+    (**(void (__thiscall **)(void *))(*param_1 + 0x20))(param_1);
+    if ((param_1[0x166] == 0) || (param_1[0x166] == 1)) {
+      iVar1 = 0;
+    }
+    void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
+    RequestSpecialModel(iVar1, (const char *)param_2, 0xc);
+    WorldRemove((CEntity *)this);
+}
+
+// this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
+struct CUnk_6bed10_2_5fc { bool Func_6bf8f0(); }; // 0x6bf8f0 (task test, class in unit_6bed10.cpp)
+// this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
+struct CPedHoldTasks_5fbf {
+    void Func_5fbfc0();
+    bool Func_5fc130();
+};
+
+// 0x5fbfc0
+void CPedHoldTasks_5fbf::Func_5fbfc0() {
+    CPed* ped = (CPed*)this;
+    if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133))
+        if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134))
+            ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
+}
+
+// 0x5fc130
+bool CPedHoldTasks_5fbf::Func_5fc130() {
+    CPed* ped = (CPed*)this;
+    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
+    if (!t)
+        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134);
+    if (!t)
+        t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
+    if (t)
+        return ((CUnk_6bed10_2_5fc*)t)->Func_6bf8f0();
+    return false;
 }

@@ -20,6 +20,8 @@ public:
 class CUnk_4b155f { // placeholder: class unknown
 public:
     void Func_4b1a10(); // 0x4b1a10
+    void Func_4b1f40(); // 0x4b1f40
+    void Func_4b1910(); // 0x4b1910
 };
 
 class CUnk_4d8050 { // placeholder: class unknown

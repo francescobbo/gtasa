@@ -2,6 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "AnimAssoc.h"
+#include "LineUp.h"
 
 // 0x66b8d0
 int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
@@ -15,4 +18,42 @@ bool CTaskSimpleCarShuffle::Vfunc6(void* p0, int a1, void* p2) {
         return true;
     }
     return false;
+}
+
+// 0x6742c0
+bool CTaskSimpleCarShuffle::Vfunc7(void* ped) {
+    if (field_8)
+        return true;
+    if (!field_10)
+        return true;
+    if (!field_c)
+        StartAnim_670e00((CPed*)ped);
+    return false;
+}
+
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void Func_568cf0(void** slot); // 0x568cf0 (CReferenced::RemoveReference)
+
+// 0x66b8e0
+CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
+    if (field_10)
+        Func_568cf0((void**)&field_10);
+    if (field_c)
+        ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
+}
+
+extern double gDraft_8a1e08; // 0x8a1e08, a double (fcomp QWORD)
+
+// 0x66b980
+bool CTaskSimpleCarShuffle::Func_66b980(CPed* ped) {
+    CAnimAssoc* assoc = (CAnimAssoc*)field_c;
+    if (ped->field_46c & 0x100) {
+        // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through
+        if (!assoc || !((double)*(float*)((char*)assoc + 0x18) > gDraft_8a1e08)) {
+            ped->SetPositionInVehicle();
+            return true;
+        }
+    }
+    ((CLineUp*)field_18)->Func_677940(ped, field_10, assoc);
+    return true;
 }

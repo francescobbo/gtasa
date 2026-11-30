@@ -27,6 +27,8 @@ struct CPool_765db0 {
     int capacity;           // +0x8
     int firstFree;          // +0xc
     int GetIndex_765db0(PoolSlot_765db0* p);
+    unsigned char GetFree_765dd0(int idx);
+    void SetFree_765e10(int idx, char v);
     int GetFlags_765df0(int idx);
     void SetFlags_765e40(int idx, char v);
     void Delete_766230(PoolSlot_765db0* p);
@@ -34,6 +36,17 @@ struct CPool_765db0 {
 
 // 0x765db0
 int CPool_765db0::GetIndex_765db0(PoolSlot_765db0* p) { return p - slots; }
+
+// 0x765dd0
+unsigned char CPool_765db0::GetFree_765dd0(int idx) { return (unsigned char)(flags[idx] & 0x80) >> 7; }
+
+// 0x765e10
+void CPool_765db0::SetFree_765e10(int idx, char v) {
+    if (v)
+        flags[idx] |= 0x80;
+    else
+        flags[idx] &= 0x7f;
+}
 
 // 0x765df0
 int CPool_765db0::GetFlags_765df0(int idx) { return flags[idx] & 0x7f; }
@@ -182,6 +195,17 @@ int FindTxdSlot(const char* name) {
             gLastTxdFound_d14020 = i;
             return i;
         }
+    return -1;
+}
+
+// first used (not free, non-null) slot whose hash equals h, -1 if none
+// 0x765f30
+int FindTxdSlotByHash_765f30(unsigned h) {
+    CTxdPool_766130* p = gTxdPool;
+    for (int i = 0; i < p->size; i++) {
+        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h)
+            return i;
+    }
     return -1;
 }
 
@@ -379,4 +403,34 @@ float g_d13c64 = g_94d85c * 10.0; // 0xd13c64
 // 0x766100
 int GetTxdNumRefs_766100(int slot) {
     return gTxdPool->GetAt(slot)->field_4;
+}
+
+// Pool of 0xc-byte slots whose deleting dtor frees the slots' arrays with the scalar delete.
+struct PoolSlot_766260 { char b[0xc]; };
+template <> struct PoolFreesScalar<PoolSlot_766260> { enum { value = 1 }; };
+struct Pool_766260 : ObjectPool<PoolSlot_766260> {
+    Pool_766260* DeletingDtor_766260(unsigned char flags);
+};
+
+// 0x766260 target: ?DeletingDtor_766260@Pool_766260@@QAEPAU1@E@Z
+Pool_766260* Pool_766260::DeletingDtor_766260(unsigned char flags) {
+    Flush();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// Frees every free-flagged-clear slot whose field_4 is zero (the first 5000 slots, 12 bytes each).
+// 0x7666a0
+void FreeUnreferencedTxdSlots_7666a0() {
+    for (int i = 0; i < 5000; i++) {
+        if (!gTxdPool->flags[i].free && &gTxdPool->objects[i] && gTxdPool->objects[i].field_4 == 0)
+            RemoveTxdSlot(i);
+    }
+}
+
+// Returns whether the second object's float at +8 is greater than the first's.
+// 0x766780
+int CmpFloatAt8_766780(const char* a, const char* b) {
+    return *(const float*)(a + 8) >= *(const float*)(b + 8);
 }

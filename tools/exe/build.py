@@ -177,18 +177,39 @@ def unit_dependencies(srcs):
         return dict(ex.map(one, srcs))
 
 
+def lock_holder(path):
+    """Who holds the flock on path (lslocks), for the waiting message."""
+    r = subprocess.run(["lslocks", "-n", "-o", "PID,PATH"], capture_output=True, text=True)
+    for line in r.stdout.splitlines():
+        f = line.split(None, 1)
+        if len(f) == 2 and f[1].strip() == os.path.realpath(path) and f[0] != str(os.getpid()):
+            try:
+                cmd = open(f"/proc/{f[0]}/cmdline", "rb").read().replace(b"\0", b" ").decode().strip()
+            except OSError:
+                cmd = "?"
+            return f"pid {f[0]} ({cmd[:120]})"
+    return "another build.py / declcheck run"
+
+
 def compile_units(verbose):
     global _lock
     os.makedirs(OBJ, exist_ok=True)
     if _lock is None:  # concurrent build.py / declcheck runs share build/exe/obj: one at a time, held until exit
         import fcntl
         _lock = open(os.path.join(OBJ, ".lock"), "w")
-        fcntl.flock(_lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"  waiting for the build lock: {lock_holder(_lock.name)}", flush=True)
+            fcntl.flock(_lock, fcntl.LOCK_EX)
+    # one persistent wineserver for the compiler prefix (not the game's): ~8x faster cl starts
+    subprocess.run(["wineserver", "-p600"], env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix")),
+                   capture_output=True)
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
     deps = unit_dependencies(srcs)  # per unit: the headers it really includes (None: unknown, use `hdr`)
-    objs, failed = [], []
+    units, stale, failed = [], [], []
     for src in srcs:
         rel = os.path.relpath(src, PENDING) if src.startswith(PENDING + os.sep) else os.path.relpath(src, os.path.join(ROOT, "src"))
         rel = rel.replace(".." + os.sep, "")  # third_party/...: keep it distinct from src/ names
@@ -196,15 +217,27 @@ def compile_units(verbose):
         obj = os.path.join(OBJ, prefix + os.path.splitext(rel.replace("/", "_"))[0] + ".obj")
         newest = max([os.path.getmtime(src)] + [os.path.getmtime(h) for h in deps[src] if os.path.exists(h)]) \
             if deps.get(src) is not None else max(os.path.getmtime(src), hdr)
+        units.append((src, obj))
         if not os.path.exists(obj) or os.path.getmtime(obj) < newest:
-            print("  cl", os.path.relpath(src, ROOT), flush=True)
-            parsed, msgs = match.compile_unit(src, FLAGS, obj=obj)
-            if parsed is None:
+            stale.append((src, obj))
+    if stale:
+        print(f"  compiling {len(stale)} stale unit(s)", flush=True)
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(u):  # each cl writes its own .obj, so units compile in parallel
+        src, obj = u
+        parsed, msgs = match.compile_unit(src, FLAGS, obj=obj)
+        print("  cl", os.path.relpath(src, ROOT), "" if parsed is not None else "FAILED", flush=True)
+        return src, obj, parsed is not None, msgs
+    bad = set()
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        for src, obj, ok, msgs in ex.map(one, stale):
+            if not ok:
                 failed.append((src, msgs))
+                bad.add(src)
                 if os.path.exists(obj):
                     os.remove(obj)
-                continue
-        objs.append((src, obj))
+    objs = [(s, o) for s, o in units if s not in bad]
     return objs, failed
 
 

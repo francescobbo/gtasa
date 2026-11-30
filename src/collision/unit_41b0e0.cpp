@@ -716,6 +716,7 @@ void Func_41da40_41e(char* v);                          // 0x41da40
 unsigned char Func_41d940(char* v);                 // 0x41d940
 unsigned char Func_41d900();                        // 0x41d900
 unsigned char Func_41d880();                        // 0x41d880
+unsigned int BranchBulkCall_853e0c();               // 0x853e0c
 unsigned Func_41cbe0_41e();                             // 0x41cbe0
 char Func_41dc50_41e(char* e, char* v);                 // 0x41dc50
 char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
@@ -775,7 +776,7 @@ static void StopCar_41e(char* v) {
         B_41E(0x42d) &= 0x7f;
 }
 
-struct CPlaceable_41d { CVector* GetForward(CVector* out); }; // 0x41dbf0
+struct CPlaceable_41d { CVector* GetForward(CVector* out); CVector* GetRight(CVector* out); }; // 0x41dbf0, 0x41db10
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
 // 0x41dbf0
 CVector* CPlaceable_41d::GetForward(CVector* out) {
@@ -791,6 +792,50 @@ CVector* CPlaceable_41d::GetForward(CVector* out) {
     out->y = (float)cos(p->m_placement.heading);
     out->z = 0.0f;
     return out;
+}
+
+// the right vector (cos, sin, 0) of the placement heading (name inferred from GetForward)
+// 0x41db10
+CVector* CPlaceable_41d::GetRight(CVector* out) {
+    out->x = (float)cos(*(float*)((char*)this + 0xc));
+    out->y = (float)sin(*(float*)((char*)this + 0xc));
+    out->z = 0.0f;
+    return out;
+}
+
+// the wanted level bucket (0..4) from the player's wanted level, with a police-vehicle check
+// 0x41d880
+unsigned char Func_41d880() {
+    unsigned level = *(unsigned*)(FindPlayerWanted(-1) + 0x2c);
+    if (level > 6) return 4;
+    switch (level) {
+    case 2:
+        return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 3) * 2 + 2);
+    case 3:
+        return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 2) * 2 + 2);
+    case 4:
+    case 5:
+    case 6:
+        return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 1) * 2 + 2);
+    case 0:
+    case 1:
+    default:
+        return 4;
+    }
+}
+
+// a vehicle-dependent mask plus 0x40 (0xd5 for wanted 2..6, 0xc4 otherwise)
+// 0x41d900
+unsigned char Func_41d900() {
+    unsigned level = *(unsigned*)(FindPlayerWanted(-1) + 0x2c);
+    if (level + 0xfffffffe > 4) {
+        char* v = FindPlayerVehicle_41e(-1, false);
+        unsigned char m = (unsigned char)-(int)(v != 0);
+        return (unsigned char)((m & 0xc4) + 0x40);
+    }
+    char* v = FindPlayerVehicle_41e(-1, false);
+    unsigned char m = (unsigned char)-(int)(v != 0);
+    return (unsigned char)((m & 0xd5) + 0x40);
 }
 
 // Update the destination-assignment mission and return the horizontal distance to the target.
@@ -2070,4 +2115,136 @@ float Func_4218e0(float arg0, float arg1) {
 float Func_421930(float arg0, float arg1) {
     // The original instruction stream and referenced addresses are the same at 0x634b00.
     return CallShared_634b00(arg0, arg1);
+}
+
+// 0x41b3e0
+// true when the collision pool slot is not flagged free (0x80) and its object address is non-null
+bool Func_41b3e0(int slot) {
+    CColPool_41b* p = gColPool_41b9;
+    char* d = (p->flags[slot] & 0x80) ? 0 : p->objects + slot * 0x2c;
+    return d != 0;
+}
+
+void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
+
+// 0x41b410
+// loads the collision file into the slot and marks the slot's field +0x28 loaded (a free slot writes
+// through NULL, sic)
+void Func_41b410(int slot, const char* file) {
+    CColPool_41b* p = gColPool_41b9;
+    if (p->flags[slot] & 0x80) {
+        LoadCollisionFile_5cf4d0(file, slot);
+        ((char*)0)[0x28] = 1;
+        return;
+    }
+    char* d = p->objects + slot * 0x2c;
+    LoadCollisionFile_5cf4d0(file, slot);
+    d[0x28] = 1;
+}
+
+// 0x41c310
+// sqrt of x * 128 (the callee at 0x853e30 is taken as the CRT sqrt: the bytes match)
+double Func_41c310(float x) { return sqrt(x * 128.0); }
+
+// 0x41c330
+// sqrt of x * 4096 (tail-calls the same CRT sqrt as 0x41c310)
+double Func_41c330(float x) { return sqrt(x * 4096.0); }
+
+// 0x41cdd0
+// true when one of the 8 task slots at +0x10 (non-null) reports id from its vtable slot 4
+char CTaskQ_41e::Func_41cdd0(int id) {
+    char* self = (char*)this;
+    for (int i = 0; i < 8; i++) {
+        char* t = *(char**)(self + 0x10 + i * 4);
+        if (t && ((int (__thiscall*)(void*))(*(void***)t)[4])(t) == id) return 1;
+    }
+    return 0;
+}
+
+struct CVehicleRef_41d { void RegisterReference(char** ref); };  // 0x568e60
+void Func_4314d0(void* veh);                                      // 0x4314d0
+
+// 0x41d740
+// stores ref at +0x41c and registers it with the referenced object; sets +0x428 bit 0x10 from +0x42d bit 2;
+// +0x3d0 is clamped to at least 6
+void Func_41d740(char* v, char* ref) {
+    *(char**)(v + 0x41c) = ref;
+    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    Func_4314d0(v);
+    *(unsigned char*)(v + 0x3ba) = 0xf;
+    if (!(*(unsigned char*)(v + 0x42d) & 2))
+        *(unsigned char*)(v + 0x428) |= 0x10;
+    else
+        *(unsigned char*)(v + 0x428) &= 0xef;
+    unsigned char b = *(unsigned char*)(v + 0x3d0);
+    if (b < 7) b = 6;
+    *(unsigned char*)(v + 0x3d0) = b;
+}
+
+// 0x41d7a0
+// same as Func_41d740 but sets +0x3ba to 0x11
+void Func_41d7a0(char* v, char* ref) {
+    *(char**)(v + 0x41c) = ref;
+    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    Func_4314d0(v);
+    *(unsigned char*)(v + 0x3ba) = 0x11;
+    if (!(*(unsigned char*)(v + 0x42d) & 2))
+        *(unsigned char*)(v + 0x428) |= 0x10;
+    else
+        *(unsigned char*)(v + 0x428) &= 0xef;
+    unsigned char b = *(unsigned char*)(v + 0x3d0);
+    if (b <= 6) b = 6;
+    *(unsigned char*)(v + 0x3d0) = b;
+}
+
+// 0x41d800
+// same as Func_41d7a0 with +0x3ba = 0x34, plus a float stored truncated to a byte at +0x3de
+void Func_41d800(char* v, char* ref, float f) {
+    *(char**)(v + 0x41c) = ref;
+    ((CVehicleRef_41d*)ref)->RegisterReference((char**)(v + 0x41c));
+    Func_4314d0(v);
+    *(unsigned char*)(v + 0x3ba) = 0x34;
+    if (!(*(unsigned char*)(v + 0x42d) & 2))
+        *(unsigned char*)(v + 0x428) |= 0x10;
+    else
+        *(unsigned char*)(v + 0x428) &= 0xef;
+    unsigned char b = *(unsigned char*)(v + 0x3d0);
+    if (b <= 6) b = 6;
+    *(unsigned char*)(v + 0x3d0) = b;
+    *(unsigned char*)(v + 0x3de) = (unsigned char)(int)f;
+}
+
+// placeholder object: only +0xc (a float angle) is known from 0x41db50
+struct CUnk_41db50 {
+    char _0[0xc];
+    float field_c; // +0xc
+    float* Func_41db50(float* out); // 0x41db50
+};
+// 0x41db50
+// out = { -sin(field_c), cos(field_c), 0 }; returns out
+float* CUnk_41db50::Func_41db50(float* out) {
+    out[0] = -sinf(field_c);
+    out[1] = cosf(field_c);
+    out[2] = 0.0f;
+    return out;
+}
+// 0x4218a0
+float Func_4218a0(float x) { return acosf(x); }
+// 0x4218c0
+float Func_4218c0(float x) { return atanf(x); }
+
+// 0x421910
+float Func_421910(float a) { return sin(a); }
+
+// the float at +0x14 of the object (a 2-vector pair at its first floats, a threshold at +0x28); class unknown
+struct CUnk_421ca0 { float Func_421ca0(); };
+// 0x421ca0
+float CUnk_421ca0::Func_421ca0() {
+    float* p = *(float**)((char*)this + 0x14);
+    if (p) {
+        float t = sqrt(p[0] * p[0] + p[1] * p[1]);
+        if (p[10] < 0.0f) t *= -1.0; // sic: double constant (0x8a1df8), kept as a multiply
+        return atan2(p[2], t);
+    }
+    return 0.0f;
 }

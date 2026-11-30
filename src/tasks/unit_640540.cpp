@@ -11,6 +11,8 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Event.h"
 #include "Weapon.h"
 #include "PlayerPed.h"
+#include "Pad.h"
+#include "Vehicle.h"
 #include "Camera.h"
 #include "IntelScan.h"
 #include "AudioEngine.h"
@@ -48,6 +50,30 @@ extern CColModel_41a gColModel_ca505c; // 0xca505c the strike's col model (unit_
 extern char g_c2e008[]; // 0xc2e008 col points (0x417140's output)
 extern char* gModelInfos[20000]; // 0xb12818
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
+extern int g_946710[3]; // 0x946710 (300, 400, 500)
+extern float gMeleeLevels_ca5008[5][3]; // 0xca5008 hit offsets per hit level
+extern char g_bfc063; // 0xbfc063
+extern CVector g_bfc74c; // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
+#include "IkMgr.h"
+extern CIkMgr gIkMgr_ca21e0; // 0xca21e0
+struct CIkMgrView_636060 {
+    bool Func_636060(int a, CPed* ped); // 0x636060
+};
+// the weapon info's anim times (0x625970 / 0x6259a0 / 0x63b980), by duck flag
+struct CWeaponInfoView_625970 {
+    float Func_625970(int duck); // 0x625970
+    float Func_6259a0(int duck); // 0x6259a0
+    float Func_63b980(int duck); // 0x63b980
+};
+struct CCameraView_521880 {
+    void Func_521880(float r, CVector pos, CVector* out1, CVector* out2); // 0x521880
+};
+struct CPedView_51adb0 {
+    CVector* GetUp(CVector* out); // 0x51adb0
+};
+extern float g_946738; // 0x946738 (0.96)
+extern short g_bfc5c8; // 0xbfc5c8 the first camera's mode word
+unsigned Func_41cbe0(); // 0x41cbe0 the time step in ms
 extern int g_94671c;     // 0x94671c (2) combo retries
 extern float g_946bac;   // 0x946bac (2.0) the turn-to range of a targetless fight
 extern float g_946734;   // 0x946734 (15 degrees) the facing tolerance of the fighting control
@@ -977,6 +1003,701 @@ CPed* CTaskComplexKillPedGroupOnFoot::Func_642410(CPed* ped, char b) {
         best = d2;
     }
     return nearest ? nearest : leaderTarget;
+}
+
+// 0x64ab10
+bool CTaskSimpleFight::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_8) {
+        if (field_20) {
+            field_20->Func_4d8df0((int)AssocDeleteCB, 0);
+            if (0.0f < field_20->field_18 && 0.0f <= field_20->field_1c) {
+                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
+                field_20 = 0;
+                return true;
+            }
+            field_20 = 0;
+        }
+        return true;
+    }
+    if (field_24 && field_9)
+        field_12 = 0;
+    else
+        field_12 += (short)(int)(gTimeStep / 50.0 * 1000.0);
+    if (!field_9) {
+        if (field_26 < 1)
+            return false;
+        if (field_1c && field_1c->field_2c == 0x2f)
+            return false;
+    }
+    if (!field_20) {
+        char c = field_27;
+        if (c == 1 || c == 0xf || c == 0x10 || c == 0x11) {
+            field_8 = 1;
+        } else if (!field_1c && (ped->field_534 <= 4 || !ped->IsPlayer())) {
+            char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->field_6e;
+            if (combo == 4)
+                combo = ped->field_72d;
+            int* m = gMeleeCombos_ca4908[combo - 4];
+            char cc = combo;
+            if (!(*(unsigned short*)&m[0x21] & 0x400)) { // the combo's flags (+0x84)
+                cc = 4;
+            } else if (m[0] != 0x21) {
+                bool load;
+                if (m[0] != field_c) {
+                    if (field_a) {
+                        char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                        RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+                        field_a = 0;
+                    }
+                    field_c = m[0];
+                    load = true;
+                } else {
+                    load = !field_a;
+                }
+                if (load) {
+                    char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                    if (!block)
+                        block = FindAnimBlock(GetAnimBlockName(field_c));
+                    int idx = (int)(block - gAnimBlocks_bd4b90) >> 5;
+                    if (block[0x10]) {
+                        AddAnimBlockRef(idx);
+                        field_a = 1;
+                    } else {
+                        RequestModel(idx + 0x63e7, 8);
+                        if (field_26 >= 11 && field_26 <= 14)
+                            field_26 = 11;
+                        cc = 4;
+                    }
+                }
+            }
+            field_24 = cc;
+            field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[cc - 4][0], 0xdf, 4.0f);
+            field_20->Func_4d8df0((int)Func_63d4c0, (int)this);
+            ped->SetMoveState(1);
+            ped->field_538 = 1;
+            field_24 = 0;
+            field_27 = 0;
+        }
+    }
+    if (field_c != 0x21 && !field_a)
+        Func_63c060(ped, -1);
+    if (!field_1c) {
+        if (ped->IsPlayer() && (unsigned short)field_12 > field_10 && !field_26 && !field_24)
+            field_26 = 1;
+        if ((field_26 || field_24) && field_27 != 0x10) {
+            field_24 = Func_63c060(ped, (unsigned char)field_26);
+            if (!ped->IsPlayer()) {
+                Func_643cd0(ped, (char)(short)Func_644cb0(ped));
+            } else if (field_26 < 3 || field_26 > 6) {
+                Func_643cd0(ped, (char)Func_644930(ped));
+            } else {
+                Func_63c220(ped);
+            }
+        }
+    } else {
+        char* cb = (char*)gMeleeCombos_ca4908 + (field_24 - 4) * 0x88; // only read from field_24 >= 4
+        if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9)
+            ped->m_weaponAudio.Func_4f1c70(0x9a);
+        if (field_24 < 4) {
+            char c = field_27;
+            if ((c == 8 || c == 0xa) && field_1c->field_20 / field_1c->field_14->field_10 > 0.4f
+                && -4.0f < field_1c->field_1c) {
+                field_1c->field_1c = -4.0f;
+            } else if (c == 3) {
+                if (field_26 == 3)
+                    field_26 = 0;
+                else if (-4.0f < field_1c->field_1c)
+                    field_1c->field_1c = -4.0f;
+            }
+        } else if (field_27 == 2) {
+            if (field_26 == 2) {
+                CUnk_4d8050* a = field_1c;
+                if (a->field_2e & 1) {
+                    float t = a->field_20;
+                    float A = *(float*)(cb + 0x48);
+                    float B = *(float*)(cb + 0x4c);
+                    float end = a->field_28 + t;
+                    if ((t < A && A <= end) || (t < B && B <= end)) {
+                        a->field_2e &= 0xfffe;
+                        field_1c->Func_4d8c70(A);
+                    }
+                }
+            } else {
+                CUnk_4d8050* a = field_1c;
+                if (!(a->field_2e & 1) && 0.0f < a->field_18 && 0.0f <= a->field_1c)
+                    a->field_1c = -4.0f;
+                if (field_26 >= 0xb) {
+                    field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+                    field_1c = 0;
+                }
+            }
+            if (field_26 == 2)
+                field_26 = 0;
+        } else {
+            CUnk_4d8050* a = field_1c;
+            if (0.9f < a->field_18 && 0.0f <= a->field_1c) {
+                int k = field_25;
+                float t = a->field_20;
+                float strike = *(float*)(cb + 8 + k * 4);
+                if (strike < t && t - a->field_28 < strike) {
+                    ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + k * 4), 0);
+                    if (field_24 == 5 && field_25 >= 0 && field_25 <= 2)
+                        ped->m_audio.Func_4ed9e0(0x3c, 0.0f, 1.0f, 0, 0, *(int*)(cb + 0x5c + field_25 * 4), g_946710[field_25]);
+                    if (field_26 >= 0xb && field_26 <= 0xe)
+                        field_26 = 0;
+                    unsigned char level = *(unsigned char*)(cb + 0x50 + field_25);
+                    if (level != 7) {
+                        CVector v;
+                        Func_5b3320(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[level]);
+                        if (field_25 == 4) {
+                            v.x = gTimeStep * ped->m_moveSpeed[0] + v.x;
+                            v.y = v.y + ped->m_moveSpeed[1] * gTimeStep;
+                            v.z = v.z + gTimeStep * ped->m_moveSpeed[2];
+                        }
+                        Func_6442c0(ped, &v);
+                    }
+                } else if (*(float*)(cb + 0x1c + k * 4) <= t) {
+                    char st = field_26;
+                    if (st >= 0xb && st <= 0xe) {
+                        char mv = field_25;
+                        if (mv == 0 || mv == 1) {
+                            field_24 = Func_63c060(ped, st);
+                            if (ped->IsPlayer())
+                                Func_643cd0(ped, (char)Func_644930(ped));
+                            else
+                                Func_643cd0(ped, field_25 + 1);
+                        } else if (mv == 3) {
+                            if (ped->IsPlayer() && Func_644930(ped) == 3)
+                                Func_643cd0(ped, 3);
+                        } else if (mv == 4) {
+                            if (field_24 == 0xc && ped->IsPlayer()) {
+                                field_1c->Func_4d8c70((float)(*(float*)(cb + 8 + field_25 * 4) - 0.01));
+                            } else {
+                                field_24 = Func_63c060(ped, (unsigned char)field_26);
+                                if (ped->IsPlayer())
+                                    Func_643cd0(ped, (char)Func_644930(ped));
+                                else
+                                    Func_643cd0(ped, field_25 + 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    float heading;
+    if (!field_18) {
+        if (!ped->IsPlayer() || !g_bfc063)
+            goto done;
+        if (!((CPlayerPed*)ped)->GetPad()->Func_5510a0())
+            goto done;
+        heading = atan2f(-g_bfc74c.x, g_bfc74c.y);
+    } else {
+        CVector* me = EntityPos(ped);
+        CVector* him = EntityPos(field_18);
+        float dx = him->x - me->x;
+        float dy = him->y - me->y;
+        heading = atan2f(-dx, dy);
+    }
+    ped->field_55c = heading;
+done:
+    field_9 = 0;
+    return false;
+}
+
+// 0x64b640
+bool CTaskSimpleUseGun::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_3a && !gIkMgr_ca21e0.Func_635f30(ped))
+        field_3a = 0;
+    if (field_39 && !((CIkMgrView_636060*)&gIkMgr_ca21e0)->Func_636060(0, ped))
+        field_39 = 0;
+    field_d = 0;
+    if (!field_30) {
+        if (ped->m_playerData && ped->m_playerData[0x20] != ped->m_currentWeaponSlot)
+            return false;
+        CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+        field_30 = wi;
+        if (wi->fireType == 0 || ((wi->flags >> 8) & 1)) {
+            field_8 = 1;
+            field_30 = 0;
+            goto finish;
+        }
+        field_14 = 0.0f;
+        field_18 = 0.0f;
+    } else if (field_30 != GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())) {
+        Vfunc6(ped, 1, 0);
+    }
+    {
+        CWeaponInfo* wi = (CWeaponInfo*)field_30;
+        if (!((wi->flags >> 2) & 1) || !ped->m_playerData)
+            ped->field_474 |= 0x8000;
+        if (field_8) {
+            Func_63e4a0(ped, -4.0f);
+            goto finish;
+        }
+        char* pd = ped->m_playerData;
+        if (pd && 0.0f < *(float*)(pd + 0x2c))
+            *(float*)(pd + 0x2c) = *(float*)(pd + 0x2c) * (float)pow(g_946738, gTimeStep);
+        if (!field_9) {
+            field_b = 0;
+            field_14 = 0.0f;
+            field_18 = 0.0f;
+            char c = field_38;
+            field_38 = c - 1;
+            if (c)
+                return false;
+            field_8 = 1;
+            Func_63e4a0(ped, -4.0f);
+            goto finish;
+        }
+        field_38 = (char)0xff;
+        unsigned duck = (ped->field_46c >> 26) & 1;
+        bool a = duck ? (ped->field_474 & 0x40000) != 0 : ((*((unsigned char*)ped + 0x476) & 1) && !((wi->flags >> 1) & 1));
+        if (a) {
+            if (field_10 == 5 || (field_f == 5 && !field_2c)) {
+                // fall to the anim step
+            } else if (field_2c) {
+                field_2c->field_1c = -4.0f;
+                field_2c->field_2e &= 0xfffe;
+                field_2c->field_2e |= 4;
+                this->Func_63dad0(ped);
+                field_c = 1;
+                if (field_10 == 3)
+                    field_10 = 1;
+                goto flags;
+            } else if (field_f >= 1 && field_f <= 3) {
+                this->Func_63dad0(ped);
+                field_c = 1;
+                if (field_10 == 3)
+                    field_10 = 1;
+                goto flags;
+            }
+        } else if (field_f == 5 && field_10 <= 3) {
+            if (field_2c)
+                field_2c->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_2c = 0;
+            this->Func_63dad0(ped);
+        }
+        if (!field_2c) {
+            Func_6452c0(ped);
+            if (!field_2c)
+                this->Func_63dad0(ped);
+            goto flags;
+        }
+        {
+            CUnk_4d8050* an = field_2c;
+            if (field_10 == 4) {
+                if (an->field_2c != 0xe2 && an->field_2c != 0xe3 && 0.0f <= an->field_1c)
+                    an->field_1c = -4.0f;
+            } else if (field_10 == 5) {
+                unsigned dk = (ped->field_46c >> 26) & 1;
+                char* cb = (char*)gMeleeCombos_ca4908[12]; // the gun-fire "combo": strike times +0x8, hit levels +0x50
+                if (0.9f < an->field_18 && 0.0f <= an->field_1c && *(float*)(cb + 8 + dk * 4) < an->field_20
+                    && an->field_20 - an->field_28 < *(float*)(cb + 8 + dk * 4)) {
+                    CVector v;
+                    Func_5b3320(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
+                    CTaskSimpleFight strike(field_1c, 0xb, 20000);
+                    strike.field_24 = 0x10;
+                    strike.field_25 = dk;
+                    strike.field_27 = 0xb;
+                    strike.field_1c = field_2c;
+                    strike.Func_6442c0(ped, &v);
+                    strike.field_1c = 0;
+                }
+                if (field_1c) {
+                    CVector* me = EntityPos(ped);
+                    CVector* him = EntityPos(field_1c);
+                    float dx = him->x - me->x;
+                    float dy = him->y - me->y;
+                    ped->field_55c = atan2f(-dx, dy);
+                }
+            } else if (field_10 < 1 || field_10 > 3 || !(0.0f <= an->field_1c)) {
+                if (field_10 == 0 && 0.0f < an->field_18 && 0.0f <= an->field_1c)
+                    an->field_1c = -4.0f;
+            } else {
+                int duckArg = (ped->field_46c >> 26) & 1;
+                float A = ((CWeaponInfoView_625970*)wi)->Func_625970(duckArg);
+                float B = ((CWeaponInfoView_625970*)wi)->Func_6259a0(duckArg);
+                float C = ((CWeaponInfoView_625970*)wi)->Func_63b980(duckArg);
+                float D = (float)(C + (B - A) * 0.5);
+                int slotState = ped->m_weapons[ped->m_currentWeaponSlot].state;
+                if (field_10 == 2 || field_10 == 3) {
+                    an = field_2c;
+                    if (an->field_18 < 0.99f || slotState == 2) {
+                        if ((an->field_2e & 1) && A <= an->field_20 && an->field_20 - an->field_28 < A) {
+                            an->field_2e &= 0xfffe;
+                            an->Func_4d8c70(A);
+                        }
+                    } else if (!(an->field_2e & 1) && A == an->field_20) {
+                        an->field_2e |= 1;
+                    }
+                }
+                if (!((wi->flags >> 10) & 1)) {
+                    an = field_2c;
+                    if ((an->field_2e & 1) && C < an->field_20 && an->field_20 - an->field_28 <= C
+                        && (field_10 == 2 || field_10 == 3)) {
+                        field_d |= 1;
+                        field_b = 1;
+                        if (0 < field_36)
+                            field_36--;
+                    }
+                    if (((wi->flags >> 11) & 1) && !(ped->field_474 & 0x20000) && (an->field_2e & 1)
+                        && D < an->field_20 && an->field_20 - an->field_28 <= D
+                        && (field_10 == 2 || field_10 == 3)) {
+                        field_d |= 2;
+                        field_b = 1;
+                        if (0 < field_36)
+                            field_36--;
+                    }
+                } else {
+                    char st = field_10;
+                    if ((st == 2 || st == 3) && A < field_2c->field_20 && field_2c->field_20 < B && (field_2c->field_2e & 1)) {
+                        if (!field_b || (st == 3 && field_36 > 0) || field_f == 2 || field_f == 3) {
+                            field_d |= 1;
+                            field_b = 1;
+                            if (st < field_f)
+                                field_10 = field_f;
+                            field_f = 0;
+                            if (field_10 == 3 && field_36 > 0)
+                                field_36--;
+                            else
+                                field_36 = 0;
+                        } else {
+                            field_2c->field_2e &= 0xfffe;
+                            field_2c->field_1c = -4.0f;
+                        }
+                    }
+                }
+                an = field_2c;
+                bool playing = (an->field_2e & 1) != 0;
+                if (playing || (field_10 == 1 && field_f < 2)
+                    || (an->field_14->field_10 <= an->field_20 && an->field_1c < 0.0f)) {
+                    if (field_10 == 1 && playing
+                        && ((A <= an->field_20 && an->field_20 - an->field_28 < A) || A <= an->field_28 + an->field_20)) {
+                        an->field_2e &= 0xfffe;
+                        an->Func_4d8c70(A);
+                    }
+                } else {
+                    if (field_10 <= 4 && field_f <= 4) {
+                        if (0.0f < an->field_18 && 0.0f <= an->field_1c && slotState != 2)
+                            an->field_2e |= 1;
+                    } else if (!((wi->flags >> 18) & 1)) {
+                        an->field_1c = -4.0f;
+                    } else {
+                        an->field_2e |= 1;
+                        if (field_2c->field_20 <= A)
+                            an->Func_4d8c70(B);
+                    }
+                    char pend = field_f;
+                    if (pend == 2 || pend == 3) {
+                        field_10 = pend;
+                        field_f = 0;
+                        if (pend == 3)
+                            field_36 = field_34;
+                    } else if (field_10 == 1 && pend != 1) {
+                        field_10 = 0;
+                    }
+                }
+                an = field_2c;
+                if (B < an->field_20 && an->field_20 - an->field_28 <= B) {
+                    char pend = field_f;
+                    if (pend == 2 || pend == 3 || (field_10 == 3 && field_36 > 0 && pend != 4)) {
+                        an->Func_4d8c70(A);
+                        if (slotState == 2)
+                            field_2c->field_2e &= 0xfffe;
+                        else
+                            field_2c->field_2e |= 1;
+                        pend = field_f;
+                        if (pend == 2 || pend == 3) {
+                            if (field_10 < pend)
+                                field_10 = pend;
+                            if (pend == 3 && field_36 == 0)
+                                field_36 = field_34;
+                            field_f = 0;
+                        }
+                    } else if (pend == 1) {
+                        an->Func_4d8c70(A);
+                        field_2c->field_2e &= 0xfffe;
+                        field_f = 0;
+                        field_10 = 1;
+                    }
+                }
+                an = field_2c;
+                if (((CWeaponInfo*)field_30 != 0) && *(float*)((char*)field_30 + 0x58) < an->field_20 && field_f == 7) {
+                    field_8 = 1;
+                    if (!((an->field_2e >> 10) & 1))
+                        an->field_1c = -4.0f;
+                    else
+                        an->field_1c = -1.0f;
+                }
+            }
+            bool lowTarget = false;
+            field_e = 0;
+            if ((*(unsigned*)((char*)ped + 0x528) >> 2) & 1) {
+                CVector v;
+                if (field_1c) {
+                    if ((((CEntity*)field_1c)->m_type & 7) == 3) {
+                        ((CPed*)field_1c)->GetBonePosition_600510(&v, 3, 0);
+                        if (((CPed*)field_1c)->field_540 <= 0.0f)
+                            lowTarget = true;
+                    } else {
+                        v = *EntityPos(field_1c);
+                    }
+                } else if (ped->IsPlayer() && g_bfc5c8 == 0x35) {
+                    CVector pos = *EntityPos(ped);
+                    CVector buf;
+                    pos.x = pos.x + 0.0f;
+                    pos.y = pos.y + 0.0f;
+                    pos.z = (float)(pos.z + 0.7f);
+                    ((CCameraView_521880*)&gCamera)->Func_521880(20.0f, pos, &buf, &v);
+                } else {
+                    v = field_20;
+                }
+                if (v.x != 0.0f || v.y != 0.0f) {
+                    CVector* me = EntityPos(ped);
+                    v.x = v.x - me->x;
+                    v.y = v.y - me->y;
+                    v.z = v.z - me->z;
+                    v.Normalise();
+                    float ang = atan2f(-v.x, v.y) - ped->field_558;
+                    if (ang > 3.1415927f)
+                        ang = (float)(ang - 6.2831855f);
+                    else if (ang < -3.1415927f)
+                        ang = (float)(ang + 6.2831855f);
+                    if ((float)(2.0071287f - (double)(int)lowTarget * 0.6981317f) < ang
+                        || ang < (float)((double)(int)lowTarget * 0.6981317f - 2.268928f))
+                        field_e = 1;
+                    CVector upTmp;
+                    float dot = DotProduct(v, *((CPedView_51adb0*)ped)->GetUp(&upTmp));
+                    if (lowTarget && dot < -0.8f)
+                        field_e = 1;
+                }
+                if (!(ped->field_46c & 0x4000000) && (*((unsigned char*)ped + 0x476) & 1))
+                    field_e = 1;
+            }
+            if (field_10 != 0 && field_10 < 4 && field_e == 0) {
+                Func_63e8d0(ped);
+                goto flags;
+            }
+        }
+        this->Func_63dad0(ped);
+    }
+flags:
+    {
+        CWeaponInfo* wi = (CWeaponInfo*)field_30;
+        if (!((wi->flags >> 1) & 1) || (ped->field_46c & 0x4000000) || field_a)
+            Func_63df70(ped);
+        if (field_f < 6 && (field_f != 4 || (field_10 != 2 && field_10 != 3)))
+            field_f = 0;
+        field_9 = 0;
+        return false;
+    }
+finish:
+    this->Func_63dad0(ped);
+    if (ped->m_playerData)
+        *(float*)(ped->m_playerData + 0x2c) = 0.0f;
+    return true;
+}
+
+// 0x64eca0
+bool CTaskSimpleGangDriveBy::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    CVehicle* veh = (CVehicle*)ped->field_58c;
+    if ((wi && wi->fireType != 1) || (veh && !veh->Func_70ff60(ped)) || field_8)
+        return true;
+    if (!field_18) {
+        unsigned now = gTimeMs;
+        field_18 = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 1000.0) + now;
+    }
+    if (!field_30)
+        field_30 = (int)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    if (!(ped->field_46c & 0x100) || !ped->field_58c || ped->field_540 < 1.0f) {
+        Vfunc6(ped, 1, 0);
+        return true;
+    }
+    if (!ped->IsPlayer())
+        ped->field_478 |= 0x100000;
+    if (!field_28) {
+        veh = (CVehicle*)ped->field_58c;
+        if (veh->field_594 == 2) {
+            field_28 = 0x4b;
+            field_a = 0;
+        } else if (veh->field_590 == 9) {
+            if (*(int*)((char*)veh + 0x640) == 2 && veh->m_driver == ped) {
+                field_28 = 0x4a;
+                field_a = 0;
+            } else {
+                field_28 = 0x49;
+                field_a = 0;
+            }
+        } else {
+            if (veh->field_594 == 0) {
+                if (ped == veh->m_passengers[0]) {
+                    field_a = 1;
+                    veh->Func_70d210(8);
+                } else if (ped == veh->m_passengers[1]) {
+                    field_a = 0;
+                    veh->Func_70d210(0xb);
+                } else if (ped == veh->m_passengers[2]) {
+                    field_a = 1;
+                    veh->Func_70d210(9);
+                }
+            }
+            field_28 = 0x48;
+        }
+        if (!ped->IsPlayer() && ped->field_4f4[0] == 0)
+            ped->AddWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
+    }
+    if (ped->IsPlayer())
+        Func_6418c0(ped);
+    else
+        Func_6481d0(ped);
+    if (field_28 == 0x4a && ((CVehicle*)ped->field_58c)->field_590 == 9)
+        *((char*)ped->field_58c + 0x7b4) = 1;
+    if (Func_648750(ped)) {
+        CUnk_4d8050* an = field_2c;
+        if ((an->field_2e & 1) && 0.3f < an->field_20 && an->field_20 - an->field_28 <= 0.3f
+            && (field_10 == 2 || field_10 == 3))
+            Func_648900(ped);
+        an = field_2c;
+        bool playing = (an->field_2e & 1) != 0;
+        if (playing || field_16 > 0 || (field_f != 2 && field_f != 3)
+            || (an->field_14->field_10 <= an->field_20 && an->field_1c < 0.0f)) {
+            if (!playing) {
+                if (field_f == 7) {
+                    an->field_2e |= 1;
+                    field_10 = field_f;
+                    field_f = 7;
+                } else if (an->field_2c != field_24) {
+                    an->field_2e |= 1;
+                }
+            } else if (field_10 == 1 && an->field_2c == field_24 && 0.26666668f < an->field_20
+                       && an->field_20 - an->field_28 <= 0.26666668f) {
+                an->field_2e &= 0xfffe;
+                an->Func_4d8c70(0.26666668f);
+            }
+        } else {
+            an->field_2e |= 1;
+            field_11 = (char)RandomRange(1, (int)(((CWeaponInfo*)field_30)->clipSize * 0.5));
+            field_10 = field_f;
+            field_f = 0;
+        }
+        an = field_2c;
+        if (an->field_2c == field_24 && 0.43333334f < an->field_20 && an->field_20 - an->field_28 <= 0.43333334f) {
+            if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && field_f <= 2) {
+                field_f = 2;
+                field_16 = 2000;
+            } else {
+                char pend = field_f;
+                if (((pend == 2 || pend == 3) || (field_10 == 3 && field_11 > 0)) && field_b) {
+                    an->Func_4d8c70(0.26666668f);
+                    field_2c->field_2e |= 1;
+                    if (field_f > field_10)
+                        field_10 = field_f;
+                    field_f = 0;
+                    if (field_10 == 3)
+                        field_11--;
+                    else
+                        field_11 = 0;
+                } else if (pend == 1) {
+                    an->Func_4d8c70(0.26666668f);
+                    field_2c->field_2e &= 0xfffe;
+                    field_f = 0;
+                    field_10 = 1;
+                    field_16 = -1;
+                }
+            }
+        }
+    }
+    if (field_10 != 0 && field_10 < 4 && field_2c) {
+        CUnk_4d8050* an = field_2c;
+        if (0.5f < an->field_18 || (0.0f < an->field_1c && !(an->field_2e & 1)))
+            Func_648fd0(ped);
+    }
+    unsigned short t = field_16;
+    if ((short)t < 0)
+        field_16 = RandomRange(200, (100 - field_13) * 100);
+    else
+        field_16 = t - Func_41cbe0();
+    if (ped->IsPlayer() && field_f < 4) {
+        field_16 = 0;
+        field_f = (((CPlayerPed*)ped)->GetPad()->Func_550b90(ped) != 0) + 1;
+    } else if (field_f == 0) {
+        switch (field_10) {
+        case 1:
+            if (field_13 != 0 || field_c == 0) {
+                if (field_b)
+                    field_f = 3;
+                else if (field_16 <= 0)
+                    field_16 = Func_41cbe0() * 2;
+            } else {
+                field_f = 1;
+            }
+            break;
+        case 6:
+        case 7:
+            field_f = 7;
+            break;
+        default:
+            if (field_c)
+                field_f = 1;
+            break;
+        }
+    }
+    if (field_10 != 4 && !field_2c && (field_10 == 7 || field_f == 7))
+        field_8 = 1;
+    if (ped->IsPlayer())
+        ped->m_weapons[ped->m_currentWeaponSlot].Update(ped);
+    CVehicle* v = (CVehicle*)ped->field_58c;
+    float sp = v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1];
+    if (sp > 0.5f) {
+        ped->Say(0x1f, 0, 1.0f, 0, 0, 0);
+        return false;
+    }
+    if (sp < 0.01f)
+        ped->Say(0x1e, 0, 1.0f, 0, 0, 0);
+    return false;
+}
+
+// 0x650690
+bool CTaskSimpleStealthKill::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_14 || !field_c)
+        return true;
+    if (!field_18) {
+        if (!field_8)
+            ped->SetPedState(0x38);
+        Func_64a810(ped);
+        if (!field_18 && field_15)
+            return false;
+    }
+    *(unsigned*)((char*)ped + 0x528) |= 8;
+    CVector* me = EntityPos(ped);
+    CVector* him = EntityPos(field_c);
+    CVector d;
+    d.x = him->x - me->x;
+    d.y = him->y - me->y;
+    d.z = him->z - me->z;
+    if (field_8) {
+        float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        dist = (float)(dist - 1.0);
+        if (fabsf(dist) > 0.02f) {
+            float lim = (float)(gTimeStep * 0.05);
+            ped->field_4d8 = 0.0f;
+            ped->field_4dc = dist <= lim ? dist : lim;
+        }
+        ped->field_55c = atan2f(-d.x, d.y);
+        return false;
+    }
+    if (!field_18 || field_18->field_2c == 0x15d) {
+        d.x = (float)(d.x * -1.0);
+        d.y = (float)(d.y * -1.0); // sic: the heading comes out turned half a circle
+        ped->field_55c = atan2f(-d.x, d.y);
+    }
+    return false;
 }
 
 // 0x6425b0

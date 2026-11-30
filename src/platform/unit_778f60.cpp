@@ -148,6 +148,39 @@ int Func_779520() { return 1; }
 // 0x779530
 void Func_779530() { Func_82e480(); }
 
+extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+void* RwMalloc(int size, int hint); // 0x778660
+
+// Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
+// Returns the copy, or 0 when RwMalloc fails.
+// 0x779460
+char* CopyPathWithBackslashes_779460(const char* path) {
+    char* p = (char*)RwMalloc((*(int (**)(const char*))(gRwEngineInstance + 0x120))(path) + 1, 0);
+    if (p) {
+        (*(void (**)(char*, const char*))(gRwEngineInstance + 0xf8))(p, path);
+        char* s = (*(char* (**)(char*, int))(gRwEngineInstance + 0x10c))(p, '/');
+        while (s) {
+            *s = '\\';
+            s = (*(char* (**)(char*, int))(gRwEngineInstance + 0x10c))(p, '/');
+        }
+    }
+    return p;
+}
+
+// Engine table +0x138 (free) on a non-null pointer.
+// 0x7794e0
+void LayoutBulkCall_7794e0(int p) {
+    if (p)
+        (*(void (**)(int))(gRwEngineInstance + 0x138))(p);
+}
+
+// OutputDebugStringA on the message, then a newline (the first argument is unused).
+// 0x779540
+void DebugOutputLine_779540(void* unused, const char* msg) {
+    OutputDebugStringA(msg);
+    OutputDebugStringA("\n");
+}
+
 extern int         gField_ca3db0;    // 0xca3db0: window width
 extern int         gScreenH;    // 0xca3db4: window height
 extern const char* gWindowClassName; // 0x94db28
@@ -657,3 +690,129 @@ CStatic_762fc0 gPool_d18a38; // 0xd18a38
 // 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
 // 0x89e160 target: ??__FgStatic_89d130@@YAXXZ
 CStaticE_89d130 gStatic_89d130;
+
+// CPUID leaf 1: feature flags in edx.
+// 0x7797b0
+unsigned Func_7797b0() {
+    unsigned features;
+    __asm {
+        mov eax, 1
+        cpuid
+        mov features, edx
+    }
+    return features;
+}
+
+// CPUID extended leaf 0x80000001 edx, or 0 if the CPU has no extended leaves.
+// 0x7797d0
+unsigned Func_7797d0() {
+    unsigned ext;
+    __asm {
+        mov eax, 0x80000000
+        cpuid
+        cmp eax, 0x80000000
+        jbe noext
+        mov eax, 0x80000001
+        cpuid
+        mov ext, edx
+        jmp done
+    noext:
+        xor eax, eax
+        mov ext, eax
+    done:
+    }
+    return ext;
+}
+
+// 0x779920
+void Func_779920(int topmost) {
+    RECT r;
+    HWND hWnd = gApp->hWnd;
+    GetWindowRect(hWnd, &r);
+    if (topmost)
+        SetWindowPos(hWnd, HWND_TOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
+    else
+        SetWindowPos(hWnd, HWND_NOTOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
+}
+
+// Object pointer whose vtable slot 10 (+0x28) is called with (obj, 10, &arg); no name yet.
+extern char* gPtr_d1dc38; // 0xd1dc38
+typedef void (__stdcall *Slot10Fn)(void* obj, int msg, int* arg);
+
+// Calls the object's slot 10 with a pointer to the argument until the argument stops changing
+// (the callee can rewrite it).
+// 0x77a010
+void Func_77a010(int a) {
+    int saved = a;
+    do {
+        void* obj = gPtr_d1dc38;
+        Slot10Fn fn = (Slot10Fn)(*(void***)obj)[10];
+        fn(obj, 10, &a);
+    } while (saved != a);
+}
+
+// Sums the low 24 bits of the 32-bit words in [start, end), unrolled by two, plus the last
+// partial word; returns 0 for an empty range. Used for a 24-bit checksum-like walk.
+// 0x77a960
+int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
+    int iVar4 = 0, iVar5 = 0;
+    unsigned int uVar3 = 0;
+    if (param_1 < param_2) {
+        int iVar2 = (int)param_2 + (3 - (int)param_1);
+        if (1 < (iVar2 + (iVar2 >> 0x1f & 3)) >> 2) {
+            do {
+                iVar4 = iVar4 + (int)(*param_1 & 0xffffff);
+                unsigned int* puVar1 = param_1 + 1;
+                param_1 = param_1 + 2;
+                iVar5 = iVar5 + (int)(*puVar1 & 0xffffff);
+            } while ((int)param_1 < (int)(param_2 + -1));
+        }
+        if (param_1 < param_2) {
+            uVar3 = *param_1 & 0xffffff;
+        }
+        return iVar4 + iVar5 + (int)uVar3;
+    }
+    return 0;
+}
+
+extern int g_ca3dbc; // 0xca3dbc quit flag
+
+// Pumps the thread's window messages: WM_QUIT sets the quit flag, everything else is translated and dispatched.
+// 0x77aa40
+void Func_77aa40() {
+    MSG msg;
+    while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | 0x2)) {
+        if (msg.message == WM_QUIT)
+            g_ca3dbc = 1;
+        else {
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+    }
+}
+
+extern int g_94db10; // 0x94db10: one-time init flag for the call through 0x8a00d8
+
+// Sums the 24-bit words of its own code bytes [0x77a9e5, 0x77aa18) via Func_77a960 (the compiler emitted
+// the range bounds as code addresses, so this reads this function's own code: a self-check).
+// The one-time call through 0x8a00d8 is kept as inline asm (its target is not identified).
+// 0x77a9d0
+int Func_77a9d0() {
+    unsigned int* lo = (unsigned int*)0x77a9e5;
+    unsigned int* hi = (unsigned int*)0x77aa18;
+    if (g_94db10) {
+        __asm {
+            push eax
+            push ebx
+            push ecx
+            lea ebx, g_94db10
+            mov eax, 0x937502a4
+            mov ecx, 0xcc2f0ab3
+            call DWORD PTR ds:0x8a00d8
+            pop ecx
+            pop ebx
+            pop eax
+        }
+    }
+    return Func_77a960(lo, hi);
+}

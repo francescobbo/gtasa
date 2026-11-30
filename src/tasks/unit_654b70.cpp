@@ -9,6 +9,15 @@ CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // 0x654b90
 int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
 
+extern float g_d0d074;   // 0xd0d074
+extern double g_8a1fc0;  // 0x8a1fc0
+
+// 0x654bb0
+void* CTaskComplexWaitForDryWeather::Vfunc8(void* p) {
+    if (!(g_d0d074 >= g_8a1fc0)) return 0;
+    return Vfunc9(p);
+}
+
 // 0x654c70
 void* CTaskComplexWaitForDryWeather::Vfunc10(void* p) { return field_8; }
 

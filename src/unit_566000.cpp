@@ -611,3 +611,25 @@ void CBulkView_566000::Func_567e00(int param_2) {
     }
     return;
 }
+
+// Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).
+extern float g_c01900[7]; // 0xc01900
+extern float g_c01954[7]; // 0xc01954
+extern float g_c01970[7]; // 0xc01970
+extern float g_c018e4[7]; // 0xc018e4
+extern float g_c0198c[];  // 0xc0198c
+
+// 0x567a60
+void Func_567a60() {
+    for (int k = 0; k < 7; k++) {
+        g_c01900[k] = (g_c01970[k] > g_c01900[k]) ? g_c01970[k] : g_c01900[k];
+        g_c018e4[k] = (g_c01954[k] > g_c018e4[k]) ? g_c01954[k] : g_c018e4[k];
+    }
+}
+
+// 0x567bc0
+void Func_567bc0(int param_1) {
+    float t = 0.0f - g_c0198c[param_1];
+    g_c01970[param_1] = t;
+    g_c01954[param_1] = t + g_c01954[param_1];
+}

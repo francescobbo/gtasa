@@ -880,9 +880,26 @@ void Func_4a2820() {
     }
 }
 
-struct CPoolRaw_4a2 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays; };
+struct CPoolRaw_4a2 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays;
+    CPoolRaw_4a2* Func_4a2c50(unsigned count, int unused); // 0x4a2c50 (callers push a 2nd arg, ret 8)
+};
 extern CPoolRaw_4a2* gPool_b120b8; // 0xb120b8: 256 slots of 0x44 bytes
 extern char g_b120c0;          // 0xb120c0
+// 0x4a2c50
+CPoolRaw_4a2* CPoolRaw_4a2::Func_4a2c50(unsigned count, int unused) {
+    unsigned long long prod = (unsigned long long)count * 0x44;
+    unsigned bytes = (unsigned)(prod >> 32) != 0 ? 0xffffffffu : (unsigned)prod;
+    objects = new char[bytes];
+    flags = new unsigned char[count];
+    ownsArrays = true;
+    size = count;
+    firstFree = -1;
+    for (unsigned i = 0; i < count; i++) {
+        flags[i] |= 0x80;
+        flags[i] &= 0x80;
+    }
+    return this;
+}
 // 0x4a2d80
 void Func_4a2d80() {
     CPoolRaw_4a2* p = new CPoolRaw_4a2;
@@ -954,6 +971,35 @@ void AddPreRenderEntity_4a30d0(void* e) {
     gPreRenderList_b120d8[gPreRenderCount].entity = e;
     gPreRenderList_b120d8[gPreRenderCount].value = 0;
     gPreRenderCount++;
+}
+
+// 0x4a3000
+void Func_4a3000() {
+    CPoolRaw_4a2* p = gPool_b120b8;
+    if (p) {
+        if (p->size > 0) {
+            if (p->ownsArrays) {
+                delete[] (char*)p->objects;
+                delete[] p->flags;
+            }
+            p->objects = 0;
+            p->flags = 0;
+            p->size = 0;
+            p->firstFree = 0;
+        }
+        delete p;
+    }
+    gPool_b120b8 = 0;
+}
+
+// 0x4a30a0
+void Func_4a30a0() {
+    int i = gPreRenderCount;
+    while (i != 0) {
+        i--;
+        gPreRenderList_b120d8[i].value = 0;
+    }
+    g_b1258c = 0;
 }
 
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
@@ -2523,4 +2569,121 @@ float CallShared_4e1ac0(float); // 0x4e1ac0
 float Func_4a7bd0(float arg0) {
     // The original instruction stream and referenced addresses are the same at 0x4e1ac0.
     return CallShared_4e1ac0(arg0);
+}
+
+extern int g_b0ff38_ent[]; // 0xb0ff38: 0x18-byte entries, key at +0, value at +4
+extern float g_91521c_tbl[]; // 0x91521c
+extern int g_c3099c; // 0xc3099c
+
+// 0x4a09a0
+int Func_4a09a0(int key) {
+    for (int i = 0; i < 0x230; i++) {
+        if (gShopItemIds_b0f5d8[i] == key) return i;
+    }
+    return -1;
+}
+
+// 0x4a0cd0
+double Func_4a0cd0(int key) {
+    int i = 0;
+    if (0 < g_b12014_4a2) {
+        int* p = g_b0ff38_ent;
+        do {
+            if (*p == key) break;
+            i++;
+            p += 6;
+        } while (i < g_b12014_4a2);
+    }
+    if (i == g_b12014_4a2) i = -1;
+    return sqrt((float)g_b0ff38_ent[i * 6 + 1] * g_91521c_tbl[g_c3099c]);
+}
+
+// 0x4a0d20
+unsigned char* Func_4a0d20(int key) {
+    int i = 0;
+    if (0 < g_b12014_4a2) {
+        int* p = g_b0ff38_ent;
+        do {
+            if (*p == key) goto found;
+            i++;
+            p += 6;
+        } while (i < g_b12014_4a2);
+    }
+    i = -1;
+found:
+    return (unsigned char*)g_b0ff38_ent + 0x10 + i * 0x18;
+}
+
+// 0x4a0f10
+bool Func_4a0f10(FILE* f, const char* a, const char* b) {
+    if (FindShopSection_4a0df0(f, a)) {
+        if (FindShopSection_4a0df0(f, b))
+            return true;
+    }
+    return false;
+}
+
+// 0x4a1570
+char Func_4a1570(int id) {
+    int i;
+    for (i = 0; i < 0x230; i++)
+        if (gShopItemIds_b0f5d8[i] == id)
+            goto found;
+    i = -1; // sic: the original reads the flag byte at index -1 when the id is unknown
+found:
+    return gShopItemFlags_b0eae8[i];
+}
+
+extern void* gNextTable_9151f0[]; // 0x9151f0
+extern unsigned int gNextDraft_b12018; // 0xb12018
+// 0x4a15d0
+void Func_4a15d0() {
+    void* d = gNextTable_9151f0[gNextDraft_b12010];
+    gNextDraft_b12020 = 0;
+    int r = NextBulkCall_4ddac0(d);
+    if (r != -1)
+        NextBulkCall_40a060(r + 0x63e7);
+    gNextDraft_b12010 = 0;
+    gNextDraft_b12018 = 0;
+    memset(gShopItemFlags_b0eae8, 0, 0x230);
+}
+
+// 0x4a3410
+// the glass's alpha: the entity's RW object (if any) decides, else the pre-render list's byte
+int Func_4a3410(CEntity* e) {
+    if (e->m_rwObject)
+        return Func_766a40(e->m_rwObject);
+    int i = gPreRenderCount;
+    while (i != 0) {
+        i--;
+        if (gPreRenderList_b120d8[i].entity == e)
+            return gPreRenderList_b120d8[i].value;
+    }
+    return gPreRenderList_b120d8[0].value; // sic: falls back to entry 0 when not found
+}
+
+// 0x4a7b60
+void CFx_b125e0::Func_4a7b60() {
+    CFxEntityNode_49f* next;
+    for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
+        next = (CFxEntityNode_49f*)n->next;
+        m_entityFx.Remove((CListNode_4b0300*)n);
+        g_b12650.Func_4b0db0((int)n->system);
+        n->~CFxEntityNode_49f();
+        operator delete(n);
+    }
+}
+
+// 0x4a7c00
+// sin of an angle in table units (256 steps per turn), truncated like the original fistp
+float Func_4a7c00(float x) {
+    return gSinTable_c40ef0[(long long)((double)x * 256.0 / 6.283185005187988) & 0xff];
+}
+
+extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+
+// 0x4a7c40
+// Cosine of an angle in radians via the 256-entry sin table (index offset by a quarter turn).
+float Func_4a7c40(float angle) {
+    return gSinTable_c40ef0[(int)(angle * 256.0 / 6.2831854820251465 + 64.0) & 0xff];
 }

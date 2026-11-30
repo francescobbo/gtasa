@@ -29,7 +29,7 @@ extern short gPedGroupCounts[]; // 0xc9bfd0
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-struct CClass_caca10 { void Func_5daeb0(); float f[5]; };  // 0xcaca10: handling data (see 0x5daeb0)
+struct CClass_caca10 { void Func_5daeb0(); void Func_5dca70(); float f[5]; };  // 0xcaca10: handling data (see 0x5daeb0)
 struct CSprite_7569f0 { void Func_7569f0(const char* name, const char* mask); void* texture; }; // 0x7569f0
 
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
@@ -3148,4 +3148,19 @@ int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     }
     NextBulkCall_763e50((void *)(pvVar1));
     return 0;
+}
+
+// 0x5dab20
+void Func_5dab20(int idx, const CAnimGroupData_5daa30* src) {
+    gVehicleAnimGroups[idx].Func_5d7270(src);
+}
+
+// 0x5dca70
+void CClass_caca10::Func_5dca70() {
+    Func_5daeb0();
+    f[0] = 0.1f;
+    f[1] = 0.9f;
+    f[2] = 1.0f;
+    f[3] = 0.8f;
+    f[4] = 0.98f;
 }

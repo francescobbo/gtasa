@@ -33,7 +33,14 @@ CEntry_6355d0::CEntry_6355d0() {}
 class CPed;
 // the IK chain manager at 0xca21e0 (secondary task slot 5 holds its task, see below)
 struct CClass_ca21e0 {
+    CClass_ca21e0();                  // 0x635d20 (ctor: the chain array, then the two lists)
+    ~CClass_ca21e0();                 // 0x635d90 (members' dtors: the lists, then the chain array)
+    CEntry_6355d0 entries[32];        // +0x0
+    CList_4b0300 list_b00;            // +0xb00 chains in use
+    CList_4b0300 list_b0c;            // +0xb0c free chains
     bool Func_635e00();
+    void Func_635e30();               // 0x635e30 frees every chain's bones, clears both lists
+    void Func_635ea0();               // 0x635ea0
     bool Func_635f30(CPed* ped);  // 0x635f30 the ped has an IK task (slot 5, sub 0)
     int Func_635f70(CPed* ped);   // 0x635f70 its +0x28 (0x656570)
     void Func_636460(float t);    // 0x636460
@@ -43,6 +50,9 @@ struct CClass_ca21e0 {
                      int a10, char force); // 0x636750
     void Func_636020(CPed* ped, int t); // 0x636020
     bool Func_636060(int chain, CPed* ped); // 0x636060
+    void Func_635fb0(CPed* ped, CVector* out); // 0x635fb0
+    bool Func_6360e0(CPed* ped, int chain); // 0x6360e0
+    void Func_6360a0(int chain, CPed* ped, int time); // 0x6360a0
     void Func_635ed0(void* chain); // 0x635ed0 frees the chain's bones, the chain back on the free list
     void* Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
                       int a10); // 0x6364f0 a chain from the free list, set up by 0x636130
@@ -74,6 +84,7 @@ struct CIKBone_636 {
 };
 struct CIKNode_636 {
     __declspec(noinline) void Func_636250(float t); // 0x636250 (not inlined into 0x636460)
+    void Func_6355f0();                    // 0x6355f0 frees the bones (back to the bone pool)
     void Func_635990(float f);             // 0x635990
     void Func_635bc0(char c);              // 0x635bc0
     void Func_635630();                    // 0x635630
@@ -200,6 +211,28 @@ bool CClass_ca21e0::Func_635e00() {
     return true;
 }
 
+// The list's clear (0x4b03c0, {head, tail, count} = 0; no method on CList_4b0300 yet).
+struct CListClear_6355d0 { void Func_4b03c0(); };
+
+// 0x635e30
+void CClass_ca21e0::Func_635e30() {
+    char* self = (char*)this;
+    for (char* c = *(char**)(self + 0xb00); c; c = *(char**)(c + 4)) {
+        for (int i = 0; i < *(int*)(c + 0xc); i++)
+            gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
+        operator delete[](*(void**)(c + 0x10));
+        *(void**)(c + 0x10) = 0;
+    }
+    ((CListClear_6355d0*)(self + 0xb00))->Func_4b03c0();
+    ((CListClear_6355d0*)(self + 0xb0c))->Func_4b03c0();
+}
+
+// 0x635ea0
+void CClass_ca21e0::Func_635ea0() {
+    Func_635e30();
+    Func_635e00();
+}
+
 // 0x635990
 void CIKNode_636::Func_635990(float f) { *(float*)((char*)this + 0x18) = f; }
 
@@ -242,6 +275,21 @@ void CIKNode_636::Func_635a20(int boneId, CVector v, int endId, char* skin) {
 
 // 0x635bc0
 void CIKNode_636::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
+
+// 0x635d20
+CClass_ca21e0::CClass_ca21e0() {}
+
+// 0x635d90
+CClass_ca21e0::~CClass_ca21e0() {}
+
+// 0x6355f0
+void CIKNode_636::Func_6355f0() {
+    char* c = (char*)this;
+    for (int i = 0; i < *(int*)(c + 0xc); i++)
+        gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
+    operator delete[](*(void**)(c + 0x10));
+    *(void**)(c + 0x10) = 0;
+}
 
 // 0x635ed0
 void CClass_ca21e0::Func_635ed0(void* chain) {
@@ -677,4 +725,69 @@ void CBranchBulkView_6355d0::Func_635b80(int param_2) {
       (gta_missing_at(0x635b90, "unwritten call in bulk reconstruction"));
     }
     return;
+}
+
+// 0x655e00 class view of the IK chain's base (0x656080..0x656580)
+struct CChainBase_6355 {
+    int Func_656090();                 // 0x656090 field_10
+    CVector* Func_656580(CVector* out); // 0x656580 copies field_30..+0x38 out, returns out
+};
+// 0x635bd0 unwritten callee, called with the value of 0x656090 as this
+struct CUnk_635bd0_6355 {
+    bool Func_635bd0();                // 0x635bd0
+};
+
+// 0x635fb0
+void CClass_ca21e0::Func_635fb0(CPed* ped, CVector* out) {
+    CIKTask_636* manager = (CIKTask_636*)((CIKTaskMgr_636*)&ped->GetIntelligence()->field_4)->Func_6ad9d0(5);
+    if (manager) {
+        CChainBase_6355* chain = (CChainBase_6355*)manager->Func_655df0(0);
+        if (chain) {
+            CVector v;
+            *out = *chain->Func_656580(&v);
+            return;
+        }
+    }
+    out->x = out->y = out->z = 0.0f;
+}
+
+// 0x6360a0
+void CClass_ca21e0::Func_6360a0(int chain, CPed* ped, int time) {
+    CIKTask_636* manager = (CIKTask_636*)((CIKTaskMgr_636*)&ped->GetIntelligence()->field_4)->Func_6ad9d0(5);
+    CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain + 1);
+    if (c)
+        c->StartBlendOut(time);
+}
+
+// 0x6360e0
+bool CClass_ca21e0::Func_6360e0(CPed* ped, int chain) {
+    CIKTask_636* manager = (CIKTask_636*)((CIKTaskMgr_636*)&ped->GetIntelligence()->field_4)->Func_6ad9d0(5);
+    if (manager) {
+        CChainBase_6355* c = (CChainBase_6355*)manager->Func_655df0(chain);
+        if (c)
+            return ((CUnk_635bd0_6355*)(long)c->Func_656090())->Func_635bd0();
+    }
+    return false;
+}
+
+// one IK bone list: +0xc count, +0x10 array of bone pointers; the bone's +8 is its id
+struct CIKBoneList_636 {
+    char pad_0[0xc];
+    int count;      // +0xc
+    CIKBone_636** items; // +0x10
+    float Func_6363c0(int id); // 0x6363c0
+};
+
+// 0x6363c0
+// sic: the not-found path calls the weight getter with a null bone (the original does too)
+float CIKBoneList_636::Func_6363c0(int id) {
+    int i = 0;
+    if (count > 0) {
+        do {
+            if (*(int*)((char*)items[i] + 8) == id)
+                return items[i]->Func_634970();
+            i++;
+        } while (i < count);
+    }
+    return ((CIKBone_636*)0)->Func_634970();
 }

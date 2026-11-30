@@ -519,6 +519,7 @@ public:
     bool Vfunc15();
     CEvent* Construct(CVehicle* v); // 0x493a30  (from unit_667c00.cpp)
     bool Vfunc6(void* group); // 0x4b87f0
+    CEvent* CloneEditable(); // 0x493b10
     CReferenced* field_14; // +0x14 the vehicle
 };
 
@@ -920,6 +921,7 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool Vfunc5(void* p);
+    CEvent* CloneEditable(); // 0x4c0750
 };
 
 class CEventStuckInAir : public CEvent { // vtable 0x8a5014

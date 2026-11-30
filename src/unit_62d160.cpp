@@ -2450,3 +2450,76 @@ void Func_62de70() {
     }
     return;
 }
+
+// 0x62eaa0
+bool Func_62eaa0(int param_1) {
+    unsigned t = *(unsigned *)(gModelInfos_62d[param_1] + 0x28) - 0x11;
+    return 5u < t;
+}
+
+// 0x62ee20
+bool Func_62ee20(int param_1) {
+    int t = *(int *)(gModelInfos_62d[param_1] + 0x28) - 6;
+    return (unsigned)t > 0x10u;
+}
+
+
+extern int g_945cb8_62d;     // 0x945cb8 (int)
+extern float g_c98fb0_62d;   // 0xc98fb0
+extern float g_8a1fc8_62d;   // 0x8a1fc8
+extern float g_945cb0_62d;   // 0x945cb0
+extern int g_945cbc_62d;     // 0x945cbc
+extern int g_c9bfc4_62d;     // 0xc9bfc4
+extern int g_c9bfc8_62d;     // 0xc9bfc8
+int Func_853e30_62d(float v); // 0x853e30 (original takes the float on the FPU stack; draft ABI)
+bool Func_7608b0_62d();       // 0x7608b0 (no stack arguments in the original)
+void WorldRemove(CEntity* e); // 0x57c480
+
+// 0x62fcf0
+int Func_62fcf0() {
+    float v = (float)g_945cb8_62d;
+    float m = g_c98fb0_62d;
+    if (v < m) m = v;
+    int a = Func_853e30_62d(m);
+    float s = Func_7608b0_62d() ? g_8a1fc8_62d : 1.0f;
+    int b = Func_853e30_62d(g_945cb0_62d * s * (float)a);
+    if (gCurrArea != 0) b = g_945cbc_62d;
+    return ((b - g_c9bfc4_62d) - g_c9bfc8_62d) + 2;
+}
+
+// 0x62fd70
+// Walks the ped pool from the last slot down; a live, removable ped is taken out of the world and
+// freed through its vtable's deleting destructor (slot 0, flag 1).
+void Func_62fd70() {
+    ObjectPool<CPedSlot_62d>* pp = gPedPool_62d;
+    for (int i = pp->size; i != 0; ) {
+        --i;
+        char* slot = (char*)pp->objects + i * 0x7c4;
+        if (((unsigned char*)pp->flags)[i] & 0x80) continue;
+        if (slot == 0) continue;
+        CPed* ped = (CPed*)slot;
+        if (ped->CanBeRemoved()) {
+            WorldRemove((CEntity*)slot);
+            void** vt = *(void***)slot;
+            ((void(__thiscall*)(void*, int))vt[0])(slot, 1);
+        }
+    }
+}
+
+// 0x634370
+void Func_634370() {
+    ObjectPool<CObjectSlot_62d>* pool = gObjectPool;
+    int i = pool->size;
+    if (!i)
+        return;
+    do {
+        i--;
+        if (((unsigned char*)pool->flags)[i] & 0x80)
+            continue;
+        char* obj = (char*)pool->objects + i * 0x19c;
+        if (!obj || obj[0x13c] != 1)
+            continue;
+        Func_632470((CEntity*)obj);
+        pool = gObjectPool;
+    } while (i);
+}

@@ -53,3 +53,10 @@ void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) 
 
 // 0x655090
 void* CTaskComplexSequence::Vfunc10(void* p) { return field_8; }
+
+// 0x655060
+void* CTaskComplexSequence::Func_655060(void* a, int* idx, void* c) {
+    if (!tasks[*idx])
+        return 0;
+    return tasks[*idx]->Clone();
+}

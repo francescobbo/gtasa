@@ -4,6 +4,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include <new>
+#include "PointRoute.h"
+#include "TaskCtors.h"
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -380,4 +382,61 @@ bool CSharedBulkView_4936b0::Func_4938a0(int arg0) {
 bool CSharedBulkView_4936b0::Func_4942c0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
     return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+}
+
+// 0x4939e0
+// Appends a point when the route has room (count < 8). The original also returns
+// bool (true when added); the header declares void and callers ignore the result.
+void CPointRoute::Add_4939e0(const CVector* p) {
+    if (count < 8) {
+        points[count] = *p;
+        count++;
+    }
+}
+
+// 0x493b10 target: ?CloneEditable@CEventLeaderEnteredCarAsDriver@@UAEPAVCEvent@@XZ
+// Draft: the original's EH frame is not reproduced; field_14 is the vehicle (+0x14), referenced.
+extern void* gDraftVtable_8a3a44[]; // 0x8a3a44 (declared above)
+CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
+    unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(0x18);
+    if (p == 0) return 0;
+    ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
+    p[0] = (unsigned int)gDraftVtable_8a3a44;
+    p[5] = (unsigned int)field_14;
+    if (p[5] != 0) {
+        ((CReferenced*)p[5])->AddReference((CReferenced**)(p + 5));
+    }
+    return (CEvent*)p;
+}
+
+// 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
+extern void* gTaskVtbl_8a3b34[]; // 0x8a3b34
+CTask* CTaskSimplePause::Clone() {
+    int vehicleOrDuration = field_14;
+    unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);
+    if (p == 0) return 0;
+    ((CTaskCtors*)p)->Ctor_639a10();
+    p[0] = (unsigned int)gTaskVtbl_8a3b34;
+    p[2] = 0;
+    p[3] = 0;
+    *(unsigned short*)(p + 4) = 0;
+    p[5] = (unsigned int)vehicleOrDuration;
+    return (CTask*)p;
+}
+
+// Out-of-line entry of the CTaskSimpleHandsUp(int) ctor (the header has the inline copy).
+// Same shape as CLookAboutTask_4938::Construct: timed anim base ctor, then vtable store.
+extern void* gHandsUpVtbl_8a3b5c[]; // 0x8a3b5c
+struct CTaskSimpleHandsUp_494270 {
+    CTaskSimpleHandsUp_494270* Construct(int time);
+    void ConstructTimedAnim(int group, int id, float blend, float delta, int time,
+                            short type, const char* name, char flags); // 0x63a2c0
+    void** vtable;
+};
+
+// 0x494270
+CTaskSimpleHandsUp_494270* CTaskSimpleHandsUp_494270::Construct(int time) {
+    ConstructTimedAnim(0, 142, 4.0f, -4.0f, time, 413, "HandsUp", 0);
+    vtable = gHandsUpVtbl_8a3b5c;
+    return this;
 }

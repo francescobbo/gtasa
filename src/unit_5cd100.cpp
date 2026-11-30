@@ -513,3 +513,12 @@ unsigned int *Func_5cd520(unsigned int *param_1, int param_2) {
     }
     return out;
 }
+
+// 0x5cdd90
+// Returns the part after the last '\\' of a path, or the path itself if there is none.
+char *Func_5cdd90(char *path) {
+    char *p = strrchr(path, '\\');
+    if (p != 0)
+        return p + 1;
+    return path;
+}

@@ -11,3 +11,21 @@ int CTaskComplexCrossRoadLookAndAchieveHeading::GetTaskType() { return 227; }
 
 // 0x653f30
 void* CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc10(void* p) { return field_8; }
+
+// 0x653ce0
+bool CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc6(void* a, int b, void* c) {
+    if (b != 1 && b != 2) return false;
+    return ((CTask*)field_8)->Vfunc6(a, b, c);
+}
+
+// 0x653eb0 target: ?Vfunc9@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAXPAX@Z
+struct CTask6914d0_ret_4 { void* AchieveHeading(float heading, float turn, float tolerance); }; // 0x6914d0
+extern float g_8badf4; // 0x8badf4
+extern float g_8badf8; // 0x8badf8
+void* TaskNew(unsigned size); // 0x639c00
+
+void* CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc9(void* p) {
+    CTask6914d0_ret_4* t = (CTask6914d0_ret_4*)TaskNew(0x18);
+    if (!t) return 0;
+    return t->AchieveHeading(field_10, g_8badf4, g_8badf8);
+}

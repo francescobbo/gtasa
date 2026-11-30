@@ -11,3 +11,12 @@ int CTaskComplexHitByGunResponse::GetTaskType() { return 231; }
 
 // 0x6540d0
 void* CTaskComplexHitByGunResponse::Vfunc8(void* p) { return 0; }
+
+// 0x654090
+bool CTaskComplexHitByGunResponse::Vfunc6(void* a, int b, void* c) {
+    if (b != 1 && b != 2) return false;
+    return field_8->Vfunc6(a, b, c);
+}
+
+// 0x654290
+void* CTaskComplexHitByGunResponse::Vfunc10(void* p) { return field_8; }

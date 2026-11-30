@@ -52,6 +52,14 @@ CVector CTaskComplexGangFollower::Func_687420() {
 // 0x687570
 void CUnk_687414::Func_687570(char a0) { field_3d_b2 = a0; }
 
+#pragma inline_depth(0) // the original calls the base ctor's out-of-line copy (0x691060) here
+// 0x687590
+CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int)
+    : CTaskSimpleGoTo(4, &target, radius) {
+    field_20 = moveSpeed;
+}
+#pragma inline_depth()
+
 // 0x6875c0
 int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 
@@ -97,4 +105,40 @@ void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) 
       *(unsigned char *)(param_1 + 0x1c) = *(unsigned char *)(param_1 + 0x1c) & 0xf0 | 0x20;
     }
     return;
+}
+
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a);                                                        // 0x54ca40
+// walk to the target at a fine pace: arrived within the radius (or once circled) = stand, then the
+// move state again; otherwise the walk anims are set up, the ped faces the target and looks past it
+// 0x68c080
+bool CTaskSimpleGoToPointFine::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    d.x = field_c.x - pos->x;
+    d.y = field_c.y - pos->y;
+    d.z = 0.0f;
+    float r = field_18;
+    float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+    if (r * r >= d2) {
+        Func_691350(ped);
+        ped->SetMoveState(1);
+        ped->Vfunc23();
+        ped->SetMoveState(field_8);
+        ped->Vfunc23();
+        return true;
+    }
+    if (HasCircledTarget(ped)) {
+        Func_691350(ped);
+        ped->SetMoveState(1);
+        ped->Vfunc23();
+        ped->SetMoveState(field_8);
+        ped->Vfunc23();
+        return true;
+    }
+    Func_687670(ped);
+    ped->field_55c = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
+    Func_691170(ped);
+    return false;
 }

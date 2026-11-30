@@ -7,6 +7,7 @@
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "TaskMgr.h"
 extern unsigned gTimeMs; // 0xc0fd74
 extern float g_8a251c; // 0x8a251c
 extern float g_8a1f3c; // 0x8a1f3c
@@ -314,6 +315,20 @@ int CTaskComplexFleeShooting::GetTaskType() { return 928; }
 // 0x684950
 void* CTaskComplexFleeShooting::Vfunc8(void* p0) { return Func_684510(p0); }
 
+// 0x684870 target: ??1CTaskComplexFleeShooting@@UAE@XZ
+CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
+    if (field_c) field_c->RemoveReference(&field_c);
+}
+
+// 0x6848f0
+// Forwards (ped, a, b) to the ped's primary task when it is type 1017, then to field_8.
+bool CTaskComplexFleeShooting::Vfunc6(void* ped, int a, void* b) {
+    CTask* t = ((CTaskMgr*)((char*)*(void**)((char*)ped + 0x47c) + 4))->GetTaskPrimary(0);
+    if (t && t->GetTaskType() == 1017)
+        t->Vfunc6(ped, a, b);
+    return field_8->Vfunc6(ped, a, b);
+}
+
 // 0x684c00
 int CTaskComplexFleeAnyMeans::GetTaskType() { return 927; }
 
@@ -327,3 +342,136 @@ CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field
 // 0x685450 target: ??_GCTaskComplexSmartFleePoint@@UAEPAXI@Z
 
 // 0x685480 target: ??_GCTaskComplexSmartFleeEntity@@UAEPAXI@Z
+
+// 0x682f40 target: ?Ctor_682f40@CTask@@QAEXPAUCVector@@_NMH@Z
+// Draft: CTaskComplex ctor (0x639a30) then the CTaskComplexFleePoint fields, raw offsets.
+extern char gVtbl_CTaskComplexFleePoint[]; // 0x8ba804
+struct CTaskComplexInit_682f40 { void Func_639a30(); }; // 0x639a30 CTaskComplex ctor
+void CTask::Ctor_682f40(CVector* pos, bool a, float r, int b) {
+    char* self = (char*)this;
+    ((CTaskComplexInit_682f40*)this)->Func_639a30();
+    *(void**)self = gVtbl_CTaskComplexFleePoint;
+    *(CVector*)(self + 0xc) = *pos;
+    unsigned zero = 0;
+    *(int*)(self + 0x24) = b;
+    *(unsigned*)(self + 0x28) = zero;
+    *(unsigned*)(self + 0x2c) = zero;
+    *(unsigned short*)(self + 0x30) = (unsigned short)zero;
+    *(float*)(self + 0x34) = r;
+    *(unsigned char*)(self + 0x39) = (unsigned char)zero;
+    *(unsigned char*)(self + 0x38) = a;
+    if (*(int*)(self + 0x24) != -1) {
+        *(unsigned*)(self + 0x28) = gTimeMs;
+        *(int*)(self + 0x2c) = b;
+        *(unsigned char*)(self + 0x30) = 1;
+    }
+}
+
+// 0x682fd0
+bool CTaskComplexFleePoint::Vfunc6(void* a, int b, void* c) {
+    if (b == 0) {
+        *(int*)((char*)this + 0x24) = -1;
+        *(unsigned*)((char*)this + 0x28) = gTimeMs;
+        *(int*)((char*)this + 0x2c) = -1;
+        *((unsigned char*)this + 0x30) = 1;
+    }
+    return field_8->Vfunc6(a, b, c);
+}
+
+// Owner unknown: an object with a float vector at +0xc, float at +0x34, flag bytes at +0x38/+0x39.
+struct CObj_683380_682 { void Func_683380(const float* v, float t, unsigned char b); };
+
+// 0x683380
+void CObj_683380_682::Func_683380(const float* v, float t, unsigned char b) {
+    char* self = (char*)this;
+    if (v[0] == *(float*)(self + 0xc) && v[1] == *(float*)(self + 0x10) &&
+        v[2] == *(float*)(self + 0x14) && t == *(float*)(self + 0x34)) {
+        *(unsigned char*)(self + 0x38) = b;
+        return;
+    }
+    *(float*)(self + 0xc) = v[0];
+    *(float*)(self + 0x10) = v[1];
+    float z = v[2];
+    *(float*)(self + 0x34) = t;
+    *(float*)(self + 0x14) = z;
+    *(unsigned char*)(self + 0x39) = 1;
+    *(unsigned char*)(self + 0x38) = b;
+}
+
+extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844
+
+// 0x683500
+void CTask::Ctor_683500(void* e, bool a, float b, int c, int d, float f) {
+    char* self = (char*)this;
+    ((CTaskComplexInit_682f40*)this)->Func_639a30();
+    *(void**)self = gVtbl_CTaskComplexFleeEntity;
+    *(void**)(self + 0xc) = e;
+    *(int*)(self + 0x1c) = c;
+    *(unsigned*)(self + 0x20) = 0;
+    *(unsigned*)(self + 0x24) = 0;
+    *(unsigned short*)(self + 0x28) = 0;
+    *(float*)(self + 0x2c) = b;
+    *(unsigned char*)(self + 0x30) = (unsigned char)a;
+    *(int*)(self + 0x34) = d;
+    *(float*)(self + 0x38) = f;
+    CReferenced** slot = (CReferenced**)(self + 0xc);
+    if (*slot) (*slot)->AddReference(slot);
+}
+
+// 0x683a00
+void CTaskComplexSmartFleePoint::Func_683a00(void* ped) {
+    CTask* t = *(CTask**)((char*)((CPed*)ped)->m_intelligence + 0x14);
+    if (t && t->GetTaskType() == 912) {
+        ((CTaskComplexWander*)t)->Func_693560((CTaskComplexWander*)field_8);
+    }
+}
+
+// 0x683a40
+unsigned char CTaskComplexSmartFleePoint::Func_683a40(void* p) {
+    char* a = (char*)p;
+    void* n = *(void**)(a + 0x14);
+    CVector* w = n ? (CVector*)((char*)n + 0x30) : (CVector*)(a + 4);
+    return GetNodeHeadingFromVector_54cd90(w->x - field_18.x, w->y - field_18.y);
+}
+
+// 0x684510
+void* CTaskComplexSmartFleeEntity::Vfunc8(void* p) {
+    void* r = 0;
+    if (!field_c) {
+        field_8->GetTaskType();
+        field_8->GetTaskType();
+    } else {
+        field_8->GetTaskType();
+        if (field_8->GetTaskType() == 203) CreateSubTask(910);
+    }
+    return r;
+}
+
+// 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
+struct CTaskComplexDtorBase_682 { void Func_639a50(); }; // 0x639a50 target: ??1CTaskComplex@@UAE@XZ
+CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
+    CReferenced* e = *(CReferenced**)((char*)this + 0xc);
+    if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
+    e = *(CReferenced**)((char*)this + 0xc);
+    if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
+    ((CTaskComplexDtorBase_682*)this)->Func_639a50();
+}
+
+inline void* operator new(unsigned int, void* p) { return p; } // placement new for Clone below
+// 0x684e50
+CTask* CTaskComplexSmartFleePoint::Clone() {
+    CTaskComplexSmartFleePoint* t = (CTaskComplexSmartFleePoint*)CTask::operator new(0x44);
+    if (!t) return 0;
+    ::new (t) CTaskComplexSmartFleePoint((CVector*)((char*)this + 0x18), *((char*)this + 0x24),
+                                       *(float*)((char*)this + 0x2c), *(int*)((char*)this + 0x28));
+    return t;
+}
+
+// 0x684d00
+CTask* CTaskComplexFleePoint::Clone() {
+    CTask* t = (CTask*)CTask::operator new(0x3c);
+    if (!t) return 0;
+    t->Ctor_682f40((CVector*)((char*)this + 0xc), *((char*)this + 0x38),
+                   *(float*)((char*)this + 0x34), *(int*)((char*)this + 0x24));
+    return t;
+}

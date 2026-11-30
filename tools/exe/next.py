@@ -40,9 +40,10 @@ def main():
     if timeout is None and not args.no_watchdog:
         timeout = 60
     if not args.no_build:
+        sys.stdout.flush()
+        # build output goes straight to the terminal: a long rebuild or a wait for the build lock shows as it happens
         r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "exe", "build.py")],
-                           capture_output=True, text=True)
-        sys.stdout.write(r.stdout)
+                           stderr=subprocess.PIPE, text=True)
         if r.returncode:
             sys.exit("BUILD FAILED (nothing run)\n" + r.stderr)
     exe, log = os.path.join(GAME, NAME + ".exe"), os.path.join(GAME, NAME + ".log")

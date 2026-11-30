@@ -89,6 +89,7 @@ typedef CPtrNode_568 CPtrNode_568_fwd;
 struct CQuadTreeNode_568 {
     CQuadTreeNode_568(const CRect& r, int depth); // 0x568320
     static void* operator new(size_t size);
+    static void operator delete(void* p);
     __declspec(noinline) bool InSector(const CRect& r, int sector);
     void AddItem(void* item, const CRect& r);
     void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out);  // 0x5683c0
@@ -226,6 +227,16 @@ void Func_5687e0() {
 // 0x568860 target: ??2CQuadTreeNode_568@@SAPAXI@Z
 void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool->New(); }
 
+// frees the slot: flag bit 7 set, firstFree moves back if this slot is earlier
+// 0x568870 target: ??3CQuadTreeNode_568@@SAXPAX@Z
+void CQuadTreeNode_568::operator delete(void* p) {
+    CQuadTreePool_5686f0* pool = gQuadTreePool;
+    int i = ((char*)p - (char*)pool->objects) / 0x28;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
+
 // leaves keep the items; inner nodes pass them to every child sector the rect touches
 // 0x5688b0
 void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
@@ -255,6 +266,30 @@ void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
         }
         ((CQuadTreeNode_568*)children[i])->AddItem(item, r);
     }
+}
+
+// random point inside the rect: x in [x0, x0+|x1-x0|), y in [y0, y0+|y1-y0|), via rand() % int size
+int Func_853e0c(); // 0x853e0c (rand)
+struct CRandRect_568ab0 {
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float* Func_568ab0(float* out);
+};
+// 0x568ab0
+float* CRandRect_568ab0::Func_568ab0(float* out) {
+    float fw = field_8 - field_0;
+    if (!(0 < fw))
+        fw = -fw;
+    int w = (int)fw;
+    out[0] = (float)(Func_853e0c() % w) + field_0;
+    float fh = field_c - field_4;
+    if (!(0 < fh))
+        fh = -fh;
+    int h = (int)fh;
+    out[1] = (float)(Func_853e0c() % h) + field_4;
+    return out;
 }
 
 // 0x568a40

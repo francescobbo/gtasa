@@ -59,3 +59,20 @@ bool CTaskSimpleIKManager::Vfunc7(void* ped) {
     }
     return all;
 }
+
+// with event 2 releases the four chain tasks and succeeds; any other event just flags the task done
+// 0x655cd0
+bool CTaskSimpleIKManager::Vfunc6(void* ped, int b, void* ev) {
+    if (b == 2) {
+        CTask** t = field_8;
+        for (int i = 4; i; i--, t++) {
+            if (*t) {
+                delete *t;
+                *t = 0;
+            }
+        }
+        return true;
+    }
+    field_18 = true;
+    return false;
+}

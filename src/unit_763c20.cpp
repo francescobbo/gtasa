@@ -565,3 +565,232 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
         e->list.count += 1;
     }
 }
+
+// Pointer list with a per-element virtual (slot 2, stdcall, takes the element) run on Clear.
+// Owner unknown: layout from 0x763f90, 0x763fc0 and 0x7640c0.
+void operator_delete_443(void* p); // 0x8534bd
+void* operator_new_8535ae(unsigned size); // 0x8535ae
+typedef void(__stdcall* ElemSlot2Fn)(void*);
+struct CPtrList_763f90 {
+    int    field_0; // +0x0
+    int    field_4; // +0x4
+    int    field_8; // +0x8
+    int    capacity; // +0xc
+    int    field_10; // +0x10: bumped by Add
+    int    count;    // +0x14
+    void** data;     // +0x18
+    void  Func_763f90(); // 0x763f90
+    void  Func_763fc0(); // 0x763fc0
+    bool  Func_7640c0(void* p); // 0x7640c0
+};
+
+// Calls slot 2 of every element, then empties the list (keeps the array).
+// 0x763f90
+void CPtrList_763f90::Func_763f90() {
+    for (int i = 0; i < count; i++) {
+        void* e = data[i];
+        ((ElemSlot2Fn)(*(void***)e)[2])(e);
+    }
+    count = 0;
+    field_10 = 0;
+}
+
+// Same as 0x763f90, then frees the array.
+// 0x763fc0
+void CPtrList_763f90::Func_763fc0() {
+    for (int i = 0; i < count; i++) {
+        void* e = data[i];
+        ((ElemSlot2Fn)(*(void***)e)[2])(e);
+    }
+    void* arr = data;
+    count = 0;
+    field_10 = 0;
+    if (arr) {
+        operator_delete_443(arr);
+        data = 0;
+    }
+}
+
+// Appends p if there is room (no growth); returns false when full.
+// 0x7640c0
+bool CPtrList_763f90::Func_7640c0(void* p) {
+    field_10++;
+    if (count < capacity) {
+        data[count] = p;
+        count++;
+        return true;
+    }
+    return false;
+}
+
+// Second pointer list (same family as CPtrList_763f90, different offsets): capacity +0x8, field_c +0xc
+// (bumped by Add, decremented by Pop), count +0x10, data +0x14. Layouts disagree, so not merged yet.
+struct CPtrListRaw_764270 {
+    int    field_0;   // +0x0
+    int    field_4;   // +0x4
+    int    capacity;  // +0x8
+    int    field_c;   // +0xc
+    int    count;     // +0x10
+    void** data;      // +0x14
+    void   Func_764270(int a, int b, unsigned n); // 0x764270
+    void   Func_7642c0();                         // 0x7642c0
+    void   Func_7642f0();                         // 0x7642f0
+    bool   Func_7643f0(void* p);                  // 0x7643f0
+    int    Func_7644b0();                         // 0x7644b0
+};
+
+// Layout of 0x764510 (not yet tied to a class): field_0 = n, field_4 = 0, data at +0x8.
+struct CUnk_764510 {
+    int    field_0; // +0x0
+    int    field_4; // +0x4
+    void** data;    // +0x8
+    void   Func_764510(unsigned n); // 0x764510
+};
+
+void* operator_new_8535ae(unsigned size); // 0x8535ae
+
+// Stores two words, allocates n pointers (all-ones size on overflow), capacity n, empty.
+// 0x764270
+void CPtrListRaw_764270::Func_764270(int a, int b, unsigned n) {
+    field_0 = a;
+    field_4 = b;
+    unsigned long long bytes = (unsigned long long)n * 4;
+    data = (void**)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    capacity = (int)n;
+    count = 0;
+    field_c = 0;
+}
+
+// Calls slot 2 of every element, then empties the list (keeps the array).
+// 0x7642c0
+void CPtrListRaw_764270::Func_7642c0() {
+    for (int i = 0; i < count; i++) {
+        void* e = data[i];
+        ((ElemSlot2Fn)(*(void***)e)[2])(e);
+    }
+    count = 0;
+    field_c = 0;
+}
+
+// Same as 0x7642c0, then frees the array.
+// 0x7642f0
+void CPtrListRaw_764270::Func_7642f0() {
+    for (int i = 0; i < count; i++) {
+        void* e = data[i];
+        ((ElemSlot2Fn)(*(void***)e)[2])(e);
+    }
+    void** arr = data;
+    count = 0;
+    field_c = 0;
+    if (arr) {
+        operator_delete_443(arr);
+        data = 0;
+    }
+}
+
+typedef void(__stdcall* Slot13Fn)(void*, void*);
+
+// Appends p if there is room (no growth); returns false when full.
+// 0x7643f0
+bool CPtrListRaw_764270::Func_7643f0(void* p) {
+    field_c++;
+    if (count < capacity) {
+        data[count] = p;
+        count++;
+        return true;
+    }
+    return false;
+}
+
+// Flag 0: sums slot 13 (out[4]) over every element. Otherwise: element 0's value times count.
+// 0x7644b0
+int CPtrListRaw_764270::Func_7644b0() {
+    int out[5];
+    int total = 0;
+    if (field_0 == 0) {
+        for (int i = 0; i < count; i++) {
+            void* e = data[i];
+            ((Slot13Fn)(*(void***)e)[13])(e, out);
+            total += out[4];
+        }
+    } else if (count != 0) {
+        ((Slot13Fn)(*(void***)data[0])[13])(data[0], out);
+        return count * out[4];
+    }
+    return total;
+}
+
+// field_0 = n, data = n pointers (all-ones size on overflow), field_4 = 0.
+// 0x764510
+void CUnk_764510::Func_764510(unsigned n) {
+    void** p = new void*[n];
+    field_0 = (int)n;
+    data = p;
+    field_4 = 0;
+}
+
+// Resize to n ints: reallocates when n differs, copies min(n, count) old elements.
+// 0x7645b0
+void CUnk_763c20::Func_7645b0(int n) {
+    if (n == field_0)
+        return;
+    unsigned long long bytes = (unsigned long long)(unsigned)n * 4;
+    int* p = (int*)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    for (int i = 0; i < field_4 && i < n; i++)
+        p[i] = field_8[i];
+    operator_delete_443(field_8);
+    field_8 = p;
+    field_0 = n;
+}
+
+// Stack<unsigned long,64> layout: +0 field_0, +4 count, +8 data.
+struct StackU32x64_764550 {
+    int field_0;   // +0x0
+    int field_4;   // +0x4
+    void* field_8; // +0x8
+    ~StackU32x64_764550();
+};
+
+// 0x764550 target: ??1StackU32x64_764550@@QAE@XZ
+StackU32x64_764550::~StackU32x64_764550() {
+    if (field_8) {
+        operator_delete_443(field_8);
+        field_8 = 0;
+    }
+    field_4 = 0;
+}
+
+// 17 CPtrListRaw objects (stride 0x18); the last one is summed separately in the original.
+extern CPtrListRaw_764270 gPtrListTable_d13e58[17]; // 0xd13e58
+
+// Sums Func_7644b0 over all 17 lists.
+// 0x7649d0
+int Func_7649d0() {
+    int total = 0;
+    for (int i = 0; i < 17; i++)
+        total += gPtrListTable_d13e58[i].Func_7644b0();
+    return total;
+}
+
+// layout unknown beyond what 0x764d80 touches; +0xc is a read-modify-write no-op (kept volatile)
+class CUnk_764d80 {
+public:
+    bool Func_764d80(int v); // 0x764d80
+    int  field_0;            // +0x0
+    int  field_4;            // +0x4
+    int  capacity;           // +0x8
+    volatile int field_c;    // +0xc
+    int  count;              // +0x10
+    int* data;               // +0x14
+};
+
+// 0x764d80
+bool CUnk_764d80::Func_764d80(int v) {
+    field_c = field_c;
+    if (count < capacity) {
+        data[count] = v;
+        count = count + 1;
+        return true;
+    }
+    return false;
+}

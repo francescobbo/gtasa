@@ -864,7 +864,12 @@ public:
 
 class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity { // vtable 0x8ba93c
 public:
+    ~CTaskComplexFleeAnyMeans(); // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
+    CTask* Clone();         // 0x685020
     int GetTaskType();
+    void* Vfunc8(void*);    // 0x6858a0
+    void* Vfunc9(void*);    // 0x685b20
+    void* Vfunc10(void*);   // 0x685cb0
 };
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
@@ -881,15 +886,24 @@ public:
 class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
 public:
     ~CTaskComplexFleePoint();
+    CTask* Clone();                       // 0x684d00
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x682fd0
+    void* Vfunc8(void*);                  // 0x6851f0
+    void* Vfunc9(void*);                  // 0x685110
+    void* Vfunc10(void*);                 // 0x683220
 };
 
 class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c
 public:
+    ~CTaskComplexFleeShooting(); // 0x684870
+    CTask* Clone();                       // 0x684f90
+    bool Vfunc6(void* ped, int a, void* b); // 0x6848f0
     int GetTaskType();
     void* Func_684510(void*); // 0x684510
-    void* Vfunc8(void*);
+    void* Vfunc8(void*); // 0x684950
     void* Vfunc9(void*); // 0x684960
+    void* Vfunc10(void*); // 0x684980
     char pad_40[8];
     unsigned field_48; // +0x48
     int field_4c;      // +0x4c
@@ -943,6 +957,7 @@ public:
     void* Vfunc10(void* p);               // 0x69c340
     CTask* CreateSubTask(int type, void* ped); // 0x692f20
     bool Func_698ed0(void* ped, CVector* a, CVector* b, float maxDist); // 0x698ed0 a walkable step
+    int Func_69daf0(CPed* ped); // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
     void Func_698f80(void* ped);          // 0x698f80 computes the route
     void Func_693240();                   // 0x693240
     float Func_698d20(void* ped, bool toNext); // 0x698d20 the move ratio near a turn point
@@ -1806,12 +1821,14 @@ class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar { // vtable 0x8b9
 public:
     CTaskComplexOpenDriverDoor(CReferenced* veh); // 0x6641c0
     int GetTaskType();
+    CTask* Clone(); // 0x668180
 };
 
 class CTaskComplexOpenPassengerDoor : public CTaskComplexEnterCar { // vtable 0x8b9b68
 public:
     CTaskComplexOpenPassengerDoor(CReferenced* veh, int door); // 0x664210 door at +0x1c
     int GetTaskType();
+    CTask* Clone(); // 0x6681f0
 };
 
 class CTaskComplexPartner : public CTaskComplex { // vtable 0x8bb8f8
@@ -2098,6 +2115,7 @@ public:
     void* Vfunc10(void* p);
     bool Vfunc6(void* a, int b, void* c); // 0x654f80 forwards to the sub task
     void* Func_654fe0(void*, int*, int*); // 0x654fe0 clone of the next task (wraps per field_30)
+    void* Func_655060(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
     void SetClosed(char closed); // 0x468520
     void Func_654f90(); // 0x654f90 deletes the tasks, resets the index and repeat fields
     void* Vfunc8(void*);
@@ -2171,6 +2189,7 @@ public:
     void* Vfunc9(void* p);  // 0x683dd0
     void* Vfunc10(void* p); // 0x683f20
     void Func_683a00(void* ped); // 0x683a00
+    unsigned char Func_683a40(void* p); // 0x683a40 heading from the point to p's position (p+0x14 node, else p+4)
     void Func_684240(CVector* pos, float a1, bool a2); // 0x684240
     CVector field_c;      // +0xc the ped's position at the start
     CVector field_18;     // +0x18 the point fled from
@@ -2798,6 +2817,7 @@ class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtab
 public:
     void* Func_69f0e0(void*); // 0x69f0e0
     void* Vfunc9(void*);
+    CTask* Clone(); // 0x69ec70
 };
 
 class CTaskGangHasslePed : public CTaskComplex { // vtable 0x8bab54

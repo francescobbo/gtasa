@@ -1236,3 +1236,26 @@ unsigned int * CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
     }
     return param_1;
 }
+
+struct CTaskMgr_6ae5d0 { char* FindActiveTaskByType(int type); }; // 0x6ad8f0
+class CUnk_6ae5d0 { // placeholder: class unknown (row 0x6ae5d0), owner of +0x34 (type) and +0x38 (ped)
+public:
+    bool Func_6ae5d0(int a0);
+    char pad_0[0x34];
+    int field_34; // +0x34
+    char* field_38; // +0x38
+};
+
+// 0x6ae5d0
+bool CUnk_6ae5d0::Func_6ae5d0(int a0) {
+    if (field_38) {
+        char* intel = *(char**)(field_38 + 0x47c);
+        char* task = ((CTaskMgr_6ae5d0*)(intel + 4))->FindActiveTaskByType(field_34);
+        if (task) {
+            int owner = *(int*)(task + 0x38);
+            if (owner == a0)
+                return true;
+        }
+    }
+    return false;
+}

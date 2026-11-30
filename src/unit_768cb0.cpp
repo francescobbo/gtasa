@@ -47,6 +47,15 @@ void Func_769690(unsigned char i) { g_d143d8[i][0x29] = 0; }
 // 0x7696d0
 int Func_7696d0(unsigned char i) { return *(int*)g_d143d8[i]; }
 
+// 0x769670
+char Func_769670(unsigned char i) { return g_d143d8[i][0x29]; }
+
+// 0x7696b0
+char Func_7696b0(unsigned char i) { return g_d143d8[i][0x2a]; }
+
+// 0x7696f0
+char* Func_7696f0(unsigned char i) { return g_d143d8[i] + 4; }
+
 // 0x76ced0
 void Func_76ced0() {}
 
@@ -357,6 +366,7 @@ struct CProjectileRec_76b {
     char pad_11[3];
     CVector lastPos;   // +0x14
     void* fx;          // +0x20
+    void Func_76ad90(bool destroy); // 0x76ad90 destroys (or kills) fx and clears it
 };
 typedef char CProjectileRec_76b_size_check[sizeof(CProjectileRec_76b) == 0x24 ? 1 : -1];
 extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
@@ -367,6 +377,28 @@ extern CFxManager gFxManager_b12650;          // 0xb12650
 extern ObjectPool<char[0x19c]>* gObjectPool;   // 0xc018b4
 void ClearBlip(int type, int handle);        // 0x5a52d0
 void WorldRemove(char* e);                     // 0x57c480
+// 0x76ad90
+void CProjectileRec_76b::Func_76ad90(bool destroy) {
+    if (fx) {
+        if (destroy)
+            gFxManager_b12650.DestroyFxSystem((CFxSystem*)fx);
+        else
+            ((CFxSystem*)fx)->Func_4b1a10();
+        fx = 0;
+    }
+}
+// 0x76add0
+void Func_76add0() {
+    for (int i = 0; i < 32; i++) {
+        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        if (r->fx) {
+            gFxManager_b12650.DestroyFxSystem((CFxSystem*)r->fx);
+            r->fx = 0;
+        }
+    }
+}
+// 0x76ae00
+CProjectileRec_76b* Func_76ae00(int i) { return &gProjectileRecs_d14c20[i]; }
 struct CDeletable_76c { virtual void Delete(int flags); };
 // every active projectile removed: its effect, script references, the object
 // 0x76cc60
@@ -1278,3 +1310,137 @@ float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
 // 0x89d000 target: ??__EgColModel_d16230@@YAXXZ
 // 0x89e110 target: ??__FgColModel_d16230@@YAXXZ
 CColModel_41a gColModel_d16230; // 0xd16230
+
+// projectile slots: 0x2c bytes each, flag byte at +0x0 (0xd15120), int fields at 0xd150f8/fc/00/04 (index * 11 dwords)
+extern unsigned char g_d15120[]; // 0xd15120
+extern int g_d150f8[];           // 0xd150f8
+extern int g_d150fc[];           // 0xd150fc
+extern int g_d15100[];           // 0xd15100
+extern int g_d15104[];           // 0xd15104
+
+// 0x76d0c0
+bool GetProjectilePos_48df(unsigned char i, CVector* out) {
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    if (g_d15120[i * 0x2c] != 0 && g_d150f8[i * 11] == 0x25) {
+        unsigned int* o = (unsigned int*)out;
+        o[0] = g_d150fc[i * 11];
+        o[1] = g_d15100[i * 11];
+        o[2] = g_d15104[i * 11];
+        return true;
+    }
+    return false;
+}
+
+// weapon aim offset records: 0x18 bytes each, indexed by field_6c (0xd162e8 area)
+extern unsigned short g_d162f8[]; // 0xd162f8
+extern unsigned short g_d162fa[]; // 0xd162fa
+extern unsigned short g_d162fc[]; // 0xd162fc
+extern unsigned short g_d162fe[]; // 0xd162fe
+
+// 0x76d590
+unsigned short CWeaponInfo::Func_76d590(unsigned char a) {
+    if (a != 0)
+        return g_d162fc[field_6c * 12];
+    return g_d162f8[field_6c * 12];
+}
+
+// 0x76d5c0
+unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
+    if (a != 0)
+        return g_d162fe[field_6c * 12];
+    return g_d162fa[field_6c * 12];
+}
+
+// Owner unknown: flag byte at +0x25, bit 4 set from the argument (placeholder class).
+struct CUnk_76d5f0 { void Func_76d5f0(char v); };
+// 0x76d5f0 target: ?Func_76d5f0@CUnk_76d5f0@@QAEXD@Z
+void CUnk_76d5f0::Func_76d5f0(char v) {
+    unsigned char& f = *((unsigned char*)this + 0x25);
+    unsigned char t = (unsigned char)(v << 4);
+    t ^= f;
+    t &= 0x10;
+    f ^= t;
+}
+
+extern void Func_7771d0(); // 0x7771d0
+struct CColModelRef_76d { void RemoveCollisionVolumes(); }; // 0x41a750
+
+// 0x76d640
+void Func_76d640() {
+    Func_7771d0();
+    Func_76ced0();
+    Func_769660();
+    Func_76add0();
+    Func_768d70();
+    ((CColModelRef_76d*)0xd16230)->RemoveCollisionVolumes();
+}
+
+// 0x76dd30
+char Func_76dd30(int a) {
+    switch (a) {
+    case 9:
+    case 0x22:
+    case 0x23:
+    case 0x2e:
+        return 0;
+    default:
+        return 1;
+    }
+}
+
+// 0x76dda0
+bool CWeapon::Func_76dda0() {
+    switch (type) {
+    case 0: case 1: case 2: case 3: case 4: case 5:
+    case 8: case 9: case 10: case 0xb: case 0xc: case 0xd: case 0xe:
+    case 0x2e:
+        return true;
+    default:
+        return total != 0;
+    }
+}
+
+// 0x76de00 (a wrapper around ProcessLineOfSight; the owner is unknown)
+void Func_72b260(const CVector& start, const CVector& end);
+void Func_746ca0(CVector* a, CVector* b);
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
+                     bool d, bool a9, bool a10, bool a11); // 0x584a90
+// 0x76de00
+void Func_76de00(CVector* a, CVector* b, void* c, CEntity** d, int e, int f, int g, int h, int i, int j, int k, int l, int m) {
+    Func_72b260(*a, *b);
+    Func_746ca0(a, b);
+    ProcessLineOfSight(a, b, c, d, g != 0, h != 0, i != 0, j != 0, k != 0, 0, m != 0, 1);
+}
+
+// 0x76df20
+CWeapon::CWeapon(int t, int ammo) {
+    type = t;
+    state = 0;
+    total = ammo;
+    if (total > 99999)
+        total = 99999;
+    inClip = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    if (total != 0) {
+        CWeaponInfo* info = GetWeaponInfo_7771e0(t, 1);
+        inClip = total < info->clipSize ? total : info->clipSize;
+    }
+}
+
+// 0x771290
+// CWeapon::type (+0): 9, 0x22, 0x23 and 0x2e report false, every other type true.
+bool CWeapon::Func_771290() {
+    switch (type) {
+    case 9:
+    case 0x22:
+    case 0x23:
+    case 0x2e:
+        return false;
+    default:
+        return true;
+    }
+}

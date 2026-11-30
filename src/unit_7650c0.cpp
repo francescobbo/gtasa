@@ -169,3 +169,60 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
     gTxdTexturesLeft_94d870 = -1;
     return txd;
 }
+
+// ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
+void Func_552d70();                                   // 0x552d70
+void Func_765890(int a, int b, int c);                // 0x765890
+void Func_54e240(int a, int b, int c);                // 0x54e240
+void Func_550530(int i);                              // 0x550530
+extern int   g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
+extern short g_c00748;                                // 0xc00748
+extern short g_c004d8;                                // 0xc004d8
+FILE* FileOpen(const char* name, const char* mode);   // 0x5488a0
+int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+int   FileClose(FILE* f);                             // 0x548970
+
+// 0x7657e0
+void Func_7657e0(int* a, int* b, int* c, int* d) {
+    *a = -1;
+    *b = -1;
+    *c = -1;
+    *d = -1;
+    FILE* f = FileOpen("DATA\\CAPS.DAT", "rb");
+    if (f) {
+        FileRead(f, a, 4);
+        FileRead(f, b, 4);
+        FileRead(f, c, 4);
+        FileRead(f, d, 4);
+        FileClose(f);
+    }
+}
+
+// 0x765b40
+void Func_765b40(int a, int b, int c) {
+    while (g_ca3dbc == 0) {
+        Func_765890(a, b, c);
+        Func_552d70();
+        Func_550530(0);
+        if (g_c00748 != 0 && g_c004d8 == 0) break;
+    }
+    g_ca3dbc = 0;
+    Func_54e240(0, 0, 0);
+    g_ca3dbc = 1;
+}
+
+// ---- Haiku first draft: 0x765bc0 allocates 0x800 bytes (result unused, EH frame), then a 0x10-byte
+// object built with capacity 5000 (CArray32 ctor 0x541bb0, layout in unit_4d9422.cpp).
+void* operator_new_8535ae(unsigned size); // 0x8535ae
+struct CArray32_7650c0 {
+    static void* operator new(unsigned size) { return operator_new_8535ae(size); }
+    CArray32_7650c0(int capacity); // 0x541bb0
+    char b[0x10];
+};
+
+// 0x765bc0
+bool Func_765bc0() {
+    operator_new_8535ae(0x800);
+    new CArray32_7650c0(5000);
+    return true;
+}

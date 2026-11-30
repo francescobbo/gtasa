@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Vector.h"
+#include "ColPoint.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -1742,7 +1743,7 @@ long double Func_7214a0(float param_1) {
 }
 
 unsigned int BulkCall_721d60(float *, int); // 0x721d60
-unsigned int BulkCall_724eb0(float *, unsigned int *, unsigned char *, float); // 0x724eb0
+bool BulkCall_724eb0(float *, unsigned int *, unsigned char *, float); // 0x724eb0
 
 // 0x724f30
 unsigned int Func_724f30(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4) {
@@ -1754,4 +1755,34 @@ unsigned int Func_724f30(unsigned int param_1, unsigned int param_2, unsigned in
     }
     uVar1 = BulkCall_724eb0((float *)(param_1), (unsigned int *)(param_2), (unsigned char *)(param_3), (float)(param_4));
     return uVar1;
+}
+
+// 0x7275c0
+// water file select: sets the file index (0 water.dat, 1 water1.dat) and re-reads the water data when it changes
+void WaterLevelSetFile(int param_1) {
+    if (param_1 != gWaterFile_cbef30) {
+        gWaterFile_cbef30 = param_1;
+        WaterLevelInitialise();
+        return;
+    }
+}
+
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+
+// 0x724eb0
+bool BulkCall_724eb0(float *param_1, unsigned int *param_2, unsigned char *param_3, float param_4) {
+    CColPoint colPoint;
+    CVector pos;
+    pos.x = param_1[0] + 0.0f;
+    pos.y = param_1[1] + 0.0f;
+    pos.z = param_4 + param_1[2];
+    if (ProcessVerticalLine(&pos, -param_4, &colPoint, (CEntity **)&param_1, true, false, false, false, true, false, 0)) {
+        *(float *)param_2 = colPoint.point.z;
+        if (param_3 != 0) {
+            param_3[0] = colPoint.surfaceB;
+            param_3[1] = colPoint.field_24[0];
+        }
+        return true;
+    }
+    return false;
 }

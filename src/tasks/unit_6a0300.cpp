@@ -5,6 +5,15 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Ped.h"
+#include "Matrix.h"
+#include "InteriorMgr.h"
+#include "tasks/TaskPlaceholders.h"
+#include "Unk_unit_61bb76.h"
+#include <math.h>
+#include <stdlib.h>
+#include "Timer.h"
+#include "IkMgr.h"
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
@@ -338,4 +347,431 @@ unsigned int CLayoutBulkView_6a0300::Func_6a15a0(unsigned int param_2, int param
     }
     *(unsigned char *)(param_1 + 0x36) = 1;
     return 0;
+}
+
+// ---- 0x6a2850 CTaskInteriorLieInBed::Vfunc7 (process)
+extern unsigned gTimeMs;                         // 0xc0fd74
+extern CInteriorMgr gInteriorMgr_c3c788;         // 0xc3c788
+struct CInteriorMgrCall_5ae050 { bool Func_5ae050(int a); }; // 0x5ae050
+extern float gAnimOffsets_ca6430[4][3];          // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
+extern float g_8a3ed4;                           // 0x8a3ed4
+extern float g_8a1d44;                           // 0x8a1d44 3.0f
+extern float g_8a2444;                           // 0x8a2444 the blend of the follow-up anims
+extern float g_8a24b8;                           // 0x8a24b8 4.0f
+extern float g_8a5624;                           // 0x8a5624 0.02f
+extern double g_8a1fa8;                          // 0x8a1fa8
+extern float g_8a1f38;                           // 0x8a1f38
+CVector* MulMatVec_6a2(CVector* out, void* m, CVector* v); // 0x5b3320
+float LimitAngle(float a);                       // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+// the interior info record at +0xc: position at +0x4, a direction at +0x10
+struct CInteriorInfoView_6a2850 {
+    char pad_0[4];
+    CVector pos; // +0x4
+    float dirX;  // +0x10
+    float dirY;  // +0x14
+};
+// the three interior tasks end alike (inlined in each original): steps the ped (at most g_8a5624 per frame)
+// towards the info record's position, sets its +0x4d8 / +0x4dc (the step along its right / forward vectors)
+// and its heading from the record's direction
+static __forceinline void AlignToInfo_6a2850(CPed* ped, CInteriorInfoView_6a2850* info) {
+    CVector b = info->pos;
+    CMatrix* m = ped->m_matrix;
+    CVector* pp = m ? &m->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    d.x = b.x - pp->x;
+    d.y = b.y - pp->y;
+    d.z = b.z - pp->z;
+    float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (len > g_8a5624)
+        len = g_8a5624;
+    float inv = 1.0f / len;
+    CVector n;
+    n.x = d.x * inv;
+    n.y = d.y * inv;
+    n.z = d.z * inv;
+    CVector right = m->right, fwd = m->up;
+    d.x = n.x * len;
+    d.y = n.y * len;
+    d.z = n.z * len;
+    ped->field_4d8 = d.x * right.x + d.y * right.y + d.z * right.z;
+    ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
+    ped->field_55c = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dirX, info->dirY, 0.0f, 0.0f));
+}
+struct CIntelView_6a2850 { char pad_0[0x244]; short field_244; char pad_246; };
+// +0x2c: the first of the 3 bed anims (group 0x54): lie down, lie, get up
+struct CLieInBedView_6a2850 {
+    char pad_0[8];
+    int field_8;                         // +0x8 time to lie (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c;   // +0xc
+    unsigned char field_10;
+    unsigned char field_11;              // +0x11 play the lie-down anim first
+    char pad_12[2];
+    CUnk_4d8050* field_14;               // +0x14
+    int field_18;                        // +0x18 id of the anim that ended
+    unsigned field_1c;                   // +0x1c timer start
+    unsigned field_20;                   // +0x20 timer length
+    char field_24;                       // +0x24 timer running
+    char field_25;                       // +0x25 timer restarts
+    char pad_26[2];
+    char field_28;                       // +0x28 the get up anim runs
+    char field_29;                       // +0x29 done
+    char field_2a;                       // +0x2a leaving
+    char pad_2b;
+    int field_2c;                        // +0x2c
+};
+void Func_6a13d0(int, int);              // 0x6a13d0 anim finish callback
+void Func_6a15f0(int, int);              // 0x6a15f0 the same for the desk
+void Func_6a11e0(int, int);              // 0x6a11e0 the same for the chair
+// 0x6a2850
+bool CTaskInteriorLieInBed::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CLieInBedView_6a2850* t = (CLieInBedView_6a2850*)this;
+    int cur = -1;
+    if (t->field_14)
+        cur = (short)t->field_14->field_2c;
+    ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
+    if (t->field_29 && !Func_4e07c0(ped->m_rwObject, t->field_2c + 2)) {
+    done:
+        CIntelView_6a2850* in = (CIntelView_6a2850*)ped->m_intelligence;
+        in->field_244 = 1;
+        in->pad_246 = 0;
+        return true;
+    }
+    if (t->field_2a) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+            goto done;
+        if (cur == t->field_2c) {
+            t->field_14->field_1c = g_8a3ed4;
+        } else if (cur == t->field_2c + 1) {
+            if (!t->field_28) {
+                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
+                t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+                t->field_28 = 1;
+                return false;
+            }
+        } else if (cur == t->field_2c + 2) {
+            t->field_14->field_24 = g_8a1d44;
+        }
+    }
+    if (!t->field_14) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+            return false;
+        if (t->field_18 == -1) {
+            CIntelView_6a2850* in = (CIntelView_6a2850*)ped->m_intelligence;
+            in->field_244 = 0;
+            in->pad_246 = 0;
+            if (t->field_11) {
+                if (t->field_8 >= 0) {
+                    t->field_1c = gTimeMs;
+                    t->field_20 = t->field_8;
+                    t->field_24 = 1;
+                }
+                t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
+                t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+                t->field_28 = 1;
+                return false;
+            }
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c, g_8a24b8);
+            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            return false;
+        }
+        if (t->field_18 == t->field_2c) {
+            if (t->field_8 >= 0) {
+                t->field_1c = gTimeMs;
+                t->field_20 = t->field_8;
+                t->field_24 = 1;
+            }
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
+            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            t->field_28 = 1;
+        }
+        return false;
+    }
+    if (t->field_28) {
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        float z = pos.z;
+        if (cur == 0x152 || cur == 0x153)
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[0]);
+        else if (cur == 0x155 || cur == 0x156)
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[1]);
+        pos.z = z;
+        ped->SetPosnV(&pos);
+        t->field_28 = 0;
+        if (cur == t->field_2c + 1) {
+            float h = LimitAngle((float)(ped->field_558 + g_8a1fa8));
+            ped->field_55c = h;
+            ped->field_558 = h;
+            if (ped->m_matrix)
+                ped->m_matrix->SetRotateZOnly(h);
+            else
+                ped->m_placement.heading = h;
+        }
+    }
+    if (t->field_24) {
+        if (t->field_25) {
+            t->field_1c = gTimeMs;
+            t->field_25 = 0;
+        }
+        if (t->field_20 + t->field_1c <= gTimeMs && (short)t->field_14->field_2c != t->field_2c + 2) {
+            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
+            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            t->field_28 = 1;
+        }
+    }
+    if ((short)t->field_14->field_2c == t->field_2c)
+        AlignToInfo_6a2850(ped, t->field_c);
+    return false;
+}
+
+// ---- 0x6a2f50 CTaskInteriorSitAtDesk::Vfunc7 (process)
+// +0x28: a CTimer (idle fidget), +0x30 its flag
+struct CSitAtDeskView_6a2f50 {
+    char pad_0[8];
+    int field_8;                         // +0x8 time to sit (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c;   // +0xc
+    unsigned char field_10;              // +0x10 play the sit-down anim first
+    char pad_11[3];
+    CUnk_4d8050* field_14;               // +0x14
+    int field_18;                        // +0x18 id of the anim that ended
+    CTimer field_1c;                     // +0x1c
+    CTimer field_28;                     // +0x28
+    char pad_32[2];
+    char field_34;                       // +0x34 the follow-up anim runs
+    char field_35;                       // +0x35 done
+    char field_36;                       // +0x36 leaving
+};
+// 0x6a2f50
+bool CTaskInteriorSitAtDesk::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CSitAtDeskView_6a2f50* t = (CSitAtDeskView_6a2f50*)this;
+    int cur = -1;
+    if (t->field_14)
+        cur = (short)t->field_14->field_2c;
+    ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
+    if (t->field_35 && !Func_4e07c0(ped->m_rwObject, 0x149)) {
+        float h = LimitAngle((float)(ped->field_558 + g_8a1fa8));
+        ped->field_55c = h;
+        ped->field_558 = h;
+        if (ped->m_matrix)
+            ped->m_matrix->SetRotateZOnly(h);
+        else
+            ped->m_placement.heading = h;
+        return true;
+    }
+    if (t->field_36) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(2))
+            return true;
+        if (cur == 0x148) {
+            t->field_14->field_1c = g_8a3ed4;
+        } else if ((unsigned)(cur - 0x14a) <= 6) {
+            if (!t->field_34) {
+                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
+                t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+                t->field_34 = 1;
+                return false;
+            }
+        } else if (cur == 0x149) {
+            t->field_14->field_24 = g_8a1f38;
+        }
+    }
+    if (!t->field_14) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(2))
+            return false;
+        if (t->field_18 == -1) {
+            if (t->field_10) {
+                if (t->field_8 >= 0) {
+                    t->field_1c.start = gTimeMs;
+                    t->field_1c.length = t->field_8;
+                    t->field_1c.set = 1;
+                }
+                ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a2444);
+                t->field_34 = 1;
+                return false;
+            }
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x148, g_8a24b8);
+            t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+            return false;
+        }
+        if (t->field_18 == 0x148) {
+            if (t->field_8 >= 0) {
+                t->field_1c.start = gTimeMs;
+                t->field_1c.length = t->field_8;
+                t->field_1c.set = 1;
+            }
+            ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a2444);
+            t->field_34 = 1;
+            return false;
+        }
+        if (t->field_18 >= 0x14d && t->field_18 <= 0x150)
+            ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
+        return false;
+    }
+    if (t->field_34) {
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        float z = pos.z;
+        if ((unsigned)(cur - 0x14a) <= 2) {
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[2]);
+        } else if (cur == 0x149) {
+            CVector neg;
+            neg.x = -gAnimOffsets_ca6430[2][0];
+            neg.y = -gAnimOffsets_ca6430[2][1];
+            neg.z = -gAnimOffsets_ca6430[2][2];
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, &neg);
+        }
+        pos.z = z;
+        ped->SetPosnV(&pos);
+        t->field_34 = 0;
+    }
+    if (t->field_1c.set && (t->field_1c.reset ? (t->field_1c.start = gTimeMs, t->field_1c.reset = 0) : 0, t->field_1c.length + t->field_1c.start <= gTimeMs)) {
+        if ((short)t->field_14->field_2c != 0x149) {
+            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
+            t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+            t->field_34 = 1;
+        }
+    } else if (t->field_28.set) {
+        if (t->field_28.IsOutOfTime()) {
+            t->field_28.set = 0;
+            if (rand() < 0x3fff)
+                ((CTaskInteriorSitAtDesk*)this)->Func_6a2eb0(ped);
+            else
+                ((CTaskInteriorSitAtDesk*)this)->Func_6a2d90(ped, g_8a24b8);
+        }
+    }
+    if ((short)t->field_14->field_2c == 0x148)
+        AlignToInfo_6a2850(ped, t->field_c);
+    return false;
+}
+
+struct CSphere_6a2250 { CVector c; float r; };
+struct CIntMgrFind_6a2250 { void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b); }; // 0x5aa430
+struct CIntMgrCall_5ae1b0 { CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped); }; // 0x5ae1b0
+extern CIkMgr gIkMgr; // 0xca21e0
+int RandomRange(int lo, int hi); // 0x407320
+extern float g_8a1f80; // 0x8a1f80
+extern float g_8a1f3c; // 0x8a1f3c 0.25
+// ---- 0x6a2250 CTaskInteriorSitInChair::Vfunc7 (process)
+struct CSitInChairView_6a2250 {
+    char pad_0[8];
+    int field_8;                         // +0x8 time to sit (-1: until told to stop)
+    CInteriorInfoView_6a2850* field_c;   // +0xc
+    unsigned char field_10;              // +0x10 play the sit anim first
+    char pad_11[3];
+    CUnk_4d8050* field_14;               // +0x14
+    int field_18;                        // +0x18 id of the anim that ended
+    CTimer field_1c;                     // +0x1c
+    char field_28;                       // +0x28 the follow-up anim runs
+    char field_29;                       // +0x29 done
+    char field_2a;                       // +0x2a leaving
+};
+// 0x6a2250
+bool CTaskInteriorSitInChair::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CSitInChairView_6a2250* t = (CSitInChairView_6a2250*)this;
+    int cur = -1;
+    if (t->field_14)
+        cur = (short)t->field_14->field_2c;
+    ((CPedHelper_61bb76*)ped)->Func_5faca0(1);
+    if (t->field_29 && !Func_4e07c0(ped->m_rwObject, 0x158))
+        return true;
+    if (t->field_2a) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+            return true;
+        if (cur == 0x157) {
+            t->field_14->field_1c = g_8a3ed4;
+        } else if (cur == 0x159) {
+            if (!t->field_28) {
+                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
+                t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+                t->field_28 = 1;
+                return false;
+            }
+        } else if (cur == 0x158) {
+            t->field_14->field_24 = g_8a1d44;
+        }
+    }
+    if (!t->field_14) {
+        if (!((CInteriorMgrCall_5ae050*)&gInteriorMgr_c3c788)->Func_5ae050(0))
+            goto tail;
+        if (t->field_18 == -1) {
+            if (!t->field_10) {
+                t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x157, g_8a24b8);
+                t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+                goto tail;
+            }
+        } else if (t->field_18 != 0x157) {
+            goto tail;
+        }
+        if (t->field_8 >= 0) {
+            t->field_1c.start = gTimeMs;
+            t->field_1c.length = t->field_8;
+            t->field_1c.set = 1;
+        }
+        t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x159, g_8a2444);
+        t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+        t->field_28 = 1;
+        goto tail;
+    }
+    if (t->field_28) {
+        CVector pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+        float z = pos.z;
+        if (cur == 0x159) {
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
+            float h = LimitAngle((float)(ped->field_558 + g_8a1fa8));
+            ped->field_55c = h;
+            ped->field_558 = h;
+            if (ped->m_matrix)
+                ped->m_matrix->SetRotateZOnly(h);
+            else
+                ped->m_placement.heading = h;
+        } else if (cur == 0x158) {
+            pos = *MulMatVec_6a2(&pos, ped->m_matrix, (CVector*)gAnimOffsets_ca6430[3]);
+        }
+        pos.z = z;
+        ped->SetPosnV(&pos);
+        t->field_28 = 0;
+    }
+    if (t->field_1c.set) {
+        if (t->field_1c.reset) {
+            t->field_1c.start = gTimeMs;
+            t->field_1c.reset = 0;
+        }
+        if (t->field_1c.length + t->field_1c.start <= gTimeMs && (short)t->field_14->field_2c != 0x158) {
+            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
+            t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+            t->field_28 = 1;
+        }
+    }
+    if ((short)t->field_14->field_2c == 0x157)
+        AlignToInfo_6a2850(ped, t->field_c);
+tail:
+    // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
+    if (t->field_14 && (short)t->field_14->field_2c == 0x159) {
+        if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
+            CIntMgrFind_6a2250* node = ((CIntMgrCall_5ae1b0*)&gInteriorMgr_c3c788)->Func_5ae1b0(ped);
+            if (node) {
+                char* found = 0;
+                int a = 0, c;
+                CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CSphere_6a2250 sph;
+                sph.c = *pp;
+                sph.r = g_8a1f80;
+                node->Func_5aa430(0, sph, &found, &a, &c);
+                if (found) {
+                    int time = RandomRange(10000, 20000);
+                    gIkMgr.Func_636750((int)"TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
+                    return false;
+                }
+            }
+        }
+    } else if (gIkMgr.Func_635f30(ped)) {
+        gIkMgr.Func_636020(ped, 0xfa);
+    }
+    return false;
 }

@@ -130,6 +130,7 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
 #include <new>
 #include <math.h>
+#include <stdlib.h>
 struct CStandStillInit_6a7 { CStandStillInit_6a7(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                 // 0x54ca40
@@ -212,6 +213,106 @@ void* CTaskComplexStuckInAir::Vfunc10(void* p) {
 
 // 0x6a7d60
 CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_18, field_10); }
+
+extern float gTimeStep; // 0xc0fd50 time step
+extern int g_948ddc;      // 0x948ddc 500
+unsigned DrivingStatFrameTime(); // 0x41cbe0
+
+// 0x6abaa0
+bool CTaskSimpleFall::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    ped->m_member50c.m_flags |= 8;
+    ped->field_474 |= 0x100000;
+    if (field_8 && ((ped->field_46c & 1) || (ped->field_470 & 0x80000))) {
+        unsigned dt;
+        if ((unsigned)field_1c > (dt = (unsigned)(gTimeStep / 50.0 * 1000.0))) {
+            field_1c -= dt;
+            if ((unsigned)field_1c > (unsigned)g_948ddc && ped->IsPlayer() && !(ped->field_474 & 0x40) && ped->m_pedState != 0x3f &&
+                ped->GetPad() && ped->GetPad()->field_10e == 0)
+                field_1c = g_948ddc - DrivingStatFrameTime();
+            return false;
+        }
+        field_1c = 0;
+        return true;
+    }
+    if (!field_14 && !field_8)
+        Func_6a8690(ped);
+    Func_6a3c00(ped);
+    return false;
+}
+
+// the jet pack task's fields as Vfunc7 reads them
+struct CJetPackView_6ac2f0 {
+    char pad_0[8];
+    char field_8;  // +0x8 aborted
+    char field_9[3];
+    char field_c;  // +0xc weapon put away
+    char field_d;  // +0xd
+    signed char field_e; // +0xe
+    char pad_f;
+    float field_10; // +0x10 sideways lean
+    float field_14; // +0x14
+    char pad_18[0x4c];
+    CUnk_4b155f* field_64; // +0x64
+    CUnk_4b155f* field_68; // +0x68
+};
+extern unsigned gTimeMs; // 0xc0fd74
+extern float gTimeStep;  // 0xc0fd50 time step
+extern double g_8a2448;  // 0x8a2448 pi / 2
+extern float g_948e38;   // 0x948e38 -0.05f
+
+static inline float LerpF_6ac2f0(float lo, float hi, float t) { return lo + (hi - lo) * t; } // name from behaviour
+// 0x6ac2f0
+bool CTaskSimpleJetPack::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CJetPackView_6ac2f0* t = (CJetPackView_6ac2f0*)this;
+    if (t->field_8) {
+        if (t->field_c && ped->IsPlayer())
+            ped->RestoreSavedWeapon();
+        if (t->field_64) {
+            t->field_64->Func_4b1a10();
+            t->field_64 = 0;
+        }
+        if (t->field_68) {
+            t->field_68->Func_4b1a10();
+            t->field_68 = 0;
+        }
+        return true;
+    }
+    if (!t->field_c) {
+        if (ped->IsPlayer())
+            ped->SelectWeaponForVehicle(1);
+        t->field_c = 1;
+    }
+    ped->field_478 |= 0x100;
+    if (Func_6a6e50(ped)) {
+        if (ped->field_540 < 1.0f) {
+            *(short*)&t->field_d = 0;
+            t->field_14 = 0.0f;
+            if (rand() & 1)
+                t->field_10 = (float)(t->field_10 + 1.0);
+            else
+                t->field_10 = (float)(t->field_10 - 1.0);
+            if (t->field_10 > 3.0f)
+                t->field_10 = 3.0f;
+            else if (t->field_10 < -3.0f)
+                t->field_10 = -3.0f;
+            float arg = (float)(gTimeMs * g_8a2448 / 1000.0);
+            float s = sinf(arg);
+            float r = (float)(rand() / 32767.0);
+            float v = LerpF_6ac2f0(0.0f, 1.0f, r);
+            ped->field_55c += v * (g_948e38 * s) * gTimeStep;
+            if (ped->m_playerData)
+                *(float*)(ped->m_playerData + 0x14) = 0.0f;
+        } else if (ped->IsPlayer()) {
+            Func_6aa5a0(ped);
+        }
+        Func_6aadd0(ped);
+        if (t->field_e > 0 || (float)fabs(t->field_10) > 0.1)
+            ped->field_46c &= ~1u;
+    }
+    return false;
+}
 
 // 0x6a7f40
 CTask* CTaskSimpleInAir::Clone() { return new CTaskSimpleInAir(field_24_b0, field_24_b1, field_24_b2); }

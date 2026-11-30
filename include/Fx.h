@@ -285,6 +285,7 @@ struct CFxSystem : CFxListItem {
     void DoFxAudio(CVector pos);               // 0x4b23a0 the audio event for the effect's name
     bool IsVisible();                          // 0x4b2620
     void Func_4b1f40(); // 0x4b1f40  (from Ped.cpp)
+    void Func_4b1d80(float m); // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b1fc0(int a0); // 0x4b1fc0  (from Ped.cpp)
     void Func_4b1a50(char* ped, int bone); // 0x4b1a50  (from unit_4756df.cpp)
     CFxSystemBP* m_bp;     // +0x8
@@ -312,6 +313,8 @@ typedef char CFxSystem_size_check[sizeof(CFxSystem) == 0x104 ? 1 : -1];
 
 // the manager (0xb12650)
 struct CFxManager {
+    CFxManager();                                     // 0x4b0a10
+    ~CFxManager();                                    // 0x4b05b0
     bool Init();                                      // 0x4b0f00
     bool LoadFxProject(char* name);                   // 0x5d6f00 the .fxp text file and its txd (slice3)
     CFxFrustum* GetFrustumInfo();                     // 0x4b0640
@@ -330,6 +333,7 @@ struct CFxManager {
     void ReturnParticle(CFxParticle* p);              // 0x4b0950
     void FreeUpParticle();                            // 0x4b09a0 frees one particle of a random system
     CFxSystem* CreateFxSystemByName(const char* name, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b1200
+    CFxSystem* Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b11a0 the same at a matrix
     int Func_4b12e0(int, int); // 0x4b12e0  (from unit_4ab0fb.cpp)
     CList_4b0300 m_systemBPs;     // +0x0
     CList_4b0300 m_systems;       // +0xc

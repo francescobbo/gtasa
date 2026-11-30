@@ -5,6 +5,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
+#include "Unk_unit_61bb76.h"
 struct CFacialView_651 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);  // 0x4e07c0
@@ -307,4 +309,140 @@ unsigned int * CVtBulkView_6513d0::Func_652150() {
     *param_1 = (unsigned int)gDraftVtable_8b8d14;
     *(unsigned char *)(param_1 + 10) = 1;
     return param_1;
+}
+
+// the duck task's methods used by the toggle
+struct CDuckView_651 {
+    void Func_6c0630(CPed* ped);       // 0x6c0630
+    unsigned char Func_6c0820(char a); // 0x6c0820
+};
+
+// field_8: 0 / -1 stands up (aborts the intelligence's 0x61d440(0) task), 1 / -1 ducks (sets a
+// CTaskSimpleDuck as the secondary task 1, or updates the one running)
+// 0x651910
+bool CTaskSimpleDuckToggle::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+#define IN ((CIntelView*)ped->m_intelligence)
+#define MGR ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))
+    if ((field_8 == 0 || field_8 == -1) && IN->Func_61d440(0)) {
+        ((CTask*)IN->Func_61d440(0))->Vfunc6(ped, 0, 0);
+    done:
+        if (!IN->Func_61d310())
+            return true;
+        ((CTaskCtor_61bb76*)IN->Func_61d310())->Func_63dcc0(ped);
+        return true;
+    } else {
+        if (field_8 != 1 && field_8 != -1)
+            return true;
+        CTask* simplest = 0;
+        if (MGR->Func_6adb90() && MGR->Func_6adb90()->GetTaskType() == 0x19f)
+            simplest = MGR->Func_6adb90();
+        if (!IN->Func_61d440(1)) {
+            if (simplest)
+                simplest->Vfunc6(ped, 1, 0);
+            MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
+            goto done;
+        } else {
+            if (*((unsigned char*)IN->Func_61d440(1) + 0x24) == 4)
+                return true;
+            if (simplest)
+                ((CDuckView_651*)simplest)->Func_6c0630(ped);
+            if (((CDuckView_651*)IN->Func_61d440(1))->Func_6c0820(4))
+                return true;
+            ((CDuckView_651*)IN->Func_61d440(1))->Func_6c0630(ped);
+            MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
+            return true;
+        }
+    }
+}
+#undef IN
+#undef MGR
+
+// toggles ped flag 0x400000 (+0x46c) to field_8
+// 0x651890
+bool CTaskSimpleSetKindaStayInSamePlace::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    ped->field_46c = (ped->field_46c & ~0x400000u) | ((unsigned)(unsigned char)field_8 << 22 & 0x400000u);
+    return true;
+}
+
+// 0x651b00
+void* CTaskComplexBeStill::Vfunc8(void* p) {
+    CTask* sub = field_8;
+    int type = sub->GetTaskType();
+    if (type != 203 && type != 709) return 0;
+    return Vfunc9(p);
+}
+
+extern float gDieAnimSpeed_8a2478; // 0x8a2478
+extern void AssocDeleteCB(void*, void*); // 0x4db9e0
+struct CEvent_651 { virtual void Slot0(); virtual int Slot1(); };
+
+// 0x651d50
+CTaskSimpleDie::~CTaskSimpleDie() {
+    if (field_24) field_24->Func_4d8e10((int)&AssocDeleteCB, 0);
+}
+
+// 0x651db0
+bool CTaskSimpleDie::Vfunc6(void* ped, int b, void* ev) {
+    CPed* p = (CPed*)ped;
+    if (b == 2) {
+        if (field_24) *(float*)((char*)field_24 + 0x1c) = gDieAnimSpeed_8a2478;
+        p->SetPedState(1);
+        p->SetMoveState(1);
+        void* vt = *(void**)ped;
+        ((void(__thiscall*)(void*))(((void**)vt)[23]))(ped);
+        p->field_478 &= 0xffffffdf;
+        return true;
+    }
+    if (ev && ((CEvent_651*)ev)->Slot1() == 10) {
+        p->field_478 &= 0xffffffdf;
+        return true;
+    }
+    return false;
+}
+
+extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
+extern void AssocDelete_651(void* cb, int data); // 0x4db9e0 callback
+void Func_425790_651(void* v); // 0x425790
+
+// 0x651ea0
+void __fastcall Func_651ea0(CTaskSimpleDie* self) {
+    *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
+    if (self->field_24) self->field_24->Func_4d8e10((int)&AssocDelete_651, 0);
+    self->CTaskSimple::~CTaskSimple();
+}
+
+struct CTaskWrap_651f40 {
+    char pad_0[8];
+    void* field_8; // +0x8 child task
+    unsigned Func_651f40(int a, int b, int c); // 0x651f40
+};
+
+// 0x651f40
+unsigned CTaskWrap_651f40::Func_651f40(int a, int b, int c) {
+    if (b != 1 && b != 2) {
+        unsigned r = (unsigned)b;
+        ((unsigned char*)&r)[0] = 0; // sic: only al is cleared
+        return r;
+    }
+    void* child = field_8;
+    void** vt = *(void***)child;
+    return ((unsigned(__thiscall*)(void*, int, int, int))vt[6])(child, a, b, c);
+}
+
+// 0x651f80
+void __stdcall Func_651f80(void* veh) {
+    unsigned char* p = (unsigned char*)veh;
+    if ((p[0x36] & 0xf8) == 0x10) Func_425790_651(veh);
+    p[0x3d0] = 0;
+    *(unsigned short*)(p + 0x3ba) = 0x600;
+    *(unsigned*)(p + 0x3bc) = gTimeMs + 2000;
+}
+
+// 0x6521a0
+void __fastcall Func_6521a0(CTaskSimpleDie* self) {
+    *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
+    if (self->field_24) self->field_24->Func_4d8e10((int)&AssocDelete_651, 0);
+    self->CTaskSimple::~CTaskSimple();
 }

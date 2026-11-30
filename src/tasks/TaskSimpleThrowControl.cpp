@@ -3,6 +3,18 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include <math.h>
+
+struct CIntelView_61d350 {
+    CTask* Func_61d350(); // 0x61d350 the primary task if it is a CTaskSimpleThrowProjectile
+};
+bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
+static inline CVector* EntityPos(void* e) {
+    CPlaceable* p = (CPlaceable*)e;
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
 
 // 0x63f560
 int CTaskSimpleThrowControl::GetTaskType() { return 1021; }
@@ -13,4 +25,53 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
         field_c->RemoveReference(&field_c);
         return;
     }
+}
+
+// 0x63f5d0
+bool CTaskSimpleThrowControl::Vfunc6(void* p, int a, void* b) {
+    CPed* ped = (CPed*)p;
+    if (((CIntelView_61d350*)ped->m_intelligence)->Func_61d350()) {
+        CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+        return ((CTask*)tm->Func_6ad9d0(0))->Vfunc6(ped, a, b);
+    }
+    return true;
+}
+
+// 0x63f620
+bool CTaskSimpleThrowControl::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_8)
+        return true;
+    ped->SetMoveState(1);
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+    if (tm->Func_6ad9d0(0)) {
+        if (((CTask*)tm->Func_6ad9d0(0))->GetTaskType() != 0x3fa) {
+            ((CTask*)tm->Func_6ad9d0(0))->Vfunc6(ped, 1, 0);
+            return false;
+        }
+    } else {
+        if (field_9)
+            return true;
+        tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(field_c, *(CVector*)&field_10), 0);
+        field_9 = 1;
+    }
+    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CIntelView_61d350*)ped->m_intelligence)->Func_61d350();
+    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector* pos = VectorsDiffer((CVector*)&field_10, &zero) ? (CVector*)&field_10 : 0;
+    if (field_c || pos) {
+        CVector* me = EntityPos(ped);
+        CVector* to = field_c ? EntityPos(field_c) : pos;
+        CVector d;
+        d.x = to->x - me->x;
+        d.y = to->y - me->y;
+        d.z = to->z - me->z;
+        ped->field_55c = atan2f(-d.x, d.y);
+    }
+    if (field_9) {
+        if (thrown->field_8)
+            return true;
+        if (pos)
+            thrown->field_14 = *pos;
+    }
+    return false;
 }

@@ -31,3 +31,25 @@ bool CSharedBulkView_687b20::Func_687c30(void * arg0, int arg1, void * arg2) {
     // The original instruction stream and referenced addresses are the same at 0x6af7b0.
     return ((CSharedCode_6af7b0*)this)->CallShared_6af7b0(arg0, arg1, arg2);
 }
+
+extern float gTrackEntityF_8a1f38; // 0x8a1f38
+extern float gTrackEntityF_8a1d44; // 0x8a1d44
+
+// 0x687eb0
+void* CTaskComplexTrackEntity::Vfunc9(void* p) {
+    float* f = (float*)((char*)this + 0x3c);
+    if (!(*f < 0.0f)) {
+        return Vfunc8(p);
+    }
+    int t = *(int*)((char*)p + 0x534);
+    if (t == 1) {
+        *f = 0.0f;
+    } else if (t == 4) {
+        *f = 1.0f;
+    } else if (t == 6) {
+        *f = gTrackEntityF_8a1f38;
+    } else {
+        *f = gTrackEntityF_8a1d44;
+    }
+    return Vfunc8(p);
+}

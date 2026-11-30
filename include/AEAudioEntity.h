@@ -134,6 +134,7 @@ class CAEWaterCannonAudioEntity : public CAEAudioEntity { // vtable 0x8be25c
 public:
     virtual void Vfunc0(int sound, int playPos); // 0x50e3e0 (forgets a finished sound)
     void Func_50e5c0(); // 0x50e5c0 (stops the four sounds)
+    ~CAEWaterCannonAudioEntity(); // 0x75aea0
     char pad_7c[0x90 - 0x7c];
     CAESound_4fb* field_90[4]; // +0x90 the four sounds (the manager's copies)
 };

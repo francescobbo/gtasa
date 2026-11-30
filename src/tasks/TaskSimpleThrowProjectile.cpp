@@ -4,6 +4,20 @@
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "Weapon.h"
+#include "Fx.h"
+
+extern unsigned gTimeMs; // 0xc0fd74
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);       // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier); // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+void RwV3dTransformPoints(CVector* out, const CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
+bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
+static inline CVector* EntityPos(void* e) {
+    CPlaceable* p = (CPlaceable*)e;
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
 
 // 0x63f300
 int CTaskSimpleThrowProjectile::GetTaskType() { return 1018; }
@@ -18,4 +32,47 @@ CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
         field_10->RemoveReference(&field_10);
         return;
     }
+}
+
+// 0x64c2b0
+bool CTaskSimpleThrowProjectile::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    if (field_8 || !((wi->flags >> 8) & 1))
+        return true;
+    if (!field_c) {
+        Func_645ee0(ped);
+        return false;
+    }
+    int id = field_c->field_2c;
+    if (id != 0xe5 && id != 0xe6)
+        return false;
+    float release = *(float*)((char*)wi + 0x48);
+    if (id == 0xe6)
+        release = *(float*)((char*)wi + 0x54);
+    // the release point lies in the frame this step covers
+    if (!(release < field_c->field_20) || !(field_c->field_20 - field_c->field_28 <= release))
+        return false;
+    if (!(field_c->field_2e & 1))
+        return false;
+    if (ped->IsPlayer()) {
+        if (!field_a)
+            field_20 = gTimeMs - field_20;
+        if (field_20 > 0x215)
+            field_20 = 0x215;
+        *(float*)(ped->m_playerData + 0x2c) = (float)(field_20 * 50.0 / 1000.0);
+    }
+    if (field_10)
+        field_14 = *EntityPos(field_10);
+    CVector v;
+    v.x = *(float*)((char*)wi + 0x24);
+    v.y = *(float*)((char*)wi + 0x28);
+    v.z = *(float*)((char*)wi + 0x2c);
+    void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+    int bone = RpHAnimIDGetIndex(hier, *(int*)(*(char**)((char*)ped + 0x4a0) + 0x14));
+    RwV3dTransformPoints(&v, &v, 1, (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
+    CVector zero = {0.0f, 0.0f, 0.0f};
+    CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
+    w->Func_775590(ped, &v, &v, 0, VectorsDiffer(&field_14, &zero) ? &field_14 : 0, 0);
+    return false;
 }

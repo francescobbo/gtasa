@@ -36,3 +36,14 @@ bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc8(void* ped) {
     ((CLineUp*)field_18)->Func_677940((CPed*)ped, field_10, (void*)field_c);
     return true;
 }
+
+// 0x673f10
+bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc7(void* ped) {
+    if (field_8)
+        return true;
+    if (!field_10)
+        return true;
+    if (!field_c)
+        StartAnim_6705d0((CPed*)ped);
+    return false;
+}

@@ -234,3 +234,18 @@ void CNextBulkView_57a570::Func_57ab70() {
     NextBulkCall_594c80((int)((int)param_1), (int)(0));
     return;
 }
+
+extern DWORD Func_637260(); // 0x637260: time in ms
+
+// 0x57a590
+__int64 Func_57a590() { return Func_637260(); }
+
+// g_c0fd24 as unsigned (wraps negative values by 2^32), times 20, truncated to int.
+// shortcut: original adds the 2^32 constant as float on the x87 stack; ours is double (62.5%), same value.
+// 0x57a850
+int Func_57a850() {
+    double v = (double)g_c0fd24;
+    if (g_c0fd24 < 0)
+        v = v + (double)4294967296.0f;
+    return (int)(__int64)(v * 20.0);
+}

@@ -18,6 +18,8 @@ int KeyboardHandler(int event, void* param);     // 0x777f30
 int PadHandler(int event, void* param);          // 0x7780b0
 int KeyboardDown_7773a0(int* event);  // (unit_7773a0.cpp)
 int KeyboardUp_7779e0(int* event);  // (unit_7773a0.cpp)
+int PadDown_777f70(void);  // 0x777f70 (no args read; name from its use only)
+int PadUp_778000(void);    // 0x778000 (tail-jumped with the caller's args; name from its use only)
 
 // 0x777f30
 int KeyboardHandler(int msg, void* param) {
@@ -25,6 +27,15 @@ int KeyboardHandler(int msg, void* param) {
         return KeyboardDown_7773a0((int*)param);
     if (msg == 0x1d)
         return KeyboardUp_7779e0((int*)param);
+    return 2;
+}
+
+// 0x7780b0
+int PadHandler(int msg, void* param) {
+    if (msg == 0x1f)
+        return PadDown_777f70();
+    if (msg == 0x20)
+        return PadUp_778000();
     return 2;
 }
 

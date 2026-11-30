@@ -23,6 +23,7 @@ public:
     float Func_6f3f00();
     void Func_6f3f40(float a0);
     void Func_6f3f60(float a0);
+    void Func_6f3e80(float a0); // 0x6f3e80
     char pad_0[0x4];
     unsigned char field_4; // +0x4
     char pad_5[0x1];
@@ -86,6 +87,9 @@ void CUnk_6f3e47::Func_6f3f40(float a0) { field_6 = (int)(a0 * 8.0); }
 
 // 0x6f3f60
 void CUnk_6f3e47::Func_6f3f60(float a0) { field_8 = (int)(a0 * 8.0); }
+
+// 0x6f3e80
+void CUnk_6f3e47::Func_6f3e80(float a0) { field_a = (unsigned char)(int)(a0 * 40.7436637878418); }
 
 
 // 15 (id, name) pairs and their count (object at 0xca8978; the count is 0xca8a68, cleared by 0x6f45e0)
@@ -1390,6 +1394,10 @@ class CBranchBulkCall_6f56d0 {
 public:
     unsigned int Call(char); // 0x6f56d0
 };
+class CBranchBulkCall_6f5780 {
+public:
+    bool Call(char); // 0x6f5780
+};
 class CBranchBulkCall_6f5750 {
 public:
     bool Call(unsigned char); // 0x6f5750
@@ -1751,4 +1759,124 @@ LAB_006f723f:
     param_1[0x1b] = param_3;
     param_1[0x19] = (unsigned int)((float)param_1[0x1a] + (float)param_1[0x19]);
     return;
+}
+
+unsigned int BranchBulkCall_853e0c(); // 0x853e0c
+
+// 0x6f56d0
+unsigned int CBranchBulkCall_6f56d0::Call(char a0) {
+    unsigned char s = (unsigned char)(a0 * 4);
+    unsigned int *flags = (unsigned int *)((char *)this + 0x14);
+    unsigned char v = (unsigned char)((*flags >> (s & 0x1f)) & 0xf);
+    if (v == 2) {
+        if (a0 == 4) {
+            if (BranchBulkCall_853e0c() & 1) return 0;
+        } else {
+            if (BranchBulkCall_853e0c() & 7) return 0;
+        }
+    } else if (v == 3) {
+        return 0;
+    }
+    *flags = ((unsigned int)(unsigned char)(v + 1) << (s & 0x1f)) | (~(0xfu << (s & 0x1f)) & *flags);
+    return 1;
+}
+
+// 0x6f5780
+bool CBranchBulkCall_6f5780::Call(char a0) {
+    unsigned char s = (unsigned char)((a0 - 12) * 2);
+    unsigned int *flags = (unsigned int *)((char *)this + 0x14);
+    unsigned char v = (unsigned char)((*flags >> s) & 3);
+    if (v == 2) return false;
+    *flags = (*flags & ~(3u << s)) | ((unsigned int)(unsigned char)(v + 1) << s);
+    return true;
+}
+
+// 0x6f6320
+bool CDoor_6cf::Func_6f6320() { return fabs(field_0) - 0.5 > fabs(field_c); }
+
+// 0x6f6360
+bool CDoor_6cf::Func_6f6360() {
+    float d = fabs(field_10 - field_c);
+    field_10 = field_c;
+    return d > 0.002f;
+}
+
+// 0x6f63a0
+float CDoor_6cf::Func_6f63a0() {
+    float a = fabs(field_4);
+    float b = fabs(field_0);
+    if (b < a) return field_0;
+    return field_4;
+}
+
+// 0x6f63d0
+float CDoor_6cf::Func_6f63d0() {
+    float a = fabs(field_4);
+    float b = fabs(field_0);
+    if (b < a) return field_4;
+    return field_0;
+}
+
+// 0x6f6400
+void CDoor_6cf::Func_6f6400(float ratio) {
+    field_10 = field_c;
+    float m = fabs(field_4) <= fabs(field_0) ? field_0 : field_4;
+    if (ratio < 1.0f) {
+        field_c = m * ratio;
+        return;
+    }
+    ((unsigned char *)this)[9] = 1; // sic: pad_9 set when the ratio reaches 1
+    field_c = m;
+}
+
+// 0x6f6a90
+bool CDoor_6cf::Func_6f6a90() {
+    float c = field_c;
+    float m = fabs(field_0) < fabs(field_4) ? field_4 : field_0;
+    return m == c;
+}
+
+extern float g_94b354_6f3; // 0x94b354
+extern float g_94b358_6f3; // 0x94b358
+extern double g_8a1de8_6f3; // 0x8a1de8
+extern double g_8adcc0_6f3; // 0x8adcc0
+
+// 0x6f6ae0
+bool CDoor_6cf::Func_6f6ae0() {
+    float a = fabs(field_c);
+    float m = fabs(field_4) <= fabs(field_0) ? field_0 : field_4;
+    return fabs(m) - 1.0 <= a;
+}
+
+// 0x6f8540
+void __stdcall Func_6f8540(char* o) {
+    *(float*)(o + 0x7c) = *(float*)(o + 0x7c) / g_94b354_6f3;
+    *(float*)(o + 0x84) = *(float*)(o + 0x84) / g_94b358_6f3;
+    *(float*)(o + 0x94) = *(float*)(o + 0x94) / g_94b354_6f3;
+    float v = *(float*)(o + 0x7c);
+    if (o[0x74] == '4') {
+        v = v * (float)g_8a1de8_6f3;
+    } else {
+        v = v + v;
+    }
+    *(float*)(o + 0x7c) = v;
+    *(float*)(o + 0xc8) = (*(float*)(o + 0x4) * *(float*)(o + 0xc8)) / (float)g_8adcc0_6f3;
+}
+
+struct CAircraft_702 { void Func_6f8990(float angle); }; // 0x6f8990 owner (layout in unit_701f84.cpp)
+
+// 0x6f8990
+void CAircraft_702::Func_6f8990(float angle) {
+    float* m = *(float**)((char*)this + 0x14);
+    m[0] = sinf(angle);
+    float c = m[0];
+    angle = cosf(angle);
+    m[1] = -angle;
+    m[2] = 0.0f;
+    m[4] = angle;
+    m[5] = c;
+    m[6] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 1.0f;
 }

@@ -572,3 +572,30 @@ void CCastBulkView_4b02b2::Func_4b0420(int *param_2, int param_3) {
     param_1[2] = param_1[2] + 1;
     return;
 }
+
+// 0x4b0a10
+// (the frustum's own ctor is the 0x4b1580 call; the pool's ctor 0x4b1260 is implicit)
+CFxManager::CFxManager() {
+    ((CUnk_4b02b2_t4706a0*)&m_frustum)->Func_4b1580();
+    m_particles = 0;
+}
+
+// 0x4b05b0
+// shortcut: the m_pool dtor call (0x4b1270) is missing, CFxMemoryPool has no dtor declared yet
+CFxManager::~CFxManager() {}
+
+// 0x4b11a0
+// the blueprint search is inline here (not a call to FindFxSystemBP) to keep the original's shape
+CFxSystem* CFxManager::Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds) {
+    unsigned key = HashKeyUpper(name);
+    CFxSystemBP* bp = (CFxSystemBP*)m_systemBPs.head;
+    for (; bp; bp = (CFxSystemBP*)bp->next)
+        if (key == bp->m_nameKey)
+            break;
+    if (!bp) {
+        char msg[0x80];
+        sprintf(msg, "Cannot Find Fx System Blueprint - %s", name);
+        bp = 0;
+    }
+    return Func_4b0b50(bp, local, parent, ignoreBounds);
+}

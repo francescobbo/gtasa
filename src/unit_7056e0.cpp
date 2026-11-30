@@ -1,3 +1,4 @@
+#include "Door.h"
 #include "Vector.h"
 #include "ModelInfo.h"
 #include "PedIntel.h"
@@ -155,6 +156,50 @@ void Func_7060e0(CUnk_7056e0* p0, float a1) {
 }
 
 // byte +0x3d0 of the train = v (truncated)
+void WorldRemove_706(char* e);                    // 0x57c480
+// 0x706070
+void Func_706070(char* p) {
+    while (p) {
+        char* next = *(char**)(p + 0x5d4);
+        WorldRemove_706(p);
+        delete (CVehicle*)p;
+        p = next;
+    }
+}
+
+extern float gFloatTable_cb91e8[6];               // 0xcb91e8
+extern double gDbl_8a2228;                        // 0x8a2228
+// 0x7061e0
+// flag: 0 steps the index back, else forward; outVal = table[idx]. Table entries are the
+// 6 ordered values; idx is the first entry above a (0 when none), then one step to a neighbour
+// when |a - table[idx]| is below gDbl_8a2228.
+void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
+    int idx = 0;
+    for (; idx < 6; idx++) {
+        if (gFloatTable_cb91e8[idx] > a)
+            break;
+    }
+    if (idx >= 6)
+        idx = 0;
+    if (!flag) {
+        if (--idx < 0)
+            idx += 6;
+    }
+    float d = (float)fabs(a - gFloatTable_cb91e8[idx]);
+    if (d < gDbl_8a2228) {
+        if (flag)
+            idx++;
+        else
+            idx--;
+        if (idx < 0)
+            idx += 6;
+        if (idx >= 6)
+            idx = 0;
+    }
+    *outIdx = idx;
+    *outVal = gFloatTable_cb91e8[idx];
+}
+
 // 0x706120
 void Func_706120(char* train, float v) { train[0x3d0] = (char)(int)v; }
 
@@ -1274,4 +1319,22 @@ bool CNextBulkView_7056e0::Func_706660() {
     local_8 = *(float *)(iVar4 + 8) + (float)100.0;
     bVar2 = NextBulkCall_5807f0((float *)(pvVar3), (float)(local_8), (void *)(local_34), (void *)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void *)((void *)0x0));
     return bVar2;
+}
+
+// 0x705b50
+void Func_705b50() {
+    for (int i = 0; i < 4; i++) {
+        if (gTrackNodes_cb91d8[i])
+            delete[] gTrackNodes_cb91d8[i];
+        gTrackNodes_cb91d8[i] = 0;
+    }
+}
+
+struct CUnk_705c60 {
+    float Func_705c60(int idx); // 0x705c60 (this = table base; entries are 0x18 bytes at +0x5d8); returns the door ratio, left in st0 as the original does
+};
+
+// 0x705c60
+float CUnk_705c60::Func_705c60(int idx) {
+    return ((CDoor_6cf*)((char*)this + 0x5d8 + idx * 0x18))->Func_6f62d0();
 }

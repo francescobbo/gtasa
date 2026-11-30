@@ -261,3 +261,46 @@ void Func_637420(int param_1) {
 void* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x7792a0 ignores
     return (void*)LayoutBulkCall_7792a0();
 }
+
+// Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
+struct Unk_637750 { char pad_0[0x1c]; void* field_1c; Unk_637750* field_20; }; // +0x20 = next
+extern Unk_637750* gField_ca3de8; // 0xca3de8
+extern int gField_ca3dec;         // 0xca3dec
+void RwFree(void* p);             // 0x778680
+
+// 0x637750
+int Func_637750() {
+    Unk_637750* node = gField_ca3de8;
+    while (node) {
+        Unk_637750* next = node->field_20;
+        if (node->field_1c)
+            RwFree(node->field_1c);
+        RwFree(node);
+        node = next;
+    }
+    gField_ca3de8 = 0;
+    gField_ca3dec = 0;
+    return 1;
+}
+
+int ShowErrorMessageBox(const char* text); // 0x7791b0
+
+// Input-handler notification 0x1d with a 0x420 payload, then the error box.
+// 0x637990
+void Func_637990(const char* text) {
+    int local = 0x420;
+    if (gField_ca3dc8)
+        gField_ca3dcc(0x1d, &local);
+    ShowErrorMessageBox(text);
+}
+
+int ShowWarningMessageBox(const char* text); // 0x7791d0
+
+// Same as Func_637990 with the warning box.
+// 0x6379d0
+void Func_6379d0(const char* text) {
+    int local = 0x420;
+    if (gField_ca3dc8)
+        gField_ca3dcc(0x1d, &local);
+    ShowWarningMessageBox(text);
+}

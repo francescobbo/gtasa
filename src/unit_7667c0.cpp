@@ -213,6 +213,20 @@ void RenderAtomicWithAlpha_766b30(char* atomic, int alpha) {
     *(unsigned*)(geo + 8) = f;
 }
 
+// 0x766ca0
+void Func_766ca0(char* e) {
+    typedef void (*RS)(int, int);
+    if (e[0x12] & 4)
+        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 2);
+}
+
+// 0x766cc0
+void Func_766cc0(char* e) {
+    typedef void (*RS)(int, int);
+    if (e[0x12] & 4)
+        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+}
+
 // the same, additive (dest blend 2) for entities with flag 4 at +0x12
 // 0x766ce0
 void Func_766ce0(char* e, char* atomic, int alpha) {
@@ -272,6 +286,17 @@ float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump,
 // atomic render callback (+0x48), RW's default for 0
 // 0x766f60
 int Func_766f60(int a0, int a1) { RpMaterialSetTexture_7823b0(a0, a1); return a0; }
+
+void RpGeometryForAllMaterials_780f80(void* geo, void* cb, void* data); // 0x780f80
+extern void* gPlugin_c10254; // 0xc10254: callback data for the geometry material walk
+// runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
+// 0x766f80
+char* Func_766f80(char* atomic) {
+    if (gPlugin_c10254)
+        RpGeometryForAllMaterials_780f80(*(char**)(atomic + 0x18), (void*)Func_766f60, gPlugin_c10254);
+    AtomicDefaultRenderCB(atomic);
+    return atomic;
+}
 
 // 0x766fb0
 void SetAtomicRenderCB(char* atomic, void (*cb)()) {
@@ -878,3 +903,140 @@ bool AddToRenderList(char* e, float dist) {
 extern float g_94d894; // 0x94d894
 // 0x89cf30 target: ??__Eg_d14060@@YAXXZ
 float g_d14060 = g_94d894 * 10.0; // 0xd14060
+
+// Draft (first pass, unit 0x7667c0 bring-up): ORs flags into the 16-bit word at the atomic's plugin slot +2.
+// 0x766960
+void* Func_766960(char* atomic, void* flags) {
+    *(unsigned short*)(atomic + gPlugin_94d87c + 2) |= (unsigned short)(int)flags;
+    return atomic;
+}
+
+// Draft: applies Func_766960 to every atomic of the clump.
+// 0x766980
+void d6c_766980(void* clump, int flags) { RpClumpForAllAtomics_77e360(clump, Func_766960, (void*)flags); }
+
+// Draft: field_7 setter (the owner is not identified yet).
+// 0x766a60
+void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
+
+// Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
+// matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
+void RpAtomicResyncSphere(void* atomic);                                             // 0x77d9e0
+void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);        // 0x8225a0
+extern void* gPtr_d14054; // 0xd14054
+// 0x767080
+int Func_767080(char* obj) {
+    if (*(unsigned char*)(obj + 0x4c) & 2)
+        RpAtomicResyncSphere(obj);
+    float s[4];
+    s[1] = *(float*)(obj + 0x20);
+    s[0] = *(float*)(obj + 0x1c);
+    s[2] = *(float*)(obj + 0x24);
+    char* m = *(char**)(obj + 4) + 0x10;
+    s[3] = *(float*)(obj + 0x28);
+    RwV3dTransformPoints(s, s, 1, m);
+    return TestVehicleSphere_767(gPtr_d14054, s) != 0;
+}
+
+// Draft: calls the function pointer stored at (gPlugin_94d884 + a) with a.
+// 0x7671e0
+void Func_7671e0(int a) { ((void (*)(int))*(int*)(gPlugin_94d884 + a))(a); }
+
+// Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
+extern CVector* gVec_d14058; // 0xd14058
+// 0x767400
+float Func_767400(CVector* a) {
+    CVector* p = gVec_d14058;
+    float dy = a->y - p->y;
+    float dx = a->x - p->x;
+    float dz = a->z - p->z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+void operator_delete_arr(void* p); // 0x8533b5 (operator delete[])
+
+// Draft: frees the buffer at +0x50 and clears the pointer.
+// 0x7674b0
+void __fastcall Func_7674b0(char* obj) {
+    operator_delete_arr(*(void**)(obj + 0x50));
+    *(void**)(obj + 0x50) = 0;
+}
+
+// Draft: frees the buffer at +0x30 and clears the pointer.
+// 0x7674d0
+void __fastcall Func_7674d0(char* obj) {
+    operator_delete_arr(*(void**)(obj + 0x30));
+    *(void**)(obj + 0x30) = 0;
+}
+
+// Walks the callback list at obj+0x20 (sentinel obj): node = {data, fn, float, next}, calls fn(data, f).
+// 0x768010
+void Func_768010(char* obj) {
+    for (char* n = *(char**)(obj + 0x20); n != obj; n = *(char**)(n + 0xc))
+        (*(void (**)(void*, float))(n + 4))(*(void**)n, *(float*)(n + 8));
+}
+
+// Owner whose sentinel is at +0x28 (only its next/prev links are used here); +0x38 holds a node
+// pointer that the moved node takes as its next.
+struct CNodeOwner_7682c0 {
+    char pad_0[0x38];
+    void MoveAfterSentinel_7682c0(char* n); // ret 4
+};
+
+// Unlinks n and re-inserts it after the sentinel at this+0x28.
+// 0x7682c0
+void CNodeOwner_7682c0::MoveAfterSentinel_7682c0(char* n) {
+    char* nx = *(char**)(n + 0x10);
+    char* pv = *(char**)(n + 0xc);
+    *(char**)(nx + 0xc) = pv;
+    *(char**)(pv + 0x10) = nx;
+    *(char**)(n + 0x10) = *(char**)((char*)this + 0x38);
+    char* s = (char*)this + 0x28;
+    char* sn = *(char**)(s + 0x10);
+    *(char**)(sn + 0xc) = n;
+    *(char**)(n + 0xc) = s;
+    *(char**)(s + 0x10) = n;
+}
+
+// Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the first sorted list (0xd14068).
+// 0x7683b0
+bool Func_7683b0(int a, float key) {
+    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    void* r = gSortedLists_d14068[0].list.InsertSorted(&d);
+    return r != 0;
+}
+
+// Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the second sorted list (0xd140c0).
+// 0x7683e0
+bool Func_7683e0(int a, float key) {
+    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    return gSortedLists_d14068[1].list.InsertSorted(&d) ? true : false;
+}
+
+// Inserts {a, Func_767260, key} into the fourth sorted list (0xd14170).
+// 0x768410
+bool Func_768410(int a, float key) {
+    CData12_768140 d = {a, (int)Func_767260, key};
+    return gSortedLists_d14068[3].list.InsertSorted(&d) ? true : false;
+}
+
+// Inserts {a, key, b} into the third sorted list (0xd14118). b is the caller's third argument.
+// 0x768440
+bool Func_768440(int a, float key, int b) {
+    CData12_768140 d = {a, b, key};
+    return gSortedLists_d14068[2].list.InsertSorted(&d) ? true : false;
+}
+
+// Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the fifth sorted list (0xd141c8).
+// 0x768470
+bool Func_768470(int a, float key) {
+    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
+}
+
+// Inserts {a, Func_767260, key} into the fifth sorted list (0xd141c8).
+// 0x7684a0
+bool Func_7684a0(int a, float key) {
+    CData12_768140 d = {a, (int)Func_767260, key};
+    return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
+}

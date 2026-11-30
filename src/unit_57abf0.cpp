@@ -37,6 +37,7 @@ public:
     bool Func_57b430(int a0);
     void Func_57b580(int); // 0x57b580
     void Func_57b690(int a0);
+    void Func_57b660(int a0); // 0x57b660
     char pad_0[0x2c];
     int field_2c; // +0x2c
     int field_30; // +0x30
@@ -299,6 +300,15 @@ void CUnk_57abf0::Func_57b690(int a0) {
     if (a0 > field_2c) {
         Func_57b580(a0);
     }
+}
+
+// 0x57b660
+void CUnk_57abf0::Func_57b660(int a0) {
+    if (a0 > g_940880) {
+        SetMaxWantedLevel(a0);
+    }
+    Func_57b580(a0);
+    ((CUnk_56061a*)this)->Func_57adf0();
 }
 
 // 0x57b710

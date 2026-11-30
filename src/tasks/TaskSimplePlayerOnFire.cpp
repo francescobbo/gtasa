@@ -2,6 +2,15 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "Fire.h"
+#include "PlayerInfo.h"
+#include "EventGroup.h"
+#include "events/EventClasses.h"
+extern unsigned gTimeMs;                 // 0xc0fd74
+bool Func_54d7f0();                      // 0x54d7f0 (a global flag at 0xbffed8)
+void Func_655800(CPed* ped, float* out); // 0x655800 out: two floats and a flag (+0x8)
 
 // 0x6559e0
 int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
@@ -31,4 +40,55 @@ unsigned int * CVtBulkView_6559b0::Func_6559b0() {
     *(unsigned short *)(param_1 + 4) = 0;
     *(unsigned char *)(param_1 + 5) = 0;
     return param_1;
+}
+
+
+// burns for 5 s (or until the intelligence has its 0x518 task); the player's ped hurt by the fire
+// gets one CEventDamage (weapon 0x25) at the spot 0x655800 finds; done = true puts the fire out
+// 0x655a10
+bool CTaskSimplePlayerOnFire::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    int r = 0;
+    if (field_10 == r) {
+        field_8 = gTimeMs;
+        field_c = 5000;
+        field_10 = 1;
+    }
+    if (ped->field_730 == r)
+        return true;
+    bool done = false;
+    if (field_10 != r) {
+        if (field_11 != r) {
+            field_8 = gTimeMs;
+            field_11 = r;
+        }
+        done = (unsigned)(field_c + field_8) <= gTimeMs;
+    }
+    if (done || ped->GetIntelligence()->Func_61d410()) {
+        ((CFire*)ped->field_730)->Func_549220();
+        return true;
+    }
+    if ((CPed*)gPlayerInfos[0].m_ped == ped && gPlayerInfos[0].field_14e != r)
+        return r;
+    float out[3];
+    out[0] = 0.0f;
+    out[1] = 0.0f;
+    *(int*)&out[2] = r;
+    Func_655800(ped, out);
+    if (*(char*)&out[2] != r) {
+        if (field_14 != r)
+            return true;
+        if (Func_54d7f0())
+            ped->Say(0x15a, r, 0.1f, r, r, r);
+        CEventDamage ev(0, gTimeMs, 0x25, 3, r, r, (ped->field_46c >> 8) & 1);
+        ev.response[0] = *(int*)&out[0];
+        ev.response[1] = *(int*)&out[1];
+        ev.response[2] = *(int*)&out[2];
+        ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
+        field_14 = 1;
+        return r;
+    }
+    if (Func_54d7f0())
+        ped->Say(0x15a, r, 0.1f, r, r, r);
+    return r;
 }

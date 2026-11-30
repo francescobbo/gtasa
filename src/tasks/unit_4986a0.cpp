@@ -7,6 +7,7 @@
 #include "MissionEntities.h"
 #include "VehPool.h"
 #include "PedIntel.h"
+#include "Ped.h"
 #include "PedPool.h"
 #include "Matrix.h"
 #include "Entity.h"
@@ -14,6 +15,7 @@
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskComplexSeekEntity.h"
 
 class CUnk_4986a0 { // placeholder: class unknown (row 0x4986a0)
 public:
@@ -736,3 +738,79 @@ bool CSharedBulkView_4986a0::Func_499270(void * arg0, int arg1, void * arg2) {
     // The original instruction stream and referenced addresses are the same at 0x470070.
     return ((CSharedCode_470070*)this)->CallShared_470070(arg0, arg1, arg2);
 }
+
+// 0x655bd0
+bool CTaskSimpleTogglePedThreatScanner::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    char c = field_a;
+    char* intel = (char*)ped->m_intelligence;
+    char a = field_8;
+    intel[0x245] = field_9;
+    intel[0x244] = a;
+    intel[0x246] = c;
+    return true;
+}
+
+// 0x4986d0 target: ??1CTaskSimpleTogglePedThreatScanner@@UAE@XZ
+
+// Draft: local decls for the callees and the per-script-thing table.
+void __stdcall Func_568cf0(void* slot); // 0x568cf0
+void __stdcall Func_568e60(void* slot); // 0x568e60
+int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
+extern char gScrThings2[0x3e0];          // 0xb0c6c0 (8 x 0x7c)
+
+// 0x498e40
+void Func_498e40(int handle, int a1, float a2) {
+    int idx = GetScriptThingIndex(handle, 2);
+    if (idx < 0) return;
+    char* e = gScrThings2 + idx * 0x7c;
+    int* slot = (int*)(e + 0x48);
+    e[3] = (char)0x83;
+    float z = 0.0f;
+    *(float*)(e + 0x28) = z;
+    *(float*)(e + 0x2c) = z;
+    *(float*)(e + 0x30) = z;
+    *(float*)(e + 0x34) = z;
+    *(float*)(e + 0x38) = z;
+    *(float*)(e + 0x3c) = z;
+    int cur = *slot;
+    *(float*)(e + 0x40) = a2;
+    if (cur != 0) Func_568cf0(slot);
+    *slot = a1;
+    Func_568e60(slot);
+}
+
+// 0x498ea0
+void Func_498ea0(int handle, float a1, float a2, float a3, float a4) {
+    int idx = GetScriptThingIndex(handle, 2);
+    if (idx < 0) return;
+    char* e = gScrThings2 + idx * 0x7c;
+    int* slot = (int*)(e + 0x48);
+    *(float*)(e + 0x28) = a1;
+    *(float*)(e + 0x2c) = a2;
+    *(float*)(e + 0x30) = a3;
+    float z = 0.0f;
+    *(float*)(e + 0x34) = z;
+    *(float*)(e + 0x38) = z;
+    *(float*)(e + 0x3c) = z;
+    int cur = *slot;
+    *(float*)(e + 0x40) = a4;
+    e[3] = (char)0x84;
+    if (cur != 0) Func_568cf0(slot);
+    *slot = 0;
+}
+
+// Draft: CTaskComplexSeekEntity<RadiusAngleOffset> (vtable 0x8a3c4c), layout from the template.
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986;
+
+// 0x4992d0
+// scalar deleting dtor: the template's dtor, then operator delete when flags & 1
+void* Func_4992d0(CSeekRadiusAngle_4986* t, int flags) {
+    t->~CSeekRadiusAngle_4986();
+    if (flags & 1) CTask::operator delete(t);
+    return t;
+}
+
+// 0x499390
+// GetSeekPos (hidden return buffer, ped): the calculator's Compute on the entity
+CVector Func_499390(CSeekRadiusAngle_4986* t, CPed* ped) { return t->GetSeekPos(ped); }

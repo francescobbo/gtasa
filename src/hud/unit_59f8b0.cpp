@@ -1918,3 +1918,99 @@ void Func_5a1eb0() {
     } while ((int)piVar1 < 0xc36628);
     return;
 }
+
+// 0x5a0c80
+// Blip record guard (generation at +0x14, in-use bit 2 of +0x25) is inferred from the asm; the caller's meaning is unknown.
+void Func_5a0c80(unsigned handle, int colour) {
+    if (handle == 0xffffffff) return;
+    unsigned i = handle & 0xffff;
+    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
+    if (!(gBlips_c36858[i][0x25] & 2)) return;
+    *(int*)gBlips_c36858[i] = colour;
+}
+
+// 0x5a0e40
+void Func_5a0e40(unsigned handle, int on) {
+    if (handle == 0xffffffff) return;
+    unsigned i = handle & 0xffff;
+    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
+    if (!(gBlips_c36858[i][0x25] & 2)) return;
+    if (on == 1) gBlips_c36858[i][0x25] &= ~1;
+    else gBlips_c36858[i][0x25] |= 1;
+}
+
+// 0x5a0f90
+void Func_5a0f90(unsigned handle, char v) {
+    if (handle == 0xffffffff) return;
+    unsigned i = handle & 0xffff;
+    if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
+    if (!(gBlips_c36858[i][0x25] & 2)) return;
+    unsigned char f = gBlips_c36858[i][0x25];
+    f ^= (((unsigned char)(v << 4)) ^ f) & 0x10;
+    gBlips_c36858[i][0x25] = f;
+}
+extern short         DAT_00c3686c[]; // 0xc3686c: blip record stride 0x14 shorts
+extern unsigned char DAT_00c3687c[]; // 0xc3687c: blip record flags at +1, stride 0x28
+extern int           DAT_00c36878[]; // 0xc36878: 32-bit field at stride 0x28
+
+// 0x5a0fe0
+// Blip flag bit 5 (+0x25) is toggled to the low bit of the argument; owner of the flag is unknown.
+void Func_5a0fe0(unsigned handle, char v) {
+    if (handle == 0xffffffff) return;
+    unsigned i = handle & 0xffff;
+    if ((short)(handle >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
+    DAT_00c3687c[i * 0x28 + 1] ^= (unsigned char)((v << 5) ^ DAT_00c3687c[i * 0x28 + 1]) & 0x20;
+}
+
+// 0x5a1030
+// Two-bit field at +0x25 (bits 6-7) set from the argument when it is 0..2 and the record's type field (+0x26, bits 2-5) is 4.
+void Func_5a1030(unsigned handle, char v) {
+    if (handle == 0xffffffff) return;
+    unsigned i = handle & 0xffff;
+    if ((short)(handle >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
+    if ((DAT_00c3687c[i * 0x28 + 2] & 0x3c) != 0x10) return;
+    unsigned char c = (unsigned char)v;
+    if (c > 2) return;
+    DAT_00c3687c[i * 0x28 + 1] = (DAT_00c3687c[i * 0x28 + 1] & 0x3f) | (unsigned char)(c << 6);
+}
+
+// 0x5a10f0
+// Same guard as the neighbours; stores a 32-bit value at +0x20 of the record.
+void Func_5a10f0_8dc(int handle, int value) {
+    unsigned h = (unsigned)handle;
+    if (h == 0xffffffff) return;
+    unsigned i = h & 0xffff;
+    if ((short)(h >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
+    if (i == 0xffffffff) return;
+    DAT_00c36878[i * 10] = value;
+}
+
+struct CSpriteDelete_756980 {
+    void Delete(); // 0x756980
+    void* texture;
+};
+
+// 0x5a2c00
+// Frees the 64 radar sprites, then removes the streamed model of every radar tile slot
+// (-1 = empty). Loop shape kept close to the original's pointer walk.
+
+void Func_5a2c00() {
+    for (int i = 0; i < 64; i++) reinterpret_cast<CSpriteDelete_756980*>(&g_c383b8[i])->Delete();
+    int* piVar1 = gRadarTxds_c365f8;
+    unsigned local = 0;
+    do {
+        unsigned y = 0;
+        int* piVar4 = piVar1;
+        do {
+            if (local < 0x2d && y < 12 && *piVar4 != -1)
+                RemoveModel(*piVar4 + 20000);
+            y++;
+            piVar4 += 12;
+        } while ((int)y < 12);
+        local += 4;
+        piVar1++;
+    } while ((int)piVar1 < 0xc36628);
+}

@@ -31,3 +31,24 @@ unsigned int * CVtBulkView_654ea0::Func_654ea0() {
     *(unsigned short *)(param_1 + 4) = 0;
     return param_1;
 }
+
+extern unsigned gTimeMs; // 0xc0fd74
+
+// starts a 2000 ms wait on the first call; field_11 restarts it; done when the time is up
+// 0x654ef0
+bool CTaskSimpleWaitForPizza::Vfunc7(void* ped) {
+    bool r = false;
+    if (!field_10) {
+        field_8 = gTimeMs;
+        field_c = 2000;
+        field_10 = true;
+    }
+    if (field_10) {
+        if (field_11) {
+            field_8 = gTimeMs;
+            field_11 = r;
+        }
+        r = (unsigned)(field_c + field_8) <= gTimeMs;
+    }
+    return r;
+}

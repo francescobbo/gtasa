@@ -661,7 +661,7 @@ public:
     unsigned int Func_63b490(unsigned char param_2);
     void Func_63a020(int param_2);
     void Func_63a330(int param_2);
-    void Func_63a4e0(int param_2);
+    __declspec(noinline) void Func_63a4e0(int param_2); // noinline: called from 0x63b4c0
 };
 
 // 0x63a020
@@ -782,4 +782,31 @@ unsigned int * CVtBulkView_639d60::Func_63a370(unsigned int param_2, unsigned in
     *(unsigned short *)(param_1 + 0x1b) = 0x1a8;
     param_1[0x17] = param_7;
     return param_1;
+}
+
+// the anim (re)started unless it runs (sic: when the clump's lookup by "id == 0" finds one it
+// restarts too); then the window (+0x58 .. time-0x28) moves the anim to +0x54 and flags it
+// 0x63b4c0
+bool CTaskSimpleRunAnimLoopedMiddle::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_c & 1)
+        return true;
+    if (!field_8 || Func_4e07c0(ped->m_rwObject, field_14 == 0)) {
+        ((CTypedBulkView_639d60*)this)->Func_63a4e0((int)ped);
+        CUnk_4d8050* a = (CUnk_4d8050*)field_8;
+        field_54 = field_4c * a->field_14->field_10;
+        field_58 = field_50 * a->field_14->field_10;
+        field_60.start = gTimeMs;
+        field_60.length = field_5c;
+        field_60.set = true;
+        return false;
+    }
+    if (field_60.set && field_60.IsOutOfTime())
+        return false;
+    CUnk_4d8050* a = (CUnk_4d8050*)field_8;
+    if (a && a->field_20 > field_58 && a->field_20 - a->field_28 <= field_58) {
+        a->Func_4d8c70(field_54);
+        ((CUnk_4d8050*)field_8)->field_2e |= 1;
+    }
+    return false;
 }

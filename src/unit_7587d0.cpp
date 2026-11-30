@@ -110,6 +110,7 @@ struct CListRec_759 {
     CListRec_759* next;   // +0x14
     CListRec_759* prev;   // +0x18
     void Release();
+    bool Init_759f90(int id, int kind); // 0x759f90
 };
 typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
 
@@ -640,6 +641,23 @@ bool UpdateStencilShadows(CVector* p) {
 }
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
+// Owner unknown: a table whose count (short at +4) indexes two 12-byte entry arrays and a dirty byte at +0x30c.
+struct CSndTable_75b { void Func_75b030(const int* a, const int* b); };
+// 0x75b030
+void CSndTable_75b::Func_75b030(const int* a, const int* b) {
+    char* self = (char*)this;
+    short n = *(short*)(self + 4);
+    int* p = (int*)(self + (n * 3 + 3) * 4);
+    p[0] = a[0];
+    p[1] = a[1];
+    p[2] = a[2];
+    int* q = (int*)(self + (n * 3 + 99) * 4);
+    q[0] = b[0];
+    q[1] = b[1];
+    q[2] = b[2];
+    self[n + 0x30c] = 1;
+}
+
 // 0x75b090
 void InitScriptSounds() {
     for (int i = 0; i < 3; i++) {
@@ -771,6 +789,26 @@ signed char* Func_75cb80() {
     case 4: return gWeatherCycle4_94d670;
     }
     return gWeatherCycle0_94d570;
+}
+
+// 0x75cbf0
+// True if weather type `weather` is in the cycle window [index, index + a] (wrapping over 0x40 entries).
+bool Func_75cbf0_4f5(int weather, int a) {
+    if (a >= 0) {
+        signed char* cycle = Func_75cb80();
+        int i = 0;
+        do {
+            unsigned idx = (gWeatherCycleIndex + i) & 0x8000003f;
+            if ((int)idx < 0) {
+                idx = ((idx - 1) | 0xffffffc0) + 1;
+            }
+            if (cycle[idx] == weather) {
+                return true;
+            }
+            i++;
+        } while (i <= a);
+    }
+    return false;
 }
 
 
@@ -1708,6 +1746,7 @@ void Func_75fe80() {
 struct CCullZone_760 {
     short x, y, ax, ay, bx, by, zBottom, zTop;
     unsigned short flags;
+    CVector* Func_75fea0(CVector* out); // 0x75fea0 the zone's centre (written to out, returned)
 };
 struct CMirrorZone_760 {
     short x, y, ax, ay, bx, by, zBottom, zTop;
@@ -1862,6 +1901,8 @@ extern CCullBits_760 gCullBitsB_760; // 0xd13774
 bool Func_760840() { return gCullBitsA_760.b0; }
 // 0x760850
 bool Func_760850() { return gCullBitsA_760.b1; }
+// 0x760880
+bool Func_760880() { return gCullBitsA_760.b8 ? true : false; }
 // 0x7608a0
 bool Func_7608a0() { return gCullBitsA_760.b15; }
 // 0x7608b0
@@ -1930,3 +1971,85 @@ CStatic_7586c0::CStatic_7586c0() {}
 // 0x89ce40 target: ??__Eg_d0bbb8@@YAXXZ
 // 0x89e090 target: ??__Fg_d0bbb8@@YAXXZ
 CStatic_7586c0 g_d0bbb8[64]; // 0xd0bbb8
+
+// 0x7597b0
+bool SetNormalisedDir_7597b0(int* a) {
+    if (!a)
+        return false;
+    CVector t = *(CVector*)((char*)a[1] + 0x30);
+    t.Normalise();
+    gDir = t;
+    return true;
+}
+
+// 0x75a570
+CListRec_759* FindOrTakeRec_75a570(int id, int kind, bool search) {
+    if (search)
+        for (CListRec_759* r = gRecList_d0bba4; r; r = r->next)
+            if (r->id == id)
+                return r;
+    CListRec_759* f = gFreeRecs_d0bba0;
+    if (!f)
+        return 0;
+    if (!f->Init_759f90(id, kind))
+        return 0;
+    return f;
+}
+
+// 0x75a5c0
+void ReleaseRec_75a5c0(int id) {
+    for (CListRec_759* r = gRecList_d0bba4; r; r = r->next)
+        if (r->id == id) {
+            r->Release();
+            return;
+        }
+}
+
+// 0x75aea0
+CAEWaterCannonAudioEntity::~CAEWaterCannonAudioEntity() { Func_50e5c0(); }
+
+// the water cannon audio entity embedded at +0x32c of a 0x3cc script sound record
+// 0x75af20
+void __fastcall Func_75af20(char* r) {
+    ((CAEWaterCannonAudioEntity*)(r + 0x32c))->~CAEWaterCannonAudioEntity();
+}
+
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+// 0x75cdc0
+void Func_75cdc0() {
+    CVector p;
+    FindPlayerCoors_560ce0(&p, -1);
+    SetWeatherRegion_75cc60(&p);
+    signed char* c;
+    switch (gWeatherRegion) {
+    case 1: c = gWeatherCycle1_94d5b0; break;
+    case 2: c = gWeatherCycle2_94d5f0; break;
+    case 3: c = gWeatherCycle3_94d630; break;
+    case 4: c = gWeatherCycle4_94d670; break;
+    default: c = gWeatherCycle0_94d570; break;
+    case 0: c = gWeatherCycle0_94d570; break;
+    }
+    g_d0d068 = -1;
+    g_d0d070 = c[0];
+    g_d0d06c = c[0];
+}
+
+// 0x75f160
+float Func_75f160(float* a, float* b) {
+    return (b[0] - a[0]) / (b[1] - a[1]);
+}
+
+// 0x75fea0 target: ?Func_75fea0@CCullZone_760@@QAEPAUCVector@@PAU2@@Z
+CVector* CCullZone_760::Func_75fea0(CVector* out) {
+    float h = 0.5f;
+    out->x = (float)bx * h + (float)x + (float)ax * h;
+    out->y = (float)by * h + (float)y + (float)ay * h;
+    out->z = h * (float)(zTop + zBottom);
+    return out;
+}
+
+// 0x760860
+unsigned char Func_760860() { return gCullBitsA_760.b2; }
+
+// 0x760870
+unsigned char Func_760870() { return gCullBitsA_760.b4; }

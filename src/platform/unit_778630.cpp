@@ -143,3 +143,154 @@ int Func_778d90() {
     }
     return 0;
 }
+
+extern int g_d189a0;      // 0xd189a0: live block count
+extern int g_d189a4;      // 0xd189a4: live block bytes (incl. 0x10 header)
+extern int g_95c898;      // 0x95c898: streaming memory used
+extern int g_914074;      // 0x914074: streaming memory limit
+extern unsigned* g_d189dc; // 0xd189dc
+extern char g_bd6f3e;     // 0xbd6f3e
+void MakeSpaceFor_40f2e0(unsigned bytes); // 0x40f2e0
+void Func_54c2f0(int a, int b);           // 0x54c2f0
+void Func_4dfc70();                       // 0x4dfc70
+
+// 0x7788f0
+void Func_7788f0(unsigned limit, int param) {
+    int before = g_95c898;
+    MakeSpaceFor_40f2e0((g_914074 - g_95c898) + 0x3e800);
+    if (param > 10) {
+        Func_54c2f0(1, 0);
+    } else if (param > 6) {
+        Func_54c2f0(0, 1);
+    }
+    if (before == g_95c898 && param > 12 && *g_d189dc < limit) {
+        Func_54c2f0(1, 1);
+        if (g_bd6f3e) {
+            Func_4dfc70();
+        }
+    }
+}
+
+// 0x778970
+void Func_778970(char* p) {
+    int n = *(int*)(p - 0x10) + 0x10;
+    int idx = *(short*)(p - 0xa);
+    g_d189a0 = g_d189a0 + 1;
+    g_d189a4 = g_d189a4 + n;
+    if (idx != -1) {
+        g_d18988[idx] += n;
+        g_d18984[idx] += 1;
+    }
+}
+
+// 0x7789b0
+void Func_7789b0(char* p) {
+    if (p) {
+        int n = *(int*)(p - 0x10) + 0x10;
+        int idx = *(short*)(p - 0xa);
+        g_d189a0 = g_d189a0 - 1;
+        g_d189a4 = g_d189a4 - n;
+        if (idx != -1) {
+            g_d18988[idx] -= n;
+            g_d18984[idx] -= 1;
+        }
+    }
+}
+
+extern int g_d1898c;     // 0xd1898c
+extern int g_d189ec;     // 0xd189ec
+extern int g_d18a34;     // 0xd18a34
+extern int g_d18a80[16]; // 0xd18a80: pushed values
+extern int g_d18ac0;     // 0xd18ac0: pushed count
+
+// 0x7789f0
+void Func_7789f0(int a0) {
+    int n = g_d18ac0;
+    g_d18a80[n] = g_d1898c;
+    g_d18ac0 = n + 1;
+    g_d1898c = a0;
+    g_d189ec = a0;
+    g_d18a34 = a0;
+}
+
+// 0x778bd0
+void Func_778bd0(char* p) {
+    char* q = (char*)gPool_d18a38.Func_763530((unsigned)p);
+    int bytes = *(int*)(q - 0x10) + 0x10;
+    int idx = *(short*)(q - 0xa);
+    g_d189a0++;
+    g_d189a4 += bytes;
+    if (idx != -1) {
+        g_d18988[idx] += bytes;
+        g_d18984[idx]++;
+    }
+}
+
+// 0x778c20
+void* Func_778c20(char* p, int align) {
+    char* q = (char*)gPool_d18a38.Func_763530((unsigned)(p + align));
+    int bytes = *(int*)(q - 0x10) + 0x10;
+    int idx = *(short*)(q - 0xa);
+    g_d189a0++;
+    g_d189a4 += bytes;
+    if (idx != -1) {
+        g_d18988[idx] += bytes;
+        g_d18984[idx]++;
+    }
+    char* r = (char*)(((unsigned)(q + align)) & ~(unsigned)(align - 1));
+    *(char**)(r - 4) = q;
+    return r;
+}
+
+// Opens HKCU\<fixed key> (KEY_READ) and returns the handle, or 0 on failure.
+HKEY Func_778df0(); // 0x778df0
+
+// Reads a value from the fixed registry key. Returns the RegQueryValueEx status, or -1 if the key won't open.
+// 0x778e90
+int Func_778e90(char* name, void* data, unsigned* type, unsigned cb) {
+    HKEY hk = Func_778df0();
+    if (hk) {
+        int r = RegQueryValueExA(hk, name, 0, (LPDWORD)type, (LPBYTE)data, (LPDWORD)&cb);
+        RegCloseKey(hk);
+        return r;
+    }
+    return -1;
+}
+
+// Writes a REG_SZ value (including its NUL) to the fixed registry key. Returns the RegSetValueEx status, or -1
+// if the key won't open.
+// 0x778ed0
+int Func_778ed0(char* name, char* value) {
+    HKEY hk = Func_778df0();
+    if (hk) {
+        int r = RegSetValueExA(hk, name, 0, REG_SZ, (BYTE*)value, strlen(value) + 1);
+        RegCloseKey(hk);
+        return r;
+    }
+    return -1;
+}
+
+// Owner unknown: a table of 16-byte records at this; clears the fields of record idx (+0 dword, +4 word, +6 byte).
+struct CRecord16Table_778dd0 {
+    void Clear_778dd0(int idx); // 0x778dd0
+};
+
+// 0x778dd0
+void CRecord16Table_778dd0::Clear_778dd0(int idx) {
+    char* p = (char*)this + idx * 16;
+    *(int*)p = 0;
+    *(short*)(p + 4) = 0;
+    p[6] = 0;
+}
+
+// Writes a REG_DWORD value to the fixed registry key. Returns the RegSetValueEx status, or -1 if the key won't open.
+// 0x778f20
+int Func_778f20(char* name, DWORD value) {
+    HKEY hk = Func_778df0();
+    if (hk) {
+        int r = RegSetValueExA(hk, name, 0, REG_DWORD, (BYTE*)&value, sizeof(DWORD));
+        RegCloseKey(hk);
+        return r;
+    }
+    return -1;
+}

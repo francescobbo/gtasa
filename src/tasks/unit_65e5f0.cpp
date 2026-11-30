@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "AnimAssoc.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -120,6 +121,22 @@ bool CTaskComplexScreamInCarThenLeave::Vfunc6(void* a, int b, void* c) {
     if (b == 2)
         return field_8->Vfunc6(a, 2, c);
     return false;
+}
+
+CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
+
+// 0x669050
+void* CTaskComplexScreamInCarThenLeave::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    int type = field_8->GetTaskType();
+    if (type - 0x2c2 == 0) {
+        CTask* t = GetWanderTaskByPedType(ped);
+        ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+        return 0;
+    }
+    if (type - 0x2c5 == 0)
+        return CreateSubTask(0x2c2, ped);
+    return 0;
 }
 
 // 0x664e60 target: ??_GCTaskComplexEnterBoatAsDriver@@UAEPAXI@Z
@@ -1219,3 +1236,39 @@ CTask* CTaskComplexShuffleSeats::Clone() { return new CTaskComplexShuffleSeats(f
 
 // 0x661ca0
 CTask* CTaskSimpleCarSetTempAction::Clone() { return new CTaskSimpleCarSetTempAction(field_8, field_60, field_64); }
+
+// 0x668180
+CTask* CTaskComplexOpenDriverDoor::Clone() {
+    CTaskComplexOpenDriverDoor* t = new CTaskComplexOpenDriverDoor(field_c);
+    t->field_24 = field_24;
+    return t;
+}
+
+// 0x6681f0
+CTask* CTaskComplexOpenPassengerDoor::Clone() {
+    CTaskComplexOpenPassengerDoor* t = new CTaskComplexOpenPassengerDoor(field_c, field_1c);
+    t->field_24 = field_24;
+    return t;
+}
+
+// 0x668260
+CTask* CTaskComplexDragPedFromCar::Clone() {
+    char* q = (char*)this;
+    return new CTaskComplexDragPedFromCar(field_50, *(int*)(q + 0x20));
+}
+
+// 0x668aa0
+void* CTaskComplexLeaveCarAsPassengerWait::Vfunc8(void* p) {
+    void* r = 0;
+    switch (field_8->GetTaskType()) {
+    case 0x2c0:
+        if (field_c != 0) r = CreateSubTask(900, (CPed*)p);
+        break;
+    case 0x2c5:
+    case 900:
+        break;
+    default:
+        break;
+    }
+    return r;
+}

@@ -107,6 +107,33 @@ void* Func_761b40(void* atomic, bool* out) {
     return atomic;
 }
 
+// 0x761a70
+bool Func_761a70(void* atomic) {
+    char* geom = *(char**)((char*)atomic + 0x18);
+    unsigned flags = *(unsigned*)(geom + 8);
+    if (!(flags & 0x1000000) && !(flags & 1)) {
+        geom = RpGeometryLock_780fc0(geom, 0xfff);
+        *(unsigned*)(geom + 8) = flags | 1u;
+        RpGeometryUnlock_780ff0(geom);
+        return true;
+    }
+    return false;
+}
+
+// 0x761b10
+bool Func_761b10(void* clump) {
+    bool ok = true;
+    RpClumpForAllAtomics_77e360(clump, (AtomicCB_761)Func_761ac0, &ok);
+    return ok;
+}
+
+// 0x761b90
+bool Func_761b90(void* clump) {
+    bool ok = true;
+    RpClumpForAllAtomics_77e360(clump, (AtomicCB_761)Func_761b40, &ok);
+    return ok;
+}
+
 // 0x761680
 void* GetFirstAtomicCB_761680(void* atomic, void* data) {
     *(void**)data = atomic;
@@ -509,5 +536,99 @@ void SetLightsFromTimeCycle() {
         m.right = up;
         m.up = right;
         RwFrameTransform(*(void**)((char*)gDirLight + 4), &m, 0);
+    }
+}
+
+// Drafts (behavioural, not matching): the original takes its operands in ebx/edi/esi.
+// Array object: +0x0 data (int*), +0x4 count.
+struct IntArrayDraft { int* data; int count; };
+extern IntArrayDraft gIntArr_d137a4; // 0xd137a4
+extern int gMutex_d13798;            // 0xd13798
+extern int gIndex_94d810;            // 0x94d810
+extern int gFlag_d1379c;             // 0xd1379c
+int  Func_821ae0(void* s, int type, int a, int* out); // 0x821ae0
+int  Func_781980(void* s);                             // 0x781980
+void Func_7814b0(int p);                               // 0x7814b0
+void Func_778680(int p);                               // 0x778680
+void Func_83bf70(int* p);                              // 0x83bf70
+
+// 0x760d60
+IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
+    int i = gIndex_94d810;
+    if (i < arr->count) {
+        do {
+            int found = 0;
+            if (Func_821ae0(stream, 0xf, 0, &found) == 0)
+                return nullptr;
+            int v = Func_781980(stream);
+            arr->data[i] = v;
+            if (v == 0)
+                return nullptr;
+            i++;
+        } while (i < arr->count);
+    }
+    return arr;
+}
+
+// 0x760e90
+IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
+    if (arr->count != 0) {
+        for (int i = 0; i < arr->count; i++) {
+            if (arr->data[i] != 0)
+                Func_7814b0(arr->data[i]);
+        }
+        Func_778680((int)arr->data);
+    }
+    arr->count = 0;
+    return arr;
+}
+
+// 0x761230
+void Func_761230() {
+    Func_760e90(&gIntArr_d137a4);
+    Func_83bf70(&gMutex_d13798);
+    gFlag_d1379c = 0;
+}
+
+// 0x7fc020 returns its argument's +0xc field; the original passes eax (stale at entry) as it.
+// 0x761a30
+bool Func_761a30(void* obj) {
+    unsigned flags = *(unsigned*)(*(char**)((char*)obj + 0x18) + 8);
+    if (flags & 0x1000000 || !(flags & 1))
+        return false;
+    char* geom = RpGeometryLock_780fc0(*(char**)((char*)obj + 0x18), 0xfff);
+    *(unsigned*)(geom + 8) = flags & ~1u;
+    RpGeometryUnlock_780ff0(geom);
+    return true;
+}
+
+// Local declarations for callees of the drafts below (defined elsewhere).
+void* RpGeometryForAllMaterials_760(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
+void* RpClumpForAllAtomics_760(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* Func_761bc0(void* material, void* data); // 0x761bc0
+
+// Callback for RpClumpForAllAtomics: walks the atomic's geometry materials with 0x761bc0.
+// 0x761c00
+void* Func_761c00(void* obj, void* data) {
+    RpGeometryForAllMaterials_760(*(void**)((char*)obj + 0x18), Func_761bc0, data);
+    return obj;
+}
+
+// 0x761c30
+bool Func_761c30(void* clump, void* data) {
+    RpClumpForAllAtomics_760(clump, Func_761c00, data);
+    return true;
+}
+
+// Thunk: tail-jumps to the RenderWare engine's function at vtable slot +0x2c (args stay on the stack).
+// 0x761d20 target: ?Func_761d20@@YAXXZ
+__declspec(naked) void Func_761d20() {
+    __asm {
+        push ebp
+        mov ebp, esp
+        mov edx, DWORD PTR gRwEngineInstance
+        mov eax, DWORD PTR [edx+0x2c]
+        pop ebp
+        jmp eax
     }
 }

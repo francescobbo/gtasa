@@ -14,7 +14,7 @@ int Func_5a6520() { return 1; }
 
 #include "List_4b0300.h"
 struct CUnk_5a6240 { CUnk_5a6240(); CList_4b0300 m_list; };
-struct CUnk_5a6260 { CUnk_5a6260(); CPair_4b02c0 m_pair; };
+struct CUnk_5a6260 { CUnk_5a6260(); CPair_4b02c0 m_pair; int pad_c; }; // 0x10 bytes (array stride in 0x5a66f0)
 struct CUnk_5a6280 { CUnk_5a6280(); ~CUnk_5a6280(); CPair_4b02c0 m_pair; CList_4b0300 m_list; };
 struct CUnk_5a6320 { CUnk_5a6320(); CPair_4b02c0 m_pair; };
 
@@ -458,4 +458,36 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
       }
     }
     return 0;
+}
+
+// Object at +0x0: 9 CUnk_5a6240 (0xc each), then 0x200 CUnk_5a6260 (0x10 each) at +0x6c, then a list at +0x206c.
+struct CFurnitureMgr_5a6240 {
+    CFurnitureMgr_5a6240();
+    CUnk_5a6240 m_a[9];          // +0x0
+    CUnk_5a6260 m_b[0x200];      // +0x6c
+    CList_4b0300 m_list;         // +0x206c
+};
+
+// 0x5a66f0
+CFurnitureMgr_5a6240::CFurnitureMgr_5a6240() {}
+
+class CFurnitureDtor_5adf70 {
+public:
+    void Func_5a6630(); // 0x5a6630
+};
+
+// clears the list at +0x206c, then for each of the 9 entries walks its node list (payload +0xc) and clears the entry
+// 0x5a6630
+void CFurnitureDtor_5adf70::Func_5a6630() {
+    int *param_1 = (int *)this;
+    int iVar2 = 9;
+    ((CLayoutBulkCall_4b03c0*)((char *)this + 0x206c))->Call();
+    do {
+        for (int iVar1 = *param_1; iVar1 != 0; iVar1 = *(int *)(iVar1 + 4)) {
+            ((CLayoutBulkCall_4b03c0*)((char *)iVar1 + 0xc))->Call();
+        }
+        ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
+        param_1 += 3;
+        iVar2--;
+    } while (iVar2 != 0);
 }

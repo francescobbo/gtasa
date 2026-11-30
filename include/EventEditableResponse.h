@@ -19,6 +19,7 @@ public:
     bool Func_4c0d40(void* ped);         // 0x4c0d40 a copy queued for the ped's group (0x4c0c00)
     bool Func_4ba6b0(void* ped);         // 0x4ba6b0 (from CEventGroup::Add 0x4b2b30)
     void Func_4b3db0(void* ped);         // 0x4b3db0 (from CEventGroup::Add 0x4b2b30)
+    bool Func_4bd090(void* ped);         // 0x4bd090 ped is not a player, alive, and hears this event (Vfunc10 set) above the threshold 0x8a1ff0
 
     bool  field_c;  // +0xc, 1 in ctor
     short field_e;  // +0xe, 200 in ctor

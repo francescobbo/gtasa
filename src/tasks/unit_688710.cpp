@@ -233,6 +233,31 @@ void* CTaskComplexStareAtPed::Vfunc9(void*) {
 // 0x6890d0
 CTaskSimpleDoHandSignal::CTaskSimpleDoHandSignal() { field_8 = 0; }
 
+// 0x689110
+CTask* CTaskSimpleDoHandSignal::Clone() {
+    CTaskSimpleDoHandSignal* t = new CTaskSimpleDoHandSignal();
+    t->field_8 = field_8;
+    return t;
+}
+
+// 0x6897f0
+CTaskLeanOnVehicle::CTaskLeanOnVehicle(CReferenced* veh, int duration, char skipLeanIn) {
+    field_1c.start = 0;
+    field_1c.length = 0;
+    field_1c.set = 0;
+    field_1c.reset = 0;
+    field_8 = veh;
+    field_c = duration;
+    field_10 = skipLeanIn;
+    field_14 = 0;
+    field_18 = -1;
+    field_28 = 0;
+    field_29 = 0;
+    field_2a = 0;
+    if (veh)
+        veh->AddReference(&field_8);
+}
+
 // 0x6890f0
 int CTaskSimpleDoHandSignal::GetTaskType() { return 1214; }
 
@@ -418,6 +443,72 @@ CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
         field_14->Func_4d8df0((int)AssocDeleteCB, 0);
         return;
     }
+}
+
+extern float g_8a3ed4_68d; // 0x8a3ed4
+extern float g_8a2444_68d; // 0x8a2444
+extern float g_8a1d44_68d; // 0x8a1d44
+extern float g_8a24b8_68d; // 0x8a24b8
+// lean against the vehicle: the lean-in anim (0x12f), the looped lean (0x130) for the timer's time, the
+// lean-out (0x131); the ped ignores collisions with the vehicle meanwhile (+0x128)
+// 0x68d760
+bool CTaskLeanOnVehicle::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    int veh = (int)field_8;
+    if (!field_8)
+        field_2a = 1;
+    ped->m_ignoredCollisionEntity = veh;
+    int animId = -1;
+    if (field_14)
+        animId = field_14->field_2c;
+    if (field_2a) {
+        ped->m_ignoredCollisionEntity = 0;
+        return true;
+    }
+    ped->SetMoveState(1);
+    if (field_28 && !Func_4e07c0(ped->m_rwObject, 0x131)) {
+        ped->m_ignoredCollisionEntity = 0;
+        return true;
+    }
+    if (field_29) {
+        if (animId == 0x12f) {
+            field_14->field_1c = g_8a3ed4_68d;
+        } else if (animId == 0x130) {
+            field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
+            field_14->Func_4d8e10((int)Func_689a10, (int)this);
+            return false;
+        } else if (animId == 0x131) {
+            field_14->field_24 = g_8a1d44_68d;
+        }
+    }
+    if (!field_14) {
+        bool lean = false;
+        if (field_18 == -1) {
+            if (!field_10) {
+                field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x12f, g_8a24b8_68d);
+                field_14->Func_4d8e10((int)Func_689a10, (int)this);
+                return false;
+            }
+            lean = true;
+        } else if (field_18 == 0x12f) {
+            lean = true;
+        }
+        if (!lean)
+            return false;
+        if (field_c >= 0) {
+            field_1c.start = gTimeMs_68a;
+            field_1c.length = field_c;
+            field_1c.set = true;
+        }
+        field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x130, g_8a2444_68d);
+        field_14->Func_4d8e10((int)Func_689a10, (int)this);
+    } else if (field_1c.set && field_1c.IsOutOfTime() && field_14->field_2c != 0x131) {
+        field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
+        field_14->Func_4d8e10((int)Func_689a10, (int)this);
+    }
+    return false;
 }
 
 // 0x689a60
@@ -1776,4 +1867,65 @@ unsigned int CBranchBulkView_688710::Func_68fb70(int param_2) {
     }
     uVar3 = ((CBranchBulkCall_68f7d0*)(param_1))->Call((int)(0x38b), (int)(param_2));
     return uVar3;
+}
+
+// Draft (batch 0x689b40/0x68a470/0x68a8e0, first pass).
+// CIkMgr calls on gIkMgr (0xca21e0): 0x636060 is a test, 0x6360a0 is a timed call with t=500.
+struct CIkMgrCalls_689 { char Func_636060(int a, void* p); void Func_6360a0(int a, void* p, int t); };
+extern CIkMgrCalls_689 gIkMgr_689; // 0xca21e0
+// 0x689b40
+void __stdcall Func_689b40(void* p) {
+    if (gIkMgr_689.Func_636060(0, p)) gIkMgr_689.Func_6360a0(0, p, 500);
+}
+
+// 0x68a470
+bool CTaskComplexProstituteSolicit::Vfunc6(void* a, int b, void* c) {
+    void* obj = *(void**)((char*)this + 8);
+    void** vt = *(void***)obj;
+    typedef char(__thiscall * Fn)(void*, void*, int, void*);
+    char r = ((Fn)vt[6])(obj, a, b, c);
+    if (r) *(unsigned short*)((char*)this + 0x2c) &= 0xfeff;
+    return r;
+}
+
+// Owner unknown (no vtable slot found for 0x68a8e0): raw layout, +0x40 is an embedded object with a vtable.
+struct CUnk_68a8e0 { char data[0x44]; void* Func_68a8e0(void* a, int b); };
+// 0x68a8e0
+void* CUnk_68a8e0::Func_68a8e0(void* a, int b) {
+    char* self = (char*)this;
+    void* sub = self + 0x40;
+    typedef void(__thiscall * Fn)(void*, void*, void*, void*);
+    ((Fn)(*(void***)sub)[0])(sub, (void*)b, *(void**)(self + 0xc), a);
+    return a;
+}
+
+// 0x68ac90
+CTask* CTaskComplexGangJoinRespond::Clone() { return new CTaskComplexGangJoinRespond(field_c); }
+
+// 0x68c010
+CTaskSimpleGoToPointFine::~CTaskSimpleGoToPointFine() { CTaskSimpleGoTo::~CTaskSimpleGoTo(); }
+
+// 0x68c040
+bool CTaskSimpleGoToPointFine::Vfunc6(void* a, int b, void* c) {
+    CPed* ped = (CPed*)a;
+    Func_691350(ped);
+    ped->SetMoveState(1);
+    typedef void(__thiscall * Fn)(void*);
+    ((Fn)(*(void***)ped)[0x17])(ped);
+    ped->SetMoveState(field_8);
+    ((Fn)(*(void***)ped)[0x17])(ped);
+    return true;
+}
+
+// the deleting dtor of CTaskLeanOnVehicle (generated from the dtor above)
+// 0x68d6e0 target: ??_GCTaskLeanOnVehicle@@UAEPAXI@Z
+
+// 0x68d9a0 target: ??_GCTaskComplexGangJoinRespond@@UAEPAXI@Z
+
+// 0x68d960
+bool CTaskComplexPassObject::Vfunc6(void* a, int b, void* c) {
+    if (gIk_689.Func_636060(0, (CPed*)a)) {
+        gIk_689.Func_6360a0(0, (CPed*)a, 500);
+    }
+    return true;
 }

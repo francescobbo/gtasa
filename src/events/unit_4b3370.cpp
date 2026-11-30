@@ -1456,6 +1456,9 @@ CEventVehicleOnFire::~CEventVehicleOnFire() { if (field_14) field_14->RemoveRefe
 // 0x4b8ba0
 CEventHitByWaterCannon::CEventHitByWaterCannon(const Vec3& a, const Vec3& b) : field_c(a), field_18(b) {}
 
+// 0x4c05a0
+CEvent* CEventHitByWaterCannon::Clone() { return new CEventHitByWaterCannon(field_c, field_18); }
+
 // 0x4b8be0
 int CEventHitByWaterCannon::GetEventType() { return 64; }
 
@@ -1485,6 +1488,9 @@ int CEventInWater::GetEventPriority() { return 62; }
 
 // 0x4b8cd0
 CEventInWater::~CEventInWater() {}
+
+// 0x4c05f0
+CEvent* CEventInWater::Clone() { return new CEventInWater(field_c); }
 
 // 0x4b8d40
 bool CEventInWater::TakesPriorityOver(CEvent* p0) {
@@ -1600,6 +1606,9 @@ int CEventSpecial::Vfunc3() { return 0; }
 
 // 0x4b9460
 bool CEventSpecial::Vfunc5(void* p) { return true; }
+
+// 0x4c0750
+CEvent* CEventSpecial::CloneEditable() { return new CEventSpecial; }
 
 // 0x4b9470
 int CEventSpecial::GetEventPriority() { return 52; }
@@ -1893,6 +1902,12 @@ CEvent* CEventDeath::Clone() { return new CEventDeath(field_c, field_10); }
 
 // 0x4c08a0
 CEvent* CEventPotentialWalkIntoFire::CloneEditable() { return new CEventPotentialWalkIntoFire(field_14, field_20, field_28); }
+
+// 0x4c0820
+CEvent* CEventCarUpsideDown::Clone() { return new CEventCarUpsideDown(field_c); }
+
+// 0x4c08d0
+CEvent* CEventFireNearby::CloneEditable() { return new CEventFireNearby(field_14); }
 
 // 0x4bd3d0
 void* EventNew(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
@@ -3649,3 +3664,87 @@ void CEventDamage::Func_4bb5c0(CPed* ped) {
     if (anim)
         ped->Func_60be60(anim, field_24);
 }
+
+// class of this unknown (+0x14 flag); the ped it is given is checked with IsAlive first
+struct CUnk_4b4b90_4b3 {
+    char pad_0[0x14];
+    int field_14; // +0x14
+    bool Func_4b4b90(void* ped); // 0x4b4b90
+};
+// 0x4b4b90
+bool CUnk_4b4b90_4b3::Func_4b4b90(void* ped) {
+    if (!((CPed*)ped)->IsAlive())
+        return false;
+    return field_14 == 0 ? false : true;
+}
+
+// 0x4b4bc0
+bool __stdcall Func_4b4bc0(CPedGroup_4b3* group) {
+    void* leader = group->membership.Func_6120b0();
+    return leader == FindPlayerPed(-1);
+}
+
+// 0x4bcb40
+void CEventKnockOffBike::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!Vfunc7())
+        return;
+    if (ped->m_pedType != 6 || !field_30)
+        return;
+    if (!((CPed*)field_30)->IsPlayer())
+        return;
+    CVector* pos;
+    if (ped->m_matrix)
+        pos = &ped->m_matrix->pos;
+    else
+        pos = (CVector*)&ped->m_placement; // x, y, z lead the transform
+    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(5, pos, ped, false);
+}
+
+extern const float g_8a1ff0; // 0x8a1ff0
+
+// 0x4bcd90
+void CEventVehicleDamage::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!Vfunc7() || !field_18)
+        return;
+    bool police = Func_625400(ped->m_pedType);
+    if (ped->m_pedType != 6)
+        return;
+    CEntity* e = (CEntity*)field_18;
+    CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    ((CWanted*)FindPlayerWanted(-1))->Func_57b520(8, pos, ped, police);
+}
+
+// 0x4bd090
+bool CEventEditableResponse::Func_4bd090(void* p) {
+    CPed* ped = (CPed*)p;
+    if (ped->IsPlayer())
+        return false;
+    if (!ped->IsAlive())
+        return false;
+    if (!Vfunc10())
+        return false;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    if (Func_4ba280(0, pos) < g_8a1ff0)
+        return false;
+    return true;
+}
+
+// 0x4bf730
+CEvent* CEventVehicleCollision::Clone() { return new CEventVehicleCollision(field_c, field_10, field_14, field_18, field_24, field_30, 0); }
+
+// 0x4bf930
+CEvent* CEventDraggedOutCar::CloneEditable() { return new CEventDraggedOutCar(field_18, field_14, field_1c); }
+
+// 0x4bfff0
+CEvent* CEventSexyVehicle::Clone() { return new CEventSexyVehicle((CVehicle*)field_c); }
+
+// 0x4c0220
+CEvent* CEventVehicleToSteal::Clone() { return new CEventVehicleToSteal((CVehicle*)field_c); }
+
+// 0x4c0490
+CEvent* CEventVehicleDied::Clone() { return new CEventVehicleDied(field_c); }
+
+// 0x4c0a90
+CEvent* CEventAreaCodes::Clone() { return new CEventAreaCodes(field_c); }

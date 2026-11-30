@@ -1,6 +1,7 @@
 #include "StaticObjects.h"
 #include "FxQuality.h"
 #include "Placeable.h"
+#include "Entity.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -175,6 +176,9 @@ struct CSprite_757ee0 {
     void Func_757ee0(const CRect& rc, const CRGBA_72f340& c);
     void Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA_72f340& c);
+    void Func_757f40(const CRect& rc, const CRGBA_72f340& c); // 0x757f40
+    void Func_758050(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
+                     const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x758050
     void* texture; // +0x0 (RwTexture: raster at +0)
 };
 
@@ -184,6 +188,36 @@ void Func_757730(float* rc, void* c0, void* c1, void* c2, void* c3) {
     SetRenderState(1, 0);
     SetSpriteVertices(*(const CRect*)rc, *(const CRGBA_72f340*)c0, *(const CRGBA_72f340*)c1,
                       *(const CRGBA_72f340*)c2, *(const CRGBA_72f340*)c3);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+}
+
+// untextured rectangle, one colour, no render state change
+// 0x757700
+void Func_757700(const CRect& rc, const CRGBA_72f340& c) {
+    SetSpriteVertices(rc, c, c, c, c);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+}
+
+// untextured rectangle with four corner colours (blend states on)
+// 0x757770
+void Func_757770(const CRect& rc, const CRGBA_72f340& c0, const CRGBA_72f340& c1,
+                 const CRGBA_72f340& c2, const CRGBA_72f340& c3) {
+    SetSpriteVertices(rc, c0, c1, c2, c3);
+    SetRenderState(1, 0);
+    SetRenderState(0xc, 1);
+    SetRenderState(0xa, 5);
+    SetRenderState(0xb, 6);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+}
+
+void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
+// textured rectangle: texel scale from the raster size, the texture's raster as the render state
+// 0x757f40
+void CSprite_757ee0::Func_757f40(const CRect& rc, const CRGBA_72f340& c) {
+    int raster = *(int*)texture;
+    SetSpriteVertices(rc, c, c, c, c);
+    Func_757ce0((float)*(int*)(raster + 0xc), (float)*(int*)(raster + 0x10));
+    SetRenderState(1, texture ? *(unsigned*)texture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
@@ -353,3 +387,46 @@ bool Func_7587a0() {
 
 // 0x7586d0
 CStatic_7586c0::~CStatic_7586c0() {}
+
+// 0x758050
+void CSprite_757ee0::Func_758050(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
+                                 const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
+    SetSpriteVertices(rc, bl, br, tl, tr);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(1, texture ? *(unsigned*)texture : 0);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(1, 0);
+}
+
+extern int g_ced2a0; // 0xced2a0: used count of gTempIndices (no name evidence yet)
+// 0x7586f0
+unsigned short* Func_7586f0(int* outStart, int count) {
+    int start = g_ced2a0;
+    *outStart = start;
+    unsigned short* p = &gTempIndices[start];
+    g_ced2a0 = start + count;
+    return p;
+}
+
+#include "Im3DVertex.h"
+extern int gNumTempVerts;                  // 0xced22c
+extern CIm3DVertex gTempVerts_756[];       // 0xcef2a8
+// 0x758710
+CIm3DVertex* Func_758710(int count) {
+    CIm3DVertex* p = &gTempVerts_756[gNumTempVerts];
+    gNumTempVerts += count;
+    return p;
+}
+
+// 0x758730
+bool Func_758730(CEntity* e) {
+    bool r;
+    if (e->m_type != 4) {
+        r = false;
+    } else if (!((e->m_flags >> 7) & 1)) {
+        r = true;
+    } else {
+        unsigned v = *(unsigned*)((char*)e + 0x140);
+        r = ((v >> 6) & 1) || ((v >> 10) & 1);
+    }
+    return r;
+}

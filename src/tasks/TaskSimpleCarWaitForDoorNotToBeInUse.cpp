@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Ped.h"
 
 // 0x66bc70
 int CTaskSimpleCarWaitForDoorNotToBeInUse::GetTaskType() { return 810; }
@@ -67,4 +68,13 @@ bool CLayoutBulkView_66bc00::Func_66bd20(int unused0) {
     }
     bVar1 = LayoutBulkCall_6753b0((void *)(*(void **)(param_1 + 8)), (int)(*(int *)(param_1 + 0xc)), (int)(*(int *)(param_1 + 0x10)));
     return !bVar1;
+}
+
+// 0x66bd50
+bool CTaskSimpleCarWaitForDoorNotToBeInUse::Vfunc8(void* a) {
+    if (field_8 != nullptr && (int)field_8 == *(int*)((char*)a + 0x58c) &&
+        (*(unsigned int*)((char*)a + 0x46c) & 0x100)) {
+        ((CPed*)a)->SetPositionInVehicle();
+    }
+    return true;
 }

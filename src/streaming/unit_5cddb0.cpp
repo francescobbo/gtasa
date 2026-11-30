@@ -2106,3 +2106,84 @@ void CSharedBulkView_5cddb0::Func_5d2ff0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x414800.
     ((CSharedCode_414800*)this)->CallShared_414800(arg0);
 }
+
+// 0x5cdeb0
+void* LoadTxdFromFile_5cdeb0(const char* name) {
+    void* txd = 0;
+    void* stream = RwStreamOpen(2, 1, name);
+    if (stream) {
+        if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0))
+            txd = ReadTxdFromStream(stream);
+        RwStreamClose(stream, 0);
+    }
+    if (!txd)
+        return RwTexDictionaryCreate();
+    return txd;
+}
+
+// path header "<type> <id> <name>" (name is scanned and dropped)
+// 0x5ce850
+int LoadPathHeader_5ce850(const char* l, int* type) {
+    int id;
+    char name[84];
+    sscanf(l, "%d %d %s", type, &id, name);
+    return id;
+}
+
+struct CFileCarGenerator_405;
+void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
+
+// 0x5cedc0
+void LoadCarGenerator_5cedc0(const char* l, int ipl) {
+    int buf[12]; // 4 floats (x, y, z, angle) then 8 ints
+    if (sscanf(l, "%f %f %f %f %d %d %d %d %d %d %d %d",
+               (float*)&buf[0], (float*)&buf[1], (float*)&buf[2], (float*)&buf[3],
+               &buf[4], &buf[5], &buf[6], &buf[7], &buf[8], &buf[9], &buf[10], &buf[11]) == 12)
+        AddCarGenerator_547920((CFileCarGenerator_405*)buf, ipl);
+}
+
+// Draft (unit 5cddb0 bring-up): pool header at 0xd14018 holds the 0xc-byte slot array (+0) and its flag bytes (+4).
+struct TxdPoolHdr_5cd { unsigned char* slots; unsigned char* flags; };
+struct TxdSlot_5cd { char pad_0[6]; unsigned short w6; char pad_8[4]; };
+extern TxdPoolHdr_5cd* gTxdPool_5cd; // 0xd14018
+
+// 0x5d1400
+void SetTxdSlotWord6_5d1400(int idx, unsigned short v) {
+    unsigned char* flags = gTxdPool_5cd->flags;
+    if (flags[idx] & 0x80) {
+        // sic: the original stores through a null base in this branch
+        char* nul = 0;
+        *(unsigned short*)(nul + 6) = v;
+        return;
+    }
+    TxdSlot_5cd* slots = (TxdSlot_5cd*)gTxdPool_5cd->slots;
+    TxdSlot_5cd* e = &slots[idx];
+    e->w6 = v;
+}
+
+void* operator_new(unsigned size);             // 0x852ef2
+
+// 0x5d2f90 target: ?Init@CPool314_5cd@@QAEPAU1@HH@Z
+struct CPool314_5cd {
+    void* slots;          // +0, 0x314 bytes each
+    unsigned char* flags; // +4
+    int count;            // +8
+    int field_c;          // +0xc, -1
+    unsigned char field_10; // +0x10, 1
+    CPool314_5cd* Init(int n, int unused);
+};
+
+CPool314_5cd* CPool314_5cd::Init(int n, int unused) {
+    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x314;
+    unsigned sz = (bytes >> 32) ? 0xffffffffu : (unsigned)bytes; // saturates on overflow
+    slots = operator_new(sz);
+    flags = (unsigned char*)operator_new(n);
+    field_10 = 1;
+    count = n;
+    field_c = -1;
+    for (int i = 0; i < n; i++) {
+        flags[i] |= 0x80;
+        flags[i] &= 0x80;
+    }
+    return this;
+}

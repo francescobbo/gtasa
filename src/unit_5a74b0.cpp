@@ -16,6 +16,8 @@ class CUnk_5a74b0 { // placeholder: class unknown (row 0x5a74b0)
 public:
     void Func_5aa7d0(int a0);
     void Func_5aa200(int a0);
+    bool Func_5aa230(int a0); // 0x5aa230
+    int Func_5aa280(); // 0x5aa280
     char pad_0[0xf];
     char field_f; // +0xf
     int field_10[1]; // +0x10
@@ -91,6 +93,31 @@ CNode_5ae1b0* CUnk_5ae470::Func_5ae1b0(int id) {
             if (n->ids[i] == id)
                 return n;
     return 0;
+}
+
+// 0x5ae1f0
+bool CUnk_5ae470::Func_5ae1f0(int id) {
+    for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next)
+        if (*(signed char*)((char*)n + 0xe) == id)
+            return true;
+    return false;
+}
+
+// 0x5ae220
+bool CUnk_5ae470::Func_5ae220(void* p) {
+    int* ids = (int*)((char*)this + 0x42a8);
+    int n = *(int*)((char*)this + 0x42a4);
+    int id = *(int*)((char*)p + 8);
+    unsigned i = 0;
+    if (n > 0) {
+        do {
+            if (*ids == id)
+                return true;
+            i++;
+            ids++;
+        } while ((int)i < n);
+    }
+    return false;
 }
 
 // 0x5ae460
@@ -649,6 +676,30 @@ unsigned int CTypedBulkView_5a74b0::Func_5ae380(unsigned int param_2) {
     } while( true );
 }
 
+// collects up to 8 2d effects matching the entity's first one; the second stack arg is unused
+// model info: +0xd count of 2d effects; Get2dEffect is the 0x4cec80 method (declared in unit_4ce300.cpp)
+struct CModelInfoSlot_4cea20 {
+    char pad_0[0xd];
+    unsigned char num2d;
+    char* Get2dEffect(int i); // the 0x4cec80 method, defined in unit_4ce300.cpp
+};
+extern CModelInfoSlot_4cea20* g_modelInfo_b12818[]; // 0xb12818
+struct CEntryFx_5ae3e0 { CEntity* entity; int count; char* fx[8]; int idx[8]; };
+// 0x5ae3e0 target: ?Func_5ae3e0@@YGXPAUCEntryFx_5ae3e0@@H@Z
+void __stdcall Func_5ae3e0(CEntryFx_5ae3e0* e, int) {
+    CModelInfoSlot_4cea20* mi = g_modelInfo_b12818[e->entity->m_modelIndex];
+    for (int i = 0; i < mi->num2d; i++) {
+        if (i != e->idx[0]) {
+            char* fx = mi->Get2dEffect(i);
+            if (fx[0xc] == 5 && e->fx[0][0x11] == fx[0x11] && e->count < 8) {
+                e->fx[e->count] = fx;
+                e->idx[e->count] = i;
+                e->count++;
+            }
+        }
+    }
+}
+
 // 0x5ae5d0
 unsigned int CTypedBulkView_5a74b0::Func_5ae5d0(int param_2) {
     int param_1 = (int)this;
@@ -1020,7 +1071,7 @@ public:
 };
 class CLayoutBulkCall_5aae20 {
 public:
-    unsigned int Call(unsigned int); // 0x5aae20
+    bool Call(unsigned int); // 0x5aae20
 };
 
 // Field offsets follow the original object layout.
@@ -1076,6 +1127,9 @@ class CBranchBulkCall_5a7330 {
 public:
     unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
 };
+extern const double g_8a1cf8; // 0x8a1cf8
+void Func_40cc20(int a0); // 0x40cc20
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 class CBranchBulkCall_5aa820 {
 public:
     void Call(); // 0x5aa820
@@ -1103,6 +1157,8 @@ public:
     void Func_5ac560();
     void Func_5b0420(int param_2, int param_3, int param_4);
     void Func_5b0ad0(unsigned char param_2);
+    void Func_5ac500(); // 0x5ac500
+    void Func_5aaab0(); // 0x5aaab0
 };
 
 // 0x5ac560
@@ -1168,4 +1224,187 @@ void CBranchBulkView_5a74b0::Func_5b0ad0(unsigned char param_2) {
       (gta_missing_at(0x5b0b6e, "unwritten call in bulk reconstruction"));
     }
     return;
+}
+
+// 0x5aa230
+bool CUnk_5a74b0::Func_5aa230(int a0) {
+    int i;
+    int *p = field_10;
+    for (i = 0; i < 8; i++, p++) {
+        if (*p == a0) {
+            field_10[i] = 0;
+            field_f--;
+            break;
+        }
+    }
+    for (i = 0, p = field_10; i < 8; i++, p++) {
+        if (*p) return false;
+    }
+    return true;
+}
+
+// 0x5aa280
+int CUnk_5a74b0::Func_5aa280() {
+    int sel = field_f;
+    int r = rand() & 0xffff;
+    float f = (float)((double)r * g_8a1cf8);
+    int idx = (int)(f * (float)sel);
+    int k = 0;
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (field_10[i]) {
+            if (k == idx) return field_10[i];
+            k++;
+        }
+    }
+    return 0;
+}
+
+// 0x5aa820
+void CBranchBulkCall_5aa820::Call() {
+    Func_40cc20(2);
+    LoadAllRequestedModels(false);
+    *((char*)this + 0x36) = 0; // +0x36 byte, raw offset (no layout for this class yet)
+}
+
+int GetAnimBlockIndex(const char* name); // 0x4ddac0
+void RemoveAnimBlockRef(int i);          // 0x4de160
+
+// 0x5aad60
+// sic: when +0xe is not 0, 1 or 2, the original passes an uninitialised stack slot.
+void __fastcall Func_5aad60(int param_1) {
+    if (*(char *)(param_1 + 0xba) != 0) {
+        char cVar1 = *(char *)(param_1 + 0xe);
+        int iVar2;
+        if (cVar1 == 0) {
+            iVar2 = GetAnimBlockIndex("int_house");
+        } else if (cVar1 == 1) {
+            iVar2 = GetAnimBlockIndex("int_shop");
+        } else if (cVar1 == 2) {
+            iVar2 = GetAnimBlockIndex("int_office");
+        }
+        RemoveAnimBlockRef(iVar2);
+        *(char *)(param_1 + 0xba) = 0;
+    }
+}
+
+// 0x5aae20
+bool CLayoutBulkCall_5aae20::Call(unsigned int a) {
+    int *p;
+    int i;
+    for (i = 0, p = (int *)((char *)this + 0x10); i < 8; i++, p++) {
+        if (*p && *(unsigned char *)*(int *)(*p + 0x14) == a) {
+            return true;
+        }
+    }
+    return false;
+}
+
+struct CPedAlive_76 { bool Func_600030(); }; // 0x600030 (a ped's alive test)
+
+// 0x5ac500
+void CBranchBulkView_5a74b0::Func_5ac500() {
+    int param_1 = (int)this;
+    int *piVar;
+    int i;
+    char cVar1;
+
+    if (*(int *)(param_1 + 0x30) != 0 && gBranchDraft_c40eda != '\0') {
+        piVar = (int *)(param_1 + 0x78);
+        for (i = 0x10; i != 0; i--) {
+            if (*piVar) {
+                if (((CPedAlive_76 *)*piVar)->Func_600030()) {
+                    ((CBulkCallView_5a74b0 *)this)->Func_5aaa50(*piVar);
+                }
+                *piVar = 0;
+            }
+            piVar++;
+        }
+        cVar1 = *(char *)(param_1 + 0xe);
+        if (cVar1 != '\0' && cVar1 == '\x02') {
+            Func_5aaab0();
+        }
+    }
+}
+
+#include "InteriorMgr.h"
+
+class CNodeCall_5ac5b0 {
+public:
+    void Func_5ab1a0(); // 0x5ab1a0
+};
+class CListClear_5adf70 {
+public:
+    void Func_4b03c0(); // 0x4b03c0
+};
+class CFurnitureDtor_5adf70 {
+public:
+    void Func_5a6630(); // 0x5a6630
+};
+class CRecView_5adff0 {
+public:
+    int Func_5a6830(int e); // 0x5a6830
+    unsigned char Func_5a95f0(int r, int corners); // 0x5a95f0
+};
+extern char gFurnitureMgr_c384f8[]; // 0xc384f8
+
+// draft: CNode_5ae1b0 is the node; the flags at +0xb8/+0xb9 are read through this
+// 0x5ac5b0
+void CNode_5ae1b0::Func_5ac5b0() {
+    unsigned char* p = (unsigned char*)this;
+    ((CTypedBulkView_5a74b0*)this)->Func_5aadd0();
+    if (p[0xb8] == 0) {
+        ((CNodeCall_5ac5b0*)this)->Func_5ab1a0();
+    }
+    if (p[0xb8] != 0 && p[0xb9] == 0) {
+        ((CBranchBulkView_5a74b0*)this)->Func_5ac560();
+    }
+    if (p[0xb9] != 0) {
+        ((CBranchBulkView_5a74b0*)this)->Func_5ac500();
+    }
+    ((CLayoutBulkCall_5aacd0*)this)->Call();
+}
+
+// draft: the body of the manager's destructor path; the tail call target is not named
+// 0x5adf70
+void CUnk_5ae470::Func_5adf70() {
+    for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next) {
+        n->Func_5aae60();
+    }
+    ((CListClear_5adf70*)&m_list428c)->Func_4b03c0();
+    ((CListClear_5adf70*)&m_list3ca0)->Func_4b03c0();
+    ((CListClear_5adf70*)&m_list4298)->Func_4b03c0();
+    ((CFurnitureDtor_5adf70*)gFurnitureMgr_c384f8)->Func_5a6630();
+}
+
+// draft: entries of each node are CRec_5a7770 pointers, tested by 0x5a6830, handed to 0x5a95f0
+// 0x5adff0
+bool CInteriorMgr::Func_5adff0(CEntity* e, CVector* corners) {
+    CUnk_5ae470* self = (CUnk_5ae470*)this;
+    int* node = (int*)self->m_list428c.head;
+    while (node != 0) {
+        for (int i = 0; i < 8; i++) {
+            int* slot = node + 4 + i;
+            if (*slot != 0) {
+                int r = ((CRecView_5adff0*)*slot)->Func_5a6830((int)e);
+                if (r != 0) {
+                    return ((CRecView_5adff0*)*slot)->Func_5a95f0(r, (int)corners);
+                }
+            }
+        }
+        node = (int*)node[1];
+    }
+    return false;
+}
+
+// draft: rand() scaled to a float, then truncated to int (the cast calls 0x853e30)
+extern double gNextDraft_8a2228; // 0x8a2228
+// 0x5b03b0
+int __fastcall Func_5b03b0(int) {
+    int r = rand() & 0xffff;
+    float f = (float)(r * g_8a1cf8);
+    int v = (int)(f * gNextDraft_8a2228);
+    if (v > 0x32) return 0;
+    if (v > 0x19) return 3;
+    return ((v <= 10) - 1 & 0xfffffffd) + 9;
 }

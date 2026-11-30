@@ -22,3 +22,35 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
 
 // 0x66b400
 bool CTaskSimpleCarCloseDoorFromInside::Vfunc8(void* p0) { field_18->Func_677940(p0, (int)field_10, field_c); return true; }
+
+#include "Ped.h"
+#include "Vehicle.h"
+#include "VehicleAnimGroup.h"
+// 0x673ff0
+bool CTaskSimpleCarCloseDoorFromInside::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_8)
+        return true;
+    CVehicle* veh = (CVehicle*)field_10;
+    if (!veh)
+        return true;
+    unsigned char fl = ~(gVehicleAnimGroups[veh->field_384[0xde]].flags >> 1);
+    if (!(fl & 1)) {
+        int group, anim;
+        GetAnimIds_66b420(&group, &anim);
+        // slot 28's last argument is a float; Vehicle.h declares it int
+        typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+        ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, anim, 1.0f);
+        return true;
+    }
+    if (!field_c) {
+        if (ped->m_pedState == 0x3f)
+            return true;
+        StartAnim_670850(ped);
+    }
+    CVehicleAnimGroup* ag = &gVehicleAnimGroups[((CVehicle*)field_10)->field_384[0xde]];
+    int group = ag->Func_71e250(((CUnk_4d8050*)field_c)->field_2c);
+    typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, ped, field_14, group, ((CUnk_4d8050*)field_c)->field_2c, ((CUnk_4d8050*)field_c)->field_20);
+    return false;
+}
