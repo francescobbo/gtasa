@@ -800,6 +800,7 @@ static __forceinline CVector ZeroBikeVector() {
 // a float read through an inline getter in the original: the value is rounded through memory
 static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { return x * x; } // the original rounds x and x*x to float
+static inline float MinBikeF(float a, float b) { return a < b ? a : b; }
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
 static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b; }
@@ -981,13 +982,14 @@ void CBike::ProcessControl() {
         horizontalForce = true;
     if (rest) {
         SkipPhysics();
+        bool tilt = (bikeFlags >> 4) & 1;
         motionFlags &= 0xde;
-        if (bikeFlags & 0x10) {
+        float& lean = m_leanInput;
+        if (tilt && lean < 0.34906587f)
+            lean = (float)(lean + gTimeStep * (double)0.017453292f);
+        if (tilt) {
             float& leanTarget = m_leanTarget;
-            float& lean = m_leanInput;
-            if (lean < 0.34906587f)
-                lean = (float)(lean + gTimeStep * (double)0.017453292f);
-            float weight = (float)pow((double)0.97f, (double)gTimeStep);
+            float weight = pow(0.97f, gTimeStep);
             // max(-1, min(right.z, 1)) as macros: the min is evaluated twice
             float angle = (float)asin((-1.0 > (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z) ? -1.0f : (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z)));
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
@@ -1018,21 +1020,23 @@ void CBike::ProcessControl() {
                     m_airResistance = (float)(m_airResistance * (double)0.85f);
                 else
                     m_airResistance = (float)(m_airResistance * (double)0.6f);
-                CMatrix* mm = m_matrix;
-                if (IdBike(m_gasPedal) > 0.5f && DotProduct(*(CVector*)m_moveSpeed, mm->up) > 0.25f) {
+                if (IdBike(m_gasPedal) > 0.5f) {
+                    CMatrix* mm = m_matrix;
+                    if (DotProduct(*(CVector*)m_moveSpeed, mm->up) > 0.25f) {
                     float push = (float)(m_mass * (double)0.2f * (double)0.008f * gTimeStep);
-                    ApplyMoveForce(ScaleBikeVector(push, mm->up));
+                    ApplyMoveForce(CBikeVectorC(push * mm->up.x, mm->up.y * push, push * mm->up.z));
                     bikeFlags |= 0x20;
+                    }
                 }
             }
         }
     }
-    unsigned oldPhysicalFlags = m_physicalFlags;
+    bool wasFlag = (m_physicalFlags >> 8) & 1;
     CPhysical::ProcessControl();
     m_airResistance = savedResistance;
     ((CBikeFloat_6e4*)this)->ApplyBuoyancy();
     float* springLength = m_springLength;
-    if (!((oldPhysicalFlags >> 8) & 1) && (m_physicalFlags & 0x100)) {
+    if (!wasFlag && (m_physicalFlags & 0x100)) {
         if (m_driver && m_driver->IsPlayer())
             ((CPlayerPed*)m_driver)->Func_6275f0();
         else {
@@ -1111,7 +1115,7 @@ void CBike::ProcessControl() {
         } while (--remaining != 0);
     }
     CVector suspensionNormal;
-    if (ratio[0] < 1.0f || ratio[1] < 1.0f) {
+    if (m_suspensionCompression[0] < 1.0f || m_suspensionCompression[1] < 1.0f) {
         if (m_suspensionCompression[0] < 1.0f)
             suspensionNormal = m_wheelColPoints[0].normal;
         else
@@ -1127,8 +1131,8 @@ void CBike::ProcessControl() {
             axis[1] = NegateBikeVector(suspensionNormal);
         }
     }
-    if (ratio[2] < 1.0f || ratio[3] < 1.0f) {
-        if (ratio[2] < 1.0f)
+    if (m_suspensionCompression[2] < 1.0f || m_suspensionCompression[3] < 1.0f) {
+        if (m_suspensionCompression[2] < 1.0f)
             suspensionNormal = m_wheelColPoints[2].normal;
         else
             suspensionNormal = m_wheelColPoints[3].normal;
@@ -1144,17 +1148,11 @@ void CBike::ProcessControl() {
         }
     }
     {
-        float* wheelSpringForce = springForce;
-        CVector* wheelAxis = axis;
-        CVector* wheelPoints = points;
         float* compression = ratio;
         int i = 0;
         for (int remaining = 4; remaining != 0; --remaining) {
             if (*compression < 1.0f)
-                ApplySpringDamping(handling[0xb0 / 4], *wheelSpringForce, wheelAxis, wheelPoints, &speed[i]);
-            ++wheelSpringForce;
-            ++wheelAxis;
-            ++wheelPoints;
+                ApplySpringDamping(handling[0xb0 / 4], springForce[i], &axis[i], &points[i], &speed[i]);
             ++compression;
             ++i;
         }
@@ -1165,12 +1163,9 @@ void CBike::ProcessControl() {
         int i = 0;
         int remaining = 4;
         do {
-            CVector& contactSpeed = speed[i];
-            CVector pointSpeed = GetSpeedAtPointV(points[i]);
-            contactSpeed = pointSpeed;
-            CPhysical* contact = static_cast<CPhysical*>(*contacts);
-            if (contact) {
-                SubBikeInto(contactSpeed, *contact->GetSpeedAtPoint(&pointSpeed, *offsets));
+            speed[i] = GetSpeedAtPointV(points[i]);
+            if (*contacts) {
+                SubBikeInto(speed[i], static_cast<CPhysical*>(*contacts)->GetSpeedAtPointV(*offsets));
             }
             ++i;
             ++contacts;
@@ -1219,7 +1214,8 @@ void CBike::ProcessControl() {
         }
     }
     if (field_804 != 0) {
-        float inverseCount = 1.0f / field_804;
+        float count = field_804;
+        float inverseCount = 1.0f / count;
         groundNormal = CBikeVectorC(groundNormal.x * inverseCount, groundNormal.y * inverseCount,
                                     groundNormal.z * inverseCount);
         if (DotProductInline(m_matrix->at, groundNormal) < -0.5f) {
@@ -1242,9 +1238,9 @@ void CBike::ProcessControl() {
     CVector rearLocal;
     rearLocal.x = 0.0f;
     rearLocal.y = lines[3].top.y;
-    wheelDiameter = *(float*)(model + 0x44);
+    float rearWheelDiameter = *(float*)(model + 0x44);
     rearLocal.z = (float)(lines[2].top.z - ratio[rearLine] * m_springLength[2] -
-                          0.5 * wheelDiameter);
+                          0.5 * rearWheelDiameter);
     rearLocal = MulRotation_5b3260(*m_matrix, rearLocal);
     float& lean = m_leanInput;
     float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
@@ -1254,7 +1250,7 @@ void CBike::ProcessControl() {
         if (lean < 0.34906587f)
             lean = (float)(lean + gTimeStep * (double)0.02617994f);
     } else if (fabsf(m_moveSpeed[0]) < 0.01f && fabsf(m_moveSpeed[1]) < 0.01f && steer == 0.0f) {
-        float decay = (float)pow((double)0.96f, (double)gTimeStep);
+        float decay = pow(0.96f, gTimeStep);
         lean *= decay;
     } else {
         float steeringScale;
@@ -1266,8 +1262,7 @@ void CBike::ProcessControl() {
             float adhesion = (float)(bikeHandling[0x20 / 4] * 4.0 * grip * surfaceAdhesion);
             if (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 4)
                 adhesion *= bikeHandling[0x24 / 4];
-            float target = adhesion / (forwardSpeed * forwardSpeed);
-            float limitedTarget = 1.0f < target ? 1.0f : target;
+            float limitedTarget = 1.0f < adhesion / (forwardSpeed * forwardSpeed) ? 1.0f : adhesion / (forwardSpeed * forwardSpeed);
             float angle = (float)asin(limitedTarget);
             steeringScale = (float)(angle / (handling[0xa0 / 4] * (double)3.1415927f / 180.0));
             if ((steer < 0.0f && m_leanAngle < 0.0f) || (steer > 0.0f && m_leanAngle > 0.0f))
@@ -1366,24 +1361,24 @@ void CBike::ProcessControl() {
                 rearAxleBrake = 20000.0f;
                 m_burnout = 1.0f;
             } else {
-                float yaw;
+                bool locked;
                 if (field_7a8 != 0) {
                     rearAxleBrake = 0.0f;
                     rearAxleGrip = 0.0f;
-                    yaw = m_steerAngle;
+                    locked = true;
                     goto burn;
                 }
                 if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
                     rearAxleGrip *= m_burnout;
-                    yaw = (1.0f - m_burnout) * m_steerAngle;
+                    locked = false;
                 burn:
                     {
-                    float force = (float)(yaw * m_turnMass * (double)-0.0007f);
+                    float force = (float)((locked ? m_steerAngle : (1.0f - m_burnout) * m_steerAngle) * m_turnMass * (double)-0.0007f);
                     CVector impulse = {force * m_matrix->right.x, m_matrix->right.y * force, force * m_matrix->right.z};
-                    impulse.y *= gTimeStep;
                     impulse.x *= gTimeStep;
+                    impulse.y *= gTimeStep;
                     impulse.z *= gTimeStep;
-                    ApplyTurnForce(points[2], impulse); // sic: the original passes the point first
+                    ApplyTurnForce(points[2], CBikeVectorC(impulse.x, impulse.y, impulse.z)); // sic: the original passes the point first
                     }
                 }
             }
@@ -1426,7 +1421,7 @@ void CBike::ProcessControl() {
             if (field_428b[0] & 0x20)
                 spin = 0.0f;
             else if (drive != 0.0f) {
-                if (0.0f < drive) {
+                if (drive > 0.0f) {
                     if (spin < 1.0f)
                         spin = (float)(spin - (double)0.1f);
                 } else if (spin > -1.0f) {
@@ -1514,11 +1509,11 @@ void CBike::ProcessControl() {
     }
     if (!(flags & 2) && !(bikeFlags & 8)) {
         if (bikeFlags & 0x10) {
-            float weight = (float)pow((double)0.97f, (double)gTimeStep);
+            float weight = pow(0.97f, gTimeStep);
             float angle = IdBike((float)asin(m_matrix->right.z));
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
-            float decay = (float)pow((double)0.95f, (double)gTimeStep);
+            float decay = pow(0.95f, gTimeStep);
             m_leanTarget *= decay;
         }
     } else {
@@ -1567,9 +1562,9 @@ void CBike::ProcessControl() {
     m_leanAngle = leanTarget;
     {
         const int* src = gBikeWheelStates_6e;
-        int* dst = m_wheelState;
+        int i = 0;
         int n = 2;
-        do { *dst++ = *src++; } while (--n);
+        do { m_wheelState[i] = *src++; ++i; } while (--n);
     }
     if (m_gasPedal < 0.0f && m_wheelState[1] == 1)
         m_wheelState[1] = 0;
@@ -1638,29 +1633,28 @@ commonTail:
         if (speedSquared > 0.010000001f) {
             float speed = sqrtf(speedSquared);
             unsigned char frequency;
-            unsigned short duration;
+            int duration;
             if (impact > 0.0f) {
                 double rate = impact * 200.0 * speed * 2000.0 / m_mass + 100.0;
                 if (rate > 250.0)
                     rate = 250.0;
                 frequency = (unsigned char)rate;
                 duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
-                GetPad(0)->Func_550480(duration, frequency, 0);
             } else {
                 double rate = roughness * 200.0 * speed * 2000.0 / m_mass + 40.0;
                 if (rate > 150.0)
                     rate = 150.0;
                 frequency = (unsigned char)rate;
                 duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
-                GetPad(0)->Func_550480(duration, frequency, 0);
             }
+            GetPad(0)->Func_550480(duration, frequency, 0);
         }
     }
 
     motionFlags &= 0xde;
     if (!m_scannedForPeds)
         Func_42ecb0(reinterpret_cast<char*>(this));
-    if ((m_physicalFlags & 0xc) == 0xc) {
+    if ((m_physicalFlags & 4) && (m_physicalFlags & 8)) {
         *(CVector*)m_moveSpeed = ZeroBikeVector();
         *(CVector*)m_turnSpeed = ZeroBikeVector();
         *(CVector*)(m_turnSpeed + 3) = ZeroBikeVector();
