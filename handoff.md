@@ -1,5 +1,22 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl (0x6e7b10): staged matching
+
+Method and patterns: `docs/matching-patterns.md`, "Big functions: fix shape before allocation".
+State at `a63f5a5`: size 14562 (orig 14484), frame 0x198 (exact), slots 41.8%, exact 3221 of 4297.
+The order-free shape diff is 25, and almost all of it is allocation (spills, register choice). Open:
+- **Shape 0x6e8467:** the original tests the rest-lean `tilt` bool twice. Ours threads it into one
+  test (`dop2_PreLowerGlobalOpts`). Tried `&&`, nested, goto, int/uchar, `!!`, `== true`, an inline
+  helper parameter, assignment in the condition.
+- **Slots:** `float target` at the steering limit (stored+reloaded, the original keeps it on the x87
+  stack) stands in for a 4-byte frame element the original has elsewhere. `c2solve slots` says 163
+  of 196 are reachable with two model edits: the rest-detect `SqBike` argument temp visited earlier,
+  and the rear-axle `right` (15 uses) visited after `rearLocal` (11). Splitting `right` or removing
+  its dead `= m_matrix->right` store did not do it.
+- **Allocation 0x6e872f:** the original recomputes `&matrix->up` (`ebx` busy with the `bl` flag). Ours keeps it.
+- **x87/layout:** the `groundNormal.z` operand order (0x6e9205), the fourfold `1.0` test holding one
+  `fld1` (0x6e8134), the preloaded constants order before the contact loop (0x6e9147).
+
 ## 2026-11-27 unskipped intro control handoff
 
 A New Game replay with `./next --timeout 240` used Enter only in the menus.

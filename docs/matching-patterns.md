@@ -649,6 +649,57 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
 - **Parallel regions:** splitting one big function into 4, then 8 address windows (one Sonnet agent each,
   own file copy, scored on its window + whole function) and 3-way merging kept ~90% of the summed gains.
 
+## Big functions: fix shape before allocation (CBike::ProcessControl, 2026-11-30)
+
+Byte, mnemonic and slot scores mix every compiler stage. In a big function an allocation tweak gets
+undone by the next shape change, because frame keys and register priorities come from function-wide
+use counts. Work in stages and score each stage on its own:
+
+1. **Shape:** compare the original and our instructions as order-free multisets after renaming
+   registers, stack offsets, x87 stack positions, folds (`fop [m]` = `fld [m]; fop`), `fxch`,
+   unconditional jumps and branch direction. Relocated operands compare as addresses (use the
+   `masked` set from `match.extract`: those bytes are copied from the original by position and
+   are garbage once code has shifted). Fix what remains at source level until it is ~0. Downstream
+   scores drop meanwhile (exact 3494 -> 2858 here). That is expected.
+2. **Allocation:** frame size, then colours: `tools/c2.py <addr> want`, `c2trace.py slots`
+   (per-element ours/original offset table at the end), `c2solve.py slots`, and
+   `c2slots.py what SNAP EDIT` to see what one model edit moves before turning it into source.
+3. **x87 / layout last.**
+
+Shape patterns found on the way (each verified on the original's code):
+- **A flag read once and tested twice** (`mov cl,[m]; shr cl,4; and cl,1` ... `test cl,cl`) is a
+  `bool` local read before an unrelated store (`bool tilt = (flags >> 4) & 1; other &= 0xde;`).
+  The global optimiser (`dop2_PreLowerGlobalOpts`) still threads `if (b && x) ...; if (b)` into
+  one test. Unresolved at 0x6e8467.
+- **`pow(float, float)`** (the `<math.h>` C++ overload) rounds the result through a temporary
+  (`fstp t; fld t; fstp var`). `(float)pow((double)a, (double)b)` does not.
+- **Two pointers stepped by the same stride** in one loop are merged by MSVC into base + invariant
+  difference (`sub ecx,eax` ... `[eax+ecx]`, c2scope loopopt.md `lp_two`), whatever the pointer
+  spelling. When the original steps both, the source had **one explicit pointer plus an index** for
+  the other (`const int* src = g; int i = 0; do { dst[i] = *src++; ++i; } while (--n);`). A fully
+  indexed 2-trip loop gets unrolled instead.
+- **A value joining a multiply on the x87 stack from another branch** (`fld [m]; jmp` into the
+  middle of an expression) is a `?:` operand, not a duplicated or goto-shared block. When the
+  condition is tested once in memory, it was a flag assigned a constant in each branch
+  (`locked = true; goto burn;` / `locked = false;` then `(locked ? a : b) * k`): constant
+  propagation removes the retest.
+- **Products stored, then scaled in place, then staged into a by-value argument**
+  (`fstp [x]` x3, `fld [x]; fmul ts; fstp [x]` x3, `fld [x]; fstp [t]; mov r,[t]`) are a
+  `CVector v = {..}` with `v.x *= s` ... and the argument built as `CBikeVectorC(v.x, v.y, v.z)`.
+  Separate floats fold `x = a*b; x *= s` into one rounded product and add frame slots.
+- **A single call after branches that only compute its arguments** (`jmp` to shared pushes): write
+  the call once after the `if`/`else`. An `int` holding an `unsigned short` conversion avoids
+  re-extending at the join.
+
+Allocation, found on the way:
+- **A missing 4-byte colour shifts every colour after it.** The original's top colours had 106 / 85
+  / 55 references, ours 114 / 104 / 95 / 61: our extra colour was the intruder. Restoring one
+  float local for the steering limit (`float target = adhesion / (fs*fs);`) brought the frame
+  back to 0x198 and the elements at the original's offset from 62 to 134 of 196. A shape fix
+  that removed that local had dropped them. So after shape work, re-check the frame first.
+- `c2solve slots` edits are model knobs (`uses:#i=N`, `pos:`). "N more uses" usually means
+  "visited earlier/later than element Q". `c2slots.py what` tells which single edit carries the gain.
+
 ## Stack slots (MSVC 2010 /O2), from `tools/stackmap.py` and small lab functions (2026-11-29)
 
 - The VS2010 SP1 back-end trace replays all 347 frame elements and 32 colours in the bike at
