@@ -921,7 +921,7 @@ void CBike::ProcessControl() {
             (1.0f != m_previousCompression[3] ||
              1.0f != m_previousCompression[3] ||
              m_previousCompression[3] != 1.0f ||
-             1.0f != m_previousCompression[3]))
+             m_previousCompression[3] != 1.0f))
             forcedRest = true;
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
@@ -1023,10 +1023,11 @@ void CBike::ProcessControl() {
                     m_airResistance = (float)(m_airResistance * (double)0.6f);
                 if (IdBike(m_gasPedal) > 0.5f) {
                     CMatrix* mm = m_matrix;
-                    if (DotProduct(*(CVector*)m_moveSpeed, mm->up) > 0.25f) {
-                    float push = (float)(m_mass * (double)0.2f * (double)0.008f * gTimeStep);
-                    ApplyMoveForce(CBikeVectorC(push * mm->up.x, mm->up.y * push, push * mm->up.z));
-                    bikeFlags |= 0x20;
+                    // MSVC calls the visible dot product and keeps the matrix base across the call.
+                    if (DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), mm->up) > 0.25f) {
+                        float push = (float)(m_mass * (double)0.2f * (double)0.008f * gTimeStep);
+                        ApplyMoveForce(ScaleBikeVector<const float&>(push, m_matrix->up));
+                        bikeFlags |= 0x20;
                     }
                 }
             }
@@ -1287,7 +1288,7 @@ void CBike::ProcessControl() {
                 CVector axis = {-sine, cosine, 0.0f};
                 CVector forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
-                normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
+                normalProjection = DotProductInline(normal, forward);
                 // Each projected component rounds to float before the subtraction in all three passes.
                 float projectedY = normal.y * normalProjection;
                 forward.x -= (float)(normalProjection * normal.x);

@@ -635,8 +635,13 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   caused it; `memset(a, 0, sizeof(a))` (inlined, no call) gives the original's `xor eax,eax` / `test`.
 - **A misplaced call can originate in an earlier floating-point comparison.** The bike tests
   `m_previousCompression[3]` against `1.0f` four times. Putting the literal on the left in three
-  comparisons kept `fld1` out of the earlier damping branch at `0x6e7c71` and put the call to
+  comparisons, or in the first two, kept `fld1` out of the earlier damping branch at `0x6e7c71` and put the call to
   `0x4258f0` back after the damping power calculation. All four suspension reads survive.
+- **A visible inline body can improve the caller even when MSVC emits a call.** In the bike
+  push at `0x6e873a`, the declaration of `DotProduct` alone makes a second read of
+  `m_matrix` reload the field after the call. The existing `DotProductInline` body lets MSVC
+  keep the matrix in EDI and use `[edi+0x10]` for the force at `0x6e8774`. Check both
+  the caller's relocation and the emitted helper. Here all 37 helper bytes match `0x410150`.
 - **Test the lifetime of a whole vector when a frame is one float too large.** Using one
   `CVector wheelSpeed` across the three wheel passes recovered the original `0x198` frame from
   `0x19c`. Each pass assigns the vector before using it. For another body's contact speed,

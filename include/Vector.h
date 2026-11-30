@@ -18,8 +18,8 @@ struct CVector {
     float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it
 };
 float DotProduct(const CVector& a, const CVector& b);     // 0x410150
-// DotProduct where the original inlines it (CPhysical collision code: y term first, as 0x410150)
-inline float DotProductInline(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
+// Callers that need the dot-product body visible to MSVC. It can also emit the original out-of-line call.
+inline float DotProductInline(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; } // 0x410150
 CVector operator+(const CVector& a, const CVector& b);    // 0x410200
 CVector operator-(const CVector& a, const CVector& b);    // 0x410240
 CVector operator*(float f, const CVector& v);             // 0x410280

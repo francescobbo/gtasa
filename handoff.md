@@ -1,5 +1,31 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774
+
+The full-function shape is **0 missing, 2 extra**, down from 1 missing and
+3 extra in `ba03be4`. Both extras are `fld1`. The count of exact aligned
+instructions rose from 3733 to **3737/4297**. The body is still 14470/14484
+bytes with the original `0x198` frame. Slot operands agree in 915/1148 cases.
+
+At `0x6e873a` the original calls the vector dot product. With only its
+declaration visible, reading the cached matrix after the call makes c2 reuse
+`&matrix->up` across it. Reading the bike's matrix field again makes c2
+reload the field. Using the existing `DotProductInline` body lets c2 see
+that the call only reads its arguments. MSVC still emits the call here.
+Its 37-byte body matches `0x410150` through the return. Passing the force
+scalar by reference to `ScaleBikeVector` then gives `fmul [edi+0x10]` at
+`0x6e8774`, with the original Y and Z multiplies and no extra matrix load.
+
+The remaining loads are in the four comparisons of the last suspension
+line near `0x6e815a` and in the rest-lean clamp near `0x6e8592`. Putting
+all four comparison literals on the right gets to one extra load, but moves
+the `0x4258f0` call ahead of the rest-lean `pow` and costs about 40 exact
+instructions. For the next allocation experiment, inspect the displacement
+at `0x6ea47c–0x6ea4ec`: the original stores X, Y and Z at `-0x6c`, `-0x1c`
+and `-0x68`. Building the difference separately in each arm put 952 stack
+operands at the original offset in a scratch compile, but duplicated the dot
+product. Look for a spelling that keeps one dot product after the join.
+
 ## 2026-11-30 CBike::ProcessControl, full-extent shape pass
 
 The pad-shake tail merge in `f964ba8` brought the count to 3727 exact instructions.
