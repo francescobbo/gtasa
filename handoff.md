@@ -2,14 +2,14 @@
 
 ## 2026-11-30 CBike::ProcessControl, both extra `fld1` loads
 
-The branch `cbike/process-control-zero-shape` (`40dca06`) reaches **0 missing,
-0 extra** over the full original function. Main keeps the better instruction
-match from `2bd32b7`. Both have the original `0x198` frame.
+Main now includes `cbike/process-control-zero-shape` (`40dca06`). Its baseline
+is **0 missing, 0 extra** over the full original function, with the original
+`0x198` frame.
 
 | Build | Missing / extra shape operations | Exact aligned instructions | Body bytes |
 |---|---:|---:|---:|
-| Main at `2bd32b7` | 0 / 2 | 3737 / 4297 | 14470 |
-| Candidate at `40dca06` | 0 / 0 | 3676 / 4297 | 14448 |
+| Before merge (`2bd32b7`) | 0 / 2 | 3737 / 4297 | 14470 |
+| Merged source (`40dca06`) | 0 / 0 | 3676 / 4297 | 14448 |
 | Original | 0 / 0 | 4297 / 4297 | 14484 |
 
 In isolated builds of both commits, `./match` reported 8425/13269 matches.
@@ -17,7 +17,7 @@ Only the `0x6e7b10` row differed. The other 97 functions emitted by the bike
 unit had identical bytes and relocation targets. The relocation, declaration,
 vtable, ABI, size and alias checks had the same findings in both builds.
 
-* **Rest-lean clamp.** In the main build the two upper-bound comparisons share
+* **Rest-lean clamp.** In `2bd32b7` the two upper-bound comparisons share
   a double `1.0` in GF0. The two arms that select the float `1.0f` have a
   separate allocation candidate (`_real@3f800000`). At the second entry to
   `Spillcosts`, the block containing `pow` and the first comparison has a
@@ -43,12 +43,12 @@ vtable, ABI, size and alias checks had the same findings in both builds.
 Reproduce from main, using a temporary copy to compare the two commits:
 
 ```sh
-candidate=$(mktemp --suffix=.cpp)
-git show 40dca06:src/unit_6e3ee0.cpp > "$candidate"
-python3 -I tools/shape.py 6e7b10 src/unit_6e3ee0.cpp "$candidate" --vs
-python3 -I tools/score.py 6e7b10 --try src/unit_6e3ee0.cpp "$candidate"
-python3 -I tools/c2.py 6e7b10 regs --all-classes --why _real@3f800000
-python3 -I tools/c2.py 6e7b10 il --src "$candidate" --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|__CIasin)'
+previous=$(mktemp --suffix=.cpp)
+git show 2bd32b7:src/unit_6e3ee0.cpp > "$previous"
+python3 -I tools/shape.py 6e7b10 "$previous" src/unit_6e3ee0.cpp --vs
+python3 -I tools/score.py 6e7b10 --try "$previous" src/unit_6e3ee0.cpp
+python3 -I tools/c2.py 6e7b10 regs --src "$previous" --all-classes --why _real@3f800000
+python3 -I tools/c2.py 6e7b10 il --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|__CIasin)'
 ```
 
 ## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774
