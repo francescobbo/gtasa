@@ -677,6 +677,14 @@ comparison used the candidate's size. `shape.py` and `score.py` now both include
 the return at `0x6eb3a3`. Check a net shape gain in the surrounding call interval
 as well. Moving a block or a spill can cancel a difference elsewhere in the function.
 
+For an extra `fld1`, use `tools/c2.py <addr> regs --all-classes --why _real@3f800000`
+to see how the allocator costed the float constant. The double has the separate
+name `_real@3ff0000000000000` even though both emit `fld1`. If the float has
+two uses and zero benefit, inspect the blocks and `OPENTERLOAD` instructions with
+`tools/c2.py <addr> il --at '@Spillcosts@12'`. The bike's rest-lean clamp paid
+for one load on each outgoing edge of its first comparison. Both commands accept
+`--src FILE` for tracing a variant with the same function name and build flags.
+
 For a stack-colour conflict, use the order in which the compiler tried the
 colours. The final frame sort can put a newly created colour before an older
 one. In the bike's `_rearGrip` visit, `_forwardSpeed` already held a colour and

@@ -5,7 +5,8 @@ Usage: c2.py <addr> slots [--search] [ARGS]     stack-slot colouring vs the orig
        c2.py <addr> want [--want W ...] [ARGS]  slotwant: --diag by default, else levers for the wants
        c2.py <addr> what EDIT ...                what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
-       c2.py <addr> regs [ARGS]                  register allocator trace (writes rsnap.json)
+       c2.py <addr> regs [--src FILE] [ARGS]     register allocator trace (writes rsnap.json)
+       c2.py <addr> il [--src FILE] [ARGS]       compiler IL at pass entry; --at PASS[,PASS] and --grep RE filter it
        c2.py <addr> colours [--src FILE] [--col C] [--elem RE] [--min-size N]   every frame colour in final order:
                                                  offset, size, uses, sort key, members, the element that opened
                                                  it and, per older colour it could have joined by size, the
@@ -69,6 +70,14 @@ def one(addr, mode, rest):
     if mode == "what":
         return c2run("c2slots.py", "what", os.path.join(d, "snap.json"), *rest)
     src, fn = resolve(addr)
+    if mode in ("regs", "il", "colours") and "--src" in rest:
+        i = rest.index("--src")
+        if i + 1 == len(rest) or rest[i + 1].startswith("--"):
+            sys.exit("--src requires a source file")
+        src = os.path.abspath(rest[i + 1])
+        del rest[i:i + 2]
+    if mode == "il":
+        return c2run("c2trace.py", "il", src, "--func", fn, *rest, "--", *FLAGS)
     if mode == "slots":
         return c2run("c2trace.py", "slots", src, "--func", fn, *img, "--export", os.path.join(d, "snap.json"),
                      *rest, "--", *FLAGS)
@@ -93,7 +102,6 @@ def colours(addr, src, fn, img, d, rest):
     """Who opened each stack colour and why its opener could not join an older one (from c2trace's snapshot)."""
     import json
     opt = lambda k, dflt=None: rest[rest.index(k) + 1] if k in rest else dflt
-    src = os.path.abspath(opt("--src", src))
     snap = os.path.join(d, "colours_snap.json")
     r = c2run("c2trace.py", "slots", src, "--func", fn, *img, "--export", snap, "--", *FLAGS, capture=True)
     if r.returncode or not os.path.exists(snap):

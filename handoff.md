@@ -1,5 +1,51 @@
 # Handoff
 
+## 2026-11-30 CBike::ProcessControl, both extra `fld1` loads
+
+The branch `cbike/process-control-zero-shape` (`40dca06`) reaches **0 missing,
+0 extra** over the full original function. Main keeps the better instruction
+match from `2bd32b7`. Both have the original `0x198` frame.
+
+| Build | Missing / extra shape operations | Exact aligned instructions | Body bytes |
+|---|---:|---:|---:|
+| Main at `2bd32b7` | 0 / 2 | 3737 / 4297 | 14470 |
+| Candidate at `40dca06` | 0 / 0 | 3676 / 4297 | 14448 |
+| Original | 0 / 0 | 4297 / 4297 | 14484 |
+
+* **Rest-lean clamp.** In the main build the two upper-bound comparisons share
+  a double `1.0` in GF0. The two arms that select the float `1.0f` have a
+  separate allocation candidate (`_real@3f800000`). At the second entry to
+  `Spillcosts`, the block containing `pow` and the first comparison has a
+  load for the double. Each successor has its own `OPENTERLOAD` for the float.
+  Two uses earn 4 and two entry loads cost 4. The allocator defers this candidate
+  at benefit 0 (priority 2, pop 153 on `2bd32b7`). Naming the first upper-clamped
+  result and reusing it on the capped arm of the second test gets the original
+  `fcomp st(2)` at `0x6e8589` and two `fld1` instructions between `pow` and
+  `asin`. The original executes both loads before the first branch. The candidate
+  still executes the second load only on the capped arm.
+* **Suspension test and block order.** Putting all four `!= 1.0f` literals on
+  the right shares a single float constant across the comparisons. It also
+  carries an extra x87 value along the three edges that skip the outer rest
+  test. At entry to `FgCodeMotion`, these edges target an `fstp st(1)` before
+  the wheel-contact loop. The `restFrames = 0` path jumps over that cleanup.
+  In the mixed-operand build it falls through into the loop. Both builds enter
+  this pass with the `0x4258f0` call before the rest-lean `pow`. Only the
+  mixed-operand build leaves it between `pow` and `asin`, as in the original.
+  For the next source experiment, check whether the suspension constant first
+  loads at `0x6e8134` after all three speed tests, and whether the guard can
+  reach the loop without that cleanup.
+
+Reproduce from main, using a temporary copy to compare the two commits:
+
+```sh
+candidate=$(mktemp --suffix=.cpp)
+git show 40dca06:src/unit_6e3ee0.cpp > "$candidate"
+python3 -I tools/shape.py 6e7b10 src/unit_6e3ee0.cpp "$candidate" --vs
+python3 -I tools/score.py 6e7b10 --try src/unit_6e3ee0.cpp "$candidate"
+python3 -I tools/c2.py 6e7b10 regs --all-classes --why _real@3f800000
+python3 -I tools/c2.py 6e7b10 il --src "$candidate" --at '@FgCodeMotion@4,@Encode@4' --grep 's0=(\?Func_4258f0|__CIpow|__CIasin)'
+```
+
 ## 2026-11-30 CBike::ProcessControl, matrix force at 0x6e8774
 
 The full-function shape is **0 missing, 2 extra**, down from 1 missing and
