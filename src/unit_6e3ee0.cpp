@@ -1632,14 +1632,15 @@ commonTail:
                     rate = 250.0;
                 frequency = (unsigned char)rate;
                 duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
+                GetPad(0)->Func_550480(duration, frequency, 0);
             } else {
                 double rate = roughness * 200.0 * speed * 2000.0 / m_mass + 40.0;
                 if (rate > 150.0)
                     rate = 150.0;
                 frequency = (unsigned char)rate;
                 duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
+                GetPad(0)->Func_550480(duration, frequency, 0);
             }
-            GetPad(0)->Func_550480(duration, frequency, 0);
         }
     }
 
