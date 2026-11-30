@@ -896,7 +896,8 @@ void CBike::ProcessControl() {
         CVector forwardCentre;
         ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
         matrix = m_matrix;
-        CVector rightForce = ScaleBikeVector(ScaleBikeVector(matrix->at, rightDelta), m_turnMass);
+        const CVector& axis = matrix->at;
+        CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
         CVector rightCentre;
         ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
         status = m_status;
@@ -924,14 +925,15 @@ void CBike::ProcessControl() {
         float maxDistance = status == 5 ? 0.015f : 0.005f;
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         {
-            float ax = averagedSpeed.x + m_moveSpeed[0];
+            // Reading x through the speed fields keeps both additions in the original operand order.
+            float ax = m_turnSpeed[9] + m_moveSpeed[0];
             float ay = averagedSpeed.y + m_moveSpeed[1];
             float az = averagedSpeed.z + m_moveSpeed[2];
             averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8);
         }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
         {
-            float x = averagedTurn.x + m_turnSpeed[0];
+            float x = m_turnSpeed[12] + m_turnSpeed[0];
             float y = averagedTurn.y + m_turnSpeed[1];
             float z = averagedTurn.z + m_turnSpeed[2];
             point = CBikeVectorC(x, y, z);
@@ -1192,10 +1194,10 @@ void CBike::ProcessControl() {
     float rearBrake = plain ? 1.0f : 2.0f * (1.0f - handling[0x98 / 4]);
     float frontGrip = plain ? 1.0f : 2.0f * handling[0xa8 / 4];
     float rearGrip = plain ? 1.0f : 2.0f - frontGrip;
+    CVector& groundNormal = m_groundNormal;
     float* contactTime = m_contactTime;
     m_previousRearWheelContact = m_rearWheelContact;
     field_804 = m_rearWheelContact = 0;
-    CVector& groundNormal = m_groundNormal;
     for (unsigned short i = 0; i < 4; ++i) {
         if (m_suspensionCompression[i] < 1.0f) {
             m_contactTime[i] = 4.0f;

@@ -883,3 +883,12 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   all 113 previously correct orders. Compare source variants against the
   original addresses: symkeys can also lose sight of a previously paired
   instruction when a helper changes.
+- For nested vector scales, compare the inner and outer x87 products separately.
+  In `CBike::ProcessControl`, the inner x product at `0x6e7ff5` uses
+  `fmul [edi+0x20]`. The outer mass product at `0x6e8020` uses
+  `fld st(0)`, `fmulp st(2)`, and `fxch st(1)`. An incorrect fold in the
+  outer product had hidden four extra bytes in the inner one. Binding
+  `matrix->at` by reference recovered the inner fold. Comparing symkeys by
+  original address exposed three later operand-order regressions. Reading the
+  two average x components through their fields and binding `groundNormal`
+  before `contactTime` recovered all three.
