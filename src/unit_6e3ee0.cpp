@@ -1240,14 +1240,14 @@ void CBike::ProcessControl() {
     float wheelDiameter = *(float*)(model + 0x40);
     axles[0].z = (float)(lines[0].top.z - m_suspensionCompression[frontLine] * m_springLength[0] -
                          0.5 * wheelDiameter);
-    axles[0] = MulRotation_5b3260(*m_matrix, axles[0]);
+    { CVector tmp; axles[0] = *Func_5b3260(&tmp, m_matrix, &axles[0]); }
     const unsigned char rearLine = m_suspensionCompression[2] < m_suspensionCompression[3] ? 2 : 3;
     axles[1].x = 0.0f;
     axles[1].y = lines[3].top.y;
     float rearWheelDiameter = *(float*)(model + 0x44);
     axles[1].z = (float)(lines[2].top.z - m_suspensionCompression[rearLine] * m_springLength[2] -
                          0.5 * rearWheelDiameter);
-    axles[1] = MulRotation_5b3260(*m_matrix, axles[1]);
+    { CVector tmp; axles[1] = *Func_5b3260(&tmp, m_matrix, &axles[1]); }
     float& lean = m_leanInput;
     float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     const float& steer = m_steerAngle;
