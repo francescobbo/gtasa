@@ -1,5 +1,26 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl, rest-guard layout and wheel-projection/burnout cluster (`d665ee6`, `cac444c`)
+
+Two verified improvements landed on top of `bc476ca`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3730` to **`3802/4297` exact aligned instructions (`88.5%`)**, **`slots 82.8%`** (`21/33` colours exact), **`bytes 22.82%`**, **`mnem 97.88%`**, **`full 93.93%`**, **`14464/14484` bytes (`-20`)**, **`0x198` frame**, with all `27/46` existing matches in `src/unit_6e3ee0.cpp` intact:
+
+1. **`d665ee6` — Keep `fld1` local in rest guard (`L931–934`):**
+   - `c2.py layout` showed a 1-instruction `fstp st(1)` block from L926 prevented `restFrames = 0` from falling through into the contact loop. Putting `1.0f != m_previousCompression[3]` on the first 3 checks stopped `c2` from hoisting `fld1` above L926 and snapped the entire 49-instruction `0x4258f0` block between `pow` and `asin` (`0x6e84aa..0x6e854c`).
+   - Score: `3730 -> 3787/4297` exact (`+72/-15`), `mnem 96.52% -> 97.86%`, `full 92.55% -> 93.94%`, `bytes 13.94%`, `14459` bytes, `1 missing / 1 extra` shape (`mov R,[S]: 1`, `fld1: 1`).
+2. **`cac444c` — Local projection floats in passes 2–3 and `ScaleBikeVector` in burnout (`L1365–1470`):**
+   - Using per-pass `float normalProjection, projectedX/Y/Z` in passes 2 and 3 (removing the `IdBike` hack in pass 2) and replacing the manual `CVector imp` burnout impulse with `ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))` (matching `0x6e9c4f..0x6e9c8d`) eliminated the bogus 4-byte slot at `-0xc0` and snapped `-0x9c` (`_centre`), `-0xb4` (`_axles`), and `-0xc0` (`$T16887`) to their exact original offsets.
+   - Score: `3787 -> 3802/4297` exact (`+83/-68`), `slots 80.2% -> 82.8%`, `bytes 13.94% -> 22.82%`, `mnem 97.86% -> 97.88%`, `full 93.93%`, `14464/14484` bytes (`-20`).
+
+### Remaining 495 non-exact instructions on `cac444c`
+
+- **`slot_only` (`224`) + `slot+gp` (`7`) = `231`:** Nearly half of all remaining diffs.
+  - **Pass 1 `projectedX/Y/Z` + `freq_split` (`v86/cluster_scale.cpp`):** reaches **`mnem 98.14%`, `full 94.41%`, `bytes 22.68%`**, with all 26 members of `tv8907` (`-0x2c`) and 25/26 members of `_model` (`-0x28`) matching 1-for-1, but blocked by 1 use (`_model` `52` vs `tv8907` `53`) because `$T17508` (`0x6e9692`, `asin(target < 1.0f ? target : 1.0f)`, `u=3`) packs into `-0x50` (`_rearAxleBrake`) before `_model` (`u=2`) opens (`slotwant` confirms `uses:_model=3^` resolves both `$T17508` and `tv9049` at once).
+  - **`-0x68` / `-0x6c` vs `-0x6d` (`_rest`):** In `gta-sa.exe`, `-0x68` (`12` asm refs, 4B) and `-0x6c` (`18` asm refs, 4B) both sit above `-0x6d` (`_rest`, `5` asm refs, 1B, `key = 5000`), and below `-0x64` (`key = 5083`), proving both had `c2_uses == 20` (`key = 5000`, with FPP-elided float temps). Lean displacement (`0x6ea47c..0x6ea4ec`) uses three separate floats `dx, dy, dz` (removing `CVector displacement` drops `-0x38` to exact `132/132` refs), but `dx`/`dz` (`u=3`) currently pack into earlier colours because `_rearGrip` and `_projectedZ` have `opener.uses = 2`.
+  - **`_point`/`_sum` (`-0xcc`) and `_worldUp`/`_quotient` (`-0xd8`):** `c2.py lod-why` traced both conflicts to `pas1719` (a source of 115 call tuples containing only `_flags`, `_centre`, `_worldUp`, `_point`). Why those 3 tail locals enter `pas1719` while `_right` (L1516, same `CrossProduct_5b3220` + `Normalise` calls) stays in `pas105` (3 tuples) is still open.
+  - **`_points` (`-0x108`, `18` asm refs) vs `_speed` (`-0x138`, `19` asm refs):** Both are 48B; `_points` sits above `_speed` in the original.
+- **`gp_only` (`88`):** `c2.py regmap` confirms all major global registers (`esi`, `edi`, `ebx`) match; virtually all 88 diffs are 2-instruction `eax/ecx/edx` scratch rotations.
+- **`unaligned` (`88`) / `other` (`75`) / `x87_only` (`13`):** 8 of the 13 `x87_only` diffs are in the `m_contactTime` loop (`0x6e917b..0x6e9237`); `0.0f < m_contactTime[i]` fixes 7 of them. `score.py --relocs` shows only 5 real relocation diffs (`gBikeAngularDamping_94a578` Z,X,Y order at `0x6e7ca8`; `gTimeStep * gBikeWheelieLean_94a5d8` swap at `0x6eb0d0`).
+
 ## 2026-11-30 CBike::ProcessControl, horizontalForce split and axle compression reads (`b3bd7bb`, `bc476ca`)
 
 Two verified improvements landed on top of `d733d64`:
