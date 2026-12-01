@@ -1351,10 +1351,13 @@ void CBike::ProcessControl() {
             CVector forward = forwardVector;
             CVector right = m_matrix->right;
             const CVector& normal = m_wheelColPoints[rearLine].normal;
-            normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
-            forward.x -= IdBike(normalProjection * normal.x);
-            forward.y -= IdBike(normal.y * normalProjection);
-            forward.z -= IdBike(normalProjection * normal.z);
+            float normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
+            float projectedX = normalProjection * normal.x;
+            float projectedY = normal.y * normalProjection;
+            float projectedZ = normalProjection * normal.z;
+            forward.x -= projectedX;
+            forward.y -= projectedY;
+            forward.z -= projectedZ;
             forward.Normalise();
             right = CrossProductV_5b3220(forward, normal);
             right.Normalise();
@@ -1378,8 +1381,7 @@ void CBike::ProcessControl() {
                 burn:
                     {
                     float force = (float)((locked ? m_steerAngle : (1.0f - m_burnout) * m_steerAngle) * m_turnMass * (double)-0.0007f);
-                    CVector imp = {force * m_matrix->right.x, m_matrix->right.y * force, force * m_matrix->right.z};
-                    ApplyTurnForce(points[2], CBikeVectorC(imp.x * gTimeStep, imp.y * gTimeStep, imp.z * gTimeStep)); // sic: the original passes the point first
+                    ApplyTurnForce(points[2], ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))); // sic: the original passes the point first
                     }
                 }
             }
@@ -1446,10 +1448,13 @@ void CBike::ProcessControl() {
                 CVector axis = {-sine, cosine, 0.0f};
                 CVector forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
-                normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
-                forward.x -= (float)(normalProjection * normal.x);
-                forward.y -= (float)(normal.y * normalProjection);
-                forward.z -= (float)(normalProjection * normal.z);
+                float normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
+                float projectedX = normalProjection * normal.x;
+                float projectedY = normal.y * normalProjection;
+                float projectedZ = normalProjection * normal.z;
+                forward.x -= projectedX;
+                forward.y -= projectedY;
+                forward.z -= projectedZ;
                 forward.Normalise();
                 CVector frontRight = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
                 frontRight.Normalise();
