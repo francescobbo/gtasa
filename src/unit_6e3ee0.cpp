@@ -1510,7 +1510,7 @@ void CBike::ProcessControl() {
         CVector right;
         CrossProduct_5b3220(&right, &m_matrix->up, &groundNormal);
         right.Normalise();
-        groundNormal = CrossProductV_5b3220(right, m_matrix->up);
+        { CVector tmp; groundNormal = *CrossProduct_5b3220(&tmp, &right, &m_matrix->up); }
         groundNormal.Normalise();
     }
     float weight;
@@ -1525,7 +1525,7 @@ void CBike::ProcessControl() {
         }
     } else {
         CVector& leanAxis = m_leanAxis;
-        leanAxis = CrossProductV_5b3220(m_matrix->up, groundNormal);
+        { CVector tmp; leanAxis = *CrossProduct_5b3220(&tmp, &m_matrix->up, &groundNormal); }
         leanAxis.Normalise();
         float lateral;
         if (m_attachedTo == 0) {
