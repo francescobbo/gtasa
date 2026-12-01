@@ -1,5 +1,26 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl breaks 4,000 (`f3d2346`..`16c4a51`: `4018/4297`, `35.80%` bytes, `96.4%` slots)
+
+Four commits landed on `main`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3823` to **`4018/4297` exact aligned instructions (`93.5%`)**, **`full 95.36%`**, **`slots 96.4%`** (**31/33** stack colours exact—literally only the `key = 2500` tie between `-0x88` `_flags` and `-0x8c` `tv12297` remains in the entire frame!), **`bytes 35.80%`** (`+12.98%`), `14508/14484` bytes, `0x198` frame, with all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
+
+1. **`f3d2346`** — Indexed suspension loop (`m_suspensionCompression[i]`, `m_wheelColPoints[i]`), pass-1 `projectedX`, per-branch rumble `frequency`/`duration`: `3823 -> 3889` exact, `slots 83.3% -> 86.1%`, `full 94.28% -> 94.95%`.
+2. **`323489d`** — Split the two burnout `ApplyTurnForce(points[2], ...)` branches (removing `goto burn;`), restored clean per-pass `normalProjection`/`projectedX`/`Y`/`Z` in all three wheel passes, and inlined `SubtractBikeVector` in lean displacement:
+   - `FgTryTailMerge` merges the duplicated burnout calls after packing, giving `points` 21 counted / 18 final uses (sorting above `speed` at 19), `_model` 56 counted / 52 final, and `-0x68` (`_projectedZ`) & `-0x6c` (`_rearGrip`) both `20` counted (`key = 5000`), snapping ALL 22 top colours (`-0x10` .. `-0x8c`) to their exact original offsets.
+   - `3889 -> 3962` exact (`+73`), `slots 86.1% -> 93.7%` (`29/33` colours exact), `14490` bytes.
+3. **`96d9811`** — Inlined the alignment `ApplyTurnForce` arguments (`AddBikeVector(centre, m_matrix->right)` and `ScaleBikeVector<const float&>(...)`) into both `if (flags & 2)` / `else` branches:
+   - Right-to-left argument evaluation lets `FgTryHeadMerge` merge `AddBikeVector(centre, m_matrix->right)` and `fld alignment` after packing, lifting `_centre` from `25` to `28` counted uses (`key = 2333 > 2250`) and snapping `-0x98` (`_centre`) and `-0x9c` (`_forwardSpeed`) to exact (`31/33` colours).
+   - `3962 -> 3989` exact (`+27`), `slots 93.7% -> 96.4%`, `14486` bytes (`+2`).
+4. **`16c4a51`** — Reused two function-scope scratch vectors (`sharedVecA`, `sharedVecB`) for both the rest-average `DivideVector` calls (`L941–960`) and the stoppie `CrossProduct_5b3220` (`L1732–1737`):
+   - Resolves the `pas1757` EH-call conflict cleanly and snaps `-0xcc` (`13/13`), `-0xd8` (`6/6`), `-0x108` (`_points`), and `-0x138` (`_speed`) to their exact original offsets.
+   - `3989 -> 4018` exact (`+29`, `+90/-61`), **`full 94.62% -> 95.36%`**, **`bytes 22.89% -> 35.80%`**.
+
+### Remaining 279 non-exact instructions on `16c4a51`
+
+- **Stack frame:** Only the `key = 2500` unstable-qsort tie between `-0x88` (`_flags`) and `-0x8c` (`tv12297`) (`~19` instructions).
+- **Lean-displacement `DotProductInline` tail merge (`0x6ea47c..0x6ea4f1`):** The two `SubtractBikeVector` branches currently emit 2 copies of `DotProductInline` (`+11` extra instructions, `+24` bytes vs `14484`); merging them without losing `-0x68`/`-0x6c` `c2_uses == 20` will drop size right to `~14484` and lift `mnem` above `98.2%`.
+- **Tail cleanup:** `~67` `gp_only` scratch rotations, `~13` `x87_only`, `5` real `--relocs` order diffs (`0x6e7ca8` damping Z,X,Y; `0x6eb0d0` `gTimeStep * gBikeWheelieLean_94a5d8`).
+
 ## 2026-12-01 CBike::ProcessControl at 3889/4297
 
 The working source at `0x6e7b10` gains 85 exact aligned instructions and loses 19 against
