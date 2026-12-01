@@ -12,9 +12,11 @@ Six commits landed on `main` since `16c4a51`, taking `CBike::ProcessControl` (`0
 6. **`bb5a060`** — Index suspension line via `BikeSuspensionLine_6e72* linePtr = lines + i;` in pass 1 (`4057 -> 4058`, **`bytes 37.79% -> 41.76%`**, **`slots 96.6% -> 96.8%`**, **`mnem 98.14%`**, **`1 missing / 15 extra`**).
 
 ### Remaining 239 non-exact instructions on `bb5a060`
-- **`slot_only` (~35):** Driven by the single equal-key (`2500` vs `2500`) unstable-qsort tie between `-0x88` (`_flags`) and `-0x8c` (`tv12332 + _drive`) (`18` insns).
+- **`slot_only` (~35):** Driven by the single equal-key (`2500` vs `2500`) unstable-qsort tie between `-0x88` (`_flags`, `made 4`, `10` uses) and `-0x8c` (`tv12235 + _drive`, `made 7`, `10` uses) (`18` insns).
+  - Exact `_qsort` trace: Call 1 `[0..32]` pivots on `made 16` (`5000`); `i=23` (`made 23 _right`) swaps `made 7` to `index 23` and `i=24` (`made 24 $T17562`) swaps `made 4` to `index 24`; Call 2 `[15..32]` picks `mid=23` (`made 7`) as pivot, leaving `made 4` to its right. Flipping only that tie is a pure `+18/-0` win (`4058 -> 4076`, `slots 96.8% -> 98.5%`, `33/33` colours exact; verified via `v132/flags_11_diag.cpp`).
+  - Decoded `EhStateNumbering` (`50fab850..50fab8d6`) in `msvc/bin/c2.dll`: `g50fc9da4` is `?EhOutOfScopeCalls@@3PAUtagTUPLIST@@A`; `TupGetCallFeSym` (`50dc9f80`) + `test DWORD PTR [eax+0x20], 0x800` skips `EhOutOfScopeCalls` for `__declspec(nothrow)` / `throw()` / `extern "C"` callees (verified live: `DivideVector` `nothrow` drops EH call PAS from `116 -> 114` calls). Splitting `sharedVecA`/`sharedVecB` (`v134/div_nothrow.cpp`) confirms the `qsort` prediction (`pos 0..25` = `26/26` colours exact including `_flags` at `-0x88` and `tv12270+_drive` at `-0x8c`), but `point`/`worldUp` remain live across `L844` (`Vfunc66`, virtual call) through `L1736` (`ApplyTurnForce`), so separate `sum`/`out` locals still cannot merge into `-0xcc`/`-0xd8`. Thus `-0xcc`/`-0xd8` must be reused locals in `g50fc5d14`.
 - **Lean-displacement `DotProductInline` (`11` of the `15` extra shape insns):** `c2` counts `-0x68` and `-0x6c` at `20` because both branches call `SubtractBikeVector`, while the original tail-merges `fstp [ebp-0x68]; DotProductInline(...)` at `0x6ea4cf`. In our build, the scheduler interleaves `mov [esi+0x630/634/638]` into `DotProductInline`, preventing `FgTryTailMerge`.
-- **Top remaining local clusters:** `0x6ea2b5..0x6ea315` (`CrossProduct` GP `eax/ecx/edx` rotation), `0x6e8b19..0x6e8b68` (`Func_5b3260` copy GP rotation), `0x6e913e..0x6e9237` (`m_contactTime` loop hoisted `fld1` order), `0x6eb09b..0x6eb0c6` (wheelie outer `ScaleBikeVector` operand order), and `5` real `--relocs` order diffs (`0x6e7ca8` `gBikeAngularDamping_94a578` Z,X,Y; `0x6eb0d0` `gTimeStep * gBikeWheelieLean_94a5d8`).
+- **Top remaining local clusters:** `0x6ea2b5..0x6ea315` (`CrossProduct` GP `eax/ecx/edx` rotation), `0x6e8b19..0x6e8b68` (`Func_5b3260` copy GP rotation), `0x6e913e..0x6e9237` (`m_contactTime` loop hoisted `fld1` order), `0x6e9992`/`0x6e9e37`/`0x6ea1c7` (wheel adhesion inline args: `slots 97.1%` in `v131/adh_all.cpp`, `mnem 98.27%` in `v132/adh3.cpp`), `0x6eb09b..0x6eb0c6` (wheelie outer `ScaleBikeVector` operand order), and `5` real `--relocs` order diffs (`0x6e7ca8` `gBikeAngularDamping_94a578` Z,X,Y; `0x6eb0d0` `gTimeStep * gBikeWheelieLean_94a5d8`).
 
 ## 2026-12-01 CBike::ProcessControl breaks 4,000 (`f3d2346`..`16c4a51`: `4018/4297`, `35.80%` bytes, `96.4%` slots)
 
@@ -729,6 +731,6 @@ code. Of the 1,936 game functions the original runs up to 40 s into New Game (`b
 ## Known risks
 
 - ~2,500 behavioural functions have never run; expect more crashes as the run gets further.
-- `src/unit_47a1b1.cpp` and `src/menu/unit_586ad0.cpp` were edited by several agents at once; all
+- `src/Scripts/TheScripts.cpp` and `src/menu/unit_586ad0.cpp` were edited by several agents at once; all
   checks pass, but a lost concurrent edit can't be fully ruled out.
 - Static initializers: 66 of 455 still skipped (`SKIPPED_INITS` in the run log).
