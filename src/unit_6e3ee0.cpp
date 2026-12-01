@@ -1284,7 +1284,6 @@ void CBike::ProcessControl() {
         // The front wheel runs on either side of the rear wheel, with different airborne integration.
         bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
         CVector wheelSpeed;
-        float normalProjection;
         float wheelAdhesion;
         if (!rearFirst) {
             if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
@@ -1293,13 +1292,13 @@ void CBike::ProcessControl() {
                 CVector axis = {-sine, cosine, 0.0f};
                 CVector forward = MulRotation_5b3260(*m_matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
-                normalProjection = DotProductInline(normal, forward);
-                // Each projected component rounds to float before the subtraction in all three passes.
+                float normalProjection = DotProductInline(normal, forward);
                 float projectedX = normalProjection * normal.x;
                 float projectedY = normal.y * normalProjection;
+                float projectedZ = normalProjection * normal.z;
                 forward.x -= projectedX;
                 forward.y -= projectedY;
-                forward.z -= (float)(normalProjection * normal.z);
+                forward.z -= projectedZ;
                 forward.Normalise();
                 CVector right = CrossProductV_5b3220(forward, normal);
                 right.Normalise();
@@ -1343,7 +1342,6 @@ void CBike::ProcessControl() {
                 m_wheelRotation[0] += spin;
             }
         }
-        float projectedY;
         if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
             const CVector& forwardVector = m_matrix->up;
             float rearAxleGrip = grip;
@@ -1353,7 +1351,7 @@ void CBike::ProcessControl() {
             const CVector& normal = m_wheelColPoints[rearLine].normal;
             float normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
             float projectedX = normalProjection * normal.x;
-            projectedY = normal.y * normalProjection;
+            float projectedY = normal.y * normalProjection;
             float projectedZ = normalProjection * normal.z;
             forward.x -= projectedX;
             forward.y -= projectedY;
@@ -1368,21 +1366,15 @@ void CBike::ProcessControl() {
                 rearAxleBrake = 20000.0f;
                 m_burnout = 1.0f;
             } else {
-                bool locked;
                 if (field_7a8 != 0) {
                     rearAxleBrake = 0.0f;
                     rearAxleGrip = 0.0f;
-                    locked = true;
-                    goto burn;
-                }
-                if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
-                    rearAxleGrip *= m_burnout;
-                    locked = false;
-                burn:
-                    {
-                    float force = (float)((locked ? m_steerAngle : (1.0f - m_burnout) * m_steerAngle) * m_turnMass * (double)-0.0007f);
+                    float force = (float)(m_steerAngle * m_turnMass * (double)-0.0007f);
                     ApplyTurnForce(points[2], ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))); // sic: the original passes the point first
-                    }
+                } else if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
+                    rearAxleGrip *= m_burnout;
+                    float force = (float)((1.0f - m_burnout) * m_steerAngle * m_turnMass * (double)-0.0007f);
+                    ApplyTurnForce(points[2], ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))); // sic: the original passes the point first
                 }
             }
             if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
@@ -1450,7 +1442,7 @@ void CBike::ProcessControl() {
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 float normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 float projectedX = normalProjection * normal.x;
-                projectedY = normal.y * normalProjection;
+                float projectedY = normal.y * normalProjection;
                 float projectedZ = normalProjection * normal.z;
                 forward.x -= projectedX;
                 forward.y -= projectedY;
@@ -1532,19 +1524,13 @@ void CBike::ProcessControl() {
             if (field_804 == 0) {
                 lateral = (float)(steer / (handling[0xa0 / 4] * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
             } else {
-                CVector displacement;
                 if (m_physicalFlags & 4) {
                     CVector& lastSpeed = m_previousMoveSpeed;
-                    displacement.x = preWheelSpeed.x - lastSpeed.x;
-                    displacement.y = preWheelSpeed.y - lastSpeed.y;
-                    displacement.z = preWheelSpeed.z - lastSpeed.z;
+                    lateral = DotProductInline(leanAxis, SubtractBikeVector(preWheelSpeed, lastSpeed));
                     lastSpeed = preWheelSpeed;
                 } else {
-                    displacement.x = ((CVector*)m_moveSpeed)->x - preWheelSpeed.x;
-                    displacement.y = ((CVector*)m_moveSpeed)->y - preWheelSpeed.y;
-                    displacement.z = ((CVector*)m_moveSpeed)->z - preWheelSpeed.z;
+                    lateral = DotProductInline(leanAxis, SubtractBikeVector(*(CVector*)m_moveSpeed, preWheelSpeed));
                 }
-                lateral = DotProductInline(leanAxis, displacement);
             }
         } else {
             lateral = 0.0f;
