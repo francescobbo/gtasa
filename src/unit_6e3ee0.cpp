@@ -1078,9 +1078,10 @@ void CBike::ProcessControl() {
     for (int i = 0; i < 4; ++i) {
         if (ratio[i] < 1.0f) {
             points[i] = SubtractBikeVector(m_wheelColPoints[i].point, *GetPosition());
-            float lx = lines[i].bottom.x - lines[i].top.x;
-            float ly = lines[i].bottom.y - lines[i].top.y;
-            float lz = lines[i].bottom.z - lines[i].top.z;
+            BikeSuspensionLine_6e72* linePtr = lines + i;
+            float lx = linePtr->bottom.x - linePtr->top.x;
+            float ly = linePtr->bottom.y - linePtr->top.y;
+            float lz = linePtr->bottom.z - linePtr->top.z;
             CBikeVectorC line(lx, ly, lz);
             // Both suspension passes copy from the rotation helper's returned pointer.
             CVector rotatedAxis;
