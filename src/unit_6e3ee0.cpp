@@ -1188,8 +1188,7 @@ void CBike::ProcessControl() {
     }
     float drive;
     float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
-    CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
-    drive = transmission->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
+    drive = ((CBikeDriveTransmission_6e*)((char*)m_handlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
     drive /= field_94;
     float brake = handling[0x94 / 4] * m_brakePedal * gTimeStep;
