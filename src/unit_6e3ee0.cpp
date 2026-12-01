@@ -1505,7 +1505,7 @@ void CBike::ProcessControl() {
         CVector right;
         CrossProduct_5b3220(&right, &m_matrix->up, &groundNormal);
         right.Normalise();
-        { CVector tmp; groundNormal = *CrossProduct_5b3220(&tmp, &right, &m_matrix->up); }
+        groundNormal = CrossProductV_5b3220(right, m_matrix->up);
         groundNormal.Normalise();
     }
     float weight;
