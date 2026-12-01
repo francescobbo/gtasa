@@ -1700,7 +1700,7 @@ commonTail:
                 float push = sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline()) *
                     gBikeWheelieMoveScale_94a5dc * gTimeStep * m_leanInput *
                     bikeHandling[0x34 / 4] * m_mass;
-                ApplyMoveForce(ScaleBikeVector(speed, ScaleBikeVector(push, right)));
+                ApplyMoveForce(ScaleBikeVector(ScaleBikeVector(push, right), speed));
                 m_leanAngle += gTimeStep * gBikeWheelieLean_94a5d8 * m_leanInput;
                 return;
             }
