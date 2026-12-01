@@ -809,6 +809,8 @@ void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     int flags = 0;
+    CVector sharedVecA;
+    CVector sharedVecB;
     GetVehicleAudio().Func_50de40();
     m_hasWheelContactEntity = false;
     m_scannedForPeds = false;
@@ -925,16 +927,17 @@ void CBike::ProcessControl() {
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
         float maxDistance = status == 5 ? 0.015f : 0.005f;
-        // Both divisions write to one result slot. The original copies each vector through the returned pointer.
-        CVector quotient;
+        // Both divisions reuse the function-scope scratch vectors shared with the stoppie cross product.
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         {
             // Reading x through the speed fields keeps both additions in the original operand order.
             float ax = m_turnSpeed[9] + m_moveSpeed[0];
             float ay = averagedSpeed.y + m_moveSpeed[1];
             float az = averagedSpeed.z + m_moveSpeed[2];
-            CBikeVectorC sum(ax, ay, az);
-            const CVector& average = *DivideVector(&quotient, &sum, gBikeRestAverageDivisor_8bc6d8);
+            sharedVecA.x = ax;
+            sharedVecA.y = ay;
+            sharedVecA.z = az;
+            const CVector& average = *DivideVector(&sharedVecB, &sharedVecA, gBikeRestAverageDivisor_8bc6d8);
             averagedSpeed = average;
         }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
@@ -942,8 +945,10 @@ void CBike::ProcessControl() {
             float x = m_turnSpeed[12] + m_turnSpeed[0];
             float y = averagedTurn.y + m_turnSpeed[1];
             float z = averagedTurn.z + m_turnSpeed[2];
-            CBikeVectorC sum(x, y, z);
-            const CVector& average = *DivideVector(&quotient, &sum, gBikeRestAverageDivisor_8bc6d8);
+            sharedVecA.x = x;
+            sharedVecA.y = y;
+            sharedVecA.z = z;
+            const CVector& average = *DivideVector(&sharedVecB, &sharedVecA, gBikeRestAverageDivisor_8bc6d8);
             averagedTurn = average;
         }
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
@@ -1713,11 +1718,12 @@ commonTail:
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
-                CVector worldUp = {0.0f, 0.0f, 1.0f};
-                CVector point;
-                CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);
-                point.Normalise();
-                ApplyTurnForce(ScaleBikeVector<const float&>(-damping, m_matrix->right), NegateBikeVector(point));
+                sharedVecB.x = 0.0f;
+                sharedVecB.y = 0.0f;
+                sharedVecB.z = 1.0f;
+                CrossProduct_5b3220(&sharedVecA, &sharedVecB, &m_matrix->right);
+                sharedVecA.Normalise();
+                ApplyTurnForce(ScaleBikeVector<const float&>(-damping, m_matrix->right), NegateBikeVector(sharedVecA));
             }
         }
     }
