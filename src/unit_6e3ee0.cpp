@@ -1666,14 +1666,11 @@ commonTail:
             alignment = -1.0f;
         CVector centre;
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
-        CVector point = AddBikeVector(centre, m_matrix->right);
         if (flags & 2) {
-            float force = (float)(alignment * (double)-0.07f * m_turnMass);
-            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->at)), point);
+            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector<const float&>((float)(alignment * (double)-0.07f * m_turnMass), m_matrix->at)), AddBikeVector(centre, m_matrix->right));
             bikeFlags &= 0xef;
         } else {
-            float force = (float)(alignment * (double)-0.1f * m_turnMass);
-            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->at)), point);
+            ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector<const float&>((float)(alignment * (double)-0.1f * m_turnMass), m_matrix->at)), AddBikeVector(centre, m_matrix->right));
         }
         if ((m_typeStatus & 0xf8) == 0) {
             float* contactTime = m_contactTime;
