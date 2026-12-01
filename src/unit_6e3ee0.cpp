@@ -1083,6 +1083,7 @@ steeringDone:
     m_suspensionCompression[2] = (m_suspensionCompression[2] - emptyRatio) / (1.0f - emptyRatio);
     emptyRatio = 1.0f - springLength[3] / lineLength[3];
     m_suspensionCompression[3] = (m_suspensionCompression[3] - emptyRatio) / (1.0f - emptyRatio);
+    CMatrix* suspMatrix;
     for (int i = 0; i < 4; ++i) {
         if (ratio[i] < 1.0f) {
             points[i] = SubtractBikeVector(m_wheelColPoints[i].point, *GetPosition());
@@ -1092,8 +1093,9 @@ steeringDone:
             float lz = linePtr->bottom.z - linePtr->top.z;
             CBikeVectorC line(lx, ly, lz);
             // Both suspension passes copy from the rotation helper's returned pointer.
+            suspMatrix = m_matrix;
             CVector rotatedAxis;
-            axis[i] = *Func_5b3260(&rotatedAxis, m_matrix, &line);
+            axis[i] = *Func_5b3260(&rotatedAxis, suspMatrix, &line);
             axis[i].Normalise();
         }
     }
@@ -1115,9 +1117,9 @@ steeringDone:
                 field_74e[wheel] = 1;
         } else {
             BikeSuspensionLine_6e72* line = lines + i;
-            CMatrix* matrix = m_matrix;
+            suspMatrix = m_matrix;
             CVector rotated;
-            points[i] = *Func_5b3260(&rotated, matrix, &line->bottom);
+            points[i] = *Func_5b3260(&rotated, suspMatrix, &line->bottom);
         }
     }
     {
@@ -1249,8 +1251,8 @@ steeringDone:
     float wheelDiameter = *(float*)(model + 0x40);
     axles[0].z = (float)(lines[0].top.z - m_suspensionCompression[frontLine] * m_springLength[0] -
                          0.5 * wheelDiameter);
+    CMatrix* matrix = m_matrix;
     {
-        CMatrix* matrix = m_matrix;
         CVector rotated;
         axles[0] = *Func_5b3260(&rotated, matrix, &axles[0]);
     }
@@ -1260,7 +1262,8 @@ steeringDone:
     float rearWheelDiameter = *(float*)(model + 0x44);
     axles[1].z = (float)(lines[2].top.z - m_suspensionCompression[rearLine] * m_springLength[2] -
                          0.5 * rearWheelDiameter);
-    { CVector tmp; axles[1] = *Func_5b3260(&tmp, m_matrix, &axles[1]); }
+    matrix = m_matrix;
+    { CVector tmp; axles[1] = *Func_5b3260(&tmp, matrix, &axles[1]); }
     float& lean = m_leanInput;
     float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     const float& steer = m_steerAngle;
@@ -1461,7 +1464,8 @@ steeringDone:
                 float sine = (float)sin(lean);
                 float cosine = (float)cos(lean);
                 CVector axis = {-sine, cosine, 0.0f};
-                CVector forward = MulRotation_5b3260(*m_matrix, axis);
+                matrix = m_matrix;
+                CVector forward = MulRotation_5b3260(*matrix, axis);
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 float normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 float projectedX = normalProjection * normal.x;
