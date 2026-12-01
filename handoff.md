@@ -1,5 +1,16 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl checkpoint `924ff63` (`4,220/4,297`, `98.21%` exact, `99.6%` slots, `14,484` B)
+
+Landed `924ff63` on top of `9cbd4bf` (**`+8` net**, exact **14,484-byte body** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.42%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
+- Stoppie `damping` (`0x6eb2af..0x6eb2d4`): switched `DotProductInline(m_matrix->right, moveSpeed)` to `DotProductInline(*(CVector*)m_moveSpeed, m_matrix->right)` (`+10` exact instructions in `0x6eb2af..0x6eb2cd`; only the two commutative `fmul` pairs `0x6eb2b9/c2` and `0x6eb2dc/e2` remain).
+- Burnout force (`L1409`/`L1414`): reused `const float& steer` instead of `m_steerAngle`, recovering `0x6e9205`/`0x6e920b` (`+2/-0`).
+- **77 non-exact instructions and 4 relocations remain:**
+  - `0x6e913e..0x6e9237` (~`15` insns): `m_contactTime` loop hoisted `fld1` order (`1.0f > m_suspensionCompression[i]` moves `fld1` first without disturbing `99.6%` slots, but flips `fcom` operand order at `0x6e916f..0x6e9179`).
+  - `0x6e9be7..0x6e9c58` (`9` insns): burnout force (`m_steerAngle * m_turnMass` tail-merge, `rearAxleGrip * m_burnout`, vector-first `ScaleBikeVector`).
+  - `0x6ea3c6..0x6ea3da` (`7` `gp_only`: `leanAxis` `CrossProduct_5b3220`), `0x6e7fea..0x6e8000` (`5`: `rightForce` / `rightCentre`), `0x6e8732..0x6e8739` (`4` `gp_only`), `0x6e8b19..0x6e8b73` (`4` `gp_only`), `0x6e856d..0x6e85c5` (`4`: rest-tilt `asin` + `leanTarget`), `0x6eb2b9..0x6eb2e2` (`4` + `1` reloc), `0x6e7cc0..0x6e7ccd` (`3` + `3` relocs: `gBikeAngularDamping_94a578` Z/X/Y copy), plus scattered 1–2 insn diffs.
+  - Note: hoisting `CVector wheelSpeed;` to L854 + `CVector& damping = wheelSpeed;` + Z/X/Y `int` copy fixes all 4 relocations (`0x6e7cc0/cc6/ccd` + `0x6eb2dc/e2`) and `0x6e9261/67` + `0x6e9c1b/21/46`, but makes `damping` address-taken and regresses `0x6e7eec..` (`-51`).
+
 ## 2026-12-01 CBike::ProcessControl checkpoint `9cbd4bf` (`4,212/4,297`, `98.02%` exact, `14,484` B)
 
 Landed `9cbd4bf` on top of `df07df5` (**`+14/-0`**, zero regressions, exact **14,484-byte body** and **`0x198` frame**, **`66.44%` positional bytes**, **`99.19%` mnemonics**, **`98.37%` full**, **`99.5%` stack operands**, **`2 missing / 4 extra`** shape, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
