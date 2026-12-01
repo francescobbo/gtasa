@@ -1091,15 +1091,14 @@ void CBike::ProcessControl() {
     m_wheelSurface[0] = m_wheelSurface[1] = 0;
     field_74e[0] = field_74e[1] = 0;
     for (int i = 0; i < 4; ++i) {
-        float& compression = m_suspensionCompression[i];
-        if (compression < 1.0f) {
+        if (m_suspensionCompression[i] < 1.0f) {
             float bias = handling[0xc0 / 4];
             if (i == 2 || i == 3)
                 bias = 1.0f - bias;
             if (m_wheelColPoints[i].normal.z > 0.35f)
-                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], compression, bias, &m_wheelColPoints[i].normal, &springForce[i]);
+                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &m_wheelColPoints[i].normal, &springForce[i]);
             else
-                ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], compression, bias, &springForce[i]);
+                ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
             unsigned wheel = i >= 2;
             int surface = gSurfaceInfos.Func_576dd0(m_wheelColPoints[i].surfaceB);
             m_wheelSurface[wheel] = surface;
