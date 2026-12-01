@@ -1227,7 +1227,7 @@ void CBike::ProcessControl() {
         float inverseCount = 1.0f / count;
         groundNormal = CBikeVectorC(groundNormal.x * inverseCount, groundNormal.y * inverseCount,
                                     groundNormal.z * inverseCount);
-        if (DotProductInline(m_matrix->at, groundNormal) < -0.5f) {
+        if (DotProductInline(groundNormal, m_matrix->at) < -0.5f) {
             groundNormal.x = (float)(groundNormal.x * -1.0);
             groundNormal.y = (float)(groundNormal.y * -1.0);
             groundNormal.z = (float)(groundNormal.z * -1.0);
@@ -1530,8 +1530,9 @@ void CBike::ProcessControl() {
             } else {
                 if (m_physicalFlags & 4) {
                     CVector& lastSpeed = m_previousMoveSpeed;
-                    lateral = DotProductInline(leanAxis, SubtractBikeVector(preWheelSpeed, lastSpeed));
+                    CVector diff = SubtractBikeVector(preWheelSpeed, lastSpeed);
                     lastSpeed = preWheelSpeed;
+                    lateral = DotProductInline(leanAxis, diff);
                 } else {
                     lateral = DotProductInline(leanAxis, SubtractBikeVector(*(CVector*)m_moveSpeed, preWheelSpeed));
                 }
