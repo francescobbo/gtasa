@@ -1040,7 +1040,7 @@ void CBike::ProcessControl() {
             }
         }
     }
-    bool wasFlag = (m_physicalFlags >> 8) & 1;
+    unsigned int wasFlag = (m_physicalFlags >> 8) & 1;
     CPhysical::ProcessControl();
     m_airResistance = savedResistance;
     ((CBikeFloat_6e4*)this)->ApplyBuoyancy();
