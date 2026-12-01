@@ -1,5 +1,21 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl at `4,058/4,297`, `41.76%` bytes, `1 missing / 15 extra` (`57c8476`..`bb5a060`)
+
+Six commits landed on `main` since `16c4a51`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `4018` to **`4,058/4,297` exact aligned instructions (`94.44%`)**, **`bytes 41.76%` (`+5.96%`)**, **`mnem 98.14%`**, **`full 95.93%`**, **`slots 96.8%`** (**207/212** visible elements at exact original offsets, **31/33** colours exact, **0** callee-saved GP mismatches), **`1 missing / 15 extra`** canonical shape, `0x198` frame, with all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
+
+1. **`57c8476`** — Vector-first `ScaleBikeVector(ScaleBikeVector(push, right), speed)` for wheelie `ApplyMoveForce` (`4018 -> 4028`, `+10/-0`, `mnem 97.90%`, `full 95.50%`).
+2. **`e00ae6b`** — Use `m_suspensionCompression[i]` directly in the spring loop instead of a `float& compression` alias (`4028 -> 4039`, `bytes 35.75% -> 37.68%`, `slots 96.4% -> 96.6%`).
+3. **`5fe42ba`** — Swap `DotProductInline(groundNormal, m_matrix->at)` operand order (`+2/-0`) and compute `CVector diff = SubtractBikeVector(preWheelSpeed, lastSpeed)` before `lastSpeed = preWheelSpeed` (`4039 -> 4044`, `mnem 97.99%`, `full 95.71%`).
+4. **`777ed44`** — Call `CalcDriveAcceleration` directly through `m_handlingData` instead of a pre-evaluated `transmission` local (`4044 -> 4054`, `mnem 98.13%`, `full 95.94%`, clears the `0x6e9039..0x6e907e` unaligned cluster).
+5. **`84d61e5`** — Use by-value `CrossProductV_5b3220(right, m_matrix->up)` for horizontal `groundNormal` (`4054 -> 4057`, `full 96.01%`, `14500` B).
+6. **`bb5a060`** — Index suspension line via `BikeSuspensionLine_6e72* linePtr = lines + i;` in pass 1 (`4057 -> 4058`, **`bytes 37.79% -> 41.76%`**, **`slots 96.6% -> 96.8%`**, **`mnem 98.14%`**, **`1 missing / 15 extra`**).
+
+### Remaining 239 non-exact instructions on `bb5a060`
+- **`slot_only` (~35):** Driven by the single equal-key (`2500` vs `2500`) unstable-qsort tie between `-0x88` (`_flags`) and `-0x8c` (`tv12332 + _drive`) (`18` insns).
+- **Lean-displacement `DotProductInline` (`11` of the `15` extra shape insns):** `c2` counts `-0x68` and `-0x6c` at `20` because both branches call `SubtractBikeVector`, while the original tail-merges `fstp [ebp-0x68]; DotProductInline(...)` at `0x6ea4cf`. In our build, the scheduler interleaves `mov [esi+0x630/634/638]` into `DotProductInline`, preventing `FgTryTailMerge`.
+- **Top remaining local clusters:** `0x6ea2b5..0x6ea315` (`CrossProduct` GP `eax/ecx/edx` rotation), `0x6e8b19..0x6e8b68` (`Func_5b3260` copy GP rotation), `0x6e913e..0x6e9237` (`m_contactTime` loop hoisted `fld1` order), `0x6eb09b..0x6eb0c6` (wheelie outer `ScaleBikeVector` operand order), and `5` real `--relocs` order diffs (`0x6e7ca8` `gBikeAngularDamping_94a578` Z,X,Y; `0x6eb0d0` `gTimeStep * gBikeWheelieLean_94a5d8`).
+
 ## 2026-12-01 CBike::ProcessControl breaks 4,000 (`f3d2346`..`16c4a51`: `4018/4297`, `35.80%` bytes, `96.4%` slots)
 
 Four commits landed on `main`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3823` to **`4018/4297` exact aligned instructions (`93.5%`)**, **`full 95.36%`**, **`slots 96.4%`** (**31/33** stack colours exact—literally only the `key = 2500` tie between `-0x88` `_flags` and `-0x8c` `tv12297` remains in the entire frame!), **`bytes 35.80%`** (`+12.98%`), `14508/14484` bytes, `0x198` frame, with all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
