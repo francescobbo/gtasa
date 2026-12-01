@@ -1,5 +1,22 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl checkpoint `df07df5`
+
+`0x6e7b10` now has **4,198/4,297 exact aligned instructions** and the original **14,484-byte body** and **`0x198` frame**. Both the working file and the source extracted from the commit score 66.42% positional bytes, 99.02% mnemonics, 98.07% full instructions and 99.5% stack operands. The working unit retains its 27/46 matches, including the separately maintained `Func_6e46d0` hunk. The variant COFF comparison found changes only in `ProcessControl`.
+
+- A shared scalar for the two airborne front-wheel updates reproduces the original spills at `0x6e9528` and `0x6e9f61`, both at `[ebp-0x50]`. The colour trace places 214/215 visible elements at their original offsets.
+- Binding the matrix before the suspension rotation gives the original three component-copy registers at `0x6e8b3e`. Binding the alignment axis and passing the scalar by value in the `-0.1f` arm fixes `0x6ead29..0x6ead31` and removes four bytes.
+- There are 99 non-exact aligned instructions, two missing and four extra canonical instructions, and four aligned relocation differences. The contact-time loop still enters with the x87 constants in a different order. Explicit rear-grip branches reproduced its backedge and x87 indices in scratch but disturbed the stack layout. The angular-damping Z/X/Y copy and the stoppie relocation were verified together with zero relocation differences in `build/bike-wrap/reuse/d2021.cpp`, which scores lower overall.
+
+## 2026-12-01 CBike::ProcessControl at 4,157/4,297 exact aligned instructions
+
+The working source for `0x6e7b10` gains 120 aligned instructions and loses 21 against `bb5a060`. Positional bytes rise from 41.76% to 57.26%, mnemonic agreement to 98.88%, full agreement to 97.35%, and aligned stack operands to 99.2%. The body is 14,492 bytes against 14,484 original, with a `0x198` frame and one missing / three extra canonical instructions. The unit keeps all 27/46 matches.
+
+- Both sides of the optional `Vfunc23` call now test the steering-exit flag. The compiler counts 11 uses of `flags` and emits 10 references at `-0x88`. The colour shared with `drive` has 10 counted uses and nine references at `-0x8c`. This restores the last two colour offsets. Of the 216 individually visible elements, the three remaining differences are `tv9277` and `tv9646` (original `-0x50`) and the fall-through subtraction's `_z` before tail merging (original `-0x68`).
+- Putting the attached-bike case first merges the velocity-difference spill and dot product at `0x6ea4cf`. All 138 bytes from `0x6ea46a` through `0x6ea4f3` match at their original offsets. Both `-0x68` and `-0x6c` still have 20 counted uses. The old listing already placed all three speed stores before the dot product.
+- All three wheel calls now multiply adhesion in the argument list. The outer wheelie scale and the timestep/lean global order match. The steering clamp compares the quotient before rounding, as in the original x87 sequence.
+- Of the 140 remaining non-exact instructions, two clusters to inspect are the suspension copy at `0x6e8b35` (caller-saved register selection) and the contact-time loop at `0x6e913e` (the hoisted `fld1` and dependent x87 indices). The aligned relocation check reports the three angular-damping component loads near `0x6e7ca8` and the stoppie damping multiply at `0x6eb2e2`.
+
 ## 2026-12-01 CBike::ProcessControl at `4,058/4,297`, `41.76%` bytes, `1 missing / 15 extra` (`57c8476`..`bb5a060`)
 
 Six commits landed on `main` since `16c4a51`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `4018` to **`4,058/4,297` exact aligned instructions (`94.44%`)**, **`bytes 41.76%` (`+5.96%`)**, **`mnem 98.14%`**, **`full 95.93%`**, **`slots 96.8%`** (**207/212** visible elements at exact original offsets, **31/33** colours exact, **0** callee-saved GP mismatches), **`1 missing / 15 extra`** canonical shape, `0x198` frame, with all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
