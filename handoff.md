@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl checkpoint `9cbd4bf` (`4,212/4,297`, `98.02%` exact, `14,484` B)
+
+Landed `9cbd4bf` on top of `df07df5` (**`+14/-0`**, zero regressions, exact **14,484-byte body** and **`0x198` frame**, **`66.44%` positional bytes**, **`99.19%` mnemonics**, **`98.37%` full**, **`99.5%` stack operands**, **`2 missing / 4 extra`** shape, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
+- Reused `CMatrix* suspMatrix` across both suspension rotation loops (`0x6e8960..0x6e8979`: `+4/-0`) and `CMatrix* matrix` across `axles[0]`, `axles[1]` (`0x6e93e8..0x6e9418`: `+6/-0`), and pass-3 `MulRotation_5b3260` (`0x6e9fb7..0x6e9fd3`: `+4/-0`) without adding new locals (preserving the exact `c1xx` `SYM`-ID count so zero downstream commutative ties flip).
+- **85 non-exact instructions and 4 relocations remain:**
+  - `0x6eb2af..0x6eb2e2` (`14` insns + `1` reloc): stoppie `damping` (`DotProductInline` operand order + `gBikeStoppieDamping_94a5d4 * m_turnMass`).
+  - `0x6e913e..0x6e9237` (`13` insns): `m_contactTime` loop hoisted `fld1` order (`plain ? 1.0f : (float)(2.0 - frontGrip)` reproduces all 11 loop instructions but lifts `rearGrip` from 2 to 3 uses).
+  - `0x6e9be7..0x6e9c58` (`9` insns): burnout force (`m_steerAngle * m_turnMass`, `rearAxleGrip * m_burnout`, vector-first scale).
+  - `0x6ea3c6..0x6ea3da` (`7` `gp_only`), `0x6e7fea..0x6e8000` (`5`), `0x6e8732..0x6e8739` (`4` `gp_only`), `0x6e8b19..0x6e8b73` (`4` `gp_only`), `0x6e856d..0x6e85c5` (`4`), `0x6e7cc0..0x6e7ccd` (`3` + `3` relocs: `gBikeAngularDamping_94a578` Z/X/Y copy), plus scattered 1–2 insn diffs.
+
 ## 2026-12-01 CBike::ProcessControl checkpoint `df07df5`
 
 `0x6e7b10` now has **4,198/4,297 exact aligned instructions** and the original **14,484-byte body** and **`0x198` frame**. Both the working file and the source extracted from the commit score 66.42% positional bytes, 99.02% mnemonics, 98.07% full instructions and 99.5% stack operands. The working unit retains its 27/46 matches, including the separately maintained `Func_6e46d0` hunk. The variant COFF comparison found changes only in `ProcessControl`.
