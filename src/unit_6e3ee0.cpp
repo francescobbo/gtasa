@@ -1085,20 +1085,18 @@ void CBike::ProcessControl() {
     }
     m_wheelSurface[0] = m_wheelSurface[1] = 0;
     field_74e[0] = field_74e[1] = 0;
-    float* ratioP = ratio;
-    CColPoint* hitP = m_wheelColPoints;
-    for (int i = 0; i < 4; ++i, ++ratioP, ++hitP) {
-        float& compression = *ratioP;
+    for (int i = 0; i < 4; ++i) {
+        float& compression = m_suspensionCompression[i];
         if (compression < 1.0f) {
             float bias = handling[0xc0 / 4];
             if (i == 2 || i == 3)
                 bias = 1.0f - bias;
-            if (hitP->normal.z > 0.35f)
-                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], compression, bias, &hitP->normal, &springForce[i]);
+            if (m_wheelColPoints[i].normal.z > 0.35f)
+                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], compression, bias, &m_wheelColPoints[i].normal, &springForce[i]);
             else
                 ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], compression, bias, &springForce[i]);
             unsigned wheel = i >= 2;
-            int surface = gSurfaceInfos.Func_576dd0(hitP->surfaceB);
+            int surface = gSurfaceInfos.Func_576dd0(m_wheelColPoints[i].surfaceB);
             m_wheelSurface[wheel] = surface;
             if (surface == 2)
                 field_74e[wheel] = 1;
@@ -1297,8 +1295,9 @@ void CBike::ProcessControl() {
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 normalProjection = DotProductInline(normal, forward);
                 // Each projected component rounds to float before the subtraction in all three passes.
+                float projectedX = normalProjection * normal.x;
                 float projectedY = normal.y * normalProjection;
-                forward.x -= (float)(normalProjection * normal.x);
+                forward.x -= projectedX;
                 forward.y -= projectedY;
                 forward.z -= (float)(normalProjection * normal.z);
                 forward.Normalise();
@@ -1344,6 +1343,7 @@ void CBike::ProcessControl() {
                 m_wheelRotation[0] += spin;
             }
         }
+        float projectedY;
         if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
             const CVector& forwardVector = m_matrix->up;
             float rearAxleGrip = grip;
@@ -1353,7 +1353,7 @@ void CBike::ProcessControl() {
             const CVector& normal = m_wheelColPoints[rearLine].normal;
             float normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
             float projectedX = normalProjection * normal.x;
-            float projectedY = normal.y * normalProjection;
+            projectedY = normal.y * normalProjection;
             float projectedZ = normalProjection * normal.z;
             forward.x -= projectedX;
             forward.y -= projectedY;
@@ -1450,7 +1450,7 @@ void CBike::ProcessControl() {
                 CVector& normal = m_wheelColPoints[frontLine].normal;
                 float normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                 float projectedX = normalProjection * normal.x;
-                float projectedY = normal.y * normalProjection;
+                projectedY = normal.y * normalProjection;
                 float projectedZ = normalProjection * normal.z;
                 forward.x -= projectedX;
                 forward.y -= projectedY;
@@ -1639,21 +1639,19 @@ commonTail:
         float speed = moveSpeed.MagnitudeSqrInline();
         if (speed > 0.010000001f) {
             speed = sqrtf(speed);
-            unsigned char frequency;
-            int duration;
             if (impact > 0.0f) {
                 double rate = impact * 200.0 * speed * 2000.0 / m_mass + 100.0;
                 if (rate > 250.0)
                     rate = 250.0;
-                frequency = (unsigned char)rate;
-                duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
+                unsigned char frequency = (unsigned char)rate;
+                int duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
                 GetPad(0)->Func_550480(duration, frequency, 0);
             } else {
                 double rate = roughness * 200.0 * speed * 2000.0 / m_mass + 40.0;
                 if (rate > 150.0)
                     rate = 150.0;
-                frequency = (unsigned char)rate;
-                duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
+                unsigned char frequency = (unsigned char)rate;
+                int duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
                 GetPad(0)->Func_550480(duration, frequency, 0);
             }
         }

@@ -1,5 +1,62 @@
 # Handoff
 
+## 2026-12-01 CBike::ProcessControl at 3889/4297
+
+The working source at `0x6e7b10` gains 85 exact aligned instructions and loses 19 against
+`7a81e55`. The suspension loop indexes compression and contact data by wheel, the first front
+pass stages its projected X component, the rear and second front passes share a projected Y
+local, and each pad-rumble branch declares its own frequency and duration. In the suspension
+interval `0x6e89db..0x6e8b88`, exact instructions rise from 68 to 91 of 118. MSVC now emits
+the spring-force pointer reload into EDX at `0x6e8a73`, with displacement `-0x84` (original
+`-0x8c`).
+
+| Metric | Before | Working source |
+|---|---:|---:|
+| Exact aligned instructions | 3823 | 3889 |
+| Mnemonic / full operand alignment | 97.98% / 94.28% | 98.09% / 94.95% |
+| Aligned stack operands at original offset | 83.3% | 86.1% |
+| Positional bytes | 22.77% | 22.82% |
+| Body size (original 14484) | 14460 | 14449 |
+| Frame | 0x198 | 0x198 |
+
+The score and before/after COFF comparison are in `build/codex-bike-continuation/final-score.log`
+and `object-check.log` in the same directory. The other 98 emitted functions retained their
+code and relocation records. All 346 named relocations in ProcessControl retained their targets,
+addends, and multiplicities. The canonical shape count went from 1 missing / 1 extra to 1
+missing / 2 extra. The remaining missing operation is an immediate store of 4 to a stack
+counter, which our compiler writes from a register.
+
+The full comparison retained the same 8725/14160 matching addresses. Only the
+`0x6e7b10` row changed. The repository-wide relocation report was identical, including its
+21 existing mismatches. Declaration, vtable, ABI, size and alias checks reported the same
+findings on both runs.
+
+### Scratch results for the two frame questions
+
+- **Array order.** `set4/shrM_00_dup.cpp` writes the two burnout forces in separate branches.
+  At packing time each branch loads all three components of `points[2]` for its by-value
+  argument. MSVC merges the tails after packing. The trace in `array-audit.log` counts
+  **21 uses / 18 listing references** for `points` at `-0x108` and **19 / 19** for `speed`
+  at `-0x138`, with 363/363 elements verified. This is a compiling explanation for the
+  original ordering. The duplicated arithmetic changes the packing of several scalar
+  temporaries and the full-function score falls to 3647. In particular, two Y temporaries
+  from the first burnout call each contribute two uses and zero final references to the
+  `model` colour. It ends up at `-0x1c` with 58 counted uses / 54 references, instead of
+  `-0x28`. See `dup-midframe.log` for the individual operands. This gives a concrete target
+  for retaining the duplicate point loads while changing how the force products are shared.
+- **Rest averages and stoppie.** In that same variant two reusable CVector locals hold the
+  sum and division output during the rest test, then the cross-product output and world-up
+  input during the stoppie. This reproduces `-0xcc` and `-0xd8` along with both array bases.
+  It establishes that shared storage can produce all four offsets. The original source
+  lifetimes remain open. On the improved suspension code, sharing just the two vectors gave
+  3867 exact, 28.25% positional bytes, and 14489 bytes (`set14/wheel10_base73_shared.cpp`).
+  Giving MSVC the division helper's arithmetic body with `__declspec(noinline) inline`
+  produced the baseline ProcessControl score again.
+
+Scratch paths above are relative to `build/codex-bike-continuation/`. For a repeatable comparison,
+run `python3 -I tools/score.py 6e7b10 --try src/unit_6e3ee0.cpp build/codex-bike-continuation/set4/shrM_00_dup.cpp`.
+The original scratch series was recovered from agy's `scratch/bike/`, through `v104`.
+
 ## 2026-12-01 CBike::ProcessControl, rest-guard layout, wheel/burnout cluster, and GP/return-pointer cleanup (`d665ee6`..`7a81e55`)
 
 Five verified improvements landed on top of `bc476ca`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3730` to **`3823/4297` exact aligned instructions (`89.0%`)**, **`slots 83.3%`** (`21/33` colours exact), **`mnem 97.98%`**, **`full 94.28%`**, **`bytes 22.77%`**, **`14460/14484` bytes (`-24`)**, **`0x198` frame**, with **zero** remaining global-register (`esi`/`edi`/`ebx`) mismatches and all `27/46` existing matches in `src/unit_6e3ee0.cpp` intact:
@@ -9,6 +66,21 @@ Five verified improvements landed on top of `bc476ca`, taking `CBike::ProcessCon
 3. **`6c02544`** — Make `wasFlag` `unsigned int` (`L1054`): `bool` forced `and bl, 1` in `ebx` because `edi` has no 8-bit subregister; `unsigned int` emits `mov edi, [esi+0x40]; shr edi, 8; and edi, 1`, eliminating the last global-register mismatch (`3802 -> 3805`, `+3/-0`, `full 93.93% -> 94.00%`).
 4. **`3c96efc`** — Copy rotated axles through `Func_5b3260` return pointer (`L1254–1261`), matching `axis[i]` and `points[i]` (`3805 -> 3814`, `full 94.00% -> 94.09%`, `slots 82.8% -> 83.2%`, `bytes 22.94%`).
 5. **`7a81e55`** — Copy `groundNormal` and `leanAxis` through `CrossProduct_5b3220` return pointer (`L1524`, `L1539`) (`3814 -> 3823`, **`mnem 97.88% -> 97.98%`**, **`full 94.09% -> 94.28%`**, **`slots 83.2% -> 83.3%`**, `1 missing / 1 extra` shape).
+
+### `_point`/`_worldUp` vs the EH call PAS (after `pas-why`, 2026-12-01)
+
+- Every address-taken local on the scope chain of the **last** address-taken scope in IL order joins the EH call PAS
+  (source of all 115 calls), so it conflicts with `_sum`/`_quotient`. Ours: that scope is the stoppie block.
+- In the original, `_point` opens `-0xcc` (12B visit order: `_point` 5, `_sum` 4+4, `_worldUp` 4, `_quotient` 2;
+  each joins the newest compatible colour), so `_point`/`_worldUp` must (a) be out of the EH PAS and (b) still be
+  blocked from `-0x38`/`-0x44`. (b) holds only while the final `ApplyTurnForce` call is in `_point`'s scope: calls
+  read their scope's container, keeping `_point` live over the `-0x44` negate temp and `-0x38` scale temp.
+  `v102/neg_block_ref` broke (b), hence `_point`/`_worldUp` fell into `-0x38`/`-0x44` and the frame shrank to 0x180.
+- Ruled out (scored, all ≤ 3823): `DivideVector` `throw()`/`__declspec(nothrow)`/`extern "C"`; empty trailing scopes
+  (`{ const float& r = damping; }`, `{ CVector p; (void)&p; }`: optimised away, no container); `worldUp` as a temp
+  (temps get a container too); passing by reference (still address-taken); `CrossProductV_5b3220` by value (+115 B).
+  The EH state covers only the `CEventVehicleOnFire` calls (`0x6ea712..0x6ea72b`) in both exes, so that is not it.
+- Open: what later scope in the original's IL is the last address-taken one without enclosing `_point`.
 
 ### Remaining 474 non-exact instructions on `7a81e55`
 
