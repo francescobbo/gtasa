@@ -917,9 +917,9 @@ void CBike::ProcessControl() {
         bool forcedRest = false;
         if (!(motionFlags & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
-            (m_previousCompression[3] != 1.0f ||
-             m_previousCompression[3] != 1.0f ||
-             m_previousCompression[3] != 1.0f ||
+            (1.0f != m_previousCompression[3] ||
+             1.0f != m_previousCompression[3] ||
+             1.0f != m_previousCompression[3] ||
              m_previousCompression[3] != 1.0f))
             forcedRest = true;
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
