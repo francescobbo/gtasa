@@ -1395,12 +1395,12 @@ steeringDone:
                 if (field_7a8 != 0) {
                     rearAxleBrake = 0.0f;
                     rearAxleGrip = 0.0f;
-                    float force = (float)(m_steerAngle * m_turnMass * (double)-0.0007f);
+                    float force = (float)(steer * m_turnMass * (double)-0.0007f);
                     const CVector& direction = m_matrix->right;
                     ApplyTurnForce(points[2], ScaleBikeVector(gTimeStep, CBikeVectorC(direction.x * force, direction.y * force, direction.z * force))); // sic: the original passes the point first
                 } else if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
                     rearAxleGrip *= m_burnout;
-                    float force = (float)((1.0f - m_burnout) * m_steerAngle * m_turnMass * (double)-0.0007f);
+                    float force = (float)((1.0f - m_burnout) * steer * m_turnMass * (double)-0.0007f);
                     ApplyTurnForce(points[2], ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))); // sic: the original passes the point first
                 }
             }
@@ -1742,7 +1742,7 @@ commonTail:
                 error = bikeHandling[0x3c / 4] * limit * error;
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
-                float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_matrix->right, moveSpeed);
+                float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(*(CVector*)m_moveSpeed, m_matrix->right);
                 sharedVecB.x = 0.0f;
                 sharedVecB.y = 0.0f;
                 sharedVecB.z = 1.0f;
