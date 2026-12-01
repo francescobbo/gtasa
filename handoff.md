@@ -1,17 +1,16 @@
 # Handoff
 
-## 2026-12-01 CBike::ProcessControl, rest-guard layout and wheel-projection/burnout cluster (`d665ee6`, `cac444c`)
+## 2026-12-01 CBike::ProcessControl, rest-guard layout, wheel/burnout cluster, and GP/return-pointer cleanup (`d665ee6`..`7a81e55`)
 
-Two verified improvements landed on top of `bc476ca`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3730` to **`3802/4297` exact aligned instructions (`88.5%`)**, **`slots 82.8%`** (`21/33` colours exact), **`bytes 22.82%`**, **`mnem 97.88%`**, **`full 93.93%`**, **`14464/14484` bytes (`-20`)**, **`0x198` frame**, with all `27/46` existing matches in `src/unit_6e3ee0.cpp` intact:
+Five verified improvements landed on top of `bc476ca`, taking `CBike::ProcessControl` (`0x6e7b10`, `src/unit_6e3ee0.cpp`) from `3730` to **`3823/4297` exact aligned instructions (`89.0%`)**, **`slots 83.3%`** (`21/33` colours exact), **`mnem 97.98%`**, **`full 94.28%`**, **`bytes 22.77%`**, **`14460/14484` bytes (`-24`)**, **`0x198` frame**, with **zero** remaining global-register (`esi`/`edi`/`ebx`) mismatches and all `27/46` existing matches in `src/unit_6e3ee0.cpp` intact:
 
-1. **`d665ee6` — Keep `fld1` local in rest guard (`L931–934`):**
-   - `c2.py layout` showed a 1-instruction `fstp st(1)` block from L926 prevented `restFrames = 0` from falling through into the contact loop. Putting `1.0f != m_previousCompression[3]` on the first 3 checks stopped `c2` from hoisting `fld1` above L926 and snapped the entire 49-instruction `0x4258f0` block between `pow` and `asin` (`0x6e84aa..0x6e854c`).
-   - Score: `3730 -> 3787/4297` exact (`+72/-15`), `mnem 96.52% -> 97.86%`, `full 92.55% -> 93.94%`, `bytes 13.94%`, `14459` bytes, `1 missing / 1 extra` shape (`mov R,[S]: 1`, `fld1: 1`).
-2. **`cac444c` — Local projection floats in passes 2–3 and `ScaleBikeVector` in burnout (`L1365–1470`):**
-   - Using per-pass `float normalProjection, projectedX/Y/Z` in passes 2 and 3 (removing the `IdBike` hack in pass 2) and replacing the manual `CVector imp` burnout impulse with `ScaleBikeVector(gTimeStep, ScaleBikeVector(force, m_matrix->right))` (matching `0x6e9c4f..0x6e9c8d`) eliminated the bogus 4-byte slot at `-0xc0` and snapped `-0x9c` (`_centre`), `-0xb4` (`_axles`), and `-0xc0` (`$T16887`) to their exact original offsets.
-   - Score: `3787 -> 3802/4297` exact (`+83/-68`), `slots 80.2% -> 82.8%`, `bytes 13.94% -> 22.82%`, `mnem 97.86% -> 97.88%`, `full 93.93%`, `14464/14484` bytes (`-20`).
+1. **`d665ee6`** — Keep `fld1` local in rest guard (`L931–934`): snapped the entire 49-instruction `0x4258f0` block between `pow` and `asin` (`3730 -> 3787`, `mnem 96.52% -> 97.86%`).
+2. **`cac444c`** — Local projection floats in passes 2–3 and `ScaleBikeVector` in burnout (`L1365–1470`): eliminated the bogus 4-byte slot at `-0xc0` and snapped `-0x9c` (`_centre`), `-0xb4` (`_axles`), and `-0xc0` (`$T16887`) (`3787 -> 3802`, `slots 80.2% -> 82.8%`, `bytes 13.94% -> 22.82%`).
+3. **`6c02544`** — Make `wasFlag` `unsigned int` (`L1054`): `bool` forced `and bl, 1` in `ebx` because `edi` has no 8-bit subregister; `unsigned int` emits `mov edi, [esi+0x40]; shr edi, 8; and edi, 1`, eliminating the last global-register mismatch (`3802 -> 3805`, `+3/-0`, `full 93.93% -> 94.00%`).
+4. **`3c96efc`** — Copy rotated axles through `Func_5b3260` return pointer (`L1254–1261`), matching `axis[i]` and `points[i]` (`3805 -> 3814`, `full 94.00% -> 94.09%`, `slots 82.8% -> 83.2%`, `bytes 22.94%`).
+5. **`7a81e55`** — Copy `groundNormal` and `leanAxis` through `CrossProduct_5b3220` return pointer (`L1524`, `L1539`) (`3814 -> 3823`, **`mnem 97.88% -> 97.98%`**, **`full 94.09% -> 94.28%`**, **`slots 83.2% -> 83.3%`**, `1 missing / 1 extra` shape).
 
-### Remaining 495 non-exact instructions on `cac444c`
+### Remaining 474 non-exact instructions on `7a81e55`
 
 - **`slot_only` (`224`) + `slot+gp` (`7`) = `231`:** Nearly half of all remaining diffs.
   - **Pass 1 `projectedX/Y/Z` + `freq_split` (`v86/cluster_scale.cpp`):** reaches **`mnem 98.14%`, `full 94.41%`, `bytes 22.68%`**, with all 26 members of `tv8907` (`-0x2c`) and 25/26 members of `_model` (`-0x28`) matching 1-for-1, but blocked by 1 use (`_model` `52` vs `tv8907` `53`) because `$T17508` (`0x6e9692`, `asin(target < 1.0f ? target : 1.0f)`, `u=3`) packs into `-0x50` (`_rearAxleBrake`) before `_model` (`u=2`) opens (`slotwant` confirms `uses:_model=3^` resolves both `$T17508` and `tv9049` at once).
