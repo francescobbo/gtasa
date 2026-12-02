@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl checkpoint `39067a1` (**`100.00%` stack-slot agreement**: `1,191/1,191`, `bad=0`, `3` relocs)
+
+Landed `39067a1` on top of `4b112de`, closing all **5** remaining stack-slot mismatches (`99.58%` → **`100.00%`**, `bad=0/1,191`, every stack slot `-0x10..-0x1a4` `same` in `c2.py slotdiff`, `-0x38` `132/132` and `-0x44` `114/114` exact, `0x198` frame, `14,459` B, `4,220/4,297` true exact, `99.36%` mnemonics, `2 missing / 2 extra` canonical shape, `3` relocs down from `4`, `27/46` unit matches preserved):
+- **Fixed `_forwardCentre` (`0x6e7f82`) & `_rightCentre` (`0x6e7ff9`) (`-0x44` → `-0x38`):** Removed the inner `{ ... }` around the damping block (`L866..L905`) so `_angular` (`24@-68`, `-0x44`) stays live in `pas` at `L911`/`L918` (blocking `-0x44`), and wrapped `Func_5b3260` + vector addition in a local `struct BikeRotAdd` (`R`/`L`) so `tmp`'s scope closes before `ApplyTurnForce` (eliminating `23:conf $T17242` at `-0x38`), balanced with `const CVector& rvec = matrix->right` and `const CVector& uvec = matrix->up` (`ΔSYM = 0` in `RdrReadProc`).
+- **Fixed `_damping` (`0x6e7cc0/cc6/ccd`) (`-0x80/-0x7c/-0x78` → `-0x78/-0x80/-0x7c`):** Initialized `damping` via local `struct BikeDampCopy` (copying `x`, `z`, `y` as `int`s and storing `z`, `x`, `y`). Note: `c2` dead-store-eliminates the unused `damping.z` store (`0x6e7cc0`), so `1,191/1,191` aligned stack operands match (`bad=0`) and reloc diffs drop from `4` to `3`, at a small `-16` true-exact tradeoff (`4,236` → `4,220`: 7 insns in `0x6e7cb7..0x6e7cd4`, 8 insns in `BikeRotAdd::R`/`L` x87 operand order, 2 loop-align NOPs; zero regressions anywhere after `0x6e8063`).
+
 ## 2026-12-02 CBike::ProcessControl checkpoint `4b112de` (`4,236/4,297` true exact, `98.58%`, `2 missing / 2 extra`)
 
 Landed `4b112de` on top of `ff9bfc9` (**`+2/-0` true exact**, **`99.44%` mnemonics** all-time high, **`99.6%` stack operands**, **`2 missing / 2 extra`** canonical shape, `4` relocs unchanged, `27/46` unit matches intact):
