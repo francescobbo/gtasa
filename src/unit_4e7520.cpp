@@ -15,8 +15,8 @@ void CAEDoorAudioEntity::UpdateParameters(int s, int playPos) {
     if (sound->m_Event == 0x9f) {
         next = 0xa0;
         if (m_nTime + 10000u < now) {
-            if (!AESoundManager.Func_4fb3f0(0xa0, this) && AESoundManager.Func_4fb3f0(0x9f, this)) {
-                AESoundManager.Func_4fbc00(this, true);
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa0, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x9f, this)) {
+                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
                 Func_4e7170(2, 0xa0, &sound->field_24, 0.0f, 1.0f);
             }
             m_nTime = now;
@@ -28,8 +28,8 @@ void CAEDoorAudioEntity::UpdateParameters(int s, int playPos) {
             return;
         next = 0xa2;
         if (m_nTime + 10000u < now) {
-            if (!AESoundManager.Func_4fb3f0(0xa2, this) && AESoundManager.Func_4fb3f0(0xa1, this)) {
-                AESoundManager.Func_4fbc00(this, true);
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa2, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa1, this)) {
+                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
                 Func_4e7170(2, 0xa2, &sound->field_24, 0.0f, 0.79f);
             }
             m_nTime = now;
@@ -37,6 +37,6 @@ void CAEDoorAudioEntity::UpdateParameters(int s, int playPos) {
             return;
         }
     }
-    if (AESoundManager.Func_4fb3f0(next, this))
+    if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(next, this))
         sound->StopSoundAndForget();
 }

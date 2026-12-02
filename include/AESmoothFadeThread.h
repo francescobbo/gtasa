@@ -1,6 +1,6 @@
 #pragma once
 // Volume fades on DirectSound buffers, serviced by a thread (0x4faab0). Single global at 0xbd7f78.
-// No RTTI: class and method names are inferred from behaviour, not from the binary.
+// No RTTI: class name follows gta-reversed; thread/fade behaviour and layout agree.
 #include <windows.h>
 struct IDirectSoundBuffer;
 
@@ -17,16 +17,16 @@ struct tVolumeFade {              // 0x20 bytes
     unsigned startTime;           // +0x1c
 };
 
-class CVolumeFader {
+class CAESmoothFadeThread {
 public:
     void SetNumAvailableBuffers(int count); // 0x4e2790
-    CVolumeFader();                    // 0x4fa580
-    ~CVolumeFader();                   // 0x4fa5b0 (empty)
+    CAESmoothFadeThread();                    // 0x4fa580
+    ~CAESmoothFadeThread();                   // 0x4fa5b0 (empty)
     bool Initialise();                 // 0x4faca0: creates the thread suspended
     void Start();                      // 0x4fa5e0: ResumeThread
     void Shutdown();                   // 0x4fa600: lets the thread loop end
     DWORD WaitForThread();             // 0x4fa610
-    bool Fade(void* buffer, float volume, int a2, int a3); // 0x4fa620: false = no fade started
+    bool Fade(void* buffer, float volume, int fadeTimeMs, int stopAtEnd); // 0x4fa620: false = no fade started
     void SetVolume(void* buffer, float volume);            // 0x4fa860: dB, now; cancels a fade
     void CancelBufferFades(void* buffer);                        // 0x4fa800 (drops the buffer's fades)
     void Service();                                        // 0x4fa900 one step of the fade thread's loop
@@ -36,15 +36,15 @@ public:
     tVolumeFade   m_aFades[64];        // +0x8
     unsigned char m_bInitialised;      // +0x808
     unsigned char m_bRunning;          // +0x809 thread loop condition
-    unsigned char field_80a;           // +0x80a
-    unsigned char field_80b;           // +0x80b
-    short         field_80c;           // +0x80c
+    unsigned char m_nRequestCountLow;           // +0x80a request count, low byte (byte stores retained for matching)
+    unsigned char m_nRequestCountHigh;           // +0x80b request count, high byte
+    short         m_nLastRequest;           // +0x80c
     unsigned      m_nTime;             // +0x810 ms, the thread's current tick
-    unsigned char field_814;           // +0x814 set: SetVolume doesn't look for fades
+    unsigned char m_bSmoothFadesDisabled;           // +0x814 set: SetVolume doesn't look for fades
     int           m_nNumAvailableBuffers;           // +0x818
 };
 static_assert(sizeof(tVolumeFade) == 0x20, "tVolumeFade size");
-static_assert(sizeof(CVolumeFader) == 0x81c, "CVolumeFader size");
+static_assert(sizeof(CAESmoothFadeThread) == 0x81c, "CAESmoothFadeThread size");
 
-extern CVolumeFader gVolumeFader; // 0xbd7f78
+extern CAESmoothFadeThread gVolumeFader; // 0xbd7f78
 extern int gNumSoundChannelsUsed;              // 0xbd6f58: buffers held by fades

@@ -7,7 +7,7 @@
 #include "AEAudioChannel.h"
 #include <math.h>
 #include "Vector.h"
-#include "AEVolumeFader.h"
+#include "AESmoothFadeThread.h"
 #include "AEAudioHardware.h"
 int ConvertFromBytesToMS(int bytes, int rate, int channels); // 0x4e4540
 int ConvertFromMSToBytes(int ms, int rate, int channels);    // 0x4e45a0

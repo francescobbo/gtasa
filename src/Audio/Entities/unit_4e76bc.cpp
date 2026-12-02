@@ -42,9 +42,9 @@ public:
 
 class CUnk_4f86c5 { // placeholder: class unknown
 public:
-    int Func_4fb3f0(int, CUnk_4e76bc*); // 0x4fb3f0
-    void Func_4fbac0(int, CUnk_4e76bc_2*); // 0x4fbac0
-    void Func_4fbc00(CUnk_4e76bc*, int); // 0x4fbc00
+    int AreSoundsOfThisEventPlayingForThisEntity(int, CUnk_4e76bc*); // 0x4fb3f0
+    void CancelSoundsOfThisEventPlayingForThisEntity(int, CUnk_4e76bc_2*); // 0x4fbac0
+    void CancelSoundsOwnedByAudioEntity(CUnk_4e76bc*, int); // 0x4fbc00
 };
 
 // 0x4e7a40
@@ -54,7 +54,7 @@ void CUnk_4e76bc::Func_4e7a40(float a0) { field_20 = a0; }
 void CUnk_4e76bc::Initialise_4e7a50(int a0) { field_84 = a0; field_7c = 0; field_80 = 0; }
 
 // 0x4e7a70
-void CUnk_4e76bc::Func_4e7a70() { g_bf2278.Func_4fbc00(this, 1); field_84 = 0; }
+void CUnk_4e76bc::Func_4e7a70() { g_bf2278.CancelSoundsOwnedByAudioEntity(this, 1); field_84 = 0; }
 
 // 0x4e7f50
 void CUnk_4e76bc::AddAudioEvent_4e7f50(int a0, int a1) {
@@ -91,11 +91,11 @@ void CUnk_4e76bc_2::Reset_4e7fd0() {
     field_8c = 0;
     field_80 = 0;
     field_7e = -1;
-    g_bf2278.Func_4fbac0(47, this);
+    g_bf2278.CancelSoundsOfThisEventPlayingForThisEntity(47, this);
 }
 
 // 0x4e8000
-int CUnk_4e76bc::Func_4e8000() { return g_bf2278.Func_4fb3f0(50, this); }
+int CUnk_4e76bc::Func_4e8000() { return g_bf2278.AreSoundsOfThisEventPlayingForThisEntity(50, this); }
 
 // 0x4e8010
 char CUnk_4e76bc::IsRadioTuneSoundActive() {
@@ -114,9 +114,9 @@ char CUnk_4e76bc::IsRadioTuneSoundActive() {
 #include "AEAudioHardware.h"
 struct CAESoundManager_4e8 {        // 0xbf2278
     void* RequestNewSound(CAESound* s);    // 0x4fba20
-    short Func_4fb3f0(int ev, void* entity);   // 0x4fb3f0 (sounds of the event playing for the entity)
-    void Func_4fbac0(int ev, void* entity);    // 0x4fbac0 (cancels them)
-    short Func_4fb390(int slot);               // 0x4fb390
+    short AreSoundsOfThisEventPlayingForThisEntity(int ev, void* entity);   // 0x4fb3f0 (sounds of the event playing for the entity)
+    void CancelSoundsOfThisEventPlayingForThisEntity(int ev, void* entity);    // 0x4fbac0 (cancels them)
+    short AreSoundsPlayingInBankSlot(int slot);               // 0x4fb390
 };
 extern CAESoundManager_4e8 gAESoundManager_4e8; // 0xbf2278
 extern CAEAudioHardware gAudioHardware;         // 0xbd6f60
@@ -224,7 +224,7 @@ void CAEFrontend_4e8::AddAudioEvent_4e8030(int ev, float vol, float speed) {
             s.m_SpeedVariance = 0.03125f;
             REQ(7);
             FE_S(0x80)++;
-        } else if (!sm.Func_4fb390(0x2a)) {
+        } else if (!sm.AreSoundsPlayingInBankSlot(0x2a)) {
             if (++FE_S(0x82) > 0x1f)
                 FE_S(0x82) = 0x1c;
             hw.LoadSoundBank(FE_S(0x82), 0x2a);
@@ -240,7 +240,7 @@ void CAEFrontend_4e8::AddAudioEvent_4e8030(int ev, float vol, float speed) {
         }
         break;
     case 0x21:
-        if (!sm.Func_4fb3f0(0x21, this)) {
+        if (!sm.AreSoundsOfThisEventPlayingForThisEntity(0x21, this)) {
             if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
             SND(0, 4, left, 1.0f, 1.0f, 1.0f); s.m_Event = 0x21; REQS(0x110f);
             SND(0, 5, right, 1.0f, 1.0f, 1.0f); s.m_Event = 0x21; REQS(0x110f);
@@ -293,17 +293,17 @@ void CAEFrontend_4e8::AddAudioEvent_4e8030(int ev, float vol, float speed) {
         REQ(0x11b);
         break;
     case 0x2f: case 0x31:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.Func_4fb3f0(ev, this)) break;
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(ev, this)) break;
         SND(0, ev == 0x2f ? 3 : 0x18, front, 1.0f, 1.0f, 1.0f);
         s.m_Event = ev;
         REQS(0x103);
         break;
     case 0x30:
-        sm.Func_4fbac0(0x2f, this);
+        sm.CancelSoundsOfThisEventPlayingForThisEntity(0x2f, this);
         break;
     case 0x32: {
         char k = (char)d[0x7d];
-        if (hw.IsSoundLoaded(0x52, k * 2, 2) && hw.IsSoundLoaded(0x52, k * 2 + 1, 5) && !sm.Func_4fb3f0(0x32, this)) {
+        if (hw.IsSoundLoaded(0x52, k * 2, 2) && hw.IsSoundLoaded(0x52, k * 2 + 1, 5) && !sm.AreSoundsOfThisEventPlayingForThisEntity(0x32, this)) {
             s.Initialise(2, k * 2, this, left, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             s.m_Flags = 0x111b;
             s.m_Speed = speed;
@@ -318,10 +318,10 @@ void CAEFrontend_4e8::AddAudioEvent_4e8030(int ev, float vol, float speed) {
         break;
     }
     case 0x33:
-        sm.Func_4fbac0(0x32, this);
+        sm.CancelSoundsOfThisEventPlayingForThisEntity(0x32, this);
         break;
     case 0x65:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.Func_4fb3f0(0x65, this)) break;
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(0x65, this)) break;
         SND(0, 0xd, front, 1.0f, 1.0f, 1.0f);
         s.m_Event = 0x65;
         REQS(0x101);

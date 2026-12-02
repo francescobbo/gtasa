@@ -29,7 +29,7 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(int s, int playPos) {
             sound->m_Volume -= g_938398;
             return;
         }
-        if (sound->m_Length <= 0 || pos <= sound->m_Length - g_938394 || sound->m_SoundID == 0x25)
+        if (sound->m_Length <= 0 || pos <= sound->m_Length - g_938394 || sound->m_BankSlotId == 0x25)
             return;
         sound->SetFlags(4, 0);
         g_bf130c = 0;

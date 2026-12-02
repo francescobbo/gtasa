@@ -135,7 +135,7 @@ void CGlobalWeapon_4e9::Func_4e9b60(int type, int entity, int ev) {
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     sound->Initialise(5, 0x44, this, p->x, p->y, p->z, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false, 0x80,
                       0.02f, 0);
-    sound->Func_4fb6d0(e);
+    sound->RegisterWithPhysicalEntity(e);
     AESoundManager.RequestNewSound(sound);
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13)) {
         gAudioHardware_bd6f60.LoadSoundBank(0x8a, 0x13);
@@ -144,7 +144,7 @@ void CGlobalWeapon_4e9::Func_4e9b60(int type, int entity, int ev) {
     p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     sound->Initialise(0x13, 0x1a, this, p->x, p->y, p->z, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25), 1.0f,
                       false, 0x80, 0.02f, 0);
-    sound->Func_4fb6d0(e);
+    sound->RegisterWithPhysicalEntity(e);
     AESoundManager.RequestNewSound(sound);
 }
 

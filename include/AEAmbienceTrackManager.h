@@ -3,6 +3,7 @@
 // Methods as the units use them; fields not known yet (size 0x2c as gta-reversed's).
 class CAEAmbienceTrackManager {
 public:
+    void PlaySpecialMissionAmbienceTrack(int event); // 0x4e0f30
     void Reset(); // 0x4e0e80  (from AudioEngine.cpp)
     void StopAmbienceTrack(); // 0x4e0ea0  (from AudioEngine.cpp)
     char IsAmbienceTrackActive(); // 0x4e0ed0  (from AudioEngine.cpp)

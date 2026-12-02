@@ -197,3 +197,14 @@ Every section group is laid out in object (link) order, each object's part conti
   at `+0x40`: `0x4e1cc0` changes only the former; `0x4e1cf0` changes both. Steam's
   vtable retains `SetVolume` at slot 8 and frequency scaling at slot 9. Streaming
   state `-7` is paused; `-2` is provisionally named READY (prepared, awaiting Play).
+
+### Sound/fade source grouping (2026-12-02)
+
+The former `Audio/Managers/AESoundManager.cpp` range `0x4f86c5–0x4fcb00` was an
+aggregate working range, not a proven original object. Script methods continue through
+`0x4fa510`; the smooth fade thread occupies `0x4fa550–0x4fad00`; sound accessors begin
+at `0x4fad00`. Sound and sound-manager methods subsequently interleave. Sources are now
+split by class into `AEScriptAudioEntity.cpp`, `AESmoothFadeThread.cpp`, `AESound.cpp`
+and `Managers/AESoundManager.cpp`. This follows the reference project's class ownership;
+it does not establish four original v3.0 objects. `build/objmap.tsv` gives low-confidence
+boundaries here and is insufficient to settle inline/COMDAT ownership.

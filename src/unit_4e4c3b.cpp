@@ -650,8 +650,8 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
         if (!force)
             return;
     } else if (!force) {
-        if (AESoundManager.Func_4fb460(1, this, e) || AESoundManager.Func_4fb460(2, this, e)
-            || AESoundManager.Func_4fb460(3, this, e))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(1, this, e) || AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(2, this, e)
+            || AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical(3, this, e))
             return;
     }
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)) {
@@ -695,12 +695,12 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
     vol += base;
     CVector* p = EntityPos_4e5(e);
     COLL_TEMPSOUND->Initialise(2, 0x43, this, *p, vol, 2.5f, speed, 1.0f, false, 0x84, 0.0f, 0);
-    COLL_TEMPSOUND->Func_4fb6d0(e);
+    COLL_TEMPSOUND->RegisterWithPhysicalEntity(e);
     COLL_TEMPSOUND->m_Event = 1;
     AESoundManager.RequestNewSound(COLL_TEMPSOUND);
     p = EntityPos_4e5(e);
     COLL_TEMPSOUND->Initialise(2, 0x42, this, *p, vol, 2.5f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
-    COLL_TEMPSOUND->Func_4fb6d0(e);
+    COLL_TEMPSOUND->RegisterWithPhysicalEntity(e);
     COLL_TEMPSOUND->m_Event = ev;
     COLL_TEMPSOUND->m_ClientVariable = (float)time;
     AESoundManager.RequestNewSound(COLL_TEMPSOUND);

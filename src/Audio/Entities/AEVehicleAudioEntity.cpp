@@ -795,7 +795,7 @@ short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
             break;
         }
     }
-    gSoundManager_500.Func_4fbb90((short)(freeSlot + 7), 1);
+    gSoundManager_500.CancelSoundsInBankSlot((short)(freeSlot + 7), 1);
     gAudioHardware_bd6f60.LoadSoundBank(bank, freeSlot + 7);
     short s = (short)freeSlot;
     gVehBankSlots[s].bank = bank;
@@ -1038,14 +1038,14 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
         if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5))
             break;
         v = (float)fe[0x66];
-        if (AESoundManager.Func_4fb3f0(0x66, this))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x66, this))
             break;
         INIT_(5, 0x53, v);
         S1_(0x1c) = 0.89f;
         S1_(0x20) = 0.03f;
         S1_(0x18) = 2.0f;
         s.m_Flags = 0x80;
-        s.Func_4fb6d0(m_Entity);
+        s.RegisterWithPhysicalEntity(m_Entity);
         s.m_Event = 0x66;
         AESoundManager.RequestNewSound(&s);
         break;
@@ -1066,7 +1066,7 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
         default: add = g_93c558; sfx = 0x26; break;
         }
         v = (float)fe[ev] + add;
-        if (AESoundManager.Func_4fb3f0((short)ev, this))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
             break;
         INIT_(0x13, sfx, v);
         S1_(0x20) = 0.05f;
@@ -1081,7 +1081,7 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
     }
     case 0x71: case 0x72:
         v = (float)fe[ev];
-        if (AESoundManager.Func_4fb3f0(0x71, this) || AESoundManager.Func_4fb3f0(0x72, this)
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x71, this) || AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x72, this)
             || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5))
             break;
         INIT_(5, 0x46, v);
@@ -1089,19 +1089,19 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
         S1_(0x20) = 0.05f;
         S1_(0x18) = 2.0f;
         s.m_Flags = 0x80;
-        s.Func_4fb6d0(m_Entity);
+        s.RegisterWithPhysicalEntity(m_Entity);
         s.m_Event = ev;
         AESoundManager.RequestNewSound(&s);
         break;
     case 0x73:
         v = (float)fe[0x73];
-        if (AESoundManager.Func_4fb3f0(0x73, this) || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x45, 0x28))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x73, this) || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x45, 0x28))
             break;
         INIT_(0x28, 4, v);
         S1_(0x20) = 0.05f;
         S1_(0x18) = 2.0f;
         s.m_Flags = 0x80;
-        s.Func_4fb6d0(m_Entity);
+        s.RegisterWithPhysicalEntity(m_Entity);
         s.m_Event = 0x73;
         AESoundManager.RequestNewSound(&s);
         break;
@@ -1116,7 +1116,7 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
         float speed = 1.0f;
         short tail = 0;
         if (ev == 0x77) {
-            if (!AESoundManager.Func_4fb3f0(0x77, this))
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x77, this))
                 speed = 0.94f;
             else {
                 tail = 0x28;
@@ -2978,8 +2978,8 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver() {
 
 
 struct CAESoundManager_501 {
-    int Func_4fb390(short slot);               // 0x4fb390 (sounds of the bank slot active)
-    void Func_4fbb90(short slot, bool stopNow); // 0x4fbb90
+    int AreSoundsPlayingInBankSlot(short slot);               // 0x4fb390 (sounds of the bank slot active)
+    void CancelSoundsInBankSlot(short slot, bool stopNow); // 0x4fbb90
 };
 extern CAESoundManager_501 gSoundManager_501; // 0xbf2278
 
@@ -3000,8 +3000,8 @@ short CAEVehicleAudioEntity::DemandBankSlot(short bank) {
 }
 
 static inline void FreeSlot28_501() {
-    if (gSoundManager_501.Func_4fb390(0x28))
-        gSoundManager_501.Func_4fbb90(0x28, 0);
+    if (gSoundManager_501.AreSoundsPlayingInBankSlot(0x28))
+        gSoundManager_501.CancelSoundsInBankSlot(0x28, 0);
 }
 
 // the player gets in: the volume offset (+0xd8) to the frontend's, the player's banks (+0xdc in a vehicle slot,
@@ -3599,7 +3599,7 @@ void CAEVehicleAudioEntity::AddAudioEvent_503100(int ev, CPhysical* obj) {
     ((CAESound_503*)&SND)->Initialise(0x13, 0xc, this, *VehPos_504(obj), vol + base, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
     *(float*)((char*)&SND + 0x18) = 0.85f;
     *(short*)((char*)&SND + 0x56) = 0x84;
-    SND.Func_4fb6d0(obj);
+    SND.RegisterWithPhysicalEntity(obj);
     SND.m_Event = 0x5d;
     AESoundManager.RequestNewSound(&SND);
 }

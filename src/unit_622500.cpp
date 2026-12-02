@@ -60,7 +60,7 @@ struct CSphere_622 {
     char f10, f11, f12;
 };
 extern char gScriptedAttractorVtbl_8b76f4[]; // 0x8b76f4 CEventScriptedAttractor vtable
-bool Func_4fa550(float a, float b, float tol);        // 0x4fa550 |a - b| within tol
+bool AreAudioFloatsEqual(float a, float b, float tol);        // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                            // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 extern float g_8b7ac0;                                 // 0x8b7ac0 6.25
@@ -228,7 +228,7 @@ void CIntelSub_622::Func_622b40(CPed* ped, int a) {
             vb.z = 0.0f;
             float ma = va.MagnitudeSqr();
             float mb = (float)(vb.MagnitudeSqr() + 0.25);
-            if (1.0f < best && !Func_4fa550(mb, 0.0f, 0.01f) && ma < mb)
+            if (1.0f < best && !AreAudioFloatsEqual(mb, 0.0f, 0.01f) && ma < mb)
                 return;
         }
     }

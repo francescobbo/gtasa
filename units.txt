@@ -99,7 +99,9 @@
 004f2a20 004f321f     18  done  Audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
 004f321f 004f8340     55  wip   Audio/Managers/AERadioTrackManager.cpp  bulk: 5 written, compiles (CAEScriptAudioEntity methods now on the AEAudioEntity.h class)
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
-004f86c5 004fcb00     52  wip   Audio/Managers/AESoundManager.cpp  (20 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h); sound manager shutdown at 0x4fb9b0; 0x4fa510 and 0x4fafa0 match; bulk: 13 written, compiles
+004f86c5 004fa550      3  wip   Audio/Entities/AEScriptAudioEntity.cpp  provisional continuation of CAEScriptAudioEntity; 2/3 MATCH
+004fa550 004fad00     12  wip   Audio/AESmoothFadeThread.cpp  CAESmoothFadeThread (reference name; 9/12 MATCH); provisional object boundaries
+004fad00 004fcb00     69  wip   Audio/Managers/AESoundManager.cpp  provisional group: class-owned code split between Audio/AESound.cpp and this file; methods interleave; original object boundaries unresolved
 004fcb00 004fd1b1     11  wip   Audio/Hardware/AEStaticChannel.cpp  CAEStaticChannel (8/11; named loop/intro layout in AEAudioChannel.h; SDK buffer interfaces)
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
 004fd1c0 004fe331     25  wip   Audio/Hardware/AEStreamingChannel.cpp  CAEStreamingChannel (13/25; named decoder/EQ/state fields in AEAudioChannel.h; SDK parametric EQ, PAUSED/READY states)

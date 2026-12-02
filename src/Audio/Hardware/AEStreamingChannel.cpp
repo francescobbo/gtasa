@@ -8,7 +8,7 @@
 #include <string.h>
 #include "AEAudioChannel.h"
 #include "AEStreamingDecoder.h"
-#include "AEVolumeFader.h"
+#include "AESmoothFadeThread.h"
 extern const GUID gGuidNull; // 0x8a29ec: 3D algorithm GUID
 
 // 0x4fd1c0

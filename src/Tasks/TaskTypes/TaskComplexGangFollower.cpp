@@ -81,7 +81,7 @@ struct CTaskMgrView_687 {
     CTask* GetTaskSecondary(int slot);    // 0x6ad9d0
     void Func_6adda0(CTask* t, int slot); // 0x6adda0 secondary
 };
-bool Func_4fa550(float a, float b, float eps); // 0x4fa550
+bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                       // 0x686ed0
 void RequestModel(int id, int flags); // 0x408b00
 void AddAnimBlockRef(int i);   // 0x4de140
@@ -181,7 +181,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                             float sp = *(float*)(walk + 0x24);
                             ped->SetMoveAnimSpeed(walk);
                             float want = *(float*)(walk + 0x24);
-                            if (!Func_4fa550(sp, want, 0.013f)) {
+                            if (!AreAudioFloatsEqual(sp, want, 0.013f)) {
                                 if (want < sp)
                                     sp = (float)(sp - 0.0125);
                                 else

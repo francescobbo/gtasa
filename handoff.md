@@ -936,3 +936,31 @@ code. Of the 1,936 game functions the original runs up to 40 s into New Game (`b
 - `src/Scripts/TheScripts.cpp` and `src/menu/unit_586ad0.cpp` were edited by several agents at once; all
   checks pass, but a lost concurrent edit can't be fully ruled out.
 - Static initializers: 66 of 455 still skipped (`SKIPPED_INITS` in the run log).
+
+## 2026-12-02 Audio sound/manager cleanup and provisional split
+
+The former `src/Audio/Managers/AESoundManager.cpp` aggregate is split by class ownership:
+`Entities/AEScriptAudioEntity.cpp`, `AESmoothFadeThread.cpp`, `AESound.cpp`, and
+`Managers/AESoundManager.cpp` (now ~470 lines). These are **provisional source boundaries**;
+`units.txt` and `docs/binary-facts.md` record the uncertainty. Script methods continue the
+preceding script-entity block; sound and manager methods interleave in the original.
+
+- Removed the aggregate's duplicate placeholder class layouts; sound and manager use the shared
+  headers, with named manager arrays/state and a checked 0x8cbc layout. Sound size remains 0x74.
+- Named manager queries/cancellation, sound lifetime/position/frequency methods, script event dispatch,
+  and the special ambience track method, updating callers. The two manager queries historically
+  returning `short` retain that width: widening them regresses matching callers at 0x4e74a0/0x4ed9e0.
+- Renamed CVolumeFader/AEVolumeFader.h to CAESmoothFadeThread/AESmoothFadeThread.h using the reference
+  project plus matching behaviour/layout. Preserved the thread callback's original cdecl convention.
+- Added 30 sound getters/flag tests/update helper found in the original; 17 new MATCHes. The
+  0x4fb230 function updates frequency when variance is zero; it is not a variance getter.
+- Existing 33 aggregate MATCHes all retained; 50/84 annotated functions now match across the four
+  files. Full run plus focused corrections: 8779/14206, no prior MATCH lost. Full relocation audit:
+  0 mismatches (1906 unknown globally). Declaration audit: 1971 dangerous findings globally,
+  none at changed sound/fade addresses. Logs/scripts/backups: build/audio-manager-cleanup/.
+- Matching cancellation loops keep their entity-slot pointer walks; offsets now use the shared
+  layout where possible. Integer bit copies in sound methods are intentional for code generation.
+- Still unfinished: script dispatcher fields/helpers and event constants, the remaining legacy
+  aliases in AESound.h and other units, and original object ownership (particularly sound/manager
+  inline emissions). Missing original methods/constructors remain to inventory fully. Do not mark
+  these units done. Changes have not been committed.

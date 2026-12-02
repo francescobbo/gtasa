@@ -13,11 +13,11 @@ public:
 
 class CUnk_4f86c5 { // placeholder: class unknown
 public:
-    void Func_4fbc00(CUnk_4e7140*, int); // 0x4fbc00
+    void CancelSoundsOwnedByAudioEntity(CUnk_4e7140*, int); // 0x4fbc00
 };
 
 // 0x4e7150
-void CUnk_4e7140::Func_4e7150() { field_7c = 0; field_80 = 0; gSoundManager.Func_4fbc00(this, 1); }
+void CUnk_4e7140::Func_4e7150() { field_7c = 0; field_80 = 0; gSoundManager.CancelSoundsOwnedByAudioEntity(this, 1); }
 
 #include "AEAudioEntity.h"
 #include "AESound.h"
@@ -60,22 +60,22 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
     unsigned now = gTimeMs;
     switch (ev) {
     case 0x9f:
-        if (AESoundManager.Func_4fb3f0(ev, this))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this))
             break;
-        AESoundManager.Func_4fbc00(this, true);
+        AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
         if (now > m_nTime + 300u)
             Func_4e7170(2, ev, pos, vol, 0.79f);
         Func_4e7170(0, ev, pos, vol, speed);
         m_nTime = now;
         return;
     case 0xa0:
-        if (!AESoundManager.Func_4fb3f0(ev, this) && AESoundManager.Func_4fb3f0(0x9f, this)) {
-            AESoundManager.Func_4fbc00(this, true);
+        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x9f, this)) {
+            AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
             Func_4e7170(2, ev, pos, vol, 1.0f);
         }
         break;
     case 0xa1:
-        if (AESoundManager.Func_4fb3f0(ev, this))
+        if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this))
             break;
         if (now > m_nTime + 300u)
             Func_4e7170(2, ev, pos, vol, 1.0f);
@@ -83,8 +83,8 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
         m_nTime = now;
         return;
     case 0xa2:
-        if (!AESoundManager.Func_4fb3f0(ev, this) && AESoundManager.Func_4fb3f0(0xa1, this)) {
-            AESoundManager.Func_4fbc00(this, true);
+        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this) && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa1, this)) {
+            AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
             Func_4e7170(2, ev, pos, vol, 0.79f);
         }
         break;
@@ -97,7 +97,7 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
 // 0x4e74a0
 void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
     unsigned now = gTimeMs;
-    if (ev == 0xa3 && !AESoundManager.Func_4fb3f0(0xa3, this) && now > m_nMovingDoorTime + 4000u) {
+    if (ev == 0xa3 && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa3, this) && now > m_nMovingDoorTime + 4000u) {
         CPlaceable* p = (CPlaceable*)e;
         Func_4e7170(1, 0xa3, p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement, 0.0f, 1.0f);
         m_nMovingDoorTime = now;

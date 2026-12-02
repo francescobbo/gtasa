@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
-#include "AEVolumeFader.h"
+#include "AESmoothFadeThread.h"
 #include <math.h>
 #include <float.h>
 #include "Vector.h"
@@ -198,7 +198,7 @@ void CUserTracks::ResetScanState() {
 }
 
 // 0x4e2790
-void CVolumeFader::SetNumAvailableBuffers(int count) { m_nNumAvailableBuffers = count; }
+void CAESmoothFadeThread::SetNumAvailableBuffers(int count) { m_nNumAvailableBuffers = count; }
 
 // 0x4e1ad0
 unsigned char CAEAudioHardware::EaxSupportLevel() {
@@ -734,7 +734,7 @@ void CAEAudioHardware::ResumeAllSounds() {
 
 // Sound hardware start-up (DirectSound 8 through EAX.DLL).
 extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
-extern CVolumeFader gVolumeFader;  // 0xbd7f78
+extern CAESmoothFadeThread gVolumeFader;  // 0xbd7f78
 extern int gUserTrackState;               // 0xbfaf44
 extern char gAutoScanUserTracks; // 0xc339f9 menu tracks-auto-scan setting (gta-reversed)
 extern const GUID gIID_IDirectSound3DListener; // 0x8a279c (same bytes as IID_IDirectSound3DListener)
@@ -1128,7 +1128,7 @@ CAEAudioHardware AEAudioHardware; // 0xbd6f60
 // the volume fader (its ctor and empty dtor are in Managers/AESoundManager.cpp)
 // 0x899e40 target: ??__EgVolumeFader@@YAXXZ
 // 0x89d550 target: ??__FgVolumeFader@@YAXXZ
-CVolumeFader gVolumeFader; // 0xbd7f78
+CAESmoothFadeThread gVolumeFader; // 0xbd7f78
 
 #include "AECollision.h"
 #include "AESound.h"

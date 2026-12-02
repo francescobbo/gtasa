@@ -664,7 +664,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     if (d[0x9c])
         *(float*)(d + 0x1c) = gSpeechVolFrontend_9382bc;
     if (*(void**)(d + 0x114)) {
-        snd->Func_4fb6d0(*(void**)(d + 0x114));
+        snd->RegisterWithPhysicalEntity(*(void**)(d + 0x114));
         (*(CEntity**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
         *(void**)(d + 0x114) = 0;
     }

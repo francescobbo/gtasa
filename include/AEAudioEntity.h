@@ -399,7 +399,7 @@ public:
                      float a6, float a7, int a8, float a9); // 0x4f7f30
     void Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0
     void Service();            // 0x4f82c0
-    void Func_4f86d0(int ev, float* pos, void* entity, float vol, float speed); // 0x4f86d0 a scripted sound event
+    void ProcessMissionAudioEvent(int ev, float* pos, void* entity, float vol, float speed); // 0x4f86d0 a scripted sound event
     void ReportMissionAudioEventAtPosition(int ev, float* pos); // 0x4fa4e0
     short field_7c;   // +0x7c
     char field_7e;    // +0x7e

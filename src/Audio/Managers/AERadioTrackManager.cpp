@@ -1715,7 +1715,7 @@ __declspec(noinline) bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(int
     if (i >= 4)
         return true;
     if (i >= 2)
-        return gSoundManager_4f7.Func_4fb390((short)(i + 0x1a)) == 0;
+        return gSoundManager_4f7.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
     return *(int*)(SLOT_4f7(i) + 0x10) == 0;
 }
 
@@ -1724,7 +1724,7 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return;
-    gSoundManager_4f7.Func_4fbb90((short)(i + 0x1a), true);
+    gSoundManager_4f7.CancelSoundsInBankSlot((short)(i + 0x1a), true);
     char* t = SLOT_4f7(i);
     *(float*)(t + 0) = -1000.0f;
     *(int*)(t + 0x10) = 0;
@@ -1747,7 +1747,7 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, void
 void CAEScriptAudioEntity::Reset() {
     char* d = (char*)this;
     for (int i = 0; i < 4; i++) {
-        gSoundManager_4f7.Func_4fbb90((short)(i + 0x1a), true);
+        gSoundManager_4f7.CancelSoundsInBankSlot((short)(i + 0x1a), true);
         char* s = d + i * 0x20;
         *(float*)(s + 0x90) = -1000.0f;
         *(int*)(d + (i + 5) * 0x20) = 0;
@@ -1896,7 +1896,7 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
     s->SetFlags(1, frontEnd);
     if (entity) {
         s->SetFlags(0x80, 1);
-        s->Func_4fb6d0(entity);
+        s->RegisterWithPhysicalEntity(entity);
     }
     *(int*)(d + 0x14) = event;
     AESoundManager.RequestNewSound(s);
@@ -1912,7 +1912,7 @@ void CAEScriptAudioEntity::Func_4f80c0(int ev, float* pos, int a2, int a3, int a
     unsigned char slot = (unsigned char)a4;
     if ((unsigned char)(slot - 2) > 1)
         return;
-    if ((char)a5 && AESoundManager.Func_4fb3f0((short)ev, (CAEAudioEntity*)this))
+    if ((char)a5 && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, (CAEAudioEntity*)this))
         return;
     unsigned short bankSlot = (unsigned short)(slot + 0x1a);
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(*(unsigned short*)(SLOT_4f7(slot) + 0x18), bankSlot))
@@ -1969,7 +1969,7 @@ play:
     s->SetFlags(1, frontEnd);
     if (a2) {
         s->SetFlags(0x80, 1);
-        s->Func_4fb6d0((void*)a2);
+        s->RegisterWithPhysicalEntity((void*)a2);
     }
     *(int*)(d + 0x14) = id;
     AESoundManager.RequestNewSound(s);
@@ -1979,7 +1979,7 @@ play:
 void CAEScriptAudioEntity::Service() {
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
     void* e = *(void**)((char*)this + 0x110);
-    if (e && (short)gSoundManager_4f7.Func_4fb3f0(0x3fb, this) == 0)
+    if (e && (short)gSoundManager_4f7.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, e, 0.0f, 1.0f, 0, 2.5f);
 }
 

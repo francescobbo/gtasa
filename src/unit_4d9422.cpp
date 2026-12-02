@@ -44,7 +44,7 @@ public:
     void Func_4dd990(int a0);
     void SetName_4dd9e0(const char* name); // 0x4dd9e0
     void Func_4dd9b0(short a0);
-    void Func_4e0f30(int a0);
+    void PlaySpecialMissionAmbienceTrack(int a0);
     void Func_4d9490(int); // 0x4d9490
     void Func_4e03c0(int a0);
     void Func_4d9db0(); // 0x4d9db0
@@ -719,7 +719,7 @@ char CUnk_4d9422_2::IsAmbienceTrackActive() { return field_8 != 8; }
 bool CRecord_4e0e80::HasRadioStation() { return field_3 >= 0 ? true : false; }
 
 // 0x4e0f30
-void CUnk_4d9422::Func_4e0f30(int a0) { field_c = a0; }
+void CUnk_4d9422::PlaySpecialMissionAmbienceTrack(int a0) { field_c = a0; }
 
 struct CAEStreamBank_4e1 { // 0xbd6f60 (the stream channel object, as unit_4e4c3b.cpp's)
     void SetChannelFrequencyScalingFactor(short bank, unsigned short i, float v); // 0x4e2d70

@@ -1093,13 +1093,13 @@ struct CIntelMs_6b1 { int Func_61e170(); };                // 0x61e170 the ped's
 char* GetAnimAssoc_6b1(void* clump, int id);                 // 0x4e07c0 the clump's anim by id
 float Max(float a, float b);                             // 0x421950 (the larger)
 float Min(float a, float b);                             // 0x404350 (the smaller)
-bool Func_4fa550(float a, float b, float tol);           // 0x4fa550 |a - b| within tol
+bool AreAudioFloatsEqual(float a, float b, float tol);           // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static inline void StepAnimSpeed_6b1(CPed* ped, char* a) {
     float old = *(float*)(a + 0x24);
     ped->SetMoveAnimSpeed(a);
     float want = *(float*)(a + 0x24);
-    if (!Func_4fa550(old, want, 0.013f))
+    if (!AreAudioFloatsEqual(old, want, 0.013f))
         old = want < old ? old - 0.0125 : old + 0.0125;
     *(float*)(a + 0x24) = old;
 }

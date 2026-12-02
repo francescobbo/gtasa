@@ -15,7 +15,7 @@ extern int gNumSoundChannelsUsed;          // 0xbd6f58 (DirectSound buffers aliv
 extern unsigned gTimeMs;           // 0xc0fd74
 extern GUID gGuidNull;      // 0x8a29ec
 extern GUID gIID_IDirectSound3DBuffer; // 0x8a27ac
-#include "AEVolumeFader.h"
+#include "AESmoothFadeThread.h"
 
 // 0x4fcb40
 CAEStaticChannel::~CAEStaticChannel() {
