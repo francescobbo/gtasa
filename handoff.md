@@ -1,5 +1,16 @@
 # Handoff
 
+## 2026-12-02 (late) CBike::ProcessControl: `4,263/4,297` exact, 0 reloc diffs
+
+- `averagedSpeed.x + m_moveSpeed[0]` in the rest average (`0x6e81c2`, +2).
+- `BikeMagSqr::Get` (the squared length with one dead local) at the stoppie speed only (`0x6eb2b9`, +2): the one
+  edit of `c2solve.py sorts` that compiles to its prediction. Run the solver with `--classes frame,tmp,glob --kinds
+  add,sub,swap` (no `--reader-only`): 195 of 200 paired sorts reachable, against 193 with the restricted set.
+- Not realisable so far: its edit for `0x6e85c3` (`fld1` / `fsubrp` order; "allocate the rest-branch `weight` later").
+  19 source forms leave the site unchanged: the order is between two `$o` optimiser temporaries.
+- Left: 5 operand orders without a solver edit (`0x6e8054` x2, `0x6e92ae`, `0x6ea010`, `0x6ead29`), `0x6e85c3/5`,
+  `0x6e815a`, and the 9 spring-loop instructions (rewrite known, see below; costs more elsewhere than it gains).
+
 ## 2026-12-02 (night) CBike::ProcessControl: `4,259/4,297` exact, `14,493` B, 0 reloc diffs
 
 - **Rest-tilt clamp (`0x6e8497`) and contact-time loop constants (`0x6e913e`) match**: the clamp's 1.0 is a named

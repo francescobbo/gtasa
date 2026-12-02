@@ -848,6 +848,9 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b;
 // The rest-tilt clamp selects between two lvalues (this constant and the matrix field): as a named constant the
 // 1.0 is its own symbol, so its load is hoisted above the first branch (0x6e8497). A literal 1.0f is not.
 static const float kBikeOne = 1.0f;
+// CVector::MagnitudeSqrInline with one dead local, for the stoppie speed only. Matching only: the extra symbol in
+// this one expansion gives the original's operand order at 0x6eb2b9 (found with c2scope's c2solve.py sorts).
+struct BikeMagSqr { static __forceinline float Get(const CVector& v) { int pad = 0; return v.x * v.x + v.y * v.y + v.z * v.z; } };
 // 0x6e7b10
 void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
@@ -969,8 +972,7 @@ void CBike::ProcessControl() {
         // Both divisions reuse the function-scope scratch vectors shared with the stoppie cross product.
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         {
-            // Reading x through the speed fields keeps both additions in the original operand order.
-            float ax = m_turnSpeed[9] + m_moveSpeed[0];
+            float ax = averagedSpeed.x + m_moveSpeed[0];
             float ay = averagedSpeed.y + m_moveSpeed[1];
             float az = averagedSpeed.z + m_moveSpeed[2];
             sharedVecA.x = ax;
@@ -1749,7 +1751,7 @@ commonTail:
                 } else if (error < -0.08f) {
                     error = -0.14f - error > 0.0f ? 0.0f : -0.14f - error;
                 }
-                float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
+                float speed = sqrtf(BikeMagSqr::Get(moveSpeed));
                 // The original takes a second square root with a fresh float spill.
                 const float& limit = speed > (double)0.1f ? 0.1f :
                     sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline());
