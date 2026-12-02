@@ -852,9 +852,19 @@ void CBike::ProcessControl() {
     } else {
         float rightDelta;
         float forwardDelta;
-        {
-            CVector damping = gBikeAngularDamping_94a578;
+            struct BikeDampCopy {
+                static __forceinline void Go(CVector& d, const CVector& s) {
+                    int x = *(const int*)&s.x;
+                    int z = *(const int*)&s.z;
+                    int y = *(const int*)&s.y;
+                    *(int*)&d.z = z;
+                    *(int*)&d.x = x;
+                    *(int*)&d.y = y;
+                }
+            };
+            CVector damping;
             float dampingScale = 1.0f;
+            BikeDampCopy::Go(damping, gBikeAngularDamping_94a578);
             CVector angular;
             Func_5b32c0(&angular, (CVector*)m_turnSpeed, m_matrix);
             if ((m_typeStatus >> 3) == 0) {
@@ -891,21 +901,34 @@ void CBike::ProcessControl() {
             damping.y = (float)pow(damping.y, gTimeStep);
             rightDelta = angular.x * damping.x - angular.x;
             forwardDelta = angular.y * damping.y - angular.y;
-        }
         CMatrix* matrix = m_matrix;
         CVector forwardForce = ScaleBikeVector(m_turnMass,
             ScaleBikeVector(ScaleBikeVector(matrix->at, -1.0f), forwardDelta));
-        {
-            CVector forwardCentre;
-            ApplyTurnForce(forwardForce, AddBikeVector(*Func_5b3260(&forwardCentre, matrix, (CVector*)&m_centreOfMass), matrix->right));
-        }
+        struct BikeRotAdd {
+            static __forceinline CVector R(CMatrix* m, CVector* a, const CVector& b) {
+                CVector tmp;
+                const CVector& r = *Func_5b3260(&tmp, m, a);
+                float x = r.x + b.x;
+                float y = r.y + b.y;
+                float z = r.z + b.z;
+                return MakeBikeVector(x, y, z);
+            }
+            static __forceinline CVector L(const CVector& b, CMatrix* m, CVector* a) {
+                CVector tmp;
+                const CVector& r = *Func_5b3260(&tmp, m, a);
+                float x = b.x + r.x;
+                float y = b.y + r.y;
+                float z = b.z + r.z;
+                return MakeBikeVector(x, y, z);
+            }
+        };
+        const CVector& rvec = matrix->right;
+        ApplyTurnForce(forwardForce, BikeRotAdd::R(matrix, (CVector*)&m_centreOfMass, rvec));
         matrix = m_matrix;
         const CVector& axis = matrix->at;
         CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
-        {
-            CVector rightCentre;
-            ApplyTurnForce(rightForce, AddBikeVector(matrix->up, *Func_5b3260(&rightCentre, matrix, (CVector*)&m_centreOfMass)));
-        }
+        const CVector& uvec = matrix->up;
+        ApplyTurnForce(rightForce, BikeRotAdd::L(uvec, matrix, (CVector*)&m_centreOfMass));
         status = m_status;
         if (status != 0) {
             *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
