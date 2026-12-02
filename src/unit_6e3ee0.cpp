@@ -1126,8 +1126,7 @@ steeringDone:
         CEntity** contacts = field_7c0;
         CVector* offsets = m_contactOffsets;
         int i = 0;
-        int remaining = 4;
-        do {
+        for (int remaining = 4; remaining != 0; --remaining) {
             CVector& contactSpeed = speed[i];
             contactSpeed = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
@@ -1137,7 +1136,7 @@ steeringDone:
             ++i;
             ++contacts;
             ++offsets;
-        } while (--remaining != 0);
+        }
     }
     CVector suspensionNormal;
     if (m_suspensionCompression[0] < 1.0f || m_suspensionCompression[1] < 1.0f) {
