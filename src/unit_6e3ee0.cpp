@@ -822,14 +822,13 @@ void CBike::ProcessControl() {
     Func_70c310();
     ((BikeControlDriver_6e*)this)->UpdatePreviousDriver();
     Func_70cb20();
-    unsigned char& activePlayer = field_7b6;
     if (m_driver && (m_driver->IsPlayer() || (m_passengers[0] && m_passengers[0]->IsPlayer()))) {
-        if (activePlayer == 1)
-            activePlayer = 2;
-        else if (activePlayer < 1)
-            activePlayer = 1;
+        if (field_7b6 == 1)
+            field_7b6 = 2;
+        else if (field_7b6 < 1)
+            field_7b6 = 1;
     } else
-        activePlayer = 0;
+        field_7b6 = 0;
     Vfunc66(&flags);
     unsigned char status = m_status;
     if (status == 2)
@@ -997,8 +996,9 @@ void CBike::ProcessControl() {
         SkipPhysics();
         unsigned char tilt = bikeFlags >> 4;
         motionFlags &= 0xde;
-        if ((tilt & 1) && m_leanInput < 0.34906587f)
-            m_leanInput = (float)(m_leanInput + gTimeStep * (double)0.017453292f);
+        float& lean = m_leanInput;
+        if ((tilt & 1) && lean < 0.34906587f)
+            lean = (float)(lean + gTimeStep * (double)0.017453292f);
         if (tilt & 1) {
             float weight = pow(0.97f, gTimeStep);
             // The original tests the upper bound again after testing the lower bound.
