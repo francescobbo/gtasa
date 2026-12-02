@@ -1,5 +1,39 @@
 # Handoff
 
+## 2026-12-02 (night) CBike::ProcessControl: `4,259/4,297` exact, `14,493` B, 0 reloc diffs
+
+- **Rest-tilt clamp (`0x6e8497`) and contact-time loop constants (`0x6e913e`) match**: the clamp's 1.0 is a named
+  `static const float kBikeOne` used in the ternaries (`kBikeOne < z ? kBikeOne : z`). An lvalue arm makes the
+  constant its own symbol, so `AvoidAirlocks` (c2scope `regalloc.md` 3.7) hoists its load; a literal `1.0f` shares
+  the candidate with every earlier `1.0f` and is not hoisted. Using it only as the last arm's value is enough.
+  The loop's four preheader constants fell into the original's order as a side effect (piece numbers).
+  Declaring the constant without using it, or replacing other literals by named constants, changes nothing.
+- No ordinary compiler flag explains any remaining difference (about forty tried); LTCG is ruled out by
+  `docs/binary-facts.md`.
+- **38 instructions left**: operand orders (`0x6e8054`, `0x6e81c2`, `0x6e91e8`, `0x6e92ae`, `0x6ea010`, `0x6ead29`,
+  `0x6eb2b9` and neighbours), the spring loops (9; rewrite parked, see below), `0x6e815a`, `0x6e85c3/5`.
+
+## 2026-12-02 (later) CBike::ProcessControl: what the remaining 54 instructions depend on
+
+Base is still `b9b3fa6` (4,243 / 4,297, 14,488 B, shape 2 / 2, 0 reloc diffs). Nothing below is applied.
+
+- **Spring loops (`0x6e8b19..0x6e8f77`) are solved at source level, parked.** The three counted loops after the
+  suspension loop are `for (unsigned short i = 0; i < 4; ++i)` (the compiler makes the down-counter itself: `mov
+  eax,4` in the latch, `mov [ebp-0x18],4` after `xor edi,edi`). Forms that zero their windows: contact loop with
+  `CEntity** contacts` pointer + `m_contactOffsets[i]`; compression loop keeps `float* compression`; last loop
+  fully indexed. Applied, the function drops to 4,186 from disturbed operand orders; two 900-round searches
+  recover 4,224 (shape 3 / 3) and 4,228 (shape 1 / 17). Saved: `build/bike-candidates/loops_*.cpp` (not in git).
+- **Rest-tilt clamp (`0x6e8497`) is not a local spelling.** ~900 spellings fail; standalone, the clamp compiles to
+  the original's code. c2scope `regalloc.md` 3.7 (new, 16.00): `AvoidAirlocks` hoists one load per constant SYM
+  at Globregs time only when no other reference of the same float constant reaches the site. Our earlier float
+  `1.0f` references (e.g. `dampingScale = 1.0f`) reach it; the original hoists anyway, so its earlier references
+  are a different candidate (double?) or something unread decides. Replacing every other `1.0f` by an extern
+  hoists it (4 of the 6 site addresses), which is not a usable source.
+- **Contact-time loop constants (`0x6e913e`)**: Color-time reloads in piece-number order; not explained by 3.7.
+- **Operand orders**: `c2solve.py sorts` 192 of 200, best reachable 193.
+- c2scope has uncommitted 16.00 work from four agents: `lift.py` (self-check 89% here), `c2force.py` (all four
+  kinds), `tools/x87vals.py` (x87 value lifetimes over an address range), `regalloc.md` 3.7. Only tested on 16.00.
+
 ## 2026-12-02 CBike::ProcessControl: `4,243/4,297` exact, `14,488` B (original `14,484`), shape 2 / 2, 0 reloc diffs
 
 On top of the 4,235 checkpoint. Slots 100%, 27 unit matches.

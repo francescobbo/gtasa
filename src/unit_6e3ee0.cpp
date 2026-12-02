@@ -834,6 +834,9 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b;
                 return MakeBikeVector(x, y, z);
             }
         };
+// The rest-tilt clamp selects between two lvalues (this constant and the matrix field): as a named constant the
+// 1.0 is its own symbol, so its load is hoisted above the first branch (0x6e8497). A literal 1.0f is not.
+static const float kBikeOne = 1.0f;
 // 0x6e7b10
 void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
@@ -1026,9 +1029,8 @@ void CBike::ProcessControl() {
         if (tilt & 1) {
             float weight = pow(0.97f, gTimeStep);
             // The original tests the upper bound again after testing the lower bound.
-            float upper = 1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z;
-            float angle = (float)asin(-1.0 > upper ? -1.0f :
-                (1.0f < m_matrix->right.z ? upper : m_matrix->right.z));
+            float upper = kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z;
+            float angle = (float)asin(-1.0 > upper ? -1.0f : (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z));
             m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
             m_leanAngle = m_leanTarget;
         }
