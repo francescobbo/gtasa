@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl checkpoint `4,232/4,297` (`4,234` true exact, `98.53%`, `99.41%` mnem, `98.73%` full)
+
+Dropped `unsigned char& activePlayer = field_7b6` (`L836`) and restored `float& lean = m_leanInput` (`L1011`), shifting the pre-L916 SYM window by `-1` while keeping `wheelieLeanScale` at `L857` (preserving the `0x6eb0d0` wheelie relocation):
+- Matches all 4 `rightForce` x87/push instructions (`0x6e7fea`, `0x6e7ff3`, `0x6e7ff5`, `0x6e8000`: **`+4/-0` true exact**, eliminating the 4 extra `fmulp`/`push`/`fxch` bytes from `rightForce`).
+- `score.py` reports `4,232 / 4,297` (`+4/-2`), `99.41%` mnemonics, `98.73%` full, `99.6%` stack operands, `4` relocs unchanged, and `27/46` unit matches intact. The two `score.py` "worse" hits (`0x6ea6ba` and `0x6eaa0b`) are `RAW`-regex false positives where unlinked `.obj` reloc placeholders happen to be `< 5` hex digits (`0x81`, `0x90`) — `--relocs` confirms both match the original targets. Body size is `14,473` B (`-4` B real from `rightForce`, `-7` B from the `0x6ea609` `align 16` loop NOP).
+- **63 true non-exact instructions and 4 relocations remain** (`0x6e913e..0x6e9237` `m_contactTime` loop `13`, `0x6e9be7..0x6e9c58` burnout `7`, `0x6ea3c6..0x6ea3da` `leanAxis` `7`, `0x6e8497..0x6e85c5` rest-tilt `6`, `0x6e8b19..0x6e8f77` spring loops `8`, `0x6eb2b9..0x6eb2e2` stoppie `4`, `0x6e7cc0..0x6e7ccd` angular damping `3`, plus scattered 1–2 insn diffs).
+
 ## 2026-12-02 CBike::ProcessControl checkpoint `4,230/4,297` (`98.44%` exact, `99.6%` slots, `14,484` B)
 
 Landed `for (int remaining = 4; remaining != 0; --remaining)` in the first `contactSpeed` loop (`L1139`, matching the second loop at `L1189`): **`4,230 / 4,297` exact (`98.44%`, `+4/-2` over `60c6763`)**, exact **`14,484` B** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.63%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, `4` relocs unchanged, and all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
