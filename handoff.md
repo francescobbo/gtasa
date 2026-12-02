@@ -1,5 +1,17 @@
 # Handoff
 
+## 2026-12-03 (01:30) CBike::ProcessControl: `4,288/4,297` exact, exact size, 9 instructions left
+
+- **Position swap of two matching-only symbols = a key change with zero side effects.** `inverseCount`'s dead
+  store and the `kq6` pad traded places (inverseCount now first referenced at the top of the function, the pad
+  where the dead store was): only inverseCount's key changes, nothing shifts. Fixed `0x6e9261/67` (+2 / -0).
+  Use this whenever a named leaf needs another key: any existing pad position is a free slot.
+- Left (9): `0x6e815a`, `0x6e85c3/5`, `0x6e8b19`, `0x6e8f04`, `0x6e91e8/ea`, `0x6ea4db/de`.
+- `0x6ea4db` (lean dot product): touching `diff`'s fields after it is built (`(void)diff.y;`) clears the window but
+  moves three symbols from the inliner phase to the reader phase; with pad removal the best trade is +2 / -3.
+- `0x6e85c3/5`: order of two `$o` value-number temporaries; no spelling of the blend changes it, and the solver's
+  key shift for it does not hold in a real compile.
+
 ## 2026-12-03 (00:30) CBike::ProcessControl: `4,286/4,297` exact, exact size `14,484` B, 99.72% bytes in place
 
 - Applied: the rest-tilt clamp without the `upper` local (nested ternaries) plus an 8th `kpe` pad. This is the

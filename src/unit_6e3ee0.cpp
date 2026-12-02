@@ -877,7 +877,8 @@ void CBike::ProcessControl() {
     Func_70c310();
     ((BikeControlDriver_6e*)this)->UpdatePreviousDriver();
     Func_70cb20();
-    const float& kq6 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
+    float inverseCount;
+    inverseCount = 0.0f; // matching only: first reference here gives inverseCount the key the ground-normal scale needs (0x6e924f..0x6e9267)
     if (m_driver && (m_driver->IsPlayer() || (m_passengers[0] && m_passengers[0]->IsPlayer()))) {
         if (field_7b6 == 1)
             field_7b6 = 2;
@@ -1011,8 +1012,7 @@ void CBike::ProcessControl() {
         } else
             m_restFrames = 0;
     }
-    float inverseCount;
-    inverseCount = 0.0f; // matching only: first reference here gives inverseCount its original key (0x6e924f)
+    const float& kq6 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
     for (int i = 0; i < 4; ++i) {
         if (field_7c0[i]) {
             m_hasWheelContactEntity = true;
