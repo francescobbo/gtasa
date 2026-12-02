@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl checkpoint `4,230/4,297` (`98.44%` exact, `99.6%` slots, `14,484` B)
+
+Landed `for (int remaining = 4; remaining != 0; --remaining)` in the first `contactSpeed` loop (`L1139`, matching the second loop at `L1189`): **`4,230 / 4,297` exact (`98.44%`, `+4/-2` over `60c6763`)**, exact **`14,484` B** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.63%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, `4` relocs unchanged, and all `27/46` matches in `src/unit_6e3ee0.cpp` intact:
+- Fixed `0x6e9261`/`0x6e9267` (`m_groundNormal.y * inverseCount`) and `0x6e9c1b`/`0x6e9c21` (`rearAxleGrip *= m_burnout`); lost `0x6e91e8`/`0x6e91ea`.
+- **67 non-exact instructions and 4 relocations remain** (`shape.py` confirms only 3 canonical instruction-shape diffs in the entire 14,484-byte function: `0x6e84a2` rest-tilt `upper` clamp, `0x6e8b99` spring-loop `mov [ebp-0x18], 4`, and `0x6e9be5` burnout `steer * m_turnMass` tail-merge; all other diffs are register/x87-stack/operand-order/reloc).
+
 ## 2026-12-02 CBike::ProcessControl checkpoint `60c6763` (`4,228/4,297`, `98.39%` exact, `99.6%` slots, `14,484` B)
 
 Landed `60c6763` on top of `924ff63` via bulk SYM-balanced pair sweeps (**`+8/-0`**, zero regressions, exact **14,484-byte body** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.58%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, `4` relocs unchanged, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
