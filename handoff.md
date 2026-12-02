@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl checkpoint `60c6763` (`4,228/4,297`, `98.39%` exact, `99.6%` slots, `14,484` B)
+
+Landed `60c6763` on top of `924ff63` via bulk SYM-balanced pair sweeps (**`+8/-0`**, zero regressions, exact **14,484-byte body** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.58%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, `4` relocs unchanged, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
+- Bound `void* rw = m_driver->m_rwObject` before `FindPedBikeAnim_6e(rw, 0xc7)` (`L1047`) balanced by removing `float& lean = m_leanInput` (`L1011`), matching all 6 `gp_only` instructions in Cluster 4 (`0x6e8686`, `0x6e868e`, `0x6e8732`, `0x6e8735`, `0x6e8736`, `0x6e8739`: `+6/-0`).
+- Bound `const float& stoppieDamping = gBikeStoppieDamping_94a5d4` (`L1755`) balanced by removing `float& fireTimer = m_fireTimer` (`L1611`), matching `0x6e91e8`/`0x6e91ea` (`+2/-0`).
+- **69 non-exact instructions and 4 relocations remain:**
+  - `0x6e913e..0x6e9237` (`13` insns): `m_contactTime` loop hoisted `fld1` order.
+  - `0x6e9be7..0x6e9c58` (`9` insns): burnout force tail-merge & vector-first scale.
+  - `0x6ea3c6..0x6ea3da` (`7` `gp_only`: `leanAxis` `CrossProduct_5b3220`), `0x6e7fea..0x6e8000` (`5`: `rightForce` / `rightCentre`), `0x6e8b19..0x6e8b73` (`4` `gp_only`), `0x6e856d..0x6e85c5` (`4`: rest-tilt `asin` + `leanTarget`), `0x6eb2b9..0x6eb2e2` (`4` + `1` reloc), `0x6e7cc0..0x6e7ccd` (`3` + `3` relocs), plus scattered 1–2 insn diffs.
+
 ## 2026-12-01 CBike::ProcessControl checkpoint `924ff63` (`4,220/4,297`, `98.21%` exact, `99.6%` slots, `14,484` B)
 
 Landed `924ff63` on top of `9cbd4bf` (**`+8` net**, exact **14,484-byte body** and **`0x198` frame**, **`66.60%` positional bytes**, **`99.33%` mnemonics**, **`98.42%` full**, **`99.6%` stack operands**, **`2 missing / 4 extra`** shape, all `27/46` matches in `src/unit_6e3ee0.cpp` intact):
