@@ -3,7 +3,7 @@
 #include "VecMag.h"
 #include "AudioEngine.h"
 #include "Text.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
@@ -1695,7 +1695,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 CPad* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 struct CPhysView_56d { CVector GetSpeedAtPoint(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
 struct CMatView_56d { void Func_5b1ab0(CVector dir); }; // 0x5b1ab0
-extern CAudio gAudio_56d;     // 0x93c998
+extern CAudioEngine gAudio_56d;     // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 struct CCameraView_56d { void* vtbl; CVector placementPos; float heading; CMatrix* matrix; };
 extern CCameraView_56d gCamera_56d;   // 0xbfc448
@@ -1818,14 +1818,14 @@ void CUnk_56061a_2::Func_56da80() {
                 float ts = gTimeStep;
                 float d = *(short*)((char*)GetPad_56d(0) + 0x1c) * ts * 0.00001f;
                 if (d > 0 && c->field_31c + d < 0.9f)
-                    gAudio_56d.Func_513580(0x68, c->attached, 0, 1.0f);
+                    gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = d + c->field_31c;
             }
             if (gChainDown) {
                 float ts = gTimeStep;
                 float d = *(short*)((char*)GetPad_56d(0) + 0x20) * ts * 0.00001f;
                 if (d > 0 && c->field_31c - d > 0.01f)
-                    gAudio_56d.Func_513580(0x68, c->attached, 0, 1.0f);
+                    gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = c->field_31c - d;
             }
         }
@@ -2167,7 +2167,7 @@ void Func_56f5a0(unsigned char a0) { g_c0bef0[a0] = -1; }
 
 extern char g_lit_c0c080[]; // 0xc0c080
 // 0x56f620
-int Func_56f620() { return (int)g_lit_c0c080; }
+int GetFullFavoriteRadioStationList() { return (int)g_lit_c0c080; }
 
 // float stat 0 as a percentage of stat 1 (0 when it is 0), at most 100
 // 0x56f8c0
@@ -2656,7 +2656,7 @@ void InitStats() {
         gStatsB_c0c0b8[i] = 0;
     gStatsC_c0bc28[0] = 0;
     gStatsC_c0bc28[1] = 0;
-    int* r = gAudioEngine_572.GetRadioStats();
+    int* r = gAudioEngine_572.GetRadioStationListenTimes();
     for (int i = 0; i < 14; i++)
         gRadioStats_c0c080[i] = r[i];
     LoadStatReactions_570120();
@@ -3441,31 +3441,31 @@ bool CUnk_56061a::Func_577190(int a0) { return (unsigned)field_98[a0 + a0 * 2] >
 int CUnk_56061a::Func_5771b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 9 & 1; }
 
 // 0x5771d0
-int CUnk_56061a::Func_5771d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 10 & 1; }
+int CUnk_56061a::IsAudioConcrete(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 10 & 1; }
 
 // 0x5771f0
-int CUnk_56061a::Func_5771f0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 11 & 1; }
+int CUnk_56061a::IsAudioGrass(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 11 & 1; }
 
 // 0x577210
-int CUnk_56061a::Func_577210(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 12 & 1; }
+int CUnk_56061a::IsAudioSand(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 12 & 1; }
 
 // 0x577230
-int CUnk_56061a::Func_577230(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 13 & 1; }
+int CUnk_56061a::IsAudioGravel(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 13 & 1; }
 
 // 0x577250
-int CUnk_56061a::Func_577250(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 14 & 1; }
+int CUnk_56061a::IsAudioWater(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 14 & 1; }
 
 // 0x577270
 int CUnk_56061a::Func_577270(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 15 & 1; }
 
 // 0x577290
-int CUnk_56061a::Func_577290(int a0) { return (unsigned short)(field_98[a0 + a0 * 2] >> 16) & 1; }
+int CUnk_56061a::IsAudioWood(int a0) { return (unsigned short)(field_98[a0 + a0 * 2] >> 16) & 1; }
 
 // 0x5772b0
-int CUnk_56061a::Func_5772b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 17 & 1; }
+int CUnk_56061a::IsAudioLongGrass(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 17 & 1; }
 
 // 0x5772d0
-int CUnk_56061a::Func_5772d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 18 & 1; }
+int CUnk_56061a::IsAudioTile(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 18 & 1; }
 
 // 0x5772f0
 float CUnk_56061a_4::Func_5772f0(CUnk_56061a_4* p0) {
@@ -4583,7 +4583,7 @@ char* Func_56f4e0(unsigned short stat) {
 // 0x56f5c0
 bool Func_56f5c0() {
     bool allZero = true;
-    int* src = gAudioEngine_572.GetRadioStats();
+    int* src = gAudioEngine_572.GetRadioStationListenTimes();
     for (int i = 0; i < 7; i++) {
         int v = src[2 * i];
         gIntStats_c0c080[2 * i] = v;

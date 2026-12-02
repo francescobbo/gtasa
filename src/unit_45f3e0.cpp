@@ -415,7 +415,7 @@ void Func_462c70() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914abc; // 0x914abc
-extern char g_bd6f3e, g_c33994, g_c0fd39, g_c0fd3a; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
+extern char g_bd6f3e, g_c33994, gCodePause, gUserPause; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
 extern int  g_9e22a4;            // 0x9e22a4
 extern char g_abaa48;       // 0xabaa48: 0 recording, 1 playback
 extern unsigned gTimeInMs_464d;       // 0xc0fd74
@@ -435,7 +435,7 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8]; // 0x9f7540: 1 full, 2 current
 struct CMatrixCopy_462 { void CopyFrom(const void* m); };  // 0x5b1230 (rows of a CMatrix)
 extern char gCamMatrix_bfcdbc[];       // 0xbfcdbc
-extern float g_d0d07c, gInterp;  // 0xd0d07c, 0xd0d05c
+extern float gUnderWaterness, gInterp;  // 0xd0d07c, 0xd0d05c
 extern char gPlayers[][0x190]; // 0xc100d0 (+0xb0 checked)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gClockHours, gClockMinutes;   // 0xbfd4c7, 0xbfd4c6
@@ -509,7 +509,7 @@ void RecordThisFrame_462de0() {
     *(float*)(r + 0x4c) = FindPlayerCoors_560ce0(&t, -1)->x;
     *(float*)(r + 0x50) = FindPlayerCoors_560ce0(&t, -1)->y;
     *(float*)(r + 0x54) = FindPlayerCoors_560ce0(&t, -1)->z;
-    *(float*)(r + 0x58) = g_d0d07c;
+    *(float*)(r + 0x58) = gUnderWaterness;
     r[1] = *(int*)(gPlayers[gPlayerIndex] + 0xb0) != 0;
     g_9f7534_462 += 0x5c;
     r = g_9f7538_462 + g_9f7534_462;
@@ -649,7 +649,7 @@ void UpdateReplay_464da0() {
         Func_462c70();
         return;
     }
-    if (g_c0fd39 || g_c0fd3a)
+    if (gCodePause || gUserPause)
         return;
     if (g_abaa48 == 0) {
         if (gTimeInMs_464d - gLastRecord_9f7504 > 0x1a) {
@@ -1966,11 +1966,11 @@ void Func_463900() {
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_517d00();
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(1.0f, 1);
     gFireManager_45f.Func_5499e0();
-    gAudio_45f.Func_512eb0(g_c33987_45f);
-    gAudio_45f.Func_512e80(g_c33988_45f);
+    gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
+    gAudio_45f.SetMusicMasterVolume(g_c33988_45f);
     if (FindPlayerVehicle_560da0(-1, false) && ((*(unsigned char*)(FindPlayerVehicle_560da0(-1, false) + 0x36) & 0xf8) != 0x28)) {
         ((CVehHelper_45f*)(FindPlayerVehicle_560da0(-1, false) + 0x138))->Audio_5014f0();
-        gAudio_45f.Func_514110((unsigned char)g_9f748c_45f);
+        gAudio_45f.RetuneRadio_514110((unsigned char)g_9f748c_45f);
     }
 }
 
@@ -2183,7 +2183,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             g_9f704c_45f = g_9f704c_45f * inv + *(float*)(rec + 0x50) * param_2;
             g_9f7048_45f = g_9f7048_45f * inv + *(float*)(rec + 0x54) * param_2;
             g_9f7045_45f = rec[1] != 0;
-            g_d0d07c = *(float*)(rec + 0x58);
+            gUnderWaterness = *(float*)(rec + 0x58);
             param_1[0] += 0x5c;
             break;
         }
@@ -2447,11 +2447,11 @@ bool Func_464bd0(unsigned int param_1) {
 // 0x464d40
 void Func_464d40() {
     if ((char)Func_463c50(&g_9f7528_462, 1.0f, 0) != 0) {
-        gAudio_45f.Func_512eb0(g_c33987_45f);
-        gAudio_45f.Func_512e80(g_c33988_45f);
+        gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
+        gAudio_45f.SetMusicMasterVolume(g_c33988_45f);
         return;
     }
     Func_461ff0();
-    gAudio_45f.Func_512eb0(0);
-    gAudio_45f.Func_512e80(0);
+    gAudio_45f.SetEffectsMasterVolume(0);
+    gAudio_45f.SetMusicMasterVolume(0);
 }

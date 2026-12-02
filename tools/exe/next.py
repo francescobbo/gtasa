@@ -123,6 +123,12 @@ def main():
             print("  called from " + sym(int(f[1], 16)))
         elif f[0] == "FRAME":
             print("    " + sym(int(f[1], 16)))
+        elif f[0] == "ECXOBJ":  # dwords at ecx; the first is the vtable when ecx is an object
+            print(f"  ecx object: {' '.join(f[1:])} (vtable? {sym(int(f[1], 16))})")
+        elif f[0] == "MODULE":
+            print("  in " + l[7:])
+        elif f[0] == "STACK":  # stack scan: dwords into our image near ESP, not all are return addresses
+            print(f"    stack {f[1]}: " + sym(int(f[2], 16)))
         elif f[0].startswith("FIRST_"):  # build.py MARKS: label addr ms
             print(f"MILESTONE {f[0]} at {f[2] if len(f) > 2 else '?'} ms (call of {sym(int(f[1], 16))})")
         elif f[0] == "MARKCOUNT":

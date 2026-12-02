@@ -37,25 +37,25 @@ void CUnk_50e40c::Func_50e450(int a0, int a1, int a2, float a3) { field_8c = a3;
 // 0x50e480
 void CUnk_50e40c::Func_50e480(char on, short idx, short bank, short sfx, float speed, float volume, CVector pos,
                               float a8) {
-    CAESound_4fb** slot = (CAESound_4fb**)((char*)this + 0x90) + idx;
+    CAESound** slot = (CAESound**)((char*)this + 0x90) + idx;
     if (!on) {
         if (*slot)
-            (*slot)->Func_4fafa0();
+            (*slot)->StopSound();
         return;
     }
     if (!*slot) {
-        CAESound_4fb* tmp = (CAESound_4fb*)((char*)this + 8);
-        tmp->Initialise(bank, sfx, this, pos.x, pos.y, pos.z, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        CAESound* tmp = (CAESound*)((char*)this + 8);
+        tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         *(float*)((char*)this + 0x20) = a8;
         *(short*)((char*)this + 0x5e) = 4;
         *(float*)((char*)this + 0x1c) = volume;
         *(float*)((char*)this + 0x24) = speed;
-        *slot = gSoundManager_bf2278.RequestNewSound(tmp);
+        *slot = AESoundManager.RequestNewSound(tmp);
         return;
     }
     *(float*)((char*)*slot + 0x14) = volume;
     *(float*)((char*)*slot + 0x1c) = speed;
-    (*slot)->SetPosition(pos.x, pos.y, pos.z);
+    (*slot)->SetPosition(pos);
 }
 
 extern float gWaterCannon_93c5cc[9]; // 0x93c5cc (speed / volume / max distance of the three sound kinds)
@@ -103,6 +103,6 @@ void CAudioEntity_50e::Init(void* owner) {
 void CAEWaterCannonAudioEntity::Func_50e5c0() {
     for (int i = 0; i < 4; i++) {
         if (field_90[i])
-            field_90[i]->Func_4fafa0();
+            field_90[i]->StopSound();
     }
 }

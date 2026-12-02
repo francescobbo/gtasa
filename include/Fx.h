@@ -273,6 +273,8 @@ struct CFxSystem : CFxListItem {
     void Exit();                    // 0x4b1ef0
     void Play();                    // 0x4b1910
     void AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local); // 0x4b1a90
+    void AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local); // 0x4b1b70
+    void GetBoundingBoxWld(float* out); // 0x4b2100 six floats (min,max of x,y,z); by behaviour, the name is ours
     void GetCompositeMatrix(RwMatrix_fx* out); // 0x4b1f70
     int GetPlayStatus();            // 0x4b1fb0 (+0x50; 1: stopped)
     void Stop();                    // 0x4b19b0 time 0, play status 1, prims reset
@@ -329,6 +331,8 @@ struct CFxManager {
     CFxSystem* CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0c50
     void DestroyFxSystem(CFxSystem* sys);             // 0x4b0db0
     void Update(RwCamera_fx* cam, float dt);          // 0x4b1080
+    void Func_4b10f0();                               // 0x4b10f0
+    void Func_4b0e40();                              // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in unit_4b02b2.cpp)
     CFxParticle* GetParticle(bool none);              // 0x4b0960 a free particle (0 when none, or when asked for none)
     void ReturnParticle(CFxParticle* p);              // 0x4b0950
     void FreeUpParticle();                            // 0x4b09a0 frees one particle of a random system

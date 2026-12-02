@@ -8,7 +8,7 @@ class CPed;
 class CUnk_6ac4b8_2 {
 public:
     int Func_6ad8d0();       // 0x6ad8d0 the first non-null primary task
-    int Func_6ad9d0(int a0); // 0x6ad9d0 field_14[a0]
+    int GetTaskSecondary(int a0); // 0x6ad9d0 field_14[a0]
     CTask* Func_6adb90();    // 0x6adb90 the innermost sub task of the first primary task
     void SetTask(CTask* t, int slot, int a); // 0x6add10 primary slot
     CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990
@@ -34,8 +34,8 @@ public:
     void Func_61cee0();
     void Func_61ce70(int a0);
     bool Func_61e490(int a0);
-    CTask* Func_61d410(); // 0x61d410 the active simple task if it has type 0x518
-    CTask* Func_61d4b0(); // 0x61d4b0 the same with type 0x517, players only
+    CTask* GetTaskSwim(); // 0x61d410 the active simple task if it has type 0x518
+    CTask* GetTaskJetPack(); // 0x61d4b0 the same with type 0x517, players only
     CTask* Func_61d4f0(); // 0x61d4f0 the same with type 0xf1
     bool Func_61d150(int type); // 0x61d150 0x4c1bc0 on the event handler (+0x38)
     void Func_61bc40(int a0, CPed* p);    // 0x61bc40
@@ -58,7 +58,7 @@ public:
     void Func_621bd0();                   // 0x621bd0 stuck check
     void Func_61dcd0();                   // 0x61dcd0 the active simple task's Vfunc8
     void Func_61e4c0();                   // 0x61e4c0 looks at interesting entities
-    bool Func_61d550();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
+    bool GetUsingParachute();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
     int Func_61dfb0(CPed* p);             // 0x61dfb0 respects / likes p (or same ped type)
     bool Func_61e080(CPed* p);            // 0x61e080 the ped's acquaintances (0) include p's ped type
     void Func_61ae40(CTask* t);           // 0x61ae40 secondary task slot 1

@@ -13,7 +13,7 @@ struct CTaskSimpleJump_6ac {
     bool Func_6a94c0(void* ped); // 0x6a94c0
     void Func_6a92e0(void* ped); // 0x6a92e0
     void Func_6a52c0(void* ped); // 0x6a52c0
-    bool Func_6acd70(void* ped); // 0x6acd70 (CTaskSimpleJump::Vfunc7)
+    bool Func_6acd70(void* ped); // 0x6acd70 (CTaskSimpleJump::ProcessPed)
     char pad_0[0x8];
     CVector field_8;             // +0x8
     float field_14;              // +0x14

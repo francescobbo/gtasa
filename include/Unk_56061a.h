@@ -53,15 +53,15 @@ public:
     bool Func_577170(int a0);
     bool Func_577190(int a0);
     int Func_5771b0(int a0);
-    int Func_5771d0(int a0);
-    int Func_5771f0(int a0);
-    int Func_577210(int a0);
-    int Func_577230(int a0);
-    int Func_577250(int a0);
+    int IsAudioConcrete(int a0);
+    int IsAudioGrass(int a0);
+    int IsAudioSand(int a0);
+    int IsAudioGravel(int a0);
+    int IsAudioWater(int a0);
     int Func_577270(int a0);
-    int Func_577290(int a0);
-    int Func_5772b0(int a0);
-    int Func_5772d0(int a0);
+    int IsAudioWood(int a0);
+    int IsAudioLongGrass(int a0);
+    int IsAudioTile(int a0);
     int Func_585a00();
     const char* GetPauseMapZoneName(float x, float y); // 0x57aaa0
     void Func_57ac30(); // 0x57ac30

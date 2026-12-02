@@ -180,7 +180,7 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
 
 # --- shared by the harvest generators (leaf.py, ...) ---
 CLAIMS = "build/claims.txt"
-NOEDIT = {"src/platform/unit_77c230.cpp", "src/audio/AEWMADecoder.cpp"}
+NOEDIT = {"src/platform/unit_77c230.cpp", "src/Audio/Loaders/AEWMADecoder.cpp"}
 NOEDIT |= set(os.environ.get("HARVEST_SKIP", "").split())  # files handed over to another agent mid-run
 
 ME = os.environ.get("HARVEST_ME", "harvest2")

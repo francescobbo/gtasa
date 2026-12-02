@@ -574,12 +574,12 @@ extern char g_9400d9;            // 0x9400d9
 extern CVector gLastPos_c0188c;  // 0xc0188c
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();          // 0x469de0
-bool Func_760870();              // 0x760870
+unsigned char Func_760870();              // 0x760870
 bool Func_760880();              // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 struct CPedIntelligence_562 {
-    void* Func_61d410(); // 0x61d410
-    void* Func_61d4b0(); // 0x61d4b0
+    void* GetTaskSwim(); // 0x61d410
+    void* GetTaskJetPack(); // 0x61d4b0
 };
 struct CNodeRef_562 {
     CNodeRef_562() {}
@@ -621,7 +621,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         if (status == 5 || status == 6 || *(int*)(veh + 0x4f8) == 4)
             return;
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
-        if (active && !active->Vfunc6((CPed*)d[0], 1, 0)) {
+        if (active && !active->MakeAbortable((CPed*)d[0], 1, 0)) {
             b[0xd5] = 1;
             return;
         }
@@ -659,7 +659,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         return;
     if (pickUp) {
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
-        if (active && !active->Vfunc6((CPed*)d[0], 1, 0))
+        if (active && !active->MakeAbortable((CPed*)d[0], 1, 0))
             return;
         CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
         CEventScriptCommand ev(3, t, false);
@@ -693,8 +693,8 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         veh = *(CVehicle**)((char*)veh + 0x4c4);
     if (!veh || !veh->Func_70f710())
         return;
-    if (Intel_562((CPed*)d[0])->Func_61d4b0())
-        ((CJetPack_562*)Intel_562((CPed*)d[0])->Func_61d4b0())->Func_6a6f00((CPed*)d[0]);
+    if (Intel_562((CPed*)d[0])->GetTaskJetPack())
+        ((CJetPack_562*)Intel_562((CPed*)d[0])->GetTaskJetPack())->Func_6a6f00((CPed*)d[0]);
 
     CTask* t;
     if (*(int*)((char*)veh + 0x590) == 5) {
@@ -702,27 +702,27 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         if (*(int*)((char*)veh + 0x460))
             return;
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
-        if (active && !active->Vfunc6((CPed*)d[0], 1, 0))
+        if (active && !active->MakeAbortable((CPed*)d[0], 1, 0))
             return;
         t = new CTaskComplexEnterCarAsDriver((CReferenced*)veh);
     } else {
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
         if (active) {
             bool redirected = false;
-            if (active->GetTaskType() == 0x10c && Intel_562((CPed*)d[0])->Func_61d410()) {
+            if (active->GetTaskType() == 0x10c && Intel_562((CPed*)d[0])->GetTaskSwim()) {
                 short model = *(short*)((char*)veh + 0x22);
                 if (model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) {
                     int door = 0;
                     CVector doorPos;
                     if (Func_678d90((CPed*)d[0], veh, &doorPos, &door)) {
-                        char* jt = (char*)Intel_562((CPed*)d[0])->Func_61d410();
+                        char* jt = (char*)Intel_562((CPed*)d[0])->GetTaskSwim();
                         *(CVector*)(jt + 0x14) = doorPos;
                         *(int*)(jt + 0x58) = 5000;
                         redirected = true;
                     }
                 }
             }
-            if (!redirected && !active->Vfunc6((CPed*)d[0], 1, 0))
+            if (!redirected && !active->MakeAbortable((CPed*)d[0], 1, 0))
                 return;
         }
         // 0x5637ff
@@ -994,10 +994,10 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         }
     } else if (0.0f < *(float*)(cur + 0xd4)) {
         CPedIntelligence_562* in = (CPedIntelligence_562*)((CPed*)d[0])->m_intelligence;
-        if (in->Func_61d410()) {
-            if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->Func_550e10())
+        if (in->GetTaskSwim()) {
+            if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->GetAccelerate())
                 IncrementStat(0x1a, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
-        } else if (((CPedIntelligence_562*)((CPed*)d[0])->m_intelligence)->Func_61d4b0())
+        } else if (((CPedIntelligence_562*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
             IncrementStat(0xad, (float)(gTimeStep * 16.0));
         else
             IncrementStat(3, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
@@ -1898,6 +1898,57 @@ CObject* Func_565250(int handle) {
     if (((char*)pool[1])[idx] == (char)handle)
         return (CObject*)(pool[0] + idx * 0x19c);
     return 0;
+}
+
+struct CObjDel_565280 { virtual void* DeletingDtor(unsigned flags); };   // vtable slot 0 (deleting dtor)
+struct CObjCtor_565280 { void* Construct(int model, bool b); };          // 0x5b8f40 (ctor on this, returns it)
+bool Func_76cd00(char* obj);                                             // 0x76cd00
+void* Func_5b90b0(unsigned size);                                        // 0x5b90b0 CObject::operator new (pool slot)
+void WorldRemove(char* e);                                               // 0x57c480
+void WorldAdd(char* e);                                                  // 0x57c410
+
+// 0x565280
+// Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
+// object of the same model (the copy keeps 0x19c bytes), and the old slot is deleted.
+void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
+    int* pool = gObjectPoolRaw;
+    if ((signed char)((unsigned char*)pool[1])[slot] < 0)
+        return;
+    char* obj = (char*)(pool[0] + slot * 0x19c);
+    if (*(unsigned char*)(obj + 0x13c) == 3) {
+        WorldRemove(obj);
+        ((CObjDel_565280*)obj)->DeletingDtor(1);
+        return;
+    }
+    if (Func_76cd00(obj))
+        return;
+    void* mem = Func_5b90b0(0x17c);
+    void* dst = mem ? ((CObjCtor_565280*)mem)->Construct(*(short*)(obj + 0x22), false) : 0;
+    WorldRemove(obj);
+    memcpy(dst, obj, 0x19c);
+    WorldAdd((char*)dst);
+    *(void**)(obj + 0x18) = 0;
+    ((CObjDel_565280*)obj)->DeletingDtor(1);
+    *(int*)((char*)dst + 0x24) = 0;
+}
+
+struct CBitView8_565380 { CBitView8_565380* Func_565380(unsigned int count, unsigned int unused); };
+
+// 0x565380
+// Same shape as the 0x565440 view ctor with an 8-byte stride (count * 8, saturated on overflow).
+CBitView8_565380* CBitView8_565380::Func_565380(unsigned int count, unsigned int unused) {
+    unsigned int bytes = (count > 0x1fffffffu) ? 0xffffffffu : count * 8; // mul overflow -> all ones
+    unsigned int* p = (unsigned int*)this;
+    p[0] = Func_852ef2(bytes);
+    p[1] = Func_852ef2(count);
+    *((unsigned char*)p + 0x10) = 1;
+    p[2] = count;
+    p[3] = 0xffffffffu;
+    for (int i = 0; i < (int)count; i++) {
+        ((unsigned char*)p[1])[i] = ((unsigned char*)p[1])[i] | 0x80;
+        ((unsigned char*)p[1])[i] = ((unsigned char*)p[1])[i] & 0x80;
+    }
+    return this;
 }
 
 // Object pool init for 0x38-byte slots (layout of ObjectPool<T>: +0x0 objects, +0x4 flags, +0x8 size,

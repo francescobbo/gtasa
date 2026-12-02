@@ -5,7 +5,7 @@ struct CRGBA_72f340;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CHudColours {
 public:
-    CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); // 0x59c7a0  (from unit_43f700.cpp)
-    unsigned GetIntColour(unsigned char i);                 // 0x59c6c0  (from unit_59f8b0.cpp)
+    CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); // 0x59c7a0  (from Darkel.cpp)
+    unsigned GetIntColour(unsigned char i);                 // 0x59c6c0  (from Radar.cpp)
     CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a); // 0x59c7d0  (from unit_734240.cpp)
 };

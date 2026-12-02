@@ -28,7 +28,7 @@ extern unsigned gTimeMs;              // 0xc0fd74
 // a door sound (bank 0x33, slot 0x1f); the position (-1000, -1000, -1000) or 0 makes it a frontend sound
 // 0x4e7170
 void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed) {
-    CAESound_4fb sound;
+    CAESound sound;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x33, 0x1f)) {
         gAudioHardware_bd6f60.LoadSoundBank(0x33, 0x1f);
         return;
@@ -48,58 +48,58 @@ void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol,
         z = pos->z;
     }
     sound.Initialise(0x1f, sfx, this, x, y, z, vol, 2.0f, speed, 1.0f, false, 4, 0.0f, 0);
-    sound.Func_4fb0f0(1, frontend);
-    sound.field_c = ev;
-    gSoundManager_bf2278.RequestNewSound(&sound);
+    sound.SetFlags(1, frontend);
+    sound.m_Event = ev;
+    AESoundManager.RequestNewSound(&sound);
 }
 
 // the door events: 0x9f / 0xa1 open (sfx 0, with sfx 2 when the last was over 300 ms ago), 0xa0 / 0xa2 close
 // (sfx 2, only while the open sound plays)
 // 0x4e7310
-void CAEDoorAudioEntity::Func_4e7310(int ev, CVector* pos, float vol, float speed) {
+void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, float speed) {
     unsigned now = gTimeMs;
     switch (ev) {
     case 0x9f:
-        if (gSoundManager_bf2278.Func_4fb3f0(ev, this))
+        if (AESoundManager.Func_4fb3f0(ev, this))
             break;
-        gSoundManager_bf2278.Func_4fbc00(this, true);
-        if (now > field_7c + 300u)
+        AESoundManager.Func_4fbc00(this, true);
+        if (now > m_nTime + 300u)
             Func_4e7170(2, ev, pos, vol, 0.79f);
         Func_4e7170(0, ev, pos, vol, speed);
-        field_7c = now;
+        m_nTime = now;
         return;
     case 0xa0:
-        if (!gSoundManager_bf2278.Func_4fb3f0(ev, this) && gSoundManager_bf2278.Func_4fb3f0(0x9f, this)) {
-            gSoundManager_bf2278.Func_4fbc00(this, true);
+        if (!AESoundManager.Func_4fb3f0(ev, this) && AESoundManager.Func_4fb3f0(0x9f, this)) {
+            AESoundManager.Func_4fbc00(this, true);
             Func_4e7170(2, ev, pos, vol, 1.0f);
         }
         break;
     case 0xa1:
-        if (gSoundManager_bf2278.Func_4fb3f0(ev, this))
+        if (AESoundManager.Func_4fb3f0(ev, this))
             break;
-        if (now > field_7c + 300u)
+        if (now > m_nTime + 300u)
             Func_4e7170(2, ev, pos, vol, 1.0f);
         Func_4e7170(0, ev, pos, vol, speed);
-        field_7c = now;
+        m_nTime = now;
         return;
     case 0xa2:
-        if (!gSoundManager_bf2278.Func_4fb3f0(ev, this) && gSoundManager_bf2278.Func_4fb3f0(0xa1, this)) {
-            gSoundManager_bf2278.Func_4fbc00(this, true);
+        if (!AESoundManager.Func_4fb3f0(ev, this) && AESoundManager.Func_4fb3f0(0xa1, this)) {
+            AESoundManager.Func_4fbc00(this, true);
             Func_4e7170(2, ev, pos, vol, 0.79f);
         }
         break;
     default:
         return;
     }
-    field_7c = now;
+    m_nTime = now;
 }
 
 // 0x4e74a0
-void CAEDoorAudioEntity::Func_4e74a0(int ev, CEntity* e) {
+void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
     unsigned now = gTimeMs;
-    if (ev == 0xa3 && !gSoundManager_bf2278.Func_4fb3f0(0xa3, this) && now > field_80 + 4000u) {
+    if (ev == 0xa3 && !AESoundManager.Func_4fb3f0(0xa3, this) && now > m_nMovingDoorTime + 4000u) {
         CPlaceable* p = (CPlaceable*)e;
         Func_4e7170(1, 0xa3, p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement, 0.0f, 1.0f);
-        field_80 = now;
+        m_nMovingDoorTime = now;
     }
 }

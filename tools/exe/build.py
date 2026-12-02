@@ -75,15 +75,7 @@ MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade 
 # SHIMS entries that apply even though src defines the function (force_shims patches our code).
 FORCED_SHIMS = {0x6337f0}
 SHIMS = {
-    0x4f0fb0: (4, "i", 0xffff, "TEMPORARY: ped speech context selection (386 b, first hit 119 s in the trace); -1 = nothing said. Wandering population peds reach it early in our run"),
     0x6337f0: (0, "i", 0, "TEMPORARY, FORCED over our definition: peds at attractors around the player (from 0x633af0 at game start); ours creates one there, the original none before ~118 s (cause not found, see integrator.md) -- the created ped pulls in post-118 s code"),
-    0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
-    0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
-    0x50ea00: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
-    0x5133b0: (4, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
-    0x4e0f80: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
-    0x4e0fd0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
-    0x4e1040: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
 }
 
 
@@ -521,6 +513,91 @@ def force_shims(objs, info, ours):
     return out
 
 
+def func_bytes(data, name):
+    """The raw bytes of the section defining `name` (relocated fields as compiled)."""
+    for s in relocs.obj_symbols(data).values():
+        if s["name"] == name and s["sec"] > 0:
+            hdr = 20 + (s["sec"] - 1) * 40
+            size, raw = struct.unpack_from("<II", data, hdr + 16)
+            return data[raw:raw + size]
+    return None
+
+
+def comdat_selection(data):
+    """section number -> COMDAT selection (from the section symbols' aux records)."""
+    symptr, nsym = struct.unpack_from("<II", data, 8)
+    nsec = struct.unpack_from("<H", data, 2)[0]
+    flags = [struct.unpack_from("<I", data, 20 + i * 40 + 36)[0] for i in range(nsec)]
+    out, i = {}, 0
+    while i < nsym:
+        off = symptr + i * 18
+        value, sec, typ, cls, naux = struct.unpack_from("<IhHBB", data, off + 8)
+        if cls == 3 and value == 0 and naux and 0 < sec <= nsec and flags[sec - 1] & 0x1000 and sec not in out:
+            out[sec] = data[off + 18 + 14]
+        i += 1 + naux
+    return out
+
+
+def localize_duplicates(objs, info):
+    """Functions defined in several objects (LNK2005). The original inlines many ctors/dtors into
+    several units (each ??_G or caller has its own copy), so our sources define them again there
+    (`inline` copies, `~X() {}` bodies of a `target: ??_G`). The definition whose source annotates
+    that symbol (its own address) is the real one; every other copy is made static in a patched
+    copy of its object, so that object keeps using its own copy, like the original. Without an
+    annotated owner the first object keeps the external one."""
+    defs = collections.defaultdict(list)  # name -> [obj]
+    strong = set()  # names with a definition that is not a select-any COMDAT: those clash
+    for src, obj in objs:
+        sel = comdat_selection(info[obj][0])
+        for s in info[obj][2].values():
+            if s["func"] and s["sec"] > 0 and s["cls"] == 2:
+                defs[s["name"]].append(obj)
+                if sel.get(s["sec"]) != 2:  # IMAGE_COMDAT_SELECT_ANY
+                    strong.add(s["name"])
+    dups = {n: o for n, o in defs.items() if len(o) > 1 and n in strong}
+    if not dups:
+        return objs
+    owner = collections.defaultdict(set)
+    by_src = dict(objs)
+    for addr, src, target, prefix in annotations():
+        obj = by_src.get(src)
+        if not obj:
+            continue
+        names = {s["name"] for s in info[obj][2].values() if s["func"] and s["sec"] > 0 and s["cls"] == 2 and
+                 (s["name"] == target if target else prefix and s["name"].startswith(prefix))}
+        if len(names) == 1 and next(iter(names)) in dups:
+            owner[next(iter(names))].add(obj)
+    local = collections.defaultdict(set)  # obj -> names made static
+    for name, os_ in dups.items():
+        keep = owner[name]
+        if len(keep) != 1 and len({func_bytes(info[o][0], name) for o in os_}) == 1:
+            keep = {os_[0]}  # no annotated owner, identical copies: any one will do
+        if len(keep) != 1:
+            warn(f"duplicate {name}: {len(keep)} annotated owners in {', '.join(sorted(map(os.path.basename, os_)))}"
+                 + ", the first object's copy is used")
+            keep = {os_[0]}
+        for o in os_:
+            if o not in keep:
+                local[o].add(name)
+    out = []
+    os.makedirs(os.path.join(B, "localized"), exist_ok=True)
+    for src, obj in objs:
+        if obj not in local:
+            out.append((src, obj))
+            continue
+        data, secs, syms = info[obj]
+        buf = bytearray(data)
+        symptr = struct.unpack_from("<I", buf, 8)[0]
+        for i, s in syms.items():
+            if s["name"] in local[obj] and s["sec"] > 0 and s["cls"] == 2:
+                buf[symptr + i * 18 + 16] = 3  # IMAGE_SYM_CLASS_STATIC
+        p = os.path.join(B, "localized", os.path.basename(obj))
+        open(p, "wb").write(buf)
+        info[p] = obj_info(p)
+        out.append((src, p))
+    return out
+
+
 def our_initializers(objs, info):
     """original addresses of annotated compiler-generated initializers (??__E, static symbols): they
     run from our objects' own .CRT$XCU, so the re-emitted table leaves their slot out."""
@@ -667,6 +744,7 @@ def main():
     address_of = resolver(objs, info, orig)
     objs, pinned = pin_data(objs, info, address_of, orig, defined, undefined)
     objs = force_shims(objs, info, ours)
+    objs = localize_duplicates(objs, info)
     libcmt_hits = relocs.load_libcmt()
 
     # imports our code needs that no SDK lib has -> generated import libs

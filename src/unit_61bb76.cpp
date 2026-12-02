@@ -609,24 +609,24 @@ CTask* CUnk_61bb76::Func_61d280(int type) {
 // 0x61d2d0
 CTask* CUnk_61bb76::Func_61d2d0() {
     CUnk_6ac4b8_2* tm = ((CUnk_6ac4b8_2*)&field_4);
-    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f8)
-        return (CTask*)tm->Func_6ad9d0(0);
+    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f8)
+        return (CTask*)tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d310
 CTask* CUnk_61bb76::Func_61d310() {
     CUnk_6ac4b8_2* tm = ((CUnk_6ac4b8_2*)&field_4);
-    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9)
-        return (CTask*)tm->Func_6ad9d0(0);
+    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+        return (CTask*)tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d390
 CTask* CUnk_61bb76::Func_61d390(char a) {
     CUnk_6ac4b8_2* tm = ((CUnk_6ac4b8_2*)&field_4);
-    if (tm->Func_6ad9d0(4) && ((CTask*)tm->Func_6ad9d0(4))->GetTaskType() == 0x133)
-        return (CTask*)tm->Func_6ad9d0(4);
+    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->GetTaskType() == 0x133)
+        return (CTask*)tm->GetTaskSecondary(4);
     if (!a) {
         CTask* t = tm->Func_6adb90();
         if (t && (t->GetTaskType() == 0x134 || t->GetTaskType() == 0x135))
@@ -636,7 +636,7 @@ CTask* CUnk_61bb76::Func_61d390(char a) {
 }
 
 // 0x61d410
-CTask* CUnk_61bb76::Func_61d410() {
+CTask* CUnk_61bb76::GetTaskSwim() {
     CTask* t = ((CUnk_6ac4b8_2*)&field_4)->Func_6adb90();
     if (t && t->GetTaskType() == 0x518)
         return t;
@@ -646,8 +646,8 @@ CTask* CUnk_61bb76::Func_61d410() {
 // 0x61d440
 CTask* CUnk_61bb76::Func_61d440(char a) {
     CUnk_6ac4b8_2* tm = ((CUnk_6ac4b8_2*)&field_4);
-    if (tm->Func_6ad9d0(1) && ((CTask*)tm->Func_6ad9d0(1))->GetTaskType() == 0x19f)
-        return (CTask*)tm->Func_6ad9d0(1);
+    if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
+        return (CTask*)tm->GetTaskSecondary(1);
     if (!a) {
         CTask* t = tm->Func_6adb90();
         if (t && t->GetTaskType() == 0x19f)
@@ -657,7 +657,7 @@ CTask* CUnk_61bb76::Func_61d440(char a) {
 }
 
 // 0x61d4b0
-CTask* CUnk_61bb76::Func_61d4b0() {
+CTask* CUnk_61bb76::GetTaskJetPack() {
     if (((CPed*)field_0)->IsPlayer()) {
         CTask* t = ((CUnk_6ac4b8_2*)&field_4)->Func_6adb90();
         if (t && t->GetTaskType() == 0x517)
@@ -686,7 +686,7 @@ void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim associa
 void* GetNextAnim(void* assoc);            // 0x4e09e0 the next one
 extern char gAnimBlocks[][0x20];    // 0xbd4b90 anim blocks (name first)
 // 0x61d550
-bool CUnk_61bb76::Func_61d550() {
+bool CUnk_61bb76::GetUsingParachute() {
     CPed* p = (CPed*)field_0;
     if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->field_46c & 1) && !(*(int*)((char*)p + 0x40) & 0x100)) {
         for (char* a = (char*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (char*)GetNextAnim(a)) {
@@ -736,13 +736,13 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
         for (int i = 0; i < 6; i++) {
             if (i == 3)
                 continue;
-            CTask* t = (CTask*)tm->Func_6ad9d0(i);
+            CTask* t = (CTask*)tm->GetTaskSecondary(i);
             if (!t)
                 continue;
-            if (t->Vfunc6((void*)field_0, 1, 0))
+            if (t->MakeAbortable((void*)field_0, 1, 0))
                 tm->SetTaskSecondary(0, i);
             else
-                t->Vfunc6((void*)field_0, 0, 0);
+                t->MakeAbortable((void*)field_0, 0, 0);
         }
     }
 }
@@ -761,7 +761,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
     if (t && t->GetTaskType() == 0xf3)
         group = t->Clone();
     CTask* attack = 0;
-    t = tm->Func_6ad9d0(4) && ((CTask*)tm->Func_6ad9d0(4))->GetTaskType() == 0x133 ? (CTask*)tm->Func_6ad9d0(4) : 0;
+    t = tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->GetTaskType() == 0x133 ? (CTask*)tm->GetTaskSecondary(4) : 0;
     int saved = -1;
     unsigned char flag;
     if (t && t->GetTaskType() == 0x133) {
@@ -774,7 +774,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
             attack = t->Clone();
         }
     }
-    t = (CTask*)tm->Func_6ad9d0(3);
+    t = (CTask*)tm->GetTaskSecondary(3);
     CTask* sec3 = 0;
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
@@ -798,7 +798,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
             *(unsigned*)(target + 0x1c) ^= ((unsigned)flag << 7 ^ *(unsigned*)(target + 0x1c)) & 0x80;
         }
         tm->SetTaskSecondary(attack, 4);
-        ((CTaskSimple*)attack)->Vfunc7(ped);
+        ((CTaskSimple*)attack)->ProcessPed(ped);
     }
     if (sec3)
         tm->SetTaskSecondary(sec3, 3);
@@ -833,10 +833,10 @@ void CUnk_61bb76::Func_61dcd0() {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)&field_4;
     CTask* t = tm->Func_6adb90();
     if (t && t->IsSimple()) {
-        bool done = ((CTaskSimple*)t)->Vfunc8((void*)field_0);
+        bool done = ((CTaskSimple*)t)->SetPedPosition((void*)field_0);
         if (!done) {
             t = tm->Func_6adbc0(4);
-            if (!t || !t->IsSimple() || !((CTaskSimple*)t)->Vfunc8((void*)field_0))
+            if (!t || !t->IsSimple() || !((CTaskSimple*)t)->SetPedPosition((void*)field_0))
                 goto out;
         }
         CEntity* e = (CEntity*)field_0;
@@ -871,13 +871,13 @@ extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
 void CUnk_61bb76::Func_61dd90() {
     g_bffc28.Func_54d1c0(0);
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)&field_4;
-    if (tm->Func_6ad9d0(4) && ((CTask*)tm->Func_6ad9d0(4))->IsSimple()
-        && ((CTaskSimple*)tm->Func_6ad9d0(4))->Vfunc8((void*)field_0)
-        && tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x133)
-        ((CTaskSimple*)tm->Func_6ad9d0(0))->Vfunc8((void*)field_0);
-    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 && tm->Func_6ad9d0(0)) {
-        CTask* t = tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->Func_6ad9d0(0) : 0;
-        ((CTaskSimple*)t)->Vfunc8((void*)field_0);
+    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->IsSimple()
+        && ((CTaskSimple*)tm->GetTaskSecondary(4))->SetPedPosition((void*)field_0)
+        && tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x133)
+        ((CTaskSimple*)tm->GetTaskSecondary(0))->SetPedPosition((void*)field_0);
+    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+        CTask* t = tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->GetTaskSecondary(0) : 0;
+        ((CTaskSimple*)t)->SetPedPosition((void*)field_0);
     }
     char* slot = (char*)field_0 + 0x5a0 + *(char*)((char*)field_0 + 0x718) * 0x1c;
     if (*(int*)slot == 0x12 && *(int*)(slot + 0x18)) {
@@ -1217,7 +1217,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
     }
     {
         CUnk_61bb76* in = (CUnk_61bb76*)ped->m_intelligence;
-        if (in->Func_61d410() || ((CUnk_61bb76*)ped->m_intelligence)->Func_61d4b0() || ((CUnk_61bb76*)ped->m_intelligence)->Func_61d520())
+        if (in->GetTaskSwim() || ((CUnk_61bb76*)ped->m_intelligence)->GetTaskJetPack() || ((CUnk_61bb76*)ped->m_intelligence)->Func_61d520())
             goto reset;
     }
     {
@@ -2779,46 +2779,46 @@ bool __stdcall Func_61c7f0(CPed* ped) {
 // 0x61d350
 CTask* CIntelView_61bb76::Func_61d350() {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
-    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3fa)
-        return (CTask*)tm->Func_6ad9d0(0);
+    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
+        return (CTask*)tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d5d0
 void CIntelView_61bb76::Func_61d5d0(int param_2) {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
-    if (tm->Func_6ad9d0(1) && ((CTask*)tm->Func_6ad9d0(1))->GetTaskType() == 0x19f && tm->Func_6ad9d0(1)) {
-        CTask* t = (tm->Func_6ad9d0(1) && ((CTask*)tm->Func_6ad9d0(1))->GetTaskType() == 0x19f)
-                       ? (CTask*)tm->Func_6ad9d0(1)
+    if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
+        CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
+                       ? (CTask*)tm->GetTaskSecondary(1)
                        : 0;
         if (*(char*)((char*)t + 0x24) == 4)
             return;
     }
     CTask* task = (CTask*)new CTaskSimpleDuck(2, param_2, -1);
     tm->SetTaskSecondary(task, 1);
-    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 && tm->Func_6ad9d0(0)) {
-        CTaskCtor_61bb76* c = (CTaskCtor_61bb76*)((tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9)
-                                                      ? tm->Func_6ad9d0(0)
+    if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+        CTaskCtor_61bb76* c = (CTaskCtor_61bb76*)((tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+                                                      ? tm->GetTaskSecondary(0)
                                                       : 0);
         c->Func_63dcc0(*(CPed**)this);
     }
-    ((CTaskSimple*)tm->Func_6ad9d0(1))->Vfunc7(*(CPed**)this);
+    ((CTaskSimple*)tm->GetTaskSecondary(1))->ProcessPed(*(CPed**)this);
 }
 
 // 0x61d740
 void CIntelView_61bb76::Func_61d740() {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
-    if (tm->Func_6ad9d0(1)) {
-        ((CTask*)tm->Func_6ad9d0(1))->Vfunc6(*(CPed**)this, 0, 0);
+    if (tm->GetTaskSecondary(1)) {
+        ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
         char* playerData = *(char**)(*(char**)this + 0x480);
         if (playerData) {
             *(float*)(playerData + 0x14) = 0.0f;
         } else {
             ((CPedHelper_61bb76*)*(CPed**)this)->Func_5faca0(1);
         }
-        if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 && tm->Func_6ad9d0(0)) {
-            CTaskCtor_61bb76* c = (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9)
-                                      ? (CTaskCtor_61bb76*)tm->Func_6ad9d0(0)
+        if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
+            CTaskCtor_61bb76* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+                                      ? (CTaskCtor_61bb76*)tm->GetTaskSecondary(0)
                                       : 0;
             c->Func_63dcc0(*(CPed**)this);
         }

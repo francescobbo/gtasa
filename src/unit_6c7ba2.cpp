@@ -113,8 +113,8 @@ static inline void ClearRest_6c7(CUnk_6c7ba2_4* l) {
 void CUnk_6c7ba2_4::Func_6c7d40(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
-        if (m->Func_6120c0(i)) {
-            peds[count] = m->Func_6120c0(i);
+        if (m->GetMember(i)) {
+            peds[count] = m->GetMember(i);
             count++;
         }
     }
@@ -249,9 +249,9 @@ void Func_6c7f50(CUnk_6c7ba2_3* out, float x, float y, float z, CMatrix* m, CVec
 void CUnk_6c7ba2_4::Func_6c8230(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
-        CPed* p = m->Func_6120c0(i);
+        CPed* p = m->GetMember(i);
         if (p && !((CUnk_61bb76*)p->m_intelligence)->Func_61e0c0()) {
-            p = m->Func_6120c0(i);
+            p = m->GetMember(i);
             if (count < 30) {
                 peds[count] = p;
                 count++;

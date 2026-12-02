@@ -21,7 +21,6 @@ public:
     int field_40; // +0x40
 };
 
-// 0x65d760 target: ??_GCTaskComplexUseSequence@@UAEPAXI@Z
 
 // the anim of a vehicle anim group
 // 0x65d7f0

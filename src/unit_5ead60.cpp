@@ -467,7 +467,7 @@ bool Func_5ecb70(int slot, const char* path) {
 }
 
 // appends to the work buffer (written out when full); noinline: callers call it (only 0x5ece00 / 0x5ed1d0 inline a copy)
-// 0x5eccb0
+// 0x5eccb0 target: ?Func_5eccb0@@YA_NPAXH@Z
 __declspec(noinline) bool Func_5eccb0(void* data, int size) {
     if (gSaveFailed)
         return false;
@@ -488,7 +488,7 @@ __declspec(noinline) bool Func_5eccb0(void* data, int size) {
 }
 
 // takes from the work buffer (the next one read when empty)
-// 0x5ecd30
+// 0x5ecd30 target: ?Func_5ecd30@@YA_NPAXH@Z
 __declspec(noinline) bool Func_5ecd30(void* data, int size) {
     if (gSaveFailed)
         return false;
@@ -1882,7 +1882,9 @@ template int ObjectPool<CCutsceneObject>::GetIndex(CCutsceneObject* p);
 // 0x5f0030 target: ?GetIndex@?$ObjectPool@VCCutsceneObject@@@@QAEHPAVCCutsceneObject@@@Z
 template int ObjectPool<CEntity>::GetIndex(CEntity* p);
 // 0x5f0050 target: ?GetIndex@?$ObjectPool@VCEntity@@@@QAEHPAVCEntity@@@Z
-// 0x5f0080: a second 0x38-element GetIndex instance (the building and dummy ones are at 0x4048c0 / 0x404950): element type unknown, not written
+// a second 0x38-element GetIndex instance (the building and dummy ones are at 0x4048c0 / 0x404950): element type unknown, placeholder char[0x38]
+template int ObjectPool<char[0x38]>::GetIndex(char (*p)[0x38]);
+// 0x5f0080 target: ?GetIndex@?$ObjectPool@$$BY0DI@D@@QAEHPAY0DI@D@Z
 
 extern ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 

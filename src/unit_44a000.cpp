@@ -1254,7 +1254,7 @@ void CStoredCar_44b::StoreCar(char* v) {
         r[0x39] = v[0x4a8] & 7;
     for (int i = 0; i < 15; i++)
         *(short*)(r + 0x14 + i * 2) = *(short*)(v + 0x43a + i * 2);
-    r[0x3a] = (char)((CVehicle*)v)->Func_70a9c0();
+    r[0x3a] = (char)((CVehicle*)v)->GetRemapIndex();
     r[0x3b] = v[0x48a];
 }
 
@@ -1966,7 +1966,7 @@ void CGarage_44b::Update(int index) {
                 }
                 changed = 0;
                 char* v = FindPlayerVehicle_560da0(-1, false);
-                if (!(v[0x868] & 2) && ((CVehicle*)v)->Func_70a9c0() < 0) {
+                if (!(v[0x868] & 2) && ((CVehicle*)v)->GetRemapIndex() < 0) {
                     char c1, c2, c3, c4;
                     ((CModelInfo*)gModelInfos_44d[*(short*)(v + 0x22)])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
                     if (v[0x434] != c1 || v[0x435] != c2 || v[0x436] != c3 || v[0x437] != c4)
@@ -2572,7 +2572,7 @@ void COnscreenTimer_450::Process() {
         return;
     }
     if (secs < *(unsigned*)(b + 0x3c) && !g_bfc485)
-        gAudio_4504.Func_512f80(0x21, 0.0f, 1.0f);
+        gAudio_4504.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
 }
 
 // the on-screen timer / counters' script commands (0xc0fd80; layout as for 0x4503a0)
@@ -5084,7 +5084,7 @@ static inline void FuncD44a_455230(float a0, unsigned int a1, unsigned int a2, u
 extern unsigned int FuncD44a_778660(int a0, int a1); // 0x778660
 // callee is a thiscall member (0x451aa0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 static inline void FuncD44a_451aa0(unsigned int a0, unsigned int a1) { DRAFT_NO_THIS(0x451aa0); }
-extern void FuncD44a_57a7e0(); // 0x57a7e0
+void FuncD44a_57a7e0(); // 0x57a7e0
 extern unsigned int FuncD44a_821700(int a0, int a1, char* a2); // 0x821700
 extern void FuncD44a_821630(unsigned int a0, int a1); // 0x821630
 void FuncD44a_57a810(); // 0x57a810
@@ -5093,7 +5093,7 @@ static inline void FuncD44a_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560
 static inline void FuncD44a_5600f0(unsigned int a0) { DRAFT_NO_THIS(0x5600f0); }
 // callee is a thiscall member (0x543cd0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 static inline float * FuncD44a_543cd0(void * a0) { DRAFT_NO_THIS(0x543cd0); }
-extern void FuncD44a_57c660(); // 0x57c660
+void FuncD44a_57c660(); // 0x57c660
 extern double FuncD44a_853c10(double a0); // 0x853c10
 extern void FuncD44a_456e00(void* a0, int a1, void* a2); // 0x456e00
 // callee is a thiscall member (0x561590); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
@@ -5329,7 +5329,7 @@ void CUnk_unit_44a000::Func_450200(unsigned int param_2) {
     }
 }
 
-struct CAudio_44a { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+struct CAudio_44a { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
 extern CAudio_44a gAudio_44a; // 0x93c998
 
 // 0x450280
@@ -5351,7 +5351,7 @@ void CUnk_unit_44a000::Func_450280() {
                 return;
             }
             if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gD44a_bfc485 == '\0')) {
-                gAudio_44a.Func_512f80(0x21, 0.0f, 1.0f);
+                gAudio_44a.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 return;
             }
         }

@@ -1,17 +1,33 @@
 #!/usr/bin/env python3
 """c2scope (MSVC back-end tracer, ported to our c2.dll 16.00) for one function by address, or a scan.
 
-Usage: c2.py <addr> slots [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
-       c2.py <addr> want [--want W ...] [ARGS]  slotwant: --diag by default, else levers for the wants
-       c2.py <addr> what EDIT ...                what-if on the last `slots` snapshot (no compile)
+Usage: c2.py <addr> slots [--src FILE] [--search] [ARGS]     stack-slot colouring vs the original (writes snap.json)
+       c2.py <addr> want [--src FILE] [--want W ...]  slotwant: --diag by default, else levers for the wants
+       c2.py <addr> what [--snap P] EDIT ...     what-if on the last `slots` snapshot (no compile)
        c2.py <addr> regmap [ARGS]                per-variable registers / x87 st(i) vs the original
        c2.py <addr> regs [--src FILE] [ARGS]     register allocator trace (writes rsnap.json)
+       c2.py <addr> reg-blame VAR [--src FILE] [--depth 2]   each live range of VAR that missed ebx/esi/edi: which
+                                                 earlier pop took each missing register while interfering with it,
+                                                 its defining IL, then the same for that taker (rsnap.json)
+       c2.py <addr> lod-why A B [--src FILE] [--all]   why element A is live at a definition of B (c2lod.py:
+                                                 the def site, how A became live there, the path)
+       c2.py <addr> layout [--src FILE] [--around SYM|LINE|LO-HI] [--blocks]   block placement per pass, block
+                                                 weights (informational: no non-PGO layout pass reads them), the
+                                                 FgCodeMotion moves/inversions (c2layout.py)
+       c2.py <addr> pas-why A [B] [--src FILE]   which points-at sets hold A (and B) and why: the last
+                                                 address-taken block's group becomes every throwing call's source (c2pas.py)
+       c2.py <addr> use-audit [--src FILE] [--elided | --off OFF[,OFF] | --elem NAME]   every AddStackElement count
+                                                 (always +1) against our listing's refs (c2uses.py)
        c2.py <addr> il [--src FILE] [ARGS]       compiler IL at pass entry; --at PASS[,PASS] and --grep RE filter it
        c2.py <addr> colours [--src FILE] [--col C] [--elem RE] [--min-size N]   every frame colour in final order:
                                                  offset, size, uses, sort key, members, the element that opened
                                                  it and, per older colour it could have joined by size, the
                                                  members that blocked it (live at each other's definition);
                                                  --elem: the same question for any element
+       c2.py <addr> slotdiff [--src FILE] [--off -0x28,-0x2c]   per colour: the original's refs to its range, ours,
+                                                 c2's uses (fpp_elided = uses our listing lost), sort key, opener,
+                                                 status (original offset of its members); --off: the instructions
+                                                 and members that disagree at those offsets
        c2.py <addr> slotscore FILE... [-e RE]     per variant file (compiled with the slots trace, in parallel): colours,
                                                  T, elements at the original's offset; -e: rows of the per-element
                                                  ours/original offset table whose name matches RE
@@ -70,9 +86,14 @@ def one(addr, mode, rest):
     os.makedirs(d, exist_ok=True)
     img = ["--image", EXE, "--va", f"{addr:x}"]
     if mode == "what":
-        return c2run("c2slots.py", "what", os.path.join(d, "snap.json"), *rest)
+        snap = os.path.join(d, "snap.json")
+        if "--snap" in rest:
+            i = rest.index("--snap")
+            snap = os.path.abspath(rest[i + 1])
+            del rest[i:i + 2]
+        return c2run("c2slots.py", "what", snap, *rest)
     variant = None
-    if mode in ("regs", "il", "colours") and "--src" in rest:
+    if mode in ("slots", "want", "regs", "il", "colours", "slotdiff", "reg-blame", "lod-why", "layout", "use-audit", "pas-why") and "--src" in rest:
         i = rest.index("--src")
         if i + 1 == len(rest) or rest[i + 1].startswith("--"):
             sys.exit("--src requires a source file")
@@ -93,6 +114,18 @@ def one(addr, mode, rest):
                      *rest, "--", *FLAGS)
     if mode == "colours":
         return colours(addr, src, fn, img, d, rest)
+    if mode == "layout":
+        return c2run("c2layout.py", src, "--func", fn, *rest, "--asm-vs", orig_s(addr, d), "--", *FLAGS)
+    if mode == "pas-why":
+        return c2run("c2pas.py", src, "--func", fn, *rest, "--", *FLAGS)
+    if mode == "use-audit":
+        return c2run("c2uses.py", src, "--func", fn, *rest, "--", *FLAGS)
+    if mode == "lod-why":
+        return c2run("c2lod.py", src, "--func", fn, *rest, "--", *FLAGS)
+    if mode == "reg-blame":
+        return reg_blame(src, fn, d, rest, variant is not None)
+    if mode == "slotdiff":
+        return slotdiff(addr, src, fn, img, d, rest)
     if mode == "slotscore":
         return slotscore(addr, fn, rest)
     if mode == "regs":
@@ -165,6 +198,154 @@ def colours(addr, src, fn, img, d, rest):
                                                      len(c["members"]), name(op), op["size"], op["uses"]))
         if want is not None or "--why" in rest:
             print("\n".join(blockers(op["idx"])) or "    (no size-compatible colour tried)")
+
+
+def slotdiff(addr, src, fn, img, d, rest):
+    """Per stack colour: the original's references to its range, ours, c2's use count (what stackpack sorted by)."""
+    import collections, json
+    snap = os.path.join(d, "snap.json")
+    r = c2run("c2trace.py", "slots", src, "--func", fn, *img, "--export", snap, "--quiet", "--", *FLAGS, capture=True)
+    if r.returncode or not os.path.exists(snap):
+        sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
+    s = json.load(open(snap))
+    el, lst = s["elems"], s["listing"]
+    SM.ADDR, SM.ORIG = addr, SM.orig_bytes(addr)
+    _, target, prefix = SM.find(addr)
+    a, err = SM.analyse(src, target, prefix, tag="slotdiff")
+    if err:
+        sys.exit(err)
+    ours_sym = SM.our_syms(a)
+    disp = lambda ins: [int(x, 16) for x in SM.EBP.findall(ins)]
+    orig_refs = collections.Counter(o for _, ins in a["orig"] for o in disp(ins))
+    # every aligned instruction pair: original VA, original stack offsets, our listing name, source line
+    pairs = []
+    for op, i1, i2, j1, j2 in a["sm"].get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                _, nm, line = ours_sym.get(j1 + k, (None, None, 0))
+                pairs.append((addr + a["orig"][i1 + k][0], a["orig"][i1 + k][1], disp(a["orig"][i1 + k][1]), nm, line))
+    lname = lambda m: (lst.get(str(m)) or {}).get("lname")
+    where = collections.defaultdict(collections.Counter)  # our listing name -> original offsets it is aligned with
+    for _, _, offs, nm, _ in pairs:
+        if nm and len(offs) == 1:
+            where[nm][offs[0]] += 1
+    name = lambda m: el[str(m)]["name"] or lname(m) or "#%d" % m
+    rows = []
+    for c in s["obs"]["cols"]:
+        ms = [m for m, _ in c["members"]]
+        size = max(el[str(m)]["size"] for m in ms)
+        uses = sum(el[str(m)]["uses"] for m in ms)
+        refs = sum((lst.get(str(m)) or {}).get("lrefs") or 0 for m in ms)
+        lo = c["base"]
+        orefs = sum(n for o, n in orig_refs.items() if lo <= o < lo + size)
+        votes = sum((where[lname(m)] for m in ms if lname(m)), collections.Counter())
+        top = votes.most_common(1)
+        status = "?" if not top else "same" if lo <= top[0][0] < lo + size else "orig -%#x" % -top[0][0]
+        rows.append((lo, size, orefs, refs, uses, uses - refs, 1000 * uses // size, name(ms[0]), status, c, ms))
+    print(" off      size orig_refs ours_refs c2_uses fpp_elided   key  opener                   status")
+    for lo, size, orefs, refs, uses, fpp, key, op, status, c, ms in sorted(rows, key=lambda r: -r[0]):
+        print("-%#-8x %4d %9d %9d %7d %10d %5d  %-24s %s" % (-lo, size, orefs, refs, uses, fpp, key, op, status))
+    if "--off" not in rest:
+        return
+    for want in [int(x, 16) for x in rest[rest.index("--off") + 1].split(",")]:
+        row = next((r for r in rows if r[0] <= want < r[0] + r[1]), None)
+        print("\n## -%#x: %s" % (-want, "our colour c%d at -%#x, %d members" % (row[9]["c"], -row[0], len(row[10]))
+                                  if row else "no colour of ours covers it"))
+        ours = {lname(m) for m in row[10]} if row else set()
+        print("original instructions at -%#x (%d) whose aligned instruction of ours is not in that colour:" % (-want, orig_refs[want]))
+        for va, ins, offs, nm, line in pairs:
+            if want in offs and nm not in ours:
+                print("  %#x  %-40s ours: %s line %s" % (va, ins, nm or "(no stack symbol)", line))
+        if row:
+            print("members of our colour aligned with another original offset (#idx name uses line: original offsets):")
+            for m in row[10]:
+                v = where.get(lname(m), collections.Counter())
+                if v and set(v) != {want}:
+                    print("  #%-4d %-24s %3d  L%-5s %s" % (m, name(m), el[str(m)]["uses"], (lst.get(str(m)) or {}).get("line"),
+                                                       ", ".join("-%#x x%d" % (-o, n) for o, n in v.most_common())))
+
+
+def reg_blame(src, fn, d, rest, fresh):
+    """Why a variable missed ebx/esi/edi: per live range, the earlier pops that took each register while
+    interfering with it, then the same question for those takers (--depth), with their defining IL."""
+    import json
+    if not rest or rest[0].startswith("--"):
+        sys.exit("reg-blame needs a variable name")
+    var, depth = rest[0], int(rest[rest.index("--depth") + 1]) if "--depth" in rest else 2
+    snap = os.path.join(d, "rsnap.json")
+    if fresh or not os.path.exists(snap) or os.path.getmtime(snap) < os.path.getmtime(src):
+        r = c2run("c2trace.py", "regs", src, "--func", fn, "--export", snap, "--", *FLAGS, capture=True)
+        if r.returncode:
+            sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
+    s = json.load(open(snap))
+    reg = {int(k): v for k, v in s["regnames"].items()}
+    saved = {4, 7, 8}  # ebx, esi, edi
+    pops = [p for p in s["pops"] if p["cls"] == 0]
+    il = [l for b in s["il"]["blocks"].values() for l in b]
+
+    def defs(name):
+        """IL lines that define `name`, and the source local a temp is copied into."""
+        me = name if name.startswith("t") and name[1:].isdigit() else "_" + name
+        out = [l for l in il if me + ":" in l.split("|", 1)[1].split("<-", 1)[0]]
+        out += [l for l in il if me != "_" + name and " mov " in l and
+                re.search(r"\| _\w+:\d+ <- %s:" % me, l)]
+        return list(dict.fromkeys(out))[:4]
+
+    def ranges(name):
+        """(npass, gr) -> {pop or None, last seen avail, ben} for every live range of `name`."""
+        out = {}
+        for p in pops:
+            for nb in (p.get("choice") or {}).get("nbrs", []):
+                if nb["name"] == name:
+                    out.setdefault((p["npass"], nb["gr"]), dict(pop=None, avail=nb["avail"], ben=nb["ben"], seen=p["pop"]))
+                    if out[(p["npass"], nb["gr"])]["pop"] is None:
+                        out[(p["npass"], nb["gr"])].update(avail=nb["avail"], seen=p["pop"])
+            if p["name"] == name:
+                out[(p["npass"], p["gr"])] = dict(pop=p, avail=(p.get("choice") or {}).get("avail"), ben=p["ben"], seen=p["pop"])
+        return out
+
+    def takers(npass, gr, r, before):
+        return [p for p in pops if p["npass"] == npass and p["reg"] == reg[r] and p["pop"] < before
+                and any(nb["gr"] == gr for nb in (p.get("choice") or {}).get("nbrs", []))]
+
+    done, shown = set(), set()
+
+    def blame(name, npass, gr, info, hop):
+        ind = "    " * hop
+        p = info["pop"]
+        got = p["reg"] if p else "never popped (off the list before its turn)"
+        avail = info["avail"]
+        miss = sorted(saved - set(avail or ()))
+        print(f"{ind}{name} [pass {npass}, gr {gr}] -> {got}; ben {info['ben']}"
+              + (f", pop {p['pop']} defOrd {p['defOrd']} prio {p['prio']}" if p else "")
+              + (f"; avail {','.join(reg[a] for a in avail)}" if avail is not None else "; avail not recorded")
+              + (f"; missing {','.join(reg[r] for r in miss)}" if miss else ""))
+        if (npass, gr) in done or hop >= depth:
+            return
+        done.add((npass, gr))
+        # popped with a choice: the registers gone at its turn; never popped / spilled: every one a neighbour took
+        for r in miss if p and avail is not None else sorted(saved):
+            for t in takers(npass, gr, r, p["pop"] if p else 1 << 30):
+                print(f"{ind}  {reg[r]} taken by pop {t['pop']} {t['name']} (defOrd {t['defOrd']}, ben {t['ben']}, prio {t['prio']})"
+                      + (" (above)" if t["pop"] in shown else ""))
+                if t["pop"] in shown:
+                    continue
+                shown.add(t["pop"])
+                for l in defs(t["name"]):
+                    print(f"{ind}    IL {l.split('|', 1)[0].split()[2]}: {l.split('|', 1)[1].strip()}")
+                if saved - set(t["choice"]["avail"]):  # it could have had another one: why not
+                    blame(t["name"], npass, t["gr"], dict(pop=t, avail=t["choice"]["avail"], ben=t["ben"]), hop + 1)
+    for m in s.get("missing", []):
+        if m["name"] == var:
+            print(f"{var}: {m['reason']}")
+    rs = ranges(var)
+    if not rs:
+        sys.exit(f"{var}: no live range in {os.path.relpath(snap, M.ROOT)}")
+    for (npass, gr), info in sorted(rs.items(), key=lambda kv: (kv[0][0], kv[1]["seen"])):
+        p = info["pop"]
+        if p and p["reg"] in ("ebx", "esi", "edi"):
+            continue  # got a callee-saved register: nothing to blame
+        blame(var, npass, gr, info, 0)
 
 
 def slotscore(addr, fn, rest):

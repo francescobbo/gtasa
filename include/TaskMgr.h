@@ -5,10 +5,10 @@ class CTask;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTaskMgr {
 public:
-    void SetTask(void* t, int slot, int b); // 0x6add10  (from unit_47a1b1.cpp)
+    void SetTask(void* t, int slot, int b); // 0x6add10  (from TheScripts.cpp)
     void* GetSimplestActiveTask(); // 0x6adb90  (from unit_443e60.cpp)
     void* FindTaskByType(int type); // 0x6ad8f0  (from unit_443e60.cpp)
-    CTask* GetTaskPrimary(int i); // 0x6ad9d0  (from unit_4c5f0e.cpp)
+    CTask* GetTaskPrimary(int i); // 0x6ad9d0  (from EventHandler.cpp)
     int Func_6ad8d0(); // 0x6ad8d0  (from unit_516ff4.cpp)
     void Flush_6ada60(); // 0x6ada60  (from unit_61bb76.cpp)
     void ManageTasks(); // 0x6ade70  (from unit_61bb76.cpp)

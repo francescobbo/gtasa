@@ -118,7 +118,7 @@ CTaskAllocator* Func_615490(CEvent* e, CPedGroup* group, CPed*) {
         if (!m || (m->field_46c & 0x100))
             continue;
         CTaskSimpleWaitUntilLeaderAreaCodesMatch task(leader);
-        if (task.Vfunc7(m)) {
+        if (task.ProcessPed(m)) {
             m->m_flags |= 1;
         } else {
             m->GetIntelligence()->Func_61da30(true);
@@ -277,7 +277,7 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
         CPed* m = *slot;
         if (!m || !m->IsAlive())
             continue;
-        if (c->Vfunc9()) {
+        if (c->HasEditableResponse()) {
             ((CEventEditableResponse*)c)->field_e = 200;
             ((CEventEditableResponse*)c)->Func_4bd470(m, 1);
         }
@@ -403,7 +403,7 @@ CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
 // a damage-like event from a ped (+0x28 slot entity, response 0x5e1): flee from it
 // 0x617150
 CTaskAllocator* Func_617150(CEvent* e, CPedGroup* group, CPed* p) {
-    CEntity* src = (CEntity*)e->Vfunc10();
+    CEntity* src = (CEntity*)e->GetSourceEntity();
     if (src && (src->m_type & 7) == 3 && ((CEventEditableResponse*)e)->field_e == 0x5e1)
         return Func_615e70(group, (CPed*)src, p, 0);
     return 0;

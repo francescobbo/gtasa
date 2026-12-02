@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "AudioZones.h"
 #include "IkMgr.h"
 #include "HandlingMgr.h"
 #include "InteriorMgr.h"
@@ -182,7 +183,7 @@ extern int  gField_c5d104; // 0xc5d104
 struct CCamera_822d00 { int field_0; void* parent; char pad[0x58]; void** frameBuffer; void** zBuffer; }; // +0x4, +0x60, +0x64
 struct CBBox { float sup[3], inf[3]; };
 
-int  Func_637b20(int hWnd); // 0x637b20 (platform/unit_637310.cpp)
+int  Func_637b20(int hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();         // 0x5dac70
 
 
@@ -2011,6 +2012,25 @@ bool Func_5dac70() {
     return true;
 }
 
+void LoadScene_40fd60(float* pos); // 0x40fd60
+
+// 0x5dae30
+// Reads the first line of playercoords.txt ("%f%f%f") and moves the player's ped there.
+void Func_5dae30() {
+    CVector v;
+    FILE* f = FileOpen("playercoords.txt", "r");
+    if ((int)f > 0) {
+        if (sscanf(LoadLine(f), "%f%f%f", &v.x, &v.y, &v.z) == 3) {
+            CPlaceable* ped = *(CPlaceable**)gPlayers_c100d0;
+            if (ped) {
+                LoadScene_40fd60(&v.x);
+                ped->SetPosnV(&v);
+            }
+        }
+        FileClose(f);
+    }
+}
+
 // ---- 0x5daeb0: DATA\HANDLING.CFG (names from the strings; section markers: '!' boats, '$' bikes,
 // '%' flying, '^' animation groups, others cars; ";the end" stops). Fields are written by offset
 // into the 0xcaca10 object's tables. Behaviour, not matched.
@@ -2570,7 +2590,6 @@ void Func_4d0a90(); // 0x4d0a90
 void Func_458e20(); // 0x458e20
 void Func_6f45e0(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
-void Func_5144c0(); // 0x5144c0
 void Func_408720(); // 0x408720
 void Func_5da210(); // 0x5da210
 struct CObj_9e6a90 {
@@ -2704,7 +2723,7 @@ bool Func_5dd000(const char* dat) {
     Func_458e20();
     Func_6f45e0();
     Func_44a000();
-    Func_5144c0();
+    CAudioZones::Init();
     Func_408720();
     Func_5da210();
     gObj_9e6a90.Func_450940();
@@ -2751,7 +2770,7 @@ bool Func_5dd290() {
     Func_5d8f70(0);
     Func_5d95f0();
     Func_45e7f0();
-    if (!gAudio.Func_5d4b60() || !gBreakMgr.Func_5b5110() || !gBonePool.Func_635000())
+    if (!gAudio.Initialise_5d4b60() || !gBreakMgr.Func_5b5110() || !gBonePool.Func_635000())
         return false;
     return !gIkMgr.Func_635e00();
 }
@@ -2762,6 +2781,7 @@ bool Func_5dd290() {
 struct CFurnGroup_5de {
     bool Func_5a6560(int sub, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7); // 0x5a6560
     bool Func_5de170(int sub, short model, short a2, char a3, char a4, char a5); // 0x5de170
+    int Func_5a6520(); // 0x5a6520 (called with this = group, no arguments)
     char* m_first; // +0x0 first subgroup record (next at +4)
     char pad_4[0x8];
 };
@@ -2769,6 +2789,7 @@ struct CFurnitureMgr_5de {
     int Func_5dd340(const char* name); // 0x5dd340 group index of a GROUP name
     int Func_5dd4d0(const char* name); // 0x5dd4d0 subgroup index of a SUBGROUP name
     void Func_5de2f0();                // 0x5de2f0 reads data\furnitur.dat
+    void Func_5de540();                // 0x5de540 resets the tables, then reads data\furnitur.dat
     CFurnGroup_5de m_groups[9];        // +0x0
 };
 extern CFurnitureMgr_5de gFurnitureMgr_c384f8;  // 0xc384f8
@@ -2846,6 +2867,48 @@ int CFurnitureMgr_5de::Func_5dd4d0(const char* name) {
     return strcmp(name, "MISC_CLOTHES") == 0 ? 6 : -1;
 }
 
+// one furniture record (this): adds an item to the record's list if fewer than 256 items exist;
+// its size in whole units from the model's bounding box, plus 0.5 when the record's +0x1a is 0
+struct CFurnRecord_5de {
+    bool Func_5de020(short model, short a2, char a3, char a4, char a5); // 0x5de020
+};
+// 0x5de020
+bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char a5) {
+    char* r = (char*)this;
+    if (gNumFurnItems_c384f0 >= 0x100)
+        return false;
+    char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
+    *(short*)(it + 8) = model;
+    *(short*)(it + 0xa) = a2;
+    float* box = *(float**)(gModelInfos[(unsigned short)model] + 0x14);
+    float w, d;
+    if (r[0x1a]) {
+        w = box[3] - box[0];
+        d = box[4] - box[1];
+    } else {
+        w = box[3] + 0.5;
+        d = box[4] + 0.5;
+    }
+    int n = (int)w;
+    char c = (char)n;
+    if (w - n >= 0.02)
+        c++;
+    it[0xc] = c;
+    n = (int)d;
+    c = (char)n;
+    if (d - n >= 0.02)
+        c++;
+    it[0xd] = c;
+    it[0xf] = a4;
+    it[0xe] = a3;
+    it[0x13] = a5;
+    it[0x10] = r[0x18];
+    it[0x11] = r[0x19];
+    it[0x12] = r[0x1a];
+    ((CList_4b0300*)(r + 0xc))->AddToFront((CListNode_4b0300*)it);
+    return true;
+}
+
 // adds an item of the model to every record of subgroup sub (at most 256 items); its size in whole
 // units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
 // 0x5de170
@@ -2908,6 +2971,44 @@ void CFurnitureMgr_5de::Func_5de2f0() {
             sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
             sub = Func_5dd4d0(name);
             m_groups[group].Func_5a6560(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
+        } else if (strcmp(word, "ITEM:") == 0) {
+            sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
+            if (GetModelInfoByName_5de(name, &model))
+                m_groups[group].Func_5de170(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
+            else
+                sprintf(msg, "Cannot find model %s", name);
+        }
+    }
+    FileClose(f);
+}
+
+// 0x5de540
+void CFurnitureMgr_5de::Func_5de540() {
+    gNumFurnItems_c384f0 = 0;
+    gNumRecs = 0;
+    for (int i = 0; i < 0x200; i++)
+        gFurnFreeList_c3a564.AddToFront((CListNode_4b0300*)gFurnNodes_c38564[i]);
+    for (int i = 0; i < 9; i++)
+        m_groups[i].Func_5a6520();
+    char msg[128];
+    char name[64];
+    char word[64];
+    int v[7];
+    int model;
+    FILE* f = FileOpen("data\\furnitur.dat", "rb");
+    int group = -1;
+    int sub = -1;
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (*line == '#' || *line == '\0')
+            continue;
+        sscanf(line, "%s", word);
+        if (strcmp(word, "GROUP:") == 0) {
+            sscanf(line, "%s %s", word, name);
+            group = Func_5dd340(name);
+        } else if (strcmp(word, "SUBGROUP:") == 0) {
+            sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
+            sub = Func_5dd4d0(name);
+            m_groups[group].Func_5a6560(sub, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
         } else if (strcmp(word, "ITEM:") == 0) {
             sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
             if (GetModelInfoByName_5de(name, &model))

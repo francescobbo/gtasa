@@ -158,8 +158,9 @@ void CPointRoute::Reverse_690db0() {
     }
 }
 
-// the implicit dtor: the pairs' eh vector dtor
+// the implicit dtor: the pairs' eh vector dtor (the non-deleting copy; ??_G in unit_6939c0 has it inlined)
 // 0x690e10 target: ??1CPatrolRoute@@QAE@XZ
+CPatrolRoute::~CPatrolRoute() {}
 
 // 0x690e30
 bool CPatrolRoute::Equals(CPatrolRoute* o) {

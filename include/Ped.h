@@ -36,6 +36,7 @@ class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
     static void* operator new(unsigned size, int handle); // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e); // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
+    void Func_5faca0(int a0); // 0x5faca0
     void AttachHeadClump_5ff7b0(int model, char* visible); // 0x5ff7b0
     void Func_5ff800(); // 0x5ff800
     bool Func_5ffde0(); // 0x5ffde0
@@ -69,7 +70,7 @@ public:
     void Func_5fafd0();               // 0x5fafd0 clears flag 0x10 (sets 0x20)
     void Func_5fd600();               // 0x5fd600 clears flag 4 (sets 8) with a timer
     bool Func_5ff670();               // 0x5ff670
-    void HandleHitByVehicle(CEntity* by, float f, int a); // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
+    void HandleHitByVehicle(CEntity* by, float impulse, bool blend); // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();               // 0x5fbed0
     void SetMoveAnimSpeed(char* out);      // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
     void StopNonPartialAnims();               // 0x5fadb0 (name from behaviour)
@@ -112,17 +113,17 @@ public:
     void Func_626ca0(bool b);         // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();               // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
-    void DisableAllSpeech(int a); // 0x60bca0  (from unit_47a1b1.cpp) (name from behaviour)
-    void EnableAllSpeech();      // 0x60bcb0  (from unit_47a1b1.cpp) (name from behaviour)
+    void DisableAllSpeech(int a); // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
+    void EnableAllSpeech();      // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)
     void AddWeaponAmmo(int type, int ammo); // 0x5fb2f0  (from unit_46ad39.cpp) (name from behaviour)
     void SetWantedLevel(int a);              // 0x626b30  (from unit_46ad39.cpp) (name from behaviour)
     char Func_60bfd0(float a); // 0x60bfd0  (from Ped.cpp)
     void StopHandSignalAnim(); // 0x5fc1b0  (from unit_688710.cpp) (name from behaviour)
     int GetWeaponSlot(int wt); // 0x5fb2d0  (from unit_768cb0.cpp)
-    bool CanBeDeleted();                     // 0x5fb220  (from unit_4071e0.cpp)
+    bool CanBeDeleted();                     // 0x5fb220  (from Streaming.cpp)
     int GetWantedLevel(); // 0x41cd20  (from unit_701f84.cpp)
-    void DisableSpeech(int a); // 0x60bc80  (from unit_47a1b1.cpp) (name from behaviour)
-    void EnableSpeech();      // 0x60bc90  (from unit_47a1b1.cpp) (name from behaviour)
+    void DisableSpeech(int a); // 0x60bc80  (from TheScripts.cpp) (name from behaviour)
+    void EnableSpeech();      // 0x60bc90  (from TheScripts.cpp) (name from behaviour)
     CPad* GetPad(); // 0x6260e0  (from unit_458e20.cpp)
     char Func_626110();                     // 0x626110  (from unit_458e20.cpp)
     char CanPickUpWeapon(int wt, int b);    // 0x6262a0  (from unit_458e20.cpp)
@@ -130,19 +131,19 @@ public:
     void Func_627140();      // 0x627140  (from unit_46ad39.cpp)
     void Func_629740(int a); // 0x629740  (from unit_46ad39.cpp)
     void Func_6298c0(int a); // 0x6298c0  (from unit_46ad39.cpp)
-    char IsSpeaking();                                  // 0x60bc70  (from unit_47a1b1.cpp) (name from behaviour)
+    char IsSpeaking();                                  // 0x60bc70  (from TheScripts.cpp) (name from behaviour)
     bool Func_604db0(); // 0x604db0  (from unit_516ff4.cpp)
-    void PositionOnAttachedEntity(); // 0x5fbad0  (from unit_57c2e0.cpp) (name from behaviour)
+    void PositionOnAttachedEntity(); // 0x5fbad0  (from World.cpp) (name from behaviour)
     float GetCrosshairScale(); // 0x6268d0  (from unit_586ad0.cpp) (name from behaviour)
-    bool Func_6261a0(); // 0x6261a0  (from unit_59f8b0.cpp)
-    void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from unit_47a1b1.cpp)
+    bool Func_6261a0(); // 0x6261a0  (from Radar.cpp)
+    void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from TheScripts.cpp)
     void Func_60be60(int a0, int a1); // 0x60be60 marks bone frame a0 for removal
     char Func_60bec0(struct CVector* p); // 0x60bec0 the head bone against p's height
-    void RemoveWeapon(int a); // 0x602690  (from unit_47a1b1.cpp) (name from behaviour)
+    void RemoveWeapon(int a); // 0x602690  (from TheScripts.cpp) (name from behaviour)
     void RenderAimedAtPedMarker(); // 0x628900  (from unit_5483f0.cpp) (name from behaviour)
-    void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_47a1b1.cpp)
+    void SetOrientation(float x, float y, float z); // 0x43bee0  (from TheScripts.cpp)
     CVector* GetBoundCentre(CVector* out); // 0x543cd0  (from unit_40ff50.cpp)
-    bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
+    bool CanPedHoldConversation_60bcc0(); // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
     CVector* GetForward(CVector* out); // 0x41dbf0 (forward)  (from TaskSimplePlayerOnFoot.cpp)
     void ClearWeaponTarget();           // 0x626880  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void ClearAimedAtPed();           // 0x626af0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
@@ -154,7 +155,7 @@ public:
     void RaiseWantedLevel(int a); // 0x626b60  (from unit_7587d0.cpp) (name from behaviour)
     void Func_626c80(); // 0x626c80  (from unit_5483f0.cpp)
     CReferenced* GetHeldEntity(); // 0x5fc010  (from unit_688710.cpp) (name from behaviour)
-    void PlaceClearOfVehicle(int door, CVehicle* v, bool b); // 0x5fc570  (from unit_66c0b0.cpp) (name from behaviour)
+    bool PlaceClearOfVehicle(int door, CVehicle* v, bool b); // 0x5fc570  (from unit_66c0b0.cpp) (name from behaviour)
     void MoveToNearbyFreeSpot(); // 0x5fd040  (from unit_611790.cpp) (name from behaviour)
     void Func_5fba70(); // 0x5fba70  (from unit_664260.cpp)
     void Func_5fadf0(); // 0x5fadf0  (from unit_66c0b0.cpp)

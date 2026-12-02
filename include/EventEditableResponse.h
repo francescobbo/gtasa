@@ -8,7 +8,7 @@ class CEventEditableResponse : public CEvent {
 public:
     CEventEditableResponse();
     CEvent* Clone();  // 0x4220a0: CloneEditable, then copies +0xc, +0xe, +0x10
-    bool Vfunc9();    // 0x4220d0 (true)
+    bool HasEditableResponse();    // 0x4220d0 (true)
     virtual CEvent* CloneEditable() = 0; // slot 16: called by Clone (0x4220a0) to create the copy
     bool Func_4b3ca0(void* ped); // 0x4b3ca0: passes a copy to the ped's vehicle's driver and passengers
     float Func_4ba280(void* entity, CVector* pos); // 0x4ba280 sound level (Vfunc12) heard at pos

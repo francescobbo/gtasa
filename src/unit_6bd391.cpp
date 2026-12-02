@@ -19,10 +19,11 @@ void CUnk_6bd391::Func_6becd0(int a0, int a1, int a2) { field_40 = a0; field_44 
 void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
 
 // CTaskComplexPolicePursuit slots 9 and 10 (its ctor, dtor and ??_G 0x6be920 are in
-// src/tasks/unit_6b8810.cpp: this row looks like the end of that object)
+// src/Tasks/TaskTypes/unit_6b8810.cpp: this row looks like the end of that object)
 #include "Task.h"
 #include "EventGroup.h"
 #include "Ped.h"
+#include "PedIntel.h"
 #include "Vehicle.h"
 #include "Vector.h"
 #include "events/EventClasses.h"
@@ -59,7 +60,7 @@ static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed*
 }
 // the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
 // 0x6be9c0
-void* CTaskComplexPolicePursuit::Vfunc9(void* ped) {
+void* CTaskComplexPolicePursuit::CreateFirstSubTask(void* ped) {
     field_10 = (int)ped;
     if (Func_6b8e00(ped)) {
         return CreateSubTask_6be9c0(this, 0x44d, (CPed*)ped);
@@ -78,7 +79,7 @@ CWanted_6be* FindPlayerWanted(int player); // 0x560f00
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
 // of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask
 // 0x6bea40
-void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
+void* CTaskComplexPolicePursuit::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     int type = 200;
     CWanted_6be* wanted = FindPlayerWanted(-1);
@@ -89,7 +90,7 @@ void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
             ped->SetCurrentWeapon(0x16);
             ped->field_46c |= 0x200000;
             type = 0x44d;
-        } else if (field_8->GetTaskType() == 0x44d) {
+        } else if (m_pSubTask->GetTaskType() == 0x44d) {
             if (!(ped->field_46c & 0x100)) {
                 CPed* veh = (CPed*)ped->field_58c;
                 if (veh && !wanted->field_2c) {
@@ -115,12 +116,12 @@ void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
         }
     }
 chosen:
-    if (field_8->GetTaskType() == 0x44d || type == 0x44d)
+    if (m_pSubTask->GetTaskType() == 0x44d || type == 0x44d)
         Func_6b8cf0(ped);
-    CTask* sub = field_8;
+    CTask* sub = m_pSubTask;
     if (type == 200)
         return sub;
-    if (!field_8->Vfunc6(ped, 1, 0))
+    if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return sub;
     if (type == 0x2bd) {
         CEventVehicleToSteal ev((CVehicle*)ped->field_58c);
@@ -169,5 +170,443 @@ unsigned int * CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
         return param_1;
     } catch (...) {
         gta_missing_at(0x896a38, "unwritten exception cleanup for 0x6bd3c0");
+    }
+}
+
+// 0x6bd450
+// Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
+// it sets (8 or 0) on the frame, which is not reproduced here.
+void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
+    try {
+        ((CPedIntel*)((CPed*)ped)->m_intelligence)->SetDecisionMaker(6);
+        if (field_10 == 0)
+            field_30_b0 = 1;
+        if (field_30_b0 == 0) {
+            return new CTaskSimpleCarDrive((CReferenced*)field_c, 0, 0);
+        }
+        return new CTaskSimpleCarDrive((CReferenced*)field_c, 0, 0);
+    } catch (...) {
+        gta_missing_at(0x896a66, "unwritten exception cleanup for 0x6bd450");
+    }
+}
+
+// Draft: thiscall callees of the three drafts below (`this` is the ecx of the original call).
+// Placeholder names; signatures come from the call sites in the asm.
+struct CUnk_6bd391_tc {
+    int Func_6b99d0(int ev, int ped);                         // 0x6b99d0
+    int Func_6b8c90();                                        // 0x6b8c90
+    int Func_65f0d0(int veh, int a, int b, int c, int d);     // 0x65f0d0
+    int Func_65fb50(int veh, int a, int b);                   // 0x65fb50
+    int Func_664120(int veh);                                 // 0x664120
+    void Func_70c480(int a);                                  // 0x70c480
+    void Func_61ce70(int a);                                  // 0x61ce70
+    int Func_465600(int a, int b);                            // 0x465600
+    int Func_6ba090(int type, int ped);                       // 0x6ba090
+    int* Func_6ad8f0(int type);                               // 0x6ad8f0
+    void Func_6a3ee0(int a);                                  // 0x6a3ee0
+    bool Func_6a3f10();                                       // 0x6a3f10
+    bool Func_5fbea0();                                       // 0x5fbea0
+    bool Func_5fb9a0(int ped);                                // 0x5fb9a0
+    bool Func_422000();                                       // 0x422000
+    bool Func_70be30();                                       // 0x70be30
+    bool Func_70be70();                                       // 0x70be70
+    bool Func_70bec0(int ped);                                // 0x70bec0
+    float Func_406f30();                                      // 0x406f30
+    bool Func_57c1b0(int ped);                                // 0x57c1b0
+    int Func_640c70(int a, int b, int c, int d, int e, int f); // 0x640c70
+    bool Func_76dcb0();                                       // 0x76dcb0
+    bool Func_5fb3e0(int a);                                  // 0x5fb3e0
+    void Func_602450(int a, int b, int c);                    // 0x602450
+    void Func_602660(int a);                                  // 0x602660
+    int Func_641bc0(int a, int b, int c, int d);              // 0x641bc0
+};
+void* Func_640c70_62d(void* a, int b, int c, int d, int e, int f); // 0x640c70
+void* Func_639c00(unsigned int size);                             // 0x639c00 operator new
+int RandomRange(int lo, int hi);                                  // 0x407320
+extern float g_8a1f5c;  // 0x8a1f5c
+extern float g_8a1dcc;  // 0x8a1dcc
+extern float g_8a1d38;  // 0x8a1d38
+extern float g_8a2228;  // 0x8a2228
+extern float g_c0fd50;  // 0xc0fd50
+extern float g_8a37f8;  // 0x8a37f8
+extern float g_8a34c8;  // 0x8a34c8
+extern int g_c0fd74;    // 0xc0fd74 (a timer base time)
+
+typedef int (__thiscall* VCall0Fn)(void*);
+typedef int (__thiscall* VCall1Fn)(void*, int);
+typedef int (__thiscall* VCall3Fn)(void*, int, int, int);
+// virtual call through the vtable slot (idx = offset / 4)
+static int VCall0(void* o, int idx) { return ((VCall0Fn)((*(void***)o)[idx]))(o); }
+static int VCall1(void* o, int idx, int a) { return ((VCall1Fn)((*(void***)o)[idx]))(o, a); }
+static int VCall3(void* o, int idx, int a, int b, int c) { return ((VCall3Fn)((*(void***)o)[idx]))(o, a, b, c); }
+
+// the timer-and-hold fields of a task (+0x24 .. +0x2c), shared by four arms of 0x6bd510
+static void* HoldSub_6bd510(int* T, unsigned char* TB) {
+    T[9] = g_c0fd74;
+    T[10] = 3000;
+    TB[0x2c] = 1;
+    return Func_639c00(0x50);
+}
+
+// 0x6bd510
+// Draft: the original's EH state writes (the local_8 frame slot) are not reproduced.
+int Func_6bd510(CUnk_6bd391_tc* t, int P) {
+    int* T = (int*)t;
+    unsigned char* TB = (unsigned char*)t;
+    if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
+        return 0;
+    int ev = VCall0((void*)T[2], 4);
+    if (ev < 0x2c6) {
+        if (ev == 0x2c5) {
+            *(unsigned char*)(T[3] + 0x3ba) = 0;
+            ((CUnk_6bd391_tc*)*(int*)((char*)P + 0x47c))->Func_61ce70(1);
+            void* n = Func_639c00(0x34);
+            if (n)
+                return ((CUnk_6bd391_tc*)n)->Func_65f0d0(T[3], 0, 0, 1, 0);
+            return 0;
+        }
+        if (ev <= 0x2bb)
+            return 0;
+        void* n;
+        if (ev < 0x2be) {
+            if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0 && *(int*)((char*)P + 0x58c) != 0) {
+                ((CUnk_6bd391_tc*)*(int*)((char*)P + 0x58c))->Func_70c480(1);
+                TB[0x30] &= 0xfb;
+                unsigned x = *(unsigned*)(T[5] + 0x46c);
+                TB[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
+                return t->Func_6b99d0(0x2d4, P);
+            }
+            n = Func_639c00(0x18);
+        } else {
+            if (ev != 0x2c0)
+                return 0;
+            n = Func_639c00(0x18);   // the 0x1a / 0x12 EH state depends on bit 0
+        }
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_6b8c90();
+        return 0;
+    }
+    if (ev == 0x2d4) {
+        TB[0x30] |= 2;
+        void* n = Func_639c00(0x60);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_65fb50(T[3], 0, 0);
+        return 0;
+    }
+    if (ev != 0x44f)
+        return 0;
+    CWanted_6be* w = FindPlayerWanted(-1);
+    if (w->field_2c == 0)
+        return 0;
+    if (((CUnk_6bd391_tc*)w)->Func_57c1b0(P) == 0 || (*(unsigned char*)(T[2] + 0xc) & 4) == 0) {
+        void* n = HoldSub_6bd510(T, TB);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_465600(4, RandomRange(0, 8));
+        return 0;
+    }
+    if ((*(unsigned*)(T[5] + 0x474) & 0x40) != 0)
+        return 0;
+    if ((*(unsigned*)(T[5] + 0x46c) & 0x100) == 0 || *(int*)(T[5] + 0x58c) == T[3]) {
+        void* n = HoldSub_6bd510(T, TB);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_465600(4, RandomRange(0, 8));
+        return 0;
+    }
+    if (T[3] == 0) {
+        void* n = HoldSub_6bd510(T, TB);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_465600(4, RandomRange(0, 8));
+        return 0;
+    }
+    float d = t->Func_406f30();
+    if ((TB[0x30] & 1) == 0) {
+        void* n = HoldSub_6bd510(T, TB);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_465600(4, RandomRange(0, 8));
+        return 0;
+    }
+    if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0) {
+        void* n = Func_639c00(0x60);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_65fb50(T[3], 0, 0);
+        return 0;
+    }
+    if (g_8a1f5c <= d) {
+        void* n = HoldSub_6bd510(T, TB);
+        if (n)
+            return ((CUnk_6bd391_tc*)n)->Func_465600(4, RandomRange(0, 8));
+        return 0;
+    }
+    ((CUnk_6bd391_tc*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
+    void* n = Func_639c00(0x50);
+    if (n)
+        return ((CUnk_6bd391_tc*)n)->Func_664120(T[3]);
+    return 0;
+}
+
+// 0x6bda60
+// Draft: the EH state writes are not reproduced. `piVar6` is the subtask (+0x8) unless a branch
+// replaces it; the virtual calls take the vtable slots of the original (+0x10, +0x18, +0x20).
+int* Func_6bda60(CUnk_6bd391_tc* t, int P) {
+    int* T = (int*)t;
+    unsigned char* TB = (unsigned char*)t;
+    int* piVar6 = (int*)T[2];
+    if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
+        return VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6;
+    int iVar5 = T[3];
+    if (iVar5 != 0 && *(int*)(iVar5 + 0x460) == 0 && *(char*)(iVar5 + 0x3ba) != 0)
+        *(char*)(iVar5 + 0x3ba) = 0;
+    if ((TB[0x30] & 1) == 0 && (T[4] == 0 || *(int*)(T[4] + 0x530) == 0x37))
+        TB[0x30] |= 1;
+    iVar5 = VCall0((void*)T[2], 4);
+    if (iVar5 < 0x391) {
+        if (iVar5 == 0x390) {
+            if (!t->Func_422000())
+                return piVar6;
+            if (!VCall3(piVar6, 6, P, 1, 0))
+                return piVar6;
+            void* n = Func_639c00(0x18);
+            if (n)
+                return (int*)((CUnk_6bd391_tc*)n)->Func_6b8c90();
+            return piVar6;
+        }
+        if (iVar5 == 0x2c5) {
+            unsigned char bVar1 = TB[0x30];
+            if ((bVar1 & 2) == 0)
+                return piVar6;
+            if ((bVar1 & 1) == 0) {
+                if (!VCall3(piVar6, 6, P, 1, 0))
+                    return piVar6;
+                TB[0x30] &= 0xfd;
+                return (int*)VCall1((void*)t, 8, P);
+            }
+            if (*(char*)(T + 8) == 0) {
+                int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
+                T[7] = wait;
+                T[6] = g_c0fd74;
+                *(char*)(T + 8) = 1;
+                return piVar6;
+            }
+            int veh = (*(int*)(T[5] + 0x46c) & 0x100) != 0 ? *(int*)(T[5] + 0x58c) : 0;
+            if (veh != 0 && veh != T[3]) {
+                float f = t->Func_406f30();
+                bool far = g_8a1dcc < f * g_c0fd50 * g_8a1d38;
+                if (!far) {
+                    f = t->Func_406f30();
+                    far = g_8a2228 < f;
+                }
+                if (far && VCall3(piVar6, 6, P, 1, 0)) {
+                    TB[0x30] &= 0xf9;
+                    *(char*)(T + 8) = 0;
+                    TB[0x30] = (unsigned char)(((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
+                    return (int*)t->Func_6b99d0(0x2d4, P);
+                }
+            }
+            if (!t->Func_422000())
+                return piVar6;
+            if (!VCall3(piVar6, 6, P, 1, 0))
+                return piVar6;
+            TB[0x30] &= 0xfd;
+            *(char*)(T + 8) = 0;
+            return (int*)VCall1((void*)t, 8, P);
+        }
+        if (iVar5 != 0x2d4)
+            return piVar6;
+        if ((((*(unsigned*)(T[5] + 0x46c) >> 5) ^ TB[0x30]) & 8) != 0 && VCall3(piVar6, 6, P, 1, 0)) {
+            TB[0x30] = (unsigned char)(TB[0x30] ^ (((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8));
+            return (int*)t->Func_6b99d0(0x2d4, P);
+        }
+        if ((TB[0x30] & 2) == 0)
+            return piVar6;
+        if (!VCall3(piVar6, 6, P, 1, 0))
+            return piVar6;
+        void* n = Func_639c00(0x60);
+        if (n)
+            return (int*)((CUnk_6bd391_tc*)n)->Func_65fb50(T[3], 0, 0);
+        return piVar6;
+    }
+    if (iVar5 != 0x44f)
+        return piVar6;
+    if ((*(unsigned*)(T[5] + 0x46c) & 0x100) == 0)
+        return piVar6;
+    iVar5 = *(int*)(T[5] + 0x58c);
+    if (iVar5 == 0 || iVar5 == T[3] || T[3] == 0)
+        return piVar6;
+    if ((TB[0x30] & 1) == 0)
+        return piVar6;
+    if (*(float*)(T[3] + 0x4c0) <= 0.0f || *(int*)(T[3] + 0x490) != 0)
+        return piVar6;
+    if (t->Func_70be30() || t->Func_70be70())
+        return piVar6;
+    float f7 = t->Func_406f30();
+    float f8 = t->Func_406f30();
+    float f9 = t->Func_406f30();
+    if (f9 * g_c0fd50 * g_8a1d38 <= 1.0f && f8 <= g_8a2228)
+        return piVar6;
+    if (g_8a1f5c <= f7)
+        return piVar6;
+    if (!VCall3(piVar6, 6, P, 1, 0))
+        return piVar6;
+    ((CUnk_6bd391_tc*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
+    void* n = Func_639c00(0x50);
+    if (n)
+        return (int*)((CUnk_6bd391_tc*)n)->Func_664120(T[3]);
+    return piVar6;
+}
+
+// Draft: the EH state writes are not reproduced. `Near_6be` is the distance test of the original
+// (the +0x14 ped's height gap within 0x8a37f8, the 0x406f30 distance within 0x8a34c8), and
+// `Tail_6be` is its new-subtask tail (640c70 on the new object).
+static bool Near_6be(CUnk_6bd391_tc* t, int* T, int P) {
+    int a = *(int*)(P + 0x14);
+    float* pa = (float*)(a ? a + 0x30 : P + 4);
+    int b = *(int*)(T[4] + 0x14);
+    float* pb = (float*)(b ? b + 0x30 : T[4] + 4);
+    float gap = pb[2] - pa[2];
+    if (gap < 0.0f)
+        gap = -gap;
+    float d = t->Func_406f30();
+    return gap <= g_8a37f8 && d <= g_8a34c8;
+}
+static int Tail_6be(CUnk_6bd391_tc* t, int* T, void* n) {
+    (void)t;
+    if (n == 0)
+        return 0;
+    return ((CUnk_6bd391_tc*)n)->Func_640c70(T[4], -1, 0, 0, 0, 1);
+}
+
+// 0x6be070
+int Func_6be070(CUnk_6bd391_tc* t, int P) {
+    int* T = (int*)t;
+    if (T[4] == 0)
+        return 0;
+    if ((*(unsigned char*)(T[4] + 0x474) & 0x40) != 0 && VCall0((void*)T[2], 4) != 0x44c) {
+        if (VCall0((void*)T[2], 4) != 0x38b)
+            return t->Func_6ba090(0x38b, P);
+        if ((*(unsigned char*)(T[2] + 0x48) & 4) == 0)
+            return t->Func_6ba090(0x38b, P);
+        return t->Func_6ba090(0x44c, P);
+    }
+    int ev = VCall0((void*)T[2], 4);
+    if (ev < 0x38c) {
+        if (ev == 0x38b) {
+            int* a = t->Func_6ad8f0(0xd0);
+            if (a == 0 || !t->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x48) & 4) == 0)
+                return Tail_6be(t, T, Func_639c00(0x38));
+            if (Near_6be(t, T, P)) {
+                t->Func_6a3ee0(100000);
+                return t->Func_6ba090(0x44c, P);
+            }
+            return Tail_6be(t, T, Func_639c00(0x38));
+        }
+        switch (ev) {
+        case 0x2bf: {
+            int* a = t->Func_6ad8f0(0xd0);
+            if (a == 0 || !t->Func_6a3f10() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
+                return Tail_6be(t, T, Func_639c00(0x38));
+            if (Near_6be(t, T, P)) {
+                t->Func_6a3ee0(100000);
+                return t->Func_6ba090(0x44c, P);
+            }
+            return Tail_6be(t, T, Func_639c00(0x38));
+        }
+        case 0x2d2:
+        case 0x2d8: {
+            if ((*(unsigned char*)(T[2] + 0x10) & 2) != 0 && T[4] != 0 && *(int*)(T[4] + 0x58c) != 0) {
+                int veh = *(int*)(T[4] + 0x58c);
+                if (!((CUnk_6bd391_tc*)veh)->Func_70bec0(P))
+                    T[8] = veh;
+            }
+            if (!t->Func_5fbea0())
+                return t->Func_6ba090(0x44c, P);
+            if ((*(unsigned*)(T[4] + 0x46c) & 0x100) != 0 && (*(unsigned char*)(T[2] + 0x10) & 2) == 0) {
+                if (t->Func_6ad8f0(0x2c0) == 0)
+                    return t->Func_6ba090(0x44c, P);
+                return Tail_6be(t, T, Func_639c00(0x38));
+            }
+            return Tail_6be(t, T, Func_639c00(0x38));
+        }
+        case 0x33d:
+            return Tail_6be(t, T, Func_639c00(0x38));
+        default:
+            return 0;
+        }
+    }
+    if (ev != 1000)
+        return 0;
+    if (*(float*)(T[4] + 0x540) <= 0.0f)
+        return t->Func_6ba090(0x44c, P);
+    int* a = t->Func_6ad8f0(0xd0);
+    if (a != 0 && t->Func_6a3f10()) {
+        int ga = *(int*)(P + 0x14);
+        float* pa = (float*)(ga ? ga + 0x30 : P + 4);
+        int gb = *(int*)(T[4] + 0x14);
+        float* pb = (float*)(gb ? gb + 0x30 : T[4] + 4);
+        float gap = pb[2] - pa[2];
+        if (gap < 0.0f)
+            gap = -gap;
+        if (gap > g_8a37f8 || t->Func_406f30() > g_8a34c8)
+            return t->Func_6ba090(0x38b, P);
+        t->Func_6a3ee0(100000);
+        return t->Func_6ba090(0x44c, P);
+    }
+    if (*(int*)(P + 0x598) != 6 && t->Func_5fb9a0(P)) {
+        int* piVar3 = *(int**)(T[4] + 0x480);
+        int iVar5 = piVar3 ? *piVar3 : 0;
+        if (*(char*)(iVar5 + 0x18) != 0)
+            return 0;
+    }
+    return Tail_6be(t, T, Func_639c00(0x38));
+}
+
+// The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
+static void* Tail20_6be(int* T) {
+    void* n = Func_639c00(0x20);
+    if (n == 0)
+        return 0;
+    return (void*)((CUnk_6bd391_tc*)n)->Func_641bc0(*(int*)(T[4] + 0x58c), 0, 0, 0);
+}
+
+// 0x6be720
+// Draft: the EH state writes (the local_8 frame slot) are not reproduced; the cleanup is the catch-all.
+void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
+    CUnk_6bd391_tc* t = (CUnk_6bd391_tc*)this;
+    int* T = (int*)this;
+    unsigned char* TB = (unsigned char*)this;
+    int P = (int)p;
+    try {
+        int ped = T[4];
+        if (ped == 0)
+            return 0;
+        TB[0xc] = 0;
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) == 0)
+            return (void*)Tail_6be(t, T, Func_639c00(0x38));
+        int X = *(int*)(ped + 0x58c);
+        if (*(int*)(X + 0x590) == 9 || *(int*)(X + 0x594) == 2)
+            return (void*)t->Func_6ba090(0x2bf, P);
+        if (*(int*)(X + 0x594) == 5) {
+            char* pc = (char*)p;
+            char* slot = pc + 0x5a0 + *(signed char*)(pc + 0x718) * 28;
+            if (((CUnk_6bd391_tc*)slot)->Func_76dcb0()) {
+                CUnk_6bd391_tc* pt = (CUnk_6bd391_tc*)p;
+                int a;
+                if (pt->Func_5fb3e0(0x19)) {
+                    a = 0x19;
+                } else {
+                    if (!pt->Func_5fb3e0(0x16))
+                        pt->Func_602450(0x16, 10, 0);
+                    a = 0x16;
+                }
+                pt->Func_602660(a);
+            }
+            return Tail20_6be(T);
+        }
+        if (!((CUnk_6bd391_tc*)X)->Func_70be30()) {
+            if (!((CUnk_6bd391_tc*)X)->Func_70be70())
+                return (void*)t->Func_6ba090(0x2d2, P);
+        }
+        return Tail20_6be(T);
+    } catch (...) {
+        gta_missing_at(0x896bd1, "unwritten exception cleanup for 0x6be720");
     }
 }

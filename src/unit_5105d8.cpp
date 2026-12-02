@@ -13,7 +13,7 @@ extern short g_93c7e8; // 0x93c7e8
 
 
 // 0x5109c0
-void Func_5109c0() {
+void StaticReset() {
     g_93c698 = -100.0f;
     if (g_93c740) {
         g_93c6b8.StopSoundAndForget();
@@ -24,9 +24,9 @@ void Func_5109c0() {
     }
 }
 
-float RandomFloat_4e4280(float lo, float hi); // 0x4e4280
+float RandomFloatInRange(float lo, float hi); // 0x4e4280
 bool RandomBool(float chance);         // 0x4e42c0
-bool Func_7608e0();                    // 0x7608e0
+bool PlayerNoRain();                    // 0x7608e0
 bool WheelEffectsInterior();                    // 0x7608d0
 extern unsigned gCurrArea;             // 0xbffbe4
 extern float g_d0d074;                 // 0xd0d074
@@ -37,40 +37,40 @@ extern short g_93c69c;                     // 0x93c69c (last thunder-ish sfx ind
 // rain level, with a random one-shot from the bank whenever a loop switches
 // 0x510a00
 void CAEWeatherAudioEntity::Func_510a00() {
-    CAESound_4fb sound;
+    CAESound sound;
     CVector a = {-0.906f, 0.423f, 0.0f}, b = {0.906f, 0.423f, 0.0f};
     CVector c = {-0.906f, -0.423f, 0.0f}, d = {0.906f, -0.423f, 0.0f};
     if (gCurrArea == 0) {
-        if (!gSoundManager_bf2278.Func_4fb3f0(3, this)) {
+        if (!AESoundManager.Func_4fb3f0(3, this)) {
             if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)) {
-                sound.Initialise(0, 0, this, a.x, a.y, a.z, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
-                sound.field_c = 3;
-                gSoundManager_bf2278.RequestNewSound(&sound);
-                sound.Initialise(0, 0, this, b.x, b.y, b.z, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 0x32);
-                sound.field_c = 3;
-                gSoundManager_bf2278.RequestNewSound(&sound);
+                sound.Initialise(0, 0, this, a, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
+                sound.m_Event = 3;
+                AESoundManager.RequestNewSound(&sound);
+                sound.Initialise(0, 0, this, b, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 0x32);
+                sound.m_Event = 3;
+                AESoundManager.RequestNewSound(&sound);
             } else
                 gAudioHardware_bd6f60.LoadSoundBank(0x3b, 0);
         }
-        if (!gSoundManager_bf2278.Func_4fb3f0(4, this)) {
+        if (!AESoundManager.Func_4fb3f0(4, this)) {
             if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)) {
-                sound.Initialise(0, 0x1d, this, a.x, a.y, a.z, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
-                sound.field_c = 4;
-                gSoundManager_bf2278.RequestNewSound(&sound);
+                sound.Initialise(0, 0x1d, this, a, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
+                sound.m_Event = 4;
+                AESoundManager.RequestNewSound(&sound);
             } else
                 gAudioHardware_bd6f60.LoadSoundBank(0x3b, 0);
         }
-        if (!gSoundManager_bf2278.Func_4fb3f0(5, this)) {
+        if (!AESoundManager.Func_4fb3f0(5, this)) {
             if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)) {
-                sound.Initialise(0, 0x1e, this, b.x, b.y, b.z, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 0x32);
-                sound.field_c = 5;
-                gSoundManager_bf2278.RequestNewSound(&sound);
+                sound.Initialise(0, 0x1e, this, b, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1025, 0.0f, 0x32);
+                sound.m_Event = 5;
+                AESoundManager.RequestNewSound(&sound);
             } else
                 gAudioHardware_bd6f60.LoadSoundBank(0x3b, 0);
         }
     }
     float level;
-    if (0.0f < g_d0d074 && !Func_7608e0() && !WheelEffectsInterior() && gCurrArea == 0) {
+    if (0.0f < g_d0d074 && !PlayerNoRain() && !WheelEffectsInterior() && gCurrArea == 0) {
         if (g_93c698 <= -50.0)
             g_93c698 = -50.0f;
         double r = g_d0d074 - 0.2;
@@ -102,18 +102,18 @@ void CAEWeatherAudioEntity::Func_510a00() {
             return;
         }
         g_93c6b8.Initialise(6, 1, 0, this, 0x41, 0x15e, 0, 0);
-        g_93c6b8.Play(a, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
+        g_93c6b8.PlayTwinLoopSound(a, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
     } else {
-        g_93c6b8.Update(a, cur, 1.0f);
+        g_93c6b8.UpdateTwinLoopSound(a, cur, 1.0f);
         if (g_93c6b8.DoSoundsSwitchThisFrame()) {
             short idx = (short)(g_93c69c + 1);
             if (idx > 11)
                 idx = 2;
-            float vol = (float)(g_93c698 - 15.0 + RandomFloat_4e4280(-6.0f, 6.0f));
+            float vol = (float)(g_93c698 - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
             CVector p = RandomBool(0.5f) ? a : c;
-            sound.Initialise(6, idx, this, p.x, p.y, p.z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            sound.field_56 = 3;
-            gSoundManager_bf2278.RequestNewSound(&sound);
+            sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            sound.m_Flags = 3;
+            AESoundManager.RequestNewSound(&sound);
             g_93c69c = idx;
         }
     }
@@ -123,19 +123,19 @@ void CAEWeatherAudioEntity::Func_510a00() {
             return;
         }
         g_93c760.Initialise(6, 0, 1, this, 0x41, 0x15e, 0x32, 0x32);
-        g_93c760.Play(b, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
+        g_93c760.PlayTwinLoopSound(b, g_93c698, 1.0f, 1.0f, 1.0f, 0x23);
         return;
     }
-    g_93c760.Update(b, g_93c698, 1.0f);
+    g_93c760.UpdateTwinLoopSound(b, g_93c698, 1.0f);
     if (g_93c760.DoSoundsSwitchThisFrame()) {
         short idx = (short)(g_93c69c + 1);
         if (idx > 11)
             idx = 2;
-        float vol = (float)(g_93c698 - 15.0 + RandomFloat_4e4280(-6.0f, 6.0f));
+        float vol = (float)(g_93c698 - 15.0 + RandomFloatInRange(-6.0f, 6.0f));
         CVector p = RandomBool(0.5f) ? b : d;
-        sound.Initialise(6, idx, this, p.x, p.y, p.z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        sound.field_56 = 3;
-        gSoundManager_bf2278.RequestNewSound(&sound);
+        sound.Initialise(6, idx, this, p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        sound.m_Flags = 3;
+        AESoundManager.RequestNewSound(&sound);
         g_93c69c = idx;
     }
 }
@@ -149,8 +149,8 @@ char* FindPlayerPed(int player);     // 0x560ee0
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
                      bool d, bool a9, bool a10, bool a11); // 0x584a90
-struct CEntPhys_511 { int Func_4e4770(); }; // 0x4e4770 (a physical: vehicle, ped, object)
-float Func_4e43e0(float x, short n, float* table); // 0x4e43e0 (piecewise-linear table)
+struct CEntPhys_511 { int IsPhysical(); }; // 0x4e4770 (a physical: vehicle, ped, object)
+float GetPiecewiseLinear(float x, short n, float* table); // 0x4e43e0 (piecewise-linear table)
 extern unsigned gLightningFlashLength;        // 0xd0d018
 extern float gWind_d0d03c;                  // 0xd0d03c
 extern CEntity* gWindHitA_bfb094;           // 0xbfb094
@@ -186,7 +186,7 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
         char* veh;
         if (ped && (*(unsigned*)(ped + 0x46c) & 0x100) && (veh = *(char**)(ped + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
             v1 = *(CVector*)(veh + 0x44);
-        if (((CEntPhys_511*)hit)->Func_4e4770())
+        if (((CEntPhys_511*)hit)->IsPhysical())
             v2 = *(CVector*)((char*)hit + 0x44);
         CVector R;
         gCamera_511.GetForward(&R);
@@ -226,7 +226,7 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
 // thunder age 0xd0d018), 3 the wind on both sides of the camera, 4 / 5 the high-up ambience (height and
 // wind tables), each fading out (and stopping) outside area 0
 // 0x511160
-void CAEWeatherAudioEntity::Vfunc0(int sound, int playPos) {
+void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
     char* snd = (char*)sound;
     short pos = (short)playPos;
     if (pos <= 0)
@@ -255,8 +255,8 @@ void CAEWeatherAudioEntity::Vfunc0(int sound, int playPos) {
             h = 1.0f;
         else if (!(0.0f <= h))
             h = 0.0f;
-        float lo = Func_4e43e0(h, 3, gAmbTableLow_93c65c);
-        float hi = Func_4e43e0(h, 3, gAmbTableHigh_93c674);
+        float lo = GetPiecewiseLinear(h, 3, gAmbTableLow_93c65c);
+        float hi = GetPiecewiseLinear(h, 3, gAmbTableHigh_93c674);
         float w = gWind_d0d03c <= 1.0f ? gWind_d0d03c : 1.0f;
         if (!(0.0 <= w))
             w = 0.0f;
@@ -309,7 +309,7 @@ fade:
     {
         float v = *(float*)(snd + 0x14);
         if (!(-50.0 < v)) {
-            ((CAESound_4fb*)snd)->StopSoundAndForget();
+            ((CAESound*)snd)->StopSoundAndForget();
             return;
         }
         *(float*)(snd + 0x14) = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;
@@ -325,39 +325,39 @@ void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
     float speed;
     switch (weapon) {
     case 0x16: speed = 1.4142099618911743f; break;
-    case 0x17: Func_50f280(e, 0x4c, 0x4d, 0x18, 0x18, -1, ev, -7.0f, 1.0f, 1.0f); return;
+    case 0x17: PlayGunSounds(e, 0x4c, 0x4d, 0x18, 0x18, -1, ev, -7.0f, 1.0f, 1.0f); return;
     case 0x18: speed = 0.9438700079917908f; break;
     case 0x19:
-    case 0x1b: Func_50f280(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
-    case 0x1a: Func_50f280(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 0.7936999797821045f, 0.9300000071525574f); return;
-    case 0x1c: Func_50f280(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.0f, 1.0f); return;
-    case 0x1d: Func_50f280(e, 0x1d, 0x1e, 0x11, 0x12, 2, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1b: PlayGunSounds(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1a: PlayGunSounds(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 0.7936999797821045f, 0.9300000071525574f); return;
+    case 0x1c: PlayGunSounds(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1d: PlayGunSounds(e, 0x1d, 0x1e, 0x11, 0x12, 2, ev, 0.0f, 1.0f, 1.0f); return;
     case 0x1e:
-    case 0x1f: Func_50f280(e, 0x21, 0x35, 3, 4, 5, ev, 0.0f, 1.0f, 1.0f); return;
-    case 0x20: Func_50f280(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.2599200010299683f, 1.0f); return;
-    case 0x21: Func_50f280(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 0.8899999856948853f, 1.0f); return;
-    case 0x22: Func_50f280(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1f: PlayGunSounds(e, 0x21, 0x35, 3, 4, 5, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x20: PlayGunSounds(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.2599200010299683f, 1.0f); return;
+    case 0x21: PlayGunSounds(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 0.8899999856948853f, 1.0f); return;
+    case 0x22: PlayGunSounds(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
     case 0x25:
         if (!field_84[0])
-            Func_50fa40(e, 0x53, 0x1a, ev, -14.0f, 1.0f);
+            PlayFlameThrowerSounds(e, 0x53, 0x1a, ev, -14.0f, 1.0f);
         field_84[0] = gTimeMs;
         return;
-    case 0x26: Func_50fdd0(e, ev); return;
-    case 0x28: Func_50f280(e, 0x31, -1, -1, -1, -1, ev, -14.0f, 1.0f, 1.0f); return;
+    case 0x26: PlayMiniGunFireSounds(e, ev); return;
+    case 0x28: PlayGunSounds(e, 0x31, -1, -1, -1, -1, ev, -14.0f, 1.0f, 1.0f); return;
     case 0x29:
         if (!field_84[1])
-            Func_50fc10(e, 0x1c, ev, -20.0f, 1.0f, 3);
+            PlayWeaponLoopSound(e, 0x1c, ev, -20.0f, 1.0f, 3);
         field_84[1] = gTimeMs;
         return;
     case 0x2a:
         if (!field_84[2])
-            Func_50fc10(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
+            PlayWeaponLoopSound(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
         field_84[2] = gTimeMs;
         return;
-    case 0x2b: Func_50fcf0(e, ev, -14.0f); return;
+    case 0x2b: PlayCameraSound(e, ev, -14.0f); return;
     case 0x2c:
-    case 0x2d: Func_50ea70(0x40, ev); return;
+    case 0x2d: PlayGoggleSound(0x40, ev); return;
     default: return;
     }
-    Func_50f280(e, 0x34, 0x35, 6, 7, 8, ev, 0.0f, speed, 1.0f);
+    PlayGunSounds(e, 0x34, 0x35, 6, 7, 8, ev, 0.0f, speed, 1.0f);
 }

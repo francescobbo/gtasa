@@ -10,12 +10,12 @@ class CUnk_692737;
 void Func_468190(CUnk_692737*); // 0x468190
 
 // 0x692740
-void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::Vfunc10(void* ped) {
+void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(void* ped) {
     if (field_2c & 1)
-        return Vfunc9(ped);
-    if (field_8->GetTaskType() == 0x384)
-        ((CTaskSimpleGoToPoint*)field_8)->field_8 = field_c;
-    return field_8;
+        return CreateFirstSubTask(ped);
+    if (m_pSubTask->GetTaskType() == 0x384)
+        ((CTaskSimpleGoToPoint*)m_pSubTask)->field_8 = field_c;
+    return m_pSubTask;
 }
 
 class CUnk_692737 { // placeholder: class unknown (row 0x692737)
@@ -33,7 +33,7 @@ CUnk_692737* CUnk_692737::Func_692d60(char a0) {
 
 // a temporary event pauses the time limit
 // 0x692d80
-void CTaskComplexFollowNodeRoute::Vfunc5(void* ev) {
+void CTaskComplexFollowNodeRoute::StopTimer(void* ev) {
     if (!Func_4c5610((CEvent*)ev) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;

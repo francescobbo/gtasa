@@ -4,5 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEntityDel {
 public:
-    void Func_543910(); // 0x543910  (from unit_70ad60.cpp)
+    void Func_543910(); // 0x543910  (from Vehicle.cpp)
 };

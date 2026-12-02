@@ -270,6 +270,24 @@ void* GetAnimHierarchyFromFrame(void* frame) {
 void* GetAnimHierarchyFromClump(char* clump) {
     return GetAnimHierarchyFromFrame(*(void**)(clump + 4));
 }
+char* RpSkinGetSkinToBoneMatrices(void* skin); // 0x7fc020 (returns skin->+0xc, the bone matrices)
+void  RwMatrixInvert_762(float* out, const float* m); // 0x826890
+// copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
+// 0x7619c0
+void Func_7619c0(void* dst, int index) {
+    void* skin;
+    __asm mov skin, eax
+    memcpy(dst, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
+}
+// the same matrix, inverted into dst
+// 0x7619f0
+void Func_7619f0(void* dst, int index) {
+    void* skin;
+    __asm mov skin, eax
+    float m[16];
+    memcpy(m, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
+    RwMatrixInvert_762((float*)dst, m);
+}
 // material callback: the texture's filter mode (+0x50) to the data's low byte
 // 0x761ab0
 void Func_761ab0(int a0) { Func_7fbd50(a0); }
@@ -427,6 +445,30 @@ void CalcClumpBoundingSphere_761e80(char* clump, float* sphere, char useLtm) {
     sphere[1] = s4[1];
     sphere[2] = s4[2];
 }
+void* RpSkinGeometryGetSkin(void* geo);                              // 0x7fbd60
+int   RpSkinGetNumBones(void* skin);                                 // 0x7fbff0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                    // 0x7f9920
+void  RwV3dTransformPoints_762(float* out, const float* in, int n, const float* m); // 0x8225a0
+extern char gBoneTable_d137c0[]; // 0xd137c0: 16-byte entries {int matrix index, float x, y, z}; read for k = 0 .. n-2
+// repositions the bones of the clump's skinned atomic: each entry k transforms its point by its
+// matrix into the translation of matrix k+1 (the loop starts at matrix 1)
+// 0x762140
+void Func_762140(void* clump) {
+    void* atomic = 0;
+    RpClumpForAllAtomics_77e360(clump, GetFirstAtomicCB_761680, &atomic);
+    void* skin = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
+    char* h = 0;
+    RpClumpForAllAtomics_77e360(clump, GetSkinHierarchyCB_761870, &h);
+    char* matrices = RpHAnimHierarchyGetMatrixArray(h);
+    int n = RpSkinGetNumBones(skin);
+    if (n > 1) {
+        for (int k = 0; k < n - 1; k++) {
+            char* e = gBoneTable_d137c0 + k * 16;
+            RwV3dTransformPoints_762((float*)(matrices + 0x70 + k * 0x40), (const float*)(e + 4), 1,
+                                     (const float*)(matrices + *(int*)e * 0x40));
+        }
+    }
+}
 extern char* gRwEngineInstance; // 0xd23664: +0x120 strlen
 void* RpSkinGeometryGetSkin(void* geo);  // 0x7fbd60
 int   RpSkinGetNumBones(void* skin);     // 0x7fbff0
@@ -552,6 +594,40 @@ void Func_7814b0(int p);                               // 0x7814b0
 void Func_778680(int p);                               // 0x778680
 void Func_83bf70(int* p);                              // 0x83bf70
 
+int RwStreamRead(void* s, void* buf, int len);      // 0x8211e0
+int RwStreamFindChunk_821ae0(void* s, int type, int* size, int* version); // 0x821ae0
+void* RwMalloc(int size, int hint);                 // 0x778660
+// Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
+// 0x760c90
+IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
+    int a, b, n;
+    gIndex_94d810 = 0;
+    if (RwStreamFindChunk_821ae0(stream, 1, &a, &b) == 0)
+        return nullptr;
+    if (RwStreamRead(stream, &n, 4) != 4)
+        return nullptr;
+    gIndex_94d810 = n / 2;
+    arr->count = n;
+    if (n > 0) {
+        arr->data = (int*)RwMalloc(n * 4, 0);
+        if (arr->data == nullptr)
+            return nullptr;
+        memset(arr->data, 0, n * 4);
+    } else {
+        arr->data = nullptr;
+    }
+    for (int i = 0; i < gIndex_94d810; i++) {
+        int tmp;
+        if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &tmp) == 0)
+            return nullptr;
+        int v = Func_781980(stream);
+        arr->data[i] = v;
+        if (v == 0)
+            return nullptr;
+    }
+    return arr;
+}
+
 // 0x760d60
 IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
     int i = gIndex_94d810;
@@ -581,6 +657,162 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     }
     arr->count = 0;
     return arr;
+}
+
+int Func_83c1c0(void* stream, int* p);             // 0x83c1c0
+char* RpAtomicCreate();                            // 0x77e440
+void RpAtomicSetFrame_780710(char* a, char* f);    // 0x780710
+void RpAtomicSetGeometry_77e530(char* a, char* g, int assumeSame); // 0x77e530
+void RpAtomicDestroy_77e5b0(char* a);              // 0x77e5b0
+extern unsigned gBuf_d1378c[3];                    // 0xd1378c: 12-byte header read by Func_761070
+extern unsigned gValue_d137a0;                     // 0xd137a0: set from the stream by Func_761070
+
+// Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
+// 0x760db0
+void* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
+    int size, version;
+    int buf[4];
+    if (RwStreamFindChunk_821ae0(stream, 1, &size, &version) == 0)
+        return nullptr;
+    if (RwStreamRead(stream, buf, size) != size)
+        return nullptr;
+    char* atomic = RpAtomicCreate();
+    if (atomic == nullptr)
+        return nullptr;
+    atomic[2] = (char)((unsigned char*)buf)[8];
+    if (frames->count != 0)
+        RpAtomicSetFrame_780710(atomic, (char*)frames->data[buf[0]]);
+    if (geoms->count != 0) {
+        RpAtomicSetGeometry_77e530(atomic, (char*)geoms->data[buf[1]], 0);
+        return atomic;
+    }
+    if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &version) != 0) {
+        int geom = Func_781980(stream);
+        if (geom != 0) {
+            RpAtomicSetGeometry_77e530(atomic, (char*)geom, 0);
+            Func_7814b0(geom);
+            return atomic;
+        }
+    }
+    RpAtomicDestroy_77e5b0(atomic);
+    return nullptr;
+}
+
+// Draft: the original takes the stream as its one stack argument and returns a bool in al.
+// Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
+char* RpClumpCreate();                                // 0x77ea80
+void RpClumpDestroy(void* clump);                     // 0x77eb00
+void RpClumpAddAtomic(void* clump, void* atomic);     // 0x77ec80
+void RwStreamSkip(void* s, int n);                    // 0x821510
+int  Func_760be0(void);                               // 0x760be0
+int  Func_7fbd60(int skin);                           // 0x7fbd60 (skin of the atomic's geometry)
+int  Func_7fbff0(int skin);                           // 0x7fbff0 (bone count)
+int  Func_7fc020(int skin);                           // 0x7fc020 (bone matrix array)
+void* RwMatrixInvert(float* out, const float* m);     // 0x826890
+extern char gRec_d137b0[];                            // 0xd137b0: 0x10-byte records (parent index, position)
+extern char gBuilt_d13bb0;                            // 0xd13bb0: set once by Func_761fd0
+
+// 0x760ee0
+void* Func_760ee0(void* stream) {
+    int size, version, tmp;
+    int hdr[3];
+    IntArrayDraft lock;
+    if (RwStreamFindChunk_821ae0(stream, 1, &size, &version) == 0)
+        return nullptr;
+    if (RwStreamRead(stream, hdr, 0xc) != 0xc)
+        return nullptr;
+    char* clump = RpClumpCreate();
+    if (clump == nullptr)
+        return nullptr;
+    if (RwStreamFindChunk_821ae0(stream, 0xe, 0, &tmp) == 0)
+        return nullptr; // sic: the clump is not destroyed on this path
+    if (Func_83c1c0(stream, (int*)&lock) == 0) {
+        RpClumpDestroy(clump);
+        return nullptr;
+    }
+    if (RwStreamFindChunk_821ae0(stream, 0x1a, 0, &tmp) == 0) {
+        Func_83bf70((int*)&lock);
+        RpClumpDestroy(clump);
+        return nullptr;
+    }
+    if (Func_760be0() == 0) {
+        Func_83bf70((int*)&lock);
+        RpClumpDestroy(clump);
+        return nullptr;
+    }
+    *(int*)(clump + 4) = lock.data[0];
+    for (int i = 0; i < hdr[0]; i++) {
+        if (RwStreamFindChunk_821ae0(stream, 0x14, 0, &tmp) == 0) {
+            Func_760e90(&gIntArr_d137a4);
+            Func_83bf70((int*)&lock);
+            RpClumpDestroy(clump);
+            return nullptr;
+        }
+        // draft: the original's second array argument is not recovered; geoms passed as the global
+        void* atomic = Func_760db0(stream, &lock, &gIntArr_d137a4);
+        if (atomic == nullptr) {
+            Func_760e90(&gIntArr_d137a4);
+            Func_83bf70((int*)&lock);
+            RpClumpDestroy(clump);
+            return nullptr;
+        }
+        RpClumpAddAtomic(clump, atomic);
+    }
+    Func_760e90(&gIntArr_d137a4);
+    Func_83bf70((int*)&lock);
+    return clump;
+}
+
+// 0x761070
+char Func_761070(void* stream) {
+    int a, b, c;
+    if (RwStreamFindChunk_821ae0(stream, 1, &a, &b) == 0)
+        return 0;
+    if (RwStreamRead(stream, gBuf_d1378c, 0xc) != 0xc)
+        return 0;
+    if (RwStreamFindChunk_821ae0(stream, 0xe, 0, &c) == 0)
+        return 0;
+    if (Func_83c1c0(stream, &gMutex_d13798) == 0)
+        return 0;
+    if (RwStreamFindChunk_821ae0(stream, 0x1a, 0, &c) == 0) {
+        Func_83bf70(&gMutex_d13798);
+        return 0;
+    }
+    if (Func_760c90(&gIntArr_d137a4, stream) == nullptr) {
+        Func_83bf70(&gMutex_d13798);
+        return 0;
+    }
+    gValue_d137a0 = *(unsigned*)((char*)stream + 0xc);
+    return 1;
+}
+
+// 0x761120
+void* Func_761120(void* stream) {
+    char* clump = RpClumpCreate();
+    if (clump == nullptr)
+        return nullptr;
+    RwStreamSkip(stream, (int)gValue_d137a0 - *(int*)((char*)stream + 0xc));
+    IntArrayDraft* lock = (IntArrayDraft*)&gMutex_d13798;
+    if (Func_760d60(&gIntArr_d137a4, stream) == nullptr)
+        goto fail;
+    *(int*)(clump + 4) = lock->data[0];
+    for (int i = 0; i < (int)gBuf_d1378c[0]; i++) {
+        int sz;
+        if (RwStreamFindChunk_821ae0(stream, 0x14, 0, &sz) == 0)
+            goto fail;
+        void* atomic = Func_760db0(stream, lock, &gIntArr_d137a4);
+        if (atomic == nullptr)
+            goto fail;
+        RpClumpAddAtomic(clump, atomic);
+    }
+    Func_760e90(&gIntArr_d137a4);
+    Func_83bf70((int*)lock);
+    return clump;
+fail:
+    Func_760e90(&gIntArr_d137a4);
+    Func_83bf70((int*)lock);
+    RpClumpDestroy(clump);
+    return nullptr;
 }
 
 // 0x761230
@@ -630,5 +862,53 @@ __declspec(naked) void Func_761d20() {
         mov eax, DWORD PTR [edx+0x2c]
         pop ebp
         jmp eax
+    }
+}
+
+// 0x761fd0
+void Func_761fd0(void* clump) {
+    if (gBuilt_d13bb0 != 0)
+        return;
+    gBuilt_d13bb0 = 1;
+    void* first = nullptr;
+    RpClumpForAllAtomics_760(clump, GetFirstAtomicCB_761680, &first);
+    int skin = Func_7fbd60(*(int*)((char*)first + 0x18));
+    void* hier = nullptr;
+    RpClumpForAllAtomics_760(clump, GetSkinHierarchyCB_761870, &hier);
+    *(int*)gRec_d137b0 = -1;
+    *(int*)(gRec_d137b0 + 4) = 0;
+    *(int*)(gRec_d137b0 + 8) = 0;
+    *(int*)(gRec_d137b0 + 0xc) = 0;
+    int parent = 0;
+    int nBones = Func_7fbff0(skin);
+    int stack[32];
+    int* sp = stack;
+    int idx = 1;
+    if (1 < nBones) {
+        int off = 0x10;      // record offset, bone idx's record is at gRec_d137b0 + off
+        int boneOff = 0x40;  // matrix offset, 0x40 bytes per bone
+        do {
+            unsigned tmp[16], inv[16], pt[16];
+            memcpy(tmp, (char*)Func_7fc020(skin) + boneOff, 64);
+            RwMatrixInvert((float*)inv, (const float*)tmp); // result unused by the original too
+            memcpy(pt, (char*)Func_7fc020(skin) + parent * 0x40, 64);
+            float origin[4] = {0, 0, 0, 0};
+            RwV3dTransformPoints_761((CVector*)(gRec_d137b0 + 4 + off), (CVector*)origin, 1, pt);
+            *(int*)(gRec_d137b0 + off) = parent;
+            char* hb = *(char**)((char*)hier + 0x10);
+            unsigned flags = *(unsigned*)(hb + 8 + off);
+            if (flags & 2) {
+                *++sp = parent;
+            }
+            if ((flags & 1) == 0) {
+                parent = idx;
+            } else {
+                parent = *sp;
+                sp--;
+            }
+            boneOff += 0x40;
+            idx++;
+            off += 0x10;
+        } while (idx < nBones);
     }
 }

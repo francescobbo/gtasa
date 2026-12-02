@@ -11,7 +11,7 @@
 #include "PlayerInfo.h"
 #include "PedPool.h"
 #include "Text.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "EventGroup.h"
 #include "Unk_548b80.h"
 #include "Pad.h"
@@ -490,6 +490,9 @@ static int PedHandle_46e2(char* ped) {
     return (i << 8) + (*(unsigned char**)((char*)gPedPool_46e2 + 4))[i];
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
+char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0
+void JoinCarWithRoadSystem_46c(char* v);                              // 0x4314d0
+struct CVehH_46c { float GetHeightAboveRoad(); }; // 0x546c30
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = { // original case label of commands 100.. (default 0x46d17d)
@@ -508,6 +511,69 @@ char CRunningScript::ProcessCommands100To199(int command) {
         0x46bd39, 0x46d17d, 0x46d17d, 0x46d17d,
     };
     switch (command) {
+    case 0xa7: { // vehicle (handle) drives to (x, y, z) (z <= -100: the ground there, plus the height above the road)
+        CollectParameters(4);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        CVector dest;
+        dest.x = *(float*)&gScriptParams[1];
+        dest.y = *(float*)&gScriptParams[2];
+        float z = *(float*)&gScriptParams[3];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord(dest.x, dest.y);
+        dest.z = ((CVehH_46c*)v)->GetHeightAboveRoad() + z;
+        char r = Func_4317b0_46c(v, &dest, 0, 0);
+        char s = v[0x3ba];
+        if (r) {
+            if (s != 0x39 && s != 0x3a)
+                v[0x3ba] = 9;
+        } else if (s != 0x39 && s != 0x3a)
+            v[0x3ba] = 8;
+        v[0x36] = (v[0x36] & 7) | 0x18;
+        ((CVehLa_46c*)v)->Func_41cc90(1);
+        unsigned char t = (unsigned char)v[0x3d0];
+        v[0x3d0] = t > 1 ? t : 1;
+        *(unsigned*)(v + 0x3ac) = gTimeMs_46af;
+        return 0;
+    }
+    case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
+        CollectParameters(1);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        JoinCarWithRoadSystem_46c(v);
+        if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
+            v[0x3ba] = 1;
+        ((CVehLa_46c*)v)->Func_41cc90(1);
+        unsigned char t = (unsigned char)v[0x3d0];
+        v[0x3d0] = t > 1 ? t : 1;
+        *(unsigned*)(v + 0x3ac) = gTimeMs_46af;
+        return 0;
+    }
+    case 0xad: { // vehicle (handle) +0x3d0 = param 1, then at most (float at +0x384's +0x88) * 60
+        CollectParameters(2);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        v[0x3d0] = (char)(int)*(float*)&gScriptParams[1];
+        float a = (float)(unsigned char)v[0x3d0];
+        double b = *(float*)(*(char**)(v + 0x384) + 0x88) * 60.0;
+        v[0x3d0] = (char)(int)(b <= a ? b : a);
+        return 0;
+    }
+    case 0xb0: { // is vehicle in area 2d (vehicle, x1, y1, x2, y2, highlight)
+        CollectParameters(6);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        float* f = (float*)gScriptParams;
+        UpdateCompareFlag(((CEntity*)v)->IsWithinArea(f[1], f[2], f[3], f[4]));
+        if (gScriptParams[5])
+            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[3], f[4], -100.0f);
+        return 0;
+    }
+    case 0xb1: { // is vehicle in area 3d (vehicle, x1, y1, z1, x2, y2, z2, highlight)
+        CollectParameters(8);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        float* f = (float*)gScriptParams;
+        UpdateCompareFlag(((CEntity*)v)->IsWithinArea3D(f[1], f[2], f[3], f[4], f[5], f[6]));
+        if (gScriptParams[7])
+            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
+        return 0;
+    }
     case 0x64: case 0x65: case 0x66: case 0x67: { // V -= V
         int* v = GetPointerToScriptVariable(1);
         int* w = GetPointerToScriptVariable(1);
@@ -824,7 +890,7 @@ struct CPaths_46d3 {
     void Func_450cb0(); // 0x450cb0
 };
 extern CPaths_46d3 gPaths; // 0x9e6a90
-extern CAudio gAudio; // 0x93c998
+extern CAudioEngine gAudio; // 0x93c998
 struct CGroup_46d3 {
     void SetDefaultTaskAllocatorType(int t); // 0x617720
     void Func_612d90(int a);                 // 0x612d90
@@ -1020,7 +1086,7 @@ void CMissionCleanup_46d::Process() {
     if (!gCurrArea)
         Func_578940(0);
     for (unsigned short i = 0; i < 4; i++)
-        gAudio.Func_513490(i);
+        gAudio.ClearMissionAudio(i);
     Func_75cb70();
     g_bffbb0_46d3 = 99999;
     for (int i = 0; i < 10; i++)
@@ -1071,7 +1137,7 @@ void CMissionCleanup_46d::Process() {
     if (t) {
         typedef int(__thiscall * GetTaskType)(char*);
         if ((*(GetTaskType*)(*(char**)t + 0x10))(t) == 0x640)
-            ((CTask*)t)->Func_656ee0(gPlayerPed_c100d0_46d3);
+            ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(gPlayerPed_c100d0_46d3);
     }
     g_cb92d0 = 0;
     g_cb92d1 = 0;
@@ -1459,6 +1525,9 @@ typedef char(__thiscall* CommandFn_46e)(CRunningScript_46e* self, int command);
 extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
+struct CVeh_46e2_d9 { void Func_70ffe0(int a); };  // 0x70ffe0
+void RemoveKeptCar(char* v);                       // 0x425690
+struct CHornPad_46e2 { bool Func_5508c0(); };      // 0x5508c0
 // 0x46e2f0
 char CRunningScript::ProcessCommands200To299(int command) {
     static const unsigned kCases_46e2f0[100] = { // original case label of commands 200.. (default 0x46ecd6)
@@ -1477,6 +1546,57 @@ char CRunningScript::ProcessCommands200To299(int command) {
         0x46ecd6, 0x46eb62, 0x46ecd6, 0x46ecd6,
     };
     switch (command) {
+    case 0xd9: { // kept car (ped): the ped's vehicle becomes the kept one; the previous one is released
+        CollectParameters(1);
+        char* ped = gPedPool_46e2->AtHandle(gScriptParams[0]);
+        char* veh = (*(unsigned*)(ped + 0x46c) & 0x100) ? *(char**)(ped + 0x58c) : 0;
+        int idx = (int)(veh - gVehPool_46e2->objects) / 0xa18;
+        int handle = (*(unsigned char**)((char*)gVehPool_46e2 + 4))[idx] + (idx << 8);
+        if (handle != g_abbe44_46d3 && missionCleanup) {
+            char* old = gVehPool_46e2->AtHandle(g_abbe44_46d3);
+            if (old) {
+                RemoveKeptCar(old);
+                if (old[0x4a4] == 2 && g_abbe36_46d3) {
+                    ((CVeh_46e2_d9*)old)->Func_70ffe0(1);
+                    old[0x428] &= 0xf7;
+                    gMissionEntitiesR_46e2.Remove(g_abbe44_46d3, 1);
+                }
+            }
+            g_abbe44_46d3 = handle;
+            switch (veh[0x4a4]) {
+            case 1:
+            case 3:
+                ((CVeh_46e2_d9*)veh)->Func_70ffe0(2);
+                g_abbe36_46d3 = 1;
+                gMissionEntities_46e2.Add(g_abbe44_46d3, 1);
+                break;
+            case 2:
+            case 4:
+                g_abbe36_46d3 = 0;
+                break;
+            }
+        }
+        gScriptParams[0] = g_abbe44_46d3;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x10d: // set player (index) wanted level (n)
+        CollectParameters(2);
+        (*(CPed**)gPlayers_46b[gScriptParams[0]])->SetWantedLevel(gScriptParams[1]);
+        return 0;
+    case 0x117: // player (index) flag +0xdc == 1
+        CollectParameters(1);
+        UpdateCompareFlag(gPlayers_46b[gScriptParams[0]][0xdc] == 1);
+        return 0;
+    case 0x122: { // player (index): ped state 0x32 and the pad's 0x5508c0
+        CollectParameters(1);
+        int p = gScriptParams[0];
+        bool r = false;
+        if (*(int*)(*(char**)gPlayers_46b[p] + 0x530) == 0x32)
+            r = ((CHornPad_46e2*)GetPad_46e2(p))->Func_5508c0();
+        UpdateCompareFlag(r);
+        return 0;
+    }
     case 0xd6: { // andor: 0 none, 1..8 the next n+1 conditions ANDed, 21..28 ORed; other values ignored
         CollectParameters(1);
         unsigned short st = (unsigned short)gScriptParams[0];

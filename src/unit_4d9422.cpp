@@ -1,5 +1,5 @@
 #include "StaticObjects.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "Pad.h"
 #include "Unk_unit_4d9422.h"
 // bit views of a flag byte (the original reads them as bitfields: shr + test)
@@ -90,7 +90,7 @@ public:
 class CUnk_4d9422_2 { // placeholder: class unknown (row 0x4d9422)
 public:
     __declspec(noinline) CUnk_4d9422_2* Func_4d9430();
-    char Func_4e0ed0();
+    char IsAmbienceTrackActive();
     char Func_4dfaf0();
     int field_0; // +0x0
     int field_4; // +0x4
@@ -713,7 +713,7 @@ void CRecord_4e0e80::Reset() {
 }
 
 // 0x4e0ed0
-char CUnk_4d9422_2::Func_4e0ed0() { return field_8 != 8; }
+char CUnk_4d9422_2::IsAmbienceTrackActive() { return field_8 != 8; }
 
 // 0x4e0f20
 bool CRecord_4e0e80::HasRadioStation() { return field_3 >= 0 ? true : false; }
@@ -722,18 +722,18 @@ bool CRecord_4e0e80::HasRadioStation() { return field_3 >= 0 ? true : false; }
 void CUnk_4d9422::Func_4e0f30(int a0) { field_c = a0; }
 
 struct CAEStreamBank_4e1 { // 0xbd6f60 (the stream channel object, as unit_4e4c3b.cpp's)
-    void Func_4e2d70(short bank, unsigned short i, float v); // 0x4e2d70
-    void Func_4e39c0();                                      // 0x4e39c0
-    void Func_4e3a60(short bank, unsigned short i, short v); // 0x4e3a60
-    void Func_4e2c50(short bank, unsigned short i, float v, int a3); // 0x4e2c50
-    void Func_4e33b0();                                      // 0x4e33b0
-    void Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4e3380
-    void Func_4e33c0();                                      // 0x4e33c0
-    void Func_4e2cf0(short bank, unsigned short i);          // 0x4e2cf0
+    void SetChannelFrequencyScalingFactor(short bank, unsigned short i, float v); // 0x4e2d70
+    void DisableBassEq();                                      // 0x4e39c0
+    void SetChannelFlags(short bank, unsigned short i, short v); // 0x4e3a60
+    void SetChannelVolume(short bank, unsigned short i, float v, int a3); // 0x4e2c50
+    void StartTrackPlayback();                                      // 0x4e33b0
+    void PlayTrack(int track, int next, int startMs, char flag, bool user, bool nextUser); // 0x4e3380 (gta-reversed name; passes on to the stream thread)
+    void StopTrack();                                      // 0x4e33c0
+    void StopSound(short bank, unsigned short i);          // 0x4e2cf0
 };
 extern CAEStreamBank_4e1 gAudioHardware; // 0xbd6f60
-extern char g_c0fd3a;   // 0xc0fd3a
-extern char g_c0fd39;   // 0xc0fd39
+extern char gUserPause;   // 0xc0fd3a
+extern char gCodePause;   // 0xc0fd39
 extern char g_c33a1d;   // 0xc33a1d
 extern int  gTimeMs;    // 0xc0fd74
 int RandomTrackIndex(int lo, int hi); // 0x4e4240
@@ -754,41 +754,39 @@ void CRecord_4e0e80::ResetAndInit() {
 // the track starts sounding: the channel at full speed, its volume, flags 0x21
 // 0x4e0f80
 void CRecord_4e0e80::Start_4e0f80() {
-    gAudioHardware.Func_4e39c0();
-    gAudioHardware.Func_4e2c50(field_4, 0, field_18, 0);
-    gAudioHardware.Func_4e3a60(field_4, 0, 0x21);
-    gAudioHardware.Func_4e33b0();
+    gAudioHardware.DisableBassEq();
+    gAudioHardware.SetChannelVolume(field_4, 0, field_18, 0);
+    gAudioHardware.SetChannelFlags(field_4, 0, 0x21);
+    gAudioHardware.StartTrackPlayback();
 }
 
 // the speed (0 while paused / in the menu)
 // 0x4e0fd0
 void CRecord_4e0e80::SetSpeed_4e0fd0() {
-    float v = (!g_c0fd3a && !g_c0fd39 && !g_c33a1d) ? field_1c : 0.0f;
-    gAudioHardware.Func_4e2d70(field_4, 0, v);
-    gAudioHardware.Func_4e2d70(field_4, 0, v);
+    float v = (!gUserPause && !gCodePause && !g_c33a1d) ? field_1c : 0.0f;
+    gAudioHardware.SetChannelFrequencyScalingFactor(field_4, 0, v);
+    gAudioHardware.SetChannelFrequencyScalingFactor(field_4, 0, v);
 }
 
-extern CAudio gAudio; // 0x93c998
-bool Func_513150();     // 0x513150 (radio playing)
-char Func_5131c0();     // 0x5131c0 (current station)
+extern CAudioEngine gAudio; // 0x93c998
 bool Func_5131d0_4e1();     // 0x5131d0
-// the object at 0x93c998 (CAudio) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
-class CAudio; // Audio.h
-extern CAudio gAudio_93c998;          // 0x93c998
-bool Func_7608e0();     // 0x7608e0
+// the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
+class CAudioEngine; // Audio.h
+extern CAudioEngine gAudio_93c998;          // 0x93c998
+bool PlayerNoRain();     // 0x7608e0
 bool WheelEffectsInterior();     // 0x7608d0
 bool IsPlayerInSpecialArea();     // 0x4449a0
 int Func_56f630();     // 0x56f630
-float Func_4e2220(float x);              // 0x4e2220
-void Func_4e2400(CVector* out, CVector* p); // 0x4e2400
+float GetDistanceAttenuation(float x);              // 0x4e2220
+void GetPositionRelativeToCamera(CVector* out, CVector* p); // 0x4e2400
 extern float g_d0d044;  // 0xd0d044
-extern float g_d0d07c;  // 0xd0d07c
+extern float gUnderWaterness;  // 0xd0d07c
 extern int   gCurrArea;  // 0xbffbe4
-extern int   g_bfb100;  // 0xbfb100 active audio boxes
-extern int   g_bfb0d4;  // 0xbfb0d4 the current box
+extern int   gNumActiveAudioSpheres;  // 0xbfb100 active audio boxes
+extern int   gActiveAudioSphereIndices[10];  // 0xbfb0d4 the current box
 extern char  gZoneInfoA[];   // 0xbfbfe8 (0x1c each: short id, position +4)
-extern int   g_bfb0fc;  // 0xbfb0fc active audio spheres
-extern int   g_bfb0ac;  // 0xbfb0ac the current sphere
+extern int   gNumActiveAudioBoxes;  // 0xbfb0fc active audio spheres
+extern int   gActiveAudioBoxIndices[10];  // 0xbfb0ac the current sphere
 extern char  gZoneInfoB[]; // 0xbfb118 (0x18 each: short id)
 extern float* gCamMatrix;        // 0xbfc45c
 extern CVector gCamPos;          // 0xbfc44c
@@ -814,7 +812,7 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
         field_0 = 1;
         track = field_c;
     } else if (g_d0d044 > 0.0f) {
-        if (!gCurrArea && !Func_7608e0() && !WheelEffectsInterior()) {
+        if (!gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
             track = 0xa7;
             vol = (float)(log10(g_d0d044) * 20.0 - 6.0);
         }
@@ -823,12 +821,12 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
     if (track == -1) {
         short id;
         CVector zpos, d;
-        if (g_bfb100 > 0) {
-            char* b = gZoneInfoA + g_bfb0d4 * 0x1c;
+        if (gNumActiveAudioSpheres > 0) {
+            char* b = gZoneInfoA + gActiveAudioSphereIndices[0] * 0x1c;
             zpos = *(CVector*)(b + 4);
             id = *(short*)b;
-        } else if (g_bfb0fc > 0) {
-            id = *(short*)(gZoneInfoB + g_bfb0ac * 0x18);
+        } else if (gNumActiveAudioBoxes > 0) {
+            id = *(short*)(gZoneInfoB + gActiveAudioBoxIndices[0] * 0x18);
         } else
             goto chosen;
         if (id >= 0) {
@@ -846,8 +844,8 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
             case 10:
             case 13:
                 track = id == 5 ? 0x8c : id == 10 ? 0x8b : 0x9d;
-                Func_4e2400(&d, &zpos);
-                vol = (float)(Func_4e2220((float)(d.Magnitude() / 5.0)) - 6.0);
+                GetPositionRelativeToCamera(&d, &zpos);
+                vol = (float)(GetDistanceAttenuation((float)(d.Magnitude() / 5.0)) - 6.0);
                 if (id == 13)
                     field_0 = 1;
                 break;
@@ -886,24 +884,24 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
     }
 chosen:
     if (field_3 >= 0) {
-        if (!Func_513150()) {
-            gAudio.Func_5140c0(field_3, 2);
+        if (!AudioEngine.IsRadioOn()) {
+            gAudio.StartRadio_5140c0(field_3, 2);
             return;
         }
-        if (Func_5131c0() == field_3)
+        if (AudioEngine.GetCurrentRadioStationID() == field_3)
             return;
-        gAudio.Func_5130f0(0, 0);
+        gAudio.StopRadio(0, 0);
         return;
     }
-    bool radio = Func_513150();
+    bool radio = AudioEngine.IsRadioOn();
     if (oldStation >= 0) {
         if (radio)
-            gAudio.Func_5130f0(0, 0);
+            gAudio.StopRadio(0, 0);
         return;
     }
     if (radio) {
         if (field_0) {
-            gAudio.Func_5130f0(0, 1);
+            gAudio.StopRadio(0, 1);
             gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         }
         field_1 = field_0;
@@ -939,10 +937,10 @@ chosen:
             Reset();
         return;
     }
-    if (g_d0d07c < 0.5f) {
+    if (gUnderWaterness < 0.5f) {
         float dz = CamZ_4e1() - gWavyWaterLevel;
         float dist = (float)(sqrtf(dz * dz + g_bfc52c * g_bfc52c) / 1.75);
-        vol = (float)(Func_4e2220(dist) - 12.0);
+        vol = (float)(GetDistanceAttenuation(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
             if (!IsPlayerInSpecialArea() || gCurrArea) {
@@ -962,7 +960,7 @@ chosen:
                 }
                 Reset();
                 if (field_1 || Func_5131d0_4e1())
-                    gAudio.Func_5140c0(Func_5131c0(), 0);
+                    gAudio.StartRadio_5140c0(AudioEngine.GetCurrentRadioStationID(), 0);
                 field_1c = 1.0f;
                 return;
             }
@@ -992,7 +990,7 @@ chosen:
         field_20 = 0xae;
         field_8 = 0;
         field_18 = -34.0f;
-        field_1c = g_d0d07c < 0.5f ? 1.0f : 0.0625f;
+        field_1c = gUnderWaterness < 0.5f ? 1.0f : 0.0625f;
     } else if (field_20 == 0xae) {
         if (field_18 < vol) {
             float f = (float)(field_18 + 1.0);
@@ -1018,7 +1016,7 @@ chosen:
 // stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
 // 0x4e1900
 void CRecord_4e0e80::Service_4e1900(int streamState) {
-    if (!gAudio_93c998.Func_5132f0() && !g_c0fd3a && !g_c0fd39 && !g_c33a1d)
+    if (!gAudio_93c998.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !g_c33a1d)
         ChooseTrack_4e1040();
     switch (field_8) {
     case 0: {
@@ -1034,7 +1032,7 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
             if (at <= field_10 + 7000)
                 at = field_10 + 7000;
         }
-        gAudioHardware.Func_4e3380(field_20, -1, at, field_28, 0, 0);
+        gAudioHardware.PlayTrack(field_20, -1, at, field_28, 0, 0);
         field_8 = 1;
         return;
     }
@@ -1048,7 +1046,7 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
         return;
     case 3:
         SetSpeed_4e0fd0();
-        gAudioHardware.Func_4e2c50(field_4, 0, field_18, 0);
+        gAudioHardware.SetChannelVolume(field_4, 0, field_18, 0);
         return;
     case 4:
         if (field_20 == field_c) {
@@ -1061,11 +1059,11 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
         field_18 = -100.0f;
         // fall through
     case 6:
-        gAudioHardware.Func_4e33c0();
+        gAudioHardware.StopTrack();
         field_8 = 7;
         return;
     case 5:
-        gAudioHardware.Func_4e2cf0(field_4, 0);
+        gAudioHardware.StopSound(field_4, 0);
         field_8 = 6;
         return;
     case 7:
@@ -1074,7 +1072,7 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
             return;
         }
         if (streamState == -7 || streamState == -2)
-            gAudioHardware.Func_4e33c0();
+            gAudioHardware.StopTrack();
         break;
     }
 }

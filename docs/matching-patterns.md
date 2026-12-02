@@ -40,6 +40,16 @@ pattern was proven.
 
 ## Aligning large functions between calls
 
+- When a local has the right number of assembly references but the wrong stack
+  offset, check how many branches read it before flow optimization. In
+  `CBike::ProcessControl`, both paths past the optional `Vfunc23` test the
+  same flag. MSVC counts 11 uses when packing the frame and emits 10 after
+  merging the tests. This puts `flags` at the original `-0x88`.
+- If a duplicated arithmetic tail survives despite identical instructions
+  after the last store in each path, try changing which path falls through.
+  At `0x6ea4cf`, putting the attached-bike case first leaves the two velocity
+  differences adjacent. MSVC emits one shared spill and dot product while
+  still counting both branches during frame packing.
 - Read the permuter log's parent score when attributing a gain. A single
   `member_local` in the bike's stoppie path copied the matrix right vector
   before its dot product. Its parent scored 2,892 differing instructions
@@ -758,6 +768,13 @@ Allocation, found on the way:
   `axis` at `-0x168`. The scalar spring-force array starts at `-0x178`. At commit `81a309e`
   the corresponding bases were `-0xf4`, `-0x124`, `-0x160` and `-0x170`. The slot percentage
   in `stackmap.py` counts plain EBP operands, so it omits these indexed uses.
+- A call written separately in two branches can leave just one argument copy in the final assembly
+  while both copies count toward stack packing. In a bike burnout variant, each branch passed
+  `points[2]` by value to `ApplyTurnForce`. MSVC counted three component loads per branch and
+  merged the call tails later. `c2.py 6e7b10 use-audit --off -0x108,-0x138` on that variant
+  reported 21 counted uses and 18 listing references for `points`, and 19 of each for `speed`.
+  This reproduces the original order of the two arrays. Check the rest of the frame before
+  adopting such a variant, since duplicated arithmetic also changes other locals' use counts.
 - Aggregate slot-map rows by **offset** before interpreting the per-symbol counts. For this build,
   114 of 127 aligned uses of the original `-0x1c` mapped to our `-0x24`. A store of the rear
   brake factor at `0x6e910e` and much later x87 conversion spills belong to that same group.

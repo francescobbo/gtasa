@@ -5,6 +5,8 @@ Usage: score.py <addr> [--end ADDR] [--try FILE ...]     one row per variant (fi
        score.py <addr> --sync [--src FILE]  where our instruction boundaries drift from the original's
        score.py <addr> --at ADDR [--src FILE]  one original instruction: our aligned one, the source names in
                                              both slots, disp8/disp32, and the later drift that cancels it
+       score.py <addr> --relocs [FILE]       aligned instructions (same mnemonic) whose relocation target differs from the
+                                             original's: swapped globals / float literals that ./match masks
        score.py <addr> --pairs [--limit N] --try BASE V1 V2 ...   merge variant pairs (git merge-file) whose
                                              gains/size deltas complement each other, compile and score them
 
@@ -20,7 +22,7 @@ changes, with the instruction pair whose lengths differ there (e.g. a stack oper
 The original's extent is Ghidra's size, run on to the int3 padding when that stops mid-code (0x6e7b10);
 --end ADDR overrides it.
 """
-import collections, concurrent.futures, os, re, sys
+import collections, concurrent.futures, os, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match as M  # noqa: E402
@@ -104,6 +106,58 @@ def at(r, addr):
               if back else f"  never returns to {prev:+d}")
 
 
+def relocs(r, src):
+    """Aligned instruction pairs whose relocated operand points elsewhere than the original's (relocs.py's checker)."""
+    import relocs as R
+    exe = R.Exe(M.EXE)
+    ck = R.Checker(exe)
+    obj = open(os.path.join(os.path.dirname(r["lst"]), "unit.obj"), "rb").read()
+    unit = type("U", (), dict(src=src, parsed=M.coff(obj), syms=R.obj_symbols(obj), flags=R.sec_flags(obj)))
+    fsym = next(s for s in unit.syms.values() if s["name"] == r["name"] and s["sec"] > 0 and s["func"])
+    fn = dict(fsym, addr=SM.ADDR)
+    sec = unit.parsed[0][fsym["sec"] - 1]
+    rels = sorted((va - fsym["value"], si, t) for va, si, t in sec["rels"] if fsym["value"] <= va < fsym["value"] + r["size"])
+    based = M.base_relocs(exe.data)
+    name_of = {}
+    for k, addrs in sorted(ck.decl.items(), key=lambda kv: -bool(re.search(r"_[0-9a-f]{6}$", kv[0][1]))):
+        name_of.update((a, "::".join(k[0] + (k[1],))) for a in addrs)  # a real name beats a gX_<addr> placeholder
+    ends = lambda L, n: L[n + 1][0] if n + 1 < len(L) else 1 << 30
+    print(f"{'orig':>8}  original (target)  |  ours (our symbol): why")
+    n = 0
+    for op, i1, i2, j1, j2 in r["sm"].get_opcodes():
+        if op != "equal":
+            continue
+        for k in range(i2 - i1):
+            i, j = i1 + k, j1 + k
+            (ao, ai), (bo, bi) = r["orig"][i], r["ours"][j]
+            mine = [(o, si, t) for o, si, t in rels if bo <= o < ends(r["ours"], j)]
+            if not mine:
+                continue
+            theirs = sorted(a - SM.ADDR for a in based if ao <= a - SM.ADDR < ends(r["orig"], i))
+            if len(mine) != len(theirs) and all(t == R.DIR32 for _, _, t in mine):
+                print(f"{SM.ADDR + ao:#8x}  {ai}  |  {bi}: {len(theirs)} relocated operand(s) in the original, {len(mine)} in ours")
+                n += 1
+                continue
+            for x, (o, si, t) in enumerate(mine):
+                # DIR32: the original's own base relocation (same order); REL32: the same place in the instruction
+                fo = theirs[x] if t == R.DIR32 and len(theirs) == len(mine) else ao + o - bo
+                for status, text in ck.check(unit, fsym["sec"], o + fsym["value"], t, si, SM.ADDR + fo, fn, f"+{o:#x}"):
+                    if status != "MISMATCH" or ">" in text.split()[0]:
+                        continue
+                    tgt = exe.u32(SM.ADDR + fo)
+                    tgt = (SM.ADDR + fo + 4 + tgt) & 0xffffffff if t == R.REL32 else tgt
+                    base = max((a for a in name_of if tgt - 0x40 < a <= tgt), default=None)
+                    nm = (name_of[base] + (f"+{tgt - base:#x}" if tgt != base else "") if base is not None else
+                          f"bytes {exe.read(tgt, 4).hex()}" if exe.read(tgt, 4) else "?")
+                    add = struct.unpack_from("<i", sec["data"], o + fsym["value"])[0]
+                    sym = unit.syms[si]["name"] + (f"+{add:#x}" if add else "")
+                    ours = re.sub(r"0x[0-9a-f]{5,}", sym, bi, count=1)  # our slot holds the original's bytes, misplaced
+                    print(f"{SM.ADDR + ao:#8x}  {ai}  ({nm})  |  {ours}: "
+                          f"{text.split(': ', 1)[-1]}")
+                    n += 1
+    print(f"{n} relocation(s) differ")
+
+
 def pairs(files, res, limit, target, prefix):
     import itertools, subprocess, tempfile
     base = res[0][0]
@@ -144,6 +198,14 @@ def main():
     SM.ADDR = int(a[0], 16)
     src, target, prefix = SM.find(SM.ADDR)
     SM.ORIG = SM.orig_bytes(SM.ADDR, a)
+    if "--relocs" in a:
+        k = a.index("--relocs")
+        if k + 1 < len(a) and not a[k + 1].startswith("--"):
+            src = os.path.abspath(a[k + 1])
+        r, err = run(src, target, prefix, "score_relocs")
+        if err:
+            sys.exit(err)
+        return relocs(r, src)
     if "--sync" in a or "--at" in a:
         if "--src" in a:
             src = os.path.abspath(a[a.index("--src") + 1])

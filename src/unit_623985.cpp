@@ -44,7 +44,7 @@ struct CTaskMgrRaw_623 {
     bool Func_6ad9e0(int task);       // 0x6ad9e0
 };
 struct CGroupIntelRaw_623 { int Func_6142f0(CPed* ped); }; // 0x6142f0
-struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); void Func_624dc0(CEntity* ped, int command, CTask* task); void Func_624e20(CEntity* ped, int command, CTask* task); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
+struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); void Func_624d60(CEntity* ped, int command, CTask* task); void Func_624dc0(CEntity* ped, int command, CTask* task); void Func_624e20(CEntity* ped, int command, CTask* task); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
 int Func_657d00(CPed* ped);                               // 0x657d00
 extern char gVtblCEventOnFire_8b79c4[];               // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];            // 0x8b7a0c
@@ -141,6 +141,29 @@ void PedIntelligenceDelete(void* p) { gIntelPool_623->Delete((CIntelSlot_623*)p)
 
 // 0x623a90
 char* IntelPoolNew(unsigned size) { return g_c018d8->Func_622420(); } // cdecl(size), the size is ignored
+
+// 0x623aa0
+// pool: [0] slot base, [1] flag bytes, [3] scan counter. Marks the slot of handle (handle >> 8)
+// in use with the low 7 bits of handle, then counts the flag bytes until the first one with bit 7
+// set. Returns the slot address.
+int Func_623aa0(int unused, int handle) {
+    int* pool = (int*)gIntelPool_623;
+    int slot = handle >> 8;
+    int base = slot * 0x294 + pool[0];
+    unsigned char* flags = (unsigned char*)pool[1];
+    flags[slot] &= 0x7f;
+    unsigned char* pb = (unsigned char*)pool[1] + slot;
+    unsigned char c = *pb ^ (unsigned char)handle;
+    c &= 0x7f;
+    *pb ^= c;
+    int n = 0;
+    pool[3] = 0;
+    while ((((unsigned char*)pool[1])[n] & 0x80) == 0) {
+        n++;
+        pool[3] = n;
+    }
+    return base;
+}
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 #include <string.h>
@@ -324,6 +347,19 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
     }
 }
 
+// 0x624350
+// Removes decision makers 10..19 (the default slots), creating the table on first use.
+void Func_624350() {
+    int i = 10, n = 10;
+    do {
+        if (!gDecisionMakers)
+            gDecisionMakers = new CDecisionMakers_5dcab0;
+        gDecisionMakers->Remove(i);
+        i++;
+        n--;
+    } while (n != 0);
+}
+
 // 0x6243d0
 int Func_6243d0(const char* name, unsigned char type, bool group) {
     CDecisionMaker_46a130 tmp;
@@ -394,7 +430,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         CTask* t;
         if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90())
-            || t->Vfunc6(pped, 1, ev))
+            || t->MakeAbortable(pped, 1, ev))
             ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         else
             GenerateDamageEvent(pped, *(int*)(*(char**)(ped + 0x730) + 0x14), 0x25, 5, 3, 0);
@@ -485,6 +521,11 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                              bool b3, bool b4, bool b5, int* b6); // 0x5807f0
 extern float g_8a36b8; // 0x8a36b8 -100
 extern float g_8aef50_624; // 0x8aef50 -99
+extern float g_8a1f3c;         // 0x8a1f3c 0.25 (repeated for the order below)
+CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
+// 0x624a00
+void Func_624a00(CVector* pos) { Func_5831a0(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
+
 // 0x624a40
 bool Func_624a40(CVector* pos) {
     float z1 = -1e+02f;
@@ -561,6 +602,25 @@ void CStaticRaw_623::Func_624d10(CEntity* ped, int a1, int a2) {
     r->field_4 = a2;
 }
 
+// the record for ped (referenced) with the script command and a task (state 1)
+// 0x624d60
+void CStaticRaw_623::Func_624d60(CEntity* ped, int command, CTask* task) {
+    CStatic_624cb0* r = (CStatic_624cb0*)this;
+    // 0x624cd0 inlined
+    if (r->field_c)
+        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+    r->field_4 = 0;
+    r->field_8 = 0;
+    r->field_10 = 3;
+    r->field_0 = -1;
+    r->field_c = (int)ped;
+    ped->RegisterReference((void**)&r->field_c);
+    r->field_0 = command;
+    r->field_4 = 0;
+    r->field_8 = (int)task;
+    r->field_10 = 1;
+}
+
 // the record for ped (referenced) with the script command and a brain task (state 5)
 // 0x624dc0
 void CStaticRaw_623::Func_624dc0(CEntity* ped, int command, CTask* task) {
@@ -620,6 +680,15 @@ int GetScriptedTaskSlot() {
 CStatic_624cb0* Func_624ef0(int p) {
     for (int i = 0; i < 128; i++)
         if (g_c98580[i].field_4 == p)
+            return &g_c98580[i];
+    return 0;
+}
+
+// the first record of g_c98580 whose +0x8 is a0 (0 if none)
+// 0x624f20
+CStatic_624cb0* Func_624f20(int a0) {
+    for (int i = 0; i < 128; i++)
+        if (g_c98580[i].field_8 == a0)
             return &g_c98580[i];
     return 0;
 }
@@ -805,6 +874,28 @@ static unsigned ReadTypeMask_625(char* l) {
     return m;
 }
 // DATA\PED.DAT: a ped type line, then its Hate / Dislike / Like / Respect lines
+void Func_6250e0(void* p); // 0x6250e0 (ret: the element dtor of the 0x14-byte array below)
+void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dtor); // 0x8542a3
+void operator_delete_arr_443(void* p); // 0x8533b5
+void operator_delete_443(void* p);     // 0x8534bd
+struct CUnk_625460 { void* Func_625460(unsigned char flags); }; // 0x625460
+// deleting destructor of a 0x14-byte element with a trivial dtor: flags bit 2 = array (count at -4,
+// returns the block start), bit 1 = free
+// 0x625460
+void* CUnk_625460::Func_625460(unsigned char flags) {
+    if (flags & 2) {
+        int count = ((int*)this)[-1];
+        void* base = (char*)this - 4;
+        VecDtorIter_8542a3(this, 0x14, count, (void*)Func_6250e0);
+        if (flags & 1)
+            operator_delete_arr_443(base);
+        return base;
+    }
+    if (flags & 1)
+        operator_delete_443(this);
+    return this;
+}
+
 // 0x625510 target: ?LoadPedRelations_625510@@YAXXZ
 __declspec(noinline) void LoadPedRelations_625510() {
     int type = 0x20;
@@ -1028,4 +1119,14 @@ void CLayoutBulkView_623985::Func_624ca0(int param_2) {
     int param_1 = (int)this;
     ((CLayoutBulkCall_4b2db0*)((void *)(param_1 + 0x68)))->Call((int)(param_2));
     return;
+}
+
+// frees the ped relationship table (0x14-byte elements, count at -4) when it exists
+// 0x6254e0
+void Func_6254e0() {
+    if (gPedRelations_c98f80) {
+        int* hdr = (int*)gPedRelations_c98f80 - 1;
+        VecDtorIter_8542a3(gPedRelations_c98f80, 0x14, hdr[0], (void*)Func_6250e0);
+        operator_delete_arr_443(hdr);
+    }
 }

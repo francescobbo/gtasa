@@ -54,6 +54,84 @@ void SetModelIsDeletable(int id);               // 0x40a060
 void SetModelTxdIsDeletable(int id);            // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
 
+// 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
+extern float g_8a8c68;                          // 0x8a8c68
+extern float g_8a36c8;                          // 0x8a36c8
+extern float g_8b0050;                          // 0x8b0050
+extern float g_8a2454;                          // 0x8a2454
+extern double g_8a1fa8;                         // 0x8a1fa8
+extern double g_8a2b68;                         // 0x8a2b68
+extern double g_8a1d50;                         // 0x8a1d50
+extern float g_bfcdcc;                          // 0xbfcdcc
+extern float g_bfcdd0;                          // 0xbfcdd0
+extern float g_bfcdd4;                          // 0xbfcdd4
+extern float g_8a250c;                          // 0x8a250c
+extern unsigned short gScanCode;                // 0xc100c0
+void ClearScanCodes();                          // 0x57c660
+float GetATanOfXY(float x, float y);            // 0x54cbd0
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+float Func_854350(float x);                     // 0x854350
+float Func_854480(float x);                     // 0x854480
+unsigned Func_853e30_4(void* a, void* b, void* c, void* d); // 0x853e30
+unsigned Func_853e30_1(unsigned a);             // 0x853e30
+char Func_419230(unsigned a);                   // 0x419230
+struct CColSphere_701 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
+
+// 0x701f90
+void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {
+    float* p = (float*)pos;
+    float* q = (float*)dir;
+    float scale = military ? g_8a8c68 : g_8b0050;
+    float base = military ? g_8a36c8 : g_8a2454;
+    for (int i = 0; i < 500; i += 10) {
+        float t = (float)((double)(rand() % 360) * g_8a1fa8 / g_8a2b68);
+        float buf1[3];
+        float* src = FindPlayerCoors_560ce0(buf1, -1);
+        p[0] = src[0];
+        p[1] = src[1];
+        p[2] = src[2];
+        *speed = (float)(rand() & 0xf) + base + (float)i;
+        p[0] += Func_854350(t) * scale;
+        float t2 = Func_854480(t);
+        p[1] += t2 * scale;
+        p[2] += *speed;
+        float buf2[3];
+        src = FindPlayerCoors_560ce0(buf2, -1);
+        q[0] = src[0];
+        q[1] = src[1];
+        q[2] = src[2];
+        float t3 = (float)((double)(rand() & 0x1f) + g_8a1d50);
+        float o0 = t3 * g_bfcdcc;
+        float o1 = g_bfcdd0 * t3;
+        float o2 = t3 * g_bfcdd4;
+        q[0] = q[0] + o0;
+        q[1] = q[1] + o1;
+        q[2] = q[2] + o2 + *speed;
+        *angle = GetATanOfXY(q[0] - p[0], q[1] - p[1]);
+        float d[3], far[3];
+        for (int k = 0; k < 3; k++) {
+            d[k] = q[k] - p[k];
+            far[k] = q[k] + d[k];
+        }
+        if (gScanCode < 0xffff) {
+            gScanCode++;
+        } else {
+            ClearScanCodes();
+            gScanCode = 1;
+        }
+        CColSphere_701 sphere;
+        sphere.Set(g_8a250c, pos, 0, 0, 0xff);
+        if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
+            char b1[28];
+            unsigned u = Func_853e30_1(Func_853e30_4(b1, &sphere, &sphere, &sphere));
+            if (!Func_419230(u))
+                break;
+        }
+    }
+    *speed = (float)((double)*speed + g_8a1d50);
+    q[2] = (float)((double)q[2] + g_8a1d50);
+}
+
 // the chosen aircraft created (heli 497: towards a ped or a vehicle's driver, with an event to them)
 static void CreateAircraft_702() {
     CVector pos, dir;

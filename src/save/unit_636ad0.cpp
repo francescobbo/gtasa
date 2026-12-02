@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "Camera.h"
+#include "PlayerPed.h"
 #include "Text.h"
 #include "Unk_636e90.h"
 #include <string.h>
@@ -195,6 +197,78 @@ void CBulkView_636ad0::Func_636c10(unsigned char *param_2, unsigned char *param_
     param_1[4] = (unsigned int)*param_6;
     param_1[5] = (int)param_7;
     return;
+}
+
+// ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
+extern CCamera gCamera; // 0xbfc448
+extern char* gCamMatrix; // 0xbfc45c
+extern CVector gCamPos; // 0xbfc44c
+extern char g_ca3c74; // 0xca3c74
+extern char g_ca3c75; // 0xca3c75
+extern char* g_c100d0; // 0xc100d0: player 0 info (the ped pointer at +0)
+extern unsigned char g_c1021f; // 0xc1021f
+extern unsigned char g_c100bc; // 0xc100bc: current player index
+extern char g_c10214[]; // 0xc10214
+extern unsigned char g_9e2630; // 0x9e2630
+extern char g_9e2631; // 0x9e2631
+char* FindPlayerPed(int player); // 0x560ee0
+void Func_410790(); // 0x410790
+void Func_40ff50(char* pos); // 0x40ff50
+void Func_40fd60(char* pos); // 0x40fd60
+void Func_40fc00(int); // 0x40fc00
+void Func_54c2f0(int a, int b); // 0x54c2f0
+void ProcessScripts(); // 0x46ef30
+void Func_4a3260(); // 0x4a3260
+void Func_5bc1d0(int ped, char keepFatMuscle); // 0x5bc1d0
+void Func_62e5a0(); // 0x62e5a0
+void Func_40c220(); // 0x40c220
+void Func_446f00(); // 0x446f00
+void Func_585ee0(int off); // 0x585ee0
+void Func_56d0b0(); // 0x56d0b0
+void Func_459890(); // 0x459890
+void Func_4493d0(char); // 0x4493d0
+void Func_572cd0(unsigned short stat, float v); // 0x572cd0
+void Func_444150(int a); // 0x444150
+
+// 0x636c70
+void Func_636c70() {
+    gText.Func_6cdba0(false);
+    Func_410790();
+    Func_40ff50(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);
+    Func_40fd60(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);
+    Func_40fc00(0);
+    Func_54c2f0(1, 0);
+    g_ca3c74 = 1;
+    g_ca3c75 = 1;
+    gCamera.Fade(0.0f, 0);
+    ProcessScripts();
+    Func_4a3260();
+    Func_5bc1d0((int)g_c100d0, 0);
+    Func_62e5a0();
+    Func_40c220();
+    Func_446f00();
+    g_9e2631 = 0;
+    Func_585ee0(g_9e2630);
+}
+
+// 0x636d30
+void Func_636d30() {
+    Func_56d0b0();
+    Func_459890();
+    int v;
+    if (g_c1021f < 200) {
+        v = g_c1021f;
+    } else {
+        v = 200;
+    }
+    *(float*)(g_c100d0 + 0x540) = (float)v;
+    Func_4493d0(0);
+    Func_572cd0(0x88, 1.0f);
+    Func_444150(0x168);
+    *(unsigned short*)(g_c10214 + g_c100bc * 0x190) = 0;
+    ((CPlayerPed*)FindPlayerPed(-1))->Func_6271c0();
+    ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);
+    Func_54c2f0(1, 0);
 }
 
 extern unsigned char gIndexedDraft_9463d0; // 0x9463d0

@@ -1,5 +1,5 @@
 #pragma once
-// Helper declarations for rough first drafts in src/unit_6cfae0.cpp.
+// Helper declarations for rough first drafts in src/Entity/Vehicle/Automobile.cpp.
 
 struct CDamageMgr_6cfae0 {
     void Reset_6f53d0(); // 0x6f53d0
@@ -132,7 +132,7 @@ struct CObject_6cfae0 {
 
 struct CAudio_6cfae0 {
     void AddAudioEvent_501ec0(int ev, float a); // 0x501ec0
-    void Func_503100(int ev, void* p); // 0x503100
+    void AddAudioEvent_503100(int ev, void* p); // 0x503100
     void ReportFrontendAudioEvent_5130c0(int ev, int a1, void* p); // 0x5130c0
     void AddAudioEvent_517080(float vol, float x, float y, float z); // 0x517080
 };

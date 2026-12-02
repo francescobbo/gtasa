@@ -36,7 +36,7 @@ public:
     void Func_70c310();                 // 0x70c310
     void Func_70cb20();                 // 0x70cb20
     void Func_70cb80();                 // 0x70cb80
-    bool Func_7124a0();                 // 0x7124a0
+    bool UsesSiren();                 // 0x7124a0
     bool Func_70be70();                 // 0x70be70
     bool Func_450e40();                 // 0x450e40
     int Func_70b040();                  // 0x70b040
@@ -95,49 +95,49 @@ public:
     virtual float Vfunc63(int a0); // 0x70dfb0
     virtual bool Vfunc64(); // 0x5f0470 save
     virtual bool Vfunc65(); // 0x5ee3e0 load
-    void RemovePassenger(char* ped);   // 0x70b630  (from unit_47a1b1.cpp)
-    void Func_70b9a0(int a);           // 0x70b9a0  (from unit_47a1b1.cpp)
-    void Func_70c480(int a);           // 0x70c480  (from unit_47a1b1.cpp)
+    void RemovePassenger(char* ped);   // 0x70b630  (from TheScripts.cpp)
+    void Func_70b9a0(int a);           // 0x70b9a0  (from TheScripts.cpp)
+    void Func_70c480(int a);           // 0x70c480  (from TheScripts.cpp)
     CVector* GetRight(CVector* out); // 0x41db90  (from unit_427520.cpp)
     CVector* GetForward(CVector* out);    // 0x41dbf0  (from unit_427520.cpp)
     void  Func_6d0130(int a);             // 0x6d0130  (from unit_427520.cpp)
     void  Func_71d740(int a);             // 0x71d740  (from unit_427520.cpp)
-    int  Func_70a9c0();                // 0x70a9c0  (from unit_44a000.cpp)
+    int  GetRemapIndex();                // 0x70a9c0  (from unit_44a000.cpp)
     void Func_70aa60(int a);           // 0x70aa60  (from unit_44a000.cpp)
-    char CanBeDeleted();             // 0x70b150  (from unit_47a1b1.cpp)
-    bool Func_70b0a0(char* modelInfo); // 0x70b0a0  (from unit_70ad60.cpp)
-    char Func_70bec0(CPed* ped); // 0x70bec0 (unwritten)  (from unit_6749a5.cpp)
-    void AutomobileSetup(); // 0x6ddb50  (from unit_4224e0.cpp)
-    void BikeSetup(); // 0x6edb00  (from unit_4224e0.cpp)
-    bool Func_70d270(unsigned model, int slot, int* replaced); // 0x70d270  (from unit_70ad60.cpp)
-    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged); // 0x70d6c0  (from unit_70ad60.cpp)
-    void* Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from unit_70ad60.cpp)
-    void Func_70d9c0(int model, int node); // 0x70d9c0  (from unit_70ad60.cpp)
-    void Func_719c90(int model, int node); // 0x719c90  (from unit_70ad60.cpp)
+    char CanBeDeleted();             // 0x70b150  (from TheScripts.cpp)
+    bool Func_70b0a0(char* modelInfo); // 0x70b0a0  (from Vehicle.cpp)
+    char Func_70bec0(CPed* ped); // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
+    void AutomobileSetup(); // 0x6ddb50  (from CarCtrl.cpp)
+    void BikeSetup(); // 0x6edb00  (from CarCtrl.cpp)
+    bool Func_70d270(unsigned model, int slot, int* replaced); // 0x70d270  (from Vehicle.cpp)
+    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged); // 0x70d6c0  (from Vehicle.cpp)
+    void* Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
+    void Func_70d9c0(int model, int node); // 0x70d9c0  (from Vehicle.cpp)
+    void Func_719c90(int model, int node); // 0x719c90  (from Vehicle.cpp)
     bool Func_70bc60(CPed* ped); // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp)
     bool Func_70bcd0(CPed* ped); // 0x70bcd0  (from unit_664260.cpp)
     void Func_70d1f0(int door);  // 0x70d1f0  (from unit_664260.cpp)
     void Func_70d210(int window); // 0x70d210  (from unit_66668a.cpp)
     void Func_70d240(int window); // 0x70d240  (from unit_66668a.cpp)
     bool Func_70ff60(CPed* ped);  // 0x70ff60  (from unit_66668a.cpp)
-    void* SetUpDriver(int pedType, int a, int b);                // 0x70bab0  (from unit_4224e0.cpp)
-    CPed* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00  (from unit_4224e0.cpp)
+    void* SetUpDriver(int pedType, int a, int b);                // 0x70bab0  (from CarCtrl.cpp)
+    CPed* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00  (from CarCtrl.cpp)
     void Func_70ab20(); // 0x70ab20  (from unit_427520.cpp)
     void Func_70ffe0(int a); // 0x70ffe0  (from unit_443e60.cpp)
     void Func_71d8c0(); // 0x71d8c0  (from unit_44a000.cpp)
     char IsSphereTouchingVehicle(float x, float y, float z, float r); // 0x7125c0  (from unit_458e20.cpp)
-    void Func_6ff9d0(); // 0x6ff9d0  (from unit_47a1b1.cpp)
-    void Func_6ffa10(); // 0x6ffa10  (from unit_47a1b1.cpp)
-    CPed* Func_70cbb0(); // 0x70cbb0  (from unit_47a1b1.cpp)
-    void Func_70d1b0(unsigned char mask); // 0x70d1b0  (from unit_70ad60.cpp)
-    void Func_70d1c0(int mask); // 0x70d1c0  (from unit_70ad60.cpp)
+    void Func_6ff9d0(); // 0x6ff9d0  (from TheScripts.cpp)
+    void Func_6ffa10(); // 0x6ffa10  (from TheScripts.cpp)
+    CPed* Func_70cbb0(); // 0x70cbb0  (from TheScripts.cpp)
+    void Func_70d1b0(unsigned char mask); // 0x70d1b0  (from Vehicle.cpp)
+    void Func_70d1c0(int mask); // 0x70d1c0  (from Vehicle.cpp)
     void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_6f3e47.cpp)
     float Func_546c30();                         // 0x546c30  (from unit_6f3e47.cpp)
     void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
-    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from unit_6cfae0.cpp)
-    void Func_70f7b0(CPed* p);        // 0x70f7b0  (from unit_6cfae0.cpp)
+    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from Automobile.cpp)
+    void Func_70f7b0(CPed* p);        // 0x70f7b0  (from Automobile.cpp)
     char Func_554450(char* other);    // 0x554450  (from unit_41b0e0.cpp)
-    void Func_70c5b0(); // 0x70c5b0  (from unit_57c2e0.cpp)
+    void Func_70c5b0(); // 0x70c5b0  (from World.cpp)
     void Func_75bf90(void* fire); // 0x75bf90 (a fire truck at a fire, 0x681d90)
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
@@ -207,7 +207,7 @@ public:
     class CFxSystem* field_57c; // +0x57c an fx system (0x614eb0: still playing = flee)
     char pad_580[0x590 - 0x580];
     int field_590;              // +0x590 the vehicle type (9: a bike, 0x4b7850)
-    int field_594;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see unit_6fdb00.cpp)
+    int field_594;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     char pad_598[0x5a0 - 0x598];
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0

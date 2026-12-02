@@ -6,21 +6,21 @@ extern unsigned gTimeMs; // 0xc0fd74
 extern int gCurrArea;    // 0xbffbe4 (an interior: event 1 sounds fade out)
 extern char* gFrontendVolumes; // 0xc5d0fc
 
-// sound: the manager's copy (CAESound_4fb*); playPos -1: it finished
+// sound: the manager's copy (CAESound*); playPos -1: it finished
 // 0x5101a0
-void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
-    CAESound_4fb* s = (CAESound_4fb*)sound;
+void CAEWeaponAudioEntity::UpdateParameters(int sound, int playPos) {
+    CAESound* s = (CAESound*)sound;
     unsigned now = gTimeMs;
     short pos = (short)playPos;
     if (pos < 0) {
         if (pos == -1) {
-            if (sound == field_9c) {
-                field_9c = 0;
+            if (sound == m_FlameThrowerIdleGasLoopSound) {
+                m_FlameThrowerIdleGasLoopSound = 0;
                 return;
             }
-            int ev = s->field_c;
-            if (ev == 8 && field_7f == 2) {
-                field_7f = 3;
+            int ev = s->m_Event;
+            if (ev == 8 && m_MiniGunState == 2) {
+                m_MiniGunState = 3;
                 return;
             }
             if (ev == 2) {
@@ -39,10 +39,10 @@ void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
         return;
     }
     float v, lim;
-    switch (s->field_c) {
+    switch (s->m_Event) {
     case 1:
         if (gCurrArea) {
-            s->field_14 = (float)(s->field_14 - 1.0);
+            s->m_Volume = (float)(s->m_Volume - 1.0);
             return;
         }
         break;
@@ -53,12 +53,12 @@ void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
             return;
         }
         lim = (float)(gFrontendVolumes[0x91] - 14.0);
-        if (s->field_14 < lim) {
-            v = (float)(s->field_14 + 2.0);
+        if (s->m_Volume < lim) {
+            v = (float)(s->m_Volume + 2.0);
             if (v < lim)
-                s->field_14 = v;
+                s->m_Volume = v;
             else
-                s->field_14 = lim;
+                s->m_Volume = lim;
             return;
         }
         break;
@@ -75,19 +75,19 @@ void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
             field_84[2] = 0;
             return;
         }
-        if (s->field_1c < 0.85) {
-            v = (float)(s->field_1c + 0.01);
+        if (s->m_Speed < 0.85) {
+            v = (float)(s->m_Speed + 0.01);
             if (v >= 0.85)
-                s->field_1c = 0.85f;
+                s->m_Speed = 0.85f;
             else
-                s->field_1c = v;
+                s->m_Speed = v;
             return;
         }
         break;
     case 5:
         if (field_84[3] + 300U < gTimeMs)
-            Func_50ff80((CEntity*)s->field_8);
-        if (field_7f != 0 && field_7f != 1) {
+            Func_50ff80((CEntity*)s->m_PhysicalEntity);
+        if (m_MiniGunState != 0 && m_MiniGunState != 1) {
             s->StopSoundAndForget();
             *(char*)&field_7c = 0; // +0x7c used as a byte here
             return;
@@ -95,17 +95,17 @@ void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
         break;
     case 6:
         if (field_84[3] + 300U < gTimeMs)
-            Func_50ff80((CEntity*)s->field_8);
-        if (field_7f != 1) {
+            Func_50ff80((CEntity*)s->m_PhysicalEntity);
+        if (m_MiniGunState != 1) {
             s->StopSoundAndForget();
             ((char*)&field_7c)[1] = 0; // +0x7d
             return;
         }
         break;
     case 7:
-        if (field_7f != 1) {
-            if (s->field_14 > -30.0) {
-                s->field_14 = (float)(s->field_14 - 1.5);
+        if (m_MiniGunState != 1) {
+            if (s->m_Volume > -30.0) {
+                s->m_Volume = (float)(s->m_Volume - 1.5);
                 return;
             }
             s->StopSoundAndForget();
@@ -113,71 +113,71 @@ void CAEWeaponAudioEntity::Vfunc0(int sound, int playPos) {
         }
         break;
     default:
-        if (s->field_14 > 0.0f) {
-            v = (float)(s->field_14 - 2.5);
+        if (s->m_Volume > 0.0f) {
+            v = (float)(s->m_Volume - 2.5);
             if (v > 0.0f)
-                s->field_14 = v;
+                s->m_Volume = v;
             else
-                s->field_14 = 0.0f;
+                s->m_Volume = 0.0f;
             return;
         }
         break;
     case 9:
         if (field_84[4] + 300U < gTimeMs)
-            field_80 = 4;
-        if (field_80 != 0) {
+            m_ChainsawState = 4;
+        if (m_ChainsawState != 0) {
             s->StopSoundAndForget();
             return;
         }
         break;
     case 10:
-        if (field_80 == 2) {
+        if (m_ChainsawState == 2) {
             if (field_84[4] + 400U < gTimeMs) {
                 field_84[4] = gTimeMs;
-                field_80 = 1;
+                m_ChainsawState = 1;
                 return;
             }
-            if (s->field_1c > 0.85) {
-                v = (float)(s->field_1c - 0.15);
+            if (s->m_Speed > 0.85) {
+                v = (float)(s->m_Speed - 0.15);
                 if (v <= 0.85)
-                    s->field_1c = 0.85f;
+                    s->m_Speed = 0.85f;
                 else
-                    s->field_1c = v;
+                    s->m_Speed = v;
                 return;
             }
         } else {
-            if (field_80 != 1) {
+            if (m_ChainsawState != 1) {
                 s->StopSoundAndForget();
                 return;
             }
-            if (s->field_1c < 1.0) {
-                v = (float)(s->field_1c + 0.03);
+            if (s->m_Speed < 1.0) {
+                v = (float)(s->m_Speed + 0.03);
                 if (v >= 1.0)
-                    s->field_1c = 1.0f;
+                    s->m_Speed = 1.0f;
                 else
-                    s->field_1c = v;
+                    s->m_Speed = v;
             }
             if (field_84[4] + 300U < now) {
-                Func_5100c0((CEntity*)s->field_8);
+                Func_5100c0((CEntity*)s->m_PhysicalEntity);
                 return;
             }
         }
         break;
     case 0xc:
-        if (field_80 == 3 && pos > 1000) {
-            field_80 = 0;
+        if (m_ChainsawState == 3 && pos > 1000) {
+            m_ChainsawState = 0;
             return;
         }
         break;
     case 0xd:
-        if ((int)s->field_10 + 0x334 < (int)now) {
-            s->field_1c = 0.84f;
+        if ((int)s->m_ClientVariable + 0x334 < (int)now) {
+            s->m_Speed = 0.84f;
             return;
         }
         break;
     case 0xe:
-        if ((int)s->field_10 + 0x898 < (int)now) {
-            s->field_1c = 1.0f;
+        if ((int)s->m_ClientVariable + 0x898 < (int)now) {
+            s->m_Speed = 1.0f;
             return;
         }
         break;

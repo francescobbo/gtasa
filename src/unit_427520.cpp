@@ -3044,7 +3044,7 @@ extern float gPlaybackSpeed_9f5100[]; // 0x9f5100
 extern unsigned gPlaybackSize_9f5180[]; // 0x9f5180
 extern unsigned gPlaybackOffset_9f51c0[]; // 0x9f51c0
 extern int gPlaybackBuf_9f5200[]; // 0x9f5200
-extern void* gVtbl_CEventAcquaintancePedHate; // 0x8a9c00
+extern void* gVtbl_CEventAcquaintancePedHate; // 0x8a2194 the CEventAcquaintancePedHate vtable
 extern void* gVtbl_CTaskComplexLeaveAnyCar; // 0x8b6c00
 
 // .rdata float/double constants

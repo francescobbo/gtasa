@@ -2,3 +2,9 @@
 #include "EntitySeekPosCalculator.h"
 
 // 0x691020 target: ??1CEntitySeekPosCalculator@@QAE@XZ
+
+// emits the out-of-line copy of ~CEntitySeekPosCalculator for 0x691020
+// (no inlining here keeps that copy emitted)
+#pragma inline_depth(0)
+void CEntitySeekPosCalculator_dtor_emit_691020(CEntitySeekPosCalculator* p) { p->~CEntitySeekPosCalculator(); }
+#pragma inline_depth()

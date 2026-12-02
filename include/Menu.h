@@ -5,5 +5,5 @@
 class CMenu {
 public:
     void Func_58f1f0(); // 0x58f1f0  (from unit_5483f0.cpp)
-    bool Func_587940(); // 0x587940  (from unit_47a1b1.cpp)
+    bool Func_587940(); // 0x587940  (from TheScripts.cpp)
 };

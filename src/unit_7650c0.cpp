@@ -46,6 +46,37 @@ void* Func_7650c0(void* tex, void* data) {
     return 0;
 }
 
+// 0x7650e0
+// One texture chunk (0x15) from the stream, returned instead of added to a dictionary; the same
+// steps as ReadTxdTexture_765. NULL on error.
+void* Func_7650e0(void* stream) {
+    unsigned size2, version2;
+    if (!RwStreamFindChunk_821ae0(stream, 0x15, &size2, &version2))
+        return 0;
+    double t0 = (double)TimerRead();
+    float start = (float)(t0 / (double)TimerFreq());
+    unsigned char* tex;
+    if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+        return 0;
+    if (gField_d19020 == 8) {
+        double t1 = (double)TimerRead();
+        double now = t1 / (double)TimerFreq();
+        int n = gTexReadCount + 1;
+        float dt = (float)(now - start);
+        gTexReadAvg = (gTexReadCount * gTexReadAvg + dt) / n;
+        gTexReadCount = n;
+    }
+    if (!tex)
+        return 0;
+    if (tex[0x50] == 1)
+        tex[0x50] = 2;
+    else if (tex[0x50] == 3)
+        tex[0x50] = 4;
+    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.Func_4a4ff0() >= 2)
+        Func_77d720(tex, (unsigned char)Func_77d710());
+    return tex;
+}
+
 // Reads a texture dictionary chunk: textures one by one, filter modes 1 -> 2 and 3 -> 4, optional
 // anisotropy; times the reads in state 8. NULL (dictionary destroyed) on error.
 // 0x765230
@@ -181,6 +212,86 @@ extern short g_c004d8;                                // 0xc004d8
 FILE* FileOpen(const char* name, const char* mode);   // 0x5488a0
 int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int   FileClose(FILE* f);                             // 0x548970
+
+// Callees and data of Func_765890 (draft; placeholders, addresses in comments).
+bool     Func_54da10(int a, int b, int c, int d, int e, int f, int g); // 0x54da10
+void     Func_77aa40();                                 // 0x77aa40
+void     Func_737110();                                 // 0x737110
+void     Func_7615a0();                                 // 0x7615a0
+void     Func_59c870();                                 // 0x59c870
+unsigned* Func_72f340(int r, int g, int b, int a);      // 0x72f340 (colour object, 4 args)
+void     Func_757690(float* f, void* obj);              // 0x757690
+void     Func_736e90(int a, int b);                     // 0x736e90
+void     Func_736e80(int a);                            // 0x736e80
+void     Func_736c00(float x, float y);                 // 0x736c00
+void     Func_736d70(float x);                          // 0x736d70
+void     Func_736ef0(int a);                            // 0x736ef0
+void     Func_736ca0(unsigned c);                       // 0x736ca0
+void     Func_736d30(int a);                            // 0x736d30
+void     Func_738180(float x, float y, unsigned c);     // 0x738180
+void     Func_737b80();                                 // 0x737b80
+void     Func_54dbc0();                                 // 0x54dbc0
+class CClass_6cda20 { public: unsigned Func_6cda20(unsigned c); }; // 0x6cda20
+extern CClass_6cda20 gObj_949960;                       // 0x949960
+extern const double d_8a1c20; // 0x8a1c20
+extern const double d_8a2a88; // 0x8a2a88
+extern const double d_8a2a90; // 0x8a2a90
+extern const double d_8a3e80; // 0x8a3e80
+extern const double d_8be320; // 0x8be320
+extern const double d_8be318; // 0x8be318
+extern const double d_8be310; // 0x8be310
+extern const double d_8b5560; // 0x8b5560
+extern const double d_8a2370; // 0x8a2370
+extern const double d_8a1b18; // 0x8a1b18
+extern const double d_8a24e8; // 0x8a24e8
+extern const double d_8ae550; // 0x8ae550
+extern const double d_8a1e70; // 0x8a1e70
+extern int g_ca3db0;                                    // 0xca3db0: timer tick (int)
+extern int g_ca3db4;                                    // 0xca3db4: timer tick (int)
+
+// 0x765890
+void Func_765890(int a, int b, int c) {
+    float f8, fc, f10, f14, f18, fx;
+    Func_77aa40();
+    if (!Func_54da10(0, 0, 0, 0, 0, 0, 0xff))
+        return;
+    Func_737110();
+    Func_7615a0();
+    Func_59c870();
+    f18 = (float)d_8a1c20 * ((float)g_ca3db0 / (float)d_8a2a88);
+    fc = (float)d_8a3e80 * ((float)g_ca3db4 / (float)d_8a2a90);
+    f10 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8be320;
+    f14 = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8be318;
+    Func_757690(&f18, Func_72f340(0x40, 0x40, 0x40, 0xff));
+    f18 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a1c20;
+    fc = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8a3e80;
+    f8 = (float)(unsigned)a;
+    fx = (float)(unsigned)b;
+    f8 = f8 / fx;
+    f10 = ((float)d_8a3e80 * f8 + (float)d_8a1c20) * ((float)g_ca3db0 / (float)d_8a2a88);
+    f14 = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8be318;
+    Func_757690(&f18, Func_72f340(0xff, 0xd9, 0x6a, 0xff));
+    f18 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a1e70;
+    f8 = (float)g_ca3db4;
+    fc = (float)d_8a24e8 * (f8 / (float)d_8a2a90);
+    f10 = (float)g_ca3db0 - f18;
+    f14 = f8 - (f8 / (float)d_8a2a90) * (float)d_8ae550;
+    Func_757690(&f18, Func_72f340(0x32, 0x32, 0x32, 0xd2));
+    Func_736e90(0, 0);
+    Func_736e80(1);
+    f8 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8be310;
+    Func_736c00(f8, ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8b5560);
+    f8 = (float)g_ca3db0 - ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a2370;
+    Func_736d70(f8);
+    Func_736ef0(1);
+    Func_736ca0(*Func_72f340(0xff, 0xd9, 0x6a, 0xff));
+    Func_736d30(1);
+    unsigned u = gObj_949960.Func_6cda20(c);
+    f8 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a2370;
+    Func_738180(f8, ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8a1b18, u);
+    Func_737b80();
+    Func_54dbc0();
+}
 
 // 0x7657e0
 void Func_7657e0(int* a, int* b, int* c, int* d) {

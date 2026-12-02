@@ -21,6 +21,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Pool.h"
+#include "GangFollowerOffsets.h"
 extern int gPedModelSlots[8];                  // 0x95c7e8 eight ped model slots
 extern unsigned char gPedGroupChances[];      // 0xc98fe8 (0x12 per row)
 extern int g_c98fdc, g_c98fe0, g_c98fe4; // 0xc98fdc 0xc98fe0 0xc98fe4 (population table indices)
@@ -278,6 +279,27 @@ int ChoosePedModel() {
         if (++tries > 9)
             return -1;
     }
+}
+
+// can the model spawn in the current zone: its bar bits (+0x3a) must be allowed by the zone (+0x10),
+// and it must be in the group of some chance kind the zone gives weight to
+// 0x62db30
+bool Func_62db30(int model) {
+    int bar = *(unsigned char*)(gModelInfos_62d[model] + 0x3a);
+    unsigned char* zone = (unsigned char*)gCurrentZoneInfo;
+    int flags = zone[0x10] & 0xf;
+    if (bar && !(flags & (1 << (bar - 1))))
+        return false;
+    unsigned char* q = &gPedGroupChances[((zone[0xf] & 0x1f) + (g_c98fe4 * 2 + g_c98fe0) * 0x14) * 0x12];
+    for (int kind = 0; kind < 0x12; kind++, q++) {
+        if (*q <= 0)
+            continue;
+        int g = g_945cc0[kind][g_c9d014];
+        for (int k = 0; k < gGroupCounts[g]; k++)
+            if (model == gPedGroupModels[g][k])
+                return true;
+    }
+    return false;
 }
 
 // is the model in one of the three model groups (0x2a: 21 ids) of the type?
@@ -695,6 +717,12 @@ bool Func_62f140(int model) {
     return t == 0x26 || t == 0x27;
 }
 
+char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type); // 0x6196d0
+// 0x62f1c0
+char Func_62f1c0(int a0, int a1, unsigned a2) {
+    return Func_6196d0(a0, a1, a2, 5);
+}
+
 // requests the models (peds) a special vehicle needs
 // 0x62f1e0
 void AddToAppropriateCars(int model) {
@@ -872,6 +900,25 @@ int GetClumpPluginInt(void* obj);   // 0x767220
 extern unsigned char gActiveCam;         // 0xbfc4a1 current camera index
 extern char gCams[];                // 0xbfc5c8 cameras (0x238 each): mode word +0, flags +-5..-3
 extern float g_bfc53c;                 // 0xbfc53c
+// the pair of a gang follower slot for a (-1..1, -1..1) grid cell (0,0 gives the first pair)
+// 0x62f9b0
+float* CGangFollowerOffsets_6c2::Func_62f9b0(int x, int y) {
+    int idx = 0;
+    if (x == -1) {
+        if (y == -1) idx = 5;
+        else if (y == 0) idx = 3;
+        else if (y == 1) idx = 0;
+    } else if (x == 0) {
+        if (y == -1) idx = 6;
+        else if (y == 1) idx = 1;
+    } else if (x == 1) {
+        if (y == -1) idx = 7;
+        else if (y == 0) idx = 4;
+        else if (y == 1) idx = 2;
+    }
+    return &xy[idx * 2];
+}
+
 // a random ped too far from centre (or flagged) is removed once unseen; near ones get a timer
 // 0x62fa50
 void Func_62fa50(CPed* ped, CVector* centre) {
@@ -1241,6 +1288,125 @@ extern float g_945bac; // 0x945bac
 extern short gWeatherRegion;                    // 0xd0d064
 // a couple's two models (the second picked to go with the first); both -1 unless both or
 // neither are of kind 0x28
+// Declarations for the 0x630840 / 0x630f60 / 0x6319b0 drafts (ABIs guessed where marked).
+extern float g_8a1f38_62d;   // 0x8a1f38 (radius)
+extern float g_8a1dc0_62d;   // 0x8a1dc0 (height offset)
+extern float g_8b7508_62d;   // 0x8b7508
+extern float g_8a24b8_62d;   // 0x8a24b8
+extern float g_8a1d10_62d;   // 0x8a1d10
+extern float g_8a1ed8_62d;   // 0x8a1ed8
+extern float g_8a1f20_62d;   // 0x8a1f20
+extern float g_8a24b0_62d;   // 0x8a24b0
+extern float g_8a1fc0_62d;   // 0x8a1fc0
+extern float g_8a3120_62d;   // 0x8a3120
+extern char g_bfce94_62d;    // 0xbfce94 (this of 0x421df0)
+extern char g_bfcedc_62d;    // 0xbfcedc (this of 0x421df0)
+extern char g_bfcdb8_62d;    // 0xbfcdb8
+extern char* g_b12834_62d;   // 0xb12834 (pointer)
+extern char* g_9e7294_62d[]; // 0x9e7294 (pointers, indexed by short)
+extern unsigned char g_95c8b0_62d[]; // 0x95c8b0 (see gStreamingLoaded)
+bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
+CPed* AddPed(int type, int model, CVector* pos, bool tasks); // 0x6301e0
+void WorldRemove(CEntity* e); // 0x57c480
+char Func_421df0_62d(void* self, float* pos, float radius); // 0x421df0 thiscall (self = ecx; draft ABI)
+void* Func_639c00_62d(int size);                              // 0x639c00 allocator
+void* Func_652310_62d(void* self, int a0, int a1, int a2, float a3, int a4, int a5, int a6, int a7, int a8); // 0x652310 ctor (thiscall)
+void Func_4b82d0_62d(int a, void* obj, int b);                // 0x4b82d0 event ctor (draft)
+void Func_4b2b30_62d(void* obj, int b);                       // 0x4b2b30 (draft)
+void Func_4b8320_62d();                                       // 0x4b8320 dtor (draft)
+void Func_568e60_62d(void* ref);                              // 0x568e60 RegisterReference (draft)
+void Func_624900_62d();                                       // 0x624900 (draft)
+void Func_57c410_62d(void* e);                                // 0x57c410 (draft)
+void Func_767200_62d(void* rw, int a);                        // 0x767200
+int Func_545010_62d(int a, int b, void* out, int c, int d, int e); // 0x545010 (draft)
+int Func_417140_62d(int a, int b);                            // 0x417140 (draft)
+int Func_853e0c_62d();                                        // 0x853e0c
+int Func_853e30_2_62d(unsigned v, int n);                     // 0x853e30 (two-argument draft)
+int Func_407ef0_62d(int a);                                   // 0x407ef0 (draft)
+unsigned Func_4533f0_62d(void* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, void* arr); // 0x4533f0 (draft)
+float Func_71d270_62d(int a);                                 // 0x71d270 (draft)
+void* Func_6def80_62d(int a, int b, int c);                   // 0x6def80 (draft)
+void Func_4259e0_62d(float* v);                               // 0x4259e0 (draft)
+void Func_5b3380_62d();                                       // 0x5b3380 (draft: object lost)
+void Func_6ddb50_62d();                                       // 0x6ddb50 (draft)
+void Func_560070_62d(void* a);                                // 0x560070 (draft)
+void Func_5b11d0_62d(void* a);                                // 0x5b11d0 (draft)
+void Func_4314d0_62d(void* a);                                // 0x4314d0 (draft)
+char Func_7124a0_62d();                                       // 0x7124a0 (draft)
+float Func_854480_62d();                                      // 0x854480 (draft)
+float Func_854350_62d();                                      // 0x854350 (draft)
+float Func_8547ea_62d();                                      // 0x8547ea (draft)
+void Func_5b1f00_62d(float v);                                // 0x5b1f00 (draft)
+char Func_583820_62d(float* a, float* b, int c, int d, int e, int f, int g, int h, int i); // 0x583820 (draft)
+void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h); // 0x57dc80 (draft)
+void Func_602450_62d(int a, int b, int c);                    // 0x602450 (draft)
+void Func_602660_62d(int a);                                  // 0x602660 (draft)
+void* Func_640c70_62d(void* a, int b, int c, int d, int e, int f); // 0x640c70 (draft)
+
+static void DeletePed_62d(char* ped) {
+    WorldRemove((CEntity*)ped);
+    void** vt = *(void***)ped;
+    ((void(__thiscall*)(void*, int))vt[0])(ped, 1);
+}
+
+// 0x630840
+// Draft: spawns a ped at pos (param_1) for requester param_2 when the spot is free; 0 when refused.
+// The ped and its event objects are freed again on every refusal path.
+void* Func_630840(float* param_1, void* param_2) {
+    if (Func_421df0_62d(&g_bfce94_62d, param_1, g_8a1f38_62d) ||
+        (g_bfcdb8_62d && Func_421df0_62d(&g_bfcedc_62d, param_1, g_8a1f38_62d))) {
+        char* pl = FindPlayerPed(-1);
+        float* pf = *(int*)(pl + 0x14) == 0 ? (float*)(pl + 4) : (float*)(*(int*)(pl + 0x14) + 0x30);
+        float dy = param_1[1] - pf[1];
+        float dx = param_1[0] - pf[0];
+        float d = sqrtf(dx * dx + dy * dy);
+        if (d < Func_62f090() * g_8b7508_62d) return 0;
+    }
+    float zq = param_1[2] + g_8a1dc0_62d;
+    bool found = false;
+    float z = GroundZ(param_1[0], param_1[1], zq, &found, 0) + g_8a1dc0_62d;
+    if (!found) return 0;
+    if (z < param_1[2]) z = param_1[2];
+    if (*(int*)(g_b12834_62d + 0x1c) == 0) return 0;
+
+    float at[3] = {param_1[0], param_1[1], z};
+    char* ped = (char*)AddPed(4, 7, (CVector*)at, false);
+    void* alloc = Func_639c00_62d(0x28);
+    void* task = alloc ? Func_652310_62d(alloc, 0, 0, 0xf, g_8a24b8_62d, 0, 0, 0, 0, 0) : 0;
+    char evbuf[24];
+    Func_4b82d0_62d(4, task, 0);
+    Func_4b2b30_62d(evbuf, 0);
+    *(unsigned*)(ped + 0x470) |= 0x400000;
+    *(short*)(ped + 0x756) = 0;
+    *(void**)(ped + 0x590) = param_2;
+    Func_568e60_62d(ped + 0x590);
+
+    void* nearby[3] = {0, 0, 0};
+    bool blocked = false;
+    if (!Func_624980((CVector*)param_1, g_8a1f38_62d, 3, (CEntity**)nearby, true, true, true)) {
+        for (int i = 0; i < 3; i++) {
+            void* e = nearby[i];
+            if (e && e != param_2 && e != ped) { blocked = true; break; }
+        }
+    }
+    if (!blocked) {
+        unsigned char buf[1408];
+        int v6 = ((int*)param_2)[5];
+        int v7 = Func_545010_62d(*(int*)(ped + 0x14),
+                                 *(int*)(gModelInfos_62d[*(short*)(ped + 0x22)] + 0x14),
+                                 buf, 0, 0, 0);
+        if (Func_417140_62d(v6, v7) == 0) {
+            Func_767200_62d(*(void**)(ped + 0x18), 0);
+            Func_4b8320_62d();
+            return ped;
+        }
+    }
+    DeletePed_62d(ped);
+    Func_4b8320_62d();
+    return 0;
+}
+
 // 0x630d30
 void Func_630d30(int* m1, int* m2) {
     char a = 1;
@@ -1318,6 +1484,117 @@ extern float g_d0d074; // 0xd0d074 rain
 // a ped (driver when driver is set) put into veh: a special vehicle's own model, a fixed type for
 // the emergency / service models, a model of the population slots for 0x23a, the gang (type 14..23)
 // ones, else 0x630e10's; seat < 0 for no door; as a mission occupant (type 20) when mission
+// 0x630f60
+// Draft: after an event (the player's wanted-style kind 1..6) spawns peds around param_1..3 in a
+// fan of 21 steps. The 0x4533f0 pick block is only sketched here (its selection bits are not
+// decoded yet), so this is not a faithful copy.
+void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
+    param_3 = param_3 + g_8a1dc0_62d;
+    char* pl = FindPlayerPed(-1);
+    char* w = *(char**)(pl + 0x480);
+    char* obj = w ? *(char**)w : 0;
+    int kind = obj ? *(int*)(obj + 0x2c) : 0;
+
+    int lvl = 0;      // local_1c: the kind passed to the candidate tests (0: none)
+    bool spawn = false;
+    int tier = 0;     // iVar2 in the original: how many picks the pick block makes
+    switch (kind) {
+    case 1: lvl = 1; break;
+    case 2: lvl = 2; break;
+    case 3: lvl = 4; tier = 1; spawn = true; break;
+    case 4: lvl = 5; tier = 1; spawn = true; break;
+    case 5: lvl = 6; tier = 2; spawn = true; break;
+    case 6: lvl = 7; tier = 2; spawn = true; break;
+    default: break;
+    }
+
+    if (spawn) {
+        int n = Func_407ef0_62d(1);
+        if (n > 0) {
+            unsigned picks[3] = {0xffffffff, 0xffffffff, 0xffffffff};
+            unsigned* sel = (unsigned*)Func_4533f0_62d(&picks[0], param_1, param_2, param_3, 0,
+                                                     g_8a3120_62d, 0, 0, 3, 0, 1, picks);
+            (void)sel;
+            for (int k = 0; k < 3 && tier != 0; k++) {
+                if (picks[k] == 0xffff) continue;
+                // sketch: the original spawns one ped per pick here; the body is not decoded yet
+                tier--;
+            }
+        }
+    }
+
+    float fan = 0.0f;
+    int step = 0;
+    do {
+        if (lvl != 0) {
+            float a = (float)Func_853e0c_62d() / g_8a1f20_62d;
+            float c = a + a + g_8a24b0_62d;
+            float r = fan * g_8a1fc0_62d;
+            float ang = r + ((float)Func_853e0c_62d() / g_8a1f20_62d) * ((float)step * g_8a1fc0_62d - r);
+            float dist = ang + param_4;
+            float cs = Func_854480_62d();
+            float px = cs * c + param_1;
+            float sn = Func_854350_62d();
+            float py = sn * c + param_2;
+            (void)dist;
+            float q[3] = {param_1, param_2, param_3};
+            float tgt[3] = {px, py, param_3};
+            if (Func_583820_62d(q, tgt, 1, 1, 0, 1, 0, 0, 0)) {
+                short hit[3] = {0, 0, 0};
+                Func_57dc80_62d(tgt, 1.0f, 1, hit, 1, 0, 0, 1, 1, 0, 0);
+                if (hit[0] == 0) {
+                    unsigned char onGround = 0;
+                    float gz = GroundZ(tgt[0], tgt[1], tgt[2], (bool*)&onGround, 0) + g_8a1dc0_62d;
+                    if (onGround) {
+                        void* np = PedPoolNew(0x7c4);
+                        void* ped = np ? ((CPedInit*)np)->Func_5f9c50(0) : 0;
+                        char* p = (char*)ped;
+                        if (*(int*)(p + 0x14) == 0) {
+                            *(float*)(p + 4) = tgt[0];
+                            *(float*)(p + 8) = tgt[1];
+                            *(float*)(p + 0xc) = gz;
+                        } else {
+                            float* q2 = (float*)(*(int*)(p + 0x14) + 0x30);
+                            q2[0] = tgt[0];
+                            q2[1] = tgt[1];
+                            q2[2] = gz;
+                        }
+                        float rel[3] = {param_1 - tgt[0], param_2 - tgt[1], param_3 - gz};
+                        Func_5b3380_62d();   // draft: the original passes rel through ecx (object lost)
+                        float yaw = -rel[0];
+                        yaw = Func_8547ea_62d();
+                        *(float*)(p + 0x55c) = yaw;
+                        *(float*)(p + 0x558) = yaw;
+                        if (*(int*)(p + 0x14) == 0) *(float*)(p + 0x10) = yaw;
+                        else Func_5b1f00_62d(yaw);
+                        Func_57c410_62d(p);
+                        char* pl2 = FindPlayerPed(-1);
+                        char* w2 = *(char**)(pl2 + 0x480);
+                        char* o2 = w2 ? *(char**)w2 : 0;
+                        if (o2 && *(int*)(o2 + 0x2c) > 1) {
+                            Func_602450_62d(0x16, 30000, 1);
+                            Func_602660_62d(0x16);
+                        }
+                        void* cur = FindPlayerPed(-1);
+                        void* alloc = Func_639c00_62d(0x38);
+                        void* task = alloc ? Func_640c70_62d(cur, -1, 0, 0, 0, 2) : 0;
+                        if (task) *((unsigned char*)task + 0xc) |= 0x30;
+                        Func_4b82d0_62d(3, task, 0);
+                        char evbuf[24];
+                        Func_4b2b30_62d(evbuf, 0);
+                        Func_624900_62d();
+                        lvl--;
+                        Func_4b8320_62d();
+                    }
+                }
+            }
+        }
+        step++;
+        fan = fan - 1.0f;
+    } while (-20 < (int)fan);
+    (void)param_4;
+}
+
 // 0x631570
 CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool mission) {
     bool fixed = true;
@@ -1410,6 +1687,98 @@ struct CEventAttractorRaw_631 {
     void Func_4b6c70();                               // 0x4b6c70 dtor
 };
 extern float g_8a5624_631; // 0x8a5624 0.02
+// draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
+extern float g_8a2000_631;                  // 0x8a2000
+extern float g_8a1dc0_631;                  // 0x8a1dc0
+extern float g_8b7508_631;                  // 0x8b7508
+extern float g_8a22e0_631;                  // 0x8a22e0
+extern float g_8b1420_631;                  // 0x8b1420
+extern float g_ca6dc4_631;                  // 0xca6dc4
+extern float g_ca6dc0_631;                  // 0xca6dc0
+extern float g_8a1dd8_631;                  // 0x8a1dd8
+extern float g_8a1f80_631;                  // 0x8a1f80
+bool Func_421f00_631(float* pos, float r);  // 0x421f00 thiscall (draft: this unknown)
+void Func_421d10_631(float x, float y, float z); // 0x421d10 thiscall (draft: this unknown)
+float Func_5fc1e0_631(void* self);          // 0x5fc1e0 thiscall (draft: this = ped)
+void* Func_6afbb0_631(void* self, void* partner, char a, char b, char c, float r); // 0x6afbb0 ctor (draft)
+void Func_6add10_631(void* task, int slot, int b); // 0x6add10 member (draft: ecx unknown)
+bool Func_62d4d0(int* type, int* model, bool a, bool b); // 0x62d4d0 the next ped type / model
+bool IsPlayerInSpecialArea();               // 0x4449a0
+
+// 0x631af0
+void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param_5, float param_6, float param_7) {
+    bool found = false;                     // the original keeps this in param_1's high byte
+    if (param_1 != 4 || param_3 != 5) return;
+    if (IsPlayerInSpecialArea()) return;
+    if (Func_421f00_631(&param_5, g_8a2000_631)) {
+        char* pl = FindPlayerPed(-1);
+        float* pf = (*(int*)(pl + 0x14) == 0) ? (float*)(pl + 4) : (float*)(*(char**)(pl + 0x14) + 0x30);
+        float dy = param_6 - pf[1];
+        float dist = (float)sqrt((param_5 - pf[0]) * (param_5 - pf[0]) + dy * dy);
+        if (dist < Func_62f090() * g_8b7508_631) return;
+    }
+    int iVar5 = param_2;
+    float radius = *(float*)(*(char**)(gModelInfos_62d[param_2] + 0x14) + 0x24);
+    if (!Func_624980((CVector*)&param_5, radius, -1, nullptr, true, true, true)) return;
+    float gz = GroundZ(param_5, param_6, param_7 + g_8a1dc0_631, &found, nullptr);
+    float z = gz + g_8a1dc0_631;
+    if (!found) return;
+    if (z < param_7) z = param_7;
+    if (*(int*)(gModelInfos_62d[iVar5] + 0x1c) == 0) return;
+    CVector p1 = {param_5, param_6, z};
+    CPed* ped1 = AddPed(4, iVar5, &p1, true);
+    if (ped1 == nullptr) return;
+    Func_767200_62d(*(void**)((char*)ped1 + 0x18), 0);
+    if (*(int*)(gModelInfos_62d[param_4] + 0x1c) == 0) return;
+    CVector p2 = {param_5, param_6, z};
+    CPed* ped2 = AddPed(5, param_4, &p2, true);
+    if (ped2 == nullptr) return;
+    float fA = Func_5fc1e0_631(ped1);
+    float fB = Func_5fc1e0_631(ped2);
+    if (!(g_8a22e0_631 <= fA && g_8a22e0_631 <= fB)) return;
+    if (!(fabsf(fA - fB) <= g_8b1420_631)) return;
+    // the two peds swap their tasks: the slower one leaves first
+    void* t1;
+    void* t2;
+    if (fA <= fB) {
+        void* a = Func_639c00_62d(0x20);
+        t1 = a ? Func_6afbb0_631(a, ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
+        Func_6add10_631(t1, 3, 0);
+        void* b = Func_639c00_62d(0x20);
+        t2 = b ? Func_6afbb0_631(b, ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
+    } else {
+        void* a = Func_639c00_62d(0x20);
+        t1 = a ? Func_6afbb0_631(a, ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
+        Func_6add10_631(t1, 3, 0);
+        void* b = Func_639c00_62d(0x20);
+        t2 = b ? Func_6afbb0_631(b, ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
+    }
+    Func_6add10_631(t2, 3, 0);
+    char* base = (char*)ped1;  // iVar5 in the original is now the new ped
+    float* pf = (*(int*)(base + 0x14) == 0) ? (float*)(base + 4) : (float*)(*(char**)(base + 0x14) + 0x30);
+    float x2 = pf[0] + g_ca6dc0_631;
+    float y2 = pf[1] + g_ca6dc4_631;
+    float z2 = pf[2] + g_8a1dd8_631;
+    bool f2 = false;
+    float gz2 = GroundZ(x2, y2, z2 + g_8a1dc0_631, &f2, nullptr);
+    float z3 = gz2 + g_8a1dc0_631;
+    if (!f2) { RemovePed_62e8f0((CEntity*)ped1); RemovePed_62e8f0((CEntity*)ped2); return; }
+    if (z3 < z2) z3 = z2;
+    Func_421d10_631(x2, y2, z3);
+    CEntity* found3[3] = {nullptr, nullptr, nullptr};
+    Func_624980((CVector*)&x2, *(float*)(*(char**)(gModelInfos_62d[param_4] + 0x14) + 0x24), 3, found3, true, true, true);
+    for (int i = 0; ; i++) {
+        CEntity* e = found3[i];
+        if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;
+        if (i + 1 > 2) {
+            Func_767200_62d(*(void**)((char*)ped2 + 0x18), 0);
+            return;
+        }
+    }
+    RemovePed_62e8f0((CEntity*)ped1);
+    RemovePed_62e8f0((CEntity*)ped2);
+}
+
 // a scripted-population ped of the model at pos for the attractor fx (of e), when no ped is within
 // 0.35 in 2d and the attractor has space: created by the population (1), state mode (-1: 2),
 // wandering, at the attractor, then handed the attractor event (response 0xe9) at once
@@ -1455,6 +1824,36 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     return true;
 }
 
+// 0x6319b0
+// Draft: only in area 4. Finds the first streamed model slot of the current level (3 or 5 levels,
+// by g_945cbc) that passes the type test, then calls 0x6196d0 with its type and a random offset.
+void Func_6319b0(unsigned param_1) {
+    if (gCurrArea != 4) return;
+    int n = (g_945cbc > 0x14) ? 5 : 3;
+    int slot = -1;
+    bool found = false;
+    for (int lvl = 0; lvl < n && !found; lvl++) {
+        for (int i = 0; i < 8 && !found; i++) {
+            int s = gPedModelSlots[i];
+            if (s < 0 || g_95c8b0_62d[s * 0x14] != 1) continue;
+            char* d = gModelInfos_62d[s];
+            if (*(short*)(d + 8) != lvl) continue;
+            int type = *(int*)(d + 0x28);
+            // area 0: the 0x62e100 result decides; otherwise only the type range counts
+            bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
+            if (test && (g_d0d074 < g_8a1d10_62d || (type != 0x26 && type != 0x27))) {
+                slot = s;
+                found = true;
+            }
+        }
+    }
+    int base = g_8b7348_62d;
+    unsigned type = *(unsigned*)(gModelInfos_62d[slot] + 0x28);
+    Func_853e0c_62d();
+    int r = Func_853e30_2_62d(param_1, 2);
+    Func_6196d0((int)type, r + base, param_1, 2);
+}
+
 // the distance from pos to the nearest ped of the type (1e7 for none)
 // 0x6321b0
 float Func_6321b0(int type, CVector pos) {
@@ -1482,6 +1881,41 @@ float Func_6321b0(int type, CVector pos) {
 
 // 0x632290
 int Func_632290(int i) { return gGangCars[i].Func_62f680(0, 0); }
+
+extern CIdList_62f gAppropriateCars;       // 0xc9bd50 (the same shape as gGangCars)
+extern CIdList_62f gInappropriateCars;     // 0xc9bd20
+extern double gDbl_8a17c8;                 // 0x8a17c8 = 10.0
+int Func_407ef0(int noFifth);              // 0x407ef0
+// a gang car model: ten tries from a random start in gGangCars; failing that, the first
+// appropriate or inappropriate model whose kind is not 5, 7 or 8 (returned), else Func_407ef0(1)
+// 0x6322b0
+int ChooseGangCarModel_6322b0() {
+    float f = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    int start = (int)(f * gDbl_8a17c8);
+    for (int i = 0; i < 10; i++) {
+        int m = gGangCars[(start + i) % 10].Func_62f680(0, 0);
+        if (m >= 0)
+            return m;
+    }
+    for (int i = 0; i < 0x17; i++) {
+        int id = gAppropriateCars.ids[i];
+        if (i >= 0) {
+            unsigned char kind = *(unsigned char*)(gModelInfos_62f[id] + 0x4d);
+            if (kind != 5 && kind != 7 && kind != 8)
+                return id;
+        }
+    }
+    for (int i = 0; i < 0x17; i++) {
+        int id = gInappropriateCars.ids[i];
+        if (i >= 0) {
+            unsigned char kind = *(unsigned char*)(gModelInfos_62f[id] + 0x4d);
+            if (kind != 5 && kind != 7 && kind != 8)
+                return id;
+        }
+    }
+    return Func_407ef0(1);
+}
+
 
 bool Func_62fe50(CEntity* dummy);          // 0x62fe50 the dummy may become an object
 bool IsGlassModel_46f6c0(CEntity* e);      // 0x46f6c0
@@ -1557,7 +1991,12 @@ extern CSurfaceInfos gSurfaceInfos_632;     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 extern char g_9e0ca2;                       // 0x9e0ca2
 extern int g_c9bfc0_632;                        // 0xc9bfc0
-extern int g_9e0bd4_632, g_9e0bd8_632, g_9e0bdc_632, g_9e0be0_632, g_9e0be8_632, g_9e0bec_632; // 0x9e0bd4..0x9e0bec counters
+extern int g_9e0bd4_632; // 0x9e0bd4
+extern int g_9e0bd8_632; // 0x9e0bd8
+extern int g_9e0bdc_632; // 0x9e0bdc
+extern int g_9e0be0_632; // 0x9e0be0
+extern int g_9e0be8_632; // 0x9e0be8
+extern int g_9e0bec_632; // 0x9e0bec
 extern float g_9141a4;                      // 0x9141a4
 extern int g_9141a8;                        // 0x9141a8
 extern float g_c98fb0_632, g_c98fb4_632, g_c98fb8, g_c9bce8; // 0xc98fb0 0xc98fb4 0xc98fb8 0xc9bce8
@@ -2256,6 +2695,71 @@ void Func_634220() {
     if (found) {
         WorldRemove_57c480(found);
         delete found;
+    }
+}
+
+// draft callees and constants for 0x6343d0 (its Ghidra draft is in the unit's notes)
+extern double g_8a1b28_643;                 // 0x8a1b28 (compare threshold)
+extern float g_8a1bf8_643;                  // 0x8a1bf8
+extern double g_8a2258_643;                 // 0x8a2258
+extern double g_8a1e08_643;                 // 0x8a1e08
+extern int g_bc6120_643;                    // 0xbc6120 model-info count (scan limit)
+void Func_62fd70_643();                     // 0x62fd70
+void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
+void Func_40fc00_643(int a);                // 0x40fc00
+int Func_853e30_643(float v);               // 0x853e30 (float on the FPU stack, returns int)
+bool Func_4527c0_643(float x, float y, CVector* out, short* a, short* b, int* c); // 0x4527c0 thiscall on gPaths (draft)
+void Func_61ce70_643(int a);                // 0x61ce70
+const char* Func_4ddb70_643(int i);        // 0x4ddb70 (anim group name)
+
+// 0x6343d0
+void Func_6343d0(int count, float x, float y, float z) {
+    if ((double)z < g_8a1b28_643) return;
+    CVector start = {x, y, z};
+    Func_62fd70_643();
+    LoadCollisionAt_643(start, 1);
+    Func_40fc00_643(0);
+    if (count <= 0) return;
+    int n = Func_6337f0(start, 0.0f, g_8a1bf8_643, 0.0f, g_8a1bf8_643, 7,
+                        Func_853e30_643((float)((double)count * g_8a2258_643)));
+    count -= n;
+    int scanned = 0;
+    while (count > 0 && scanned < 0x19) {
+        scanned++;
+        CVector pos;
+        short sa = -1, sb = -1;
+        int ex = 0;
+        if (!Func_4527c0_643(x, y, &pos, &sa, &sb, &ex)) continue;
+        int type = 0, model = 0;
+        if (!Func_62d4d0(&type, &model, true, true)) continue;
+        pos.z += (float)g_8a1e08_643;
+        CPed* ped = AddPed(type, model, &pos, true);
+        count -= 1;
+        Func_61ce70_643(7);
+        // a "jogger" model becomes a "man" when the ped's model is the jogger slot
+        int idx = 0;
+        bool hit = false;
+        if (g_bc6120_643 > 0) {
+            do {
+                if (hit) break;
+                const char* nm = Func_4ddb70_643(idx);
+                if (_stricmp("jogger", nm) == 0) hit = true;
+                else idx++;
+            } while (idx < g_bc6120_643);
+        }
+        if (*(int*)((char*)ped + 0x4d4) == idx) {
+            idx = 0;
+            hit = false;
+            if (g_bc6120_643 > 0) {
+                do {
+                    if (hit) break;
+                    const char* nm = Func_4ddb70_643(idx);
+                    if (_stricmp("man", nm) == 0) hit = true;
+                    else idx++;
+                } while (idx < g_bc6120_643);
+                if (hit) *(int*)((char*)ped + 0x4d4) = idx;
+            }
+        }
     }
 }
 

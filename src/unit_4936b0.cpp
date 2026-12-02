@@ -6,6 +6,7 @@
 #include <new>
 #include "PointRoute.h"
 #include "TaskCtors.h"
+#include "Vehicle.h"
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -57,19 +58,33 @@ CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(field_20)
 typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 ? 1 : -1];
 
 // 0x4939b0
-bool CTaskSimpleLookAbout::Vfunc9(void*) { return false; }
+bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
+
+extern void* gEnteredCarDriverVtbl_8a3a44[]; // 0x8a3a44
+
+// Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
+// with it when it is not null.
+// 0x493a30
+CEvent* CEventLeaderEnteredCarAsDriver::Construct(CVehicle* v) {
+    this->CEventEditableResponse::CEventEditableResponse();
+    *(void***)this = gEnteredCarDriverVtbl_8a3a44;
+    field_14 = (CReferenced*)v;
+    if (v)
+        v->RegisterReference((void**)&field_14);
+    return this;
+}
 
 // 0x493af0
 int CEventLeaderEnteredCarAsDriver::GetEventType() { return 54; }
 
 // 0x493b00
-int CEventLeaderEnteredCarAsDriver::Vfunc3() { return 0; }
+int CEventLeaderEnteredCarAsDriver::GetLifeTime() { return 0; }
 
 // 0x493b90
-bool CEventLeaderEnteredCarAsDriver::Vfunc5(void* p) { return false; }
+bool CEventLeaderEnteredCarAsDriver::AffectsPed(void* p) { return false; }
 
 // 0x493ba0
-bool CEventLeaderEnteredCarAsDriver::Vfunc15() { return true; }
+bool CEventLeaderEnteredCarAsDriver::CanBeInterruptedBySameEvent() { return true; }
 
 // 0x493c20
 int CEventLeaderEnteredCarAsDriver::GetEventPriority() { return 46; }
@@ -81,7 +96,7 @@ void CUnk_4936b0::Func_493c30(char a0) { field_2d0 = a0; }
 int CTaskSimpleSay::GetTaskType() { return 301; }
 
 // 0x493d20
-bool CTaskSimpleSay::Vfunc6(void* a, int b, void* c) { return true; }
+bool CTaskSimpleSay::MakeAbortable(void* a, int b, void* c) { return true; }
 
 // 0x493dd0
 CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
@@ -103,7 +118,7 @@ CTask* CTaskComplexWanderStandard::Clone() {
 }
 
 // 0x493ec0
-int CTaskComplexWanderStandard::Vfunc11() { return 0; }
+int CTaskComplexWanderStandard::GetWanderType() { return 0; }
 
 // 0x493ed0 target: ??_GCTaskComplexWanderStandard@@UAEPAXI@Z
 
@@ -114,6 +129,15 @@ CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : 
     *(int*)(p + 0x2c) = 0;
     *(short*)(p + 0x30) = 0;
     *(int*)(p + 0x34) = 0;
+}
+
+// 0x493f50
+CTask* CTaskComplexWanderCriminal::Clone() {
+    void* storage = CTask::operator new(0x38);
+    if (!storage)
+        return 0;
+    const char* bytes = (const char*)this;
+    return ::new (storage) CTaskComplexWanderCriminal(*(const int*)(bytes + 0xc), bytes[0x10], bytes[0x24] & 1);
 }
 
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
@@ -130,7 +154,7 @@ CTaskSimplePause::CTaskSimplePause(int duration) {
 int CTaskSimplePause::GetTaskType() { return 202; }
 
 // 0x494120
-bool CTaskSimplePause::Vfunc6(void* p0, int a1, void* p2) { field_8 = g_c0fd74; field_c = -1; field_10 = 1; return true; }
+bool CTaskSimplePause::MakeAbortable(void* p0, int a1, void* p2) { field_8 = g_c0fd74; field_c = -1; field_10 = 1; return true; }
 
 extern unsigned gTimeInMs_4941; // 0xc0fd74
 // a task's timer (+8 start, +0xc interval, +0x10 started, +0x11 reset) started on first use with the

@@ -12,139 +12,164 @@ class CEntity;
 // probably a 0x74-byte sound (the sound manager's records are 0x74), not typed yet
 class CAEAudioEntity { // vtable 0x8a3170
 public:
-    CAEAudioEntity() { field_10 = 0; } // inlined into every derived ctor seen (+0x10 cleared)
-    ~CAEAudioEntity() { ((CAESound_4fb*)pad_8)->~CAESound_4fb(); } // inlined into the derived dtors: the sound at +0x8 (0x4fb500)
-    virtual void Vfunc0(int a0, int a1); // 0x4e2100
-    void* field_4;              // +0x4 (0 in 0x4efed0)
-    char pad_8[8];
-    int field_10;               // +0x10
-    char pad_14[0x7c - 0x14];
+    CAEAudioEntity() {} // inlined into every derived ctor (m_Sound's ctor clears its +8, i.e. +0x10)
+    ~CAEAudioEntity() {} // inlined into the derived dtors: destroys m_Sound (0x4fb500)
+    virtual void UpdateParameters(int a0, int a1); // 0x4e2100
+    void* m_Entity;              // +0x4 (0 in 0x4efed0)
+    CAESound m_Sound;            // +0x8 (0x74 bytes)
 };
 
 class CAEPedSpeechAudioEntity : public CAEAudioEntity { // vtable 0x8a8fa0
 public:
     CAEPedSpeechAudioEntity(); // 0x4efed0 (no sounds, voice slots -1)
-    ~CAEPedSpeechAudioEntity(); // 0x4ee2e0 (the CPed ctor's unwind calls it; its body is the base's: vtable, the sound at +0x8)
+    ~CAEPedSpeechAudioEntity() {} // inline; out-of-line copy 0x4ee2e0 (AEPedAudioEntity.cpp) for the unwind funclets
     void Initialise(CPed* ped); // 0x4f1af0
-    int Func_4f1760(int a0, short a1, int a2, float a3, char a4, char a5, char a6); // 0x4f1760 (-1: nothing said)
+    static void Service(); // 0x4ee550
+    static void Reset();   // 0x4ee5f0
+    int AddSayEvent(int a0, short a1, int a2, float a3, char a4, char a5, char a6); // 0x4f1760 (-1: nothing said)
     // audio4S: the voice and sound checks (fields by offset: +0x90 initialised, +0x92 voice type, +0x94 voice)
     bool Func_4ef030(int modelKey);           // 0x4ef030 voice type / voice from the model name's hash
-    bool Func_4ef3d0(short s);                // 0x4ef3d0
+    bool IsGlobalContextImportantForStreaming(short s);                // 0x4ef3d0
     bool Func_4ef4c0(short s);                // 0x4ef4c0
-    bool Func_4f0750(short s);                // 0x4f0750 the voice has sound s
-    bool Func_4f1c60();                       // 0x4f1c60 the voice has sound 0xa9
-    unsigned Func_4ef8f0(short s);            // 0x4ef8f0
-    short Func_4f0fb0(short s);               // 0x4f0fb0 (the speech slot)
-    short Func_4f0950(short s, char* a);      // 0x4f0950 (the sound, < 0 none)
-    void Func_4ef940(short s);                // 0x4ef940
-    float Func_4efa00(short s);               // 0x4efa00
-    void Func_4ef710(int delay);              // 0x4ef710
-    short Func_4f12f0(int a, int b, int c, int d, float e, int f, char g, char h); // 0x4f12f0 (ret 0x20)
+    bool CanPedSayGlobalContext(short s);                // 0x4f0750 the voice has sound s
+    bool CanPedHoldConversation();                       // 0x4f1c60 the voice has sound 0xa9
+    unsigned GetNextPlayTime(short s);            // 0x4ef8f0
+    short CanWePlayGlobalSpeechContext(short s);               // 0x4f0fb0 (the speech slot)
+    short GetSoundAndBankIDs(short s, char* a);      // 0x4f0950 (the sound, < 0 none)
+    void SetNextPlayTime(short s);                // 0x4ef940
+    float GetSpeechContextVolumeOffset(short s);               // 0x4efa00
+    void LoadAndPlaySpeech(int delay);              // 0x4ef710
     bool Func_4ef0c0(int model);              // 0x4ef0c0 +0x96 from the ped model (voice type 5 keeps it)
-    bool Func_4ef2c0(int id);                 // 0x4ef2c0 bank / sound (+0xa6 / +0xa4) of a mission audio id
+    bool GetSoundAndBankIDsForScriptedSpeech(int id);                 // 0x4ef2c0 bank / sound (+0xa6 / +0xa4) of a mission audio id
     bool Func_4ef3b0(short s);                // 0x4ef3b0 s is one of the 0x13 per-entity sounds (0x154..0x166)
-    short Func_4ef5c0(short mood);            // 0x4ef5c0 the next mood to try (0x4f0950)
-    short Func_4ef620(short mood);            // 0x4ef620 a random column of the mood
+    short GetNextMoodToUse(short mood);            // 0x4ef5c0 the next mood to try (0x4f0950)
+    short GetVoiceForMood(short mood);            // 0x4ef620 a random column of the mood
     short Func_4ef6b0(short s);               // 0x4ef6b0 the sound's repeat delay (0x936c38 table)
     int Func_4ef8c0(short s);                 // 0x4ef8c0 busy speech slots saying s
     bool Func_4f08f0(int model);              // 0x4f08f0 voice type (+0x92) / voice (+0x94) from the ped model
-    virtual void Vfunc0(int a0, int a1); // 0x4ee340
-    virtual void Vfunc1(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
-    virtual void Vfunc2(); // 0x4f0680
-    virtual void Vfunc3(); // 0x4f0d20
-    virtual short Vfunc4(); // 0x4eefe0
-    virtual bool Vfunc5(int a0); // 0x4f0820
-    virtual int Vfunc6(); // 0x4eeff0
-    virtual bool Vfunc7(); // 0x4ef010
+    virtual void UpdateParameters(int a0, int a1); // 0x4ee340
+    virtual void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
+    virtual void Terminate(); // 0x4f0680
+    virtual void PlayLoadedSound(); // 0x4f0d20
+    virtual short GetAllocatedVoice(); // 0x4eefe0
+    virtual bool WillPedChatAboutTopic(int a0); // 0x4f0820
+    virtual int GetPedType(); // 0x4eeff0
+    virtual bool IsPedFemaleForAudio(); // 0x4ef010
     char field_7c[0x100 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
+};
+
+// the engine's speech entity without a ped (the audio engine +0x1e38)
+class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity { // vtable 0x8a8fc4
+public:
+    CAEPedlessSpeechAudioEntity(); // 0x4f1230
+    short AddSayEvent(int a, int b, int c, int d, float e, int f, char g, char h); // 0x4f12f0 (ret 0x20)
+    virtual void UpdateParameters(int a0, int a1); // 0x4efc30
+    virtual void Terminate(); // 0x4f14f0
+    virtual void PlayLoadedSound(); // 0x4f1570
+    void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4);
+    bool WillPedChatAboutTopic(int a0);
+    int GetPedType();
+    bool IsPedFemaleForAudio();
+    short GetAllocatedVoice();
 };
 
 // fields +0x7c..+0xa4 from the CPed ctor; which of them are CAEWeaponAudioEntity's and which
 // CAEPedWeaponAudioEntity's is not known (all declared here)
 class CAEWeaponAudioEntity : public CAEAudioEntity { // vtable 0x8ad83c
 public:
-    virtual void Vfunc0(int a0, int a1); // 0x5101a0
+    CAEWeaponAudioEntity() { // inlined into the derived ctors (CPed's, 0x5137d0)
+        field_7c = 0; m_LastWeaponPlaneFrequencyIndex = 0;
+        for (int i = 0; i < 6; i++) field_84[i] = 0;
+        m_FlameThrowerIdleGasLoopSound = 0;
+    }
+    virtual void UpdateParameters(int a0, int a1); // 0x5101a0
     // the gunshot sounds (audioV): e the shooter, sfx -1 for none, ev also the frontend volume index
-    void Func_50ea70(int a, int ev);                                                   // 0x50ea70
-    void Func_50f280(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5, int ev,
+    void PlayGoggleSound(int a, int ev);                                                   // 0x50ea70
+    void PlayGunSounds(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5, int ev,
                      float vol, float speed, float speed2);                            // 0x50f280
-    void Func_50fa40(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed); // 0x50fa40
-    void Func_50fc10(CEntity* e, short sfx, int ev, float vol, float speed, int a5);   // 0x50fc10
-    void Func_50fcf0(CEntity* e, int ev, float vol);                                   // 0x50fcf0
-    void Func_50fdd0(CEntity* e, int ev);                                              // 0x50fdd0
+    void PlayFlameThrowerSounds(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed); // 0x50fa40
+    void PlayWeaponLoopSound(CEntity* e, short sfx, int ev, float vol, float speed, int a5);   // 0x50fc10
+    void PlayCameraSound(CEntity* e, int ev, float vol);                                   // 0x50fcf0
+    void PlayMiniGunFireSounds(CEntity* e, int ev);                                              // 0x50fdd0
     void Func_510610(int weapon, CEntity* e, int ev);                                  // 0x510610 (by weapon type)
-    void Func_50ea00();                                         // 0x50ea00 (cancels its sounds, clears the state)
+    void Initialise();                                         // 0x50e9c0
+    void Reset();                                         // 0x50ea00 (cancels its sounds, clears the state)
     void Func_50ebf0(int weapon, CEntity* e, int ev);           // 0x50ebf0 (by weapon type 0x16..0x22)
-    void Func_50ede0(CEntity* e);                               // 0x50ede0 (the looped sfx 10, kept at +0x9c)
-    void Func_50ee90(CEntity* e, int ev);                       // 0x50ee90 (events 0x99..0x9b, state +0x80)
-    void Func_50f0b0(int type, CEntity* e, int ev);             // 0x50f0b0
+    void PlayFlameThrowerIdleGasLoop(CEntity* e);                               // 0x50ede0 (the looped sfx 10, kept at +0x9c)
+    void ReportChainsawEvent(CEntity* e, int ev);                       // 0x50ee90 (events 0x99..0x9b, state +0x80)
+    void ReportStealthKill(int type, CEntity* e, int ev);             // 0x50f0b0
     void Func_50ff80(CEntity* e);                               // 0x50ff80 (state +0x7f)
     void Func_5100c0(CEntity* e);                               // 0x5100c0 (state +0x80)
+    void StopFlameThrowerIdleGasLoop(); // 0x50ea50  (from AEPoliceScannerAudioEntity.cpp)
     short field_7c;   // +0x7c
-    char field_7e;    // +0x7e
-    char field_7f;    // +0x7f (0x50ff80: 2 / 3)
-    char field_80;    // +0x80 (a byte: 0x50ee90, 0x5100c0)
+    char m_LastWeaponPlaneFrequencyIndex;    // +0x7e
+    char m_MiniGunState;    // +0x7f (0x50ff80: 2 / 3)
+    char m_ChainsawState;    // +0x80 (a byte: 0x50ee90, 0x5100c0)
     char pad_81[3];
     int field_84[6];  // +0x84..+0x98
-    int field_9c;     // +0x9c
+    int m_FlameThrowerIdleGasLoopSound;     // +0x9c
 };
 
 class CAEPedWeaponAudioEntity : public CAEWeaponAudioEntity { // vtable 0x8b6e98
 public:
     // +0xa0 / +0xa4 are this class's: CAEGlobalWeaponAudioEntity keeps an entity pointer at +0xa0
-    char field_a0;    // +0xa0
+    char m_bInitialised;    // +0xa0
     char pad_a1[3];
     CPed* m_ped;      // +0xa4 (set by 0x4f1d20)
     ~CAEPedWeaponAudioEntity(); // 0x5fa9e0 (the CPed ctor's unwind calls it; its body is the base's)
-    CAEPedWeaponAudioEntity() { // inlined in the CPed ctor
-        field_7c = 0; field_7e = 0;
-        for (int i = 0; i < 6; i++) field_84[i] = 0;
-        field_9c = 0;
-        field_a0 = 0; m_ped = 0;
-    }
+    CAEPedWeaponAudioEntity() { m_bInitialised = 0; m_ped = 0; } // inlined in the CPed ctor (after the base's)
     void Initialise(CPed* ped); // 0x4f1d20 (stores the ped, base init, sound bank request)
     void Func_4f1c70(int ev);   // 0x4f1c70 (0x91 goggles on, 0x92 ...)
 };
 
 class CAETwinLoopSoundEntity : public CAEAudioEntity { // vtable 0x8a912c
 public:
-    CAETwinLoopSoundEntity() { field_88 = 0; field_a0 = 0; field_a4 = 0; } // as inlined in the CPed ctor
-    CAETwinLoopSoundEntity(short bank, short sfx1, short sfx2, CAEAudioEntity* parent, short a4, short a5, short a6,
-                           short a7);                               // 0x4fef00 (as Initialise, initialised)
-    void Initialise(short bank, short sfx1, short sfx2, CAEAudioEntity* parent, short a4, short a5, short a6,
-                    short a7);                                      // 0x4fecb0
+    CAETwinLoopSoundEntity() { m_IsInUse = 0; m_Sounds[0] = 0; m_Sounds[1] = 0; } // as inlined in the CPed ctor
+    CAETwinLoopSoundEntity(short bank, short soundA, short soundB, CAEAudioEntity* parent, unsigned short swapTimeMin,
+                           unsigned short swapTimeMax, short playPercentageA, short playPercentageB);                               // 0x4fef00 (as Initialise, initialised)
+    void Initialise(short bank, short soundA, short soundB, CAEAudioEntity* parent, unsigned short swapTimeMin,
+                    unsigned short swapTimeMax, short playPercentageA, short playPercentageB);                                      // 0x4fecb0
     void StopSoundAndForget();                                      // 0x4fed70 (both sounds, bank cleared)
-    void StopSounds_4fed40();                                       // 0x4fed40 (both sounds stopped, 0x4fafa0)
+    void StopSound();                                       // 0x4fed40 (both sounds stopped, 0x4fafa0)
+    void SetEmittedVolume(float volume);                            // 0x4fee60 (gta-reversed name)
     ~CAETwinLoopSoundEntity();                                      // 0x4fefa0 (stops both sounds)
-    void Update(CVector pos, float volume, float speed);            // 0x4fedc0
-    void Func_4ff040();                                             // 0x4ff040 (swaps which loop sounds, next switch time)
+    void UpdateTwinLoopSound(CVector pos, float volume, float speed);            // 0x4fedc0
+    void SwapSounds();                                             // 0x4ff040 (swaps which loop sounds, next switch time)
     char DoSoundsSwitchThisFrame();                                 // 0x4ff0d0 (char: the original returns a seta byte)
-    void Play(CVector pos, float volume, float a2, float a3, float a4, short flags); // 0x4ff0e0
-    virtual void Vfunc0(int sound, int playPos); // 0x4ff290 sound update callback
-    char pad_7c[0xc]; // +0x7c bank slot, +0x7e / +0x80 the two sfx, +0x84 the parent entity
-    short field_88;   // +0x88 nonzero while initialised
-    char pad_8a[0x16]; // +0x8e / +0x90 switch time range, +0x94 next switch time, +0x98 which one plays, +0x9a / +0x9c sound +0x5c values
-    int field_a0;     // +0xa0 the first sound (the manager's copy)
-    int field_a4;     // +0xa4 the second
+    void PlayTwinLoopSound(CVector pos, float volume, float a2, float a3, float a4, short flags); // 0x4ff0e0
+    virtual void UpdateParameters(int sound, int playPos); // 0x4ff290 sound update callback
+    // fields: gta-reversed's names and types (its VALIDATE_SIZE 0xa8 holds)
+    short m_BankSlot;                  // +0x7c
+    short m_SoundIDs[2];               // +0x7e
+    CAEAudioEntity* m_AudioEntity;     // +0x84 the parent
+    short m_IsInUse;                   // +0x88 nonzero while initialised
+    short m_SoundsLengths[2];          // +0x8a (-1 until known)
+    unsigned short m_SwapTimeMin;      // +0x8e ms
+    unsigned short m_SwapTimeMax;      // +0x90 ms
+    unsigned m_TimeToSwapSoundsMs;     // +0x94
+    bool m_IsPlayingFirstSound;        // +0x98
+    short m_SoundPlayPercentages[2];   // +0x9a start position in % of each sound (-1: random)
+    CAESound* m_Sounds[2];             // +0xa0 the playing loops (the sound manager's copies)
 };
 
-struct CAESound_4fb;
+struct CAESound;
 // the water cannon's audio entity (src/unit_50e3e0.cpp, unit_50e40c.cpp)
 class CAEWaterCannonAudioEntity : public CAEAudioEntity { // vtable 0x8be25c
 public:
-    virtual void Vfunc0(int sound, int playPos); // 0x50e3e0 (forgets a finished sound)
+    virtual void UpdateParameters(int sound, int playPos); // 0x50e3e0 (forgets a finished sound)
     void Func_50e5c0(); // 0x50e5c0 (stops the four sounds)
     ~CAEWaterCannonAudioEntity(); // 0x75aea0
     char pad_7c[0x90 - 0x7c];
-    CAESound_4fb* field_90[4]; // +0x90 the four sounds (the manager's copies)
+    CAESound* field_90[4]; // +0x90 the four sounds (the manager's copies)
 };
 
 class CAEWeatherAudioEntity : public CAEAudioEntity { // vtable 0x8be278
 public:
     void Func_510a00(); // 0x510a00 the weather sounds (ambience banks, rain loops)
-    virtual void Vfunc0(int sound, int playPos); // 0x511160 the weather sounds' update (by event id at sound +0xc)
+    virtual void UpdateParameters(int sound, int playPos); // 0x511160 the weather sounds' update (by event id at sound +0xc)
     void Func_511fc0(int ev); // 0x511fc0 thunder (event 0x8d), louder with the lightning flash length
-    char field_7c; // +0x7c which of the three thunder speeds (0x93c68c) is next
+    char m_nThunderFrequencyVariationCounter; // +0x7c which of the three thunder speeds (0x93c68c) is next
+    static void StaticReset(); // 0x5109c0
 };
 
 // the ped's audio entity (CPed +0x138), fields as the CPed ctor and 0x4ebb80 (unit_4e9ad7.cpp) store them
@@ -158,8 +183,8 @@ public:
     void Func_4ebbe0(float a, float angle); // 0x4ebbe0 the three loops (+0x9c..+0xa4) eased up (a > 0.5) or down
     void Func_4ebe40();         // 0x4ebe40 stops and forgets the three loops
     void Func_4ed690();         // 0x4ed690 starts the three loops
-    virtual void Vfunc0(int sound, int playPos); // 0x4ebea0 sound update callback
-    // unit_4ec0a8.cpp; the one-shot sounds are built in the base's sound at +0x8
+    virtual void UpdateParameters(int sound, int playPos); // 0x4ebea0 sound update callback
+    // AEPedAudioEntity.cpp; the one-shot sounds are built in the base's sound at +0x8
     void Terminate();                                                             // 0x4ec0d0
     void Func_4ec150(int ev, float vol, float speed, unsigned char surface);      // 0x4ec150 (footstep, by surface)
     void Func_4ec590(int ev, float vol, float speed);                             // 0x4ec590
@@ -169,7 +194,7 @@ public:
     void Func_4ed120(int ev);                                                     // 0x4ed120
     void Func_4ed480(int ev);                                                     // 0x4ed480
     void Func_4ed570(int ev);                                                     // 0x4ed570
-    void Func_4ed8d0(float vol, float speed);                                     // 0x4ed8d0 (the wind loop)
+    void PlayShirtFlap(float vol, float speed);                                     // 0x4ed8d0 (the wind loop)
     void Func_4ed9e0(int ev, float a, float b, int c, int d, int f, int g);       // 0x4ed9e0 (event dispatch)
     void Func_4edce0();                                                           // 0x4edce0 (wind loop volume, per frame)
     char field_7c;    // +0x7c
@@ -191,120 +216,120 @@ public:
 };
 
 class CVehicle;
-// the vehicle's audio entity (CVehicle +0x138, 0x258 bytes); fields by offset in unit_4ff2d9.cpp
+// the vehicle's audio entity (CVehicle +0x138, 0x258 bytes); fields by offset in AEVehicleAudioEntity.cpp
 class CAEVehicleAudioEntity : public CAEAudioEntity { // vtable 0x8ad618
 public:
     CAEVehicleAudioEntity();                    // 0x501e80
-    virtual void Vfunc0(int sound, int playPos); // 0x507360 sound update callback
+    virtual void UpdateParameters(int sound, int playPos); // 0x507360 sound update callback
     void Initialise(CVehicle* vehicle);         // 0x503200
     int GetVehicleSoundCategory();             // 0x5008f0
-    bool Func_5009e0(const char* params);        // 0x5009e0
+    bool GetFreqForPlayerEngineSound(const char* params);        // 0x5009e0
     void* CopyModelAudioSettings(void* out, short model); // 0x5015e0
     void StopVehicleSoundSlot(short slot);      // 0x501dc0
     static short RequestBankSlot(short bank);   // 0x500610 (one of the 10 vehicle bank slots 7..16, ref counted)
-    float Func_501be0(CAEAudioEntity* e);       // 0x501be0
-    CVector* Func_505350(CVector* out);         // 0x505350
+    float GetFlyingMetalVolume(CAEAudioEntity* e);       // 0x501be0
+    CVector* GetAircraftNearPosition(CVector* out);         // 0x505350
     // the per-frame vehicle sounds (audioV); "params" is the 0x44-byte per-frame block 0x50da40 builds:
     // +0 vehicle +0x594, +4 +0x590 type, +0x10 the vehicle, +0x14 its transmission data, +0x18 model - 400,
     // +0x1c the speed along the forward axis
-    float Func_500be0(float a, float b);        // 0x500be0
-    float Func_500d00(float a, float b);        // 0x500d00
-    float Func_500dc0(float a, float b);        // 0x500dc0
-    float Func_500ed0(float a, float b);        // 0x500ed0
-    void Func_500fa0(unsigned short a);         // 0x500fa0
+    float GetVolumeForDummyIdle(float a, float b);        // 0x500be0
+    float GetFrequencyForDummyIdle(float a, float b);        // 0x500d00
+    float GetVolumeForDummyRev(float a, float b);        // 0x500dc0
+    float GetFrequencyForDummyRev(float a, float b);        // 0x500ed0
+    void CancelVehicleEngineSound(unsigned short a);         // 0x500fa0
     void Func_5010c0(short sfx, float speed, float vol); // 0x5010c0
-    float Func_501900(CVehicle* v, int wheelState, float skid, void* transmission, float speed); // 0x501900
-    float Func_501a40(CVehicle* v, int wheelState, void* transmission, float speed);        // 0x501a40
+    float GetVehicleNonDriveWheelSkidValue(CVehicle* v, int wheelState, float skid, void* transmission, float speed); // 0x501900
+    float GetVehicleDriveWheelSkidValue(CVehicle* v, int wheelState, void* transmission, float speed);        // 0x501a40
     void Func_501c80(char* out, char* params);  // 0x501c80
     void Func_501d40(char* a, char* b, char* params); // 0x501d40
     void Func_501ec0(int ev, float a);          // 0x501ec0 (an audio event of the vehicle)
-    void Func_503b00(short sfx, float speed, float vol); // 0x503b00
-    void Func_504060(short sfx, float speed, float vol); // 0x504060
-    void Func_5041b0(short sfx, float speed, float vol); // 0x5041b0
-    void Func_504310(short sfx, float speed, float vol); // 0x504310
-    void Func_5045c0(char* params);             // 0x5045c0
-    void Func_504770(char* params);             // 0x504770
-    void Func_504b90(char* params);             // 0x504b90
-    void Func_504f70(char* params);             // 0x504f70
-    void Func_505640(char a, char b, char c, char* params); // 0x505640
+    void StartVehicleEngineSound(short sfx, float speed, float vol); // 0x503b00
+    void Terminate_504060(short sfx, float speed, float vol); // 0x504060
+    void PlayRoadNoiseSound(short sfx, float speed, float vol); // 0x5041b0
+    void PlayFlatTyreSound(short sfx, float speed, float vol); // 0x504310
+    void ProcessVehicleFlatTyre(char* params);             // 0x5045c0
+    void ProcessVehicleRoadNoise(char* params);             // 0x504770
+    void ProcessVehicleSkidding(char* params);             // 0x504b90
+    void ProcessRainOnVehicle(char* params);             // 0x504f70
+    void PlayHornOrSiren(char a, char b, char c, char* params); // 0x505640
     void Func_5062c0(int a, float b, float c);  // 0x5062c0
-    void Func_506a50(char* params);             // 0x506a50
-    void Func_506cb0(char* params);             // 0x506cb0
-    void Func_506eb0(char* params);             // 0x506eb0
+    void ProcessEngineDamage(char* params);             // 0x506a50
+    void ProcessPlayerCombine(char* params);             // 0x506cb0
+    void ProcessMovingParts(char* params);             // 0x506eb0
     void Func_507550();                         // 0x507550
-    void Func_508400(short state, float a, char* params); // 0x508400
-    void Func_50be90(char* params);             // 0x50be90
-    void Func_50d070(char* params);             // 0x50d070
-    void Func_50da40(CVehicle* v);              // 0x50da40 the vehicle's sounds by its type (+0x80)
+    void ProcessDummyStateTransition(short state, float a, char* params); // 0x508400
+    void ProcessVehicleSirenAlarmHorn(char* params);             // 0x50be90
+    void ProcessDummyVehicleEngine(char* params);             // 0x50d070
+    void ProcessVehicle(CVehicle* v);              // 0x50da40 the vehicle's sounds by its type (+0x80)
     void Func_50de40();                         // 0x50de40 the per-frame service
-    void Func_504a80(char* params); // 0x504a80
-    void Func_504470(short sfx, float speed, float vol); // 0x504470
-    void Func_505d50(char* params); // 0x505d50
-    void Func_505b20(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505b20
-    void Func_506080(char* params); // 0x506080
-    void Func_505e50(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505e50
-    void Func_5077b0(char* params); // 0x5077b0
-    void Func_50b990(char* params); // 0x50b990
-    float Func_501b40(float x); // 0x501b40
-    void Func_5053b0(short idx, short bankSlot, short sfx, float vol, float speed); // 0x5053b0
-    void Func_50bc10(char* params); // 0x50bc10
-    void Func_50bf60(char* params); // 0x50bf60
-    void Func_500a70(char* params); // 0x500a70
-    void Func_50c2b0(char* params); // 0x50c2b0
-    void Func_50c650(char* params); // 0x50c650
-    void Func_50c8b0(char* params); // 0x50c8b0
-    void Func_50d6d0(char* params); // 0x50d6d0
-    void Func_5066d0(char* params); // 0x5066d0
-    void Func_506430(char* params); // 0x506430
-    void Func_50c9b0(char* params); // 0x50c9b0
-    void Func_50cb40(char* params); // 0x50cb40
-    void Func_50ce50(char* params); // 0x50ce50
-    void Func_50d880(char* params); // 0x50d880
+    void ProcessReverseGear(char* params); // 0x504a80
+    void PlayReverseSound(short sfx, float speed, float vol); // 0x504470
+    void ProcessBoatMovingOverWater(char* params); // 0x505d50
+    void UpdateBoatSound(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505b20
+    void ProcessTrainTrackSound(char* params); // 0x506080
+    void UpdateTrainSound(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505e50
+    void ProcessPlayerVehicleEngine(char* params); // 0x5077b0
+    void ProcessDummyBicycle(char* params); // 0x50b990
+    float GetBaseVolumeForBicycleTyre(float x); // 0x501b40
+    void PlayBicycleSound(short idx, short bankSlot, short sfx, float vol, float speed); // 0x5053b0
+    void ProcessPlayerBicycle(char* params); // 0x50bc10
+    void ProcessBoatEngine(char* params); // 0x50bf60
+    void GetAccelAndBrake(char* params); // 0x500a70
+    void ProcessDummyTrainEngine(char* params); // 0x50c2b0
+    void ProcessPlayerTrainBrakes(char* params); // 0x50c650
+    void ProcessNitro(char* params); // 0x50c8b0
+    void ProcessSpecialVehicle(char* params); // 0x50d6d0
+    void ProcessDummyRCHeli(char* params); // 0x5066d0
+    void ProcessDummyRCPlane(char* params); // 0x506430
+    void ProcessDummyRCCar(char* params); // 0x50c9b0
+    void ProcessDummyHovercraft(char* params); // 0x50cb40
+    void ProcessDummyGolfCart(char* params); // 0x50ce50
+    void ProcessAircraft(char* params); // 0x50d880
     void Func_50af40(char* params); // 0x50af40
     void Func_50b3e0(char* params); // 0x50b3e0
-    void Func_50d220(char* params); // 0x50d220
+    void ProcessPlayerJet(char* params); // 0x50d220
     void Func_508d40(char* params); // 0x508d40
-    void Func_50d550(char* params); // 0x50d550
+    void ProcessDummyJet(char* params); // 0x50d550
     void Func_5093f0(char* params); // 0x5093f0
     void Func_509b30(char* params); // 0x509b30
     void Func_509fd0(char* params); // 0x509fd0
     void Func_50a9e0(char* params); // 0x50a9e0
     void Func_50a500(char* params); // 0x50a500
-    void Func_5010f0(); // 0x5010f0
-    static short Func_500770(short bank); // 0x500770 (RequestBankSlot, freeing a used slot when none is free)
-    void Func_5014f0(); // 0x5014f0
-    void Func_501530(); // 0x501530
-    void Func_501570(); // 0x501570
-    void Func_5089e0(); // 0x5089e0
-    void Func_508b50(); // 0x508b50
-    void Func_506960(short idx, short bankSlot, short bank, short sfx, float speed, float vol, float a6); // 0x506960 (a general looped sound in slot idx)
-    bool Func_500960(char* params);             // 0x500960
+    void JustGotInVehicleAsDriver(); // 0x5010f0
+    static short DemandBankSlot(short bank); // 0x500770 (RequestBankSlot, freeing a used slot when none is free)
+    void TurnOnRadioForVehicle(); // 0x5014f0
+    void TurnOffRadioForVehicle(); // 0x501530
+    void PlayerAboutToExitVehicleAsDriver(); // 0x501570
+    void JustGotOutOfVehicleAsDriver(); // 0x5089e0
+    void JustWreckedVehicle(); // 0x508b50
+    void UpdateGenericVehicleSound(short idx, short bankSlot, short bank, short sfx, float speed, float vol, float a6); // 0x506960 (a general looped sound in slot idx)
+    bool GetVolForPlayerEngineSound(char* params);             // 0x500960
     float Func_501640(float x);                 // 0x501640 (a 5-point curve, as 0x501b40)
-    float Func_5016e0(char* params, short kind); // 0x5016e0
+    float IsAccInhibitedForLowSpeed(char* params, short kind); // 0x5016e0
     bool Func_501830();                         // 0x501830
-    void Func_503100(int ev, class CPhysical* obj); // 0x503100 (event 0x5d: a flying component)
+    void AddAudioEvent_503100(int ev, class CPhysical* obj); // 0x503100 (event 0x5d: a flying component)
     int Func_503630(short idx, float speed, float vol); // 0x503630 (engine sound idx 1..5)
-    float Func_503c20(char* params, short kind); // 0x503c20 (an engine sound's speed by kind)
-    void Func_505080(short idx, short bankSlot, short sfx, float vol, float speed); // 0x505080
-    void Func_50b510(bool on, char* params, float rev, float gas, float brake, float extraVol, float speedMul); // 0x50b510
+    float IsAccInhibited(char* params, short kind); // 0x503c20 (an engine sound's speed by kind)
+    void PlayAircraftSound(short idx, short bankSlot, short sfx, float vol, float speed); // 0x505080
+    void ProcessGenericJet(bool on, char* params, float rev, float gas, float brake, float extraVol, float speedMul); // 0x50b510
     char pad_7c[0x184 - 0x7c];
     CAETwinLoopSoundEntity m_twinLoop;          // +0x184
     char pad_22c[0x258 - 0x22c];
 };
 typedef char CAEVehicleAudioEntity_size_check[sizeof(CAEVehicleAudioEntity) == 0x258 ? 1 : -1];
 
-// The destructors below are written as methods (Dtor_<addr>) for the reason given at
-// CAETwinLoopSoundEntity::Dtor_4fefa0: a C++ destructor on these classes would run inside other code.
-// 0x512b70, 0x512c10, 0x512c20 and 0x512ca0 are four out-of-line copies of the base's destructor
-// (vtable 0x8a3170 back, then the sound at +8), each some derived class's empty destructor.
+// The entity destructors below are inline, as in the original: its out-of-line copies (0x512b00..0x512ca0)
+// exist only for the exception-cleanup funclets of the audio engine's constructor and destructor, and
+// AudioEngine.cpp, which compiles those, emits them.
 
 // the frontend audio entity (the audio engine's +0xb4, ctor inlined in 0x513890)
 class CAEFrontendAudioEntity : public CAEAudioEntity { // vtable 0x8ad814
 public:
-    void Dtor_512b00(); // 0x512b00 the destructor's body
-    void Dtor_512b70(); // 0x512b70 (a base destructor copy)
-    void Func_4e7fd0();                          // 0x4e7fd0
-    void Func_4e8030(int ev, float a, float b);  // 0x4e8030 a front-end sound event
+    ~CAEFrontendAudioEntity() {} // inline; out-of-line copy 0x512b00 (AudioEngine.cpp)
+    void Reset();                          // 0x4e7fd0
+    void AddAudioEvent(int ev, float a, float b);  // 0x4e8030 a front-end sound event
+    char IsLoadingTuneActive(); // 0x4e8000  (from AudioEngine.cpp)
+    bool IsRadioTuneSoundActive(); // 0x4e8010  (from AudioEngine.cpp)
     char pad_7c[0x9c - 0x7c];
     CAETwinLoopSoundEntity m_twinLoop1; // +0x9c
     CAETwinLoopSoundEntity m_twinLoop2; // +0x144
@@ -314,33 +339,38 @@ typedef char CAEFrontendAudioEntity_size_check[sizeof(CAEFrontendAudioEntity) ==
 // door sounds (inside CAEScriptAudioEntity +0x114 and the audio engine +0x1f50)
 class CAEDoorAudioEntity : public CAEAudioEntity { // vtable 0x8a3178
 public:
-    CAEDoorAudioEntity() { field_7c = 0; field_80 = 0; field_84 = 0; } // inlined in 0x513710 / 0x513890
-    virtual void Vfunc0(int sound, int playPos); // 0x4e7520 (the opening sounds 0x9f / 0xa1)
+    CAEDoorAudioEntity() { m_nTime = 0; m_nMovingDoorTime = 0; field_84 = 0; } // inlined in 0x513710 / 0x513890
+    virtual void UpdateParameters(int sound, int playPos); // 0x4e7520 (the opening sounds 0x9f / 0xa1)
     void Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed); // 0x4e7170 (bank 0x33 slot 0x1f)
-    void Func_4e7310(int ev, CVector* pos, float vol, float speed); // 0x4e7310 (events 0x9f..0xa2)
-    void Func_4e74a0(int ev, CEntity* e);                           // 0x4e74a0 (event 0xa3, every 4 s at most)
-    int field_7c;   // +0x7c time of the last door sound
-    int field_80;   // +0x80 time of the last 0xa3 sound
+    void AddAudioEvent_4e7310(int ev, CVector* pos, float vol, float speed); // 0x4e7310 (events 0x9f..0xa2)
+    void AddAudioEvent(int ev, CEntity* e);                           // 0x4e74a0 (event 0xa3, every 4 s at most)
+    int m_nTime;   // +0x7c time of the last door sound
+    int m_nMovingDoorTime;   // +0x80 time of the last 0xa3 sound
     float field_84; // +0x84
 };
 typedef char CAEDoorAudioEntity_size_check[sizeof(CAEDoorAudioEntity) == 0x88 ? 1 : -1];
 
 // the police scanner (one per player info, at its +0x21c); its state is static (0xbf1300..0xbf1360,
-// src/unit_4f1760.cpp)
+// src/AEPoliceScannerAudioEntity.cpp)
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity { // vtable 0x8a9000
 public:
     void Dtor_4f2090();                          // 0x4f2090 the destructor's body (stops a report it started)
-    virtual void Vfunc0(int sound, int playPos); // 0x4f2820 the report's sounds, one after the other
-    void Func_4f2160(short* a, short* b);        // 0x4f2160 starts a report of the two 5-sound lists
-    void Func_4f2460(int ev, int crime, CVector* pos); // 0x4f2460 a crime report (event 0xa4) at pos
+    virtual void UpdateParameters(int sound, int playPos); // 0x4f2820 the report's sounds, one after the other
+    void PlayPoliceScannerDialogue(short* a, short* b);        // 0x4f2160 starts a report of the two 5-sound lists
+    void AddAudioEvent_4f2460(int ev, int crime, CVector* pos); // 0x4f2460 a crime report (event 0xa4) at pos
+    static void EnableScanner();                   // 0x4f2040
+    static void StopScanner(int stopNow);          // 0x4f2050
+    static void Reset();                           // 0x4f2120
+    static void DisableScanner(char a0, int a1);   // 0x4f2420
+    static void Service();                         // 0x4f28c0
 };
 
 // explosion sounds (inside CAEScriptAudioEntity +0x19c)
 class CAEExplosionAudioEntity : public CAEAudioEntity { // vtable 0x8ad82c
 public:
     CAEExplosionAudioEntity() { field_7c = 0; } // inlined in 0x513710
-    virtual void Vfunc0(int sound, int playPos); // 0x4e7670 fades playing sounds by 1 dB
-    void Func_4e76c0(int ev, CVector* pos, float vol); // 0x4e76c0 the explosion (event 0x81, bank 0x34 slot 4)
+    virtual void UpdateParameters(int sound, int playPos); // 0x4e7670 fades playing sounds by 1 dB
+    void AddAudioEvent_4e76c0(int ev, CVector* pos, float vol); // 0x4e76c0 the explosion (event 0x81, bank 0x34 slot 4)
     char field_7c; // +0x7c which of the three speeds (0x91e734) is next
     char pad_7d[3];
 };
@@ -350,27 +380,27 @@ typedef char CAEExplosionAudioEntity_size_check[sizeof(CAEExplosionAudioEntity) 
 class CAEScriptAudioEntity : public CAEAudioEntity { // vtable 0x8ad81c
 public:
     CAEScriptAudioEntity();     // 0x513710
-    void Dtor_512b80();         // 0x512b80 the destructor's body
-    virtual void Vfunc0(int sound, int playPos); // 0x4f8340
-    int Func_4f7980(unsigned char slot);           // 0x4f7980 (a mission audio slot's state)
-    int Func_4f7a20(unsigned char slot, void* pos); // 0x4f7a20 (the slot's position)
-    void* Func_4f7e70(unsigned char slot);         // 0x4f7e70
-    void Func_4fa510(int ev, void* entity, float a, float b); // 0x4fa510
+    ~CAEScriptAudioEntity() {}  // inline; out-of-line copy 0x512b80 (AudioEngine.cpp)
+    virtual void UpdateParameters(int sound, int playPos); // 0x4f8340
+    int GetMissionAudioEvent(unsigned char slot);           // 0x4f7980 (a mission audio slot's state)
+    int SetMissionAudioPosition(unsigned char slot, void* pos); // 0x4f7a20 (the slot's position)
+    void* GetMissionAudioPosition(unsigned char slot);         // 0x4f7e70
+    void ReportMissionAudioEvent(int ev, void* entity, float a, float b); // 0x4fa510
     // mission audio slots (4 x 0x20 at +0x90: position, +0xc the entity, +0x10 the playing sound, +0x14 the
-    // id, +0x18 bank, +0x1c sound; bank slots 0x1a..) and the scripted sound events (unit_4f321f.cpp)
-    char Func_4f78b0(int slot);    // 0x4f78b0
-    bool Func_4f7930(int slot);    // 0x4f7930
-    void Func_4f79a0(int slot);    // 0x4f79a0
-    void Func_4f7a60(unsigned char slot, void* entity); // 0x4f7a60
-    void Func_4f7ab0();            // 0x4f7ab0
-    void Func_4f7b50(int slot, int id); // 0x4f7b50
-    void Func_4f7c30(int slot);    // 0x4f7c30
+    // id, +0x18 bank, +0x1c sound; bank slots 0x1a..) and the scripted sound events (AERadioTrackManager.cpp)
+    char GetMissionAudioLoadingStatus(int slot);    // 0x4f78b0
+    bool IsMissionAudioSampleFinished(int slot);    // 0x4f7930
+    void ClearMissionAudio(int slot);    // 0x4f79a0
+    void AttachMissionAudioToPhysical(unsigned char slot, void* entity); // 0x4f7a60
+    void Reset();            // 0x4f7ab0
+    void PreloadMissionAudio(int slot, int id); // 0x4f7b50
+    void PlayLoadedMissionAudio(int slot);    // 0x4f7c30
     void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
                      float a6, float a7, int a8, float a9); // 0x4f7f30
     void Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0
-    void Func_4f82c0();            // 0x4f82c0
+    void Service();            // 0x4f82c0
     void Func_4f86d0(int ev, float* pos, void* entity, float vol, float speed); // 0x4f86d0 a scripted sound event
-    void Func_4fa4e0(int ev, float* pos); // 0x4fa4e0
+    void ReportMissionAudioEventAtPosition(int ev, float* pos); // 0x4fa4e0
     short field_7c;   // +0x7c
     char field_7e;    // +0x7e
     char pad_7f;
@@ -385,18 +415,8 @@ public:
 };
 typedef char CAEScriptAudioEntity_size_check[sizeof(CAEScriptAudioEntity) == 0x21c ? 1 : -1];
 
-class CAEGlobalWeaponAudioEntity : public CAEWeaponAudioEntity { // vtable 0x8ad824
-public:
-    void Dtor_512c30(); // 0x512c30 the destructor's body
-    void Dtor_512c10(); // 0x512c10 (a base destructor copy)
-    void Dtor_512c20(); // 0x512c20 (a base destructor copy)
-    void Dtor_512ca0(); // 0x512ca0 (a base destructor copy)
-    CAEGlobalWeaponAudioEntity* Func_512e00(unsigned char flags); // 0x512e00 the scalar deleting destructor
-    CEntity* field_a0; // +0xa0 (deleted by the destructor; its position used by 0x4e9d60)
-    char pad_a4[4];
-};
-typedef char CAEGlobalWeaponAudioEntity_size_check[sizeof(CAEGlobalWeaponAudioEntity) == 0xa8 ? 1 : -1];
 
+typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 ? 1 : -1];
 typedef char CAEAudioEntity_size_check[sizeof(CAEAudioEntity) == 0x7c ? 1 : -1];
 typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 ? 1 : -1];
 typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 ? 1 : -1];

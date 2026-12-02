@@ -151,7 +151,11 @@ void CStaticAssoc_4d8::Init(void* clump, CAnimHier_4d8* h) {
             nodes[(f - *(char**)(data + 0x10)) / 0x18] = s;
     }
 }
-struct CAnimBlock_4d8;
+struct CAnimBlock_4d8 {
+    char pad_0[0x14];
+    int field_14; // +0x14 first index into gAnimations
+    int field_18; // +0x18 anim count
+};
 CAnimBlock_4d8* FindAnimBlock(const char* name);          // 0x4dda70
 CAnimHier_4d8* GetAnimation_4d8(const char* name, CAnimBlock_4d8* b); // 0x4de4f0
 struct CAssocGroup_4d8 {
@@ -163,12 +167,35 @@ struct CAssocGroup_4d8 {
     int GetAnimationId(const char* name);                        // 0x4d82e0
     void CreateAssociations_4d8380(const char* block);           // 0x4d8380
     void CreateAssociations_4d8520(const char* block, const char* anims, const char* models, int stride); // 0x4d8520
+    void Func_4d8720(const char* blockName, void* clump); // 0x4d8720
     CAnimBlock_4d8* block;
     CStaticAssoc_4d8* assocs;
     int numAssocs;
     int idOffset;
     int groupId;
 };
+extern CAnimHier_4d8 gAnimations[]; // 0xbc6130 (0x18 each)
+// 0x4d8720
+void CAssocGroup_4d8::Func_4d8720(const char* blockName, void* clump) {
+    if (assocs) {
+        if (((int*)assocs)[-1] == 0)
+            operator delete((int*)assocs - 1);
+        else
+            assocs->DeletingDtor(3);
+        assocs = 0;
+        numAssocs = 0;
+    }
+    block = FindAnimBlock(blockName);
+    assocs = new CStaticAssoc_4d8[block->field_18];
+    for (int i = 0; i < block->field_18; i++) {
+        assocs[i].Init(clump, &gAnimations[block->field_14 + i]);
+        assocs[i].animId = (short)(idOffset + i);
+        assocs[i].groupId = (short)groupId;
+        numAssocs++;
+    }
+    numAssocs = block->field_18;
+}
+
 // associations for the named anims of a block (empty names: unused slots)
 // 0x4d8850
 void CAssocGroup_4d8::CreateAssociations(const char* blockName, void* clump, char** names, int n) {

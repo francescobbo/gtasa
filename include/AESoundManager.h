@@ -1,12 +1,26 @@
 #pragma once
-// CAESoundManager: shared class of the units' copies CAESoundManager_4e8, CAESoundManager_4ec, CAESoundManager_4f7, CAESoundManager_4fb, CAESoundManager_500, CAESoundManager_501, CAESoundManager_50e, CAESoundManager_513 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+#include "AESound.h" // CAESound
+class CAEAudioEntity;
+// gta-reversed's CAESoundManager: the object at 0xbf2278 (300 sounds, the channels). One class for what were
+// CAESoundManager (AESound.h), CAESoundManager here and the units' copies.
 class CAESoundManager {
 public:
-    short Func_4fb390(short slot);         // 0x4fb390  (from unit_4ec0a8.cpp)
-    short Func_4fb460(short a, void* entity, void* b); // 0x4fb460 (nonzero: such a sound is playing)  (from unit_4ec0a8.cpp)
-    void Func_4fbb90(short slot, char a1); // 0x4fbb90 (stops the slot's sounds)  (from unit_4ec0a8.cpp)
-    void Func_4fbc00(void* entity, bool stopNow); // 0x4fbc00 (cancels the entity's sounds)  (from unit_4ec0a8.cpp)
-    int Func_4fb3f0(short event, void* owner);   // 0x4fb3f0 sounds of this event and owner  (from unit_4f321f.cpp)
+    short Func_4fb3f0(short event, CAEAudioEntity* entity); // 0x4fb3f0 (nonzero: such a sound is playing)
+    CAESound* RequestNewSound(CAESound* s);        // 0x4fba20 (returns the manager's copy)
+    void Func_4fbac0(short event, void* owner);             // 0x4fbac0 stops the owner's sounds of the event
+    int Func_4fb460(short event, void* owner, void* entity); // 0x4fb460 0 none, 1 such a sound, 2 one is playing
+    void Func_4fbb20(short event, void* owner, void* entity); // 0x4fbb20 stops such sounds
+    short Func_4fb390(short slot);                          // 0x4fb390
+    void Func_4fbb90(short slot, char a1);                  // 0x4fbb90 (stops the slot's sounds)
+    void Func_4fbc00(void* entity, bool stopNow);           // 0x4fbc00 (cancels the entity's sounds)
+    void Service();                                     // 0x4fbf30
+    void Reset();                                     // 0x4fb340
+    void PauseManually(int a);                                // 0x4fb380
+    short Func_4fb4d0(short channel);                       // 0x4fb4d0 the channel's sound (-1 none)
+    void Terminate();                                     // 0x4fb9b0
+    unsigned short field_0;                                 // +0x0 channels
+    short field_2;                                          // +0x2 first channel
+    CAESound m_sounds[300];                             // +0x4
+    short* field_87f4;                                      // +0x87f4 per channel: its sound (300 * 0x74 sounds end there)
 };
+extern CAESoundManager AESoundManager; // 0xbf2278

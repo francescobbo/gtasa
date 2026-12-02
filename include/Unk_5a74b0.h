@@ -71,6 +71,7 @@ struct CNode_5ae1b0 {
 class CUnk_5ae470 {
 public:
     CUnk_5ae470(); // 0x5ae470
+    ~CUnk_5ae470(); // 0x5ae530
     void Func_5adf70(); // 0x5adf70
     CNode_5ae1b0* Func_5ae1b0(int id); // 0x5ae1b0
     void Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius); // 0x5ae9d0

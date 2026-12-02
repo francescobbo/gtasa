@@ -4,6 +4,7 @@
    - gta_skip_init: stubs of unimplemented original static initializers; logs and returns.
    - a crash handler that logs the faulting address and an EBP stack walk.
    Log: <exe name>.log next to the exe. Lines are parsed by tools/exe/next.py. */
+#define _WIN32_WINNT 0x0501 /* GetModuleHandleExA */
 #include <windows.h>
 #include <tlhelp32.h>
 void *_ReturnAddress(void);
@@ -111,6 +112,35 @@ void __cdecl gta_skip_init(Rec *r)
     out(buf);
 }
 
+/* The module (DLL) holding the crash address, when it is not our exe */
+static void crash_module(void *at)
+{
+    char buf[MAX_PATH + 64], name[MAX_PATH];
+    HMODULE m;
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCSTR)at, &m) && m != GetModuleHandleA(NULL) && GetModuleFileNameA(m, name, MAX_PATH)) {
+        sprintf(buf, "MODULE %s+%x\n", name, (unsigned)((BYTE *)at - (BYTE *)m));
+        out(buf);
+    }
+}
+
+/* Dwords near ESP that point into our image: candidate return addresses, for crashes where EBP is
+   lost (a call through a bad pointer lands outside the image and the EBP walk finds nothing). */
+static void stack_scan(DWORD *sp)
+{
+    char buf[64];
+    BYTE *base = (BYTE *)GetModuleHandleA(NULL);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
+    DWORD lo = (DWORD)base + nt->OptionalHeader.BaseOfCode, hi = lo + nt->OptionalHeader.SizeOfCode;
+    int i, n = 0;
+    for (i = 0; i < 256 && n < 16 && !IsBadReadPtr(sp + i, 4); i++)
+        if (sp[i] >= lo && sp[i] < hi) {
+            sprintf(buf, "STACK +%03x %08x\n", i * 4, (unsigned)sp[i]);
+            out(buf);
+            n++;
+        }
+}
+
 static void dump(void);
 static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
 {
@@ -123,6 +153,13 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
             e->ContextRecord->Eax, e->ContextRecord->Ecx, e->ContextRecord->Edx, e->ContextRecord->Esp);
     out(buf);
     walk((void **)e->ContextRecord->Ebp);
+    crash_module(x->ExceptionAddress);
+    if (!IsBadReadPtr((void *)e->ContextRecord->Ecx, 16)) { /* `this` of a bad virtual call: its vtable names the class */
+        DWORD *o = (DWORD *)e->ContextRecord->Ecx;
+        sprintf(buf, "ECXOBJ %08x %08x %08x %08x\n", (unsigned)o[0], (unsigned)o[1], (unsigned)o[2], (unsigned)o[3]);
+        out(buf);
+    }
+    stack_scan((DWORD *)e->ContextRecord->Esp);
     dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);

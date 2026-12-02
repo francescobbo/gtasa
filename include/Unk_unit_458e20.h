@@ -7,7 +7,7 @@ struct CUnk458_Audio {
 };
 
 struct CUnk458_PedIntel {
-    int Func_61d4b0(); // 0x61d4b0
+    int GetTaskJetPack(); // 0x61d4b0
 };
 
 struct CUnk458_Camera {

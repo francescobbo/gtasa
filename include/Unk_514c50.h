@@ -1,6 +1,6 @@
 #pragma once
 // A growable message buffer (no RTTI, name unknown): the bugstar interface's code (0x5155b0 ..) builds one
-// on the stack and appends typed fields {int type, int size, bytes} to it. Methods in src/audio/unit_512cae.cpp.
+// on the stack and appends typed fields {int type, int size, bytes} to it. Methods at the start of src/unit_515120.cpp (the bugstar object).
 #include <stddef.h>
 
 class CUnk_514c50 {
@@ -19,6 +19,7 @@ public:
     void Func_514f90(const char* a, const char* b);           // 0x514f90 field 17: two sized strings
     void Func_515040();                                       // 0x515040 appends a 0 int
     void Func_515090(const void* data, size_t n);             // 0x515090 appends {n, data}
+    void Func_514d40();                                       // 0x514d40 frees the data, clears both fields
     void Func_515470();                                       // 0x515470 frees the data
     char* m_data; // +0x0 (operator new / delete)
     size_t m_size; // +0x4

@@ -4,6 +4,6 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMenuMgr {
 public:
-    void ShowMessage(const char* key, int a, int b); // 0x58cfd0  (from unit_4045f0.cpp)
+    void ShowMessage(const char* key, int a, int b); // 0x58cfd0  (from IplStore.cpp)
     bool CheckMissionPackValidMenu(); // 0x591590  (from unit_46ad39.cpp)
 };

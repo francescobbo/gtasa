@@ -161,7 +161,14 @@ original address that cleared the pool pointers (`0x43a850`).
 
 ### Duplicate definitions
 
-If the only link errors are LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a
+Before linking, `localize_duplicates` resolves functions defined in several objects where one
+definition is not a select-any COMDAT (the original inlines many ctors/dtors into several units, so
+our sources have `inline` copies or `~X() {}` bodies of a `target: ??_G` next to the real one): the
+definition whose source annotates that symbol stays external, every other copy is made static in a
+patched object (`build/exe/localized/`), so its unit uses its own copy like the original. No owner
+and identical bytes: the first copy is used silently; otherwise a `duplicate ...` warning.
+
+If link errors remain that are only LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a
 generated ctor in two unit files), `build.py` relinks once with `/FORCE:MULTIPLE` and prints the
 duplicates. The first definition wins; the warning stays until the duplicate is removed.
 

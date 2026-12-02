@@ -30,7 +30,7 @@ public:
     int IsMember(CPed* p);      // 0x612120
     int CountMembers();         // 0x612160 followers and leader
     int CountFollowers();       // 0x6121a0
-    CPed* Func_6120c0(int i);   // 0x6120c0 member i (7: the leader)
+    CPed* GetMember(int i);   // 0x6120c0 member i (7: the leader)
     CPed* GetLeader();          // 0x6120b0 (+0x20)
     void SetMember(CPed* p, int i); // 0x6121e0
     void AddFollower(CPed* p);  // 0x613c10

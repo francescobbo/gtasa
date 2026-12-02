@@ -6,20 +6,20 @@
 class CBaseModelInfo { // vtable 0x8a5714
 public:
     virtual ~CBaseModelInfo(); // slot 0: scalar deleting dtor 0x4ceac0
-    virtual void* Vfunc1(); // 0x4cea50
-    virtual void* Vfunc2(); // 0x4cea60
-    virtual void* Vfunc3(); // 0x4cea70
-    virtual char Vfunc4() = 0;
-    virtual void* Vfunc5(); // 0x4cea80
-    virtual void Vfunc6(); // 0x4ceaf0
-    virtual void Vfunc7(); // 0x4ced70
-    virtual void Vfunc8() = 0;
-    virtual int Vfunc9() = 0;
-    virtual void* Vfunc10(int a0) = 0; // CreateInstance(matrix): the new rw object
-    virtual char* Vfunc11() = 0; // CreateInstance
-    virtual void Vfunc12(int a0); // 0x4cea90
-    virtual void Vfunc13(); // 0x4ceaa0
-    virtual int Vfunc14(); // 0x4ceab0
+    virtual void* AsAtomicModelInfoPtr(); // 0x4cea50
+    virtual void* AsDamageAtomicModelInfoPtr(); // 0x4cea60
+    virtual void* AsLodAtomicModelInfoPtr(); // 0x4cea70
+    virtual char GetModelType() = 0;
+    virtual void* GetTimeInfo(); // 0x4cea80
+    virtual void Init(); // 0x4ceaf0
+    virtual void Shutdown(); // 0x4ced70
+    virtual void DeleteRwObject() = 0;
+    virtual int GetRwModelType() = 0;
+    virtual void* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
+    virtual char* CreateInstance() = 0; // CreateInstance
+    virtual void SetAnimFile(int a0); // 0x4cea90
+    virtual void ConvertAnimFileIndex(); // 0x4ceaa0
+    virtual int GetAnimFileIndex(); // 0x4ceab0
     void AddRef();    // 0x4ceb90 (Entity.cpp: CreateRwObject)
     // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
     struct Flags12 {
@@ -34,38 +34,38 @@ public:
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c
 public:
     virtual ~CAtomicModelInfo();
-    virtual void* Vfunc1(); // 0x4cf590
-    virtual char Vfunc4(); // 0x4cf5a0
-    virtual void Vfunc6(); // 0x4ce3d0
-    virtual void Vfunc8(); // 0x4ce3e0
-    virtual int Vfunc9(); // 0x4cf5b0
-    virtual void* Vfunc10(int a0); // 0x4ce490
-    virtual char* Vfunc11(); // 0x4ce4f0
-    virtual void Vfunc15(int a0); // 0x4ce300
+    virtual void* AsAtomicModelInfoPtr(); // 0x4cf590
+    virtual char GetModelType(); // 0x4cf5a0
+    virtual void Init(); // 0x4ce3d0
+    virtual void DeleteRwObject(); // 0x4ce3e0
+    virtual int GetRwModelType(); // 0x4cf5b0
+    virtual void* CreateInstanceMat(int a0); // 0x4ce490
+    virtual char* CreateInstance(); // 0x4ce4f0
+    virtual void SetAtomic(int a0); // 0x4ce300
     int Func_4224b0(); // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
 };
 
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
 public:
     virtual ~CClumpModelInfo();
-    virtual char Vfunc4(); // 0x4cf780
-    virtual void Vfunc6(); // 0x4cee70
-    virtual void Vfunc7(); // 0x4cee90
-    virtual void Vfunc8(); // 0x4ceea0
-    virtual int Vfunc9(); // 0x4cf790
-    virtual void* Vfunc10(int a0); // 0x4cf160
-    virtual char* Vfunc11(); // 0x4cf190: CreateInstance
-    virtual void Vfunc12(int a0); // 0x4cf260
-    virtual void Vfunc13(); // 0x4cf2b0
-    virtual int Vfunc14(); // 0x4cf7a0
-    virtual int Vfunc15(); // 0x4cf770
-    virtual void Vfunc16(int a0); // 0x4cefb0
+    virtual char GetModelType(); // 0x4cf780
+    virtual void Init(); // 0x4cee70
+    virtual void Shutdown(); // 0x4cee90
+    virtual void DeleteRwObject(); // 0x4ceea0
+    virtual int GetRwModelType(); // 0x4cf790
+    virtual void* CreateInstanceMat(int a0); // 0x4cf160
+    virtual char* CreateInstance(); // 0x4cf190: CreateInstance
+    virtual void SetAnimFile(int a0); // 0x4cf260
+    virtual void ConvertAnimFileIndex(); // 0x4cf2b0
+    virtual int GetAnimFileIndex(); // 0x4cf7a0
+    virtual int GetBoundingBox(); // 0x4cf770
+    virtual void SetClump(int a0); // 0x4cefb0
 };
 
 class CLodAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57fc
 public:
     virtual ~CLodAtomicModelInfo();
-    virtual void* Vfunc3(); // 0x4cf680
-    virtual char Vfunc4(); // 0x4cf670
-    virtual void Vfunc6(); // 0x4cf530
+    virtual void* AsLodAtomicModelInfoPtr(); // 0x4cf680
+    virtual char GetModelType(); // 0x4cf670
+    virtual void Init(); // 0x4cf530
 };

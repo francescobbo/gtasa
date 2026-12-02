@@ -4,7 +4,7 @@
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "Camera.h"
 #include "AEUserTracks.h"
 #include "Weapon.h"
@@ -39,7 +39,7 @@ extern char g_c007be; // 0xc007be
 extern char g_c007d2; // 0xc007d2
 extern int gHelpState; // 0xc3559c
 class CUnk_56061a;
-extern char g_c0fd3a; // 0xc0fd3a
+extern char gUserPause; // 0xc0fd3a
 extern int g_c35588; // 0xc35588
 extern float g_c3550c; // 0xc3550c
 extern float g_c35514; // 0xc35514
@@ -77,7 +77,7 @@ class CClass_d1dc80 { public: void Func_77b0b0(float a, int b); };    // 0x77b0b
 extern CClass_bfd4e0 gObj_bfd4e0; // 0xbfd4e0
 extern CClass_b125e0 gObj_b125e0; // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
-extern CAudio gObj_93c998; // 0x93c998
+extern CAudioEngine gObj_93c998; // 0x93c998
 extern CCamera gCamera_bfc448;      // 0xbfc448
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
 extern unsigned char g_bffbe0;    // 0xbffbe0
@@ -238,7 +238,7 @@ extern int gSaveSlotState[]; // 0xca3c54
 extern unsigned gTime2_c0fd78_top; // 0xc0fd78
 extern unsigned char gMouseCur[0x14]; // 0xc007b8: current mouse (bytes)
 extern unsigned char gMouseOld[0x14]; // 0xc007cc: previous mouse
-extern CAudio gAudio_93c998_593;                          // 0x93c998
+extern CAudioEngine gAudio_93c998_593;                          // 0x93c998
 extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gPlayerIndex;  // 0xc100bc: current player index
 extern float g_c0fd58; // 0xc0fd58
@@ -246,7 +246,7 @@ extern float gTimeStep; // 0xc0fd50
 extern float gTimeStepMin; // 0xc0fd48
 extern float gF_c0fd44; // 0xc0fd44
 extern unsigned char gB_c0fd3a; // 0xc0fd3a
-extern unsigned char g_c0fd39; // 0xc0fd39
+extern unsigned char gCodePause; // 0xc0fd39
 extern int gPrevTimeInMs_c0fd60; // 0xc0fd60
 extern int g_c0fd64; // 0xc0fd64
 extern int g_c0fd68; // 0xc0fd68
@@ -429,9 +429,9 @@ static void RenderLoadingFrame() {
 void* Func_560da0(int i, bool b);  // (unit_56061a.cpp)
 extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
 extern char  g_ce94eb;            // 0xce94eb
-void Func_57a6a0(float ticks);  // (unit_57a570.cpp)
-void StreamingEnableTimer();  // (unit_57a570.cpp)
-bool Func_5869a0();  // (unit_585a10.cpp)
+void Func_57a6a0(float ticks);  // (Timer.cpp)
+void StreamingEnableTimer();  // (Timer.cpp)
+bool Func_5869a0();  // (TheZones.cpp)
 
 extern int gScreenH; // 0xca3db4: screen height
 void StreamingDisableTimer();               // 0x57a8b0
@@ -501,7 +501,7 @@ int  RandomTrackIndex(int lo, int hi); // 0x4e4240: random int
 void Func_5a5520(int p);          // 0x5a5520
 void Func_572640(int a);          // 0x572640
 __declspec(noinline) void Func_594c80(int a, int b);   // 0x594c80
-extern CAudio gAudio_93c998_586; // 0x93c998
+extern CAudioEngine gAudio_93c998_586; // 0x93c998
 void RemoveTxd(int slot); // 0x7664d0
 extern char g_c35454; // 0xc35454: background set in use (0 = frontend2)
 extern CSpriteName_586ad0 gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
@@ -538,7 +538,7 @@ void CClass_c33938::Func_586f50() {
     for (int i = 0; i < 14; i++)
         g_lit[i] = 0;
     if (MB(0x5c))
-        gAudio_93c998_586.Func_513cf0();
+        gAudio_93c998_586.GenerateGameFilename();
     MB(0x52) = (unsigned char)RandomTrackIndex(1, 0xd);
     MB(0x32) = 1;
     MB(0x5d) = 1;
@@ -626,7 +626,7 @@ void CClass_c33938::Func_5870c0(signed char dir) {
         field_50 = t;
         t = field_50 < 64 ? field_50 : 64;
         field_50 = t;
-        gObj_93c998.Func_512e80(t);
+        gObj_93c998.SetMusicMasterVolume(t);
         break;
     }
     case 0x1d: {
@@ -635,7 +635,7 @@ void CClass_c33938::Func_5870c0(signed char dir) {
         field_4f = t;
         t = field_4f < 64 ? field_4f : 64;
         field_4f = t;
-        gObj_93c998.Func_512eb0(t);
+        gObj_93c998.SetEffectsMasterVolume(t);
         break;
     }
     case 0x3d:
@@ -720,11 +720,11 @@ void CClass_c33938::Func_587310(int pageArg) {
     if (MB(0x159) == 0x10)
         MD(0x54) = 9;
     if (MB(0x15a) == 3) {
-        gAudio_93c998_593.Func_5130f0(0, 0);
+        gAudio_93c998_593.StopRadio(0, 0);
         gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
     }
     if (MB(0x159) == 3)
-        gAudio_93c998_593.Func_5140c0(MB(0x52), 0);
+        gAudio_93c998_593.StartRadio_5140c0(MB(0x52), 0);
     if (MB(0xe5)) {
         switch ((signed char)MB(0x159)) {
         case 6:
@@ -783,17 +783,17 @@ bool CClass_c33938::Func_587620() {
 
 
 // front-end render states
-extern CAudio gAudio_93c998_5132; // 0x93c998
+extern CAudioEngine gAudio_93c998_5132; // 0x93c998
 
 // 0x587690
 void CClass_c33938::Func_587690(char lr) {
-    if (field_52 && !gAudio_93c998_5132.Func_5132f0()) {
+    if (field_52 && !gAudio_93c998_5132.IsCutsceneTrackActive()) {
         field_52 += lr;
         if (field_52 <= 0)
             field_52 = 13;
         if (field_52 >= 14)
             field_52 = 1;
-        gObj_93c998.Func_514110((unsigned char)field_52);
+        gObj_93c998.RetuneRadio((unsigned char)field_52);
         Func_590490();
     }
 }
@@ -824,10 +824,10 @@ void CClass_c33938::Func_587770(char page) {
         field_c1 = 0;
         field_a8 = 0;
         field_ac = 0;
-        gObj_93c998.Func_512e80(gMenu.field_50);
-        gObj_93c998.Func_512eb0(gMenu.field_4f);
-        gObj_93c998.Func_513110(gMenu.field_51);
-        gObj_93c998.Func_513100(gMenu.field_4d);
+        gObj_93c998.SetMusicMasterVolume(gMenu.field_50);
+        gObj_93c998.SetEffectsMasterVolume(gMenu.field_4f);
+        gObj_93c998.SetBassEnhanceOnOff(gMenu.field_51);
+        gObj_93c998.SetRadioAutoRetuneOnOff(gMenu.field_4d);
         break;
     case 4:
     case 0x1b:
@@ -1063,7 +1063,7 @@ void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
 void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
-extern CAudio gAudio_93c998_588; // 0x93c998
+extern CAudioEngine gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
 #include "Unk_636e90.h"
 extern CUnk_636e90 gSaveScan_ca3da0; // 0xca3da0
@@ -1104,7 +1104,7 @@ void CClass_c33938::Func_588190() {
         MD(0x1af8) = 0;
         MB(0xb4) = 0;
     }
-    MB(0x52) = gAudio_93c998_588.Func_5131c0();
+    MB(0x52) = gAudio_93c998_588.GetCurrentRadioStationID();
     MB(0x30) = 0x9d;
     SetWorkDir_588("");
     gSaveScan_ca3da0.Func_636f30(); // 0x636f30 is a method of the object at 0xca3da0
@@ -1399,7 +1399,7 @@ check_requests:
         goto check_audio;
     goto check_start;
 check_audio:
-    if (!gAudio_93c998_58a690.Func_513170()) {
+    if (!gAudio_93c998_58a690.IsRadioRetuneInProgress()) {
         toggle = true;
         goto do_toggle;
     }
@@ -1418,7 +1418,7 @@ do_toggle:
     }
     if ((!MB(0x35) || !MB(0x33)) && !MB(0x60)) {
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
-        gAudio_93c998_58a690.Func_513970();
+        gAudio_93c998_58a690.Service();
     }
     MB(0x5c) = !MB(0x5c);
     if (MB(0x32))
@@ -1426,7 +1426,7 @@ do_toggle:
     if (MB(0x33))
         MB(0x5c) = 1;
     if (!MB(0x5c)) {
-        gAudio_93c998_58a690.Func_5130f0(0, 0);
+        gAudio_93c998_58a690.StopRadio(0, 0);
         gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         if ((signed char)MB(0x30) >= 0) {
             Func_59d750(MB(0x30));
@@ -1496,7 +1496,7 @@ start:
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
-        gAudio_93c998_58a690.Func_513970();
+        gAudio_93c998_58a690.Service();
         g_c3546c = *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e);
         *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e) = 1;
         g_c35468 = 1;
@@ -1633,12 +1633,12 @@ void CClass_c33938::Func_58ac40(char lr, char* back, char enter) {
         return;
     case 0x1e:
         MB(0x51) = !MB(0x51);
-        gAudio_93c998_58a.Func_513110(MB(0x51) != 0);
+        gAudio_93c998_58a.SetBassEnhanceOnOff(MB(0x51) != 0);
         Func_590490();
         return;
     case 0x1f:
         MB(0x4d) = !MB(0x4d);
-        gAudio_93c998_58a.Func_513100(MB(0x4d) != 0);
+        gAudio_93c998_58a.SetRadioAutoRetuneOnOff(MB(0x4d) != 0);
         Func_590490();
         return;
     case 0x20:
@@ -1703,8 +1703,8 @@ void CClass_c33938::Func_58b040(char* up, char* down) {
 }
 
 bool Func_5ecdb0(int slot);        // 0x5ecdb0: load slot
-bool Func_636ec0(unsigned char s); // 0x636ec0: delete slot
-bool Func_636e50(unsigned char s); // 0x636e50: save slot
+bool __stdcall Func_636ec0(char s); // 0x636ec0: delete slot
+char __stdcall Func_636e50(char s); // 0x636e50: save slot
 void SetUserFilesWorkDir();    // 0x548800
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int  FileClose(FILE* f);           // 0x548970
@@ -2475,7 +2475,7 @@ void CClass_c33938::Func_5900c0() {
     Func_7615a0();
     Func_5876e0();
     MB(0x1ae5) = 1;
-    if (gAudio_93c998_590.Func_513170())
+    if (gAudio_93c998_590.IsRadioRetuneInProgress())
         MB(0x1ae5) = 0;
     if (MB(0x159) == 0x2a)
         MB(0x159) = MB(0xe5) ? 0x22 : 0x29;
@@ -2667,11 +2667,11 @@ void CClass_c33938::Func_590720() {
                     gObj_d1dc80.Func_77b0b0(field_3c * 0.001953125, 1);
                     field_c4 = field_c8;
                     field_1ada = 1;
-                    gObj_93c998.Func_512e80(gMenu.field_50);
-                    gObj_93c998.Func_512eb0(gMenu.field_4f);
-                    gObj_93c998.Func_513110(gMenu.field_51);
-                    gObj_93c998.Func_513100(gMenu.field_4d);
-                    gObj_93c998.Func_514110(field_52);
+                    gObj_93c998.SetMusicMasterVolume(gMenu.field_50);
+                    gObj_93c998.SetEffectsMasterVolume(gMenu.field_4f);
+                    gObj_93c998.SetBassEnhanceOnOff(gMenu.field_51);
+                    gObj_93c998.SetRadioAutoRetuneOnOff(gMenu.field_4d);
+                    gObj_93c998.RetuneRadio(field_52);
                     if (field_84 != prevLang) {
                         field_8c = 1;
                         gObj_949960.Func_6cdba0(false);
@@ -5146,7 +5146,7 @@ void Func_599b80() {
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 1);
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(2, 3);
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 0);
-    if (g_c0fd3a || g_abaa48 == 1 || g_d16229)
+    if (gUserPause || g_abaa48 == 1 || g_d16229)
         return;
     if ((!Func_560da0(-1, false) || (*(int*)((char*)Func_560da0(-1, false) + 0x594) != 4 &&
                                      *(int*)((char*)Func_560da0(-1, false) + 0x594) != 3)) &&
@@ -5587,7 +5587,7 @@ void Func_59b2f0() {
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
         char* v;
-        if ((*(CPedIntel**)(ped + 0x47c))->Func_61d410() ||
+        if ((*(CPedIntel**)(ped + 0x47c))->GetTaskSwim() ||
             ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && (*(unsigned*)(v + 0x40) & 0x100) &&
              (*(unsigned char*)(v + 0x42b) & 0x40)) ||
             (GetStatModifier_59b(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
@@ -5596,7 +5596,7 @@ void Func_59b2f0() {
             g_c3552c_59b = gD_c0fd74;
         }
         if (gPed2_c10260_59b &&
-            ((*(CPedIntel**)(gPed2_c10260_59b + 0x47c))->Func_61d410() ||
+            ((*(CPedIntel**)(gPed2_c10260_59b + 0x47c))->GetTaskSwim() ||
              ((*(unsigned*)(gPed2_c10260_59b + 0x46c) & 0x100) && (v = *(char**)(gPed2_c10260_59b + 0x58c)) &&
               (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
              GetStatModifier_59b(8) > *(float*)(*(char**)(gPed2_c10260_59b + 0x480) + 0x44))) {
@@ -5769,7 +5769,7 @@ void Func_59c440() {
     }
     if (g_c35529_59c == 1 && !g_bfc485)
         DrawBlipMarkers();
-    if (g_c0fd3a)
+    if (gUserPause)
         return;
     if (!g_c35de8_59c) {
         if (g_c3647b)
@@ -5918,7 +5918,7 @@ extern float g_c3643c;            // 0xc3643c
 
 // once after loading: adds the time since 0xc36438 (s) to 0xc3643c
 // 0x59cbf0
-void Func_59cbf0() {
+void CdStreamRead() {
     if (gLoadingInited) {
         g_c36429 = 0;
         if (g_c3642a) {
@@ -6010,7 +6010,7 @@ void Func_59d2b0(int unused) {
 }
 extern bool gLoadingInited;          // 0xc36428
 // (audio: loading music fade)
-extern CAudio gAudio_93c998_59d; // 0x93c998
+extern CAudioEngine gAudio_93c998_59d; // 0x93c998
 void  RemoveTxdSlot(int slot);       // 0x766310
 // 0x59c820
 void FreeLoadingSprites_54b(int unused) {
@@ -6043,7 +6043,7 @@ void NextLoadingScreen_59d3f0(int last) {
     for (unsigned i = 0; i < 0x32; i++) {
         gLoadingAlpha = (unsigned char)(int)(i * 5.0f);
         if (last || gField_c3642e)
-            gAudio_93c998_59d.SetMusicVolume_513ae0(gField_c3642f ? (255.0f - gLoadingAlpha) / 255.0f : 1.0f);
+            gAudio_93c998_59d.ServiceLoadingTune(gField_c3642f ? (255.0f - gLoadingAlpha) / 255.0f : 1.0f);
         RenderLoadingFrame();
     }
     gLoadingAlpha = 0xff;
@@ -6749,7 +6749,7 @@ volume:
             v = (255.0 - gLoadingAlpha) / 255.0;
         else
             v = 1.0f;
-        gObj_93c998.SetMusicVolume_513ae0(v);
+        gObj_93c998.ServiceLoadingTune(v);
     }
 }
 
@@ -6761,7 +6761,7 @@ void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 void Func_59dbf0(unsigned char menu) {
     CPad_5874d0* pad = GetPad_5874d0(0);
     if (*(short*)(pad->data + 0x20) && !*(short*)(pad->data + 0x50)
-        || (g_c0fd3a || g_c0fd39) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
+        || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
         char* m = gMenus_c36470[menu];
         if (m[m[0x415] + 0x3d6])
             m[0x416] = m[0x415];
@@ -7092,12 +7092,12 @@ void Func_59d820(unsigned char menu) {
     while (!gMenuUsed_c36478[gActiveScriptMenu] && gActiveScriptMenu < 2)
         gActiveScriptMenu++;
     CPad_5874d0* pad = GetPad_5874d0(0);
-    if (*(short*)(pad->data + 0x1e) && !*(short*)(pad->data + 0x4e) && !g_c0fd3a && !g_c0fd39)
+    if (*(short*)(pad->data + 0x1e) && !*(short*)(pad->data + 0x4e) && !gUserPause && !gCodePause)
         gObj_93c998.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
     pad = GetPad_5874d0(0);
     if (*(short*)(pad->data + 0x20) && !*(short*)(pad->data + 0x50)
-        || (g_c0fd3a || g_c0fd39) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
-        if (!g_c0fd3a && !g_c0fd39)
+        || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
+        if (!gUserPause && !gCodePause)
             gObj_93c998.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
         char* m = gMenus_c36470[menu];
         if (m[m[0x415] + 0x3d6])
@@ -7110,7 +7110,7 @@ void Func_59d820(unsigned char menu) {
         return;
     if (GetPad_5874d0(0)->Func_551380()
         || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x10)) && !*(short*)(pad->data + 0x40)
-        || (g_c0fd3a || g_c0fd39) && (GetPad_5874d0(0), g_c00756) && (GetPad_5874d0(0), !g_c004e6)) {
+        || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c00756) && (GetPad_5874d0(0), !g_c004e6)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         char c;
         do {
@@ -7123,7 +7123,7 @@ void Func_59d820(unsigned char menu) {
     }
     if (GetPad_5874d0(0)->Func_5513b0()
         || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x12)) && !*(short*)(pad->data + 0x42)
-        || (g_c0fd3a || g_c0fd39) && (GetPad_5874d0(0), g_c00758) && (GetPad_5874d0(0), !g_c004e8)) {
+        || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c00758) && (GetPad_5874d0(0), !g_c004e8)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int r;
         do {
@@ -7681,7 +7681,7 @@ void Func_595890() {
     short barX = (short)(int)(sx * 90.0 + 40.0);
     short barOff = (short)(int)(gScreenH / 448.0 * 5.0);
     short y;
-    if (!PlayerIntel_595()->Func_61d410() && (weapon < 0x16 || weapon > 0x20)) {
+    if (!PlayerIntel_595()->GetTaskSwim() && (weapon < 0x16 || weapon > 0x20)) {
         double sy = gScreenH / 448.0;
         double top = gScreenH - 165.0 * sy;
         CRect r;
@@ -7713,7 +7713,7 @@ void Func_595890() {
     PrintString(lx, (float)y, gText_949960.Get("STAT068"));
     StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0x40) / 1000.0 * 100.0));
     y = (short)(int)(gScreenH / 448.0 * 15.0 + y);
-    if (PlayerIntel_595()->Func_61d410()) {
+    if (PlayerIntel_595()->GetTaskSwim()) {
         PrintString(lx, (float)y, gText_949960.Get("STAT225"));
         StatBar_595(lx, y, barX, barOff, (float)(Func_56f540(0xe1) / 1000.0 * 100.0));
         y = (short)(int)(gScreenH / 448.0 * 15.0 + y);

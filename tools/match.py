@@ -134,10 +134,11 @@ def compile_unit(src, flags, obj=None):
     if obj is None and src in _compiled:
         return _compiled[src]
     cache = obj is None
-    build = os.path.join(ROOT, "build")
+    build = os.path.join(ROOT, "build", "match")
     os.makedirs(build, exist_ok=True)
-    if obj is None:
-        obj = os.path.join(build, os.path.splitext(os.path.basename(src))[0] + ".obj")
+    if obj is None:  # whole relative path: units share basenames, and Wine's file names ignore case
+        rel = os.path.relpath(src, ROOT).replace(os.sep, "_").lower()
+        obj = os.path.join(build, os.path.splitext(rel)[0] + ".obj")
     if os.path.exists(obj):
         os.remove(obj)
     cc, inc = "cl", ["/I" + win(os.path.join(ROOT, "include"))]

@@ -33,8 +33,8 @@ each) and `CLASS<TAB>size` lines for field padding. `sig_event.tsv` (CEvent),
 
 ```sh
 # CEvent row (overrides, then dtors and ??_G)
-python3 -I tools/lowhang/gen.py 4b3370 4b9905 build/lowhang/sig_event.tsv --out src/events/unit_4b3370.cpp
-python3 -I tools/lowhang/dtors.py CEvent 4b3370 4b9905 src/events/unit_4b3370.cpp build/lowhang/sig_event.tsv
+python3 -I tools/lowhang/gen.py 4b3370 4b9905 build/lowhang/sig_event.tsv --out src/Events/unit_4b3370.cpp
+python3 -I tools/lowhang/dtors.py CEvent 4b3370 4b9905 src/Events/unit_4b3370.cpp build/lowhang/sig_event.tsv
 
 # every `class CTask...` row of units.txt
 S=tools/lowhang

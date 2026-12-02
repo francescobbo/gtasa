@@ -76,6 +76,7 @@ public:
 #include "Vector.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Automobile.h"
 extern float gWind;    // 0xd0d040 wind strength
 extern CVector gWindX;  // 0xd0d098 wind direction
 class CUnk_4b02b2 { // placeholder: class unknown
@@ -120,8 +121,26 @@ public:
     void Func_4a4df0();
     bool Func_4a5030();
     void Func_4a5080();
+    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir); // 0x4a4ef0
+    void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n); // 0x4a5de0
+    void Func_4a6020(CVector* pos, unsigned* color, float size, int n); // 0x4a6020
+    void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200
+    void Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness); // 0x4a6600
+    void Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness); // 0x4a68a0
+    void Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness); // 0x4a6b30
+    void Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness); // 0x4a6dd0
+    void Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness); // 0x4a71a0
+    void Func_4a7570(CVector* pos); // 0x4a7570
+    void Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4); // 0x4a7600
+    void Func_4a7890(CVector* pos); // 0x4a7890 (water_splash_big)
+    void Func_4a7920(CVector* pos); // 0x4a7920 (water_splash)
+    void Func_4a79b0(CVector* pos); // 0x4a79b0 (water_splsh_sml)
+    void Func_4a77c0(CVector* pos, void* dir); // 0x4a77c0 (AddTankFire)
     void AddSparks(CVector* position, CVector* direction, float speed, int count,
                    CVector movement, int type, float spread, float life);
+    void AddTyreBurst(CVector* pos, CVector* normal); // 0x4a58b0
+    void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
+    void Func_4a5cc0(CVector* pos, int arg2, float arg3); // 0x4a5cc0
     void Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
     void Func_4a7b10(void* entity);
     void Func_4a7b60(); // 0x4a7b60
@@ -583,6 +602,83 @@ char* NextShopSection_4a0e90(FILE* f) {
     return 0;
 }
 
+int Func_4d2a20(int a0);              // 0x4d2a20
+int Func_4d2a30(int a0, int a1);      // 0x4d2a30
+
+// 0x4a0f90
+bool Func_4a0f90(int model, CEntity* e) {
+    unsigned short flags = *(unsigned short*)((char*)gModelInfos_49f[model] + 0x12);
+    char* emi = (char*)gModelInfos_49f[e->m_modelIndex];
+    if ((flags & 0x100) && (flags & 0x7c00) == 0x800) {
+        // the entity's model type (+0x4f) lists the models of this type
+        int type = (signed char)emi[0x4f];
+        if (Func_4d2a20(type) > 0) {
+            int i = 0;
+            do {
+                if (Func_4d2a30(type, i) == model)
+                    return true;
+                i++;
+            } while (i < Func_4d2a20(type));
+        }
+        return false;
+    }
+    if (!(flags & 0x100) && (flags & 0x7c00) == 0x4400) {
+        if (*((char*)e + 0x1d3) != 0)
+            return false;
+        if (*((char*)e + 0x1be) != 1)
+            return true;
+        if (*((unsigned char*)e + 0x42e) & 0x10)
+            return true;
+        return false;
+    }
+    // 18 model ids in the entity's model info (+0x2d6)
+    for (int i = 0; i < 0x12; i++) {
+        if (*(short*)(emi + 0x2d6 + i * 2) == model)
+            return true;
+    }
+    return false;
+}
+
+// model index in edi (no stack argument), so the original calls it register-style
+// 0x4a1060
+void Func_4a1060() {
+    int model;
+    __asm mov model, edi
+    CVehicle* veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
+    char* mi_model = (char*)gModelInfos_49f[model];
+    char* mi_veh = (char*)gModelInfos_49f[veh->m_modelIndex];
+    veh->Func_71d740(model);
+    if (veh->field_590 != 0)
+        return;
+    unsigned short flags = *(unsigned short*)(mi_model + 0x12);
+    unsigned int t;
+    if (flags & 0x100)
+        t = (flags >> 10) & 0x1f;
+    else
+        t = *(unsigned int*)(((flags >> 10) & 0x1f) * 0x20 + 0xd0 + *(int*)(mi_veh + 0x5c));
+    CAutomobile* car = (CAutomobile*)veh;
+    switch (t) {
+    case 2:
+        car->Func_6d12b0(0);
+        car->Func_6d12b0(2);
+        car->Func_6d12b0(1);
+        car->Func_6d12b0(3);
+        return;
+    case 0xc:
+        car->Func_6d13b0(0xc, 5);
+        return;
+    case 0xd:
+        car->Func_6d13b0(0xd, 6);
+        return;
+    case 0x10:
+        car->Func_6d12d0(0x10, 0);
+        return;
+    case 0x11:
+        car->Func_6d12d0(0x11, 1);
+        return;
+    }
+}
+
 // 0x4a1180
 void Func_4a1180(int a0) { g_b0eae4 = a0; }
 
@@ -600,6 +696,54 @@ void Func_4a1190() {
     char* p = *(char**)(ped + 0x480);
     g_b12040 = **(CBlock78_4a1**)(p + 4);
     g_b0eac1_4a2 = 1;
+}
+
+extern short g_b0eac4[15];       // 0xb0eac4: 15 model slots (-1 = none)
+extern signed char g_b0eaa8[25]; // 0xb0eaa8: 25 flags (> 0 = set)
+void Func_40a060(int modelId);                     // 0x40a060
+void Func_40fc00(int a0);                          // 0x40fc00
+void RequestVehicleUpgrade(int id, int flags);     // 0x409010
+void Func_71d8c0_49f(char* self);                  // 0x71d8c0 (ecx = vehicle)
+void Func_719ba0_49f(char* self, int a1);          // 0x719ba0 (ecx = vehicle)
+void Func_6df9f0_49f(char* self, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
+void Func_6dfb70_49f(char* self, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
+void Func_6f5490_49f(char* self, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
+void Func_6f5440_49f(char* self, int a0, char a1); // 0x6f5440 (ecx = vehicle + 0x5a0)
+void Func_6f54c0_49f(char* self, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
+
+// 0x4a1350
+void Func_4a1350_96c() {
+    char* v = (char*)FindPlayerVehicle_49f(-1, false);
+    for (int i = 0; i < 15; i++) {
+        short* slot = (short*)(v + 0x43a) + i;
+        if (*slot != -1)
+            Func_719ba0_49f(v, *slot);
+        *slot = g_b0eac4[i];
+        if (g_b0eac4[i] != -1)
+            RequestVehicleUpgrade(g_b0eac4[i], 10);
+    }
+    Func_40fc00(0);
+    Func_71d8c0_49f(v);
+    for (int i = 0; i < 15; i++)
+        if (g_b0eac4[i] != -1)
+            Func_40a060(g_b0eac4[i]);
+    if (*(int*)(v + 0x590) == 0) {
+        for (int i = 0; i < 25; i++) {
+            signed char c = g_b0eaa8[i];
+            if (c <= 0)
+                continue;
+            switch (i - 2) { // the original's jump table; i starts at -2 there
+            case 0:  Func_6f5490_49f(v + 0x5a0, 2, c); break;
+            case 2:  Func_6f5490_49f(v + 0x5a0, 3, c); break;
+            case 3:  Func_6f5490_49f(v + 0x5a0, 0, c); break;
+            case 5:  Func_6f5490_49f(v + 0x5a0, 1, c); break;
+            case 10: Func_6f5440_49f(v + 0x5a0, 5, c); Func_6df9f0_49f(v, 5, 1); break;
+            case 11: Func_6f5440_49f(v + 0x5a0, 6, c); Func_6df9f0_49f(v, 6, 1); break;
+            case 14: Func_6f54c0_49f(v + 0x5a0, 0, c); Func_6dfb70_49f(v, 0, 1); break;
+            case 15: Func_6f54c0_49f(v + 0x5a0, 1, c); Func_6dfb70_49f(v, 1, 1); break;
+            }
+        }
+    }
 }
 
 // marks the shop item with that id (the original writes the flag before the array when unknown, sic)
@@ -622,6 +766,152 @@ extern int  g_b12014_4a2;                               // 0xb12014
 extern int  g_b12018_4a2;                               // 0xb12018
 extern int  gNumShopPrices_b11b58;                      // 0xb11b58
 extern signed char gShopItemStats_b0ed18[0x230][4];     // 0xb0ed18: stat, value, stat, value
+
+// forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
+extern char g_b12020[32];                 // 0xb12020: current shop name
+extern int g_b12038;                      // 0xb12038: count of entries written to g_b11b60
+extern int g_b11b60[];                    // 0xb11b60: result list
+extern unsigned int gNextDraft_b12010;    // 0xb12010
+extern int gLayoutDraft_b0ff38;           // 0xb0ff38: layout table, 6 ints per entry (id first)
+extern int g_c10188[];                    // 0xc10188: per-player money, 100 ints per player
+extern unsigned char g_c10220[];          // 0xc10220
+void AddSignedStatDelta(int stat, float value); // 0x573ee0
+void SuspendCounter();                    // 0x57a7e0
+void ResumeCounter();                     // 0x57a810
+int  Func_4a09a0(int key);                // 0x4a09a0
+int  Func_4a09d0(unsigned int tok, int n); // 0x4a09d0
+void Func_4a1ef0(int a, int b);           // 0x4a1ef0
+void Func_4a1f60(int a, char b);          // 0x4a1f60
+void Func_4a1850_lb8(const char* name);   // 0x4a1850
+int  Func_853e30();                       // 0x853e30
+void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0
+int  Func_5bbd20(int a);                  // 0x5bbd20
+void Func_57b6c0();                       // 0x57b6c0
+int  Func_602450(int a, int b, int c);    // 0x602450
+void Func_6025c0(int a);                  // 0x6025c0
+int  Func_5fb2d0(int a);                  // 0x5fb2d0
+void Func_4b1a90(CVector* pos, CVector* vel, float time, float a, float b, float c); // 0x4b1a90
+
+// 0x4a1b80
+// Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
+// named `name`): "type" lines set the current item type, "item" lines add an item id.
+// "bought" instead copies the flagged items of the current layout into g_b11b60.
+void Func_4a1b80(char* name) {
+    if (_stricmp(name, g_b12020) == 0)
+        return;
+    strcpy(g_b12020, name);
+    g_b12038 = 0;
+    if (_stricmp("bought", name) == 0) {
+        for (int i = 0; i < g_b12014_4a2; i++) {
+            int* slot = &gLayoutDraft_b0ff38 + i * 6;
+            if (gShopItemFlags_b0eae8[FindShopItem_4a1(*slot)])
+                g_b11b60[g_b12038++] = *slot;
+        }
+        return;
+    }
+    SuspendCounter();
+    FILE* f = FileOpen("data\\shopping.dat", "r");
+    if (FindShopSection_4a0df0(f, "shops"))
+        FindShopSection_4a0df0(f, name);
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || *l == '\0')
+            continue;
+        if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
+            break;
+        char* tok = strtok(l, " \t");
+        if (!strcmp(tok, "type")) {
+            char buf[32];
+            strcpy(buf, strtok(NULL, " \t"));
+            Func_4a1850_lb8(buf);
+        } else if (!strcmp(tok, "item")) {
+            unsigned int id = Func_4a09d0((unsigned int)strtok(NULL, " \t"), (int)gNextDraft_b12010);
+            if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, (CEntity*)FindPlayerVehicle_49f(-1, false)))
+                continue;
+            g_b11b60[g_b12038++] = id;
+        }
+    }
+    FileClose(f);
+    ResumeCounter();
+}
+
+// 0x4a1fe0
+// Applies the purchase of layout entry `id`: charges the player, applies the item's stat
+// modifiers, then does the per-category effect (switch on gNextDraft_b12010).
+void Func_4a1fe0(int id) {
+    int slotIdx = 0;
+    if (g_b12014_4a2 > 0) {
+        int* p = &gLayoutDraft_b0ff38;
+        for (; slotIdx < g_b12014_4a2; slotIdx++, p += 6)
+            if (*p == id)
+                break;
+    }
+    if (slotIdx >= g_b12014_4a2)
+        slotIdx = -1;
+    int* slot = &gLayoutDraft_b0ff38 + slotIdx * 6;
+    int shopIdx = FindShopItem_4a1(*slot);
+
+    unsigned int player = gPlayerIndex;
+    char* ped = gPlayerPeds_c100d0[player * 100];
+    int* block = *(int**)(*(int*)(ped + 0x480) + 4);
+    if (g_b0eac1_4a2)
+        block = (int*)&g_b12040;
+
+    int price = Func_853e30();
+    g_c10188[player * 100] -= price;
+    Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
+    Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
+    AddSignedStatDelta(0x3e, (float)price);
+    gShopItemFlags_b0eae8[shopIdx] = 1;
+
+    switch (gNextDraft_b12010) {
+    case 1:
+        AddSignedStatDelta(0x37, (float)price);
+        Func_4a1060();
+        return;
+    case 2:
+        AddSignedStatDelta(0x37, (float)price);
+        return;
+    case 4:
+        AddSignedStatDelta(0xe, (float)price);
+        if (block[slot[3] + 10] != 0)
+            Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
+        Func_5bbec0(id, slot[2], slot[3]);
+        if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
+            Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
+            Func_57b6c0(); // sic: original calls the wanted reset here
+            return;
+        }
+        return;
+    case 5:
+        AddSignedStatDelta(0x1f, (float)price);
+        if (block[slot[3] + 10] != 0)
+            Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
+        Func_5bbec0(id, slot[2], slot[3]);
+        Func_57b6c0();
+        return;
+    case 6:
+        AddSignedStatDelta(0x1e, (float)price);
+        Func_5bbec0(id, 0, slot[2]);
+        return;
+    case 7:
+        Func_602450(0xe, 0, 0);
+        return;
+    case 8:
+        AddSignedStatDelta(200, 1.0f);
+        AddSignedStatDelta(0x14, (float)price);
+        return;
+    case 9:
+        AddSignedStatDelta(0xd, (float)price);
+        if (id == 0x30) {
+            *(float*)(ped + 0x548) = (float)g_c10220[player * 400];
+            return;
+        }
+        Func_602450(id, slot[2], 0);
+        Func_6025c0(Func_5fb2d0(id));
+        return;
+    }
+}
+
 // data\shopping.dat "prices" section: per item type (section name) the item key / model / weapon,
 // and two stat modifiers
 // 0x4a2350
@@ -863,7 +1153,7 @@ void Func_4a2820() {
             IncrementStat(0x91, 1.0f);
             int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->d;
             *(int*)(info + 0xb8) += reward;
-            gAudio.Func_512f80(0x2b, 0.0f, 1.0f);
+            gAudio.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
             char* t = gText.Get("USJ");
             if (t)
                 Func_6ccd40_4a2(t, 5000, 4);
@@ -1475,6 +1765,46 @@ void CFx_b125e0::Func_4a4df0() {
     gFxManager.DestroyFxSystem(prt_glass);
 }
 
+extern float g_8a4000; // 0x8a4000 (distance squared limit, 624.0)
+extern double g_8a1df8; // 0x8a1df8 (-1.0)
+float RwV3dNormalize_8221c0(CVector* out, CVector* in); // 0x8221c0
+void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
+
+// 0x4a4ef0
+void CFx_b125e0::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
+    float* pfVar1;
+    float fVar2, fVar3, fVar4;
+    ((unsigned*)param_1)[3] |= 0x20003;
+    param_1[10] = 1.0f;
+    param_1[5] = 1.0f;
+    param_1[0] = 1.0f;
+    pfVar1 = param_1 + 4;
+    *pfVar1 = 0.0f;
+    param_1[2] = 0.0f;
+    param_1[1] = 0.0f;
+    param_1[9] = 0.0f;
+    param_1[8] = 0.0f;
+    param_1[6] = 0.0f;
+    param_1[14] = 0.0f;
+    param_1[13] = 0.0f;
+    param_1[12] = 0.0f;
+    *(CVector*)(param_1 + 12) = *param_2;
+    *pfVar1 = param_3->x;
+    param_1[5] = param_3->y;
+    param_1[6] = param_3->z;
+    RwV3dNormalize_8221c0((CVector*)pfVar1, (CVector*)pfVar1);
+    fVar2 = param_1[6] * 0.0 - param_1[5] * g_8a1df8;
+    param_1[0] = fVar2;
+    fVar3 = *pfVar1 * g_8a1df8 - param_1[6] * 0.0;
+    param_1[1] = fVar3;
+    fVar4 = param_1[5] * 0.0 - *pfVar1 * 0.0;
+    param_1[2] = fVar4;
+    param_1[8] = param_1[6] * fVar3 - fVar4 * param_1[5];
+    param_1[9] = fVar4 * *pfVar1 - param_1[6] * fVar2;
+    param_1[10] = param_1[5] * fVar2 - fVar3 * *pfVar1;
+    RwMatrixUpdate_8260c0(param_1);
+}
+
 // 0x4a4fe0
 void CUnk_49f47b::Func_4a4fe0(int a0) { field_54 = a0; }
 
@@ -1503,6 +1833,28 @@ extern CVector gCamPos; // 0xbfc44c
 extern float gTimeStep; // 0xc0fd50
 extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
+// 0x4a53f0
+// Spark burst at `pos`, only when the camera is within 25 units (d^2 <= 625, const at 0x8a4000).
+// Per spark: four rand() % 10000 terms give the offsets, then the particle call (0x4b1a90).
+// Draft: the velocity and spawn arguments are not decoded term by term yet.
+void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float dx = cam.x - pos->x;
+    float dy = cam.y - pos->y;
+    float dz = cam.z - pos->z;
+    if (!(dx * dx + dy * dy + dz * dz <= 625.0f))
+        return;
+    for (int i = 0; i < count; i++) {
+        float ox = (float)(rand() % 10000) * 0.0001f * 0.12f + 0.13f;
+        float oy = (float)(rand() % 10000) * 0.0001f * 0.03f + 0.12f;
+        float oz = (float)(rand() % 10000) * 0.0001f * 0.03f + 0.04f;
+        float life = (float)(rand() % 10000) * 0.0001f * 0.3f + 0.7f;
+        CVector origin = *pos;
+        CVector vel = *dir * speed;
+        Func_4b1a90(&origin, &vel, life, ox, oy, oz); // 0x4b1a90: thiscall on gFx's first dword
+    }
+}
+
 // 0x4a5630
 void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, int count,
                           CVector movement, int, float spread, float life) {
@@ -1527,6 +1879,476 @@ void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, i
         CVector origin = *position - fraction * trail;
         gSparkSystem_4a5->AddParticle(&origin, &velocity, (float)(fraction * (double)0.05f),
                                      &multipliers, -1.0f, 1.2f, 0.6f, false);
+    }
+}
+
+// Draft constants for 0x4a58b0..0x4a5cc0 (names are the addresses, values not yet decoded).
+extern float g_8a2290; // 0x8a2290
+extern float g_8a2550; // 0x8a2550
+extern float g_8a2564; // 0x8a2564
+extern float g_8a1dc8; // 0x8a1dc8
+extern float g_8a1fc8; // 0x8a1fc8
+extern float g_8a4030; // 0x8a4030
+extern float g_8a4034; // 0x8a4034
+extern double g_8a1e28; // 0x8a1e28
+extern double g_8a1dd8; // 0x8a1dd8
+extern unsigned int g_b12604; // 0xb12604 (object used as ecx by 0x4b1a90)
+void Func_4b2990(void* self, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
+int Func_576e10(int surface); // 0x576e10 (thiscall, ecx = 0xc0c750)
+
+// 0x4a58b0
+// Draft: branch bodies (particle counts, velocities) not decoded term by term yet.
+void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *pos;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (distSq > g_8a4000)
+        return;
+    unsigned char buf[0x28];
+    Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
+    for (int i = 0; i < 4; i++) {
+        float ox = g_8a1dc8;
+        CVector origin = *pos;
+        CVector vel = *normal * (float)(i * g_8a1e28);
+        Func_4b1a90(&origin, &vel, g_8a2550, ox, 0.0f, 0.0f);
+    }
+}
+
+// 0x4a59c0
+// Draft: the surface type comes from Func_576e10; the four branches (sparks, dust, smoke) are only sketched.
+void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
+    int kind = Func_576e10(surface);
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *pos;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (kind == 0 || distSq > g_8a4030)
+        return;
+    if (kind == 1) {
+        for (int i = 0; i < n; i++) {
+            CVector origin = *pos;
+            CVector vel = *normal * g_8a1dc8;
+            Func_4b1a90(&origin, &vel, g_8a2550, g_8a1fc8, 0.0f, 0.0f);
+        }
+        return;
+    }
+    if (kind == 2 || kind == 4) {
+        unsigned char buf[0x28];
+        Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, g_8a2550, 0.0f, light);
+        return;
+    }
+    if (kind == 3) {
+        Func_4a53f0(pos, normal, n, light);
+    }
+}
+
+// 0x4a5cc0
+// Draft: one spark-like particle call per sign, arguments not decoded yet.
+void CFx_b125e0::Func_4a5cc0(CVector* pos, int arg2, float arg3) {
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *pos;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (distSq > g_8a4000)
+        return;
+    unsigned char buf[0x28];
+    Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
+    CVector origin = *pos;
+    CVector vel = {0.0f, 0.0f, 0.0f};
+    Func_4b1a90(&origin, &vel, g_8a2550, g_8a1dc8, 0.0f, 0.0f);
+    Func_4b1a90(&origin, &vel, g_8a2550, g_8a1dc8, arg3, 0.0f);
+}
+
+// Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
+extern int g_b125d4; // 0xb125d4 (particle ring index, 0..3)
+extern double g_8a3248; // 0x8a3248 (255.0, colour scale)
+extern double g_8a1f20; // 0x8a1f20 (rand divisor)
+extern double g_8a1dd0; // 0x8a1dd0
+extern double g_8a23f0; // 0x8a23f0
+extern double g_8a23f8; // 0x8a23f8
+extern double g_8a1d50; // 0x8a1d50
+extern double g_8a4048; // 0x8a4048
+extern double g_8a1d10; // 0x8a1d10
+extern double g_8a1d48; // 0x8a1d48
+extern double g_8a4060; // 0x8a4060
+extern double g_8a4058; // 0x8a4058
+extern double g_8a17c8; // 0x8a17c8
+extern double g_8a1fc0; // 0x8a1fc0
+extern float g_8a4050; // 0x8a4050
+extern float g_8a3258; // 0x8a3258
+extern float g_8a1efc; // 0x8a1efc
+extern float g_8a3244; // 0x8a3244
+extern float g_8a23c4; // 0x8a23c4
+void Func_4b1c50(int a, int b); // 0x4b1c50 (thiscall on gFx's first dword)
+
+// 0x4a5de0
+// Debris burst in the car's colour at `pos`, only when the camera is within 25 units (d^2 <= 625).
+// Draft: the colour (0x4b2970 + rgba/255) is not passed on yet; the particle call (0x4b1a90) is
+// the shared 6-argument draft, the original passes 8 stack arguments.
+void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *pos;
+    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
+        return;
+    float colour[4];
+    for (int k = 0; k < 4; k++)
+        colour[k] = (float)rgba[k] / (float)g_8a3248;
+    rand(); // the original keeps this value in a local that the draft does not use
+    for (int i = 0; i < n; i++) {
+        Func_4b1c50(0, 0);
+        Func_4b1c50(1, 0);
+        Func_4b1c50(2, 0);
+        Func_4b1c50(3, 0);
+        Func_4b1c50(g_b125d4, 1);
+        CVector vel;
+        vel.x = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
+        vel.y = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
+        vel.z = ((float)rand() / (float)g_8a1f20 * (float)g_8a4048 + (float)g_8a1d10) * (float)g_8a1d50;
+        Func_4b1a90(pos, &vel, g_8a1dc8, g_8a2550, g_8a1fc8, 0.0f);
+        g_b125d4 = (g_b125d4 + 1) & 3;
+    }
+}
+
+// 0x4a6020
+// Same burst as 0x4a5de0 without the particle-ring bookkeeping (no 0x4b1c50 calls).
+// Draft: the colour is not passed on yet; see 0x4a5de0.
+void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *pos;
+    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
+        return;
+    rand(); // the original keeps this value in a local that the draft does not use
+    for (int i = 0; i < n; i++) {
+        CVector vel;
+        vel.x = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
+        vel.y = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
+        vel.z = ((float)rand() / (float)g_8a1f20 * (float)g_8a4048 + (float)g_8a1d10) * (float)g_8a1d50;
+        Func_4b1a90(pos, &vel, g_8a1dc8, g_8a2550, g_8a1fc8, 0.0f);
+    }
+}
+
+// 0x4a6200
+// Water splash at `point` for `vehicle`. Draft: the distance and speed gates are decoded;
+// the splash emitter branches (0x4b2990 parameters) and the tail after 0x4a6449 are not.
+// The argument layout (force byte, submerged flag, brightness) follows the 0x1c ret.
+void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
+    char* ent = (char*)vehicle;
+    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - point;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (distSq > g_8a4000)
+        return;
+    if (distSq <= g_8a4060) {
+        if (distSq <= g_8a3258 && playerVehicle)
+            goto near_camera;
+        if ((*(short*)(ent + 0x22) + gFrameCounter) & 1)
+            return;
+    } else if ((*(short*)(ent + 0x22) + gFrameCounter) & 3) {
+        return;
+    }
+near_camera:
+    CVector vel = *(CVector*)(ent + 0x44);
+    float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+    if (!(fabsf(speed) > g_8a1efc || submerged) || force == 0)
+        return;
+    // draft stop: the splash parameters (0x4b2990 calls, the spray loop) are not written yet
+    (void)brightness;
+}
+
+// Constants of 0x4a6600..0x4a6b30 (values not yet named by evidence).
+extern float g_8a4074; // 0x8a4074
+extern float g_8a4070; // 0x8a4070
+extern float g_8a4078; // 0x8a4078
+extern float g_8a1f3c; // 0x8a1f3c
+extern double g_8a1cf0; // 0x8a1cf0
+extern double g_8a4068; // 0x8a4068
+extern double g_8a22b0; // 0x8a22b0
+extern double g_8a1f70; // 0x8a1f70
+extern double g_8a2238; // 0x8a2238
+extern void* g_b1261c; // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
+// 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
+class CFxSpray_4b1a90 {
+public:
+    void Call(void* pos, void* vel, float zero, void* emitter, float a, float b, float c, bool flag); // 0x4b1a90
+};
+
+// Shared body of 0x4a6600 / 0x4a68a0 / 0x4a6b30: a splash-like spray of three particles at `point`,
+// only for the player's vehicle (or the player's ped in it) and within 25 units of the camera.
+// The three originals differ only in the first three 0x4b2990 arguments, passed in as p1..p3.
+// Draft: the `slow` argument is unused by all three.
+static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
+                                     float p1, float p2, float p3) {
+    char* ent = (char*)vehicle;
+    if (*(char**)(ent + 0x460) != FindPlayerPed_49f(0) && *(char**)(ent + 0x460) != FindPlayerPed_49f(1))
+        return;
+    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - point;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (distSq > g_8a4000)
+        return;
+    if (distSq <= g_8a4060) {
+        if (!(distSq <= g_8a3258 && playerVehicle) && ((*(short*)(ent + 0x22) + gFrameCounter) & 1))
+            return;
+    } else if ((*(short*)(ent + 0x22) + gFrameCounter) & 3) {
+        return;
+    }
+    // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
+    // written per particle, as the original does inside the same object.
+    float buf[10];
+    Func_4b2990(buf, p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244);
+    CVector* vel = (CVector*)&buf[7];
+    for (int i = 0; i < 3; i++) {
+        CVector pos = point;
+        float r1 = (float)(rand() / g_8a1f20);
+        buf[4] = (float)(r1 * g_8a1cf0 + g_8a1cf0);
+        float t = (float)(*(float*)(ent + 0x44) * g_8a4068);
+        float r2 = (float)(rand() / g_8a1f20);
+        vel->x = t * r2;
+        t = (float)(*(float*)(ent + 0x48) * g_8a4068);
+        float r3 = (float)(rand() / g_8a1f20);
+        vel->y = t * r3;
+        float r4 = (float)(rand() / g_8a1f20);
+        vel->z = (float)(r4 * g_8a22b0 + g_8a1f70);
+        float r5 = (float)(rand() / g_8a1f20);
+        pos.x += (float)(r5 * g_8a2238 - g_8a1fc0);
+        float r6 = (float)(rand() / g_8a1f20);
+        pos.y += (float)(r6 * g_8a2238 - g_8a1fc0);
+        ((CFxSpray_4b1a90*)g_b1261c)->Call(&pos, vel, 0.0f, buf, g_8a1dc8, brightness, g_8a1fc8, false);
+    }
+}
+
+// 0x4a6600
+void CFx_b125e0::Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness) {
+    (void)slow;
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a4074, g_8a4070, g_8a4074);
+}
+
+// 0x4a68a0
+void CFx_b125e0::Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness) {
+    (void)slow;
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a1f3c, g_8a1f3c);
+}
+
+// 0x4a6b30
+void CFx_b125e0::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+    (void)slow;
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a4034, g_8a4078);
+}
+
+extern float g_8a4038; // 0x8a4038
+extern float g_8a403c; // 0x8a403c
+extern float g_8a4040; // 0x8a4040
+extern float g_8a4088; // 0x8a4088
+extern float g_8a408c; // 0x8a408c
+extern float g_8a4090; // 0x8a4090
+extern float g_8a1e20; // 0x8a1e20
+extern double g_8a4080; // 0x8a4080
+extern double g_8a1f60; // 0x8a1f60
+extern float g_8a1f90; // 0x8a1f90
+extern void* g_b125f8; // 0xb125f8 (object pointer, passed as ecx to 0x4b1a90)
+int Func_853e0c(); // 0x853e0c (rand-like CRT call)
+
+// Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
+// self54 is the CFx object's +0x54 word: its sign and the frame-counter phase decide whether a burst is emitted.
+// Draft: the x87 chains are plain float math here, so the bytes will not match yet.
+static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector point, bool slow, float brightness,
+                                     float k1, float k2, float k3) {
+    char* ent = (char*)vehicle;
+    bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
+    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - point;
+    float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
+    if (distSq > g_8a4000) return;
+
+    unsigned phase = gFrameCounter + *(short*)(ent + 0x22);
+    bool emit = false;
+    if (self54 < 1) {
+        if (self54 != 0) {
+            emit = true;
+        } else {
+            if (phase & 3) return;
+            if (distSq <= g_8a3258 && playerVehicle) emit = true;
+            else if ((phase & 7) == 0) emit = true;
+        }
+    } else {
+        if (phase & 1) return;
+        if (distSq <= g_8a3258 && playerVehicle) emit = true;
+        else if ((phase & 3) == 0) emit = true;
+    }
+    if (!emit) return;
+
+    float absZ = fabsf(*(float*)(ent + 0x49c));
+    float scale = 1.0f;
+    if (!slow) {
+        float vx = *(float*)(ent + 0x44);
+        float vy = *(float*)(ent + 0x48);
+        float vz = *(float*)(ent + 0x4c);
+        float speed = sqrtf(vx * vx + vy * vy + vz * vz);
+        if (speed + speed <= 1.0f) scale = ((CVector*)(ent + 0x44))->Magnitude() * 2.0f;
+    }
+
+    // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
+    float buf[10];
+    Func_4b2990(buf, k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
+
+    // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
+    int n = Func_853e30();
+    if (n < 1) n = 1;
+    double spread = (double)((scale + (float)g_8a1f60) - (float)g_8a1fc0);
+    CVector step;
+    step.x = gTimeStep * *(float*)(ent + 0x44);
+    step.y = gTimeStep * *(float*)(ent + 0x48);
+    step.z = gTimeStep * *(float*)(ent + 0x4c);
+    for (int i = 0; i < n; i++) {
+        CVector dir;
+        dir.x = absZ * *(float*)(ent + 0x44) * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
+        dir.y = absZ * *(float*)(ent + 0x48) * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
+        dir.z = ((float)Func_853e0c() / (float)g_8a1f20) * (float)spread + (float)g_8a1fc0;
+        float frac = 1.0f - (float)i / (float)n;
+        CVector pos;
+        pos.x = point.x - frac * step.x;
+        pos.y = point.y - frac * step.y;
+        pos.z = point.z - frac * step.z;
+        ((CFxSpray_4b1a90*)g_b125f8)->Call(&pos, &dir, 0.0f, buf, g_8a1dc8, brightness, g_8a1f90, false);
+    }
+}
+
+// 0x4a6dd0
+void CFx_b125e0::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+    VehicleWaterBurst_49f47b(*(int*)((char*)this + 0x54), vehicle, point, slow, brightness,
+                             g_8a4038, g_8a403c, g_8a4040);
+}
+
+// 0x4a71a0
+void CFx_b125e0::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+    VehicleWaterBurst_49f47b(*(int*)((char*)this + 0x54), vehicle, point, slow, brightness,
+                             g_8a4088, g_8a408c, g_8a4090);
+}
+
+// 0x4a7570
+void CFx_b125e0::Func_4a7570(CVector* param_1) {
+    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float d[3];
+    d[0] = camera.x - param_1->x;
+    d[1] = camera.y - param_1->y;
+    d[2] = camera.z - param_1->z;
+    float d2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    if (d2 <= g_8a4000) {
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_hydrant", param_1, 0, false);
+        if (sys) sys->PlayAndKill();
+    }
+}
+
+// Placeholder for the placeable at this+4 that 0x4a7600 allocates and updates (0x560570, 0x5600f0; `this` per asm unverified).
+struct CUnk_4a7600 { void AllocateMatrix(); void UpdateMatrix(void* m); };
+
+// 0x4a7600
+void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
+    const CVector& cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector rel = cam - *param_2;
+    if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
+
+    char* entity = (char*)param_1;
+    RwMatrix_fx* parent = nullptr;  // 0x4b09e0 matrix when param_1 == 0, else the entity's child matrix
+    CVector offset;
+    bool ownMatrix = false;
+    if (param_1 == 0) {
+        parent = gFxManager.FxRwMatrixCreate();
+        Func_4a4ef0((float*)parent, param_2, param_3);
+        offset.x = offset.y = offset.z = 0.0f;
+        ownMatrix = true;
+    } else {
+        CMatrix* m = *(CMatrix**)(entity + 0x14);
+        CVector* base = m ? (CVector*)((char*)m + 0x30) : (CVector*)(entity + 4);
+        CVector d = *param_2 - *base;
+        if (m == nullptr) {
+            CUnk_4a7600* placeable = (CUnk_4a7600*)(entity + 4);
+            placeable->AllocateMatrix();
+            placeable->UpdateMatrix(m);
+        }
+        CVector out;
+        CVector* res = Func_5b32c0(&out, &d, *(CMatrix**)(entity + 0x14));
+        offset = *res;
+        if (*(int*)(entity + 0x18) == 0) return;
+        parent = (RwMatrix_fx*)(uintptr_t)(*(int*)(*(int*)(entity + 0x18) + 4) + 0x10);
+    }
+
+    if (parent) {
+        CFxSystem* sys;
+        if (param_4 && (sys = gFxManager.CreateFxSystemByName("gunflash", &offset, parent, false)) != nullptr) {
+            if (param_1 == 0) sys->Func_4b1f40();
+            sys->PlayAndKill();
+        }
+        sys = gFxManager.CreateFxSystemByName("gunsmoke", &offset, parent, false);
+        if (sys) {
+            if (param_1 == 0) sys->Func_4b1f40();
+            sys->PlayAndKill();
+        }
+    }
+    if (ownMatrix) gFxManager.FxRwMatrixDestroy(parent);
+}
+
+// 0x4a77c0
+void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
+    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float d[3];
+    d[0] = camera.x - param_1->x;
+    d[1] = camera.y - param_1->y;
+    d[2] = camera.z - param_1->z;
+    if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= g_8a4000) {
+        RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
+        Func_4a4ef0((float*)m, param_1, (CVector*)param_2);
+        d[0] = 0.0f;
+        d[1] = 0.0f;
+        d[2] = 0.0f;
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("tank_fire", (CVector*)d, m, false);
+        if (sys) {
+            sys->Func_4b1f40();
+            sys->PlayAndKill();
+        }
+        gFxManager.FxRwMatrixDestroy(m);
+    }
+}
+
+// 0x4a7890
+void CFx_b125e0::Func_4a7890(CVector* param_1) {
+    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float d[3];
+    d[0] = camera.x - param_1->x;
+    d[1] = camera.y - param_1->y;
+    d[2] = camera.z - param_1->z;
+    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    if (!(dist > 624.0f)) {
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash_big", param_1, 0, false);
+        if (sys) sys->PlayAndKill();
+    }
+}
+
+// 0x4a7920
+void CFx_b125e0::Func_4a7920(CVector* param_1) {
+    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float d[3];
+    d[0] = camera.x - param_1->x;
+    d[1] = camera.y - param_1->y;
+    d[2] = camera.z - param_1->z;
+    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    if (!(dist > 624.0f)) {
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash", param_1, 0, false);
+        if (sys) sys->PlayAndKill();
+    }
+}
+
+// 0x4a79b0
+void CFx_b125e0::Func_4a79b0(CVector* param_1) {
+    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    float d[3];
+    d[0] = camera.x - param_1->x;
+    d[1] = camera.y - param_1->y;
+    d[2] = camera.z - param_1->z;
+    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    if (!(dist > 624.0f)) {
+        CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splsh_sml", param_1, 0, false);
+        if (sys) sys->PlayAndKill();
     }
 }
 
@@ -1916,6 +2738,30 @@ int Func_4a3320(int param_1) {
       return iVar1 + 0x30;
     }
     return *(int *)(&gIndexedDraft_b120d8 + param_1 * 8) + 4;
+}
+
+// rect = {x0, y1, x1, y0} floats; counts the pre-render entities whose position is inside it
+// and returns the percentage of those (value > 0xe4) among them
+// 0x4a3530
+int Func_4a3530(float* rect) {
+    int inside = 0;
+    int bright = 0;
+    int i = gPreRenderCount;
+    if (i != 0) {
+        do {
+            i--;
+            CPreRenderEntry_4a3* ent = &gPreRenderList_b120d8[i];
+            char* e = (char*)ent->entity;
+            char* m = *(char**)(e + 0x14);
+            float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+            if (rect[0] <= p[0] && p[0] <= rect[2] && rect[3] <= p[1] && p[1] <= rect[1]) {
+                inside++;
+                if (ent->value > 0xe4)
+                    bright++;
+            }
+        } while (i != 0);
+    }
+    return (int)((double)bright / (double)inside * 100.0);
 }
 
 // 0x4a35e0
@@ -2584,7 +3430,7 @@ int Func_4a09a0(int key) {
 }
 
 // 0x4a0cd0
-double Func_4a0cd0(int key) {
+int Func_4a0cd0(int key) {
     int i = 0;
     if (0 < g_b12014_4a2) {
         int* p = g_b0ff38_ent;
@@ -2595,7 +3441,7 @@ double Func_4a0cd0(int key) {
         } while (i < g_b12014_4a2);
     }
     if (i == g_b12014_4a2) i = -1;
-    return sqrt((float)g_b0ff38_ent[i * 6 + 1] * g_91521c_tbl[g_c3099c]);
+    return (int)(g_b0ff38_ent[i * 6 + 1] * g_91521c_tbl[g_c3099c]); // 0x853e30 is _ftol, not sqrt
 }
 
 // 0x4a0d20
@@ -2646,6 +3492,138 @@ void Func_4a15d0() {
     gNextDraft_b12010 = 0;
     gNextDraft_b12018 = 0;
     memset(gShopItemFlags_b0eae8, 0, 0x230);
+}
+
+extern const char g_8a3df4[]; // 0x8a3df4: data file name
+extern const char g_8a3e08[]; // 0x8a3e08: file mode
+extern const char g_8a3dec[]; // 0x8a3dec: section name
+extern const char g_8a3de8[]; // 0x8a3de8: strtok delimiters
+int CompareName_8559f4(const char* a, const char* b); // 0x8559f4 (0 = equal)
+void SuspendCounter();                                // 0x57a7e0
+void ResumeCounter();                                 // 0x57a810
+void RequestModel_408b00(int id, int flags);          // 0x408b00
+extern int g_b12038_4a1; // 0xb12038
+
+// 0x4a1630
+void Func_4a1630() {
+    FILE* f = FileOpen(g_8a3df4, g_8a3e08);
+    FindShopSection_4a0df0(f, g_8a3dec);
+    gNumShopPrices_b11b58 = 0;
+    for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
+        int type = -1;
+        for (int i = 0; i < 11; i++) {
+            if (!CompareName_8559f4(sec, gShopTypeNames_9151f0[i])) {
+                type = i;
+                break;
+            }
+        }
+        for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+            if (*l == '#' || !*l)
+                continue;
+            if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
+                break;
+            char* name = strtok(l, g_8a3de8);
+            int id = 0; // type 2 leaves it unset in the original
+            if (type == 4 || type == 5 || type == 6)
+                id = (int)HashKeyUpper(name);
+            else if (type == 9)
+                id = FindWeaponType(name);
+            else if (type != 2) {
+                id = -1;
+                GetModelInfoByName(name, &id);
+            }
+            int n = gNumShopPrices_b11b58;
+            gShopItemIds_b0f5d8[n] = id;
+            gShopItemFlags_b0eae8[n] = 0;
+            strtok(0, g_8a3de8);
+            if (type >= 4 && type <= 6) {
+                strtok(0, g_8a3de8);
+                strtok(0, g_8a3de8);
+            } else if (type == 9) {
+                strtok(0, g_8a3de8);
+            }
+            char* a = strtok(0, g_8a3de8);
+            char* b = strtok(0, g_8a3de8);
+            char* c = strtok(0, g_8a3de8);
+            char* d = strtok(0, g_8a3de8);
+            gShopItemStats_b0ed18[n][0] = (signed char)GetShopStatIndex_4a0a70(a);
+            gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(c);
+            gShopItemStats_b0ed18[n][1] = (signed char)atoi(b);
+            gShopItemStats_b0ed18[n][3] = (signed char)atoi(d);
+            gNumShopPrices_b11b58 = n + 1;
+        }
+    }
+    FileClose(f);
+}
+
+// 0x4a1850
+void Func_4a1850_lb8(const char* name) {
+    int type = -1;
+    for (int i = 0; i < 11; i++) {
+        if (!CompareName_8559f4(name, gShopTypeNames_9151f0[i])) {
+            type = i;
+            break;
+        }
+    }
+    if (type == (int)gNextDraft_b12010)
+        return;
+    if (gNextDraft_b12010) {
+        int r = NextBulkCall_4ddac0(gNextTable_9151f0[gNextDraft_b12010]);
+        if (r != -1)
+            BulkCall_40a060(r + 0x63e7);
+    }
+    gNextDraft_b12010 = type;
+    g_b12014_4a2 = 0;
+    g_b12038_4a1 = 0;
+    SuspendCounter();
+    FILE* f = FileOpen(g_8a3df4, g_8a3e08);
+    if (FindShopSection_4a0df0(f, g_8a3dec))
+        FindShopSection_4a0df0(f, name);
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
+            break;
+        char* tok = strtok(l, g_8a3de8);
+        int key = Func_4a09d0((unsigned int)tok, (int)gNextDraft_b12010);
+        int cnt = g_b12014_4a2;
+        int* row = &g_b0ff38_ent[cnt * 6];
+        row[0] = key;
+        memcpy((char*)g_b0ff38_ent + 0x10 + cnt * 0x18, strtok(0, g_8a3de8), 8);
+        switch ((int)gNextDraft_b12010) {
+        case 4:
+            row[2] = atoi(strtok(0, g_8a3de8));
+            break;
+        case 5: {
+            char* a = strtok(0, g_8a3de8);
+            char* b = strtok(0, g_8a3de8);
+            row[2] = (int)HashKeyUpper(a);
+            row[3] = atoi(b);
+            break;
+        }
+        case 6: {
+            char* a = strtok(0, g_8a3de8);
+            char* b = strtok(0, g_8a3de8);
+            row[2] = (a[0] == '-') ? -1 : atoi(a);
+            row[3] = (int)HashKeyUpper(b);
+            break;
+        }
+        }
+        for (int i = 0; i < 4; i++)
+            strtok(0, g_8a3de8);
+        row[1] = atoi(strtok(0, g_8a3de8));
+        for (int i = 0; i < g_b12018_4a2; i++)
+            if ((unsigned int)row[0] == (&gLayoutDraft_b0fe98)[i * 2])
+                row[1] = (int)(&gLayoutDraft_b0fe98)[i * 2 + 1];
+        g_b12014_4a2++;
+    }
+    FileClose(f);
+    int r = NextBulkCall_4ddac0(gNextTable_9151f0[gNextDraft_b12010]);
+    if (r != -1) {
+        RequestModel_408b00(r + 0x63e7, 0x1a);
+        Func_40fc00(1);
+    }
+    ResumeCounter();
 }
 
 // 0x4a3410

@@ -1406,7 +1406,7 @@ extern int gRadArg4_94d244;        // 0x94d244
 extern char g_cdb1ff;     // 0xcdb1ff
 extern int gRainGrainLevel_cdb248; // 0xcdb248
 extern float g_d0d074;            // 0xd0d074
-extern float g_d0d07c;      // 0xd0d07c
+extern float gUnderWaterness;      // 0xd0d07c
 extern float g_d0d080;        // 0xd0d080
 extern int gCurrArea_pfx;          // 0xbffbe4
 extern char gGrain_cdb1da;         // 0xcdb1da
@@ -1443,7 +1443,7 @@ struct CPedPfx_743 { float GetLighting(int a); }; // 0x5556a0
 CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
 float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                           // 0x7608d0
-bool Func_7608e0();                           // 0x7608e0
+bool PlayerNoRain();                           // 0x7608e0
 void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
 void HeatHaze_740920(float intensity, bool mask);
 void SpeedFx_742390(float speed);
@@ -1584,7 +1584,7 @@ after:
             gRainGrainLevel_cdb248--;
         if (gRainGrainLevel_cdb248 < 0)
             gRainGrainLevel_cdb248 = 0;
-        if (!WheelEffectsInterior() && !Func_7608e0() && g_d0d07c <= 0.0f && !gCurrArea_pfx) {
+        if (!WheelEffectsInterior() && !PlayerNoRain() && gUnderWaterness <= 0.0f && !gCurrArea_pfx) {
             CVector* c = gCameraL_73f.m_matrix ? &gCameraL_73f.m_matrix->pos : (CVector*)&gCameraL_73f.m_placement;
             if (c->z <= 900.0)
                 Grain_742a50(gRainGrainLevel_cdb248 / 4, 1);
@@ -1593,9 +1593,9 @@ after:
     if (gGrain_cdb1da)
         Grain_742a50(gGrainAlpha_94d1c4, 1);
     if (!g_cdb1e8) {
-        if (gHeatHazeTc_d0d02c <= 0.0f && !gHeatHazeFlag_b12708 && g_d0d07c < gUnderWaterLevel)
+        if (gHeatHazeTc_d0d02c <= 0.0f && !gHeatHazeFlag_b12708 && gUnderWaterness < gUnderWaterLevel)
             goto ripples;
-        if (!(gUnderWaterLevel <= g_d0d07c)) {
+        if (!(gUnderWaterLevel <= gUnderWaterness)) {
             if (gHeatHazeTc_d0d02c > 0.0f) {
                 HeatHaze_740920(gHeatHazeTcAmount_d0d028, false);
                 goto ripples;
@@ -1608,7 +1608,7 @@ after:
     }
     HeatHaze_740920(1.0f, false);
 ripples:
-    if (!gUnderWaterRipple_cdb201 && gUnderWaterLevel > g_d0d07c)
+    if (!gUnderWaterRipple_cdb201 && gUnderWaterLevel > gUnderWaterness)
         gUnderWaterTime_cdb244 = 0.0f;
     else {
         float f = 1.0f;

@@ -147,6 +147,6 @@ public:
 };
 
 struct CClass_93c998_5d4b60 {
-    bool Func_5d4b60();
-    void Func_512f00(float v); // 0x512f00
+    bool Initialise_5d4b60();
+    void SetEffectsFaderScalingFactor(float v); // 0x512f00
 };

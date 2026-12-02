@@ -8,11 +8,18 @@ class CBranchBulkCall_635b80 {
 public:
     void Call(int); // 0x635b80
 };
+class CBranchBulkCall_568e60 {
+public:
+    void Call(void *); // 0x568e60 RegisterReference (ecx = the entity)
+};
+class CBranchBulkCall_635ba0 {
+public:
+    void Call(unsigned int, unsigned int, unsigned int, unsigned int); // 0x635ba0 (+0x2c, then the three dwords at +0x30..+0x38)
+};
 class CBranchBulkCall_635bc0 {
 public:
     void Call(char); // 0x635bc0
 };
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 
 // Field offsets follow the original object layout.
@@ -37,7 +44,7 @@ void CBranchBulkView_65682d::Func_656830(unsigned int param_2, int param_3, unsi
       *(unsigned char *)(param_1 + 0x40) = 0;
     }
     else {
-      (gta_missing_at(0x656851, "unwritten call in bulk reconstruction"));
+      ((CBranchBulkCall_568e60*)param_3)->Call((void *)(piVar1));
       *(unsigned char *)(param_1 + 0x40) = 1;
     }
     *(unsigned int *)(param_1 + 0x3c) = *(unsigned int*)&param_8;
@@ -53,7 +60,7 @@ void CBranchBulkView_65682d::Func_656830(unsigned int param_2, int param_3, unsi
     *(unsigned int *)(param_1 + 0x54) = 0;
     if (*(int *)(param_1 + 0x10) != 0) {
       ((CBranchBulkCall_635b80*)(*(int *)(param_1 + 0x10)))->Call((int)(*piVar1));
-      (gta_missing_at(0x6568cf, "unwritten call in bulk reconstruction"));
+      ((CBranchBulkCall_635ba0*)(*(void **)(param_1 + 0x10)))->Call(*(unsigned int *)(param_1 + 0x2c), *(unsigned int *)(param_1 + 0x30), *(unsigned int *)(param_1 + 0x34), *(unsigned int *)(param_1 + 0x38));
       ((CBranchBulkCall_635bc0*)(*(void **)(param_1 + 0x10)))->Call((char)('\x01'));
     }
     return;

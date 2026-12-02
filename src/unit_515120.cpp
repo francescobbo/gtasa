@@ -6,6 +6,123 @@
 
 #include "Unk_514c50.h"
 
+// The bugstar message buffer (include/Unk_514c50.h): this object starts here, before CBugstarInterface.
+
+// 0x514c50
+void CUnk_514c50::Func_514c50(const void* data, size_t n) {
+    char* p = (char*)operator new(m_size + n);
+    memset(p, 0, m_size + n);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, data, n);
+    operator delete(m_data);
+    m_size += n;
+    m_data = p;
+}
+
+// 0x514cb0
+void CUnk_514c50::Func_514cb0(int type, const void* data, size_t n) {
+    size_t total = n + 8;
+    int* f = (int*)operator new(total);
+    f[0] = type;
+    f[1] = n;
+    memcpy(f + 2, data, n);
+    char* p = (char*)operator new(m_size + total);
+    memset(p, 0, m_size + total);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, f, total);
+    operator delete(m_data);
+    m_size += total;
+    m_data = p;
+    operator delete(f);
+}
+
+// 0x514d40
+void CUnk_514c50::Func_514d40() {
+    if (m_data) {
+        operator delete(m_data);
+        m_data = 0;
+        m_size = 0;
+    }
+}
+
+// 0x514d90
+void CUnk_514c50::Func_514d90(const char* s) { Func_514cb0(0, s, strlen(s)); }
+
+// 0x514dc0
+void CUnk_514c50::Func_514dc0(const char* s) { Func_514cb0(6, s, strlen(s)); }
+
+// 0x514df0
+void CUnk_514c50::Func_514df0(const char* fmt, ...) {
+    char buf[2048];
+    vsprintf(buf, fmt, (va_list)(&fmt + 1));
+    Func_514cb0(9, buf, strlen(buf));
+}
+
+// 0x514e40
+void CUnk_514c50::Func_514e40(const char* s) { Func_514cb0(10, s, strlen(s)); }
+
+// 0x514e70
+void CUnk_514c50::Func_514e70(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xb, buf, strlen(buf));
+}
+
+// 0x514ed0
+void CUnk_514c50::Func_514ed0(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xc, buf, strlen(buf));
+}
+
+// 0x514f30
+void CUnk_514c50::Func_514f30(int v) {
+    char buf[2048];
+    sprintf(buf, "%d", v);
+    Func_514cb0(0xe, buf, strlen(buf));
+}
+
+// 0x514f90
+void CUnk_514c50::Func_514f90(const char* a, const char* b) {
+    size_t na = strlen(a);
+    size_t nb = strlen(b);
+    int total = nb + 8 + na;
+    char* f = (char*)operator new(total);
+    *(size_t*)f = na;
+    memcpy(f + 4, a, na);
+    *(size_t*)(f + na + 4) = nb;
+    memcpy(f + na + 8, b, nb);
+    Func_514cb0(0x11, f, total);
+    operator delete(f);
+}
+
+// 0x515040
+void CUnk_514c50::Func_515040() {
+    char* p = (char*)operator new(m_size + 4);
+    memset(p, 0, m_size + 4);
+    memcpy(p, m_data, m_size);
+    *(int*)(p + m_size) = 0;
+    operator delete(m_data);
+    m_size += 4;
+    m_data = p;
+}
+
+// 0x515090
+void CUnk_514c50::Func_515090(const void* data, size_t n) {
+    size_t total = n + 4;
+    size_t* f = (size_t*)operator new(total);
+    *f = n;
+    memcpy(f + 1, data, n);
+    char* p = (char*)operator new(m_size + total);
+    memset(p, 0, m_size + total);
+    memcpy(p, m_data, m_size);
+    memcpy(p + m_size, f, total);
+    operator delete(m_data);
+    m_size += total;
+    m_data = p;
+    operator delete(f);
+}
+
 // 0x515120
 CBugstarInterface::CBugstarInterface(CBugstarNetwork* network) { m_network = network; }
 

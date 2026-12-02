@@ -70,8 +70,8 @@ struct CAudioHelper_45f {
     void Func_518690(int a0, int a1, int a2); // 0x518690
     void Func_5172f0(float a0, int a1);       // 0x5172f0
     void Func_517d00();                       // 0x517d00
-    void Func_512eb0(int a0);                 // 0x512eb0
-    void Func_512e80(int a0);                 // 0x512e80
-    void Func_514110(int a0);                 // 0x514110
+    void SetEffectsMasterVolume(int a0);                 // 0x512eb0
+    void SetMusicMasterVolume(int a0);                 // 0x512e80
+    void RetuneRadio_514110(int a0);                 // 0x514110
     void Func_5180a0();                       // 0x5180a0
 };

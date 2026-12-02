@@ -75,8 +75,9 @@ struct CStatic_4b3b40 { // 0x10 bytes
 };
 typedef char CStatic_4b3b40_size_check[sizeof(CStatic_4b3b40) == 0x10 ? 1 : -1];
 
-struct CStaticE_899df0 {
-    ~CStaticE_899df0() {}
+// Provisional: audio unit emits only destructor registration and an empty destructor.
+struct CAudioHardwareLifetimeAnchor {
+    ~CAudioHardwareLifetimeAnchor() {}
 };
 
 struct CStaticE_899ec0 {

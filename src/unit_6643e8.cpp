@@ -15,11 +15,10 @@ extern char* gModelInfos[];   // 0xb12818 (+0x14 the col model, its +0x24 the bo
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 
-// 0x6643f0 target: ??_GCTaskComplexEnterCarAsDriverTimed@@UAEPAXI@Z
 
 // the timer started when there is a time limit; the enter task gets +0x14 as its +0x24
 // 0x664460
-void* CTaskComplexEnterCarAsDriverTimed::Vfunc9(void* p) {
+void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
     if (field_10 >= 0) {
         field_18.start = gTimeMs_664;
         field_18.length = field_10;
@@ -30,10 +29,9 @@ void* CTaskComplexEnterCarAsDriverTimed::Vfunc9(void* p) {
     return t;
 }
 
-// 0x6644f0 target: ??_GCTaskComplexEnterCarAsPassengerTimed@@UAEPAXI@Z
 
 // 0x664560
-void* CTaskComplexEnterCarAsPassengerTimed::Vfunc9(void* p) {
+void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
     if (!field_c)
         return 0;
     if (field_10 >= 0) {
@@ -46,12 +44,11 @@ void* CTaskComplexEnterCarAsPassengerTimed::Vfunc9(void* p) {
     return t;
 }
 
-// 0x664610 target: ??_GCTaskComplexEnterCarAsPassengerWait@@UAEPAXI@Z
 
 // the ped says 0x23 (waiting for the player +0x10) or 0x28 (for its group's player leader) once
 // the leader is entering a car (task 0x327); a go-to-point subtask (0x387) follows the vehicle
 // 0x664690
-void* CTaskComplexEnterCarAsPassengerWait::Vfunc10(void* p) {
+void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
         if (field_10 && ((CPed*)field_10)->IsPlayer()) {
@@ -70,10 +67,10 @@ void* CTaskComplexEnterCarAsPassengerWait::Vfunc10(void* p) {
             }
         }
     }
-    if (field_c && field_8->GetTaskType() == 0x387) {
+    if (field_c && m_pSubTask->GetTaskType() == 0x387) {
         CVector pt;
         bool hit = NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt);
-        CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)field_8;
+        CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
         CVector* tgt = (CVector*)((char*)go + 0x10); // its target
         float dx = pt.x - tgt->x;
         float dy = pt.y - tgt->y;
@@ -89,7 +86,7 @@ void* CTaskComplexEnterCarAsPassengerWait::Vfunc10(void* p) {
             go->SetTarget(pos, r, 2.0f, 0);
         }
     }
-    return field_8;
+    return m_pSubTask;
 }
 
 // 0x664860
@@ -129,7 +126,6 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
     return 0;
 }
 
-// 0x664b90 target: ??_GCTaskComplexLeaveCarAsPassengerWait@@UAEPAXI@Z
 
 // 0x664c00
 CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
@@ -175,12 +171,12 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
 // the steering wheel reached (+0x1c of the 0x33e subtask): onto the seat (0x33f), then set in as
 // driver (0x32c), then done
 // 0x664ed0
-void* CTaskComplexEnterBoatAsDriver::Vfunc8(void* p) {
-    switch (field_8->GetTaskType()) {
+void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(void* p) {
+    switch (m_pSubTask->GetTaskType()) {
     case 0x32c:
         return 0;
     case 0x33e:
-        if (((CTaskComplexGoToBoatSteeringWheel*)field_8)->field_1c)
+        if (((CTaskComplexGoToBoatSteeringWheel*)m_pSubTask)->field_1c)
             return CreateSubTask(0x33f);
         return 0;
     case 0x33f:
@@ -191,14 +187,13 @@ void* CTaskComplexEnterBoatAsDriver::Vfunc8(void* p) {
 
 // only for the boat the ped is in (+0x584) or about to use (+0x568)
 // 0x664fb0
-void* CTaskComplexEnterBoatAsDriver::Vfunc9(void* p) {
+void* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->field_584 == (int)field_c || ped->field_568 == (int)field_c)
         return CreateSubTask(0x33e);
     return 0;
 }
 
-// 0x665030 target: ??_GCTaskComplexStealCar@@UAEPAXI@Z
 
 // 0x6650b0
 CTask* CTaskComplexStealCar::CreateSubTask(int type, CPed* ped) {

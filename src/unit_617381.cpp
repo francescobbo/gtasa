@@ -131,12 +131,12 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
         char task[0x24];
-        ((CTask*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
+        ((CTaskGoToVehicleAndLean*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
         {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
             g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
         }
-        ((CTask*)task)->Func_689740();
+        ((CTaskGoToVehicleAndLean*)task)->Func_689740();
     }
     return 0;
 }
@@ -171,12 +171,12 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
         for (int n = 8; n; n--, m++) {
             if (*m && ((CVehicleSeat_615*)o->field_58c)->Func_70dd10() != -1) {
                 char task[0x18];
-                ((CTask*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
+                ((CTaskGangHassleVehicle*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
                 {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
                 }
-                ((CTask*)task)->Func_688370();
+                ((CTaskGangHassleVehicle*)task)->Func_688370();
             }
         }
         return 0;
@@ -307,7 +307,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
     char task[0x78];
-    ((CTask*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
+    ((CTaskComplexPartnerGreet*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
     {
         CTaskSimpleNone none; // unused, sic
         g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
@@ -321,7 +321,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
             gIkMgr.Func_636750((int)g_str_8b74f0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
-    ((CTask*)task)->Func_6b08b0();
+    ((CTaskComplexPartnerGreet*)task)->Func_6b08b0();
     return 0;
 }
 
@@ -334,12 +334,12 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
             CPed* q = *m;
             if (q && !q->IsPlayer()) {
                 char task[0x18];
-                ((CTask*)task)->Ctor(o, -1, 0);
+                ((CTaskComplexSignalAtPed*)task)->Ctor_689290(o, -1, 0);
                 {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
                 }
-                ((CTask*)task)->Func_689310();
+                ((CTaskComplexSignalAtPed*)task)->Func_689310();
             }
         }
     }
@@ -670,7 +670,7 @@ class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
 // ped a player, the leader armed and not liking it); then 0x5de attack, 0x5e1 flee, 0x5e6 each alone
 // 0x617930
 CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
-    CEntity* src = (CEntity*)e->Vfunc10();
+    CEntity* src = (CEntity*)e->GetSourceEntity();
     if (!src || (src->m_type & 7) != 3)
         return 0;
     CPed* o = (CPed*)src;
@@ -803,14 +803,14 @@ void CPedGroupIntelligence::Process() {
     }
     if (changed) {
         if (field_290) {
-            field_290->Vfunc1((int)this);
+            field_290->AllocateTasks((int)this);
         } else {
             for (int i = 0; i < 8; i++) {
                 if (pairs_1ec[i].task)
                     delete pairs_1ec[i].task;
                 pairs_1ec[i].task = 0;
             }
-            defaultAllocator->Vfunc0((int)group, 0);
+            defaultAllocator->AllocateDefaultTasks((int)group, 0);
             Func_6132f0();
             if (field_4) {
                 if (field_294) {
@@ -819,7 +819,7 @@ void CPedGroupIntelligence::Process() {
                             delete pairs_c[i].task;
                         pairs_c[i].task = 0;
                     }
-                    field_294->Vfunc1((int)this);
+                    field_294->AllocateTasks((int)this);
                 } else {
                     field_294 = Func_618090();
                 }
@@ -833,7 +833,7 @@ void CPedGroupIntelligence::Process() {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->field_10;
             CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
             int t8 = in8->GetEventType();
-            if ((t8 != in4->GetEventType() || in8->Vfunc15()) && ((CEventGroupEvent*)field_8)->Func_4b5930(field_4))
+            if ((t8 != in4->GetEventType() || in8->CanBeInterruptedBySameEvent()) && ((CEventGroupEvent*)field_8)->Func_4b5930(field_4))
                 replace = true;
         }
         if (replace) {
@@ -849,11 +849,11 @@ void CPedGroupIntelligence::Process() {
             CEvent* in8 = (CEvent*)((CEventGroupEvent*)field_8)->field_10;
             CEvent* in4 = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
             int t8 = in8->GetEventType();
-            if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->field_10)->Vfunc15())
+            if (t8 == in4->GetEventType() && ((CEvent*)((CEventGroupEvent*)field_8)->field_10)->CanBeInterruptedBySameEvent())
                 repeat = field_8->Clone();
         }
     }
-    if (field_290 && !field_290->Vfunc2((int)this)) {
+    if (field_290 && !field_290->ProcessGroup((int)this)) {
         if (field_290)
             delete field_290;
         field_290 = 0;
@@ -863,7 +863,7 @@ void CPedGroupIntelligence::Process() {
         field_8 = 0;
     }
     if (!field_290 && field_4 && field_294)
-        field_294->Vfunc2((int)this);
+        field_294->ProcessGroup((int)this);
     if (repeat) {
         AddEvent(repeat);
         delete repeat;
@@ -1564,6 +1564,201 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
     case 0x5c: return Func_6158a0(e, g, p);
     }
     return 0;
+}
+
+// ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
+extern float g_8a1d44;   // 0x8a1d44 (float constant, placeholder name)
+extern float g_8a1dc0;   // 0x8a1dc0 (float constant, z offset)
+extern float g_8a1dcc;   // 0x8a1dcc (float constant, max height difference)
+extern float g_8a1dd0;   // 0x8a1dd0 (float constant)
+extern float g_8a1dd8;   // 0x8a1dd8 (float constant, z offset)
+extern float g_8a1f20;   // 0x8a1f20 (float constant)
+extern float g_8a1fb0;   // 0x8a1fb0 (float constant)
+extern float g_8a1fc0;   // 0x8a1fc0 (float constant)
+extern float g_8a2238;   // 0x8a2238 (float constant)
+extern float g_8b7508;   // 0x8b7508 (float constant)
+extern char g_bfce94[];  // 0xbfce94 (area)
+extern char g_bfcedc[];  // 0xbfcedc (area)
+extern char g_bfcdb8;    // 0xbfcdb8 (flag)
+extern char g_ca6da0[];  // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
+extern char g_94564c[];  // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
+extern char g_945654[];  // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
+char Func_421df0(float* p, float r, void* area); // 0x421df0 point in area
+char Func_421f00(float* p, float r);             // 0x421f00
+void Func_421d10(float x, float y, float z);     // 0x421d10
+float* Func_404b30();                            // 0x404b30 shortcut: member (ecx = unnamed object), draft calls it bare
+void Func_4259e0(CPed* ped, float* v);           // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
+void Func_6add10(CPed* ped, void* t, int slot, int b); // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
+int Func_853e0c();                               // 0x853e0c random int
+float Func_854350();                             // 0x854350 float
+float Func_854480();                             // 0x854480 float
+// the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
+static float* EntityPos_617(char* e) {
+    char* par = *(char**)(e + 0x14);
+    return par ? (float*)(par + 0x30) : (float*)(e + 4);
+}
+
+// 0x6186a0
+char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
+    float* p = (float*)a2;
+    int g = AddPedGroup();
+    if (g < 0)
+        return 0;
+    if (Func_421df0(p, g_8a1d44, g_bfce94) || (g_bfcdb8 && Func_421df0(p, g_8a1d44, g_bfcedc))) {
+        float* pp = EntityPos_617(FindPlayerPed(-1));
+        float dx = p[0] - pp[0], dy = p[1] - pp[1];
+        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
+            return 0;
+    }
+    if (!Func_624980((CVector*)p, g_8a1d44, -1, 0, 1, 1, 1))
+        return 0;
+    bool found = false;
+    float gz = GroundZ(p[0], p[1], p[2] + g_8a1dc0, &found, 0);
+    if (!found)
+        return 0;
+    float z = gz + g_8a1dc0;
+    if (z < p[2])
+        z = p[2];
+    short kind = (short)(a0 - 7);
+    int model = Func_62ef20(kind);
+    if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+        return 0;
+    float at[3] = {p[0], p[1], z};
+    CPed* first = AddPed(a0, model, (CVector*)at, 0);
+    if (!first)
+        return 0;
+    CPed* peds[8];
+    int n = 1;
+    peds[0] = first;
+    for (int k = 1; k < a1 && n < 8; k++) { // shortcut: group capped at 8 peds (the original's local array size)
+        model = Func_62ef20(kind);
+        if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+            continue;
+        float q[3] = {p[0], p[1], z};
+        CPed* np = AddPed(a0, model, (CVector*)q, 0);
+        if (!np)
+            continue;
+        // ring offset around the first point (table at 0xca6da0), placed on the ground
+        float ox = *(float*)(g_ca6da0 + 8 * k), oy = *(float*)(g_ca6da0 + 8 * k + 4);
+        float* cam = Func_404b30();
+        float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
+        Func_4259e0(np, v);
+        float* ep = EntityPos_617((char*)np);
+        float ps[3] = {ep[0], ep[1], ep[2]};
+        bool onGround = false;
+        float gz2 = GroundZ(ps[0], ps[1], ps[2] + g_8a1dc0, &onGround, 0);
+        float h = gz2 + g_8a1dc0;
+        if (h < ps[2])
+            h = ps[2];
+        if (!onGround) {
+            RemovePed_62e8f0((CEntity*)np);
+            continue;
+        }
+        float dh = fabs(h - Func_404b30()[2]);
+        if (dh > g_8a1dcc) {
+            RemovePed_62e8f0((CEntity*)np);
+            continue;
+        }
+        float pos2[3] = {ps[0], ps[1], h};
+        if (!IsLineOfSightClear((CVector*)pos2, (CVector*)Func_404b30(), 1, 1, 1, 1, 1, 1, 1)) {
+            RemovePed_62e8f0((CEntity*)np);
+            continue;
+        }
+        Func_421d10(ps[0], ps[1], h);
+        peds[n++] = np;
+        SetClumpPluginInt(*(void**)((char*)np + 0x18), 0);
+    }
+    // group setup: default allocator, leader = first ped, followers = the rest
+    CPedGroup* grp = &gPedGroups[g];
+    grp->intel.SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)g_94564c);
+    grp->membership.SetLeader(peds[0]);
+    grp->membership.Process();
+    grp->intel.Process();
+    CTask* t = 0;
+    void* mem = operator new(0x28);
+    t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
+    Func_6add10(peds[0], t, 3, 0);
+    for (int i = 1; i < n; i++) {
+        grp->membership.AddFollower(peds[i]);
+        grp->membership.Process();
+        grp->intel.Process();
+        mem = operator new(0x28);
+        t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
+        Func_6add10(peds[i], t, 3, 0);
+    }
+    return 1;
+}
+
+// 0x618be0
+char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
+    float* p = (float*)a2;
+    if (a1 < 2)
+        return 0;
+    int g = AddPedGroup();
+    if (g < 0)
+        return 0;
+    float spacing = g_8a1fb0 / (float)a1;
+    float r = g_8a1dd0 / (1.0f - Func_854350());
+    float len = (float)sqrt(r);
+    if (Func_421f00(p, len)) {
+        float* pp = EntityPos_617(FindPlayerPed(-1));
+        float dx = p[0] - pp[0], dy = p[1] - pp[1];
+        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
+            return 0;
+    }
+    if (!Func_624980((CVector*)p, len, -1, 0, 1, 1, 1))
+        return 0;
+    int placed = 0;
+    int groupCount = 0;
+    CPed* peds[8];
+    for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
+        float dist = len * (((float)Func_853e0c() / g_8a1f20) * g_8a2238 - g_8a1fc0) * spacing;
+        float ca = Func_854350();
+        float sa = Func_854480();
+        float px = p[0] + ca * dist;
+        float py = p[1] + sa * dist;
+        float pz = p[2] + g_8a1dc0;
+        bool onGround = false;
+        float gz2 = GroundZ(px, py, pz, &onGround, 0);
+        float h = gz2 + g_8a1dc0;
+        if (!onGround)
+            continue;
+        if (h < p[2])
+            h = p[2];
+        float cand[3] = {px, py, h};
+        int model = Func_62ef20((short)(a0 - 7));
+        if (*(int*)(gModelInfos[model] + 0x1c) == 0)
+            continue;
+        // shortcut: the sweep-group object filter (FUN_00624980 9-slot result) is not written out yet
+        CPed* np = AddPed(a0, model, (CVector*)cand, 0);
+        if (!np)
+            continue;
+        peds[placed++] = np;
+        groupCount = placed;
+        SetClumpPluginInt(*(void**)((char*)np + 0x18), 0);
+    }
+    if (placed == 0) {
+        for (int i = 0; i < groupCount; i++)
+            RemovePed_62e8f0((CEntity*)peds[i]);
+        return 0;
+    }
+    CPedGroup* grp = &gPedGroups[g];
+    grp->intel.SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)g_945654);
+    grp->membership.SetLeader(peds[0]);
+    grp->membership.Process();
+    grp->intel.Process();
+    void* mem = operator new(0x28);
+    CTask* t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
+    Func_6add10(peds[0], t, 3, 0);
+    for (int i = 1; i < placed; i++) {
+        grp->membership.AddFollower(peds[i]);
+        grp->membership.Process();
+        grp->intel.Process();
+        mem = operator new(0x28);
+        t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
+        Func_6add10(peds[i], t, 3, 0);
+    }
+    return 1;
 }
 
 // 0x61ae40

@@ -63,19 +63,19 @@ public:
 };
 
 // 0x440bb0
-bool CEvent::Vfunc9() { return false; }
+bool CEvent::HasEditableResponse() { return false; }
 
 // 0x440bc0
-void* CEvent::Vfunc10() { return 0; }
+void* CEvent::GetSourceEntity() { return 0; }
 
 // 0x440be0
 int CEventLeaderEntryExit::GetEventType() { return 77; }
 
 // 0x440bf0
-int CEventLeaderEntryExit::Vfunc3() { return 0; }
+int CEventLeaderEntryExit::GetLifeTime() { return 0; }
 
 // 0x440c60
-bool CEventLeaderEntryExit::Vfunc15() { return true; }
+bool CEventLeaderEntryExit::CanBeInterruptedBySameEvent() { return true; }
 
 // 0x440ca0
 int CEventAreaCodes::GetEventPriority() { return 55; }
@@ -86,7 +86,7 @@ CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
 // CTaskSimple's inline virtuals (Task.h), emitted here
 // 0x440ce0 target: ?GetSubTask@CTaskSimple@@UAEPAVCTask@@XZ
 // 0x440cf0 target: ?IsSimple@CTaskSimple@@UAE_NXZ
-// 0x440d00 target: ?Vfunc8@CTaskSimple@@UAE_NPAX@Z
+// 0x440d00 target: ?SetPedPosition@CTaskSimple@@UAE_NPAX@Z
 
 // 0x440d20
 CTask* CTaskSimpleUninterruptable::Clone() { return new CTaskSimpleUninterruptable(); }
@@ -95,14 +95,14 @@ CTask* CTaskSimpleUninterruptable::Clone() { return new CTaskSimpleUninterruptab
 int CTaskSimpleUninterruptable::GetTaskType() { return 201; }
 
 // 0x440d80
-bool CTaskSimpleUninterruptable::Vfunc6(void*, int priority, void*) {
+bool CTaskSimpleUninterruptable::MakeAbortable(void*, int priority, void*) {
     // The original writes the comparison into AL without clearing the upper bytes.
     char abort = priority == 2;
     return *(bool*)&abort;
 }
 
 // 0x440d90
-bool CTaskSimpleUninterruptable::Vfunc7(void* p) { return false; }
+bool CTaskSimpleUninterruptable::ProcessPed(void* p) { return false; }
 
 // 0x440da0 target: ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
 

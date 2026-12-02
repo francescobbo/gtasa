@@ -9,12 +9,12 @@ extern unsigned short gModelId_93fefc; // 0x93fefc (escalator model ids)
 extern unsigned short gModelId_93ff00; // 0x93ff00
 
 // 0x4b9f30
-bool CEventPlayerCommandToGroupAttack::Vfunc6(void* group) {
-    if (!CEventPlayerCommandToGroup::Vfunc6(group))
+bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(void* group) {
+    if (!CEventPlayerCommandToGroup::AffectsPedGroup(group))
         return false;
     CPedGroupMembership* m = &((CPedGroup*)group)->membership;
     for (int i = 0; i < 7; i++) {
-        CPed* p = m->Func_6120c0(i);
+        CPed* p = m->GetMember(i);
         if (p && !(p->field_474 & 0x20))
             return true;
     }
@@ -22,7 +22,7 @@ bool CEventPlayerCommandToGroupAttack::Vfunc6(void* group) {
 }
 
 // 0x4b9f80
-bool CEventEscalator::Vfunc5(void* p) {
+bool CEventEscalator::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!ped->IsAlive() || ped->IsPlayer())
         return false;

@@ -1,4 +1,30 @@
 // Unit 0x5bb500–0x5bb5d7: reconstructed game code.
+#include "Object.h"
+
+extern void* gDraftVtable_8b1ecc[]; // 0x8b1ecc
+extern float g_8a22e0; // 0x8a22e0
+extern float g_8b1ec4; // 0x8b1ec4
+extern float g_8b1f28; // 0x8b1f28
+
+class CProjectile : public CObject {
+public:
+    CProjectile(int model); // 0x5bb500
+};
+
+// 0x5bb500 target: ??0CProjectile@@QAE@H@Z
+CProjectile::CProjectile(int model) : CObject() {
+    m_flags |= 0x80000000;
+    m_mass = 1.0f;
+    m_turnMass = 1.0f;
+    m_airResistance = g_8b1f28;
+    *(void**)this = gDraftVtable_8b1ecc;
+    m_elasticity = g_8a22e0;
+    *(float*)&m_buoyancyConstant = g_8b1ec4;
+    CObject::SetIsStatic(0);
+    m_physicalFlags |= 0x800000;
+    CEntity::SetModelIndex(model);
+    m_objectType = 5;
+}
 
 class CVtBulkCall_5b6510 {
 public:

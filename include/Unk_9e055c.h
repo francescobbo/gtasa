@@ -1,6 +1,6 @@
 #pragma once
 // A slot of the pool at 0x9e055c (0x2c bytes, placeholder name): one collision file's model range.
-// Per-unit copies with more fields: CColDef_41b (src/collision/unit_41b0e0.cpp).
+// Per-unit copies with more fields: CColDef_41b (src/Collision/unit_41b0e0.cpp).
 #include "Pool.h"
 struct CUnk_9e055c {
     char pad_0[0x22];

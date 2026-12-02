@@ -6,11 +6,12 @@ class CPed;
 class CWanted {
 public:
     bool Func_5bb690(); // 0x5bb690  (from unit_6a51e0.cpp)
-    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8  (from unit_4224e0.cpp)
-    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10  (from unit_4224e0.cpp)
-    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20  (from unit_4224e0.cpp)
+    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8  (from CarCtrl.cpp)
+    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp)
+    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp)
     void Func_57b6c0(); // 0x57b6c0  (from unit_44a000.cpp)
     void Func_57b690(int level); // 0x57b690 at least this wanted level  (from unit_4c12b0.cpp)
+    void Func_57b660(int level); // 0x57b660 (ret 4) sets the level, then 0x57b580 and 0x57adf0 (from PlayerPed.cpp)
     void Func_57b140(); // 0x57b140  (from unit_5c04d8.cpp)
     bool Func_57c1b0(CPed* cop); // 0x57c1b0  (from unit_6939c0.cpp)
     bool Func_57b430(CPed* cop); // 0x57b430

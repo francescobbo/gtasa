@@ -107,7 +107,7 @@ bool Func_444250() {
             return true;
     }
     if (gGameLogicState == 4
-        && ((CIntel*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->Func_61d410())
+        && ((CIntel*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->GetTaskSwim())
         return true;
     return false;
 }
@@ -146,7 +146,7 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
 }
 
 extern unsigned gFrameCounter; // 0xc0fd40
-struct CPedIntelligence_4444 { int Func_61d410(); };  // 0x61d410
+struct CPedIntelligence_4444 { int GetTaskSwim(); };  // 0x61d410
 float GetStatValue(unsigned short stat);          // 0x56f540
 char* FindPlayerPed_4444(int player);                  // 0x560ee0
 char* FindPlayerWanted(int player);               // 0x560f00
@@ -161,7 +161,7 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(FindPlayerCoors_4449(&t, -1)->z <= 950.0))
         return;
-    if (((CPedIntelligence_4444*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->Func_61d410())
+    if (((CPedIntelligence_4444*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->GetTaskSwim())
         return;
     char* pd = FindPlayerPed_4444(-1);
     char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;

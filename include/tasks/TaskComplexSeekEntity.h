@@ -2,10 +2,10 @@
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> (RTTI, vtable 0x8a3788, 0x4c bytes).
 // A real template like the original: the ctor and dtor bodies are here because the original
 // inlines them into 0x615730; the other members are defined (and explicitly instantiated) in the
-// units that hold them: src/tasks/unit_46f3a0.cpp (ctor 0x46fc70, 0x470000-0x4700d0, 0x472170)
-// and src/tasks/unit_4747b0.cpp (0x4747b0-0x474f90).
+// units that hold them: src/Tasks/TaskTypes/unit_46f3a0.cpp (ctor 0x46fc70, 0x470000-0x4700d0, 0x472170)
+// and src/Tasks/TaskTypes/unit_4747b0.cpp (0x4747b0-0x474f90).
 // The other instances (XYOffset 0x8bad2c, FixedPos 0x8bb224, RadiusAngleOffset 0x8a3c4c) are not
-// on this template yet (CTaskComplexSeekEntityXY_68a in src/tasks/unit_688710.cpp is a view).
+// on this template yet (CTaskComplexSeekEntityXY_68a in src/Tasks/TaskTypes/unit_688710.cpp is a view).
 #include "Task.h"
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
@@ -35,10 +35,10 @@ public:
     ~CTaskComplexSeekEntity();
     CTask* Clone();
     int GetTaskType();
-    bool Vfunc6(void* ped, int b, void* c);
-    void* Vfunc8(void* ped);
-    void* Vfunc9(void* ped);
-    void* Vfunc10(void* ped);
+    bool MakeAbortable(void* ped, int b, void* c);
+    void* CreateNextSubTask(void* ped);
+    void* CreateFirstSubTask(void* ped);
+    void* ControlSubTask(void* ped);
     CTask* CreateSubTask(int type, CPed* ped);
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;

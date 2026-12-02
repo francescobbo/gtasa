@@ -10,6 +10,7 @@ public:
     void Func_705580(float a0);
     void Func_7055a0(float a0);
     void Func_7055c0(float a0);
+    void Func_705680(float a0);
     short field_0; // +0x0
     short field_2; // +0x2
     short field_4; // +0x4
@@ -33,6 +34,9 @@ float CUnk_70556b::Func_705600() { return field_2 * 0.125; }
 
 // 0x705620
 float CUnk_70556b::Func_705620() { return field_4 * 0.125; }
+
+// 0x705680
+void CUnk_70556b::Func_705680(float a0) { field_6 = (int)(a0 * 3.0); }
 
 // 0x7056c0
 float CUnk_70556b::Func_7056c0() { return field_6 / 3.0; }

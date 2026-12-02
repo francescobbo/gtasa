@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "App.h"
 #include "Text.h"
 #include "Vector.h"
 #include <windows.h>
@@ -114,6 +115,50 @@ DWORD GetTimeMsPrecise() {
     DWORD t = timeGetTime();
     timeEndPeriod(tc.wPeriodMin);
     return t;
+}
+
+void* Func_82e5a0();                       // 0x82e5a0: RenderWare object (draft, unnamed)
+void* Func_836f30(int w, int h, int bpp);  // 0x836f30: image alloc (draft, unnamed)
+void  Func_836ff0(void* img);              // 0x836ff0 (draft, unnamed)
+
+// Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
+// pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
+// Draft: vtable slots are cast by hand (LockRect = slot 13, unverified).
+// 0x7792a0
+int LayoutBulkCall_7792a0() {
+    void* obj = Func_82e5a0();
+    int size[2];                           // [0] width, [1] height
+    ((int (__stdcall*)(void*, int, int*))(*(void***)obj)[8])(obj, 0, size);
+    void* surf = 0;
+    ((int (__stdcall*)(void*, int, int, int, int, void**, int))(*(void***)obj)[36])(obj, size[0], size[1], 0x15, 2, &surf, 0);
+    ((int (__stdcall*)(void*, int, void*))(*(void***)obj)[33])(obj, 0, surf);
+    D3DLOCKED_RECT locked;
+    RECT rc;
+    if (((int*)gApp)[2] == 0) {
+        GetWindowRect(*(HWND*)gApp, &rc);
+        size[1] = rc.bottom - rc.top;
+        size[0] = rc.right - rc.left;
+        ((int (__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, &rc, 0x10);
+    } else {
+        ((int (__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
+    }
+    unsigned char* row = (unsigned char*)locked.pBits;
+    void* img = Func_836f30(size[0], size[1], 0x20);
+    if (!img)
+        return 0;
+    Func_836ff0(img);
+    unsigned char* dst = *(unsigned char**)((char*)img + 0x14);
+    for (unsigned y = 0; y < (unsigned)size[1]; y++) {
+        unsigned char* p = row + 1;
+        for (unsigned x = 0; x < (unsigned)size[0]; x++, p += 4, dst += 4) {
+            dst[0] = p[1];
+            dst[1] = p[0];
+            dst[2] = p[-1];
+            dst[3] = 0xff;
+        }
+        row += locked.Pitch;
+    }
+    return (int)img;
 }
 
 // ShowCursor passthrough.
@@ -336,6 +381,41 @@ void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 // 0x779910
 void Func_779910() {}
 
+void Func_853aab(const char*, ...);        // 0x853aab (printf-style)
+extern float gFloat_8a22e0;                // 0x8a22e0: aspect constant (float; its match also picks "(FULLSCREEN)")
+extern float gFloat_8a1fc8;                // 0x8a1fc8: aspect ratio (float)
+extern float gFloat_8c0088;                // 0x8c0088: aspect ratio (float)
+extern float gFloat_8ad610;                // 0x8ad610: aspect ratio (float)
+
+// Adds each video mode that is at least 640x480 with a known aspect to the combo box, with its
+// "W x H x D (FULLSCREEN|WIDESCREEN)" text and the mode index as item data.
+// 0x779990
+void Func_779990(HWND combo) {
+    int count = NumVideoModes();
+    for (int i = 0; i < count; i++) {
+        CVideoMode vm;
+        Func_827530(&vm, i);
+        if ((vm.flags & 1) && vm.width > 0x27f && vm.height > 0x1df) {
+            float aspect = (float)vm.height / (float)vm.width;
+            Func_853aab("%f\n", aspect);
+            if (aspect == gFloat_8a22e0 || aspect == gFloat_8a1fc8 || aspect == gFloat_8c0088 || aspect == gFloat_8ad610) {
+                char buf[100];
+                const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
+                (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(buf, "%lu x %lu x %lu %s",
+                                                                                 vm.width, vm.height, vm.depth, suffix);
+                WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)buf);
+                SendMessageA(combo, CB_SETITEMDATA, idx, i);
+            }
+        }
+    }
+}
+
+// Thunk: tail-jumps to NumVideoModes (0x827500).
+// 0x779ac0 target: ?Func_779ac0@@YAHXZ
+__declspec(naked) int Func_779ac0() {
+    __asm { jmp NumVideoModes }
+}
+
 // 0x779ad0
 int FreeVideoModeNames() {
     int n = NumVideoModes();
@@ -439,8 +519,38 @@ bool Func_779d00() {
     return (vm.flags & 1) != 0;
 }
 
+// Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
+// and the video mode combo (0x3e9), selects the saved subsystem and mode, focuses the subsystem combo.
+int  Func_827560();                // 0x827560 (RenderWare): current video mode
+// 0x779d30
+void Func_779d30() {
+    HWND hDlg;
+    __asm mov hDlg, eax
+    HWND cbSub = GetDlgItem(hDlg, 1000);
+    HWND cbMode = GetDlgItem(hDlg, 0x3e9);
+    for (int i = 0; i < gNumSubSystems; i++) {
+        SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)gSubSystems[i]);
+        SendMessageA(cbSub, CB_SETITEMDATA, i, i);
+    }
+    SendMessageA(cbSub, CB_SETCURSEL, gCurSubSystem, 0);
+    Func_779990(cbMode);
+    char** names = GetVideoModeNames();
+    if (gVideoMode == -1 && gField_c33a0c < NumVideoModes() && names[gField_c33a0c] != 0) {
+        for (int i = 0; i < NumVideoModes(); i++) {
+            if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gField_c33a0c) {
+                gVideoMode = i;
+                break;
+            }
+        }
+    } else {
+        gVideoMode = Func_827560();
+    }
+    SendMessageA(cbMode, CB_SETCURSEL, gVideoMode, 0);
+    SetFocus(cbSub);
+}
+
 // 0x77a0f0
-bool Func_77a0f0() { return gField_94db20 != 0; }
+bool IsForegroundApp() { return gField_94db20 != 0; }
 
 extern int gAppActive_d1dc4c; // 0xd1dc4c
 // 0x77a100
@@ -815,4 +925,148 @@ int Func_77a9d0() {
         }
     }
     return Func_77a960(lo, hi);
+}
+
+// Declarations for 0x779e40 / 0x77a040 (this unit only).
+void Func_779990(HWND combo);      // 0x779990: fills the video mode combo (unit not written yet)
+int  Func_827560();                // 0x827560 (RenderWare): current video mode
+extern int gField_d19020;          // 0xd19020: WinMain state
+
+// Interface slots of gMovie_d1dc3c (DirectShow IMediaEventEx layout: GetEvent 0x20, FreeEventParams 0x30,
+// SetNotifyWindow 0x34; the names are by signature, unverified).
+typedef long (__stdcall *MediaGetEventFn)(IUnknown* obj, long* evCode, long* p1, long* p2, long timeout);
+typedef long (__stdcall *MediaFreeParamsFn)(IUnknown* obj, long evCode, long p1, long p2);
+typedef long (__stdcall *MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, long instance);
+
+// Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
+// The dialog handle comes in eax (its caller is in another file).
+// 0x779e40
+void Func_779e40() {
+    HWND hDlg;
+    __asm mov hDlg, eax
+    HWND cbSub = GetDlgItem(hDlg, 1000);
+    GetDlgItem(hDlg, 0x3e9);
+    int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
+    if (sel != gCurSubSystem) {
+        gCurSubSystem = (int)SendMessageA(cbSub, CB_GETITEMDATA, sel, 0);
+        Func_8274d0(gCurSubSystem);
+        HWND cbMode = GetDlgItem(hDlg, 0x3e9);
+        SendMessageA(cbMode, CB_RESETCONTENT, 0, 0);
+        Func_779990(cbMode);
+        gVideoMode = Func_827560();
+        SendMessageA(cbMode, CB_SETCURSEL, gVideoMode, 0);
+    }
+}
+
+// Device selection dialog procedure. WM_INITDIALOG fills it (0x779d30); WM_COMMAND: 1000 changes the
+// subsystem, 0x3e9 (selection change) stores the mode, 1 (OK) stores it and ends with 1, 0x3ea
+// (cancel) ends with 0. Returns 1 when the command is handled, else 0.
+// 0x779ee0
+INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+    if (msg == WM_INITDIALOG) {
+        __asm {
+            mov eax, hDlg
+            call Func_779d30
+        }
+        return 0;
+    }
+    if (msg != WM_COMMAND)
+        return 0;
+    unsigned id = wParam & 0xffff;
+    unsigned notify = wParam >> 16;
+    if (id == 1000) {
+        __asm {
+            mov eax, hDlg
+            call Func_779e40
+        }
+        return 1;
+    }
+    if (id == 0x3e9) {
+        if (notify == 1) {
+            HWND cbMode = GetDlgItem(hDlg, 0x3e9);
+            int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
+            gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
+        }
+        return 1;
+    }
+    if (id == 0x3ea) {
+        if (notify == 0)
+            EndDialog(hDlg, 0);
+        return 1;
+    }
+    if (id == 1) {
+        if (notify == 0) {
+            HWND cbMode = GetDlgItem(hDlg, 0x3e9);
+            int sel = (int)SendMessageA(cbMode, CB_GETCURSEL, 0, 0);
+            gVideoMode = (int)SendMessageA(cbMode, CB_GETITEMDATA, sel, 0);
+            EndDialog(hDlg, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// Pumps the movie's events until GetEvent fails; returns the last FreeEventParams result.
+// (declared void in unit_77c230.cpp; the original returns the result in eax)
+// 0x77a040
+int Func_77a040() {
+    long evCode, p1, p2;
+    long result = 0;
+    long hr = ((MediaGetEventFn)(*(void***)gMovie_d1dc3c)[8])(gMovie_d1dc3c, &evCode, &p1, &p2, 0);
+    while (hr >= 0) {
+        result = ((MediaFreeParamsFn)(*(void***)gMovie_d1dc3c)[12])(gMovie_d1dc3c, evCode, p1, p2);
+        if (evCode == 1) {
+            switch (gField_d19020) {
+            case 2: gField_d19020 = 3; break;
+            case 4: gField_d19020 = 5; break;
+            }
+            ((MediaSetNotifyFn)(*(void***)gMovie_d1dc3c)[13])(gMovie_d1dc3c, 0, 0, 0);
+        }
+        hr = ((MediaGetEventFn)(*(void***)gMovie_d1dc3c)[8])(gMovie_d1dc3c, &evCode, &p1, &p2, 0);
+    }
+    return (int)result;
+}
+
+// Movie video window (gMovie_d1dc40) calls: slot 39 = SetWindowPosition, slot 31 = put_MessageDrain.
+typedef long (__stdcall *MovieSetWindowPositionFn)(IUnknown* obj, long left, long top, long right, long bottom);
+typedef long (__stdcall *MoviePutMessageDrainFn)(IUnknown* obj, long hwnd);
+extern int gField_d1dc48; // 0xd1dc48: set to 1 once the subsystem event is sent
+
+// 0x77a490
+int Func_77a490(int param1, int param2) {
+    gField_d1dc48 = 0;
+    Func_637a10(0x16, 0);
+    gCurSubSystem = param1;
+    HWND hwnd = gApp->hWnd;
+    gVideoMode = param2;
+    gField_d1dc5c = 1;
+    if (Func_637a10(0x15, (int)hwnd) == 0) return 0;
+    int rc[4];
+    int w = gField_ca3db0_779;
+    int h = gScreenH;
+    gField_d1dc48 = 1;
+    gField_d1dc5c = 0;
+    rc[0] = 0;
+    rc[1] = 0;
+    rc[2] = w;
+    rc[3] = h;
+    Func_637a10(0, (int)rc);
+    return 1;
+}
+
+// 0x77a820
+int Func_77a820() {
+    RECT rc;
+    GetClientRect(gApp->hWnd, &rc);
+    long hr = ((MovieSetWindowPositionFn)(*(void***)gMovie_d1dc40)[39])(gMovie_d1dc40, rc.left, rc.top, rc.right, rc.bottom);
+    if (hr < 0) {
+        Func_421900("pVW->SetWindowPosition() failed/n");
+        return hr;
+    }
+    hr = ((MoviePutMessageDrainFn)(*(void***)gMovie_d1dc40)[31])(gMovie_d1dc40, (long)gApp->hWnd);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
+    }
+    SetFocus(gApp->hWnd);
+    return hr;
 }

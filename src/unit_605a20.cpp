@@ -44,7 +44,8 @@ public:
 
 class CPedShelterAttractor : public CPedAttractor { // vtable 0x8b722c
 public:
-    bool Vfunc2(int a0);
+    bool IsAtHeadOfQueue(int a0);
+    void ComputeAttractHeading(int a0, int a1);
 };
 
 class CUnk_56061a { // placeholder: class unknown
@@ -109,7 +110,14 @@ float CUnk_605a20::Func_605b70() {
 }
 
 // 0x605bc0
-bool CPedShelterAttractor::Vfunc2(int a0) { return true; }
+bool CPedShelterAttractor::IsAtHeadOfQueue(int a0) { return true; }
+
+// 0x605bd0
+void CPedShelterAttractor::ComputeAttractHeading(int a0, int a1) {
+    float lo = 0.0f;
+    double hi = 6.2831854820251465; // original double at 0x8a1fb0
+    *(float*)a1 = (float)(lo + (hi - lo) * (float)(rand() / 32767.0));
+}
 
 // 0x605c10
 void Func_605c10(int a0, int a1, CUnk_56061a* p2) { p2->Func_5b3160(a1, a0); }

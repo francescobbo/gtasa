@@ -887,9 +887,9 @@ void AddBulletLine_74fb10(CVector* start, CVector* end, float width, unsigned du
     float v = (float)(1.0 - dist * 0.5);
     float vol = v == 0.0f ? -100.0f : (float)(log10(v) * 20.0);
     if (x < 0.0f)
-        gAudio_74f.Func_512f80(f1 > 0.0f ? 0x1e : 0x1d, vol, 1.0f);
+        gAudio_74f.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1e : 0x1d, vol, 1.0f);
     else
-        gAudio_74f.Func_512f80(f1 > 0.0f ? 0x1c : 0x1b, vol, 1.0f);
+        gAudio_74f.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1c : 0x1b, vol, 1.0f);
 }
 
 extern CPlaceable gCameraP_750;               // 0xbfc448
@@ -2158,13 +2158,18 @@ extern void* gMirrorRaster;     // 0xce94f8
 extern void* gMirrorZRaster;    // 0xce94fc
 extern char gRenderingMirror;   // 0xce9504
 extern char* gRwCamera;         // 0xca3da8
-struct CCamMirror_753 { void Func_527bf0(); void Func_527c30(); }; // 0x527bf0, 0x527c30
+struct CCamMirror_753 {
+    void Func_527bf0(); // 0x527bf0
+    void Func_527c30(); // 0x527c30
+};
 extern CCamMirror_753 gCameraM_753;    // 0xbfc448
 bool Func_7587a0();                // 0x7587a0
 void* RwCameraClear(void* cam, unsigned* col, int mode); // 0x822b50
 void* RsCameraBeginUpdate(void* cam); // 0x6372a0
 void* RwCameraEndUpdate(void* cam);   // 0x822990
-void Func_7612a0(); void Func_54e2b0_753(); void Func_7676a0_753(); // 0x7612a0 0x54e2b0 0x7676a0
+void Func_7612a0();       // 0x7612a0
+void Func_54e2b0_753();   // 0x54e2b0
+void Func_7676a0_753();   // 0x7676a0
 struct CList_d1421c_753 { void Func_54ec70(); }; // 0x54ec70
 extern CList_d1421c_753 gList;      // 0xd1421c
 extern float gFlt_8a1d44_752; // 0x8a1d44: 3.0f

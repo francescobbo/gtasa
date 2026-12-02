@@ -356,7 +356,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     *(unsigned char*)((char*)veh + 0x3d0) = 0;
 
                     if (!flag) {
-                        if (((CVehicle*)veh)->Func_7124a0() && (rand() & 1)) {
+                        if (((CVehicle*)veh)->UsesSiren() && (rand() & 1)) {
                             *(unsigned char*)((char*)veh + 0x42d) |= 0x80;
                         }
                     } else {
@@ -865,10 +865,10 @@ CTask* CTaskSimpleNone::Clone() { return new CTaskSimpleNone(); }
 int CTaskSimpleNone::GetTaskType() { return 200; }
 
 // 0x4684d0
-bool CTaskSimpleNone::Vfunc6(void* a, int b, void* c) { return true; }
+bool CTaskSimpleNone::MakeAbortable(void* a, int b, void* c) { return true; }
 
 // 0x4684e0
-bool CTaskSimpleNone::Vfunc7(void* p) { return true; }
+bool CTaskSimpleNone::ProcessPed(void* p) { return true; }
 
 // 0x4684f0 target: ??_GCTaskSimpleNone@@UAEPAXI@Z
 

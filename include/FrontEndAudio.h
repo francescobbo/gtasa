@@ -4,5 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CFrontEndAudio {
 public:
-    void Func_512f80(int ev, float a, float b); // 0x512f80  (from unit_43f700.cpp)
+    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80  (from Darkel.cpp)
 };

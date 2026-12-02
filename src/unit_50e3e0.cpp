@@ -2,9 +2,9 @@
 #include "AEAudioEntity.h"
 
 // 0x50e3e0
-void CAEWaterCannonAudioEntity::Vfunc0(int sound, int playPos) {
+void CAEWaterCannonAudioEntity::UpdateParameters(int sound, int playPos) {
     if ((short)playPos == -1) {
-        CAESound_4fb** p = field_90;
+        CAESound** p = field_90;
         for (int i = 4; i != 0; i--, p++) {
             if ((int)*p == sound)
                 *p = 0;

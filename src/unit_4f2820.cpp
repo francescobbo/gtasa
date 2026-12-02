@@ -12,8 +12,8 @@ void Func_4f21f0();                 // 0x4f21f0 plays the report's next sound
 
 // a report sound: ended (or near its end, unless sfx bank 0x25) the next one starts; a cut report fades
 // 0x4f2820
-void CAEPoliceScannerAudioEntity::Vfunc0(int s, int playPos) {
-    CAESound_4fb* sound = (CAESound_4fb*)s;
+void CAEPoliceScannerAudioEntity::UpdateParameters(int s, int playPos) {
+    CAESound* sound = (CAESound*)s;
     short pos = (short)playPos;
     if (pos == -1) {
         g_bf130c = 0;
@@ -26,12 +26,12 @@ void CAEPoliceScannerAudioEntity::Vfunc0(int s, int playPos) {
         }
     } else {
         if (g_bf1308) {
-            sound->field_14 -= g_938398;
+            sound->m_Volume -= g_938398;
             return;
         }
-        if (sound->field_70 <= 0 || pos <= sound->field_70 - g_938394 || sound->field_0 == 0x25)
+        if (sound->m_Length <= 0 || pos <= sound->m_Length - g_938394 || sound->m_SoundID == 0x25)
             return;
-        sound->Func_4fb0f0(4, 0);
+        sound->SetFlags(4, 0);
         g_bf130c = 0;
     }
     Func_4f21f0();

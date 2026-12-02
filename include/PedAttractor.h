@@ -13,12 +13,12 @@ public:
     CPedAttractor(void* fx, class CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58); // 0x609920
     static void* operator new(unsigned int size) { return gPedAttractorPool->New(); }
     static void operator delete(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
-    virtual int Vfunc0() = 0;
+    virtual int GetType() = 0;
     virtual ~CPedAttractor(); // 0x609830 (deleting: 0x6098d0)
-    virtual bool Vfunc2(int a0); // 0x606bb0
-    virtual void Vfunc3(int a0, int a1); // 0x6069e0
-    virtual void Vfunc4(int a0, int a1); // 0x606b00
-    virtual bool Vfunc5(int a0); // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
+    virtual bool IsAtHeadOfQueue(int a0); // 0x606bb0
+    virtual void ComputeAttractPos(int a0, int a1); // 0x6069e0
+    virtual void ComputeAttractHeading(int a0, int a1); // 0x606b00
+    virtual bool BroadcastDeparture(int a0); // 0x60aee0 the ped leaves the queue (+0x1c); the others move up
     bool Func_606980(class CPed* ped);               // 0x606980 ped is in +0xc or the queue (+0x1c)
     int Func_606bd0(class CPed* ped);                // 0x606bd0 ped's index in the queue (+0x1c), -1
     class CPed* Func_606c10();                       // 0x606c10 the queue's head (+0x1c), 0 when empty

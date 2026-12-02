@@ -73,7 +73,7 @@ public:
     float ApplyStaticHit(CVector normal, float elasticity, float friction, CVector* point); // 0x557df0 (name from behaviour)
     CPhysical* AttachToEntity(CPhysical* e, float ox, float oy, float oz, float rx, float ry, float rz); // 0x55e370 (name from behaviour)
     CPhysical* AttachToEntityKeeping(CPhysical* e, CVector* offset, float* quat); // 0x55e490 (name from behaviour)
-    void UpdateAttachedPosition(); // 0x557f10  (from unit_57c2e0.cpp) (name from behaviour)
+    void UpdateAttachedPosition(); // 0x557f10  (from World.cpp) (name from behaviour)
     float field_38;         // +0x38 100.0 in the ctor
     int m_lastCollisionTime;           // +0x3c (name from behaviour)
     union {

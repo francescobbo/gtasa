@@ -1,5 +1,5 @@
 #pragma once
-// An IPL definition (0x34-byte slots of the pool at 0x95bbbc). Layout from CIplDef_405 (unit_4045f0.cpp).
+// An IPL definition (0x34-byte slots of the pool at 0x95bbbc). Layout from CIplDef_405 (IplStore.cpp).
 class CIplDef {
 public:
     float left, bottom, right, top; // +0x0

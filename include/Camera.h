@@ -39,6 +39,7 @@ struct CCamElem16_cf4 {
 // placeholder structs with raw offsets (B/W/D/F in src/unit_516ff4.cpp).
 class CCamera : public CPlaceable {
 public:
+    void Func_5190d0(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
     void Func_527c30(); // 0x527c30
     void Func_527bf0(); // 0x527bf0
     void Func_5184c0(); // 0x5184c0
@@ -75,15 +76,15 @@ public:
     short Func_518740(short a0, short a1, short a2); // 0x518740 camera mode  (from TaskSimplePlayerOnFoot.cpp)
     void Func_5192b0(CVector* v); // 0x5192b0 aim target  (from TaskSimplePlayerOnFoot.cpp)
     char Func_519690(CEntity* e); // 0x519690  (from unit_40ff50.cpp)
-    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)  (from unit_4224e0.cpp)
-    bool IsSphereVisible(CVector* c, float r);           // 0x421f00  (from unit_4224e0.cpp)
+    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)  (from CarCtrl.cpp)
+    bool IsSphereVisible(CVector* c, float r);           // 0x421f00  (from CarCtrl.cpp)
     bool Func_74d2b0(CVector* c, float r);               // 0x74d2b0 0x421df0 with the matrix at +0xa4c
-    int Func_5175b0(); // 0x5175b0  (from unit_4224e0.cpp)
+    int Func_5175b0(); // 0x5175b0  (from CarCtrl.cpp)
     void Func_5186d0(int a, int b, int c, int d, int e); // 0x5186d0  (from unit_443e60.cpp)
-    void SetCameraDirectlyBehindForFollowPed(); // 0x518480  (from unit_47a1b1.cpp)
+    void SetCameraDirectlyBehindForFollowPed(); // 0x518480  (from TheScripts.cpp)
     void Func_518640(void* pos, void* zero);               // 0x518640  (from unit_49f47b.cpp)
     void Func_518f70(void* entity, short mode, int a2, int a3); // 0x518f70  (from unit_49f47b.cpp)
-    char Func_517520(); // 0x517520  (from unit_4e20f2.cpp)
+    char Get_Just_Switched_Status(); // 0x517520  (from AEAudioHardware.cpp)
     void Func_516990(); // 0x516990  (from unit_5154c2.cpp)
     void Func_516a80(char* veh); // 0x516a80  (from unit_5154c2.cpp)
     void Func_5195f0(char* veh);   // 0x5195f0  (from unit_516ff4.cpp)
@@ -96,14 +97,14 @@ public:
     void Func_518720(float a0); // 0x518720  (from unit_5c04d8.cpp)
     void Func_521860();     // 0x521860  (from unit_5c04d8.cpp)
     CVector* Func_517570(); // 0x517570 (camera position)  (from CopPed.cpp)
-    CVector* GetForward(CVector* out); // 0x41dbf0 the forward vector  (from unit_6cfae0.cpp)
-    bool Func_5175f0();               // 0x5175f0  (from unit_6cfae0.cpp)
-    void Func_519a60(float dur, int a, float target); // 0x519a60  (from unit_47a1b1.cpp)
+    CVector* GetForward(CVector* out); // 0x41dbf0 the forward vector  (from Automobile.cpp)
+    bool Func_5175f0();               // 0x5175f0  (from Automobile.cpp)
+    void Func_519a60(float dur, int a, float target); // 0x519a60  (from TheScripts.cpp)
     void Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50  (from unit_74c880.cpp)
-    void Func_5187b0(float a, float b, int c);                 // 0x5187b0  (from unit_47a1b1.cpp)
-    void Func_5180a0();                        // 0x5180a0  (from unit_47a1b1.cpp)
-    void Func_5188c0();                        // 0x5188c0  (from unit_47a1b1.cpp)
-    void Func_519060(CVector* v, short a, int mode); // 0x519060  (from unit_47a1b1.cpp)
+    void Func_5187b0(float a, float b, int c);                 // 0x5187b0  (from TheScripts.cpp)
+    void Func_5180a0();                        // 0x5180a0  (from TheScripts.cpp)
+    void Func_5188c0();                        // 0x5188c0  (from TheScripts.cpp)
+    void Func_519060(CVector* v, short a, int mode); // 0x519060  (from TheScripts.cpp)
     char pad_18[0x2a - 0x18];
     unsigned char field_2a;           // +0x2a set on a cut (heading jump, mode change), cleared each frame
     char pad_2b[0x53 - 0x2b];

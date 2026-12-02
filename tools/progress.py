@@ -4,7 +4,7 @@ Usage: ./match | python3 tools/progress.py   ->  build/progress.html
 green = MATCH or linked from the original .lib (build/libcmt_hits.txt), orange = annotated but not matching, striped gray = linked library (units.txt lib/crt), gray = not started.
 EH funclets (units.txt eh) are left out: the compiler emits them with their game functions.
 """
-import json, os, re, sys
+import bisect, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,11 +19,18 @@ def kind(a):
     return next((k for s, e, k in ranges if s <= a < e), "?")
 
 status = {}  # addr -> "m" (match) / "w" (started)
+spans = []  # (start, end) of matched functions
 for l in sys.stdin:
-    m = re.match(r"(0x[0-9a-f]+)\s+(\S+)", l)
+    m = re.match(r"(0x[0-9a-f]+)\s+(\S+)(?:\s+\S+\s+(\d+)b)?", l)
     if m:
         status[int(m[1], 16)] = "m" if m[2] == "MATCH" else "w"
+        if m[2] == "MATCH" and m[3]:
+            spans.append((int(m[1], 16), int(m[1], 16) + int(m[3])))
 assert status, "no ./match output on stdin"
+# Not functions of their own, so no square: tails Ghidra split off a matched function after an early return
+# (inside its bytes), and catch blocks (MSVC emits them right after their function's body)
+starts = [a for a, _ in funcs]
+inside = {a for s, e in spans for a in starts[bisect.bisect_right(starts, s):bisect.bisect_left(starts, e)] if a not in status}
 
 # runtime functions byte-identical to the original libcmt.lib (tools/libscan.py): linked from that .lib
 orig_lib = set()
@@ -33,7 +40,7 @@ if os.path.exists(f"{ROOT}/build/libcmt_hits.txt"):
 cells = []
 for a, name in funcs:
     k = kind(a)
-    if k == "eh":
+    if k == "eh" or a in inside or name.startswith("Catch"):
         continue
     cells.append([a, name, status.get(a) or ("o" if a in orig_lib else "l" if k in ("lib", "crt") else "n")])
 

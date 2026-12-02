@@ -19,6 +19,7 @@ struct tVolumeFade {              // 0x20 bytes
 
 class CVolumeFader {
 public:
+    void SetNumAvailableBuffers(int count); // 0x4e2790
     CVolumeFader();                    // 0x4fa580
     ~CVolumeFader();                   // 0x4fa5b0 (empty)
     bool Initialise();                 // 0x4faca0: creates the thread suspended
@@ -40,7 +41,7 @@ public:
     short         field_80c;           // +0x80c
     unsigned      m_nTime;             // +0x810 ms, the thread's current tick
     unsigned char field_814;           // +0x814 set: SetVolume doesn't look for fades
-    int           field_818;           // +0x818
+    int           m_nNumAvailableBuffers;           // +0x818
 };
 static_assert(sizeof(tVolumeFade) == 0x20, "tVolumeFade size");
 static_assert(sizeof(CVolumeFader) == 0x81c, "CVolumeFader size");

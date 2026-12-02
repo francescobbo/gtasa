@@ -7,11 +7,13 @@ extern int g_c4ed40; // 0xc4ed40
 extern int g_c4ed44; // 0xc4ed44
 extern char g_c4ed48; // 0xc4ed48
 extern int g_c4ed34; // 0xc4ed34
+extern char g_c4ed30; // 0xc4ed30
 
 class CUnk_5bfb00 { // placeholder: class unknown (row 0x5bfb00)
 public:
     void Func_5bfb90(char a0);
     int Func_5bfd30(); // 0x5bfd30
+    int Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90
     int Func_5c0000(int a0);
     int Func_5bfc20(int a0);
     int field_0; // +0x0
@@ -149,8 +151,11 @@ void CUnk_5bfb00_3::Func_5c0050() {
 class COctTreeBase {
 public:
     COctTreeBase();                         // 0x5c0300
-    virtual bool Vfunc0(int a0, int a1, int a2); // 0x5c04a0
-    virtual int Vfunc1(int a0);             // 0x5c0020
+    void Func_5c0280();                     // 0x5c0280
+    bool Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5c0350
+    void Func_5bfe60(unsigned char* a0);    // 0x5bfe60
+    virtual bool InsertTree(int a0, int a1, int a2); // 0x5c04a0
+    virtual int FillPalette(int a0);             // 0x5c0020
     int field_4;            // +0x4
     unsigned char field_8;  // +0x8
     char pad_9;
@@ -158,7 +163,36 @@ public:
     int field_1c;           // +0x1c
     int field_20;           // +0x20
     int field_24;           // +0x24
+    int field_28;           // +0x28
 };
+// Alias for 0x5bfd30 so the same-TU definition is not inlined here (the original calls it).
+class CCtorCall_5c0280 { public: int Func_5bfd30(); }; // 0x5bfd30
+
+// 0x5c0280
+void COctTreeBase::Func_5c0280() {
+    short *psVar5 = field_a;
+    int iVar4 = 8;
+    do {
+        short sVar2 = *psVar5;
+        if (sVar2 >= 0) {
+            if (!(((unsigned char *)g_c4ed3c)[sVar2] & 0x80)) {
+                int *puVar1 = (int *)(g_c4ed38 + sVar2 * 0x28);
+                if (puVar1 != 0) {
+                    *puVar1 = 0x8b20ac; // COctTree vtable
+                    ((CCtorCall_5c0280 *)puVar1)->Func_5bfd30();
+                    int iVar3 = ((int)puVar1 - g_c4ed38) / 0x28;
+                    ((unsigned char *)g_c4ed3c)[iVar3] |= 0x80;
+                    if (iVar3 < g_c4ed44)
+                        g_c4ed44 = iVar3;
+                }
+            }
+            *psVar5 = -1;
+        }
+        psVar5++;
+        iVar4--;
+    } while (iVar4 != 0);
+}
+
 // 0x5c0300
 COctTreeBase::COctTreeBase() {
     field_4 = 0;
@@ -168,6 +202,16 @@ COctTreeBase::COctTreeBase() {
     for (int i = 0; i < 8; i++)
         field_a[i] = -1;
     field_8 = 0;
+}
+
+// 0x5c04a0
+bool COctTreeBase::InsertTree(int a0, int a1, int a2) {
+    g_c4ed34 = 0;
+    if (Func_5c0350(a0, a1, a2)) {
+        field_28--;
+        return true;
+    }
+    return false;
 }
 
 extern unsigned int gDraft_c4ed38; // 0xc4ed38
@@ -402,4 +446,143 @@ void CNextBulkView_5bfb00::Func_5c0020(unsigned int *param_2) {
     gNextDraft_c4ed34 = (unsigned int)bVar1;
     ((CNextBulkCall_5bfe60*)(param_1))->Call((int)((int)param_2));
     return;
+}
+
+// 0x5bfd30
+int CUnk_5bfb00::Func_5bfd30() {
+    int* w = (int*)this;
+    w[1] = 0;
+    w[7] = 0;
+    w[8] = 0;
+    w[9] = 0;
+    short* slot = (short*)((char*)this + 0xa);
+    for (int n = 8; n != 0; n--, slot++) {
+        if (*slot < 0) {
+            continue;
+        }
+        int idx = *slot;
+        if (((unsigned char*)g_c4ed3c)[idx] & 0x80) {
+            *slot = -1;
+            continue;
+        }
+        char* child = (char*)g_c4ed38 + idx * 40;
+        if (child == 0) {
+            *slot = -1;
+            continue;
+        }
+        *(void**)child = gDraftVtable_8b20ac;
+        ((CUnk_5bfb00*)child)->Func_5bfd30();
+        ((CBulkView_5bfb00*)&g_c4ed38)->Func_5c0130((int)child);
+        *slot = -1;
+    }
+    *((unsigned char*)this + 8) = 0;
+    return *(short*)((char*)this + 0xa); // sic: the original returns whatever eax holds here
+}
+
+// 0x5bfe60
+void COctTreeBase::Func_5bfe60(unsigned char* a0) {
+    if (field_8 == 1) {
+        float f = (float)field_1c;
+        if (field_1c < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4] = (unsigned char)(int)(f / (float)field_4);
+        f = (float)field_20;
+        if (field_20 < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4 + 1] = (unsigned char)(int)(f / (float)field_4);
+        f = (float)field_24;
+        if (field_24 < 0) f += 4294967296.0f;
+        a0[g_c4ed34 * 4 + 2] = (unsigned char)(int)(f / (float)field_4);
+        a0[g_c4ed34 * 4 + 3] = 0x80;
+        field_4 = g_c4ed34;
+        g_c4ed34++;
+        return;
+    }
+    short* psVar4 = field_a;
+    for (int iVar5 = 8; iVar5 != 0; iVar5--, psVar4++) {
+        short sVar1 = *psVar4;
+        if (sVar1 >= 0) {
+            COctTreeBase* obj = ((unsigned char*)g_c4ed3c)[sVar1] & 0x80
+                ? 0 : (COctTreeBase*)(g_c4ed38 + sVar1 * 0x28);
+            obj->FillPalette((int)a0);
+        }
+    }
+}
+
+// 0x5c0350
+bool COctTreeBase::Func_5c0350(unsigned char a0, unsigned char a1, unsigned char a2) {
+    int cnt = g_c4ed34;
+    int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1)
+            + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2)
+            + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
+    g_c4ed34 = cnt + 1;
+    field_1c += a0;
+    field_20 += a1;
+    field_24 += a2;
+    field_4 += 1;
+    if (g_c4ed34 == 8 || field_8 == 1) {
+        g_c4ed34 = 0;
+        field_8 = 1;
+        Func_5c0280();
+        return field_4 == 1;
+    }
+    COctTreeBase* obj;
+    if (field_a[idx] < 0) {
+        int p = ((CBulkView_5bfb00*)&g_c4ed38)->Func_5c00d0();
+        if (p != 0) {
+            ((CVtBulkView_5bfb00*)p)->Func_5bfb00();
+            obj = (COctTreeBase*)p;
+        } else {
+            obj = 0;
+        }
+        if (obj == 0) {
+            g_c4ed30 = 1;
+            return false;
+        }
+        field_a[idx] = (short)(((int)obj - g_c4ed38) / 40);
+    } else if (!(((unsigned char*)g_c4ed3c)[field_a[idx]] & 0x80)) {
+        obj = (COctTreeBase*)(g_c4ed38 + field_a[idx] * 0x28);
+    } else {
+        obj = 0;
+    }
+    bool r = obj->InsertTree(a0, a1, a2);
+    if (g_c4ed30 != 0 && obj->field_4 < 2) {
+        ((CVtBulkView_5bfb00*)obj)->Func_5c0230(1);
+        field_a[idx] = -1;
+        return false;
+    }
+    return r;
+}
+
+// 0x5bff90
+int CUnk_5bfb00::Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2) {
+    char* node = (char*)this;
+    unsigned char* flags = (unsigned char*)g_c4ed3c;
+    while (node[8] == 0) {
+        int i = ((a0 >> 5) & 4) + ((a1 >> 6) & 2) + (a2 >> 7);
+        short child = *(short*)(node + 0xa + i * 2);
+        if (flags[child] & 0x80) {
+            node = 0;
+        } else {
+            node = (char*)g_c4ed38 + child * 40;
+        }
+        a0 += a0;
+        a1 += a1;
+        a2 <<= 1;
+    }
+    return *(int*)(node + 4);
+}
+
+extern char g_c4ed49; // 0xc4ed49
+// 0x5c01c0
+void Func_5c01c0(char* p, int n) {
+    int count = (unsigned int)n / 41;
+    g_c4ed38 = (int)p;
+    g_c4ed3c = (int)(p + count * 40);
+    g_c4ed48 = 0;
+    g_c4ed40 = count;
+    g_c4ed44 = -1;
+    for (int i = 0; i < count; i++) {
+        ((unsigned char*)g_c4ed3c)[i] |= 0x80;
+        ((unsigned char*)g_c4ed3c)[i] &= 0x80;
+    }
+    g_c4ed49 = 1;
 }

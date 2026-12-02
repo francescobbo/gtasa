@@ -5,6 +5,6 @@
 
 class CPedGroupDefaultTaskAllocator { // vtable 0x8b73e4
 public:
-    virtual void Vfunc0(int a0, int a1) = 0;
-    virtual int Vfunc1() = 0;
+    virtual void AllocateDefaultTasks(int a0, int a1) = 0;
+    virtual int GetType() = 0;
 };

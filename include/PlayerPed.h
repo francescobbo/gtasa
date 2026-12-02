@@ -22,7 +22,7 @@ public:
     void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);            // 0x62adb0 weapon switching
     void Func_628270(int type);             // 0x628270 the change to a new weapon type
-    void Func_627620(int a, float f); // 0x627620  (from unit_6cfae0.cpp)
+    void Func_627620(int a, float f); // 0x627620  (from Automobile.cpp)
     float Func_627570(int a);                // 0x627570  (from unit_627771.cpp)
     void Func_627780(); // 0x627780  (from unit_627771.cpp)
     void Func_629410(CVector* target); // 0x629410  (from unit_627771.cpp)
@@ -32,10 +32,10 @@ public:
     void Func_60bf60(int slot, float f); // 0x60bf60  (from unit_627771.cpp)
     void Func_626d00();            // 0x626d00  (from unit_627771.cpp)
     void Func_629930(CEntity* e);  // 0x629930  (from unit_627771.cpp)
-    int GetWantedLevel(); // 0x41cd20  (from unit_47a1b1.cpp)
+    int GetWantedLevel(); // 0x41cd20  (from TheScripts.cpp)
     void RemoveAllWeapons(); // 0x602710  (from unit_443e60.cpp)
     void Func_6271c0(); // 0x6271c0  (from unit_5c04d8.cpp)
-    bool Func_626110(); // 0x626110  (from unit_47a1b1.cpp)
+    bool Func_626110(); // 0x626110  (from TheScripts.cpp)
     void Func_542480();                     // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
     char* Func_545010();                    // 0x545010 the col model  (from unit_627771.cpp)
     float GetTotalLighting();                    // 0x555750  (from unit_627771.cpp) (name from behaviour)

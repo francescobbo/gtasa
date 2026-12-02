@@ -6,11 +6,11 @@
 class CTaskAllocator { // vtable 0x8bc180
 public:
     virtual ~CTaskAllocator(); // slot 0: scalar deleting dtor 0x6cb5a0
-    virtual void Vfunc1(int a0) = 0;
-    virtual int Vfunc2(int a0); // 0x6c9560
-    virtual bool Vfunc3(int a0); // 0x6c9d70
-    virtual void Vfunc4(); // 0x611fc0
-    virtual int Vfunc5() = 0;
+    virtual void AllocateTasks(int a0) = 0;
+    virtual int ProcessGroup(int a0); // 0x6c9560
+    virtual bool IsFinished(int a0); // 0x6c9d70
+    virtual void Abort(); // 0x611fc0
+    virtual int GetType() = 0;
     static void* operator new(unsigned size); // 0x6cb350
     static void operator delete(void* obj); // 0x6cb360
 };
@@ -26,8 +26,8 @@ class CTaskAllocatorKillOnFoot : public CTaskAllocator { // vtable 0x8bc19c
 public:
     CTaskAllocatorKillOnFoot(CPed* target, int group); // 0x6c9590
     ~CTaskAllocatorKillOnFoot();       // 0x6c9600
-    void Vfunc1(int a0);               // 0x6c96c0 (a0: CPedGroupIntelligence*)
-    int Vfunc5();                      // 0x6c95f0
+    void AllocateTasks(int a0);               // 0x6c96c0 (a0: CPedGroupIntelligence*)
+    int GetType();                      // 0x6c95f0
     CPed* target; // +0x4 (referenced)
     int field_8;  // +0x8 a ped group index (-1: none)
 };
@@ -36,9 +36,9 @@ class CTaskAllocatorAttack : public CTaskAllocator { // vtable 0x8bc1b8
 public:
     CTaskAllocatorAttack(CPed* target, int group, CPed* ped); // 0x6c9be0
     virtual ~CTaskAllocatorAttack();   // 0x6c9c70 (0x6caab0 the same)
-    virtual void Vfunc1(int a0); // 0x6c9da0
-    virtual int Vfunc2(int a0); // 0x6cab20
-    virtual int Vfunc5(); // 0x6c9c60
+    virtual void AllocateTasks(int a0); // 0x6c9da0
+    virtual int ProcessGroup(int a0); // 0x6cab20
+    virtual int GetType(); // 0x6c9c60
     CPed* target;  // +0x4 (referenced)
     int field_8;   // +0x8 a ped group index
     CPed* field_c; // +0xc (referenced)
@@ -48,9 +48,9 @@ public:
 class CTaskAllocatorPlayerCommandAttack : public CTaskAllocatorAttack { // vtable 0x8bc1d4
 public:
     CTaskAllocatorPlayerCommandAttack(CPed* target, int group, int pedType); // 0x6c9e50
-    void Vfunc1(int a0); // 0x6c9ef0
-    int Vfunc2(int a0);  // 0x6cab70
-    int Vfunc5();        // 0x6c9ee0
+    void AllocateTasks(int a0); // 0x6c9ef0
+    int ProcessGroup(int a0);  // 0x6cab70
+    int GetType();        // 0x6c9ee0
     int field_1c;  // +0x1c a ped type (-1: attack target instead)
 };
 typedef char CTaskAllocatorPlayerCommandAttack_size_check[sizeof(CTaskAllocatorPlayerCommandAttack) == 0x20 ? 1 : -1];
@@ -59,9 +59,9 @@ class CTaskAllocatorKillThreatsBasic : public CTaskAllocator { // vtable 0x8bc1f
 public:
     explicit CTaskAllocatorKillThreatsBasic(CPed* target); // 0x6ca120
     virtual ~CTaskAllocatorKillThreatsBasic(); // 0x6ca190
-    virtual void Vfunc1(int a0); // 0x6cabd0
-    virtual int Vfunc2(int a0); // 0x6ca1f0
-    virtual int Vfunc5(); // 0x6ca180
+    virtual void AllocateTasks(int a0); // 0x6cabd0
+    virtual int ProcessGroup(int a0); // 0x6ca1f0
+    virtual int GetType(); // 0x6ca180
     CPed* target; // +0x4 (referenced)
     CTimer timer; // +0x8
 };
@@ -73,8 +73,8 @@ class CTaskAllocatorKillThreatsBasicRandomGroup : public CTaskAllocatorKillThrea
 public:
     CTaskAllocatorKillThreatsBasicRandomGroup(CPed* target); // 0x611fa0
     ~CTaskAllocatorKillThreatsBasicRandomGroup() {} // declared: the ??_G stores the vtable
-    int Vfunc5(); // 0x611fe0
-    void Vfunc1(int a0); // 0x6caea0
+    int GetType(); // 0x611fe0
+    void AllocateTasks(int a0); // 0x6caea0
 };
 
 class CPed;
@@ -82,9 +82,9 @@ class CTaskAllocatorKillThreatsDriveby : public CTaskAllocator { // vtable 0x8bc
 public:
     explicit CTaskAllocatorKillThreatsDriveby(CPed* target); // 0x6ca530
     virtual ~CTaskAllocatorKillThreatsDriveby(); // 0x6ca5a0
-    virtual void Vfunc1(int a0); // 0x6ca670
-    virtual int Vfunc2(int a0); // 0x6ca600
-    virtual int Vfunc5(); // 0x6ca590
+    virtual void AllocateTasks(int a0); // 0x6ca670
+    virtual int ProcessGroup(int a0); // 0x6ca600
+    virtual int GetType(); // 0x6ca590
 private:
     CPed* target; // +0x4
     unsigned field_8; // +0x8 timer start

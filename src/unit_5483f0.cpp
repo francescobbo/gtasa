@@ -1,4 +1,6 @@
 #include "Rect.h"
+#include "AudioZones.h"
+#include "App.h"
 #include "Text.h"
 #include "Menu.h"
 #include "Pad.h"
@@ -6,7 +8,7 @@
 #include "ModelInfo.h"
 #include "TaskMgr.h"
 #include "Intel.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "Camera.h"
 #include "Ped.h"
 #include "Physical.h"
@@ -347,8 +349,8 @@ struct CStruct_c007e8 {
     bool Func_550b30();            // 0x550b30
     short Func_5509f0();           // 0x5509f0
     char Func_550db0(bool b);      // 0x550db0
-    short Func_550a90();           // 0x550a90 brake: +0x1c, mode 3: twice +6 when positive
-    short Func_550e10();           // 0x550e10 accelerate: +0x20, mode 3: twice -(+6) when positive
+    short GetBrake();           // 0x550a90 brake: +0x1c, mode 3: twice +6 when positive
+    short GetAccelerate();           // 0x550e10 accelerate: +0x20, mode 3: twice -(+6) when positive
     short Func_550550();           // 0x550550 steering: +0x0 into the +0x60 history, the entry at +0x74
     short Func_550590(); // 0x550590
     bool Func_550e60();            // 0x550e60 +0x20 newly pressed (mode 3: +0x6)
@@ -1121,7 +1123,6 @@ extern char g_c0fd3a_54b; // 0xc0fd3a
 void Func_586900();  // 0x586900
 void Func_6391f0();  // 0x6391f0
 struct CVector_54b { float x, y, z; };
-void UpdateAudioZones(bool a, float x, float y, float z); // 0x5146d0
 extern char* gCameraMatrix_bfc45c_54b;   // 0xbfc45c (the camera's matrix, pos at +0x30)
 extern CVector_54b gCameraPlacement_bfc44c_54b; // 0xbfc44c
 extern int g_d0d108;  // 0xd0d108
@@ -1185,7 +1186,7 @@ void Func_54bc50() {
     Func_586900();
     Func_6391f0();
     CVector_54b* cp = CameraPos_54b();
-    UpdateAudioZones(false, cp->x, cp->y, cp->z);
+    CAudioZones::Update(false, cp->x, cp->y, cp->z);
     g_d0d108 = 0;
     if (!g_c0fd3a_54b && !g_c0fd39_54b) {
         Func_7569a0();
@@ -1846,7 +1847,7 @@ extern int gScreenH; // 0xca3db4
 extern short g_bfff20_54e;   // 0xbfff20
 extern char  g_c33998_54e;   // 0xc33998: load a saved game
 extern char  g_c33995;   // 0xc33995
-extern CAudio gAudio_93c998_54e9; // 0x93c998
+extern CAudioEngine gAudio_93c998_54e9; // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                 // 0x59d660
 // loading screen: texts (when given) and one step
@@ -1883,7 +1884,7 @@ void RenderStencilShadows();  // 0x75a140
 void* RwCameraEndUpdate_54e(void* cam);              // 0x822990
 void* RwCameraSetNearClipPlane(void* cam, float n); // 0x8229e0
 void* RwCameraBeginUpdate(void* cam);            // 0x8229a0
-extern float g_d0d07c;           // 0xd0d07c
+extern float gUnderWaterness;           // 0xd0d07c
 extern int   gMirrorsOn;           // 0xce9500
 extern char  gRenderingMirror;           // 0xce9504
 extern float g_93fd70_54e;           // 0x93fd70
@@ -1894,7 +1895,7 @@ extern char gCams_bfc5bc[];      // 0xbfc5bc the camera's cams (0x238 each)
 // 0x54e2b0
 void Func_54e2b0() {
     Func_73f080();
-    bool day = g_d0d07c <= 0.0f;
+    bool day = gUnderWaterness <= 0.0f;
     RS_54E(1, 0);
     RS_54E(6, 0);
     RS_54E(8, 0);
@@ -2025,7 +2026,6 @@ struct CRGBA_54e { CRGBA_54e* Set(unsigned char r, unsigned char g, unsigned cha
 void DrawRect(float* rect, CRGBA_54e* c); // 0x757690
 extern int gScreenW_ca3db0_54e; // 0xca3db0
 extern int gScreenH; // 0xca3db4
-void Func_5131b0(); // 0x5131b0
 void Func_59c440(); // 0x59c440
 void RenderScreenEffects(); // 0x74d9f0
 struct COnscreenDisplay_54e { void Process(); }; // 0x4503a0
@@ -2089,7 +2089,7 @@ void Func_54e5d0() {
         r[1] = (float)gScreenH;
         DrawRect(r, &black);
     }
-    Func_5131b0();
+    AudioEngine.DisplayRadioStationName();
     Func_59c440();
     RenderScreenEffects();
     gUserDisplay.Process();
@@ -2104,7 +2104,7 @@ void Func_54e5d0() {
 void Func_54e920() {
     g_bfff20_54e = 0x61;
     Func_54b9e0("DATA\\GTA.DAT");
-    gAudio_93c998_54e9.Func_512df0();
+    gAudio_93c998_54e9.Restart();
     if (g_c33998_54e)
         g_c33995 = 1;
 }
@@ -2166,7 +2166,7 @@ void Func_54eaf0() {
     gObj_c33938.Func_58f1f0();
     if (g_ca3dbc)
         return;
-    gAudioEngine_93c998.Func_513970();
+    gAudioEngine_93c998.Service();
     float a = gFov * 0.008726646192371845;
     float t = (float)tan(a);
     CameraSize(gRwCamera, 0, t, g_ccef30);
@@ -2293,7 +2293,7 @@ void Func_54ecc0(int arg) {
     Func_737110();
     gNumPointLights = 0;
     Func_54bc50();
-    gAudioEngine_93c998.Func_513970();
+    gAudioEngine_93c998.Service();
     SetLightsFromTimeCycle(gWorld);
     if (!arg)
         return;
@@ -2520,7 +2520,6 @@ CStruct_54fd90 CClass_c33930::Func_54fd90() {
     return r;
 }
 
-bool Func_77a0f0();                            // 0x77a0f0: window active
 extern IDirectInputDevice8A* gMouseDevice_d18b04; // 0xd18b04 (= window state +0x1c)
 HRESULT GetMouseState(DIMOUSESTATE2* st);      // 0x77ad30
 extern unsigned char gMouseInvert[2];   // 0xc33930: invert x, invert y
@@ -2528,7 +2527,7 @@ extern int g_c0fd74;                           // 0xc0fd74: time (ms)
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
 void CStruct_c007e8::UpdateMouse() {
-    if (!Func_77a0f0())
+    if (!IsForegroundApp())
         return;
     if (!gMouseDevice_d18b04) {
         bool exclusive = false;
@@ -2888,7 +2887,7 @@ bool CStruct_c007e8::Func_550c60(void* ped) {
 }
 
 // 0x550a90
-short CStruct_c007e8::Func_550a90() {
+short CStruct_c007e8::GetBrake() {
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -2925,7 +2924,7 @@ char CStruct_c007e8::Func_550db0(bool b) {
 bool CStruct_c007e8::Func_54fad0() { return PW2(0x1e) && !PW2(0x4e); }
 
 // 0x550e10
-short CStruct_c007e8::Func_550e10() {
+short CStruct_c007e8::GetAccelerate() {
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -2985,14 +2984,14 @@ bool CStruct_c007e8::Func_550f60() {
 }
 
 // 0x550fe0
-bool CPad::Func_550fe0() {
+bool CPad::NextStationJustUp() {
     if (field_10e)
         return false;
     return !*(short*)((char*)this + 0x10) && *(short*)((char*)this + 0x40);
 }
 
 // 0x551010
-bool CPad::Func_551010() {
+bool CPad::LastStationJustUp() {
     if (field_10e)
         return false;
     return !field_12 && field_42;
@@ -4156,7 +4155,7 @@ public:
     void Call_5bb1f0(); // 0x5bb1f0
     void Call_71e6d0(); // 0x71e6d0
     void Call_745ea0(); // 0x745ea0
-    void Call_512de0(); // 0x512de0
+    void ResetStatistics_512de0(); // 0x512de0
     void Call_5397c0(); // 0x5397c0
     void Call_5b5120(); // 0x5b5120
     void Call_5adf70(); // 0x5adf70
@@ -4755,7 +4754,7 @@ void Draft_54ba50() {
     ((CDraftThis_54ba50*)&g_cba5c8)->Call_71e6d0();
     ((CDraftThis_54ba50*)&gRealTimeShadows)->Call_745ea0();
     ReleasePedSlots_40c220();
-    ((CDraftThis_54ba50*)&gAudio_93c998_54e9)->Call_512de0();
+    ((CAudioEngine*)&gAudio_93c998_54e9)->ResetStatistics();
     if (gDraft_c33998 == 0) {
         Func_6f52c0();
         Func_469dd0();
@@ -4977,13 +4976,13 @@ void Draft_54c4d0() {
         }
     }
     StreamingEnableTimer();
-    gAudio_93c998_54e9.Func_513ea0();
-    gAudio_93c998_54e9.Func_512df0();
-    gAudio_93c998_54e9.Func_512e80(gDraft_c33988);
-    gAudio_93c998_54e9.Func_512eb0(gDraft_c33987);
-    gAudio_93c998_54e9.Func_513110(gDraft_c33989);
-    gAudio_93c998_54e9.Func_513100(gDraft_c33985);
-    gAudio_93c998_54e9.Func_513140(gDraft_c3398a);
+    gAudio_93c998_54e9.ResetSoundEffects();
+    gAudio_93c998_54e9.Restart();
+    gAudio_93c998_54e9.SetMusicMasterVolume(gDraft_c33988);
+    gAudio_93c998_54e9.SetEffectsMasterVolume(gDraft_c33987);
+    gAudio_93c998_54e9.SetBassEnhanceOnOff(gDraft_c33989);
+    gAudio_93c998_54e9.SetRadioAutoRetuneOnOff(gDraft_c33985);
+    gAudio_93c998_54e9.InitialiseRadioStationID(gDraft_c3398a);
     Func_764d40(1);
 }
 

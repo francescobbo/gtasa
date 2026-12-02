@@ -6,8 +6,8 @@ class CTask;
 class CIntelView {
 public:
     char* Func_61d310(); // 0x61d310  (from unit_627771.cpp)
-    CTask* Func_61d4b0(); // 0x61d4b0  (from unit_627771.cpp)
-    void* Func_61d410(); // 0x61d410  (from unit_627771.cpp)
+    CTask* GetTaskJetPack(); // 0x61d4b0  (from unit_627771.cpp)
+    void* GetTaskSwim(); // 0x61d410  (from unit_627771.cpp)
     void* Func_61d440(char a); // 0x61d440  (from unit_6513d0.cpp)
     int Func_61e170(); // 0x61e170  (from TaskComplexGangFollower.cpp)
 };

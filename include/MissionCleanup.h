@@ -5,6 +5,6 @@
 class CMissionCleanup {
 public:
     void Process(); // 0x46d390  (from unit_46ad39.cpp)
-    void Remove(int handle, char type); // 0x46a570  (from unit_47a1b1.cpp)
-    void Add(int handle, char type);    // 0x468700  (from unit_47a1b1.cpp)
+    void Remove(int handle, char type); // 0x46a570  (from TheScripts.cpp)
+    void Add(int handle, char type);    // 0x468700  (from TheScripts.cpp)
 };

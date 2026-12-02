@@ -45,7 +45,7 @@ public:
     void Func_611aa0(int a0);
     void Func_611bf0(int a0);
     void Func_612d90(int a0);
-    int Func_6120c0(int a0);
+    int GetMember(int a0);
     int Func_6120d0(int a0);
     int field_0; // +0x0
     int field_4[1]; // +0x4
@@ -57,38 +57,38 @@ public:
 
 class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
 public:
-    void Vfunc0(int a0, int a1);
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73f0
 public:
-    void Vfunc0(int a0, int a1);
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73fc
 public:
-    void Vfunc0(int a0, int a1);
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7420
 public:
-    void Vfunc0(int a0, int a1);
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator { // vtable 0x8b742c
 public:
-    void Vfunc0(int a0, int a1);
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7408
 public:
-    void Vfunc0(int a0, int a1); // 0x612520
-    int Vfunc1();
+    void AllocateDefaultTasks(int a0, int a1); // 0x612520
+    int GetType();
 };
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
@@ -129,10 +129,10 @@ CEventCreatePartnerTask::~CEventCreatePartnerTask() {
 int CEventCreatePartnerTask::GetEventType() { return 70; }
 
 // 0x611870
-int CEventCreatePartnerTask::Vfunc3() { return 0; }
+int CEventCreatePartnerTask::GetLifeTime() { return 0; }
 
 // 0x611910
-bool CEventCreatePartnerTask::Vfunc5(void* p) { return true; }
+bool CEventCreatePartnerTask::AffectsPed(void* p) { return true; }
 
 // 0x611880
 CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(field_c, field_10, field_14, field_18); }
@@ -164,22 +164,22 @@ int CEventCreatePartnerTask::GetEventPriority() { return 6; }
 void CUnk_611790::Func_611aa0(int a0) { field_0 = a0; }
 
 // 0x611af0
-int CPedGroupDefaultTaskAllocatorFollowAnyMeans::Vfunc1() { return 0; }
+int CPedGroupDefaultTaskAllocatorFollowAnyMeans::GetType() { return 0; }
 
 // 0x611b20
-int CPedGroupDefaultTaskAllocatorFollowLimited::Vfunc1() { return 1; }
+int CPedGroupDefaultTaskAllocatorFollowLimited::GetType() { return 1; }
 
 // 0x611b50
-int CPedGroupDefaultTaskAllocatorStandStill::Vfunc1() { return 2; }
+int CPedGroupDefaultTaskAllocatorStandStill::GetType() { return 2; }
 
 // 0x611b80
-int CPedGroupDefaultTaskAllocatorChat::Vfunc1() { return 3; }
+int CPedGroupDefaultTaskAllocatorChat::GetType() { return 3; }
 
 // 0x611bb0
-int CPedGroupDefaultTaskAllocatorRandom::Vfunc1() { return 5; }
+int CPedGroupDefaultTaskAllocatorRandom::GetType() { return 5; }
 
 // 0x611be0
-int CPedGroupDefaultTaskAllocatorSitInLeaderCar::Vfunc1() { return 4; }
+int CPedGroupDefaultTaskAllocatorSitInLeaderCar::GetType() { return 4; }
 
 // 0x611bf0
 void CUnk_611790::Func_611bf0(int a0) { field_0 = a0; }
@@ -191,7 +191,7 @@ void CUnk_611790::Func_611bf0(int a0) { field_0 = a0; }
 CTask* CTaskSimpleChat::Clone() { return new CTaskSimpleChat(field_20); }
 
 // 0x611cf0
-bool CTaskSimpleChat::Vfunc9(int a0) { return false; }
+bool CTaskSimpleChat::IsInterruptable(int a0) { return false; }
 
 // 0x611d10
 CTaskComplexBeStill::CTaskComplexBeStill() {}
@@ -387,7 +387,7 @@ void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
 }
 
 // 0x613dc0
-void CPedGroupDefaultTaskAllocatorChat::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPed** members = g->membership.members; // [7] is the leader
@@ -447,10 +447,10 @@ CTask* CTaskComplexSequence::Clone() {
 int CTaskSimpleWaitUntilLeaderAreaCodesMatch::GetTaskType() { return 278; }
 
 // 0x611fc0
-void CTaskAllocator::Vfunc4() {}
+void CTaskAllocator::Abort() {}
 
 // 0x611fe0
-int CTaskAllocatorKillThreatsBasicRandomGroup::Vfunc5() { return 10; }
+int CTaskAllocatorKillThreatsBasicRandomGroup::GetType() { return 10; }
 
 // a random held object for a new group member: cigarette, bottle or none (-1)
 __declspec(noinline) int Func_612050();
@@ -469,7 +469,7 @@ int Func_612050() {
 int CUnk_611790::Func_6120b0() { return field_20; }
 
 // 0x6120c0
-int CUnk_611790::Func_6120c0(int a0) { return field_4[a0]; }
+int CUnk_611790::GetMember(int a0) { return field_4[a0]; }
 
 // 0x6120d0
 int CUnk_611790::Func_6120d0(int a0) {
@@ -548,7 +548,7 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
 
 // one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
 // 0x612240
-void CPedGroupDefaultTaskAllocatorFollowAnyMeans::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
@@ -564,7 +564,7 @@ void CPedGroupDefaultTaskAllocatorFollowAnyMeans::Vfunc0(int a0, int a1) {
 
 // one formation task per follower (all, or only ped's), a gang wander for the leader
 // 0x6123b0
-void CPedGroupDefaultTaskAllocatorFollowLimited::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
@@ -580,7 +580,7 @@ void CPedGroupDefaultTaskAllocatorFollowLimited::Vfunc0(int a0, int a1) {
 
 // everyone (or only ped) stands still
 // 0x612520
-void CPedGroupDefaultTaskAllocatorStandStill::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
@@ -594,7 +594,7 @@ void CPedGroupDefaultTaskAllocatorStandStill::Vfunc0(int a0, int a1) {
 
 // one gang follower task per follower (all, or only ped's), and a gang leader task for the leader
 // 0x612610
-void CPedGroupDefaultTaskAllocatorRandom::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPedTaskPair* pair = g->intel.pairs_1ec;
@@ -623,7 +623,7 @@ void CPedGroupDefaultTaskAllocatorRandom::Vfunc0(int a0, int a1) {
 
 // the leader (re)enters his vehicle as driver, the followers as passengers while seats last
 // 0x612760
-void CPedGroupDefaultTaskAllocatorSitInLeaderCar::Vfunc0(int a0, int a1) {
+void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
     CPed* ped = (CPed*)a1;
     CPed* leader = g->membership.leader;
@@ -710,16 +710,16 @@ void CPedGroupIntelligence::Flush() {
 int CPedGroupIntelligence::AddEvent(CEvent* e) {
     if (e->GetEventType() != 0x2f)
         return false;
-    if (!e->Vfunc6(group))
+    if (!e->AffectsPedGroup(group))
         return false;
     CEvent* inner = (CEvent*)((CEventGroupEvent*)e)->field_10;
-    if (!inner->Vfunc6(group))
+    if (!inner->AffectsPedGroup(group))
         return false;
-    CEntity* src = (CEntity*)inner->Vfunc10();
+    CEntity* src = (CEntity*)inner->GetSourceEntity();
     if (src && src->m_type == 3 && group->membership.IsMember((CPed*)src))
         return false;
     CEvent* in = (CEvent*)((CEventGroupEvent*)e)->field_10;
-    if (in->Vfunc9()) {
+    if (in->HasEditableResponse()) {
         ((CEventEditableResponse*)in)->Func_4bd620(group);
         if (!((CEventEditableResponse*)in)->Func_4b3c90())
             return false;
@@ -789,8 +789,8 @@ bool CPedGroupIntelligence::Func_613240() {
 bool CPedGroupIntelligence::Func_613280() {
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x47) {
         CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
-        if (in->Vfunc10() && ((CEntity*)in->Vfunc10())->m_type == 3
-            && group->membership.IsMember((CPed*)in->Vfunc10()))
+        if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3
+            && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
     return true;
@@ -859,7 +859,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
             if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
                 CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
                 t.field_11 = 1;
-                t.Vfunc7(p);
+                t.ProcessPed(p);
             }
         }
     }
@@ -877,7 +877,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         CTask** prim = (CTask**)(intelp + 4);
         if (prim[0] || prim[1] || prim[2]) {
             CTask* t = prim[0] ? prim[0] : prim[1] ? prim[1] : prim[2];
-            t->Vfunc6(p, 0, 0);
+            t->MakeAbortable(p, 0, 0);
         }
     }
 }

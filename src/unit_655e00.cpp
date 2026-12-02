@@ -56,6 +56,27 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain() {
     }
 }
 
+// CTaskSimpleIKChain's 0x655e00 ctor as a raw view (14 stack arguments, this = the new object)
+struct CIKChainCtorRaw_655 : CTaskSimpleIKChain {
+    CIKChainCtorRaw_655* Construct_655e00(int a1, int a2, CVector a3, int a6, CReferenced* a7, int a8, CVector a9,
+                                          float a12, int a13, int a14);
+};
+
+// 0x655f30
+CTask* CTaskSimpleIKChain::Clone() {
+    CIKChainCtorRaw_655* n = (CIKChainCtorRaw_655*)CTask::operator new(0x58);
+    if (n)
+        n = n->Construct_655e00((int)g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30, field_3c,
+                                field_8, field_c);
+    if (field_10 != 0) {
+        n->field_44 = field_44; // sic: a failed allocation writes through null here too
+        n->field_48 = field_48;
+        n->field_4c = field_4c;
+        n->field_50 = field_50;
+    }
+    return n;
+}
+
 // 0x656060
 void CTaskSimpleIKChain::StartBlendOut(int time) {
     if (!field_54) {
@@ -73,14 +94,14 @@ int CUnk_655e00::Func_656090() { return field_10; }
 // the chain's blend: started through slot 9 when there is none; blends field_44 towards field_4c
 // over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
 // 0x6560a0
-bool CTaskSimpleIKChain::Vfunc7(void* ped) {
+bool CTaskSimpleIKChain::ProcessPed(void* ped) {
     float dt = gTimeStep / 50.0;
     int now = gTimeMs;
     int step = (int)(dt * 1000.0);
     if (!field_10) {
         if (field_40 && !field_28)
             return true;
-        if (!Vfunc9(ped))
+        if (!CreateIKChain(ped))
             return true;
         if (field_8 == -1) {
             field_48 = -1;
@@ -158,9 +179,26 @@ CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CReferenced* ent, i
 // 0x6562e0
 int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 
+// CTaskSimpleIKLookAt's Clone: the LookAt ctor (0x656210, 11 arguments) on the new 0x5c object
+// 0x656360
+CTask* CTaskSimpleIKLookAt::Clone() {
+    CIKLookAtRaw_656* n = (CIKLookAtRaw_656*)CTask::operator new(0x5c);
+    if (n)
+        n = n->Construct_656210((int)g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c, field_c,
+                                field_59);
+    if (field_10 != 0) {
+        n->field_44 = field_44;
+        n->field_48 = field_48;
+        n->field_4c = field_4c;
+        n->field_50 = field_50;
+        n->field_16 = field_16;
+    }
+    return n;
+}
+
 // slot 9: a look-at chain from 0xca21e0 (type 4), bone 5 limits
 // 0x656410
-bool CTaskSimpleIKLookAt::Vfunc9(void* ped) {
+bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
     field_16 = 4;
     field_10 = gIkMgr.Func_6364f0((int)g_8a1d6c, 0, (int)ped, field_18, field_1c, 4, (int)field_28,
                                     field_2c, field_30, field_3c, field_59);
@@ -176,8 +214,58 @@ int CUnk_655e00::Func_656570() { return field_28; }
 // 0x656580
 void CUnk_655e00::Func_656580(CUnk_655e00* p0) { p0->field_0 = field_30; p0->field_4 = field_34; p0->field_8 = field_38; }
 
+// CTaskSimpleIKPointArm's ctor (0x6565a0) as a raw view; the 9 arguments are the ones unit_6355d0.cpp pushes
+struct CIKPointArmCtorRaw_655 : CTaskSimpleIKPointArm {
+    void* Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8);
+};
+extern char gVtbl_CTaskSimpleIKPointArm_655[]; // 0x8b9330
+extern float g_8a3244;                          // 0x8a3244
+
+// 0x6565a0
+void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7,
+                                               int a8) {
+    ((CTaskSimpleCtor_656*)this)->Construct();
+    *(char**)this = gVtbl_CTaskSimpleIKPointArm_655;
+    *(int*)((char*)this + 0x58) = chain;
+    field_c = a8;
+    field_10 = 0;
+    field_18 = (short)(chain == 0 ? 0x18 : 0x22);
+    field_1c.x = g_8a3244;
+    field_1c.y = 0.0f;
+    field_1c.z = 0.0f;
+    field_3c = a7;
+    field_44 = 0.0f;
+    field_2c = a5;
+    field_30 = pos;
+    field_8 = 999999;
+    field_54 = 0;
+    field_28 = (CReferenced*)a4;
+    if (a4 != 0) {
+        ((CReferenced*)a4)->AddReference(&field_28);
+        field_40 = 1;
+    } else {
+        field_40 = 0;
+    }
+    return this;
+}
+
 // 0x656690
 int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
+
+// 0x656710
+CTask* CTaskSimpleIKPointArm::Clone() {
+    CIKPointArmCtorRaw_655* n = (CIKPointArmCtorRaw_655*)CTask::operator new(0x5c);
+    if (n)
+        n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, *(int*)((char*)this + 0x58),
+                                                         (int)field_28, field_2c, field_30, field_3c, field_c);
+    if (field_10 != 0) {
+        n->field_44 = field_44; // sic: a failed allocation writes through null here too
+        n->field_48 = field_48;
+        n->field_4c = field_4c;
+        n->field_50 = field_50;
+    }
+    return (CTask*)n;
+}
 
 class CBranchBulkCall_568cf0 {
 public:
@@ -261,7 +349,7 @@ void CIKChainDtorRaw_655::Func_6562f0() {
 
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
-bool CTaskSimpleIKChain::Vfunc9(void* ped) {
+bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
     int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, 3, (int)ped, field_18, field_1c, field_16, (int)field_28,
                                    field_2c, field_30, field_3c, 3);
     field_10 = chain;
@@ -289,7 +377,7 @@ void CIKChainDtorRaw2_655::Func_6566a0() {
 
 // the point-arm chain: bone 3 with the blend (field_58 selects the second arg), field_16 = 4 before the call
 // 0x6567b0
-bool CTaskSimpleIKPointArm::Vfunc9(void* ped) {
+bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
     field_16 = 4;
     int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, (*(int*)((char*)this + 0x58) != 0) + 1, (int)ped, field_18,
                                    field_1c, 4, (int)field_28, field_2c, field_30, field_3c, 3);

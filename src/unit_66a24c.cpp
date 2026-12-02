@@ -48,14 +48,14 @@ float Func_41df00(void* veh, CVector* target, int style, int a3); // 0x41df00
 float Func_41e040(void* veh, CVector* target, int style, int a3); // 0x41e040
 float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
 // 0x66a250
-bool CTaskSimpleCarSetTempAction::Vfunc7(void* p) {
+bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_8) {
         field_8 = (CReferenced*)ped->field_58c;
         if (field_8)
             field_8->AddReference(&field_8);
     }
-    if (CTaskSimpleCarDrive::Vfunc7(ped) && field_8) {
+    if (CTaskSimpleCarDrive::ProcessPed(ped) && field_8) {
         ((CVehicle*)field_8)->field_3bb = 0;
         ((CVehicle*)field_8)->field_3bc = gTimeMs;
         return true;
@@ -74,9 +74,9 @@ bool CTaskSimpleCarSetTempAction::Vfunc7(void* p) {
 }
 
 // 0x66a300
-void* CTaskComplexDriveToPoint::Vfunc13(void* ped) {
+void* CTaskComplexDriveToPoint::Drive(void* ped) {
     char* q = (char*)this;
-    void* ret = field_8;
+    void* ret = m_pSubTask;
     char* veh = *(char**)(q + 0xc);
     CVector* vp = *(char**)(veh + 0x14) ? (CVector*)(*(char**)(veh + 0x14) + 0x30) : (CVector*)(veh + 4);
     CVector* target = (CVector*)(q + 0x24);

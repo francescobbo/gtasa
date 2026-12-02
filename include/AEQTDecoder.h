@@ -1,5 +1,5 @@
 #pragma once
-// RTTI: CAEQTDecoder (base CAEStreamingDecoder). Layout from the matched code in src/audio/AEQTDecoder.cpp;
+// RTTI: CAEQTDecoder (base CAEStreamingDecoder). Layout from the matched code in src/Audio/AEQTDecoder.cpp;
 // size 0xc4 from the operator new in the user-track/stream openers (0x4ffa40, 0x4fe820).
 #include "AEStreamingDecoder.h"
 #include "qtml_min.h"
@@ -45,19 +45,19 @@ public:
     static void Shutdown(); // placeholder name: ExitMovies + TerminateQTML
     static bool Startup();  // placeholder name: InitQT() == noErr
 
-    char*              field_8;         // +0x08 file name, owned
-    bool               field_c;         // +0x0c initialised
+    char*              m_fileName;         // +0x08 file name, owned
+    bool               m_bInitialised;         // +0x0c initialised
     Movie              m_movie;         // +0x10
     Media              m_media;         // +0x14
     SoundConverter     m_converter;     // +0x18
     SoundComponentData m_inputFormat;   // +0x1c
     SoundComponentData m_outputFormat;  // +0x38
     SCFillBufferData   m_fillData;      // +0x54
-    SoundConverterFillBufferDataUPP field_b0; // +0xb0
-    int                field_b4;        // +0xb4 stream id (ctor arg)
-    int                field_b8;        // +0xb8 length in ms
-    int                field_bc;        // +0xbc sample rate (44100)
-    float              field_c0;        // +0xc0 media time units per ms (44.1)
+    SoundConverterFillBufferDataUPP m_fillBufferUPP; // +0xb0
+    int                m_streamId;        // +0xb4 stream id (ctor arg)
+    int                m_lengthMs;        // +0xb8 length in ms
+    int                m_sampleRate;        // +0xbc sample rate (44100)
+    float              m_timeUnitsPerMs;        // +0xc0 media time units per ms (44.1)
 };
 
 static_assert(sizeof(CAEQTDecoder) == 0xc4, "CAEQTDecoder size");

@@ -6,7 +6,7 @@
 #include "Weapon.h"
 #include "Vehicle.h"
 #include "Text.h"
-#include "Audio.h"
+#include "AudioEngine.h"
 #include "Pad.h"
 #include <new>
 #include <math.h>
@@ -151,7 +151,7 @@ void CPickup_459::Func_459000(CEntity* ped) {
             goto done;
         ((CPed*)ped)->AddWeaponAmmo(w, gDefaultAmmo_914878[w]);
     }
-    gAudio_4590.Func_512f80(6, 0.0f, 1.0f);
+    gAudio_4590.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
 done:
     flags |= 2;
     ammo = 0;
@@ -766,10 +766,10 @@ extern char gHudOn;                    // 0xc3552a
 extern CVector g_9e244c;                 // 0x9e244c
 extern float g_9e2300;                   // 0x9e2300
 extern char gPropertyText_ca7c48[];          // 0xca7c48
-struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
+struct CPedIntelligence_45b { int GetTaskJetPack(); }; // 0x61d4b0
 CPad* GetPad_45b(int i);                // 0x550530
 extern CText gText_45b;                 // 0x949960
-extern CAudio gAudio_45b;               // 0x93c998
+extern CAudioEngine gAudio_45b;               // 0x93c998
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 char Func_594c10();                     // 0x594c10
 void InsertNumberInString_45b(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, char* out); // 0x6cb9c0
@@ -1053,7 +1053,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
         if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0_45b() || Func_43fa60_45b() || !Func_54d7c0()))
             goto done;
-        if (((CEntity*)object)->m_modelIndex == 0x172 && ((CPedIntelligence_45b*)*(char**)(ped + 0x47c))->Func_61d4b0())
+        if (((CEntity*)object)->m_modelIndex == 0x172 && ((CPedIntelligence_45b*)*(char**)(ped + 0x47c))->GetTaskJetPack())
             goto done;
         if (type == 0x10 && 10.0f > revenue)
             goto done;
@@ -2364,7 +2364,7 @@ char Func_4598e0_45b(int wt) {
     if ((flags & 1) == 0) {
         char* ped = FindPlayerPed_45b(-1);
         CUnk458_PedIntel* intel = *(CUnk458_PedIntel**)(ped + 0x47c);
-        if (intel->Func_61d4b0() != 0)
+        if (intel->GetTaskJetPack() != 0)
             return 0;
     }
     return 1;

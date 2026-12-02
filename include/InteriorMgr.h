@@ -8,4 +8,5 @@ class CInteriorMgr {
 public:
     bool Func_5de7d0(); // 0x5de7d0  (from unit_5d7270.cpp)
     bool Func_5adff0(CEntity* e, CVector* corners); // 0x5adff0  (from unit_60ba50.cpp)
+    bool Func_5ae050(int a); // 0x5ae050
 };

@@ -20,7 +20,12 @@ struct CScanner_622 {
     void* entities[16];     // +0xc
     void* closest;          // +0x4c
 };
-struct CEntityScanner_622 { void Clear(); };        // 0x61bc00
+struct CEntityScanner_622 {
+    void Clear();                       // 0x61bc00
+    void Func_622500();                 // 0x622500 (vtable reset, then Clear)
+    void Func_622560();                 // 0x622560 (same body)
+    void Func_6225c0();                 // 0x6225c0 (same body)
+};
 extern char gObjectScannerVtbl_8b7ab0[];            // 0x8b7ab0
 extern char gEntityScannerVtbl_8b7a50[];            // 0x8b7a50
 class CPed;
@@ -322,7 +327,8 @@ struct CEventAcqRaw_622 {
     CVector pos;                   // +0x1c (badly lit: the other ped's position)
 };
 extern char gVtbl_CEventAcquaintancePedRespect[], gVtblLike_8b7784[], gVtblSeenCop_8b785c[], gVtblDislike_8b77cc[]; // 0x8b773c 0x8b7784 0x8b785c 0x8b77cc
-extern char gVtbl_CEventAcquaintancePedHate[], gVtblHateBadlyLit_8b7814[]; // 0x8a2194 0x8b7814
+extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194
+extern char gVtblHateBadlyLit_8b7814[]; // 0x8b7814
 extern char gPedHatePlayer;                  // 0x9e0c67
 bool IsPlayerInSpecialArea();                                    // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);              // 0x620010
@@ -588,4 +594,22 @@ void CTypedBulkView_622500::Func_6225d0(int param_2, int param_3, char param_4, 
     int param_1 = (int)this;
     ((CTypedBulkCall_620600*)((float *)(param_1 + param_2 * 0x3c)))->Call((int)(param_3), (char)(param_4), (float)(param_5), (float)(param_6), (float)(param_7), (unsigned int)(param_8), (unsigned short *)(param_9), (unsigned short *)(param_10));
     return;
+}
+
+// 0x622500
+void CEntityScanner_622::Func_622500() {
+    *(void**)this = gEntityScannerVtbl_8b7a50;
+    Clear();
+}
+
+// 0x622560
+void CEntityScanner_622::Func_622560() {
+    *(void**)this = gEntityScannerVtbl_8b7a50;
+    Clear();
+}
+
+// 0x6225c0
+void CEntityScanner_622::Func_6225c0() {
+    *(void**)this = gEntityScannerVtbl_8b7a50;
+    Clear();
 }

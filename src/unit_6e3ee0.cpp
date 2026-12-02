@@ -98,6 +98,17 @@ bool CBike::Vfunc37(int a0) { return true; }
 // 0x6e46c0
 int CUnk_6e3ee0::Func_6e46c0(int a0, int a1, int a2, int a3) { return a2; }
 
+void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0
+void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00
+
+// 0x6e46d0
+void __stdcall Func_6e46d0(CEntity* e) {
+    if (e->m_type == 3) {
+        for (void* a = FirstAssocWithFlag(e->m_rwObject, 0x1000); a != 0; a = NextAssocWithFlag(a, 0x1000))
+            *(unsigned short*)((char*)a + 0x2e) |= 4;
+    }
+}
+
 // 0x6e4720
 void CUnk_6e3ee0::Func_6e4720() {
     if (field_514) {

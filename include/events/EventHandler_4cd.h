@@ -1,6 +1,6 @@
 #pragma once
 // The ped event handler (CPedIntelligence +0x34?: ped +0x0, history +0x4, response tasks +0x20..+0x30)
-// and what it uses; placeholder names. Functions in unit_4c12b0.cpp and unit_4c5f0e.cpp.
+// and what it uses; placeholder names. Functions in unit_4c12b0.cpp and EventHandler.cpp.
 #include "Event.h"
 #include "Task.h"
 

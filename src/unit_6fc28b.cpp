@@ -21,7 +21,7 @@ char* FindPlayerPed(int player);           // 0x560ee0
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* Func_6fad60(char* ped, bool police);     // 0x6fad60 creates a helicopter
 void WorldRemove(char* e);                 // 0x57c480
-bool Func_7608e0();                            // 0x7608e0
+bool PlayerNoRain();                            // 0x7608e0
 struct CDeletable_6fc { virtual void Delete(int flags); };
 
 static inline bool HeliGone_6fc(char* h) {
@@ -46,7 +46,7 @@ void UpdateHelis_6fc2b0() {
         if (*(short*)(gHelis[1] + 0x22) == 0x1f1 && !HeliGone_6fc(gHelis[1]))
             police = true;
     }
-    if (Func_7608e0() || gCurrArea != 0)
+    if (PlayerNoRain() || gCurrArea != 0)
         allowed = 0;
     if (!g_94b360)
         allowed = 0;
@@ -112,5 +112,27 @@ void UpdateHelis_6fc2b0() {
         gHelis[1][0x3ba] = '*';
         *(float*)(gHelis[1] + 0x9b0) = 100.0f;
         *(float*)(gHelis[1] + 0x9a8) = 100.0f;
+    }
+}
+
+extern char g_cb9050_6fc[];     // 0xcb9050: 0x4c-byte entries, field offsets below
+extern float g_8a3244_6fc;      // 0x8a3244
+void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char*, char*, char*, unsigned int, float, float, float, float); // 0x6fa220
+
+// calls 0x6fa220 for each of the g_cb9044 entries (per-entry fields +0x00..+0x40)
+// 0x6fc590
+void Func_6fc590() {
+    unsigned char i = 0;
+    if ((unsigned int)g_cb9044 > 0) {
+        do {
+            unsigned int o = i * 0x4c;
+            Func_6fa220(*(unsigned int*)(g_cb9050_6fc + o + 0x20),
+                        *(CVector*)(g_cb9050_6fc + o + 0x00), *(CVector*)(g_cb9050_6fc + o + 0x0c),
+                        *(float*)(g_cb9050_6fc + o + 0x18), *(float*)(g_cb9050_6fc + o + 0x1c),
+                        *(unsigned char*)(g_cb9050_6fc + o + 0x24), *(unsigned char*)(g_cb9050_6fc + o + 0x25),
+                        g_cb9050_6fc + o + 0x28, g_cb9050_6fc + o + 0x34, g_cb9050_6fc + o + 0x40,
+                        0, g_8a3244_6fc, 0.0f, 0.0f, 1.0f);
+            i = i + 1;
+        } while ((unsigned int)i < (unsigned int)g_cb9044);
     }
 }

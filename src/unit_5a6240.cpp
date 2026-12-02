@@ -20,8 +20,10 @@ struct CUnk_5a6320 { CUnk_5a6320(); CPair_4b02c0 m_pair; };
 
 // 0x5a6240
 CUnk_5a6240::CUnk_5a6240() {}
+// 0x5a6250 target: ??1CUnk_5a6240@@QAE@XZ
 // 0x5a6260
 CUnk_5a6260::CUnk_5a6260() {}
+// 0x5a6270 target: ??1CUnk_5a6260@@QAE@XZ
 // 0x5a6280
 CUnk_5a6280::CUnk_5a6280() {}
 // 0x5a6320
@@ -101,6 +103,39 @@ unsigned char CBulkView_5a6240::Func_5a6d90(int param_2, int param_3) {
     return 1;
 }
 
+class CTypedBulkCall_5a6de0 {
+public:
+    int Call(int x, int y, int dir, int run); // 0x5a6de0
+};
+// counts the columns (dir 1/3) or rows (dir 0/2) that the run of cells can step through before one is off the grid
+// or taken; grid is info[2] x info[3] with 0x1e-byte columns at +0x68; dir 0 -y, 1 +x, 2 +y, 3 -x
+// 0x5a6de0
+int CTypedBulkCall_5a6de0::Call(int x, int y, int dir, int run) {
+    char *self = (char *)this;
+    const unsigned char *info = *(const unsigned char **)(self + 0x14);
+    const char *grid = self + 0x68;
+    int step = (dir == 0 || dir == 3) ? -1 : 1;
+    int count = 0;
+    if (dir == 1 || dir == 3) {
+        for (;;) {
+            int cy = y;
+            for (int i = 0; i < run; i++, cy++) {
+                if (x >= info[2] || cy >= info[3] || x < 0 || cy < 0 || grid[x * 0x1e + cy]) return count;
+            }
+            count++;
+            x += step;
+        }
+    }
+    for (;;) {
+        int cx = x;
+        for (int i = 0; i < run; i++, cx++) {
+            if (cx >= info[2] || y >= info[3] || cx < 0 || y < 0 || grid[cx * 0x1e + y]) return count;
+        }
+        count++;
+        y += step;
+    }
+}
+
 // 0x5a6f00
 void CBulkView_5a6240::Func_5a6f00(int param_2, int param_3, int param_4) {
     int param_1 = (int)this;
@@ -154,7 +189,63 @@ public:
     unsigned int Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5);
     unsigned int Func_5a66b0(int param_2, int param_3, unsigned int param_4);
     void Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5);
+    bool Func_5a6b10(int x, int y, int w, int h, char skipTab); // 0x5a6b10
+    bool Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4); // 0x5a70f0
+    void Func_5a6fc0(unsigned int want, int* outX, int* outY); // 0x5a6fc0
 };
+
+class CBranchBulkCall_4b03d0 {
+public:
+    int Call(); // 0x4b03d0
+};
+unsigned int BranchBulkCall_853e0c(); // 0x853e0c
+
+// 0x5a6440
+int CTypedBulkCall_5a6440::Call(unsigned char c) {
+    char* head = *(char**)((char*)this + 0xc);
+    if (c == 0xff) {
+        int n = ((CBranchBulkCall_4b03d0*)((char*)this + 0xc))->Call();
+        float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
+        int k = (int)((float)n * t);
+        CListNode_4b0300* node = ((CList_4b0300*)((char*)this + 0xc))->GetAt(true, k);
+        return (int)*(short*)((char*)node + 0xa);
+    }
+    int total = 0;
+    for (char* node = head; node; node = *(char**)(node + 4)) {
+        if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) total++;
+    }
+    float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
+    int k = (int)((float)total * t);
+    int i = 0;
+    for (char* node = head; node; node = *(char**)(node + 4)) {
+        if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) {
+            if (i == k) return *(short*)(node + 0xa);
+            i++;
+        }
+    }
+    return -1;
+}
+
+// Picks random cells until one holds `want`; returns its x/y through outX/outY.
+// Out-of-grid picks read as 1.
+// 0x5a6fc0
+void CTypedBulkView_5a6240::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
+    unsigned char* info = *(unsigned char**)((char*)this + 0x14);
+    int x, y;
+    unsigned int cell;
+    do {
+        float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
+        x = (int)(t * (float)info[2]);
+        t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
+        y = (int)(t * (float)info[3]);
+        if (x < (int)info[2] && y < (int)info[3] && x >= 0 && y >= 0)
+            cell = *((unsigned char*)this + 0x68 + x * 0x1e + y);
+        else
+            cell = 1;
+    } while (cell != want);
+    *outX = x;
+    *outY = y;
+}
 
 // 0x5a65c0
 unsigned int CTypedBulkView_5a6240::Func_5a65c0(int param_2, unsigned int param_3, unsigned int param_4) {
@@ -228,6 +319,44 @@ unsigned int CTypedBulkView_5a6240::Func_5a66b0(int param_2, int param_3, unsign
     return uVar2;
 }
 
+// 0x5a6b10
+bool CTypedBulkView_5a6240::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
+    if (x >= 0 && y >= 0) {
+        unsigned char* info = *(unsigned char**)((char*)this + 0x14);
+        if (x + w <= (int)info[2] && y + h <= (int)info[3]) {
+            char* col = (char*)this + 0x68 + x * 0x1e + y;
+            for (int i = 0; i < w; i++, col += 0x1e) {
+                for (int j = 0; j < h; j++) {
+                    if (col[j] != 0 && (skipTab == 0 || col[j] != 9)) return false;
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x5a6ba0
+void CTypedBulkCall_5a6ba0::Call(int x, int y, int w, int h, int v, char flag) {
+    unsigned char* info = *(unsigned char**)((char*)this + 0x14);
+    if (x < 0 || y < 0 || x + w > (int)info[2] || y + h > (int)info[3]) return;
+    char* col = (char*)this + 0x68 + x * 0x1e + y;
+    for (int i = 0; i < w; i++, col += 0x1e) {
+        for (int j = 0; j < h; j++) {
+            char c = col[j];
+            if (c == 9 && v == 5) col[j] = 10;
+            else if (flag == 0) {
+                if (c == 3) {
+                    if (v == 3) return;
+                    if (v == 4) col[j] = 4;
+                }
+                else if (c == 0) col[j] = (char)v;
+            }
+            else if (c != 5 && c != 7 && c != 8) col[j] = (char)v;
+        }
+    }
+}
+
 // 0x5a6c70
 void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     int param_1 = (int)this;
@@ -273,6 +402,34 @@ public:
     void Func_5a6970(unsigned int param_2);
     void Func_5a71b0(int param_2, int param_3, float param_4, float param_5);
 };
+
+class CTypedBulkCall_5a6860 {
+public:
+    int Call(float *, float, float, float); // 0x5a6860
+};
+// point inside the box at this+0x48 with axes at +0x18/+0x28/+0x38 (+0x1c/+0x2c/+0x3c, +0x20/+0x30/+0x40);
+// each slab half-width is the arg plus info byte +2/+3/+4 times the 1-unit constant; returns 1 when all three pass
+// 0x5a6860
+int CTypedBulkCall_5a6860::Call(float *p, float e0, float e1, float e2) {
+    char *self = (char *)this;
+    const unsigned char *info = *(const unsigned char **)(self + 0x14);
+    float dx = p[0] - *(float *)(self + 0x48);
+    float dy = p[1] - *(float *)(self + 0x4c);
+    float dz = p[2] - *(float *)(self + 0x50);
+    float k = (float)gMoreDraft_8a1dd0;
+    float d0 = fabsf(dy * *(float *)(self + 0x1c) + dx * *(float *)(self + 0x18) + dz * *(float *)(self + 0x20));
+    e0 = e0 + (float)info[2] * k;
+    if (!(d0 > e0)) {
+        float d1 = fabsf(*(float *)(self + 0x30) * dz + *(float *)(self + 0x28) * dx + *(float *)(self + 0x2c) * dy);
+        e1 = e1 + (float)info[3] * k;
+        if (e1 >= d1) {
+            float d2 = fabsf(dz * *(float *)(self + 0x40) + *(float *)(self + 0x3c) * dy + *(float *)(self + 0x38) * dx);
+            e2 = e2 + (float)info[4] * k;
+            if (d2 <= e2) return 1;
+        }
+    }
+    return 0;
+}
 
 // 0x5a6970
 void CMoreBulkView_5a6240::Func_5a6970(unsigned int param_2) {
@@ -326,6 +483,31 @@ void CMoreBulkView_5a6240::Func_5a7080(float param_2, float param_3, float *para
     return;
 }
 
+extern const double g_8a1cf8; // 0x8a1cf8
+
+// 0x5a70f0
+// draft: two random offsets scaled by the box size; tries Func_5a6b10 up to 100 times
+bool CTypedBulkView_5a6240::Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4) {
+    int local_4 = 0;
+    int local_8, local_c;
+    do {
+        unsigned char* info = *(unsigned char**)((char*)this + 0x14);
+        local_c = (int)info[2] - param_1;
+        float f = (float)((rand() & 0xffff) * g_8a1cf8);
+        int x = (int)((double)f * local_c);
+        local_8 = (int)info[3] - param_2;
+        f = (float)((rand() & 0xffff) * g_8a1cf8);
+        int y = (int)((double)f * local_8);
+        if (Func_5a6b10(x, y, param_1, param_2, 1)) {
+            *param_3 = x;
+            *param_4 = y;
+            return true;
+        }
+        local_4++;
+    } while (local_4 < 100);
+    return false;
+}
+
 // 0x5a71b0
 void CMoreBulkView_5a6240::Func_5a71b0(int param_2, int param_3, float param_4, float param_5) {
     int param_1 = (int)this;
@@ -371,6 +553,51 @@ void CMoreBulkView_5a6240::Func_5a71b0(int param_2, int param_3, float param_4, 
 }
 
 
+extern float gMoreDraft_8a1dc8; // 0x8a1dc8
+extern double gMoreDraft_8a1f60; // 0x8a1f60
+void RwV3dTransformPoints_5a7330(float *out, const float *in, int n, const void *m); // 0x8225a0
+void RwV3dTransformVectors_5a7330(float *out, const float *in, int n, const void *m); // 0x822600
+class CTypedBulkCall_5a7330 {
+public:
+    unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
+};
+// appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
+// dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
+// 0x5a7330
+unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int dir, unsigned int extra) {
+    char *self = (char *)this;
+    signed char n = *(signed char *)(self + 0x40d);
+    if (n > 0x0f) return 0;
+    const unsigned char *info = *(const unsigned char **)(self + 0x14);
+    float k = (float)gMoreDraft_8a1dd0;
+    float pos[3];
+    float dirv[3] = {0.0f, 0.0f, 0.0f};
+    pos[0] = x + (float)(-(int)info[2]) * k + k;
+    pos[1] = (float)(-(int)info[3]) * k + y + k;
+    pos[2] = k * (float)(-(int)info[4]);
+    RwV3dTransformPoints_5a7330(pos, pos, 1, self + 0x18);
+    pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
+    if (dir != -1) {
+        if (dir == 3) dirv[0] = gMoreDraft_8a1dc8;
+        else if (dir == 1) dirv[0] = 1.0f;
+        else if (dir == 2) dirv[1] = 1.0f;
+        else if (dir == 0) dirv[1] = gMoreDraft_8a1dc8;
+        RwV3dTransformVectors_5a7330(dirv, dirv, 1, self + 0x18);
+    }
+    int off = n * 0x20;
+    *(unsigned char *)(self + 0x590 + off) = c;
+    *(float *)(self + 0x594 + off) = pos[0];
+    *(float *)(self + 0x598 + off) = pos[1];
+    *(float *)(self + 0x59c + off) = pos[2];
+    *(unsigned char *)(self + 0x591 + off) = 0;
+    *(float *)(self + 0x5a0 + off) = dirv[0];
+    *(float *)(self + 0x5a4 + off) = dirv[1];
+    *(float *)(self + 0x5a8 + off) = dirv[2];
+    *(unsigned int *)(self + 0x5ac + off) = extra;
+    *(signed char *)(self + 0x40d) = (signed char)(n + 1);
+    return 1;
+}
+
 // 0x5a62d0
 CUnk_5a6280::~CUnk_5a6280() {}
 
@@ -397,10 +624,6 @@ void CLayoutBulkView_5a6240::Func_5a6530() {
     return;
 }
 
-class CBranchBulkCall_4b03d0 {
-public:
-    int Call(); // 0x4b03d0
-};
 class CBranchBulkCall_4b0520 {
 public:
     unsigned int * Call(bool, int); // 0x4b0520
@@ -463,6 +686,7 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
 // Object at +0x0: 9 CUnk_5a6240 (0xc each), then 0x200 CUnk_5a6260 (0x10 each) at +0x6c, then a list at +0x206c.
 struct CFurnitureMgr_5a6240 {
     CFurnitureMgr_5a6240();
+    ~CFurnitureMgr_5a6240();
     CUnk_5a6240 m_a[9];          // +0x0
     CUnk_5a6260 m_b[0x200];      // +0x6c
     CList_4b0300 m_list;         // +0x206c
@@ -490,4 +714,51 @@ void CFurnitureDtor_5adf70::Func_5a6630() {
         param_1 += 3;
         iVar2--;
     } while (iVar2 != 0);
+}
+
+// 0x5a6770
+// implicit member destruction (m_list, then m_b, then m_a); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
+CFurnitureMgr_5a6240::~CFurnitureMgr_5a6240() {}
+
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
+void WorldRemove(char* e);       // 0x57c480
+extern unsigned short gCount_c41b10; // 0xc41b10
+extern unsigned gTimeMs;             // 0xc0fd74
+extern CList_4b0300 gList_c3a564;    // 0xc3a564
+class CPedBulkCall_5fc010 {
+public:
+    char* Call(); // 0x5fc010 the ped's held entity
+};
+struct CDeletable_5a6a60 {
+    virtual void Delete(int flags); // slot 0 (the deleting dtor)
+};
+class CTypedBulkCall_5a6a60 {
+public:
+    void Call(); // 0x5a6a60
+};
+
+// walks the list at +0x5c: a node whose entity the player still holds (type 4, flag 0x2000) is kept and
+// reset to 3 with a timer; any other entity is removed from the world and deleted; each node goes to the free list
+// 0x5a6a60
+void CTypedBulkCall_5a6a60::Call() {
+    CList_4b0300* list = (CList_4b0300*)((char*)this + 0x5c);
+    CListNode_4b0300* node = list->head;
+    while (node) {
+        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)node + 4);
+        char* ped = FindPlayerPed(-1);
+        char* held = 0;
+        if (ped) held = ((CPedBulkCall_5fc010*)ped)->Call();
+        if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {
+            gCount_c41b10++;
+            held[0x13c] = 3;                                  // m_objectType
+            *(unsigned*)(held + 0x150) = gTimeMs + 0x5f5e0ff; // m_removalTime
+        } else {
+            WorldRemove(*(char**)((char*)node + 8));
+            if (*(char**)((char*)node + 8)) ((CDeletable_5a6a60*)*(char**)((char*)node + 8))->Delete(1);
+        }
+        *(char**)((char*)node + 8) = 0;
+        list->Remove(node);
+        gList_c3a564.AddToFront(node);
+        node = next;
+    }
 }

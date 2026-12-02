@@ -20,12 +20,13 @@ void Func_63f4b0(int a0, CUnk_63f423* p1) {
     }
 }
 
-// 0x63f430 target: ?Func_63f430@CTask@@QAEXDHH@Z
+// 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDHH@Z
 // Original returns bool in al (header says void). Layout from asm: +0x8 done, +0xa set-once, +0x10 ref slot, +0x14 vec, +0x20 time.
+#include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
 #include "Referenced.h"
 extern int DAT_00c0fd74; // 0xc0fd74 (game time)
-void CTask::Func_63f430(char a, int b, int c) {
+void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
     char* self = (char*)this;
     if (*(self + 0x8)) {
         return;

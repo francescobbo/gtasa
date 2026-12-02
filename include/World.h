@@ -1,5 +1,5 @@
 #pragma once
-// The world's entity add / remove (unit_57c2e0.cpp, names from behaviour) and its col point scratch.
+// The world's entity add / remove (World.cpp, names from behaviour) and its col point scratch.
 #include "ColPoint.h"
 class CEntity;
 void WorldAdd(CEntity* e);    // 0x57c410 rw matrix updated, into its sectors (and the moving list)

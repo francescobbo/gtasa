@@ -5,6 +5,8 @@
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
+#include <objbase.h>  // CoInitialize, CoCreateInstance
+#include <Xinput.h>   // XINPUT_STATE
 
 // The platform state 0xca3dc0 points at (see unit_77c230.cpp for more fields).
 struct CStruct_ca3dc0 {
@@ -155,6 +157,33 @@ BOOL CALLBACK EnumPadCallback(LPCDIDEVICEINSTANCEA inst, LPVOID) {
     return gPadCount != 2;
 }
 
+// Left or right shift key (0xa0/0xa1) state equals `down` (GetKeyState high bit): sets *key to
+// 0x416/0x417; otherwise *key stays 0x420 (none) and it returns false. Other VKs: false.
+// 0x77af50
+bool Func_77af50(long* key, int vk, unsigned char down) {
+    *key = 0x420;
+    switch (vk) {
+    case VK_LSHIFT:
+        if ((unsigned char)(GetKeyState(VK_LSHIFT) >> 15) == down) {
+            *key = 0x416;
+            return true;
+        }
+        break;
+    case VK_RSHIFT:
+        if ((unsigned char)(GetKeyState(VK_RSHIFT) >> 15) == down) {
+            *key = 0x417;
+            return true;
+        }
+        break;
+    default:
+        return false;
+    }
+    return *key != 0x420;
+}
+
+// 0x77afc0
+unsigned char Func_77afc0(unsigned flags) { unsigned char b = flags >> 24; return b & 1; }
+
 // 0x77afd0
 int Func_77afd0(CUnk_77ab10_2* p0) { return p0->field_2 & 255; }
 
@@ -199,11 +228,43 @@ extern D3DGAMMARAMP gGammaRamp;     // 0xd19628
 class CClass_d1dc80 {
 public:
     void Func_77b0b0(float brightness, bool force);
+    void Func_77b020(); // 0x77b020
     int   field_0;   // +0x0: enabled
-    int   field_4;
+    float field_4;   // +0x4: set to a constant by Func_77b020 (0x8a1e20)
     float field_8;   // +0x8: applied value
     float field_c;   // +0xc: requested value
 };
+
+extern float g_8a1e20; // 0x8a1e20
+extern float g_8a2444; // 0x8a2444
+extern float g_8a2478; // 0x8a2478
+char* Func_82f570(); // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
+
+// Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
+// gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
+// 0x77b020
+void CClass_d1dc80::Func_77b020() {
+    field_4 = g_8a1e20;
+    field_0 = 1;
+    field_8 = g_8a2478;
+    field_c = g_8a2444;
+    D3DCAPS9 caps;
+    Func_82e5a0()->GetDeviceCaps(&caps);
+    char* obj = Func_82f570();
+    unsigned f = *(unsigned*)(obj + 0xec);
+    if ((signed char)f < 0) {
+        f &= 0xffffff7f;
+        *(unsigned*)(obj + 0xec) = f;
+    }
+    unsigned caps2 = caps.Caps2;
+    int n = 0;
+    if (caps2 & 0x20000)
+        n = 1;
+    if (caps2 & 0x100000)
+        n++;
+    if (n == 0)
+        field_0 = 0;
+}
 
 // Scales by 0.7, and if changed (or forced) sets the ramp ((i+1)/256)^(1.2 - v) on all three
 // channels (D3DSGR_CALIBRATE), saving the original ramp the first time.
@@ -264,6 +325,21 @@ char* FindGameCdDrive() {
     }
     delete[] all;
     return found;
+}
+
+// Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
+// Names unknown; table (0x94db2c) and object class are placeholders.
+class CUnk_77b300 { // placeholder: class unknown (row 0x77ab10)
+public:
+    char pad_0[0x4];
+    unsigned short field_4; // +0x4
+};
+extern unsigned int gUnk_94db2c[]; // 0x94db2c
+// 0x77b300
+bool Func_77b300(CUnk_77b300* p, int idx) {
+    if (gUnk_94db2c[idx] & p->field_4)
+        return true;
+    return false;
 }
 
 // Platform init (via 0x637460): state reset, OS version, DirectX >= 9 check, memory sizes;
@@ -336,6 +412,94 @@ int Func_77b340() {
     Func_421900("Available video memory %d\n", gAvailVideoMem);
     gText.Unload(0);
     return 1;
+}
+
+// DirectShow objects: IUnknown* with the interface slots called below (no DirectShow headers here).
+extern IUnknown* gMovie_d1dc34; // 0xd1dc34: IGraphBuilder (FilterGraph)
+extern IUnknown* gMovie_d1dc38; // 0xd1dc38: IMediaControl
+extern IUnknown* gMovie_d1dc3c; // 0xd1dc3c: IMediaEventEx
+extern IUnknown* gMovie_d1dc40; // 0xd1dc40: IVideoWindow
+extern IUnknown* gMovie_d1dc44; // 0xd1dc44: another IMedia* (IID unnamed)
+extern const GUID gClsid_8bee9c; // 0x8bee9c: CLSID_FilterGraph (from the error text)
+extern const GUID gIid_8d2f2c;   // 0x8d2f2c: IID_IGraphBuilder
+extern const GUID gIid_8be78c;   // 0x8be78c: IID_IMediaControl
+extern const GUID gIid_8be7ac;   // 0x8be7ac: IID_IMediaEventEx
+extern const GUID gIid_8d2ffc;   // 0x8d2ffc: IID_IMedi... (unnamed)
+extern const GUID gIid_8be7dc;   // 0x8be7dc: IID_IVideoWindow
+int Func_77a820(); // 0x77a820
+// Vtable slot i of a COM object (the DirectShow slot numbers are in the calls below).
+static void* VSlot(void* obj, int i) { return (*(void***)obj)[i]; }
+
+// Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it
+// in the window and runs it. Each failure prints its HRESULT and returns. The format texts are
+// cut where the dumped rodata stopped, so their tails are not checked.
+// 0x77b5d0
+void Func_77b5d0(int, const char* movie) {
+    WCHAR wFileName[0x100];
+    HRESULT hr;
+    UpdateWindow(gp_ca3dc0->hWnd);
+    MultiByteToWideChar(0, 0, movie, -1, wFileName, 0xff);
+    hr = CoInitialize(NULL);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in CoInitialize(", hr);
+        return;
+    }
+    hr = CoCreateInstance(gClsid_8bee9c, NULL, 3, gIid_8d2f2c, (void**)&gMovie_d1dc34);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in CoCreateInstance(CLSID_Filter", hr);
+        return;
+    }
+    // IGraphBuilder::RenderFile (slot 13)
+    hr = ((HRESULT(__stdcall*)(void*, const WCHAR*, void*))VSlot(gMovie_d1dc34, 13))(gMovie_d1dc34, wFileName, NULL);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
+        return;
+    }
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&gMovie_d1dc38);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        return;
+    }
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be7ac, (void**)&gMovie_d1dc3c);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        return;
+    }
+    hr = gMovie_d1dc34->QueryInterface(gIid_8d2ffc, (void**)&gMovie_d1dc44);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
+        return;
+    }
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be7dc, (void**)&gMovie_d1dc40);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IVide", hr);
+        return;
+    }
+    // IVideoWindow::put_Owner (slot 29), put_WindowStyle (slot 9) = WS_CHILD|CLIPSIBLINGS|CLIPCHILDREN
+    hr = ((HRESULT(__stdcall*)(void*, LONG_PTR))VSlot(gMovie_d1dc40, 29))(gMovie_d1dc40, (LONG_PTR)gp_ca3dc0->hWnd);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pVW->put_Owner((OAHWND) PSGLOBAL", hr);
+        return;
+    }
+    hr = ((HRESULT(__stdcall*)(void*, LONG))VSlot(gMovie_d1dc40, 9))(gMovie_d1dc40, 0x46000000);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pVW->put_WindowStyle(WS_CHILD", hr);
+        return;
+    }
+    // IMediaEventEx::SetNotifyWindow (slot 13), message 0x40d
+    hr = ((HRESULT(__stdcall*)(void*, LONG_PTR, LONG, LONG_PTR))VSlot(gMovie_d1dc3c, 13))(gMovie_d1dc3c, (LONG_PTR)gp_ca3dc0->hWnd, 0x40d, 0);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pME->SetNotifyWindow((OAHWND)", hr);
+        return;
+    }
+    Func_77a820();
+    // IMediaControl::Run (slot 7)
+    hr = ((HRESULT(__stdcall*)(void*))VSlot(gMovie_d1dc38, 7))(gMovie_d1dc38);
+    if (hr < 0) {
+        Func_421900("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
+        return;
+    }
+    SetFocus(gp_ca3dc0->hWnd);
 }
 
 // Enumerates attached game controllers and sets up their axes; 1 if there is none.
@@ -442,4 +606,71 @@ void Func_77bd20(LPARAM* key, int down) {
         SendKeyboardEvent(0x1d, key);
     } else if (*key != 0x420)
         SendKeyboardEvent(0x1d, key);
+}
+
+extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
+
+// Brightness set: the same body as CClass_d1dc80::Func_77b0b0 with force false, on the global object.
+// 0x77be10
+void Func_77be10(float v) {
+    gObj_d1dc80.Func_77b0b0(v, false);
+}
+
+extern double g_8a1cf8;          // 0x8a1cf8: 1/32768 (thumb scale, per unit_6c9550)
+extern double g_8c05d0;          // 0x8c05d0: LY scale
+extern double g_8a3248;          // 0x8a3248: trigger divisor
+extern double g_8a30c0;          // 0x8a30c0: trigger threshold
+extern unsigned gPadMask_94db2c[14]; // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
+extern unsigned char gPadFirst_bfd4e0; // 0xbfd4e0: 1 until the first poll
+extern unsigned gPadPrev_bfd704;       // 0xbfd704: flags of the previous poll
+extern unsigned gPadCur_bfd708;        // 0xbfd708: flags of this poll
+extern unsigned char gPadValid_bfd70c; // 0xbfd70c: set once polled
+extern float gPadRX_d18b10; // 0xd18b10
+extern float gPadRY_d18b14; // 0xd18b14
+extern float gPadLX_d18b18; // 0xd18b18
+extern float gPadLY_d18b1c; // 0xd18b1c
+
+// Flag bit set by each mask in gPadMask_94db2c, in table order.
+static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};
+
+// XInput state to the pad flags (buttons, triggers over a threshold, shift keys) and the stick
+// values. Returns 1. The pad index is unused.
+// 0x77bf30
+int Func_77bf30(int, XINPUT_STATE* st) {
+    if (gPadFirst_bfd4e0 == 1) {
+        gPadPrev_bfd704 = 0;
+        gPadCur_bfd708 = 0;
+        gPadFirst_bfd4e0 = 0;
+    } else
+        gPadPrev_bfd704 = gPadCur_bfd708;
+    gPadValid_bfd70c = 1;
+
+    gPadLX_d18b18 = (float)(st->Gamepad.sThumbLX * g_8a1cf8);
+    gPadLY_d18b1c = (float)(st->Gamepad.sThumbLY * g_8c05d0);
+    gPadRX_d18b10 = (float)(st->Gamepad.sThumbRX * g_8a1cf8);
+    gPadRY_d18b14 = (float)(st->Gamepad.sThumbRY * g_8a1cf8);
+
+    unsigned cur = 0;
+    for (int i = 0; i < 14; i++)
+        if (gPadMask_94db2c[i] & st->Gamepad.wButtons)
+            cur |= kPadFlag[i];
+    // triggers: the comparisons as the asm makes them (LT/K1 <= K2 sets 0x40, RT/K1 > K2 sets 0x80)
+    if (g_8a30c0 >= st->Gamepad.bLeftTrigger / g_8a3248)
+        cur |= 0x40;
+    if (st->Gamepad.bRightTrigger / g_8a3248 > g_8a30c0)
+        cur |= 0x80;
+    gPadCur_bfd708 = cur;
+
+    // Shift keys: entry 4 (0x800) down sends 0x1c, up sends 0x1d, key code 1000.
+    int key;
+    if (gPadMask_94db2c[4] & st->Gamepad.wButtons) {
+        if (!(gPadPrev_bfd704 & 0x800)) {
+            key = 1000;
+            SendKeyboardEvent(0x1c, &key);
+        }
+    } else if (gPadPrev_bfd704 & 0x800) {
+        key = 1000;
+        SendKeyboardEvent(0x1d, &key);
+    }
+    return 1;
 }

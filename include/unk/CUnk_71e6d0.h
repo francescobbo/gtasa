@@ -1,5 +1,5 @@
 #pragma once
-// The object at 0xcba5c8 (methods in unit_70ad60.cpp's range). Placeholder class: the methods the units call,
+// The object at 0xcba5c8 (methods in Vehicle.cpp's range). Placeholder class: the methods the units call,
 // until a unit's copy is promoted to a header.
 class CUnk_71e6d0 {
 public:

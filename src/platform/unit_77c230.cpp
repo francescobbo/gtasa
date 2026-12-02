@@ -4,7 +4,7 @@
 // 0x77ce10 is static: MSVC gave it a custom convention (hInstance in esi), which WinMain's code depends on.
 // WinMain is called by the CRT startup at 0x858e50 as WinMain(0x400000, NULL, cmdline, nShow).
 #include <windows.h>
-#include "Audio.h"
+#include "AudioEngine.h"
 #include <stdio.h>
 #include <stdlib.h>
 #define DIRECTINPUT_VERSION 0x0800
@@ -93,7 +93,7 @@ public:
 class CClass_bd6f60 {
 public:
     bool          Func_4e3b20(); // 0x4e3b20, al
-    unsigned char Func_4e3b30(); // 0x4e3b30, al: a drive letter (compared with 'A')
+    unsigned char GetDVDDriveLetter(); // 0x4e3b30, al: a drive letter (compared with 'A')
     bool          Func_4e3b40(); // 0x4e3b40, al: true once the audio DVD is back ("has been inserted")
 
     unsigned char field_0;       // +0x0
@@ -176,7 +176,7 @@ void           Func_778600();                         // 0x778600 (empty)
 extern CClass_bfd4e0   gControls;
 extern CClass_c33930   gMouseInvert;
 extern CClass_c33938   gMenu;
-extern CAudio   gAudio;
+extern CAudioEngine   gAudio;
 extern CStruct_ca3dc0* gApp;     // 0xca3dc0
 // 0xd1dc38: slots Run/Pause/Stop/GetState (+0x1c..+0x28) with "Failed to run/pause the MPEG"
 // and State_Running checks in the window proc, so a DirectShow IMediaControl (movies).
@@ -271,13 +271,13 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE) {
             Func_421900("Inactive");
-            gAudio.Func_513670();
+            gAudio.PauseAllSounds();
             gField_94db20 = 0;
             SetTimer(hWnd, 1, (UINT)(1000.0 / gField_ca3db8), NULL);
             Func_637a10(0x26, 0);
         } else {
             Func_421900("Active");
-            gAudio.Func_513680();
+            gAudio.ResumeAllSounds();
             ShowCursor(FALSE);
             Func_637a10(0x26, 1);
             gField_94db20 = 1;
@@ -392,7 +392,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
             DEV_BROADCAST_VOLUME* vol = (DEV_BROADCAST_VOLUME*)lParam;
             if (vol->dbcv_devicetype == DBT_DEVTYP_VOLUME
                 && gAudioHardware.field_0 && gAudioHardware.Func_4e3b20() && (vol->dbcv_flags & DBTF_MEDIA)) {
-                unsigned char drive = gAudioHardware.Func_4e3b30();
+                unsigned char drive = gAudioHardware.GetDVDDriveLetter();
                 if (drive >= 'A' && (vol->dbcv_unitmask & (1 << (drive - 'A')))) {
                     OutputDebugStringA("About to check CD drive...");
                     gField_c0fd39 = 1;
@@ -743,16 +743,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         break;
                     // fall through
                 case 8:
-                    gAudio.Func_513640();
+                    gAudio.StartLoadingTune();
                     Func_54e920();
                     gField_d19020 = 9;
                     g_c33a1d = 0;
-                    gAudio.Func_513b50();
+                    gAudio.InitialisePostLoading();
                     break;
                 case 9: {
                     float r = (float)TimerRead() / (float)TimerFreq();
                     if (gField_d1dc48
-                        && (!(gField_c33984 || gField_abaa48 == 1 || gAudio.Func_513370())
+                        && (!(gField_c33984 || gField_abaa48 == 1 || gAudio.IsBeatInfoPresent())
                             || r > 1000.0 / gField_ca3db8))
                         Func_637a10(0x1a, 1);
                     break;
@@ -793,7 +793,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     if (gField_d19020 == 9)
         Func_54c7c0();
-    gAudio.Func_513f40();
+    gAudio.Shutdown();
     FreeVideoModeNames();
     Func_637a10(0x16, 0);
     DestroyWindow(gApp->hWnd);

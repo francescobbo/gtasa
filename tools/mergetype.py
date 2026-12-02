@@ -7,6 +7,7 @@
   --prefer-local: ... take LOCAL's into TARGET (e.g. a typed pointer where TARGET says void*)
   --trust: LOCAL may add to TARGET without a shared method address (say why in the commit)
   --file=PATH: LOCAL is written in several units: fold in the copy in this one
+  --unit-only: only LOCAL's unit must parse afterwards (when other units already fail to parse)
 
 LOCAL is a class/struct written in one src/ file (a partial copy: the fields and methods its unit
 uses); TARGET is the class in include/. Methods match by address, fields by offset (clang's record
@@ -158,7 +159,8 @@ def main():
         sys.exit(__doc__)
     f = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--file=")), None)
     try:
-        merge(args[0], args[1], set(sys.argv[1:]), file=f and os.path.abspath(f))
+        merge(args[0], args[1], set(sys.argv[1:]), file=f and os.path.abspath(f),
+              check="unit" if "--unit-only" in sys.argv else "all")
     except Blocked as e:
         sys.exit(1 if str(e) == "blocked" else f"{e}")
 

@@ -163,3 +163,27 @@ Every section group is laid out in object (link) order, each object's part conti
 
 - `0x778f60` (EnsureDirectoryExists) is inlined into `0x778fa0`, so both are one object: objmap's
   boundary at `0x778fa0` is wrong; the WinMain-side unit starts at or before `0x778f60`.
+
+- Steam `CAEDataStream` is `0x2c` bytes: its extra pointer at `+0x24` owns the cached
+  `0x1f84`-byte track header allocated/read by `CAETrackLoader::GetDataStream` (`0x4eb9c0`).
+  The stream destructor frees it. `0x4f2a60` returns that pointer; the extra streaming-decoder
+  virtual at `0x4f2a70` forwards it, and audio hardware uses it as beat data. Named
+  `m_pTrackHeader` / `GetTrackHeader`; these additions are absent from gta-reversed's v1.0 layout.
+
+- `0x6690c0` only enters EH state 0, but its original FuncInfo at `0x902650` retains
+  four states. The three trailing unwind entries at `0x902638` are all `{-1, NULL}`.
+  `relocs.py` accepts that unused no-action tail while still checking the emitted state
+  entries and cleanup targets recursively; a changed action or other FuncInfo field fails.
+- `CQuadBike`'s deleting destructor (`0x7033b0`) frees through the vehicle pool at
+  `0x71d2e0`. The constructor-failure cleanup in `0x69ec70` frees through the task pool
+  at `0x639c10`; its local constructor stand-in needs the corresponding class delete.
+
+- The audio-hardware unit contains emitted helpers of other classes. `0x4e2710` sets
+  `CAEAudioChannel` flags at `+0x28`; `0x4e2790` sets the volume-fader buffer count at
+  `+0x818`. `0x4e46e0..0x4e4760` are `CAESound` getters/setters, and `0x4e4770`
+  tests `CEntity` types 2..4. These do not describe fields of `CAEAudioHardware`.
+  Its actual `0x1014` layout agrees with gta-reversed's hardware arrays and mixer fields.
+- Additional hardware-unit emissions: track-loader DVD getters `0x4e2720/0x4e2730`,
+  streaming-channel track-header getter `0x4e2740`, hardware destructor `0x4e2760`,
+  scan-state reset `0x4e2770`, and hardware `IsUserTrack` wrapper `0x4e3420`.
+  The unit also emits both loader deleting destructors (`0x4e2a30/0x4e2a60`).

@@ -352,6 +352,18 @@ class Checker:
         cat = ("string" if name.startswith("??_C@") else "constant" if name.startswith(("__real@", "__xmm@"))
                else "vtable" if name.startswith("??_7") else "EH" if "$" in name else
                "local code" if sym["func"] else "local data")
+        # MSVC can retain trailing, unused EH states after optimization. A matching
+        # function with N emitted states cannot enter those extra original states.
+        # Accept only no-action tails; still recursively verify every state we emit.
+        eh_tail = False
+        if not same and name.startswith("__ehfuncinfo$") and len(mine) == 36 and theirs and len(theirs) == 36:
+            magic, count = struct.unpack_from("<II", mine)
+            orig_magic, orig_count, orig_table = struct.unpack_from("<III", theirs)
+            if magic == orig_magic == 0x19930522 and 0 < count < orig_count <= 4096:
+                tail = self.exe.read(orig_table + count * 8, (orig_count - count) * 8)
+                eh_tail = tail == b"\xff\xff\xff\xff\0\0\0\0" * (orig_count - count) and all(
+                    k in masked or 4 <= k < 8 or mine[k] == theirs[k] for k in range(len(mine)))
+                same = eh_tail
         if not same:
             if sym["func"] and "$" not in name:  # an inline/static function we may simply not match yet
                 yield "UNKNOWN", f"{desc} -> {target:#x} (local function, bytes differ)"
@@ -359,6 +371,8 @@ class Checker:
                 yield "MISMATCH", (f"{desc}: {cat}, bytes at original {orig_start:#x} differ: "
                                    f"ours {bytes(mine[:16]).hex()}, original {(theirs or b'')[:16].hex()}")
             return
+        if eh_tail:
+            cat = "EH (unused no-action tail)"
         self.cats[cat] += 1
         yield "OK", f"{desc} -> {target:#x} [{cat}, {len(mine)}b]"
         if depth < 6:

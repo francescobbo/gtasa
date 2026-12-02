@@ -1489,11 +1489,11 @@ void UpdateFogBalls_72eda0() { FogBallsStep_72eda0(); }
 
 extern int gCurrArea_72e;           // 0xbffbe4
 extern float gLowFogFade_94c400;    // 0x94c400
-extern float g_d0d07c;       // 0xd0d07c
+extern float gUnderWaterness;       // 0xd0d07c
 extern float gUnderWaterLevel;  // 0x94d274
 char* FindPlayerPed(int player); // 0x560ee0
 bool WheelEffectsInterior();             // 0x7608d0
-bool Func_7608e0();             // 0x7608e0
+bool PlayerNoRain();             // 0x7608e0
 void SaveRenderStates();    // 0x73fe40
 void SetRenderStates();     // 0x73ff00
 void RestoreRenderStates(); // 0x73ffa0
@@ -1508,7 +1508,7 @@ void RenderLowFog() {
     if (gLowFog == 0.0f || gCurrArea_72e || FindPlayerPed(-1)[0x2f])
         return;
     float step = (float)(gTimeStep * 0.0033333334140479565);
-    if (WheelEffectsInterior() && Func_7608e0()) {
+    if (WheelEffectsInterior() && PlayerNoRain()) {
         gLowFogFade_94c400 -= step;
         if (0.0f > gLowFogFade_94c400)
             gLowFogFade_94c400 = 0.0f;
@@ -1517,7 +1517,7 @@ void RenderLowFog() {
         if (1.0f < gLowFogFade_94c400)
             gLowFogFade_94c400 = 1.0f;
     }
-    if (gUnderWaterLevel <= g_d0d07c) {
+    if (gUnderWaterLevel <= gUnderWaterness) {
         gLowFogFade_94c400 = 0.0f;
         return;
     }

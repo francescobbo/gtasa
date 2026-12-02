@@ -53,7 +53,7 @@ struct CRec_758 {
 extern CRec_758* gRecFree_d0bba0;  // 0xd0bba0
 extern int gRecUsed_d0bba4;        // 0xd0bba4
 extern CRec_758 gRecs_d0bbb8[64];  // 0xd0bbb8
-void Func_75a4c0(int a); // 0x75a4c0
+void Func_75a4c0(char kind); // 0x75a4c0
 
 // 0x75a5f0
 void Func_75a5f0() { Func_75a4c0(2); }
@@ -110,7 +110,7 @@ struct CListRec_759 {
     CListRec_759* next;   // +0x14
     CListRec_759* prev;   // +0x18
     void Release();
-    bool Init_759f90(int id, int kind); // 0x759f90
+    CListRec_759* Init_759f90(int id, unsigned char kind); // 0x759f90
 };
 typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
 
@@ -323,6 +323,22 @@ static void DrawShadowBatch_759() {
     gNumTempVerts = 0;
     gNumTempIndices = 0;
 }
+// 0x7598d0
+void FlushShadowBatchIf_7598d0(char force, int nIdx, int nVerts) {
+    if (gNumTempIndices + nIdx >= 0x1000 || nVerts + gNumTempVerts >= 0x800 || force) {
+        if (gNumTempIndices && gNumTempVerts) {
+            // DrawShadowBatch_759 written out: the original inlines it here
+            (*(void (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+            Func_551d80();
+            if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
+                RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
+                RwIm3DEnd();
+            }
+            gNumTempVerts = 0;
+            gNumTempIndices = 0;
+        }
+    }
+}
 // draws the batch first if nIdx indices / nVerts vertices would not fit
 // 0x759970 target: ?FlushShadowBatch_759970@@YAXHH@Z
 __declspec(noinline) void FlushShadowBatch_759970(int nIdx, int nVerts) {
@@ -369,8 +385,8 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
 void MemFree_75a(void* p);                                       // 0x778680
 extern CListRec_759* gFreeRecs_d0bba0;                           // 0xd0bba0
 // releases the record (entity reference, data at +0x10) and moves it to the free list
-// 0x75a020
-void CListRec_759::Release() {
+// 0x75a020 target: ?Release@CListRec_759@@QAEXXZ
+__declspec(noinline) void CListRec_759::Release() {
     CListRec_759* r = this;
     int* f = (int*)r;
     if (f[0])
@@ -387,6 +403,43 @@ void CListRec_759::Release() {
 }
 
 
+
+// releases every record on the active list (entity reference, data) and moves it to the free list
+// 0x75a0a0
+void ReleaseAllRecs_75a0a0() {
+    CListRec_759* r = gRecList_d0bba4;
+    while (r) {
+        CListRec_759* next = r->next;
+        if (r->id)
+            ((CEntity*)r->id)->CleanUpOldReference((void**)r);
+        r->id = 0;
+        r->kind = 0;
+        r->fc = 0;
+        r->f8 = 0;
+        if (r->data) {
+            MemFree_75a(r->data);
+            r->data = 0;
+        }
+        // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
+        CListRec_759* prev = r->prev;
+        if (!prev) {
+            gRecList_d0bba4 = r->next;
+            if (r->next)
+                r->next->prev = 0;
+        } else if (!r->next) {
+            prev->next = 0;
+        } else {
+            r->next->prev = prev;
+            prev->next = r->next;
+        }
+        r->next = gFreeRecs_d0bba0;
+        r->prev = 0;
+        gFreeRecs_d0bba0 = r;
+        if (r->next)
+            r->next->prev = r;
+        r = next;
+    }
+}
 
 // ---- stencil shadows (0x759db0 .. 0x75ad60)
 static inline int Fl_75a(float v) { return (int)floorf(v); }
@@ -435,6 +488,29 @@ void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
 static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(gRwEngineInstance + 0x20))(s, v); }
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
+void* RwMalloc(unsigned size, int hint);      // 0x778660
+// claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
+// shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
+// 0x759f90
+CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
+    if (kind == 0 || kind > 2)
+        return 0;
+    char* sd = ((CEntityS_75*)id)->GetColModel()->shadowData;
+    if (!sd || !(sd[7] & 4))
+        return 0;
+    int n = *(int*)(sd + 0x20);
+    if (n <= 0)
+        return 0;
+    numTris = (short)n;
+    f8 = n * 9;
+    this->id = id;
+    this->kind = (char)kind;
+    fc = 0;
+    data = (char*)RwMalloc(f8 * 12, 0);
+    ((CEntityS_75*)this->id)->RegisterReference((char**)this);
+    MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, this);
+    return this;
+}
 // 0x75a140
 bool RenderStencilShadows() {
     if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)(gRwCamera + 0x60) + 0x14) < 0x20)
@@ -501,6 +577,46 @@ static inline bool HasShadow_75a(char* e) {
     CColModelS_75* col = ((CEntityS_75*)e)->GetColModel();
     return col && col->shadowData && (col->shadowData[7] & 4);
 }
+// 0x75a4c0
+// releases the records of one kind (char kind at +6) that hold an entity, and the records without one
+// (their data freed); both kinds go to the free list
+void Func_75a4c0(char kind) {
+    CListRec_759* r = gRecList_d0bba4;
+    while (r) {
+        CListRec_759* next = r->next;
+        if (!r->id) {
+            r->id = 0;
+            r->kind = 0;
+            r->fc = 0;
+            r->f8 = 0;
+            if (r->data) {
+                MemFree_75a(r->data);
+                r->data = 0;
+            }
+            // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
+            CListRec_759* prev = r->prev;
+            if (!prev) {
+                gRecList_d0bba4 = r->next;
+                if (r->next)
+                    r->next->prev = 0;
+            } else if (!r->next) {
+                prev->next = 0;
+            } else {
+                r->next->prev = prev;
+                prev->next = r->next;
+            }
+            r->next = gFreeRecs_d0bba0;
+            r->prev = 0;
+            gFreeRecs_d0bba0 = r;
+            if (r->next)
+                r->next->prev = r;
+        } else if (r->kind == kind) {
+            r->Release();
+        }
+        r = next;
+    }
+}
+
 // keeps the records of entities within 50 (2500 squared) of p, drops gone or far ones, and adds
 // vehicles and world objects (model type 1, this area) near p; false when out of records. With
 // `purge` only records of gone entities are dropped.
@@ -642,7 +758,36 @@ bool UpdateStencilShadows(CVector* p) {
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // Owner unknown: a table whose count (short at +4) indexes two 12-byte entry arrays and a dirty byte at +0x30c.
-struct CSndTable_75b { void Func_75b030(const int* a, const int* b); };
+struct CSndTable_75b { void Func_75af80(); void Func_75b030(const int* a, const int* b); };
+// 0x75af80
+// the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
+// sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this
+void CSndTable_75b::Func_75af80() {
+    char* self = (char*)this;
+    *(int*)self = 0;
+    *(short*)(self + 4) = 0;
+    *(int*)(self + 8) = g_c0fd74_75b;
+    int* z = (int*)(self + 0x30c);
+    z[0] = 0;
+    z[1] = 0;
+    z[2] = 0;
+    z[3] = 0;
+    z[4] = 0;
+    z[5] = 0;
+    z[6] = 0;
+    z[7] = 0;
+    gSoundIdx_d0c470[0] = 0x10000;
+    gSoundIdx_d0c470[1] = 0x10002;
+    gSoundIdx_d0c470[2] = 0x20003;
+    gSoundIdx_d0c470[3] = 0x50004;
+    gSoundIdx_d0c470[4] = 0x50006;
+    gSoundIdx_d0c470[5] = 0x60007;
+    gSoundIdx_d0c470[6] = 0x90008;
+    gSoundIdx_d0c470[7] = 0x9000a;
+    gSoundIdx_d0c470[8] = 0xa000b;
+    ((CAudioEntity*)(self + 0x32c))->Init(this);
+}
+
 // 0x75b030
 void CSndTable_75b::Func_75b030(const int* a, const int* b) {
     char* self = (char*)this;
@@ -679,6 +824,51 @@ void InitScriptSounds() {
         ((CAudioEntity*)(r + 0x32c))->Init(r);
     }
 }
+// 0x75b160
+// a record for sound id `id`: the one already holding it, else the first free one (reset, then id set);
+// the entry pair goes in as in Func_75b030 (inlined in the original, hence the repeated stores)
+void Func_75b160(int id, const int* a, const int* b) {
+    short i = 0;
+    do {
+        char* r = (char*)gScriptSounds_d0c498 + (int)i * 0x3cc;
+        if (*(int*)r == id) {
+            short n = *(short*)(r + 4);
+            int* p = (int*)(r + (n * 3 + 3) * 4);
+            p[0] = a[0];
+            p[1] = a[1];
+            p[2] = a[2];
+            int* q = (int*)(r + (n * 3 + 0x63) * 4);
+            q[0] = b[0];
+            q[1] = b[1];
+            q[2] = b[2];
+            r[*(short*)(r + 4) + 0x30c] = 1;
+            return;
+        }
+        i = i + 1;
+    } while (i < 3);
+    i = 0;
+    do {
+        CSndTable_75b* r = (CSndTable_75b*)((char*)gScriptSounds_d0c498 + (int)i * 0x3cc);
+        if (*(int*)r == 0) {
+            r->Func_75af80();
+            *(int*)r = id;
+            char* c = (char*)r;
+            short n = *(short*)(c + 4);
+            int* p = (int*)(c + (n * 3 + 3) * 4);
+            p[0] = a[0];
+            p[1] = a[1];
+            p[2] = a[2];
+            int* q = (int*)(c + (n * 3 + 0x63) * 4);
+            q[0] = b[0];
+            q[1] = b[1];
+            q[2] = b[2];
+            c[*(short*)(c + 4) + 0x30c] = 1;
+            return;
+        }
+        i = i + 1;
+    } while (i < 3);
+}
+
 struct CWaterJet2_75b { void Func_75b290(); }; // 0x75b290
 // the three 0xd0c498 records: audio update, then the active ones
 // 0x75bf50
@@ -696,6 +886,237 @@ extern CFireMgr_75c gFireManager; // 0xbff250
 extern float gTimeStep;              // 0xc0fd50
 extern unsigned gFrameCounter_75c;       // 0xc0fd40
 struct CWaterJet_75c { void Func_75ba00(); }; // 0x75ba00
+// constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
+extern const float c_8a1fa8; // 0x8a1fa8 (wrap threshold, pi)
+extern const float c_8a1fb0; // 0x8a1fb0 (full turn)
+extern const float c_8a1fb8; // 0x8a1fb8
+extern const float c_8a1ef0; // 0x8a1ef0
+extern const float c_8a4058; // 0x8a4058
+extern const float c_8a1dd8; // 0x8a1dd8
+extern const float c_8a1e28; // 0x8a1e28
+extern const float c_8a62b0; // 0x8a62b0
+extern const float c_8a2490; // 0x8a2490
+extern const float c_8ade08; // 0x8ade08
+extern const float c_8a1db0; // 0x8a1db0
+extern const float c_8be22c; // 0x8be22c
+extern const float c_8be228; // 0x8be228
+extern const float c_8be238; // 0x8be238
+extern const float c_8be234; // 0x8be234
+extern const float c_8be230; // 0x8be230
+extern const float c_8be23c; // 0x8be23c
+extern const float c_8a2000; // 0x8a2000
+extern const float c_8ad738; // 0x8ad738
+extern const float c_8a2248; // 0x8a2248
+extern const float c_8a1fe8; // 0x8a1fe8
+extern const double c_8a1f50; // 0x8a1f50 (double)
+extern const double c_8a1f70; // 0x8a1f70 (double)
+extern const float c_8be250; // 0x8be250
+extern const float c_8be254; // 0x8be254
+extern const float c_8be24c; // 0x8be24c
+extern const float c_8a3618; // 0x8a3618
+extern const float c_8a403c; // 0x8a403c
+extern const float c_8a2318; // 0x8a2318
+extern const float c_8affd0; // 0x8affd0
+extern const float c_8a1f3c; // 0x8a1f3c
+extern const float c_8a23c4; // 0x8a23c4
+extern const float c_8a17c8; // 0x8a17c8
+extern const float c_8a2458; // 0x8a2458
+extern const float c_8a1f20; // 0x8a1f20
+extern const float c_8a1bc8; // 0x8a1bc8
+extern const float c_8a1d50; // 0x8a1d50
+extern const float c_8a2308; // 0x8a2308
+extern const float c_8a1dc8; // 0x8a1dc8
+extern const float c_8a2550; // 0x8a2550
+extern const float c_8a1fc8; // 0x8a1fc8
+extern unsigned char g_bfc4a1; // 0xbfc4a1 (index byte)
+extern unsigned char g_bfc5c8[]; // 0xbfc5c8 (stride 0x11c)
+extern float g_bfc74c[]; // 0xbfc74c (stride 0x8e floats)
+extern float g_bfcdcc; // 0xbfcdcc
+extern float g_bfcdd0; // 0xbfcdd0
+extern char* g_bfc45c; // 0xbfc45c
+extern float g_bfc44c[]; // 0xbfc44c
+extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0; // 0xd0d098 / 0xd0d09c / 0xd0d0a0
+char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
+CPad* GetPad(int n); // 0x550530
+float* RwFrameGetLTM(void* f); // 0x8251a0
+CVector* Func_553ca0(CVector* out, float x, float y, float z); // 0x553ca0
+CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
+CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
+float Func_8547ea(); // 0x8547ea
+float Func_854350(); // 0x854350 (cos, per unit_5b0b80.cpp)
+float Func_854480(); // 0x854480 (sin, per unit_5b0b80.cpp)
+int Func_853e0c(); // 0x853e0c
+
+// wrap an angle a by whole turns to within half a turn of ref (the asm's two-sided test)
+static float WrapAngleNear(float a, float ref) {
+    if (a <= ref + c_8a1fa8) {
+        if (a < ref - c_8a1fa8)
+            a += c_8a1fb0;
+    } else {
+        a -= c_8a1fb0;
+    }
+    return a;
+}
+
+// 0x75bf90 draft: heading and speed (+0x94c, +0x950) of the vehicle, then its placement and velocity
+// handed to Func_75b160. Player vehicle branch and other-entity branch; constants by address.
+// Not matched yet: float ops and the order of the RNG calls are a first pass only.
+// 0x75bf90
+void Func_75bf90(char* self, float dt) {
+    if (self != FindPlayerVehicle_560da0(-1, false)) {
+        if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
+            return;
+        int ref = *(int*)(self + 0x14);
+        float a = Func_8547ea();
+        float b = ref == 0 ? *(float*)(self + 0x10) : Func_8547ea();
+        a = WrapAngleNear(a, b) - b;
+        a = WrapAngleNear(a, *(float*)(self + 0x94c));
+        float d = a - *(float*)(self + 0x94c);
+        float step = gTimeStep * c_8a1ef0;
+        if (step <= fabsf(d))
+            a = d <= 0.0f ? *(float*)(self + 0x94c) - step : *(float*)(self + 0x94c) + step;
+        *(float*)(self + 0x94c) = a;
+        *(float*)(self + 0x950) = Func_854480() * c_8a4058 + c_8a1dd8;
+    } else {
+        unsigned idx = g_bfc4a1;
+        float* fb = &g_bfc74c[idx * 0x8e];
+        float fpi = c_8a1fa8;
+        if (g_bfc5c8[idx * 0x11c] == 0x12) {
+            CVector v = {fb[0], fb[1], fb[2]};
+            CVector tmp;
+            CVector* pr = Func_5b32c0(&tmp, &v, (CMatrix*)(size_t)*(int*)(self + 0x14));
+            v = *pr;
+            float cur = WrapAngleNear(Func_8547ea(), *(float*)(self + 0x94c));
+            float f4 = cur - *(float*)(self + 0x94c);
+            float f5 = c_8a1e28 * gTimeStep;
+            float nv = cur;
+            if (f4 <= f5) {
+                if (f4 < gTimeStep * c_8a62b0)
+                    nv = *(float*)(self + 0x94c) - f5;
+            } else {
+                nv = f5 + *(float*)(self + 0x94c);
+            }
+            *(float*)(self + 0x94c) = nv;
+            float tgt = (*(short*)(self + 0x22) == 0x259 ? c_8be23c : c_8be230) + Func_8547ea();
+            float df = tgt - *(float*)(self + 0x950);
+            float f6 = c_8a2490 * gTimeStep;
+            if (df <= f6) {
+                if (gTimeStep * c_8ade08 <= df)
+                    *(float*)(self + 0x950) = tgt;
+                else
+                    *(float*)(self + 0x950) = *(float*)(self + 0x950) - f6;
+            } else {
+                *(float*)(self + 0x950) = f6 + *(float*)(self + 0x950);
+            }
+        } else {
+            float ts = gTimeStep;
+            *(float*)(self + 0x94c) = *(float*)(self + 0x94c) -
+                ts * c_8a1e28 * (float)GetPad(0)->Func_550610() * c_8a1db0;
+            ts = gTimeStep;
+            *(float*)(self + 0x950) = ts * c_8a2490 * (float)GetPad(0)->Func_5505d0() * c_8a1db0 +
+                *(float*)(self + 0x950);
+            fpi = c_8a1fa8;
+        }
+        float& s94 = *(float*)(self + 0x94c);
+        if (c_8a1fb8 <= s94) {
+            if (fpi < s94)
+                s94 = s94 - c_8a1fb0;
+        } else {
+            s94 = s94 + c_8a1fb0;
+        }
+        float lo = c_8be22c, hi = c_8be228;
+        if (*(short*)(self + 0x22) == 0x259) {
+            lo = c_8be238;
+            hi = c_8be234;
+        }
+        float& s95 = *(float*)(self + 0x950);
+        if (lo <= s95) {
+            if (hi < s95)
+                s95 = hi;
+        } else {
+            s95 = lo;
+        }
+        if (GetPad(0)->Func_5509a0() == 0)
+            return;
+    }
+    // LAB_0075c49f: the placement / velocity part, for both branches
+    CVector pos;
+    if (*(int*)(self + 0x698) == 0) {
+        CVector a = {0.0f, c_8a2000, c_8ad738};
+        CVector b = {0.0f, c_8a2000, c_8ad738};
+        CVector* r = MulMatVec_75(&a, (void*)(size_t)*(int*)(self + 0x14), &b);
+        pos = *r;
+    } else {
+        char* m = (char*)RwFrameGetLTM((void*)(size_t)*(int*)(self + 0x698));
+        pos.x = *(float*)(m + 0x30);
+        pos.y = *(float*)(m + 0x34);
+        pos.z = *(float*)(m + 0x38);
+    }
+    float c1 = Func_854350();
+    float s1 = Func_854480();
+    float x0 = -s1 * c1;
+    float c2 = Func_854350();
+    float y0 = c2 * c1;
+    float z0 = Func_854480();
+    CVector dir = {x0, y0, z0};
+    CVector rot;
+    CVector* pr = Func_5b3260(&rot, (CMatrix*)(size_t)*(int*)(self + 0x14), &dir);
+    CVector r = *pr;
+    if (*(int*)(self + 0x698) != 0) {
+        float f = *(short*)(self + 0x22) == 0x259 ? (float)c_8a1f70 : (float)c_8a1f50;
+        pos.x = r.x * f + pos.x;
+        pos.y = pos.y + r.y * f;
+        pos.z = pos.z + f * r.z;
+        float* p = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
+        CVector d0 = {pos.x - p[0], pos.y - p[1], pos.z - p[2]};
+        CVector* n = Func_553ca0(&d0, d0.x, d0.y, d0.z);
+        pos.x = gTimeStep * n->x + pos.x;
+        pos.y = gTimeStep * n->y + pos.y;
+        pos.z = gTimeStep * n->z + pos.z;
+    }
+    float fr = *(short*)(self + 0x22) == 0x259 ? c_8be254 : c_8be250;
+    float bx = *(float*)(self + 0x44);
+    float by = *(float*)(self + 0x48);
+    float bz = *(float*)(self + 0x4c) * c_8a2248;
+    r.x = bx + fr * r.x;
+    r.y = by + r.y * fr;
+    r.z = bz + fr * ((float)(Func_853e0c() & 0xf) * c_8a1fe8 + r.z);
+    Func_75b160((int)(size_t)self, (const int*)&pos, (const int*)&r);
+}
+
+// 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as Func_75c8c0 above).
+// Returns nothing; the record's active flag (+0) is cleared once no particle is alive.
+// 0x75c770
+void Func_75c770(char* rec, int frame) {
+    if (*(unsigned*)(rec + 8) + 0x96 < (unsigned)g_c0fd74_75b) {
+        short& k = *(short*)(rec + 4);
+        k = (k + 1) & 31;
+        rec[0x30c + k] = 0;
+    }
+    float ts = gTimeStep;
+    for (int k = 0; k < 32; k++) {
+        if (!rec[0x30c + k])
+            continue;
+        CVector* pos = (CVector*)(rec + 0xc + k * 12);
+        CVector* vel = (CVector*)(rec + 0x18c + k * 12);
+        vel->z = vel->z - ts * c_8a3618;
+        float fy = vel->y * ts;
+        float fz = ts * vel->z;
+        pos->x = pos->x + ts * vel->x;
+        pos->y = pos->y + fy;
+        pos->z = pos->z + fz;
+    }
+    for (int k = 0; k < 32; k++)
+        if (rec[0x30c + k])
+            gFireManager.Func_549300(*(CVector*)(rec + 0xc + k * 12), c_8be24c, c_8be250);
+    if (((frame + gFrameCounter_75c) & 3) == 0)
+        ((CWaterJet_75c*)rec)->Func_75ba00();
+    int k;
+    for (k = 0; k < 32; k++)
+        if (rec[0x30c + k])
+            return;
+    *(int*)rec = 0;
+}
 // the three 0xd0c498 records (0x3cc): audio service; when active (+0) their 32 particles (pos +0xc,
 // velocity +0x18c, alive +0x30c; one more dies every 150 ms) fall and move, put out fires, and the
 // record goes inactive once none is alive
@@ -837,7 +1258,7 @@ extern unsigned gLightningFlashLength;  // 0xd0d018 (int view)
 extern unsigned gLightningStartFrame_d0d01c;   // 0xd0d01c
 extern unsigned gThunderTime_d0d014;           // 0xd0d014
 extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, g_d0d030, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
-extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, g_d0d07c, g_d0d084;
+extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
 extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
 extern char g_d0d0f8;
 extern int g_d0d078;                   // 0xd0d078
@@ -870,7 +1291,7 @@ signed char* Func_75cb80();            // 0x75cb80 the weather cycle of the curr
 void Func_75ce50();                    // 0x75ce50
 float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
 __declspec(noinline) bool WheelEffectsInterior();                    // 0x7608d0 (above)
-__declspec(noinline) bool Func_7608e0();                    // 0x7608e0 (above)
+__declspec(noinline) bool PlayerNoRain();                    // 0x7608e0 (above)
 static inline CVector* CamPos_75d() { return gCamera_75d.m_matrix ? &gCamera_75d.m_matrix->pos : (CVector*)&gCamera_75d.m_placement; }
 extern short gWeatherRegion; // 0xd0d064
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
@@ -904,6 +1325,25 @@ void SetWeatherRegion_75cc60(CVector* p) {
 
 struct CFxPrt_75d { void Set(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
 struct CFxSystem_75d { void AddParticle(CVector* p, CVector* vel, float t, void* prt, float f4, float f5, float f6, int f7); }; // 0x4b1a90
+extern CFxSystem_75d* gFxSys; // 0xb12610
+// 0x75ce50 draft: one fx particle at a point near the camera's weather-region target, drifting with the wind.
+// The prt object is set up on the stack; which fx system (gFxSys) gets the particle is a guess (ecx not recovered).
+// 0x75ce50
+void Func_75ce50() {
+    char prt[0x1c];
+    ((CFxPrt_75d*)prt)->Set(c_8a403c, c_8a2318, c_8affd0, c_8a1f3c, 1.0f, 0.0f, c_8a23c4);
+    float* pf = g_bfc45c == 0 ? g_bfc44c : (float*)(g_bfc45c + 0x30);
+    float px = pf[0] + g_bfcdcc * c_8a17c8;
+    float py = c_8a17c8 * g_bfcdd0 + pf[1];
+    float pz = pf[2];
+    CVector pos;
+    pos.x = px + ((float)Func_853e0c() / c_8a1f20 * c_8a1bc8 - c_8a1d50);
+    pos.y = py + ((float)Func_853e0c() / c_8a1f20 * c_8a1bc8 - c_8a1d50);
+    pos.z = pz + ((float)Func_853e0c() / c_8a1f20 * c_8a2308 - c_8a1f70);
+    float s = c_8a2458;
+    CVector vel = {gWindX_d0d098 * s, gWindY_d0d09c * s, gWindZ_d0d0a0 * s};
+    gFxSys->AddParticle(&pos, &vel, 0.0f, prt, c_8a1dc8, c_8a2550, c_8a1fc8, false);
+}
 float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                              bool o, bool d, bool a9, int* a10); // 0x5807f0
@@ -917,7 +1357,7 @@ extern CFxSystem_75d* gFxRain_b125fc;   // 0xb125fc
 // part is not written yet)
 // 0x75d000
 void Func_75d000() {
-    if (WheelEffectsInterior() || Func_7608e0() || !(0.0f >= g_d0d07c) || gCurrArea_75d != 0)
+    if (WheelEffectsInterior() || PlayerNoRain() || !(0.0f >= gUnderWaterness) || gCurrArea_75d != 0)
         return;
     if (FindPlayerPed_75d(-1) && FindPlayerPed_75d(-1)[0x2f])
         return;
@@ -939,7 +1379,7 @@ void Func_75d000() {
             g_94d56c = 800;
         }
     }
-    if (1.01f < g_d0d040 && !WheelEffectsInterior() && !Func_7608e0() && !(0.0f < g_d0d07c))
+    if (1.01f < g_d0d040 && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness))
         Func_75ce50();
     if (!(g_d0d074 > 0.1) && g_d0d0c8 == 0.0f)
         return;
@@ -1016,7 +1456,7 @@ void Func_75d000() {
     gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
-extern char g_c0fd39;          // 0xc0fd39
+extern char gCodePause;          // 0xc0fd39
 extern int g_c0d060;           // 0xc0d060
 extern int gNumRainStreaks; // 0xd0d004
 extern int* gStreakX_d0d0d8;       // 0xd0d0d8
@@ -1031,7 +1471,7 @@ static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
 // drawn as lines blown by the wind, while it rains outdoors below 900
 // 0x75d610
 void RenderRainStreaks() {
-    if (g_c0fd39)
+    if (gCodePause)
         return;
     double k = (64.0 - g_c0d060) * 0.015625;
     int target = (int)(k * (int)(g_d0d074 * 110.0));
@@ -1042,7 +1482,7 @@ void RenderRainStreaks() {
         n--;
     n = n < 0 ? 0 : n;
     gNumRainStreaks = n;
-    if (n == 0 || WheelEffectsInterior() || Func_7608e0() || 0.0f < g_d0d07c || gCurrArea_75d != 0)
+    if (n == 0 || WheelEffectsInterior() || PlayerNoRain() || 0.0f < gUnderWaterness || gCurrArea_75d != 0)
         return;
     if (CamPos_75d()->z > 900.0)
         return;
@@ -1233,7 +1673,7 @@ void UpdateWeather_75df20() {
     float interp = gInterp;
 
     // lightning
-    if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !WheelEffectsInterior() && !Func_7608e0() && !(0.0f < g_d0d07c) &&
+    if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness) &&
         gCurrArea_75d == 0) {
         if (gLightningBurst_d0d002) {
             if ((rand() & 0xff) < 24) {
@@ -1346,7 +1786,7 @@ void UpdateWeather_75df20() {
         if (gCurrArea_75d == 0) {
             g_d0d028 = 0.0f;
             char* ped = FindPlayerPed_75d(-1);
-            if (ped[0x2f] || WheelEffectsInterior() || Func_7608e0()) {
+            if (ped[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
                 out = true;
             } else {
@@ -1442,7 +1882,7 @@ heatDone:
     if (1.0f < g_d0d038)
         g_d0d038 = 1.0f;
     {
-        float lim = 1.0f - g_d0d07c;
+        float lim = 1.0f - gUnderWaterness;
         if (g_d0d074 < lim)
             lim = g_d0d074;
         g_d0d074 = lim;
@@ -1730,6 +2170,17 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
     gNumExtraCells_d0d270 = 0;
 }
 
+// 0x75fd80
+// queues every grid cell in [floor(x0), ceil(x1)) x [floor(y0), ceil(y1)) in the extra-cell list
+void Func_75fd80(float x0, float x1, float y0, float y1) {
+    for (int x = Fl_75f(x0); x < (int)ceilf(x1); x++)
+        for (int y = Fl_75f(y0); y < (int)ceilf(y1); y++) {
+            gExtraCellsY_d0d250[gNumExtraCells_d0d270] = y;
+            gExtraCellsX_d0d260[gNumExtraCells_d0d270] = x;
+            gNumExtraCells_d0d270++;
+        }
+}
+
 extern int gNumCullZones; // 0xd13780
 extern int g_d13770; // 0xd13770
 extern int g_d13774; // 0xd13774
@@ -1747,6 +2198,7 @@ struct CCullZone_760 {
     short x, y, ax, ay, bx, by, zBottom, zTop;
     unsigned short flags;
     CVector* Func_75fea0(CVector* out); // 0x75fea0 the zone's centre (written to out, returned)
+    void Func_75ff20(CVector* lo, CVector* hi); // 0x75ff20 the zone's bounding box (min, max)
 };
 struct CMirrorZone_760 {
     short x, y, ax, ay, bx, by, zBottom, zTop;
@@ -1760,6 +2212,52 @@ extern CCullZone_760 gAttribZones_d0d938[];     // 0xd0d938
 extern int gNumAttribZones_d13778;              // 0xd13778
 extern CMirrorZone_760 gMirrorZones_d0d278[];   // 0xd0d278
 extern int gNumMirrorZones_d1377c;              // 0xd1377c
+// 0x75ff20 target: ?Func_75ff20@CCullZone_760@@QAEXPAUCVector@@0@Z
+void CCullZone_760::Func_75ff20(CVector* lo, CVector* hi) {
+    float* out0 = (float*)lo;
+    float* out1 = (float*)hi;
+    short* s = &x;
+    int a, b;
+    a = s[2] < 0 ? s[2] : 0;
+    b = s[4] < 0 ? s[4] : 0;
+    out0[0] = (float)(s[0] + a + b);
+    a = s[2] > 0 ? s[2] : 0;
+    b = s[4] > 0 ? s[4] : 0;
+    out1[0] = (float)(s[0] + a + b);
+    a = s[3] < 0 ? s[3] : 0;
+    b = s[5] < 0 ? s[5] : 0;
+    out0[1] = (float)(s[1] + a + b);
+    a = s[3] > 0 ? s[3] : 0;
+    b = s[5] > 0 ? s[5] : 0;
+    out1[1] = (float)(s[1] + a + b);
+    out0[2] = (float)s[6];
+    out1[2] = (float)s[7];
+}
+
+// short-coded zone record (layout from 0x760010: origin, two edge vectors, z range); placeholder name
+struct CZoneS_760 {
+    bool Func_760010(float x, float y, float z);
+};
+
+// 0x760010 target: ?Func_760010@CZoneS_760@@QAE_NMMM@Z
+// draft: is (x, y, z) inside the parallelogram of the short-coded zone (b[0..1] origin, b[2..3] and
+// b[4..5] edge vectors, b[6] / b[7] z range); the original returns a bool in al, the upper bytes are junk
+bool CZoneS_760::Func_760010(float x, float y, float z) {
+    short* b = (short*)this;
+    if ((float)b[6] >= z || (float)b[7] <= z) return false;
+    float u = x - (float)b[0];
+    float v = y - (float)b[1];
+    int e0 = b[2], e1 = b[3];
+    float d = u * (float)e0 + v * (float)e1;
+    if (d < 0.0f) return false;
+    if ((float)(e0 * e0 + e1 * e1) < d) return false;
+    int f0 = b[4], f1 = b[5];
+    float g = (float)f0 * u + (float)f1 * v;
+    if (g < 0.0f) return false;
+    if ((float)(f0 * f0 + f1 * f1) < g) return false;
+    return true;
+}
+
 // the attribute bits of every plain cull zone containing p (z strictly inside, x / y within the
 // parallelogram)
 // 0x760130
@@ -1910,9 +2408,24 @@ bool Func_7608b0() { return gCullBitsA_760.b10; }
 // 0x7608d0
 bool WheelEffectsInterior() { return gCullBitsB_760.b3; }
 // 0x7608e0
-bool Func_7608e0() { return gCullBitsA_760.b3; }
+bool PlayerNoRain() { return gCullBitsA_760.b3; }
 // 0x7608f0
 bool Func_7608f0() { return gCullBitsA_760.b14; }
+// 0x760900
+bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8,
+                 float p9, float p10) {
+    float v = (p1 - p3) * (p6 - p4) - (p2 - p4) * (p5 - p3);
+    if (v < 0.0f)
+        return false;
+    v = (p8 - p6) * (p1 - p5) - (p7 - p5) * (p2 - p6);
+    if (v < 0.0f)
+        return false;
+    v = (p10 - p8) * (p1 - p7) - (p9 - p7) * (p2 - p8);
+    if (v < 0.0f)
+        return false;
+    v = (p4 - p10) * (p1 - p9) - (p3 - p9) * (p2 - p10);
+    return v >= 0.0f;
+}
 int Func_760130(CVector p);                // 0x760130 the cull-zone attribute bits at p
 extern char g_d13785;                  // 0xd13785
 struct CCamCull_760 { CVector* GetPosition(); };                     // 0x517570
@@ -2034,6 +2547,37 @@ void Func_75cdc0() {
     g_d0d06c = c[0];
 }
 
+// 0x75ef10 target: ?Func_75ef10@@YAXMMMHM@Z
+// a record of 0x14 bytes (x, y, z, an int, a float) appended to the 16-entry table at 0xd0d110 when the
+// point (x, y, z) is nearer than 200 to the camera (its matrix position, else the camera position)
+struct CZoneRec_75ef { float x, y, z; int w; float r; };
+typedef char CZoneRec_75ef_size_check[sizeof(CZoneRec_75ef) == 0x14 ? 1 : -1];
+extern CZoneRec_75ef gZoneRecs_d0d110[16]; // 0xd0d110
+extern int g_d0d108;                       // 0xd0d108
+extern char* gCamMatrix_75ef;              // 0xbfc45c
+extern float gCamPos_75ef[3];              // 0xbfc44c
+void Func_75ef10(float x, float y, float z, int w, float r) {
+    int n = g_d0d108;
+    if (n >= 16)
+        return;
+    float* ref = (float*)(gCamMatrix_75ef ? gCamMatrix_75ef + 0x30 : (char*)gCamPos_75ef);
+    float t[4]; // t[0..2] the offsets from the camera, t[3] the distance
+    t[0] = x - ref[0];
+    t[1] = y - ref[1];
+    t[2] = z - ref[2];
+    t[3] = t[0] * t[0] + t[1] * t[1] + t[2] * t[2];
+    t[3] = sqrtf(t[3]);
+    if (!(t[3] < 200.0))
+        return;
+    CZoneRec_75ef& e = gZoneRecs_d0d110[n];
+    e.x = x;
+    e.y = y;
+    e.z = z;
+    e.w = w;
+    e.r = r;
+    g_d0d108 = n + 1;
+}
+
 // 0x75f160
 float Func_75f160(float* a, float* b) {
     return (b[0] - a[0]) / (b[1] - a[1]);
@@ -2053,3 +2597,38 @@ unsigned char Func_760860() { return gCullBitsA_760.b2; }
 
 // 0x760870
 unsigned char Func_760870() { return gCullBitsA_760.b4; }
+
+int  RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver); // 0x821ae0
+int  RwStreamRead(void* s, void* buf, int len);                      // 0x8211e0
+int  Func_781980(void* s);                                           // 0x781980
+
+// Reads a count, then that many values (each a chunk 0xf + Func_781980) into a new int array.
+// Operands in the original: arr in ebx, stream in edi; returns arr, or 0 on failure.
+// Array object: +0x0 data (int*), +0x4 count.
+// 0x760be0
+int* Func_760be0(int* arr, void* stream) {
+    int size = 0;
+    int ver = 0;
+    int count = 0;
+    if (RwStreamFindChunk_821ae0(stream, 1, &size, &ver) == 0)
+        return nullptr;
+    if (RwStreamRead(stream, &count, 4) != 4)
+        return nullptr;
+    arr[1] = count;
+    if (count > 0) {
+        arr[0] = (int)RwMalloc(count * 4, 0);
+        if (arr[0] == 0)
+            return nullptr;
+    } else {
+        arr[0] = 0;
+    }
+    for (int i = 0; i < count; i++) {
+        if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &ver) == 0)
+            return nullptr;
+        int v = Func_781980(stream);
+        ((int*)arr[0])[i] = v;
+        if (v == 0)
+            return nullptr;
+    }
+    return arr;
+}

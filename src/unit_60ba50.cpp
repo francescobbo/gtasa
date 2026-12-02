@@ -58,7 +58,7 @@ struct CColData_60d {
     char* boxes;      // +0xc 0x1c each: min, max
 };
 extern float g_8a1fdc; // 0x8a1fdc 2500
-extern int gLineTests;   // 0xc100a8 line test counter (unit_57c2e0.cpp)
+extern int gLineTests;   // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
 class CUnk_60ba50 { // placeholder: class unknown (row 0x60ba50)
@@ -92,7 +92,7 @@ struct CPedAttractorManager_60b {
     bool Func_60bb30(CPed* ped, CPedAttractor* a);
     CAttrList_60b lists[10];
 };
-struct CPedAttractorV_60b { virtual int Vfunc0(); }; // the attractor's type (slot 0)
+struct CPedAttractorV_60b { virtual int GetType(); }; // slot 0 (gta-reversed: GetType)
 int Func_7297f0(char* fx);                         // 0x7297f0 a script effect's index (< 0: none)
 bool Func_4b6cd0(CReferenced* entity, char* effect);   // 0x4b6cd0 one of the entity's model's effects
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
@@ -127,7 +127,7 @@ bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
         return false;
     if (!Func_607fa0(ped))
         return false;
-    switch (((CPedAttractorV_60b*)a)->Vfunc0()) {
+    switch (((CPedAttractorV_60b*)a)->GetType()) {
     case 1: return Func_60b4f0(ped, a, &lists[0]);
     case 0: return Func_60b4f0(ped, a, &lists[1]);
     case 2: return Func_60b4f0(ped, a, &lists[2]);
@@ -144,12 +144,12 @@ bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
 
 // a ped's speech audio entity (+0x294) as seen from here
 struct CPedSpeechV_60b {
-    char Func_4eede0();   // 0x4eede0
-    void Func_4f06f0(short a); // 0x4f06f0
-    void Func_4eee00();   // 0x4eee00
-    void Func_4f0720(short a); // 0x4f0720
-    void Func_4eee20();   // 0x4eee20
-    bool Func_4f1c60();   // 0x4f1c60 the voice has sound 0xa9
+    char GetPedTalking();   // 0x4eede0
+    void DisablePedSpeech(short a); // 0x4f06f0
+    void EnablePedSpeech();   // 0x4eee00
+    void DisablePedSpeechForScriptSpeech(short a); // 0x4f0720
+    void EnablePedSpeechForScriptSpeech();   // 0x4eee20
+    bool CanPedHoldConversation();   // 0x4f1c60 the voice has sound 0xa9
 };
 // forwarders on a ped to its speech audio entity (+0x294)
 struct CPedV_60b {
@@ -158,39 +158,39 @@ struct CPedV_60b {
     void EnableSpeech();
     void DisableAllSpeech(short a);
     void EnableAllSpeech();
-    bool Func_60bcc0();
+    bool CanPedHoldConversation_60bcc0();
     char pad[0x294];
     CPedSpeechV_60b speech; // +0x294
 };
 // 0x60bc70
-char CPedV_60b::IsSpeaking() { return speech.Func_4eede0(); }
+char CPedV_60b::IsSpeaking() { return speech.GetPedTalking(); }
 
 // 0x60bc80
-void CPedV_60b::DisableSpeech(short a) { speech.Func_4f06f0(a); }
+void CPedV_60b::DisableSpeech(short a) { speech.DisablePedSpeech(a); }
 
 // 0x60bc90
-void CPedV_60b::EnableSpeech() { speech.Func_4eee00(); }
+void CPedV_60b::EnableSpeech() { speech.EnablePedSpeech(); }
 
 // 0x60bca0
-void CPedV_60b::DisableAllSpeech(short a) { speech.Func_4f0720(a); }
+void CPedV_60b::DisableAllSpeech(short a) { speech.DisablePedSpeechForScriptSpeech(a); }
 
 // 0x60bcb0
-void CPedV_60b::EnableAllSpeech() { speech.Func_4eee20(); }
+void CPedV_60b::EnableAllSpeech() { speech.EnablePedSpeechForScriptSpeech(); }
 
 // 0x60bcc0
-bool CPedV_60b::Func_60bcc0() { return speech.Func_4f1c60(); }
+bool CPedV_60b::CanPedHoldConversation_60bcc0() { return speech.CanPedHoldConversation(); }
 
 // says sound 0x35 through the speech entity's slot 1
 // 0x60bcd0
 void CPed::Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d) {
     CAEPedSpeechAudioEntity* s = &m_speechAudio;
-    s->Vfunc1(0x35, a, b, c, d);
+    s->AddScriptSayEvent(0x35, a, b, c, d);
 }
 
 // 0x60bd00
 int CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
     if (a0)
-        return m_speechAudio.Func_4f1760(0x34, a0, a1, a2, a3, a4, a5);
+        return m_speechAudio.AddSayEvent(0x34, a0, a1, a2, a3, a4, a5);
     return -1;
 }
 
@@ -289,6 +289,334 @@ char CPed::Func_60bfd0(float a) {
     RwV3dTransformPoints(&v, &v, 1, RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     return pos->z + a < v.z;
+}
+
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Pad.h"
+#include "DamageCalc.h"
+#include "EventGroup.h"
+#include "events/EventClasses.h"
+int rand_60c();                                  // 0x853e0c (rand)
+void* FindPlayerVehicle_60c(int player, bool b); // 0x560da0
+CPad* GetPad_60c(int i);                         // 0x550530
+bool Func_54d7b0_60c();                          // 0x54d7b0
+void ReportCrime_60c(int type, CEntity* victim, CPed* by); // 0x541920
+extern unsigned gTimeMs_60c;  // 0xc0fd74
+extern float g_945304;        // 0x945304 1600: mass cap of the knock-back impulse
+extern float g_945308;        // 0x945308 0.25: share of the offset used as the impulse point
+extern float g_94530c;        // 0x94530c -0.5: impulse scale (cars)
+extern float g_945310;        // 0x945310 -0.75: impulse scale (vehicle type 9, bikes)
+static inline CVector* Pos_60c(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+
+// hit by a vehicle (from the collision code); impulse: the collision's, blend: start the fall anim at once
+// 0x60c060
+void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
+    CVehicle* veh = (CVehicle*)by;
+    if (GetIntelligence()->GetTaskManager()->Func_6adb90()) {
+        int type = GetIntelligence()->GetTaskManager()->Func_6adb90()->GetTaskType();
+        if (type == 0xcf || type == 0xd4) {
+            if (!m_ignoredCollisionEntity || !(veh->m_typeStatus & 0xf8))
+                m_ignoredCollisionEntity = (int)veh;
+            return;
+        }
+        if (type == 0xda)
+            return;
+    }
+    CEntity* e584 = (CEntity*)field_584;
+    if (e584 && (e584->m_typeStatus & 7) == 2) {
+        if (((CVehicle*)e584)->field_590 == 5)
+            return;
+        if (IsPlayer())
+            return;
+    } else if (field_58c && (CVehicle*)field_58c == veh) {
+        if (veh->field_590 == 5)
+            return;
+        if (veh->field_594 == 4)
+            return;
+    }
+    CTask* t = GetIntelligence()->GetTaskManager()->FindTaskByType(0x3ec);
+    if (t && *(CVehicle**)((char*)t + 0x10) == veh) {
+        CVector s;
+        s.x = veh->m_moveSpeed[0];
+        s.y = veh->m_moveSpeed[1];
+        s.z = veh->m_moveSpeed[2];
+        if (s.MagnitudeSqr() < 0.0225f)
+            return;
+    }
+    CVector* vp = Pos_60c(veh);
+    CVector* pp = Pos_60c(this);
+    CVector d;
+    d.x = pp->x - vp->x;
+    d.y = pp->y - vp->y;
+    d.z = pp->z - vp->z;
+    int animId = 0xbf;
+    float animSpeed = 1.0f;
+    CVector& vs = *(CVector*)veh->m_moveSpeed;
+    CVector& ms = *(CVector*)m_moveSpeed;
+    if (impulse > 12.0f && !IsPlayer()) {
+        unsigned char hitKind = 0; // 1: thrown over the vehicle, 2: front, 3 / 4: side
+        unsigned char r = rand_60c() & 3;
+        int weapon = 0x31;
+        if (veh == FindPlayerVehicle_60c(-1, false)) { // rumble
+            float f = vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 < 250.0
+                ? vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 : 250.0;
+            unsigned char freq = (unsigned char)(int)f;
+            GetPad_60c(0)->Func_550480((unsigned short)(40000 / freq), freq, 0);
+        }
+        field_46c &= ~1u;
+        float dir[2];
+        dir[0] = -veh->m_moveSpeed[0];
+        dir[1] = -veh->m_moveSpeed[1];
+        int quadrant = GetDirectionQuadrant(dir);
+        float halfWidth = *(float*)(veh->GetColModel() + 0xc);
+        float side = DotProduct(d, veh->m_matrix->right);
+        float up = DotProduct(d, veh->m_matrix->at);
+        bool slide = false; // the 0.9 carry without a throw
+        bool sound = true;
+        if (veh->field_594 == 6) {
+            ms.x = (float)(vs.x * 0.9);
+            ms.y = (float)(vs.y * 0.9);
+            ms.z = (float)(vs.z * 0.9);
+            hitKind = 2;
+            slide = true;
+        } else if (DotProduct(vs, veh->m_matrix->up) >= 0.0f) {
+            float a = side < 0.0f ? -side : side;
+            if (a > halfWidth * 0.99) {
+                hitKind = side > 0.0f ? 4 : 3;
+                float fwd = (float)fabs(DotProduct(d, veh->m_matrix->up));
+                if (fwd < *(float*)(veh->GetColModel() + 0x10) * 0.85) {
+                    ms.x = (float)(vs.x * 0.9);
+                    ms.y = (float)(vs.y * 0.9);
+                    ms.z = (float)(vs.z * 0.9);
+                    slide = true;
+                }
+            } else if (r != 0 && (up <= 0.1 || r <= 1) || (veh->field_384[0xcc] & 8)) {
+                ms.x = (float)(vs.x * 0.9);
+                ms.y = (float)(vs.y * 0.9);
+                ms.z = (float)(vs.z * 0.9);
+                hitKind = 2;
+                slide = true;
+            } else { // thrown up over the bonnet
+                hitKind = 1;
+                float maxY = *(float*)(veh->GetColModel() + 0x10);
+                float minY = *(float*)(veh->GetColModel() + 0x4);
+                float maxZ = *(float*)(veh->GetColModel() + 0x14);
+                CMatrix* m = veh->m_matrix;
+                float z, len;
+                if (m->up.z < -0.2) {
+                    float t1 = m->up.z * minY;
+                    float t2 = m->at.z * maxZ;
+                    z = Pos_60c(veh)->z + t2;
+                    z = z + t1;
+                    len = maxY - minY;
+                } else if (m->up.z > 0.1) {
+                    float t1 = m->up.z * maxY;
+                    float t2 = m->at.z * maxZ;
+                    z = Pos_60c(veh)->z + t2;
+                    z = z + t1;
+                    len = maxY;
+                    if (z - Pos_60c(this)->z > 0.0) {
+                        m_matrix->pos.z += (float)((z - Pos_60c(this)->z) * 0.5);
+                        z = (float)(z + (z - Pos_60c(this)->z) * 0.25);
+                    }
+                } else {
+                    float t2 = m->at.z * maxZ;
+                    z = Pos_60c(veh)->z + t2;
+                    len = *(float*)(veh->GetColModel() + 0x10);
+                }
+                float time = (float)((double)len / vs.Magnitude());
+                float lift = (z - Pos_60c(this)->z) / time;
+                lift = (float)(((rand_60c() & 0xff) * 0.002 + 1.5) * lift);
+                CVector n = vs;
+                n.Normalise();
+                float k = (float)(0.2 * lift);
+                ms.x = n.x * k;
+                ms.y = n.y * k;
+                ms.z = n.z * k + lift;
+                quadrant += 2;
+                if (quadrant > 3)
+                    quadrant -= 4;
+                if (veh->field_590 == 0) {
+                    CPhysical* bonnet = ((CAutomobile*)veh)->DetachBonnet();
+                    if (bonnet) {
+                        CMatrix* vm = veh->m_matrix;
+                        CVector v;
+                        if (rand_60c() & 1) {
+                            v.x = (float)(ms.x + vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
+                            v.y = (float)(ms.y + vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
+                            v.z = (float)(ms.z + vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
+                        } else {
+                            v.x = (float)(ms.x - vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
+                            v.y = (float)(ms.y - vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
+                            v.z = (float)(ms.z - vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
+                        }
+                        *(CVector*)bonnet->m_moveSpeed = v;
+                        CVector f;
+                        f.x = (float)(vm->at.x * 10.0);
+                        f.y = (float)(vm->at.y * 10.0);
+                        f.z = (float)(vm->at.z * 10.0);
+                        bonnet->ApplyTurnForce(f, vm->up);
+                    }
+                }
+                vp = Pos_60c(veh);
+                pp = Pos_60c(this);
+                d.x = pp->x - vp->x;
+                d.y = pp->y - vp->y;
+                d.z = pp->z - vp->z;
+                if (Func_54d7b0_60c())
+                    veh->GetVehicleAudio().Func_501ec0(0x7a, 0.0f);
+                sound = false;
+            }
+        }
+        if (slide) {
+            ms.z = 0.0f;
+            weapon = 0x32;
+            if (quadrant == 1 || quadrant == 3)
+                quadrant = 2;
+        }
+        if (sound && Func_54d7b0_60c())
+            veh->GetVehicleAudio().Func_501ec0(0x77, 0.0f);
+        if (veh->m_driver)
+            ReportCrime_60c(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
+        CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
+        CEventDamage ev((CReferenced*)veh, gTimeMs_60c, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
+        unsigned char r3 = rand_60c() & 3;
+        switch (quadrant) {
+        case 0:
+            if (hitKind == 3)
+                animId = r3 > 1 ? 0x19 : 0x18;
+            else if (hitKind == 4 && r3 > 1)
+                animId = 0x1b;
+            else
+                animId = 0x18;
+            break;
+        case 1:
+            animId = 0x16;
+            break;
+        case 2:
+            if (hitKind == 3 && r3 > 1)
+                animId = 0x16;
+            else if (hitKind == 4 && r3 > 1)
+                animId = 0x17;
+            else
+                animId = 0x1a;
+            break;
+        case 3:
+            animId = 0x17;
+            break;
+        }
+        if (ev.AffectsPed(this)) {
+            float delta;
+            if (weapon == 0x31) {
+                delta = (float)(vs.Magnitude() * 8.0 + 4.0);
+            } else {
+                delta = (float)(vs.Magnitude() * 12.0 + 4.0);
+                animSpeed = (float)(vs.Magnitude() * 16.0 + 1.0);
+            }
+            calc.Func_4bdb30(this, ev.response, true);
+            ev.field_30 = delta;
+            ev.field_28 = 0;
+            ev.field_34 = animSpeed;
+            ev.field_2c = animId;
+            if (blend) {
+                Func_4de870(m_rwObject, 0, animId, delta)->field_24 = animSpeed;
+                ev.field_25_b2 = 1;
+            }
+            GetIntelligence()->GetEventGroup()->Add(&ev, false);
+            if (!m_ignoredCollisionEntity)
+                m_ignoredCollisionEntity = (int)veh;
+            if (hitKind == 1) {
+                field_470 |= 0x10;
+                *((char*)m_intelligence + 0x260) = 1;
+            } else {
+                field_470 &= ~0x10u;
+                *((char*)m_intelligence + 0x260) = 1;
+            }
+        } else {
+            field_470 &= ~0x10u;
+        }
+        Say(0x156, 0, 1.0f, 0, 0, 0);
+    } else {
+        if ((m_collisionNormal[2] >= -0.8 || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
+            return;
+        field_46c &= ~1u;
+        float dir[2];
+        dir[0] = -veh->m_moveSpeed[0];
+        dir[1] = -veh->m_moveSpeed[1];
+        int quadrant = GetDirectionQuadrant(dir);
+        float dmg = 30.0f;
+        if (IsPlayer() && veh->field_594 == 6)
+            dmg = 150.0f;
+        CDamageCalc calc(veh, dmg, 0x31, 3, false);
+        CEventDamage ev((CReferenced*)veh, gTimeMs_60c, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
+        quadrant += 0x18;
+        if (ev.AffectsPed(this)) {
+            calc.Func_4bdb30(this, ev.response, true);
+            ev.field_30 = 8.0f;
+            ev.field_28 = 0;
+            ev.field_34 = 1.0f;
+            ev.field_2c = quadrant;
+            if (blend) {
+                Func_4de870(m_rwObject, 0, quadrant, 8.0f)->field_24 = 1.0f;
+                ev.field_25_b2 = 1;
+            }
+            GetIntelligence()->GetEventGroup()->Add(&ev, false);
+            if (!IsPlayer() || (m_flags & 0x1000) || veh->field_594 == 6 || m_collisionNormal[2] < -0.8)
+                m_ignoredCollisionEntity = (int)veh;
+            *((char*)m_intelligence + 0x260) = 1;
+        }
+        field_470 &= ~0x10u;
+        if (veh->field_594 == 6) {
+            if (m_flags & 0x1000) {
+                ms.x = ms.y = ms.z = 0.0f;
+            } else {
+                CVector n = vs;
+                n.Normalise();
+                float k = DotProduct(ms, n);
+                ms.x -= n.x * k;
+                ms.y -= n.y * k;
+                ms.z -= n.z * k;
+                ms.x += (float)(vs.x * 0.3);
+                ms.y += (float)(vs.y * 0.3);
+                ms.z += (float)(vs.z * 0.3);
+            }
+        } else if (!(m_flags & 0x1000)) {
+            ms.x = (float)(vs.x * 0.75);
+            ms.y = (float)(vs.y * 0.75);
+            ms.z = (float)(vs.z * 0.75);
+        }
+        ms.z = 0.0f;
+        if (Func_54d7b0_60c())
+            veh->GetVehicleAudio().Func_501ec0(0x79, 0.0f);
+        Say(0x159, 0, 1.0f, 0, 0, 0);
+    }
+    // knock the vehicle back: across its up axis (at), at a point a quarter of the way to the ped
+    CMatrix* m = veh->m_matrix;
+    float along = DotProductInline(m->at, d);
+    d.x -= m->at.x * along;
+    d.y -= m->at.y * along;
+    d.z -= m->at.z * along;
+    CVector n = d;
+    n.Normalise();
+    float f = DotProductInline(vs, n);
+    if (!(field_470 & 0x10))
+        n.z = (float)(n.z - 0.2);
+    f *= veh->field_590 == 9 ? g_945310 : g_94530c;
+    CVector point;
+    point.x = g_945308 * d.x;
+    point.y = d.y * g_945308;
+    point.z = g_945308 * d.z;
+    float mass = g_945304 > veh->m_mass ? veh->m_mass : g_945304;
+    float ratio = veh->m_mass / g_945304;
+    if (ratio > 1.0)
+        ratio = 1.0f;
+    f = f * mass * ratio;
+    CVector force;
+    force.x = f * n.x;
+    force.y = f * n.y;
+    force.z = n.z * f;
+    veh->ApplyForce(force, point, true);
 }
 
 // 0x60d070
@@ -459,7 +787,7 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing) {
     t.x = p->x + 0.0f;
     t.y = p->y + 0.0f;
     t.z = p->z + 0.75;
-    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(1))
+    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(1))
         t.z = t.z - 1.0;
     return Func_60d970(e, &t, facing);
 }
@@ -472,9 +800,9 @@ bool Func_60dae0(CPed* ped) {
         return false;
     CUnk_61bb76* intel = (CUnk_61bb76*)ped->m_intelligence;
     if (((CUnk_6ac4b8_2*)((char*)intel + 4))->Func_6ad8d0()) {
-        if (intel->Func_61d410())
+        if (intel->GetTaskSwim())
             return false;
-        if (intel->Func_61d4b0())
+        if (intel->GetTaskJetPack())
             return false;
         if (((CUnk_6ac4b8_2*)((char*)intel + 4))->Func_6adb90()->GetTaskType() == 0xfe)
             return false;
