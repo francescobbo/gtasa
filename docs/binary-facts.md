@@ -187,3 +187,13 @@ Every section group is laid out in object (link) order, each object's part conti
   streaming-channel track-header getter `0x4e2740`, hardware destructor `0x4e2760`,
   scan-state reset `0x4e2770`, and hardware `IsUserTrack` wrapper `0x4e3420`.
   The unit also emits both loader deleting destructors (`0x4e2a30/0x4e2a60`).
+
+- Channel SDK identities, verified from the original GUID bytes and Windows SDK 7.1:
+  `0x8a27ac` is `IID_IDirectSound3DBuffer` (not Buffer8); the channel's `+0xc` owns
+  that interface reference. `0x8a278c` is `GUID_All_Objects`, `0x8a286c` is
+  `IID_IDirectSoundFXParamEq`, and `0x8a295c` is `GUID_DSFX_STANDARD_PARAMEQ`.
+  The EQ parameter triples at `0x93bd98` have the SDK `DSFXParamEq` layout.
+- `CAEAudioChannel` stores current buffer frequency at `+0x3c` and original frequency
+  at `+0x40`: `0x4e1cc0` changes only the former; `0x4e1cf0` changes both. Steam's
+  vtable retains `SetVolume` at slot 8 and frequency scaling at slot 9. Streaming
+  state `-7` is paused; `-2` is provisionally named READY (prepared, awaiting Play).

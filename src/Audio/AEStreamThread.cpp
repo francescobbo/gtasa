@@ -61,9 +61,9 @@ __forceinline CAEStreamingDecoder* CAEStreamThread::OpenTrack(int track, bool us
 }
 
 inline void CAEStreamThread::CacheStatus() {
-    m_nPlayingTrackId = m_pStreamingChannel->GetActiveStreamID();
+    m_nPlayingTrackId = m_pStreamingChannel->GetPlayingTrackID();
     m_nPlayTime = m_pStreamingChannel->GetPlayTime();
-    m_nActiveTrackId = m_pStreamingChannel->GetStreamID();
+    m_nActiveTrackId = m_pStreamingChannel->GetActiveTrackID();
     m_nTrackLengthMs = m_pStreamingChannel->GetLength();
 }
 
@@ -95,7 +95,7 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
             delete nextDec;
             nextDec = 0;
         }
-        if (m_pStreamingChannel->GetActiveStreamID() == track) {
+        if (m_pStreamingChannel->GetPlayingTrackID() == track) {
             if (nextDec)
                 m_pStreamingChannel->SetNextStream(nextDec);
             m_pStreamingChannel->SetReady();
@@ -185,7 +185,7 @@ DWORD WINAPI CAEStreamThread::MainLoop(void* param) {
                 Sleep(t0 - now + 5);
         } else if (wasActive) {
             if (self->m_pStreamingChannel->IsPlaying()) {
-                self->m_pStreamingChannel->FadeOutAndStop();
+                self->m_pStreamingChannel->Pause();
                 faded = true;
             } else
                 faded = false;
@@ -203,9 +203,9 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* ch) {
     m_bNeedsService = false;
     m_bPreparingStream = false;
     m_bStopRequest = false;
-    m_nPlayingTrackId = ch->GetActiveStreamID();
+    m_nPlayingTrackId = ch->GetPlayingTrackID();
     m_nPlayTime = ch->GetPlayTime();
-    m_nActiveTrackId = ch->GetStreamID();
+    m_nActiveTrackId = ch->GetActiveTrackID();
     m_nTrackLengthMs = ch->GetLength();
     HANDLE h = CreateThread(0, 0, MainLoop, this, CREATE_SUSPENDED, &m_lpThreadId);
     m_nHandle = h;

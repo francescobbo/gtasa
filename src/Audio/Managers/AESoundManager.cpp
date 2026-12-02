@@ -766,7 +766,7 @@ bool CVolumeFader::Fade(void* buffer, float volume, int a2, int a3) {
         if (f->stopAtEnd)
             return true;
     } else {
-        gNumBuffers++;
+        gNumSoundChannelsUsed++;
         ((IDirectSoundBuffer*)buffer)->AddRef();
         f->buffer = (IDirectSoundBuffer*)buffer;
     }
@@ -787,7 +787,7 @@ bool CVolumeFader::Fade(void* buffer, float volume, int a2, int a3) {
 
 // cancels the fades running on buffer
 // 0x4fa800
-void CVolumeFader::Func_4fa800(void* buffer) {
+void CVolumeFader::CancelBufferFades(void* buffer) {
     if (field_814)
         return;
     for (int i = 0; i < 0x40; i++) {
@@ -852,7 +852,7 @@ void CVolumeFader::Service() {
             }
         } else if (f->state == 2) {
         release:
-            gNumBuffers--;
+            gNumSoundChannelsUsed--;
             if (f->buffer)
                 f->buffer->Release();
             f->state = 0;
@@ -890,7 +890,7 @@ DWORD VolumeFadeThread_4faab0(void* param) { // sic: cdecl (plain ret) passed to
                         if (f->stopAtEnd)
                             f->buffer->Stop();
                     }
-                    gNumBuffers--;
+                    gNumSoundChannelsUsed--;
                     if (f->buffer)
                         f->buffer->Release();
                     f->state = 0;
@@ -907,7 +907,7 @@ DWORD VolumeFadeThread_4faab0(void* param) { // sic: cdecl (plain ret) passed to
                     f->buffer->SetVolume((LONG)(r * 100.0));
                 }
             } else if (f->state == 2) {
-                gNumBuffers--;
+                gNumSoundChannelsUsed--;
                 if (f->buffer)
                     f->buffer->Release();
                 f->state = 0;
@@ -1008,7 +1008,7 @@ void CAESoundT_4fb::StopSound() {
 }
 
 // 0x4fae50
-CAEChannelSlot_5d4090::~CAEChannelSlot_5d4090() {}
+CAESoundChannelSlot::~CAESoundChannelSlot() {}
 
 // 0x4fb0f0
 void CUnk_4f86c5::SetFlags(short a0, short a1) {
@@ -1074,7 +1074,7 @@ float CAESound::Func_4fb250() {
     return speed;
 }
 
-// 0x4fb2e0 target: ??_ECAEChannelSlot_5d4090@@QAEPAXI@Z
+// 0x4fb2e0 target: ??_ECAESoundChannelSlot@@QAEPAXI@Z
 
 // 0x4fb340
 void CAESoundManager_4fb::Func_4fb340() {
@@ -1340,7 +1340,7 @@ void CAESoundT_4fb::Func_4fb910() {
 // 0x4fb9b0
 void CAESoundManager_4fb::Terminate_4fb9b0() {
     char* manager = (char*)this;
-    CAEChannelSlot_5d4090*& slots = *(CAEChannelSlot_5d4090**)(manager + 0x87f4);
+    CAESoundChannelSlot*& slots = *(CAESoundChannelSlot**)(manager + 0x87f4);
     short*& offsets = *(short**)(manager + 0x87f8);
     short*& order = *(short**)(manager + 0x87fc);
     delete[] slots;

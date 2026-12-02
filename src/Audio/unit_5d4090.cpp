@@ -55,7 +55,7 @@ public:
 };
 
 // 0x5d4090
-CAEChannelSlot_5d4090::CAEChannelSlot_5d4090() {}
+CAESoundChannelSlot::CAESoundChannelSlot() {}
 
 // 0x5d40a0
 int CAEAudioHardware::AllocateChannels(unsigned short n) {
@@ -173,7 +173,7 @@ bool CClass_bf2278::Initialise_5d44a0() {
     AW(self, 2) = (short)gAudioHardware.AllocateChannels(n);
     if (AW(self, 2) == -1)
         return false;
-    AD(self, 0x87f4) = (int)new CAEChannelSlot_5d4090[(unsigned short)AW(self, 0)];
+    AD(self, 0x87f4) = (int)new CAESoundChannelSlot[(unsigned short)AW(self, 0)];
     AD(self, 0x87f8) = (int)new short[(unsigned short)AW(self, 0)];
     AD(self, 0x87fc) = (int)new short[(unsigned short)AW(self, 0)];
     for (int i = 0; i < 300; i++) {

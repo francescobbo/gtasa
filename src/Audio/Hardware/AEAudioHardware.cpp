@@ -207,7 +207,7 @@ unsigned char CAEAudioHardware::EaxSupportLevel() {
 
 // ---- EAX probe on a small 3D buffer: +0xda8 = 1 when the EAX property sets work, else 2.
 extern const GUID gGuidNull; // 0x8a29ec GUID_NULL, confirmed from all 16 bytes
-extern const GUID gIID_DSoundBuffer8; // 0x8a27ac
+extern const GUID gIID_IDirectSound3DBuffer; // 0x8a27ac
 extern const GUID gIID_IKsPropertySet; // 0x8a27fc
 extern const GUID gEaxContextPropertySet; // 0x8a8af4 EAX context, per property usage in gta-reversed
 extern const GUID gEaxFxSlot0PropertySet; // 0x8a8b04 EAX FX slot 0, per property usage in gta-reversed
@@ -256,16 +256,16 @@ void CAEAudioHardware::Query3DSoundEffects() {
     desc.lpwfxFormat = &wf;
     desc.guid3DAlgorithm = gGuidNull;
     IDirectSoundBuffer* buf;
-    IDirectSoundBuffer8* buf8;
+    IDirectSound3DBuffer* buffer3D;
     IKsPropertySet* ks;
     if (FAILED(ds->CreateSoundBuffer(&desc, &buf, 0)))
         return;
-    if (FAILED(buf->QueryInterface(gIID_DSoundBuffer8, (void**)&buf8)))
+    if (FAILED(buf->QueryInterface(gIID_IDirectSound3DBuffer, (void**)&buffer3D)))
         return;
     if (buf) {
-        if (!buf8)
+        if (!buffer3D)
             goto release_buf;
-        if (buf8->QueryInterface(gIID_IKsPropertySet, (void**)&ks) == S_OK) {
+        if (buffer3D->QueryInterface(gIID_IKsPropertySet, (void**)&ks) == S_OK) {
             GUID g = gEaxFxSlot0PropertySet;
             DWORD two = 2;
             LONG room = -1000;
@@ -279,10 +279,10 @@ void CAEAudioHardware::Query3DSoundEffects() {
         if (!m_n3dEffectsQueryResult)
             m_n3dEffectsQueryResult = 2;
     }
-    if (buf8)
-        buf8->Release();
+    if (buffer3D)
+        buffer3D->Release();
 release_buf:
-    buf8 = 0;
+    buffer3D = 0;
     if (buf)
         buf->Release();
 }
@@ -497,7 +497,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
         } else if (channels[i])
             channels[i]->SetVolume((float)(AudioLog10(gains[i] / maxAmplitude) * 20.0));
         if (channels[i])
-            channels[i]->Vfunc9(frequencyScalingFactors[i]);
+            channels[i]->SetFrequencyScalingFactor(frequencyScalingFactors[i]);
         maxAmplitude = 16383.0f;
     }
 }
@@ -720,7 +720,7 @@ void CAEAudioHardware::PauseAllSounds() {
     if (m_bInitialised) {
         CAEAudioChannel** channels = m_aChannels;
         for (int i = 0; i < m_nNumChannels; ++i)
-            channels[i]->Vfunc9(0.0f);
+            channels[i]->SetFrequencyScalingFactor(0.0f);
     }
 }
 

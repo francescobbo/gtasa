@@ -4,143 +4,141 @@
 #include "AEAudioChannel.h"
 
 // 0x4fcb00
-CAEStaticChannel::CAEStaticChannel(IDirectSound8* ds, short index, bool hw3d, int rate, unsigned short bits)
-    : CAEAudioChannel(ds, index, rate, bits) {
-    field_60 = 0;
-    field_62 = 0;
-    m_bHw3d = hw3d;
+CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, bool hardwareMixAvailable, int sampleRate, unsigned short bitsPerSample)
+    : CAEAudioChannel(directSound, channelId, sampleRate, bitsPerSample) {
+    m_bOverwriteIntroWhenWrapped = 0;
+    m_bShouldPlay = 0;
+    m_bHardwareMixAvailable = hardwareMixAvailable;
 }
 
-// buffer offsets beyond the header's fields (behavioural code; names by role)
-#define SC_B(o) (*(unsigned char*)((char*)this + (o)))
-#define SC_W(o) (*(unsigned short*)((char*)this + (o)))
-#define SC_I(o) (*(unsigned*)((char*)this + (o)))
-extern int gNumBuffers;          // 0xbd6f58 (DirectSound buffers alive)
+extern int gNumSoundChannelsUsed;          // 0xbd6f58 (DirectSound buffers alive)
 extern unsigned gTimeMs;           // 0xc0fd74
 extern GUID gGuidNull;      // 0x8a29ec
-extern GUID gIID_DSoundBuffer8; // 0x8a27ac
-struct CAEFader_4fc { bool RequestFade(void* buffer, float volume, int step, int a3); }; // 0x4fa620
-extern CAEFader_4fc gVolumeFader;          // 0xbd7f78
+extern GUID gIID_IDirectSound3DBuffer; // 0x8a27ac
+#include "AEVolumeFader.h"
 
 // 0x4fcb40
 CAEStaticChannel::~CAEStaticChannel() {
     if (m_pBuffer)
-        --gNumBuffers;
+        --gNumSoundChannelsUsed;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;
-    if (field_c)
-        field_c->Release();
-    field_c = 0;
+    if (m_pDirectSound3DBuffer)
+        m_pDirectSound3DBuffer->Release();
+    m_pDirectSound3DBuffer = 0;
 }
 
-// starts at the sample position a0 (when there is no loop), paused when a2 is 0
+// Stage playback at the requested offset; a zero frequency factor keeps it paused.
 // 0x4fcbd0
-void CAEStaticChannel::Play(int a0, int a1, float a2) {
-    if ((!field_44 || !SC_I(0x64)) && (short)a0) {
-        m_pBuffer->SetCurrentPosition(ConvertFromMsToBytes((short)a0));
-        SC_B(0x61) = 1;
+void CAEStaticChannel::Play(int startOffsetMs, int flags, float frequencyFactor) {
+    if ((!m_bLooped || !m_nLoopStartOffset) && (short)startOffsetMs) {
+        m_pBuffer->SetCurrentPosition(ConvertFromMsToBytes((short)startOffsetMs));
+        m_bNeedFade = 1;
     } else
-        SC_B(0x61) = 0;
-    field_62 = 1;
-    field_38 = a2 == 0.0f;
+        m_bNeedFade = 0;
+    m_bShouldPlay = 1;
+    m_bPaused = frequencyFactor == 0.0f;
 }
 
 // 0x4fcc40
-bool CAEStaticChannel::SetAudioBuffer(void* data, unsigned size, short a3, short a4, short loopStart, unsigned short rate) {
-    if (!data || !rate)
+bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short soundId, short bankSlotId, short loopOffset, unsigned short sampleRate) {
+    if (!sampleData || !sampleRate)
         return false;
     if (m_pBuffer)
-        gNumBuffers--;
+        gNumSoundChannelsUsed--;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;
-    if (field_c)
-        field_c->Release();
-    SC_I(0x84) = (unsigned)data;
-    SC_W(0x8c) = a4;
-    field_c = 0;
-    SC_I(0x64) = 0;
-    SC_I(0x68) = 0;
-    field_44 = 0;
-    field_60 = 0;
-    field_38 = 0;
-    SC_I(0x6c) = 0;
-    SC_I(0x2c) = size;
-    SC_W(0x88) = a3;
-    if (loopStart != -1) {
-        field_44 = 1;
-        SC_I(0x64) = ((int)loopStart << 4) >> 3;
-        SC_I(0x68) = size;
+    if (m_pDirectSound3DBuffer)
+        m_pDirectSound3DBuffer->Release();
+    m_pSampleData = sampleData;
+    m_nBankSlotId = bankSlotId;
+    m_pDirectSound3DBuffer = 0;
+    m_nLoopStartOffset = 0;
+    m_nLoopEndOffset = 0;
+    m_bLooped = 0;
+    m_bOverwriteIntroWhenWrapped = 0;
+    m_bPaused = 0;
+    m_nTotalLoops = 0;
+    m_nLengthInBytes = dataSize;
+    m_nSoundId = soundId;
+    if (loopOffset != -1) {
+        m_bLooped = 1;
+        m_nLoopStartOffset = ((int)loopOffset << 4) >> 3;
+        m_nLoopEndOffset = dataSize;
     }
-    unsigned bufBytes;
-    if (!field_44 || !SC_I(0x64)) {
-        bufBytes = size;
-        SC_I(0x24) = size;
+    unsigned bufferSize;
+    if (!m_bLooped || !m_nLoopStartOffset) {
+        bufferSize = dataSize;
+        m_nTotalBufferSize = dataSize;
     } else {
-        unsigned total = SC_I(0x68);
-        unsigned seg = total - SC_I(0x64);
-        SC_I(0x7c) = seg;
-        if (total < 24000)
-            total = 24000;
-        unsigned reps = total / seg + 1;
-        SC_I(0x6c) = reps;
-        bufBytes = reps * seg;
-        SC_I(0x24) = bufBytes;
+        unsigned targetBufferSize = m_nLoopEndOffset;
+        unsigned loopLength = targetBufferSize - m_nLoopStartOffset;
+        m_nLoopLengthBytes = loopLength;
+        if (targetBufferSize < 24000)
+            targetBufferSize = 24000;
+        unsigned loopCount = targetBufferSize / loopLength + 1;
+        m_nTotalLoops = loopCount;
+        bufferSize = loopCount * loopLength;
+        m_nTotalBufferSize = bufferSize;
     }
-    DSBUFFERDESC desc;
-    desc.dwSize = 0x24;
-    desc.dwFlags = (m_bHw3d == 0) * 4 + 0x80b4;
-    desc.dwBufferBytes = bufBytes;
-    desc.dwReserved = 0;
-    desc.lpwfxFormat = &m_format;
-    desc.guid3DAlgorithm = gGuidNull;
+    DSBUFFERDESC bufferDesc;
+    bufferDesc.dwSize = sizeof(bufferDesc);
+    // Matching: select LOCHARDWARE (4) or LOCSOFTWARE (8) arithmetically.
+    bufferDesc.dwFlags = (m_bHardwareMixAvailable == 0) * DSBCAPS_LOCHARDWARE
+        + (DSBCAPS_LOCHARDWARE | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRL3D
+           | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME);
+    bufferDesc.dwBufferBytes = bufferSize;
+    bufferDesc.dwReserved = 0;
+    bufferDesc.lpwfxFormat = &m_format;
+    bufferDesc.guid3DAlgorithm = gGuidNull;
     m_format.cbSize = 0;
     m_format.nChannels = 1;
     m_format.wBitsPerSample = 16;
-    m_format.nAvgBytesPerSec = rate * 2;
+    m_format.nAvgBytesPerSec = sampleRate * 2;
     m_format.nBlockAlign = 2;
-    m_format.nSamplesPerSec = rate;
+    m_format.nSamplesPerSec = sampleRate;
     m_format.wFormatTag = WAVE_FORMAT_PCM;
-    m_nFrequency = rate;
-    m_nBufferFrequency = rate;
-    if (((IDirectSound*)m_pDirectSound)->CreateSoundBuffer(&desc, &m_pBuffer, 0) < 0)
+    m_nOriginalFrequency = sampleRate;
+    m_nFrequency = sampleRate;
+    if (((IDirectSound*)m_pDirectSound)->CreateSoundBuffer(&bufferDesc, &m_pBuffer, 0) < 0)
         return false;
-    gNumBuffers++;
-    void* p;
-    DWORD len;
-    if (m_pBuffer->Lock(0, SC_I(0x2c), &p, &len, 0, 0, DSBLOCK_ENTIREBUFFER) < 0) {
+    gNumSoundChannelsUsed++;
+    void* lockedData;
+    DWORD lockedBytes;
+    if (m_pBuffer->Lock(0, m_nLengthInBytes, &lockedData, &lockedBytes, 0, 0, DSBLOCK_ENTIREBUFFER) < 0) {
         if (m_pBuffer)
             m_pBuffer->Release();
         m_pBuffer = 0;
         return false;
     }
-    int start = 0;
-    unsigned loop = SC_I(0x64);
-    if (!loop) {
-        memcpy(p, (void*)SC_I(0x84), size);
-        if (size < SC_I(0x2c))
-            memset((char*)p + size, 0, SC_I(0x2c) - size);
-        field_60 = 0;
+    int startOffset = 0;
+    unsigned introLength = m_nLoopStartOffset;
+    if (!introLength) {
+        memcpy(lockedData, (void*)m_pSampleData, dataSize);
+        if (dataSize < m_nLengthInBytes)
+            memset((char*)lockedData + dataSize, 0, m_nLengthInBytes - dataSize);
+        m_bOverwriteIntroWhenWrapped = 0;
     } else {
-        start = SC_I(0x24) - loop;
-        memcpy((char*)p + start, (void*)SC_I(0x84), loop);
-        unsigned short n = (unsigned short)(SC_I(0x64) / SC_I(0x7c)) + 1;
-        SC_W(0x80) = n;
-        SC_I(0x78) = SC_I(0x24) - n * SC_I(0x7c);
-        if (SC_I(0x6c) != n) {
-            unsigned i = 0;
+        startOffset = m_nTotalBufferSize - introLength;
+        memcpy((char*)lockedData + startOffset, (void*)m_pSampleData, introLength);
+        unsigned short numLoopsCoverIntro = (unsigned short)(m_nLoopStartOffset / m_nLoopLengthBytes) + 1;
+        m_nNumLoopsCoverIntro = numLoopsCoverIntro;
+        m_nIntroOverwriteOffset = m_nTotalBufferSize - numLoopsCoverIntro * m_nLoopLengthBytes;
+        if (m_nTotalLoops != numLoopsCoverIntro) {
+            unsigned loopIndex = 0;
             do {
-                memcpy((char*)p + i * SC_I(0x7c), (char*)SC_I(0x84) + SC_I(0x64), SC_I(0x7c));
-                i = (i + 1) & 0xffff;
-            } while (i < SC_I(0x6c) - SC_W(0x80));
+                memcpy((char*)lockedData + loopIndex * m_nLoopLengthBytes, (char*)m_pSampleData + m_nLoopStartOffset, m_nLoopLengthBytes);
+                loopIndex = (loopIndex + 1) & 0xffff;
+            } while (loopIndex < m_nTotalLoops - m_nNumLoopsCoverIntro);
         }
-        SC_I(0x74) = (short)ConvertFromBytesToMS(SC_I(0x64));
-        field_60 = 1;
+        m_nIntroLengthMs = (short)ConvertFromBytesToMS(m_nLoopStartOffset);
+        m_bOverwriteIntroWhenWrapped = 1;
     }
-    m_pBuffer->Unlock(p, len, 0, 0);
-    m_pBuffer->SetCurrentPosition(start);
-    m_pBuffer->QueryInterface(gIID_DSoundBuffer8, (void**)&field_c);
+    m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
+    m_pBuffer->SetCurrentPosition(startOffset);
+    m_pBuffer->QueryInterface(gIID_IDirectSound3DBuffer, (void**)&m_pDirectSound3DBuffer);
     m_fVolume = -100.0f;
     m_pBuffer->SetVolume(-10000);
     return true;
@@ -149,53 +147,52 @@ bool CAEStaticChannel::SetAudioBuffer(void* data, unsigned size, short a3, short
 // starts the buffer (faded in from -100 dB when it was positioned by Play)
 // 0x4fcf50
 void CAEStaticChannel::SynchPlayback() {
-    IDirectSoundBuffer* b = m_pBuffer;
-    if (b && field_62 && !field_38) {
-        if (SC_B(0x61)) {
-            b->SetVolume(-10000);
-            if (!gVolumeFader.RequestFade(m_pBuffer, m_fVolume, -2, 0))
+    IDirectSoundBuffer* buffer = m_pBuffer;
+    if (buffer && m_bShouldPlay && !m_bPaused) {
+        if (m_bNeedFade) {
+            buffer->SetVolume(-10000);
+            if (!gVolumeFader.Fade(m_pBuffer, m_fVolume, -2, 0))
                 m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
         }
-        m_pBuffer->Play(0, 0, field_44 != 0);
-        SC_I(0x70) = gTimeMs;
-        field_62 = 0;
+        m_pBuffer->Play(0, 0, m_bLooped != 0);
+        m_nSyncTime = gTimeMs;
+        m_bShouldPlay = 0;
     }
 }
 
 // after the intro has played, its part of the buffer becomes loop copies; a finished buffer is freed
 // 0x4fcfe0
 void CAEStaticChannel::Service() {
-    IDirectSoundBuffer* b = m_pBuffer;
-    if (!b) {
+    IDirectSoundBuffer* buffer = m_pBuffer;
+    if (!buffer) {
         m_nBufferStatus = 0;
         return;
     }
-    if (field_60 && SC_I(0x74) < (unsigned)(gTimeMs - SC_I(0x70))) {
-        void* p;
-        DWORD len;
-        b->Lock(SC_I(0x78), SC_I(0x7c), &p, &len, 0, 0, 0);
-        for (int i = 0; i < SC_W(0x80); i++)
-            memcpy((char*)p + SC_I(0x7c) * i, (char*)SC_I(0x84) + SC_I(0x64), SC_I(0x7c));
-        m_pBuffer->Unlock(p, len, 0, 0);
-        field_60 = 0;
+    if (m_bOverwriteIntroWhenWrapped && m_nIntroLengthMs < (unsigned)(gTimeMs - m_nSyncTime)) {
+        void* lockedData;
+        DWORD lockedBytes;
+        buffer->Lock(m_nIntroOverwriteOffset, m_nLoopLengthBytes, &lockedData, &lockedBytes, 0, 0, 0);
+        for (int loopIndex = 0; loopIndex < m_nNumLoopsCoverIntro; loopIndex++)
+            memcpy((char*)lockedData + m_nLoopLengthBytes * loopIndex, (char*)m_pSampleData + m_nLoopStartOffset, m_nLoopLengthBytes);
+        m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
+        m_bOverwriteIntroWhenWrapped = 0;
     }
     UpdateStatus();
-    if (!field_38 && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
+    if (!m_bPaused && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
         if (m_pBuffer)
-            gNumBuffers--;
+            gNumSoundChannelsUsed--;
         if (m_pBuffer)
             m_pBuffer->Release();
         m_pBuffer = 0;
     }
 }
 
-
 // playing, or paused / about to start
 // 0x4fd0c0
 bool CAEStaticChannel::IsSoundPlaying() {
     if (!m_pBuffer)
         return false;
-    if (!field_38 && !field_62)
+    if (!m_bPaused && !m_bShouldPlay)
         return m_nBufferStatus & DSBSTATUS_PLAYING;
     return true;
 }
@@ -209,24 +206,24 @@ int CAEStaticChannel::GetPlayTime() {
 }
 
 // 0x4fd110
-int CAEStaticChannel::GetLength() { return (short)ConvertFromBytesToMS(SC_I(0x2c)); }
+int CAEStaticChannel::GetLength() { return (short)ConvertFromBytesToMS(m_nLengthInBytes); }
 
 // fades out and frees the buffer
 // 0x4fd120
 void CAEStaticChannel::Stop() {
     if (m_pBuffer && (m_nBufferStatus & DSBSTATUS_PLAYING)) {
-        if (!gVolumeFader.RequestFade(m_pBuffer, -100.0f, -1, 1))
+        if (!gVolumeFader.Fade(m_pBuffer, -100.0f, -1, 1))
             m_pBuffer->Stop();
     }
     if (m_pBuffer)
-        gNumBuffers--;
+        gNumSoundChannelsUsed--;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;
-    if (field_c)
-        field_c->Release();
-    field_c = 0;
-    field_38 = 0;
+    if (m_pDirectSound3DBuffer)
+        m_pDirectSound3DBuffer->Release();
+    m_pDirectSound3DBuffer = 0;
+    m_bPaused = 0;
 }
 
 // 0x4fd190 target: ??_GCAEStaticChannel@@UAEPAXI@Z

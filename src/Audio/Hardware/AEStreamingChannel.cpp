@@ -1,5 +1,6 @@
 // AEStreamingChannel.cpp (name inferred from class), units.txt row 0x4fd1c0-0x4fe331: CAEStreamingChannel (RTTI).
-// Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
+// Stream state, decoded half-buffer refill, and bass EQ. Names follow gta-reversed/SDK;
+// the shared header preserves the Steam layout and ten-slot vtable.
 #include <windows.h>
 #include "AEAudioUtility.h"
 #include <mmsystem.h>
@@ -11,14 +12,14 @@
 extern const GUID gGuidNull; // 0x8a29ec: 3D algorithm GUID
 
 // 0x4fd1c0
-CAEStreamingChannel::CAEStreamingChannel(IDirectSound8* ds, short index) : CAEAudioChannel(ds, index, 48000, 16) {
-    field_60094 = 1.0f;
-    field_60 = field_61 = field_62 = field_63 = 0;
-    field_64 = field_65 = m_nPlayingHalf = m_nFilledHalf = 0;
-    m_pBufferData = 0;
+CAEStreamingChannel::CAEStreamingChannel(IDirectSound8* directSound, short channelId) : CAEAudioChannel(directSound, channelId, 48000, 16) {
+    m_fEQScaleFactor = 1.0f;
+    m_bInitialised = m_bLoopTrack = m_bNeedSwitch = m_bSilenced = 0;
+    m_bNeedToFinish = m_bEQEnabled = m_nPlayingHalf = m_nFilledHalf = 0;
+    m_pDecodedBuffer = 0;
     m_pDecoder = 0;
     m_pNextDecoder = 0;
-    field_60078 = 0;
+    m_nDecoderPlayTimeMs = 0;
     m_nStopTicks = 0;
     m_nState = STREAM_STATE_STOPPED;
 }
@@ -33,76 +34,75 @@ int CAEStreamingChannel::GetLength() {
     return m_pDecoder->GetStreamLengthMs();
 }
 
-// play time in ms, refreshed from the buffer position once a second
 // play time in ms from the play cursor, the half of the buffer being filled and the decoder's time;
 // never going back, at most the decoder's time
 // 0x4fd250
 int CAEStreamingChannel::UpdatePlayTime() {
-    if (m_nState == STREAM_STATE_STARTING)
+    if (m_nState == STREAM_STATE_PAUSED)
         return m_nPlayTime;
     if (CAEAudioUtility::GetCurrentTimeInMS() - m_nLastPlayTimeUpdate < 1000)
         return GetPlayTime();
-    DWORD pos;
-    m_pBuffer->GetCurrentPosition(&pos, 0);
-    float dec = (float)field_60078;
-    double bytesPerMs = (float)(unsigned)m_nBufferFrequency * 0.004;
-    float halfMs = (float)(393216.0 / bytesPerMs);
-    float posMs = (float)(pos / bytesPerMs);
-    int t;
-    if (!(unsigned char)(pos / 0x60000)) {
+    DWORD playCursor;
+    m_pBuffer->GetCurrentPosition(&playCursor, 0);
+    float decoderTimeMs = (float)m_nDecoderPlayTimeMs;
+    double bytesPerMs = (float)(unsigned)m_nFrequency * 0.004;
+    float halfBufferMs = (float)(393216.0 / bytesPerMs);
+    float cursorTimeMs = (float)(playCursor / bytesPerMs);
+    int playTimeMs;
+    if (!(unsigned char)(playCursor / STREAM_BUFFER_HALF_SIZE)) {
         if (!m_nFilledHalf)
-            t = (int)(dec - halfMs + posMs);
+            playTimeMs = (int)(decoderTimeMs - halfBufferMs + cursorTimeMs);
         else
-            t = (int)(posMs + dec);
+            playTimeMs = (int)(cursorTimeMs + decoderTimeMs);
     } else {
-        float p = posMs - halfMs;
+        float currentHalfTimeMs = cursorTimeMs - halfBufferMs;
         if (m_nFilledHalf == 1)
-            t = (int)(p + (dec - halfMs));
+            playTimeMs = (int)(currentHalfTimeMs + (decoderTimeMs - halfBufferMs));
         else
-            t = (int)(p + dec);
+            playTimeMs = (int)(currentHalfTimeMs + decoderTimeMs);
     }
-    float ft = (float)t;
-    if (!(ft < halfMs))
-        t = (int)(ft - halfMs);
-    if (t < m_nPlayTime)
-        t = m_nPlayTime;
-    if ((float)t > dec)
-        t = (int)dec;
-    m_nPlayTime = t <= 0 ? 0 : t;
+    float playTimeFloat = (float)playTimeMs;
+    if (!(playTimeFloat < halfBufferMs))
+        playTimeMs = (int)(playTimeFloat - halfBufferMs);
+    if (playTimeMs < m_nPlayTime)
+        playTimeMs = m_nPlayTime;
+    if ((float)playTimeMs > decoderTimeMs)
+        playTimeMs = (int)decoderTimeMs;
+    m_nPlayTime = playTimeMs <= 0 ? 0 : playTimeMs;
     m_nLastPlayTimeUpdate = CAEAudioUtility::GetCurrentTimeInMS();
     return m_nPlayTime;
 }
 
 // 0x4fd3e0
 int CAEStreamingChannel::GetPlayTime() {
-    int st = m_nState;
-    if (st != STREAM_STATE_PLAY_REQUESTED && st != STREAM_STATE_PLAYING && st != STREAM_STATE_STARTING)
-        return st;
-    unsigned __int64 last = m_nLastPlayTimeUpdate;
-    if (CAEAudioUtility::GetCurrentTimeInMS() - last >= 1000)
+    int state = m_nState;
+    if (state != STREAM_STATE_PLAY_REQUESTED && state != STREAM_STATE_PLAYING && state != STREAM_STATE_PAUSED)
+        return state;
+    unsigned __int64 lastUpdateTime = m_nLastPlayTimeUpdate;
+    if (CAEAudioUtility::GetCurrentTimeInMS() - lastUpdateTime >= 1000)
         return UpdatePlayTime();
-    return (int)CAEAudioUtility::GetCurrentTimeInMS() + m_nPlayTime - (int)last;
+    return (int)CAEAudioUtility::GetCurrentTimeInMS() + m_nPlayTime - (int)lastUpdateTime;
 }
 
 // 0x4fd440
-int CAEStreamingChannel::GetStreamID() {
+int CAEStreamingChannel::GetActiveTrackID() {
     if (!m_pDecoder)
         return -1;
     return m_pDecoder->GetStreamID();
 }
 
 // 0x4fd460
-int CAEStreamingChannel::GetActiveStreamID() {
+int CAEStreamingChannel::GetPlayingTrackID() {
     if (m_pDecoder) {
-        int st = m_nState;
-        if (st == STREAM_STATE_PLAYING || st == STREAM_STATE_ENDED || st == STREAM_STATE_PLAY_REQUESTED || st == STREAM_STATE_STOPPING || st == STREAM_STATE_STARTING)
+        int state = m_nState;
+        if (state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_PLAY_REQUESTED || state == STREAM_STATE_STOPPING || state == STREAM_STATE_PAUSED)
             return m_pDecoder->GetStreamID();
     }
     return -1;
 }
 
 // 0x4fd4a0
-void CAEStreamingChannel::Func_4fd4a0(bool stopping) {
+void CAEStreamingChannel::StopAndReset(bool stopping) {
     if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
         m_pBuffer->Stop();
     m_nPlayTime = 0;
@@ -112,98 +112,92 @@ void CAEStreamingChannel::Func_4fd4a0(bool stopping) {
     }
 }
 
-extern GUID gGuidDsfxParamEq_8a278c;  // 0x8a278c
-extern GUID gIID_ParamEq_8a286c;      // 0x8a286c
-extern float gEqParams_93bd98[4][3];  // 0x93bd98 (centre, bandwidth, gain) per effect, off / on
-extern GUID g_8a295c;                 // 0x8a295c the parametric EQ effect class
-struct IDirectSoundFXParamEq_4fd {
-    virtual HRESULT __stdcall QueryInterface(const GUID& iid, void** out) = 0;
-    virtual ULONG __stdcall AddRef() = 0;
-    virtual ULONG __stdcall Release() = 0;
-    virtual HRESULT __stdcall SetAllParameters(const float* p) = 0;
-};
+extern GUID gGuidAllObjects;  // 0x8a278c
+extern GUID gIID_IDirectSoundFXParamEq;      // 0x8a286c
+extern DSFXParamEq gBassEqParameters[4];  // 0x93bd98 (centre, bandwidth, gain) per effect, off / on
+extern GUID gGuidStandardParamEq;                 // 0x8a295c the parametric EQ effect class
 // adds the two EQ effects to the buffer (stopped meanwhile if playing), their parameters the "off" ones
 // 0x4fd500
-bool CAEStreamingChannel::Func_4fd500() {
-    bool stopped = false;
-    if (field_65)
+bool CAEStreamingChannel::AddFX() {
+    bool wasPlaying = false;
+    if (m_bEQEnabled)
         return true;
-    DSEFFECTDESC desc[2];
-    desc[0].dwSize = sizeof(DSEFFECTDESC);
-    desc[0].dwFlags = 0;
-    desc[0].guidDSFXClass = g_8a295c;
-    desc[0].dwReserved1 = 0;
-    desc[0].dwReserved2 = 0;
-    desc[1].dwSize = sizeof(DSEFFECTDESC);
-    desc[1].dwFlags = 0;
-    desc[1].guidDSFXClass = g_8a295c;
-    desc[1].dwReserved1 = 0;
-    desc[1].dwReserved2 = 0;
+    DSEFFECTDESC effects[2];
+    effects[0].dwSize = sizeof(DSEFFECTDESC);
+    effects[0].dwFlags = 0;
+    effects[0].guidDSFXClass = gGuidStandardParamEq;
+    effects[0].dwReserved1 = 0;
+    effects[0].dwReserved2 = 0;
+    effects[1].dwSize = sizeof(DSEFFECTDESC);
+    effects[1].dwFlags = 0;
+    effects[1].guidDSFXClass = gGuidStandardParamEq;
+    effects[1].dwReserved1 = 0;
+    effects[1].dwReserved2 = 0;
     if (m_nBufferStatus & DSBSTATUS_PLAYING) {
         m_pBuffer->Stop();
-        stopped = true;
+        wasPlaying = true;
     }
-    DWORD results[2];
-    IDirectSoundBuffer8* b = (IDirectSoundBuffer8*)m_pBuffer;
-    if (b->SetFX(2, desc, results) < 0)
+    DWORD effectResults[2];
+    IDirectSoundBuffer8* buffer8 = (IDirectSoundBuffer8*)m_pBuffer;
+    if (buffer8->SetFX(2, effects, effectResults) < 0)
         return false;
-    IDirectSoundFXParamEq_4fd* fx;
-    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, 0, gIID_ParamEq_8a286c, (void**)&fx);
-    fx->SetAllParameters(gEqParams_93bd98[0]);
-    fx->Release();
-    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, 1, gIID_ParamEq_8a286c, (void**)&fx);
-    fx->SetAllParameters(gEqParams_93bd98[1]);
-    fx->Release();
-    if (stopped)
+    IDirectSoundFXParamEq* equalizer;
+    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidAllObjects, 0, gIID_IDirectSoundFXParamEq, (void**)&equalizer);
+    equalizer->SetAllParameters(&gBassEqParameters[0]);
+    equalizer->Release();
+    ((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidAllObjects, 1, gIID_IDirectSoundFXParamEq, (void**)&equalizer);
+    equalizer->SetAllParameters(&gBassEqParameters[1]);
+    equalizer->Release();
+    if (wasPlaying)
         m_pBuffer->Play(0, 0, DSBPLAY_LOOPING);
-    field_65 = 1;
+    m_bEQEnabled = 1;
     return true;
 }
 
 // 0x4fd630
-void CAEStreamingChannel::Func_4fd630() {
-    bool stopped = false;
+void CAEStreamingChannel::RemoveFX() {
+    bool wasPlaying = false;
     if (m_nBufferStatus & DSBSTATUS_PLAYING) {
         m_pBuffer->Stop();
-        stopped = true;
+        wasPlaying = true;
     }
     ((IDirectSoundBuffer8*)m_pBuffer)->SetFX(0, 0, 0);
-    if (stopped)
+    if (wasPlaying)
         m_pBuffer->Play(0, 0, DSBPLAY_LOOPING);
-    field_65 = 0;
+    m_bEQEnabled = 0;
 }
 
 // looping silent buffer at +0x60090
 // 0x4fd680
-void CAEStreamingChannel::CreateSilenceBuffer() {
-    DSBUFFERDESC desc;
-    desc.dwSize = sizeof(desc);
-    desc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCSOFTWARE;
-    desc.dwBufferBytes = 0x8000;
-    desc.dwReserved = 0;
-    desc.lpwfxFormat = &m_format;
-    desc.guid3DAlgorithm = gGuidNull;
-    IDirectSoundBuffer** buf = &m_pSilenceBuffer;
-    IDirectSound8* ds = m_pDirectSound;
-    if (FAILED(ds->CreateSoundBuffer(&desc, buf, 0)))
+void CAEStreamingChannel::InitialiseSilence() {
+    DSBUFFERDESC bufferDesc;
+    bufferDesc.dwSize = sizeof(bufferDesc);
+    bufferDesc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_LOCSOFTWARE;
+    bufferDesc.dwBufferBytes = 0x8000;
+    bufferDesc.dwReserved = 0;
+    bufferDesc.lpwfxFormat = &m_format;
+    bufferDesc.guid3DAlgorithm = gGuidNull;
+    IDirectSoundBuffer** buffer = &m_pSilenceBuffer;
+    IDirectSound8* directSound = m_pDirectSound;
+    if (FAILED(directSound->CreateSoundBuffer(&bufferDesc, buffer, 0)))
         return;
-    void* p;
-    DWORD n;
-    (*buf)->Lock(0, 0, &p, &n, 0, 0, DSBLOCK_ENTIREBUFFER);
-    memset(p, 0, n);
-    (*buf)->Unlock(p, n, 0, 0);
-    (*buf)->Play(0, 0, DSBPLAY_LOOPING);
+    void* lockedData;
+    DWORD lockedBytes;
+    (*buffer)->Lock(0, 0, &lockedData, &lockedBytes, 0, 0, DSBLOCK_ENTIREBUFFER);
+    memset(lockedData, 0, lockedBytes);
+    (*buffer)->Unlock(lockedData, lockedBytes, 0, 0);
+    (*buffer)->Play(0, 0, DSBPLAY_LOOPING);
 }
 
-// (re)starts the stream from the buffer start (a1 bit 0: loop the decoder)
+// (Re)start from the buffer beginning. Track flag bit 0 loops the decoder.
 // 0x4fd740
-void CAEStreamingChannel::Play(int a0, int a1, float a2) {
+void CAEStreamingChannel::Play(int startOffsetMs, int trackFlags, float frequencyFactor) {
     if (!m_pDecoder || !m_pBuffer)
         return;
-    if (m_nState != STREAM_STATE_STARTING)
-        field_61 = a1 & 1;
+    if (m_nState != STREAM_STATE_PAUSED)
+        m_bLoopTrack = trackFlags & 1;
     if (m_nBufferStatus & DSBSTATUS_PLAYING) {
-        gVolumeFader.Func_4fa800(m_pBuffer);
+        gVolumeFader.CancelBufferFades(m_pBuffer);
         m_pBuffer->Stop();
         m_nState = STREAM_STATE_STOPPED;
     }
@@ -225,53 +219,53 @@ void CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
 // decoded data into buf; at the end of the decoder: loops it, chains the next decoder (same sample
 // rate), or pads with silence (+0x63) / ends the stream
 // 0x4fd830
-unsigned CAEStreamingChannel::FillBuffer(void* buf, unsigned size) {
-    unsigned n = m_pDecoder->FillBuffer(buf, size);
-    if (n < size) {
+unsigned CAEStreamingChannel::FillBuffer(void* buffer, unsigned size) {
+    unsigned bytesRead = m_pDecoder->FillBuffer(buffer, size);
+    if (bytesRead < size) {
         m_nPlayTime = 0;
-        if (!field_61) {
-            CAEStreamingDecoder* next = m_pNextDecoder;
-            if (!next)
+        if (!m_bLoopTrack) {
+            CAEStreamingDecoder* nextDecoder = m_pNextDecoder;
+            if (!nextDecoder)
                 m_nState = STREAM_STATE_ENDED;
-            else if (m_pDecoder->GetSampleRate() == next->GetSampleRate()) {
+            else if (m_pDecoder->GetSampleRate() == nextDecoder->GetSampleRate()) {
                 if (m_pDecoder)
                     delete m_pDecoder;
                 m_pDecoder = m_pNextDecoder;
                 m_pNextDecoder = 0;
-                n += m_pDecoder->FillBuffer((char*)buf + n, size - n);
+                bytesRead += m_pDecoder->FillBuffer((char*)buffer + bytesRead, size - bytesRead);
             } else {
-                memset((char*)buf + n, 0, size - n);
-                field_63 = 1;
-                n = size;
+                memset((char*)buffer + bytesRead, 0, size - bytesRead);
+                m_bSilenced = 1;
+                bytesRead = size;
             }
         } else
             do {
                 m_pDecoder->SetCursor(1);
-                n += m_pDecoder->FillBuffer((char*)buf + n, size - n);
-            } while (n < size);
+                bytesRead += m_pDecoder->FillBuffer((char*)buffer + bytesRead, size - bytesRead);
+            } while (bytesRead < size);
     }
     if (m_pDecoder)
-        field_60078 = m_pDecoder->GetStreamPlayTimeMs();
-    return n;
+        m_nDecoderPlayTimeMs = m_pDecoder->GetStreamPlayTimeMs();
+    return bytesRead;
 }
 
-// the two EQ effects on (gain scaled by a1) or removed
+// Enable the two parametric EQ effects with scaled gain, or remove them.
 // 0x4fd960
-void CAEStreamingChannel::SetBassEQ(char a0, float a1) {
-    if (!a0) {
-        if (field_65)
-            Func_4fd630();
+void CAEStreamingChannel::SetBassEQ(char mode, float gain) {
+    if (!mode) {
+        if (m_bEQEnabled)
+            RemoveFX();
         return;
     }
-    if (!field_65 && !Func_4fd500())
+    if (!m_bEQEnabled && !AddFX())
         return;
-    for (int i = 0; i < 2; i++) {
-        IDirectSoundFXParamEq_4fd* fx;
-        if (((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, i, gIID_ParamEq_8a286c, (void**)&fx) >= 0) {
-            int k = i + a0 * 2;
-            float p[3] = {gEqParams_93bd98[k][0], gEqParams_93bd98[k][1], gEqParams_93bd98[k][2] * a1};
-            fx->SetAllParameters(p);
-            fx->Release();
+    for (int effectIndex = 0; effectIndex < 2; effectIndex++) {
+        IDirectSoundFXParamEq* equalizer;
+        if (((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidAllObjects, effectIndex, gIID_IDirectSoundFXParamEq, (void**)&equalizer) >= 0) {
+            int parameterIndex = effectIndex + mode * 2;
+            DSFXParamEq parameters = {gBassEqParameters[parameterIndex].fCenter, gBassEqParameters[parameterIndex].fBandwidth, gBassEqParameters[parameterIndex].fGain * gain};
+            equalizer->SetAllParameters(&parameters);
+            equalizer->Release();
         }
     }
 }
@@ -280,42 +274,42 @@ void CAEStreamingChannel::SetBassEQ(char a0, float a1) {
 // 0x4fda20
 void CAEStreamingChannel::SetReady() {
     if (m_nState == STREAM_STATE_STOPPING) {
-        gVolumeFader.Func_4fa800(m_pBuffer);
+        gVolumeFader.CancelBufferFades(m_pBuffer);
         m_pBuffer->Stop();
         m_nState = STREAM_STATE_STOPPED;
     }
     if (m_nState == STREAM_STATE_STOPPED && m_pDecoder)
-        m_nState = -2;
+        m_nState = STREAM_STATE_READY;
 }
 
 // 0x4fda70
 bool CAEStreamingChannel::IsSoundPlaying() {
-    int st = m_nState;
-    return st == STREAM_STATE_PLAYING || st == STREAM_STATE_ENDED || st == STREAM_STATE_STOPPING
-        || st == STREAM_STATE_PLAY_REQUESTED;
+    int state = m_nState;
+    return state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_STOPPING
+        || state == STREAM_STATE_PLAY_REQUESTED;
 }
 
-// speed: 0 pauses (fade out, state -7), else the frequency and a paused stream resumes
+// A zero frequency factor pauses; otherwise update frequency and resume a paused stream.
 // 0x4fda90
-void CAEStreamingChannel::Vfunc9(float speed) {
+void CAEStreamingChannel::SetFrequencyScalingFactor(float speed) {
     if (speed == 0.0f) {
         if (m_pBuffer) {
-            int st = m_nState;
-            if (st != STREAM_STATE_STOPPED && st != STREAM_STATE_STOPPING && st != -2) {
+            int state = m_nState;
+            if (state != STREAM_STATE_STOPPED && state != STREAM_STATE_STOPPING && state != STREAM_STATE_READY) {
                 if (IsPlaying() || m_nState == STREAM_STATE_PLAY_REQUESTED) {
                     if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
                         m_pBuffer->Stop();
                 }
-                m_nState = STREAM_STATE_STARTING;
+                m_nState = STREAM_STATE_PAUSED;
             }
         }
         return;
     }
-    SetFrequency_4e1cc0((unsigned short)(int)((float)(unsigned)m_nFrequency * speed));
-    if (m_nState == STREAM_STATE_STARTING) {
+    SetFrequency((unsigned short)(int)((float)(unsigned)m_nOriginalFrequency * speed));
+    if (m_nState == STREAM_STATE_PAUSED) {
         if (m_pBuffer) {
             m_pBuffer->SetVolume(-10000);
-            m_pBuffer->Play(0, 0, field_44 != 0);
+            m_pBuffer->Play(0, 0, m_bLooped != 0);
             if (!gVolumeFader.Fade(m_pBuffer, m_fVolume, 0x23, 0))
                 m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
         }
@@ -323,13 +317,12 @@ void CAEStreamingChannel::Vfunc9(float speed) {
     }
 }
 
-
 // 0x4fdbe0
-void CAEStreamingChannel::FadeOutAndStop() {
+void CAEStreamingChannel::Pause() {
     if (m_pBuffer && IsPlaying()) {
         if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
             m_pBuffer->Stop();
-        m_nState = STREAM_STATE_STARTING;
+        m_nState = STREAM_STATE_PAUSED;
     }
 }
 
@@ -370,43 +363,44 @@ CAEStreamingChannel::~CAEStreamingChannel() {
 // stereo 48 kHz 16-bit streaming buffer at +0x8
 // 0x4fdd80
 bool CAEStreamingChannel::Initialise() {
-    bool ok = false;
+    bool initialised = false;
     CoInitialize(0);
-    DSBUFFERDESC desc = {0};
-    desc.guid3DAlgorithm = gGuidNull;
+    DSBUFFERDESC bufferDesc = {0};
+    bufferDesc.guid3DAlgorithm = gGuidNull;
     m_format.cbSize = 0;
     m_format.wFormatTag = WAVE_FORMAT_PCM;
-    desc.lpwfxFormat = &m_format;
+    bufferDesc.lpwfxFormat = &m_format;
     m_format.nChannels = 2;
-    desc.dwSize = sizeof(desc);
-    desc.dwBufferBytes = 0xc0000;
-    desc.dwReserved = 0;
-    desc.dwFlags = 0x182a8;
+    bufferDesc.dwSize = sizeof(bufferDesc);
+    bufferDesc.dwBufferBytes = STREAM_BUFFER_SIZE;
+    bufferDesc.dwReserved = 0;
+    bufferDesc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME
+        | DSBCAPS_CTRLFX | DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
     m_format.nSamplesPerSec = 48000;
     m_format.nAvgBytesPerSec = 192000;
     m_format.nBlockAlign = 4;
     m_format.wBitsPerSample = 16;
-    IDirectSound8* ds = m_pDirectSound;
-    if (SUCCEEDED(ds->CreateSoundBuffer(&desc, &m_pBuffer, 0))) {
-        ok = true;
-        field_60 = 1;
-        SetFrequency((unsigned short)m_format.nSamplesPerSec);
-        m_pBufferData = m_aBuffer;
-        field_44 = 1;
+    IDirectSound8* directSound = m_pDirectSound;
+    if (SUCCEEDED(directSound->CreateSoundBuffer(&bufferDesc, &m_pBuffer, 0))) {
+        initialised = true;
+        m_bInitialised = 1;
+        SetOriginalFrequency((unsigned short)m_format.nSamplesPerSec);
+        m_pDecodedBuffer = m_aBuffer;
+        m_bLooped = 1;
     }
-    CreateSilenceBuffer();
-    return ok;
+    InitialiseSilence();
+    return initialised;
 }
 
-// a new decoder for the stream (the old one deleted; a2: stop first); the whole buffer filled from it,
+// Prepare a new decoder (optionally stopping the current stream) and fill the playback buffer;
 // every sample or-ed with 1 (sic, as the original), position 0, the decoder's sample rate
 // 0x4fde60
-void CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned char a1, int a2) {
+void CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned char trackFlags, int stopCurrent) {
     if (!decoder || !m_pBuffer)
         return;
-    if ((char)a2) {
-        int st = m_nState;
-        if ((st == STREAM_STATE_PLAYING || st == STREAM_STATE_ENDED || st == STREAM_STATE_PLAY_REQUESTED)
+    if ((char)stopCurrent) {
+        int state = m_nState;
+        if ((state == STREAM_STATE_PLAYING || state == STREAM_STATE_ENDED || state == STREAM_STATE_PLAY_REQUESTED)
             && !gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
             m_pBuffer->Stop();
         m_nState = STREAM_STATE_STOPPED;
@@ -415,118 +409,117 @@ void CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* decoder, unsigned c
         delete m_pDecoder;
         m_pDecoder = 0;
     }
-    field_61 = a1 & 1;
+    m_bLoopTrack = trackFlags & 1;
     m_pDecoder = decoder;
-    void* p;
-    DWORD len;
-    if (m_pBuffer->Lock(0, 0, &p, &len, 0, 0, DSBLOCK_ENTIREBUFFER) >= 0) {
-        unsigned n = FillBuffer(p, len);
-        if (n == len)
-            field_64 = 0;
+    void* lockedData;
+    DWORD lockedBytes;
+    if (m_pBuffer->Lock(0, 0, &lockedData, &lockedBytes, 0, 0, DSBLOCK_ENTIREBUFFER) >= 0) {
+        unsigned bytesRead = FillBuffer(lockedData, lockedBytes);
+        if (bytesRead == lockedBytes)
+            m_bNeedToFinish = 0;
         else {
-            memset((char*)p + n, 0, len - n);
-            field_64 = 1;
+            memset((char*)lockedData + bytesRead, 0, lockedBytes - bytesRead);
+            m_bNeedToFinish = 1;
         }
-        for (unsigned i = 0; i < len >> 2; i++)
-            ((unsigned*)p)[i] |= 0x10001;
-        m_pBuffer->Unlock(p, len, 0, 0);
+        for (unsigned wordIndex = 0; wordIndex < lockedBytes >> 2; wordIndex++)
+            ((unsigned*)lockedData)[wordIndex] |= 0x10001;
+        m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
     }
     if (m_nState != STREAM_STATE_PLAYING && m_nState != STREAM_STATE_PLAY_REQUESTED)
-        m_nState = -2;
+        m_nState = STREAM_STATE_READY;
     m_nPlayingHalf = 0;
-    SetFrequency((unsigned short)m_pDecoder->GetSampleRate());
-    field_62 = 0;
-    field_63 = 0;
-    field_45 = 0;
+    SetOriginalFrequency((unsigned short)m_pDecoder->GetSampleRate());
+    m_bNeedSwitch = 0;
+    m_bSilenced = 0;
+    m_bShouldStop = 0;
     m_pBuffer->SetCurrentPosition(0);
     m_nPlayTime = 0;
-    SetFrequency((unsigned short)m_pDecoder->GetSampleRate());
+    SetOriginalFrequency((unsigned short)m_pDecoder->GetSampleRate());
 }
 
-
-// streaming service: state changes, then refills the half of the 0xc0000-byte buffer not playing
+// streaming service: state changes, then refills the half of the STREAM_BUFFER_SIZE-byte buffer not playing
 // 0x4fdff0
 void CAEStreamingChannel::Service() {
     UpdateStatus();
     if (m_nBufferStatus & DSBSTATUS_PLAYING) {
-        int st = m_nState;
-        if (st == STREAM_STATE_PLAY_REQUESTED)
+        int state = m_nState;
+        if (state == STREAM_STATE_PLAY_REQUESTED)
             m_nState = STREAM_STATE_PLAYING;
-        else if (st != STREAM_STATE_PLAYING && st != STREAM_STATE_ENDED) {
-            if (st == STREAM_STATE_STOPPING) {
+        else if (state != STREAM_STATE_PLAYING && state != STREAM_STATE_ENDED) {
+            if (state == STREAM_STATE_STOPPING) {
                 if (++m_nStopTicks > 6)
                     m_pBuffer->Stop();
             } else {
                 m_nStopTicks = 0;
-                if (st != -2 && st == STREAM_STATE_STOPPED)
+                if (state != STREAM_STATE_READY && state == STREAM_STATE_STOPPED)
                     m_pBuffer->Stop();
             }
         }
     } else if (m_nState == STREAM_STATE_STOPPING)
         m_nState = STREAM_STATE_STOPPED;
     if (m_nState == STREAM_STATE_PLAYING && m_nBufferStatus == 0)
-        m_nState = STREAM_STATE_STARTING;
-    int st = m_nState;
-    if (st != STREAM_STATE_PLAYING && st != STREAM_STATE_ENDED && st != STREAM_STATE_STARTING)
+        m_nState = STREAM_STATE_PAUSED;
+    int state = m_nState;
+    if (state != STREAM_STATE_PLAYING && state != STREAM_STATE_ENDED && state != STREAM_STATE_PAUSED)
         return;
-    if (m_pDecoder->GetSampleRate() != m_nFrequency)
-        SetFrequency((unsigned short)m_pDecoder->GetSampleRate());
-    DWORD play;
-    m_pBuffer->GetCurrentPosition(&play, 0);
-    unsigned char half = (unsigned char)(play / 0x60000);
-    if (half == m_nPlayingHalf)
+    if (m_pDecoder->GetSampleRate() != m_nOriginalFrequency)
+        SetOriginalFrequency((unsigned short)m_pDecoder->GetSampleRate());
+    DWORD playCursor;
+    m_pBuffer->GetCurrentPosition(&playCursor, 0);
+    unsigned char playingHalf = (unsigned char)(playCursor / STREAM_BUFFER_HALF_SIZE);
+    if (playingHalf == m_nPlayingHalf)
         return;
-    unsigned got = 0;
+    unsigned bytesRead = 0;
     if (m_nState == STREAM_STATE_ENDED) {
-        if (field_45) {
+        if (m_bShouldStop) {
             m_pBuffer->Stop();
             m_nState = STREAM_STATE_STOPPED;
-            field_45 = 0;
+            m_bShouldStop = 0;
             return;
         }
-        CAEStreamingDecoder* next = m_pNextDecoder;
-        if (next) {
+        CAEStreamingDecoder* nextDecoder = m_pNextDecoder;
+        if (nextDecoder) {
             m_pNextDecoder = 0;
-            m_nState = STREAM_STATE_STARTING;
+            m_nState = STREAM_STATE_PAUSED;
             if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
                 m_pBuffer->Stop();
             m_nPlayTime = 0;
-            PrepareStream(next, 0, 0);
+            PrepareStream(nextDecoder, 0, 0);
             Play(0, 0, 1.0f);
             return;
         }
-        field_45 = 1;
-    } else if (field_63) {
-        field_62 = 1;
-        field_63 = 0;
-    } else if (field_62) {
-        CAEStreamingDecoder* next = m_pNextDecoder;
+        m_bShouldStop = 1;
+    } else if (m_bSilenced) {
+        m_bNeedSwitch = 1;
+        m_bSilenced = 0;
+    } else if (m_bNeedSwitch) {
+        CAEStreamingDecoder* nextDecoder = m_pNextDecoder;
         m_pNextDecoder = 0;
-        m_nState = STREAM_STATE_STARTING;
+        m_nState = STREAM_STATE_PAUSED;
         if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
             m_pBuffer->Stop();
         m_nPlayTime = 0;
-        PrepareStream(next, 0, 0);
+        PrepareStream(nextDecoder, 0, 0);
         Play(0, 0, 1.0f);
         return;
-    } else if (!field_64) {
-        got = FillBuffer(m_pBufferData, 0x60000);
-        m_nFilledHalf = half;
+    } else if (!m_bNeedToFinish) {
+        bytesRead = FillBuffer(m_pDecodedBuffer, STREAM_BUFFER_HALF_SIZE);
+        m_nFilledHalf = playingHalf;
     } else {
         m_nState = STREAM_STATE_ENDED;
         return;
     }
-    void* p;
-    DWORD n;
-    if (SUCCEEDED(m_pBuffer->Lock(m_nPlayingHalf * 0x60000, 0x60000, &p, &n, 0, 0, 0))) {
-        if (got)
-            memcpy(p, m_pBufferData, got < n ? got : n);
-        memset((char*)p + got, 0, 0x60000 - got);
-        for (unsigned i = 0; i < n / 4; i++)
-            ((DWORD*)p)[i] |= 0x10001;
-        m_pBuffer->Unlock(p, n, 0, 0);
+    void* lockedData;
+    DWORD lockedBytes;
+    if (SUCCEEDED(m_pBuffer->Lock(m_nPlayingHalf * STREAM_BUFFER_HALF_SIZE, STREAM_BUFFER_HALF_SIZE, &lockedData, &lockedBytes, 0, 0, 0))) {
+        if (bytesRead)
+            memcpy(lockedData, m_pDecodedBuffer, bytesRead < lockedBytes ? bytesRead : lockedBytes);
+        memset((char*)lockedData + bytesRead, 0, STREAM_BUFFER_HALF_SIZE - bytesRead);
+        for (unsigned wordIndex = 0; wordIndex < lockedBytes / 4; wordIndex++)
+            ((DWORD*)lockedData)[wordIndex] |= 0x10001;
+        m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
     }
-    m_nPlayingHalf = half;
+    m_nPlayingHalf = playingHalf;
 }
 
 // 0x4fe310 target: ??_GCAEStreamingChannel@@UAEPAXI@Z

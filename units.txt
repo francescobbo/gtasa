@@ -76,7 +76,7 @@
 004d3c7e 004d8050     68  wip   Models/unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
 004d8050 004d9422     43  class CAnimBlendAssociation  CAnimBlendAssociation,CAnimBlendStaticAssociation
 004d9422 004e1ae0    210  wip   unit_4d9422.cpp  clump hierarchy lookup and animation blend; animation block refs, cache removal, and two keyframe lookup paths match; 0x4e1ad0 lives in Audio/Hardware/AEAudioHardware.cpp; frame encoders and cutscene helpers match
-004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/Audio/Hardware/AEAudioChannel.cpp]; DirectSound buffer teardown at 0x4e1b60
+004e1ae0 004e20f2     17  wip   Audio/Hardware/AEAudioChannel.cpp  CAEAudioChannel (14/17; SDK interfaces, current/original frequency, shared 0x60 layout; Steam virtual SetVolume slot 8)
 004e20f2 004e4ae0     97  wip   Audio/Hardware/AEAudioHardware.cpp  hardware/environment/utility/collision emissions; 79/106 incl 9 outside-range emissions; shared 0x1014 hardware layout, 10 previously unannotated helpers named
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
 004e4c3b 004e6b10     ?  wip   unit_4e4c3b.cpp  (15 annotated; audio bring-up, behavioural: collision audio 0x4e6280 report, 0x4e50a0 slot lookup, 0x4e5250 new entry, 0x4e5940 one-shot, 0x4e5c00 / 0x4e4d10 scrape)
@@ -100,9 +100,9 @@
 004f321f 004f8340     55  wip   Audio/Managers/AERadioTrackManager.cpp  bulk: 5 written, compiles (CAEScriptAudioEntity methods now on the AEAudioEntity.h class)
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
 004f86c5 004fcb00     52  wip   Audio/Managers/AESoundManager.cpp  (20 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h); sound manager shutdown at 0x4fb9b0; 0x4fa510 and 0x4fafa0 match; bulk: 13 written, compiles
-004fcb00 004fd1b1     11  wip   Audio/Hardware/AEStaticChannel.cpp  CAEStaticChannel (1/11: ctor; layout AEAudioChannel.h); static channel destructor
+004fcb00 004fd1b1     11  wip   Audio/Hardware/AEStaticChannel.cpp  CAEStaticChannel (8/11; named loop/intro layout in AEAudioChannel.h; SDK buffer interfaces)
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
-004fd1c0 004fe331     25  wip   Audio/Hardware/AEStreamingChannel.cpp  CAEStreamingChannel (11 annotated, 6 MATCH; layout AEAudioChannel.h); streaming channel destructor; bulk: 4 written, compiles
+004fd1c0 004fe331     25  wip   Audio/Hardware/AEStreamingChannel.cpp  CAEStreamingChannel (13/25; named decoder/EQ/state fields in AEAudioChannel.h; SDK parametric EQ, PAUSED/READY states)
 004fe331 004fe340      0  ?     unit_4fe331
 004fe340 004fe3e2      3  done  Audio/Loaders/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
 004fe3e2 004fef00     21  wip   Audio/AEStreamThread.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
