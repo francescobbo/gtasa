@@ -997,9 +997,8 @@ void CBike::ProcessControl() {
         SkipPhysics();
         unsigned char tilt = bikeFlags >> 4;
         motionFlags &= 0xde;
-        float& lean = m_leanInput;
-        if ((tilt & 1) && lean < 0.34906587f)
-            lean = (float)(lean + gTimeStep * (double)0.017453292f);
+        if ((tilt & 1) && m_leanInput < 0.34906587f)
+            m_leanInput = (float)(m_leanInput + gTimeStep * (double)0.017453292f);
         if (tilt & 1) {
             float weight = pow(0.97f, gTimeStep);
             // The original tests the upper bound again after testing the lower bound.
@@ -1033,7 +1032,8 @@ steeringDone:
     float savedResistance = m_airResistance;
     if ((m_typeStatus & 0xf8) == 0 && m_driver) {
         char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
-        const char* animation = FindPedBikeAnim_6e(m_driver->m_rwObject, 0xc7);
+        void* rw = m_driver->m_rwObject;
+        const char* animation = FindPedBikeAnim_6e(rw, 0xc7);
         if (animation && IdBike(*(const float*)(animation + 0x18)) > 0.5f) {
             if (IdBike(*(const float*)(animation + 0x20)) > (double)0.06f && IdBike(*(const float*)(animation + 0x20)) < 0.14f) {
                 bool Func_7608f0(); // 0x7608f0
@@ -1597,7 +1597,6 @@ steeringDone:
 
 commonTail:
     CFxSystem*& fire = field_57c;
-    float& fireTimer = m_fireTimer;
     if (field_4c0 < 250.0f && (m_typeStatus & 0xf8) != 0x28) {
         if (field_594 != 10) {
             RwMatrix_fx* parent = m_rwObject ? (RwMatrix_fx*)(*(char**)((char*)m_rwObject + 4) + 0x10) : 0;
@@ -1614,11 +1613,11 @@ commonTail:
             }
         }
         unsigned elapsed = (unsigned)(gTimeStep / 50.0 * 1000.0);
-        fireTimer += (float)elapsed;
-        if (fireTimer > 5000.0f)
+        m_fireTimer += (float)elapsed;
+        if (m_fireTimer > 5000.0f)
             Vfunc41(reinterpret_cast<int>(m_fireDamageEntity), 0);
     } else {
-        fireTimer = 0.0f;
+        m_fireTimer = 0.0f;
         if (fire) {
             fire->Func_4b1a10();
             fire = 0;
@@ -1742,7 +1741,8 @@ commonTail:
                 error = bikeHandling[0x3c / 4] * limit * error;
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
-                float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(*(CVector*)m_moveSpeed, m_matrix->right);
+                const float& stoppieDamping = gBikeStoppieDamping_94a5d4;
+                float damping = stoppieDamping * m_turnMass * gTimeStep * DotProductInline(*(CVector*)m_moveSpeed, m_matrix->right);
                 sharedVecB.x = 0.0f;
                 sharedVecB.y = 0.0f;
                 sharedVecB.z = 1.0f;
