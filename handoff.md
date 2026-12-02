@@ -1,5 +1,23 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl: `4,243/4,297` exact, `14,488` B (original `14,484`), shape 2 / 2, 0 reloc diffs
+
+On top of the 4,235 checkpoint. Slots 100%, 27 unit matches.
+
+- **Lean-axis cluster (`0x6ea3c6`, 7 insns) matches**: one `CMatrix* lm` assigned in both lean branches
+  (`lm = m_matrix; asin(lm->right.z)` / `lm = m_matrix; Cross(&tmp, &lm->up, …)`). Found with `c2.py regmap` +
+  `rasim scratch --want`: the original has one rotating scratch pick fewer before the cross product. This also
+  restored the lean-displacement tail merge (`0x6ea4a6`).
+- Kept by the compiled search on that base: `*(CVector*)m_moveSpeed = Zero` (`0x6eabd5`, the scheduler's verdict),
+  `forwardVector` and `uvec` references removed, and **four dead ints in `IdBike`** (matching only: a helper-body
+  pad shifts keys in all eight expansions; `c2solve.py sorts` proposed it). Both burnout / alignment merges are back.
+- c2scope gained 16.00 support this session (uncommitted there): `lift.py` self-check 27% -> 89% on this function
+  (16.00 calls Lower twice; it read the first dump) and now reports no IL difference except rule gaps; `c2force.py`
+  works for reg / slot / scratch / order but forcing the derived choices does not bring this function closer.
+- **54 instructions left**: 7 operand-order sites (`0x6e8054`, `0x6e81c2`, `0x6e91e8`, `0x6e92ae`, `0x6ea010`,
+  `0x6ead29`, `0x6eb2b9`; solver: 192 of 200 paired sorts right), rest-tilt clamp (`0x6e8497`), contact-time loop
+  constants (`0x6e913e`), spring-loop constant register (`0x6e8b19..0x6e8f77`), `0x6e815a`.
+
 ## 2026-12-02 CBike::ProcessControl working tree (uncommitted): `4,235/4,297` exact, `100.0%` slots, `14,536` B
 
 On top of `39067a1` (`4,214`). Not committed. `src/unit_6e3ee0.cpp` keeps its 26 other matches.
@@ -25,6 +43,17 @@ On top of `39067a1` (`4,214`). Not committed. `src/unit_6e3ee0.cpp` keeps its 26
 **Why a search:** every edit that changes symbol or temporary counts flips 20-100 unrelated operand orders and
 scratch registers, so correct local fixes score negative alone. Candidates were scored on their own address
 window, then combined by simulated annealing on real compiles (~10k compiles).
+
+**What decides the open clusters (checked 2026-12-02 after `99a4900`):**
+- Contact-time loop constants (`0x6e913e`): not source shape. The four loads are `OPENTERLOAD`s that `Color` puts in
+  the preheader in ascending GLOBREG piece number (c2scope `regalloc.md` 3.6.9). Ours: 4.0 (GF5), 0.0 (GF2), 0.0f
+  (GF1), 1.0f (GF4); the original: 1.0f, 4.0, 0.0f, 0.0. Piece numbers come off a LIFO free list across every split
+  round of the function, so the order depends on the whole allocation history, not on how the loop is written.
+- Operand orders: `c2solve.py sorts` pairs 197 sorts, 189 are in the original's order, and 76k annealing
+  evaluations reach 190 at best (`swap:_angle,_kq22`). So only ~8 of the ~62 remaining instructions are key-sorted
+  operand orders; the rest are register / piece-number / fold consequences.
+- `tools/shape.py` on this state: 1 missing / 17 extra (it was 2 / 2 at `39067a1`): the higher exact count was
+  bought with the burnout tail merge (`0x6e9c19`) and the lean-displacement dot product merge (`0x6ea4a6`).
 
 **Open, with what was tried** (none of these moved under any spelling):
 - `0x6e8497..0x6e85c5` rest-tilt clamp: the original keeps the first `min` result in memory (`fst [ebp-0x18]`) and

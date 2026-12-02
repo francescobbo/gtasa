@@ -798,7 +798,8 @@ static __forceinline CVector ZeroBikeVector() {
 }
 
 // a float read through an inline getter in the original: the value is rounded through memory
-static inline float IdBike(float x) { return x; }
+// The four dead ints are matching only: they shift the compiler's symbol keys in all eight expansions.
+static inline float IdBike(float x) { int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return x; }
 static inline float SqBike(float x) { return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
@@ -930,8 +931,7 @@ void CBike::ProcessControl() {
         matrix = m_matrix;
         const CVector& axis = matrix->at;
         CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
-        const CVector& uvec = matrix->up;
-        ApplyTurnForce(rightForce, BikeRotAdd::L(uvec, matrix, (CVector*)&m_centreOfMass));
+        ApplyTurnForce(rightForce, BikeRotAdd::L(matrix->up, matrix, (CVector*)&m_centreOfMass));
         status = m_status;
         if (status != 0) {
             *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
@@ -1393,10 +1393,9 @@ steeringDone:
             }
         }
         if (contactTime[2] > 0.0f || contactTime[3] > 0.0f) {
-            const CVector& forwardVector = m_matrix->up;
             float rearAxleGrip = grip;
             float rearAxleBrake = brake;
-            CVector forward = forwardVector;
+            CVector forward = m_matrix->up;
             CVector right = m_matrix->right;
             const CVector& normal = m_wheelColPoints[rearLine].normal;
             float normalProjection = DotProductInline(forward, m_wheelColPoints[rearLine].normal);
@@ -1562,17 +1561,20 @@ steeringDone:
         m_groundNormal.Normalise();
     }
     float weight;
+    CMatrix* lm;
     if (!(flags & 2) && !(bikeFlags & 8)) {
         if (bikeFlags & 0x10) {
             weight = pow(0.97f, gTimeStep);
-            float angle = IdBike((float)asin(m_matrix->right.z));
+            lm = m_matrix;
+            float angle = IdBike((float)asin(lm->right.z));
             m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
             weight = pow(0.95f, gTimeStep);
             m_leanTarget *= weight;
         }
     } else {
-        { CVector tmp; m_leanAxis = *CrossProduct_5b3220(&tmp, &m_matrix->up, &m_groundNormal); }
+        lm = m_matrix;
+        { CVector tmp; m_leanAxis = *CrossProduct_5b3220(&tmp, &lm->up, &m_groundNormal); }
         m_leanAxis.Normalise();
         float lateral;
         if (m_attachedTo) {
@@ -1705,7 +1707,7 @@ commonTail:
     } else if (!rest && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(moveSpeed.x) < 0.005f && fabsf(moveSpeed.y) < 0.005f && fabsf(moveSpeed.z) < 0.005f &&
                (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), m_collisionEntity))) {
-        moveSpeed = ZeroBikeVector();
+        *(CVector*)m_moveSpeed = ZeroBikeVector();
         m_turnSpeed[2] = 0.0f;
     }
 
