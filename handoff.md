@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-02 (end) CBike::ProcessControl: `4,254/4,297` exact, `14,483` B (original `14,484`), shape 2 / 3
+
+First full-strength search on the spring-loop base: both lost merges are back. Only helper pad counts changed
+(`IdBike` 4 -> 0, `BikePosition` 3, `ScaleBikeVector<>` 3, `SubtractBikeVector` 1, `NotSameInt` 4).
+**Harness bug to avoid:** pad toggles must replace a helper's existing pads; adding `int hp0` on top of committed
+pads redeclares it, and two earlier searches lost 50-80% of their compiles that way (not to the tree rename).
+43 instructions left: operand orders (5 sites and what follows from them), `0x6e85c3/5`, `0x6e815a`, `0x6e8f04`.
+
 ## 2026-12-02 (end) CBike::ProcessControl: spring loops applied, `4,250/4,297` exact (was 4,263 without them)
 
 **The exact count went down on purpose.** The three counted loops are now `for (unsigned short i = 0; i < 4; ++i)`

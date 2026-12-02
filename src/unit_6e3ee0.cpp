@@ -770,10 +770,10 @@ struct CBikeVectorC : CVector {
     CBikeVectorC(float a, float b, float c) { x = a; y = b; z = c; }
 };
 // CPlaceable's position, inline in the original (each use re-tests the matrix)
-static __forceinline const CVector* BikePosition(CPlaceable* p) {
+static __forceinline const CVector* BikePosition(CPlaceable* p) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     return p->m_matrix ? &p->m_matrix->pos : (const CVector*)&p->m_placement;
 }
-static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector& b) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0;
+static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector& b) { /* matching only: key pad */ int hp0 = 0;
     float x = a.x - b.x;
     float y = a.y - b.y;
     float z = a.z - b.z;
@@ -782,7 +782,7 @@ static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector&
 
 // The two stoppie forces bind the scalar by reference to match their x87 operand order.
 template <class Scalar>
-static __forceinline CVector ScaleBikeVector(Scalar scale, const CVector& v) {
+static __forceinline CVector ScaleBikeVector(Scalar scale, const CVector& v) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     float x = scale * v.x;
     float y = v.y * scale;
     float z = scale * v.z;
@@ -809,12 +809,11 @@ static __forceinline CVector ZeroBikeVector() { /* matching only: key pad */ int
 }
 
 // a float read through an inline getter in the original: the value is rounded through memory
-// The four dead ints are matching only: they shift the compiler's symbol keys in all eight expansions.
-static inline float IdBike(float x) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return x; }
+static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { /* matching only: key pad */ int hp0 = 0; return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; return a != (int)b; }
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return a != (int)b; }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
             struct BikeDampCopy {
