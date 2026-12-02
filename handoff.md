@@ -1,5 +1,24 @@
 # Handoff
 
+## 2026-12-02 (night) CBike::ProcessControl: `4,277/4,297` exact, 94.8% positional bytes, shape 0 / 1
+
+**Method that worked for operand orders (use it first next time):**
+1. `symkeys.py sites --asm-vs` lists each swapped sort with both operands' keys. The higher hash is evaluated
+   first; a named frame leaf hashes `((k & 0x7ff) << 5) ^ (k >> 11)`, a memory operand through a pointer symbol
+   about `((kbase & 7) << 13) + d`. So for each site you can compute which key must move and by how much.
+2. Several sites sharing one operand is one fix: four `centre + axis` sums shared centre's field view, created
+   late inside the inline add (key 6301, low hash). Touching `centre.x/y/z` in the body right after it is filled
+   creates the views in the reader phase (high hash): three clusters matched at once.
+3. Run `c2solve.py sorts` with `--classes frame,tmp,glob --kinds add,sub,swap --n 1,2,3,4,5,6,7,8`. The default
+   `--n` stops at 4 and two sites needed shifts of 5-6: with 8 it went 189 -> 197 of 200, and its five source-
+   expressible edits compiled exactly as predicted (+28 / -1): seven dead references before the stoppie `error`,
+   three more pads in `BikeMagSqr::Get`, `grip` and `inverseCount` dead-stored early (a "swap" edit = declare
+   earlier and dead-store), two fewer pads in `NotSameInt`.
+- Source fact: the first front-wheel projection reads the wheel normal through one `CVector&` for x, y and z
+  (`0x6e97e2`).
+- 20 left: `0x6e8054` turn-force add (5), `0x6eb083` wheelie push (8; needs `right`/`push` keys shifted by 4-5,
+  which costs elsewhere), `0x6e85c3/5`, `0x6e9261`, `0x6e91e8`, `0x6e815a`, `0x6e8b19`, `0x6e8f04`.
+
 ## 2026-12-02 (end) CBike::ProcessControl: `4,254/4,297` exact, `14,483` B (original `14,484`), shape 2 / 3
 
 First full-strength search on the spring-loop base: both lost merges are back. Only helper pad counts changed
@@ -972,3 +991,49 @@ preceding script-entity block; sound and manager methods interleave in the origi
   aliases in AESound.h and other units, and original object ownership (particularly sound/manager
   inline emissions). Missing original methods/constructors remain to inventory fully. Do not mark
   these units done. Changes have not been committed.
+
+## 2026-12-02 Audio file/class ownership cleanup (after commit 6663974)
+
+**Current changes are uncommitted.** Commit `6663974` contains the preceding sound-manager cleanup.
+This pass removes all eight `src/Audio/**/unit_*.cpp` files and nine root-level audio continuation
+files (17 removed source files total). No addressed functions disappeared from the removed files.
+
+- Named/folded explosion, fire, frontend, global weapon, ped, speech, ped weapon, police scanner,
+  script, vehicle, weather, water-cannon and door code into their class sources. Extracted
+  `Loaders/AEMP3BankLoader.cpp`, `Loaders/AEMP3TrackLoader.cpp`, `Managers/AEAmbienceTrackManager.cpp`,
+  `Managers/AECutsceneTrackManager.cpp`, `AEUserTracks.cpp`, `AudioInitialise.cpp`, and
+  `AudioMemoryHooks.cpp`. The FX project-loading tail of old `unit_5d4090.cpp` is now
+  `src/Fx/FxProjectLoading.cpp`. Root `unit_4d9422.cpp` retains its animation code.
+- These are provisional class/behaviour groupings, **not proven original object boundaries**.
+  `units.txt` and `docs/binary-facts.md` describe the evidence and exceptions for inline emissions.
+- Removed audio-owned `CUnk` definitions by separating their actual owners. Shared headers now
+  cover fire (0x88), speech slots (0x1c), frontend state, mission slots (0x20), ambience (0x2c),
+  cutscene playback (0x30), streams, user-track/vector state and the actual sound/engine classes.
+  Remaining `CUnk` references in Audio are imported task/intelligence types outside this pass.
+- The user-track play-mode getter is a byte (including 2), not bool. Scan/filename/shutdown
+  methods are on CUserTracks; removed the duplicate scan-object class. Removed a remaining
+  `int` bank-slot-query declaration and an ambience free-function declaration of an engine method.
+- Corrected two underestimated layouts: collision audio is 0x1978 (300*0x14 records from +0x208),
+  pedless speech is 0x118 (+0x114 is cleared). Removed equivalent engine padding; engine remains
+  0x1fd8 and all subsequent member offsets are unchanged. Fresh compiler size probes confirmed
+  every changed layout. The full cached sizecheck was stopped after several minutes; do not
+  treat its incomplete report as a successful global size audit. Probe results: runtime.log.
+- CAudioVectorArray is explicitly a provisional view name: packed vectors and X/Y/Z accessors
+  are proved, original owner type is not. Allocation callbacks are RenderWare-backed and zero
+  memory; the host library remains unidentified. Template helper names describe behaviour.
+- Full ./match: **8779/14206**, no prior MATCH lost. Focused checks after the final declaration
+  corrections also lose no matches. Full relocs: **0 mismatches**, 1916 unknown globally.
+  declcheck: **1970 dangerous** globally (was 1971 before this pass). Vtables: **15 fatal**, down
+  from 18: frontend, global weapon and collision now emit their correct callback slots.
+  ABI: **44 fatal**, unchanged globally; none in Audio or the extracted FX loader. Alias audit:
+  **11 WRITE**, all outside Audio (including two D3D pool findings compared with the earlier
+  9-WRITE report); no Audio WRITE finding. These global audits still exit nonzero.
+- Scratch/backups/scripts/logs and explicit task-path list: `build/audio-units-cleanup/`.
+  `baseline.json` + `after-final.json`/`after-corrections.json` retain masked code by address;
+  `focused-final.log`, `corrections.log`, `match-all.log`, `relocs.log`, `declcheck-final.log`,
+  `vtcheck.log`, `abicheck.log`, `aliascheck.log`, `runtime.log` contain verification.
+- Remaining cleanup: address-named globals/functions/fields in the newly separated bodies;
+  transitional aliases and scalar pointer views in older headers; provisional FX class views;
+  original object boundaries. Do not mark the behavioural/WIP units done. Avoid repeating the
+  slow global size/alias scans during each naming iteration: bulk first, focused verification,
+  one final broad check. Non-audio dirty declaration repairs belong to the other work in this tree.

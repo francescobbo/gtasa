@@ -813,7 +813,7 @@ static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { /* matching only: key pad */ int hp0 = 0; return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return a != (int)b; }
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; return a != (int)b; }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
             struct BikeDampCopy {
@@ -849,7 +849,8 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
 static const float kBikeOne = 1.0f;
 // CVector::MagnitudeSqrInline with one dead local, for the stoppie speed only. Matching only: the extra symbol in
 // this one expansion gives the original's operand order at 0x6eb2b9 (found with c2scope's c2solve.py sorts).
-struct BikeMagSqr { static __forceinline float Get(const CVector& v) { int pad = 0; return v.x * v.x + v.y * v.y + v.z * v.z; } };
+// The three further pads shift the keys of the expansions after it.
+struct BikeMagSqr { static __forceinline float Get(const CVector& v) { int pad = 0; int pad1 = 0; int pad2 = 0; int pad3 = 0; return v.x * v.x + v.y * v.y + v.z * v.z; } };
 // 0x6e7b10
 void CBike::ProcessControl() {
     char* collisionData = *(char**)(GetColModel() + 0x2c);
@@ -1007,6 +1008,8 @@ void CBike::ProcessControl() {
         } else
             m_restFrames = 0;
     }
+    float inverseCount;
+    inverseCount = 0.0f; // matching only: first reference here gives inverseCount its original key (0x6e924f)
     for (int i = 0; i < 4; ++i) {
         if (field_7c0[i]) {
             m_hasWheelContactEntity = true;
@@ -1221,6 +1224,8 @@ steeringDone:
         }
     }
     float drive;
+    float grip;
+    grip = 0.0f; // matching only: first reference here gives grip its original key (operand order at 0x6e9be7)
     float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
     drive = ((CBikeDriveTransmission_6e*)((char*)m_handlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
@@ -1257,7 +1262,7 @@ steeringDone:
     }
     if (field_804 != 0) {
         float count = field_804;
-        float inverseCount = 1.0f / count;
+        inverseCount = 1.0f / count;
         m_groundNormal = CBikeVectorC(m_groundNormal.x * inverseCount, m_groundNormal.y * inverseCount,
                                       m_groundNormal.z * inverseCount);
         if (DotProductInline(m_groundNormal, m_matrix->at) < -0.5f) {
@@ -1290,7 +1295,7 @@ steeringDone:
     matrix = m_matrix;
     { CVector tmp; axles[1] = *Func_5b3260(&tmp, matrix, &axles[1]); }
     float& lean = m_leanInput;
-    float grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
+    grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     const float& steer = m_steerAngle;
     status = m_status;
     if (status != 0 && (bikeFlags & 0x10) && !(bikeFlags & 8)) {
@@ -1341,9 +1346,10 @@ steeringDone:
                     forward = *Func_5b3260(&rotated, matrix, &axis);
                 }
                 float normalProjection = DotProductInline(m_wheelColPoints[frontLine].normal, forward);
-                float projectedX = normalProjection * m_wheelColPoints[frontLine].normal.x;
-                float projectedY = m_wheelColPoints[frontLine].normal.y * normalProjection;
-                float projectedZ = normalProjection * m_wheelColPoints[frontLine].normal.z;
+                CVector& fnormal = m_wheelColPoints[frontLine].normal;
+                float projectedX = normalProjection * fnormal.x;
+                float projectedY = fnormal.y * normalProjection;
+                float projectedZ = normalProjection * fnormal.z;
                 forward.x -= projectedX;
                 forward.y -= projectedY;
                 forward.z -= projectedZ;
@@ -1716,6 +1722,9 @@ commonTail:
             alignment = -1.0f;
         CVector centre;
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
+        // matching only: touching the fields here creates their symbols before the inline additions below, which
+        // gives centre the higher hash in all four centre + axis sums (0x6eac61, 0x6eaee1, 0x6eb226).
+        float centreX = centre.x; float centreY = centre.y; float centreZ = centre.z;
         if (flags & 2) {
             ApplyTurnForce(ScaleBikeVector(gTimeStep, ScaleBikeVector<const float&>((float)(alignment * (double)-0.07f * m_turnMass), m_matrix->at)), AddBikeVector(centre, m_matrix->right));
             bikeFlags &= 0xef;
@@ -1727,6 +1736,14 @@ commonTail:
             float* contactTime = m_contactTime;
             if (contactTime[0] <= 0.0f && contactTime[1] <= 0.0f && m_matrix->up.z > 0.0f &&
                 (contactTime[2] > 0.0f || contactTime[3] > 0.0f)) {
+                // matching only: seven dead references shift the symbol keys of everything after (c2solve.py sorts)
+                const float& kpe0 = m_turnMass;
+                const float& kpe1 = m_turnMass;
+                const float& kpe2 = m_turnMass;
+                const float& kpe3 = m_turnMass;
+                const float& kpe4 = m_turnMass;
+                const float& kpe5 = m_turnMass;
+                const float& kpe6 = m_turnMass;
                 float error = m_bikeHandling[0x2c / 4] - m_matrix->up.z;
                 if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
