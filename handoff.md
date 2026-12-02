@@ -1,5 +1,45 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl working tree (uncommitted): `4,235/4,297` exact, `100.0%` slots, `14,536` B
+
+On top of `39067a1` (`4,214`). Not committed. `src/unit_6e3ee0.cpp` keeps its 26 other matches.
+
+- **Scheduling differences were aliasing facts** (c2scope `schedwant.py`, see "Instruction order = aliasing" in
+  `docs/matching-patterns.md`): `gBikeWheelDrive_6e` is a file-static (`0x6e9d03`); the fire branch reads
+  `field_57c` directly (`0x6ea7a9`); `CMatrix* am = m_matrix` before the first ground-normal cross product
+  (`0x6ea2c6`); the wheel-state copy is `do { … } while (i < 2)` (`0x6ea5ed`); the pitch clamp is a `min`-style
+  ternary (`0x6e7e62`, removes the extra `fstp/fld`).
+- **Damping copy (`0x6e7ca8`) and `0x6e7f82` match**: the damping vector is the function-scope `wheelSpeed`
+  (`#define damping wheelSpeed`), copied z/x/y by `BikeDampCopy`. Address-taken storage keeps the dead z store.
+- **Six reference locals became direct member access** (`bikeHandling`, `leanAxis`, `leanTarget`, `motionFlags`,
+  `restFrames`), and **seven dead `const float& k… = m_turnMass` references** were added.
+  Both sets came out of a compiled search over combinations; the dead references only shift symbol keys and are
+  commented as such. Removing any one of them loses instructions.
+- `wheelieLeanScale` stays a reference declared at the top (it replaced one dead pad): **0 relocation differences**
+  in the function (`score.py --relocs`), down from 3.
+- **De-hack sweep, negative result:** every other reference local (31 scoped removals), each pad removal and the
+  unapplied window fixes were searched as toggles from this base (~10k compiles): nothing beats 4,235. Single
+  removals cost 4 (`axis`) to 90 (`handling`) instructions; only `uvec` is neutral. Combination search is exhausted.
+- The helper structs `BikeDampCopy` / `BikeRotAdd` are at file scope so the tracer's `--func` selects the function.
+
+**Why a search:** every edit that changes symbol or temporary counts flips 20-100 unrelated operand orders and
+scratch registers, so correct local fixes score negative alone. Candidates were scored on their own address
+window, then combined by simulated annealing on real compiles (~10k compiles).
+
+**Open, with what was tried** (none of these moved under any spelling):
+- `0x6e8497..0x6e85c5` rest-tilt clamp: the original keeps the first `min` result in memory (`fst [ebp-0x18]`) and
+  hoists a second `fld1` above the branch. Nested ternaries, an `upper` local, by-value / by-reference inline `Min`
+  helpers all leave it.
+- `0x6e913e..0x6e9237` contact-time loop: the four hoisted constants enter as 1.0, 4.0, 0.0f, 0.0 in the original,
+  4.0, 0.0, 0.0f, 1.0 in ours. `1.0f > x` moves `fld1` first but flips the `fcom`.
+- `0x6e8b19`, `0x6e8b68..0x6e8b99`, `0x6e8f04..0x6e8f77` spring loops: `[esi+edx]` base/index order and the
+  register holding the constant 4 (eax in the original, ecx in ours, which then feeds `mov [ebp-0x18],ecx`
+  instead of the immediate). Index type, declaration order and loop form are inert.
+- `0x6e815a` (`fld st(1)` vs `fld1` in the third of four compression tests): all 16 operand orientations tried.
+- Not applied, each clears its own window: direct `m_bikeHandling` in the centre-of-mass block (`0x6e7c94`),
+  `*(CVector*)m_moveSpeed = Zero` (`0x6eabd5`), `CMatrix* bm = m_matrix` before the lean-axis cross product
+  (`0x6ea3c6`, 7 -> 2). The search did not find a combination where they pay.
+
 ## 2026-12-02 CBike::ProcessControl checkpoint `39067a1` (**`100.00%` stack-slot agreement**: `1,191/1,191`, `bad=0`, `3` relocs)
 
 Landed `39067a1` on top of `4b112de`, closing all **5** remaining stack-slot mismatches (`99.58%` → **`100.00%`**, `bad=0/1,191`, every stack slot `-0x10..-0x1a4` `same` in `c2.py slotdiff`, `-0x38` `132/132` and `-0x44` `114/114` exact, `0x198` frame, `14,459` B, `4,220/4,297` true exact, `99.36%` mnemonics, `2 missing / 2 extra` canonical shape, `3` relocs down from `4`, `27/46` unit matches preserved):

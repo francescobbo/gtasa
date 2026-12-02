@@ -983,3 +983,37 @@ Allocation, found on the way:
   original address exposed three later operand-order regressions. Reading the
   two average x components through their fields and binding `groundNormal`
   before `contactTime` recovered all three.
+
+## Instruction order = aliasing the compiler assumed (CBike::ProcessControl, 2026-12-02)
+
+When aligned code differs only in where an independent store or load sits (`fstp [esi+0xa8]` before or
+after `mov eax,[esi+0x63c]`), the scheduler saw a memory dependence in one build and not in the other. The
+final operands look the same; the dependence comes from how the address was written in the source. Ask
+c2scope: `uv run tools/schedwant.py --c2 16.00 SRC --func '?F@@…' --asm-vs build/c2/<addr>/orig.s -- <flags>`
+lists each region whose order differs and the DAG change (`unalias:X`, `cut:X>Y`) that gives the original's.
+Every `unalias` verdict on this function was a source fact:
+
+- **A reference local aliases everything.** `float*& bikeHandling = m_bikeHandling;` then
+  `field_a8 = h[6]; h = bikeHandling;` pins the pointer load after the float store; reading `m_bikeHandling`
+  directly lets it move up (`0x6e7c8e`). Same for `CFxSystem*& fire = field_57c` against the store to
+  `m_fireTimer` (`0x6ea7a9`), and for a `CVector&` to `m_moveSpeed` against `m_turnSpeed[2] = 0` (`0x6eabd5`).
+- **An `extern` global aliases pointer stores; a file-static does not.** `gBikeWheelDrive_6e = drive;` before
+  `m_wheelColPoints[rearLine].surfaceA = 0x3c;` only sinks below the argument push when the global is
+  `static float …; // 0xca830c` (`0x6e9d03`). A static with an address annotation is pinned like an extern.
+- **Equal priority = lexical order.** `mov eax,[esi+0x14]; push edi; add eax,0x10; push eax` for
+  `Cross(&right, &m->up, &m_groundNormal)`: the matrix load is lexically first, so the original bound
+  `CMatrix* m = m_matrix;` in a statement of its own (`0x6ea2c6`, `0x6ea3c6`). `const CVector& up = m_matrix->up`
+  puts the `add` first too.
+- `--func` is a substring match on names cut to 79 characters: a local struct inside the function carries the
+  function's name and hides it. Keep helper structs at file scope.
+
+Related shapes found the same day: a two-armed clamp whose second arm recomputes the tested expression is a
+`min`-style ternary, not an `if`/`else` (`0x6e7e62`: `(limit < e ? limit : e) + 0.9`, with the reference local
+for the second evaluation kept); a two-element copy loop that the compiler did not unroll is
+`do { dst[i] = *src++; ++i; } while (i < 2);` (`0x6ea5ed`).
+
+**Scoring such fixes.** Each of them changes symbol and temporary counts, and on a 14 KB function that flips
+20–100 unrelated commutative operand orders and scratch registers (the `$o` optimiser temporaries come off
+LIFO free lists, so dead-local padding does not cancel the shift). Score a candidate on its own address
+window (non-exact originals plus our extra instructions), keep what zeroes its window, and combine the kept
+candidates by a compiled search (process pool: `score.run` is Python-bound, 12 variants in ~2 s).
