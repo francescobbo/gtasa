@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-02 CBike::ProcessControl checkpoint `4b112de` (`4,236/4,297` true exact, `98.58%`, `2 missing / 2 extra`)
+
+Landed `4b112de` on top of `ff9bfc9` (**`+2/-0` true exact**, **`99.44%` mnemonics** all-time high, **`99.6%` stack operands**, **`2 missing / 2 extra`** canonical shape, `4` relocs unchanged, `27/46` unit matches intact):
+- Bound `const float& tm = m_turnMass` in the burnout `if` branch (`L1408`, balanced by removing `const float& stoppieDamping` at `L1755`), triggering the original `0x6e9be7 -> 0x6e9c3a` (`fmul [esi+0x90]`) tail-merge and eliminating the `extra: fld [R+0x90]` and `extra: fmul` instructions from `shape.py`.
+- Note on `score.py` `RAW` regex: `score.py`'s `RAW` only masks `0x[0-9a-f]{5,}`, so when a size-changing edit shifts unlinked `.obj` reloc placeholders to `< 5` hex digits (e.g. `0x683`, `0x7ac`, `0x81`, `0x90`), `score.py` falsely flags identical relocated instructions as regressions. Verified all 10 `score.py` diffs on `4b112de` are `RAW` false positives (`--relocs` confirms exact targets).
+- **61 true non-exact instructions and 4 relocations remain** (`shape.py` is down to literally **2** structural diffs in the entire 4,297-instruction function: `0x6e84a2` rest-tilt `fst [ebp-0x18]`/`fld1` and `0x6e8b99` spring-loop `mov [ebp-0x18], 4`/`mov [ebp-0x18], ecx`).
+
 ## 2026-12-02 CBike::ProcessControl checkpoint `4,232/4,297` (`4,234` true exact, `98.53%`, `99.41%` mnem, `98.73%` full)
 
 Dropped `unsigned char& activePlayer = field_7b6` (`L836`) and restored `float& lean = m_leanInput` (`L1011`), shifting the pre-L916 SYM window by `-1` while keeping `wheelieLeanScale` at `L857` (preserving the `0x6eb0d0` wheelie relocation):
