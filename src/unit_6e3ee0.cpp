@@ -835,9 +835,12 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
                 float z = r.z + b.z;
                 return MakeBikeVector(x, y, z);
             }
-            static __forceinline CVector L(const CVector& b, CMatrix* m, CVector* a) {
+            // The axis is bound after the rotation call: its address is then a fresh temporary per component, which
+            // gives the original's up + r operand order for y and z (0x6e8054).
+            static __forceinline CVector L(CMatrix* m, CVector* a) {
                 CVector tmp;
                 const CVector& r = *Func_5b3260(&tmp, m, a);
+                const CVector& b = m->up;
                 float x = b.x + r.x;
                 float y = b.y + r.y;
                 float z = b.z + r.z;
@@ -948,7 +951,7 @@ void CBike::ProcessControl() {
         matrix = m_matrix;
         const CVector& axis = matrix->at;
         CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
-        ApplyTurnForce(rightForce, BikeRotAdd::L(matrix->up, matrix, (CVector*)&m_centreOfMass));
+        ApplyTurnForce(rightForce, BikeRotAdd::L(matrix, (CVector*)&m_centreOfMass));
         status = m_status;
         if (status != 0) {
             *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
@@ -1721,6 +1724,8 @@ commonTail:
         else if (alignment < -1.0f)
             alignment = -1.0f;
         CVector centre;
+        float push;
+        push = 0.0f; // matching only: first reference here gives push the higher hash than m_matrix->right (0x6eb083)
         Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
         // matching only: touching the fields here creates their symbols before the inline additions below, which
         // gives centre the higher hash in all four centre + axis sums (0x6eac61, 0x6eaee1, 0x6eb226).
@@ -1760,7 +1765,7 @@ commonTail:
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * m_leanInput * m_bikeHandling[0x34 / 4] * m_turnMass), m_matrix->right), AddBikeVector(centre, m_matrix->up));
                 speed = sqrtf((*(CVector*)m_moveSpeed).MagnitudeSqrInline());
                 const CVector& right = m_matrix->right;
-                float push = sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline()) *
+                push = sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline()) *
                     gBikeWheelieMoveScale_94a5dc * gTimeStep * m_leanInput *
                     m_bikeHandling[0x34 / 4] * m_mass;
                 CVector force = ScaleBikeVector(push, right);

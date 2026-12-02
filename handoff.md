@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-02 (23:30) CBike::ProcessControl: `4,285/4,297` exact, 12 instructions left
+
+- **Wheelie push (`0x6eb083`, 8)**: `float push; push = 0.0f;` right after `CVector centre;`. An early first
+  reference gives `push` a high hash without moving `right` (shifting both together fixed the site but broke others).
+- **Turn-force add (`0x6e8054`, 5)**: `BikeRotAdd::L(matrix, com)` binds `const CVector& b = m->up` AFTER the
+  rotation call. Both y and z sorts there were hash ties between two `$o` address temporaries; where the axis
+  reference is taken decides which temporary is made first. Binding it before the call, or passing it in, does not.
+- Left (12): `0x6ead29` alignment scale (3, flipped by the push fix), `0x6e85c3/5`, `0x6e9261`, `0x6e91e8`,
+  `0x6e815a`, `0x6e8b19`, `0x6e8f04`.
+- Lead for `0x6e9261` (ground-normal scale, y): `inverseCount`'s dead store must come before `CMatrix* matrix`
+  in the damping block (L946); that fixes the window but shifts the turn-force symbols by one (-5). Dropping the
+  `axis` reference with it fixes this site AND `0x6ead29` and lands on the original's exact 14,484 bytes, but flips
+  the rightForce scale at `0x6e7fea` (needs `axis` as the memory base). Same 4,285; not applied.
+
 ## 2026-12-02 (night) CBike::ProcessControl: `4,277/4,297` exact, 94.8% positional bytes, shape 0 / 1
 
 **Method that worked for operand orders (use it first next time):**
