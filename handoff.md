@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-02 (end) CBike::ProcessControl: spring loops applied, `4,250/4,297` exact (was 4,263 without them)
+
+**The exact count went down on purpose.** The three counted loops are now `for (unsigned short i = 0; i < 4; ++i)`
+(contact loop with a `CEntity** contacts` pointer and `m_contactOffsets[i]`; compression loop keeps
+`float* compression`; last loop fully indexed). Their code matches the original (`mov eax,4` in the latch, the
+compiler-made down-counter stored as an immediate after `xor edi,edi`); one spill-store order remains at `0x6e8f04`.
+Shape is 0 missing / 17 extra, 0 reloc diffs, slots 100%, 27 unit matches.
+
+- What is left is no longer structure: operand orders and the merges that depend on them (the alignment
+  `ApplyTurnForce` head merge at `0x6eac67`, `0x6e9c1b`, the dot products), plus `0x6e815a` and `0x6e85c3/5`.
+- The key pads in the inline helpers (`/* matching only: key pad */`), `kpaq8` and the two dereferenced locals came
+  from the compiled search on this base; expect the next search to replace them. Search this base, not 4,263.
+- The last search lost about half its compiles to a concurrent tree-wide rename; rerun it on a quiet tree.
+
 ## 2026-12-02 (late) CBike::ProcessControl: `4,263/4,297` exact, 0 reloc diffs
 
 - `averagedSpeed.x + m_moveSpeed[0]` in the rest average (`0x6e81c2`, +2).

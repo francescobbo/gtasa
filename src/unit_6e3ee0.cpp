@@ -753,12 +753,12 @@ CVector* DivideVector(CVector* out, const CVector* v, float divisor); // 0x4102e
 extern float gBikeRestAverageDivisor_8bc6d8; // 0x8bc6d8
 
 static __forceinline void SubBikeInto(CVector& a, const CVector& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; }
-static __forceinline CVector MakeBikeVector(const float& x, const float& y, const float& z) {
+static __forceinline CVector MakeBikeVector(const float& x, const float& y, const float& z) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     CVector result = {x, y, z};
     return result;
 }
 
-static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) {
+static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     float x = a.x + b.x;
     float y = a.y + b.y;
     float z = a.z + b.z;
@@ -773,7 +773,7 @@ struct CBikeVectorC : CVector {
 static __forceinline const CVector* BikePosition(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (const CVector*)&p->m_placement;
 }
-static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector& b) {
+static __forceinline CVector SubtractBikeVector(const CVector& a, const CVector& b) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0;
     float x = a.x - b.x;
     float y = a.y - b.y;
     float z = a.z - b.z;
@@ -790,12 +790,12 @@ static __forceinline CVector ScaleBikeVector(Scalar scale, const CVector& v) {
 }
 
 // The vector-first overload gives the damping forces their original operand order after inlining.
-static __forceinline CVector ScaleBikeVector(const CVector& v, float factor) {
+static __forceinline CVector ScaleBikeVector(const CVector& v, float factor) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     return ScaleBikeVector(factor, v);
 }
 
 // The original stages the three negated components before constructing the vector.
-static __forceinline CVector NegateBikeVector(const CVector& normal) {
+static __forceinline CVector NegateBikeVector(const CVector& normal) { /* matching only: key pad */ int hp0 = 0;
     float x = -normal.x;
     float y = -normal.y;
     float z = -normal.z;
@@ -803,18 +803,18 @@ static __forceinline CVector NegateBikeVector(const CVector& normal) {
 }
 
 // The physics resets construct a fresh zero vector for each assignment.
-static __forceinline CVector ZeroBikeVector() {
+static __forceinline CVector ZeroBikeVector() { /* matching only: key pad */ int hp0 = 0; int hp1 = 0;
     CVector zero = {0.0f, 0.0f, 0.0f};
     return zero;
 }
 
 // a float read through an inline getter in the original: the value is rounded through memory
 // The four dead ints are matching only: they shift the compiler's symbol keys in all eight expansions.
-static inline float IdBike(float x) { int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return x; }
-static inline float SqBike(float x) { return x * x; } // the original rounds x and x*x to float
+static inline float IdBike(float x) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; int hp3 = 0; return x; }
+static inline float SqBike(float x) { /* matching only: key pad */ int hp0 = 0; return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { return a != (int)b; }
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; return a != (int)b; }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
             struct BikeDampCopy {
@@ -1163,18 +1163,13 @@ steeringDone:
     }
     {
         CEntity** contacts = field_7c0;
-        CVector* offsets = m_contactOffsets;
-        int i = 0;
-        for (int remaining = 4; remaining != 0; --remaining) {
-            CVector& contactSpeed = speed[i];
-            contactSpeed = GetSpeedAtPointV(points[i]);
+        for (unsigned short i = 0; i < 4; ++i) {
+            speed[i] = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
             if (contact) {
-                SubBikeInto(contactSpeed, contact->GetSpeedAtPointV(*offsets));
+                SubBikeInto(speed[i], contact->GetSpeedAtPointV(m_contactOffsets[i]));
             }
-            ++i;
             ++contacts;
-            ++offsets;
         }
     }
     CVector suspensionNormal;
@@ -1212,26 +1207,18 @@ steeringDone:
     }
     {
         float* compression = ratio;
-        int i = 0;
-        for (int remaining = 4; remaining != 0; --remaining) {
+        for (unsigned short i = 0; i < 4; ++i) {
             if (*compression < 1.0f)
                 ApplySpringDamping(handling[0xb0 / 4], springForce[i], &axis[i], &points[i], &speed[i]);
             ++compression;
-            ++i;
         }
     }
     {
-        CEntity** contacts = field_7c0;
-        CVector* offsets = m_contactOffsets;
-        int i = 0;
-        for (int remaining = 4; remaining != 0; --remaining) {
+        for (unsigned short i = 0; i < 4; ++i) {
             speed[i] = GetSpeedAtPointV(points[i]);
-            if (*contacts) {
-                SubBikeInto(speed[i], static_cast<CPhysical*>(*contacts)->GetSpeedAtPointV(*offsets));
+            if (field_7c0[i]) {
+                SubBikeInto(speed[i], static_cast<CPhysical*>(field_7c0[i])->GetSpeedAtPointV(m_contactOffsets[i]));
             }
-            ++i;
-            ++contacts;
-            ++offsets;
         }
     }
     float drive;
@@ -1337,7 +1324,6 @@ steeringDone:
         lean = steer * steeringScale;
     }
     CVector preWheelSpeed = *(CVector*)m_moveSpeed;
-    const float& kq32 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
     {
 
         // The front wheel runs on either side of the rear wheel, with different airborne integration.
@@ -1355,16 +1341,15 @@ steeringDone:
                     CVector rotated;
                     forward = *Func_5b3260(&rotated, matrix, &axis);
                 }
-                CVector& normal = m_wheelColPoints[frontLine].normal;
-                float normalProjection = DotProductInline(normal, forward);
-                float projectedX = normalProjection * normal.x;
-                float projectedY = normal.y * normalProjection;
-                float projectedZ = normalProjection * normal.z;
+                float normalProjection = DotProductInline(m_wheelColPoints[frontLine].normal, forward);
+                float projectedX = normalProjection * m_wheelColPoints[frontLine].normal.x;
+                float projectedY = m_wheelColPoints[frontLine].normal.y * normalProjection;
+                float projectedZ = normalProjection * m_wheelColPoints[frontLine].normal.z;
                 forward.x -= projectedX;
                 forward.y -= projectedY;
                 forward.z -= projectedZ;
                 forward.Normalise();
-                CVector right = CrossProductV_5b3220(forward, normal);
+                CVector right = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
                 right.Normalise();
                 if (horizontalForce)
                     right.z = 0.0f;
@@ -1597,9 +1582,8 @@ steeringDone:
         } else if (field_804 == 0) {
             lateral = (float)(steer / (handling[0xa0 / 4] * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
         } else if (m_physicalFlags & 4) {
-            CVector& lastSpeed = m_previousMoveSpeed;
-            CVector diff = SubtractBikeVector(preWheelSpeed, lastSpeed);
-            lastSpeed = preWheelSpeed;
+            CVector diff = SubtractBikeVector(preWheelSpeed, m_previousMoveSpeed);
+            m_previousMoveSpeed = preWheelSpeed;
             lateral = DotProductInline(m_leanAxis, diff);
         } else {
             lateral = DotProductInline(m_leanAxis, SubtractBikeVector(*(CVector*)m_moveSpeed, preWheelSpeed));
@@ -1622,7 +1606,7 @@ steeringDone:
         m_leanTarget = (float)(weight * m_leanTarget + (1.0 - weight) * (angle - adjustment));
     }
     m_leanAngle = m_leanTarget;
-    const float& kpaq8 = m_turnMass; const float& kpar8 = m_turnMass; // matching only: two dead references (symbol keys)
+    const float& kpaq8 = m_turnMass; // matching only: dead reference (symbol keys)
     {
         const int* src = gBikeWheelStates_6e;
         int i = 0;
@@ -1668,8 +1652,7 @@ commonTail:
 
     float impact = 0.0f;
     float roughness = 0.0f;
-    CVector& moveSpeed = *(CVector*)m_moveSpeed;
-    float speedSquared = moveSpeed.MagnitudeSqrInline();
+    float speedSquared = (*(CVector*)m_moveSpeed).MagnitudeSqrInline();
     for (int i = 0; i < 4; ++i) {
         float delta = m_previousCompression[i] - m_suspensionCompression[i];
         if (delta > 0.3f && (i == 0 || i == 2) && speedSquared > 0.040000003f &&
@@ -1690,7 +1673,7 @@ commonTail:
         roughness = 0.0f;
     }
     if ((impact > 0.0f || roughness > 0.0f) && (m_typeStatus & 0xf8) == 0) {
-        float speed = moveSpeed.MagnitudeSqrInline();
+        float speed = (*(CVector*)m_moveSpeed).MagnitudeSqrInline();
         if (speed > 0.010000001f) {
             speed = sqrtf(speed);
             if (impact > 0.0f) {
@@ -1720,7 +1703,7 @@ commonTail:
         *(CVector*)(m_turnSpeed + 3) = ZeroBikeVector();
         *(CVector*)(m_turnSpeed + 6) = ZeroBikeVector();
     } else if (!rest && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
-               fabsf(moveSpeed.x) < 0.005f && fabsf(moveSpeed.y) < 0.005f && fabsf(moveSpeed.z) < 0.005f &&
+               fabsf((*(CVector*)m_moveSpeed).x) < 0.005f && fabsf((*(CVector*)m_moveSpeed).y) < 0.005f && fabsf((*(CVector*)m_moveSpeed).z) < 0.005f &&
                (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), m_collisionEntity))) {
         *(CVector*)m_moveSpeed = ZeroBikeVector();
         m_turnSpeed[2] = 0.0f;
@@ -1751,7 +1734,7 @@ commonTail:
                 } else if (error < -0.08f) {
                     error = -0.14f - error > 0.0f ? 0.0f : -0.14f - error;
                 }
-                float speed = sqrtf(BikeMagSqr::Get(moveSpeed));
+                float speed = sqrtf(BikeMagSqr::Get((*(CVector*)m_moveSpeed)));
                 // The original takes a second square root with a fresh float spill.
                 const float& limit = speed > (double)0.1f ? 0.1f :
                     sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline());
@@ -1759,7 +1742,7 @@ commonTail:
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * m_leanInput * m_bikeHandling[0x34 / 4] * m_turnMass), m_matrix->right), AddBikeVector(centre, m_matrix->up));
-                speed = sqrtf(moveSpeed.MagnitudeSqrInline());
+                speed = sqrtf((*(CVector*)m_moveSpeed).MagnitudeSqrInline());
                 const CVector& right = m_matrix->right;
                 float push = sqrtf(((CVector*)m_moveSpeed)->MagnitudeSqrInline()) *
                     gBikeWheelieMoveScale_94a5dc * gTimeStep * m_leanInput *
@@ -1777,7 +1760,7 @@ commonTail:
                 } else if (error < -0.15f) {
                     error = -0.3f - error > 0.0f ? 0.0f : -0.3f - error;
                 }
-                const float& speed = sqrtf(moveSpeed.MagnitudeSqrInline());
+                const float& speed = sqrtf((*(CVector*)m_moveSpeed).MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
                 error = m_bikeHandling[0x3c / 4] * limit * error;
                 error *= GetStatModifier(12);
