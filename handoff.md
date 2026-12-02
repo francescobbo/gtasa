@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-03 (01:45) CBike::ProcessControl: `4,290/4,297` exact, exact size, 99.82% bytes, 7 left
+
+- Helper pad counts from the compiled search (`AddBikeVector` 0, `NegateBikeVector` 3, `NotSameInt` 3) fix the lean
+  dot product `0x6ea4db/de` and stack with the manual fixes (+2 / -0).
+- Left (7): `0x6e815a` (1), `0x6e85c3/5` (2), `0x6e8b19` (1), `0x6e8f04` (1), `0x6e91e8/ea` (2).
+
 ## 2026-12-03 (01:30) CBike::ProcessControl: `4,288/4,297` exact, exact size, 9 instructions left
 
 - **Position swap of two matching-only symbols = a key change with zero side effects.** `inverseCount`'s dead

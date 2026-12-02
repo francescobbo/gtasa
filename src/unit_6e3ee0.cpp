@@ -758,7 +758,7 @@ static __forceinline CVector MakeBikeVector(const float& x, const float& y, cons
     return result;
 }
 
-static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
+static __forceinline CVector AddBikeVector(const CVector& a, const CVector& b) {
     float x = a.x + b.x;
     float y = a.y + b.y;
     float z = a.z + b.z;
@@ -795,7 +795,7 @@ static __forceinline CVector ScaleBikeVector(const CVector& v, float factor) { /
 }
 
 // The original stages the three negated components before constructing the vector.
-static __forceinline CVector NegateBikeVector(const CVector& normal) { /* matching only: key pad */ int hp0 = 0;
+static __forceinline CVector NegateBikeVector(const CVector& normal) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0;
     float x = -normal.x;
     float y = -normal.y;
     float z = -normal.z;
@@ -813,7 +813,7 @@ static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { /* matching only: key pad */ int hp0 = 0; return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; return a != (int)b; }
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; return a != (int)b; }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
             struct BikeDampCopy {
