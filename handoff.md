@@ -1,5 +1,20 @@
 # Handoff
 
+## 2026-12-03 (00:30) CBike::ProcessControl: `4,286/4,297` exact, exact size `14,484` B, 99.72% bytes in place
+
+- Applied: the rest-tilt clamp without the `upper` local (nested ternaries) plus an 8th `kpe` pad. This is the
+  solver's "shift keys 786..4434 by -1" (its `swap:_angle,_X` + `swap:_right,_kpeN` pairs, which ask for a local
+  to be allocated LATER and cannot be written literally): drop one frame symbol at the start of the range, add
+  one pad at its end. Fixes `0x6ead29`; flips the lean dot product at `0x6ea4db` (2).
+- **Reading c2solve swaps:** `swap:V,W` with V's key above W's = declare V early and dead-store it (worked for
+  `grip`, `inverseCount`, `push`). With V's key below W's it means "shift everything between by -1": remove a
+  frame symbol near V, add a dead reference near W.
+- Tried and backed out: all four compression tests as `x != 1.0f` (clears `0x6e815a`, the original reuses one
+  loaded 1.0 for all four, so a consistent form is right) costs 25 instructions in everything that uses 1.0
+  (rest tilt, ground-normal scale, lean blends). A `float& leanTarget` base fixed those windows but shifted the
+  rest. Worth retrying once the other sites are settled.
+- Left (11): `0x6e815a`, `0x6e85c3/5`, `0x6e8b19`, `0x6e8f04`, `0x6e91e8/ea`, `0x6e9261/67`, `0x6ea4db/de`.
+
 ## 2026-12-02 (23:30) CBike::ProcessControl: `4,285/4,297` exact, 12 instructions left
 
 - **Wheelie push (`0x6eb083`, 8)**: `float push; push = 0.0f;` right after `CVector centre;`. An early first
@@ -999,8 +1014,8 @@ preceding script-entity block; sound and manager methods interleave in the origi
   files. Full run plus focused corrections: 8779/14206, no prior MATCH lost. Full relocation audit:
   0 mismatches (1906 unknown globally). Declaration audit: 1971 dangerous findings globally,
   none at changed sound/fade addresses. Logs/scripts/backups: build/audio-manager-cleanup/.
-- Matching cancellation loops keep their entity-slot pointer walks; offsets now use the shared
-  layout where possible. Integer bit copies in sound methods are intentional for code generation.
+- Superseded by the later this-offset cleanup: matching cancellation loops now use typed array
+  walks. Integer bit copies in sound methods are intentional for code generation.
 - Still unfinished: script dispatcher fields/helpers and event constants, the remaining legacy
   aliases in AESound.h and other units, and original object ownership (particularly sound/manager
   inline emissions). Missing original methods/constructors remain to inventory fully. Do not mark
@@ -1051,3 +1066,38 @@ files (17 removed source files total). No addressed functions disappeared from t
   original object boundaries. Do not mark the behavioural/WIP units done. Avoid repeating the
   slow global size/alias scans during each naming iteration: bulk first, focused verification,
   one final broad check. Non-audio dirty declaration repairs belong to the other work in this tree.
+
+
+### Finished audio files: remove raw this-offset access (2026-12-02, uncommitted)
+
+- Scoped sweep of the previously cleaned engine, decoders, stream thread, channels, hardware,
+  sound, fader and sound manager. AudioEngine cutscene/beat preload methods use named members;
+  collision Service/Reset use the shared 0x14 collision record and named pool/count fields.
+- Sound-manager cancellation now uses indexed CAESound references, including both previously
+  matching functions. Matching requires forming the physical-entity reference-slot address before
+  testing the predicate and retaining the unsigned-short flags view. Removed the unaddressed
+  SoundFromEntitySlot helper. No annotated function or vtable slot was removed.
+- User extended scope to AudioInitialise.cpp. Removed its AB/AW/AD/AF offset macros and raw
+  this casts. Hardware allocation, radio/ambience/cutscene/frontend/sound-manager/mission-slot
+  initialisation and the engine startup sequence now use shared members. Speech slots use the
+  existing shared type; scalar globals have individual addressed declarations, reusing existing
+  declarations where available. Fresh renamed entity bodies remain outside this pass.
+- Completed the radio settings (0x3c), saved station state (0x2c), and manager (0x370) layout from
+  the reference project, corroborated against v3.0 stores. Preserved existing halfword views in
+  older radio methods; those behavioural oddities have not been reinterpreted. The engine handle
+  at +4 is a full int (initialisation writes a dword); its pre-existing halfword getter use remains
+  explicitly narrowed. Engine size and following offsets are unchanged.
+- Remaining matching accommodation: 0x5d4ad0's collision-pool initialiser still has a byte cursor
+  **inside the records**, starting at the named EntityB member. Typed-record variants change the
+  induction base and/or combine the two byte stores. Retained the prior MATCH with an explicit
+  comment; this is not a claim that every byte cursor in Audio has been eliminated.
+- Focused verification covers 278 addressed functions / 198 MATCHes, no prior MATCH lost.
+  Fresh field-offset/size probes pass; vtables and addressed function symbols are unchanged.
+  Matching-function relocations have no mismatches; changed nonmatching methods have no ABI
+  fatal findings. Frame warnings in radio/speech/mission initialisers concern scalar locals only.
+  Full-match results and detailed counts are in build/audio-this-cleanup/; no slow global
+  size/alias/declaration scans were repeated for this pass. Unrelated dirty work is untouched.
+- Final whole-tree run: **8781/14206**, no prior MATCH lost versus the pre-pass log
+  (sound-manager and frontend initialisation now match). Focused results are unchanged after
+  moving the cutscene initialiser into address order. Relocations: 571 OK, 29 unknown CRT/library
+  operands across the 198 matching functions; zero mismatches.

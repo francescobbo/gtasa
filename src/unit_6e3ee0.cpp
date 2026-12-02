@@ -1046,9 +1046,8 @@ void CBike::ProcessControl() {
             lean = (float)(lean + gTimeStep * (double)0.017453292f);
         if (tilt & 1) {
             float weight = pow(0.97f, gTimeStep);
-            // The original tests the upper bound again after testing the lower bound.
-            float upper = kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z;
-            float angle = (float)asin(-1.0 > upper ? -1.0f : (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z));
+            // max(-1, min(1, z)) with macro-style double evaluation: the original tests the upper bound twice.
+            float angle = (float)asin(-1.0 > (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z) ? -1.0f : (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z));
             m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
             m_leanAngle = m_leanTarget;
         }
@@ -1742,6 +1741,7 @@ commonTail:
             if (contactTime[0] <= 0.0f && contactTime[1] <= 0.0f && m_matrix->up.z > 0.0f &&
                 (contactTime[2] > 0.0f || contactTime[3] > 0.0f)) {
                 // matching only: seven dead references shift the symbol keys of everything after (c2solve.py sorts)
+                const float& kpe7 = m_turnMass;
                 const float& kpe0 = m_turnMass;
                 const float& kpe1 = m_turnMass;
                 const float& kpe2 = m_turnMass;
