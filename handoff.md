@@ -1,5 +1,20 @@
 # Handoff
 
+## 2026-12-03 (03:00) CBike::ProcessControl: still `4,290/4,297` (`b41c492`); what the last 7 need
+
+- **`0x6e815a` needs the four compression tests written consistently** (all `x != 1.0f` or all `1.0f != x`; both
+  clear it). No pad arrangement on the committed base can therefore pass 4,296. Either form costs ~25 elsewhere;
+  a 1,100-round search on the `x != 1.0f` form recovers to 4,276 only (`build/bike-candidates/
+  consistent_compare_4276.cpp`, not in git; its misses: `0x6e7fea` rightForce scale, `0x6e83ad`, `0x6ea02a`,
+  `0x6eb2dc` plus the common ones). Next step on that line: `symkeys.py sites` on that file and the centre /
+  position-swap techniques per site, then `c2solve.py sorts --n 1..8`.
+- `0x6e91e8/ea` (ground-normal sum, x only): a hash tie between two `$o` address temporaries, lower key first. A
+  `CVector& ground = m_groundNormal` in a pad's slot clears it but the scheduler then orders `mov eax,[esi+0x14]`
+  differently at `0x6e9296` (reference = alias), so the original did not use one.
+- Dead statements of any kind (arithmetic, loads, compares) only add a frame symbol; none shifts `$o` keys.
+- `nonexact`-style listings: an instruction whose relocation placeholder has fewer than five hex digits shows as
+  different (`0x6ea6ba`, `0x6eaa0b` in some variants). Check with `score.py --relocs` before believing it.
+
 ## 2026-12-03 (01:45) CBike::ProcessControl: `4,290/4,297` exact, exact size, 99.82% bytes, 7 left
 
 - Helper pad counts from the compiled search (`AddBikeVector` 0, `NegateBikeVector` 3, `NotSameInt` 3) fix the lean
