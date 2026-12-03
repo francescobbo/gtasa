@@ -414,7 +414,7 @@ extern unsigned char gByte_cb92d3; // 0xcb92d3
 extern unsigned char gByte_cb92d4; // 0xcb92d4
 extern float gVec_bfc44c[3]; // 0xbfc44c
 extern char* gPtr_bfc45c; // 0xbfc45c
-char* Func_550530(unsigned char); // 0x550530
+char* Func_550530(int); // 0x550530
 static inline short GetAccelerate() { DRAFT_NO_THIS(0x550e10); } // stub (0x550e10): the draft passes fewer arguments than the callee takes
 static inline short GetBrake() { DRAFT_NO_THIS(0x550a90); } // stub (0x550a90): the draft passes fewer arguments than the callee takes
 static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes

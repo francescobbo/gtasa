@@ -5372,7 +5372,7 @@ void RestoreScriptObjects() {
 extern char gNoResprayCharge_9e3a76; // 0x9e3a76
 bool ExplosionInBox_769710(int type, float minX, float maxX, float minY, float maxY, float minZ, float maxZ); // 0x769710
 struct CFireMgr_800 { int Func_549fb0(float* pos, char* entity, float a, int b, int gen, int size); }; // 0x549fb0 (the object at 0xbff250)
-struct CCamera_800 { void Func_518900(unsigned short a); void Func_518960(unsigned short a); }; // 0x518900, 0x518960 (the camera at 0xbfc448)
+struct CCamera_800 { void Func_518900(unsigned short a); void Func_518960(unsigned int a); }; // 0x518900, 0x518960 (the camera at 0xbfc448)
 struct CGarage_800 { void Func_44ac40(); char b[0xd8]; }; // 0x44ac40
 struct CPedIntelligence_800 { void Func_61da30(bool setDefault); }; // 0x61da30
 extern char gCamWords_800[][0x238]; // 0xbfc5c8: a word per 0x238-byte record, the active one at gActiveCam_x1
@@ -8567,7 +8567,7 @@ void Func_4eed60_1200b(unsigned short a, int b, int c, int d, int e); // 0x4eed6
 struct CTaskInit_1200b { void* Func_6518c0(int a); void* Func_680670(int a); }; // 0x6518c0 (0xc), 0x680670 (0x1c)
 struct CPedFn_1200b {
     void Func_600a80(int a); // 0x600a80 (SetCharCreatedBy)
-    void Func_6040f0(char* obj, CVector pos, unsigned short a, float b, int c); // 0x6040f0
+    void Func_6040f0(char* obj, CVector pos, int a, float b, int c); // 0x6040f0
 };
 struct CVehFn_1200b { void Func_6d2270(); }; // 0x6d2270
 typedef void(__thiscall* VehVFn_1200b)(void* self, unsigned char a, int b);

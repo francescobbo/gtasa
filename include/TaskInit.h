@@ -21,7 +21,7 @@ public:
     void* Func_66c290(void* veh, int door, void* a);     // 0x66c290 CTaskSimpleCarGetOut (0x20)  (from unit_664260.cpp)
     void* Func_66c800(void* veh, int door);              // 0x66c800 CTaskSimpleCarForcePedOut (0x10)  (from unit_664260.cpp)
     void* Func_66d570(void* veh, int door, int a);       // 0x66d570 CTaskComplexCarSlowBeDraggedOut (0x1c)  (from unit_664260.cpp)
-    void* Func_63bcc0(CEntity* target, char mode, int time);     // 0x63bcc0 (0x28)  (from TaskSimplePlayerOnFoot.cpp)
+    void* Func_63bcc0(CEntity* target, int mode, int time);     // 0x63bcc0 (0x28)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_63d9a0(CEntity* target, CVector v, char a, short b, char c); // 0x63d9a0 (0x3c)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_63f260(int a, CVector v);                         // 0x63f260 (0x24)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_6425b0(char a, CEntity* target, int group);       // 0x6425b0 (0x20)  (from TaskSimplePlayerOnFoot.cpp)

@@ -1997,8 +1997,8 @@ struct CEvtDamage_768 {
     void Ctor_4b5070(char* by, unsigned t, int weapon, int piece, int dir, int zero, int flag); // 0x4b5070
     ~CEvtDamage_768();                     // 0x4b5190
     bool Func_4bb140(char* ped);           // 0x4bb140
-    void Func_4bb600(char* ped, bool b);   // 0x4bb600
-    void Func_4bbb40(char* ped, bool b);   // 0x4bbb40
+    void Func_4bb600(char* ped, int b);   // 0x4bb600
+    void Func_4bbb40(char* ped, int b);   // 0x4bbb40
 };
 typedef char CEvtDamage_768_size_check[sizeof(CEvtDamage_768) == 0x44 ? 1 : -1];
 struct CPedIntelSub_76d6 {                 // ped+0x47c, +4
