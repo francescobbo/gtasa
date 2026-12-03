@@ -75,8 +75,8 @@ public:
     CPhysical* AttachToEntityKeeping(CPhysical* e, CVector* offset, float* quat); // 0x55e490 (name from behaviour)
     void UpdateAttachedPosition(); // 0x557f10  (from World.cpp) (name from behaviour)
     // Names from gta-reversed's CPhysical, paired by offset (both layouts are 0x138 bytes): m_fVelocityFrequency,
-    // m_nContactSurface, m_fContactSurfaceBrightness. m_centreOfMassY / Z are ours: +0xa4..+0xac is its CVector
-    // m_vecCentreOfMass. field_b0 / field_b4 are its m_pCollisionList / m_pMovingList. It has field_38 unnamed too.
+    // m_pCollisionList, m_pMovingList, m_nContactSurface, m_fContactSurfaceBrightness. m_centreOfMassY / Z are ours:
+    // +0xa4..+0xac is its CVector m_vecCentreOfMass. It has field_38 unnamed too.
     float field_38;         // +0x38 100.0 in the ctor
     int m_lastCollisionTime;           // +0x3c (name from behaviour)
     union {
