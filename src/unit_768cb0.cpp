@@ -3036,7 +3036,7 @@ char Func_774e80_768(int* weapon, int owner) {
 // 0x775590
 // draft: the fire step of weapon `weapon` (thiscall in the original, ecx = weapon) by owner aimed at target.
 // Most branches call the helpers above; the ped-camera and bullet tails are transcribed as in the Ghidra draft.
-char Func_775590_768(int* weapon, int owner, float* pos, float* dir, int target, float* aim, unsigned flags) {
+char __fastcall Func_775590_768(int* weapon, int, int owner, float* pos, float* dir, int target, float* aim, unsigned flags) {
     float zero[3];
     int ownerCar = 0;
     if (owner != 0 && (*(unsigned char*)(owner + 0x36) & 7) == 3) {

@@ -1468,7 +1468,7 @@ static inline void Func_568cf0(void* slot) { DRAFT_NO_THIS(0x568cf0); } // stub 
 void   Func_568e60(void* slot);                     // 0x568e60 (add reference)
 
 // 0x62b200
-int Func_62b200(int p) {
+int __fastcall Func_62b200(int p, int) {
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = Func_602970();
@@ -1520,7 +1520,7 @@ extern float gC_bfcdcc;                             // 0xbfcdcc (the no-object f
 extern float gC_bfcdd0;                             // 0xbfcdd0
 // (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
-int Func_62bc00(int p, int target, int b) {
+int __fastcall Func_62bc00(int p, int, int target, int b) {
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = Func_602970();
