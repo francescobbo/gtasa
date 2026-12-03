@@ -360,7 +360,7 @@ void CBike::SetupSuspensionLines() {
             if (!(i & 1))
                 BIKE_AT(float, 0x768 + wheel * 4) = point.z;
             if (i == 2) {
-                char* swingArm = (*(char **)&this->pad_5a0[12]);
+                char* swingArm = (char*)this->m_aBikeNodes[3];
                 float length = 0.0f;
                 if (swingArm) {
                     CVector pivot = GetBikeFramePosition(swingArm, root);
@@ -368,7 +368,7 @@ void CBike::SetupSuspensionLines() {
                     float z = point.z - pivot.z;
                     length = sqrtf(z * z + y * y);
                 }
-                (*(float*)&this->pad_798[0]) = length;
+                this->m_fSwingArmLength = length;
             }
             point.y += wheelSize * (i & 1 ? -0.25f : 0.25f);
         } else {
@@ -385,9 +385,9 @@ void CBike::SetupSuspensionLines() {
         BIKE_AT(float, 0x780 + i * 4) = lines[i].top.z - lines[i].bottom.z;
     }
     if (buildLines) {
-        CVector fork = GetBikeFramePosition((*(char **)&this->pad_5a0[8]), (*(char **)&this->pad_5a0[8]));
-        (*(float*)&this->pad_798[4]) = fork.y;
-        (*(float*)&this->pad_798[8]) = fork.z;
+        CVector fork = GetBikeFramePosition((char*)this->m_aBikeNodes[2], (char*)this->m_aBikeNodes[2]);
+        this->m_fForkYOffset = fork.y;
+        this->m_fForkZOffset = fork.z;
     }
     float height = (float)(*(float*)(model + 0x40) * 0.5 +
                            (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * this->m_springLength[0] - lines[0].top.z);

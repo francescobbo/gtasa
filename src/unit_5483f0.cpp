@@ -1216,7 +1216,7 @@ void Func_54bc50() {
         Func_76d670();
         if (!g_bd6f3d)
             Process();
-        if (g_abaa48 == 1)
+        if (g_abaa48 != 1)
             Func_6f52e0();
         Func_72b400();
         Func_735bc0();
@@ -1245,7 +1245,7 @@ void Func_54bc50() {
         else
             gCamera_54b.Func_517d00();
         Func_7609e0();
-        if (g_abaa48 == 1) {
+        if (g_abaa48 != 1) {
             Func_445920();
             Func_449510();
         }
@@ -1263,7 +1263,7 @@ void Func_54bc50() {
         v.z = -1.5f;
         SetNormalisedDir(&v);
         UpdateStencilShadows(CameraPos_54b());
-        if (g_abaa48 == 1) {
+        if (g_abaa48 != 1) {
             if (dt < 4)
                 GenerateRandomCars();
             Func_467280();

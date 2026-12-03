@@ -2,6 +2,7 @@
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "AutoPilot.h"
 #include "QuadTreeSearch.h"
 #include "MenuMgr.h"
@@ -806,62 +807,59 @@ void Func_41cf20_41b(char* v, bool flag) {
     if (v[0x42a] & 0x40)
         return;
     v[0x42a] |= 0x40;
+    CVehicle* veh = (CVehicle*)v;
     switch (*(short*)(v + 0x22)) {
     case 0x1ab:
     case 0x1ea:
-        Func_70bab0_41b(-1, 0, 0);
-        Func_70bb00_41b(0, -1, 0, 0);
-        Func_70bb00_41b(1, -1, 0, 0);
-        Func_70bb00_41b(2, -1, 0, 0);
+        veh->SetUpDriver(-1, 0, 0);
+        veh->SetupPassenger(0, -1, 0, 0);
+        veh->SetupPassenger(1, -1, 0, 0);
+        veh->SetupPassenger(2, -1, 0, 0);
         return;
     case 0x1ae:
-        FindPlayerPed_41e(-1);
         if (WantedLevel_41e() > 1) {
-            char* t = Func_70bab0_41b(-1, 0, 0);
-            Func_66c9a0_41b(v, 10, 1);
-            Func_66cdf0_41b(t);
-            Func_6040f0_41b(v, 0, gDat_8a1d44_41b, gDat_8a1f38_41b, 0, gDat_8a1f34_41b, 0x16);
-            *(unsigned*)(t + 0x46c) |= 0x200000;
-            void* mem = Func_639c00(0x10);
-            char* task = 0;
-            if (mem) {
-                task = Func_642790_41b(FindPlayerPed_41e(-1));
-            }
-            Func_6add10(task, 3, 0);
-            Func_66ca30_41b();
+            CPed* driver = (CPed*)veh->SetUpDriver(-1, 0, 0);
+            CTaskSimpleCarSetPedOut out((CReferenced*)v, 10, true);
+            out.ProcessPed(driver);
+            CVector offset;
+            offset.x = 0.0f;
+            offset.y = gDat_8a1d44_41b;
+            offset.z = gDat_8a1f38_41b;
+            driver->Func_6040f0((CEntity*)v, offset, 0, gDat_8a1f34_41b, 0x16);
+            driver->field_46c |= 0x200000;
+            CTask* kill = new CTaskComplexKillPedFromBoat((CReferenced*)FindPlayerPed_41e(-1));
+            ((CUnk_6ac4b8_2*)((char*)driver->m_intelligence + 4))->SetTask(kill, 3, 0);
         }
         /* fall through */
     case 0x1b0:
     case 0x20b:
-        Func_70bab0_41b(-1, 0, 0);
-        break;
+        veh->SetUpDriver(-1, 0, 0);
+        return;
     case 0x1b1:
     case 0x254:
     case 0x255:
     case 0x256:
-    case 599: {
-        char* a = Func_70bab0_41b(-1, 0, 0);
-        FindPlayerPed_41e(-1);
-        if (WantedLevel_41e() > 1) {
-            char* b = Func_70bb00_41b(0, -1, 0, 0);
-            FindPlayerPed_41e(-1);
-            if (WantedLevel_41e() > 2
-                && (RandomFloat(0.0f, 1.0f) < gDat_8a1f3c_41b || RandomFloat(0.0f, 1.0f) < gDat_8a1f3c_41b))
-                Func_604eb0_41b(0x19, 1000);
-            Func_61d810_41b(1, 1);
-            char* t1 = 0;
-            if (Func_639c00(0x34))
-                t1 = Func_6b97e0_41b(v, b, FindPlayerPed_41e(-1), 1);
-            Func_6add10(t1, 3, 1);
-            Func_61d810_41b(1, 1);
-            char* t2 = 0;
-            if (Func_639c00(0x34))
-                t2 = Func_6b97e0_41b(v, a, FindPlayerPed_41e(-1), 0);
-            Func_6add10(t2, 3, 1);
+    case 0x257: {
+        CPed* driver = (CPed*)veh->SetUpDriver(-1, 0, 0);
+        char** w = *(char***)(FindPlayerPed_41e(-1) + 0x480);
+        if (*(int*)((w ? *w : 0) + 0x2c) > 1) {
+            CPed* pass = veh->SetupPassenger(0, -1, 0, 0);
+            if (WantedLevel_41e() > 2) {
+                if (RandomFloat(0.0f, 1.0f) < gDat_8a1f3c_41b)
+                    driver->SetPendingWeapon(0x19, 1000);
+                else if (RandomFloat(0.0f, 1.0f) < gDat_8a1f3c_41b)
+                    pass->SetPendingWeapon(0x19, 1000);
+            }
+            ((CUnk_61bb76*)driver->m_intelligence)->Func_61d810(true, true);
+            CTask* t = new CTaskComplexCopInCar((int)v, (int)pass, (int)FindPlayerPed_41e(-1), 1);
+            ((CUnk_6ac4b8_2*)((char*)driver->m_intelligence + 4))->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
+            ((CUnk_61bb76*)pass->m_intelligence)->Func_61d810(true, true);
+            t = new CTaskComplexCopInCar((int)v, (int)driver, (int)FindPlayerPed_41e(-1), 0);
+            ((CUnk_6ac4b8_2*)((char*)pass->m_intelligence + 4))->SetTask(t, 3, 1);
             return;
         }
-        if (flag || RandomRange(0, 100) >= 0x32)
-            Func_70bb00_41b(0, -1, 0, 0);
+        if (flag || RandomRange(0, 100) < 50)
+            veh->SetupPassenger(0, -1, 0, 0);
         return;
     }
     }

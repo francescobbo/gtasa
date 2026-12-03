@@ -14,5 +14,8 @@ public:
     unsigned char field_7;    // +0x7 flags (0x552e30)
     int field_8;              // +0x8
     int field_c;              // +0xc
-    char* field_10;           // +0x10 0x20-byte records (two points: +0, +0x10; 0x55ee80)
+    union {
+        char* field_10;       // +0x10 0x20-byte records (two points: +0, +0x10; 0x55ee80)
+        class CColLine* m_pLines; // +0x10 gta-reversed (CCollisionData::m_pLines; the vehicles' suspension lines)
+    };
 };

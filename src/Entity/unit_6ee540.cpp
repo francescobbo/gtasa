@@ -47,8 +47,8 @@ void CBmx::BlowUpCar(int a0, int a1) {}
 // 0x6ef240
 void CBmx::Func_6ef240(float* a0, float* a1) {
     char* bike = (char*)this;
-    float dx = (*(float*)&this->pad_760[0]) - (*(float*)&this->pad_760[8]);
-    float dy = (*(float*)&this->pad_760[4]) - (*(float*)&this->pad_760[12]);
+    float dx = this->m_aWheelSuspensionHeights[0] - this->m_aWheelOrigHeights[0];
+    float dy = this->m_aWheelSuspensionHeights[1] - this->m_aWheelOrigHeights[1];
     *a0 = dy * *(float*)(bike + 0x830) + dx * (1.0f - *(float*)(bike + 0x830));
     // the CRT two-argument x87 helper (0x8547ea, _CIatan2 thunk): atan2(dx - dy, wheelbase)
     float diff = dx - dy;
@@ -458,8 +458,8 @@ void CBmx::PreRender() {
     float* contact = &this->m_previousCompression[0];
     float* wheelAngle = &this->m_wheelRotation[0];
     float* wheelTurn = &this->m_wheelSpeed[0];
-    float* wheelHeight = &(*(float*)&this->pad_760[0]);
-    float* restHeight = &(*(float*)&this->pad_760[8]);
+    float* wheelHeight = &this->m_aWheelSuspensionHeights[0];
+    float* restHeight = &this->m_aWheelOrigHeights[0];
     float* springLength = &this->m_springLength[0];
     float* lineLength = &this->m_lineLength[0];
 
@@ -533,7 +533,7 @@ void CBmx::PreRender() {
     CMatrix frame;
     frame.m_attached = 0;
     frame.m_ownsAttached = 0;
-    char** nodes = &(*(char **)&this->pad_5a0[4]);
+    char** nodes = (char**)&this->m_aBikeNodes[1];
     if (nodes[1]) {
         frame.Attach((float*)(nodes[1] + 0x10), false);
         CVector position = frame.pos;
@@ -574,7 +574,7 @@ void CBmx::PreRender() {
     }
 
     if (nodes[2]) {
-        float pitch = -asinf((wheelHeight[1] - restHeight[1]) / (*(float*)&this->pad_798[0]));
+        float pitch = -asinf((wheelHeight[1] - restHeight[1]) / this->m_fSwingArmLength);
         frame.Attach((float*)(nodes[2] + 0x10), false);
         CVector position = frame.pos;
         frame.SetRotateXYZ(pitch, 0.0f, 0.0f);
@@ -587,9 +587,9 @@ void CBmx::PreRender() {
         CVector position = frame.pos;
         if (gBmxSuspensionRenderMode_ca88a4) {
             if (wheel == 0) {
-                position.z = wheelHeight[0] - (*(float*)&this->pad_798[8]);
-                float drawY = (float)((lines[9] + lines[1]) * 0.5 - (*(float*)&this->pad_798[4]));
-                position.y = drawY - (wheelHeight[0] - restHeight[0]) * (*(float*)&this->pad_798[12]);
+                position.z = wheelHeight[0] - this->m_fForkZOffset;
+                float drawY = (float)((lines[9] + lines[1]) * 0.5 - this->m_fForkYOffset);
+                position.y = drawY - (wheelHeight[0] - restHeight[0]) * this->m_fSteerAngleTan;
             } else if (!nodes[2]) {
                 position.z = wheelHeight[1];
             }

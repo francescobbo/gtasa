@@ -852,71 +852,56 @@ unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int *a4, char a5, unsi
     return 0;
 }
 
+extern short gBranchDraft_9e21f4;       // 0x9e21f4 (1: crimes count 0.3 of the base)
+class CBranchBulkCall_4f2460 {
+public:
+    void Call(int ev, int crime, void* pos); // 0x4f2460 the police scanner's crime report
+};
+// a crime of type crime: the chaos (+0) rises by the base (+0x14, scaled 0.3 while 0x9e21f4 == 1, none at
+// 0 or below or while 0x446950) times the crime's weight (a third when seenOnly), at least to +0x4; the
+// level is recomputed (0x57adf0) and a level rise is reported to the police scanner (+0x21c)
 // 0x57b240
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_57abf0::Func_57b240(unsigned int param_2, unsigned int param_3, int unused0) {
-    int *param_1 = (int *)this;
-    int iVar1;
-    int iVar2;
-
-    iVar1 = param_1[0xb];
-    if (gBranchDraft_9e0c99 != '\0') {
-      return;
+void CBranchBulkView_57abf0::Func_57b240(unsigned int crime, unsigned int pos, int seenOnly) {
+    int* w = (int*)this;
+    int oldLevel = w[0xb];
+    if (gBranchDraft_9e0c99)
+        return;
+    float base = *(float*)&w[5];
+    if (gBranchDraft_9e21f4 == 1)
+        base = (float)(base * 0.30000001192092896);
+    if (!(base > 0.0))
+        base = 0.0f;
+    if ((char)BranchBulkCall_446950())
+        base = 0.0f;
+    if ((char)seenOnly)
+        base = (float)(base * 0.3330000042915344);
+    if ((char)BranchBulkCall_446950())
+        base = 0.0f;
+    double k;
+    switch (crime) {
+    case 2: case 8: case 9: k = 5.0; break;
+    case 3: k = 45.0; break;
+    case 0x12: k = 35.0; break;
+    case 0x13: k = 100.0; break;
+    case 4: k = 30.0; break;
+    case 5: case 0xb: case 0xe: k = 80.0; break;
+    case 6: k = 15.0; break;
+    case 7: k = 10.0; break;
+    case 0xa: k = 18.0; break;
+    case 0xc: case 0x10: k = 400.0; break;
+    case 0x14: k = 70.0; break;
+    case 0xd: case 0xf: k = 20.0; break;
+    case 0x11: k = 25.0; break;
+    case 0x15: case 0x16: k = 2.0; break;
+    default: goto clamp;
     }
-    BranchBulkCall_446950();
-    BranchBulkCall_446950();
-    switch(param_2) {
-    case 2:
-    case 8:
-    case 9:
-      break;
-    case 3:
-      break;
-    case 4:
-      break;
-    case 5:
-    case 0xb:
-    case 0xe:
-      break;
-    case 6:
-      break;
-    case 7:
-      break;
-    case 10:
-      break;
-    case 0xc:
-    case 0x10:
-      break;
-    case 0xd:
-    case 0xf:
-      break;
-    case 0x11:
-      break;
-    case 0x12:
-      break;
-    case 0x13:
-      break;
-    case 0x14:
-      break;
-    case 0x15:
-    case 0x16:
-      break;
-    default:
-      goto switchD_0057b2cc_default;
-    }
-    iVar2 = (gta_missing_at(0x57b36c, "unwritten call in bulk reconstruction"), (int)0);
-    *param_1 = iVar2;
-switchD_0057b2cc_default:
-    iVar2 = *param_1;
-    if (*param_1 <= param_1[1]) {
-      iVar2 = param_1[1];
-    }
-    *param_1 = iVar2;
-    ((CBranchBulkCall_57adf0*)(param_1))->Call();
-    if (iVar1 < param_1[0xb]) {
-      (gta_missing_at(0x57b39c, "unwritten call in bulk reconstruction"));
-    }
-    return;
+    w[0] = (int)(base * k + w[0]);
+clamp:
+    if (w[0] <= w[1])
+        w[0] = w[1];
+    ((CBranchBulkCall_57adf0*)w)->Call();
+    if (w[0xb] > oldLevel)
+        ((CBranchBulkCall_4f2460*)(w + 0x87))->Call(0xa4, crime, (void*)pos);
 }
 
 // 0x57b540

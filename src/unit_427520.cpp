@@ -1106,12 +1106,6 @@ static char* CarLink_431(unsigned short l) { return gCarPathLinks_9e73b4[l >> 10
 static void Delete_431(char* v) { ((CVehicleV_431*)v)->DeletingDtor(1); }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
-extern "C" void __cdecl gta_log(const char*); extern "C" int __cdecl sprintf(char*, const char*, ...);
-static void dbg_ret(int line) { // TEMP instrumentation
-    static int lines[64], counts[64], n, calls; char b[64];
-    int i = 0; for (; i < n && lines[i] != line; i++); if (i == n && n < 64) lines[n++] = line; counts[i]++;
-    if (++calls % 1000 == 0) for (int j = 0; j < n; j++) { sprintf(b, "DBG line %d: %d", lines[j], counts[j]); gta_log(b); }
-}
 // one random car: under the density / budget limits a model (cop car with a wanted level) is chosen and a
 // spawn point on a car path found ahead of the player (0x425a60); the car is placed on the link between
 // the two nodes, oriented along it, given cruise speed, lane, colours and its route, and kept only if it
@@ -1130,9 +1124,9 @@ void GenerateOneRandomCar_431fb0() {
         density = (float)(density * 0.6000000238418579);
     float ftotal = (float)total;
     if (Func_62f560() * (g_9141a8 * density) <= ftotal)
-        { dbg_ret(__LINE__); return; }
+        return;
     if ((g_c98fa0[2] + g_c98fa0[3] + g_c98fa0[1] + g_c98fa0[0]) * (Func_62f560() * density) <= ftotal)
-        { dbg_ret(__LINE__); return; }
+        return;
     int model, type;
     char* w = FindPlayerWanted(-1);
     if (*(int*)(w + 0x2c) > 1 && gCarCounts_431[1] < (unsigned char)FindPlayerWanted(-1)[0x1a]
@@ -1146,9 +1140,9 @@ void GenerateOneRandomCar_431fb0() {
     } else {
         model = ChooseModel(&type);
         if (model == -1)
-            { dbg_ret(__LINE__); return; }
+            return;
         if ((type == 0xd || type == 0x18) && *(int*)(FindPlayerWanted(-1) + 0x2c) >= 1)
-            { dbg_ret(__LINE__); return; }
+            return;
     }
     if (IsPlayerInSpecialArea() && !g_bffc15_431 && (char)(rand() & 0x7f) < 0x37) {
         model = ChoosePoliceCarModel(0);
@@ -1198,7 +1192,7 @@ void GenerateOneRandomCar_431fb0() {
     float t = dy;
     if (!FindSpawnPoint_425a60(pc, dx, dy, angle, flag, (float)(g_bfc53c * 160.0), 38.0f, &pos, &nodeA, &nodeB, &t,
                                notCopWanted, 0))
-        { dbg_ret(__LINE__); return; }
+        return;
     char* na = NodeOf_431(nodeA);
     char* nb = NodeOf_431(nodeB);
     unsigned char dens = na[0x1a] & 0xf;
@@ -1206,7 +1200,7 @@ void GenerateOneRandomCar_431fb0() {
         dens = nb[0x1a] & 0xf;
     char boat = 0;
     if ((unsigned)(rand() & 0xf) > dens)
-        { dbg_ret(__LINE__); return; }
+        return;
     float clearRange = 8.0f;
     if ((unsigned char)na[0x18] & 0x80) {
         boat = 1;
@@ -1215,19 +1209,19 @@ void GenerateOneRandomCar_431fb0() {
             type = 0x18;
             if (gStreamingLoaded[0x1ae][0] != 1) {
                 RequestModel(0x1ae, 8);
-                { dbg_ret(__LINE__); return; }
+                return;
             }
         } else {
             model = gSpecialCars.Func_62f910(1);
             if (model == -1 || gStreamingLoaded[model][0] != 1)
-                { dbg_ret(__LINE__); return; }
+                return;
         }
         clearRange = 40.0f;
     }
     short cnt;
     FindObjectsInRange_431(&pos, clearRange, true, &cnt, 2, 0, false, true, true, false, false);
     if (cnt)
-        { dbg_ret(__LINE__); return; }
+        return;
     // the car path link from A towards B and its lanes in that direction
     int nlinks = na[0x18] & 0xf;
     short k = 0;
@@ -1241,16 +1235,16 @@ void GenerateOneRandomCar_431fb0() {
     int lanes = ((CShortPair_431*)(cl + 4))->IsEqual(&nodeB) ? cl[0xb] & 7 : ((unsigned char)cl[0xb] >> 3) & 7;
     if ((short)lanes > 1) {
         if (*(int*)(gModelInfos_431[model] + 0x3c) == 10)
-            { dbg_ret(__LINE__); return; }
+            return;
     } else if (model == 0x1b5 || model == 0x1af)
-        { dbg_ret(__LINE__); return; }
+        return;
     if (!(short)lanes)
-        { dbg_ret(__LINE__); return; }
+        return;
     if (g_c98fd4) {
         int zt = GetZoneInfo(&pos, 0)[0xf] & 0x1f;
         if (zt >= 0x11 && zt <= 0x13) {
             if (zt != g_c98fdc)
-                { dbg_ret(__LINE__); return; }
+                return;
             gangZone = 1;
         }
     }
@@ -1338,7 +1332,7 @@ void GenerateOneRandomCar_431fb0() {
     v[0x3b6] = ((CShortPair_431*)&nodeA)->IsLess(&nodeB) ? (char)0xff : 1;
     if ((na[0x18] & 0xf) == 1) {
         Delete_431(v);
-        { dbg_ret(__LINE__); return; }
+        return;
     }
     unsigned short next;
     short kk;
@@ -1349,7 +1343,7 @@ void GenerateOneRandomCar_431fb0() {
     *(unsigned short*)(v + 0x3a4) = next;
     if (!gPathNodes_9e7294[next >> 10]) {
         Delete_431(v);
-        { dbg_ret(__LINE__); return; }
+        return;
     }
     v[0x3b5] = ((CShortPair_431*)&gPathLinks_9e74d4[nodeA.area][*(short*)(na + 0x10) + kk])->IsLess(&nodeA) ? (char)0xff : 1;
     // orientation along A -> B
@@ -1497,7 +1491,7 @@ void GenerateOneRandomCar_431fb0() {
         float wz;
         if (!GetWaterLevel(pr.x, pr.y, pr.z, &wz, true, 0)) {
             Delete_431(v);
-            { dbg_ret(__LINE__); return; }
+            return;
         }
         ground = wz;
     } else {
@@ -1513,7 +1507,7 @@ void GenerateOneRandomCar_431fb0() {
     }
     if (ground == 1000000000.0 || fabs(ground - pr.z) > 7.0) {
         Delete_431(v);
-        { dbg_ret(__LINE__); return; }
+        return;
     }
     if (Func_4cfad0_431(*(short*)(v + 0x22))) {
         pr.z = ground;
@@ -1552,7 +1546,7 @@ void GenerateOneRandomCar_431fb0() {
             lim = 170.0f;
         if (g_bfc53c * lim < dist || g_bfc53c * 150.0 > dist) {
             Delete_431(v);
-            { dbg_ret(__LINE__); return; }
+            return;
         }
         CVector* cp = PosOf_431(&gCamera_431);
         CVector c;
@@ -1561,7 +1555,7 @@ void GenerateOneRandomCar_431fb0() {
         c.z = cp->z - vp->z;
         if (g_bfc53c * 120.0 > c.Magnitude2D() || lookingDown || *(short*)(v + 0x22) == 0x1e4) {
             Delete_431(v);
-            { dbg_ret(__LINE__); return; }
+            return;
         }
     } else {
         CVector d;
@@ -1572,14 +1566,14 @@ void GenerateOneRandomCar_431fb0() {
         float r = lim > 170.0f ? lim : 170.0f;
         if (r / 170.0 * 45.0 < d.Magnitude2D() && !lookingDown) {
             Delete_431(v);
-            { dbg_ret(__LINE__); return; }
+            return;
         }
     }
     float rad = *(float*)(*(char**)(gModelInfos_431[*(short*)(v + 0x22)] + 0x14) + 0x24);
     FindObjectsInRange_431(m ? &m->pos : (CVector*)(v + 4), rad, true, &cnt, 2, 0, false, true, true, false, false);
     if (cnt || !(rvy * rpy + rvx * rpx < 0.0)) {
         Delete_431(v);
-        { dbg_ret(__LINE__); return; }
+        return;
     }
     ((CModelInfo*)gModelInfos_431[*(short*)(v + 0x22)])->ChooseVehicleColour(v + 0x434, v + 0x435, v + 0x436, v + 0x437, 1);
     WorldAdd_431(v);
@@ -1648,7 +1642,6 @@ void GenerateOneRandomCar_431fb0() {
         ((CVehicle*)v)->Func_70c480(1);
     MaybeSetModelDeletable(*(short*)(v + 0x22));
     ((CModelInfo*)gModelInfos_431[*(short*)(v + 0x22)])->Func_422310();
-    dbg_ret(9999);
 }
 
 float FindGroundZFor2DCoord(float x, float y);  // 0x5829f0
@@ -2009,13 +2002,13 @@ void Func_434e70_4367(char* v) {
 }
 
 // 0x4366a0
-void GenerateRandomCars() { dbg_ret(1);
+void GenerateRandomCars() {
     if (g_bd6f3d) {
         g_9e0c00 = 2;
-        { dbg_ret(__LINE__); return; }
+        return;
     }
     if (Func_446840() || gCurrArea_436)
-        { dbg_ret(__LINE__); return; }
+        return;
     if (IsPlayerInSpecialArea() && g_9e0bfc > 480.0)
         g_9e0bfc = RandomFloat(240.0f, 480.0f);
     g_9e0bfc = g_9e0bfc - (float)(gTimeStep / 50.0);

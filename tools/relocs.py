@@ -114,7 +114,7 @@ def undecorate_c(name):
 
 # MSVC operator codes -> source spelling; both sides key them as `operator_<code>`, plus `_<Class>` when
 # they return a class by value (tells `CMatrix operator*` from `CVector operator*`)
-OPERATORS = {"X": "*=", "Y": "+=", "Z": "-=", "8": "==", "9": "!=", "4": "=", "D": "*", "H": "+", "G": "-"}
+OPERATORS = {"X": "*=", "Y": "+=", "Z": "-=", "8": "==", "9": "!=", "4": "=", "D": "*", "H": "+", "G": "-", "K": "/"}
 OPERATOR_RE = re.compile(r"(?:\b(\w+)\s+)?\boperator\s*(%s)\s*\(" % "|".join(re.escape(o) for o in OPERATORS.values()))
 
 

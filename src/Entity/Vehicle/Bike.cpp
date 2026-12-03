@@ -10,6 +10,12 @@
 #include "Pad.h"
 
 #include "Matrix.h"
+#include "ColModel.h"
+#include "ColData.h"
+#include "ColLine.h"
+#include "VehicleModelInfo.h"
+#include "Quaternion.h"
+#include "rw_min.h"
 #include <math.h>
 #include <string.h>
 
@@ -717,7 +723,6 @@ static inline void Func_517080(float vol, float x, float y, float z) { DRAFT_NO_
 void Func_4408d0(void* v, int a);  // 0x4408d0
 void Func_425790(void* v);         // 0x425790
 static inline void AddAudioEvent(int ev, float a) { DRAFT_NO_THIS(0x501ec0); } // stub (0x501ec0): the draft passes fewer arguments than the callee takes
-static inline void Func_7104f0() { DRAFT_NO_THIS(0x7104f0); } // stub (0x7104f0): the draft passes fewer arguments than the callee takes
 static inline void Func_4b7600(void* a, void* b, void* c, int d, int e, int f, int g, int h, int i, int j, int k) { DRAFT_NO_THIS(0x4b7600); } // stub (0x4b7600): the draft passes fewer arguments than the callee takes
 static inline void Func_4b2b30(void* obj, int a) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
 static inline void Func_4b7760() { DRAFT_NO_THIS(0x4b7760); } // stub (0x4b7760): the draft passes fewer arguments than the callee takes
@@ -726,15 +731,7 @@ float Func_854480();               // 0x854480
 float Func_8545b0();               // 0x8545b0
 float RandomFloat(float lo, float hi); // 0x41cc40
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_5b1e00(); // 0x5b1e00 (matrix stack pop)
-void Func_5b1130(); // 0x5b1130
-void Func_5b12d0(); // 0x5b12d0
-void Func_5b2470(int a, int b); // 0x5b2470
-void Func_70cc20_6eb(); // 0x70cc20
-void Func_718490();  // 0x718490
 void Func_74b5d0(void* b, int a); // 0x74b5d0 (unverified)
-void Func_70b200();  // 0x70b200 (unverified signature)
-void Func_553ca0();  // 0x553ca0 (unverified signature)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 struct CBikeCalls_6eb {
@@ -822,49 +819,257 @@ extern float g_94a574;   // 0x94a574
 extern float g_8bc5d4;   // 0x8bc5d4
 extern double g_8a1f60;   // 0x8a1f60
 extern double g_8a17c8;   // 0x8a17c8
-static inline void Func_718b30(int a, int b, int c, float d, void* e, void* f, float g, int h, int i, void* j, float k) { DRAFT_NO_THIS(0x718b30); } // stub (0x718b30): the draft passes fewer arguments than the callee takes
-void Func_70cc20_6eb(); // 0x70cc20
-static inline void Func_718490_6eb() { DRAFT_NO_THIS(0x718490); } // stub (0x718490): the draft passes fewer arguments than the callee takes
+// thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
+struct CVehicleWheelEffects_718 {
+    int Update(int surface, int damage, float contact, float speed, void* point, CVector* position, float,
+               int wheel, int state, char* flags, int effects); // 0x718b30
+};
+struct CVehicleExhaust_718 { void Func_718490(); }; // 0x718490
+struct CVehicle_70cb { void Func_70cc20(); };       // 0x70cc20
+struct CVehicle_70bb { float Func_70b200(int type, CVector* a, CVector* b, float c); }; // 0x70b200
+void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
+              float b, char fog, char shadows, void* entity); // 0x73f180
+extern float g_c0f6e4;     // 0xc0f6e4 (the siren lights' brightness, / 10 * 255 below)
+extern float g_8bc5e0;     // 0x8bc5e0 0.28
+extern float g_8bc6b0;     // 0x8bc6b0 0.6
+extern float g_8bc730;     // 0x8bc730 0.3
+extern float g_8bc8f0;     // 0x8bc8f0 -0.28
+extern float g_8a3120;     // 0x8a3120 30
+extern float g_8bc6bc;     // 0x8bc6bc 1.5
+extern float g_8a1bc4;     // 0x8a1bc4 40
+extern float g_8bc6a0;     // 0x8bc6a0 10
 
+// the bike before drawing: suspension heights, wheel effects (0x718b30), lean matrix, exhaust (0x718490),
+// model 0x20b's siren coronas and light, lights and shadow, the wheel spins, then the frames: forks steered
+// about the steering axis (a quaternion), rear forks / swing arm, wheels, mudguard and the chassis leaned
 // 0x6ebbd0
-// shortcut: draft of the first half of PreRender only. Not written yet: the speed-gated smoke block (0x7310c0 /
-// 0x73f180), the matrix-stack section (0x5b1xxx-0x5b2xxx, rotors/wheels/lights) and the per-wheel tail.
 void CBike::PreRender() {
-    char* b = (char*)this;
-    Func_7104f0();
-    char* info = *(char**)(GetColModel() + 0x2c);
-    if ((At_6eb<unsigned char>(b, 0x42b) & 1) != 0) {
+    CVehicle::PreRender();
+    CColModel* colModel = (CColModel*)GetColModel();
+    CColData* colData = colModel->m_pColData;
+    CColLine* lines = colData->m_pLines;
+    if (m_vehicleFlagBytes[3] & 1) {
         DoBurstAndSoftGroundRatios();
-        float a = 1.0f - At_6eb<float>(b, 0x770) / At_6eb<float>(b, 0x780);
-        float lo = At_6eb<float>(b, 0x710) <= At_6eb<float>(b, 0x714) ? At_6eb<float>(b, 0x710) : At_6eb<float>(b, 0x714);
+        float a = 1.0f - m_springLength[0] / m_lineLength[0];
+        float lo = m_suspensionCompression[0] <= m_suspensionCompression[1] ? m_suspensionCompression[0] : m_suspensionCompression[1];
         a = (lo - a) / (1.0f - a);
-        float target = *(float*)(*(char**)(info + 0x10) + 8);
-        if (a > 0.0f) target -= At_6eb<float>(b, 0x770) * a;
-        At_6eb<int>(b, 0x760) = (int)(At_6eb<float>(b, 0x760) + (target - At_6eb<float>(b, 0x760)) * g_8a30c0);
-        a = 1.0f - At_6eb<float>(b, 0x778) / At_6eb<float>(b, 0x788);
-        lo = At_6eb<float>(b, 0x718) <= At_6eb<float>(b, 0x71c) ? At_6eb<float>(b, 0x718) : At_6eb<float>(b, 0x71c);
+        float target = lines[0].start.z;
+        if (a > 0.0f)
+            target -= m_springLength[0] * a;
+        m_aWheelSuspensionHeights[0] = (float)((target - m_aWheelSuspensionHeights[0]) * g_8a30c0 + m_aWheelSuspensionHeights[0]);
+        a = 1.0f - m_springLength[2] / m_lineLength[2];
+        lo = m_suspensionCompression[2] <= m_suspensionCompression[3] ? m_suspensionCompression[2] : m_suspensionCompression[3];
         a = (lo - a) / (1.0f - a);
-        target = *(float*)(*(char**)(info + 0x10) + 0x48);
-        if (a > 0.0f) target -= At_6eb<float>(b, 0x778) * a;
-        At_6eb<int>(b, 0x764) = (int)((target - At_6eb<float>(b, 0x764)) * g_8a30c0 + At_6eb<float>(b, 0x764));
+        target = lines[2].start.z;
+        if (a > 0.0f)
+            target -= m_springLength[2] * a;
+        m_aWheelSuspensionHeights[1] = (float)((target - m_aWheelSuspensionHeights[1]) * g_8a30c0 + m_aWheelSuspensionHeights[1]);
     }
-    unsigned char bVar6 = At_6eb<unsigned char>(b, 0x36) >> 3;
-    if (bVar6 == 3 || bVar6 == 0 || bVar6 == 1 || bVar6 == 2) {
-        float speed = sqrtf(At_6eb<float>(b, 0x4c) * At_6eb<float>(b, 0x4c) + At_6eb<float>(b, 0x44) * At_6eb<float>(b, 0x44) +
-                            At_6eb<float>(b, 0x48) * At_6eb<float>(b, 0x48));
-        (void)speed;
-        for (int wheel = 0; wheel < 2; ++wheel) {
-            // per-wheel contact step: the surface flags and the 0x718b30 call are a draft, arguments not checked
-            float fl = wheel == 0 ? At_6eb<float>(b, 0x720) : At_6eb<float>(b, 0x728);
-            int idx = wheel == 0 ? 0 : 3;
-            if (fl > 1.0f) idx = wheel == 0 ? 1 : 2;
-            Func_718b30(idx, wheel, 0, speed, b, b, 0.0f, wheel, 0, b, 0.0f);
+    unsigned char status = m_typeStatus >> 3;
+    if (status == 3 || status == 0 || status == 1 || status == 2) {
+        bool rearState2 = m_wheelState[1] == 2;
+        float speed = sqrtf(m_vecMoveSpeed.z * m_vecMoveSpeed.z + m_vecMoveSpeed.x * m_vecMoveSpeed.x +
+                            m_vecMoveSpeed.y * m_vecMoveSpeed.y);
+        for (int wheel = 0; wheel < 2; wheel++) {
+            int line; // the wheel's suspension line used: the second when only the first is compressed
+            if (wheel == 0)
+                line = (m_previousCompression[0] >= 1.0f && m_previousCompression[1] < 1.0f) ? 1 : 0;
+            else
+                line = (m_previousCompression[3] >= 1.0f && m_previousCompression[2] < 1.0f) ? 2 : 3;
+            int effects = (wheel == 0 && !rearState2) ? 4 : 0;
+            CColModel* wheelCol = (CColModel*)GetColModel();
+            float side = (float)(wheelCol->m_vecMin.z * g_8a1f60 * (float)sin(m_leanAngle));
+            CVector pos = m_wheelColPoints[line].point;
+            pos.x = side * m_matrix->right.x + pos.x;
+            pos.y = m_matrix->right.y * side + pos.y;
+            pos.z = side * m_matrix->right.z + pos.z;
+            if (m_bWheelBloody[wheel])
+                effects++;
+            if (m_bMoreSkidMarks[wheel])
+                effects += 2;
+            float leanSide = m_leanAngle <= 0.0f ? 1.0f : g_8a1dc8;
+            ((CVehicleWheelEffects_718*)this)->Update(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed,
+                                                      &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel],
+                                                      (char*)&m_bWheelBloody[wheel], effects);
         }
     }
-    At_6eb<unsigned char>(b, 0x5c8) = 0;
+    m_bLeanMatrixCalculated = 0;
     CalculateLeanMatrix();
-    Func_70cc20_6eb();
-    if (At_6eb<float>(b, 0x794) > 0.0f && g_8bc5d4 > 0.0f) Func_718490_6eb(); // draft: condition not checked
-    DoVehicleLights((CMatrix*)(b + 0x5cc), 4);
+    float fwdSpeed = (m_matrix->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->up.x + m_matrix->up.z * m_vecMoveSpeed.z) / g_94a574;
+    if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < g_8bc5d4
+        && !(m_vehicleFlagBytes[3] & 0x40))
+        ((CVehicleExhaust_718*)this)->Func_718490();
+    ((CVehicle_70cb*)this)->Func_70cc20();
+    if (m_modelIndex == 0x20b && (m_vehicleLowerFlagBytes[1] & 0x80) && (m_vehicleFlagBytes[0] & 0x10)
+        && !(m_physicalFlags & 0x20000000)) {
+        // the siren: a red and a blue corona alternating every 0x100 ms, and a light mixing both
+        CVector blueAt, redAt;
+        blueAt.x = g_8bc5e0;
+        blueAt.y = g_8bc6b0;
+        blueAt.z = g_8bc730;
+        redAt.x = g_8bc8f0;
+        redAt.y = g_8bc6b0;
+        redAt.z = g_8bc730;
+        unsigned t = gTimeInMs_6ec & 0x1ff;
+        unsigned char red, blue = 0xff;
+        unsigned char level = (unsigned char)(int)(g_c0f6e4 / g_8a17c8 * 255.0);
+        if (t < 0x100) {
+            red = (unsigned char)t;
+            blue -= red;
+            // the corona ids are the bike's address plus 0x15 / 0x16, as in the original
+            RegisterCorona((unsigned)this + 0x15, this, level, 0, 0, 0xff, &redAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
+                           0, g_8bc6bc, 0, g_8a3120, 0, 1);
+        } else {
+            red = (unsigned char)-(int)t;
+            blue -= red;
+            RegisterCorona((unsigned)this + 0x16, this, 0, 0, level, 0xff, &blueAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
+                           0, g_8bc6bc, 0, g_8a3120, 0, 1);
+        }
+        const CVector& p = *GetPosition();
+        float lx = (float)(m_matrix->at.x * g_8a1dd0) + (p.x + m_matrix->up.x);
+        float ly = (float)(m_matrix->at.y * g_8a1dd0) + (m_matrix->up.y + p.y);
+        float lz = (float)(m_matrix->at.z * g_8a1dd0) + (m_matrix->up.z + p.z);
+        AddLight(0, lx, ly, lz, 0.0f, 0.0f, 0.0f, g_8bc6a0, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
+                 0, 1, 0);
+    }
+    DoVehicleLights(&GetLeanMatrix(), 4);
     Func_74b5d0(this, 1);
+
+    CMatrix mat;
+    mat.m_attached = 0; // the original's local starts detached (our CMatrix() leaves these unset)
+    mat.m_ownsAttached = 0;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
+    // the wheels' spin: the front wheel rolls along the steered direction, the rear along the bike's
+    CVector steerDir, steerLocal;
+    steerLocal.x = -(float)sin(m_steerAngle);
+    steerLocal.y = (float)cos(m_steerAngle);
+    steerLocal.z = 0.0f;
+    Multiply3x3_MV(&steerDir, m_matrix, &steerLocal);
+    CVector rearDir = m_matrix->up;
+    CVector at, wheelSpeed;
+    if (m_contactTime[0] > 0.0f || m_contactTime[1] > 0.0f) {
+        at.x = 0.0f;
+        at.y = (float)((lines[1].start.y + lines[0].start.y) * g_8a1dd0);
+        float lo = m_previousCompression[1] < m_previousCompression[0] || m_previousCompression[1] == m_previousCompression[0]
+                       ? m_previousCompression[1] : m_previousCompression[0];
+        at.z = lines[0].start.z - m_springLength[0] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0);
+        wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
+        float spin = ((CVehicle_70bb*)this)->Func_70b200(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
+        m_wheelSpeed[0] = spin;
+        m_wheelRotation[0] = spin * g_c0fd50 + m_wheelRotation[0];
+    }
+    if (m_contactTime[2] > 0.0f || m_contactTime[3] > 0.0f) {
+        at.x = 0.0f;
+        at.y = (float)((lines[3].start.y + lines[2].start.y) * g_8a1dd0);
+        float lo = m_previousCompression[3] < m_previousCompression[2] || m_previousCompression[3] == m_previousCompression[2]
+                       ? m_previousCompression[3] : m_previousCompression[2];
+        at.z = lines[2].start.z - m_springLength[2] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0); // sic: the front size
+        wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
+        float spin = ((CVehicle_70bb*)this)->Func_70b200(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
+        m_wheelSpeed[1] = spin;
+        m_wheelRotation[1] = spin * g_c0fd50 + m_wheelRotation[1];
+    }
+
+    CVector saved;
+    if (m_aBikeNodes[2]) {
+        // front forks: turned about the steering axis (the model's steer angle from vertical) by the bar angle
+        mat.Attach(m_aBikeNodes[2]->modelling, false);
+        saved = mat.pos;
+        float rwSteer[16];
+        CMatrix steer;
+        steer.m_attached = rwSteer;
+        steer.m_ownsAttached = 0;
+        steer.SetUnity();
+        steer.UpdateRW();
+        float c = (float)cos(mi->m_fBikeSteerAngle * 3.1415927410125732 / 180.0);
+        float s = (float)sin(mi->m_fBikeSteerAngle * 3.1415927410125732 / 180.0);
+        CVector axis;
+        axis.x = 0.0f;
+        axis.y = s;
+        axis.z = -c;
+        axis.Normalise();
+        CQuaternion q;
+        q.Set(&axis, -m_leanInput);
+        q.Get(rwSteer);
+        steer.Func_5b1db0();
+        mat.SetUnity();
+        mat = mat * steer;
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+        if (m_aBikeNodes[7]) {
+            // handlebars: steered with the forks unless the bike is wrecked (status 4 / 5 are, sic, the steered ones)
+            mat.Attach(m_aBikeNodes[7]->modelling, false);
+            saved = mat.pos;
+            unsigned char st = m_typeStatus >> 3;
+            if (st == 4 || st == 5) {
+                mat.SetUnity();
+                mat = mat * steer;
+                mat.pos.x += saved.x;
+                mat.pos.y += saved.y;
+                mat.pos.z += saved.z;
+            } else {
+                mat.SetTranslate(mat.pos.x, mat.pos.y, mat.pos.z);
+            }
+            mat.UpdateRW();
+        }
+    }
+    if (m_aBikeNodes[3]) {
+        // rear forks (swing arm): pitched by the rear suspension
+        float angle = (float)(asin((m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1]) / m_fSwingArmLength) * -1.0);
+        mat.Attach(m_aBikeNodes[3]->modelling, false);
+        saved = mat.pos;
+        mat.SetRotateXYZ(angle, 0.0f, 0.0f);
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+    }
+    // front wheel: on the forks (the offsets along the steering axis), spinning; a burst tyre wobbles
+    mat.Attach(m_aBikeNodes[4]->modelling, false);
+    saved = mat.pos;
+    saved.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
+    saved.y = (float)((lines[1].start.y + lines[0].start.y) * g_8a1dd0) - m_fForkYOffset
+              - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
+    if (m_wheelStatus[0] == 1)
+        mat.SetRotateXYZ(m_wheelRotation[0], 0.0f, (float)((float)sin(m_wheelRotation[0]) * 0.05000000074505806));
+    else
+        mat.SetRotateX(m_wheelRotation[0]);
+    mat.pos.x += saved.x;
+    mat.pos.y += saved.y;
+    mat.pos.z += saved.z;
+    mat.UpdateRW();
+    // mudguard: where the front wheel is, not turned
+    mat.Attach(m_aBikeNodes[6]->modelling, false);
+    mat.pos = saved;
+    mat.UpdateRW();
+    // rear wheel: spinning; a burst tyre wobbles
+    mat.Attach(m_aBikeNodes[5]->modelling, false);
+    saved = mat.pos;
+    if (m_wheelStatus[1] == 1)
+        mat.SetRotateXYZ(m_wheelRotation[1], 0.0f, (float)((float)sin(m_wheelRotation[1]) * 0.07000000029802322));
+    else
+        mat.SetRotateX(m_wheelRotation[1]);
+    mat.pos.x += saved.x;
+    mat.pos.y += saved.y;
+    mat.pos.z += saved.z;
+    mat.UpdateRW();
+    if (m_aBikeNodes[1]) {
+        // chassis: leaned, lowered by the lean
+        mat.Attach(m_aBikeNodes[1]->modelling, false);
+        saved = mat.pos;
+        float c = (float)cos(m_leanAngle);
+        saved.z = (float)(colModel->m_vecMin.z * 0.8999999761581421) * (1.0f - c);
+        mat.SetRotateX((float)(fabs(m_leanAngle) * -0.05000000074505806));
+        mat.Func_5b14e0(m_leanAngle);
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+    }
 }

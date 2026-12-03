@@ -2570,14 +2570,64 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
     }
 }
 
-// with reset: both rating values to the "unset" value, else recomputes the rating from the stats
+extern int gIntStats_c0c228[0xdf];      // 0xc0c228
+extern float g_9e263c_568d;             // 0x9e263c
+extern unsigned char gPlayerIndex;      // 0xc100bc
+extern int gPlayerMoney_c10188[];       // 0xc10188 (stride 0x190: the player infos)
+extern char g_9e0ca7;                   // 0x9e0ca7 (rating forced to 1000 while set)
+int Func_4a3220();                      // 0x4a3220
+unsigned char Func_56fd00(float* p, float v); // 0x56fd00
+// with reset: both rating values to the "unset" value (-99), else float stat 64 from a weighted sum of stats
+// (68, 65, 23, 66; int stats 104 / 108), 0x9e263c, the player's money and 0x4a3220; when its integer part
+// changed: the stat messages, and a stat-update display (0x572370 stat 0x40) going up or down
 // 0x572640
 void Func_572640(int reset) {
     if ((char)reset) {
         g_94083c = g_940838 = -99.0f;
         return;
     }
-    gta_missing_at(0x572662, "Func_572640: rating from the stats (not written yet)");
+    float v = (float)(gStats_c0c5a8_570[68] * 0.4000000059604645 + 0.0);
+    float t = (float)(gIntStats_c0c228[104] * 1000.0);
+    float div = (float)gIntStats_c0c228[108];
+    if (div < 1.0f)
+        div = 1.0f;
+    t = t / div;
+    v = (float)(t * 0.36000001430511475 + v);
+    v = (float)(gStats_c0c5a8_570[65] * 0.029999999329447746 + v);
+    float x = (float)(g_9e263c_568d - 0.20000000298023224);
+    if (x < 0.0f)
+        x = 0.0f;
+    t = (float)(x * 1000.0 / 0.800000011920929);
+    v = (float)(t * 0.05000000074505806 + v);
+    float m = (float)(gPlayerMoney_c10188[gPlayerIndex * 100] / 10000000.0);
+    if (m > 1.0f)
+        m = 1.0f;
+    t = (float)(m * 1000.0);
+    v = (float)(0.05000000074505806 * t + v);
+    v = (float)(0.029999999329447746 * gStats_c0c5a8_570[23] + v);
+    float s66 = gStats_c0c5a8_570[66];
+    v = (float)(s66 * 0.029999999329447746 + v);
+    v = (float)((float)(Func_4a3220() * 10) * 0.05000000074505806 + v);
+    if (v < 0.0f)
+        v = 0.0f;
+    if (g_9e0ca7)
+        v = 1000.0f;
+    if ((int)g_94083c == (int)v)
+        return;
+    gStats_c0c5a8_570[64] = v;
+    CheckStatMessages_56fed0();
+    if (g_940838 < v || g_94083c < 2.0f) {
+        if (g_94083c != -99.0f && g_940838 != -99.0f && (Func_56fd00(&g_940838, v) || g_94083c < 2.0f))
+            DisplayStatUpdate(1, 0x40, v);
+        if (g_94083c > v)
+            g_940838 = v;
+    } else {
+        if (g_94083c != -99.0f && g_940838 != -99.0f && (Func_56fd00(&g_940838, v) || v < 2.0f))
+            DisplayStatUpdate(0, 0x40, v);
+        if (g_94083c < v)
+            g_940838 = v;
+    }
+    g_94083c = v;
 }
 
 extern float gStats_c0c5a8_572[0x52];  // 0xc0c5a8 (float stats)

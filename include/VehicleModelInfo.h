@@ -5,4 +5,9 @@
 class CVehicleModelInfo {
 public:
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
+    char pad_0[0x40];            // CClumpModelInfo, plate, game name, vehicle type
+    float m_fWheelSizeFront;     // +0x40 gta-reversed
+    float m_fWheelSizeRear;      // +0x44 gta-reversed
+    char pad_48[0x58 - 0x48];
+    float m_fBikeSteerAngle;     // +0x58 gta-reversed (999.99 until set, VehicleModelInfo.cpp Init)
 };

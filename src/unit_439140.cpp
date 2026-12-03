@@ -47,6 +47,27 @@ public:
     int field_4f8; // +0x4f8
 };
 
+class CUnk_427520;
+class CUnk_4224e0;
+void Draft_42c2f0(char* veh);    // 0x42c2f0
+void Func_424ea0(int param_1);   // 0x424ea0
+void Draft_4312e0(char* veh);    // 0x4312e0
+void Func_42b390(int param_1);   // 0x42b390
+void Func_424610(int obj);       // 0x424610
+void Func_424f10(int param_1);   // 0x424f10
+void Func_42c410(CUnk_427520* p0); // 0x42c410
+void Draft_42c440(char* veh);    // 0x42c440
+void Draft_42c820(char* veh);    // 0x42c820
+void Func_42ca30(int param_1);   // 0x42ca30
+void Draft_42cad0(char* veh);    // 0x42cad0
+void Draft_42cc60(char* veh);    // 0x42cc60
+void Func_424fb0(CUnk_422467* p0); // 0x424fb0
+void Func_425020(CUnk_4224e0* p0); // 0x425020
+void Draft_42b4a0(char* veh);    // 0x42b4a0
+void Func_431280(int param_1);   // 0x431280
+void Draft_4362e0(char* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
+void Draft_435f40(char* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
+
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // 0x439140
 void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
@@ -84,6 +105,24 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
     }
     case 7: case 0x1b: case 0x1c:
         return;
+    case 0x14: Draft_42c2f0(bytes); return;
+    case 0x16: Func_424ea0((int)bytes); return;
+    case 0x17: case 0x38: Draft_4312e0(bytes); return;
+    case 0x23: case 0x3b: Func_42b390((int)bytes); return;
+    case 0x24: Func_424610((int)bytes); return;
+    case 0x25: Func_424f10((int)bytes); return;
+    case 0x26: Func_42c410((CUnk_427520*)bytes); return;
+    case 0x27: case 0x29: Draft_42c440(bytes); return;
+    case 0x28: Draft_42c820(bytes); return;
+    case 0x2a: Func_42ca30((int)bytes); return;
+    case 0x2d: case 0x31: Draft_4362e0(bytes, steer, gas, brake, handbrake); return;
+    case 0x2e: case 0x32: Draft_435f40(bytes, steer, gas, brake, handbrake); return;
+    case 0x2f: case 0x30: Draft_42cad0(bytes); return;
+    case 0x33: Draft_42cc60(bytes); return;
+    case 0x39: Func_424fb0((CUnk_422467*)bytes); return;
+    case 0x3a: Func_425020((CUnk_4224e0*)bytes); return;
+    case 0x3e: Draft_42b4a0(bytes); return;
+    case 0x3f: Func_431280((int)bytes); return;
     default: {
         static const unsigned labels[] = {
             0x4399e4, 0x439a2c, 0x439a2c, 0x43916d, 0x439a2c, 0x43985c, 0x439926, 0x439f51,

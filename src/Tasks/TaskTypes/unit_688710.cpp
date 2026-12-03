@@ -1195,7 +1195,6 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
 // Shared by the drafts 0x68d3a0, 0x68f7d0 and 0x68fc60 (draft pass, callee shapes are guesses).
 // Slot 4 of an object's vtable: the value the original compares with event ids.
 static int SlotCall4_688(void* obj) { typedef int(__thiscall * Fn)(void*); return ((Fn)(*(void***)obj)[4])(obj); }
-static inline void* Func_6914d0_68d(float heading, float a, float b) { DRAFT_NO_THIS(0x6914d0); } // stub (0x6914d0): the draft passes fewer arguments than the callee takes
 void Func_5b1b70_68f(int v, CMatrix* out);              // 0x5b1b70 matrix of the value at +0x14 into out
 void Func_674f20_68f(CVector* out, int obj, int bone);  // 0x674f20 bone position of obj
 static inline void Func_5b1130_68f() { DRAFT_NO_THIS(0x5b1130); } // stub (0x5b1130): the draft passes fewer arguments than the callee takes
@@ -1226,9 +1225,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
         }
         float ang = GetRadianAngleBetweenPoints_54cae0(x, y, 0, 0);
         LimitAngle(ang);
-        void* m = CTask::operator new(0x18);
-        if (m) return Func_6914d0_68d(ang, g_8badf4, g_8badf8);
-        return 0;
+        return new CTaskSimpleAchieveHeading(ang, g_8badf4, g_8badf8);
     }
     if (id != 0x386 && SlotCall4_688(m_pSubTask) != 0xcb) {
         Func_6897c0(ped);

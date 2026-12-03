@@ -68,9 +68,13 @@ public:
     void DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflection(matrix, flags, includeLeft, includeRight): picks Single/Twin
     bool DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoTailLightEffect(lightId, matrix, isRight, disabledOrAlarm, flags, staticEmission)
     void DoVehicleLights(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoVehicleLights(matrix, flags): calls the head/tail light members above
-    char pad_5a0[0x5c8 - 0x5a0]; // gta-reversed: m_aBikeNodes (10 frames)
+    struct RwFrame* m_aBikeNodes[10]; // +0x5a0 gta-reversed (eBikeNodes: 1 chassis, 2 front forks, 3 rear forks, 4 front wheel,
+                                      // 5 rear wheel, 6 mudguard, 7 handlebars, 8 / 9 misc)
     unsigned char m_bLeanMatrixCalculated; // +0x5c8 gta-reversed
-    char pad_5c9[0x614 - 0x5c9]; // gta-reversed: m_mLeanMatrix at +0x5cc
+    char pad_5c9[3];
+    char m_mLeanMatrixStorage[0x48]; // +0x5cc gta-reversed: CMatrix m_mLeanMatrix (raw storage: a CMatrix member would give
+                                     // CBike a generated ctor / dtor the original's don't have in this form)
+    class CMatrix& GetLeanMatrix() { return *(class CMatrix*)m_mLeanMatrixStorage; }
     unsigned char m_bikeFlags;   // +0x614 gta-reversed: nBikeFlags (bit 4 bOnSideStand, 5 bPlayerBoost, 6 bEngineOnFire)
     char pad_615[3];
     CVector m_groundNormal;      // +0x618 average of active suspension contacts; gta-reversed: m_vecAveGroundNormal
@@ -93,16 +97,20 @@ public:
     float m_contactTime[4];           // +0x730 gta-reversed: m_WheelCounts
     char pad_740[4];             // gta-reversed: float m_fBrakeCount
     int m_wheelSurface[2];       // +0x744 surface group returned by 0x576dd0; gta-reversed: m_aWheelSkidmarkType
-    char pad_74c[2];             // gta-reversed: bool m_bWheelBloody[2]
+    unsigned char m_bWheelBloody[2]; // +0x74c gta-reversed
     unsigned char m_bMoreSkidMarks[2]; // +0x74e set for surface group 2; gta-reversed
     float m_wheelRotation[2];    // +0x750 gta-reversed: m_aWheelPitchAngles
     float m_wheelSpeed[2];       // +0x758 gta-reversed: m_aWheelAngularVelocity
-    char pad_760[0x770 - 0x760]; // gta-reversed: float m_aWheelSuspensionHeights[2], m_aWheelOrigHeights[2]
+    float m_aWheelSuspensionHeights[2]; // +0x760 gta-reversed
+    float m_aWheelOrigHeights[2];       // +0x768 gta-reversed
     float m_springLength[4];     // +0x770 gta-reversed: m_fSuspensionLength
     float m_lineLength[4];       // +0x780 gta-reversed: m_fLineLength
     char pad_790[4];             // gta-reversed: float m_fHeightAboveRoad
     float m_gripScale;           // +0x794 gta-reversed: m_fExtraTractionMult
-    char pad_798[0x7a8 - 0x798]; // gta-reversed: float m_fSwingArmLength, m_fForkYOffset, m_fForkZOffset, m_fSteerAngleTan
+    float m_fSwingArmLength;     // +0x798 gta-reversed
+    float m_fForkYOffset;        // +0x79c gta-reversed
+    float m_fForkZOffset;        // +0x7a0 gta-reversed
+    float m_fSteerAngleTan;      // +0x7a4 gta-reversed
     short m_nBrakesOn;           // +0x7a8 enables the burnout path; gta-reversed (uint16 there)
     char pad_7aa[2];
     float m_burnout;             // +0x7ac gta-reversed: m_fTyreTemp
