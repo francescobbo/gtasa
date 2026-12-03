@@ -64,7 +64,7 @@ public:
 #define F(o) (*(float*)(this_ + (o)))
 char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
 extern int gTimeMs;        // 0xc0fd74: a time (copied to pad 0 +0x120)
-class CClass_93f2d0 { public: void Func_516700(bool a); void Func_516850(CEntity* target); }; // 0x516700 0x516850
+#include "IdleCam.h"
 
 // 8-byte entry of the 16-entry list at 0xbfc040 (ctor 0x515960, empty dtor 0x515970)
 struct CListEntry_515 {
@@ -264,44 +264,43 @@ void Func_5166b0(CUnk_5154c2* p0, int a1) {
 
 // Resets the object; with a set, stamps pad 0's +0x120 with 0xc0fd74.
 // 0x516700
-void CClass_93f2d0::Func_516700(bool a) {
+void CIdleCam::Func_516700(bool a) {
     char* this_ = (char*)this;
-    D(0x0) = 0;
-    F(0x4) = 0.0f;
-    F(0x8) = 0.0f;
-    F(0xc) = 0.0f;
-    F(0x10) = -1.0f;
-    F(0x2c) = -1.0f;
-    F(0x18) = 0.0f;
-    F(0x34) = -1.0f;
-    F(0x5c) = -1.0f;
-    F(0x1c) = 0.0f;
-    F(0x60) = -1.0f;
-    F(0x64) = -1.0f;
-    F(0x20) = 0.0f;
-    F(0x3c) = -1.0f;
-    D(0x58) = 0x3;
-    D(0x54) = 0;
-    F(0x70) = 70.0f;
-    W(0x78) = 0;
-    F(0x80) = -1.0f;
-    F(0x24) = 1.0f;
+    (*(int*)&this->m_Target) = 0;
+    (*(float*)&this->pad_4[0]) = 0.0f;
+    (*(float*)&this->pad_4[4]) = 0.0f;
+    (*(float*)&this->pad_4[8]) = 0.0f;
+    (*(float*)&this->pad_4[12]) = -1.0f;
+    (*(float*)&this->pad_4[40]) = -1.0f;
+    (*(float*)&this->pad_4[20]) = 0.0f;
+    (*(float*)&this->pad_4[48]) = -1.0f;
+    (*(float*)&this->pad_4[88]) = -1.0f;
+    (*(float*)&this->pad_4[24]) = 0.0f;
+    (*(float*)&this->pad_4[92]) = -1.0f;
+    (*(float*)&this->pad_4[96]) = -1.0f;
+    (*(float*)&this->pad_4[28]) = 0.0f;
+    (*(float*)&this->pad_4[56]) = -1.0f;
+    (*(int*)&this->pad_4[84]) = 0x3;
+    (*(int*)&this->pad_4[80]) = 0;
+    this->m_CurFOV = 70.0f;
+    (*(short*)&this->pad_74[4]) = 0;
+    (*(float*)&this->pad_74[12]) = -1.0f;
+    (*(float*)&this->pad_4[32]) = 1.0f;
     if (a)
         *(int*)(GetPad(0) + 0x120) = gTimeMs;
 }
 
 extern float gTimeStep; // 0xc0fd50
-struct CUnk_5167b0 { void Func_5167b0(); }; // placeholder: class unknown
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
-void CUnk_5167b0::Func_5167b0() {
+void CIdleCam::Func_5167b0() {
     char* this_ = (char*)this;
-    if (D(0x90) == *(int*)(GetPad(0) + 0x120)) {
-        D(0x94) += (int)(gTimeStep / 50.0 * 1000.0);
+    if (this->m_LastTimePadTouched == *(int*)(GetPad(0) + 0x120)) {
+        this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
-    D(0x90) = *(int*)(GetPad(0) + 0x120);
-    D(0x94) = 0;
+    this->m_LastTimePadTouched = *(int*)(GetPad(0) + 0x120);
+    this->m_IdleTickerFrames = 0;
 }
 
 // the camera's per-model vehicle settings: 5 entries at +0xcf4 (model, three floats; filled once,
@@ -515,22 +514,22 @@ bool CCam::Func_516350() {
 }
 
 // 0x516850
-void CClass_93f2d0::Func_516850(CEntity* target) {
+void CIdleCam::Func_516850(CEntity* target) {
     char* this_ = (char*)this;
     float now = (float)(unsigned)gTimeMs;
     CEntity* old = *(CEntity**)this_;
     if (old) {
-        D(0x4) = D(0x18);
-        D(0x8) = D(0x1c);
-        D(0xc) = D(0x20);
+        (*(int*)&this->pad_4[0]) = (*(int*)&this->pad_4[20]);
+        (*(int*)&this->pad_4[4]) = (*(int*)&this->pad_4[24]);
+        (*(int*)&this->pad_4[8]) = (*(int*)&this->pad_4[28]);
     } else {
-        char* cam = *(char**)(this_ + 0x98);
+        char* cam = (*(char **)&this->m_Cam);
         float x = *(float*)(cam + 0x19c) + *(float*)(cam + 0x190);
         float y = *(float*)(cam + 0x1a0) + *(float*)(cam + 0x194);
         float z = *(float*)(cam + 0x1a4) + *(float*)(cam + 0x198);
-        F(0x4) = x;
-        F(0x8) = y;
-        F(0xc) = z;
+        (*(float*)&this->pad_4[0]) = x;
+        (*(float*)&this->pad_4[4]) = y;
+        (*(float*)&this->pad_4[8]) = z;
     }
     if (target) {
         if (old)
@@ -541,10 +540,10 @@ void CClass_93f2d0::Func_516850(CEntity* target) {
         old->CleanUpOldReference((void**)this_);
         *(CEntity**)this_ = 0;
     }
-    F(0x10) = now;
-    D(0x54) = 0;
-    F(0x34) = now;
-    B(0x79) = 0;
+    (*(float*)&this->pad_4[12]) = now;
+    (*(int*)&this->pad_4[80]) = 0;
+    (*(float*)&this->pad_4[48]) = now;
+    (*(unsigned char*)&this->pad_74[5]) = 0;
 }
 
 float Func_54cbd0_516(float x, float y); // 0x54cbd0 (the angle of (x, y))

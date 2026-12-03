@@ -9,6 +9,7 @@ struct CVehicleStructure {
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CVehicleModelInfo {
 public:
+    int Func_548ae0(int i); // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
     char pad_0[0x40];            // CClumpModelInfo, plate, game name, vehicle type
     float m_fWheelSizeFront;     // +0x40 gta-reversed

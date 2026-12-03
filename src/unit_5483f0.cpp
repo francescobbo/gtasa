@@ -13,6 +13,8 @@
 #include "Ped.h"
 #include "Physical.h"
 #include "ColData.h"
+#include "Fire.h"
+#include "VehicleModelInfo.h"
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
 #include "Unk_548b80.h"
@@ -3595,17 +3597,10 @@ extern unsigned char gDraft_c007a3; // 0xc007a3
 class CBulkView_5483f0 {
 public:
     unsigned char Func_54c2a0();
-    int Func_548ae0(int param_2);
-    int Func_552e40(int param_2);
     bool Func_551130();
-    bool Func_551180();
-    short Func_5505d0();
-    unsigned int Func_550610();
     void Func_552e50(float param_2, float param_3, float param_4);
-    unsigned char Func_550d60(char param_2);
     unsigned short Func_551810(int param_2);
     unsigned short Func_551860(int param_2);
-    void Func_548b00();
     int Func_5496e0(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7);
 };
 
@@ -3616,28 +3611,28 @@ void Func_548ac0(float *dst, float *src) {
 }
 
 // 0x548ae0
-int CBulkView_5483f0::Func_548ae0(int param_2) {
+int CVehicleModelInfo::Func_548ae0(int param_2) {
     int param_1 = (intptr_t)this;
-    return *(int *)(param_1 + 0x5c) + param_2 * 0xc;
+    return (*(int*)&this->m_pVehicleStruct) + param_2 * 0xc;
 }
 
 // 0x548b00
-void CBulkView_5483f0::Func_548b00() {
+void CFire::Func_548b00() {
     unsigned char *param_1 = (unsigned char *)this;
     CVector_54b zero = {0.0f, 0.0f, 0.0f};
-    *(short *)(param_1 + 2) = 1;
-    *(CVector_54b *)(param_1 + 4) = zero;
-    *(float *)(param_1 + 0x1c) = 1.0f;
+    (*(short*)&this->pad_0[2]) = 1;
+    (*(CVector_54b*)&this->pad_0[4]) = zero;
+    this->field_1c = 1.0f;
     unsigned char flags = *param_1 & 0xf4 | 0x14;
     int z = 0;
-    *(int *)(param_1 + 0x18) = z;
-    *(int *)(param_1 + 0x10) = z;
-    *(int *)(param_1 + 0x14) = z;
+    (*(int*)&this->pad_18) = z;
+    (*(int*)&this->pad_0[16]) = z;
+    (*(int*)&this->field_14) = z;
     *param_1 = flags;
-    *(int *)(param_1 + 0x24) = z;
+    this->field_24 = z;
     // two byte stores: matches the original's single imm16 store
-    *(unsigned char *)(param_1 + 0x20) = 0x64;
-    *(unsigned char *)(param_1 + 0x21) = 0x3c;
+    (*(unsigned char*)&this->pad_20[0]) = 0x64;
+    (*(unsigned char*)&this->pad_20[1]) = 0x3c;
 }
 
 // 0x5496e0
@@ -3712,50 +3707,50 @@ float Func_54c9d0(float param_1) {
 }
 
 // 0x5505d0
-short CBulkView_5483f0::Func_5505d0() {
+short CPad::Func_5505d0() {
     int param_1 = (intptr_t)this;
-    if (*(short *)(param_1 + 0x10e) == 0) {
-      int m = *(unsigned short *)(param_1 + 0x10a);
+    if (this->field_10e == 0) {
+      int m = (*(unsigned short*)&this->field_10a);
       if (m > 2) {
         if (m == 3)
-          return ((int)*(short *)(param_1 + 0x10) - (int)*(short *)(param_1 + 0x12)) / 2;
+          return ((int)this->field_10 - (int)this->field_12) / 2;
         return 0;
       }
-      return *(unsigned short *)(param_1 + 6);
+      return (*(unsigned short*)&this->pad_4[2]);
     }
     return 0;
 }
 
 // 0x550610
-unsigned int CBulkView_5483f0::Func_550610() {
+short CPad::Func_550610() {
     int param_1 = (intptr_t)this;
-    if (*(short *)(param_1 + 0x10e) == 0) {
-      int m = *(unsigned short *)(param_1 + 0x10a);
+    if (this->field_10e == 0) {
+      int m = (*(unsigned short*)&this->field_10a);
       if (m > 2) {
         if (m == 3)
-          return ((int)*(short *)(param_1 + 0x16) - (int)*(short *)(param_1 + 0x14)) / 2;
+          return ((int)this->field_16 - (int)this->field_14) / 2;
         return 0;
       }
-      return (unsigned int)*(unsigned short *)(param_1 + 4);
+      return (unsigned int)(*(unsigned short*)&this->pad_4[0]);
     }
     return 0;
 }
 
 // 0x550d60
-unsigned char CBulkView_5483f0::Func_550d60(char param_2) {
+unsigned char CPad::Func_550d60(char param_2) {
     int param_1 = (intptr_t)this;
-    if (*(short *)(param_1 + 0x10e) == 0) {
-      if (*(short *)(param_1 + 0x22) != 0) {
+    if (this->field_10e == 0) {
+      if ((*(short*)&this->pad_18[10]) != 0) {
         return 1;
       }
       if (param_2 != '\0') {
-        if (*(short *)(param_1 + 0x20) != 0) {
+        if ((*(short*)&this->pad_18[8]) != 0) {
           return 2;
         }
-        if (*(short *)(param_1 + 0x1c) != 0) {
+        if ((*(short*)&this->pad_18[4]) != 0) {
           return 3;
         }
-        if (*(short *)(param_1 + 0x1e) != 0) {
+        if ((*(short*)&this->pad_18[6]) != 0) {
           return 4;
         }
       }
@@ -3773,11 +3768,11 @@ bool CBulkView_5483f0::Func_551130() {
 }
 
 // 0x551180
-bool CBulkView_5483f0::Func_551180() {
+bool CPad::Func_551180() {
     int param_1 = (intptr_t)this;
-    if (*(short *)(param_1 + 0x10e) != 0) return false;
-    if (*(char *)(param_1 + 0x11e) != '\0') return false;
-    if (*(short *)(param_1 + 0x1c)) return true;
+    if (this->field_10e != 0) return false;
+    if (this->pad_110[14] != '\0') return false;
+    if ((*(short*)&this->pad_18[4])) return true;
     return false;
 }
 
@@ -3829,7 +3824,7 @@ V3_552e00 Func_552e00(const V3_552e00 *a, const V3_552e00 *b) {
 }
 
 // 0x552e40
-int CBulkView_5483f0::Func_552e40(int param_2) {
+int CColData::Func_552e40(int param_2) {
     int param_1 = (intptr_t)this;
     return param_2 * 0x20 + *(int *)(param_1 + 0x10);
 }
@@ -4284,22 +4279,22 @@ void RenderPlaneTrails_734590(); // 0x734590
 void DraftCall_541b60(const char* str); // 0x541b60
 
 // 0x5491a0
-void CDraft_5483f0::Draft_5491a0(void* pos, void* mat) {
+void CFire::Draft_5491a0(void* pos, void* mat) {
     char* self = (char*)this;
-    if (*(int*)(self + 0x24) != 0) {
-        ((CFxSystem*)(*(int*)(self + 0x24)))->Kill();
-        *(int*)(self + 0x24) = 0;
+    if (this->field_24 != 0) {
+        ((CFxSystem*)(this->field_24))->Kill();
+        this->field_24 = 0;
     }
     int fx;
-    if (*(float*)(self + 0x1c) <= 1.0f) {
+    if (this->field_1c <= 1.0f) {
         fx = (intptr_t)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     } else {
-        if (2.0f < *(float*)(self + 0x1c))
+        if (2.0f < this->field_1c)
             fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)mat, 1);
         else
             fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     }
-    *(int*)(self + 0x24) = fx;
+    this->field_24 = fx;
     if (fx != 0) {
         ((CFxSystem*)fx)->Play();
     }
@@ -4515,7 +4510,7 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
             *(float*)(p + 0x1c) = 1.0f;
             if (creator != 0)
                 ((CEntity*)creator)->RegisterReference((void**)(p + 0x14));
-            ((CDraft_5483f0*)p)->Draft_5491a0(p + 4, 0);
+            ((CFire*)p)->Draft_5491a0(p + 4, 0);
             return p;
         }
     }
@@ -4593,7 +4588,7 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
     p[0x20] = gen;
-    ((CDraft_5483f0*)p)->Draft_5491a0(p + 4, 0);
+    ((CFire*)p)->Draft_5491a0(p + 4, 0);
     return p;
 }
 
@@ -4662,7 +4657,7 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
         }
     }
     if (createFx)
-        ((CDraft_5483f0*)p)->Draft_5491a0(fxPos, 0);
+        ((CFire*)p)->Draft_5491a0(fxPos, 0);
     return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / 0x28, 5);
 }
 
@@ -5318,36 +5313,36 @@ void Draft_54f6a0(int param_1, int param_2, int param_3, int param_4, int param_
 }
 
 // 0x550910
-bool CDraft_5483f0::Draft_550910() {
+bool CPad::Func_550910() {
     char* self = (char*)this;
-    if (*(short*)(self + 0x10e) != 0)
+    if (this->field_10e != 0)
         return false;
-    switch (*(unsigned short*)(self + 0x10a)) {
+    switch ((*(unsigned short*)&this->field_10a)) {
     case 0:
     case 3:
-        return (*(short*)(self + 0x24) != 0) && (*(short*)(self + 0x54) == 0);
+        return ((*(short*)&this->pad_18[12]) != 0) && ((*(short*)&this->pad_44[16]) == 0);
     case 1:
-        return (*(short*)(self + 8) != 0) && (*(short*)(self + 0x38) == 0);
+        return ((*(short*)&this->pad_4[4]) != 0) && ((*(short*)&this->pad_30[8]) == 0);
     case 2:
-        return (*(short*)(self + 0xc) != 0) && (*(short*)(self + 0x3c) == 0);
+        return ((*(short*)&this->pad_4[8]) != 0) && ((*(short*)&this->pad_30[12]) == 0);
     default:
         return false;
     }
 }
 
 // 0x5509a0
-int CDraft_5483f0::Draft_5509a0() {
+short CPad::Func_5509a0() {
     char* self = (char*)this;
-    if (*(short*)(self + 0x10e) == 0) {
-        int mode = *(unsigned short*)(self + 0x10a);
+    if (this->field_10e == 0) {
+        int mode = (*(unsigned short*)&this->field_10a);
         if (mode >= 0) {
             if (mode > 2) {
-                if (mode == 3 && *(short*)(self + 0xc) != 0)
+                if (mode == 3 && (*(short*)&this->pad_4[8]) != 0)
                     return 1;
             } else {
-                if (*(short*)(self + 0x22) != 0)
+                if ((*(short*)&this->pad_18[10]) != 0)
                     return 1;
-                if (*(char*)(self + 0x11c) == 0 && *(short*)(self + 8) != 0)
+                if (this->pad_110[12] == 0 && (*(short*)&this->pad_4[4]) != 0)
                     return 2;
             }
         }
@@ -5356,91 +5351,92 @@ int CDraft_5483f0::Draft_5509a0() {
 }
 
 // 0x550b90
-int CDraft_5483f0::Draft_550b90(int ped) {
-    if (*(short*)((char*)this + 0x10e) != 0)
+int CPad::Func_550b90(CPed* ped_) {
+    int ped = (int)ped_;
+    if (this->field_10e != 0)
         return 0;
-    if (*(char*)((char*)this + 0x11b) != 0)
+    if (this->pad_110[11] != 0)
         return 0;
     bool useAlt = false;
     if (ped) {
-        if (((CIntel*)*(int*)(ped + 0x47c))->Func_61d310() != 0) {
+        if (((CIntel*)(*(int*)&ped_->m_intelligence))->Func_61d310() != 0) {
             useAlt = true;
         } else {
-            if (((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask() != 0) {
-                int task = (intptr_t)((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+            if (((CTaskMgr*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask() != 0) {
+                int task = (intptr_t)((CTaskMgr*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask();
                 int* vt = *(int**)task;
                 if (((int (__thiscall*)(int))vt[4])(task) == 0x3fe)
                     useAlt = true;
             }
-            if (!useAlt && *(int*)(ped + 0xfc) != 0)
+            if (!useAlt && ped_->m_attachedTo != 0)
                 useAlt = true;
         }
     }
-    if (*(char*)((char*)this + 0x11c) != 0)
+    if (this->pad_110[12] != 0)
         useAlt = false;
     int r = 0;
-    switch (*(unsigned short*)((char*)this + 0x10a)) {
+    switch ((*(unsigned short*)&this->field_10a)) {
     case 0:
     case 1:
-        r = (int)*(short*)((char*)this + 0x22);
+        r = (int)(*(short*)&this->pad_18[10]);
         if (useAlt)
-            r += (int)*(short*)((char*)this + 8);
+            r += (int)(*(short*)&this->pad_4[4]);
         break;
     case 2:
-        return (int)*(short*)((char*)this + 0x20);
+        return (int)(*(short*)&this->pad_18[8]);
     case 3:
-        r = (int)*(short*)((char*)this + 0xc);
+        r = (int)(*(short*)&this->pad_4[8]);
         break;
     }
     return r;
 }
 
 // 0x5510e0
-bool CDraft_5483f0::Draft_5510e0() {
+bool CPad::Func_5510e0() {
     char* self = (char*)this;
-    if (*(short*)(self + 0x10e) != 0)
+    if (this->field_10e != 0)
         return false;
-    int mode = *(unsigned short*)(self + 0x10a);
+    int mode = (*(unsigned short*)&this->field_10a);
     if (mode >= 0) {
         if (mode > 2) {
             if (mode == 3)
-                return (*(short*)(self + 8) != 0) && (*(short*)(self + 0x38) == 0);
+                return ((*(short*)&this->pad_4[4]) != 0) && ((*(short*)&this->pad_30[8]) == 0);
         } else {
-            return (*(short*)(self + 0xc) != 0) && (*(short*)(self + 0x3c) == 0);
+            return ((*(short*)&this->pad_4[8]) != 0) && ((*(short*)&this->pad_30[12]) == 0);
         }
     }
     return false;
 }
 
 // 0x551560
-bool CDraft_5483f0::Draft_551560() {
+bool CPad::Func_551560() {
     char* self = (char*)this;
-    if (*(short*)(self + 0x10e) != 0)
+    if (this->field_10e != 0)
         return false;
-    switch (*(unsigned short*)(self + 0x10a)) {
+    switch ((*(unsigned short*)&this->field_10a)) {
     case 0:
     case 1:
     case 3:
-        return (*(short*)(self + 10) != 0) || (*(short*)(self + 0x1c) != 0);
+        return ((*(short*)&this->pad_4[6]) != 0) || ((*(short*)&this->pad_18[4]) != 0);
     case 2:
-        return *(short*)(self + 0x1e) ? true : false;
+        return (*(short*)&this->pad_18[6]) ? true : false;
     default:
         return false;
     }
 }
 
 // 0x5515b0
-bool CDraft_5483f0::Draft_5515b0() {
+bool CPad::Func_5515b0() {
     char* self = (char*)this;
-    if (*(short*)(self + 0x10e) != 0)
+    if (this->field_10e != 0)
         return false;
-    switch (*(unsigned short*)(self + 0x10a)) {
+    switch ((*(unsigned short*)&this->field_10a)) {
     case 0:
     case 1:
     case 3:
-        return (*(short*)(self + 0xe) != 0) || (*(short*)(self + 0x20) != 0);
+        return ((*(short*)&this->pad_4[10]) != 0) || ((*(short*)&this->pad_18[8]) != 0);
     case 2:
-        return *(short*)(self + 0x1c) ? true : false;
+        return (*(short*)&this->pad_18[4]) ? true : false;
     default:
         return false;
     }
@@ -5517,11 +5513,11 @@ short CDraft_5483f0::Draft_551700(int ped) {
 static inline bool Draft_5518b0_nz(short v) { return v != 0; }  // bool temp, matches setne/test
 
 // 0x5518b0
-int CDraft_5483f0::Draft_5518b0() {
+short CPad::Func_5518b0() {
     char* self = (char*)this;
     float f = (float)(int)gDraft_c007ec;
     float af = f < 0.0f ? -f : f;
-    if (gDraft_8a2228 < af && !(*(short*)(self + 0x10e) == 0 ? Draft_5518b0_nz(*(short*)(self + 0x26)) : false)) {
+    if (gDraft_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz((*(short*)&this->pad_18[14])) : false)) {
         return (int)(f > 0.0f ? (f - gDraft_8a2228) + gDraft_8a1d38 : (gDraft_8a2228 + f) - gDraft_8a1d38);
     }
     if (((CCam*)gCams_bfc5bc)->Func_516ee0() != 0) {
@@ -5535,14 +5531,14 @@ int CDraft_5483f0::Draft_5518b0() {
 static __forceinline bool Draft_5519c0_nz(char* p) { return *(short*)(p + 0x26) != 0; }
 
 // 0x5519c0
-int CDraft_5483f0::Draft_5519c0() {
+int CPad::Func_5519c0() {
     char* self = (char*)this;
     short s = gDraft_c007ee;
     if (gDraft_c007a2 != 0)
         s = -s;
     int absS = s < 0 ? -s : s;
     if (absS > 100) {
-        if (*(short*)(self + 0x10e) != 0 || !Draft_5519c0_nz(self)) {
+        if (this->field_10e != 0 || !Draft_5519c0_nz(self)) {
             if (s > 0)
                 return s - 0x32;
             return s + 0x32;
@@ -5591,7 +5587,7 @@ char* Draft_551d90(char* param_1, int param_2) {
 }
 
 // 0x552730
-void CDraft_5483f0::Draft_552730(short param_2, char param_3, float x, float y, float z) {
+void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
     char* self = (char*)this;
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         float* cam = gDraft_bfc45c ? (float*)(gDraft_bfc45c + 0x30) : (float*)gDraft_bfc44c;
@@ -5602,13 +5598,13 @@ void CDraft_5483f0::Draft_552730(short param_2, char param_3, float x, float y, 
         if (!(y < 7e+01f))
             return;
         if (param_3 == 0) {
-            *(short*)(self + 0x10c) = 0;
-            *(char*)(self + 0x110) = 0;
+            (*(short*)&this->pad_10c) = 0;
+            this->pad_110[0] = 0;
             return;
         }
-        if (*(short*)(self + 0x10c) < param_2) {
-            *(short*)(self + 0x10c) = param_2;
-            *(char*)(self + 0x110) = param_3;
+        if ((*(short*)&this->pad_10c) < param_2) {
+            (*(short*)&this->pad_10c) = param_2;
+            this->pad_110[0] = param_3;
         }
     }
 }
@@ -5619,15 +5615,15 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 }
 
 // 0x552810
-void CDraft_5483f0::Draft_552810(float param_2, float param_3) {
+void CPad::Func_552810(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
         if (FindPlayerVehicle_560da0(-1, 0) == 0 || *(int*)(FindPlayerVehicle_560da0(-1, 0) + 0x590) != 6) {
             float* camPos = gDraft_bfc45c ? (float*)(gDraft_bfc45c + 0x30) : gDraft_bfc44c;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
-            if (4.9e+03f > param_3 && 100 > *(short*)((char*)this + 0x10c)) {
-                *(short*)((char*)this + 0x10c) = 100;
+            if (4.9e+03f > param_3 && 100 > (*(short*)&this->pad_10c)) {
+                (*(short*)&this->pad_10c) = 100;
                 param_3 = (float)sqrt((double)param_3);
-                *(unsigned char*)((char*)this + 0x110) = (unsigned char)(int)(((70.0 - param_3) * 70.0) / 70.0 + 30.0);
+                (*(unsigned char*)&this->pad_110[0]) = (unsigned char)(int)(((70.0 - param_3) * 70.0) / 70.0 + 30.0);
             }
         }
     }

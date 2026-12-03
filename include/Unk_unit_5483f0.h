@@ -3,7 +3,6 @@
 
 class CDraft_5483f0 {
 public:
-    void Draft_5491a0(void* pos, void* mat);
     bool Draft_549520(short slot);
     void Draft_549560();
     int Draft_549640(CVector* pos, float radius);
@@ -14,18 +13,8 @@ public:
     unsigned char* Draft_549c30(float x, float y, float z, float size, int a5, void* creator, int time, char gen, int); // 0x549c30 ret 0x24: last arg never read
     unsigned char* Draft_549da0(int entity, int creator, float size, int a4, int time, unsigned char gen);
     int Draft_549fb0(float* pos, int entity, int a3, int a4, char gen, int size);
-    bool Draft_550910();
-    int Draft_5509a0();
-    int Draft_550b90(int ped);
-    bool Draft_5510e0();
-    bool Draft_551560();
-    bool Draft_5515b0();
     unsigned short Draft_551600(int ped);
     short Draft_551700(int ped);
-    int Draft_5518b0();
-    int Draft_5519c0();
-    void Draft_552730(short param_2, char param_3, float x, float y, float z); // 0x552730 only within 0x8a1ff0 of the camera
-    void Draft_552810(float param_2, float param_3);
 };
 
 

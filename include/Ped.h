@@ -113,6 +113,9 @@ public:
     bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
     void Func_626ca0(bool b);         // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();               // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
+    void Func_603eb0(unsigned int param_2); // 0x603eb0
+    void Func_604ce0(float param_2);        // 0x604ce0
+    void Func_604fc0();                     // 0x604fc0
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
     void DisableAllSpeech(int a); // 0x60bca0  (from TheScripts.cpp) (name from behaviour)
     void EnableAllSpeech();      // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)

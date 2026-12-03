@@ -8,6 +8,7 @@ public:
     int GetLineCount(); // 0x552e30
     void RemoveVolumes(); // 0x419dc0  (from unit_419b40.cpp)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
+    int Func_552e40(int i); // 0x552e40 &record i (+0x10 + i * 0x20), returned as an int
     int Func_552e30(); // 0x552e30 count of the 0x20-byte records at +0x10 (field_6), 0 when bit 0 of field_7 is set
     char field_0[6];          // +0x0
     signed char field_6;      // +0x6 record count (0x552e30)

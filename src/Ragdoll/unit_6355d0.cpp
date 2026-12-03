@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Ped.h"
+#include "IKChain.h"
 #include <new>
 #include "List_4b0300.h"
 #include "Referenced.h"
@@ -83,18 +84,6 @@ struct CIKBone_636 {
     float Func_634970();                   // 0x634970 its weight (+0x94)
     void Func_635420(float unused);        // 0x635420 the angles clamped to the limits
 };
-struct CIKNode_636 {
-    __declspec(noinline) void Func_636250(float t); // 0x636250 (not inlined into 0x636460)
-    void Func_6355f0();                    // 0x6355f0 frees the bones (back to the bone pool)
-    void Func_635990(float f);             // 0x635990
-    void Func_635bc0(char c);              // 0x635bc0
-    bool Func_635c90(float range, float* out); // 0x635c90
-    void Func_635630();                    // 0x635630
-    void Func_635a20(int boneId, CVector v, int endId, char* skin); // 0x635a20 the bones from boneId up to endId
-    void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
-    bool Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
-                     int a10); // 0x636130
-};
 struct CBonePool_636 { void Func_635080(void* bone); CIKBone_636* Func_635070(); }; // 0x635080 back on the free list, 0x635070 off it
 extern char g_945e60[];   // 0x945e60 bone records (0x28: +0 id, +2 parent id)
 int Func_634d50(int id);  // 0x634d50 the record of a bone id
@@ -126,18 +115,18 @@ extern char g_946362_636;                                                       
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
 // 0x635630
-void CIKNode_636::Func_635630() {
+void IKChain_c::Func_635630() {
     char* q = (char*)this;
-    char* first = **(char***)(q + 0x10);
+    char* first = *(*(char ***)&this->m_Bones);
     CVector* target = (CVector*)(q + 0x48);
     if (q[0x54]) {
-        CEntity* ent = *(CEntity**)(q + 0x30);
+        CEntity* ent = this->m_Target;
         if (!ent) {
-            *target = *(CVector*)(q + 0x38);
+            *target = (*(CVector*)&this->pad_34[4]);
         } else {
             void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
-            if (*(int*)(q + 0x34) != -1) {
-                ((CPed*)ent)->GetBonePosition_600510(target, *(int*)(q + 0x34), false);
+            if ((*(int*)&this->pad_34[0]) != -1) {
+                ((CPed*)ent)->GetBonePosition_600510(target, (*(int*)&this->pad_34[0]), false);
                 if (m) {
                     CVector v;
                     RwV3dTransformVector(&v, (CVector*)(q + 0x38), m);
@@ -149,8 +138,8 @@ void CIKNode_636::Func_635630() {
                 RwV3dTransformPoint(target, (CVector*)(q + 0x38), m);
         }
     }
-    for (int i = 0; i < *(int*)(q + 0xc); i++) {
-        CIKBone_636* b = (*(CIKBone_636***)(q + 0x10))[i];
+    for (int i = 0; i < this->m_BonesCount; i++) {
+        CIKBone_636* b = ((*(CIKBone_636 ***)&this->m_Bones))[i];
         char* bb = (char*)b;
         CVector bpos = *(CVector*)(bb + 0x6c);
         CVector epos = *(CVector*)(first + 0x6c);
@@ -171,14 +160,14 @@ void CIKNode_636::Func_635630() {
         if (!(d < 0.996999979019165))
             continue;
         float w = b->Func_634970();
-        float ang = (float)((float)acos(d) * 57.2957763671875 * *(float*)(q + 0x44) * w);
+        float ang = (float)((float)acos(d) * 57.2957763671875 * this->m_Speed * w);
         CVector axis;
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
         char* parent = *(char**)(bb + 0x2c);
         RtQuat_636 pq, inv;
-        RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : *(void**)(q + 0x14));
+        RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : (*(void **)&this->pad_14));
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
             float r = 1.0f / n;
@@ -192,9 +181,9 @@ void CIKNode_636::Func_635630() {
         RtQuatTransformVectors_636(&la, &axis, 1, &inv);
         RwFrameRotate_81ffd0(bb + 0x10, &la, ang, 2);
         if (g_946362_636)
-            b->Func_635420(*(float*)(q + 0x18));
+            b->Func_635420(this->m_Blend);
         parent = *(char**)(bb + 0x2c);
-        b->Func_634990(parent ? parent + 0x3c : *(void**)(q + 0x14));
+        b->Func_634990(parent ? parent + 0x3c : (*(void **)&this->pad_14));
     }
 }
 
@@ -236,35 +225,35 @@ void CClass_ca21e0::Func_635ea0() {
 }
 
 // 0x635990
-void CIKNode_636::Func_635990(float f) { *(float*)((char*)this + 0x18) = f; }
+void IKChain_c::Func_635990(float f) { this->m_Blend = f; }
 
 // 0x635a20
-void CIKNode_636::Func_635a20(int boneId, CVector v, int endId, char* skin) {
+void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     char* q = (char*)this;
-    *(int*)(q + 0xc) = 0;
-    void* h = GetAnimHierarchyFromSkinClump(*(void**)(*(char**)(q + 8) + 0x18));
+    this->m_BonesCount = 0;
+    void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char **)&this->m_Ped) + 0x18));
     int idx = RpHAnimIDGetIndex(h, endId);
-    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
-    *(short*)(q + 0x2c) = (short)endId;
+    (*(char **)&this->pad_14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
+    this->m_PivotBone = (short)endId;
     CIKBone_636* tmp[33];
     int id = boneId;
     while (id != endId) {
         CIKBone_636* b = gBonePool.Func_635070();
         int k = RpHAnimIDGetIndex(h, id);
         b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
-        tmp[(*(int*)(q + 0xc))++] = b;
+        tmp[(this->m_BonesCount)++] = b;
         id = *(short*)(g_945e60 + Func_634d50(id) * 0x28 + 2);
     }
-    CIKBone_636** bones = new CIKBone_636*[*(int*)(q + 0xc)];
-    *(CIKBone_636***)(q + 0x10) = bones;
+    CIKBone_636** bones = new CIKBone_636*[this->m_BonesCount];
+    (*(CIKBone_636 ***)&this->m_Bones) = bones;
     int i;
-    for (i = 0; i < *(int*)(q + 0xc); i++)
-        (*(CIKBone_636***)(q + 0x10))[i] = tmp[i];
-    for (i = 0; i < *(int*)(q + 0xc); i++) {
-        CIKBone_636** bs = *(CIKBone_636***)(q + 0x10);
+    for (i = 0; i < this->m_BonesCount; i++)
+        ((*(CIKBone_636 ***)&this->m_Bones))[i] = tmp[i];
+    for (i = 0; i < this->m_BonesCount; i++) {
+        CIKBone_636** bs = (*(CIKBone_636 ***)&this->m_Bones);
         int parent = *(short*)(g_945e60 + Func_634d50(*(int*)((char*)bs[i] + 8)) * 0x28 + 2);
         if (parent > -1) {
-            for (int j = 0; j < *(int*)(q + 0xc); j++) {
+            for (int j = 0; j < this->m_BonesCount; j++) {
                 if (*(int*)((char*)bs[j] + 8) == parent) {
                     if (bs[j])
                         bs[j]->Func_634890(bs[i]);
@@ -276,22 +265,22 @@ void CIKNode_636::Func_635a20(int boneId, CVector v, int endId, char* skin) {
 }
 
 // 0x635bc0
-void CIKNode_636::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
+void IKChain_c::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
 
 // 0x635c90
 // distance from the first bone's origin (+0x6c..+0x74) to the target (+0x48); stored to *out when given.
 // true when range >= distance and the blend (+0x18) is above 0.98
-bool CIKNode_636::Func_635c90(float range, float* out) {
+bool IKChain_c::Func_635c90(float range, float* out) {
     char* q = (char*)this;
-    char* first = **(char***)(q + 0x10);
+    char* first = *(*(char ***)&this->m_Bones);
     CVector d;
-    d.x = *(float*)(q + 0x48) - *(float*)(first + 0x6c);
-    d.y = *(float*)(q + 0x4c) - *(float*)(first + 0x70);
-    d.z = *(float*)(q + 0x50) - *(float*)(first + 0x74);
+    d.x = (*(float*)&this->pad_48[0]) - *(float*)(first + 0x6c);
+    d.y = (*(float*)&this->pad_48[4]) - *(float*)(first + 0x70);
+    d.z = (*(float*)&this->pad_48[8]) - *(float*)(first + 0x74);
     float dist = RwV3dLength(&d);
     if (out)
         *out = dist;
-    if (range >= dist && *(float*)(q + 0x18) > 0.9800000190734863)
+    if (range >= dist && this->m_Blend > 0.9800000190734863)
         return true;
     return false;
 }
@@ -303,12 +292,12 @@ CClass_ca21e0::CClass_ca21e0() {}
 CClass_ca21e0::~CClass_ca21e0() {}
 
 // 0x6355f0
-void CIKNode_636::Func_6355f0() {
+void IKChain_c::Func_6355f0() {
     char* c = (char*)this;
-    for (int i = 0; i < *(int*)(c + 0xc); i++)
-        gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
-    operator delete[](*(void**)(c + 0x10));
-    *(void**)(c + 0x10) = 0;
+    for (int i = 0; i < this->m_BonesCount; i++)
+        gBonePool.Func_635080((this->m_Bones)[i]);
+    operator delete[]((*(void **)&this->m_Bones));
+    (*(void **)&this->m_Bones) = 0;
 }
 
 // 0x635ed0
@@ -367,11 +356,11 @@ bool CClass_ca21e0::Func_636060(int chain, CPed* ped) {
 // a chain for the ped (skinned, flag 0x20000000) from bone a4 to v1-.. (0x635a20); false when the
 // bone's offset is zero
 // 0x636130
-bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
+bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
                               float f, int a10) {
     char* q = (char*)this;
     CPed* ped = (CPed*)a3;
-    *(CPed**)(q + 8) = ped;
+    this->m_Ped = ped;
     void* clump = ped->m_rwObject;
     char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
     if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
@@ -381,18 +370,18 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
-    (*(CReferenced**)(q + 8))->AddReference((CReferenced**)(q + 8));
-    *(int*)(q + 0x10) = 0;
+    ((*(CReferenced **)&this->m_Ped))->AddReference((CReferenced**)(q + 8));
+    (*(int*)&this->m_Bones) = 0;
     Func_635a20(a4, v1, a6, skin);
-    *(float*)(q + 0x18) = 0.0f;
-    *(short*)(q + 0x1c) = (short)a4;
-    *(CVector*)(q + 0x20) = v1;
-    *(int*)(q + 0x30) = a7;
+    this->m_Blend = 0.0f;
+    (*(short*)&this->pad_1c[0]) = (short)a4;
+    (*(CVector*)&this->pad_1c[4]) = v1;
+    (*(int*)&this->m_Target) = a7;
     if (a7)
         ((CReferenced*)a7)->AddReference((CReferenced**)(q + 0x30));
-    *(int*)(q + 0x34) = a8;
-    *(CVector*)(q + 0x38) = v2;
-    *(float*)(q + 0x44) = f;
+    (*(int*)&this->pad_34[0]) = a8;
+    (*(CVector*)&this->pad_34[4]) = v2;
+    this->m_Speed = f;
     q[0x54] = 1;
     q[0x55] = (char)a2;
     q[0x56] = (char)a10;
@@ -401,25 +390,25 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
 
 // the end bone's matrix from the ped's hierarchy, then the chain solved (0x635630) and blended
 // 0x636250
-void CIKNode_636::Func_636250(float t) {
+void IKChain_c::Func_636250(float t) {
     char* q = (char*)this;
-    void* h = GetAnimHierarchyFromSkinClump(*(void**)(*(char**)(q + 8) + 0x18));
-    int idx = RpHAnimIDGetIndex(h, *(short*)(q + 0x2c));
-    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
-    (*(CIKBone_636***)(q + 0x10))[*(int*)(q + 0xc) - 1]->Func_634990(*(void**)(q + 0x14));
+    void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char **)&this->m_Ped) + 0x18));
+    int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
+    (*(char **)&this->pad_14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
+    ((*(CIKBone_636 ***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990((*(void **)&this->pad_14));
     Func_635630();
-    for (int i = 0; i < *(int*)(q + 0xc); i++)
-        (*(CIKBone_636***)(q + 0x10))[i]->Func_634b20(*(float*)(q + 0x18));
+    for (int i = 0; i < this->m_BonesCount; i++)
+        ((*(CIKBone_636 ***)&this->m_Bones))[i]->Func_634b20(this->m_Blend);
 }
 
 // the bone of that id (sic: none: called on 0) gets its limits set (0x6351c0) or freed (0x635130)
 // 0x6362c0
-void CIKNode_636::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
+void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     char* q = (char*)this;
     CIKBone_636* b = 0;
-    for (int i = 0; i < *(int*)(q + 0xc); i++) {
-        if (*(int*)((char*)(*(CIKBone_636***)(q + 0x10))[i] + 8) == boneId) {
-            b = (*(CIKBone_636***)(q + 0x10))[i];
+    for (int i = 0; i < this->m_BonesCount; i++) {
+        if (*(int*)((char*)((*(CIKBone_636 ***)&this->m_Bones))[i] + 8) == boneId) {
+            b = ((*(CIKBone_636 ***)&this->m_Bones))[i];
             break;
         }
     }
@@ -451,7 +440,7 @@ void CClass_ca21e0::Func_636460(float t) {
                 e->UpdateRpHAnim();
                 *(unsigned short*)(*(char**)(n + 8) + 0x2c) = gScanCode;
             }
-            ((CIKNode_636*)n)->Func_636250(t);
+            ((IKChain_c*)n)->Func_636250(t);
             code = gScanCode;
         }
     }
@@ -463,7 +452,7 @@ void* CClass_ca21e0::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int
     CListNode_4b0300* c = ((CList_4b0300*)((char*)this + 0xb0c))->RemoveHead();
     if (!c)
         return 0;
-    if (((CIKNode_636*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
+    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
         ((CList_4b0300*)((char*)this + 0xb00))->AddToFront(c);
         return c;
     }
@@ -731,20 +720,19 @@ LAB_00636438:
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // Field offsets follow the original object layout.
-class CBranchBulkView_6355d0 {
+class CBranchBulkView_6355d0 { // the IK chain (IKChain_c)
 public:
     void Func_635b80(int param_2);
+    char pad_0[0x30];
+    CEntity* m_lookAtEntity; // +0x30 the entity looked at (referenced)
 };
 
+// the chain's target entity (registered as a reference)
 // 0x635b80
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_6355d0::Func_635b80(int param_2) {
-    int param_1 = (intptr_t)this;
-    *(int *)(param_1 + 0x30) = param_2;
-    if (param_2 != 0) {
-      (gta_missing_at(0x635b90, "unwritten call in bulk reconstruction"));
-    }
-    return;
+    m_lookAtEntity = (CEntity*)param_2;
+    if (param_2)
+        m_lookAtEntity->RegisterReference((void**)&m_lookAtEntity);
 }
 
 // 0x655e00 class view of the IK chain's base (0x656080..0x656580)

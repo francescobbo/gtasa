@@ -45,7 +45,11 @@ public:
     bool Func_550f60();  // 0x550f60  (from unit_516ff4.cpp)
     bool Func_5510e0();  // 0x5510e0  (from unit_516ff4.cpp)
     short Func_5518b0(); // 0x5518b0  (from unit_516ff4.cpp)
-    void Func_5519c0();  // 0x5519c0  (from unit_516ff4.cpp)
+    int Func_5519c0();   // 0x5519c0  (from unit_516ff4.cpp; returns the camera look stick: the body returns an int)
+    bool Func_551560();  // 0x551560
+    bool Func_5515b0();  // 0x5515b0
+    void Func_552810(float x, float y); // 0x552810 StartShake variant by distance
+    bool Func_551180();  // 0x551180
     bool Func_5869a0(); // 0x5869a0  (from unit_586ad0.cpp)
     bool Func_590230();   // 0x590230  (from unit_586ad0.cpp)
     bool Func_590250();   // 0x590250  (from unit_586ad0.cpp)
@@ -62,7 +66,7 @@ public:
     bool Func_551c10();   // 0x551c10 (group disband held)  (from unit_627771.cpp)
     bool Func_54f9d0();          // 0x54f9d0  (from unit_627771.cpp)
     bool Func_550c60(CPed* ped); // 0x550c60  (from unit_627771.cpp)
-    bool Func_550d60(int a);      // 0x550d60  (from TaskSimplePlayerOnFoot.cpp)
+    unsigned char Func_550d60(char a); // 0x550d60  (from TaskSimplePlayerOnFoot.cpp)
     bool Func_551280();           // 0x551280  (from TaskSimplePlayerOnFoot.cpp)
     bool Func_5512b0();           // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
     char Func_5514a0(); // 0x5514a0  (from unit_458e20.cpp)
