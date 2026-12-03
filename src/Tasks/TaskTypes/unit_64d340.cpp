@@ -55,8 +55,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
             return Func_647560(0xca, ped);
         }
         Func_640ff0(ped);
-        float* pf = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4)
-                                                       : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
+                                                       : (float*)((*(int*)&ped->m_matrix) + 0x30);
         float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
             return Func_647560(0xca, ped);
@@ -82,8 +82,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     }
     // r == 0xca: ped distance check
     Func_640ff0(ped);
-    float* pf = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+    float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
+                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
     float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
     if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
         return Func_647560(0x3fb, ped);
@@ -106,8 +106,8 @@ void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
     if (field_c != 0) {
         Func_640ff0(ped);
-        float* pf = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4)
-                                                       : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
+                                                       : (float*)((*(int*)&ped->m_matrix) + 0x30);
         float dx = field_10.x - pf[0], dy = field_10.y - pf[1], dz = field_10.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= field_1c * field_1c) {
             return Func_647560(0x3fb, ped);
@@ -142,8 +142,8 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
         return 0;
     }
     CReferenced* target = field_c;
-    float* pf = (*(int*)((char*)ped + 0x14) == 0) ? (float*)((char*)ped + 4)
-                                                   : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+    float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
+                                                   : (float*)((*(int*)&ped->m_matrix) + 0x30);
     float* tf = (*(int*)((char*)target + 0x14) == 0) ? (float*)((char*)target + 4)
                                                      : (float*)(*(int*)((char*)target + 0x14) + 0x30);
     float dz = tf[2] - pf[2];

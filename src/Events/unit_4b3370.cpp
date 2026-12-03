@@ -448,7 +448,7 @@ CEventObjectCollision::~CEventObjectCollision() { if (field_14) field_14->Remove
 // 0x4b4630
 bool CEventObjectCollision::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (*(void**)((char*)ped + 0xfc))
+    if ((*(void **)&ped->m_attachedTo))
         return false;
     if (!field_14)
         return false;
@@ -4533,7 +4533,7 @@ bool CEventDanger::Func_4bd100(void* p) {
         return false;
     CMatrix* m1 = *(CMatrix**)((char*)field_14 + 0x14);
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)field_14 + 4);
-    CMatrix* m2 = *(CMatrix**)((char*)ped + 0x14);
+    CMatrix* m2 = (*(CMatrix **)&ped->m_matrix);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
     float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
     float d2 = dz * dz + dy * dy + dx * dx;
@@ -4547,7 +4547,7 @@ bool CEventDanger::Func_4bd1e0(void* p) {
         return false;
     CMatrix* m1 = *(CMatrix**)((char*)field_14 + 0x14);
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)field_14 + 4);
-    CMatrix* m2 = *(CMatrix**)((char*)ped + 0x14);
+    CMatrix* m2 = (*(CMatrix **)&ped->m_matrix);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
     float dx = b->x - a->x, dy = b->y - a->y;
     float d2 = dy * dy + dx * dx + 0.0f;

@@ -710,7 +710,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         if (active) {
             bool redirected = false;
             if (active->GetTaskType() == 0x10c && Intel_562((CPed*)d[0])->GetTaskSwim()) {
-                short model = *(short*)((char*)veh + 0x22);
+                short model = veh->m_modelIndex;
                 if (model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) {
                     int door = 0;
                     CVector doorPos;

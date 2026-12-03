@@ -663,7 +663,7 @@ void CAEPedAudioEntity::Func_4edce0() {
     if (!PED->IsPlayer())
         return;
     CPed* ped = PED;
-    char* fc = *(char**)((char*)ped + 0xfc);
+    char* fc = (*(char **)&ped->m_attachedTo);
     if (fc && (fc[0x36] & 7) == 2 || ped->field_46c & 0x100)
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->field_58c) {
@@ -694,11 +694,11 @@ void CAEPedAudioEntity::Func_4edce0() {
             speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f;
         } else {
             vol = -7.0f;
-            char* as = (char*)GetAnimAssociation_4e0780(*(void**)((char*)p + 0x18), "FALL_SkyDive_accel");
+            char* as = (char*)GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel");
             if (as)
                 skydive = *(float*)(as + 0x18);
             skydive = Clamp01_4ed(skydive);
-            as = (char*)GetAnimAssociation_4e0780(*(void**)((char*)PED + 0x18), "Para_decel");
+            as = (char*)GetAnimAssociation_4e0780(PED->m_rwObject, "Para_decel");
             if (as)
                 para = *(float*)(as + 0x18);
             para = Clamp01_4ed(para);

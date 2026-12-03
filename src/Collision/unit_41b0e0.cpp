@@ -1231,10 +1231,10 @@ extern float  g_8a1f90;    // 0x8a1f90
 // and sets their temp action (+0x3bb) and its end time (+0x3bc). Field meanings not yet known; draft.
 void Func_41e650(CVehicle* veh) {
     char* v = (char*)veh;
-    float speed = sqrtf(F_41E(0x44) * F_41E(0x44) + F_41E(0x48) * F_41E(0x48));
+    float speed = sqrtf(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
     if (speed < (float)gDbl_8a1d10) return;
-    float dirX = F_41E(0x44) / speed;
-    float dirY = F_41E(0x48) / speed;
+    float dirX = veh->m_moveSpeed[0] / speed;
+    float dirY = veh->m_moveSpeed[1] / speed;
     unsigned now = gTimeInMs_41e;
     for (int i = gVehPool_41e->size - 1; i >= 0; i--) {
         char* o = gVehPool_41e->objects + i * 0xa18;
@@ -1366,7 +1366,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     || (SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow && (*(unsigned short*)&veh->pad_4d4[8]) > 2500)) {
                     if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                         goto common;
-                    if ((*(short*)(v + 0x22) != 0x1b0 || US_41E(0x20) > 10000) && d < 10.0f)
+                    if ((veh->m_modelIndex != 0x1b0 || (*(unsigned short*)&veh->m_randomSeed) > 10000) && d < 10.0f)
                         StopCar_41e(v);
                 }
             }
@@ -1529,7 +1529,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     (*(unsigned short*)&veh->pad_4d4[8]) += (unsigned short)Func_41cbe0_41e();
                 else
                     (*(unsigned short*)&veh->pad_4d4[8]) = 0;
-                float lim = *(short*)(v + 0x22) == 0x20b ? 20000.0f : 2500.0f;
+                float lim = veh->m_modelIndex == 0x20b ? 20000.0f : 2500.0f;
                 if (!FindPlayerVehicle_41e(-1, false) || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
                     || lim < (float)(*(unsigned short*)&veh->pad_4d4[8])) {
                     if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && d < 10.0f) {
@@ -1538,7 +1538,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     }
                 }
                 char* drv = (*(char **)&veh->m_driver);
-                if (*(short*)(v + 0x22) == 0x20b && drv) {
+                if (veh->m_modelIndex == 0x20b && drv) {
                     char* task = *(char**)(*(char**)(drv + 0x47c) + 0x10);
                     if (!task || ((int (__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4
                         || (!((CTaskQ_41e*)task)->Func_41cdd0(0x2bd) && !((CTaskQ_41e*)task)->Func_41cdd0(0x3fe))) {
@@ -1638,7 +1638,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
     }
 common:
     {
-    float sp2 = F_41E(0x44) * F_41E(0x44) + F_41E(0x48) * F_41E(0x48);
+    float sp2 = veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1];
     if (sp2 > 0.0025f) {
         (*(unsigned int*)&veh->pad_390[32]) = gTimeInMs_41e;
         (*(unsigned int*)&veh->pad_390[28]) = gTimeInMs_41e;
@@ -1647,13 +1647,13 @@ common:
     // stuck: a reversing / turning temp action, more often when stuck again within 10 s
     if (!veh->m_nTempAction && m && m != 0xb && m != 6 && (*(unsigned char*)&veh->pad_3cc[4]) && m != 0x1b && m != 0x1c && m != 0x1d
         && m != 0x1e && m != 0x1f && m != 0x20 && m != 0x35) {
-        if (gTimeInMs_41e - U_41E(0x3c) > 500)
+        if (gTimeInMs_41e - (*(unsigned int*)&veh->m_lastCollisionTime) > 500)
             (*(unsigned int*)&veh->pad_390[28]) = gTimeInMs_41e;
         if (sp2 < 0.000144f) {
             char style = veh->pad_390[41];
             int lim = 1000;
             if (style == 0 || style == 4)
-                lim = ((US_41E(0x20) & 0xf) + 0x28) * 500;
+                lim = (((*(unsigned short*)&veh->m_randomSeed) & 0xf) + 0x28) * 500;
             if ((int)(gTimeInMs_41e - (*(unsigned int*)&veh->pad_390[28])) > lim) {
                 if (gTimeInMs_41e < (*(unsigned int*)&veh->pad_3c0[0]) + 10000)
                     (*(unsigned char*)&veh->pad_3c0[4]) = ((*(unsigned char*)&veh->pad_3c0[4]) + 1) % 4;
@@ -1692,7 +1692,7 @@ common:
         }
     }
     }
-    if (!(US_41E(0x20) & 7) && gTimeInMs_41e - (*(unsigned int*)&veh->pad_390[32]) > 30000 && gPrevTimeInMs - (*(unsigned int*)&veh->pad_390[32]) <= 30000
+    if (!((*(unsigned short*)&veh->m_randomSeed) & 7) && gTimeInMs_41e - (*(unsigned int*)&veh->pad_390[32]) > 30000 && gPrevTimeInMs - (*(unsigned int*)&veh->pad_390[32]) <= 30000
         && (*(char*)&veh->m_nCarMission) == 1 && !Func_4a38e0(v)) {
         SlowVehicleAtPathNode(v);
         (*(unsigned char*)&veh->pad_390[41]) = 2;
@@ -1702,7 +1702,7 @@ common:
     if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((*(char*)&veh->m_nCarMission) == 2 || (*(char*)&veh->m_nCarMission) == 3) && FindPlayerVehicle_41e(-1, false)
         && ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
         veh->m_nCarMission = 4;
-    if (-0.7f > (*(CMatrix**)(v + 0x14))->at.z) {
+    if (-0.7f > ((*(CMatrix **)&veh->m_matrix))->at.z) {
         veh->m_nTempAction = 1;
         (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 1000;
     }
@@ -1725,7 +1725,7 @@ common:
             ((CVehicle*)v)->GetForward(&vf);
             vf.z = 0.0f;
             vf.Normalise();
-            CMatrix* vm = *(CMatrix**)(v + 0x14);
+            CMatrix* vm = (*(CMatrix **)&veh->m_matrix);
             if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1
                 && (*(CMatrix**)(FindPlayerVehicle_41e(-1, false) + 0x14))->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
                 CVector* p = Pos_41e(v);
@@ -1764,7 +1764,7 @@ common:
                         float tx = ox + c->x, ty = c->y + oy;
                         q = Pos_41e(v);
                         double a = GetATanOfXY(tx - q->x, ty - q->y);
-                        float ang = (float)(a - GetATanOfXY(vm->up.x, (*(CMatrix**)(v + 0x14))->up.y));
+                        float ang = (float)(a - GetATanOfXY(vm->up.x, ((*(CMatrix **)&veh->m_matrix))->up.y));
                         while (ang < -3.1415927410125732)
                             ang = (float)(ang + 6.2831854820251465);
                         while (ang > 3.1415927410125732)
@@ -1803,7 +1803,7 @@ common:
         }
         }
     }
-    if ((B_41E(0x42d) & 0x80) && (unsigned char)(US_41E(0x20) ^ rand()) == 0xad)
+    if ((B_41E(0x42d) & 0x80) && (unsigned char)((*(unsigned short*)&veh->m_randomSeed) ^ rand()) == 0xad)
         veh->m_hornTimer = 0x2d;
     float target = 1.0f;
     if ((*(char*)&veh->m_nCarMission) == 1)

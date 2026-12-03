@@ -141,11 +141,11 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
                 delta = 8.0f;
             } else {
             other:
-                if (e->GetEventType() != 0x42 || !(g_8a2230_665 > *(float*)((char*)ped + 0x4c)))
+                if (e->GetEventType() != 0x42 || !(g_8a2230_665 > ped->m_moveSpeed[2]))
                     return false;
                 delta = 16.0f;
             }
-            BlendAnimation_665(*(void**)((char*)ped + 0x18), 0, 0x7d, delta);
+            BlendAnimation_665(ped->m_rwObject, 0, 0x7d, delta);
             return false;
         }
     }

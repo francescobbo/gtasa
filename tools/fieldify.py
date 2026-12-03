@@ -304,6 +304,7 @@ def resolve(rt, k, size, depth=0):
     if depth > 12:
         return None, "too-deep"
     decl = rt.get_declaration()
+    decl = decl.get_definition() or decl  # a forward declaration earlier in the unit has no bases
     for ch in decl.get_children():
         if ch.kind == K.CXX_BASE_SPECIFIER:
             bt = canon(ch.type)
@@ -463,9 +464,12 @@ def scan_unit(path):
         tsize = canon(cast.type.get_pointee()).get_size()
         d["class"] = rec.spelling
         d["offset"] = k
+        d["ctype"] = canon(cast.type.get_pointee()).spelling
+        d["size"] = tsize
         steps, how = resolve(rec, k, tsize)
         if steps is None:
-            d["reason"] = how
+            # past the end of the class: the pointer's type is wrong (Phase 4), not a missing field
+            d["reason"] = "beyond-size" if how == "no-field" and k >= rec.get_size() else how
             return d
         src = text_of(fname)
         whole = src[e.start.offset:e.end.offset]
@@ -619,12 +623,12 @@ def main():
         rel = os.path.relpath(s["file"], ROOT)
         status = s.get("reason") or ("exact" if s.get("exact") else "retype-ptr-in-int" if s.get("ptr_in_int") else "retype")
         rows.append(f"{rel}:{s['line']}\t{status}\t{s.get('class', '')}\t"
-                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}")
+                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}\t{s.get('ctype', '')}\t{s.get('size', '')}")
     open(os.path.join(OUT, "sites.tsv"), "w").write("\n".join(rows) + "\n")
     c = collections.Counter(r.split("\t")[1] for r in rows)
     print(f"{len(rows)} sites: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
     if "--why" in argv:
-        need = collections.Counter((s["class"], s["offset"]) for s in sites if s.get("reason") == "no-field")
+        need = collections.Counter((s["class"], s["offset"]) for s in sites if s.get("reason") in ("no-field", "beyond-size"))
         for (cls, off), n in need.most_common(60):
             print(f"{n:5d}  {cls} +{off:#x}")
     if not apply:

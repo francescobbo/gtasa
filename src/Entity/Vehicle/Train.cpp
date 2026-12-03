@@ -417,7 +417,7 @@ void CTrain::Func_7066c0(void* p2, unsigned unused, int slot, float dt) {
         Func_5faa00();
     }
 tail:
-    if (*(short*)((char*)this + 0x22) == 0x23a) {
+    if (this->m_modelIndex == 0x23a) {
         float z = (*(float*)(seat + 0x5d8) - *(float*)(seat + 0x5dc)) * dt + *(float*)(seat + 0x5dc);
         Func_5b1390(off[6], z, sy);
     } else {
@@ -1244,7 +1244,7 @@ void CTrain::Func_708510() {
     }
 
     // train position (+0x14 points at a matrix, else the +4 vector) and distance terms
-    float* pA = *(float**)(train + 0x14);
+    float* pA = (*(float **)&this->m_matrix);
     float* pB = pA ? pA + 0xc : (float*)(train + 4);
     float dotNeg = -(pB[2] * pA[2] + pB[0] * pA[0] + pB[1] * pA[1]);
     float bestDist = g_8a4448;
@@ -1437,10 +1437,10 @@ void CTrain::ProcessControl() {
     matrix->at = vertical;
     float light1 = Func_5b5f80(nodes[frontNode].Func_706260(), 0.5f);
     float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].Func_706260(), 0.5f);
-    *(float*)(train + 0x12c) = light1 + (light2 - light1) * t;
+    this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
 
     CVector& velocity = *(CVector*)(train + 0x44);
-    CVector& turn = *(CVector*)(train + 0x50);
+    CVector& turn = (*(CVector*)&this->m_turnSpeed[0]);
     float inverseStep = (float)(1.0 / gTimeStep);
     velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;
     velocity.y = (matrix->pos.y - previousPosition.y) * inverseStep;

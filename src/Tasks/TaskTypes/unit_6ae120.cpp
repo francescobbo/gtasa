@@ -1115,8 +1115,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         return m_pSubTask;
     }
     CPed* other = (CPed*)field_c;
-    char* animA = GetAnimAssoc_6b1(*(void**)((char*)ped + 0x18), 0);
-    char* animB = GetAnimAssoc_6b1(*(void**)((char*)other + 0x18), 0);
+    char* animA = GetAnimAssoc_6b1(ped->m_rwObject, 0);
+    char* animB = GetAnimAssoc_6b1(other->m_rwObject, 0);
     int ms = ((CIntelMs_6b1*)other->m_intelligence)->Func_61e170();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

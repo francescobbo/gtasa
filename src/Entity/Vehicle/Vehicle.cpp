@@ -47,7 +47,7 @@ unsigned char CVehicle::GetCollisionSubSteps(int a0, int a1) {
             else
                 n = (unsigned char)ceil(d / 0.30000001192092896);
             float* box = (float *)(((CEntity*)this)->GetColModel());
-            float* m = *(float**)(v + 0x14);
+            float* m = (*(float **)&this->m_matrix);
             float f = gTimeStep * fabsf(m[4] * sp[0] + m[5] * sp[1] + m[6] * sp[2]) / (box[4] - box[1]);
             float g = fabsf(m[1] * sp[1] + sp[0] * m[0] + m[2] * sp[2]) * gTimeStep / (box[3] - box[0]);
             if (f <= g)
@@ -859,7 +859,7 @@ bool CVehicle::Func_70d270(unsigned model, int slot, int* replaced) {
         if (flags & 0x20000)
             *replaced = model;
         flags |= 0x20000;
-        *(float*)(vehicle + 0x4c) = 0.0f;
+        this->m_moveSpeed[2] = 0.0f;
         vehicle[0xb8] = 0;
         return true;
     }
@@ -888,7 +888,7 @@ bool CVehicle::Func_70d270(unsigned model, int slot, int* replaced) {
         if (flags & 0x80000)
             *replaced = gModel_93ffec;
         ((CAutomobile*)this)->Func_6d1c20(charge);
-        const char* modelData = *(char**)(gModelInfos_70f[*(short*)(vehicle + 0x22)] + 0x5c);
+        const char* modelData = *(char**)(gModelInfos_70f[this->m_modelIndex] + 0x5c);
         if (*(const int*)(modelData + 0x2b0) < 0)
             return true;
     }
@@ -1078,7 +1078,7 @@ void* CVehicle::Func_70d6c0(char* model, char* attachment, void* parent, bool da
     ((CUpgradeQuaternion_70d*)(attachment + 0xc))->Get((float*)mat);
     *(CVector*)(mat + 0x30) = *(CVector*)attachment;
     RwMatrixUpdate_8260c0(mat);
-    RpClumpAddAtomic(*(void**)((char*)this + 0x18), atomic);
+    RpClumpAddAtomic(this->m_rwObject, atomic);
     RwFrameAddChild(parent, frame);
     ((CModelRef_70d*)model)->AddRef();
     if (!damaged)
@@ -1104,7 +1104,7 @@ void* CVehicle::Func_70d8a0(char* model, void* parent, unsigned flags, bool dama
     char* atomic = CreateUpgradeAtomic_70d(model);
     ((CModelRef_70d*)model)->AddRef();
     char* frame = *(char**)(atomic + 4);
-    RpClumpAddAtomic(*(void**)((char*)this + 0x18), atomic);
+    RpClumpAddAtomic(this->m_rwObject, atomic);
     if (keepFrame) {
         float* matrix = (float*)(frame + 0x10);
         *(unsigned*)(frame + 0x1c) |= 0x20003;
@@ -1135,7 +1135,7 @@ public:
 // 0x70d9c0
 void CVehicle::Func_70d9c0(int model, int node) {
     char* vehicle = (char*)this;
-    char* parent = (char*)GetFrameById(*(void**)(vehicle + 0x18), node);
+    char* parent = (char*)GetFrameById(this->m_rwObject, node);
     unsigned flags = 0;
     RwFrameForAllObjects(parent, RemoveUpgradeAtomic_70d, &flags);
     RwFrameForAllChildren(parent, RemoveUpgradeFrame_70d, &flags);
@@ -1146,7 +1146,7 @@ void CVehicle::Func_70d9c0(int model, int node) {
     ((CNextBulkCall_4ceb90*)modelInfo)->Call();
     char* oldFrame;
     oldFrame = *(char**)(atomic + 4);
-    RpClumpAddAtomic(*(void**)(vehicle + 0x18), atomic);
+    RpClumpAddAtomic(this->m_rwObject, atomic);
     RpAtomicSetFrame_780710(atomic, parent);
     RwFrameDestroy(oldFrame);
     SetUpgradeAtomicFlags(atomic, copy & 0xfffffffc);
@@ -1164,8 +1164,8 @@ void CVehicle::Func_70d9c0(int model, int node) {
             RwMatrixUpdate_8260c0(frame + 0x10);
         }
     } else if (node == 12 || node == 13) {
-        char* vehicleModel = gModelInfos_70f[*(short*)(vehicle + 0x22)];
-        ReplaceClumpPlates_732d20(*(void**)(vehicle + 0x18), *(void**)(vehicleModel + 0x24), (unsigned char)vehicleModel[0x31]);
+        char* vehicleModel = gModelInfos_70f[this->m_modelIndex];
+        ReplaceClumpPlates_732d20(this->m_rwObject, *(void**)(vehicleModel + 0x24), (unsigned char)vehicleModel[0x31]);
     }
     typedef void* (__thiscall* GetDamaged)(void*);
     if ((*(GetDamaged*)(*(char**)modelInfo + 8))(modelInfo)) {
@@ -1174,7 +1174,7 @@ void CVehicle::Func_70d9c0(int model, int node) {
         atomic = (char*)(*(CreateAtomic*)(*(char**)modelInfo + 0x2c))(modelInfo);
         ((CNextBulkCall_4ceb90*)modelInfo)->Call();
         oldFrame = *(char**)(atomic + 4);
-        RpClumpAddAtomic(*(void**)(vehicle + 0x18), atomic);
+        RpClumpAddAtomic(this->m_rwObject, atomic);
         RpAtomicSetFrame_780710(atomic, parent);
         RwFrameDestroy(oldFrame);
         SetUpgradeAtomicFlags(atomic, model & 0xfffffffc);
@@ -1195,10 +1195,10 @@ void CVehicle::Func_70d9c0(int model, int node) {
 void CVehicle::Func_719c90(int model, int node) {
     char* vehicle = (char*)this;
     char* upgradeModel = gModelInfos_70f[model];
-    char* vehicleModel = gModelInfos_70f[*(short*)(vehicle + 0x22)];
+    char* vehicleModel = gModelInfos_70f[this->m_modelIndex];
     char* modelData = *(char**)(vehicleModel + 0x5c);
     char* attachment = modelData + 0xb4 + node * 0x20;
-    void* clump = *(void**)(vehicle + 0x18);
+    void* clump = this->m_rwObject;
     void* parent = GetFrameById(clump, *(int*)(attachment + 0x1c));
     RpClumpForAllAtomics_77e360(clump, RemoveUpgradeAtSlot_70d, (void*)node);
     Func_70d6c0(upgradeModel, attachment, parent, false);
@@ -1218,8 +1218,8 @@ void CVehicle::Func_719c90(int model, int node) {
             RwFrameForAllObjects(parent, SetUpgradeObjectVisibility_70c, (void*)1);
             RwFrameForAllChildren(parent, SetUpgradeFrameVisibility_70c, (void*)1);
         }
-        vehicleModel = gModelInfos_70f[*(short*)(vehicle + 0x22)];
-        ReplaceClumpPlates_732d20(*(void**)(vehicle + 0x18), *(void**)(vehicleModel + 0x24),
+        vehicleModel = gModelInfos_70f[this->m_modelIndex];
+        ReplaceClumpPlates_732d20(this->m_rwObject, *(void**)(vehicleModel + 0x24),
                                  (unsigned char)vehicleModel[0x31]);
     }
 }
@@ -1468,7 +1468,7 @@ bool CVehicle_70f7::Func_70f900() {
     if (lights) {
         CPed* driver = *(CPed**)(vehicle + 0x460);
         if (driver && driver->m_pedType >= 7 && driver->m_pedType <= 16 &&
-            (*(unsigned char*)((char*)driver + 0x20) & 1) && g_c98fcc)
+            ((*(unsigned char*)&driver->m_randomSeed) & 1) && g_c98fcc)
             return false;
     }
     return lights;
@@ -1870,12 +1870,12 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
         *p4 = 1;
         return;
     }
-    if (*(char**)(v + 0x128) == e || *(char**)(e + 0x128) == v) {
+    if ((*(char **)&this->m_ignoredCollisionEntity) == e || *(char**)(e + 0x128) == v) {
         *p5 = 1;
         *(unsigned*)(v + 0x40) |= 0x1000;
         return;
     }
-    if (*(char**)(v + 0xfc) == e) {
+    if ((*(char **)&this->m_attachedTo) == e) {
         *p5 = 1;
         return;
     }
@@ -1912,7 +1912,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
         } else if (*(unsigned short*)(e + 0x22) >= 0x176 && *(unsigned short*)(e + 0x22) <= 0x17d) {
             *p4 = 1;
         } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
-            short m = *(short*)(v + 0x22);
+            short m = this->m_modelIndex;
             if (m == 0x196 || m == 0x1e6 || m == 0x212) {
                 if (mine || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
                     *p7 = 1;
@@ -1928,11 +1928,11 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
                     size.z = box[5] - box[2];
                     CVector t;
                     CVector w = *MulMatVec_710(&t, *(CMatrix**)(e + 0x14), &size);
-                    CVector* mp = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+                    CVector* mp = (*(char **)&this->m_matrix) ? (CVector*)((*(char **)&this->m_matrix) + 0x30) : (CVector*)(v + 4);
                     if (w.z < mp->z)
                         *p5 = 1;
                     else {
-                        m.Func_5b1e10(InvertMatrix_710(*(CMatrix**)(v + 0x14), &m));
+                        m.Func_5b1e10(InvertMatrix_710((*(CMatrix **)&this->m_matrix), &m));
                         if (0.0f > MulMatVec_710(&t, &m, &w)->z)
                             *p5 = 1;
                     }
@@ -1946,7 +1946,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
             *p6 = 1;
         return;
     }
-    short em = *(short*)(e + 0x22), vm = *(short*)(v + 0x22);
+    short em = *(short*)(e + 0x22), vm = this->m_modelIndex;
     if (em == 0x1b9 || em == 0x234 || em == 0x252 ||
         ((vm == 0x1b9 || vm == 0x234 || vm == 0x252) && (type == 2 || type == 3))) {
         *p5 = 1;
@@ -2759,7 +2759,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
         if ((surface == 1 || speed > (double)0.03f) && AddSurfaceParticles(point, slow, surface == 1, wet) &&
             emit) {
             CWheelParticleMultipliers_718 mult;
-            float brightness = *(float*)(bytes + 0x12c);
+            float brightness = vehicle->m_fContactSurfaceBrightness;
             int type = vehicle->m_nVehicleSubType;
             if (surface == 1) {
                 mult.Set(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
@@ -3106,7 +3106,7 @@ void CVehicle::Func_71d740(int model) {
             replaced = ((CVehUpg_70d*)this)->Func_70dc60(node);
             Func_70d9c0(model, node);
             if (node == 2) {
-                (*(float*)&this->pad_438[32]) = *(float*)(gModelInfos_70f[*(short*)(vehicle + 0x22)] + 0x40);
+                (*(float*)&this->pad_438[32]) = *(float*)(gModelInfos_70f[this->m_modelIndex] + 0x40);
                 Func_70d9c0(model, 5);
                 Func_70d9c0(model, 4);
                 Func_70d9c0(model, 7);
@@ -3535,7 +3535,7 @@ void CBike::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
 void CBike::DoHeadLightReflectionTwin(CMatrix* matrix) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
-    char* posMatrix = *(char**)((char*)this + 0x14); // GetPosition() inlined: matrix ? &matrix->pos : &coords
+    char* posMatrix = (*(char **)&this->m_matrix); // GetPosition() inlined: matrix ? &matrix->pos : &coords
     CVector point = *(CVector*)(posMatrix ? posMatrix + 0x30 : (char*)this + 4);
     CVector front = FlatLightAxis_71b(matrix->up);
     float halfWidth = (float)(offset.x * 4.0);

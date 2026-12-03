@@ -2041,9 +2041,9 @@ void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool subm
     if (distSq <= g_8a4060) {
         if (distSq <= g_8a3258 && playerVehicle)
             goto near_camera;
-        if ((*(short*)(ent + 0x22) + gFrameCounter) & 1)
+        if ((vehicle->m_modelIndex + gFrameCounter) & 1)
             return;
-    } else if ((*(short*)(ent + 0x22) + gFrameCounter) & 3) {
+    } else if ((vehicle->m_modelIndex + gFrameCounter) & 3) {
         return;
     }
 near_camera:
@@ -2088,9 +2088,9 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     if (distSq > g_8a4000)
         return;
     if (distSq <= g_8a4060) {
-        if (!(distSq <= g_8a3258 && playerVehicle) && ((*(short*)(ent + 0x22) + gFrameCounter) & 1))
+        if (!(distSq <= g_8a3258 && playerVehicle) && ((vehicle->m_modelIndex + gFrameCounter) & 1))
             return;
-    } else if ((*(short*)(ent + 0x22) + gFrameCounter) & 3) {
+    } else if ((vehicle->m_modelIndex + gFrameCounter) & 3) {
         return;
     }
     // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
@@ -2102,10 +2102,10 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
         CVector pos = point;
         float r1 = (float)(rand() / g_8a1f20);
         buf[4] = (float)(r1 * g_8a1cf0 + g_8a1cf0);
-        float t = (float)(*(float*)(ent + 0x44) * g_8a4068);
+        float t = (float)(vehicle->m_moveSpeed[0] * g_8a4068);
         float r2 = (float)(rand() / g_8a1f20);
         vel->x = t * r2;
-        t = (float)(*(float*)(ent + 0x48) * g_8a4068);
+        t = (float)(vehicle->m_moveSpeed[1] * g_8a4068);
         float r3 = (float)(rand() / g_8a1f20);
         vel->y = t * r3;
         float r4 = (float)(rand() / g_8a1f20);
@@ -2161,7 +2161,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000) return;
 
-    unsigned phase = gFrameCounter + *(short*)(ent + 0x22);
+    unsigned phase = gFrameCounter + vehicle->m_modelIndex;
     bool emit = false;
     if (self54 < 1) {
         if (self54 != 0) {
@@ -2181,9 +2181,9 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     float absZ = fabsf(vehicle->m_gasPedal);
     float scale = 1.0f;
     if (!slow) {
-        float vx = *(float*)(ent + 0x44);
-        float vy = *(float*)(ent + 0x48);
-        float vz = *(float*)(ent + 0x4c);
+        float vx = vehicle->m_moveSpeed[0];
+        float vy = vehicle->m_moveSpeed[1];
+        float vz = vehicle->m_moveSpeed[2];
         float speed = sqrtf(vx * vx + vy * vy + vz * vz);
         if (speed + speed <= 1.0f) scale = ((CVector*)(ent + 0x44))->Magnitude() * 2.0f;
     }
@@ -2197,13 +2197,13 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     if (n < 1) n = 1;
     double spread = (double)((scale + (float)g_8a1f60) - (float)g_8a1fc0);
     CVector step;
-    step.x = gTimeStep * *(float*)(ent + 0x44);
-    step.y = gTimeStep * *(float*)(ent + 0x48);
-    step.z = gTimeStep * *(float*)(ent + 0x4c);
+    step.x = gTimeStep * vehicle->m_moveSpeed[0];
+    step.y = gTimeStep * vehicle->m_moveSpeed[1];
+    step.z = gTimeStep * vehicle->m_moveSpeed[2];
     for (int i = 0; i < n; i++) {
         CVector dir;
-        dir.x = absZ * *(float*)(ent + 0x44) * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
-        dir.y = absZ * *(float*)(ent + 0x48) * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
+        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
+        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
         dir.z = ((float)Func_853e0c() / (float)g_8a1f20) * (float)spread + (float)g_8a1fc0;
         float frac = 1.0f - (float)i / (float)n;
         CVector pos;

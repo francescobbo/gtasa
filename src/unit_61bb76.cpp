@@ -100,7 +100,7 @@ void CUnk_61bb76::Func_61bc40(int list, CPed* ped) {
         ClearScanCodes();
         gScanCode = 1;
     }
-    *(unsigned short*)((char*)ped + 0x2c) = gScanCode;
+    ped->m_ScanCode = gScanCode;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             void** lists = gRepeatSectors[(x & 0xf) + (y & 0xf) * 16];
@@ -1211,7 +1211,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
     }
     if ((ped->field_46c & 1) || (bool)((ped->field_46c >> 1) & 1))
         goto reset;
-    if (!(*(int*)(pp + 0xdc) && 0.0f < *(float*)(pp + 0xd8))) {
+    if (!(ped->m_collisionEntity && 0.0f < ped->m_collisionImpulse)) {
         if (!ped->IsPlayer() || !((ped->m_flags >> 4) & 1))
             goto reset;
     }
@@ -1239,7 +1239,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
         bool stuckGround = false;
         if (50.0 / (step * 4.0) < cnt && delta.MagnitudeSqr() < cnt * 0.01)
             stuckGround = true;
-        unsigned char surf = *(unsigned char*)(pp + 0xb9);
+        unsigned char surf = ped->m_numCollidedEntities;
         if (!stuckGround && surf > 1) {
             float st2 = 0.01 > ts ? 0.01f : ts;
             if (50.0 / (st2 * 2.0) < cnt && cnt * 0.004 > fabsf(delta.z))
@@ -1266,8 +1266,8 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 *(int*)&count = 0;
                 goto done;
             }
-            CEntity* gnd = *(CEntity**)(pp + 0xdc);
-            if (0.0f < *(float*)(pp + 0xd8) && gnd && gnd->m_type == 3 && 0.3f < *(float*)(pp + 0xe8)) {
+            CEntity* gnd = (*(CEntity **)&ped->m_collisionEntity);
+            if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2]) {
                 ped->field_46c |= 1;
                 *(int*)&count = 0;
                 goto done;
@@ -1287,7 +1287,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
         if (surf != 1)
             goto done;
         {
-            CEntity* on = *(CEntity**)(pp + 0xbc);
+            CEntity* on = (*(CEntity **)&ped->m_collidedEntities[0]);
             if (!on || on->m_type != 1)
                 goto done;
             float st2 = 0.01 > ts ? 0.01f : ts;
@@ -1339,8 +1339,8 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 else if (z2 > Pos_61f(ped)->z - 1.0f && 5001.0f > z2)
                     side_ = 2;
                 if (side_ > 0 && !(ped->field_470 & 0x200000)) {
-                    CEntity* gnd = *(CEntity**)(pp + 0xdc);
-                    if (!(0.0f < *(float*)(pp + 0xd8) && gnd && gnd->m_type == 3 && 0.3f < *(float*)(pp + 0xe8))) {
+                    CEntity* gnd = (*(CEntity **)&ped->m_collisionEntity);
+                    if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2])) {
                         ((CPhysView_61f*)ped)->Teleport_4259e0((CVector*)(side_ == 2 ? cp2 : cp1));
                         CVector* q = Pos_61f(ped);
                         q->z = (float)(q->z + 1.0);
@@ -1860,10 +1860,10 @@ void CDecisionMakers_5dcab0::Func_620a10(int index, int event, int task, const f
 // 0x620a50
 void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
-    float& d8 = *(float*)(pp + 0xd8);
+    float& d8 = ped->m_collisionImpulse;
     CVector* normal = (CVector*)(pp + 0xe0);
     CVector* point = (CVector*)(pp + 0xec);
-    if (!*(CEntity**)(pp + 0xdc) || d8 == 0.0f) {
+    if (!(*(CEntity **)&ped->m_collisionEntity) || d8 == 0.0f) {
         busy = 0;
         return;
     }
@@ -1872,7 +1872,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6adb90();
         mode = (t && Func_6399d0(t)) ? *(int*)((char*)t + 8) : 1;
     }
-    CEntity* e = *(CEntity**)(pp + 0xdc);
+    CEntity* e = (*(CEntity **)&ped->m_collisionEntity);
     switch (e->m_type) {
     case 2: { // a vehicle
         if (busy)
@@ -1888,7 +1888,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             if (ped->field_46c & 1) {
                 float dot = (*(float*)&ped->field_554) * normal->y + (*(float*)&ped->field_550) * normal->x;
                 if (dot < 0.0f) {
-                    float v = dot * *(float*)(pp + 0x8c) + imp;
+                    float v = dot * ped->m_mass + imp;
                     imp = 0.0f > v ? 0.0f : v;
                 }
             }
@@ -1971,7 +1971,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         {
             int r = ((CUnk_61bb76*)ped->m_intelligence)->Func_61e170();
             char ev[0x40];
-            ((CEvent*)ev)->Func_4b4070(*(unsigned short*)(pp + 0xf8), d8, e, normal, point, r, 0);
+            ((CEvent*)ev)->Func_4b4070((*(unsigned short*)&ped->m_collisionPiece), d8, e, normal, point, r, 0);
             events->Add((CEvent*)ev, 0);
             ((CEvent*)ev)->Func_4b4150();
         }
@@ -1981,11 +1981,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         CPed* op = (CPed*)e;
         int r = ((CUnk_61bb76*)op->m_intelligence)->Func_61e170();
         if (ped->IsPlayer()) {
-            CEventPlayerCollisionWithPed ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
+            CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
             events->Add(&ev, 0);
             op->Say(0x1c, 0, 1.0f, 0, 0, 0);
         } else if (op->IsPlayer()) {
-            CEventPedCollisionWithPlayer ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
+            CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
             events->Add(&ev, 0);
             ((CIntelHate_620*)ped->m_intelligence)->Func_422240(1);
             ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
@@ -1998,11 +1998,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 ((CEvent*)h)->Func_4b7100();
             }
         } else {
-            CEventPedCollisionWithPed ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
+            CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)e, normal, point, (short)mode, (short)r);
             events->Add(&ev, 0);
         }
         // the other ped hears of it too, unless it had its own collision
-        if (*(int*)((char*)op + 0xdc))
+        if (op->m_collisionEntity)
             break;
         CVector n;
         n.x = normal->x * -1.0;
@@ -2010,10 +2010,10 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         n.z = -1.0 * normal->z;
         CEventGroup* oe = (CEventGroup*)((char*)op->m_intelligence + 0x68);
         if (op->IsPlayer()) {
-            CEventPlayerCollisionWithPed ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
+            CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
             oe->Add(&ev, 0);
         } else if (ped->IsPlayer()) {
-            CEventPedCollisionWithPlayer ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
+            CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
             oe->Add(&ev, 0);
             ((CIntelHate_620*)op->m_intelligence)->Func_422240(1);
             if (op->m_acquaintance.GetAcquaintances(4) & Func_6251d0(ped->m_pedType)) {
@@ -2025,7 +2025,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 ((CEvent*)h)->Func_4b7100();
             }
         } else {
-            CEventPedCollisionWithPed ev(*(unsigned short*)(pp + 0xf8), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
+            CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8,(CReferenced*)ped, &n, point, (short)mode, (short)r);
             oe->Add(&ev, 0);
         }
         break;
@@ -2036,7 +2036,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         if (moving && !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
             float dot = (*(float*)&ped->field_554) * normal->y + normal->x * (*(float*)&ped->field_550);
             if (dot < 0.0f) {
-                float v = dot * *(float*)(pp + 0x8c) + imp;
+                float v = dot * ped->m_mass + imp;
                 imp = v < 0.0 ? 0.0f : v;
             }
         }
@@ -2049,18 +2049,18 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             dir[1] = -normal->y;
             int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
             GenerateDamageEvent(ped, e, 0x36, (int)imp, 3, dirIdx);
-            *(CEntity**)(pp + 0x128) = e;
+            (*(CEntity **)&ped->m_ignoredCollisionEntity) = e;
             break;
         }
         char ev[0x40];
-        ((CEvent*)ev)->Func_4b4500(*(unsigned short*)(pp + 0xf8), d8, e, normal, point, mode);
+        ((CEvent*)ev)->Func_4b4500((*(unsigned short*)&ped->m_collisionPiece), d8, e, normal, point, mode);
         events->Add((CEvent*)ev, 0);
         ((CEvent*)ev)->Func_4b45d0();
         break;
     }
     case 1: { // a building
         char ev[0x40];
-        ((CEvent*)ev)->Func_4b4700(*(unsigned short*)(pp + 0xf8), d8, e, normal, point, (short)mode);
+        ((CEvent*)ev)->Func_4b4700((*(unsigned short*)&ped->m_collisionPiece), d8, e, normal, point, (short)mode);
         events->Add((CEvent*)ev, 0);
         ((CEvent*)ev)->Func_4b47e0();
         break;
@@ -2069,9 +2069,9 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     // the player's pad rumble and a quiet sound event for a hard hit
     char* pd = ped->m_playerData;
     if (pd) {
-        CEntity* dc = *(CEntity**)(pp + 0xdc);
+        CEntity* dc = (*(CEntity **)&ped->m_collisionEntity);
         if ((dc->m_type == 1 || dc->m_type == 4) && (*(CPlayerDataView_620**)(pd + 4))->Func_5bb690()) {
-            dc = *(CEntity**)(pp + 0xdc);
+            dc = (*(CEntity **)&ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;
             if (t > 1 && t < 5 && (*(unsigned char*)((char*)dc + 0x40) & 0x20)) {
@@ -2191,7 +2191,7 @@ void CUnk_61bb76::Func_621bd0() {
             int mode = *(int*)((char*)t + 8);
             if (mode == 4 || mode == 6 || mode == 7) {
                 CPed* ped = (CPed*)field_0;
-                if (!*(int*)((char*)ped + 0xdc)) {
+                if (!ped->m_collisionEntity) {
                     since++;
                     if (since == (unsigned)-1)
                         since = 4;

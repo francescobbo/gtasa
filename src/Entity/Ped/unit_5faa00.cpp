@@ -889,7 +889,7 @@ struct CMatOps_5fbad0 { void Func_560620(void* m); }; // 0x560620 (this: the ped
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
 void CPed::PositionOnAttachedEntity() {
-    char* att = *(char**)((char*)this + 0xfc);
+    char* att = (*(char **)&this->m_attachedTo);
     if (!att) return;
     char mat[0x40];   // CMatrix temporary (asm -0x6c)
     char seg[0x40];   // asm -0xc0
@@ -961,7 +961,7 @@ void CPed::PositionOnAttachedEntity() {
     ((CMatTmp_5fbad0*)mat)->Func_5b1e10(r);
     ((CMatTmp_5fbad0*)seg2)->Func_5b1130();
     ((CMatOps_5fbad0*)this)->Func_560620(mat);
-    char* a2 = *(char**)((char*)this + 0xfc);
+    char* a2 = (*(char **)&this->m_attachedTo);
     unsigned char bVar6 = *(unsigned char*)(a2 + 0x36) & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)

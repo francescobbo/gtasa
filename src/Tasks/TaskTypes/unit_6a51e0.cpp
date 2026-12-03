@@ -707,7 +707,7 @@ bool CTaskSimpleJetPack::Func_6a6e50(CPed* ped) {
         if (ped->IsPlayer())
             ((CPlayerPed*)ped)->Func_627780();
     } else {
-        Func_4de870(*(void**)((char*)ped + 0x18), ped->m_animGroup, 3, g_8a24b8);
+        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
         ped->SetMoveState(1);
     }
     return true;
@@ -748,8 +748,8 @@ float* RwFrameGetLTM(void* f);      // 0x8251a0
 void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    if (*(char**)(p + 0x18) != 0) {
-        int iVar5 = *(int*)(*(char**)(p + 0x18) + 4) + 0x10;
+    if ((*(char **)&ped->m_rwObject) != 0) {
+        int iVar5 = *(int*)((*(char **)&ped->m_rwObject) + 4) + 0x10;
         if (iVar5 != 0) {
             if ((*(int*)&this->pad_64[0]) == 0) {
                 unsigned int init[3] = {0, 0, 0};
@@ -864,7 +864,7 @@ CTask* Func_6a7350(int taskId, CPed* ped) {
     }
     if (taskId != 0x38c)
         return 0;
-    char* in = *(char**)((char*)ped + 0x14);
+    char* in = (*(char **)&ped->m_matrix);
     ped->field_46c |= 1;
     float k = (float)g_8a1dd0;
     float* from = in == 0 ? (float*)((char*)ped + 4) : (float*)(in + 0x30);
@@ -1178,13 +1178,13 @@ CTask* CTaskSimpleJump::Clone() {
 bool CTaskSimpleGetUp::Func_6a8370(void* p) {
     CPed* ped = (CPed*)p;
     char* veh = (char*)Func_624b60(ped);
-    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == *(char**)((char*)ped + 0xfc)
+    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == (*(char **)&ped->m_attachedTo)
         || veh == (char*)ped->field_568) {
         char* v = (char*)ped->m_ignoredCollisionEntity;
         if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
             || !IsVehiclePointerValid(v))
             goto getup;
-        if (!((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter - 3) & 7)) {
+        if (!(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter - 3) & 7)) {
             CEntity* e = (CEntity*)ped->m_ignoredCollisionEntity;
             if (ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14),
                                      e->GetMatrix(), *(void**)(gModelInfos[e->m_modelIndex] + 0x14),
@@ -1235,8 +1235,8 @@ char* GetAnimById_4e07c0(void* clump, int id); // 0x4e07c0
 // sic: the original returns bool in al; the header says void and the caller ignores it
 // 0x6a8690
 void CTaskSimpleFall::Func_6a8690(CPed* ped) {
-    void* clump = *(void**)((char*)ped + 0x18);
-    if (*(int*)((char*)ped + 0xfc)) return;
+    void* clump = ped->m_rwObject;
+    if (ped->m_attachedTo) return;
     CUnk_4d8050* a;
     if (field_c == 0xbf) {
         field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x69);
@@ -2058,7 +2058,7 @@ int Func_6a9c80(unsigned int* list, CPed* ped, float* outPos, float* outHeading,
     }
     char* base = wantA ? (char*)&g_ca6c70 : (wantB ? (char*)&g_ca6ca0 : (char*)&g_ca6c40);
     CVec3_6a9 tmp;
-    CVec3_6a9* pf = MultiplyMatrixWithVector(&tmp, *(void**)(p + 0x14), (CVec3_6a9*)(base + 0x18));
+    CVec3_6a9* pf = MultiplyMatrixWithVector(&tmp, (*(void **)&ped->m_matrix), (CVec3_6a9*)(base + 0x18));
     float radius = *(float*)(base + 0x24);
     float tx = pf->x, ty = pf->y, tz = pf->z;
     unsigned int* node = (unsigned int*)list[0];
@@ -2100,7 +2100,7 @@ int Func_6a9c80(unsigned int* list, CPed* ped, float* outPos, float* outHeading,
             Func_5600f0_d(*(void**)(e + 0x14));
         }
         void* m = *(void**)(e + 0x14);
-        void* m2 = *(void**)(p + 0x14);
+        void* m2 = (*(void **)&ped->m_matrix);
         void* t = Func_545010(&g_c2e008, 0, 0, 0);
         int ok = Func_417140(m2, base, m, t);
         if (ok > 0) {
@@ -2180,28 +2180,28 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
 void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     char* p = (char*)ped;
     char* self = (char*)this;
-    float px = *(float*)(p + 0x44), py = *(float*)(p + 0x48), pz = *(float*)(p + 0x4c);
+    float px = ped->m_moveSpeed[0], py = ped->m_moveSpeed[1], pz = ped->m_moveSpeed[2];
     float fVar14, fVar15, fVar16;
     if (this->pad_8[5] == 0) {
         float thrust = *(float*)&g_948e20;
         if (this->pad_8[6] < 0) thrust = *(float*)&g_948e20 * *(float*)&g_8a1dd0;
-        char* pm = *(char**)(p + 0x14);
+        char* pm = (*(char **)&ped->m_matrix);
         float fVar1 = *(float*)&g_8ae520;
-        float fVar16x = *(float*)(p + 0x8c);
+        float fVar16x = ped->m_mass;
         Func_5539e0(g_c0fd50 * fVar16x * thrust * *(float*)(pm + 0x20) * fVar1,
                     fVar16x * *(float*)(pm + 0x24) * fVar1 * thrust * g_c0fd50,
                     g_c0fd50 * fVar16x * thrust * fVar1 * *(float*)(pm + 0x28));
         fVar14 = 0.0f; fVar15 = 0.0f; fVar16 = 0.0f;
         if ((*(float*)&this->pad_8[8]) != 0.0f) {
-            float* pv = *(float**)(p + 0x14);
+            float* pv = (*(float **)&ped->m_matrix);
             float f16 = (*(float*)&this->pad_8[8]);
             fVar14 = g_c0fd50 * fVar16x * *(float*)&g_948e28 * f16 * pv[0] * fVar1;
             fVar15 = fVar16x * pv[1] * f16 * fVar1 * *(float*)&g_948e28 * g_c0fd50;
             fVar16 = g_c0fd50 * fVar16x * *(float*)&g_948e28 * fVar1 * f16 * pv[2];
         }
     } else {
-        float fVar16x = *(float*)(p + 0x8c);
-        char* pm = *(char**)(p + 0x14);
+        float fVar16x = ped->m_mass;
+        char* pm = (*(char **)&ped->m_matrix);
         Func_5539e0(g_c0fd50 * fVar16x * *(float*)(pm + 0x20) * *(float*)&g_8ae520,
                     fVar16x * *(float*)(pm + 0x24) * *(float*)&g_8ae520 * g_c0fd50,
                     g_c0fd50 * fVar16x * *(float*)&g_8ae520 * *(float*)(pm + 0x28));
@@ -2209,7 +2209,7 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     }
     Func_5539e0(fVar14, fVar15, fVar16);
     // velocity damping and the write-back of the task's own velocity (draft)
-    fVar16 = (*(float*)(p + 0x44) - (*(float*)&this->pad_8[40])) + (*(float*)(p + 0x44) - px);
+    fVar16 = (ped->m_moveSpeed[0] - (*(float*)&this->pad_8[40])) + (ped->m_moveSpeed[0] - px);
     (void)py; (void)pz;
 }
 

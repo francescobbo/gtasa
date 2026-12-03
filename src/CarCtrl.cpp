@@ -265,7 +265,7 @@ float Func_423730(CEntity* e) {
     float ha = pa[2];
     float* pb = Func_421b80(Node_4234(ib), 0, buf);
     float hb = pb[2];
-    char* q = *(char**)(v + 0x14);
+    char* q = (*(char **)&e->m_matrix);
     float* p = q ? (float*)(q + 0x30) : (float*)(v + 4);
     pa = Func_421b80(Node_4234(ia), 0, buf);
     float dx = pa[0] - p[0], dy = pa[1] - p[1];

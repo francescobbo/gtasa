@@ -36,7 +36,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     if ((ped->field_46c & 0x100) != 0) return 0;
     if ((*(unsigned int*)(self + 0x40) & 0x100) != 0) return 0;
 
-    pfVar7 = *(float**)(self + 0x14);
+    pfVar7 = (*(float **)&ped->m_matrix);
 
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
@@ -105,7 +105,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             local_20 = local_80;
             cVar3 = Func_583820(&local_94, &local_88, 1, 1, 0, 1, 0, 0, 0);
             if (cVar3 != 0) {
-                int iVar = *(int*)(self + 0x14);
+                int iVar = (*(int*)&ped->m_matrix);
                 pfVar7 = (float*)(iVar + 0x30);
                 if (iVar == 0) pfVar7 = (float*)(self + 4);
                 local_40 = pfVar7[1] - 0.0f;

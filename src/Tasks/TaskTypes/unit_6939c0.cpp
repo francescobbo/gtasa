@@ -1197,7 +1197,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
                         CTask* t = intel->Func_61d390(0);
                         if (!t || !*(int*)((char*)intel->Func_61d390(0) + 0x38)) {
                             CAnimGroup* g = (CAnimGroup*)(gAnimAssocGroups + ped->m_animGroup * 0x14);
-                            if (!ped->m_playerData[0x84] && !gSurfaceInfos2_c0c750.Func_577010(*(unsigned char*)((char*)ped + 0xba))) {
+                            if (!ped->m_playerData[0x84] && !gSurfaceInfos2_c0c750.Func_577010((*(unsigned char*)&ped->m_nContactSurface))) {
                                 int a = *(int*)(g->GetAnimation(1) + 0x10);
                                 if (a != *(int*)(g->GetAnimation(2) + 0x10) && !(pl->Func_6272f0(0) < 1.0f)) {
                                     ped->SetMoveState(7);
@@ -1703,7 +1703,7 @@ void CTaskComplexWanderGang::ScanForStuff(void* ped) {}
 
 // 0x699d60
 bool CWanderStandardView_69d::Func_699d60(CPed* ped) {
-    if (!gSurfaceInfos_c0c750.Func_576f90(*(unsigned char*)((char*)ped + 0xba)) || field_c > 4)
+    if (!gSurfaceInfos_c0c750.Func_576f90((*(unsigned char*)&ped->m_nContactSurface)) || field_c > 4)
         return false;
     CPed* pl = *(CPed**)gPlayers[gPlayerIndex];
     CEntity* veh = (CEntity*)pl->field_58c;
@@ -1722,7 +1722,7 @@ bool CWanderStandardView_69d::Func_699d60(CPed* ped) {
     for (int i = 0; i < 16; ) {
         CPed* o = *(CPed**)(in + 0x130 + i * 4);
         i++;
-        if (!o || !gSurfaceInfos_c0c750.Func_576f90(*(unsigned char*)((char*)o + 0xba)))
+        if (!o || !gSurfaceInfos_c0c750.Func_576f90((*(unsigned char*)&o->m_nContactSurface)))
             continue;
         CUnk_6ac4b8_2* otm = (CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4);
         if (!otm->Func_6ad8d0())
@@ -1925,7 +1925,7 @@ CTask* CSubTaskOwner_69a::CreateSubTask(int type, CPed* ped) {
         if (type == 0x340) {
             void* m = CTask::operator new(0x34);
             if (!m) return 0;
-            char* node = *(char**)((char*)ped + 0x14);
+            char* node = (*(char **)&ped->m_matrix);
             CVector* pos = node ? (CVector*)(node + 0x30) : (CVector*)((char*)ped + 4);
             return (CTask*)new (m) CInit_66e5a0_69a(pos, field_24);
         }
@@ -4146,7 +4146,7 @@ template <> void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::Cont
         int g = *(int*)(pl->m_playerData + 0x38);
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
-            if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

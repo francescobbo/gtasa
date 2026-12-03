@@ -70,7 +70,7 @@ static void DeleteAssociation_627(CAssoc_627* association) {
 // 0x627780
 void CPlayerPed::Func_627780() {
     char* b = (char*)this;
-    void* clump = *(void**)(b + 0x18);
+    void* clump = this->m_rwObject;
     CAssoc_627* walk = GetAssociation(clump, 0);
     CAssoc_627* run = GetAssociation(clump, 1);
     CAssoc_627* sprint = GetAssociation(clump, 2);
@@ -243,7 +243,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     }
     int* rec = (int*)(self + 0x5a0 + (*(signed char*)&this->m_currentWeaponSlot) * 0x1c);  // weapon slot record, stride 0x1c
     float range = *(float*)(Func_7771e0_627(rec[0], ((CPedAimCall_627*)this)->Func_602970()) + 4);
-    float* posBase = *(char**)(self + 0x14) ? (float*)(*(char**)(self + 0x14) + 0x30) : (float*)(self + 4);
+    float* posBase = (*(char **)&this->m_matrix) ? (float*)((*(char **)&this->m_matrix) + 0x30) : (float*)(self + 4);
     CVector src;
     src.x = posBase[0];
     src.y = posBase[1];
@@ -545,7 +545,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->field_46c &= 0xfbffffff;
     this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
     ((*(CIntel **)&this->m_intelligence))->Func_61e1a0();
-    RemoveAllAssociations(*(void**)(b + 0x18));
+    RemoveAllAssociations(this->m_rwObject);
     void* t = TaskNew(0x1c);
     t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
     ((CTaskMgr*)((*(char **)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
@@ -556,9 +556,9 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         *(unsigned*)(data + 0x34) &= ~2u;
     ((CPlayerPed*)this)->Func_627780();
     (this->m_pedStats)[0x25] = 0x32;
-    if (*(int*)(b + 0xfc) && !(*(unsigned*)(b + 0x1c) & 1))
+    if (this->m_attachedTo && !(*(unsigned*)(b + 0x1c) & 1))
         *(unsigned*)(b + 0x1c) |= 1;
-    *(int*)(b + 0xfc) = 0;
+    this->m_attachedTo = 0;
     this->field_784 = 0;
     t = TaskNew(0x20);
     t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
@@ -1036,8 +1036,8 @@ void CPlayerPed::ProcessControl() {
         self->Func_5fb980(0xfa);
     }
     {
-        float mx = *(float*)((char*)this + 0x44);
-        float my = *(float*)((char*)this + 0x48);
+        float mx = this->m_moveSpeed[0];
+        float my = this->m_moveSpeed[1];
         float sp = sqrtf(mx * mx + my * my);
         pd = m_playerData;
         if (sp < 0.1) {
@@ -1479,7 +1479,7 @@ void CPed::AcquireTarget() {
     if (*slot != 0) {
         int target = *slot;
         float* tp = *(int*)(target + 0x14) == 0 ? (float*)(target + 4) : (float*)(*(int*)(target + 0x14) + 0x30);
-        float* sp = *(int*)(p + 0x14) == 0 ? (float*)(p + 4) : (float*)(*(int*)(p + 0x14) + 0x30);
+        float* sp = (*(int*)&this->m_matrix) == 0 ? (float*)(p + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
@@ -1537,7 +1537,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     (void)b;
     (void)bestScore;
     if (target != 0) {
-        float* tp = *(int*)(target + 0x14) == 0 ? (float*)(target + 4) : (float*)(*(int*)(target + 0x14) + 0x30);
+        float* tp = (*(int*)&arg2->m_matrix) == 0 ? (float*)(target + 4) : (float*)((*(int*)&arg2->m_matrix) + 0x30);
         float* cp = gCamMatrix == 0 ? (float*)&gCamPos : (float*)(gCamMatrix + 0x30);
         dx = tp[0] - cp[0];
         dy = tp[1] - cp[1];

@@ -248,7 +248,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
                         goto next;
                     }
                 } else {
-                    int sub = *(int*)((char*)r->entity + 0x14);
+                    int sub = (*(int*)&r->entity->m_matrix);
                     float* ent = sub == 0 ? (float*)((char*)r->entity + 4)
                                           : (float*)((char*)sub + 0x30);
                     z = ent[2];
@@ -307,7 +307,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         float c = *(float*)(col + 0xc);
         float d = *(float*)(col + 0x10);
         float h = (c <= d ? d : c) + (float)g_8a2238;
-        char* sub = *(char**)((char*)e + 0x14);
+        char* sub = (*(char **)&e->m_matrix);
         float* p = sub ? (float*)(sub + 0x30) : (float*)((char*)e + 4);
         float v[3] = { from[0] - p[0], from[1] - p[1], 0.0f };
         Func_5b3380();
@@ -326,10 +326,10 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
             float p1[3];
             float p2[3];
         } rr;
-        Func_6c7f50(&rr.status, from[0], from[1], from[2], *(void**)((char*)e + 0x14), col + 0x18,
+        Func_6c7f50(&rr.status, from[0], from[1], from[2], (*(void **)&e->m_matrix), col + 0x18,
                      col, col + 0xc, g_8a1b10);
         if (rr.status != 2) return false;
-        char* wsub = *(char**)((char*)who + 0x14);
+        char* wsub = (*(char **)&who->m_matrix);
         float* p = wsub ? (float*)(wsub + 0x30) : (float*)((char*)who + 4);
         float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
         float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];

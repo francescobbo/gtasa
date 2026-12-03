@@ -930,7 +930,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         return;
     if (ped->field_46c & 0x100)
         return;
-    CEntity* gr = *(CEntity**)(b + 0xfc);
+    CEntity* gr = (*(CEntity **)&ped->m_attachedTo);
     if (gr && gr->m_type == 2)
         return;
     int age = gTimeMs - ped->field_750;
@@ -1729,7 +1729,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     CVector p1 = {param_5, param_6, z};
     CPed* ped1 = AddPed(4, iVar5, &p1, true);
     if (ped1 == nullptr) return;
-    Func_767200_62d(*(void**)((char*)ped1 + 0x18), 0);
+    Func_767200_62d(ped1->m_rwObject, 0);
     if (*(int*)(gModelInfos_62d[param_4] + 0x1c) == 0) return;
     CVector p2 = {param_5, param_6, z};
     CPed* ped2 = AddPed(5, param_4, &p2, true);
@@ -1756,7 +1756,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     }
     Func_6add10_631(t2, 3, 0);
     char* base = (char*)ped1;  // iVar5 in the original is now the new ped
-    float* pf = (*(int*)(base + 0x14) == 0) ? (float*)(base + 4) : (float*)(*(char**)(base + 0x14) + 0x30);
+    float* pf = ((*(int*)&ped1->m_matrix) == 0) ? (float*)(base + 4) : (float*)((*(char **)&ped1->m_matrix) + 0x30);
     float x2 = pf[0] + g_ca6dc0_631;
     float y2 = pf[1] + g_ca6dc4_631;
     float z2 = pf[2] + g_8a1dd8_631;
@@ -1772,7 +1772,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
         CEntity* e = found3[i];
         if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;
         if (i + 1 > 2) {
-            Func_767200_62d(*(void**)((char*)ped2 + 0x18), 0);
+            Func_767200_62d(ped2->m_rwObject, 0);
             return;
         }
     }

@@ -327,7 +327,7 @@ float Func_561100(int player) {
     }
     if (subject->m_matrix)
         return atan2f(-subject->m_matrix->up.x, subject->m_matrix->up.y);
-    return *(float*)((char*)subject + 0x10);
+    return subject->m_placement.heading;
 }
 
 

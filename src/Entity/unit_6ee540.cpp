@@ -114,7 +114,7 @@ void CBmx::ProcessControl() {
     char* driver = (*(char **)&this->m_driver);
     if ((*(unsigned*)(bmx + 0x1c) & 0x40) || (bmx[0x36] & 0xf8) || !driver)
         return;
-    bool model510 = *(short*)(bmx + 0x22) == 510;
+    bool model510 = this->m_modelIndex == 510;
     char* hop = FindBmxAnimation_6ee(*(void**)(driver + 0x18), 0xd0);
     float& hopAmount = *(float*)(bmx + 0x81c);
     if (hop && *(float*)(hop + 0x18) > 0.01f) {
@@ -674,7 +674,7 @@ bool CBmx::ProcessAI(int* flags) {
                 com.y = bikeHandling[3] * lean + *(float*)(handling + 0x18);
                 if ((brake == 0.0f && !(input & 0x20)) || !(*(char*)&this->m_nNoOfContactWheels)) {
                     float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
-                    float force = BMX_FIELD(short, 0x22) == 468
+                    float force = this->m_modelIndex == 468
                         ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling[4] * limit)
                         : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling[4] * limit);
                     CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};

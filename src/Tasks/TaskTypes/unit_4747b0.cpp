@@ -254,7 +254,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
         int g = *(int*)(pl->m_playerData + 0x38);
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
-            if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

@@ -346,7 +346,7 @@ void CBike::SetupSuspensionLines() {
     CColModel_41a* col = *(CColModel_41a**)(model + 0x14);
     char* data = (char*)col->data;
     BikeSuspensionLine_6e72* lines = *(BikeSuspensionLine_6e72**)(data + 0x10);
-    char* root = *(char**)(BIKE_AT(char*, 0x18) + 4);
+    char* root = *(char**)((*(char **)&this->m_rwObject) + 4);
     char* handling = BIKE_AT(char*, 0x384);
     bool firstSetup = lines[1].top.z == 99999.9921875f;
     bool buildLines = lines[0].top.z == 99999.9921875f;
@@ -570,7 +570,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     if (impulse > 20.0f)
         bikeFlags &= ~0x10;
     CEntity* hit = (CEntity*)m_collisionEntity;
-    ApplyBikeImpact(this, m_collisionImpulse, *(unsigned short*)(bike + 0xf8), hit,
+    ApplyBikeImpact(this, m_collisionImpulse, (*(unsigned short*)&this->m_collisionPiece), hit,
                        (CVector*)(bike + 0xec), (CVector*)(bike + 0xe0));
     hit = (CEntity*)m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
@@ -579,7 +579,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
         hit->RegisterReference((void**)(bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||
-        (hit && (hit->m_typeStatus & 7) == 1 && DotProduct(*(CVector*)(bike + 0xe0), m_matrix->at) > 0.6f))
+        (hit && (hit->m_typeStatus & 7) == 1 && DotProduct((*(CVector*)&this->m_collisionNormal[0]), m_matrix->at) > 0.6f))
         return;
 
     float& health = this->m_fHealth;

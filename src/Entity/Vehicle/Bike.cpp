@@ -32,7 +32,7 @@ void CBike::PlaceOnRoadProperly() {
     char* b = (char*)this;
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
-    float* m = *(float**)(b + 0x14);
+    float* m = (*(float **)&this->m_matrix);
     CVector fwd = {m[4], m[5], m[6]};
     float* pos = m ? m + 12 : (float*)(b + 4);
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
@@ -85,15 +85,15 @@ void CBike::PlaceOnRoadProperly() {
     float nz = (float)((fz + rz) * 0.5);
     typedef float(__thiscall * HeightAboveRoad)(char*);
     nz = (*(HeightAboveRoad*)(*(char**)b + 0xd4))(b) + nz;
-    float* mm = *(float**)(b + 0x14);
+    float* mm = (*(float **)&this->m_matrix);
     if (mm) {
         mm[12] = nx;
         mm[13] = ny;
         mm[14] = nz;
     } else {
-        *(float*)(b + 4) = nx;
-        *(float*)(b + 8) = ny;
-        *(float*)(b + 0xc) = nz;
+        this->m_placement.x = nx;
+        this->m_placement.y = ny;
+        this->m_placement.z = nz;
     }
 }
 
@@ -104,15 +104,15 @@ void CBike::PlaceOnRoadProperly() {
 // 0x6ede90
 CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     char* b = (char*)this;
-    CMatrix* m = *(CMatrix**)(b + 0x14);
+    CMatrix* m = (*(CMatrix **)&this->m_matrix);
     CVector z;
     z.x = 0.0f;
     z.y = 0.0f;
     z.z = 1.0f;
     CVector side, upright;
     CrossProduct_6ed(&side, &m->up, &z);
-    CrossProduct_6ed(&upright, &side, &((CMatrix*)*(CMatrix**)(b + 0x14))->up);
-    m = *(CMatrix**)(b + 0x14);
+    CrossProduct_6ed(&upright, &side, &((CMatrix*)(*(CMatrix **)&this->m_matrix))->up);
+    m = (*(CMatrix **)&this->m_matrix);
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
     char* col = GetColModel();
     float h = 0.0f;
@@ -123,7 +123,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     out.y = 0.0f;
     out.z = 0.0f;
     float t = seat.y - offset.y;
-    m = *(CMatrix**)(b + 0x14);
+    m = (*(CMatrix **)&this->m_matrix);
     out.x = out.x + m->up.x * t;
     out.y = out.y + m->up.y * t;
     out.z = out.z + m->up.z * t;
@@ -135,7 +135,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     out.x = out.x + upright.x * t;
     out.y = out.y + upright.y * t;
     out.z = out.z + upright.z * t;
-    m = *(CMatrix**)(b + 0x14);
+    m = (*(CMatrix **)&this->m_matrix);
     CVector* pos = m ? &m->pos : (CVector*)(b + 4);
     out.x += pos->x;
     out.y += pos->y;

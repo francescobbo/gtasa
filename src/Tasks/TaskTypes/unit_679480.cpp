@@ -359,7 +359,7 @@ bool CTaskComplexHitPedWithCar::Func_67a130(void* p) {
     float threshold = ped->IsPlayer() ? 1e+01f : 6.0f;
     if (threshold < field_10)
         return true;
-    return *(float*)((char*)ped + 0xe8) < -0.800000011920929 && 3.0f < field_10;
+    return ped->m_collisionNormal[2] < -0.800000011920929 && 3.0f < field_10;
 }
 
 // 0x67a1a0

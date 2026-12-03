@@ -971,9 +971,9 @@ void CVehicle::Func_75bf90(void* fire) {
     if (self != FindPlayerVehicle_560da0(-1, false)) {
         if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
             return;
-        int ref = *(int*)(self + 0x14);
+        int ref = (*(int*)&this->m_matrix);
         float a = Func_8547ea();
-        float b = ref == 0 ? *(float*)(self + 0x10) : Func_8547ea();
+        float b = ref == 0 ? this->m_placement.heading : Func_8547ea();
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, *(float*)(self + 0x94c));
         float d = a - *(float*)(self + 0x94c);
@@ -989,7 +989,7 @@ void CVehicle::Func_75bf90(void* fire) {
         if (g_bfc5c8[idx * 0x11c] == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
-            CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)*(int*)(self + 0x14));
+            CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
             v = *pr;
             float cur = WrapAngleNear(Func_8547ea(), *(float*)(self + 0x94c));
             float f4 = cur - *(float*)(self + 0x94c);
@@ -1002,7 +1002,7 @@ void CVehicle::Func_75bf90(void* fire) {
                 nv = f5 + *(float*)(self + 0x94c);
             }
             *(float*)(self + 0x94c) = nv;
-            float tgt = (*(short*)(self + 0x22) == 0x259 ? c_8be23c : c_8be230) + Func_8547ea();
+            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + Func_8547ea();
             float df = tgt - *(float*)(self + 0x950);
             float f6 = c_8a2490 * gTimeStep;
             if (df <= f6) {
@@ -1030,7 +1030,7 @@ void CVehicle::Func_75bf90(void* fire) {
             s94 = s94 + c_8a1fb0;
         }
         float lo = c_8be22c, hi = c_8be228;
-        if (*(short*)(self + 0x22) == 0x259) {
+        if (this->m_modelIndex == 0x259) {
             lo = c_8be238;
             hi = c_8be234;
         }
@@ -1049,7 +1049,7 @@ void CVehicle::Func_75bf90(void* fire) {
     if (*(int*)(self + 0x698) == 0) {
         CVector a = {0.0f, c_8a2000, c_8ad738};
         CVector b = {0.0f, c_8a2000, c_8ad738};
-        CVector* r = MulMatVec_75(&a, (void*)(size_t)*(int*)(self + 0x14), &b);
+        CVector* r = MulMatVec_75(&a, (void*)(size_t)(*(int*)&this->m_matrix), &b);
         pos = *r;
     } else {
         char* m = (char*)RwFrameGetLTM((void*)(size_t)*(int*)(self + 0x698));
@@ -1065,24 +1065,24 @@ void CVehicle::Func_75bf90(void* fire) {
     float z0 = Func_854480();
     CVector dir = {x0, y0, z0};
     CVector rot;
-    CVector* pr = Multiply3x3_MV(&rot, (CMatrix*)(size_t)*(int*)(self + 0x14), &dir);
+    CVector* pr = Multiply3x3_MV(&rot, (CMatrix*)(size_t)(*(int*)&this->m_matrix), &dir);
     CVector r = *pr;
     if (*(int*)(self + 0x698) != 0) {
-        float f = *(short*)(self + 0x22) == 0x259 ? (float)c_8a1f70 : (float)c_8a1f50;
+        float f = this->m_modelIndex == 0x259 ? (float)c_8a1f70 : (float)c_8a1f50;
         pos.x = r.x * f + pos.x;
         pos.y = pos.y + r.y * f;
         pos.z = pos.z + f * r.z;
-        float* p = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
+        float* p = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
         CVector d0 = {pos.x - p[0], pos.y - p[1], pos.z - p[2]};
         CVector* n = Func_553ca0(&d0, d0.x, d0.y, d0.z);
         pos.x = gTimeStep * n->x + pos.x;
         pos.y = gTimeStep * n->y + pos.y;
         pos.z = gTimeStep * n->z + pos.z;
     }
-    float fr = *(short*)(self + 0x22) == 0x259 ? c_8be254 : c_8be250;
-    float bx = *(float*)(self + 0x44);
-    float by = *(float*)(self + 0x48);
-    float bz = *(float*)(self + 0x4c) * c_8a2248;
+    float fr = this->m_modelIndex == 0x259 ? c_8be254 : c_8be250;
+    float bx = this->m_moveSpeed[0];
+    float by = this->m_moveSpeed[1];
+    float bz = this->m_moveSpeed[2] * c_8a2248;
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(Func_853e0c() & 0xf) * c_8a1fe8 + r.z);

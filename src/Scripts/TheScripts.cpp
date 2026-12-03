@@ -1150,9 +1150,9 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             return 0;
         }
         *(unsigned*)((char*)o + 0x40) &= 0xfffffff3;
-        *(float*)((char*)o + 0x50) = 0.0f;
-        *(float*)((char*)o + 0x54) = 0.0f;
-        *(float*)((char*)o + 0x58) = 0.0f;
+        o->m_turnSpeed[0] = 0.0f;
+        o->m_turnSpeed[1] = 0.0f;
+        o->m_turnSpeed[2] = 0.0f;
         o->SetIsStatic(1);
         return 0;
     }
@@ -1719,11 +1719,11 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             int type = v->Func_70b040();
             if (type != 1 && type != 2)
                 continue;
-            if (*(short*)((char*)v + 0x22) != model && model >= 0)
+            if (v->m_modelIndex != model && model >= 0)
                 continue;
             if (!v->CanBeDeleted())
                 continue;
-            float* q = *(float**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : (float*)((char*)v + 4);
+            float* q = (*(float **)&v->m_matrix) ? (float*)((*(char **)&v->m_matrix) + 0x30) : (float*)((char*)v + 4);
             if (Func_47d5a0(q, x1, y1, x2, y2, width)) {
                 CVehPoolAt_9c0* pool = gVehPoolAt_9c0;
                 int idx = (int)((char*)v - pool->objects) / 0xa18;
@@ -1750,9 +1750,9 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         int n = gVehPoolAt_9c0->size;
         for (int i = 0; i < n; i++) {
             CVehicle* v = (CVehicle*)gVehPoolAt_9c0->Func_41dae0(i);
-            if (!v || !v->Func_70c4c0() || *(short*)((char*)v + 0x22) == 0x1ae)
+            if (!v || !v->Func_70c4c0() || v->m_modelIndex == 0x1ae)
                 continue;
-            float* q = *(float**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : (float*)((char*)v + 4);
+            float* q = (*(float **)&v->m_matrix) ? (float*)((*(char **)&v->m_matrix) + 0x30) : (float*)((char*)v + 4);
             if (x1 <= q[0] && q[0] <= x2 && y1 <= q[1] && q[1] <= y2 && z1 <= q[2] && q[2] <= z2)
                 r = true;
         }
@@ -5443,7 +5443,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 continue;
             if ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1)
                 continue;
-            int model = *(short*)((char*)veh + 0x22);
+            int model = veh->m_modelIndex;
             if (model != gScriptParams[4] && gScriptParams[4] >= 0)
                 continue;
             if (!veh->CanBeDeleted())

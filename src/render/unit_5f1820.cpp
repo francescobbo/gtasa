@@ -4405,15 +4405,15 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
                         boxData[3] = *(unsigned int*)(box - 0x14);
                         boxData[4] = *(unsigned int*)(box - 0x10);
                         boxData[5] = *(unsigned int*)(box - 0x0c);
-                        if (*(int*)((char*)entity + 0x14) == 0) {
+                        if ((*(int*)&entity->m_matrix) == 0) {
                             Func_560570_5f();
-                            Func_5600f0_5f(*(int*)((char*)entity + 0x14));
+                            Func_5600f0_5f((*(int*)&entity->m_matrix));
                         }
                         char vecA[12];
                         char vecB[12];
                         char sphere[16];
                         char boxOut[24];
-                        Func_55fb20_5f(vecA, 2, *(int*)((char*)entity + 0x14), boxData);
+                        Func_55fb20_5f(vecA, 2, (*(int*)&entity->m_matrix), boxData);
                         Func_40ffa0_5f(vecA, vecB);
                         Func_40ffd0_5f();
                         Func_41aa60_5f(g_8a24c8_5f, param_2);

@@ -823,7 +823,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
         }
     }
 
-    g_9e1540[playerIndex + *(short*)((char*)ped + 0x22) * 2] += 1;
+    g_9e1540[playerIndex + ped->m_modelIndex * 2] += 1;
     IncrementStat(0x79, 1.0f);
     if ((ped->field_470 & 0x400) == 0) {
         g_c0c0b8[ped->m_pedType] += 1;

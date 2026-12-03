@@ -750,7 +750,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float maxStep = gTimeStep * g_8ae548;
     float mag = sqrtf(sx * sx + sy * sy);
-    float* mtx = *(float**)((char*)ped + 0x14); // placeholder: the ped's matrix (rows at 0, 4)
+    float* mtx = (*(float **)&ped->m_matrix); // placeholder: the ped's matrix (rows at 0, 4)
     char* pd = ped->m_playerData;
     bool active = ped->field_71c != 0 || (g_bfc063 && pad->Func_5510a0());
     float dirX = sx, dirY = sy;
@@ -797,7 +797,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
     char* t = in->Func_61d310();
     if (!t)
         return;
-    if (*(int*)((char*)ped + 0xfc) != 0)
+    if (ped->m_attachedTo != 0)
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
@@ -824,7 +824,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
                 dx = 0.0f;
                 dy = -mag;
             } else {
-                float* mtx = *(float**)((char*)ped + 0x14);
+                float* mtx = (*(float **)&ped->m_matrix);
                 dx = mag * (c * mtx[1] - s * mtx[0] + mtx[2] * 0.0f);
                 dy = -mag * (mtx[6] * 0.0f + mtx[5] * c - mtx[4] * s);
             }
@@ -851,7 +851,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4c50(void* p) {
     float sx = g_8a1db0 * (float)pad->Func_550650();
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float speed = sqrtf(sx * sx + sy * sy);
-    if (*(int*)((char*)ped + 0xfc) == 0) {
+    if (ped->m_attachedTo == 0) {
         if (speed > 1.0f)
             speed = 1.0f;
     } else {

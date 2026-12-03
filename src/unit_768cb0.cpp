@@ -1726,9 +1726,9 @@ void CWeapon::Update(CPed* ped) {
                 if (!(gPlayers[gPlayerIndex][0x14d] && ((CPed*)owner)->IsPlayer())) {
                     viaAnim = true;
                     int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
-                    char* anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), id);
+                    char* anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, id);
                     if (!anim)
-                        anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), info->Func_6b2350());
+                        anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, info->Func_6b2350());
                     bool busy = ((CPedIntel*)(*(char **)&ped->m_intelligence))->Func_61d310() != 0;
                     if (anim) {
                         float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
@@ -3052,12 +3052,12 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         Func_5ff890_768(*weapon); // local_10 = FUN_007771e0(*weapon, skill): result not transcribed yet
     }
     if (pos == 0) {
-        if (*(int*)(owner + 0x14) == 0) {
+        if ((*(int*)&arg2->m_matrix) == 0) {
             Func_560570_768();
-            Func_5600f0_768(*(int*)(owner + 0x14));
+            Func_5600f0_768((*(int*)&arg2->m_matrix));
         }
         float tmp[3];
-        float* m = Func_5b3320_768(tmp, *(int*)(owner + 0x14), zero);
+        float* m = Func_5b3320_768(tmp, (*(int*)&arg2->m_matrix), zero);
         zero[0] = m[0];
         zero[1] = m[1];
         zero[2] = m[2];
@@ -3065,7 +3065,7 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         dir = zero;
     }
     if ((char)weapon[5] != 0) {
-        if (*(int*)(owner + 0x14) != 0) Func_8547ea_768();
+        if ((*(int*)&arg2->m_matrix) != 0) Func_8547ea_768();
         double x = pos[0];
         pos[0] = (float)(x - Func_854480_768(x) * k_8a4058);
         pos[1] = (float)(Func_854350_768(x) * k_8a4058 + pos[1]);

@@ -142,11 +142,11 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     char* d = (char*)this;
     if (!*((char*)this + 0x90) || !*((char*)this + 0x98))
         return;
-    char* ped = *(char**)(d + 4);
+    char* ped = (*(char **)&this->m_Entity);
     if (*(char**)(ped + 0x47c)) {
         CTaskMgr* tm = (CTaskMgr*)(*(char**)(ped + 0x47c) + 4);
         if (tm->GetTaskPrimary(3))
-            ((CTaskComplexFacial*)((CTask*)((CTaskMgr*)(*(char**)(*(char**)(d + 4) + 0x47c) + 4))->GetTaskPrimary(3)))->StopAll();
+            ((CTaskComplexFacial*)((CTask*)((CTaskMgr*)(*(char**)((*(char **)&this->m_Entity) + 0x47c) + 4))->GetTaskPrimary(3)))->StopAll();
     }
     char* s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
     if (*(short*)s == 5) {
@@ -310,7 +310,7 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, int a1) {
 
 // 0x4efd50
 void CAEPedlessSpeechAudioEntity::Initialise() {
-    ED(4) = 0;
+    (*(int*)&this->m_Entity) = 0;
     (*(float*)&this->field_7c[48]) = -100.0f;
     (*(int*)&this->pad_100[20]) = 0;
     (*(int*)&this->field_7c[36]) = 0;
@@ -348,7 +348,7 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     b[0x90] = 0;
     (*(short*)&this->field_7c[28]) = 0;
     b[0x9a] = 0;
-    *(int*)(b + 4) = 0;
+    (*(int*)&this->m_Entity) = 0;
     (*(int*)&this->field_7c[36]) = 0;
     (*(short*)&this->field_7c[22]) = 0;
     (*(short*)&this->field_7c[40]) = -1;
@@ -505,7 +505,7 @@ void CAEPedSpeechAudioEntity::Terminate() {
     char* d = (char*)this;
     ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeech();
     (*(float*)&this->field_7c[48]) = -100.0f;
-    *(int*)(d + 4) = 0;
+    (*(int*)&this->m_Entity) = 0;
     d[0x90] = 0;
     (*(short*)&this->field_7c[28]) = 0;
     d[0x9a] = 0;
@@ -599,7 +599,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     (*(short*)&this->field_7c[24]) = -1;
     (*(short*)&this->field_7c[22]) = -1;
     (*(short*)&this->field_7c[44]) = -1;
-    *(int*)(d + 4) = 0;
+    (*(int*)&this->m_Entity) = 0;
     d[0x90] = 0;
     (*(short*)&this->field_7c[28]) = 0;
     d[0x9a] = 0;
@@ -637,11 +637,11 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     } else {
         snd->Initialise(bank, sfx, this, *at, gSpeechVolPositioned_938308, 1.0f, 1.0f, 1.0f,
                         false, 0, 0.0f, 0);
-        *(float*)(d + 0x20) = gSpeech_938304;
+        this->m_Sound.m_RollOffFactor = gSpeech_938304;
         snd->m_Flags = 0x86;
     }
     if (d[0x9c])
-        *(float*)(d + 0x1c) = gSpeechVolFrontend_9382bc;
+        (*(float*)&this->m_Sound) = gSpeechVolFrontend_9382bc;
     if ((*(void **)&this->pad_100[20])) {
         snd->RegisterWithPhysicalEntity((*(void **)&this->pad_100[20]));
         ((*(CEntity **)&this->pad_100[20]))->CleanUpOldReference((void**)(d + 0x114));
@@ -1585,7 +1585,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
             return -1;
         StopCurrentSpeech();
     }
-    char* ped = *(char**)(d + 4);
+    char* ped = (*(char **)&this->m_Entity);
     if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
@@ -1594,13 +1594,13 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     } else if (gNumRequests > 0xf && g_bfaf50)
         return -1;
     if ((*(short*)&this->field_7c[22]) == 2) {
-        if (g_bf0a13 && !d[0x98] && *(char**)(d + 4) == FindPlayerPed(0))
+        if (g_bf0a13 && !d[0x98] && (*(char **)&this->m_Entity) == FindPlayerPed(0))
             return -1;
-        if (*(char**)(d + 4) != FindPlayerPed(0))
+        if ((*(char **)&this->m_Entity) != FindPlayerPed(0))
             return -1;
     }
     CVector* c = gCamMatrix ? &gCamMatrix->pos : &gCamPos;
-    ped = *(char**)(d + 4);
+    ped = (*(char **)&this->m_Entity);
     char* m = *(char**)(ped + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
     CVector dv;
@@ -1626,9 +1626,9 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     d[0x9c] = a5;
     d[0x9b] = a6;
     (*(float*)&this->field_7c[48]) = (float)gFrontendVolumes[0x34];
-    ped = *(char**)(d + 4);
+    ped = (*(char **)&this->m_Entity);
     if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100)
-        && FindVehicleOfPlayer() == *(void**)(*(char**)(d + 4) + 0x58c) && a1 != 0x151)
+        && FindVehicleOfPlayer() == *(void**)((*(char **)&this->m_Entity) + 0x58c) && a1 != 0x151)
         d[0x9b] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
         (*(float*)&this->field_7c[48]) = (*(float*)&this->field_7c[48]) + g_9382b8;
@@ -1645,7 +1645,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
 // 0x4f1af0
 void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     char* d = (char*)this;
-    *(CPed**)(d + 4) = ped;
+    (*(CPed **)&this->m_Entity) = ped;
     (*(float*)&this->field_7c[48]) = -100.0f;
     (*(int*)&this->field_7c[36]) = 0;
     (*(short*)&this->field_7c[52]) = -1;

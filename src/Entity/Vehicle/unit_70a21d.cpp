@@ -313,7 +313,7 @@ void CVehicle::Func_70aa60(int a) {
         (*(short*)&this->pad_598[2]) = -1;
         return;
     }
-    char* info = gModelInfos[*(short*)(self + 0x22)];
+    char* info = gModelInfos[this->m_modelIndex];
     int want = ((short*)info)[0x17d + (short)a];
     int cur = (*(short*)&this->pad_598[0]);
     if (want == cur)
@@ -321,7 +321,7 @@ void CVehicle::Func_70aa60(int a) {
     if (want == -1) {
         (*(unsigned int*)&this->pad_598[4]) = 0;
         BulkCall_766090(cur);
-        (*(short*)&this->pad_598[0]) = (short)(*(short*)(self + 0x22) | want);
+        (*(short*)&this->pad_598[0]) = (short)(this->m_modelIndex | want);
     }
     (*(short*)&this->pad_598[2]) = (short)want;
 }

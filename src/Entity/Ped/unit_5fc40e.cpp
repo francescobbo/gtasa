@@ -51,7 +51,7 @@ void CPed::UpdateMoveSpeed() {
     CPhysical* on = (CPhysical*)field_568;
     if (!on) {
         float* nrm = (float*)(self + 0x578);
-        if (!gSurfaceInfos.Func_576f10(*(unsigned char*)(self + 0xba)) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
+        if (!gSurfaceInfos.Func_576f10((*(unsigned char*)&this->m_nContactSurface)) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
             d.x = want[0] - m_moveSpeed[0];
             d.y = want[1] - m_moveSpeed[1];
         } else {
@@ -374,15 +374,15 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         return true;
 
     vi = Func_545010();
-    m = *(float**)((char*)veh + 0x14);
+    m = (*(float **)&veh->m_matrix);
     vehPos = *PosOf_5fd(veh);
     pedPos = *pp;
-    unsigned char keepBit = *(unsigned char*)(self + 0x1c) & 1;
-    *(unsigned char*)(self + 0x1c) &= 0xfe;
+    unsigned char keepBit = (*(unsigned char*)&this->m_flags) & 1;
+    (*(unsigned char*)&this->m_flags) &= 0xfe;
     *(unsigned int*)(self + 0x40) |= 0x10000;
-    *(int*)(self + 0x44) = 0;
-    *(int*)(self + 0x48) = 0;
-    *(int*)(self + 0x4c) = 0;
+    (*(int*)&this->m_moveSpeed[0]) = 0;
+    (*(int*)&this->m_moveSpeed[1]) = 0;
+    (*(int*)&this->m_moveSpeed[2]) = 0;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!Func_70be70() || *(int*)((char*)veh + 0x590) == 9) {
@@ -471,7 +471,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     }
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
-    *(unsigned char*)(self + 0x1c) = (*(unsigned char*)(self + 0x1c) & 0xfe) | keepBit;
+    (*(unsigned char*)&this->m_flags) = ((*(unsigned char*)&this->m_flags) & 0xfe) | keepBit;
     *(unsigned int*)(self + 0x40) &= 0xfffeffff;
     if (!ok) {
         if (!b)
@@ -479,12 +479,12 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         gta_missing_at(0x5fce2b, "PlaceClearOfVehicle: fallback search (0x453020) not written");
     }
     this->field_474 |= 1;
-    *(int*)(self + 0x44) = 0;
-    *(int*)(self + 0x48) = 0;
-    *(int*)(self + 0x4c) = 0;
-    *(int*)(self + 0x50) = 0;
-    *(int*)(self + 0x54) = 0;
-    *(int*)(self + 0x58) = 0;
+    (*(int*)&this->m_moveSpeed[0]) = 0;
+    (*(int*)&this->m_moveSpeed[1]) = 0;
+    (*(int*)&this->m_moveSpeed[2]) = 0;
+    (*(int*)&this->m_turnSpeed[0]) = 0;
+    (*(int*)&this->m_turnSpeed[1]) = 0;
+    (*(int*)&this->m_turnSpeed[2]) = 0;
     if (*(int*)((char*)veh + 0x590) != 9 || b) {
         *(int*)((char*)veh + 0x44) = 0;
         *(int*)((char*)veh + 0x48) = 0;

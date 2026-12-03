@@ -1667,7 +1667,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         }
         Func_421d10(ps[0], ps[1], h);
         peds[n++] = np;
-        SetClumpPluginInt(*(void**)((char*)np + 0x18), 0);
+        SetClumpPluginInt(np->m_rwObject, 0);
     }
     // group setup: default allocator, leader = first ped, followers = the rest
     CPedGroup* grp = &gPedGroups[g];
@@ -1736,7 +1736,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
             continue;
         peds[placed++] = np;
         groupCount = placed;
-        SetClumpPluginInt(*(void**)((char*)np + 0x18), 0);
+        SetClumpPluginInt(np->m_rwObject, 0);
     }
     if (placed == 0) {
         for (int i = 0; i < groupCount; i++)

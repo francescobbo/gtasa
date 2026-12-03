@@ -4437,7 +4437,7 @@ void Func_5cc1d0() {
         void* parent = 0;
         gFx.Func_4a4ef0(m, &pos, &dir);
         if (r->object > 0 && r->object < gNumCutObjects_c51054 + 1) {
-            void* clump = *(void**)((char*)gCutObjects[r->object - 1] + 0x18);
+            void* clump = gCutObjects[r->object - 1]->m_rwObject;
             void* atomic = GetFirstAtomic(clump);
             if (atomic && RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18))) {
                 int tag = atoi(r->bone);
@@ -4512,7 +4512,7 @@ void StreamingEnableTimer();                         // 0x57a920
 void Func_5cc4e0() {
     gCutOffset_c51090[2] = (float)(gCutOffset_c51090[2] + 1.0);
     for (int i = gNumCutObjects_c51054; i;) {
-        char* assoc = GetAnimHierarchy(*(void**)((char*)gCutObjects[i - 1] + 0x18));
+        char* assoc = GetAnimHierarchy(gCutObjects[i - 1]->m_rwObject);
         i--;
         CCutsceneObject* o = gCutObjects[i];
         if (!assoc) {

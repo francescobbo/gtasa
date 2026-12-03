@@ -987,7 +987,7 @@ void Func_431910() {
 // 0x431b80
 void Func_431b80(CVehicle* vehicle) {
     char* v = (char*)vehicle;
-    unsigned seed = *(unsigned short*)(v + 0x20);
+    unsigned seed = (*(unsigned short*)&vehicle->m_randomSeed);
     if ((seed + gTimeInMs_431) / 2000 == (seed + gPreviousTimeMs_431b) / 2000)
         return;
     unsigned char mission = v[0x3ba];
@@ -2683,7 +2683,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     if (CheckRouteNodesLoaded(v))
         return;
 
-    CMatrix* matrix = *(CMatrix**)(v + 0x14);
+    CMatrix* matrix = (*(CMatrix **)&vehicle->m_matrix);
     float forwardX = matrix->up.x;
     float forwardY = matrix->up.y;
     float forwardMagnitude = sqrtf(forwardX * forwardX + forwardY * forwardY);
@@ -2786,7 +2786,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         steering = -steeringLimit;
     if (steeringLimit < steering)
         steering = steeringLimit;
-    matrix = *(CMatrix**)(v + 0x14);
+    matrix = (*(CMatrix **)&vehicle->m_matrix);
     float speed = (float)(DotProduct_42f((CVector*)(v + 0x44), &matrix->up) * 60.0);
     float cruise = (unsigned char)v[0x3d0];
     float trafficSpeed = 1.0f;

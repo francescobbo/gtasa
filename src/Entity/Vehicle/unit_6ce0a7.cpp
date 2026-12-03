@@ -331,7 +331,7 @@ static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : 
 
 // 0x6cef60
 bool CAutomobile::Func_6cef60(float a0) {
-    short model = AF6(short, 0x22);
+    short model = this->m_modelIndex;
     float local_20 = 0.0f;
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
@@ -348,7 +348,7 @@ bool CAutomobile::Func_6cef60(float a0) {
                 model != 0x220 && model != 0x212)) {
         return false;
     }
-    model = AF6(short, 0x22);
+    model = this->m_modelIndex;
     if (model == 0x20c || model == 0x220) {
         (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
         if (!(a0 != a0) && ((0.0f < a0) != (a0 == 0.0f))) {

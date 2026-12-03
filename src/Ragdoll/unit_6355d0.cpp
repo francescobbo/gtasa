@@ -372,7 +372,7 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     char* q = (char*)this;
     CPed* ped = (CPed*)a3;
     *(CPed**)(q + 8) = ped;
-    void* clump = *(void**)((char*)ped + 0x18);
+    void* clump = ped->m_rwObject;
     char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
     if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
@@ -475,7 +475,7 @@ void* CClass_ca21e0::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int
 // or for a range of 999 and more)
 // 0x636590
 bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
-    char* rw = *(char**)((char*)ped + 0x18);
+    char* rw = (*(char **)&ped->m_rwObject);
     if (!rw || !(*(char**)(rw + 4) + 0x10))
         return false;
     if (!((CPed*)ped)->IsAlive() || !ped->IsOnScreen())
@@ -513,10 +513,10 @@ bool CClass_ca21e0::Func_636670(CPed* ped) {
     }
     if ((ped->m_member50c.m_flags >> 4) & 1)
         return false;
-    void* clump = *(void**)((char*)ped + 0x18);
+    void* clump = ped->m_rwObject;
     if (GetAssociation_636(clump, 0x12b) || GetAssociation_636(clump, 0x12c) || GetAssociation_636(clump, 0x12d))
         return false;
-    return GetAssociation_636(*(void**)((char*)ped + 0x18), 0x12e) == 0;
+    return GetAssociation_636(ped->m_rwObject, 0x12e) == 0;
 }
 
 // starts (or updates) the ped's IK task: the secondary slot 5 task is created when missing, its

@@ -721,9 +721,9 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     }
     if (*(unsigned char*)(c + 0x488) == 0) return false;
     if ((*(unsigned*)(*(char**)(c + 0x384) + 0xcc) >> 9) & 1) return false;
-    char* pa = *(char**)(p + 0x14);
+    char* pa = (*(char **)&ped->m_matrix);
     char* pp = pa ? pa + 0x30 : p + 4;
-    char* ba = *(char**)(b + 0x14);
+    char* ba = (*(char **)&other->m_matrix);
     char* bp = ba ? ba + 0x30 : b + 4;
     float v[3];
     v[0] = *(float*)bp - *(float*)pp;
@@ -1265,8 +1265,8 @@ CVector CTaskGoToVehicleAndLean::Func_68d5b0(void* p) {
     if (veh->m_matrix) {
         r = veh->m_matrix->right;
     } else {
-        r.x = cosf(*(float*)((char*)veh + 0x10));
-        r.y = sinf(*(float*)((char*)veh + 0x10));
+        r.x = cosf(veh->m_placement.heading);
+        r.y = sinf(veh->m_placement.heading);
         r.z = 0.0f;
     }
     float dot = r.y * d.y + r.x * d.x + r.z * d.z;
@@ -1444,7 +1444,7 @@ void* CTaskComplexSeekEntityXY_68a::CreateNextSubTask(void* p) {
     case 0xf4:
         return 0;
     case 0xcb:
-        if (*(int*)((char*)ped + 0xfc)) {
+        if (ped->m_attachedTo) {
             m = CTask::operator new(0x20);
             return m ? (CTask*)new (m) CStandStillInit_68d(2000, 0, 0, g_8a251c) : 0;
         }
@@ -1569,7 +1569,7 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
                     veh = v;
             }
         }
-        if (!*(int*)((char*)ped + 0xfc)) {
+        if (!ped->m_attachedTo) {
             if (veh && m_pSubTask->GetTaskType() != 0xcb && m_pSubTask->MakeAbortable(ped, 1, 0))
                 gta_missing_at(0x68ec15, "CTaskComplexSeekEntity XY: follower placed by the leader's vehicle");
         } else if (!veh) {
@@ -1653,7 +1653,7 @@ tail:
         int g = *(int*)(((CPed*)pl)->m_playerData + 0x38);
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
-            if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
                 ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
