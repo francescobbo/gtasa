@@ -185,22 +185,46 @@ same sites fell later to another lever.
 
 ## Tools
 
-Essential, in the order they earn their keep:
+**c2scope is what made this possible.** It traces the real compiler back end (`c2.dll`) while it compiles our
+source, and replays its decisions. Without it a difference is a guess about source spelling; with it, the
+question "why did the compiler put this here" has an answer. `tools/c2.py <addr> <mode>` is our wrapper (it
+finds the source, the mangled name and the flags); the rest are run from `~/Projects/c2scope/tools`.
 
-1. `score.py` (`--try`, gained / lost lists, `--relocs`, `--at`): the scoreboard throughout.
+| Phase | Question | Ask |
+|---|---|---|
+| 1 | What does the IL look like at pass X? Why was this block moved? | `c2.py il --at PASS --grep RE`, `c2.py layout` |
+| 1 | Why is this float constant loaded twice / not hoisted? | `c2.py regs --all-classes --why _real@...` |
+| 2 | Which colours are at the wrong offset, and what is in them? | `c2.py slots`, `slotdiff`, `colours` |
+| 2 | Why did element A not join colour C? Why is A live at B's definition? | `c2.py colours --elem A`, `lod-why A B`, `pas-why A` |
+| 2 | How many uses did the packer count, against what the listing shows? | `c2.py use-audit --off / --elem` |
+| 2 | What edit gives the wanted offsets? What does one edit move? | `c2.py want`, `c2.py what EDIT` (no compile) |
+| 2 | Which of these variants has the best frame? | `c2.py slotscore FILE...` |
+| 3 | Which variable sits in which register / x87 position, against the original? | `c2.py regmap` |
+| 3 | Why did this variable miss `esi / edi / ebx`? | `c2.py reg-blame VAR` |
+| 3 | Why is this load before that store? | `schedwant.py --asm-vs` |
+| 4 | Which operand sorts are swapped, and what are both weights? | `symkeys.py sites [--line L --pass N]` |
+| 4 | Which key shifts fix the most sorts at once? | `c2solve.py sorts --n 1..8` |
+
+Our own tools, in the order they earn their keep:
+
+1. `score.py` (`--try`, gained / lost lists, `--relocs`, `--at`, `--sync`): the scoreboard throughout.
 2. `shape.py --where`: made phase 1 possible. Before it, shape and allocation differences looked alike.
 3. `variants.py`: cheap directed enumeration.
-4. `stackmap.py`, `c2.py slotscore / want / colours`, `c2slots.py what` (c2scope's frame replay): phase 2.
-5. `schedwant.py` (c2scope): instruction order as aliasing verdicts.
-6. `symkeys.py sites` (c2scope): phase 4.
+4. `stackmap.py`: our locals against the original's slots, from the listing alone.
 
-Useful once or twice: `c2.py regmap`, `c2.py il`, `c2.py regs --why`, `c2solve.py sorts`, `score.py --sync`.
+The IL lifter (`lift.py`, c2scope) reads the original's machine code back into compiler IL to diff against
+ours. It was ported to 16.00 during this work (self-check 27% to 89% on this function) and by then reported
+no IL difference: the function was already past phase 1. It gave no fix here. Where it should pay is at the
+start of phase 1 on the next function, as a second opinion to `shape.py`; that is untested.
 
-Did not pay back here: `c2force.py` (forcing derived choices did not converge), `lift.py`, `permute.py` after
-the first day, the positional-bytes score, about forty compiler-flag trials, reverse-engineering the sort's
-tie-breaking.
+Did not pay back here: `c2force.py` (forcing the derived register, slot, scratch and order choices did not
+bring the function closer), `x87vals.py`, `permute.py` after the first day, the positional-bytes score, about
+forty compiler-flag trials, reverse-engineering the frame sort's tie-breaking.
 
-Gaps to close before the next one (each cost hours and exists only as scratch scripts or a known bug):
+c2scope's 16.00 support from this work (the `lift.py` port, `c2force.py`, `x87vals.py`, `regalloc.md` 3.7) is
+uncommitted there and tested on 16.00 only.
+
+Missing from `score.py` and the repo (each cost hours; they exist only as scratch scripts or as a known bug):
 
 - The classification above ("which phase am I in") as a `score.py` mode.
 - Per-window scoring and the list of non-exact instructions as a `score.py` mode.
