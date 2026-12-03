@@ -34,7 +34,7 @@ struct CVehicle_427520 {
     char IsDriverOrSomething(); // 0x70be30
     float GetSpeed(); // 0x408600
     void FireWeapon(); // 0x7712e0
-    void* CtorAutomobile(int modelIndex, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    void* CtorAutomobile(int modelIndex, int createdBy, bool setupSuspension); // 0x6def80
     void SetupSuspensionLines(); // 0x6ddb50
     void SetupBikeSuspension(); // 0x6edb00
     float GetHeightAboveRoad(); // 0x546c30

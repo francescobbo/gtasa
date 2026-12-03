@@ -987,7 +987,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         if (*(unsigned*)((char*)object + 0x140) & 0x2000000)
             touch = false;
         char* pad = (char *)(pedp->GetPad());
-        if (pad && *(short*)(pedp->GetPad() + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
+        if (pad && *(short*)(pad + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -1961,7 +1961,7 @@ extern unsigned int gNextDraft_9f5248; // 0x9f5248
 extern unsigned int gNextDraft_9f524c; // 0x9f524c
 int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money, bool forced, const char* name); // 0x45b650
 unsigned int * NextBulkCall_7771e0(int, char); // 0x7771e0
-unsigned int NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
+bool NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
 unsigned short * NextBulkCall_550530(int); // 0x550530
 
 // Field offsets follow the original object layout.
@@ -2093,7 +2093,7 @@ extern unsigned int gLayoutAddress_9f505c; // 0x9f505c
 extern unsigned char gLayoutAddress_9f5064; // 0x9f5064
 extern unsigned char gLayoutAddress_9f5068; // 0x9f5068
 extern unsigned int gLayoutDraft_9f02e4; // 0x9f02e4
-unsigned int LayoutBulkCall_769940(int, int, int, int, int, int, int, unsigned char, float, char); // 0x769940
+bool LayoutBulkCall_769940(int, int, int, int, int, int, int, unsigned char, float, char); // 0x769940
 
 // 0x459580
 void Func_459580(unsigned int param_1) {

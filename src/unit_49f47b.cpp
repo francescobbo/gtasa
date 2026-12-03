@@ -252,7 +252,7 @@ void WorldRemove(void* e);         // 0x57c480
 int GetLoadedCopCar(int noFifth);  // 0x407ef0
 void* VehicleNew(unsigned size);   // 0x71d270
 struct CAutomobile_49f {
-    CAutomobile_49f* Ctor(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    CAutomobile_49f* Ctor(int model, int createdBy, bool setupSuspension); // 0x6def80
     void Func_70c480(int a); // 0x70c480
 };
 struct CModelInfo_49f { char pad[0x14]; char* m_colModel; }; // +0x14 (col model, bound sphere radius at +0x24)

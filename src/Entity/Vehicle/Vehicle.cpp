@@ -4333,7 +4333,7 @@ public:
 };
 class CNextBulkCall_5509a0 {
 public:
-    unsigned int Call(); // 0x5509a0
+    short Call(); // 0x5509a0
 };
 class CNextBulkCall_5509f0 {
 public:

@@ -86,7 +86,7 @@ unsigned char BranchBulkCall_76d6f0(int, int, int, int, unsigned int, unsigned i
 
 // 0x627620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPlayerPed::Func_627620(int p_param_2, float param_3) {
+void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     char param_2 = (char)p_param_2;
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;

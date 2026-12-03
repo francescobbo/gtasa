@@ -23,7 +23,7 @@ public:
     void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);            // 0x62adb0 weapon switching
     void Func_628270(int type);             // 0x628270 the change to a new weapon type
-    void Func_627620(int a, float f); // 0x627620  (from Automobile.cpp)
+    void Func_627620(char a, float f); // 0x627620  (from Automobile.cpp)
     void Func_6261d0(); // 0x6261d0 (unit_45f3e0.cpp calls it on the player ped after its anim group changed)
     float Func_627570(int a);                // 0x627570  (from unit_627771.cpp)
     void Func_627780(); // 0x627780  (from unit_627771.cpp)
