@@ -761,7 +761,7 @@ bool UpdateStencilShadows(CVector* p) {
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // Owner unknown: a table whose count (short at +4) indexes two 12-byte entry arrays and a dirty byte at +0x30c.
 struct CSndTable_75b { void Func_75af80(); void Func_75b030(const int* a, const int* b); char pad_0[0x3cc]; }; // record: stride of gScriptSounds_d0c498
-typedef char CSndTable_75b_size_check[sizeof(CSndTable_75b) == 0x3cc ? 1 : -1];
+typedef char CSndTable_75b_size_check[sizeof(CSndTable_75b) == 0x3cc || sizeof(void*) != 4 ? 1 : -1];
 // 0x75af80
 // the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
 // sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this

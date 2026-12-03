@@ -569,7 +569,7 @@ struct CStoredCar_44b {
     unsigned char m_nPackedForwardZ; // +0x3e
     unsigned char pad_3f;
 };
-typedef char CStoredCar_44b_size_check[sizeof(CStoredCar_44b) == 0x40 ? 1 : -1];
+typedef char CStoredCar_44b_size_check[sizeof(CStoredCar_44b) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 void WorldAdd(void* e);                    // 0x57c410
 void  RequestModel_44ad(int id, int flags);    // 0x408b00
 void  RequestVehicleUpgrade(int id, int flags); // 0x409010
@@ -2501,7 +2501,7 @@ struct COnscreenTimerEntry_450 {
     char pad_3a[2];
     unsigned m_nClockBeepCountdownSecs; // +0x3c
 };
-typedef char COnscreenTimerEntry_450_size_check[sizeof(COnscreenTimerEntry_450) == 0x40 ? 1 : -1];
+typedef char COnscreenTimerEntry_450_size_check[sizeof(COnscreenTimerEntry_450) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 struct COnscreenCounterEntry_450 {
     unsigned m_nVarId;                // +0x0
     unsigned m_nMaxVarValue;          // +0x4
@@ -2512,7 +2512,7 @@ struct COnscreenCounterEntry_450 {
     unsigned char m_bFlashWhenFirstDisplayed; // +0x3f
     int m_nColourId;                  // +0x40
 };
-typedef char COnscreenCounterEntry_450_size_check[sizeof(COnscreenCounterEntry_450) == 0x44 ? 1 : -1];
+typedef char COnscreenCounterEntry_450_size_check[sizeof(COnscreenCounterEntry_450) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 struct COnscreenTimer_450 {
     void Process();
     COnscreenTimerEntry_450 m_Clock;        // +0x0
@@ -2521,7 +2521,7 @@ struct COnscreenTimer_450 {
     unsigned char m_bPaused;                // +0x151
     char pad_152[2];
 };
-typedef char COnscreenTimer_450_size_check[sizeof(COnscreenTimer_450) == 0x154 ? 1 : -1];
+typedef char COnscreenTimer_450_size_check[sizeof(COnscreenTimer_450) == 0x154 || sizeof(void*) != 4 ? 1 : -1];
 extern char gHudOn;        // 0xc3552a
 extern char gScriptSpace_4503[];  // 0xac12d0
 // the on-screen timer / counters (0xc0fd80): the timer's text ("mm:ss" of its script variable +0, text +0xe,

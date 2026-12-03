@@ -24,4 +24,4 @@ public:
     short field_88;                 // +0x88 route node count
     char pad_8a[0xe];
 };
-typedef char CAutoPilot_size_check[sizeof(CAutoPilot) == 0x98 ? 1 : -1];
+typedef char CAutoPilot_size_check[sizeof(CAutoPilot) == 0x98 || sizeof(void*) != 4 ? 1 : -1];

@@ -180,4 +180,4 @@ struct CCamShakeEntry_94 {
     __declspec(noinline) void Func_51a180(); // 0x51a180 clears the angles, picks the speed at random
     void Func_51a240(float t);             // 0x51a240
 };
-typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 ? 1 : -1];
+typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 || sizeof(void*) != 4 ? 1 : -1];

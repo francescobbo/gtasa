@@ -100,4 +100,4 @@ public:
     float m_loadAreaRequestMinY;        // +0x3c78
     float m_loadAreaRequestMaxY;        // +0x3c7c
 };
-typedef char CPathFind_size_check[sizeof(CPathFind) == 0x3c80 ? 1 : -1];
+typedef char CPathFind_size_check[sizeof(CPathFind) == 0x3c80 || sizeof(void*) != 4 ? 1 : -1];

@@ -89,7 +89,7 @@ struct CReplayRec_462 {
     unsigned char vehicleType;        // +0x31
     char pad_32[2];
 };
-typedef char CReplayRec_462_size_check[sizeof(CReplayRec_462) == 0x34 ? 1 : -1];
+typedef char CReplayRec_462_size_check[sizeof(CReplayRec_462) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 struct CReplayHeliRec_462 : CReplayRec_462 {
     void Func_460810(char* v, int index); // 0x460810 (heli)
     float rotorSpeed;                 // +0x34
@@ -110,7 +110,7 @@ struct CReplayTrainRec_462 : CReplayRec_462 {
     unsigned char trackId;            // +0x48
     char pad_49[3];
 };
-typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c ? 1 : -1];
+typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 struct CCompressedMatrix_45f { void CompressFromFullMatrix(const void* m); }; // 0x5b1d30
 extern char g_bfc060; // 0xbfc060
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0

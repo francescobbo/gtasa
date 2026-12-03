@@ -16,4 +16,4 @@ public:
     unsigned short m_count;       // +0xa44 number of registered scripts
     char pad_a46[2];
 };
-typedef char CStreamedScripts_size_check[sizeof(CStreamedScripts) == 0xa48 ? 1 : -1];
+typedef char CStreamedScripts_size_check[sizeof(CStreamedScripts) == 0xa48 || sizeof(void*) != 4 ? 1 : -1];

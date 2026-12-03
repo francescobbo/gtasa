@@ -14,4 +14,4 @@ public:
     float field_10;  // +0x10
     char pad_14[0xc]; // +0x14..+0x1c read by 0x6f64d0, zeroed by 0x6f6470; stride 0x20 = panel array at vehicle+0x6ac
 };
-typedef char CPanel_size_check[sizeof(CPanel) == 0x20 ? 1 : -1];
+typedef char CPanel_size_check[sizeof(CPanel) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

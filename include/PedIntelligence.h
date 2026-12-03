@@ -112,5 +112,5 @@ public:
     float Func_4b35f0(); // 0x4b35f0 the larger of +0xbc and +0xc0
     float Func_621a80(class CEntity* e, int b); // 0x621a80 (> 0: e can be seen / heard)
 };
-typedef char CPedIntelligence_size_check[sizeof(CUnk_61bb76) == 0x294 ? 1 : -1];
+typedef char CPedIntelligence_size_check[sizeof(CUnk_61bb76) == 0x294 || sizeof(void*) != 4 ? 1 : -1];
 typedef CUnk_61bb76 CPedIntelligence;

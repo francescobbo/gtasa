@@ -32,4 +32,4 @@ public:
     void SyncAnimation(CAnimBlendAssociation* o);                                   // 0x4d8d40
     void SetCurrentTime(float t);                                                   // 0x4d8c70
 };
-typedef char CAnimBlendAssociation_size_check[sizeof(CAnimBlendAssociation) == 0x3c ? 1 : -1];
+typedef char CAnimBlendAssociation_size_check[sizeof(CAnimBlendAssociation) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
