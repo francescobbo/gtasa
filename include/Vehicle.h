@@ -37,6 +37,8 @@ public:
     void ProcessCarAlarm();                 // 0x70c310
     void UpdateClumpAlpha();                 // 0x70cb20
     void Func_70cb80();                 // 0x70cb80
+    int HasActiveAlarm(); // 0x5005e0
+    bool IsHandbrakeOn(); // 0x5005a0
     bool UsesSiren();                 // 0x7124a0
     bool Func_70be70();                 // 0x70be70
     bool Func_450e40();                 // 0x450e40
@@ -53,10 +55,10 @@ public:
     virtual bool SetupLighting(); // 0x56a020 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x569410 (name from behaviour)
     virtual void MarkForRemoval(); // 0x6d4190 (name from behaviour)
-    virtual void ProcessControlCollisionCheck(int a0); // 0x6f1060
-    virtual void ProcessControlInputs(int a0); // 0x705740
     // Slots 23..65: names from gta-reversed, paired by vtable slot (its CVehicle declares the same 43 virtuals in this
     // order; checked against the slots we had named from behaviour and the constant-returning bodies). Types are ours.
+    virtual void ProcessControlCollisionCheck(int a0); // 0x6f1060
+    virtual void ProcessControlInputs(int a0); // 0x705740
     virtual void GetComponentWorldPosition(int a0, int a1); // 0x705750
     virtual bool IsComponentPresent(int a0); // 0x705760
     virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6e3f60
@@ -146,16 +148,16 @@ public:
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
     // Vehicle audio is serviced at +0x138. Its standalone layout still overlaps +0x384.
     CAEVehicleAudioEntity& GetVehicleAudio() { return reinterpret_cast<CAEVehicleAudioEntity&>(pad_138); }
-    char pad_138[0x384 - 0x138];
-    union {
     // Field names with an m_n / m_f / m_p prefix below are from gta-reversed's CVehicle, paired by offset (both layouts
     // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
+    char pad_138[0x384 - 0x138];
+    union {
         unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)
         float* m_handlingData;    // numeric fields used by the suspension and transmission
+        tHandlingData* m_pHandling; // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
     };
     char pad_388[0x3ba - 0x388];
-        tHandlingData* m_pHandling; // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
     unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)

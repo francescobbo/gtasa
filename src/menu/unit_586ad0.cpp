@@ -2438,7 +2438,7 @@ void CClass_c33938::Func_58f510() {
         g_c3547c_m = gTime2_c0fd78;
         g_9409c6 = 0;
     }
-    if (!gUserTracks.Func_500470()) {
+    if (!gUserTracks.ScanUserTracks()) {
         GetPad_593ec0(MB(0xe6));
         if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2])
             return;

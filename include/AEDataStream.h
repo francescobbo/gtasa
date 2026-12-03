@@ -17,6 +17,9 @@ public:
     unsigned Seek(long offset, int origin);        // 0x4e6c60
     int      Close();                              // 0x4e6cb0
     bool     Initialise();                         // 0x4e6cc0, opens the file (CreateFileA...)
+    void SetTrackHeader(void* header); // 0x4eb6a0
+    void SetStartPosition(unsigned position); // 0x4eb6b0
+    void SetLength(unsigned length); // 0x4eb6c0
     int      GetStreamID() { return m_nTrackId; }
     void*    GetTrackHeader() { return m_pTrackHeader; }
 

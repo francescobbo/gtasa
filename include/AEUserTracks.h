@@ -1,4 +1,7 @@
 #pragma once
+#include <windows.h>
+#include <stdio.h>
+#include "UserTrackVector.h"
 // User Tracks (global 0xbfaf34): reads "sa-utrax.dat" from the user files folder and opens user tracks
 // with the QuickTime / WMA / WAVE decoders. No RTTI: name inferred from the strings
 // ("sa-utrax.dat", "\User Tracks\") and behaviour. Fields up to +0x1c only.
@@ -6,14 +9,17 @@ class CAEStreamingDecoder;
 
 class CUserTracks {
 public:
+    void SetScanState(int state); // 0x4ff380
+    char* LoadTrackFilename(int track); // 0x4ff470
+    int ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth); // 0x4fffb0
     void ResetScanState(); // 0x4e2770 clear completed/failed scan status
     bool LoadUserTracks();                    // 0x4ff3f0
     void Initialise();                        // 0x4ffa00
     CAEStreamingDecoder* OpenTrack(int track); // 0x4ffa40: decoder for user track `track`
-    bool Func_500470();               // 0x500470: scanning user tracks  (from unit_586ad0.cpp)
-    int Func_4ff700(); // 0x4ff700  (from AERadioTrackManager.cpp)
-    bool Func_4ff7b0(); // 0x4ff7b0  (from AERadioTrackManager.cpp)
-    void Func_4ff7c0(int t); // 0x4ff7c0  (from AERadioTrackManager.cpp)
+    bool ScanUserTracks();               // 0x500470: scanning user tracks  (from unit_586ad0.cpp)
+    int SelectTrackIndex(); // 0x4ff700  (from AERadioTrackManager.cpp)
+    static char GetPlayMode(); // 0x4ff7b0  (from AERadioTrackManager.cpp)
+    void SetCurrentTrackIndex(int t); // 0x4ff7c0  (from AERadioTrackManager.cpp)
     void StopScan_4ff6c0();  // 0x4ff6c0 kills the scan thread, deletes both files
     void Shutdown(); // 0x4ff3d0  (from AudioEngine.cpp)
 

@@ -1,3 +1,4 @@
+#include "AudioEngine.h"
 #include "Entity.h"
 #include "AudioZones.h"
 #include "IkMgr.h"
@@ -2508,7 +2509,7 @@ struct CClass_c9d5c8 {
 };
 extern CClass_caca10 gHandlingMgr;               // 0xcaca10
 extern CSurfaceInfos gSurfaceInfos;               // 0xc0c750
-extern CClass_93c998_5d4b60 gAudio;      // 0x93c998
+extern CAudioEngine gAudio;      // 0x93c998
 extern CClass_c41308 gBreakMgr;               // 0xc41308
 extern CClass_c9d5c8 gBonePool;               // 0xc9d5c8
 extern CIkMgr gIkMgr;               // 0xca21e0
@@ -2770,7 +2771,7 @@ bool Func_5dd290() {
     Func_5d8f70(0);
     Func_5d95f0();
     Func_45e7f0();
-    if (!gAudio.Initialise_5d4b60() || !gBreakMgr.Func_5b5110() || !gBonePool.Func_635000())
+    if (!gAudio.Initialise() || !gBreakMgr.Func_5b5110() || !gBonePool.Func_635000())
         return false;
     return !gIkMgr.Func_635e00();
 }

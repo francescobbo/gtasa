@@ -1,7 +1,38 @@
 #pragma once
-// CAERadioTrackManager: shared class of the units' copies CRadio_5140, CRadio_5141 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// Radio manager layout: reference-project names, corroborated against v3.0 accesses.
+struct tRadioSettings {
+    int TrackQueue[5]; // +0x0
+    int CurrTrackID; // +0x14
+    int PrevTrackID; // +0x18
+    int PlayTime; // +0x1c
+    int TrackLengthMs; // +0x20
+    unsigned char TrackFlags; // +0x24
+    char StationID; // +0x25
+    char BassSetting; // +0x26
+    char pad_27;
+    float BassGain; // +0x28
+    char TrackTypes[5]; // +0x2c
+    char CurrTrackType; // +0x31
+    char PrevTrackType; // +0x32
+    char TrackIndices[5]; // +0x33
+    char CurrTrackIdx; // +0x38
+    char PrevTrackIdx; // +0x39
+    char pad_3a[2];
+};
+typedef char tRadioSettings_size_check[sizeof(tRadioSettings) == 0x3c ? 1 : -1];
+struct tRadioState {
+    int Elapsed[3]; // +0x0
+    int TimeInPauseModeInMs; // +0xc
+    int TimeInMs; // +0x10
+    int TrackPlayTime; // +0x14
+    int TrackQueue[3]; // +0x18
+    char TrackTypes[3]; // +0x24
+    char GameClockDays; // +0x27
+    char GameClockHours; // +0x28
+    char pad_29[3];
+};
+typedef char tRadioState_size_check[sizeof(tRadioState) == 0x2c ? 1 : -1];
+
 class CAERadioTrackManager {
 public:
     void StartRadioWithSettings(char* req); // 0x4f6df0  (from AudioEngine.cpp)
@@ -20,7 +51,7 @@ public:
     void Reset();                     // 0x4f33b0  (from AudioEngine.cpp)
     char* GetRadioStationName(char station); // 0x4f54d0  (from AudioEngine.cpp)
     void StartRadio(char station, char a, float c, int d); // 0x4f6c60  (from AudioEngine.cpp)
-    bool Initialise_5d40f0(int channel); // 0x93b9e0  (from unit_5d4090.cpp)
+    bool Initialise_5d40f0(int channel); // 0x5d40f0
     void SetBassEnhanceOnOff(char v); // 0x4f5470  (from AERadioTrackManager.cpp)
     int Func_4f3260(); // 0x4f3260  (from AERadioTrackManager.cpp)
     void RetuneRadio(char station); // 0x4f3760 a scripted station change (+0x7c), or pending while paused (+0x78)  (from AERadioTrackManager.cpp)
@@ -46,36 +77,43 @@ public:
     void CheckForMissionStatsChanges(); // 0x4f6f30  (from AERadioTrackManager.cpp)
     void CheckForStationRetune(); // 0x4f71b0  (from AERadioTrackManager.cpp)
     void Func_4f7890(short a0); // 0x4f7890  (from AERadioTrackManager.cpp)
-    char field_0; // +0x0
-    char pad_1[0x3];
-    char field_4; // +0x4
-    char pad_5[0x1];
-    char field_6; // +0x6
-    char field_7; // +0x7
-    char pad_8[0x10];
-    int field_18; // +0x18
-    char pad_1c[0x12];
-    short field_2e; // +0x2e
-    char pad_30[0x2c];
-    short field_5c; // +0x5c
-    short field_5e; // +0x5e
-    char pad_60[0x4];
-    unsigned short field_64; // +0x64
-    char pad_66[0x2];
-    int field_68; // +0x68
-    int field_6c; // +0x6c
-    int field_70; // +0x70
-    char pad_74[0x39];
-    char field_ad; // +0xad
-    char field_ae; // +0xae
-    char pad_af[0x1];
-    float field_b0; // +0xb0
-    char pad_b4[0x35];
-    char field_e9; // +0xe9
-    char field_ea; // +0xea
-    char pad_eb[0x1];
-    float field_ec; // +0xec
-    char pad_f0[0x370 - 0xf0]; // size 0x370 as gta-reversed's
+    char m_IsInitialised; // +0x0
+    char m_DisplayStationName; // +0x1
+    char m_Prev; // +0x2
+    char m_EnabledInPauseMode; // +0x3
+    char m_BassEnhance; // +0x4
+    char m_PauseMode; // +0x5
+    char m_RetuneJustStarted; // +0x6
+    char m_RadioAutoSelect; // +0x7
+    unsigned char m_TracksInARow[14]; // +0x8
+    unsigned char m_SavedGameClockDays; // +0x16
+    unsigned char m_SavedGameClockHours; // +0x17
+    union {
+        int m_ListenTimes[14]; // +0x18
+        short m_ListenTimeWords[28]; // legacy halfword access in IsRadioOn
+    };
+    unsigned m_TimeRadioStationRetuned; // +0x50
+    unsigned m_TimeToDisplayRadioName; // +0x54
+    unsigned m_SavedTimeMs; // +0x58
+    union {
+        unsigned m_RetuneStartedTime; // +0x5c
+        struct { short field_5c; short field_5e; }; // legacy halfword accesses
+    };
+    unsigned m_PlayBeginTime; // +0x60
+    int m_HwClientHandle; // +0x64
+    int m_Mode; // +0x68
+    int m_StationsListed; // +0x6c
+    int m_StationsListDown; // +0x70
+    int m_SavedRadioStationId; // +0x74
+    int m_RadioStationMenuRequest; // +0x78
+    int m_RadioStationScriptRequest; // +0x7c
+    float m_RadioDuckedVolume; // +0x80
+    float m_RadioDuckFadeRate; // +0x84
+    tRadioSettings m_RequestedSettings; // +0x88
+    tRadioSettings m_ActiveSettings; // +0xc4
+    tRadioState m_RadioStates[14]; // +0x100
+    unsigned char m_UserTrackPlayMode; // +0x368 (v3.0 getter/store)
+    char pad_369[7];
 };
 typedef char CAERadioTrackManager_size_check[sizeof(CAERadioTrackManager) == 0x370 ? 1 : -1];
 extern CAERadioTrackManager AERadioTrackManager; // 0x93b9e0

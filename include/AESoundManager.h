@@ -13,6 +13,7 @@ public:
     short AreSoundsPlayingInBankSlot(short slot);                          // 0x4fb390
     void CancelSoundsInBankSlot(short slot, bool stopNow);                  // 0x4fbb90 (stops the slot's sounds)
     void CancelSoundsOwnedByAudioEntity(void* entity, bool stopNow);           // 0x4fbc00 (cancels the entity's sounds)
+    bool Initialise(); // 0x5d44a0
     void Service();                                     // 0x4fbf30
     void Reset();                                     // 0x4fb340
     void PauseManually(char paused);                                // 0x4fb380

@@ -3177,7 +3177,7 @@ float Ext_423a40(char* v, unsigned short link); // 0x423a40
 void Ext_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy); // 0x423b60
 void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, float y); // 0x423bf0
 void Ext_424610(char* v); // 0x424610
-void Ext_425080(char* v, float a2, float x, float y, float z, int a6); // 0x425080
+void Ext_425080(char* v, float a2, float x, float y, DArg z, int a6); // 0x425080
 char Ext_425a60(float x, float y, float z, float a4, float a5, float a6, int a7, float a8, float a9, float* outPos, unsigned* outNode1, unsigned* outNode2, float* outT, int a14, int a15); // 0x425a60
 char Ext_4317b0(void* v, float* target, int a3, int a4); // 0x4317b0
 float Ext_4347f0(char* v, int a2, float targetAngle, float curAngle, float weight); // 0x4347f0

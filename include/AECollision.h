@@ -8,11 +8,39 @@ public:
 
 #include "AEAudioEntity.h"
 class CObject;
+// Pool layout corroborated by the reference project and v3.0's +0x208/0x14-stride accesses.
+enum eCollisionSoundStatus {
+    COLLISION_SOUND_INACTIVE,
+    COLLISION_SOUND_ONE_SHOT,
+    COLLISION_SOUND_LOOPING
+};
+
+struct tCollisionSound {
+    enum { UNUSED_SURFACE = 0xc3 };
+    CEntity* EntityA;              // +0x0
+    CEntity* EntityB;              // +0x4
+    CAESound* Sound;               // +0x8
+    unsigned LoopStopTimeMs;       // +0xc
+    unsigned char Status;          // +0x10 (eCollisionSoundStatus)
+    unsigned char SurfaceA;        // +0x11
+    unsigned char SurfaceB;        // +0x12
+    char pad_13;
+};
+typedef char tCollisionSound_size_check[sizeof(tCollisionSound) == 0x14 ? 1 : -1];
+
 // the collision audio entity (RTTI CAECollisionAudioEntity, vtable 0x8ad834; the audio engine's +0x4bc,
 // ctor inlined in 0x513890). The one-shot sounds are built in the base's sound at +0x8.
-// src/unit_4e4c3b.cpp keeps the older placeholder CAECollision_4e6 for the same object.
 class CAECollisionAudioEntity : public CAEAudioEntity {
 public:
+    virtual void UpdateParameters(int sound, int playPos); // 0x4e4ae0
+    __declspec(noinline) unsigned short GetRandomCollisionSound(unsigned char kind); // 0x4e51d0
+    void SetLastCollisionSound(unsigned char kind, short sound); // 0x4e5230
+    void Func_4e5940(CEntity*, CEntity*, unsigned char, unsigned char, float, void*); // 0x4e5940
+    char Func_4e50a0(CEntity*, CEntity*, unsigned char, unsigned char, int*); // 0x4e50a0
+    void Func_4e4d10(void*, void*, int, unsigned char, unsigned char, float, void*, bool); // 0x4e4d10
+    void Func_4e5c00(CEntity*, CEntity*, unsigned char, unsigned char, float, void*, bool); // 0x4e5c00
+    void Func_4e5250(CEntity*, CEntity*, unsigned char, unsigned char, void*, int); // 0x4e5250
+
     void ReportGlassCollisionEvent(int ev, CVector* pos, int time);   // 0x4e47b0 (events 0x7b..0x80)
     void ReportWaterSplashAtPosition(CVector pos, float vol);           // 0x4e48e0 (bank 0x27 slot 2: sfx 0x43, then 0x42)
     void Reset();                                 // 0x4e4a90 (0x513ea0: stop)
@@ -22,8 +50,13 @@ public:
     void ReportBulletHit(CEntity* e, unsigned char surface, CVector* pos, float angle); // 0x4e6660 (ret 0x10) vehicles by subtype
     void Service(); // 0x4e4a20  (from AEAudioHardware.cpp)
     void ReportCollision(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, void* f, float g, float h, bool i, bool j); // 0x4e6280
+    void Initialise(); // 0x5d4ad0
     void InitialisePostLoading(); // 0x4e4790
-    char pad_7c[0x202 - 0x7c];
+    short m_aLastCollisionSoundIds[195]; // +0x7c
+
     short m_LastBulletHitSoundID;                                    // +0x202 the last sfx of 0x4e6030
+    int m_NumActiveCollisionSounds; // +0x204
+    tCollisionSound m_CollisionSoundList[300]; // +0x208
 };
+typedef char CAECollisionAudioEntity_size_check[sizeof(CAECollisionAudioEntity) == 0x1978 ? 1 : -1];
 float Func_4e4cd0(unsigned char surfaceClass); // 0x4e4cd0 sqrt(hardness / 100) * 20 (the 0x91da20 table)

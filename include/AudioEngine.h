@@ -8,6 +8,7 @@ class CAEGlobalWeaponAudioEntity;
 // The audio engine, the object at 0x93c998 (gta-reversed's name; no RTTI). Methods: src/Audio/AudioEngine.cpp.
 class CAudioEngine {
 public:
+    bool Initialise(); // 0x5d4b60
     ~CAudioEngine();                                                // 0x512cb0 (destroys the members)
     CAudioEngine();                                                 // 0x513890 (constructs the members)
     char IsLoadingTuneActive();                                     // 0x512dd0
@@ -102,8 +103,7 @@ public:
     unsigned char m_bStoppingMissionCompleteTrack; // +0x1
     unsigned char m_nCurrentRadioStationId; // +0x2 (-1 none)
     unsigned char m_nSavedRadioStationId;   // +0x3
-    unsigned short field_4;                 // +0x4
-    char pad_6[2];
+    int m_nAudioHardwareHandle;             // +0x4
     int field_8; // +0x8 the beat info (gta-reversed: m_BeatInfo, 0xa4 bytes; GetBeatInfo fills it)
     char pad_c[0xa8 - 0xc];
     int field_a8; // +0xa8 beat info present (inside m_BeatInfo)
@@ -111,10 +111,8 @@ public:
     CAEFrontendAudioEntity m_frontendAudio;   // +0xb4
     CAEScriptAudioEntity m_scriptAudio;       // +0x2a0
     CAECollisionAudioEntity m_collisionAudio; // +0x4bc
-    char pad_coll[0x1e34 - 0x4bc - sizeof(CAECollisionAudioEntity)];
     CAEGlobalWeaponAudioEntity* m_globalWeaponAudio; // +0x1e34
     CAEPedlessSpeechAudioEntity m_pedlessSpeechAudio; // +0x1e38
-    char pad_1f38[0x1f50 - 0x1f38];
     CAEDoorAudioEntity m_doorAudio;           // +0x1f50
 };
 extern CAudioEngine AudioEngine; // 0x93c998

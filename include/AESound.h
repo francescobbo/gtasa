@@ -59,6 +59,9 @@ struct CAESound { // gta-reversed name (was CAESound_4fb)
     int GetRolledOff(); // 0x4fb090
     int GetSmoothDucking(); // 0x4fb0b0
     int IsForcedFront(); // 0x4fb0d0
+    void SetRollOffFactor(float factor); // 0x4e9a60
+    void SetDoppler(float factor); // 0x5004c0
+    void SetSpeedVariance(float variance); // 0x4e7a40
     void StopSoundAndForget();      // 0x4fb700
     void StopSound();             // 0x4fafa0 (stops it)
     void SetFlags(short flags, short enabled); // 0x4fb0f0

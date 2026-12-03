@@ -336,7 +336,7 @@ void CAudioEngine::Service() {
     if (!gUserPause && !gCodePause)
         m_frontendAudio.AddAudioEvent(0x24, 0.0f, 1.0f);
     int t = AEAudioHardware.GetTrackPlayTime();
-    AEAudioHardware.GetChannelPlayTimes(field_4, 0);
+    AEAudioHardware.GetChannelPlayTimes((unsigned short)m_nAudioHardwareHandle, 0);
     if (m_bPlayingMissionCompleteTrack && t == -4)
         m_bStoppingMissionCompleteTrack = 1;
     else if (m_bStoppingMissionCompleteTrack && t == -6) {
@@ -413,7 +413,7 @@ void CAudioEngine::GenerateGameFilename() {
         }
     } else if (AEAmbienceTrackManager.IsAmbienceTrackActive()) {
         StopAmbienceTrack(1);
-        AEAmbienceTrackManager.ResetAndInit_4e0f40();
+        AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
     } else if (AECutsceneTrackManager.IsCutsceneTrackActive()) {
         AECutsceneTrackManager.StopCutsceneTrack();
         while (AECutsceneTrackManager.IsCutsceneTrackActive()) {
@@ -505,11 +505,10 @@ void CAudioEngine::RetuneRadio(char v) {
 // 0x4e6950 (a tail call in the original)
 // 0x514130
 void CAudioEngine::PreloadCutsceneTrack(int track, int a) {
-    char* this_ = (char*)this;
     if (AERadioTrackManager.IsRadioOn()) {
-        this_[2] = AERadioTrackManager.GetCurrentRadioStationID();
+        m_nCurrentRadioStationId = AERadioTrackManager.GetCurrentRadioStationID();
         AERadioTrackManager.StopRadio((char*)StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
-        ((CAEFrontendAudioEntity*)(this_ + 0xb4))->AddAudioEvent(0x23, 0.0f, 1.0f);
+        m_frontendAudio.AddAudioEvent(0x23, 0.0f, 1.0f);
         while (AERadioTrackManager.IsRadioOn()) {
             AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
             AEAudioHardware.Service();
@@ -533,11 +532,10 @@ void CAudioEngine::PreloadCutsceneTrack(int track, int a) {
 // 0x514130 without the radio-off early out; then (track, 0) to 0x4e6af0
 // 0x514250
 void CAudioEngine::PreloadBeatTrack(int track) {
-    char* this_ = (char*)this;
     if (AERadioTrackManager.IsRadioOn()) {
-        this_[2] = AERadioTrackManager.GetCurrentRadioStationID();
+        m_nCurrentRadioStationId = AERadioTrackManager.GetCurrentRadioStationID();
         AERadioTrackManager.StopRadio((char*)StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
-        ((CAEFrontendAudioEntity*)(this_ + 0xb4))->AddAudioEvent(0x23, 0.0f, 1.0f);
+        m_frontendAudio.AddAudioEvent(0x23, 0.0f, 1.0f);
         while (AERadioTrackManager.IsRadioOn()) {
             AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
             AEAudioHardware.Service();

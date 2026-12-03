@@ -7,14 +7,8 @@
 #include "AESound.h"
 #include "AESoundManager.h"
 #include "Matrix.h"
-#include <stddef.h>
 
 void GetSoundPositionRelativeToCamera(CVector* out, CVector* pos); // 0x4e2400
-// Matching: cancellation loops walk entity slots, preserving the original cursor layout.
-static inline CAESound& SoundFromEntitySlot(const void* slot) {
-    return *(CAESound*)((const char*)slot - offsetof(CAESound, m_PhysicalEntity));
-}
-
 extern char gUserPause; // 0xc0fd3a (game paused / menu)
 extern char gCodePause; // 0xc0fd39
 extern unsigned gAudioTimeMs;          // 0xc0fd74
@@ -174,7 +168,7 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* sound) {
         *e = 0;
     }
     slot->NewVPSLEntry();
-    AEAudioHardware.RequestVirtualChannelSoundInfo((unsigned short)k, slot->m_SoundId, *(short*)slot);
+    AEAudioHardware.RequestVirtualChannelSoundInfo((unsigned short)k, slot->m_SoundId, slot->m_BankSlotId);
     if (k > 299)
         return 0;
     return slot;
@@ -182,16 +176,16 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* sound) {
 
 // 0x4fbac0
 void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, void* owner) {
-    char* s = (char*)&m_aSounds[0].m_PhysicalEntity;
-    for (int n = 300; n; n--, s += sizeof(CAESound)) {
-        if (SoundFromEntitySlot(s).m_IsInUse && SoundFromEntitySlot(s).m_Event == event && SoundFromEntitySlot(s).m_AudioEntity == owner) {
-            (unsigned short&)SoundFromEntitySlot(s).m_Flags &= 0xfffb;
-            SoundFromEntitySlot(s).m_HasRequestedStopped = 1;
-            SoundFromEntitySlot(s).m_AudioEntity = 0;
-            void** e = (void**)s;
-            if (*e) {
-                ((CEntity*)*e)->CleanUpOldReference(e);
-                *e = 0;
+    for (int i = 0; i < 300; ++i) {
+        CAESound& sound = m_aSounds[i];
+        void** reference = (void**)&sound.m_PhysicalEntity;
+        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner) {
+            (unsigned short&)sound.m_Flags &= 0xfffb;
+            sound.m_HasRequestedStopped = 1;
+            sound.m_AudioEntity = 0;
+            if (*reference) {
+                ((CEntity*)*reference)->CleanUpOldReference(reference);
+                *reference = 0;
             }
         }
     }
@@ -199,38 +193,37 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, v
 
 // 0x4fbb20
 void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(short event, void* owner, void* entity) {
-    // the walk points at each sound's field_8 (the entity slot): field_4 = p[-1], field_c = p[1]
-    void** p = (void**)&m_aSounds[0].m_PhysicalEntity;
-    int n = 300;
-    do {
-        if (*(short*)((char*)p + (offsetof(CAESound, m_IsInUse) - offsetof(CAESound, m_PhysicalEntity))) && ((int*)p)[1] == event && p[-1] == owner && entity == *p) {
-            *(unsigned short*)((char*)p + (offsetof(CAESound, m_Flags) - offsetof(CAESound, m_PhysicalEntity))) &= 0xfffb;
-            *(short*)((char*)p + (offsetof(CAESound, m_HasRequestedStopped) - offsetof(CAESound, m_PhysicalEntity))) = 1;
-            p[-1] = 0;
-            if (*p) {
-                ((CEntity*)*p)->CleanUpOldReference(p);
-                *p = 0;
+    for (int i = 0; i < 300; ++i) {
+        CAESound& sound = m_aSounds[i];
+        void** reference = (void**)&sound.m_PhysicalEntity;
+        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner && entity == *reference) {
+            (unsigned short&)sound.m_Flags &= 0xfffb;
+            sound.m_HasRequestedStopped = 1;
+            sound.m_AudioEntity = 0;
+            if (*reference) {
+                ((CEntity*)*reference)->CleanUpOldReference(reference);
+                *reference = 0;
             }
         }
-        p = (void**)((char*)p + sizeof(CAESound));
-    } while (--n);
+    }
 }
 
 // 0x4fbb90
 void CAESoundManager::CancelSoundsInBankSlot(short slot, bool stopNow) {
-    char* p = (char*)&m_aSounds[0].m_PhysicalEntity; // Matching: cursor walks the entity-reference slots.
-    for (int n = 300; n; n--, p += sizeof(CAESound)) {
-        if (*(short*)(p + (offsetof(CAESound, m_IsInUse) - offsetof(CAESound, m_PhysicalEntity))) && *(short*)(p - 8) == slot) {
+    for (int i = 0; i < 300; ++i) {
+        CAESound& sound = m_aSounds[i];
+        // Matching: form the reference-slot address before the predicate.
+        void** entity = (void**)&sound.m_PhysicalEntity;
+        if (sound.m_IsInUse && sound.m_BankSlotId == slot) {
             if (stopNow) {
-                *(short*)(p + (offsetof(CAESound, m_HasRequestedStopped) - offsetof(CAESound, m_PhysicalEntity))) = 1;
-                *(unsigned short*)(p + (offsetof(CAESound, m_Flags) - offsetof(CAESound, m_PhysicalEntity))) &= 0xfffb;
-                *(void**)(p - 4) = 0;
+                sound.m_HasRequestedStopped = 1;
+                (unsigned short&)sound.m_Flags &= 0xfffb;
+                sound.m_AudioEntity = 0;
             } else
-                *(short*)(p + (offsetof(CAESound, m_HasRequestedStopped) - offsetof(CAESound, m_PhysicalEntity))) = 1;
-            void** e = (void**)p;
-            if (*e) {
-                ((CEntity*)*e)->CleanUpOldReference(e);
-                *e = 0;
+                sound.m_HasRequestedStopped = 1;
+            if (*entity) {
+                ((CEntity*)*entity)->CleanUpOldReference(entity);
+                *entity = 0;
             }
         }
     }
@@ -238,19 +231,20 @@ void CAESoundManager::CancelSoundsInBankSlot(short slot, bool stopNow) {
 
 // 0x4fbc00
 void CAESoundManager::CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow) {
-    char* p = (char*)&m_aSounds[0].m_PhysicalEntity; // Matching: cursor walks the entity-reference slots.
-    for (int n = 300; n; n--, p += sizeof(CAESound)) {
-        if (*(short*)(p + (offsetof(CAESound, m_IsInUse) - offsetof(CAESound, m_PhysicalEntity))) && *(void**)(p - 4) == owner) {
+    for (int i = 0; i < 300; ++i) {
+        CAESound& sound = m_aSounds[i];
+        // Matching: form the reference-slot address before the predicate.
+        void** entity = (void**)&sound.m_PhysicalEntity;
+        if (sound.m_IsInUse && sound.m_AudioEntity == owner) {
             if (stopNow) {
-                *(short*)(p + (offsetof(CAESound, m_HasRequestedStopped) - offsetof(CAESound, m_PhysicalEntity))) = 1;
-                *(unsigned short*)(p + (offsetof(CAESound, m_Flags) - offsetof(CAESound, m_PhysicalEntity))) &= 0xfffb;
-                *(void**)(p - 4) = 0;
+                sound.m_HasRequestedStopped = 1;
+                (unsigned short&)sound.m_Flags &= 0xfffb;
+                sound.m_AudioEntity = 0;
             } else
-                *(short*)(p + (offsetof(CAESound, m_HasRequestedStopped) - offsetof(CAESound, m_PhysicalEntity))) = 1;
-            void** e = (void**)p;
-            if (*e) {
-                ((CEntity*)*e)->CleanUpOldReference(e);
-                *e = 0;
+                sound.m_HasRequestedStopped = 1;
+            if (*entity) {
+                ((CEntity*)*entity)->CleanUpOldReference(entity);
+                *entity = 0;
             }
         }
     }

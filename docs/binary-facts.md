@@ -208,3 +208,58 @@ split by class into `AEScriptAudioEntity.cpp`, `AESmoothFadeThread.cpp`, `AESoun
 and `Managers/AESoundManager.cpp`. This follows the reference project's class ownership;
 it does not establish four original v3.0 objects. `build/objmap.tsv` gives low-confidence
 boundaries here and is insufficient to settle inline/COMDAT ownership.
+
+### Audio source ownership and mixed placeholder classes (2026-12-02)
+
+The remaining eight `src/Audio/**/unit_*.cpp` aggregates have been folded into named
+class sources or split by observed behaviour. Root-level audio continuations have also
+been moved into `src/Audio`: door, water cannon, weather/weapon, police scanner,
+collision/cutscene and the ambience block from `unit_4d9422.cpp`. The latter file retains
+animation code. `AudioInitialise.cpp` keeps the audio startup and emitted initializers;
+its former FX project/text loading tail now lives in `src/Fx/FxProjectLoading.cpp`.
+The refined `units.txt` boundaries are provisional class/behaviour clusters, not recovered
+original filenames or linker-proven object boundaries.
+
+Several generated `CUnk` layouts combined unrelated owners. Examples:
+
+- `CUnk_4e76bc` combined CAESound's speed-variance setter, CAEFireAudioEntity and
+  CAEFrontendAudioEntity; the frontend's twin-loop in-use bytes are at +0x124/+0x1cc.
+- `CUnk_4e9ad7` combined CAEDataStream setters (+0x24 track header, +0x10/+0x14 current/start
+  position, +0x18 length) with ped audio initialization. Stream length clamps current position.
+- `CUnk_4ec0a8` combined jetpack audio with the 0x1c CAEPedSpeechSlot record/setters/reset.
+- The user-track/vehicle placeholder family combined scan state, pointer-vector/allocator
+  emissions, sound doppler, packed-vector component access, vehicle flags and vehicle audio.
+  User tracks now have their own source and shared scan object. The play-mode getter returns
+  a byte that can be 2; declaring that getter `bool` made mode comparisons unsound.
+
+RTTI/reference names and v3.0 stores establish the promoted classes. `CAudioVectorArray`
+remains a deliberately provisional view name: its accessors prove 12-byte vector stride
+and X/Y/Z components, but not the original owning type. The RenderWare-backed zeroing
+allocation callbacks in `AudioMemoryHooks.cpp` likewise have no established host library.
+Emitted template helpers retain distinct bodies/addresses; their operational names do not
+claim recovered STL template spellings. Non-audio task/intelligence `CUnk` references in
+speech/ped code are outside this ownership pass.
+
+Two shared sizes were previously understated. Collision initialization at `0x5d4ad0`
+writes 300 records of 0x14 bytes from +0x208, ending at +0x1978; the next audio-engine
+member is at +0x1e34 after collision starts at +0x4bc, independently confirming that size.
+Pedless speech initialization at `0x4efd50` clears +0x114; its engine member spans
++0x1e38 to the door entity at +0x1f50, confirming size 0x118. Both declarations now cover
+their proven extents; equivalent anonymous padding in CAudioEngine was removed so its
+member offsets stay fixed.
+
+
+### Audio initialisation layout corroboration (v3.0)
+
+`0x5d40f0` initialises radio settings at +0x88/+0xc4 (0x3c each) and fourteen
+0x2c station-state records at +0x100. Their field stores agree with the reference
+project's tRadioSettings/tRadioState layouts. The user-track play-mode byte is
+stored at +0x368 in this executable; do not copy the reference tail offsets blindly.
+`0x5d4b60` writes the audio engine hardware handle at +4 as a **dword**, not a
+halfword. The engine remains 0x1fd8 bytes.
+
+Collision records at entity +0x208 have entity pointers +0/+4, sound +8,
+loop stop time +0xc, state byte +0x10, and surface bytes +0x11/+0x12 (unused=0xc3).
+Service, Reset and Initialise corroborate all these fields; the record stride is
+0x14 and the pool contains 300 entries. Replacing padding with the shared record
+layout preserves the entity's 0x1978-byte extent.

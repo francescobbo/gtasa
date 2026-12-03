@@ -1,7 +1,7 @@
 #pragma once
 // The stream pack / track tables (reads AUDIO\CONFIG\STRMPAKS.DAT, TRAKLKUP.DAT). gta-reversed names (1.0 map:
 // 0x4eb6e0 ctor, 0x4eb700 dtor, 0x4eb8f0 Initialise, 0x4eb9c0 GetDataStream). The definitions are in
-// src/Audio/unit_4e9ad7.cpp. Shared layout; fields not yet identified remain padding.
+// src/Audio/Loaders/AEMP3TrackLoader.cpp. Shared layout; fields not yet identified remain padding.
 class CAEDataStream;
 class CAETrackLoader {
 public:

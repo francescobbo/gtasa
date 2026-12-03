@@ -484,3 +484,11 @@ void CAESound::UpdateParameters(int playPos) {
             m_ListenerSpeed = m_Speed;
     }
 }
+
+
+// 0x4e7a40
+void CAESound::SetSpeedVariance(float a0) { m_SpeedVariance = a0; }
+
+
+// 0x4e9a60
+void CAESound::SetRollOffFactor(float a0) { m_RollOffFactor = a0; }

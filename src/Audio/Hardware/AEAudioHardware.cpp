@@ -885,7 +885,7 @@ bool CAEAudioHardware::Initialise() {
     m_pStreamingChannel->SetVolume(-100.0f);
     m_aChannelFlags[0] = 0x37;
     if (gAutoScanUserTracks) {
-        gUserTracks.Func_500470();
+        gUserTracks.ScanUserTracks();
         for (;;) {
             int st = gUserTrackState;
             if ((unsigned)(st - 2) <= 1)
@@ -1072,17 +1072,17 @@ extern unsigned gTimeMs;              // 0xc0fd74
 // 0x4e4a20
 void CAECollisionAudioEntity::Service() {
     unsigned now = gTimeMs;
-    char* e = (char*)this + 0x208;
-    for (int n = 300; n; n--, e += 0x14) {
-        if (e[0x10] == 2 && *(unsigned*)(e + 0xc) <= now) {
-            if (*(CAESound**)(e + 8))
-                (*(CAESound**)(e + 8))->StopSoundAndForget();
-            *(int*)e = 0;
-            *(int*)(e + 4) = 0;
-            *(unsigned short*)(e + 0x11) = 0xc3c3;
-            *(int*)(e + 8) = 0;
-            e[0x10] = 0;
-            (*(int*)((char*)this + 0x204))--;
+    tCollisionSound* entry = m_CollisionSoundList;
+    for (int n = 300; n; n--, entry++) {
+        if (entry->Status == COLLISION_SOUND_LOOPING && entry->LoopStopTimeMs <= now) {
+            if (entry->Sound)
+                entry->Sound->StopSoundAndForget();
+            entry->EntityA = 0;
+            entry->EntityB = 0;
+            entry->SurfaceA = entry->SurfaceB = tCollisionSound::UNUSED_SURFACE;
+            entry->Sound = 0;
+            entry->Status = COLLISION_SOUND_INACTIVE;
+            m_NumActiveCollisionSounds--;
         }
     }
 }
@@ -1090,17 +1090,17 @@ void CAECollisionAudioEntity::Service() {
 // every slot in state 2 is freed
 // 0x4e4a90
 void CAECollisionAudioEntity::Reset() {
-    char* e = (char*)this + 0x20c;
-    for (int n = 300; n; n--, e += 0x14) {
-        if (e[0xc] == 2) {
-            if (*(CAESound**)(e + 4))
-                (*(CAESound**)(e + 4))->StopSoundAndForget();
-            *(int*)(e - 4) = 0;
-            *(int*)e = 0;
-            *(unsigned short*)(e + 0xd) = 0xc3c3;
-            *(int*)(e + 4) = 0;
-            e[0xc] = 0;
-            (*(int*)((char*)this + 0x204))--;
+    tCollisionSound* entry = m_CollisionSoundList;
+    for (int n = 300; n; n--, entry++) {
+        if (entry->Status == COLLISION_SOUND_LOOPING) {
+            if (entry->Sound)
+                entry->Sound->StopSoundAndForget();
+            entry->EntityA = 0;
+            entry->EntityB = 0;
+            entry->SurfaceA = entry->SurfaceB = tCollisionSound::UNUSED_SURFACE;
+            entry->Sound = 0;
+            entry->Status = COLLISION_SOUND_INACTIVE;
+            m_NumActiveCollisionSounds--;
         }
     }
 }
