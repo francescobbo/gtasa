@@ -1,6 +1,7 @@
 #pragma once
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
+#include "HandlingData.h"
 class CAEVehicleAudioEntity;
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
@@ -154,6 +155,7 @@ public:
         float* m_handlingData;    // numeric fields used by the suspension and transmission
     };
     char pad_388[0x3ba - 0x388];
+        tHandlingData* m_pHandling; // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
     unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)

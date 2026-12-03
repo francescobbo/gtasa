@@ -895,10 +895,11 @@ void CBike::ProcessControl() {
         (fabsf(m_matrix->right.z) > 0.35f || fabsf(m_matrix->up.z) > 0.5f))
         bikeFlags &= ~0x10;
 
-    float*& handling = m_handlingData;
+    tHandlingData*& handling = m_pHandling;
     // Naming this global here preserves the x87 operand order in the wheelie update.
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
-        float* h = handling;
+        // matching only: one float pointer walks both handling structs (typed locals cost 33+ operand orders)
+        float* h = (float*)handling;
         m_centreOfMass = h[0x14 / 4];
         m_centreOfMassY = h[0x18 / 4];
         h = m_bikeHandling;
@@ -918,9 +919,9 @@ void CBike::ProcessControl() {
                     float stat = (float)(GetStatModifier(13) * (double)0.2f);
                     if ((compression[2] < 1.0f || compression[3] < 1.0f) && m_matrix->up.z > 0.0f) {
                         CMatrix* mm = m_matrix;
-                        const double loss = stat * fabsf(m_bikeHandling[0x2c / 4] - mm->up.z) > (double)0.05f
+                        const double loss = stat * fabsf(m_BikeHandling->m_fWheelieAng - mm->up.z) > (double)0.05f
                             ? (double)0.05f
-                            : stat * fabsf(m_bikeHandling[0x2c / 4] - m_matrix->up.z);
+                            : stat * fabsf(m_BikeHandling->m_fWheelieAng - m_matrix->up.z);
                         damping.x -= loss;
                     } else
                         damping.x = gBikePlayerDampingBase_8bc6e4;
@@ -930,8 +931,8 @@ void CBike::ProcessControl() {
                     float stat = (float)(GetStatModifier(13) * 0.25);
                     if (m_matrix->up.z < 0.0f) {
                         // The unclamped arm reloads both pitch operands in the original.
-                        const float& pitch = m_bikeHandling[0x30 / 4];
-                        damping.x = (float)(((limit < stat * fabsf((float)(m_bikeHandling[0x30 / 4] - m_matrix->up.z)) ? limit : stat * fabsf(pitch - m_matrix->up.z)) + (double)0.9f) * damping.x);
+                        const float& pitch = m_BikeHandling->m_fStoppieAng;
+                        damping.x = (float)(((limit < stat * fabsf((float)(m_BikeHandling->m_fStoppieAng - m_matrix->up.z)) ? limit : stat * fabsf(pitch - m_matrix->up.z)) + (double)0.9f) * damping.x);
                     }
                 }
             }
@@ -954,7 +955,7 @@ void CBike::ProcessControl() {
         ApplyTurnForce(rightForce, BikeRotAdd::L(matrix, &m_vecCentreOfMass));
         status = m_status;
         if (status != 0) {
-            *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling[0x14 / 4]);
+            *reinterpret_cast<CVector*>(&m_centreOfMass) = *reinterpret_cast<const CVector*>(&handling->m_vecCentreOfMass.x);
         }
     }
 
@@ -1146,13 +1147,13 @@ steeringDone:
     m_bMoreSkidMarks[0] = m_bMoreSkidMarks[1] = 0;
     for (int i = 0; i < 4; ++i) {
         if (m_suspensionCompression[i] < 1.0f) {
-            float bias = handling[0xc0 / 4];
+            float bias = handling->m_fSuspensionBiasBetweenFrontAndRear;
             if (i == 2 || i == 3)
                 bias = 1.0f - bias;
             if (m_wheelColPoints[i].normal.z > 0.35f)
-                ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &m_wheelColPoints[i].normal, &springForce[i]);
+                ApplySpringCollision(handling->m_fSuspensionForceLevel, &axis[i], &points[i], m_suspensionCompression[i], bias, &m_wheelColPoints[i].normal, &springForce[i]);
             else
-                ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
+                ApplySpringForce(handling->m_fSuspensionForceLevel, &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
             const float& kq9 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
             wheel = i >= 2;
             int surface = gSurfaceInfos.GetSkidmarkType(m_wheelColPoints[i].surfaceB);
@@ -1216,7 +1217,7 @@ steeringDone:
         float* force = springForce;
         for (unsigned short i = 0; i < 4; ++i, ++force) {
             if (ratio[i] < 1.0f)
-                ApplySpringDamping(handling[0xb0 / 4], *force, &axis[i], &points[i], &speed[i]);
+                ApplySpringDamping(handling->m_fSuspensionDampingLevel, *force, &axis[i], &points[i], &speed[i]);
         }
     }
     {
@@ -1236,11 +1237,11 @@ steeringDone:
     drive /= m_fVelocityFrequency;
     const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
     // matching only: redundant parentheses here and in the ground-normal sums below (operand order at 0x6e91e8, 0x6e9261)
-    float brake = (handling[0x94 / 4] * m_brakePedal) * gTimeStep;
-    bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (*(unsigned*)((char*)handling + 0xd0) & 8);
-    float frontBrake = plain ? 1.0f : (2.0f * handling[0x98 / 4]);
-    float rearBrake = plain ? 1.0f : 2.0f * (1.0f - handling[0x98 / 4]);
-    float frontGrip = plain ? 1.0f : (2.0f * handling[0xa8 / 4]);
+    float brake = (handling->m_fBrakeDeceleration * m_brakePedal) * gTimeStep;
+    bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (handling->m_nHandlingFlags & 8);
+    float frontBrake = plain ? 1.0f : (2.0f * handling->m_fBrakeBias);
+    float rearBrake = plain ? 1.0f : 2.0f * (1.0f - handling->m_fBrakeBias);
+    float frontGrip = plain ? 1.0f : (2.0f * handling->m_fTractionBias);
     float rearGrip = plain ? 1.0f : 2.0f - frontGrip;
     float* contactTime = m_contactTime;
     m_previousRearWheelContact = m_rearWheelContact;
@@ -1300,7 +1301,7 @@ steeringDone:
     matrix = m_matrix;
     { CVector tmp; axles[1] = *Multiply3x3_MV(&tmp, matrix, &axles[1]); }
     float& lean = m_leanInput;
-    grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
+    grip = (float)(m_gripScale * gBikeGripScale * handling->m_fTractionMultiplier * 0.25);
     const float& steer = m_steerAngle;
     status = m_status;
     if (status != 0 && (bikeFlags & 0x10) && !(bikeFlags & 8)) {
@@ -1315,13 +1316,13 @@ steeringDone:
             CColPoint trialPoint;
             trialPoint.surfaceA = 0x3c;
             trialPoint.surfaceB = 1;
-            steeringScale = (float)(m_bikeHandling[0x20 / 4] * 4.0 * grip * gSurfaceInfos.GetAdhesiveLimit(&trialPoint));
+            steeringScale = (float)(m_BikeHandling->m_fSpeedSteer * 4.0 * grip * gSurfaceInfos.GetAdhesiveLimit(&trialPoint));
             if (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 4)
-                steeringScale *= m_bikeHandling[0x24 / 4];
+                steeringScale *= m_BikeHandling->m_fSlipSteer;
             // Compare the quotient in x87 precision before rounding the argument to asin.
             float angle = (float)asin(1.0f < steeringScale / (forwardSpeed * forwardSpeed)
                 ? 1.0f : steeringScale / (forwardSpeed * forwardSpeed));
-            steeringScale = (float)(angle / (handling[0xa0 / 4] * (double)3.1415927f / 180.0));
+            steeringScale = (float)(angle / (handling->m_fSteeringLock * (double)3.1415927f / 180.0));
             if ((steer < 0.0f && m_leanAngle < 0.0f) || (steer > 0.0f && m_leanAngle > 0.0f))
                 steeringScale += steeringScale;
             if (1.0f < steeringScale)
@@ -1337,7 +1338,7 @@ steeringDone:
 
         // The front wheel runs on either side of the rear wheel, with different airborne integration.
         float frontWheelSpeed;
-        bool rearFirst = (*(unsigned*)((char*)handling + 0xd0) & (1 << 23)) != 0;
+        bool rearFirst = (handling->m_nHandlingFlags & (1 << 23)) != 0;
         float wheelAdhesion;
         if (!rearFirst) {
             if (contactTime[0] > 0.0f || contactTime[1] > 0.0f) {
@@ -1590,7 +1591,7 @@ steeringDone:
         if (m_attachedTo) {
             lateral = 0.0f;
         } else if (m_nNoOfContactWheels == 0) {
-            lateral = (float)(steer / (handling[0xa0 / 4] * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
+            lateral = (float)(steer / (handling->m_fSteeringLock * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
         } else if (m_physicalFlags & 4) {
             CVector diff = SubtractBikeVector(preWheelSpeed, m_previousMoveSpeed);
             m_previousMoveSpeed = preWheelSpeed;
@@ -1601,17 +1602,17 @@ steeringDone:
         float minimumStep = (double)0.01f > gTimeStep ? 0.01f : gTimeStep;
         lateral = (float)(lateral / (minimumStep * (double)0.008f));
         if (m_wheelStatus[0] == 1) {
-            if (m_bikeHandling[0x14 / 4] * (double)0.4f < lateral)
-                lateral = (float)(m_bikeHandling[0x14 / 4] * (double)0.4f);
-            else if (lateral < -m_bikeHandling[0x14 / 4] * (double)0.4f)
-                lateral = (float)(-m_bikeHandling[0x14 / 4] * (double)0.4f);
+            if (m_BikeHandling->m_fMaxLean * (double)0.4f < lateral)
+                lateral = (float)(m_BikeHandling->m_fMaxLean * (double)0.4f);
+            else if (lateral < -m_BikeHandling->m_fMaxLean * (double)0.4f)
+                lateral = (float)(-m_BikeHandling->m_fMaxLean * (double)0.4f);
         } else {
-            if (lateral > m_bikeHandling[0x14 / 4])
-                lateral = m_bikeHandling[0x14 / 4];
-            else if (lateral < -m_bikeHandling[0x14 / 4])
-                lateral = -m_bikeHandling[0x14 / 4];
+            if (lateral > m_BikeHandling->m_fMaxLean)
+                lateral = m_BikeHandling->m_fMaxLean;
+            else if (lateral < -m_BikeHandling->m_fMaxLean)
+                lateral = -m_BikeHandling->m_fMaxLean;
         }
-        weight = pow(m_bikeHandling[0x1c / 4], gTimeStep);
+        weight = pow(m_BikeHandling->m_fDesLean, gTimeStep);
         float angle = (float)asin(lateral);
         m_leanTarget = (float)(weight * m_leanTarget + (1.0 - weight) * (angle - adjustment));
     }
@@ -1752,7 +1753,7 @@ commonTail:
                 const float& kpe4 = m_turnMass;
                 const float& kpe5 = m_turnMass;
                 const float& kpe6 = m_turnMass;
-                float error = m_bikeHandling[0x2c / 4] - m_matrix->up.z;
+                float error = m_BikeHandling->m_fWheelieAng - m_matrix->up.z;
                 if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
                 } else if (error < -0.08f) {
@@ -1762,15 +1763,15 @@ commonTail:
                 // The original takes a second square root with a fresh float spill.
                 const float& limit = speed > (double)0.1f ? 0.1f :
                     sqrtf(m_vecMoveSpeed.MagnitudeSqrInline());
-                error = m_bikeHandling[0x38 / 4] * limit * error;
+                error = m_BikeHandling->m_fWheelieStabMult * limit * error;
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
-                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * m_leanInput * m_bikeHandling[0x34 / 4] * m_turnMass), m_matrix->right), AddBikeVector(centre, m_matrix->up));
+                ApplyTurnForce(ScaleBikeVector((float)(gTimeStep * 0.5 * m_leanInput * m_BikeHandling->m_fWheelieSteer * m_turnMass), m_matrix->right), AddBikeVector(centre, m_matrix->up));
                 speed = sqrtf(m_vecMoveSpeed.MagnitudeSqrInline());
                 const CVector& right = m_matrix->right;
                 push = sqrtf(m_vecMoveSpeed.MagnitudeSqrInline()) *
                     gBikeWheelieMoveScale_94a5dc * gTimeStep * m_leanInput *
-                    m_bikeHandling[0x34 / 4] * m_mass;
+                    m_BikeHandling->m_fWheelieSteer * m_mass;
                 CVector force = ScaleBikeVector(push, right);
                 ApplyMoveForce(CBikeVectorC(speed * force.x, speed * force.y, speed * force.z));
                 m_leanAngle += gTimeStep * wheelieLeanScale * m_leanInput;
@@ -1778,7 +1779,7 @@ commonTail:
             }
             if (contactTime[2] <= 0.0f && contactTime[3] <= 0.0f && m_matrix->up.z < 0.0f &&
                 (contactTime[0] > 0.0f || contactTime[1] > 0.0f)) {
-                float error = m_bikeHandling[0x30 / 4] - m_matrix->up.z;
+                float error = m_BikeHandling->m_fStoppieAng - m_matrix->up.z;
                 if (error > 0.15f) {
                     error = 0.3f - error < 0.0f ? 0.0f : 0.3f - error;
                 } else if (error < -0.15f) {
@@ -1786,7 +1787,7 @@ commonTail:
                 }
                 const float& speed = sqrtf(m_vecMoveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
-                error = m_bikeHandling[0x3c / 4] * limit * error;
+                error = m_BikeHandling->m_fStoppieStabMult * limit * error;
                 error *= GetStatModifier(12);
                 ApplyTurnForce(ScaleBikeVector<const float&>((float)(gTimeStep * 0.5 * error * m_turnMass), m_matrix->at), AddBikeVector(centre, m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProductInline(m_vecMoveSpeed, m_matrix->right);
