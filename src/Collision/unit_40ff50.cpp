@@ -2849,7 +2849,7 @@ bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
         return false;
     if (v->m_nVehicleType == 0) {
         for (int i = 0; i < 4; i++)
-            if (((CAutomobile*)v)->field_8e8[i] == e)
+            if (((CAutomobile*)v)->m_apWheelCollisionEntity[i] == e)
                 return true;
         return false;
     }

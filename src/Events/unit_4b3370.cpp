@@ -3779,7 +3779,7 @@ int CEventKnockOffBike::Func_4b7910(CPed* ped) {
     if (veh->m_nVehicleType == 9)
         keepFlag = ((CBike*)veh)->m_nNoOfContactWheels != 0;
     else if (veh->m_nVehicleType == 0)
-        keepFlag = ((CAutomobile*)veh)->field_960 != 0;
+        keepFlag = ((CAutomobile*)veh)->m_nNumContactWheels != 0;
     switch ((signed char)field_36) {
     case 0:
     case 0x37:

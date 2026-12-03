@@ -103,7 +103,7 @@ public:
     void Func_703b50();                  // 0x703b50
     void Func_6dfe40();                  // 0x6dfe40 (no args; thiscall on the bike)
     void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40 (thiscall on the bike)
-    // field_678 / field_67c: CAutomobile (Automobile.h); the fields below follow the base (0x988)
+    // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
     int field_988; // +0x988
     CUnk_70a970 field_98c; // +0x98c
     char pad_990[0x18];
@@ -287,7 +287,7 @@ void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
 
 // 0x703200
 void CQuadBike::Fix() {
-    CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)field_5a0;
+    CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)m_damageManager;
     dmg->Reset_6f53d0();
     dmg->SetDoorStatus_6f54c0(2, 4);
     dmg->SetDoorStatus_6f54c0(3, 4);
@@ -303,10 +303,10 @@ void CQuadBike::Fix() {
 
 // 0x7032b0
 void CQuadBike::SetupDamageAfterLoad() {
-    if (field_678) {
+    if (m_aCarNodes[12]) { // front bumper
         Func_6df8c0(5, 0);
     }
-    if (field_67c) {
+    if (m_aCarNodes[13]) { // rear bumper
         Func_6dfb70(0, 0);
         return;
     }

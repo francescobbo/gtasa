@@ -104,14 +104,11 @@ public:
     void Func_6dfb70(int a0, char a1); // 0x6dfb70
     void Func_6e28b0(); // 0x6e28b0
 
-    char field_5a0[0x18];        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
+    char m_damageManager[0x18];        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
     CDoor_6cf m_doors[6];        // +0x5b8 gta-reversed
-    char pad_648[0x678 - 0x648];
-    int field_678;               // +0x678 (CQuadBike)
-    int field_67c;               // +0x67c (CQuadBike)
-    char pad_680[0x69c - 0x680];
-    void* field_69c;             // +0x69c a frame (model 0x220: the ped attached to it follows its LTM, 0x5fbad0)
-    char pad_6a0[0x724 - 0x6a0];
+    void* m_aCarNodes[25];       // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
+                                 // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
+    char pad_6ac[0x724 - 0x6ac];
     // +0x724..+0x988: names from gta-reversed's CAutomobile, paired by offset (both 0x988 bytes; its offsets
     // computed from its declarations, checked against its comments at 0x724, 0x7e4, 0x810, 0x868, 0x888, 0x964)
     CColPoint m_wheelColPoint[4];        // +0x724
@@ -125,7 +122,7 @@ public:
     char m_wheelSkidmarkBloodState[4];   // +0x820
     char m_wheelSkidmarkMuddy[4];        // +0x824
     float m_wheelRotation[4];            // +0x828
-    float field_838[4];          // +0x838 per wheel (CMonsterTruck) (gta-reversed m_wheelPosition)
+    float m_wheelPosition[4];          // +0x838 per wheel (CMonsterTruck) (gta-reversed m_wheelPosition)
     float m_wheelSpeed[4];               // +0x848
     float m_fWheelBurnoutSpeed[4];       // +0x858
     unsigned char m_autoFlags;           // +0x868 gta-reversed autoFlags (bit 6: bIsBoggedDownInSand)
@@ -136,20 +133,20 @@ public:
     unsigned m_nBusDoorTimerEnd;         // +0x870
     unsigned m_nBusDoorTimerStart;       // +0x874
     float m_aSuspensionSpringLength[4];  // +0x878
-    float field_888[4];          // +0x888 per wheel (CMonsterTruck) (gta-reversed m_aSuspensionLineLength)
+    float m_aSuspensionLineLength[4];          // +0x888 per wheel (CMonsterTruck) (gta-reversed m_aSuspensionLineLength)
     float m_fFrontHeightAboveRoad;       // +0x898
     float m_fRearHeightAboveRoad;        // +0x89c
     float m_fCarTraction;                // +0x8a0
     float m_fTireTemperature;            // +0x8a4
     char pad_8a8[0x8e8 - 0x8a8];
-    CEntity* field_8e8[4];       // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
+    CEntity* m_apWheelCollisionEntity[4];       // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
     CVector m_vWheelCollisionPos[4];     // +0x8f8
     char pad_928[0x94c - 0x928];
     float m_fDoomVerticalRotation;       // +0x94c
     char pad_950[0x960 - 0x950];
     union {
         struct {
-            unsigned char field_960;     // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)
+            unsigned char m_nNumContactWheels;     // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)
             unsigned char m_NumDriveWheelsOnGround; // +0x961
         };
         short m_wheelCountPair;          // +0x960 both counts, cleared together by ProcessControl

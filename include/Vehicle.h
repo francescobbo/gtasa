@@ -199,10 +199,10 @@ public:
     unsigned char m_nNitroBoosts;   // +0x48a gta-reversed (ProcessControl sets 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
     char pad_48c[0x494 - 0x48c];
-    union { int field_494; float m_steerAngle; }; // +0x494
+    float m_steerAngle;          // +0x494
     float m_f2ndSteerAngle;     // +0x498 gta-reversed
-    union { int field_49c; float m_gasPedal; };   // +0x49c
-    union { int field_4a0; float m_brakePedal; }; // +0x4a0
+    float m_gasPedal;            // +0x49c
+    float m_brakePedal;          // +0x4a0
     unsigned char m_nCreatedBy;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
     short m_nExtendedRemovalRange;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)

@@ -1004,9 +1004,9 @@ void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
     field_4c = v->m_nQuaternaryColor;
     field_4e = v->m_nAlarmState;
     field_50 = v->m_nMaxPassengers;
-    field_54 = v->field_494;
-    field_58 = v->field_49c;
-    field_5c = v->field_4a0;
+    field_54 = *(int*)&v->m_steerAngle;
+    field_58 = *(int*)&v->m_gasPedal;
+    field_5c = *(int*)&v->m_brakePedal;
     field_60 = v->m_nVehicleUpperFlags;
     field_64 = v->m_nVehicleLowerFlags;
 }
@@ -1020,9 +1020,9 @@ void CUnk_5eddd0::Func_5ede60(CVehicle* v) {
     v->m_nQuaternaryColor = field_4c;
     v->m_nAlarmState = field_4e;
     v->m_nMaxPassengers = field_50;
-    v->field_494 = field_54;
-    v->field_49c = field_58;
-    v->field_4a0 = field_5c;
+    *(int*)&v->m_steerAngle = field_54;
+    *(int*)&v->m_gasPedal = field_58;
+    *(int*)&v->m_brakePedal = field_5c;
     v->m_nVehicleUpperFlags = field_60;
     v->m_nVehicleLowerFlags = field_64;
 }
@@ -1176,7 +1176,7 @@ bool CAutomobile::Load() {
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
     s.Func_5ede60(this);
-    Func_5ecd30(field_5a0, 0x18);
+    Func_5ecd30(m_damageManager, 0x18);
     return true;
 }
 
@@ -2003,7 +2003,7 @@ bool CAutomobile::Save() {
         Func_5eccb0(&size, 4);
         Func_5eccb0(&s, sizeof(s));
     }
-    Func_5eccb0(field_5a0, 0x18);
+    Func_5eccb0(m_damageManager, 0x18);
     return true;
 }
 

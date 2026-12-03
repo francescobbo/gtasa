@@ -2948,8 +2948,8 @@ void CAutomobile::PreRender() {
         veh->Func_715b80(AF(void*, 0x698), 0, -0.1745329350233078f, true);
         AF(float, 0x958) = ((float)AF(unsigned short, 0x86c) / (float)g_94a404 + 0.5) * 0.019999999552965164
                                * gTimeStep + AF(float, 0x958);
-        veh->Func_715b80(AF(void*, 0x69c), 1, AF(float, 0x958), true);
-        veh->Func_715b80(AF(void*, 0x69c), 0, -0.1745329350233078f, false);
+        veh->Func_715b80(m_aCarNodes[21], 1, AF(float, 0x958), true);
+        veh->Func_715b80(m_aCarNodes[21], 0, -0.1745329350233078f, false);
         break;
     case 0x1bb:
         veh->Func_715b80(AF(void*, 0x698), 0, (float)AF(unsigned short, 0x86c) * -9.999999747378752e-05, true);
@@ -2971,12 +2971,12 @@ void CAutomobile::PreRender() {
             p1.z = p1.z - p2.z;
             CMatrixLink* tm = m_matrix;
             float u = (tm->up.y * p1.y + tm->up.x * p1.x + tm->up.z * p1.z) / g_94a400;
-            veh->Func_715b80(AF(void*, 0x69c), 0, (float)asin(u) + a, true);
+            veh->Func_715b80(m_aCarNodes[21], 0, (float)asin(u) + a, true);
             tm = m_matrix;
             float r = -(tm->right.y * p1.y + tm->right.x * p1.x + tm->right.z * p1.z) / g_94a400;
-            veh->Func_715b80(AF(void*, 0x69c), 1, (float)asin(r), false);
+            veh->Func_715b80(m_aCarNodes[21], 1, (float)asin(r), false);
         } else {
-            veh->Func_715b80(AF(void*, 0x69c), 0, -a, true);
+            veh->Func_715b80(m_aCarNodes[21], 0, -a, true);
             if (AF(short, 0x6ac) == 0x15) {
                 m.Attach((float*)(AF(char*, 0x69c) + 0x10), false);
                 m.at.y = AF(float, 0x6b4) + m.at.y;
@@ -3008,7 +3008,7 @@ void CAutomobile::PreRender() {
         if (w < 0.0)
             w = 0.0f;
         AF(float, 0x958) = AF(float, 0x958) - w * gTimeStep;
-        veh->Func_715b80(AF(void*, 0x69c), 0, AF(float, 0x958), true);
+        veh->Func_715b80(m_aCarNodes[21], 0, AF(float, 0x958), true);
         CVector q;
         ((CVehMI*)mi)->Func_4d2040(0, &q, false);
         m.Attach((float*)(AF(char*, 0x698) + 0x10), false);
@@ -3057,7 +3057,7 @@ void CAutomobile::PreRender() {
     case 0x1b0:
     case 0x259:
         veh->Func_715b80(AF(void*, 0x698), 2, AF(float, 0x94c), true);
-        veh->Func_715b80(AF(void*, 0x69c), 0, AF(float, 0x950), true);
+        veh->Func_715b80(m_aCarNodes[21], 0, AF(float, 0x950), true);
         break;
     case 0x197:
         veh->Func_715b80(AF(void*, 0x698), 0, AF(float, 0x950), true);
@@ -3072,7 +3072,7 @@ void CAutomobile::PreRender() {
         ((CVehMI*)mi)->Func_4d2040(0, &p, false);
         UpdateComponentTilt(AF(void*, 0x698), AF(float, 0x838), AF(float, 0x840), p, true);
         ((CVehMI*)mi)->Func_4d2040(1, &p, false);
-        UpdateComponentTilt(AF(void*, 0x69c), AF(float, 0x83c), AF(float, 0x844), p, false);
+        UpdateComponentTilt(m_aCarNodes[21], AF(float, 0x83c), AF(float, 0x844), p, false);
     }
     m.Func_5b1130();
 }
@@ -3893,7 +3893,7 @@ void CAutomobile::ProcessControl() {
         if ((m_pHandling->m_nModelFlags & 0x2000000) && 0.0f < m_wheelSpeed[1]) {
             stopped = 0;
             m_restFrames = 0;
-        } else if ((m == 0x1bf || m == 0x1a1) && !(char&)field_960 && !(0.0f < m_collisionImpulse)) {
+        } else if ((m == 0x1bf || m == 0x1a1) && !(char&)m_nNumContactWheels && !(0.0f < m_collisionImpulse)) {
             stopped = 0;
             m_restFrames = 0;
         } else if (m == 0x21b) {
@@ -3910,9 +3910,9 @@ void CAutomobile::ProcessControl() {
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (field_8e8[i]) {
+        if (m_apWheelCollisionEntity[i]) {
             m_vehicleLowerFlagBytes[0] |= 2;
-            if (!bForceProcessControl && field_8e8[i]->m_flagBits.bit5) {
+            if (!bForceProcessControl && m_apWheelCollisionEntity[i]->m_flagBits.bit5) {
                 m_flags |= 0x40;
                 return;
             }
@@ -4004,7 +4004,7 @@ void CAutomobile::ProcessControl() {
             Vfunc68();
         if (!(m_autoFlags & 0x80)) {
             for (int i = 0; i < 4; i++) {
-                float k = 1.0f - m_aSuspensionSpringLength[i] / field_888[i];
+                float k = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
                 m_fWheelsSuspensionCompression[i] = (m_fWheelsSuspensionCompression[i] - k) / (1.0f - k);
             }
         }
@@ -4037,13 +4037,13 @@ void CAutomobile::ProcessControl() {
         for (int i = 0; i < 4; i++) {
             CVector tmp;
             speeds[i] = *GetSpeedAtPoint(&tmp, pts[i]);
-            CPhysical* other = ((CPhysical*&)field_8e8[i]);
+            CPhysical* other = ((CPhysical*&)m_apWheelCollisionEntity[i]);
             if (other) {
                 CVector* s = other->GetSpeedAtPoint(&tmp, m_vWheelCollisionPos[i]);
                 speeds[i].x = speeds[i].x - s->x;
                 speeds[i].y = speeds[i].y - s->y;
                 speeds[i].z = speeds[i].z - s->z;
-                ((CPhysical*&)field_8e8[i]) = 0;
+                ((CPhysical*&)m_apWheelCollisionEntity[i]) = 0;
             }
         }
         CMatrix* mat = m_matrix;
@@ -4091,7 +4091,7 @@ void CAutomobile::ProcessControl() {
             } else {
                 m_WheelCounts[i] = 4.0f;
             }
-            field_960++;
+            m_nNumContactWheels++;
             char drive = m_pHandling->m_transmissionData[0x48];
             if (drive == '4' || (drive == 'F' && (i == 0 || i == 2)) || (drive == 'R' && (i == 1 || i == 3)))
                 m_NumDriveWheelsOnGround++;
