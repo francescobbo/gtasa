@@ -1525,7 +1525,7 @@ extern unsigned short gCastDraft_abb9f8; // 0xabb9f8
 float * CastBulkCall_74f0c0(int, short, float *, float *, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short); // 0x74f0c0
 int CastBulkCall_488ad0(int, unsigned char); // 0x488ad0
 void * CastBulkCall_5b3260(float *, float *, float *); // 0x5b3260
-void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float, float, float, unsigned int, float, float *, float *, float *, unsigned int, float); // 0x6fa220
+void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float, float, float, unsigned char, float, float *, float *, float *, unsigned int, float); // 0x6fa220
 
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {

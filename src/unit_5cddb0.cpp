@@ -2278,7 +2278,7 @@ void Func_5ce300(int param_1, unsigned int param_2) {
     return;
 }
 
-bool CastBulkCall_821630(unsigned int *, unsigned int *); // 0x821630
+int CastBulkCall_821630(unsigned int *, unsigned int *); // 0x821630
 unsigned int * CastBulkCall_821700(unsigned int, int, unsigned int *); // 0x821700
 unsigned int CastBulkCall_839240(unsigned int, unsigned int); // 0x839240
 

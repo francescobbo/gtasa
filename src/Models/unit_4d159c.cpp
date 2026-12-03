@@ -39,7 +39,7 @@ short CUnk_4d159c::Func_4d1700(int id) {
 
 extern void* gVehicleTxd_bc5dc4;                        // 0xbc5dc4: the common vehicle dictionary
 void* RwTexDictionaryFindNamedTexture(void* dict, const char* name); // 0x828230
-void* RwTexDictionaryGetCurrent(const char* unused);              // 0x8282d0
+void* RwTexDictionaryGetCurrent();              // 0x8282d0
 // texture-read callback while vehicles load: the common vehicle dictionary first, then the current
 // one; "remap*" textures fall back to "#..." and are flagged '#' (+0x10)
 // 0x4d1740
@@ -47,13 +47,13 @@ void* FindVehicleTexture_4d1740(const char* name) {
     void* t = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, name);
     if (t)
         return t;
-    t = RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(name), name);
+    t = RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), name);
     if (!strncmp(name, "remap", 5)) {
         if (!t) {
             char buf[32];
             strcpy(buf, name);
             buf[0] = '#';
-            return RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(buf), buf);
+            return RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), buf);
         }
         *((char*)t + 0x10) = '#';
     }
