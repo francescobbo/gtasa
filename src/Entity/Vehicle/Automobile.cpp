@@ -1322,7 +1322,9 @@ void CAutomobile::SetupSuspensionLines() {
 // a door (a2) of the frame node a1 swung to the ratio a3 (a float); on opening / shutting the door
 // status follows, with the sound (a4) and a quiet-sound event by the ped a0
 // 0x6d4a20
+extern "C" void __cdecl gta_log(const char*); extern "C" int __cdecl sprintf(char*, const char*, ...);
 void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
+    { char b[96]; sprintf(b, "DBG OpenDoor node %d door %d ratio %f", a1, a2, a3); gta_log(b); } // TEMP
     void* frame = AF(void*, 0x648 + a1 * 4);
     if (!frame)
         return;
