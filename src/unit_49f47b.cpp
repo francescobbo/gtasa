@@ -649,7 +649,7 @@ void Func_4a1060() {
     char* mi_model = (char*)gModelInfos_49f[model];
     char* mi_veh = (char*)gModelInfos_49f[veh->m_modelIndex];
     veh->Func_71d740(model);
-    if (veh->field_590 != 0)
+    if (veh->m_nVehicleType != 0)
         return;
     unsigned short flags = *(unsigned short*)(mi_model + 0x12);
     unsigned int t;

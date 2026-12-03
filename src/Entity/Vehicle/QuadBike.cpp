@@ -320,7 +320,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
     int idx = (unsigned char)mi[0x4a];
     field_988 = (int)(g_cb5964 + (idx << 6));
     field_9a8 = 1.0f;
-    field_594 = 2;
+    m_nVehicleSubType = 2;
     Func_6d44d0();
     field_9b8 &= 0xfe;
     m_steerAngle = 0.0f;

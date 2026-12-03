@@ -374,7 +374,7 @@ void InstanceSectorModels_4079d0(CPtrNode_408** list) {
     for (CPtrNode_408* node = *list; node;) {
         CEntity* entity = (CEntity*)node->item;
         node = node->next;
-        unsigned char area = ((unsigned char*)&entity->field_2c)[3];
+        unsigned char area = ((unsigned char*)&entity->m_ScanCode)[3];
         if ((area == gCurrArea_408 || area == 13) && !entity->m_rwObject)
             entity->CreateRwObject();
     }
@@ -1301,7 +1301,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrNode_408** list, int limit) {
         do {
             CEntity* entity = (CEntity*)node->item;
             node = node->next;
-            unsigned short& scanned = *(unsigned short*)&entity->field_2c;
+            unsigned short& scanned = *(unsigned short*)&entity->m_ScanCode;
             if (scanned != code) {
                 if (entity->m_flags & 0x2400) {
                     scanned = code;
@@ -1331,7 +1331,7 @@ bool RemoveNonvisibleSectorModels_409e50(CPtrNode_408** list, int limit) {
         do {
             CEntity* entity = (CEntity*)node->item;
             node = node->next;
-            unsigned short& scanned = *(unsigned short*)&entity->field_2c;
+            unsigned short& scanned = *(unsigned short*)&entity->m_ScanCode;
             if (scanned != code) {
                 if (entity->m_flags & 0x2400) {
                     scanned = code;

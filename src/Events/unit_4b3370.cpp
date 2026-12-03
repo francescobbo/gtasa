@@ -3555,10 +3555,10 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         CVehicle* veh = (CVehicle*)field_14;
         if (car == veh)
             return false;
-        if (!veh->field_4c8 || veh->field_4c8 != car) {
-            if (!veh->field_4c4)
+        if (!veh->m_pVehicleBeingTowed || veh->m_pVehicleBeingTowed != car) {
+            if (!veh->m_pTowingVehicle)
                 return false;
-            if (veh->field_4c4 != car)
+            if (veh->m_pTowingVehicle != car)
                 return false;
         }
         walk->SetCar((CReferenced*)veh, (signed char)(walk->field_d << 2) >> 4);
@@ -3568,7 +3568,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         return false;
     if (!field_14)
         return false;
-    int kind = ((CVehicle*)field_14)->field_594;
+    int kind = ((CVehicle*)field_14)->m_nVehicleSubType;
     if (kind == -1 || kind == 7 || kind == 8)
         return false;
     bool haveTarget = false;
@@ -3578,7 +3578,7 @@ bool CEventPotentialWalkIntoVehicle::AffectsPed(void* p) {
         haveTarget = true;
     }
     if (enter) {
-        if (field_14 == enter->field_c && ((CVehicle*)field_14)->field_594 == 4)
+        if (field_14 == enter->field_c && ((CVehicle*)field_14)->m_nVehicleSubType == 4)
             return false;
         target = enter->Func_65db50();
     } else if (!haveTarget) {
@@ -3722,8 +3722,8 @@ void CEventKnockOffBike::Func_4b7850(CPed* ped) {
     field_37 = 10;
     if (veh->m_driver == ped)
         field_37 = 10;
-    else if (veh->field_590 == 9 || veh->m_passengers[0] != ped) {
-        if (veh->field_590 == 9 || veh->m_passengers[1] == ped)
+    else if (veh->m_nVehicleType == 9 || veh->m_passengers[0] != ped) {
+        if (veh->m_nVehicleType == 9 || veh->m_passengers[1] == ped)
             field_37 = 11;
         else if (veh->m_passengers[2] == ped)
             field_37 = 9;
@@ -3776,9 +3776,9 @@ int CEventKnockOffBike::Func_4b7910(CPed* ped) {
     float massRatio = ped->m_mass / veh->m_mass;
     int anim = 0xf;
     bool keepFlag = false;
-    if (veh->field_590 == 9)
+    if (veh->m_nVehicleType == 9)
         keepFlag = ((CBike*)veh)->m_nNoOfContactWheels != 0;
-    else if (veh->field_590 == 0)
+    else if (veh->m_nVehicleType == 0)
         keepFlag = ((CAutomobile*)veh)->field_960 != 0;
     switch ((signed char)field_36) {
     case 0:
@@ -3793,11 +3793,11 @@ int CEventKnockOffBike::Func_4b7910(CPed* ped) {
         float scale = -0.3f;
         ped->m_moveSpeed[1] = field_c.y;
         ped->m_moveSpeed[2] = field_c.z;
-        if (((CVehicle*)field_38)->field_594 == 10)
+        if (((CVehicle*)field_38)->m_nVehicleSubType == 10)
             scale = -0.2f;
         float f = scale * massRatio * field_24;
         ped->ApplyMoveForceXYZ(f * field_18.x, field_18.y * f, 0.0f);
-        float hi = ((CVehicle*)field_38)->field_594 == 10 ? 6.0f : 5.0f;
+        float hi = ((CVehicle*)field_38)->m_nVehicleSubType == 10 ? 6.0f : 5.0f;
         ped->m_moveSpeed[2] = (float)(RandomFloat(3.0f, hi) / 70.0 + ped->m_moveSpeed[2]);
         ped->m_ignoredCollisionEntity = (int)field_38;
         switch ((signed char)field_34) {
@@ -3907,7 +3907,7 @@ bool CEventGunAimedAt::TakesPriorityOver(CEvent* other) {
 
 // 0x4b8110
 void CEventGunAimedAt::Func_4b8110(CVehicle* veh, CReferenced* ped) {
-    for (int i = 0; i < veh->field_488; i++) {
+    for (int i = 0; i < veh->m_nMaxPassengers; i++) {
         if (veh->m_passengers[i]) {
             CEventGunAimedAt e(ped);
             veh->m_passengers[i]->GetIntelligence()->GetEventGroup()->Add(&e, false);
@@ -4159,8 +4159,8 @@ CEventCarUpsideDown::CEventCarUpsideDown(CReferenced* veh) {
 bool CEventCarUpsideDown::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!ped->IsPlayer() && (ped->field_478 & 0x20000) && (ped->field_46c & 0x100)
-        && (ped->m_createdBy != 2 || (ped->field_58c && ((CVehicle*)ped->field_58c)->field_590 != 5))) {
-        int type = ((CVehicle*)ped->field_58c)->field_590;
+        && (ped->m_createdBy != 2 || (ped->field_58c && ((CVehicle*)ped->field_58c)->m_nVehicleType != 5))) {
+        int type = ((CVehicle*)ped->field_58c)->m_nVehicleType;
         if (type != 9 && type != 2)
             return ped->IsAlive();
     }
@@ -4295,7 +4295,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
         return false;
     if (ped->field_46c & 0x100)
         return false;
-    if (((CVehicle*)field_14)->field_590 == 5)
+    if (((CVehicle*)field_14)->m_nVehicleType == 5)
         return false;
     if (-DotProduct(field_18, ped->m_matrix->up) < 0.35f)
         return false;
@@ -4304,7 +4304,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
         CVector* target = &((CTaskSimpleGoToPoint*)simple)->field_c;
         if (FindAttachedEntitySide_67e(ped, (CPhysical*)field_14) == FindObjectOutlineSide(target, (CEntity*)field_14)) {
             CVehicle* veh = (CVehicle*)field_14;
-            if (!veh->field_4c4 && !veh->field_4c8)
+            if (!veh->m_pTowingVehicle && !veh->m_pVehicleBeingTowed)
                 return false;
             CVector normals[4];
             float dists[4];
@@ -4329,7 +4329,7 @@ bool CEventVehicleCollision::AffectsPed(void* p) {
             CVehicle* veh = (CVehicle*)field_14;
             if (car == veh)
                 return false;
-            if ((veh->field_4c8 && veh->field_4c8 == car) || (veh->field_4c4 && veh->field_4c4 == car))
+            if ((veh->m_pVehicleBeingTowed && veh->m_pVehicleBeingTowed == car) || (veh->m_pTowingVehicle && veh->m_pTowingVehicle == car))
                 walk->SetCar((CReferenced*)veh, (signed char)(walk->field_d << 2) >> 4);
         } else if (t->GetTaskType() == 0x1f9 && ((CTaskComplexEnterCar*)t)->field_c == field_14) {
             return false;

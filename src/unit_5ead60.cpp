@@ -998,12 +998,12 @@ void CUnk_5edc00::Func_5edcd0(CObject* o) {
 // 0x5eddd0
 void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
     m_matrix.Func_5b1e10(v->m_matrix);
-    field_49 = v->field_434;
-    field_4a = v->field_435;
-    field_4b = v->field_436;
-    field_4c = v->field_437;
-    field_4e = v->field_45c;
-    field_50 = v->field_488;
+    field_49 = v->m_nPrimaryColor;
+    field_4a = v->m_nSecondaryColor;
+    field_4b = v->m_nTertiaryColor;
+    field_4c = v->m_nQuaternaryColor;
+    field_4e = v->m_nAlarmState;
+    field_50 = v->m_nMaxPassengers;
     field_54 = v->field_494;
     field_58 = v->field_49c;
     field_5c = v->field_4a0;
@@ -1014,12 +1014,12 @@ void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
 // 0x5ede60
 void CUnk_5eddd0::Func_5ede60(CVehicle* v) {
     v->SetMatrix_560620(&m_matrix);
-    v->field_434 = field_49;
-    v->field_435 = field_4a;
-    v->field_436 = field_4b;
-    v->field_437 = field_4c;
-    v->field_45c = field_4e;
-    v->field_488 = field_50;
+    v->m_nPrimaryColor = field_49;
+    v->m_nSecondaryColor = field_4a;
+    v->m_nTertiaryColor = field_4b;
+    v->m_nQuaternaryColor = field_4c;
+    v->m_nAlarmState = field_4e;
+    v->m_nMaxPassengers = field_50;
     v->field_494 = field_54;
     v->field_49c = field_58;
     v->field_4a0 = field_5c;
@@ -2026,7 +2026,7 @@ bool Func_5f0570() {
         if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = (CVehicle*)&gVehiclePool->objects[i];
-        if (v && v->field_4a4 == 2) {
+        if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
                 if (v->m_passengers[j])
@@ -2041,7 +2041,7 @@ bool Func_5f0570() {
         if (gVehiclePool->flags[i].free)
             continue;
         CVehicle* v = (CVehicle*)&gVehiclePool->objects[i];
-        if (v && v->field_4a4 == 2) {
+        if (v && v->m_nCreatedBy == 2) {
             bool occupied = false;
             for (int j = 0; j < 8 && !occupied; j++) {
                 if (v->m_passengers[j])

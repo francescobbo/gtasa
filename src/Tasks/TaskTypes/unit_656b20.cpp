@@ -1108,7 +1108,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
             ((CEventGroup*)((char*)driver->m_intelligence + 0x68))->Add(e, false);
             delete e;
         }
-        for (int i = 0; i < ((CVehicle*)ped->field_58c)->field_488; i++) {
+        for (int i = 0; i < ((CVehicle*)ped->field_58c)->m_nMaxPassengers; i++) {
             CPed* pass = ((CVehicle*)ped->field_58c)->m_passengers[i];
             if (pass && pass != ped) {
                 CEvent* e = ev->Clone();

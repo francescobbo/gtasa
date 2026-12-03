@@ -147,13 +147,16 @@ public:
     CAEVehicleAudioEntity& GetVehicleAudio() { return reinterpret_cast<CAEVehicleAudioEntity&>(pad_138); }
     char pad_138[0x384 - 0x138];
     union {
+    // Field names with an m_n / m_f / m_p prefix below are from gta-reversed's CVehicle, paired by offset (both layouts
+    // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
+    // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
         unsigned char* field_384; // +0x384 handling data (+0xde is the handling class)
         float* m_handlingData;    // numeric fields used by the suspension and transmission
     };
     char pad_388[0x3ba - 0x388];
-    unsigned char field_3ba;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
-    unsigned char field_3bb;    // +0x3bb a temp action (0x66a250)
-    int field_3bc;              // +0x3bc its end time (0x66a250)
+    unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
+    unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
+    int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
     char pad_3c0[0x428 - 0x3c0];
     union {
         int field_428;              // +0x428
@@ -172,44 +175,44 @@ public:
         };
     };
     char pad_430[4];
-    unsigned char field_434;    // +0x434
-    unsigned char field_435;    // +0x435
-    unsigned char field_436;    // +0x436
-    unsigned char field_437;    // +0x437
+    unsigned char m_nPrimaryColor;    // +0x434
+    unsigned char m_nSecondaryColor;    // +0x435
+    unsigned char m_nTertiaryColor;    // +0x436
+    unsigned char m_nQuaternaryColor;    // +0x437
     char pad_438[0x45c - 0x438];
-    short field_45c;            // +0x45c
+    short m_nAlarmState;            // +0x45c
     char pad_45e[2];
     CPed* m_driver;             // +0x460 (0x65a070: compared with the ped dying in it)
     CPed* m_passengers[8];      // +0x464 (0x65a070: 0x488 of them)
-    unsigned char field_484;    // +0x484 the number of passengers (0x65e9d0: seats free while < +0x488)
-    unsigned char field_485;    // +0x485 a count of peds using the doors (CTaskComplexLeaveCar)
+    unsigned char m_nNumPassengers;    // +0x484 the number of passengers (0x65e9d0: seats free while < +0x488)
+    unsigned char m_nNumGettingIn;    // +0x485 a count of peds using the doors (CTaskComplexLeaveCar)
     char pad_486[2];
-    unsigned char field_488;   // +0x488 the number of passenger seats
+    unsigned char m_nMaxPassengers;   // +0x488 the number of passenger seats
     char pad_489[0x494 - 0x489];
     union { int field_494; float m_steerAngle; }; // +0x494
     char pad_498[4];
     union { int field_49c; float m_gasPedal; };   // +0x49c
     union { int field_4a0; float m_brakePedal; }; // +0x4a0
-    unsigned char field_4a4;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
+    unsigned char m_nCreatedBy;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
-    short field_4a6;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
+    short m_nExtendedRemovalRange;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
     char pad_4a8[0x4b4 - 0x4a8];
     unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration
     char pad_4b5[3];
     float m_gearChangeTime;      // +0x4b8
     char pad_4bc[4];
-    float field_4c0;            // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
-    CVehicle* field_4c4;        // +0x4c4 a vehicle linked to this one (0x4b5c60)
-    CVehicle* field_4c8;        // +0x4c8 likewise
+    float m_fHealth;            // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
+    CVehicle* m_pTowingVehicle;        // +0x4c4 a vehicle linked to this one (0x4b5c60)
+    CVehicle* m_pVehicleBeingTowed;        // +0x4c8 likewise
     char pad_4cc[0x4d0 - 0x4cc];
-    int field_4d0;              // +0x4d0 (CPlane 0x6ff9d0)
+    int m_nTimeTillWeNeedThisCar;              // +0x4d0 (CPlane 0x6ff9d0)
     char pad_4d4[0x514 - 0x4d4];
     int m_hornTimer;            // +0x514 counted down by the horn update
     char pad_518[0x57c - 0x518];
-    class CFxSystem* field_57c; // +0x57c an fx system (0x614eb0: still playing = flee)
+    class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
     char pad_580[0x590 - 0x580];
-    int field_590;              // +0x590 the vehicle type (9: a bike, 0x4b7850)
-    int field_594;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
+    int m_nVehicleType;              // +0x590 the vehicle type (9: a bike, 0x4b7850)
+    int m_nVehicleSubType;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     char pad_598[0x5a0 - 0x598];
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0

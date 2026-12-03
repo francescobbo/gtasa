@@ -325,14 +325,14 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     }
     CEntity* e584 = (CEntity*)field_584;
     if (e584 && (e584->m_typeStatus & 7) == 2) {
-        if (((CVehicle*)e584)->field_590 == 5)
+        if (((CVehicle*)e584)->m_nVehicleType == 5)
             return;
         if (IsPlayer())
             return;
     } else if (field_58c && (CVehicle*)field_58c == veh) {
-        if (veh->field_590 == 5)
+        if (veh->m_nVehicleType == 5)
             return;
-        if (veh->field_594 == 4)
+        if (veh->m_nVehicleSubType == 4)
             return;
     }
     CTask* t = GetIntelligence()->GetTaskManager()->FindTaskByType(0x3ec);
@@ -374,7 +374,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         float up = DotProduct(d, veh->m_matrix->at);
         bool slide = false; // the 0.9 carry without a throw
         bool sound = true;
-        if (veh->field_594 == 6) {
+        if (veh->m_nVehicleSubType == 6) {
             ms.x = (float)(vs.x * 0.9);
             ms.y = (float)(vs.y * 0.9);
             ms.z = (float)(vs.z * 0.9);
@@ -437,7 +437,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 quadrant += 2;
                 if (quadrant > 3)
                     quadrant -= 4;
-                if (veh->field_590 == 0) {
+                if (veh->m_nVehicleType == 0) {
                     CPhysical* bonnet = ((CAutomobile*)veh)->DetachBonnet();
                     if (bonnet) {
                         CMatrix* vm = veh->m_matrix;
@@ -546,7 +546,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         dir[1] = -veh->m_moveSpeed[1];
         int quadrant = GetDirectionQuadrant(dir);
         float dmg = 30.0f;
-        if (IsPlayer() && veh->field_594 == 6)
+        if (IsPlayer() && veh->m_nVehicleSubType == 6)
             dmg = 150.0f;
         CDamageCalc calc(veh, dmg, 0x31, 3, false);
         CEventDamage ev((CReferenced*)veh, gTimeMs_60c, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
@@ -562,12 +562,12 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 ev.field_25_b2 = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
-            if (!IsPlayer() || (m_flags & 0x1000) || veh->field_594 == 6 || m_collisionNormal[2] < -0.8)
+            if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)
                 m_ignoredCollisionEntity = (int)veh;
             *((char*)m_intelligence + 0x260) = 1;
         }
         field_470 &= ~0x10u;
-        if (veh->field_594 == 6) {
+        if (veh->m_nVehicleSubType == 6) {
             if (m_flags & 0x1000) {
                 ms.x = ms.y = ms.z = 0.0f;
             } else {
@@ -602,7 +602,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     float f = DotProductInline(vs, n);
     if (!(field_470 & 0x10))
         n.z = (float)(n.z - 0.2);
-    f *= veh->field_590 == 9 ? g_945310 : g_94530c;
+    f *= veh->m_nVehicleType == 9 ? g_945310 : g_94530c;
     CVector point;
     point.x = g_945308 * d.x;
     point.y = d.y * g_945308;

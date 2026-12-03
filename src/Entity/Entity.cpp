@@ -44,7 +44,7 @@ bool CDirectory::FindItem(const char* name, unsigned* offset, unsigned* size) {
 CEntity::CEntity() {
     m_typeStatus = 0x20;
     m_flags = 0x8000080;
-    field_2c = 0;
+    m_ScanCode = 0;
     m_modelIndex = -1;
     m_rwObject = 0;
     field_2e = 0;

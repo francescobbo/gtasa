@@ -233,7 +233,7 @@ void CVehicleLighting_70a::UpdateFromWheels() {
         double high = (wheels[i] >> 4) * 0.5 / 15.0;
         total += low * (1.0 - blend) + high * blend;
     }
-    vehicle->field_12c = (float)(total * 0.25);
+    vehicle->m_fContactSurfaceBrightness = (float)(total * 0.25);
 }
 #undef TF
 

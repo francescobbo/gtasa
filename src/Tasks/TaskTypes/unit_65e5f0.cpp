@@ -774,7 +774,7 @@ void* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(void* p) {
         if (field_20.start + field_20.length <= g_c0fd74_65f && m_pSubTask->MakeAbortable(ped, 1, 0)
             && !(ped->field_46c & 0x100)) {
             CVehicle* veh = (CVehicle*)field_c;
-            if ((!field_14 && veh->field_484 < veh->field_488)
+            if ((!field_14 && veh->m_nNumPassengers < veh->m_nMaxPassengers)
                 || !((CVehicle*)field_c)->m_passengers[Func_675900((CVehicle*)field_c, field_14)]) {
                 CTaskSimpleCarSetPedInAsPassenger* t = new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, 0);
                 t->field_1c = 1; // sic: no null check
@@ -817,7 +817,7 @@ CTaskComplexLeaveCarAsPassengerWait::CTaskComplexLeaveCarAsPassengerWait(CRefere
 // 0x65ed20
 CPed* CTaskComplexLeaveCarAsPassengerWait::Func_65ed20() {
     CVehicle* veh = (CVehicle*)field_c;
-    for (int i = 0; i < veh->field_488; i++)
+    for (int i = 0; i < veh->m_nMaxPassengers; i++)
         if (veh->m_passengers[i])
             return veh->m_passengers[i];
     return 0;

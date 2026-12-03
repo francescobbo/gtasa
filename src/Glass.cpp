@@ -190,9 +190,9 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
         if (kind != 0x2000 && kind != 0x2800)
             continue;
-        if (e->field_2c == gScanCode)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        e->field_2c = gScanCode;
+        e->m_ScanCode = gScanCode;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         float dx = pos.x - p->x, dy = pos.y - p->y, dz = pos.z - p->z;
         float d = sqrt(dy * dy + dx * dx + dz * dz);

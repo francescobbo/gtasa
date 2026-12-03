@@ -1420,9 +1420,9 @@ void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
         unsigned c = gCarColours[AF(unsigned char, 0x434)];
         unsigned char rgba[4];
         *(unsigned*)rgba = c;
-        rgba[0] = (unsigned char)(int)((c & 0xff) * field_12c);
-        rgba[1] = (unsigned char)(int)((c >> 8 & 0xff) * field_12c);
-        rgba[2] = (unsigned char)(int)((c >> 16 & 0xff) * field_12c);
+        rgba[0] = (unsigned char)(int)((c & 0xff) * m_fContactSurfaceBrightness);
+        rgba[1] = (unsigned char)(int)((c >> 8 & 0xff) * m_fContactSurfaceBrightness);
+        rgba[2] = (unsigned char)(int)((c >> 16 & 0xff) * m_fContactSurfaceBrightness);
         gFx.Func_4a5de0(&p2, rgba, 0.06f, n / 100 + 1);
     }
 }
@@ -4124,7 +4124,7 @@ void CAutomobile::ProcessControl() {
             accel = ((CTransmission_6df*)(AF(char*, 0x384) + 0x2c))->Func_70a3d0(
                 &AF(float, 0x49c), &AF(unsigned char, 0x4b4), &AF(float, 0x4b8), &fwdSpeed, &AF(float, 0x808),
                 &AF(float, 0x80c), AF(unsigned char, 0x961), gearState);
-            accel = accel / field_94;
+            accel = accel / m_fVelocityFrequency;
         }
         float traction;
         if ((m_typeStatus & 0xf8) == 0x18)
@@ -4132,7 +4132,7 @@ void CAutomobile::ProcessControl() {
         else
             traction = *(float*)(AF(char*, 0x384) + 0x28) * g_ca8084;
         traction = traction * 0.25;
-        traction = traction / field_94;
+        traction = traction / m_fVelocityFrequency;
         if (gCheat)
             traction = 4.0 * traction;
         else if (m_modelIndex == 0x21b && AF(float, 0x994) == 0.0f)
@@ -4528,28 +4528,28 @@ flagsDone:
                     if (AF(char, 0x3ba) && data && (signed char)data[6] > 0) {
                         char* l = *(char**)(data + 0x10);
                         f |= 8;
-                        field_a8 = (*(float*)(l + 0x24) + *(float*)(l + 4)) * 0.5;
+                        m_centreOfMassY = (*(float*)(l + 0x24) + *(float*)(l + 4)) * 0.5;
                     } else {
                         hd = AF(char*, 0x384);
                         *(int*)&m_centreOfMass = *(int*)(hd + 0x14);
-                        *(int*)&field_a8 = *(int*)(hd + 0x18);
-                        *(int*)&field_ac = *(int*)(hd + 0x1c);
+                        *(int*)&m_centreOfMassY = *(int*)(hd + 0x18);
+                        *(int*)&m_centreOfMassZ = *(int*)(hd + 0x1c);
                         f &= ~8;
                     }
                     AF(unsigned, 0x38c) = f;
                 }
                 if (AF(unsigned char, 0x38c) & 4) {
                     hd = AF(char*, 0x384);
-                    field_ac = (*(float*)(col + 8) - *(float*)(hd + 0x1c)) * 0.4 + *(float*)(hd + 0x1c);
+                    m_centreOfMassZ = (*(float*)(col + 8) - *(float*)(hd + 0x1c)) * 0.4 + *(float*)(hd + 0x1c);
                 }
             } else {
                 hd = AF(char*, 0x384);
                 *(int*)&m_centreOfMass = *(int*)(hd + 0x14);
-                *(int*)&field_a8 = *(int*)(hd + 0x18);
-                *(int*)&field_ac = *(int*)(hd + 0x1c);
+                *(int*)&m_centreOfMassY = *(int*)(hd + 0x18);
+                *(int*)&m_centreOfMassZ = *(int*)(hd + 0x1c);
             }
         } else {
-            field_ac = AF(float, 0x878) * 0.3 - AF(float, 0x898);
+            m_centreOfMassZ = AF(float, 0x878) * 0.3 - AF(float, 0x898);
         }
     }
     unsigned char st = m_typeStatus >> 3;
@@ -4637,13 +4637,13 @@ flagsDone:
                     f = f * -1.0;
                 short sx = pad->Func_550550();
                 hd = AF(char*, 0x384);
-                field_ac = sx * 0.0078125 * (g_94a3f0 * f) * *(float*)(col + 0x14) + *(float*)(hd + 0x1c);
+                m_centreOfMassZ = sx * 0.0078125 * (g_94a3f0 * f) * *(float*)(col + 0x14) + *(float*)(hd + 0x1c);
             } else {
                 hd = AF(char*, 0x384);
-                field_ac = *(float*)(hd + 0x1c) - g_94a3f0 * 0.5 * *(float*)(col + 0x14);
+                m_centreOfMassZ = *(float*)(hd + 0x1c) - g_94a3f0 * 0.5 * *(float*)(col + 0x14);
             }
         } else {
-            field_ac = *(float*)(hd + 0x1c);
+            m_centreOfMassZ = *(float*)(hd + 0x1c);
         }
         if (!AF(char, 0x960) && pad && AF(int, 0x594) != 3 && AF(int, 0x594) != 4) {
             // in-air control
@@ -4675,8 +4675,8 @@ flagsDone:
                 if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
                     CVector point, force;
                     point.x = mt->up.x + m_centreOfMass;
-                    point.y = field_a8 + mt->up.y;
-                    point.z = field_ac + mt->up.z;
+                    point.y = m_centreOfMassY + mt->up.y;
+                    point.z = m_centreOfMassZ + mt->up.z;
                     float t = sx * gTimeStep * c;
                     force.x = mt->right.x * t;
                     force.y = mt->right.y * t;
@@ -4688,8 +4688,8 @@ flagsDone:
                 if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
                     CVector point, force;
                     point.x = mt->at.x + m_centreOfMass;
-                    point.y = field_a8 + mt->at.y;
-                    point.z = field_ac + mt->at.z;
+                    point.y = m_centreOfMassY + mt->at.y;
+                    point.z = m_centreOfMassZ + mt->at.z;
                     float t = sx * gTimeStep * c;
                     force.x = mt->right.x * t;
                     force.y = mt->right.y * t;
@@ -4703,8 +4703,8 @@ flagsDone:
                 if ((d < 0.02f && sy < 0.0f) || (-0.02f < d && 0.0f < sy)) {
                     CVector point, force;
                     point.x = mt->up.x + m_centreOfMass;
-                    point.y = field_a8 + mt->up.y;
-                    point.z = field_ac + mt->up.z;
+                    point.y = m_centreOfMassY + mt->up.y;
+                    point.z = m_centreOfMassZ + mt->up.z;
                     float t = sy * gTimeStep * c;
                     force.x = t * mt->at.x;
                     force.y = mt->at.y * t;

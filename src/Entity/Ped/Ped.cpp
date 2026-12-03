@@ -168,9 +168,9 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                     steep = 1;
             if (m_pedType == 0 || m_pedType == 1) {
                 float k = gTimeStep * gF_945084_5fe;
-                field_12c = (1.0f - k) * field_12c + k * Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
+                m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
             } else
-                field_12c = Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
+                m_fContactSurfaceBrightness = Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
                 field_568 = (int)e;
@@ -185,7 +185,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 else
                     field_470 &= ~2u;
                 if ((e->m_typeStatus & 7) == 2)
-                    field_12c = ((CPhysical*)field_568)->field_12c;
+                    m_fContactSurfaceBrightness = ((CPhysical*)field_568)->m_fContactSurfaceBrightness;
             } else {
                 field_584 = (int)e;
                 e->RegisterReference((void**)&field_584);
@@ -2040,7 +2040,7 @@ void CPed::DoPreRender() {
         dir.y = (float)(m[9] * 0.6000000238418579);
         dir.z = (float)(m[10] * 0.6000000238418579);
         dir.x = (float)(0.6000000238418579 * m[8]);
-        gFx_6029.AddBlood(&bp, &dir, 0x10, field_12c);
+        gFx_6029.AddBlood(&bp, &dir, 0x10, m_fContactSurfaceBrightness);
     }
     if (0.30000001192092896 < g_d0d074 && gF_bfc5a0_6029 > 15.0 && !(*(unsigned*)(p + 0x46c) & 0x100)
         && !gI_bffbe4_6029 && Pos_6029(this)->z < 900.0 && !WheelEffectsInterior()) {
@@ -2089,7 +2089,7 @@ void CPed::DoPreRender() {
         gFx_b12618->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        field_12c = *(float*)(*(char**)(p + 0x58c) + 0x12c);
+        m_fContactSurfaceBrightness = *(float*)(*(char**)(p + 0x58c) + 0x12c);
 }
 
 struct CRwEngine_603 {

@@ -904,9 +904,9 @@ void CBike::ProcessControl() {
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
         float* h = handling;
         m_centreOfMass = h[0x14 / 4];
-        field_a8 = h[0x18 / 4];
+        m_centreOfMassY = h[0x18 / 4];
         h = m_bikeHandling;
-        field_ac = h[0x28 / 4];
+        m_centreOfMassZ = h[0x28 / 4];
     } else {
         float rightDelta;
         float forwardDelta;
@@ -1109,7 +1109,7 @@ steeringDone:
         if (m_driver && m_driver->IsPlayer())
             ((CPlayerPed*)m_driver)->ResetPlayerBreath();
         else {
-            for (int i = 0; i < field_488; ++i) {
+            for (int i = 0; i < m_nMaxPassengers; ++i) {
                 if (m_passengers[i] && m_passengers[i]->IsPlayer())
                     ((CPlayerPed*)m_passengers[i])->ResetPlayerBreath();
             }
@@ -1237,7 +1237,7 @@ steeringDone:
     float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
     drive = ((CBikeDriveTransmission_6e*)((char*)m_handlingData + 0x2c))->CalcDriveAcceleration(&m_gasPedal, &m_currentGear,
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
-    drive /= field_94;
+    drive /= m_fVelocityFrequency;
     const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
     // matching only: redundant parentheses here and in the ground-normal sums below (operand order at 0x6e91e8, 0x6e9261)
     float brake = (handling[0x94 / 4] * m_brakePedal) * gTimeStep;
@@ -1635,9 +1635,9 @@ steeringDone:
     }
 
 commonTail:
-    CFxSystem*& fire = field_57c;
-    if (field_4c0 < 250.0f && (m_typeStatus & 0xf8) != 0x28) {
-        if (field_594 != 10) {
+    CFxSystem*& fire = m_pFireParticle;
+    if (m_fHealth < 250.0f && (m_typeStatus & 0xf8) != 0x28) {
+        if (m_nVehicleSubType != 10) {
             RwMatrix_fx* parent = m_rwObject ? (RwMatrix_fx*)(*(char**)((char*)m_rwObject + 4) + 0x10) : 0;
             if (!fire && parent) {
                 char* mi = gBikeModelInfos_b12818[m_modelIndex];
@@ -1657,9 +1657,9 @@ commonTail:
             BlowUpCar(reinterpret_cast<int>(m_fireDamageEntity), 0);
     } else {
         m_fireTimer = 0.0f;
-        if (field_57c) {
-            field_57c->Kill();
-            field_57c = 0;
+        if (m_pFireParticle) {
+            m_pFireParticle->Kill();
+            m_pFireParticle = 0;
         }
     }
     ProcessDelayedExplosion();

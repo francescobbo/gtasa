@@ -24,7 +24,7 @@ CCutsceneObject::CCutsceneObject() {
     m_attachTo = 0;
     CObject::SetIsStatic(0);
     m_flags &= ~0x08000000u;
-    field_12c = 0.5f;
+    m_fContactSurfaceBrightness = 0.5f;
 }
 
 // atomic callback (0x5ccb00)
@@ -164,7 +164,7 @@ void CCutsceneObject::PreRender() {
     CEntity* hit;
     if (ProcessVerticalLine(&pos, zStop, cp, &hit, true, false, false, false, false, false, false)) {
         float k = (float)(gTimeStep * 0.1);
-        field_12c = (1.0f - k) * field_12c + k * Func_5b5f80((unsigned char)cp[0x25], 0.5f);
+        m_fContactSurfaceBrightness = (1.0f - k) * m_fContactSurfaceBrightness + k * Func_5b5f80((unsigned char)cp[0x25], 0.5f);
     }
 }
 

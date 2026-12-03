@@ -1318,7 +1318,7 @@ bool CTaskSimpleCarGetOut::SetPedPosition(void* p) {
 // 0x66c3f0
 void CTaskSimpleCarGetOut::GetAnimIds_66c3f0(int* group, int* anim) {
     CVehicle* veh = (CVehicle*)field_14;
-    if (veh->field_590 == 0) {
+    if (veh->m_nVehicleType == 0) {
         CUpsideDownCarCheck check;
         field_10 = check.IsCarUpsideDown((char*)veh) != 0;
     }
@@ -1466,7 +1466,7 @@ void SlowDragAnimFinished_66d250(void* assoc, CTaskSimpleCarSlowDragPedOut* t) {
         DoorAnim_66c((void*)t->field_10, 0, t->field_14, group, anim, 1.0f);
     }
     CVehicle* veh = (CVehicle*)t->field_10;
-    if (veh && veh->field_590 == 0)
+    if (veh && veh->m_nVehicleType == 0)
         NextDoorState_66c(veh, t->field_14);
 }
 
@@ -1680,7 +1680,7 @@ void FallOutAnimFinished_66e0b0(void* assoc, CTaskSimpleCarFallOut* t) {
     CVehicle* veh = (CVehicle*)t->field_10;
     t->field_8 = 1;
     t->field_c = 0;
-    if (veh && veh->field_590 == 0)
+    if (veh && veh->m_nVehicleType == 0)
         NextDoorState_66c(veh, t->field_14);
 }
 

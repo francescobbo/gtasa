@@ -74,6 +74,9 @@ public:
     CPhysical* AttachToEntity(CPhysical* e, float ox, float oy, float oz, float rx, float ry, float rz); // 0x55e370 (name from behaviour)
     CPhysical* AttachToEntityKeeping(CPhysical* e, CVector* offset, float* quat); // 0x55e490 (name from behaviour)
     void UpdateAttachedPosition(); // 0x557f10  (from World.cpp) (name from behaviour)
+    // Names from gta-reversed's CPhysical, paired by offset (both layouts are 0x138 bytes): m_fVelocityFrequency,
+    // m_nContactSurface, m_fContactSurfaceBrightness. m_centreOfMassY / Z are ours: +0xa4..+0xac is its CVector
+    // m_vecCentreOfMass. field_b0 / field_b4 are its m_pCollisionList / m_pMovingList. It has field_38 unnamed too.
     float field_38;         // +0x38 100.0 in the ctor
     int m_lastCollisionTime;           // +0x3c (name from behaviour)
     union {
@@ -92,18 +95,18 @@ public:
     float GetTurnMass(); // 0x479e60
     float m_mass;         // +0x8c 1.0 (name from behaviour)
     float m_turnMass;         // +0x90 1.0 (name from behaviour)
-    float field_94;         // +0x94 1.0
+    float m_fVelocityFrequency;         // +0x94 1.0
     float m_airResistance;         // +0x98 0.1 (name from behaviour)
     float m_elasticity;         // +0x9c (0.05 in the CPed ctor) (name from behaviour)
     int m_buoyancyConstant;           // +0xa0 (name from behaviour)
     float m_centreOfMass;         // +0xa4 (name from behaviour)
-    float field_a8;         // +0xa8
-    float field_ac;         // +0xac
+    float m_centreOfMassY;         // +0xa8
+    float m_centreOfMassZ;         // +0xac
     CEntryInfoList field_b0; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
     void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
     unsigned char m_restFrames; // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
     unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
-    short field_ba;         // +0xba
+    short m_nContactSurface;         // +0xba
     int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;         // +0xd4 (name from behaviour)
     float m_collisionImpulse;         // +0xd8 (name from behaviour)
@@ -118,7 +121,7 @@ public:
     float m_attachQuatZ;        // +0x120 (name from behaviour)
     float m_attachQuatW;        // +0x124 (name from behaviour)
     int m_ignoredCollisionEntity;          // +0x128 (name from behaviour)
-    float field_12c;        // +0x12c 1.0
+    float m_fContactSurfaceBrightness;        // +0x12c 1.0
     float m_dynamicLighting;        // +0x130 (name from behaviour)
     int m_shadow;          // +0x134 (name from behaviour)
 };

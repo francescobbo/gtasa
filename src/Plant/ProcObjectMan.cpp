@@ -108,8 +108,8 @@ void Func_5b9ef0(int model, CObject* o) {
     case 8:
         o->m_physicalFlags |= 0x40;
         o->m_centreOfMass = 0.0f;
-        o->field_a8 = 0.0f;
-        o->field_ac = (float)(*(float*)(*(char**)(gModelInfos[model] + 0x14) + 8) * 0.800000011920929);
+        o->m_centreOfMassY = 0.0f;
+        o->m_centreOfMassZ = (float)(*(float*)(*(char**)(gModelInfos[model] + 0x14) + 8) * 0.800000011920929);
         return;
     case 9:
         o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80;

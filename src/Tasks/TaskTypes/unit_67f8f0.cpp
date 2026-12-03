@@ -551,7 +551,7 @@ void* CTaskComplexUseSwatRope::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if ((field_14 & 1)) {
         CVehicle* heli = (CVehicle*)field_18;
-        if ((!heli || heli->field_3ba == 0x3a || !(0.0f < heli->field_4c0)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+        if ((!heli || heli->m_nCarMission == 0x3a || !(0.0f < heli->m_fHealth)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             ped->m_flags |= 1;
             ped->field_46c &= ~1;
             ped->m_moveSpeed[0] = 0.0f;

@@ -79,7 +79,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     veh = (CVehicle*)field_10;
     float limit = gVehicleAnimGroups[veh->field_384[0xde]].field_20;
     float cur = a->field_20;
-    if (limit > cur && !veh->field_590) {
+    if (limit > cur && !veh->m_nVehicleType) {
         int arg;
         switch (field_14) {
         case 8: arg = 3; break;

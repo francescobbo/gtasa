@@ -2847,13 +2847,13 @@ bool ProcessVerticalLineTriangle_413180(const float* l, const char* verts, const
 bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
     if (!e || !v)
         return false;
-    if (v->field_590 == 0) {
+    if (v->m_nVehicleType == 0) {
         for (int i = 0; i < 4; i++)
             if (((CAutomobile*)v)->field_8e8[i] == e)
                 return true;
         return false;
     }
-    if (v->field_590 == 9)
+    if (v->m_nVehicleType == 9)
         for (int i = 0; i < 4; i++)
             if (((CBike*)v)->m_aGroundPhysicalPtrs[i] == e)
                 return true;

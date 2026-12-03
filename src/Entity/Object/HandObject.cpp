@@ -75,7 +75,7 @@ void CHandObject::PreRender() {
                 --depth;
         } while (depth >= 0);
     }
-    field_12c = m_ped->field_12c;
+    m_fContactSurfaceBrightness = m_ped->m_fContactSurfaceBrightness;
     if (m_rwObject) {
         float* frameMatrix = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
         if (m_matrix)

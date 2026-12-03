@@ -2238,7 +2238,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                             CVector pos = *Pos_4c6(ped);
                             pos.x += RandomFloat(-0.5f, 0.5f);
                             pos.y += RandomFloat(-0.5f, 0.5f);
-                            gFx.AddBlood_4a50a0(&pos, &dir, 10, p->field_12c);
+                            gFx.AddBlood_4a50a0(&pos, &dir, 10, p->m_fContactSurfaceBrightness);
                         }
                     }
                     char* anim = *(char**)((char*)simplest + 0x14);

@@ -1522,10 +1522,10 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
         ped->field_478 |= 0x100000;
     if (!field_28) {
         veh = (CVehicle*)ped->field_58c;
-        if (veh->field_594 == 2) {
+        if (veh->m_nVehicleSubType == 2) {
             field_28 = 0x4b;
             field_a = 0;
-        } else if (veh->field_590 == 9) {
+        } else if (veh->m_nVehicleType == 9) {
             if (*(int*)((char*)veh + 0x640) == 2 && veh->m_driver == ped) {
                 field_28 = 0x4a;
                 field_a = 0;
@@ -1534,7 +1534,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
                 field_a = 0;
             }
         } else {
-            if (veh->field_594 == 0) {
+            if (veh->m_nVehicleSubType == 0) {
                 if (ped == veh->m_passengers[0]) {
                     field_a = 1;
                     veh->Func_70d210(8);
@@ -1555,7 +1555,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
         Func_6418c0(ped);
     else
         Func_6481d0(ped);
-    if (field_28 == 0x4a && ((CVehicle*)ped->field_58c)->field_590 == 9)
+    if (field_28 == 0x4a && ((CVehicle*)ped->field_58c)->m_nVehicleType == 9)
         *((char*)ped->field_58c + 0x7b4) = 1;
     if (Func_648750(ped)) {
         CUnk_4d8050* an = field_2c;

@@ -571,11 +571,11 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
             CPed* t = (CPed*)field_10;
             bool inVeh = (t->field_46c >> 8) & 1;
             CVehicle* veh = (CVehicle*)t->field_58c;
-            if (inVeh && (veh->field_594 == 4 || veh->field_594 == 3)) {
+            if (inVeh && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3)) {
                 next = 0x3eb;
                 break;
             }
-            if (inVeh && veh && veh->field_590 != 5 && !(ped->field_46c & 0x200000) && veh->Func_70bec0(ped)) {
+            if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->field_46c & 0x200000) && veh->Func_70bec0(ped)) {
                 bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
                 field_c ^= ((open << 2) ^ field_c) & 4;
                 next = (field_c & 4) ? 0x2bf : 0x3eb;
@@ -633,11 +633,11 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
             CVector2D v;
             v.x = veh->m_moveSpeed[0];
             v.y = veh->m_moveSpeed[1];
-            if (veh->field_594 == 4 || veh->field_594 == 3) {
+            if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) {
                 next = 0x3eb;
                 break;
             }
-            if (veh->field_590 == 9 || veh->field_590 == 5 || (ped->field_46c & 0x200000))
+            if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->field_46c & 0x200000))
                 break;
             if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
                 break;
@@ -666,7 +666,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
             CVector2D v;
             v.x = veh->m_moveSpeed[0];
             v.y = veh->m_moveSpeed[1];
-            if (veh->field_594 == 4 || veh->field_594 == 3 || veh->field_590 == 9 || veh->field_590 == 5)
+            if (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3 || veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5)
                 break;
             if (ped->field_46c & 0x200000)
                 break;
@@ -1387,7 +1387,7 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
     CTask* res = m_pSubTask;
     if (*((char*)this + 0xc)) // +0xc is pad_c[0] in the header, a bool
         return CreateFirstSubTask(p0);
-    if (((CVehicle*)field_10)->field_4c0 <= 0.0f) {
+    if (((CVehicle*)field_10)->m_fHealth <= 0.0f) {
         res = 0;
         return res;
     }

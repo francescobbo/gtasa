@@ -37,7 +37,7 @@ CVector* CrossProduct_553(CVector* out, const CVector* a, const CVector* b); // 
 CPhysical::CPhysical() {
     AllocateStaticMatrix();
     m_matrix->SetUnity();
-    m_mass = 1.0f; field_b4 = 0; m_turnMass = 1.0f; m_restFrames = 0; m_numCollidedEntities = 0; field_94 = 1.0f;
+    m_mass = 1.0f; field_b4 = 0; m_turnMass = 1.0f; m_restFrames = 0; m_numCollidedEntities = 0; m_fVelocityFrequency = 1.0f;
     m_airResistance = 0.1f;
     // the speed vectors (move, turn, the two pushes, +0x74, +0x80), each from a zero CVector
     CVector z0 = { 0.0f, 0.0f, 0.0f };
@@ -69,7 +69,7 @@ CPhysical::CPhysical() {
     m_attachQuatY = 0.0f;
     m_attachQuatZ = 0.0f;
     m_dynamicLighting = 0.0f;
-    field_12c = 1.0f;
+    m_fContactSurfaceBrightness = 1.0f;
     *(CVector*)&m_centreOfMass = z8;
     m_collisionEntity = 0;
     m_attachedTo = 0;
@@ -316,7 +316,7 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * field_ac * field_ac + turnMass;
+        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
     else
         com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
     if (m_physicalFlags & 0x20) {
@@ -403,7 +403,7 @@ void CPhysical::ApplyTurnSpeed() {
     m_matrix->at.y += r.y;
     m_matrix->at.z += r.z;
     if (!(m_physicalFlags & 0x60)) {
-        CVector com = { -m_centreOfMass, -field_a8, -field_ac };
+        CVector com = { -m_centreOfMass, -m_centreOfMassY, -m_centreOfMassZ };
         CVector rc, t2; r = *CrossProduct_553(&t2, &w, RotateVectorTo(&rc, *m_matrix, com));
         m_matrix->pos.x += r.x;
         m_matrix->pos.y += r.y;
@@ -454,7 +454,7 @@ void CPhysical::ApplyFrictionTurnForce(CVector f, CVector point) {
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * field_ac * field_ac + turnMass;
+        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
     else
         com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
     if (m_physicalFlags & 0x20) {
@@ -497,7 +497,7 @@ void CPhysical::ApplyFrictionForce(CVector f, CVector point) {
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * field_ac * field_ac + turnMass;
+        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
     else
         com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
     if (m_physicalFlags & 0x20) {
@@ -1005,7 +1005,7 @@ void CPhysical::DetachFromEntity() {
 // (not interior) blended by 0x940060 with the two colour sums / 765
 // 0x5556a0
 float CPhysical::GetLighting(bool interior) {
-    float l = field_12c;
+    float l = m_fContactSurfaceBrightness;
     double s = Func_578e10();
     s += Func_578e30();
     float a = (float)((Func_578e50() + s) * 0.33333298563957214);
@@ -2910,7 +2910,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
         for (void** node = (void**)*head; node;) {
             CEntity* e = (CEntity*)node[0];
             node = (void**)node[1];
-            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode)
+            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->m_ScanCode == gScanCode)
                 continue;
             CPhysical* pe = (CPhysical*)e;
             if (e->IsPointInBoundSphere(&centre, radius)) {
@@ -2941,7 +2941,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
 
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {
-                        *(unsigned short*)&e->field_2c = gScanCode;
+                        *(unsigned short*)&e->m_ScanCode = gScanCode;
                         int n = ProcessEntityCollision((int)e, (int)cps);
                         int count = 0;
                         if (n <= 0)
@@ -3052,7 +3052,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             return true;
                     } else {
                         // against a building / fixed entity: only this moves
-                        *(unsigned short*)&e->field_2c = gScanCode;
+                        *(unsigned short*)&e->m_ScanCode = gScanCode;
                         int n = ProcessEntityCollision((int)e, (int)cps);
                         if (n <= 0)
                             continue;
@@ -3150,7 +3150,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         continue;
                     }
                 } else {
-                    *(unsigned short*)&e->field_2c = gScanCode;
+                    *(unsigned short*)&e->m_ScanCode = gScanCode;
                     if (!D) {
                         int n = ProcessEntityCollision((int)e, (int)cps);
                         if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
@@ -3201,10 +3201,10 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
                 if (e->m_matrix->at.z < 0.66f)
                     skip = true;
             }
-            if (e == this || skip || *(unsigned short*)&e->field_2c == gScanCode || !(e->m_flags & 1)
+            if (e == this || skip || *(unsigned short*)&e->m_ScanCode == gScanCode || !(e->m_flags & 1)
                 || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
-            *(unsigned short*)&e->field_2c = gScanCode;
+            *(unsigned short*)&e->m_ScanCode = gScanCode;
             int n = ProcessEntityCollision((int)e, (int)colPoints);
             if (n <= 0)
                 continue;

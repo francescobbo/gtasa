@@ -47,7 +47,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             continue;
         int cls = v->field_384[0xde] + 0x58;
         if (cls == 0x67 || cls == 0x68) {
-            if (v->field_57c && !v->field_57c->GetPlayStatus()) {
+            if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
                 CTaskComplexSequence seq;
                 seq.AddTask(new CTaskComplexLeaveCarAsPassengerWait((CReferenced*)v));
                 seq.AddTask(new CTaskComplexSmartFleeEntity((CReferenced*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
@@ -58,7 +58,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
                 CTaskSimpleNone unused;
                 intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             }
-        } else if (v->field_57c && !v->field_57c->GetPlayStatus()) {
+        } else if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
             int d = RandomRange(-250, 250) + delay + 500;
             CTaskComplexSequence seq;
             seq.AddTask(new CTaskComplexLeaveCar((int)v, 0, d, 0, 0));

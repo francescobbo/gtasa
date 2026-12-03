@@ -283,7 +283,7 @@ void CObject::Init() {
         if (ami) {
             unsigned short f = *(unsigned short*)(ami + 0x12) & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
-                field_ac = (*(float*)(col + 0x14) - *(float*)(col + 8)) * 0.20000000298023224 + *(float*)(col + 8);
+                m_centreOfMassZ = (*(float*)(col + 0x14) - *(float*)(col + 8)) * 0.20000000298023224 + *(float*)(col + 8);
         }
     } else
         m_objectFlags &= ~0x10000;
@@ -399,7 +399,7 @@ void CObject::PreRender() {
     if ((unsigned)field_174 > (unsigned)gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
-        field_12c = Func_5b5f80(field_149, 0.5f);
+        m_fContactSurfaceBrightness = Func_5b5f80(field_149, 0.5f);
     char* rw = (char*)m_rwObject;
     if (rw && *rw == 2 && (m_objectFlags & 0x400000)) {
         int a = GetClumpPluginInt(rw) - 0x10;
