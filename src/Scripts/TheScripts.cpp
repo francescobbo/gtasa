@@ -1573,7 +1573,7 @@ void Func_74eda0(int a, float b); // 0x74eda0
 struct CFloatVeh_98d { float Func_6cfd20(); }; // 0x6cfd20
 extern char g_c9d00b; // 0xc9d00b
 extern float g_9158a4; // 0x9158a4
-struct CUnk_9e6a90_994 { void Func_454080(float a, float b, float c); void Func_450d00(); }; // 0x454080, 0x450d00
+struct CUnk_9e6a90_994 { void Func_454080(DArg a, DArg b, DArg c); void Func_450d00(); }; // 0x454080, 0x450d00
 void Func_57def0_985(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                      bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 extern char g_cdb1e6_99d;                    // 0xcdb1e6
@@ -3744,7 +3744,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
         return 0;
     case 0x15b: // pad (param 0) shake (duration, frequency)
         CollectParameters(3);
-        ((CPad*)GetPad_la(gScriptParams[0]))->Func_550480((unsigned short)gScriptParams[1],
+        ((CPad*)GetPad_la(gScriptParams[0]))->StartShake((unsigned short)gScriptParams[1],
                                                                    (unsigned char)gScriptParams[2], 0);
         return 0;
     case 0x165: // 0x5a0c80 (param 0, param 1)
@@ -4763,7 +4763,7 @@ extern CPathFind gPathFind_700;                 // 0x9e6a90
 extern char* gPathNodes_700[];                  // 0x9e7294 (ThePaths +0x804: nodes per area)
 char Func_4317b0_700(char* v, CVector* destination, int a, int water); // 0x4317b0
 struct CFireMgr_700 {
-    int  Func_549fb0(CVector* pos, int entity, float a3, int a4, unsigned char gen, int size); // 0x549fb0
+    int  Func_549fb0(CVector* pos, int entity, DArg a3, int a4, unsigned char gen, int size); // 0x549fb0
     bool Func_549520(short slot);                                                              // 0x549520
     void Func_549540(short slot);                                                              // 0x549540
     void Func_549560();                                                                        // 0x549560
@@ -8545,7 +8545,7 @@ void RequestCollision(float* pos, int area); // 0x41b9c0
 extern int gCurrArea_bffbe4;                     // 0xbffbe4
 struct CPathFindOps_1200 {
     void Func_453a60(float x, float y, float z, char a, unsigned int* node1, unsigned int* node2, float* outf, float p1, float p2, char b, unsigned int c, unsigned char d); // 0x453a60
-    unsigned int* Func_4533f0(unsigned int* out, float x, float y, float z, unsigned int type, float maxDist, unsigned int a, unsigned int b, int nth, unsigned int c, unsigned int d, unsigned int* e); // 0x4533f0
+    unsigned int* Func_4533f0(unsigned int* out, DArg x, DArg y, DArg z, unsigned int type, float maxDist, unsigned int a, unsigned int b, int nth, unsigned int c, unsigned int d, unsigned int* e); // 0x4533f0
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok); // 0x454110
 };
 extern CPathFindOps_1200 gPathsOps_1200; // 0x9e6a90
@@ -8555,7 +8555,7 @@ struct CVehicleFn_1200 {
     void Func_6de070(); // 0x6de070
 };
 struct CPlayerInfoFn_1200 { void Func_5617d0(int a); }; // 0x5617d0
-void Func_4657f0_1200(float ax, float ay, float az, float bx, float by, float bz, unsigned char flag); // 0x4657f0
+void Func_4657f0_1200(DArg ax, DArg ay, DArg az, DArg bx, DArg by, DArg bz, unsigned char flag); // 0x4657f0
 void Func_4658a0(); // 0x4658a0
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,

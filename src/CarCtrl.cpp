@@ -1795,7 +1795,7 @@ int CBulkView_4224e0::Func_425970(int param_2) {
 void BulkCall_424610(float); // 0x424610
 
 float NextBulkCall_54cbd0(float, float); // 0x54cbd0
-void NextBulkCall_424610(float); // 0x424610
+void NextBulkCall_424610(DArg); // 0x424610
 
 // 0x424ea0
 void Func_424ea0(int param_1) {

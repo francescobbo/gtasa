@@ -166,7 +166,7 @@ static inline void Func_542460() { DRAFT_NO_THIS(0x542460); } // stub (0x542460)
 static inline void Func_4ed9e0(int ev, float a, float b, int c, int d, int e, int f) { DRAFT_NO_THIS(0x4ed9e0); } // stub (0x4ed9e0): the draft passes fewer arguments than the callee takes
 static inline void Func_4b2990(float a, float b, float c, float d, float e, int f, float g) { DRAFT_NO_THIS(0x4b2990); } // stub (0x4b2990): the draft passes fewer arguments than the callee takes
 static inline void Func_4b1a90(void* a, void* b, int c, void* d, float e, float f, float g, int h) { DRAFT_NO_THIS(0x4b1a90); } // stub (0x4b1a90): the draft passes fewer arguments than the callee takes
-float Func_54ced0(float a, float b, int c, int d); // 0x54ced0 (x87 result)
+float Func_54ced0(float a, float b, DArg c, DArg d); // 0x54ced0 (x87 result)
 float Func_54c9d0(float a); // 0x54c9d0 (x87 result)
 void* Func_761890(void* a); // 0x761890 (ped's clump root)
 int Func_7f99a0(void* root, int id); // 0x7f99a0 bone index by id
@@ -438,7 +438,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         }
         Func_827260(fx);
     } else if (*(void**)(t + 0x5c) != 0) {
-        (*(CUnk_4b155f**)(t + 0x5c))->Func_4b1a10();
+        (*(CUnk_4b155f**)(t + 0x5c))->Kill();
         *(void**)(t + 0x5c) = 0;
     }
     short state = *(short*)(t + 0x0a);
@@ -530,7 +530,7 @@ void CUnk_6b5690::Func_6b7a70(int unused, float* parent) {
 // 0x6b7ac0
 void CUnk_6b5690::Func_6b7ac0() {
     if (field_5c) {
-        field_5c->Func_4b1a10();
+        field_5c->Kill();
         field_5c = 0;
         return;
     }
@@ -607,7 +607,7 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
         }
     }
     if (field_5c) {
-        field_5c->Func_4b1a10();
+        field_5c->Kill();
         field_5c = 0;
     }
     return true;
@@ -711,7 +711,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
         return false;
     }
     if (field_5c) {
-        field_5c->Func_4b1a10();
+        field_5c->Kill();
         field_5c = 0;
     }
     return true;

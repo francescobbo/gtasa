@@ -91,7 +91,7 @@ extern int gTimeMs; // 0xc0fd74
 unsigned short Func_853e0c(); // 0x853e0c
 void Func_8225a0(float *out, const float *in, int n, void *m); // 0x8225a0
 void Func_45b650(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
-void Func_45ba10(float x, float y, float z, int type, int a4, int a5, int a6, int a7); // 0x45ba10
+void Func_45ba10(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, int a7); // 0x45ba10
 
 // 0x5a74b0
 void __fastcall Func_5a74b0(int param_1) {
@@ -1542,8 +1542,8 @@ static inline void Func_451690(float minX, float maxX, float minY, float maxY) {
 static inline void Func_451930(int) { DRAFT_NO_THIS(0x451930); } // stub (0x451930): the draft passes fewer arguments than the callee takes
 int Func_62d160(); // 0x62d160
 int Func_62ef20(int); // 0x62ef20
-int Func_4082b0(float); // 0x4082b0
-int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
+int Func_4082b0(DArg); // 0x4082b0
+int Func_6301e0(DArg radius, int model, float *pos, int flag); // 0x6301e0
 static inline void Func_472630(const char *name, int entity, int type) { DRAFT_NO_THIS(0x472630); } // stub (0x472630): the draft passes fewer arguments than the callee takes
 static inline void Func_600a80(int a0) { DRAFT_NO_THIS(0x600a80); } // stub (0x600a80): the draft passes fewer arguments than the callee takes
 static inline void Func_61ce70(int a0) { DRAFT_NO_THIS(0x61ce70); } // stub (0x61ce70): the draft passes fewer arguments than the callee takes
@@ -2438,7 +2438,7 @@ int Func_853e30();                      // 0x853e30
 int GetLoadedPedModel_4082b0(int start); // 0x4082b0
 static inline void Func_5a6fc0(unsigned int want, int *outX, int *outY) { DRAFT_NO_THIS(0x5a6fc0); } // stub (0x5a6fc0): the draft passes fewer arguments than the callee takes
 static inline void Func_5a7080(float a, float b, float *out) { DRAFT_NO_THIS(0x5a7080); } // stub (0x5a7080): the draft passes fewer arguments than the callee takes
-int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
+int Func_6301e0(DArg radius, int model, float *pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of Func_61ce70 dropped: stubbed above)
 void *Func_639c00(unsigned int size);    // 0x639c00 operator new

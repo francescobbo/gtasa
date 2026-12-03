@@ -813,7 +813,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 struct CTaskStandStill_6a1d50 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
-struct CTaskRunAnim_6a1d50 { void* Ctor(int a, int b, float c, float d, int e, char f); }; // 0x63a250
+struct CTaskRunAnim_6a1d50 { void* Ctor(int a, int b, DArg c, DArg d, int e, char f); }; // 0x63a250
 struct CTaskCtor_6a1d50 { void* Ctor(int group, int id, float blend, char flag); }; // 0x639f80
 struct CInteriorMgrCall_6a1d50 { int Func_5ae050(int a); int Func_5aa7c0(int a); }; // 0x5ae050, 0x5aa7c0
 extern float g_8a251c; // 0x8a251c
