@@ -20,7 +20,7 @@ int Func_821ae0(int, int, int, int); // 0x821ae0
 int Func_77fc10(int); // 0x77fc10
 void Func_77e360(int, int, int); // 0x77e360
 void Func_77eb00(int); // 0x77eb00
-int Func_821630(int, int); // 0x821630
+bool Func_821630(int, int); // 0x821630
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).

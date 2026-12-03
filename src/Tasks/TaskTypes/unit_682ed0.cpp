@@ -1084,7 +1084,7 @@ void* CObj_685610_682::Func_685610(int type, void* ped) {
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
 void* __fastcall Func_61c120_682(void* self, int);                                      // 0x61c120
-int Func_6776b0_682(void* target, void* ped);                           // 0x6776b0
+bool Func_6776b0_682(void* target, void* ped);                           // 0x6776b0
 void __fastcall Func_5b3380_682(float* v, int);                                         // 0x5b3380 (normalise)
 static inline void Func_568cf0_682(void* slot) { DRAFT_NO_THIS(0x568cf0); } // stub (0x568cf0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_568e60_682(void* self, int, void* slot);                           // 0x568e60 (attach)

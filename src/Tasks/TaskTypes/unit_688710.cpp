@@ -2008,7 +2008,7 @@ public:
     int Call(int, int); // 0x68f7d0
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-unsigned int BranchBulkCall_68a4a0(int, int); // 0x68a4a0
+bool BranchBulkCall_68a4a0(int, int); // 0x68a4a0
 void * BranchBulkCall_560ee0(int); // 0x560ee0
 
 // 0x68f7d0

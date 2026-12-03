@@ -566,7 +566,7 @@ void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int u
 
 class CBranchBulkCall_5fb420 {
 public:
-    unsigned int Call(int, char); // 0x5fb420
+    bool Call(int, char); // 0x5fb420
 };
 class CBranchBulkCall_5fbef0 {
 public:

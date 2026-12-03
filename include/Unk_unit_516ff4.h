@@ -774,7 +774,7 @@ static inline int __cdecl DraftCall_006e5920(...) { DRAFT_NO_THIS(0x6e5920); } /
 static inline int __cdecl DraftCall_0070b040(...) { DRAFT_NO_THIS(0x70b040); } // stub (0x70b040): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0070be30(...) { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): a thiscall member whose object the draft lost
 extern void __cdecl DraftCall_00746960(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
-extern int __cdecl DraftCall_00760860(...); // 0x760860
+extern unsigned char __cdecl DraftCall_00760860(...); // 0x760860
 static inline int __cdecl DraftCall_0076dcb0(...) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): a thiscall member whose object the draft lost
 extern double __cdecl DraftCall_007715e0(...); // 0x7715e0
 extern int __cdecl DraftCall_00772c40(...); // 0x772c40
