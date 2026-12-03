@@ -422,31 +422,31 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
         // the original stores 0.0 here when the sentinel compare says "above -1000.0"
         if ((double)this->field_9ec > gTypedDraft_8a8d20) this->field_9ec = 0.0f;
         float local_c;
-        if (*(int*)((char*)other + 0x14) != 0) {
+        if ((*(int*)&other->m_matrix) != 0) {
             local_c = Func_8547ea();
         } else {
-            local_c = *(float*)((char*)other + 0x10);
+            local_c = other->m_placement.heading;
         }
-        if (*(int*)((char*)this + 0x14) != 0) {
-            ((CThisCall_5b1f00*)*(int*)((char*)this + 0x14))->Call(local_c);
+        if ((*(int*)&this->m_matrix) != 0) {
+            ((CThisCall_5b1f00*)(*(int*)&this->m_matrix))->Call(local_c);
         } else {
-            *(float*)((char*)this + 0x10) = local_c;
+            this->m_placement.heading = local_c;
         }
         float vA[3] = {0.0f, 0.0f, 0.0f};
         float vB[3] = {0.0f, 0.0f, 0.0f};
         if (!VSlot_704fa0(this, 0xec)(this, vA, 1, this)) return false;
         if (!VSlot_704fa0(other, 0xf0)(other, vB, 1, this)) return false;
-        float* P = (*(int*)((char*)this + 0x14) != 0)
-                       ? (float*)(*(int*)((char*)this + 0x14) + 0x30)
+        float* P = ((*(int*)&this->m_matrix) != 0)
+                       ? (float*)((*(int*)&this->m_matrix) + 0x30)
                        : (float*)((char*)this + 0x4);
         vA[0] -= P[0];
         vA[1] -= P[1];
         vA[2] -= P[2];
         float tmp[3] = {vB[0] - vA[0], vB[1] - vA[1], vB[2] - vA[2]};
         ((CThisCall_4259e0*)this)->Call(tmp);
-        *(int*)((char*)this + 0x44) = *(int*)((char*)other + 0x44);
-        *(int*)((char*)this + 0x48) = *(int*)((char*)other + 0x48);
-        *(int*)((char*)this + 0x4c) = *(int*)((char*)other + 0x4c);
+        (*(int*)&this->m_moveSpeed[0]) = *(int*)((char*)other + 0x44);
+        (*(int*)&this->m_moveSpeed[1]) = *(int*)((char*)other + 0x48);
+        (*(int*)&this->m_moveSpeed[2]) = *(int*)((char*)other + 0x4c);
         ((CThisCall_6ddb50*)this)->Call();
     }
     ((CVehAudio_704090*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
@@ -506,12 +506,12 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
         o = Func_545010();
         *(short*)(*(int*)((char*)o + 0x2c) + 4) = 0;
     }
-    if (*(int*)((char*)other + 0x14) == 0) {
+    if ((*(int*)&other->m_matrix) == 0) {
         ((CThisCall_560570*)other)->Call();
-        ((CThisCall_5600f0*)((char*)other + 0x4))->Call(*(void**)((char*)other + 0x14));
+        ((CThisCall_5600f0*)((char*)other + 0x4))->Call((*(void **)&other->m_matrix));
     }
-    int local_18 = *(int*)((char*)this + 0x14);
-    int local_c = *(int*)((char*)other + 0x14);
+    int local_18 = (*(int*)&this->m_matrix);
+    int local_c = (*(int*)&other->m_matrix);
     char local_144[176];
     char local_94[88];
     unsigned int uVar9 = ((CThisCall_545010*)other)->Call(param3, local_144, local_3c, 0);
@@ -660,7 +660,7 @@ void CBranchBulkCall_704110::Call() {
 // 0x704290
 void CTrailer::Func_704290() {
     int param_1 = (intptr_t)this;
-    int info = gModelInfoPtrs[*(short*)(param_1 + 0x22)];
+    int info = gModelInfoPtrs[this->m_modelIndex];
     float* local_18 = Func_545010();
     int blk = *(int*)&local_18[11];
     unsigned int local_74[16];

@@ -518,17 +518,17 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
         *pD = 1;
         goto tail;
     }
-    if (*(char**)(self + 0x128) == e || *(char**)(e + 0x128) == self) {
+    if ((*(char **)&this->m_ignoredCollisionEntity) == e || *(char**)(e + 0x128) == self) {
         *p19 = 1;
         if ((field_470 & 0x10) && !(field_470 & 0x80000000))
             goto tail;
         goto orf;
     }
-    if (*(char**)(self + 0xfc) == e || *(char**)(e + 0xfc) == self) {
+    if ((*(char **)&this->m_attachedTo) == e || *(char**)(e + 0xfc) == self) {
         *pD = 1;
         goto tail;
     }
-    if (*(int*)(self + 0xfc) && *(int*)(e + 0xfc)) {
+    if (this->m_attachedTo && *(int*)(e + 0xfc)) {
         *pD = 1;
         goto tail;
     }
@@ -699,7 +699,7 @@ bool CPed::Func_600030() {
     int idx = (int)((char*)this - pool[0]) / 0x7c4;
     int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
     bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && (*(int*)((char*)this + 0xb0) != 0 || (char*)this == FindPlayerPed_600030(-1)))
+    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == FindPlayerPed_600030(-1)))
         return true;
     return false;
 }
@@ -1000,7 +1000,7 @@ void CPed::SetPedState(int s) {
         if (field_474 & 0x2000) {
             CPed* pool = g_c018a8;
             int i = (int)((char*)this - *(char**)pool) / 0x7c4;
-            ClearBlip(2, (i << 8) + (*(unsigned char**)((char*)pool + 4))[i]);
+            ClearBlip(2, (i << 8) + ((*(unsigned char **)&pool->m_placement.x))[i]);
         }
     }
     m_pedState = s;
@@ -1209,7 +1209,7 @@ void CPed::UpdateHeadingAndLean() {
     if ((this->m_member50c.m_flags >> 3) & 1) {
         float k = 0.0f;
         if (m_pedState != 0x36 && !(field_474 & 0x100000)) {
-            if (field_534 < 4 || gSurfaceInfos_600f.Func_576f50(*(unsigned char*)(self + 0xba)) || (field_478 & 0x4000)) {
+            if (field_534 < 4 || gSurfaceInfos_600f.Func_576f50((*(unsigned char*)&this->m_nContactSurface)) || (field_478 & 0x4000)) {
                 if (lean518 != 0.0f || lean520 != 0.0f)
                     k = (float)pow(0.9f, gTimeStep);
                 if (fabsf(lean518) <= 0.01f)
@@ -1316,7 +1316,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
         return;
     CFxPrtMult_5ff mult;
     mult.Init(1.0f, 1.0f, 1.0f, 0.1f, 0.15f, 0.0f, 0.15f);
-    if (!gSurfaceInfos_5ff.Func_577050(*(unsigned char*)((char*)p + 0xba)))
+    if (!gSurfaceInfos_5ff.Func_577050((*(unsigned char*)&p->m_nContactSurface)))
         return;
     for (; count > 0; count--) {
         CVector pos = *foot;
@@ -1371,7 +1371,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         } else
             field_750 -= 0x14;
     }
-    if (gSurfaceInfos_601.Func_577030(*(unsigned char*)((char*)this + 0xba))) {
+    if (gSurfaceInfos_601.Func_577030((*(unsigned char*)&this->m_nContactSurface))) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CPlaceable* cam = &gCamPlaceable_601;
         CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
@@ -1394,7 +1394,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     CVector* target;
     CVector q;
     if (!(m_physicalFlags & 0x100)) {
-        if (!gSurfaceInfos_601.Func_576ed0(*(unsigned char*)((char*)this + 0xba)))
+        if (!gSurfaceInfos_601.Func_576ed0((*(unsigned char*)&this->m_nContactSurface)))
             return;
         q.x = pos.x;
         q.y = pos.y;
@@ -1474,7 +1474,7 @@ void CPed::ProcessFootsteps() {
         if (fat) {
             float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
             float k;
-            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->GetAdhesionGroup(*(unsigned char*)(self + 0xba))) {
+            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->GetAdhesionGroup((*(unsigned char*)&this->m_nContactSurface))) {
             case 3:
                 if (rand() & 0x7f) {
                     field_4d8 = (float)(field_4d8 * 0.5);
@@ -1946,7 +1946,7 @@ void CPed::DoPreRender() {
                              gTc_c0d128[i], gTc_c0d0e8[i]);
         }
     }
-    if (*(short*)(p + 0x22) == 0) {
+    if (this->m_modelIndex == 0) {
         Func_5fb660(m_rwObject);
         m_flags |= 0x800000;
     }
@@ -2048,7 +2048,7 @@ void CPed::DoPreRender() {
         CVector* me = Pos_6029(this);
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
-            char* mi = gModelInfos_6029[*(short*)(p + 0x22)];
+            char* mi = gModelInfos_6029[this->m_modelIndex];
             ((CPedModelInfo*)mi)->Func_4d13b0((intptr_t)m_rwObject);
             char* col = *(char**)(mi + 0x34);
             bool still = true;
@@ -2169,7 +2169,7 @@ void CPed::Render() {
     }
     char* att = (*(char **)&this->field_4f4[2]);
     if (att) {
-        void* h = GetAnimHierarchyFromSkinClump_603(*(void**)(p + 0x18));
+        void* h = GetAnimHierarchyFromSkinClump_603(this->m_rwObject);
         int i = RpHAnimIDGetIndex_603(h, 5);
         char* mats = RpHAnimHierarchyGetMatrixArray_603(h) + i * 0x40;
         char* frame = *(char**)(att + 4);
@@ -2337,7 +2337,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (pedType == 0 || pedType == 1) {
         m_flags &= ~1u;
     } else if ((entity->m_typeStatus & 7) == 2) {
-        *(CEntity**)((char*)this + 0x128) = entity;
+        (*(CEntity **)&this->m_ignoredCollisionEntity) = entity;
     }
     if (field_70c == 0x37) {
         CWeapon* cur = &m_weapons[(int)m_currentWeaponSlot];

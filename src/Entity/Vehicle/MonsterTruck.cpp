@@ -541,7 +541,7 @@ void CMonsterTruck::Func_6fc8a0() {
     Func_4d2040(1, v, false);
     Func_715cf0(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
                  v[0], v[1], v[2], false);
-    if (*(short *)(param_1 + 0x22) == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
+    if (this->m_modelIndex == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
         Func_715b80(this->m_aCarNodes[22], 0, angle, true);
     }
@@ -551,7 +551,7 @@ void CMonsterTruck::Func_6fc8a0() {
 // 0x6fca90
 void CMonsterTruck::Func_6fca90() {
     int param_1 = (intptr_t)this;
-    char *mi = gModelInfos[*(short *)(param_1 + 0x22)];
+    char *mi = gModelInfos[this->m_modelIndex];
     float *ext = *(float **)(mi + 0x14);
     char *d = *(char **)((char *)ext + 0x2c);
     float v[3];
@@ -761,7 +761,7 @@ template <class T> static inline T& FieldAt(void* self, int off) { return *(T*)(
 void CMonsterTruck::Vfunc70() {
     float rest[4][3];   // ebp-0xdc: frame offsets per wheel, scaled
     float rel[4][3];    // ebp-0x7c: wheel points relative to the centre
-    float* frame = (float*)(*(char**)((char*)this + 0x14) + 0x20);
+    float* frame = (float*)((*(char **)&this->m_matrix) + 0x20);
     CVector* centre = GetPosition();
     for (int i = 0; i < 4; i++) {
         rest[i][0] = frame[0] * (float)g_8a1df8;

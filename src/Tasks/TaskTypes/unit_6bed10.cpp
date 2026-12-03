@@ -1174,7 +1174,7 @@ void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
     typedef int (__thiscall* GetTypeFn)(void*);
     char* self = (char*)this;
     char* pd = (char*)ped;
-    char* m = *(char**)(pd + 0x14);
+    char* m = (*(char **)&ped->m_matrix);
     float k = (float)*(double*)0x8add88;
     float* p = m ? (float*)(m + 0x30) : (float*)(pd + 4);
     CVector pos;
@@ -1187,7 +1187,7 @@ void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
     bool hitGround = ProcessVerticalLine(&pos, zStop, colPoint, &hit, true, false, false, true, false, false, 0);
     int state = 0x51;
     if (hitGround) {
-        char* m2 = *(char**)(pd + 0x14);
+        char* m2 = (*(char **)&ped->m_matrix);
         float* p2 = m2 ? (float*)(m2 + 0x30) : (float*)(pd + 4);
         float hz = colPoint[2];
         if (p2[2] - (float)*(double*)0x8a1fc0 <= hz) {
@@ -1665,7 +1665,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
             if (kind != 0x38 && kind != 0x3a) return;
             Func_4d8e10_draft((void*)AssocDeleteCB, 0);
         }
-        void* clump = *(void**)(pd + 0x18);
+        void* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
         (*(void **)&this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
         Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
@@ -1685,7 +1685,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         char* e = (*(char **)&this->field_14);
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x38, (float)*(double*)0x8a251c);
+            (*(void **)&this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = -v20;
@@ -1693,7 +1693,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         char* e = (*(char **)&this->field_14);
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x3a, (float)*(double*)0x8a251c);
+            (*(void **)&this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = v20;

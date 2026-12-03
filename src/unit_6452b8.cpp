@@ -939,7 +939,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
             prev->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             prev->field_2e &= ~1;
         }
-        CUnk_4d8050* anim = Func_4de870(*(void**)((char*)ped + 0x18), field_28, field_24, g_8a24b8);
+        CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, field_28, field_24, g_8a24b8);
         field_2c = anim;
         anim->Func_4d8df0((intptr_t)Func_641ba0, (intptr_t)this);
         if (field_f == 3 && field_11 < 2)
@@ -1117,7 +1117,7 @@ extern char g_946bb0[]; // 0x946bb0 the flag object for 0x5fb420
 // original's control flow; the player-state branch (state 0x31/0x37) is a placeholder, not matching yet.
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = *(CVector*)(field_30 + 0x24);
-    void* hier = GetAnimHierarchyFromSkinClump(*(void**)((char*)ped + 0x18));
+    void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex(hier, *(int*)((*(char **)&ped->field_488[24]) + 0x14));
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
@@ -1550,9 +1550,9 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     if (grp != 0 && *(char*)(grp + 0x10) != 0) {
         if (this->field_8 == 0) {
             if (this->field_15 == 0) {
-                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15d, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15d, g_8a251c);
             } else {
-                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15e, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15e, g_8a251c);
                 int ent = (*(int*)&this->field_c);
                 Func_4b4bf0(ent, g_9158a8, *(int*)(ent + 0x5a0 + *(char*)(ent + 0x718) * 0x1c), 3, 0);
                 ent = (*(int*)&this->field_c);
@@ -1573,7 +1573,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 Func_4b4c20();
             }
         } else {
-            (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15c, g_8a251c);
+            (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15c, g_8a251c);
         }
         Func_4d8e10((void*)Func_642750, self);
         this->field_15 = 1;

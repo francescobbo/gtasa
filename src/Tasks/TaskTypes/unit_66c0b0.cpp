@@ -332,9 +332,9 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     Func_675dc0(ped);
     ((CPed*)ped)->Func_5fadf0();
     if (!field_13 && !field_12 && *(int*)((char*)field_8 + 0x594) != 5) {
-        *(float*)((char*)ped + 0x44) = 0.0f;
-        *(float*)((char*)ped + 0x48) = 0.0f;
-        *(float*)((char*)ped + 0x4c) = 0.0f;
+        ped->m_moveSpeed[0] = 0.0f;
+        ped->m_moveSpeed[1] = 0.0f;
+        ped->m_moveSpeed[2] = 0.0f;
     }
     if (ped->field_58c) {
         if (field_14)
@@ -1099,7 +1099,7 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
     else
         anim = dz <= 4.4f ? 0x160 : 0x162;
     int group = AnimGroup_66e((*(char **)&this->pad_10[0]), anim);
-    CAnimAssoc_66e* a = BlendAnimation_66e(*(void**)((char*)ped + 0x18), group, anim, 4.0f);
+    CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
     (*(CAnimAssoc_66e **)&this->field_c) = a;
     a->SetFinishCallback(AlignAnimFinished, this);
 }
@@ -1116,7 +1116,7 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
     else
         anim = 0.0f <= rz ? 0x162 : 0x160;
     int group = AnimGroup_66e(veh, anim);
-    CAnimAssoc_66e* a = BlendAnimation_66e(*(void**)((char*)ped + 0x18), group, anim, 8.0f);
+    CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 8.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback(PickUpAnimFinished, this);
 }
@@ -1140,7 +1140,7 @@ void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
         if (v->IsDoorMissingU32(10) || !((CVehicle*)field_18)->IsDoorClosedU32(field_1c))
             group = 0x58;
     }
-    CAnimAssoc_66e* a = BlendAnimation_66e(*(void**)((char*)ped + 0x18), group, anim, 4.0f);
+    CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback(GetInAnimFinished, this);
 }
@@ -1925,7 +1925,7 @@ void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
     int anim = (field_14 == 10 || field_14 == 11) ? 0x183 : 0x184;
     unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
     int group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(anim);
-    field_c = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, g_8a2444_66c);
+    field_c = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_66c);
     ((CAnimAssoc_66e*)field_c)->SetFinishCallback((AnimCb_66e)FallOutAnimFinished_66e0b0, this);
 }
 
@@ -1958,7 +1958,7 @@ void CTaskSimpleCarGetOut::StartAnim_671a10(CPed* ped) {
     Func_675dc0(e);
     int group;
     GetAnimIds_66c3f0(&group, (int*)&ped);
-    CUnk_4d8050* a = Func_4de870(*(void**)((char*)e + 0x18), group, (intptr_t)ped, g_8a2444_674);
+    CUnk_4d8050* a = Func_4de870(e->m_rwObject, group, (intptr_t)ped, g_8a2444_674);
     field_c = a;
     a->Func_4d8e10((intptr_t)Func_66c530, (intptr_t)this);
 }
@@ -2090,9 +2090,9 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     pos.y = pp->y + pos.y;
     pos.z = pp->z + pos.z;
     Func_624a40(&pos);
-    *(float*)((char*)ped + 0x44) = 0.0f;
-    *(float*)((char*)ped + 0x48) = 0.0f;
-    *(float*)((char*)ped + 0x4c) = 0.0f;
+    ped->m_moveSpeed[0] = 0.0f;
+    ped->m_moveSpeed[1] = 0.0f;
+    ped->m_moveSpeed[2] = 0.0f;
     if (ped->m_matrix) {
         ped->m_matrix->pos.x = pos.x;
         ped->m_matrix->pos.y = pos.y;
@@ -2243,7 +2243,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
     default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CUnk_4d8050* a = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, gDraft__DAT_008a24b8);
+    CUnk_4d8050* a = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
     field_c = (intptr_t)a;
     a->Func_4d8e10((intptr_t)OpenDoorAnimFinished_66afb0, (intptr_t)this);
 }
@@ -2257,7 +2257,7 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int anim = (field_14 == 10 || field_14 == 11) ? 0x185 : 0x186;
     CVehicle* veh = (CVehicle*)field_10;
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
-    CUnk_4d8050* assoc = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, gDraft__DAT_008a24b8);
+    CUnk_4d8050* assoc = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
     field_c = (intptr_t)assoc;
     assoc->Func_4d8e10((intptr_t)OpenLockedDoorAnimFinished_66b190, (intptr_t)this);
 }
@@ -2294,7 +2294,7 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
     default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CUnk_4d8050* a = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, g_8a2444_674);
+    CUnk_4d8050* a = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
     field_c = (intptr_t)a;
     a->Func_4d8e10((intptr_t)CloseDoorInAnimFinished_66b4a0, (intptr_t)this);
 }
@@ -2313,11 +2313,11 @@ void* CTaskSimpleCarCloseDoorFromOutsideDel_66c::Delete_6708f0(unsigned flags) {
 // 0x6709e0
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     char* p = (char*)ped;
-    char* src = *(char**)(p + 0x14) ? *(char**)(p + 0x14) + 0x30 : p + 4;
+    char* src = (*(char **)&ped->m_matrix) ? (*(char **)&ped->m_matrix) + 0x30 : p + 4;
     float zOld = ((float*)src)[2];
     CVector pos = *(CVector*)src;
     Func_624a40(&pos);
-    src = *(char**)(p + 0x14) ? *(char**)(p + 0x14) + 0x30 : p + 4;
+    src = (*(char **)&ped->m_matrix) ? (*(char **)&ped->m_matrix) + 0x30 : p + 4;
     float zNow = (float)(((float*)src)[2] - gConst_8a1dc0_d);
     if (zOld < zNow) {
         field_8 = 1;
@@ -2355,7 +2355,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     }
     int group, anim;
     GetAnimIds_66b610(&group, &anim);
-    CAnimAssoc_66c* assoc = (CAnimAssoc_66c*)Func_4ddc10(*(int*)(p + 0x18), group, anim);
+    CAnimAssoc_66c* assoc = (CAnimAssoc_66c*)Func_4ddc10((*(int*)&ped->m_rwObject), group, anim);
     field_c = (intptr_t)assoc;
     assoc->Func_4d8e10((void*)Func_66b690, (intptr_t)this);
 }
@@ -2417,7 +2417,7 @@ void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
     default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CUnk_4d8050* assoc = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, g_8a2444_674);
+    CUnk_4d8050* assoc = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
     field_c = (intptr_t)assoc;
     assoc->Func_4d8e10((intptr_t)SlowDragAnimFinished_66d250, (intptr_t)this);
 }

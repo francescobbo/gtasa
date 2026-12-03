@@ -1358,7 +1358,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)(p + off) = 0;
 
-    TypedBulkCall_4cf4a0(*(int*)(p + 0x18), (uintptr_t)(p + 0x5b0));
+    TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)(p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
     *(char**)(p + 0x384) = e;
@@ -1367,14 +1367,14 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(void**)(p + 0x5f8) = ((CCallee_6f8920*)0xcaca10)->Call(kind);
     ((CCallee_4d2800*)mi)->Call(p + 0x434, p + 0x435, p + 0x436, p + 0x437, 1);
 
-    *(float*)(p + 0x8c) = *(float*)(e + 4);
-    *(float*)(p + 0x90) = (float)(*(float*)(e + 0xc) * g_8a1dd0);
-    *(int*)(p + 0xa4) = *(int*)(e + 0x14);
-    *(int*)(p + 0xa8) = *(int*)(e + 0x18);
-    *(int*)(p + 0xac) = *(int*)(e + 0x1c);
-    *(float*)(p + 0x9c) = g_8a2564;
-    *(float*)(p + 0xa0) = *(float*)(e + 0x24);
-    *(float*)(p + 0x98) = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
+    this->m_mass = *(float*)(e + 4);
+    this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
+    (*(int*)&this->m_centreOfMass) = *(int*)(e + 0x14);
+    (*(int*)&this->m_centreOfMassY) = *(int*)(e + 0x18);
+    (*(int*)&this->m_centreOfMassZ) = *(int*)(e + 0x1c);
+    this->m_elasticity = g_8a2564;
+    (*(float*)&this->m_buoyancyConstant) = *(float*)(e + 0x24);
+    this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
 
     *(unsigned char*)(p + 0x5ac) |= 7;
     *(unsigned int*)(p + 0x40) |= 0x8000100;
@@ -1394,7 +1394,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(unsigned char*)(p + 0x5ea) = 2;
 
     float pending;
-    if (*(unsigned short*)(p + 0x22) == 0x1e4) {
+    if ((*(unsigned short*)&this->m_modelIndex) == 0x1e4) {
         *(float*)(p + 0x5e0) = g_8bc634;
         *(unsigned short*)(p + 0x5e8) = 4;
         pending = g_8bc630;
