@@ -625,7 +625,7 @@ extern unsigned char gBranchDraft_9e0c86; // 0x9e0c86
 extern unsigned char gBranchDraft_9e0c87; // 0x9e0c87
 extern unsigned char gBranchDraft_9e0c9e; // 0x9e0c9e
 extern unsigned char gBranchDraft_9e0ca3; // 0x9e0ca3
-#ifdef GTA_PORT
+#if defined(GTA_PORT) || defined(__clang__)
 struct BranchDraft_9e0c78 { unsigned char a, b; }; // clang: an extern of an unnamed type has no linkage
 extern BranchDraft_9e0c78 gBranchDraft_9e0c78; // 0x9e0c78
 #else

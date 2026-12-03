@@ -7,10 +7,16 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#if defined(_M_IX86) && !defined(GTA_PORT) // check.py --abi32: the real x86 conventions
+#define WINAPI __stdcall
+#define CALLBACK __stdcall
+#define STDMETHODCALLTYPE __stdcall
+#else
 #define WINAPI
-#define APIENTRY
 #define CALLBACK
 #define STDMETHODCALLTYPE
+#endif
+#define APIENTRY WINAPI
 #define STDAPI extern "C" HRESULT
 #define DECLSPEC_IMPORT
 #define CONST const
@@ -209,7 +215,7 @@ typedef OSVERSIONINFOA OSVERSIONINFO;
 #define VER_PLATFORM_WIN32_WINDOWS 1
 #define VER_PLATFORM_WIN32_NT 2
 
-typedef LRESULT (*WNDPROC)(HWND, UINT, WPARAM, LPARAM);
+typedef LRESULT (CALLBACK* WNDPROC)(HWND, UINT, WPARAM, LPARAM);
 typedef struct tagWNDCLASSA {
     UINT style;
     WNDPROC lpfnWndProc;
@@ -229,8 +235,8 @@ typedef struct tagMSG {
     DWORD time;
     POINT pt;
 } MSG, *LPMSG;
-typedef INT_PTR (*DLGPROC)(HWND, UINT, WPARAM, LPARAM);
-typedef DWORD (*LPTHREAD_START_ROUTINE)(LPVOID);
+typedef INT_PTR (CALLBACK* DLGPROC)(HWND, UINT, WPARAM, LPARAM);
+typedef DWORD (WINAPI* LPTHREAD_START_ROUTINE)(LPVOID);
 typedef LPTHREAD_START_ROUTINE PTHREAD_START_ROUTINE;
 
 // ---- constants ----

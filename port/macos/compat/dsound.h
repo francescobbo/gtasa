@@ -69,68 +69,68 @@ typedef struct _D3DVECTOR { float x, y, z; } D3DVECTOR;
 typedef float D3DVALUE;
 
 struct IDirectSoundBuffer : public IUnknown {
-    virtual HRESULT GetCaps(LPDSBCAPS caps) = 0;
-    virtual HRESULT GetCurrentPosition(LPDWORD play, LPDWORD write) = 0;
-    virtual HRESULT GetFormat(LPWAVEFORMATEX fmt, DWORD size, LPDWORD written) = 0;
-    virtual HRESULT GetVolume(LPLONG vol) = 0;
-    virtual HRESULT GetPan(LPLONG pan) = 0;
-    virtual HRESULT GetFrequency(LPDWORD freq) = 0;
-    virtual HRESULT GetStatus(LPDWORD status) = 0;
-    virtual HRESULT Initialize(IUnknown* ds, LPCDSBUFFERDESC desc) = 0;
-    virtual HRESULT Lock(DWORD offset, DWORD bytes, LPVOID* p1, LPDWORD n1, LPVOID* p2, LPDWORD n2, DWORD flags) = 0;
-    virtual HRESULT Play(DWORD reserved, DWORD priority, DWORD flags) = 0;
-    virtual HRESULT SetCurrentPosition(DWORD pos) = 0;
-    virtual HRESULT SetFormat(LPCWAVEFORMATEX fmt) = 0;
-    virtual HRESULT SetVolume(LONG vol) = 0;
-    virtual HRESULT SetPan(LONG pan) = 0;
-    virtual HRESULT SetFrequency(DWORD freq) = 0;
-    virtual HRESULT Stop() = 0;
-    virtual HRESULT Unlock(LPVOID p1, DWORD n1, LPVOID p2, DWORD n2) = 0;
-    virtual HRESULT Restore() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCaps(LPDSBCAPS caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCurrentPosition(LPDWORD play, LPDWORD write) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetFormat(LPWAVEFORMATEX fmt, DWORD size, LPDWORD written) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetVolume(LPLONG vol) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetPan(LPLONG pan) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetFrequency(LPDWORD freq) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStatus(LPDWORD status) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Initialize(IUnknown* ds, LPCDSBUFFERDESC desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Lock(DWORD offset, DWORD bytes, LPVOID* p1, LPDWORD n1, LPVOID* p2, LPDWORD n2, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Play(DWORD reserved, DWORD priority, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetCurrentPosition(DWORD pos) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetFormat(LPCWAVEFORMATEX fmt) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetVolume(LONG vol) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetPan(LONG pan) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetFrequency(DWORD freq) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Stop() = 0;
+    virtual HRESULT STDMETHODCALLTYPE Unlock(LPVOID p1, DWORD n1, LPVOID p2, DWORD n2) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Restore() = 0;
 };
 struct IDirectSoundBuffer8 : public IDirectSoundBuffer {
-    virtual HRESULT SetFX(DWORD count, LPDSEFFECTDESC desc, LPDWORD results) = 0;
-    virtual HRESULT AcquireResources(DWORD flags, DWORD count, LPDWORD results) = 0;
-    virtual HRESULT GetObjectInPath(REFGUID obj, DWORD index, REFGUID iface, LPVOID* out) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetFX(DWORD count, LPDSEFFECTDESC desc, LPDWORD results) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AcquireResources(DWORD flags, DWORD count, LPDWORD results) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetObjectInPath(REFGUID obj, DWORD index, REFGUID iface, LPVOID* out) = 0;
 };
 struct IDirectSound3DBuffer : public IUnknown {
-    virtual HRESULT SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
-    virtual HRESULT SetVelocity(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
-    virtual HRESULT SetMinDistance(D3DVALUE d, DWORD apply) = 0;
-    virtual HRESULT SetMaxDistance(D3DVALUE d, DWORD apply) = 0;
-    virtual HRESULT SetMode(DWORD mode, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetVelocity(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetMinDistance(D3DVALUE d, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetMaxDistance(D3DVALUE d, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetMode(DWORD mode, DWORD apply) = 0;
 };
 struct IDirectSound3DListener : public IUnknown {
-    virtual HRESULT SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
-    virtual HRESULT SetVelocity(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
-    virtual HRESULT SetOrientation(D3DVALUE fx, D3DVALUE fy, D3DVALUE fz, D3DVALUE tx, D3DVALUE ty, D3DVALUE tz,
+    virtual HRESULT STDMETHODCALLTYPE SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetVelocity(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetOrientation(D3DVALUE fx, D3DVALUE fy, D3DVALUE fz, D3DVALUE tx, D3DVALUE ty, D3DVALUE tz,
                                    DWORD apply) = 0;
-    virtual HRESULT SetDistanceFactor(D3DVALUE f, DWORD apply) = 0;
-    virtual HRESULT SetDopplerFactor(D3DVALUE f, DWORD apply) = 0;
-    virtual HRESULT SetRolloffFactor(D3DVALUE f, DWORD apply) = 0;
-    virtual HRESULT CommitDeferredSettings() = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetDistanceFactor(D3DVALUE f, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetDopplerFactor(D3DVALUE f, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetRolloffFactor(D3DVALUE f, DWORD apply) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CommitDeferredSettings() = 0;
 };
 struct IDirectSoundFXParamEq : public IUnknown {
-    virtual HRESULT SetAllParameters(const DSFXParamEq* p) = 0;
-    virtual HRESULT GetAllParameters(LPDSFXParamEq p) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetAllParameters(const DSFXParamEq* p) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetAllParameters(LPDSFXParamEq p) = 0;
 };
 struct IKsPropertySet : public IUnknown {
-    virtual HRESULT Get(REFGUID set, ULONG id, LPVOID inst, ULONG instLen, LPVOID data, ULONG dataLen, PULONG ret) = 0;
-    virtual HRESULT Set(REFGUID set, ULONG id, LPVOID inst, ULONG instLen, LPVOID data, ULONG dataLen) = 0;
-    virtual HRESULT QuerySupport(REFGUID set, ULONG id, PULONG support) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Get(REFGUID set, ULONG id, LPVOID inst, ULONG instLen, LPVOID data, ULONG dataLen, PULONG ret) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Set(REFGUID set, ULONG id, LPVOID inst, ULONG instLen, LPVOID data, ULONG dataLen) = 0;
+    virtual HRESULT STDMETHODCALLTYPE QuerySupport(REFGUID set, ULONG id, PULONG support) = 0;
 };
 struct IDirectSound : public IUnknown {
-    virtual HRESULT CreateSoundBuffer(LPCDSBUFFERDESC desc, IDirectSoundBuffer** buf, IUnknown* outer) = 0;
-    virtual HRESULT GetCaps(LPDSCAPS caps) = 0;
-    virtual HRESULT DuplicateSoundBuffer(IDirectSoundBuffer* src, IDirectSoundBuffer** dst) = 0;
-    virtual HRESULT SetCooperativeLevel(HWND wnd, DWORD level) = 0;
-    virtual HRESULT Compact() = 0;
-    virtual HRESULT GetSpeakerConfig(LPDWORD cfg) = 0;
-    virtual HRESULT SetSpeakerConfig(DWORD cfg) = 0;
-    virtual HRESULT Initialize(LPCGUID device) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateSoundBuffer(LPCDSBUFFERDESC desc, IDirectSoundBuffer** buf, IUnknown* outer) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCaps(LPDSCAPS caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE DuplicateSoundBuffer(IDirectSoundBuffer* src, IDirectSoundBuffer** dst) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND wnd, DWORD level) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Compact() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetSpeakerConfig(LPDWORD cfg) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetSpeakerConfig(DWORD cfg) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Initialize(LPCGUID device) = 0;
 };
 struct IDirectSound8 : public IDirectSound {
-    virtual HRESULT VerifyCertification(LPDWORD certified) = 0;
+    virtual HRESULT STDMETHODCALLTYPE VerifyCertification(LPDWORD certified) = 0;
 };
 typedef IDirectSound* LPDIRECTSOUND;
 typedef IDirectSound8* LPDIRECTSOUND8;
