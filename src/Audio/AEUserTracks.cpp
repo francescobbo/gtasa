@@ -283,11 +283,7 @@ int Func_4ff8b0(int a0) { return a0; }
 void* Func_4ff8c0(unsigned int count) {
     void* p = 0;
     if (count != 0 && (count > 0x3fffffff || (p = operator new(count * 4)) == 0))
-#ifdef GTA_PORT
-        throw std::bad_alloc();
-#else
-        throw std::bad_alloc((const char*)0); // MSVC's bad_alloc(const char*)
-#endif
+        throw std::bad_alloc((const char*)0);
     return p;
 }
 
@@ -396,11 +392,7 @@ __declspec(noinline) void* CUserTrackStorageAllocator::Allocate(unsigned int cou
     void* p = 0;
     if (count != 0) {
         if (count > 0x3fffffff || !(p = operator_new_8535ae(count * 4)))
-#ifdef GTA_PORT
-            throw std::bad_alloc();
-#else
-            throw std::bad_alloc((const char*)0); // MSVC's bad_alloc(const char*)
-#endif
+            throw std::bad_alloc((const char*)0);
     }
     return p;
 }

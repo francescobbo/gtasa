@@ -69,8 +69,8 @@ details in `docs/binary-facts.md`.
 - **Keep the source 64-bit-clean where it costs no bytes** (branch `macos-port` builds `src/` for arm64):
   a pointer goes to an integer as `(intptr_t)p` / `(uintptr_t)p`, never `(int)p` / `(unsigned)p` (for MSVC
   x86 they are `int` / `unsigned int`: same code); `operator new(size_t)`; Win32 values as `DWORD`, not
-  `unsigned long`; fields by name, not `*(T*)((char*)p + K)` (`tools/fieldify.py`). Leave `#ifdef GTA_PORT`
-  blocks alone: MSVC never sees them, the `#else` branch is the original code.
+  `unsigned long`; fields by name, not `*(T*)((char*)p + K)` (`tools/fieldify.py`). Port-only code
+  (`#ifdef GTA_PORT`) stays on `macos-port`: main holds plausible original source only.
 - `tools/exe/build.py` resolves addresses by name: overloaded functions need distinct names.
 - Prefer real ctors/dtors (+ `// 0x… target: ??_GX@@…` for the deleting dtor) over hand-written vtable stores.
 - **Unit files** are named after their class once it's clear (`AEWaveDecoder.cpp`, "name inferred"

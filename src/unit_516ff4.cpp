@@ -11376,13 +11376,9 @@ bool CUnk_unit_516ff4::Draft_51ffa0(CVecArg_51ff pos) {
 }
 
 // Single int3 (no ret): CAETwinLoopSoundEntity vtable slot 0x520044 points into int3 padding.
-#ifdef GTA_PORT
-void __break(void) { __builtin_trap(); }
-#else
 // 0x520044
 // target: ?__break@@YAXXZ
 void __break(void) { __asm int 3 }
-#endif
 
 // 0x520050
 void CUnk_unit_516ff4::Draft_520050(float param_1,float *param_2,float *param_3,float *param_4) {
