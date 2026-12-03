@@ -87,8 +87,13 @@ public:
             unsigned : 6;
         };
     };
-    float m_moveSpeed[3];   // +0x44
-    float m_turnSpeed[15];     // +0x50..+0x88 zeroed in the ctor (name from behaviour)
+    // The same storage as vectors, named as in gta-reversed (paired by offset). Code written against the float
+    // arrays keeps working; new code should use the vectors.
+    union { float m_moveSpeed[3]; CVector m_vecMoveSpeed; };   // +0x44
+    union {
+        float m_turnSpeed[15];     // +0x50..+0x88 zeroed in the ctor (name from behaviour)
+        struct { CVector m_vecTurnSpeed, m_vecFrictionMoveSpeed, m_vecFrictionTurnSpeed, m_vecForce, m_vecTorque; }; // +0x50, +0x5c, +0x68, +0x74, +0x80
+    };
     void SetMass(float mass); // 0x479e30
     void SetTurnMass(float mass); // 0x479e50
     float GetMass(); // 0x479e40
@@ -99,9 +104,14 @@ public:
     float m_airResistance;         // +0x98 0.1 (name from behaviour)
     float m_elasticity;         // +0x9c (0.05 in the CPed ctor) (name from behaviour)
     int m_buoyancyConstant;           // +0xa0 (name from behaviour)
-    float m_centreOfMass;         // +0xa4 (name from behaviour)
-    float m_centreOfMassY;         // +0xa8
-    float m_centreOfMassZ;         // +0xac
+    union {
+        struct {
+            float m_centreOfMass;         // +0xa4 (name from behaviour)
+            float m_centreOfMassY;         // +0xa8
+            float m_centreOfMassZ;         // +0xac
+        };
+        CVector m_vecCentreOfMass;        // +0xa4 gta-reversed
+    };
     CEntryInfoList m_pCollisionList; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
     void* m_pMovingList;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
     unsigned char m_restFrames; // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
@@ -111,7 +121,10 @@ public:
     float m_movedDistance;         // +0xd4 (name from behaviour)
     float m_collisionImpulse;         // +0xd8 (name from behaviour)
     int m_collisionEntity;           // +0xdc (name from behaviour)
-    float m_collisionNormal[6];      // +0xe0..+0xf4 (name from behaviour)
+    union {
+        float m_collisionNormal[6];      // +0xe0..+0xf4 (name from behaviour)
+        struct { CVector m_vecLastCollisionImpactVelocity, m_vecLastCollisionPosn; }; // +0xe0, +0xec gta-reversed
+    };
     short m_collisionPiece;         // +0xf8 (name from behaviour)
     short field_fa;         // +0xfa
     int m_attachedTo;           // +0xfc (name from behaviour)
