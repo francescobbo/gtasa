@@ -13,7 +13,7 @@ Canonicalisation removes what later compiler stages decide: registers, stack-slo
 `[ebp+r*s-N]`), x87 stack positions, memory folds (`fop [m]` = `fld [m]; fop`), reversed ops (fsubr = fsub),
 fxch and st(i) shuffles, unconditional jumps, branch direction, padding, the frame size. Instructions that carry a
 relocation compare their operands as addresses: ours via match.extract's masked bytes (those bytes are copied from
-the original by position and are garbage once code shifted), the original's by an address-sized operand. It keeps
+the original by position and are garbage once code shifted), the original's via its .reloc table. It keeps
 field displacements, immediates, calls and op kinds. Driving this to ~0 before tuning slots/registers is the method
 in docs/matching-patterns.md ("Big functions: fix shape before allocation").
 """
@@ -75,18 +75,21 @@ def load(addr, path, exe, original=None):
         return got
     masked = got[2]
 
-    def lst(raw, ours):
+    def lst(raw, rel):
         d = SM.disasm(bytes(raw))
         out = []
         for k, (off, i) in enumerate(d):
             if i.startswith("int3"):
                 break
             end = d[k + 1][0] if k + 1 < len(d) else off + 16
-            out.append((off, i, any(off <= b < end for b in masked) if ours else None))
+            out.append((off, i, any(off <= b < end for b in rel)))
         return out
     if original is None:
         original = SM.orig_bytes(addr, exe=exe)
-    return lst(original, False), lst(got[0], True)
+    # the original's relocated bytes from its .reloc table, not guessed from the operand's size (an immediate
+    # like 0x20000 is no address)
+    orel = {r - addr + j for r in M.base_relocs(exe) if 0 <= r - addr < len(original) for j in range(4)}
+    return lst(original, orel), lst(got[0], masked)
 
 
 def multiset(l):
