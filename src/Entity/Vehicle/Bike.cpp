@@ -288,7 +288,6 @@ struct BikeAudio_6ee { void Initialise(void* vehicle); }; // 0x503200
 struct BikeAnimationInit_6ee { void Reset(); }; // 0x70a970
 
 struct BikeCtor_6ee {
-    BikeCtor_6ee* Construct(int model, unsigned char createdBy);
     void VehicleCtor(unsigned char createdBy); // 0x710170
     void VehicleSetModelIndex(int model); // 0x710b50
     void SetUpSuspension(); // 0x6e7210
@@ -297,11 +296,11 @@ struct BikeCtor_6ee {
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
 
 // 0x6ee0a0
-BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
-    VehicleCtor(createdBy);
+CBike* CBike::Construct(int model, unsigned char createdBy) {
+    ((BikeCtor_6ee*)this)->VehicleCtor(createdBy);
     char* bike = (char*)this;
     BIKE_AT(void**, 0) = gCBikeVtbl_8bc76c;
-    BIKE_AT(int, 0x60c) = BIKE_AT(int, 0x610) = 0;
+    (*(int*)&this->m_mLeanMatrixStorage[64]) = (*(int*)&this->m_mLeanMatrixStorage[68]) = 0;
     ((BikeAnimationInit_6ee*)(bike + 0x640))->Reset();
     char* modelInfo = gModelInfos[model];
     unsigned char handlingId = modelInfo[0x4a];
@@ -309,41 +308,41 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
         typedef int (__thiscall *GetGroup)(void*);
         int group = (*(GetGroup**)modelInfo)[14](modelInfo);
         int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
-        BIKE_AT(int, 0x640) = anim >= 2 && anim <= 6 ? anim : 2;
+        (*(int*)&this->pad_640) = anim >= 2 && anim <= 6 ? anim : 2;
     }
-    BIKE_AT(float, 0x7bc) = 0.0f;
-    BIKE_AT(int, 0x594) = BIKE_AT(int, 0x590) = 9;
-    BIKE_AT(short, 0x7a8) = 0;
-    BIKE_AT(char, 0x614) = 0;
-    VehicleSetModelIndex(model);
+    this->m_fireTimer = 0.0f;
+    this->m_nVehicleSubType = this->m_nVehicleType = 9;
+    this->m_nBrakesOn = 0;
+    (*(char*)&this->m_bikeFlags) = 0;
+    ((BikeCtor_6ee*)this)->VehicleSetModelIndex(model);
     for (int i = 0; i < 10; ++i)
         BIKE_AT(void*, 0x5a0 + i * 4) = 0;
-    BikeClumpNodes(BIKE_AT(void*, 0x18), bike + 0x5a0);
+    BikeClumpNodes(this->m_rwObject, bike + 0x5a0);
     char* handling = gHandling_caca24[handlingId];
     BIKE_AT(char*, 0x384) = handling;
     BIKE_AT(char*, 0x63c) = gBikeHandling_cb5964[handlingId];
-    BIKE_AT(unsigned, 0x38c) = *(unsigned*)(handling + 0xd0);
-    BIKE_AT(void*, 0x388) = gHandlingMgr.FindBikeHandling(handlingId);
-    BIKE_AT(float, 0x740) = 20.0f;
+    this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
+    this->m_pFlyingHandlingData = gHandlingMgr.FindBikeHandling(handlingId);
+    (*(float*)&this->pad_740) = 20.0f;
     ((BikeModelInfo_6ee*)modelInfo)->ChooseColours(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
-    BIKE_AT(float, 0x798) = BIKE_AT(float, 0x79c) = BIKE_AT(float, 0x7a0) = 0.0f;
+    this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
     float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
-    BIKE_AT(float, 0x7a4) = tanf(steeringAngle);
-    BIKE_AT(short, 0x7b4) = 0;
-    BIKE_AT(float, 0x8c) = *(float*)(handling + 4);
-    BIKE_AT(float, 0x90) = *(float*)(handling + 0xc);
-    BIKE_AT(float, 0xa4) = *(float*)(handling + 0x14);
-    BIKE_AT(float, 0xa8) = *(float*)(handling + 0x18);
-    BIKE_AT(float, 0xac) = 0.1f;
+    this->m_fSteerAngleTan = tanf(steeringAngle);
+    (*(short*)&this->pad_7b4) = 0;
+    this->m_mass = *(float*)(handling + 4);
+    this->m_turnMass = *(float*)(handling + 0xc);
+    this->m_centreOfMass = *(float*)(handling + 0x14);
+    this->m_centreOfMassY = *(float*)(handling + 0x18);
+    this->m_centreOfMassZ = 0.1f;
     float drag = *(float*)(handling + 0x10);
-    BIKE_AT(float, 0x98) = drag > 0.01f ? (float)(drag * 0.5 / 1000.0) : drag;
-    BIKE_AT(float, 0x9c) = 0.05f;
-    BIKE_AT(float, 0xa0) = *(float*)(handling + 0x24);
-    BIKE_AT(float, 0x800) = BIKE_AT(float, 0x4cc) = 0.0f;
-    BIKE_AT(void*, 0x494) = BIKE_AT(void*, 0x49c) = BIKE_AT(void*, 0x4a0) = 0;
-    BIKE_AT(int, 0x808) = 0;
-    BIKE_AT(float, 0x7ac) = 1.0f;
-    BIKE_AT(float, 0x7b0) = BIKE_AT(float, 0x7b8) = 0.0f;
+    this->m_airResistance = drag > 0.01f ? (float)(drag * 0.5 / 1000.0) : drag;
+    this->m_elasticity = 0.05f;
+    (*(float*)&this->m_buoyancyConstant) = *(float*)(handling + 0x24);
+    (*(float*)&this->m_fireDamageEntity) = (*(float*)&this->m_pWhoInstalledBombOnMe) = 0.0f;
+    (*(void **)&this->m_steerAngle) = (*(void **)&this->m_gasPedal) = (*(void **)&this->m_brakePedal) = 0;
+    (*(int*)&this->m_GasPedalAudioRevs) = 0;
+    this->m_burnout = 1.0f;
+    this->m_fBrakingSlide = this->m_PrevSpeed = 0.0f;
     for (int i = 0; i < 2; ++i) {
         BIKE_AT(float, 0x750 + i * 4) = BIKE_AT(float, 0x758 + i * 4) = BIKE_AT(float, 0x744 + i * 4) = 0.0f;
         BIKE_AT(int, 0x80c + i * 4) = 0;
@@ -356,10 +355,10 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
         for (int axis = 0; axis < 3; ++axis)
             BIKE_AT(float, 0x7d0 + 12 * i + 4 * axis) = 0.0f;
     }
-    BIKE_AT(short, 0x804) = 0;
-    BIKE_AT(float, 0x790) = 0.0f;
-    BIKE_AT(char, 0x806) = 0;
-    BIKE_AT(float, 0x794) = 1.0f;
+    (*(short*)&this->m_nNoOfContactWheels) = 0;
+    (*(float*)&this->pad_790) = 0.0f;
+    (*(char*)&this->m_previousRearWheelContact) = 0;
+    this->m_gripScale = 1.0f;
     char* col = *(char**)(modelInfo + 0x14);
     char* colData = *(char**)(col + 0x2c);
     char*& lines = *(char**)(colData + 0x10);
@@ -370,15 +369,15 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
         *(float*)(lines + 0x28) = uninitialisedLine;
     }
     *(float*)(lines + 8) = uninitialisedLine;
-    SetUpSuspension();
-    BIKE_AT(short, 0x3ba) = 0;
-    BIKE_AT(char, 0x3db) &= 0xfb;
-    BIKE_AT(char, 0x429) &= 0xf0;
-    BIKE_AT(unsigned, 0x3ac) = gBikeFrameTime_c0fd74;
+    ((BikeCtor_6ee*)this)->SetUpSuspension();
+    (*(short*)&this->m_nCarMission) = 0;
+    this->pad_3cc[15] &= 0xfb;
+    (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
+    (*(unsigned int*)&this->pad_390[28]) = gBikeFrameTime_c0fd74;
     BIKE_AT(char, 0x36) = (BIKE_AT(char, 0x36) & 7) | 0x10;
-    BIKE_AT(char, 0x484) = BIKE_AT(char, 0x5c8) = 0;
-    ((CMatrix*)(bike + 0x5cc))->Func_5b1e10(BIKE_AT(CMatrix*, 0x14));
-    BIKE_AT(float, 0x630) = BIKE_AT(float, 0x634) = BIKE_AT(float, 0x638) = 0.0f;
+    (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
+    ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix **)&this->m_matrix));
+    this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;
     ((BikeAudio_6ee*)(bike + 0x138))->Initialise(this);
     return this;
 }
@@ -647,47 +646,45 @@ public:
 void TypedBulkCall_57c410(int *); // 0x57c410
 void TypedBulkCall_57c480(int *); // 0x57c480
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_6eb39e {
-public:
-    void Func_6ebac0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
-};
-
 // 0x6ebac0
-void CTypedBulkView_6eb39e::Func_6ebac0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
+void CBike::Teleport(float x, float y, float z, char param_5) {
+    // the draft moves the coordinates as raw dwords
+    unsigned int param_2 = *(unsigned int*)&x;
+    unsigned int param_3 = *(unsigned int*)&y;
+    unsigned int param_4 = *(unsigned int*)&z;
     int param_1 = (intptr_t)this;
     TypedBulkCall_57c480((int *)((int *)param_1));
-    if (*(int *)(param_1 + 0x14) == 0) {
-      *(unsigned int *)(param_1 + 4) = param_2;
-      *(unsigned int *)(param_1 + 8) = param_3;
-      *(unsigned int *)(param_1 + 0xc) = param_4;
+    if ((*(int*)&this->m_matrix) == 0) {
+      (*(unsigned int*)&this->m_placement.x) = param_2;
+      (*(unsigned int*)&this->m_placement.y) = param_3;
+      (*(unsigned int*)&this->m_placement.z) = param_4;
     }
     else {
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x30) = param_2;
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x34) = param_3;
-      *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
+      *(unsigned int *)((*(int*)&this->m_matrix) + 0x30) = param_2;
+      *(unsigned int *)((*(int*)&this->m_matrix) + 0x34) = param_3;
+      *(unsigned int *)((*(int*)&this->m_matrix) + 0x38) = param_4;
     }
     if (param_5 != '\0') {
       ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
     }
-    *(unsigned int *)(param_1 + 0x44) = 0;
-    *(unsigned int *)(param_1 + 0x48) = 0;
-    *(unsigned int *)(param_1 + 0x4c) = 0;
-    *(unsigned int *)(param_1 + 0x50) = 0;
-    *(unsigned int *)(param_1 + 0x54) = 0;
-    *(unsigned int *)(param_1 + 0x58) = 0;
-    *(unsigned int *)(param_1 + 0x750) = 0;
-    *(unsigned int *)(param_1 + 0x754) = 0;
-    *(unsigned int *)(param_1 + 0x80c) = 0;
-    *(unsigned int *)(param_1 + 0x810) = 0;
-    *(unsigned int *)(param_1 + 0x710) = 0x3f800000;
-    *(unsigned int *)(param_1 + 0x714) = 0x3f800000;
-    *(unsigned int *)(param_1 + 0x718) = 0x3f800000;
-    *(unsigned int *)(param_1 + 0x71c) = 0x3f800000;
-    *(unsigned int *)(param_1 + 0x730) = 0;
-    *(unsigned int *)(param_1 + 0x734) = 0;
-    *(unsigned int *)(param_1 + 0x738) = 0;
-    *(unsigned int *)(param_1 + 0x73c) = 0;
+    (*(unsigned int*)&this->m_moveSpeed[0]) = 0;
+    (*(unsigned int*)&this->m_moveSpeed[1]) = 0;
+    (*(unsigned int*)&this->m_moveSpeed[2]) = 0;
+    (*(unsigned int*)&this->m_turnSpeed[0]) = 0;
+    (*(unsigned int*)&this->m_turnSpeed[1]) = 0;
+    (*(unsigned int*)&this->m_turnSpeed[2]) = 0;
+    (*(unsigned int*)&this->m_wheelRotation[0]) = 0;
+    (*(unsigned int*)&this->m_wheelRotation[1]) = 0;
+    (*(unsigned int*)&this->m_wheelState[0]) = 0;
+    (*(unsigned int*)&this->m_wheelState[1]) = 0;
+    (*(unsigned int*)&this->m_suspensionCompression[0]) = 0x3f800000;
+    (*(unsigned int*)&this->m_suspensionCompression[1]) = 0x3f800000;
+    (*(unsigned int*)&this->m_suspensionCompression[2]) = 0x3f800000;
+    (*(unsigned int*)&this->m_suspensionCompression[3]) = 0x3f800000;
+    (*(unsigned int*)&this->m_contactTime[0]) = 0;
+    (*(unsigned int*)&this->m_contactTime[1]) = 0;
+    (*(unsigned int*)&this->m_contactTime[2]) = 0;
+    (*(unsigned int*)&this->m_contactTime[3]) = 0;
     TypedBulkCall_57c410((int *)((int *)param_1));
     return;
 }

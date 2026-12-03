@@ -10,7 +10,10 @@ public:
     CAutomobile(int model, int createdBy, bool setupSuspension); // 0x6def80
     CPhysical* SpawnFlyingComponent(int node, int type); // 0x6d6670
     CPhysical* DetachBonnet(); // 0x6d8450 (door 0, node 0x10)
+    void Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 TellHeliToGoToCoors
+    void Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 TellPlaneToGoToCoors
     void Func_6d12b0(int wheel); // 0x6d12b0
+    void Func_75bf90(void* fire); // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90)
     void Func_6d2210(); // 0x6d2210
     float Func_6d3e80(); // 0x6d3e80
     float Func_6d3ef0(); // 0x6d3ef0

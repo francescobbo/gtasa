@@ -34,6 +34,7 @@ public:
     void Vfunc67();
     void Func_6d05d0(int a0); // 0x6d05d0
     void Func_6fc8a0(); // 0x6fc8a0
+    virtual void ProcessControl(); // 0x6fcd50 (slot 11; was CTypedBulkView_6fc670::Func_6fcd50)
     void Func_6fca90(); // 0x6fca90
     void Func_6fcf60(int a1); // 0x6fcf60
     void Vfunc70(); // 0x6fd070 (vtable slot 70)
@@ -627,68 +628,64 @@ public:
 extern unsigned char gTypedDraft_94b3dc; // 0x94b3dc
 
 // Field offsets follow the original object layout.
-class CTypedBulkView_6fc670 {
-public:
-    void Func_6fcd50();
-};
 
 // 0x6fcd50
-void CTypedBulkView_6fc670::Func_6fcd50() {
+void CMonsterTruck::ProcessControl() {
     int param_1 = (intptr_t)this;
     float fVar1;
     char cVar2;
 
     cVar2 = gTypedDraft_94b3dc;
-    if (1.0 <= *(float *)(param_1 + 0x7d4)) {
-      *(unsigned int *)(param_1 + 0x7d4) = 0x3f800000;
+    if (1.0 <= this->m_fWheelsSuspensionCompression[0]) {
+      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0x3f800000;
     }
     else {
-      fVar1 = (*(float *)(param_1 + 0x878) - *(float *)(param_1 + 0x838)) /
-              (*(float *)(param_1 + 0x878) - *(float *)(param_1 + 0x888));
-      *(float *)(param_1 + 0x7d4) = fVar1;
+      fVar1 = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
+              (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
+      this->m_fWheelsSuspensionCompression[0] = fVar1;
       if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        *(unsigned int *)(param_1 + 0x7d4) = 0;
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[0]) = 0;
       }
     }
-    if (1.0 <= *(float *)(param_1 + 0x7d8)) {
-      *(unsigned int *)(param_1 + 0x7d8) = 0x3f800000;
+    if (1.0 <= this->m_fWheelsSuspensionCompression[1]) {
+      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0x3f800000;
     }
     else {
-      fVar1 = (*(float *)(param_1 + 0x87c) - *(float *)(param_1 + 0x83c)) /
-              (*(float *)(param_1 + 0x87c) - *(float *)(param_1 + 0x88c));
-      *(float *)(param_1 + 0x7d8) = fVar1;
+      fVar1 = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
+              (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
+      this->m_fWheelsSuspensionCompression[1] = fVar1;
       if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        *(unsigned int *)(param_1 + 0x7d8) = 0;
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[1]) = 0;
       }
     }
-    if (1.0 <= *(float *)(param_1 + 0x7dc)) {
-      *(unsigned int *)(param_1 + 0x7dc) = 0x3f800000;
+    if (1.0 <= this->m_fWheelsSuspensionCompression[2]) {
+      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0x3f800000;
     }
     else {
-      fVar1 = (*(float *)(param_1 + 0x880) - *(float *)(param_1 + 0x840)) /
-              (*(float *)(param_1 + 0x880) - *(float *)(param_1 + 0x890));
-      *(float *)(param_1 + 0x7dc) = fVar1;
+      fVar1 = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
+              (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
+      this->m_fWheelsSuspensionCompression[2] = fVar1;
       if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        *(unsigned int *)(param_1 + 0x7dc) = 0;
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[2]) = 0;
       }
     }
-    if (1.0 <= *(float *)(param_1 + 0x7e0)) {
-      *(unsigned int *)(param_1 + 0x7e0) = 0x3f800000;
+    if (1.0 <= this->m_fWheelsSuspensionCompression[3]) {
+      (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0x3f800000;
     }
     else {
-      fVar1 = (*(float *)(param_1 + 0x884) - *(float *)(param_1 + 0x844)) /
-              (*(float *)(param_1 + 0x884) - *(float *)(param_1 + 0x894));
-      *(float *)(param_1 + 0x7e0) = fVar1;
+      fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
+              (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
+      this->m_fWheelsSuspensionCompression[3] = fVar1;
       if ((fVar1 < 0.0) && (cVar2 != '\0')) {
-        *(unsigned int *)(param_1 + 0x7e0) = 0;
+        (*(unsigned int*)&this->m_fWheelsSuspensionCompression[3]) = 0;
       }
     }
-    ((CTypedBulkCall_6dfe40*)((int *)param_1))->Call();
+    CAutomobile::ProcessControl();
     if ((*(unsigned int *)(param_1 + 0x1c) >> 6 & 1) == 0) {
-      if ((((*(float *)(param_1 + 0x44) == 0.0) && (*(float *)(param_1 + 0x48) == 0.0)) &&
-          (*(float *)(param_1 + 0x4c) == 0.0)) &&
-         ((*(float *)(param_1 + 0x50) == 0.0 && (*(float *)(param_1 + 0x54) == 0.0)))) {
-        if (*(float *)(param_1 + 0x58) != 0.0) {
+      if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
+          (this->m_moveSpeed[2] == 0.0)) &&
+         ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
+        if (this->m_turnSpeed[2] != 0.0) {
           ((CTypedBulkCall_6fc6f0*)(param_1))->Call();
           return;
         }

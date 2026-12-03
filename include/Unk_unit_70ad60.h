@@ -63,32 +63,13 @@ extern double __CIsqrt(...);
 #endif
 
 struct CDraft_70ad60 {
-    bool Func_70b260(int param_2, unsigned int param_3, char *param_4); // 0x70b260
-    unsigned int Func_70b3a0(int param_2); // 0x70b3a0
     bool Func_70d3a0(unsigned int param_2, int param_3); // 0x70d3a0
     void Func_70dbf0(unsigned int param_2); // 0x70dbf0
-    void Func_70e250(float param_2); // 0x70e250
-    unsigned int Func_70e790(int param_2); // 0x70e790
-    void Func_70ecb0(void* param_2, void* param_3, unsigned int *param_4, int param_5); // 0x70ecb0
-    void Func_70f430(int param_2, char param_3); // 0x70f430
     void Func_70f7b0(unsigned int param_2); // 0x70f7b0
-    void Func_711d10(int param_2, int param_3, float param_4, float param_5, float param_6, float param_7); // 0x711d10
-    void Func_712740(int param_2, float param_3, float param_4, float param_5, float param_6); // 0x712740
     unsigned int Func_715180(unsigned int *param_2, int param_3, float *param_4, float param_5, float param_6); // 0x715180
-    void ProcessBoatControl(int param_2, float *param_3, bool param_4, bool param_5); // 0x715e30
     void Func_717310(float param_2); // 0x717310
-    void Func_719ba0(int param_2); // 0x719ba0
-    void UpdateTrailerLink(char param_2, char param_3); // 0x719ed0
-    void UpdateTractorLink(char param_2, char param_3); // 0x71a2c0
-    int Func_71a660(unsigned int param_2); // 0x71a660
-    void Func_71a820(unsigned int param_2, int param_3, char param_4); // 0x71a820
-    void Func_71cd90(char param_2); // 0x71cd90
     unsigned int Func_71cfb0(int param_2); // 0x71cfb0
     int Func_71df20(unsigned char param_2); // 0x71df20
-    int Func_71e840(int param_2); // 0x71e840
-    unsigned short Func_71e8c0(int param_2, float *param_3, int param_4, float param_5, float param_6); // 0x71e8c0
-    bool Func_71ec60(unsigned int param_2, float param_3, float param_4, float); // 0x71ec60 (type, x, y, z); z never read
-    void Func_71ee20(float param_2); // 0x71ee20
 };
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)

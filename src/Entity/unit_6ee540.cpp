@@ -63,12 +63,11 @@ CVector GetBikeFramePosition(char* frame, char* root);
 
 struct BmxCtor_6ee {
     BmxCtor_6ee* Construct(int model, unsigned char createdBy);
-    void BikeCtor(int model, unsigned char createdBy); // 0x6ee0a0
 };
 
 // 0x6ee540
 BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
-    BikeCtor(model, createdBy);
+    ((CBike*)this)->Construct(model, createdBy);
     char* bike = (char*)this;
     *(void***)bike = gCBmxVtbl_8bc974;
     *(int*)(bike + 0x594) = 10;

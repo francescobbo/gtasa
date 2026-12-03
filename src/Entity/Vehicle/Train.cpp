@@ -17,7 +17,9 @@ extern char gTrain; // 0xcb91b9
 
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
+    CTrain(int model, int createdBy); // 0x706300
     ~CTrain(); // 0x7056e0
+    virtual void SetModelIndex(int id); // 0x705780 (slot 5; was CTypedBulkView_7056e0::Func_705780)
     float GetDooorAngleOpenRatioU32(int a0); // 0x705bb0
     void ProcessControl();
     void Render();
@@ -254,32 +256,24 @@ struct CAEVehicleAudio_706 {
     void Initialise(char* vehicle); // 0x503200
     void Destroy(); // 0x507550
 };
-struct CTrainCtor_706 {
-    char* Ctor_706300(int model, int createdBy);
-    void* DeletingDtor_7065f0(unsigned flags);
-    void VehicleCtor_710170(unsigned char createdBy); // 0x710170 CVehicle ctor
-    void VehicleSetModelIndex_710b50(int id);         // 0x710b50 CVehicle::SetModelIndex
-};
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
 // the train state (+0x5b8..)
 // 0x706300
-char* CTrainCtor_706::Ctor_706300(int model, int createdBy) {
+CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     char* t = (char*)this;
-    VehicleCtor_710170((unsigned char)createdBy);
     memset(t + 0x5d8, 0, 0x90);
-    *(void***)t = gCTrainVtbl_8bd524;
     char* mi = gModelInfos_706[model];
-    *(int*)(t + 0x594) = 6;
-    *(int*)(t + 0x590) = 6;
+    this->m_nVehicleSubType = 6;
+    this->m_nVehicleType = 6;
     char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
     *(char**)(t + 0x384) = h;
-    *(int*)(t + 0x38c) = *(int*)(h + 0xd0);
-    VehicleSetModelIndex_710b50(model);
+    (*(int*)&this->m_nHandlingFlags) = *(int*)(h + 0xd0);
+    CVehicle::SetModelIndex(model);
     memset(t + 0x668, 0, 0x44);
-    BikeClumpNodes(*(void**)(t + 0x18), t + 0x668);
+    BikeClumpNodes(this->m_rwObject, t + 0x668);
     t[0x612] = 2;
     *(short*)(t + 0x610) = 0x14;
-    if (*(short*)(t + 0x22) == 0x23a) {
+    if (this->m_modelIndex == 0x23a) {
         *(float*)(t + 0x608) = 1.25f;
         *(float*)(t + 0x60c) = 0.25f;
         *(float*)(t + 0x624) = 1.25f;
@@ -300,34 +294,33 @@ char* CTrainCtor_706::Ctor_706300(int model, int createdBy) {
     t[0x488] = 5;
     *(unsigned*)(t + 0x1c) |= 1;
     *(unsigned*)(t + 0x40) |= 0x20000;
-    *(float*)(t + 0x5a8) = 0.0f;
-    *(float*)(t + 0x5a4) = 0.0f;
+    (*(float*)&this->pad_5a0[8]) = 0.0f;
+    (*(float*)&this->pad_5a0[4]) = 0.0f;
     *(unsigned*)(t + 0x5c4) = gTimeMs_706;
     *(short*)(t + 0x5c8) = 0;
     t[0x5c0] = 0;
     *(int*)(t + 0x5bc) = 0;
     ((CModelInfo*)mi)->ChooseVehicleColour(t + 0x434, t + 0x435, t + 0x436, t + 0x437, 1);
     h = *(char**)(t + 0x384);
-    *(float*)(t + 0x8c) = *(float*)(h + 4);
-    *(float*)(t + 0x90) = *(float*)(h + 0xc);
-    *(int*)(t + 0xa4) = *(int*)(h + 0x14);
-    *(int*)(t + 0xa8) = *(int*)(h + 0x18);
-    *(int*)(t + 0xac) = *(int*)(h + 0x1c);
-    *(float*)(t + 0x9c) = 0.05f;
-    *(float*)(t + 0xa0) = *(float*)(h + 0x24);
+    this->m_mass = *(float*)(h + 4);
+    this->m_turnMass = *(float*)(h + 0xc);
+    (*(int*)&this->m_centreOfMass) = *(int*)(h + 0x14);
+    (*(int*)&this->m_centreOfMassY) = *(int*)(h + 0x18);
+    (*(int*)&this->m_centreOfMassZ) = *(int*)(h + 0x1c);
+    this->m_elasticity = 0.05f;
+    (*(float*)&this->m_buoyancyConstant) = *(float*)(h + 0x24);
     float drag = *(float*)(h + 0x10);
     if (0.0099999998f < drag)
         drag = (float)(drag * 0.5 / 1000.0);
-    *(float*)(t + 0x98) = drag;
+    this->m_airResistance = drag;
     *(unsigned*)(t + 0x1c) |= 0x80000000;
-    *(float*)(t + 0x3c8) = 0.0f;
+    this->m_fAutoPilotCurrentSpeed = 0.0f;
     *(unsigned*)(t + 0x40) = *(unsigned*)(t + 0x40) & ~8u | 4;
     *(int*)(t + 0x5d0) = 0;
     *(int*)(t + 0x5d4) = 0;
     t[0x36] = t[0x36] & 7 | 0x30;
     t[0x3d0] = 0;
     ((CAEVehicleAudio_706*)(t + 0x138))->Initialise(t);
-    return t;
 }
 
 // 0x7056e0
@@ -335,17 +328,7 @@ CTrain::~CTrain() {
     ((CAEVehicleAudio_706*)((char*)this + 0x138))->Destroy();
 }
 
-// The constructor uses the original train vtable until all of its slots are declared.
-// 0x7065f0
-void* CTrainCtor_706::DeletingDtor_7065f0(unsigned flags) {
-    char* train = (char*)this;
-    *(void***)train = gCTrainVtbl_8bd524;
-    ((CAEVehicleAudio_706*)(train + 0x138))->Destroy();
-    ((CVehicle*)train)->CVehicle::~CVehicle();
-    if (flags & 1)
-        VehicleDelete_71d2e0(train);
-    return train;
-}
+// 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
 
 extern ObjectPool<char[0xa18]>* gVehiclePool_706; // 0xc018ac
 char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
@@ -1599,14 +1582,13 @@ void TypedBulkCall_57c480(int *); // 0x57c480
 // Field offsets follow the original object layout.
 class CTypedBulkView_7056e0 {
 public:
-    void Func_705780(unsigned int param_2);
     void Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
 };
 
 // 0x705780
-void CTypedBulkView_7056e0::Func_705780(unsigned int param_2) {
+void CTrain::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
+    CVehicle::SetModelIndex(param_2);
     *(unsigned int *)(param_1 + 0x668) = 0;
     *(unsigned int *)(param_1 + 0x66c) = 0;
     *(unsigned int *)(param_1 + 0x670) = 0;
@@ -1624,7 +1606,7 @@ void CTypedBulkView_7056e0::Func_705780(unsigned int param_2) {
     *(unsigned int *)(param_1 + 0x6a0) = 0;
     *(unsigned int *)(param_1 + 0x6a4) = 0;
     *(unsigned int *)(param_1 + 0x6a8) = 0;
-    TypedBulkCall_4cf4a0((int)(*(int *)(param_1 + 0x18)), (unsigned int)((unsigned int)(param_1 + 0x668)));
+    TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x668)));
     return;
 }
 

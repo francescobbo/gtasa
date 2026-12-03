@@ -29,6 +29,8 @@ public:
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
     ~CHeli(); // 0x6f8bf0
+    virtual void ProcessControl(); // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
+    virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
 };
@@ -1133,21 +1135,19 @@ struct TC_6f8 {
     void Func_517080(float a, float b, float c, float d);           // 0x517080 (this = camera)
     void Func_549da0(char* a0, char* a1, float a2, int a3, int a4, int a5); // 0x549da0 (this = fire mgr)
     void Func_61e970(char* a0, int a1);                             // 0x61e970 (this = 0xc97e88)
-    void Func_6fb5d0(int a0, int a1);                               // 0x6fb5d0
-    void Func_6fb920();                                             // 0x6fb920
 };
 #define TC(p) reinterpret_cast<TC_6f8*>(p)
 
 // 0x6fb5d0
 // Draft. Every branch is written from the asm; the float stores are plain.
-void TC_6f8::Func_6fb5d0(int a0, int a1) {
+void CHeli::BlowUpCar(int a0, int a1) {
     char* self = reinterpret_cast<char*>(this);
     if (!(self[0x42a] & 0x20)) return;
     if ((self[0x36] & 0xf8) != 0) {
-        short t = *(short*)(self + 0x22);
+        short t = this->m_modelIndex;
         if (self[0x3ba] != ':' && t != 0x1d1 && t != 0x1f5) {
             self[0x3ba] = ':';
-            *(float*)(self + 0x4c0) = 0.0f;
+            this->m_fHealth = 0.0f;
             return;
         }
     }
@@ -1159,35 +1159,35 @@ void TC_6f8::Func_6fb5d0(int a0, int a1) {
         int r = Func_853e0c_d();
         Func_572cd0_d(0x7d, (float)(r % 6000 + 4000));
     }
-    if (*(short*)(self + 0x22) == 0x1e8) g_c0fee4 = 0;
+    if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
     if ((self[0x36] & 0xf8) == 0) {
         *(unsigned*)(self + 0x1c) &= 0xffffff7e;
-        *(float*)(self + 0x4c) = 0.0f;
-        *(float*)(self + 0x48) = 0.0f;
-        *(float*)(self + 0x44) = 0.0f;
-        *(float*)(self + 0x58) = 0.0f;
-        *(float*)(self + 0x54) = 0.0f;
-        *(float*)(self + 0x50) = 0.0f;
+        this->m_moveSpeed[2] = 0.0f;
+        this->m_moveSpeed[1] = 0.0f;
+        this->m_moveSpeed[0] = 0.0f;
+        this->m_turnSpeed[2] = 0.0f;
+        this->m_turnSpeed[1] = 0.0f;
+        this->m_turnSpeed[0] = 0.0f;
     }
     *(unsigned*)(self + 0x40) |= 0x20000000;
     self[0x36] = (char)((self[0x36] & 7) | 0x28);
-    *(int*)(self + 0x4d8) = g_c0fd74;
-    Func_766980_d(*(int*)(self + 0x18), 0x4000);
+    (*(int*)&this->pad_4d4[4]) = g_c0fd74;
+    Func_766980_d((*(int*)&this->m_rwObject), 0x4000);
     TC(self + 0x5a0)->Func_6f5910(0);
-    short t2 = *(short*)(self + 0x22);
+    short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
         TC(self)->Func_6df8c0(5, 0);
         TC(self)->Func_6df8c0(6, 0);
         for (int i = 0; i <= 5; i++) TC(self)->Func_6dfb70(i, 0);
         TC(self)->Func_6d6670(5, 1);
         void* out = 0;
-        Func_825a10(*(void**)(self + 0x65c), (void*)Func_6ce120_d, &out);
+        Func_825a10(this->m_aCarNodes[5], (void*)Func_6ce120_d, &out);
         if (out) ((char*)out)[2] = 0;
     }
-    int base = *(int*)(self + 0x14);
+    int base = (*(int*)&this->m_matrix);
     self[0x4a8] &= 0xf8;
-    *(float*)(self + 0x4c0) = 0.0f;
-    *(short*)(self + 0x4de) = 0;
+    this->m_fHealth = 0.0f;
+    this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
     char* p = base ? (char*)base + 0x30 : self + 4;
     TC(gCamera_6f8)->Func_517080(gFlt_8a2290_6f8, *(float*)p, *(float*)(p + 4), *(float*)(p + 8));
@@ -1211,7 +1211,7 @@ void TC_6f8::Func_6fb5d0(int a0, int a1) {
     TC(self)->Func_70c480(0);
     TC(gFireMgr_6f8)->Func_549da0(self, (char*)a0, gFlt_8a38d4_6f8, 1, 0x1b58, 0);
     Func_4408d0_d(self, 0);
-    short t3 = *(short*)(self + 0x22);
+    short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
     Vec3_6f8 pos = *(Vec3_6f8*)p;
     Func_769940_d(self, (char*)a0, type, pos, 0, 1, gFlt_8a1dc8, 0);
@@ -1221,18 +1221,18 @@ void TC_6f8::Func_6fb5d0(int a0, int a1) {
 // 0x6fb920
 // Draft. The camera-relative branch (no vehicle) and the distance-blend section are left to
 // gta_missing_at; the ring-buffer shifts are exact, the sample values fed into it are not.
-void TC_6f8::Func_6fb920() {
+void CHeli::ProcessControl() {
     char* self = reinterpret_cast<char*>(this);
-    TC(self)->Func_6dfe40();
+    CAutomobile::ProcessControl();
     if (!(self[0x428] & 0x10)) {
-        void* fx = *(void**)(self + 0x580);
+        void* fx = (*(void **)&this->pad_580[0]);
         if (fx) {
             TC(fx)->Kill();
-            *(float*)(self + 0x984) = 0.0f;
-            *(void**)(self + 0x580) = 0;
+            (*(float*)&this->pad_982[2]) = 0.0f;
+            (*(void **)&this->pad_580[0]) = 0;
         }
     }
-    char* a460 = *(char**)(self + 0x460);
+    char* a460 = (*(char **)&this->m_driver);
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = Func_550530_d(arg);
     if (TC(r)->Func_550910()) self[0xa11] = (char)(self[0xa11] == 0);
@@ -1241,7 +1241,7 @@ void TC_6f8::Func_6fb920() {
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
     char* edi = 0;
     if ((*(unsigned*)(self + 0x40) & 0x20000000) || Func_7608e0_d()) {
-        *(float*)(self + 0xa00) = 0.0f;
+        (*(float*)&this->pad_138[120]) = 0.0f;
     } else {
         // Vehicle choice (asm 0x6fb9b7..0x6fba68).
         int sel = 0;
@@ -1257,11 +1257,11 @@ void TC_6f8::Func_6fb920() {
             fl = 1;
             edi = Func_560df0_d(-1);
         } else {
-            char* a41c = *(char**)(self + 0x41c);
+            char* a41c = (*(char **)&this->pad_3cc[80]);
             if (self[0x3ba] == 0x27 && a41c && (self[0x988] & 2)) {
                 bl = 1;
                 edi = a41c;
-            } else if ((self[0x36] & 0xf8) == 0 && *(short*)(self + 0x22) == 0x1f1 && self[0xa11]) {
+            } else if ((self[0x36] & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && self[0xa11]) {
                 bl = 1;
                 edi = 0;
             } else {
@@ -1279,32 +1279,32 @@ void TC_6f8::Func_6fb920() {
             pos[0] = *(float*)q; pos[1] = *(float*)(q + 4); pos[2] = *(float*)(q + 8);
 
             // Advance the 1000 ms ring at +0x9c0 (three 3-float slots) by whole steps.
-            int dt = g_c0fd74 - *(int*)(self + 0x9f0);
+            int dt = g_c0fd74 - (*(int*)&this->pad_138[104]);
             if (dt > 1000) {
                 int n = (dt - 1001) / 1000 + 1;
                 dt -= 1000 * n;
                 float s0 = pos[0], s1 = pos[1]; // sample values: x87 maths not reproduced
                 for (int k = 0; k < n; k++) {
-                    *(float*)(self + 0x9d4) = *(float*)(self + 0x9d0);
-                    *(float*)(self + 0x9ec) = *(float*)(self + 0x9e8);
-                    *(float*)(self + 0x9d0) = *(float*)(self + 0x9cc);
-                    *(float*)(self + 0x9e8) = *(float*)(self + 0x9e4);
-                    *(float*)(self + 0x9cc) = *(float*)(self + 0x9c8);
-                    *(float*)(self + 0x9e4) = *(float*)(self + 0x9e0);
-                    *(float*)(self + 0x9c8) = *(float*)(self + 0x9c4);
-                    *(float*)(self + 0x9e0) = *(float*)(self + 0x9dc);
-                    *(float*)(self + 0x9c4) = *(float*)(self + 0x9c0);
-                    *(float*)(self + 0x9dc) = *(float*)(self + 0x9d8);
-                    *(float*)(self + 0x9c0) = s0;
-                    *(float*)(self + 0x9d8) = s1;
-                    *(int*)(self + 0x9f0) += 1000;
+                    (*(float*)&this->pad_138[76]) = (*(float*)&this->pad_138[72]);
+                    (*(float*)&this->pad_138[100]) = (*(float*)&this->pad_138[96]);
+                    (*(float*)&this->pad_138[72]) = (*(float*)&this->pad_138[68]);
+                    (*(float*)&this->pad_138[96]) = (*(float*)&this->pad_138[92]);
+                    (*(float*)&this->pad_138[68]) = (*(float*)&this->pad_138[64]);
+                    (*(float*)&this->pad_138[92]) = (*(float*)&this->pad_138[88]);
+                    (*(float*)&this->pad_138[64]) = (*(float*)&this->pad_138[60]);
+                    (*(float*)&this->pad_138[88]) = (*(float*)&this->pad_138[84]);
+                    (*(float*)&this->pad_138[60]) = (*(float*)&this->pad_138[56]);
+                    (*(float*)&this->pad_138[84]) = (*(float*)&this->pad_138[80]);
+                    (*(float*)&this->pad_138[56]) = s0;
+                    (*(float*)&this->pad_138[80]) = s1;
+                    (*(int*)&this->pad_138[104]) += 1000;
                 }
             }
             // t = dt / 1000 interpolates the ring (asm 0x6fbc6a..0x6fbcc3).
             float t = (float)dt / 1000.0f;
-            *(float*)(self + 0x9f4) = *(float*)(self + 0x9c4) * t + *(float*)(self + 0x9c8) * (1.0f - t);
-            *(float*)(self + 0x9f8) = *(float*)(self + 0x9dc) * t + *(float*)(self + 0x9e0) * (1.0f - t);
-            *(float*)(self + 0x9fc) = pos[2];
+            (*(float*)&this->pad_138[108]) = (*(float*)&this->pad_138[60]) * t + (*(float*)&this->pad_138[64]) * (1.0f - t);
+            (*(float*)&this->pad_138[112]) = (*(float*)&this->pad_138[84]) * t + (*(float*)&this->pad_138[88]) * (1.0f - t);
+            (*(float*)&this->pad_138[116]) = pos[2];
 
             gta_missing_at(0x6fbcce, "distance-to-anchor blend (0x853d40 path) not written");
         }

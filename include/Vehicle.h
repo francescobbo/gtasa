@@ -142,9 +142,27 @@ public:
     void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
     bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from Automobile.cpp)
     void Func_70f7b0(CPed* p);        // 0x70f7b0  (from Automobile.cpp)
+    void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c); // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
+    void UpdateTrailerLink(char a0, char a1); // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
+    void UpdateTractorLink(char a0, char a1); // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
+    void Func_70e250(float a0); // 0x70e250
+    unsigned int Func_70e790(int a0); // 0x70e790
+    void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3); // 0x70ecb0
+    void Func_70f430(int a0, char a1); // 0x70f430
+    void Func_711d10(int a0, int a1, float a2, float a3, float a4, float a5); // 0x711d10
+    void Func_719ba0(int a0); // 0x719ba0
+    int Func_71a660(unsigned int a0); // 0x71a660
+    void Func_71a820(unsigned int a0, int a1, char a2); // 0x71a820
+    void Func_71cd90(char a0); // 0x71cd90
+    void Func_41cc90(char a0); // 0x41cc90 engine on/off (bit 0x10 of +0x428 unless +0x42d&2)
+    float* Func_70e4d0(float* a0, int a1); // 0x70e4d0
+    float* Func_70e8c0(float* a0, int a1); // 0x70e8c0
+    void Func_70eb20(char a0, int a1); // 0x70eb20
+    void Func_71aa30(int a0, char a1); // 0x71aa30
+    int Func_71daa0(unsigned char* a0, unsigned int* a1); // 0x71daa0
+    void Func_71dfd0(); // 0x71dfd0
     char Func_554450(char* other);    // 0x554450  (from unit_41b0e0.cpp)
     void Func_70c5b0(); // 0x70c5b0  (from World.cpp)
-    void Func_75bf90(void* fire); // 0x75bf90 (a fire truck at a fire, 0x681d90)
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
     // Vehicle audio occupies +0x138..+0x384 (sizeof(CAEVehicleAudioEntity) == 0x24c).

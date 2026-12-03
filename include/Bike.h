@@ -10,6 +10,7 @@ class CBike : public CVehicle { // vtable 0x8bc76c
 public:
     static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
+    CBike* Construct(int model, unsigned char createdBy); // 0x6ee0a0 (the bike constructor body; callers: CBmx 0x6ee540, vehicle spawn)
     void DoSoftGroundResistance(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
     virtual void SetModelIndex(int id); // 0x6e71a0
     virtual void ProcessControl(); // 0x6e7b10 (name from behaviour)
@@ -57,11 +58,7 @@ public:
     char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
     void ReduceHornCounter(); // 0x6e4720  (from unit_6ee540.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
     void RemoveUpgrade(int a0);         // 0x70d7d0  (from unit_6cfae0.cpp); CVehicle::RemoveUpgrade(int upgradeId) in gta-reversed (RpClumpForAllAtomics with a callback), same as CVehicle::RemoveUpgradesAtSlot_70d7d0
-    void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c); // 0x715e30 (both flags tested as bytes)  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); our caller passes the Skimmer (model 0x1cc)'s handling and +0x94c
-    void UpdateTrailerLink(int a0, int a1); // 0x719ed0  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side (calls slot 62 BreakTowLink)
-    void UpdateTractorLink(int a0, int a1); // 0x71a2c0  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
     void ProcessSirenAndHorn(bool a0);        // 0x71ab90 (tested as a byte)  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::ProcessSirenAndHorn(bool updateHornCounter) (same body: siren models, 5-entry horn history, +0x514 horn counter)
-    void Func_75bf90(int a0);         // 0x75bf90  (from unit_6cfae0.cpp)
     bool DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled); // 0x71ada0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightEffect(lightId, matrix, isRight, disabledOrAlarm)
     void DoHeadLightReflectionSingle(CMatrix* matrix, bool right); // 0x71b7b0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflectionSingle(matrix, isRight)
     void DoHeadLightReflectionTwin(CMatrix* matrix); // 0x71b9c0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflectionTwin(matrix)
