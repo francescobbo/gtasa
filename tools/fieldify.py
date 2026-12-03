@@ -25,6 +25,8 @@ Usage:
   python3 -I tools/fieldify.py [FILE...]            report only: build/fieldify/sites.tsv + summary
   python3 -I tools/fieldify.py --apply [FILE...]    rewrite, gate-check, keep what compiles
   python3 -I tools/fieldify.py --why NOFIELD        list the classes/offsets that need a field (header work)
+  python3 -I tools/fieldify.py --retyped            list fields read as pointers (`*(T**)&p->field`) but declared
+                                                    as integers: they must become pointers for 64-bit
 
 Verify (on the machine with the exe and MSVC):
   python3 -I tools/rename.py --baseline   # before --apply
@@ -464,8 +466,52 @@ def scan_unit(path):
             m = match_deref(c)
             if m is not None:
                 sites.append(site(c, m, parents))
+            else:
+                r = retyped(c)
+                if r is not None:
+                    sites.append(r)
         for k in c.get_children():
             visit(k, parents + [c])
+
+    def retyped(u):
+        """`*(T*)&p->field` where T is a pointer and the field is not (left by --apply's retype form, or
+        written by hand): right on 32-bit, but on 64-bit it reads 8 bytes from a 4-byte field. The field
+        must be declared as a pointer."""
+        kids = list(u.get_children())
+        if len(kids) != 1:
+            return None
+        cast = strip(kids[0])
+        if not is_cast(cast) or canon(cast.type).kind != ci.TypeKind.POINTER:
+            return None
+        if canon(u.type).spelling != canon(cast.type.get_pointee()).spelling:
+            return None  # not a dereference
+        addr = strip(operand(cast))
+        if addr is None or addr.kind != K.UNARY_OPERATOR:
+            return None
+        akids = list(addr.get_children())
+        toks = [t.spelling for t in addr.get_tokens()]
+        if len(akids) != 1 or toks[:1] != ["&"]:
+            return None
+        mem = strip(akids[0])
+        if mem is None or mem.kind not in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR):
+            return None
+        tt, ft = canon(cast.type.get_pointee()), canon(mem.type)
+        if tt.kind != ci.TypeKind.POINTER or ft.kind == ci.TypeKind.POINTER:
+            return None
+        e = u.extent
+        fname = os.path.realpath(e.start.file.name) if e.start.file else path
+        field = mem.referenced
+        arr = ""
+        while field is None and mem.kind == K.ARRAY_SUBSCRIPT_EXPR:  # pad_7c[98]: name the array
+            mem = strip(list(mem.get_children())[0])
+            field, arr = mem.referenced, "[]"
+        owner = field.semantic_parent.spelling if field is not None and field.semantic_parent else ""
+        return {"file": fname, "line": e.start.line, "start": e.start.offset, "end": e.end.offset,
+                "reason": "retyped-ptr-in-int", "class": owner,
+                "offset": field.get_field_offsetof() // 8 if field is not None and field.kind == K.FIELD_DECL
+                and field.get_field_offsetof() >= 0 else 0,
+                "old": text_of(fname)[e.start.offset:e.end.offset],
+                "field": f"{owner}::{field.spelling}{arr}" if field is not None else "?"}
 
     def site(u, m, parents):
         e = u.extent
@@ -656,6 +702,11 @@ def main():
     open(os.path.join(OUT, "sites.tsv" if not [a for a in argv if not a.startswith("-")] else "sites-partial.tsv"), "w").write("\n".join(rows) + "\n")
     c = collections.Counter(r.split("\t")[1] for r in rows)
     print(f"{len(rows)} sites: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
+    if "--retyped" in argv:
+        need = collections.Counter(s.get("field") for s in sites if s.get("reason") == "retyped-ptr-in-int")
+        print(f"{len(need)} fields read as pointers but declared as integers (declare them as pointers):")
+        for f, n in need.most_common():
+            print(f"{n:5d}  {f}")
     if "--why" in argv:
         need = collections.Counter((s["class"], s["offset"]) for s in sites if s.get("reason") in ("no-field", "beyond-size"))
         for (cls, off), n in need.most_common(60):
