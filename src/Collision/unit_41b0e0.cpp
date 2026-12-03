@@ -592,7 +592,7 @@ float CUnk_41b0e0_t705600::Func_41c730() { return field_2 * 0.125; }
 // 0x41c7a0
 void CAutoPilot::AdvanceRoute() {
     char* pilot = (char*)this;
-    short& count = *(short*)(pilot + 0x88);
+    short& count = this->field_88;
     unsigned* nodes = (unsigned*)(pilot + 0x68);
     --count;
     for (short i = 0; i < count; ++i)
@@ -606,12 +606,12 @@ void CAutoPilot::ModifySpeed(float s) {
     char* a = (char*)this;
     if (s <= 0.0099999998f)
         s = 0.0099999998f;
-    float progress = (float)(unsigned)(gTimeInMs_41c7 - *(unsigned*)(a + 0xc)) / (float)*(int*)(a + 0x10);
-    unsigned short n1a = *(unsigned short*)(a + 0x14);
-    *(float*)(a + 0x38) = s;
+    float progress = (float)(unsigned)(gTimeInMs_41c7 - (*(unsigned int*)&this->field_c)) / (float)this->field_10;
+    unsigned short n1a = this->field_14;
+    this->field_38 = s;
     if (!gPathNodes[n1a >> 10])
         return;
-    unsigned short n2a = *(unsigned short*)(a + 0x16);
+    unsigned short n2a = this->field_16;
     if (!gPathNodes[n2a >> 10])
         return;
     char* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff) * 0xe;
@@ -630,9 +630,9 @@ void CAutoPilot::ModifySpeed(float s) {
     p1[2] = 0.0f;
     float len = PathLengthEstimate(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
                                        (signed char)n2[8] * k * (signed char)a[0x26], (signed char)n2[9] * k * (signed char)a[0x26]);
-    int t = (int)(1000.0 / *(float*)(a + 0x38) * len);
-    *(int*)(a + 0x10) = t;
-    *(int*)(a + 0xc) = (int)((float)gTimeInMs_41c7 - (float)t * progress);
+    int t = (int)(1000.0 / this->field_38 * len);
+    this->field_10 = t;
+    this->field_c = (int)((float)gTimeInMs_41c7 - (float)t * progress);
 }
 
 // empty in the shipped game
@@ -908,7 +908,7 @@ void Func_41d4b0_41b(char* v) {
         t = Func_680570_41b(v, a, 0);
     Func_6add10(t, 3, 0);
 }
-struct CPlaceable_41d { CVector* GetForward(CVector* out); CVector* GetRight(CVector* out); }; // 0x41dbf0, 0x41db10
+struct CPlaceable_41d { CVector* GetForward(CVector* out); }; // 0x41dbf0
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
 // 0x41dbf0
 CVector* CPlaceable_41d::GetForward(CVector* out) {
@@ -928,9 +928,9 @@ CVector* CPlaceable_41d::GetForward(CVector* out) {
 
 // the right vector (cos, sin, 0) of the placement heading (name inferred from GetForward)
 // 0x41db10
-CVector* CPlaceable_41d::GetRight(CVector* out) {
-    out->x = (float)cos(*(float*)((char*)this + 0xc));
-    out->y = (float)sin(*(float*)((char*)this + 0xc));
+CVector* CSimpleTransform::GetRight(CVector* out) {
+    out->x = (float)cos(this->heading);
+    out->y = (float)sin(this->heading);
     out->z = 0.0f;
     return out;
 }
@@ -2111,7 +2111,6 @@ public:
     int Func_421c30(unsigned int param_2);
     void Func_41be30(int param_2);
     int Func_41c770(unsigned short param_2);
-    void Func_41cc90(char param_2);
 };
 
 // 0x41b180
@@ -2220,14 +2219,14 @@ void CBulkView_41b0e0::Func_41cc80(unsigned int param_2) {
 }
 
 // 0x41cc90
-void CBulkView_41b0e0::Func_41cc90(char param_2) {
+void CVehicle::Func_41cc90(char param_2) {
     int param_1 = (intptr_t)this;
-    if ((*(unsigned char *)(param_1 + 0x42d) & 2) == 0) {
-      *(unsigned char *)(param_1 + 0x428) =
-           *(unsigned char *)(param_1 + 0x428) ^ (param_2 << 4 ^ *(unsigned char *)(param_1 + 0x428)) & 0x10;
+    if ((this->m_vehicleLowerFlagBytes[1] & 2) == 0) {
+      (*(unsigned char*)&this->m_nVehicleUpperFlags) =
+           (*(unsigned char*)&this->m_nVehicleUpperFlags) ^ (param_2 << 4 ^ (*(unsigned char*)&this->m_nVehicleUpperFlags)) & 0x10;
       return;
     }
-    *(unsigned char *)(param_1 + 0x428) = *(unsigned char *)(param_1 + 0x428) & 0xef;
+    (*(unsigned char*)&this->m_nVehicleUpperFlags) = (*(unsigned char*)&this->m_nVehicleUpperFlags) & 0xef;
     return;
 }
 

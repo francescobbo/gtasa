@@ -4,6 +4,7 @@
 #include "AudioEntity.h"
 #include "Cam.h"
 #include "Bike.h"
+#include "Automobile.h"
 #include "Veh.h"
 #include "Pad.h"
 #include "Vector.h"
@@ -963,7 +964,7 @@ static float WrapAngleNear(float a, float ref) {
 // handed to Func_75b160. Player vehicle branch and other-entity branch; constants by address.
 // Not matched yet: float ops and the order of the RNG calls are a first pass only.
 // 0x75bf90
-void CVehicle::Func_75bf90(void* fire) {
+void CAutomobile::Func_75bf90(void* fire) {
     // ret 0x4: one stack argument, written before it is read (the original reuses the slot as a float scratch).
     // The draft below still reads it as its first-pass `dt`.
     char* self = (char*)this;
