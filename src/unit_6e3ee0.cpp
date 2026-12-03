@@ -176,32 +176,31 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
 
 // 0x6e4d40
 void CBike::ProcessControlCollisionCheck(int applyVelocity) {
-    CMatrix saved;
-    saved.Func_5b2440(m_matrix);
+    CMatrix saved(*m_matrix);
     m_flags &= ~0x10;
     SkipPhysics();
     m_physicalFlags &= 0xffff6fff;
     m_movedDistance = 0.0f;
     float* suspension = (float*)((char*)this + 0x710);
-    suspension[0] = suspension[1] = suspension[2] = suspension[3] = 1.0f;
+    suspension[0] = 1.0f;
+    suspension[1] = 1.0f;
+    suspension[2] = 1.0f;
+    suspension[3] = 1.0f;
     if ((char)applyVelocity) {
         ApplyMoveSpeed();
         ApplyTurnSpeed();
-        bool collision = ProcessCollisionSectors();
-        for (unsigned short i = 0; collision && i < 5; ++i) {
-            m_matrix->Func_5b1e10(&saved);
+        for (unsigned short i = 0; ProcessCollisionSectors() && i++ < 5;) {
+            static_cast<CMatrix&>(*m_matrix) = saved;
             ApplyMoveSpeed();
             ApplyTurnSpeed();
-            collision = ProcessCollisionSectors();
         }
     } else {
-        unsigned collisionFlag = m_flags & 1;
-        m_flags &= ~1;
+        bool collisionFlag = m_flagBits.bit0;
+        m_flagBits.bit0 = 0;
         ProcessCollisionSectors();
-        m_flags = (m_flags & ~1) | collisionFlag;
+        m_flagBits.bit0 = collisionFlag;
     }
     m_flags = (m_flags & ~0x10) | 0x20;
-    saved.Func_5b1130();
 }
 
 // 0x6e4ec0
@@ -301,16 +300,13 @@ void CBikeSh_758::UpdateLeanMatrix() {
     rotation.SetRotateX((float)(fabsf(lean) * (double)-0.05f));
     rotation.Func_5b14e0(lean);
     CMatrix* leanMatrix = (CMatrix*)(bike + 0x5cc);
-    leanMatrix->Func_5b1e10(vehicle->m_matrix);
-    CMatrix combined;
-    leanMatrix->Func_5b1e10(Func_5b2590(&combined, leanMatrix, &rotation));
-    combined.Func_5b1130();
+    *leanMatrix = *vehicle->m_matrix;
+    *leanMatrix = *leanMatrix * rotation;
     float cosine = (float)cos(lean);
     float height = *(float*)(vehicle->GetColModel() + 8);
     CVector delta = (1.0f - cosine) * (height * vehicle->m_matrix->at);
     bike[0x5c8] = 1;
     leanMatrix->pos = leanMatrix->pos + delta;
-    rotation.Func_5b1130();
 }
 
 // 0x6e5aa0

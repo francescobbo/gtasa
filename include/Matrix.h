@@ -45,6 +45,7 @@ public:
     void ScaleRotation_45db80(float s);        // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void Func_5b1920();                        // 0x5b1920 (two sqrt: re-orthonormalises the rows)
     CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
+    CMatrix& operator=(const CMatrix& m);      // 0x5b1e10 the same function as the original declared it (gta-reversed: CMatrix::operator=)
     CMatrix& operator*=(const CMatrix& m);     // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
     void Func_552eb0(CVector* v);              // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
@@ -82,4 +83,5 @@ inline CVector operator*(const CMatrix& m, const CVector& v) { return MulPoint_5
 CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
+CMatrix operator*(const CMatrix& a, const CMatrix& b); // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
 CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value
