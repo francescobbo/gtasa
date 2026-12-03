@@ -4123,10 +4123,10 @@ void CAutomobile::ProcessControl() {
                 float sideSpeed = mat->right.y * m_moveSpeed[1] + m_moveSpeed[0] * mat->right.x + mat->right.z * m_moveSpeed[2];
                 float adh = gSurfaceInfos.GetAdhesiveLimit(&cp);
                 float q = g_94a540 * 4.0 * traction * adh;
-                q = q / (fwdSpeed * fwdSpeed);
-                if (q > 1.0)
-                    q = 1.0f;
-                float a = asin(q);
+                factor = q / (fwdSpeed * fwdSpeed);
+                if (factor > 1.0)
+                    factor = 1.0f;
+                float a = asin(factor);
                 factor = a / (m_pHandling->m_fSteeringLock * 3.1415927410125732 / 180.0);
                 if ((m_steerAngle < 0.0f && sideSpeed > (double)0.05f) || (m_steerAngle > 0.0f && sideSpeed < (double)-0.05f) || (m_vehicleFlagBytes[0] & 0x20))
                     factor = 1.0f;
