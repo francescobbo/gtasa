@@ -4,6 +4,7 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 
 // 0x66ba60
 int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
@@ -51,7 +52,7 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
     if (!v || field_10 == 2)
         return true;
     CPed* driver = *(CPed**)(v + 0x460);
-    if (driver && !driver->IsPlayer() && ped == *(void**)((char*)field_8 + 0x460)) {
+    if (driver && !driver->IsPlayer() && ped == ((CVehicle*)field_8)->m_driver) {
         ((char*)field_8)[0x3d0] = 0;
         ((char*)field_8)[0x3ba] = 0;
     }

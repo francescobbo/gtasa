@@ -40,7 +40,7 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
         self->ScanForStuff(ped);
     }
     if (m_pSubTask->GetTaskType() == 900) {
-        *(int*)((char*)m_pSubTask + 8) = self->field_c;
+        ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = self->field_c;
         if (self->field_c <= 4)
             ((CPed*)ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
     }

@@ -13,6 +13,7 @@
 #include "Weapon.h"
 #include "ColModel_41a.h"
 #include <math.h>
+#include "tasks/TaskComplexClasses.h"
 extern char* gModelInfos[];                    // 0xb12818
 extern ObjectPool<char[0x7c4]>* gPedPool;      // 0xc018a8
 extern ObjectPool<char[0xa18]>* gVehiclePool;  // 0xc018ac
@@ -79,7 +80,7 @@ void Func_6c7c10(CTask* t, bool* a, bool* b) {
     int type = t->GetTaskType();
     CPed* target;
     if (type == 909) {
-        target = *(CPed**)((char*)t + 0xc); // the task's target
+        target = (CPed*)((CTaskComplexFleeEntity*)t)->field_c; // the task's target
         if (!target)
             return;
     } else {
@@ -292,7 +293,7 @@ void CUnk_6c7ba2_4::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
         CTask* t = ((CUnk_61bb76*)peds[i]->m_intelligence)->Func_61d280(1000);
-        if (!t || !*(CPed**)((char*)t + 0x10) || (*(CPed**)((char*)t + 0x10))->m_pedType != pedType) {
+        if (!t || !((CTaskComplexKillPedOnFoot*)t)->field_10 || ((CPed*)((CTaskComplexKillPedOnFoot*)t)->field_10)->m_pedType != pedType) {
             peds[i] = 0;
             count--;
         }

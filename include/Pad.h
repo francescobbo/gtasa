@@ -48,6 +48,8 @@ public:
     int Func_5519c0();   // 0x5519c0  (from unit_516ff4.cpp; returns the camera look stick: the body returns an int)
     bool Func_551560();  // 0x551560
     bool Func_5515b0();  // 0x5515b0
+    unsigned short Func_551600(void* ped); // 0x551600
+    short Func_551700(void* ped); // 0x551700
     void Func_552810(float x, float y); // 0x552810 StartShake variant by distance
     bool Func_551180();  // 0x551180
     bool Func_5869a0(); // 0x5869a0  (from unit_586ad0.cpp)

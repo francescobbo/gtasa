@@ -1107,7 +1107,7 @@ bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* 
     if (last == a->field_1c[0])
         return tm->FindTaskByType(0xeb) != 0;
     CTask* t = tm->FindTaskByType(0xea);
-    return t && *(int*)((char*)t + 0x10) == n - 1;
+    return t && ((CTaskComplexWaitAtAttractor*)t)->field_10 == n - 1;
 }
 
 // whether ped is in a ped list of any attractor

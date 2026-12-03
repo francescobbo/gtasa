@@ -58,8 +58,6 @@ int PedNodeToBoneTag_4dfa10(int); // 0x4dfa10
 unsigned Func_41cbe0(); // 0x41cbe0
 FILE* FileOpenWrite(const char*); // 0x5488b0
 int FileClose(FILE*); // 0x548970
-// pad methods the unit's own CPad (Pad.h) lacks or types differently (definitions: unit_5483f0.cpp)
-class CPadView_516ff4 { public: unsigned short Func_551600(void*); short Func_551700(void*); bool Func_5515b0(); bool Func_551560(); int Func_5519c0(); }; // 0x551600 0x551700 0x5515b0 0x551560 0x5519c0
 // Auto-generated draft declarations for src/unit_516ff4.cpp
 #include <math.h>
 #include <stdio.h>
@@ -98,19 +96,13 @@ inline CVecArg_51ff MakeVecArg_51ff(float x, float y, float z) { CVecArg_51ff v 
 class CUnk_unit_516ff4 {
 public:
     // thiscall members (callers set ecx = this; the bodies don't read it)
-    bool Draft_51ffa0(CVecArg_51ff pos); // 0x51ffa0
     unsigned int Draft_522d20(int param_1, int param_2, float *param_3, float *param_4); // 0x522d20
     unsigned int Draft_522f90(unsigned int param_1, int param_2, float *param_3, float *param_4); // 0x522f90
     unsigned int Draft_523100(unsigned int param_1, unsigned int param_2, float *param_3, float *param_4); // 0x523100
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51a6c0(float *param_2, float *param_3, float param_4, float param_5, float param_6, float param_7); // 0x51a6c0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b130(float param_2, float param_3, float param_4); // 0x51b130
     void Draft_51b4e0(int param_1, unsigned int *param_2); // 0x51b4e0 (thiscall, ecx unused)
-    void Draft_520050(float param_1, float* param_2, float* param_3, float* param_4); // 0x520050
-    unsigned int Draft_524430(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5); // 0x524430
     void Draft_540360(int param_1, unsigned int param_2); // 0x540360
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char Draft_51fca0(float param_2, char param_3); // 0x51fca0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_521880(float param_2, float param_3, float param_4, float param_5, float *param_6, float *param_7); // 0x521880
-    void Draft_524170(int *param_2, int *param_3, unsigned int *param_4, unsigned int *param_5, unsigned int *param_6, float *param_7, float *param_8, unsigned int *param_9, float *param_10, unsigned int *param_11, float *param_12, unsigned int *param_13); // 0x524170
     unsigned short Draft_5247d0(int param_2); // 0x5247d0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_524aa0(float *param_2, float *param_3); // 0x524aa0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524cf0(float param_2); // 0x524cf0

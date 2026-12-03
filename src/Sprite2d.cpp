@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Object.h"
 #include "FxQuality.h"
 #include "Placeable.h"
 #include "Entity.h"
@@ -546,7 +547,7 @@ bool Func_758730(CEntity* e) {
     } else if (!((e->m_flags >> 7) & 1)) {
         r = true;
     } else {
-        unsigned v = *(unsigned*)((char*)e + 0x140);
+        unsigned v = ((CObject*)e)->m_objectFlags;
         r = ((v >> 6) & 1) || ((v >> 10) & 1);
     }
     return r;

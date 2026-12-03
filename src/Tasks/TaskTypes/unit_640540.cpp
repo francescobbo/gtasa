@@ -864,7 +864,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
     }
     CEvent* ev = (CEvent*)e;
     if (ev) {
-        if (ev->GetEventType() == 1 && field_10 && *(CReferenced**)((char*)ev + 0x14) == field_10) {
+        if (ev->GetEventType() == 1 && field_10 && ((CEventVehicleCollision*)ev)->field_14 == field_10) {
             CPhysical* veh = (CPhysical*)field_10;
             CVector v;
             v.x = veh->m_moveSpeed[0];
@@ -885,7 +885,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
                     return false;
             }
         }
-        if (ev->GetEventType() == 0x38 && field_10 && *(CReferenced**)((char*)ev + 0x14) == field_10)
+        if (ev->GetEventType() == 0x38 && field_10 && ((CEventPotentialWalkIntoVehicle*)ev)->field_14 == field_10)
             return false;
     }
     return m_pSubTask->MakeAbortable(p, 1, e);

@@ -424,6 +424,7 @@ CStaticE_899ec0 gStatic_899ec0;
 #include "Physical.h"
 #include "Intel.h"
 #include "Ped.h"
+#include "Vehicle.h"
 extern CAudioEngine gAudio;               // 0x93c998
 extern void* gModelInfos_b12818[];        // 0xb12818 (CBaseModelInfo*; +0x14 the col model)
 bool RandomBool(float p);                 // 0x4e42c0 (random: true with probability p)
@@ -622,6 +623,6 @@ void CAECollisionAudioEntity::ReportBulletHit(CEntity* e, unsigned char s, CVect
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x1b, 3))
         return;
     if (e && (e->m_typeStatus & 7) == 2)
-        s = *(int*)((char*)e + 0x594) == 10 ? 0xbc : 0x3f; // vehicle +0x594: its subtype
+        s = ((CVehicle*)e)->m_nVehicleSubType == 10 ? 0xbc : 0x3f; // vehicle +0x594: its subtype
     Func_4e6030(s, pos, angle);
 }

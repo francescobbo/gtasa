@@ -99,8 +99,8 @@ void CCopPed::Func_5fa030() {
         if (!c)
             continue;
         *(unsigned*)(c + 0x54c) = gTimeMs;
-        *(unsigned*)((char*)*r + 0x470) &= ~0x40u;
-        *(float*)((char*)*r + 0x790) = 1.0f;
+        ((CPed*)*r)->field_470 &= ~0x40u;
+        ((CPed*)*r)->field_790 = 1.0f;
         if (*r)
             (*r)->CleanUpOldReference((void **)(r));
         *r = 0;

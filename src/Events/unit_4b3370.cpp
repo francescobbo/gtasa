@@ -14,6 +14,7 @@
 #include "Referenced.h"
 #include "Pool.h"
 #include "events/EventClasses.h"
+#include "tasks/TaskComplexClasses.h"
 #include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Matrix.h"
@@ -2420,9 +2421,9 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
     if (!task)
         return true;
     char* taskData = (char*)task;
-    if (task->GetTaskType() == 0x3ab && *(CReferenced**)(taskData + 0xc) == field_14)
+    if (task->GetTaskType() == 0x3ab && (CReferenced*)((CTaskComplexAvoidEntity*)task)->field_c == field_14)
         return false;
-    return task->GetTaskType() != 0x1fe || *(CReferenced**)(taskData + 0x1c) != field_14;
+    return task->GetTaskType() != 0x1fe || (CReferenced*)((CTaskComplexWalkRoundObject*)task)->field_1c != field_14;
 }
 
 // 0x4bc5e0 target: ??0CEventKnockOffBike@@QAE@ABV0@@Z

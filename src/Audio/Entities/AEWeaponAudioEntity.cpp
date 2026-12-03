@@ -1,4 +1,5 @@
 #include "AEAudioEntity.h"
+#include "Vehicle.h"
 #include "AESoundManager.h"
 #include "AEAudioHardware.h"
 #include "AudioEngine.h"
@@ -424,7 +425,7 @@ void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
     if (m_MiniGunState != 2) {
         BANK_OR_LOAD_50F();
         // +0x594: the vehicle's subtype (CVehicle declares no fields yet)
-        if (e->m_type == 2 && *(int*)((char*)e + 0x594) == 4) {
+        if (e->m_type == 2 && ((CVehicle*)e)->m_nVehicleSubType == 4) {
             k = 1.8f;
             speed = 0.7937f;
         }

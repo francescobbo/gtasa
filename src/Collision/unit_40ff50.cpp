@@ -900,7 +900,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 hit = true;
                 gNumTempEntities_9dd154++;
-                char* o = ((CPedIntelligence_4139*)*(char**)((char*)e + 0x47c))->Func_61d390(0);
+                char* o = ((CPedIntelligence_4139*)(char*)((CPed*)e)->m_intelligence)->Func_61d390(0);
                 if (o) {
                     CEntity* e2 = *(CEntity**)(o + 8);
                     if (e2 && (e2->m_flags >> 7 & 1)) {
@@ -2886,7 +2886,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
         hit = true;
         gNumTempEntities_9dd154++;
-        char* o = ((CPedIntelligence_4139*)*(char**)((char*)e + 0x47c))->Func_61d390(0);
+        char* o = ((CPedIntelligence_4139*)(char*)((CPed*)e)->m_intelligence)->Func_61d390(0);
         if (o) {
             CEntity* e2 = *(CEntity**)(o + 8);
             if (e2 && (e2->m_flags >> 7 & 1)) {

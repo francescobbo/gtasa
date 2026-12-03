@@ -1363,8 +1363,8 @@ void Func_5a44b0(int index, char pass) {
         if (!entity)
             return;
         position = *EntPos_5a2((char*)entity);
-        if ((((unsigned char*)entity)[0x36] & 7) == 3 && *(char**)((char*)entity + 0x78c))
-            (*(CRadarEntryExit_5a4**)((char*)entity + 0x78c))->Func_441440(&position);
+        if ((((unsigned char*)entity)[0x36] & 7) == 3 && *(char**)&((CPed*)entity)->field_78c)
+            (*(CRadarEntryExit_5a4**)&((CPed*)entity)->field_78c)->Func_441440(&position);
         break;
     case 6: {
         int i = GetScriptThingIndex(*(int*)(blip + 4), 2);

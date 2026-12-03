@@ -58,7 +58,7 @@ public:
     double Func_517410(); // 0x517410
     unsigned int Func_52adc0(float a, float b); // 0x52adc0
     void Func_520e50(float* a, float* b, float* c, float d); // 0x520e50
-    void Func_5d99d0(); // 0x5d99d0 (defined in src/unit_5d7270.cpp under the placeholder CClass_bfc448)
+    void Func_5d99d0(); // 0x5d99d0
     void Func_519280(short a); // 0x519280
     void Func_519960(CVector* end, CVector* start, float dur, bool smooth); // 0x519960
     void Func_5199e0(CVector* end, CVector* start, float dur, bool smooth); // 0x5199e0

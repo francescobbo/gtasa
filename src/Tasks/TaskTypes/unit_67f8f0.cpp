@@ -121,6 +121,7 @@ void* CTaskComplexPresentIDToCop::ControlSubTask(void* p0) {
 #include <math.h>
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Automobile.h"
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
@@ -379,7 +380,7 @@ void* CTaskComplexUseWaterCannon::CreateFirstSubTask(void* ped) {
 bool CTaskComplexUseWaterCannon::Func_680ab0(void* ped) {
     CVehicle* veh = (CVehicle*)((CPed*)ped)->field_58c;
     if (veh->m_status == 3 && (((CUnk_549a70*)field_c)->flags & 1)) {
-        veh->Func_75bf90((void*)field_c);
+        ((CAutomobile*)veh)->Func_75bf90((void*)field_c);
         return false;
     }
     return true;
@@ -592,7 +593,7 @@ void* CTaskComplexUseWaterCannon::ControlSubTask(void* p) {
     if (sub->GetTaskType() == 0x2c5) {
         CVehicle* veh = (CVehicle*)ped->field_58c;
         if (veh->m_status == 3 && (((CUnk_549a70*)field_c)->flags & 1))
-            veh->Func_75bf90((void*)field_c);
+            ((CAutomobile*)veh)->Func_75bf90((void*)field_c);
         else
             return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 0);
     }

@@ -135,7 +135,7 @@ char* FindPlayerPed(int player); // 0x560ee0
 // 0x6155a0
 CTaskAllocator* Func_6155a0(CEvent* e, CPedGroup* group, CPed*) {
     CPedGroupIntelligence* intel = &group->intel;
-    CPed* p = *(CPed**)((char*)e + 0xc);
+    CPed* p = (CPed*)((CEventNewGangMember*)e)->field_c;
     if (!p)
         return 0;
     int i;

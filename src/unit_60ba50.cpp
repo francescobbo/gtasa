@@ -41,6 +41,7 @@ struct CSphere_60d {
 };
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 #include <math.h>
+#include "tasks/TaskComplexClasses.h"
 extern char* gModelInfos[]; // 0xb12818 (model info +0x14: col model, its +0x24: bounding radius)
 extern float g_8a240c;
 extern float g_8a1dcc; // 0x8a1dcc 1.0
@@ -336,7 +337,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             return;
     }
     CTask* t = GetIntelligence()->GetTaskManager()->FindTaskByType(0x3ec);
-    if (t && *(CVehicle**)((char*)t + 0x10) == veh) {
+    if (t && (CVehicle*)((CTaskComplexDestroyCarMelee*)t)->field_10 == veh) {
         CVector s;
         s.x = veh->m_moveSpeed[0];
         s.y = veh->m_moveSpeed[1];

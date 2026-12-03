@@ -420,7 +420,7 @@ extern double g_8a17c8; // 0x8a17c8
 
 // 0x67a330
 void CTaskSimpleKillPedWithCar::ApplyWheelDetachImpulse(CPed* ped) {
-    if (*(int*)((char*)field_8 + 0x594))
+    if (((CVehicle*)field_8)->m_nVehicleSubType)
         return;
     CPhysical* component = ((CWheelDetach_679*)field_8)->DetachComponent();
     if (!component)
@@ -1150,7 +1150,7 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     field_10 = (intptr_t)anim;
     anim->Func_4d8e10((intptr_t)Func_679c20, (intptr_t)this);
     if (field_8 && ped->m_pedType == 6) {
-        CPed* driver = *(CPed**)((char*)field_8 + 0x460);
+        CPed* driver = ((CVehicle*)field_8)->m_driver;
         if (driver && driver->IsPlayer()) {
             FindPlayerWanted_67c(-1)->ReportCrime(8, ped->GetPosition(), ped, false);
             FindPlayerWanted_67c(-1)->ReportCrime(9, ped->GetPosition(), ped, false);
@@ -2107,7 +2107,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     if (field_c == 4)
         duration = 20000;
     CEntity* car = (CEntity*)field_1c;
-    if (*(CPed**)((char*)car + 0x4c8) || *(CPed**)((char*)car + 0x4c4))
+    if (((CVehicle*)car)->m_pVehicleBeingTowed || ((CVehicle*)car)->m_pTowingVehicle)
         duration = (int)(duration * g_8a24b8_67f);
     field_24 = gTimeMs;
     field_28 = duration;

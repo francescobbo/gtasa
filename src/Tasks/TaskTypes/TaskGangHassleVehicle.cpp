@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "tasks/TaskComplexClasses.h"
 #include <new>
 
@@ -61,7 +62,7 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
         return 0;
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
         return 0;
-    if (*(float*)((char*)field_10 + 0x4c0) < 250.0)
+    if (((CVehicle*)field_10)->m_fHealth < 250.0)
         return new CTaskComplexSmartFleeEntity(field_10, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
@@ -81,7 +82,7 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_10)
         return 0;
-    field_34 = *(CReferenced**)((char*)field_10 + 0x460);
+    field_34 = (CReferenced*)((CVehicle*)field_10)->m_driver;
     if (field_34)
         field_34->AddReference(&field_34);
     char* col = *(char**)(gModelInfos[((CEntity*)field_10)->m_modelIndex] + 0x14);

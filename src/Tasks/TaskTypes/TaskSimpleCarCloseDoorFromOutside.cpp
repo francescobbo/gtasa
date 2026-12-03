@@ -46,7 +46,7 @@ void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim
     case 10: *anim = 0x17c; break;
     case 11: *anim = 0x17e; break;
     }
-    char* handling = *(char**)((char*)field_10 + 0x384);
+    char* handling = (char*)((CVehicle*)field_10)->m_pHandlingData;
     *group = gVehicleAnimGroups[*(unsigned char*)(handling + 0xde)].Func_71e250(*anim);
 }
 

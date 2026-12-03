@@ -55,16 +55,16 @@ bool CTaskComplexUseEffect::MakeAbortable(void* ped, int prio, void* event) {
             CEntity* p = (CEntity*)ped;
             CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
             CVector d;
-            d.x = pp->x - *(float*)((char*)sub + 0x10);
-            d.y = pp->y - *(float*)((char*)sub + 0x14);
+            d.x = pp->x - ((CTaskComplexGoToAttractor*)sub)->field_10.x;
+            d.y = pp->y - ((CTaskComplexGoToAttractor*)sub)->field_10.y;
             d.z = 0.0f;
             float d2 = d.x * d.x + d.y * d.y + 0.0f * 0.0f;
             if (d2 < 2.25f) {
                 CEntity* o = *(CEntity**)((char*)event + 0x14);
                 if (o) {
                     CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-                    d.x = op->x - *(float*)((char*)sub + 0x10);
-                    d.y = op->y - *(float*)((char*)sub + 0x14);
+                    d.x = op->x - ((CTaskComplexGoToAttractor*)sub)->field_10.x;
+                    d.y = op->y - ((CTaskComplexGoToAttractor*)sub)->field_10.y;
                     d.z = 0.0f;
                     if (d.Magnitude() < 2.25f && *(int*)((char*)o + 0x534) == 1)
                         field_20 = true;

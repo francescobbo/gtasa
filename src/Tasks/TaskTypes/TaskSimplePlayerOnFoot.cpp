@@ -10,6 +10,7 @@
 #include "Pad.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "events/EventClasses.h"
 
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 extern unsigned gTimeMs_6b2;                 // 0xc0fd40 (previous frame time)
@@ -138,7 +139,7 @@ tail:
         if (ped->m_attachedTo)
             return r;
         if (!(((char*)ev)[0x25] & 2)) {
-            int w = *(int*)((char*)ev + 0x1c);
+            int w = ((CEventDamage*)ev)->field_1c;
             if (w <= 0x2f || w == 0x34)
                 return r;
         }
@@ -197,7 +198,6 @@ bool Func_54d790();                           // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c); // 0x541920
 CVector* Func_5b3320_6b26(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 #include "PedGroup.h"
-#include "events/EventClasses.h"
 extern char g_bfc063; // 0xbfc063
 extern char g_bfc468; // 0xbfc468
 extern unsigned g_c0fd40_6b26; // 0xc0fd40

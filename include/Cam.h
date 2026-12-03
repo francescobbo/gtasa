@@ -1,6 +1,7 @@
 #pragma once
 struct CVector;
 class CEntity;
+struct CVecArg_51ff;
 // CCam: shared class of the units' copies CCam_5187, CCam_52a, CCam_530, CCam_534, CCam_5397, CCam_5ca, CCam_626, CCam_75d, CCam_768 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -45,6 +46,12 @@ public:
     CVector* GetRight(CVector* out); // 0x41db90  (from unit_5105d8.cpp)
     bool Func_516350(); // 0x516350  (from unit_516ff4.cpp)
     CVector* GetUp(CVector* out); // 0x51adb0  (from unit_7296c0.cpp)
+    unsigned char Func_51fca0(float param_2, char param_3); // 0x51fca0  (CCam body calls; was Draft_51fca0 in CUnk_unit_516ff4)
+    void Func_51a6c0(float *param_2, float *param_3, float param_4, float param_5, float param_6, float param_7); // 0x51a6c0  (CCam body calls; was Draft_51a6c0 in CUnk_unit_516ff4)
+    void Func_524170(int *param_2, int *param_3, unsigned int *param_4, unsigned int *param_5, unsigned int *param_6, float *param_7, float *param_8, unsigned int *param_9, float *param_10, unsigned int *param_11, float *param_12, unsigned int *param_13); // 0x524170  (CCam body calls; was Draft_524170 in CUnk_unit_516ff4)
+    unsigned int Func_524430(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5); // 0x524430  (CCam body calls; was Draft_524430 in CUnk_unit_516ff4)
+    void Func_520050(float param_1, float* param_2, float* param_3, float* param_4); // 0x520050  (CCam body calls; was Draft_520050 in CUnk_unit_516ff4)
+    bool Func_51ffa0(CVecArg_51ff pos); // 0x51ffa0  (CCam body calls; was Draft_51ffa0 in CUnk_unit_516ff4)
     // src/unit_5154c2.cpp (one of the camera's three CCams, 0x238 bytes, at CCamera +0x174)
     bool Func_516250(float* out); // 0x516250 the target's flying handling's +0x20 (false: none)
     bool Func_516af0(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target

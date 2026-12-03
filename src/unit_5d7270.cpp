@@ -116,20 +116,9 @@ extern CSpriteName    gHudSpriteNames[6];      // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-class CClass_bfc448 {
-public:
-    void Func_5d99d0();
-    void Func_519b00();                                  // 0x519b00
-    void Func_5171e0();                                  // 0x5171e0
-    void Func_5186d0(int r, int g, int b, int a, int c); // 0x5186d0
-    void Func_518880(void* cam);                         // 0x518880
-};
-// sub-object init (+0x174, +0x3ac, +0x5e4)
-struct CCam_51ae10 {
-    void Func_51ae10(); // 0x51ae10
-};
+#include "Camera.h"
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
-extern CClass_bfc448 gCamera; // 0xbfc448
+extern CCamera gCamera; // 0xbfc448
 extern char gArr_c100d0[];        // 0xc100d0: 0x190-byte records, +0 an entity pointer
 extern unsigned char gField_c100bc; // 0xc100bc: index into it
 extern unsigned char g_c33995; // 0xc33995
@@ -172,7 +161,6 @@ void LoadHudTextures(); // 0x5d7ce0
 void CreateSkinTxd(); // 0x73e810
 void Func_743a50(); // 0x743a50
 void Func_5d7540(); // 0x5d7540
-extern CClass_bfc448 gCamera; // 0xbfc448
 extern int  gScreenW; // 0xca3db0: width
 extern int  gScreenH; // 0xca3db4: height
 extern void* gRwCamera;    // 0xca3da8: the main camera
@@ -1337,145 +1325,145 @@ void Func_5d95f0() {
 // the reference at +0x958 is taken from 0x560da0(-1, 0) (called twice, sic) or the record
 // 0xc100d0[0xc100bc]. Transcribed store by store, not matched.
 // 0x5d99d0
-void CClass_bfc448::Func_5d99d0() {
+void CCamera::Func_5d99d0() {
     char* this_ = (char*)this;
     memset(this_ + 0x18, 0, 0xd60);
-    D(0x954) = 0;
+    (*(int*)&this->field_954) = 0;
     gCamera.Func_519b00();
-    F(0x140) = 0.0f;
-    B(0x27) = 0;
-    B(0x3e) = 0;
-    B(0x1c) = 0;
+    (*(float*)&this->pad_5a[230]) = 0.0f;
+    (*(unsigned char*)&this->pad_18[15]) = 0;
+    (*(unsigned char*)&this->pad_2b[19]) = 0;
+    (*(unsigned char*)&this->pad_18[4]) = 0;
     ((CCam_51ae10*)(this_ + 0x174))->Func_51ae10();
     ((CCam_51ae10*)(this_ + 0x3ac))->Func_51ae10();
     ((CCam_51ae10*)(this_ + 0x5e4))->Func_51ae10();
-    F(0x270) = 1.850000023841858f;
-    F(0x274) = 0.23378002643585205f;
-    W(0x3b8) = 0x4;
-    F(0x250) = -0.550000011920929f;
-    W(0x180) = 0x4;
-    D(0x41) = 0x1000000;
-    F(0x254) = 1.5f;
-    B(0x40) = 0;
-    B(0x2d) = 0;
-    F(0x258) = 3.5999999046325684f;
-    F(0x25c) = 0.05999999865889549f;
-    F(0x260) = -0.10000000149011612f;
-    F(0x264) = 0.0f;
-    F(0x268) = -0.07000000029802322f;
-    F(0x26c) = 0.9004070162773132f;
+    (*(float*)&this->m_cams[0].pad[252]) = 1.850000023841858f;
+    (*(float*)&this->m_cams[0].pad[256]) = 0.23378002643585205f;
+    (*(short*)&this->m_cams[1].pad[12]) = 0x4;
+    (*(float*)&this->m_cams[0].pad[220]) = -0.550000011920929f;
+    (*(short*)&this->m_cams[0].pad[12]) = 0x4;
+    (*(int*)&this->pad_2b[22]) = 0x1000000;
+    (*(float*)&this->m_cams[0].pad[224]) = 1.5f;
+    (*(unsigned char*)&this->pad_2b[21]) = 0;
+    (*(unsigned char*)&this->pad_2b[2]) = 0;
+    (*(float*)&this->m_cams[0].pad[228]) = 3.5999999046325684f;
+    (*(float*)&this->m_cams[0].pad[232]) = 0.05999999865889549f;
+    (*(float*)&this->m_cams[0].pad[236]) = -0.10000000149011612f;
+    (*(float*)&this->m_cams[0].pad[240]) = 0.0f;
+    (*(float*)&this->m_cams[0].pad[244]) = -0.07000000029802322f;
+    (*(float*)&this->m_cams[0].pad[248]) = 0.9004070162773132f;
     Func_5171e0();
-    F(0x1c8) = 0.0f;
-    B(0x22) = 0;
-    F(0x1cc) = 0.0f;
-    D(0x390) = 0;
-    F(0x400) = 0.0f;
-    D(0x5c8) = 0;
-    F(0x404) = 0.0f;
-    D(0x800) = 0;
-    F(0x39c) = 0.0f;
-    B(0x176) = 0;
-    F(0x5d4) = 0.0f;
-    B(0x3ae) = 0;
-    F(0x80c) = 0.0f;
-    B(0x5e6) = 0;
-    B(0x3f) = 0;
-    F(0xc10) = 0.25f;
-    D(0x5c) = 0;
-    D(0xc34) = 0x1e;
-    F(0xc14) = 0.75f;
-    B(0x3a) = 0;
-    F(0xc20) = 0.8500000238418579f;
-    F(0x12c) = 0.0f;
-    B(0x18) = 0;
-    F(0x138) = 0.8999999761581421f;
-    F(0x134) = 0.0f;
-    F(0xc0) = 0.0f;
-    F(0xbc) = 0.0f;
-    D(0x81c) = 0;
-    F(0xb8) = 0.0f;
-    D(0x820) = 0;
-    F(0xd4) = 0.0f;
-    W(0x25) = 0;
-    F(0xd0) = 0.0f;
-    B(0x28) = 0;
-    F(0xcc) = 0.0f;
-    W(0x4f) = 0;
-    B(0x19) = 0;
-    D(0x46) = 0x310032;
-    D(0x4a) = 0x300003;
-    B(0x3d) = 0;
-    W(0x30) = 0;
-    D(0xb4) = 0x2;
-    D(0xc8) = 0x2;
-    D(0x958) = 0;
+    (*(float*)&this->m_cams[0].pad[84]) = 0.0f;
+    (*(unsigned char*)&this->pad_18[10]) = 0;
+    (*(float*)&this->m_cams[0].pad[88]) = 0.0f;
+    (*(int*)&this->m_cams[0].pad[540]) = 0;
+    (*(float*)&this->m_cams[1].pad[84]) = 0.0f;
+    (*(int*)&this->m_cams[1].pad[540]) = 0;
+    (*(float*)&this->m_cams[1].pad[88]) = 0.0f;
+    (*(int*)&this->m_cams[2].pad[540]) = 0;
+    (*(float*)&this->m_cams[0].pad[552]) = 0.0f;
+    (*(unsigned char*)&this->m_cams[0].pad[2]) = 0;
+    (*(float*)&this->m_cams[1].pad[552]) = 0.0f;
+    (*(unsigned char*)&this->m_cams[1].pad[2]) = 0;
+    (*(float*)&this->m_cams[2].pad[552]) = 0.0f;
+    (*(unsigned char*)&this->m_cams[2].pad[2]) = 0;
+    (*(unsigned char*)&this->pad_2b[20]) = 0;
+    (*(float*)&this->pad_b24[236]) = 0.25f;
+    (*(int*)&this->pad_5a[2]) = 0;
+    (*(int*)&this->pad_b24[272]) = 0x1e;
+    (*(float*)&this->pad_b24[240]) = 0.75f;
+    (*(unsigned char*)&this->pad_2b[15]) = 0;
+    (*(float*)&this->pad_b24[252]) = 0.8500000238418579f;
+    (*(float*)&this->pad_5a[210]) = 0.0f;
+    (*(unsigned char*)&this->pad_18[0]) = 0;
+    (*(float*)&this->pad_5a[222]) = 0.8999999761581421f;
+    (*(float*)&this->pad_5a[218]) = 0.0f;
+    (*(float*)&this->pad_5a[102]) = 0.0f;
+    (*(float*)&this->pad_5a[98]) = 0.0f;
+    (*(int*)&this->pad_81c[0]) = 0;
+    (*(float*)&this->pad_5a[94]) = 0.0f;
+    (*(int*)&this->pad_81c[4]) = 0;
+    (*(float*)&this->pad_5a[122]) = 0.0f;
+    (*(short*)&this->pad_18[13]) = 0;
+    (*(float*)&this->pad_5a[118]) = 0.0f;
+    (*(unsigned char*)&this->pad_18[16]) = 0;
+    (*(float*)&this->pad_5a[114]) = 0.0f;
+    (*(short*)&this->pad_2b[36]) = 0;
+    (*(unsigned char*)&this->pad_18[1]) = 0;
+    (*(int*)&this->pad_2b[27]) = 0x310032;
+    (*(int*)&this->pad_2b[31]) = 0x300003;
+    (*(unsigned char*)&this->pad_2b[18]) = 0;
+    (*(short*)&this->pad_2b[5]) = 0;
+    (*(int*)&this->pad_5a[90]) = 0x2;
+    (*(int*)&this->pad_5a[110]) = 0x2;
+    (*(int*)&this->field_958) = 0;
     if (!FindPlayerVehicle_560da0(-1, 0))
-        D(0x958) = *(int*)(gArr_c100d0 + 0x190 * gField_c100bc);
+        (*(int*)&this->field_958) = *(int*)(gArr_c100d0 + 0x190 * gField_c100bc);
     else
-        D(0x958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
-    if (D(0x958))
-        ((CEntity*)D(0x958))->RegisterReference((void**)(this_ + 0x958));
-    B(0x23) = 0;
-    F(0x144) = 0.0f;
-    W(0x3c) = 0;
-    F(0x148) = 0.0f;
-    B(0x56) = 0;
-    F(0x154) = 1.0f;
-    F(0x120) = 0.0f;
+        (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
+    if ((*(int*)&this->field_958))
+        ((CEntity*)(*(int*)&this->field_958))->RegisterReference((void**)(this_ + 0x958));
+    (*(unsigned char*)&this->pad_18[11]) = 0;
+    (*(float*)&this->pad_5a[234]) = 0.0f;
+    (*(short*)&this->pad_2b[17]) = 0;
+    (*(float*)&this->pad_5a[238]) = 0.0f;
+    (*(unsigned char*)&this->pad_54[2]) = 0;
+    (*(float*)&this->pad_5a[250]) = 1.0f;
+    (*(float*)&this->pad_5a[198]) = 0.0f;
     if (!g_c33995) {
-    B(0x51) = 0;
+    (*(unsigned char*)&this->pad_2b[38]) = 0;
     g_ccef37 = 0;
-    F(0xbfc) = 0.0f;
-    F(0xc08) = 0.0f;
-    B(0x52) = 0;
-    F(0xc00) = 0.0f;
+    (*(float*)&this->pad_b24[216]) = 0.0f;
+    (*(float*)&this->pad_b24[228]) = 0.0f;
+    (*(unsigned char*)&this->pad_2b[39]) = 0;
+    (*(float*)&this->pad_b24[220]) = 0.0f;
     g_bfc05c = 0.0024999999441206455f;
     gF_bfc058 = 0.001500000013038516f;
     }
     if (g_c33995 == 1)
-    F(0xc08) = 0.0f;
-    F(0xd8) = 0.0f;
-    F(0xc4) = 0.0f;
-    F(0x130) = 70.0f;
-    B(0x33) = 0;
-    W(0xc3c) = 0x1;
-    W(0xc38) = 0x4;
-    B(0x2a) = 0;
-    D(0x36) = 0;
+    (*(float*)&this->pad_b24[228]) = 0.0f;
+    (*(float*)&this->pad_5a[126]) = 0.0f;
+    (*(float*)&this->pad_5a[106]) = 0.0f;
+    (*(float*)&this->pad_5a[214]) = 70.0f;
+    (*(unsigned char*)&this->pad_2b[8]) = 0;
+    (*(short*)&this->pad_b24[280]) = 0x1;
+    (*(short*)&this->pad_b24[276]) = 0x4;
+    this->field_2a = 0;
+    (*(int*)&this->pad_2b[11]) = 0;
     ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
-    B(0x34) = 0;
-    B(0x24) = 0;
-    D(0x64) = 0x1388;
-    D(0x6c) = 0;
-    B(0x21) = 0;
-    D(0x70) = 0;
-    D(0x74) = 0;
-    F(0xf0) = 1.0f;
-    W(0x1a) = 0;
-    D(0xa0) = 0;
-    B(0x4e) = 0;
+    (*(unsigned char*)&this->pad_2b[9]) = 0;
+    (*(unsigned char*)&this->pad_18[12]) = 0;
+    (*(int*)&this->pad_5a[10]) = 0x1388;
+    (*(int*)&this->pad_5a[18]) = 0;
+    (*(unsigned char*)&this->pad_18[9]) = 0;
+    (*(int*)&this->pad_5a[22]) = 0;
+    (*(int*)&this->pad_5a[26]) = 0;
+    (*(float*)&this->pad_5a[150]) = 1.0f;
+    (*(short*)&this->pad_18[2]) = 0;
+    (*(int*)&this->pad_5a[70]) = 0;
+    (*(unsigned char*)&this->pad_2b[35]) = 0;
     Func_5186d0(0xff, 0xff, 0xff, 0, 0);
-    B(0x1e) = 0;
-    B(0x54) = 0;
-    D(0xa8) = 0x6;
-    D(0xac) = 0;
-    F(0x124) = 0.0f;
-    F(0x128) = 0.0f;
-    D(0x83c) = 0; // 0.0f
-    D(0x840) = 0;
-    D(0x844) = 0;
-    D(0x94) = 0x4;
-    D(0x98) = 0;
-    B(0x29) = 0x1;
-    B(0x58) = 0;
-    D(0x78) = 0;
-    W(0x2b) = 0x1;
+    (*(unsigned char*)&this->pad_18[6]) = 0;
+    (*(unsigned char*)&this->pad_54[0]) = 0;
+    (*(int*)&this->pad_5a[78]) = 0x6;
+    (*(int*)&this->pad_5a[82]) = 0;
+    (*(float*)&this->pad_5a[202]) = 0.0f;
+    (*(float*)&this->pad_5a[206]) = 0.0f;
+    (*(int*)&this->pad_81c[32]) = 0; // 0.0f
+    (*(int*)&this->pad_81c[36]) = 0;
+    (*(int*)&this->pad_81c[40]) = 0;
+    (*(int*)&this->pad_5a[58]) = 0x4;
+    (*(int*)&this->pad_5a[62]) = 0;
+    (*(unsigned char*)&this->pad_18[17]) = 0x1;
+    this->field_58 = 0;
+    (*(int*)&this->pad_5a[30]) = 0;
+    (*(short*)&this->pad_2b[0]) = 0x1;
     g_bfc054 = 0.5299999713897705f;
     g_bfc050 = 0.4000000059604645f;
-    F(0x164) = 0.0f;
-    W(0x168) = 0;
+    (*(float*)&this->pad_5a[266]) = 0.0f;
+    (*(short*)&this->pad_5a[270]) = 0;
     g_93ea10 = 0x1;
-    B(0x971) = 0x1;
+    (*(unsigned char*)&this->pad_970[1]) = 0x1;
 }
 
 void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
