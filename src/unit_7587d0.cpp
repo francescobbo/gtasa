@@ -2019,7 +2019,7 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
             float a = GetATanOfXY(pts[i * 2] - pts[cur * 2], pts[i * 2 + 1] - pts[cur * 2 + 1]) - ang;
             while (a < 0.0f)
                 a = (float)(a + 6.2831854820251465);
-            while (!(a < 6.2831854820251465))
+            while (a >= 6.2831854820251465) // a NaN leaves the loop (the original's test)
                 a = (float)(a - 6.2831854820251465);
             if (bestA > a) {
                 bestA = a;

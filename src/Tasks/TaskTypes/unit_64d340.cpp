@@ -40,6 +40,7 @@ extern float g_8a251c;                                              // 0x8a251c
 extern float g_8a1f38;                                              // 0x8a1f38
 extern double g_8a1dc0;                                              // 0x8a1dc0
 
+extern char gVtbl_8a3b34[]; // 0x8a3b34 vtable
 // 0x64d340
 void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -386,7 +387,7 @@ static void* NewTaskSimple18_64d340() {
         return 0;
     }
     Func_639a10(obj);
-    *(void**)obj = (void*)0x8a3b34;
+    *(void**)obj = (void*)gVtbl_8a3b34;
     ((int*)obj)[2] = 0;
     ((int*)obj)[3] = 0;
     *(short*)((char*)obj + 0x10) = 0;

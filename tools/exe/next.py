@@ -35,6 +35,8 @@ def main():
     parser.add_argument("--no-build", action="store_true", help="reuse the last build")
     parser.add_argument("--timeout", type=int, metavar="SEC", help="stop Wine after SEC seconds (default: 60 with watchdog enabled)")
     parser.add_argument("--no-watchdog", action="store_true", help="disable the game watchdog and the default timeout")
+    parser.add_argument("--fpe", action="store_true",
+                        help="trap the first x87 invalid operation (a NaN being made) during play: CRASH c0000090 + FPU fault")
     args = parser.parse_args()
     timeout = args.timeout
     if timeout is None and not args.no_watchdog:
@@ -56,6 +58,8 @@ def main():
         env.pop("GTA_WATCHDOG", None)
     else:
         env["GTA_WATCHDOG"] = str(max(5, timeout - 10))
+    if args.fpe:
+        env["GTA_FPE"] = "1"
     env.setdefault("GTA_STALL", "10")  # a freeze in play (no frame for 10 s) is logged as HANG
     for l in open(os.path.join(B, NAME + ".map"), errors="replace"):  # player infos for the STATE log
         if "?gCurrentPlayer_c100bc@@3EA " in l:

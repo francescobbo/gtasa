@@ -33,6 +33,7 @@ public:
     unsigned char field_42a; // +0x42a
 };
 
+void* Func_6ce120_heli(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
 bool CHeli::SetUpWheelColModel(int a0) { return false; }
 
@@ -82,7 +83,7 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
     void* obj = *(void**)(self + off);
     if (obj != 0) {
         void* out = 0;
-        Func_825a10(obj, (void*)0x6ce120, &out);
+        Func_825a10(obj, (void*)Func_6ce120_heli, &out);
         if (out != 0) Func_70caf0(out, flag);
     }
 }
@@ -628,7 +629,7 @@ LAB_6f9915:
         local_18 = 0.0f;
         Func_5b2470((char*)*(void**)(self + 0x678) + 0x10, 0);
         obj = 0;
-        Func_825a10(*(void**)(self + 0x678), (void*)0x6ce120, &obj);
+        Func_825a10(*(void**)(self + 0x678), (void*)Func_6ce120_heli, &obj);
         if (obj != 0) {
             if ((*((char*)obj + 0x4c) & 2) != 0) Func_77d9e0(obj);
             local_18 = *(float*)((char*)obj + 0x28);

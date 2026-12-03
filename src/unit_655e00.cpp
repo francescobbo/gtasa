@@ -4,6 +4,7 @@
 class CUnk_627771;
 extern CUnk_627771 gIkMgr; // 0xca21e0
 #include "Referenced.h"
+#include "Entity.h"
 
 class CUnk_655e00 { // placeholder: class unknown (row 0x655e00)
 public:
@@ -32,6 +33,8 @@ public:
 struct CIKChain_656 {                           // the chain behind CTaskSimpleIKChain::field_10 (unit_6355d0.cpp)
     void Func_635990(float f);                  // 0x635990
     void Func_635bc0(char c);                   // 0x635bc0
+    void Func_635b80(int entity);               // 0x635b80 the target entity
+    void Func_635ba0(int boneId, CVector offset); // 0x635ba0 the target's bone and offset
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
 };
 struct CTaskSimpleCtor_656 { void Construct(); }; // 0x639a10 CTaskSimple::CTaskSimple
@@ -267,65 +270,37 @@ CTask* CTaskSimpleIKPointArm::Clone() {
     return (CTask*)n;
 }
 
-class CBranchBulkCall_568cf0 {
-public:
-    void Call(void *); // 0x568cf0
-};
-class CBranchBulkCall_635b80 {
-public:
-    void Call(int); // 0x635b80
-};
-class CBranchBulkCall_635bc0 {
-public:
-    void Call(char); // 0x635bc0
-};
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
-
-// Field offsets follow the original object layout.
-class CBranchBulkView_655e00 {
-public:
-    void Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, float param_11, int param_12, int unused0);
-};
 
 // 0x6564b0
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, float param_11, int param_12, int unused0) {
-    int param_1 = (intptr_t)this;
-    int *piVar1;
-    int iVar2;
-
-    piVar1 = (int *)(param_1 + 0x28);
-    if (*(void **)(param_1 + 0x28) != (void *)0x0) {
-      ((CBranchBulkCall_568cf0*)(*(void **)(param_1 + 0x28)))->Call((void *)(piVar1));
+// a new target for the look-at: entity (referenced, +0x40 set when there is one), its bone and offset,
+// how long (time ms) and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0)
+void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
+                                      bool useTorso, float speed, int blendTime, int priority) {
+    if (field_28)
+        ((CEntity*)field_28)->CleanUpOldReference((void**)&field_28);
+    field_28 = (CReferenced*)entity;
+    if (entity) {
+        entity->RegisterReference((void**)&field_28);
+        field_40 = 1;
+    } else {
+        field_40 = 0;
     }
-    *piVar1 = (intptr_t)param_4;
-    if (param_4 == (void *)0x0) {
-      *(unsigned char *)(param_1 + 0x40) = 0;
+    field_3c = speed;
+    field_30 = offset;
+    field_58 = useTorso;
+    field_2c = boneId;
+    field_8 = time;
+    field_c = blendTime;
+    field_4c = 1.0f;
+    field_48 = time + gTimeMs;
+    field_50 = gTimeMs + blendTime;
+    field_54 = 0;
+    if (field_10) {
+        CIKChain_656* chain = (CIKChain_656*)field_10;
+        chain->Func_635b80((int)field_28);
+        chain->Func_635ba0(field_2c, field_30);
+        chain->Func_635bc0(1);
     }
-    else {
-      (gta_missing_at(0x6564d1, "unwritten call in bulk reconstruction"));
-      *(unsigned char *)(param_1 + 0x40) = 1;
-    }
-    *(unsigned int *)(param_1 + 0x3c) = *(unsigned int*)&param_11;
-    *(unsigned int *)(param_1 + 0x30) = param_7;
-    *(unsigned char *)(param_1 + 0x58) = param_10;
-    *(unsigned int *)(param_1 + 0x2c) = param_6;
-    *(unsigned int *)(param_1 + 0x34) = param_8;
-    *(int *)(param_1 + 8) = param_5;
-    *(unsigned int *)(param_1 + 0x38) = param_9;
-    *(int *)(param_1 + 0xc) = param_12;
-    iVar2 = gBranchDraft_c0fd74;
-    *(unsigned int *)(param_1 + 0x4c) = 0x3f800000;
-    *(int *)(param_1 + 0x48) = param_5 + iVar2;
-    *(int *)(param_1 + 0x50) = iVar2 + param_12;
-    *(unsigned int *)(param_1 + 0x54) = 0;
-    if (*(int *)(param_1 + 0x10) != 0) {
-      ((CBranchBulkCall_635b80*)(*(int *)(param_1 + 0x10)))->Call((int)(*piVar1));
-      (gta_missing_at(0x656557, "unwritten call in bulk reconstruction"));
-      ((CBranchBulkCall_635bc0*)(*(void **)(param_1 + 0x10)))->Call((char)('\x01'));
-    }
-    return;
 }
 
 // CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup

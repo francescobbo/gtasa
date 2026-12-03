@@ -34,7 +34,10 @@ A crash prints `CRASH <code> at <addr>` plus the same stack walk. A CRT invalid-
 (`_invoke_watson`, which under Wine would start a debugger and hang) is logged as `CRASH c0000417`
 with the caller's frames. A hang is caught by a watchdog thread: `next.py` sets `GTA_WATCHDOG`
 (timeout - 10 s); when it fires, the main thread is suspended and logged as `HANG at <eip>` plus
-the EBP walk. Raw log:
+the EBP walk. A freeze in play is caught too: `GTA_STALL` (default 10, set by `next`) logs `HANG` when no
+frame ends for that many seconds. `./next --fpe` (`GTA_FPE=1`) unmasks the x87 invalid-operation exception
+once frames run, so the first instruction that makes a NaN stops the game as `CRASH c0000090` plus
+`FPU fault at <addr>` (Wine needs the FXSAVE area set too, else it reports SSE traps). Raw log:
 `~/Projects/gta-sa/gta-sa-decomp.log`.
 
 ## What goes into the exe

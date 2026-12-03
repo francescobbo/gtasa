@@ -45,6 +45,8 @@ extern float g_8a3610;      // 0x8a3610
 extern float g_8a23dc;      // 0x8a23dc
 extern float g_ca5024;      // 0xca5024
 
+extern char gFx_b125e0[]; // 0xb125e0
+extern int g_ca4744[]; // 0xca4744 sounds by (+0x24, +0x25)
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
@@ -74,9 +76,9 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = *(signed char*)((char*)ped + 0x718);
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
-    int sound = *(int*)(0xca4744 + ((*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22) * 4);
+    int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
-    Func_4a5cc0((void*)0xb125e0, pos, &n, 4);
+    Func_4a5cc0((void*)gFx_b125e0, pos, &n, 4);
     (void)a;
 }
 

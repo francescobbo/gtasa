@@ -1356,6 +1356,8 @@ public:
     int GetTaskType();
     CTask* Clone(); // 0x656360
     bool CreateIKChain(void* ped); // 0x656410
+    void Func_6564b0(int unused0, class CPed* ped, class CEntity* entity, int time, int boneId, CVector offset,
+                     bool useTorso, float speed, int blendTime, int priority); // 0x6564b0 a new target
     char field_58; // +0x58
     char field_59; // +0x59
 };

@@ -152,6 +152,11 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
             x->NumberParameters > 1 ? (unsigned)x->ExceptionInformation[1] : 0,
             e->ContextRecord->Eax, e->ContextRecord->Ecx, e->ContextRecord->Edx, e->ContextRecord->Esp);
     out(buf);
+    if ((x->ExceptionCode & 0xfffffff0) == 0xc0000080 || x->ExceptionCode == 0xc0000090 || x->ExceptionCode == 0xc00002b4 || x->ExceptionCode == 0xc00002b5) { /* x87: the faulting instruction */
+        sprintf(buf, "FPU fault at %08x (status %04x control %04x)\n", (unsigned)e->ContextRecord->FloatSave.ErrorOffset,
+                (unsigned)e->ContextRecord->FloatSave.StatusWord & 0xffff, (unsigned)e->ContextRecord->FloatSave.ControlWord & 0xffff);
+        out(buf);
+    }
     walk((void **)e->ContextRecord->Ebp);
     crash_module(x->ExceptionAddress);
     if (!IsBadReadPtr((void *)e->ContextRecord->Ecx, 16)) { /* `this` of a bad virtual call: its vtable names the class */
@@ -174,6 +179,7 @@ static HANDLE g_main;
 /* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG, CRASH or MISSING */
 static void mark_counts(void);
 static int g_mark_hits[16];
+static int g_present_mark = -1;
 static void dump(void)
 {
     char v[2048], buf[64], *t, *ctx;
@@ -210,9 +216,33 @@ static DWORD WINAPI watchdog(void *secs)
     return 0;
 }
 
+/* GTA_FPE=1 (debugging): once frames run, the main thread's x87 "invalid operation" exception is unmasked
+   (re-applied every second: D3D resets the control word), so the first operation that makes a NaN
+   stops the game as CRASH c0000090 with "FPU fault at <instruction>". */
+static DWORD WINAPI fpe_watch(void *unused)
+{
+    for (;;) {
+        CONTEXT c;
+        Sleep(1000);
+        if (g_present_mark < 0 || !g_mark_hits[g_present_mark])
+            continue;
+        SuspendThread(g_main);
+        c.ContextFlags = CONTEXT_FLOATING_POINT | CONTEXT_EXTENDED_REGISTERS;
+        if (GetThreadContext(g_main, &c) && (c.FloatSave.ControlWord & 1)) {
+            unsigned short *fx = (unsigned short *)c.ExtendedRegisters; /* FXSAVE: +0 FCW, +2 FSW, +24 MXCSR */
+            c.FloatSave.StatusWord &= ~0xbfu; /* pending exception flags off, or the unmask fires at once */
+            c.FloatSave.ControlWord &= ~1u;
+            fx[0] = (unsigned short)c.FloatSave.ControlWord;
+            fx[1] &= ~0xbfu;
+            *(unsigned *)(c.ExtendedRegisters + 24) = (*(unsigned *)(c.ExtendedRegisters + 24) | 0x1f80u) & ~0x3fu; /* SSE: all masked, flags off */
+            SetThreadContext(g_main, &c);
+        }
+        ResumeThread(g_main);
+    }
+}
+
 /* GTA_STALL=secs: a freeze in play (no frame-end present, the FIRST_PRESENT mark's count, for that
    long once frames have started) is logged as HANG too, whatever the watchdog's time limit. */
-static int g_present_mark = -1;
 static DWORD WINAPI stall_watch(void *secs)
 {
     int last = -1, still = 0;
@@ -516,6 +546,8 @@ static int __cdecl rt_init(void)
         g_present_mark = mark_index("FIRST_PRESENT", 13);
         CreateThread(NULL, 0, stall_watch, (void *)(size_t)atoi(v), 0, NULL);
     }
+    if (GetEnvironmentVariableA("GTA_FPE", v, sizeof v) && atoi(v) > 0 && g_main)
+        CreateThread(NULL, 0, fpe_watch, NULL, 0, NULL);
     {
         char pv[64];
         if (GetEnvironmentVariableA("GTA_POLL", pv, sizeof pv) && strchr(pv, '=')) {

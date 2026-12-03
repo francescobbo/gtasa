@@ -1477,9 +1477,7 @@ bool CVehicle_70f7::Func_70f900() {
 extern char gVehicleAnimGroups[]; // 0xcb9468, 0x94 bytes per handling animation group
 
 // 0x70fa00
-extern "C" void __cdecl gta_log(const char*); extern "C" int __cdecl sprintf(char*, const char*, ...);
 void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation, int progressBits) {
-    { char b[128]; sprintf(b, "DBG ProcessOpenDoor comp %d group %d anim %#x progress %f", component, group, animation, *(float*)&progressBits); gta_log(b); } // TEMP
     int door = ped;
     switch (component) {
     case 8: door = 3; break;

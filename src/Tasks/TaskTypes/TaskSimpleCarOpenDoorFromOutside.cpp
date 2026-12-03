@@ -52,7 +52,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) { field_1c->Fun
 // slot 28's last argument is a float; Vehicle.h declares it int
 typedef void (__thiscall *Vfunc28Float_673)(CReferenced*, CPed*, int, int, int, float);
 // 0x673d40
-extern "C" void __cdecl gta_log(const char*); extern "C" int __cdecl sprintf(char*, const char*, ...);
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_8)
@@ -61,7 +60,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     if (!veh)
         return true;
     unsigned char fl = ~(gVehicleAnimGroups[veh->m_pHandlingData[0xde]].flags >> 6);
-    { char b[96]; sprintf(b, "DBG OpenDoorFromOutside fl %#x anim %p", fl, (void*)field_c); gta_log(b); } // TEMP
     if (!(fl & 1)) {
         int group, anim;
         GetAnimIds_66af20(&group, &anim);

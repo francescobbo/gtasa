@@ -1913,7 +1913,7 @@ bool CBranchBulkCall_6f5780::Call(char a0) {
 }
 
 // 0x6f6320
-bool CDoor_6cf::Func_6f6320() { return fabs(field_0) - 0.5 > fabs(field_c); }
+bool CDoor_6cf::Func_6f6320() { return (float)fabs(field_c) >= (float)fabs(field_0) - 0.5 ? true : false; } // fully open
 
 // 0x6f6360
 bool CDoor_6cf::Func_6f6360() {

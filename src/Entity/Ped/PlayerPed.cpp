@@ -112,6 +112,7 @@ void AddAnimBlockRef(int block);         // 0x4de140
 void RemoveAnimBlockRef(int block);      // 0x4de160
 void RequestModel(int id, int flags);    // 0x408b00
 extern SUnk_945b3c g_945b3c[]; // 0x945b3c
+extern char gVtbl_8b7eb4[]; // 0x8b7eb4 vtable
 // 0x626010
 void CPlayerPed::Vfunc23() {}
 
@@ -755,7 +756,7 @@ public:
 // 0x625f30
 void CTypedBulkCall_625f30::Call() {
     char* self = (char*)this;
-    *(void**)self = (void*)0x8b7eb4;
+    *(void**)self = (void*)gVtbl_8b7eb4;
     char* p = *(char**)(self + 0x480);
     if (*(int*)(p + 0x48)) {
         int idx = *(int*)(p + 0x48);
