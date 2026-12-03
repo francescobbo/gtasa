@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-03 CBike::ProcessControl (`0x6e7b10`): MATCH, 14,484 bytes, 0 reloc diffs
+
+- The last instruction (`0x6e8f04`): the damping loop walks a source-level `float* force = springForce` (incremented
+  in the `for` header) and tests `ratio[i]`. The IL shows why: a source assignment stays first in the preheader and
+  the optimiser's own induction pointers are appended after it, in creation order. Two source pointers of the same
+  stride get merged into one, so exactly one of the two may be source-level, and the preheader order says which.
+- The ground-normal parentheses were re-tuned after it (z sum gets one).
+- `src/unit_6e3ee0.cpp` is at 28 of 47 matches; the unit stays `wip`. Not run: full `./match`, `relocs.py` (full),
+  `declcheck.py`.
+
 ## 2026-12-03 (later) CBike::ProcessControl: `4,296/4,297` exact, 99.94% bytes, 1 instruction left
 
 Six of the seven fell to three levers read off `symkeys.py sites --line L --pass 1|2` (it prints both operands'

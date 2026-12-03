@@ -1215,11 +1215,12 @@ steeringDone:
         }
     }
     {
-        float* compression = ratio;
-        for (unsigned short i = 0; i < 4; ++i) {
-            if (*compression < 1.0f)
-                ApplySpringDamping(handling[0xb0 / 4], springForce[i], &axis[i], &points[i], &speed[i]);
-            ++compression;
+        // The force pointer is the source-level one and the compression is indexed: the compiler's own pointer for
+        // ratio[i] is then initialised after it (store order at 0x6e8f04).
+        float* force = springForce;
+        for (unsigned short i = 0; i < 4; ++i, ++force) {
+            if (ratio[i] < 1.0f)
+                ApplySpringDamping(handling[0xb0 / 4], *force, &axis[i], &points[i], &speed[i]);
         }
     }
     {
@@ -1265,7 +1266,7 @@ steeringDone:
         } else {
             m_groundNormal.x = ((m_groundNormal.x + normal.x));
             m_groundNormal.y = (((m_groundNormal.y + normal.y)));
-            m_groundNormal.z += normal.z;
+            m_groundNormal.z = (m_groundNormal.z + normal.z);
         }
     }
     if (field_804 != 0) {

@@ -1050,4 +1050,7 @@ operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps
   multiple of 1024).
 - A key is taken at the first reference. `float w; w = 0.0f;` at the top of the function gives `w` an early key;
   put a dead reference where it used to be declared so the keys after it stay.
-
+- Loop preheader order: source assignments (`float* p = a;`) come first, then the pointers the optimiser makes for
+  `b[i]`, in creation order. Two source pointers with the same stride are merged into one plus a difference
+  (`[ecx+ebx]`); if the original keeps two registers, one is source-level and the other is an index. The one
+  initialised first in the preheader is the source-level one.

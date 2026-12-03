@@ -427,7 +427,7 @@
 006ce0a7 006cfae0      6  ?     unit_6ce0a7
 006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented; static vehicle vector initializer 0x89c5a0 matches
 006e3e57 006e3ee0      2  ?     unit_6e3e57
-006e3ee0 006eb39e     46  wip   unit_6e3ee0.cpp  (46 annotated, 27 match) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, 4198/4297 exact aligned instructions, original 14484 bytes)
+006e3ee0 006eb39e     46  wip   unit_6e3ee0.cpp  (47 annotated, 28 match) CBike, including contact cleanup (0x6e4ec0) and ProcessControl (0x6e7b10, MATCH, 14484 bytes)
 006eb39e 006ee540     12  wip   Entity/Vehicle/Bike.cpp  CBike constructor and placement on the road
 006ee540 006f0f6c     14  class CBmx  CBmx [src/Entity/unit_6ee540.cpp]
 006f0f6c 006f0fc0      1  wip   unit_6f0f6c.cpp  bulk reconstruction drafts
