@@ -729,7 +729,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
 
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
-extern float g_8a1db0; // 0x8a1db0 stick scale
+extern double g_8a1db0; // 0x8a1db0 stick scale
 extern float g_8ae548; // 0x8ae548 frame scale
 bool Func_444dd0(CPed* ped);  // 0x444dd0
 static inline int Func_551810(CPed* ped) { DRAFT_NO_THIS(0x551810); } // stub (0x551810): the draft passes fewer arguments than the callee takes

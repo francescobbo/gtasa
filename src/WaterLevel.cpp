@@ -659,8 +659,8 @@ extern double gDbl_8a2308;  // 0x8a2308 (half block, mode 0 offset)
 extern float g_8a4050;      // 0x8a4050 (mode 0 height scale)
 extern float g_8a2004;      // 0x8a2004 (mode 1 height scale)
 extern float g_8a22e0;      // 0x8a22e0 (near radius threshold)
-extern float g_8a1de8;      // 0x8a1de8 (falloff scale)
-extern float g_8a1d10;      // 0x8a1d10
+extern double g_8a1de8;      // 0x8a1de8 (falloff scale)
+extern double g_8a1d10;      // 0x8a1d10
 extern float g_8bda00;      // 0x8bda00
 extern float g_94bd40;      // 0x94bd40 (radius)
 extern float g_94bd9c;      // 0x94bd9c (block step)

@@ -86,7 +86,7 @@ extern const double g_8a1cf8; // 0x8a1cf8
 extern double gDraft_8a1dd0; // 0x8a1dd0
 extern double gDraft_8a1bc8; // 0x8a1bc8
 extern double gDraft_8a1d60; // 0x8a1d60
-extern int gDraft_93fe24; // 0x93fe24
+extern unsigned short gDraft_93fe24; // 0x93fe24
 extern int gTimeMs; // 0xc0fd74
 unsigned short Func_853e0c(); // 0x853e0c
 void Func_8225a0(float *out, const float *in, int n, void *m); // 0x8225a0

@@ -424,20 +424,20 @@ void Func_6ffb30() { gPlaneState = 0; gLastPlaneTime = 0; g_94b3e8 = 1; }
 #include <math.h>
 extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
 // --- drafts for 0x6ffb80, 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
-extern float g_8a1d10;
-extern float g_8a1d58;
+extern double g_8a1d10;
+extern double g_8a1d58;
 extern float g_8a1d68;
-extern float g_8a1db0;
+extern double g_8a1db0;
 extern float g_8a1dd8;
 extern float g_8a1ef8;
-extern float g_8a1f20;
+extern double g_8a1f20;
 extern float g_8a1f80;
 extern float g_8a1fa8;
 extern float g_8a1fc0;
-extern float g_8a1fe8;
+extern double g_8a1fe8;
 extern float g_8a2220;
-extern float g_8a22b0;
-extern float g_8a23f8;
+extern double g_8a22b0;
+extern double g_8a23f8;
 extern float g_8a2458;
 extern float g_8a2490;
 extern float g_8a2548;
@@ -445,8 +445,8 @@ extern double g_8a25a8;
 extern float g_8a2b68;
 extern float g_8a2b70;
 extern float g_8a3248;
-extern float g_8a3600;
-extern float g_8a3940;
+extern double g_8a3600;
+extern double g_8a3940;
 extern float g_8a4058;
 extern float g_8aea70;
 extern float g_8b8974;

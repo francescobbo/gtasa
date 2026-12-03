@@ -1493,8 +1493,8 @@ static inline void Func_4b5190(void) { DRAFT_NO_THIS(0x4b5190); } // stub (0x4b5
 void Func_4b4c20();                                       // 0x4b4c20
 int* TypedBulkCall_4de870(void* a, int b, int c, float d);    // 0x4de870
 extern float g_9158a8; // 0x9158a8 (a float in the 0x4b4bf0 call)
-extern float g_8a1d38; // 0x8a1d38
-extern float g_8a1ee0; // 0x8a1ee0
+extern double g_8a1d38; // 0x8a1d38
+extern double g_8a1ee0; // 0x8a1ee0
 
 // 0x64a550
 void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(void* p) {

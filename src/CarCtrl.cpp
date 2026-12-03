@@ -545,11 +545,16 @@ float Func_424450(char* p1) {
 // Constants read by 0x424610 and 0x425080 (types as the asm reads them; float unless noted)
 extern int g_c0fd6c; // 0xc0fd6c
 extern float g_c0fd50; // 0xc0fd50
-extern double g_8a1f70, g_8a2010, g_8a2298, g_8a22a0, g_8a22a8, g_8a22b0, g_8a22b8; // 0x8a1f70 0x8a2010 0x8a2298 0x8a22a0 0x8a22a8 0x8a22b0 0x8a22b8
-extern float g_8a1bf8, g_8a2294, g_9142d0, g_8a1d30, g_8a2290, g_8a2228, g_8a2238, g_8a2288, g_8a2280; // 0x8a1bf8 0x8a2294 0x9142d0 0x8a1d30 0x8a2290 0x8a2228 0x8a2238 0x8a2288 0x8a2280
-extern float g_8a1f3c, g_9142cc, g_8a1dc8, g_8a1dc0, g_8a227c, g_8a1f88, g_8a2278, g_8a2270, g_8a1f90, g_8a2268, g_8a1fcc; // 0x8a1f3c 0x9142cc 0x8a1dc8 0x8a1dc0 0x8a227c 0x8a1f88 0x8a2278 0x8a2270 0x8a1f90 0x8a2268 0x8a1fcc
-extern double g_8a1de8, g_8a1f50, g_8a1dd0, g_8a1e08, g_8a1f7c, g_9142c8, g_9142c4, g_9142c0, g_8a1d48; // 0x8a1de8 0x8a1f50 0x8a1dd0 0x8a1e08 0x8a1f7c 0x9142c8 0x9142c4 0x9142c0 0x8a1d48
-extern float g_8a2308, g_8a2300, g_8a22f8, g_8a2230, g_8a22f0, g_8a22e8, g_8a22e0, g_8a22d8, g_8a22d0, g_8a1bd0, g_8a22c8, g_8a22c0; // 0x8a2308 0x8a2300 0x8a22f8 0x8a2230 0x8a22f0 0x8a22e8 0x8a22e0 0x8a22d8 0x8a22d0 0x8a1bd0 0x8a22c8 0x8a22c0
+extern double g_8a1f70, g_8a2298, g_8a22a0, g_8a22a8, g_8a22b0; // 0x8a1f70 0x8a2298 0x8a22a0 0x8a22a8 0x8a22b0
+extern float g_8a2010, g_8a22b8; // 0x8a2010 0x8a22b8
+extern float g_8a1bf8, g_8a2294, g_9142d0, g_8a2290, g_8a2280; // 0x8a1bf8 0x8a2294 0x9142d0 0x8a2290 0x8a2280
+extern double g_8a1d30, g_8a2228, g_8a2238, g_8a2288; // 0x8a1d30 0x8a2228 0x8a2238 0x8a2288
+extern float g_8a1f3c, g_9142cc, g_8a1dc8, g_8a227c, g_8a2278, g_8a1f90, g_8a1fcc; // 0x8a1f3c 0x9142cc 0x8a1dc8 0x8a227c 0x8a2278 0x8a1f90 0x8a1fcc
+extern double g_8a1dc0, g_8a1f88, g_8a2270, g_8a2268; // 0x8a1dc0 0x8a1f88 0x8a2270 0x8a2268
+extern double g_8a1de8, g_8a1f50, g_8a1dd0, g_8a1e08, g_8a1d48; // 0x8a1de8 0x8a1f50 0x8a1dd0 0x8a1e08 0x8a1d48
+extern float g_8a1f7c, g_9142c8, g_9142c4, g_9142c0; // 0x8a1f7c 0x9142c8 0x9142c4 0x9142c0
+extern double g_8a2308, g_8a2300, g_8a22f8, g_8a22f0, g_8a22e8, g_8a22d8, g_8a1bd0, g_8a22c8; // 0x8a2308 0x8a2300 0x8a22f8 0x8a22f0 0x8a22e8 0x8a22d8 0x8a1bd0 0x8a22c8
+extern float g_8a2230, g_8a22e0, g_8a22d0, g_8a22c0; // 0x8a2230 0x8a22e0 0x8a22d0 0x8a22c0
 unsigned int Func_853e0c(); // 0x853e0c
 float Func_8545b0(); // 0x8545b0 (x87 result)
 float Func_8547ea(); // 0x8547ea (x87 result)

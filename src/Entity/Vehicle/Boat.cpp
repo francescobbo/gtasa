@@ -166,7 +166,7 @@ extern unsigned int gD_008bcc7c; // 0x008bcc7c
 extern unsigned int gD_008bcc80; // 0x008bcc80
 extern unsigned int gD_008bcc84; // 0x008bcc84
 extern unsigned int gD_008bcc88; // 0x008bcc88
-extern unsigned int gD_009e0c73; // 0x009e0c73
+extern char gD_009e0c73; // 0x009e0c73
 extern unsigned int gD_00c0fd74; // 0x00c0fd74
 extern unsigned int gD_00ca88a8; // 0x00ca88a8
 extern unsigned int gD_00ca88ac; // 0x00ca88ac
@@ -214,8 +214,8 @@ extern double gDf_8a1df8; // 0x008a1df8
 extern float gDf_94a624; // 0x0094a624
 extern float gDf_94a628; // 0x0094a628
 extern float gDf_94a62c; // 0x0094a62c
-extern unsigned int gD_00bfc063; // 0xbfc063
-extern unsigned int gD_00cb92d2; // 0xcb92d2
+extern unsigned char gD_00bfc063; // 0xbfc063
+extern char gD_00cb92d2; // 0xcb92d2
 extern unsigned int gD_00cb92d4; // 0xcb92d4
 
 // 0x6f1230

@@ -1539,7 +1539,7 @@ extern double g_8a1dd0; // 0x8a1dd0 (scale for flag)
 extern double g_8a1e70; // 0x8a1e70
 extern double g_8a1df8; // 0x8a1df8
 extern double g_8a1d30; // 0x8a1d30
-extern float g_8a1f20; // 0x8a1f20
+extern double g_8a1f20; // 0x8a1f20
 extern double g_8a1dd8; // 0x8a1dd8
 extern float g_8a1dc8; // 0x8a1dc8
 extern float g_8a2550; // 0x8a2550

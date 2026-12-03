@@ -1331,7 +1331,7 @@ extern double g_8be478;                   // 0x8be478
 extern double g_8a1dd8;                   // 0x8a1dd8
 extern double g_8be480;                   // 0x8be480
 extern double g_8b8088;                   // 0x8b8088
-extern unsigned char gDat_94c71c;        // 0x94c71c (a 0..7 counter)
+extern int gDat_94c71c;        // 0x94c71c (a 0..7 counter)
 char* FindPlayerPed_76edb0(int player);  // 0x560ee0
 void Func_550530_76edb0(int a, int b, int c, unsigned d, unsigned e, unsigned f); // 0x550530 (args not typed yet)
 static inline void Func_552730_76edb0(int a, int b, unsigned c, unsigned d, unsigned e) { DRAFT_NO_THIS(0x552730); } // stub (0x552730): the draft passes fewer arguments than the callee takes
