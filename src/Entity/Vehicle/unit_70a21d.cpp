@@ -381,6 +381,11 @@ int CUnk_70a21d::Func_70a8b0() {
     unsigned int cw2;
     unsigned short cw;
     int outv;
+#ifdef GTA_PORT
+    (void)cw2; (void)cw;
+    r = (long long)v; // rounding control 0xc00: truncate toward zero
+    outv = (int)r & 0xf;
+#else
     __asm {
         fld v
         fnstcw cw
@@ -394,6 +399,7 @@ int CUnk_70a21d::Func_70a8b0() {
         mov outv, eax
         fldcw cw
     }
+#endif
     return outv;
 }
 
