@@ -45,6 +45,7 @@ public:
     void Func_5184c0(); // 0x5184c0
     float GetSourceHeightAboveGround_523a00(); // 0x523a00
     CCamera();  // 0x527ae0
+    void CamShake(float strength, float x, float y, float z); // 0x517080 gta-reversed name
     ~CCamera(); // 0x516f00
     void Func_519b00();
     void Func_518880(void* rwCamera);

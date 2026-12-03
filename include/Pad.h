@@ -25,6 +25,8 @@ public:
     short Func_550610();              // 0x550610  (from unit_6ce0a7.cpp)
     bool Func_550910();               // 0x550910  (from unit_6ce0a7.cpp)
     bool Func_550980();               // 0x550980  (from unit_6ce0a7.cpp)
+    static CPad* GetPad(int i); // 0x550530
+    void StartShake_Distance(short dur, unsigned char freq, float x, float y, float z); // 0x552730 gta-reversed name (only near the camera)
     void StartShake(short dur, unsigned char freq, int c); // 0x550480  (from TheScripts.cpp); name: gta-reversed CPad::StartShake(int16 time, uint8 frequency, uint32 arg2) (CBike rumble on impact/roughness)
     short Func_550700(); // 0x550700  (from unit_6a51e0.cpp)
     void Func_54fce0();  // 0x54fce0 +0x120 = now (last touched)  (from TaskSimplePlayerOnFoot.cpp)

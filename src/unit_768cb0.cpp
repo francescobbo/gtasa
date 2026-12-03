@@ -19,6 +19,11 @@
 #include <dsound.h>
 #include <d3d9.h>
 #include "Pool.h"
+#include "PlayerInfo.h"
+#include "AEAudioEntity.h"
+#include "Camera.h"
+#include "VehicleModelInfo.h"
+#include "rw_min.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -407,10 +412,12 @@ struct CExplosionRec_76a {
     float expansion;    // +0x14 (radius growth per time step)
     char* creator;      // +0x18
     char* victim;       // +0x1c
-    char pad_20[4];
+    float expireTime;   // +0x20 (ms, gta-reversed m_nExpireTime)
     float f24;          // +0x24 (passed on to 0x5847d0)
     char active;        // +0x28 (frames since start; 0 off)
-    char pad_29[3];
+    char field_29;      // +0x29 (1 on start)
+    unsigned char makeSound; // +0x2a
+    char pad_2b;
     float endTime;      // +0x2c (ms)
     unsigned startTime; // +0x30 (delayed start; 0 started)
     float damage;       // +0x34 (for the delayed start)
@@ -450,6 +457,295 @@ extern int  gFxState_d14b98[32];          // 0xd14b98
 extern char gFxRecords_d14c20[][0x24];    // 0xd14c20 (to 0xd150a0)
 // 0x769930
 void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
+
+// the explosion records (gta-reversed CExplosion), callees of AddExplosion
+extern unsigned gTimeMs_768;                // 0xc0fd74
+int Func_853e0c_76cee0();                   // 0x853e0c (random)
+void ReportCrime(int type, char* victim, char* by); // 0x541920
+extern CFireMgr gFireManager_768;           // 0xbff250
+extern CFxManager gFxManager_b12650;        // 0xb12650
+char* FindPlayerPed_76a(int player);        // 0x560ee0
+float FindGroundZFor3DCoord_76a(float x, float y, float z, bool* found, void** hit); // 0x582a50
+bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+void TriggerExplosion_5847d0_76a(CVector* pos, float radius, float damage, char* victim, char* creator, bool big,
+                                 float f); // 0x5847d0
+void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                               unsigned life, float scale); // 0x746680
+void IncrementStat_771(unsigned short stat, float v); // 0x572cd0
+bool IsCoopGameGoingOn_76a();               // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
+struct CInterestingEvents_76a { void Add(int type, char* entity); }; // 0x61e970
+extern CInterestingEvents_76a gInterestingEvents_76a; // 0xc97e88
+extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
+extern CCamera gCamera_76a;                 // 0xbfc448
+extern CVehicleModelInfo* gVehModelInfos_76a[]; // 0xb12818
+extern void* gpShadowHeliTex_76a;           // 0xcdb2f8 (gta-reversed name)
+
+// the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
+static CFxSystem* ExplosionFx_76a(const char* name, char* victim, float x, float y, float z) {
+    CVector p;
+    p.x = x;
+    p.y = y;
+    p.z = z;
+    if (!victim)
+        return gFxManager_b12650.CreateFxSystemByName(name, &p, 0, false);
+    CEntity* v = (CEntity*)victim;
+    if (!v->m_rwObject)
+        return 0;
+    float* m = ((RwObject*)v->m_rwObject)->parent->modelling;
+    if (!m) // sic: the frame's matrix address, never 0
+        return 0;
+    CVector* vp = v->GetPosition();
+    p.x = x - vp->x;
+    p.y = y - vp->y;
+    p.z = z - vp->z;
+    return gFxManager_b12650.CreateFxSystemByName(name, &p, (RwMatrix_fx*)m, false);
+}
+
+// 0x769940
+// a new explosion (false: all 16 records busy, or a molotov over water); its fx, sound, shadow, fires,
+// the blast (0x5847d0, unless delayed by `time`) and the camera / pad shake
+bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound,
+                  float camShake, char invisible) {
+    if (creator == FindPlayerPed_76a(-1)) {
+        gPlayerInfos[gPlayerIndex].field_140 += 5; // havoc
+        gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 7.0;
+    }
+    int i = 0;
+    while (i < 16 && gExplosionRecs_d143d8[i].active)
+        i++;
+    if (i == 16)
+        return false;
+    CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+    e->pos.x = x;
+    e->radius = 1.0f;
+    e->type = type;
+    e->damage = 0.0f;
+    e->groundZ = 0.0f;
+    e->pos.y = y;
+    e->pos.z = z;
+    e->f24 = 1.0f;
+    if (e->creator)
+        ((CEntity*)e->creator)->CleanUpOldReference((void**)&e->creator);
+    e->creator = creator;
+    if (creator)
+        ((CEntity*)creator)->RegisterReference((void**)&e->creator);
+    if (e->victim)
+        ((CEntity*)e->victim)->CleanUpOldReference((void**)&e->victim);
+    e->victim = victim;
+    if (victim)
+        ((CEntity*)victim)->RegisterReference((void**)&e->victim);
+    e->active = 1;
+    e->field_29 = 1;
+    e->makeSound = makeSound;
+    e->fuelTime = 0;
+    for (int k = 0; k < 3; k++) {
+        if (k == 0 || Func_853e0c_76cee0() < 0x3fff) {
+            e->fuelDir[k].x = (float)Func_853e0c_76cee0() / 32767.0f * 2.0f - 1.0f;
+            e->fuelDir[k].y = (float)Func_853e0c_76cee0() / 32767.0f * 2.0f - 1.0f;
+            e->fuelDir[k].z = (float)Func_853e0c_76cee0() / 32767.0f * 0.8 + 0.2;
+            e->fuelOffset[k] = (float)Func_853e0c_76cee0() / 32767.0f * 1.5 + 0.5;
+            e->fuelSpeed[k] = (float)Func_853e0c_76cee0() / 32767.0f * 10.0 + 20.0;
+        } else {
+            e->fuelOffset[k] = 0.0f;
+        }
+    }
+    e->startTime = time ? gTimeMs_768 + time : 0;
+
+    // radius, damage (= the blast's reach), how long, fx; type 1 (molotov) puts out nothing over water
+    const char* fx = 0;
+    float vol = 0.0f;
+    bool noFire = false;
+    float fx_x = x, fx_y = y, fx_z = z;
+    switch (type) {
+    case 0: // grenade
+        e->radius = invisible ? 0.0f : 9.0f;
+        e->damage = invisible ? 0.0f : 300.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        fx = "explosion_small";
+        break;
+    case 1: { // molotov
+        e->radius = invisible ? 0.0f : 6.0f;
+        e->damage = 0.0f;
+        e->expireTime = (float)(gTimeMs_768 + 3000 + time);
+        e->expansion = 0.5f;
+        bool found;
+        float g = FindGroundZFor3DCoord_76a(x, y, z + 3.0, &found, 0);
+        if (found)
+            z = g;
+        float water;
+        if (GetWaterLevelNoWaves_722bc0(x, y, z, &water, 0, 0) && z < water) {
+            noFire = true;
+            break;
+        }
+        fx = "explosion_molotov";
+        fx_z = z;
+        vol = -36.0f;
+        break;
+    }
+    case 2: // rocket
+    case 3: // weak rocket
+        e->radius = invisible ? 0.0f : 10.0f;
+        e->damage = invisible ? 0.0f : 300.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        if (type == 3) {
+            e->damage = 200.0f;
+            e->f24 = 0.2f;
+        }
+        fx = "explosion_small";
+        break;
+    case 4: // car
+    case 5: // quick car
+        e->radius = invisible ? 0.0f : 9.0f;
+        e->damage = invisible ? 0.0f : 300.0f;
+        e->expireTime = (float)(gTimeMs_768 + 4250 + time);
+        e->expansion = 0.5f;
+        e->endTime = (float)gTimeMs_768;
+        if (e->victim)
+            ReportCrime(0x11, e->victim, 0);
+        if (e->victim) {
+            // at the engine dummy, relative to the victim's frame
+            CVehicleModelInfo* mi = gVehModelInfos_76a[((CEntity*)e->victim)->m_modelIndex];
+            CVector* engine = &mi->m_pVehicleStruct->m_avDummyPos[7];
+            CEntity* v = (CEntity*)victim;
+            if (v->m_rwObject) {
+                float* m = ((RwObject*)v->m_rwObject)->parent->modelling;
+                if (m) { // sic: never 0
+                    CFxSystem* s = gFxManager_b12650.CreateFxSystemByName("explosion_medium", engine, (RwMatrix_fx*)m, false);
+                    if (s) {
+                        if (e->makeSound)
+                            gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
+                        s->PlayAndKill();
+                    }
+                }
+            }
+        }
+        break;
+    case 6: // boat
+    case 7: // aircraft
+        e->radius = invisible ? 0.0f : 25.0f;
+        e->damage = invisible ? 0.0f : 600.0f;
+        e->expireTime = (float)(gTimeMs_768 + 3000 + time);
+        e->expansion = 0.5f;
+        e->endTime = (float)gTimeMs_768;
+        fx = "explosion_large";
+        break;
+    case 8: // mine
+        e->radius = invisible ? 0.0f : 10.0f;
+        e->damage = invisible ? 0.0f : 150.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        FindGroundZFor3DCoord_76a(x, y, z + 4.0, 0, 0); // result unused
+        if (e->makeSound)
+            gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
+        break;
+    case 9: // object
+        e->radius = invisible ? 0.0f : 10.0f;
+        e->damage = invisible ? 0.0f : 150.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        if (e->makeSound)
+            gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
+        break;
+    case 10: // tank fire
+        e->radius = invisible ? 0.0f : 10.0f;
+        e->damage = invisible ? 0.0f : 150.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        fx = "explosion_large";
+        break;
+    case 11: // small
+        e->radius = invisible ? 0.0f : 3.0f;
+        e->damage = invisible ? 0.0f : 90.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        fx = "explosion_small";
+        break;
+    case 12: // rc vehicle
+        e->radius = invisible ? 0.0f : 3.0f;
+        e->damage = invisible ? 0.0f : 90.0f;
+        e->expireTime = (float)(gTimeMs_768 + 750 + time);
+        e->expansion = 0.5f;
+        fx = "explosion_tiny";
+        break;
+    }
+    if (fx) {
+        CFxSystem* s = ExplosionFx_76a(fx, victim, fx_x, fx_y, fx_z);
+        if (s) {
+            if (e->makeSound)
+                gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, vol);
+            s->PlayAndKill();
+        }
+    }
+    if (victim)
+        gInterestingEvents_76a.Add(0x1b, victim);
+    if (noFire) {
+        e->active = 0;
+        return false;
+    }
+
+    // fires around it
+    unsigned n;
+    switch (type) {
+    case 1:
+        n = Func_853e0c_76cee0() - 2;
+        break;
+    case 2:
+    case 3:
+    case 9:
+        n = Func_853e0c_76cee0() + 1;
+        break;
+    default:
+        n = 0;
+        break;
+    }
+    n &= 3;
+    if (n) {
+        for (int k = 0; k < (int)n; k++) {
+            CVector p = e->pos;
+            if (k) {
+                p.x += (float)Func_853e0c_76cee0() / 32767.0f * 8.0 - 4.0;
+                p.y += (float)Func_853e0c_76cee0() / 32767.0f * 8.0 - 4.0;
+            }
+            bool found;
+            p.z = FindGroundZFor3DCoord_76a(p.x, p.y, p.z + 3.0, &found, 0);
+            if (found && fabsf(p.z - e->pos.z) < 10.0f) {
+                int t = (int)(((float)Func_853e0c_76cee0() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
+                gFireManager_768.StartFireAt(p, 0.8f, k != 0, (int)e->creator, t, 3, 1);
+            }
+        }
+        if (creator && (((CEntity*)creator)->m_typeStatus & 7) == 3 && ((CPed*)creator)->m_pedType == 0)
+            IncrementStat_771(0xd8, 1.0f); // fires started
+    }
+
+    CVector sp;
+    sp.x = x;
+    sp.y = y;
+    sp.z = z + 5.0;
+    AddPermanentShadow_746680(1, gpShadowHeliTex_76a, &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    if (e->damage != 0.0f && e->startTime == 0)
+        TriggerExplosion_5847d0_76a(&pos, e->radius, e->damage, victim, creator,
+                                    type == 2 || type == 5 || type == 8 || type == 9 || type == 10, e->f24);
+    if (type == 1) {
+        if (camShake == -1.0)
+            camShake = 0.2f;
+        gCamera_76a.CamShake(camShake, x, y, z);
+        return true;
+    }
+    if (camShake == -1.0)
+        camShake = 0.6f;
+    gCamera_76a.CamShake(camShake, x, y, z);
+    CPad::GetPad(0)->StartShake_Distance(300, 0x80, x, y, z);
+    if (IsCoopGameGoingOn_76a())
+        CPad::GetPad(1)->StartShake_Distance(300, 0x80, x, y, z);
+    return true;
+}
 
 
 // 0x76acc0
@@ -644,8 +940,6 @@ float RandomFloat(float lo, float hi);                            // 0x41cc40
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
 void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
                   void* entity); // 0x73f180
-void AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, int a, float b,
-                      int c); // 0x769940
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, void** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, int* a10); // 0x5807f0
 extern CFxManager gFxManagerC_76a;                 // 0xb12650

@@ -1,5 +1,7 @@
 #pragma once
 // RenderWare's frame (RW SDK layout and names); only the members our code reads, the size is open.
+struct RwFrame;
+struct RwObject { unsigned char type, subType, flags, privateFlags; RwFrame* parent; }; // RW SDK
 struct RwFrame {
     void* object[2];          // +0x0 RwObject
     void* inDirtyListLink[2]; // +0x8 RwLLLink

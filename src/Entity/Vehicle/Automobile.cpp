@@ -29,6 +29,7 @@ unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function
 #include <string.h>
 #include <math.h>
 #include "Matrix.h"
+#include "FireMgr.h"
 #include "events/EventClasses.h"
 extern int g_c0fd74; // 0xc0fd74
 extern float g_94b3a4; // 0x94b3a4
@@ -5271,8 +5272,7 @@ void d6c_4408d0(void* v, int a); // 0x4408d0
 char d6c_444bb0(void* ped, float x, float y, float z, float a); // 0x444bb0
 int d6c_4d1a10(int a, int b); // 0x4d1a10
 void d6c_541920(int a, void* b, void* c); // 0x541920
-// callee is a thiscall member (0x549da0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void d6c_549da0(void * a0, void * a1, float a2, int a3, int a4, int a5) { gta_missing_at(0x549da0, "draft call: object (ecx) not recovered"); }
+extern CFireMgr gFireManager; // 0xbff250 (StartFire 0x549da0 is called on it)
 void d6c_572cd0(int stat, float val); // 0x572cd0
 // callee is a thiscall member (0x576e90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 static inline char d6c_576e90(unsigned char a0) { gta_missing_at(0x576e90, "draft call: object (ecx) not recovered"); return 0; }
@@ -6756,7 +6756,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         d6c_9e0bec--;
     }
     ((CVehicle_6cfae0*)this)->SetTowLink_70c480(0);
-    d6c_549da0(this, (void*)a0, 0.8f, 1, 7000, 0);
+    gFireManager.StartFire((char*)this, (char*)a0, 0.8f, 1, 7000, 0);
     d6c_4408d0(this, 0);
     float* m = AF(float*, 0x14);
     pos = m ? (m + 12) : (float*)((char*)this + 4);
@@ -6833,8 +6833,8 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     ((CVehicle_6cfae0*)this)->SetTowLink_70c480(0);
     if (param_4 == 0) {
         d6c_4408d0(this, 0);
-        d6c_549da0(this, 0, d6c_8a38d4, 1, 7000, 0);
-        float* pos = AF(int, 0x14) ? (float*)(AF(int, 0x14) + 0x30) : (float*)((char*)this + 4);
+        gFireManager.StartFire((char*)this, 0, d6c_8a38d4, 1, 7000, 0);
+        float* pos = (*(int*)&this->m_matrix) ? (float*)((*(int*)&this->m_matrix) + 0x30) : (float*)((char*)this + 4);
         AddExplosion((intptr_t)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, d6c_8a1dc8, 0);
     }
 }

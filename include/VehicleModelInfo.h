@@ -1,4 +1,9 @@
 #pragma once
+#include "Vector.h"
+// the model's dummy positions etc. (gta-reversed CVehicleStructure; only what code here uses)
+struct CVehicleStructure {
+    CVector m_avDummyPos[8]; // +0x0 (7: engine)
+};
 // CVehicleModelInfo: shared class of the units' copies CVehicleModelInfo_431, CVehicleModelInfo_70b (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -10,4 +15,5 @@ public:
     float m_fWheelSizeRear;      // +0x44 gta-reversed
     char pad_48[0x58 - 0x48];
     float m_fBikeSteerAngle;     // +0x58 gta-reversed (999.99 until set, VehicleModelInfo.cpp Init)
+    struct CVehicleStructure* m_pVehicleStruct; // +0x5c gta-reversed
 };

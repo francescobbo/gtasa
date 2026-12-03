@@ -24,7 +24,9 @@ public:
     int field_e8;  // +0xe8 game time (0x4b4d60)
     char pad_ec[0x140 - 0xec];
     int field_140; // +0x140 a count of peds hurt by the player (0x4bdb30)
-    char pad_144[0x14e - 0x144];
+    char pad_144[4];
+    float m_fCurrentChaseValue; // +0x148 gta-reversed (AddExplosion 0x769940 adds 7 for the player's)
+    char pad_14c[2];
     unsigned char field_14e; // +0x14e (0x4bb140: weapons 0x12 / 0x25 don't hurt the player while set)
     char pad_14f[0x190 - 0x14f];
 };
