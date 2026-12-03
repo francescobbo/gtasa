@@ -1059,7 +1059,7 @@ bool CTaskSimpleJetPack::ProcessPed(void* p) {
             float v = LerpF_6ac2f0(0.0f, 1.0f, r);
             ped->field_55c += v * (g_948e38 * s) * gTimeStep;
             if (ped->m_playerData)
-                *(float*)(ped->m_playerData + 0x14) = 0.0f;
+                ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else if (ped->IsPlayer()) {
             Func_6aa5a0(ped);
         }

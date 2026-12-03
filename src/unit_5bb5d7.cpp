@@ -365,10 +365,10 @@ void Func_5bc0e0(int model, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, int a3) {
 void Func_5bc170(char* ped, int model) {
     char* pd = *(char**)(ped + 0x480);
     float f = GetStatValue(21);
-    (*(CUnk_5bb5f0**)(pd + 4))->field_70 = f;
+    (*(CUnk_5bb5f0**)(((char*)pd + 4)))->field_70 = f;
     pd = *(char**)(ped + 0x480);
     f = GetStatValue(23);
-    (*(CUnk_5bb5f0**)(pd + 4))->field_74 = f;
+    (*(CUnk_5bb5f0**)(((char*)pd + 4)))->field_74 = f;
     Func_5bc0e0(model, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), 0, 1);
 }
 
@@ -390,17 +390,17 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     ((CEntity*)ped)->DeleteRwObject();
     WorldRemove(ped);
     if (!keepFatMuscle) {
-        char* pd = ((CPed*)ped)->m_playerData;
+        CPlayerPedData* pd = ((CPed*)ped)->m_playerData;
         float f = GetStatValue(21);
-        (*(CUnk_5bb5f0**)(pd + 4))->field_70 = f;
+        ((*(CUnk_5bb5f0 **)&pd->m_pPedClothesDesc))->field_70 = f;
         pd = ((CPed*)ped)->m_playerData;
         f = GetStatValue(23);
-        (*(CUnk_5bb5f0**)(pd + 4))->field_74 = f;
+        ((*(CUnk_5bb5f0 **)&pd->m_pPedClothesDesc))->field_74 = f;
     }
-    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, *(CUnk_5bb5f0**)(((CPed*)ped)->m_playerData + 4), &gOldClothesDesc_c4a2a8, 0);
+    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, (*(CUnk_5bb5f0 **)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), &gOldClothesDesc_c4a2a8, 0);
     ((CPed*)ped)->ReloadModel();
     RpAnimBlendClumpGiveAssociations(ped->m_rwObject, assoc);
-    memcpy(&gOldClothesDesc_c4a2a8, *(CUnk_5bb5f0**)(((CPed*)ped)->m_playerData + 4), 0x78);
+    memcpy(&gOldClothesDesc_c4a2a8, (*(CUnk_5bb5f0 **)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), 0x78);
 }
 
 // rebuilds the player when the description's fat or muscle differ from the stats
@@ -468,7 +468,7 @@ void Func_5bc7c0(const char* tex, const char* slotStr) {
     int k = Func_854fa2(slotStr);
     if ((unsigned)(k - 1) > 7)
         return;
-    CUnk_5bb5f0* desc = *(CUnk_5bb5f0**)(pd + 4);
+    CUnk_5bb5f0* desc = *(CUnk_5bb5f0**)(((char*)pd + 4));
     int slot = k + 3;
     unsigned key = 0;
     if (tex)

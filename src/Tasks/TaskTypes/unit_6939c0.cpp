@@ -1187,7 +1187,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
                         CTask* t = intel->Func_61d390(0);
                         if (!t || !*(int*)((char*)intel->Func_61d390(0) + 0x38)) {
                             CAnimGroup* g = (CAnimGroup*)(gAnimAssocGroups + ped->m_animGroup * 0x14);
-                            if (!ped->m_playerData[0x84] && !gSurfaceInfos2_c0c750.Func_577010((*(unsigned char*)&ped->m_nContactSurface))) {
+                            if (!((char*)ped->m_playerData)[0x84] && !gSurfaceInfos2_c0c750.Func_577010((*(unsigned char*)&ped->m_nContactSurface))) {
                                 int a = *(int*)(g->GetAnimation(1) + 0x10);
                                 if (a != *(int*)(g->GetAnimation(2) + 0x10) && !(pl->Func_6272f0(0) < 1.0f)) {
                                     ped->SetMoveState(7);
@@ -2475,7 +2475,7 @@ void CWanderProstituteView_69d::Func_69d240(CPed* ped) {
         CPed* p = *pp;
         if (!p || !p->m_playerData || !p->field_58c)
             continue;
-        if (*(CPed**)(p->m_playerData + 0xa8) == ped)
+        if (p->m_playerData->m_pLastProstituteShagged == ped)
             continue;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         char* veh = (char*)p->field_58c;
@@ -4132,7 +4132,7 @@ template <> void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::Cont
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
         CPed* pl = (CPed*)FindPlayerPed(-1);
-        int g = *(int*)(pl->m_playerData + 0x38);
+        int g = pl->m_playerData->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
             if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))

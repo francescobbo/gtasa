@@ -3,6 +3,7 @@
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
 #include "HandlingData.h"
+#include "AutoPilot.h"
 class CAEVehicleAudioEntity;
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
@@ -184,20 +185,9 @@ public:
     void* m_pFlyingHandlingData;    // +0x388 gta-reversed
     unsigned m_nHandlingFlags;      // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
     union {
-        char pad_390[0x3ba - 0x390];
-        struct {
-            // gta-reversed CAutoPilot m_currentAddress / m_startingRouteNode (CNodeAddress: u16 area, u16 node; 0xffff area = none), paired by offset; read by 0x423730
-            // (u16 members only: a 4-byte member would pad the union past +0x3ba)
-            unsigned short m_currentAddressArea, m_currentAddressNode;           // +0x390
-            unsigned short m_startingRouteNodeArea, m_startingRouteNodeNode;     // +0x394
-        };
+        CAutoPilot m_autoPilot;     // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
+        struct { char pad_autoPilot_38[0x38]; float m_fAutoPilotCurrentSpeed; }; // TEMPORARY alias of m_autoPilot.m_speed for Train.cpp / AEVehicleAudioEntity.cpp (owned by others): remove once they use m_autoPilot.m_speed
     };
-    unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
-    unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
-    int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
-    char pad_3c0[8];
-    float m_fAutoPilotCurrentSpeed; // +0x3c8, the embedded autopilot speed
-    char pad_3cc[0x428 - 0x3cc];
     union {
         int m_nVehicleUpperFlags;              // +0x428
         unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)

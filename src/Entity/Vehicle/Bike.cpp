@@ -370,10 +370,10 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     }
     *(float*)(lines + 8) = uninitialisedLine;
     ((BikeCtor_6ee*)this)->SetUpSuspension();
-    (*(short*)&this->m_nCarMission) = 0;
-    this->pad_3cc[15] &= 0xfb;
+    (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
+    this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
-    (*(unsigned int*)&this->pad_390[28]) = gBikeFrameTime_c0fd74;
+    (*(unsigned int*)&this->m_autoPilot.m_nTimeToStartMission) = gBikeFrameTime_c0fd74;
     BIKE_AT(char, 0x36) = (BIKE_AT(char, 0x36) & 7) | 0x10;
     (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
     ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix **)&this->m_matrix));
@@ -407,8 +407,8 @@ bool CBike::ProcessAI(int* flags) {
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;
     int& hazardTimer = this->m_hornTimer;
-    (*(unsigned char*)&this->pad_3cc[15]) &= 0xfc;
-    int recording = (*(signed char*)&this->pad_3cc[88]);
+    this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
+    int recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording >= 0 && !g_9f50c0[recording]) {
         *flags += 2;
         return false;
@@ -428,7 +428,7 @@ bool CBike::ProcessAI(int* flags) {
         (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
         (*(short*)&this->m_nNoOfContactWheels) = 0x202;
         BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BIKE_AT(char*, 0x384) + 0x2c);
-        transmission->CalcGear((float)(this->m_fAutoPilotCurrentSpeed / 50.0), this->m_currentGear);
+        transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
         for (int i = 0; i < 2; ++i) {
             float step = gTimeStep;
             float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
@@ -436,7 +436,7 @@ bool CBike::ProcessAI(int* flags) {
                 0, &vehicle->m_matrix->up, &BIKE_AT(CVector, 0x44), radius);
             BIKE_AT(float, 0x750 + i * 4) += rotation * step;
         }
-        if ((*(unsigned char*)&this->pad_3cc[15]) & 3)
+        if (this->m_autoPilot.m_nCarCtrlFlags & 3)
             vehicle->PlayCarHorn();
         if (hazardTimer)
             --hazardTimer;
@@ -448,7 +448,7 @@ bool CBike::ProcessAI(int* flags) {
     case 12:
         UpdateSimpleBikeAI(vehicle);
         DriveBikeAI(vehicle);
-        if ((*(unsigned char*)&this->pad_3cc[15]) & 3)
+        if (this->m_autoPilot.m_nCarCtrlFlags & 3)
             vehicle->PlayCarHorn();
         *flags += 2;
         bikeFlags &= 0x7f;
@@ -606,7 +606,7 @@ clamp:
     }
 
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
-    int recording = (*(signed char*)&this->pad_3cc[88]);
+    int recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording < 0 || g_9f50c0[recording])
         this->m_steerAngle = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
                                         180.0 * gBikeSteerSquared_ca8894);

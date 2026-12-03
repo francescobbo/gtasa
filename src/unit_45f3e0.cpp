@@ -621,7 +621,7 @@ void RecordThisFrame_462de0() {
             b[4] = ((char*)p)[0x598];
             g_9f7534_462 += 8;
             if (p->IsPlayer()) {
-                MakeRecord13_460db0(*(const int**)(p->m_playerData + 4), g_9f7538_462 + g_9f7534_462);
+                MakeRecord13_460db0((*(const int **)&p->m_playerData->m_pPedClothesDesc), g_9f7538_462 + g_9f7534_462);
                 g_9f7534_462 += 0x78;
             }
             p->field_470 |= 0x2000;

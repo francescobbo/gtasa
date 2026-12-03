@@ -92,7 +92,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
             else
                 Func_4de870_651(ped->m_rwObject, ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
-                *(float*)(ped->m_playerData + 0x14) = 0.0f;
+                ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
     if ((ped->field_46c & 0x4000000) && ((CIntelView*)ped->m_intelligence)->Func_61d440(0))

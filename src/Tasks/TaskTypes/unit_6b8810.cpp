@@ -1081,7 +1081,7 @@ bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
             ((CVehicle*)field_c)->Func_70bcd0((CPed*)a1)) {
             CVehicle* veh = (CVehicle*)field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
-            veh->m_nCarMission = 0;
+            veh->m_autoPilot.m_nCarMission = 0;
             *((unsigned char*)veh + 0x3d0) = 0;
         }
     }

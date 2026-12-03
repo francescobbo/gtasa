@@ -462,7 +462,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         if (c <= 1)
             c = 1;
         ((char*)veh)[0x3d0] = c;
-        (*(unsigned int*)&veh->pad_390[28]) = g_c0fd74_1700;
+        (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = g_c0fd74_1700;
         return 0;
     }
     case 0x705: // start the recorded path param 1 on vehicle (handle) (0x45ef80)

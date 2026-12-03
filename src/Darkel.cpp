@@ -466,8 +466,8 @@ extern char g_c96788_43f[]; // 0xc96788
 void Func_43fa80(CPed* ped) {
     CPed* player = FindPlayerPed(-1);
     if (ped != player) {
-        char* playerData = (FindPlayerPed(-1))->m_playerData;
-        int unitIdx = *(int*)(playerData + 0x38);
+        CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
+        int unitIdx = playerData->m_nPlayerGroup;
         CUnk_43f700_612120* unit = (CUnk_43f700_612120*)(g_c96788_43f + unitIdx * 0x2d4);
         if (unit->Call(ped)) {
             DecrementStat_43f(0x44, g_8a1f38);
@@ -762,8 +762,8 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
     case 8:
         DecrementStat_43f(0x44, g_8a2240);
         IncrementStat(0xf0, 1.0f);
-        char* playerData = (FindPlayerPed(-1))->m_playerData;
-        int unitIdx = *(int*)(playerData + 0x38);
+        CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
+        int unitIdx = playerData->m_nPlayerGroup;
         CUnk_43f700_612120* unit = (CUnk_43f700_612120*)(g_c96788_43f + unitIdx * 0x2d4);
         if (unit->Call(ped)) {
             IncrementStat(0xa3, 1.0f);

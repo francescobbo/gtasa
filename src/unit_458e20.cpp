@@ -1006,7 +1006,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     if (gStreamingLoaded[((CEntity*)object)->m_modelIndex][0] != 1)
                         goto done;
                     if (!*(int*)w || (!*(int*)(w + 0xc) && !Func_458cd0(slot))) {
-                        if (gTimeInMsU_45b - *(unsigned*)(pedp->m_playerData + 0x6c) < 0x5dc || !Func_4598e0_45b(wt)) {
+                        if (gTimeInMsU_45b - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !Func_4598e0_45b(wt)) {
                             g_9f5058_45b = 6;
                             goto done;
                         }
@@ -1034,7 +1034,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                         }
                         if (!g_9f505c_45b)
                             touch = false;
-                        if (gTimeInMsU_45b - *(unsigned*)(pedp->m_playerData + 0x6c) < 0x5dc)
+                        if (gTimeInMsU_45b - pedp->m_playerData->m_nLastTimeFiring < 0x5dc)
                             goto done;
                     }
                 }
@@ -1076,9 +1076,9 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 if (wt) {
                     int am = ammo ? ammo : ((flags & 2) ? 0 : gDefaultAmmo_914878[wt]);
                     pedp->SetPendingWeapon(wt, am);
-                    char* pd = pedp->m_playerData;
-                    if (pd[0x20] == pedp->GetWeaponSlot(0))
-                        (pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
+                    CPlayerPedData* pd = pedp->m_playerData;
+                    if (((char*)pd)[0x20] == pedp->GetWeaponSlot(0))
+                        ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
                     gAudio_45b.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                 } else if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
                     gAudio_45b.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
@@ -1110,9 +1110,9 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     if (!am && !(flags & 2))
                         am = gDefaultAmmo_914878[wt];
                     pedp->SetPendingWeapon(wt, am);
-                    char* pd = pedp->m_playerData;
-                    if (pd[0x20] == pedp->GetWeaponSlot(0))
-                        (pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
+                    CPlayerPedData* pd = pedp->m_playerData;
+                    if (((char*)pd)[0x20] == pedp->GetWeaponSlot(0))
+                        ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
                 }
                 if (((CEntity*)object)->m_modelIndex != gPickupModel_93fe6c) {
                     SetHelpMessage(0, 1, 0, 0);
@@ -2489,9 +2489,9 @@ char Func_45ac00_45b(short model, int player) {
     else
         ped = *(CPlayerPed**)(gPlayerInfos_45b[gCurrentPlayer_45b]);
     if (model == (short)gModel_93fe44) {
-        char* pdata = ped->m_playerData;
-        *(unsigned int*)(pdata + 0x34) |= 2;
-        *(int*)(ped->m_playerData + 0x3c) = gTimeInMs_45b + 20000;
+        CPlayerPedData* pdata = ped->m_playerData;
+        pdata->m_nPlayerFlags |= 2;
+        (*(int*)&ped->m_playerData->m_nAdrenalineEndTime) = gTimeInMs_45b + 20000;
         ped->Func_6271c0();
         gUnk458_Audio.AddAudioEvent(9, 0.0f, 1.0f);
         return 1;

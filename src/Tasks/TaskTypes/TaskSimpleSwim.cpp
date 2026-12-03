@@ -664,16 +664,16 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 d.x = tp[0] - pos[0];
                 d.y = tp[1] - pos[1];
                 d.z = tp[2] - pos[2];
-                *(float*)(ped->m_playerData + 0x14) = d.Magnitude2D();
-                if (*(float*)(ped->m_playerData + 0x14) < 0.5f) {
-                    *(float*)(ped->m_playerData + 0x14) = 0.0f;
+                ped->m_playerData->m_fMoveBlendRatio = d.Magnitude2D();
+                if (ped->m_playerData->m_fMoveBlendRatio < 0.5f) {
+                    ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
                     ped->ResetTurnSpeed();
                     ((CUnk_6b5690*)this)->Func_6b7ac0();
                     return true;
                 }
-                if (1.0f < *(float*)(ped->m_playerData + 0x14))
-                    *(float*)(ped->m_playerData + 0x14) = 1.0f;
+                if (1.0f < ped->m_playerData->m_fMoveBlendRatio)
+                    ped->m_playerData->m_fMoveBlendRatio = 1.0f;
             } else {
                 Func_6b57f0(ped);
                 field_58 = 0;
@@ -688,7 +688,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             }
             ((CPlayerView_6b8*)ped)->Func_627620(flag, v);
             if (field_8 && field_a != 4) {
-                double breath = *(float*)(ped->m_playerData + 0x44);
+                double breath = ped->m_playerData->m_fBreath;
                 if (GetStatModifier(8) * 0.5 > breath)
                     ped->Say(0x164, 0, 1.0f, 0, 0, 0);
             }

@@ -592,7 +592,7 @@ float CUnk_41b0e0_t705600::Func_41c730() { return field_2 * 0.125; }
 // 0x41c7a0
 void CAutoPilot::AdvanceRoute() {
     char* pilot = (char*)this;
-    short& count = this->field_88;
+    short& count = this->m_nPathFindNodesCount;
     unsigned* nodes = (unsigned*)(pilot + 0x68);
     --count;
     for (short i = 0; i < count; ++i)
@@ -607,11 +607,11 @@ void CAutoPilot::ModifySpeed(float s) {
     if (s <= 0.0099999998f)
         s = 0.0099999998f;
     float progress = (float)(unsigned)(gTimeInMs_41c7 - (*(unsigned int*)&this->field_c)) / (float)this->field_10;
-    unsigned short n1a = this->field_14;
-    this->field_38 = s;
+    unsigned short n1a = this->m_nCurrentPathNodeInfo;
+    this->m_speed = s;
     if (!gPathNodes[n1a >> 10])
         return;
-    unsigned short n2a = this->field_16;
+    unsigned short n2a = this->m_nNextPathNodeInfo;
     if (!gPathNodes[n2a >> 10])
         return;
     char* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff) * 0xe;
@@ -630,7 +630,7 @@ void CAutoPilot::ModifySpeed(float s) {
     p1[2] = 0.0f;
     float len = PathLengthEstimate(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
                                        (signed char)n2[8] * k * (signed char)a[0x26], (signed char)n2[9] * k * (signed char)a[0x26]);
-    int t = (int)(1000.0 / this->field_38 * len);
+    int t = (int)(1000.0 / this->m_speed * len);
     this->field_10 = t;
     this->field_c = (int)((float)gTimeInMs_41c7 - (float)t * progress);
 }
@@ -1306,20 +1306,20 @@ void Func_41e650(CVehicle* veh) {
 // 0x41ea40
 void UpdateSimpleBikeAI(CVehicle* veh) {
     char* v = (char*)veh;
-    if (veh->pad_3cc[88] >= 0 && !g_9f50c0[veh->pad_3cc[88]])
+    if (veh->m_autoPilot.m_vehicleRecordingId >= 0 && !g_9f50c0[veh->m_autoPilot.m_vehicleRecordingId])
         return;
     if (veh->m_nVehicleSubType == 3)
         return;
-    if (veh->m_nCarMission == 0x3b && (WantedLevel_41e() < 3 || !FindPlayerVehicle_41e(-1, false))) {
-        veh->m_nCarMission = 0x16;
-        (*(float*)&veh->pad_3cc[32]) = -6000.0f;
-        (*(float*)&veh->pad_3cc[36]) = 10000.0f;
-        (*(float*)&veh->pad_3cc[40]) = 500.0f;
+    if (veh->m_autoPilot.m_nCarMission == 0x3b && (WantedLevel_41e() < 3 || !FindPlayerVehicle_41e(-1, false))) {
+        veh->m_autoPilot.m_nCarMission = 0x16;
+        veh->m_autoPilot.m_vecDestinationCoors.x = -6000.0f;
+        veh->m_autoPilot.m_vecDestinationCoors.y = 10000.0f;
+        veh->m_autoPilot.m_vecDestinationCoors.z = 500.0f;
     }
     if ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) {
-        char m = (*(char*)&veh->m_nCarMission);
+        char m = (*(char*)&veh->m_autoPilot.m_nCarMission);
         if (m == 4 || m == 2 || m == 5 || m == 3 || m == 0x2b || m == 0x2c || m == 0x36 || m == 0x37)
-            (*(unsigned char*)&veh->pad_3cc[4]) = Func_41d940(v);
+            veh->m_autoPilot.m_nCruiseSpeed = Func_41d940(v);
     }
     CVector t;
     float d;
@@ -1328,34 +1328,34 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
     case 2:
     case 3:
     case 12:
-        switch ((*(char*)&veh->m_nCarMission)) {
+        switch ((*(char*)&veh->m_autoPilot.m_nCarMission)) {
         case 2:
         case 4:
             d = PlayerDist2D_41e(v);
-            if (!((float)(*(unsigned char*)&veh->pad_3cc[17]) > d)) {
+            if (!((float)veh->m_autoPilot.m_nStraightLineDistance > d)) {
                 if (!Func_41dc50_41e(Func_560df0_41e(-1), v) || !(40.0f > d))
                     goto think;
             }
-            veh->m_nCarMission = (*(char*)&veh->m_nCarMission) == 2 ? 3 : 5;
+            veh->m_autoPilot.m_nCarMission = (*(char*)&veh->m_autoPilot.m_nCarMission) == 2 ? 3 : 5;
             goto siren;
         case 3:
         case 5: {
-            bool five = (*(char*)&veh->m_nCarMission) == 5;
+            bool five = (*(char*)&veh->m_autoPilot.m_nCarMission) == 5;
             double slow = five ? 0.04f : 0.05;
             d = PlayerDist2D_41e(v);
             if (Func_41ce30_41e(v) < d) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
-                    veh->m_nCarMission = five ? 4 : 2;
+                    veh->m_autoPilot.m_nCarMission = five ? 4 : 2;
                     veh->m_hornTimer = 0;
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                 }
             } else {
                 if (!five && FindPlayerVehicle_41e(-1, false)
                     && ((CVehicle*)v)->Func_554450(FindPlayerVehicle_41e(-1, false))
-                    && veh->m_nTempAction != 7 && veh->m_nTempAction != 8) {
+                    && veh->m_autoPilot.m_nTempAction != 7 && veh->m_autoPilot.m_nTempAction != 8) {
                     float sp = SpeedMag_41e(FindPlayerVehicle_41e(-1, false));
-                    veh->m_nTempAction = 3;
-                    (*(unsigned int*)&veh->m_nTempActionTime) = sp < 0.05 ? gTimeInMs_41e + 800 : gTimeInMs_41e + 50;
+                    veh->m_autoPilot.m_nTempAction = 3;
+                    (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = sp < 0.05 ? gTimeInMs_41e + 800 : gTimeInMs_41e + 50;
                 }
                 if (FindPlayerVehicle_41e(-1, false) && SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow)
                     (*(unsigned short*)&veh->pad_4d4[8]) = (unsigned short)(int)((*(unsigned short*)&veh->pad_4d4[8]) + gTimeStep * 16.666666);
@@ -1377,22 +1377,22 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             break;
         }
         case 8:
-            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)(*(unsigned char*)&veh->pad_3cc[17]))
-                veh->m_nCarMission = 9;
+            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)veh->m_autoPilot.m_nStraightLineDistance)
+                veh->m_autoPilot.m_nCarMission = 9;
             break;
         case 9:
         case 0xd: {
-            bool nine = (*(char*)&veh->m_nCarMission) == 9;
+            bool nine = (*(char*)&veh->m_autoPilot.m_nCarMission) == 9;
             d = Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v));
             if (d < (nine ? 3.0f : 1.0f)) {
-                (*(short*)&veh->m_nCarMission) = 0;
+                (*(short*)&veh->m_autoPilot.m_nCarMission) = 0;
                 if (!nine && ((*(unsigned char*)&veh->m_nVehicleLowerFlags) & 4)) {
                     Func_41d610_41e(v);
                     (*(unsigned char*)&veh->m_nVehicleLowerFlags) &= 0xfb;
                 }
-            } else if ((float)(*(unsigned char*)&veh->pad_3cc[17]) + 5.0 < d && (gFrameCounter & 7) == 0) {
-                veh->m_nTempAction = 0;
-                veh->m_nCarMission = (Func_4317b0_41e(v, (CVector*)(v + 0x3ec), 1, 0) != 0) + (nine ? 8 : 0xc);
+            } else if ((float)veh->m_autoPilot.m_nStraightLineDistance + 5.0 < d && (gFrameCounter & 7) == 0) {
+                veh->m_autoPilot.m_nTempAction = 0;
+                veh->m_autoPilot.m_nCarMission = (Func_4317b0_41e(v, (CVector*)(v + 0x3ec), 1, 0) != 0) + (nine ? 8 : 0xc);
             }
             break;
         }
@@ -1401,8 +1401,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         case 0x1c:
             break;
         case 0xc:
-            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)(*(unsigned char*)&veh->pad_3cc[17]))
-                veh->m_nCarMission = 0xd;
+            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)veh->m_autoPilot.m_nStraightLineDistance)
+                veh->m_autoPilot.m_nCarMission = 0xd;
             break;
         // near (mission + 1) / far (mission - 1) pairs on the target entity
         case 0xf:
@@ -1410,31 +1410,31 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         case 0x34:
         case 0x36:
         case 0x3d: {
-            char* e = (*(char **)&veh->pad_3cc[80]);
+            char* e = (*(char**)&veh->m_autoPilot.m_TargetEntity);
             if (!e)
                 goto clear;
-            if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) < (float)(*(unsigned char*)&veh->pad_3cc[17])) {
-                char m = (*(char*)&veh->m_nCarMission);
-                veh->m_nCarMission = m == 0x3d ? 0x3c : m + 1;
+            if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) < (float)veh->m_autoPilot.m_nStraightLineDistance) {
+                char m = (*(char*)&veh->m_autoPilot.m_nCarMission);
+                veh->m_autoPilot.m_nCarMission = m == 0x3d ? 0x3c : m + 1;
                 if (m == 0x11 && ((CVehicle*)v)->UsesSiren())
                     veh->m_vehicleLowerFlagBytes[1] |= 0x80;
             }
             break;
         }
         case 0x10: {
-            if (!(*(char **)&veh->pad_3cc[80])) {
-                veh->m_nCarMission = 1;
+            if (!(*(char**)&veh->m_autoPilot.m_TargetEntity)) {
+                veh->m_autoPilot.m_nCarMission = 1;
                 break;
             }
-            if ((*(char **)&veh->pad_3cc[80]) == FindPlayerVehicle_41e(-1, false))
+            if ((*(char**)&veh->m_autoPilot.m_TargetEntity) == FindPlayerVehicle_41e(-1, false))
                 Func_41ce70_41e(v);
-            char* e = (*(char **)&veh->pad_3cc[80]);
+            char* e = (*(char**)&veh->m_autoPilot.m_TargetEntity);
             if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
-                veh->m_nCarMission = 0xf;
+                veh->m_autoPilot.m_nCarMission = 0xf;
                 JoinCarWithRoadSystem(v);
             } else if (((CVehicle*)v)->Func_554450(e) && SpeedMag_41e(v) < 0.04f) {
-                veh->m_nTempAction = 3;
-                (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 800;
+                veh->m_autoPilot.m_nTempAction = 3;
+                (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 800;
             }
             break;
         }
@@ -1442,17 +1442,17 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         case 0x35:
         case 0x37:
         case 0x3c: {
-            char* e = (*(char **)&veh->pad_3cc[80]);
+            char* e = (*(char**)&veh->m_autoPilot.m_TargetEntity);
             if (!e)
                 goto clear;
             if (Func_41ce30_41e(v) < Dist2D_41e(Pos_41e(e), Pos_41e(v))) {
-                char m = (*(char*)&veh->m_nCarMission);
+                char m = (*(char*)&veh->m_autoPilot.m_nCarMission);
                 if (m == 0x12) {
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
-                    veh->m_nCarMission = 0x11;
+                    veh->m_autoPilot.m_nCarMission = 0x11;
                     veh->m_hornTimer = 0;
                 } else
-                    veh->m_nCarMission = m == 0x3c ? 0x3d : m - 1;
+                    veh->m_autoPilot.m_nCarMission = m == 0x3c ? 0x3d : m - 1;
                 JoinCarWithRoadSystem(v);
             }
             break;
@@ -1461,21 +1461,21 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                 goto common;
             if (!FindPlayerVehicle_41e(-1, false))
-                veh->m_nCarMission = 0x40;
+                veh->m_autoPilot.m_nCarMission = 0x40;
             Func_41da40_41e(v);
             Func_41ce70_41e(v);
             break;
         case 0x18:
             if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < 1.5f)
-                veh->m_nCarMission = 0x19;
+                veh->m_autoPilot.m_nCarMission = 0x19;
             Func_41ce70_41e(v);
             break;
         case 0x19:
             d = PlayerDist2D_41e(v);
             if (d < 13.0) {
                 Func_41d610_41e(v);
-                (*(unsigned char*)&veh->pad_3cc[4]) = 0;
-                veh->m_nCarMission = 0xb;
+                veh->m_autoPilot.m_nCruiseSpeed = 0;
+                veh->m_autoPilot.m_nCarMission = 0xb;
             }
             if (d <= 70.0f && !(FindPlayerWanted(-1)[0x1e] & 4)) {
                 if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
@@ -1484,8 +1484,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     break;
             }
             Func_41d610_41e(v);
-            (*(unsigned char*)&veh->pad_3cc[4]) = 0;
-            veh->m_nCarMission = 0xb;
+            veh->m_autoPilot.m_nCruiseSpeed = 0;
+            veh->m_autoPilot.m_nCarMission = 0xb;
             break;
         case 0x1a: {
             CVector* p = Pos_41e(v);
@@ -1496,7 +1496,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 l = 0.001f;
             if (!FindPlayerVehicle_41e(-1, false)
                 || 0.05 < dx / l * FindPlayerSpeed(-1)->x + FindPlayerSpeed(-1)->y * (dy / l))
-                veh->m_nCarMission = 5;
+                veh->m_autoPilot.m_nCarMission = 5;
             Func_41ce70_41e(v);
             break;
         }
@@ -1504,24 +1504,24 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         case 0x1e:
         case 0x1f:
         case 0x20:
-            if ((*(unsigned char*)&veh->pad_3cc[17]) < 0xf0) {
+            if (veh->m_autoPilot.m_nStraightLineDistance < 0xf0) {
                 d = PlayerDist2D_41e(v);
                 if (Func_41ce30_41e(v) < d && !Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0))
-                    veh->m_nCarMission += 0x24;
+                    veh->m_autoPilot.m_nCarMission += 0x24;
             }
             break;
         case 0x2b:
             d = PlayerDist2D_41e(v);
-            if (!(d < (float)(*(unsigned char*)&veh->pad_3cc[17])))
+            if (!(d < (float)veh->m_autoPilot.m_nStraightLineDistance))
                 goto think;
-            veh->m_nCarMission = 0x2c;
+            veh->m_autoPilot.m_nCarMission = 0x2c;
             goto siren;
         case 0x2c:
             d = PlayerDist2D_41e(v);
             if (Func_41ce30_41e(v) < d) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
-                    veh->m_nCarMission = 0x2b;
+                    veh->m_autoPilot.m_nCarMission = 0x2b;
                     veh->m_hornTimer = 0;
                 }
             } else {
@@ -1563,8 +1563,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                 goto common;
             if (FindPlayerVehicle_41e(-1, false))
-                veh->m_nCarMission = 0x15;
-            (*(unsigned char*)&veh->pad_3cc[4]) = 10;
+                veh->m_autoPilot.m_nCarMission = 0x15;
+            veh->m_autoPilot.m_nCruiseSpeed = 10;
             Func_41ce70_41e(v);
             break;
         case 0x41:
@@ -1572,8 +1572,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         case 0x43:
         case 0x44:
             d = PlayerDist2D_41e(v);
-            if (d < (float)(*(unsigned char*)&veh->pad_3cc[17]))
-                veh->m_nCarMission -= 0x24;
+            if (d < (float)veh->m_autoPilot.m_nStraightLineDistance)
+                veh->m_autoPilot.m_nCarMission -= 0x24;
             break;
         default: {
             if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
@@ -1590,7 +1590,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 if (!(a >= 0.0))
                     a = -a;
                 if (a <= 10.0) {
-                    if ((*(char*)&veh->m_nCarMission) == 1) {
+                    if ((*(char*)&veh->m_autoPilot.m_nCarMission) == 1) {
                         if ((B_41E(0x36) & 0xf8) != 0x60)
                             B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
                         StopCar_41e(v);
@@ -1598,22 +1598,22 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     break;
                 }
             }
-            (*(unsigned char*)&veh->pad_3cc[4]) = Func_41d940(v);
+            veh->m_autoPilot.m_nCruiseSpeed = Func_41d940(v);
             if ((B_41E(0x36) & 0xf8) != 0x60)
                 B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
             unsigned char m;
             if (((CVehicle*)v)->Func_70b040() == 4)
                 m = Func_41d900();
             else if (((CVehicle*)v)->Func_70b040() == 2) {
-                veh->m_nCarMission = 0x2b;
-                veh->m_nTempAction = 0;
-                (*(unsigned char*)&veh->pad_390[41]) = 2;
+                veh->m_autoPilot.m_nCarMission = 0x2b;
+                veh->m_autoPilot.m_nTempAction = 0;
+                veh->m_autoPilot.m_nCarDrivingStyle = 2;
                 break;
             } else
                 m = Func_41d880();
-            veh->m_nCarMission = m;
-            veh->m_nTempAction = 0;
-            (*(unsigned char*)&veh->pad_390[41]) = 2;
+            veh->m_autoPilot.m_nCarMission = m;
+            veh->m_autoPilot.m_nTempAction = 0;
+            veh->m_autoPilot.m_nCarDrivingStyle = 2;
             break;
         }
         siren:
@@ -1626,65 +1626,65 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         break;
     case 4:
     case 5:
-        (*(unsigned char*)&veh->pad_3cc[4]) = 0;
+        veh->m_autoPilot.m_nCruiseSpeed = 0;
     clear:
-        veh->m_nCarMission = 0;
+        veh->m_autoPilot.m_nCarMission = 0;
         break;
     }
     if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && WantedLevel_41e() > 0 && Func_760880()) {
         Func_41d610_41e(v);
-        (*(unsigned char*)&veh->pad_3cc[4]) = 0;
-        veh->m_nCarMission = 0;
+        veh->m_autoPilot.m_nCruiseSpeed = 0;
+        veh->m_autoPilot.m_nCarMission = 0;
     }
 common:
     {
     float sp2 = veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1];
     if (sp2 > 0.0025f) {
-        (*(unsigned int*)&veh->pad_390[32]) = gTimeInMs_41e;
-        (*(unsigned int*)&veh->pad_390[28]) = gTimeInMs_41e;
+        (*(unsigned int*)&veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) = gTimeInMs_41e;
+        (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_41e;
     }
-    char m = (*(char*)&veh->m_nCarMission);
+    char m = (*(char*)&veh->m_autoPilot.m_nCarMission);
     // stuck: a reversing / turning temp action, more often when stuck again within 10 s
-    if (!veh->m_nTempAction && m && m != 0xb && m != 6 && (*(unsigned char*)&veh->pad_3cc[4]) && m != 0x1b && m != 0x1c && m != 0x1d
+    if (!veh->m_autoPilot.m_nTempAction && m && m != 0xb && m != 6 && veh->m_autoPilot.m_nCruiseSpeed && m != 0x1b && m != 0x1c && m != 0x1d
         && m != 0x1e && m != 0x1f && m != 0x20 && m != 0x35) {
         if (gTimeInMs_41e - (*(unsigned int*)&veh->m_lastCollisionTime) > 500)
-            (*(unsigned int*)&veh->pad_390[28]) = gTimeInMs_41e;
+            (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_41e;
         if (sp2 < 0.000144f) {
-            char style = veh->pad_390[41];
+            char style = veh->m_autoPilot.m_nCarDrivingStyle;
             int lim = 1000;
             if (style == 0 || style == 4)
                 lim = (((*(unsigned short*)&veh->m_randomSeed) & 0xf) + 0x28) * 500;
-            if ((int)(gTimeInMs_41e - (*(unsigned int*)&veh->pad_390[28])) > lim) {
-                if (gTimeInMs_41e < (*(unsigned int*)&veh->pad_3c0[0]) + 10000)
-                    (*(unsigned char*)&veh->pad_3c0[4]) = ((*(unsigned char*)&veh->pad_3c0[4]) + 1) % 4;
+            if ((int)(gTimeInMs_41e - (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission)) > lim) {
+                if (gTimeInMs_41e < (*(unsigned int*)&veh->m_autoPilot.m_LastUpdateTimeMs) + 10000)
+                    veh->m_autoPilot.m_ucTempActionMode = (veh->m_autoPilot.m_ucTempActionMode + 1) % 4;
                 else
-                    (*(unsigned char*)&veh->pad_3c0[4]) = 0;
-                (*(unsigned int*)&veh->pad_3c0[0]) = gTimeInMs_41e;
+                    veh->m_autoPilot.m_ucTempActionMode = 0;
+                (*(unsigned int*)&veh->m_autoPilot.m_LastUpdateTimeMs) = gTimeInMs_41e;
                 if (m == 1 && (*(char*)&veh->m_nCreatedBy) != 2 && !(veh->m_vehicleLowerFlagBytes[2] & 8)) {
-                    (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 700;
-                    veh->m_nTempAction = 3;
+                    (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 700;
+                    veh->m_autoPilot.m_nTempAction = 3;
                 } else
-                    switch ((*(unsigned char*)&veh->pad_3c0[4])) {
+                    switch (veh->m_autoPilot.m_ucTempActionMode) {
                     case 0:
-                        veh->m_nTempAction = 3;
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 1500;
+                        veh->m_autoPilot.m_nTempAction = 3;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 1500;
                         break;
                     case 1:
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 4000;
-                        veh->m_nTempAction = 3;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 4000;
+                        veh->m_autoPilot.m_nTempAction = 3;
                         break;
                     case 2:
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 2500;
-                        veh->m_nTempAction = 0xd;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 2500;
+                        veh->m_autoPilot.m_nTempAction = 0xd;
                         break;
                     case 3:
-                        veh->m_nTempAction = 0xe;
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 2500;
+                        veh->m_autoPilot.m_nTempAction = 0xe;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 2500;
                         break;
                     }
-                (*(unsigned int*)&veh->pad_390[28]) = gTimeInMs_41e;
+                (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_41e;
                 if ((*(char*)&veh->m_nCreatedBy) == 1 && (style == 0 || style == 1 || style == 4 || style == 6))
-                    (*(unsigned char*)&veh->pad_390[41]) = 2;
+                    veh->m_autoPilot.m_nCarDrivingStyle = 2;
                 if ((B_41E(0x36) & 0xf8) == 0x10)
                     B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
                 ((void (__thiscall*)(char*))(*(void***)v)[0xd8 / 4])(v);
@@ -1692,23 +1692,23 @@ common:
         }
     }
     }
-    if (!((*(unsigned short*)&veh->m_randomSeed) & 7) && gTimeInMs_41e - (*(unsigned int*)&veh->pad_390[32]) > 30000 && gPrevTimeInMs - (*(unsigned int*)&veh->pad_390[32]) <= 30000
-        && (*(char*)&veh->m_nCarMission) == 1 && !Func_4a38e0(v)) {
+    if (!((*(unsigned short*)&veh->m_randomSeed) & 7) && gTimeInMs_41e - (*(unsigned int*)&veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) > 30000 && gPrevTimeInMs - (*(unsigned int*)&veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) <= 30000
+        && (*(char*)&veh->m_autoPilot.m_nCarMission) == 1 && !Func_4a38e0(v)) {
         SlowVehicleAtPathNode(v);
-        (*(unsigned char*)&veh->pad_390[41]) = 2;
-        veh->m_nTempAction = 3;
-        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 400;
+        veh->m_autoPilot.m_nCarDrivingStyle = 2;
+        veh->m_autoPilot.m_nTempAction = 3;
+        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 400;
     }
-    if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((*(char*)&veh->m_nCarMission) == 2 || (*(char*)&veh->m_nCarMission) == 3) && FindPlayerVehicle_41e(-1, false)
+    if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((*(char*)&veh->m_autoPilot.m_nCarMission) == 2 || (*(char*)&veh->m_autoPilot.m_nCarMission) == 3) && FindPlayerVehicle_41e(-1, false)
         && ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
-        veh->m_nCarMission = 4;
+        veh->m_autoPilot.m_nCarMission = 4;
     if (-0.7f > ((*(CMatrix **)&veh->m_matrix))->at.z) {
-        veh->m_nTempAction = 1;
-        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 1000;
+        veh->m_autoPilot.m_nTempAction = 1;
+        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 1000;
     }
     // chasing the player: overtaking moves while the player is faster
-    if ((!veh->m_nTempAction || veh->m_nTempAction == 0x17)) {
-        switch ((*(char*)&veh->m_nCarMission)) {
+    if ((!veh->m_autoPilot.m_nTempAction || veh->m_autoPilot.m_nTempAction == 0x17)) {
+        switch ((*(char*)&veh->m_autoPilot.m_nCarMission)) {
         case 2:
         case 3:
         case 4:
@@ -1745,8 +1745,8 @@ common:
                     diff.y = c->y - q->y;
                     diff.z = c->z - q->z;
                     if (diff.Magnitude() > 12.0f) {
-                        veh->m_nTempAction = 1;
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 250;
+                        veh->m_autoPilot.m_nTempAction = 1;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 250;
                     }
                     q = Pos_41e(v);
                     c = FindPlayerCoors_560ce0(&t, -1);
@@ -1756,8 +1756,8 @@ common:
                     if (diff.Magnitude() < 20.0f && vf.x * pf.x + pf.y * vf.y + vf.z * pf.z > 0.8
                         && FindPlayerSpeed(-1)->Magnitude() > 0.6f
                         && FindPlayerSpeed(-1)->Magnitude() - 0.2 > SpeedMag_41e(v)) {
-                        veh->m_nTempAction = 0x17;
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 250;
+                        veh->m_autoPilot.m_nTempAction = 0x17;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 250;
                         CVector* s = FindPlayerSpeed(-1);
                         float ox = s->x * 120.0, oy = 120.0 * s->y;
                         c = FindPlayerCoors_560ce0(&t, -1);
@@ -1794,8 +1794,8 @@ common:
                     float side = DotProduct(diff, ((CPlaceable*)v)->GetRight());
                     if (SpeedMag_41e(v) > 0.5f) {
                         if (fabs(side) < 15.0)
-                            veh->m_nTempAction = side >= 0.0f ? 5 : 4;
-                        (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 2000;
+                            veh->m_autoPilot.m_nTempAction = side >= 0.0f ? 5 : 4;
+                        (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 2000;
                     }
                 }
             }
@@ -1806,15 +1806,15 @@ common:
     if ((veh->m_vehicleLowerFlagBytes[1] & 0x80) && (unsigned char)((*(unsigned short*)&veh->m_randomSeed) ^ rand()) == 0xad)
         veh->m_hornTimer = 0x2d;
     float target = 1.0f;
-    if ((*(char*)&veh->m_nCarMission) == 1)
-        target = GetFactor((*(unsigned char*)&veh->pad_3cc[5]));
+    if ((*(char*)&veh->m_autoPilot.m_nCarMission) == 1)
+        target = GetFactor((*(unsigned char*)&veh->m_autoPilot.field_41));
     float step = gTimeStep * 0.01;
-    float diff = (*(float*)&veh->pad_3cc[8]) - target;
+    float diff = veh->m_autoPilot.m_SpeedMult - target;
     if (diff < 0.0f)
         diff = -diff;
     if (step <= diff)
-        target = (*(float*)&veh->pad_3cc[8]) <= target ? step + (*(float*)&veh->pad_3cc[8]) : (*(float*)&veh->pad_3cc[8]) - step;
-    (*(float*)&veh->pad_3cc[8]) = target;
+        target = veh->m_autoPilot.m_SpeedMult <= target ? step + veh->m_autoPilot.m_SpeedMult : veh->m_autoPilot.m_SpeedMult - step;
+    veh->m_autoPilot.m_SpeedMult = target;
     // braking for (or in) aircraft and boats: the player's vehicle kind against ours
     if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && WantedLevel_41e() > 0) {
         bool air = false, boat = false;
@@ -1829,19 +1829,19 @@ common:
             air = true;
         if (air) {
             if (((CVehicle*)v)->Func_70b040() == 4) {
-                veh->m_nTempAction = 1;
-                (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 1000;
+                veh->m_autoPilot.m_nTempAction = 1;
+                (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 1000;
             }
         } else if (boat) {
             if (((CVehicle*)v)->Func_70b040() == 1 || ((CVehicle*)v)->Func_70b040() == 2) {
-                veh->m_nTempAction = 1;
-                (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 1000;
+                veh->m_autoPilot.m_nTempAction = 1;
+                (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = gTimeInMs_41e + 1000;
             }
         }
     }
     // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
     if ((gFrameCounter & 0xf) == 0xe && ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((B_41E(0x36) >> 3) == 2 || (B_41E(0x36) >> 3) == 3)
-        && (*(char*)&veh->m_nCarMission) == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
+        && (*(char*)&veh->m_autoPilot.m_nCarMission) == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
         int n = 0;
         for (int i = gPedPool_41e->size; i;) {
             i--;
@@ -1865,7 +1865,7 @@ common:
         int c = 10 - n;
         if (c < 1)
             c = 1;
-        (*(unsigned char*)&veh->pad_3cc[4]) = c;
+        veh->m_autoPilot.m_nCruiseSpeed = c;
     }
 }
 #undef B_41E

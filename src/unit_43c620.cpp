@@ -806,7 +806,7 @@ bool CRecUpdate_43e::CanTalk(int checkGroup) {
         && gTimeInMs_43e < (*(unsigned int*)&partner->field_768) + 6000)
         return false;
     if ((char)checkGroup) {
-        int group = *(int*)(((CPed*)FindPlayerPed(-1))->m_playerData + 0x38);
+        int group = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[group].membership.CountFollowers() > 0)
             return false;
     }

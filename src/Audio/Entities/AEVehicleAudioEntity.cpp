@@ -15,6 +15,8 @@
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Bike.h"
+#include "Bmx.h"
+#include "Train.h"
 #include "Plane.h"
 #include "Boat.h"
 #include "Transmission.h"
@@ -1733,10 +1735,10 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(tVehicleAudioParams* params) 
     }
     CVehicle* v = params->Vehicle;
     float f, vol;
-    if (((char*)v)[0x5b9] & 1)
+    if (((CTrain*)v)->field_5b9 & 1)
         f = 0.0f;
     else {
-        f = fabsf(*(float*)((char*)v + 0x5a4));
+        f = fabsf(((CTrain*)v)->m_fTrainSpeed);
         if (1.0f < f)
             f = 1.0f;
         if (f < 0.0)
@@ -2006,8 +2008,8 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params)
     else if (0.3 <= d)
         d = (float)0.3;
     float tilt = d * k;
-    char stopped = ((char*)v)[0x5b9] & 1;
-    float sp = stopped ? 0.0f : *(float*)((char*)v + 0x5a4);
+    char stopped = ((CTrain*)v)->field_5b9 & 1;
+    float sp = stopped ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
     if (!(fl & 0x40))
         sp = -sp;
     float f;
@@ -2354,12 +2356,12 @@ void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleAudioParams* params) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot))
         return;
     CVehicle* v = params->Vehicle;
-    if (5.0f < *(float*)((char*)v + 0x818) && *(float*)((char*)v + 0x820) * g_bfb074 < 0.0f && g_bfb070 == 0.0f)
+    if (5.0f < ((CBmx*)v)->m_fControlPedaling && ((CBmx*)v)->m_fCrankAngle * g_bfb074 < 0.0f && g_bfb070 == 0.0f)
         g_bfb070 = 6.0f;
     float c = (float)(g_bfb070 - 0.699999988079071);
     g_bfb070 = c < 0.0f ? 0.0f : c;
     ProcessBicycleEngineSounds(this, params, &g_bfb06d);
-    g_bfb074 = *(float*)(((char*)params->Vehicle) + 0x820);
+    g_bfb074 = ((CBmx*)params->Vehicle)->m_fCrankAngle;
 }
 
 
@@ -2454,8 +2456,8 @@ extern float g_bfb02c; // 0xbfb02c
 void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params) {
     CPad* pad = GetPad(0);
     CVehicle* v = params->Vehicle;
-    float sp = (((char*)v)[0x5b9] & 1) ? 0.0f : *(float*)((char*)v + 0x5a4);
-    if (!(((char*)v)[0x5b8] & 0x40))
+    float sp = (((CTrain*)v)->field_5b9 & 1) ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
+    if (!(((CTrain*)v)->field_5b8 & 0x40))
         sp = -sp;
     float f = fabsf(sp);
     if (1.0f < f)

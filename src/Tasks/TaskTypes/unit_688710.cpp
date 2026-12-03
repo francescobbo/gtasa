@@ -704,7 +704,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     if (Func_560ee0_68a(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
         (*(char **)&other->field_58c) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
         return false;
-    char* t = *(char**)(other->m_playerData + 0xa4);
+    char* t = (*(char **)&other->m_playerData->m_pCurrentProstitutePed);
     if (t != 0 && t != p) return false;
     if (Func_70b040_688() != 1) return false;
     char* c = (*(char **)&other->field_58c);
@@ -1652,7 +1652,7 @@ tail:
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
         char* pl = Func_560ee0_68e(-1);
-        int g = *(int*)(((CPed*)pl)->m_playerData + 0x38);
+        int g = (((CPed*)pl)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
             if ((st == 5 || st == 6 || st == 7) && !(((*(unsigned short*)&ped->m_randomSeed) + gFrameCounter) & 0x3fff))
@@ -2005,7 +2005,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
             CEntity* obj = (CEntity*)(intptr_t)*(int*)(*(int*)(self + 0xc) + 0x58c);
             CMatrix m;
             CVector a, b, t, out;
-            Func_5b1b70_68f(*(int*)((intptr_t)obj + 0x14), &m);
+            Func_5b1b70_68f((*(int*)&obj->m_matrix), &m);
             Func_674f20_68f(&a, (intptr_t)obj, 10);
             Func_674f20_68f(&b, (intptr_t)obj, 8);
             int tgt = *(int*)(param_3 + 0x14);

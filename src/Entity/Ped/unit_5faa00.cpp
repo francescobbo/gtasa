@@ -227,7 +227,7 @@ bool CPed::CanBeRemoved() {
     if (field_46c & 0x100)
         return false;
     CPed* player = FindPlayerPed(-1);
-    if (((CPedGroupMembership*)gPedGroups_c96788[*(int*)(player->m_playerData + 0x38)])->IsFollower(this))
+    if (((CPedGroupMembership*)gPedGroups_c96788[player->m_playerData->m_nPlayerGroup])->IsFollower(this))
         return false;
     switch (m_createdBy) {
     case 2:

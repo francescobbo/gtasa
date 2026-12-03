@@ -529,9 +529,9 @@ CEventBuildingCollision::~CEventBuildingCollision() { if (field_14) field_14->Re
 // 0x4b4700
 CEventBuildingCollision::CEventBuildingCollision(short piece, float impulse, CReferenced* building, float* a, float* b,
                                                  short mode) {
-    *(short*)(pad_c + 0) = piece;
-    *(short*)(pad_c + 2) = mode;
-    *(float*)(pad_c + 4) = impulse;
+    field_c = piece;
+    field_e = mode;
+    field_10 = impulse;
     field_14 = building;
     for (int k = 0; k < 3; k++)
         field_18[k] = a[k];
@@ -554,7 +554,7 @@ extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 bool CEventBuildingCollision::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     char* bytes = (char*)p;
-    if (ped->IsPlayer() || !ped->IsAlive() || *(short*)(pad_c + 2) == 1)
+    if (ped->IsPlayer() || !ped->IsAlive() || field_e == 1)
         return false;
     if (!(field_18[2] <= g_8b7608) &&
         !(((CEntity*)field_14)->m_flags & 0x400000))
@@ -595,8 +595,8 @@ bool CEventBuildingCollision::IsHeadOnFor(void* ped) {
 
 // 0x4bf8b0
 CEvent* CEventBuildingCollision::Clone() {
-    return new CEventBuildingCollision(*(short*)pad_c, *(float*)(pad_c + 4),
-                                       field_14, field_18, field_24, *(short*)(pad_c + 2));
+    return new CEventBuildingCollision(field_c, field_10,
+                                       field_14, field_18, field_24, field_e);
 }
 typedef char CEventBuildingCollision_size_check[sizeof(CEventBuildingCollision) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -3242,8 +3242,8 @@ bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
             chance = rand() & 7;
         if (!((ped->field_46c & 0x100) && ped->field_58c && !ped->IsPlayer() && !(ped->field_470 & 0x1000))) {
             if (!ped->IsPlayer() && field_0 && field_0->m_type == 3 && ((CPed*)field_0)->IsPlayer()) {
-                char* data = ((CPed*)field_0)->m_playerData;
-                if (*(int*)(data + 0x70) == 5 || (data[0x34] & 8))
+                CPlayerPedData* data = ((CPed*)field_0)->m_playerData;
+                if (*(int*)(((char*)data + 0x70)) == 5 || (((char*)data)[0x34] & 8))
                     goto headshot;
             }
             if (chance)
@@ -3355,7 +3355,7 @@ void CDamageCalc::Func_4bdb30(CEntity* target, int* response, bool speech) {
             ped->field_768 = g_c0fd74;
             CEntity* src = field_0;
             if (src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
-                int idx = *(int*)(((CPed*)FindPlayerPed(-1))->m_playerData + 0x38); // the player's group
+                int idx = *(int*)((char*)((CPed*)FindPlayerPed(-1))->m_playerData + 0x38); // the player's group
                 gPedGroups_4b3[idx].membership.IsMember(ped);
             }
         }

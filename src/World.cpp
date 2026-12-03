@@ -2164,7 +2164,7 @@ void Func_57cc50(CPtrNode_57c** list, float x1, float y1, float x2, float y2, fl
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
         ((char*)v)[0x3bb] = 1;
-        (*(unsigned int*)&v->m_nTempActionTime) = gTimeInMs_57c + 2000;
+        (*(unsigned int*)&v->m_autoPilot.m_nTempActionTime) = gTimeInMs_57c + 2000;
         bool touches = false;
         char* col = *(char**)(v->GetColModel() + 0x2c); // the col data: +0 sphere count, +8 spheres (0x14 each)
         for (int i = 0; i < *(short*)col; i++) {

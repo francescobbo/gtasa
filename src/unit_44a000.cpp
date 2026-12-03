@@ -806,7 +806,7 @@ void GiveDetonator_44b530() {
     int slot = *(int*)(GetWeaponInfo_44b(0x28, 1) + 0x14);
     ped->GiveWeapon(0x28, 1, 1);
     *(int*)((char*)ped + 0x5a4 + slot * 0x1c) = 0;
-    (ped->m_playerData)[0x20] = (char)slot;
+    ((char*)ped->m_playerData)[0x20] = (char)slot;
     if (ped->field_70c != 0x37)
         ped->field_70c = 0x28;
 }
@@ -2985,16 +2985,16 @@ bool CVehicle::Func_450e40() {
     if (m_status != 2 && m_status != 3)
         return false;
 
-    unsigned current = (*(unsigned int*)&this->pad_390[0]);
+    unsigned current = (*(unsigned int*)&this->m_autoPilot.m_currentAddress);
     if (!gPathNodes[current & 0xffff])
         return false;
-    unsigned short next = (*(unsigned short*)&this->pad_390[4]);
+    unsigned short next = (*(unsigned short*)&this->m_autoPilot.m_startingRouteNode);
     if (!gPathNodes[next])
         return false;
     if (HasTrafficLightOnPathLink_450(current, next))
         return true;
 
-    unsigned short previous = (*(unsigned short*)&this->pad_390[8]);
+    unsigned short previous = (*(unsigned short*)&this->m_autoPilot.m_endingRouteNode);
     unsigned area = previous;
     return area != 0xffff && gPathNodes[area]
         && HasTrafficLightOnPathLink_450(previous, current);

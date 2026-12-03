@@ -973,7 +973,7 @@ void CStuckCarCheck_46a::Process() {
                 float heading;
                 bool found;
                 CVec_46a t;
-                pos = *gPaths.NodeCoorsForCar(&t, (*(int*)&v->pad_390[0]), (*(int*)&v->pad_390[4]), &heading, &found);
+                pos = *gPaths.NodeCoorsForCar(&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, &found);
                 if (found)
                     WarpCar((char*)v, &pos, heading);
                 continue;

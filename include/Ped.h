@@ -3,6 +3,7 @@
 class CObject;
 // CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
+#include "PlayerPedData.h"
 
 class CPed;
 // the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor
@@ -195,7 +196,7 @@ public:
     unsigned field_478;     // +0x478 flags
     void* m_intelligence;   // +0x47c CPedIntelligence (ctor 0x6236b0)
     class CUnk_61bb76* GetIntelligence() { return (CUnk_61bb76*)m_intelligence; } // PedIntelligence.h
-    char* m_playerData;     // +0x480
+    CPlayerPedData* m_playerData; // +0x480
     char m_createdBy;       // +0x484 1 random, 2 mission
     char pad_485[3];
     char field_488[0x4d4 - 0x488]; // +0x488 bone frames (0x4e0c50)

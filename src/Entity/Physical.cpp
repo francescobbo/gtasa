@@ -1026,8 +1026,8 @@ float CPhysical::GetTotalLighting() {
     if (*((char*)this + 0x2f)) // area
         interior = true;
     else if (m_type == 3) {
-        char* pd = ((CPed*)this)->m_playerData;
-        if (pd && (gCurrArea || pd[0x86]))
+        CPlayerPedData* pd = ((CPed*)this)->m_playerData;
+        if (pd && (gCurrArea || ((char*)pd)[0x86]))
             interior = true;
     }
     float l = GetLighting(interior);

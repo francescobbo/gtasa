@@ -375,7 +375,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
     CVector* a = (CVector*)(e + 0x18);
     CVector* b = (CVector*)(e + 0x24);
     bool headOn = ((CBuildingCollision_4c8*)e)->Func_4b49d0(ped);
-    int mode = *(short*)(e + 0xe);
+    int mode = ((CEventBuildingCollision*)ev)->field_e;
     if (mode == 1)
         return;
     CTask* tA = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(1000);
@@ -854,7 +854,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
     const char* lookName = "CompVehiclePotCollResp";
     if (pedestrian->IsPlayer()) {
         if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f)
-            || *(float*)(pedestrian->m_playerData + 0x14) >= 1.0f
+            || *(float*)((char*)pedestrian->m_playerData + 0x14) >= 1.0f
             || gCollisionLook_4ca0.Func_635f30(pedestrian))
             return;
         ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
@@ -1759,7 +1759,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
     if (!(((me->IsPlayer() && *(int*)(*(char**)(ped + 0x47c) + 0x10)) || !me->IsPlayer()) && simplest
           && Func_6399d0_4c6(simplest))) {
         if (me->IsPlayer() && !(me->field_46c & 0x200)) {
-            if (*(float*)(me->m_playerData + 0x14) == 0.0f && *(char**)((char*)veh + 0x460)) {
+            if (*(float*)((char*)me->m_playerData + 0x14) == 0.0f && *(char**)((char*)veh + 0x460)) {
                 me->Func_626ca0(false);
                 gObj_ca21e0_4c6.Func_636750("CompVehicleCollResp", ped, veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
                 if (!me->m_weapons[me->m_currentWeaponSlot].type

@@ -1247,7 +1247,7 @@ void CHeli::ProcessControl() {
             fl = 1;
             edi = Func_560df0_d(-1);
         } else {
-            char* a41c = (*(char **)&this->pad_3cc[80]);
+            char* a41c = (*(char**)&this->m_autoPilot.m_TargetEntity);
             if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
                 edi = a41c;

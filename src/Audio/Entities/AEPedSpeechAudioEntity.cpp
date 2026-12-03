@@ -926,7 +926,7 @@ bool IsCJDressedInForGangSpeech() {
     CPed* p = FindPlayerPed_4ps(0);
     if (!p)
         return false;
-    char* clothes = *(char**)(p->m_playerData + 4);
+    char* clothes = (*(char **)&p->m_playerData->m_pPedClothesDesc);
     int torso = *(int*)(clothes + 0x28);
     int legs = *(int*)(clothes + 0x30);
     int hat = *(int*)(clothes + 0x68);
@@ -1152,12 +1152,12 @@ short GetCurrentCJMood() {
         return 5;
     char cool = GetStatValue_4ps(0x42) > gSpeech_9382c8 && GetStatValue_4ps(0xe) > gSpeech_9382cc;
     char gang = 0;
-    CPedGroupMembership* g = &gPedGroups[*(int*)((FindPlayerPed_4ps(-1))->m_playerData + 0x38)].membership;
+    CPedGroupMembership* g = &gPedGroups[((FindPlayerPed_4ps(-1))->m_playerData)->m_nPlayerGroup].membership;
     short n = g->CountFollowers();
     if (n >= 2)
         gang = 1;
     else if (n == 1) {
-        g = &gPedGroups[*(int*)((FindPlayerPed_4ps(-1))->m_playerData + 0x38)].membership;
+        g = &gPedGroups[((FindPlayerPed_4ps(-1))->m_playerData)->m_nPlayerGroup].membership;
         for (int i = 0; i < 8; i++) {
             CPed* m = (CPed*)((char*)g->GetMember(i));
             if (m && (m->m_pedType == 8

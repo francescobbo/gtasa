@@ -705,14 +705,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     float v[3];
     if (tgt) {
         if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
-            char* p480 = ped->m_playerData;
+            CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {
                 Func_600510(p, 0, v, 3, 0);
             } else {
-                v[0] = *(float*)(p480 + 0x74);
-                v[1] = *(float*)(p480 + 0x78);
-                v[2] = *(float*)(p480 + 0x7c);
-                Func_5fbef0(p480, 0, v, *(int*)(p480 + 0x70), false);
+                v[0] = p480->m_vecTargetBoneOffset[0];
+                v[1] = p480->m_vecTargetBoneOffset[1];
+                v[2] = p480->m_vecTargetBoneOffset[2];
+                Func_5fbef0(p480, 0, v, (*(int*)&p480->m_nTargetBone), false);
             }
         } else {
             float* pf = DraftEntityPoint(tgt);
@@ -727,7 +727,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
-                    who = Func_5fb9a0(p, 0) ? *(unsigned int*)(ped->m_playerData + 0x70) : 3;
+                    who = Func_5fb9a0(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
                     Func_636750("TaskUseGun", p, tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -751,7 +751,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             if (!Func_5fb9a0(p, 0))
                 Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)((*(char **)&this->field_2c) + 0x18));
             else
-                Func_619b30((void*)(*(int*)&ped->field_558), *(int*)(ped->m_playerData + 0x54), 0,
+                Func_619b30((void*)(*(int*)&ped->field_558), (*(int*)&ped->m_playerData->m_fLookPitch), 0,
                             *(int*)((*(char **)&this->field_2c) + 0x18));
         } else {
             Func_619de0(p + 0x50c, self + 0x20, *(int*)((*(char **)&this->field_2c) + 0x18));
@@ -759,7 +759,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         DraftUseGunTail(self, p);
         return;
     }
-    if (ped->m_playerData != 0 && (*(unsigned char*)(ped->m_playerData + 0x34) & 8) &&
+    if (ped->m_playerData != 0 && ((*(unsigned char*)&ped->m_playerData->m_nPlayerFlags) & 8) &&
         this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
         (g_bfc5c8 == 0x35 || g_bfc5c8 == 0x41)) {
         float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)(p + 4) : (float*)((*(char **)&ped->m_matrix) + 0x30);

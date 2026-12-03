@@ -1493,7 +1493,7 @@ extern float g_d0d074; // 0xd0d074 rain
 void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
     param_3 = param_3 + g_8a1dc0_62d;
     CPed* pl = (CPed*)(FindPlayerPed(-1));
-    char* w = pl->m_playerData;
+    CPlayerPedData* w = pl->m_playerData;
     char* obj = w ? *(char**)w : 0;
     int kind = obj ? *(int*)(obj + 0x2c) : 0;
 
@@ -1571,7 +1571,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         else Func_5b1f00_62d(yaw);
                         Func_57c410_62d((char*)p);
                         CPed* pl2 = (CPed*)(FindPlayerPed(-1));
-                        char* w2 = pl2->m_playerData;
+                        CPlayerPedData* w2 = pl2->m_playerData;
                         char* o2 = w2 ? *(char**)w2 : 0;
                         if (o2 && *(int*)(o2 + 0x2c) > 1) {
                             Func_602450_62d(0x16, 30000, 1);
@@ -2057,10 +2057,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     char* wanted = pp->m_playerData ? *(char**)pp->m_playerData : 0;
     if (*(int*)(wanted + 0x2c) > 2) {
         char* w = (*(CPed**)rec)->m_playerData ? *(char**)(*(CPed**)rec)->m_playerData : 0;
-        if (g_c9bfc0_632 < *(unsigned char*)(w + 0x19) && !Func_446950() && !((*(CPed**)rec)->field_46c & 0x100)) {
+        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !Func_446950() && !((*(CPed**)rec)->field_46c & 0x100)) {
             char* w2 = (*(CPed**)rec)->m_playerData ? *(char**)(*(CPed**)rec)->m_playerData : 0;
             bool go = false;
-            if (g_9e0bd8_632 >= *(unsigned char*)(w2 + 0x1a))
+            if (g_9e0bd8_632 >= *(unsigned char*)(((char*)w2 + 0x1a)))
                 go = true;
             else if ((float)*(unsigned short*)(rec + 0x130) * g_9141a4 <= (float)g_9e0bd4_632)
                 go = true;

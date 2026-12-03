@@ -791,9 +791,9 @@ void CPed::Func_5fafd0() {
         m_member50c.m_flags &= ~4u;
         field_748 = 0;
     }
-    char* pd = m_playerData;
+    CPlayerPedData* pd = m_playerData;
     if (pd)
-        *(float*)(pd + 0x54) = 0.0f;
+        pd->m_fLookPitch = 0.0f;
 }
 
 extern int g_c0fd74_5fd; // 0xc0fd74: game time (ms)
@@ -1518,12 +1518,12 @@ void CPed::ProcessFootsteps() {
         if (!(cur < t1) && cur - step < t1) {
             foot = 1;
             if (IsPlayer() && m_playerData) {
-                bool b = ((CPlayerClothes_601*)*(void**)(m_playerData + 4))->Func_5bb690();
+                bool b = ((CPlayerClothes_601*)m_playerData->m_pPedClothesDesc)->Func_5bb690();
                 int ms = field_534;
                 float loud;
                 bool ev = false;
                 if (ms >= 5 && ms <= 6) {
-                    float f14 = *(float*)(m_playerData + 0x14);
+                    float f14 = m_playerData->m_fMoveBlendRatio;
                     if (!(2.0f > f14)) {
                         loud = b ? 55.0f : 45.0f;
                         ev = true;
@@ -1623,7 +1623,7 @@ int CPed::SetCurrentWeaponSlot(int slot) {
         RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     m_currentWeaponSlot = (char)slot;
     if (m_playerData)
-        m_playerData[0x20] = (char)slot;
+        ((char*)m_playerData)[0x20] = (char)slot;
     if (m_weapons[slot].type)
         AddWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     return 0;
@@ -1717,7 +1717,7 @@ void CPed::RemoveAllWeapons() {
 // 0x602760
 void CPed::SelectWeaponForVehicle(int a0) {
     if (m_playerData)
-        *(unsigned*)(m_playerData + 0x34) |= 0x800;
+        m_playerData->m_nPlayerFlags |= 0x800;
     if (field_70c != 0x37)
         return;
     int slot;
@@ -1751,7 +1751,7 @@ give:
 void CPed::RestoreSavedWeapon() {
     CPed* ped = (CPed*)this;
     if (ped->m_playerData)
-        *(unsigned*)(ped->m_playerData + 0x34) &= ~0x800u;
+        ped->m_playerData->m_nPlayerFlags &= ~0x800u;
     if (ped->m_pedType == 0 || ped->m_pedType == 1) {
         int saved = ped->field_70c;
         if (saved != 0x37) {
@@ -1878,7 +1878,7 @@ void CPed::DoPreRender() {
     if (!gFlag_c0fd7d && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
         char* f = (char*)GetFrameFromName(clump4f4, "minigun2");
         if (f) {
-            float a = (float)(*(float*)(m_playerData + 0x64) * gTimeStep * 180.0 / 3.1415927410125732);
+            float a = (float)(m_playerData->m_fGunSpinSpeed * gTimeStep * 180.0 / 3.1415927410125732);
             RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
         }
     }
@@ -1968,10 +1968,10 @@ void CPed::DoPreRender() {
     }
     bool vest = false;
     if (m_playerData) {
-        unsigned a = **(unsigned**)(m_playerData + 4);
+        unsigned a = *(*(unsigned int **)&m_playerData->m_pPedClothesDesc);
         if (a == HashKeyUpper("vest"))
             vest = true;
-        else if (**(unsigned**)(m_playerData + 4) == HashKeyUpper("torso"))
+        else if (*(*(unsigned int **)&m_playerData->m_pPedClothesDesc) == HashKeyUpper("torso"))
             vest = true;
     }
     if (!vest && (nearBlast || onBoat)) {
@@ -2077,7 +2077,7 @@ void CPed::DoPreRender() {
             }
         }
     }
-    if (m_playerData && m_playerData[0x8c] > 0 && (unsigned char)m_playerData[0x8e] < 0x1e) {
+    if (m_playerData && ((char*)m_playerData)[0x8c] > 0 && (unsigned char)((char*)m_playerData)[0x8e] < 0x1e) {
         CFxPrtMult_6029 mult;
         mult.Init(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
         CVector pp = *Pos_6029(this);
@@ -2085,7 +2085,7 @@ void CPed::DoPreRender() {
         pp.y = (float)((float)(rand() / 32767.0) * 0.6000000238418579 - 0.30000001192092896) + pp.y;
         pp.z = (float)((float)(rand() / 32767.0) * 1.0000000149011612 - 0.800000011920929) + pp.z;
         CVector vel = {0.0f, 0.0f, 0.0f};
-        mult.a = (float)(m_playerData[0x8c] / 100.0 * mult.a);
+        mult.a = (float)(((char*)m_playerData)[0x8c] / 100.0 * mult.a);
         gFx_b12618->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
     if ((this->field_46c & 0x100) && (*(char **)&this->field_58c))
@@ -2160,7 +2160,7 @@ void CPed::Render() {
     } else {
         CEntity::Render();
     }
-    bool showWeapon = !(m_playerData && !(*(unsigned*)(m_playerData + 0x34) & 0x1000));
+    bool showWeapon = !(m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000));
     if (field_4f4[0] && showWeapon && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->GetTaskSwim())
         && !((CUnk_61bb76*)m_intelligence)->Func_61d390(0)) {
         Func_600940_603(this);
@@ -2354,7 +2354,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (weapon != 0) {
         GiveWeapon(weapon, 30000, 1);
     }
-    m_playerData[0x20] = (char)weapon;
+    ((char*)m_playerData)[0x20] = (char)weapon;
     ((CPlayerPed*)this)->Func_628270(weapon);
     short camMode;
     if (weapon == 0x2b) {
@@ -2364,7 +2364,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
             CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
             if (((info->flags >> 2) & 1) == 0) {
                 gTheCamera_6040f0.Func_518740(0x41, 0, 0);
-                *(unsigned*)(m_playerData + 0x34) |= 8u;
+                m_playerData->m_nPlayerFlags |= 8u;
                 m_pedState = 0xc;
                 PositionOnAttachedEntity();
                 return entity;
@@ -2664,17 +2664,17 @@ void CPed::ProcessControl() {
         field_470 &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed_605(-1) != this) {
         char* pd = *(char**)(FindPlayerPed_605(-1) + 0x480);
-        if (((CPedGroupMembership_605*)(gPedGroups_c96788 + *(int*)(pd + 0x38) * 0x2d4))->IsMember(this))
+        if (((CPedGroupMembership_605*)(gPedGroups_c96788 + *(int*)(((char*)pd + 0x38)) * 0x2d4))->IsMember(this))
             field_478 &= ~0x100u;
     }
     ProcessBuoyancy();
     if (m_playerData) {
-        char* pd = m_playerData;
-        if ((m_physicalFlags & 0x100) && *(unsigned char*)(pd + 0x8e) > 0x32) {
-            if (pd[0x8c] < 0x64)
-                pd[0x8c]++;
-        } else if (pd[0x8c] > 0)
-            pd[0x8c]--;
+        CPlayerPedData* pd = m_playerData;
+        if ((m_physicalFlags & 0x100) && pd->m_nWaterCoverPerc > 0x32) {
+            if (((char*)pd)[0x8c] < 0x64)
+                ((char*)pd)[0x8c]++;
+        } else if (((char*)pd)[0x8c] > 0)
+            ((char*)pd)[0x8c]--;
     }
     if ((field_46c & 1) && !bForceProcessControl && field_568) {
         char* on = (char*)field_568;

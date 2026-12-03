@@ -453,14 +453,14 @@ struct CIntel_626 { int AddEvent(CEvent* e); }; // 0x612ef0
 
 // 0x626d00
 void CPlayerPed::Func_626d00() {
-    int n = ((CMembership_626*)(gPedGroups[*(int*)(m_playerData + 0x38)] + 8))->CountFollowers();
+    int n = ((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->CountFollowers();
     if (n > 0) {
         if (n <= 1)
             Say(0x96, 0, 1.0f, 0, 0, 0);
         else
             Say(0x95, 0, 1.0f, 0, 0, 0);
     }
-    ((CMembership_626*)(gPedGroups[*(int*)(m_playerData + 0x38)] + 8))->RemoveFollowers_616c90(true);
+    ((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->RemoveFollowers_616c90(true);
 }
 
 // 0x626d70
@@ -468,11 +468,11 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
     CReferenced* by = e->field_14;
     if (!by)
         return;
-    if (((CMembership_626*)(gPedGroups[*(int*)(m_playerData + 0x38)] + 8))->CountFollowers() < 1)
+    if (((CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->CountFollowers() < 1)
         return;
-    if (!gPedGroups[*(int*)(m_playerData + 0x38)][4])
+    if (!gPedGroups[m_playerData->m_nPlayerGroup][4])
         return;
-    CIntel_626* intel = (CIntel_626*)(gPedGroups[*(int*)(m_playerData + 0x38)] + 0x30);
+    CIntel_626* intel = (CIntel_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 0x30);
     CEventGroupEvent ev((CReferenced*)this, (COwned*)((CEvent*)e)->Clone());
     intel->AddEvent(&ev);
 }

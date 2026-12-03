@@ -1745,13 +1745,13 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     ((char*)v)[0x56c] = 0;
     *(int*)((char*)v + 0x384) = 0;
     (*(int*)&this->m_nHandlingFlags) = 0;
-    (*(short*)&this->m_nCarMission) = 0;
+    (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
     ((char*)v)[0x508] = (char)0xff;
     ((char*)v)[0x48b] = (char)0xff;
     this->m_nAlarmState = 0;
     ((char*)v)[0x42c] &= 0x9f;
     ((char*)v)[0x3db] &= 0xfb;
-    (*(int*)&this->pad_390[28]) = gTimeMs_710;
+    (*(int*)&this->m_autoPilot.m_nTimeToStartMission) = gTimeMs_710;
     (*(short*)&this->pad_598[2]) = -1;
     (*(short*)&this->pad_598[0]) = -1;
     (*(int*)&this->pad_598[4]) = 0;
@@ -4903,12 +4903,12 @@ void CVehicle::Func_71dfd0() {
       case 3:
         if (uVar4 != 0) {
           if ((*(unsigned char *)(param_1 + 0x36) >> 3 != 0) && (*(unsigned char *)(param_1 + 0x36) >> 3 != 8)) {
-            cVar2 = (*(char*)&this->m_nCarMission);
+            cVar2 = (*(char*)&this->m_autoPilot.m_nCarMission);
             if ((cVar2 == '#') || ((cVar2 == ';' || (cVar2 == '?')))) {
               pvVar3 = NextBulkCall_560da0((int)(-1), (bool)(false));
             }
             else {
-              pvVar3 = (*(void **)&this->pad_3cc[80]);
+              pvVar3 = (*(void**)&this->m_autoPilot.m_TargetEntity);
             }
           }
           if (pvVar3 != (void *)0x0) {
@@ -8359,7 +8359,7 @@ void CVehicle::Func_717310(float param_2) {
              this->m_moveSpeed[1] * this->m_moveSpeed[1];
   if (((((gDraft_70ad60__DAT_008a1fd4 < local_18) && (0.0 < *(float *)((*(int*)&this->m_matrix) + 0x28))) &&
        (cVar2 = ((CCamera*)&gWheelEffectsCamera_718)->Func_5175f0(), cVar2 == '\0')) && (cVar2 = ((CEntity*)((intptr_t)this))->IsVisibleOnScreen(), cVar2 != '\0')) &&
-     ((cVar2 = (*(char*)&this->m_nCarMission), cVar2 != '\x01' || (((unsigned char)gDraft_70ad60_DAT_00c0fd40 & 2) == 0)))) {
+     ((cVar2 = (*(char*)&this->m_autoPilot.m_nCarMission), cVar2 != '\x01' || (((unsigned char)gDraft_70ad60_DAT_00c0fd40 & 2) == 0)))) {
     pfVar5 = (float *)(gDraft_70ad60_DAT_00bfc45c + 0x30);
     if (gDraft_70ad60_DAT_00bfc45c == 0) {
       pfVar5 = (float *)&gDraft_70ad60_DAT_00bfc44c;

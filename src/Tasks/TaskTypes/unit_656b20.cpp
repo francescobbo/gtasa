@@ -484,7 +484,7 @@ void __stdcall PutAwayPhone_656da0(CPed* ped) {
     ped->SetCurrentWeapon(ped->field_70c);
     ped->field_70c = 55;
     if (ped->m_playerData)
-        ped->m_playerData[0x85] = 0;
+        ((char*)ped->m_playerData)[0x85] = 0;
 }
 
 // 0x656df0
@@ -563,7 +563,7 @@ void* CTaskComplexUseMobilePhone::CreateFirstSubTask(void* p) {
         ped->SetCurrentWeapon(0);
     }
     if (ped->m_playerData)
-        ped->m_playerData[0x85] = 1;
+        ((char*)ped->m_playerData)[0x85] = 1;
     if (ped->IsPlayer())
         gCamera.Func_5171e0();
     CTaskSimpleStandStill stand(0, false, false, 8.0f);
@@ -577,7 +577,7 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     void* t = m_pSubTask;
     if (ped->m_playerData)
-        ped->m_playerData[0x85] = 1;
+        ((char*)ped->m_playerData)[0x85] = 1;
     if (m_pSubTask->GetTaskType() != 0xca) {
         CUnk_4d8050* in = Func_4e07c0(ped->m_rwObject, 0x91);
         CUnk_4d8050* out = Func_4e07c0(ped->m_rwObject, 0x92);
@@ -597,13 +597,13 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
         }
     }
     if (ped->m_playerData) {
-        ped->m_playerData[0x84] = 1;
-        if (*(float*)(ped->m_playerData + 0x18) < 0.0f)
-            *(float*)(ped->m_playerData + 0x18) = 0.0f;
+        ((char*)ped->m_playerData)[0x84] = 1;
+        if (ped->m_playerData->m_fTimeCanRun < 0.0f)
+            ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->Func_6b50f0(ped, 1);
-        ped->m_playerData[0x84] = 0;
+        ((char*)ped->m_playerData)[0x84] = 0;
     }
     return t;
 }
@@ -634,7 +634,7 @@ void* CTaskComplexUseGoggles::CreateNextSubTask(void* p) {
 // 0x657490
 void* CTaskComplexUseGoggles::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    ped->m_playerData[0x85] = 1;
+    ((char*)ped->m_playerData)[0x85] = 1;
     if (!ped->field_4f4[2])
         return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x645, "GogglesOn", 0);
     return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x646, "GogglesOff", 0);
@@ -644,15 +644,15 @@ void* CTaskComplexUseGoggles::CreateFirstSubTask(void* p) {
 void* CTaskComplexUseGoggles::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     void* t = m_pSubTask;
-    ped->m_playerData[0x85] = 1;
+    ((char*)ped->m_playerData)[0x85] = 1;
     if (ped->m_playerData) {
-        ped->m_playerData[0x84] = 1;
-        if (*(float*)(ped->m_playerData + 0x18) < 0.0f)
-            *(float*)(ped->m_playerData + 0x18) = 0.0f;
+        ((char*)ped->m_playerData)[0x84] = 1;
+        if (ped->m_playerData->m_fTimeCanRun < 0.0f)
+            ped->m_playerData->m_fTimeCanRun = 0.0f;
         CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(0);
         if (onFoot)
             onFoot->Func_6b50f0(ped, 1);
-        ped->m_playerData[0x84] = 0;
+        ((char*)ped->m_playerData)[0x84] = 0;
     }
     return t;
 }

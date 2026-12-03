@@ -863,7 +863,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         t.field_18 = 1;
         t.ProcessPed(ped);
         void* m = CTask::operator new(0x24);
-        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)(*(unsigned char*)&veh->pad_3cc[4])) : 0;
+        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed) : 0;
         ((char*)d)[0x1c] = 1;
         tm->SetTask(d, 3, 0);
         return true;
@@ -1443,7 +1443,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 d = (float)(d + 6.2831854820251465);
             if (fabsf(d) < 0.52359879f) {
                 bool rear = false;
-                if (ped->IsPlayer() && 1.5f < *(float*)(ped->m_playerData + 0x14) && *outDoor == 0)
+                if (ped->IsPlayer() && 1.5f < ped->m_playerData->m_fMoveBlendRatio && *outDoor == 0)
                     rear = true;
                 else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->field_534 == 6
                          && *(signed char*)(ped->m_pedStats + 0x25) > 0x41 && *outDoor == 0)

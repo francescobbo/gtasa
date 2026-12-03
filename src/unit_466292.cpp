@@ -348,12 +348,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     (*(int*)&veh->pad_4e4[20]) = 1;
                     Func_4314d0(veh);
                     (*(unsigned char*)&veh->m_nVehicleLowerFlags) |= 0x40;
-                    (*(int*)&veh->m_fAutoPilotCurrentSpeed) = 0;
+                    (*(int*)&veh->m_autoPilot.m_speed) = 0;
                     (*(unsigned char*)&veh->m_nVehicleUpperFlags) &= 0xe7;
                     bool onFire = false;
-                    (*(unsigned short*)&veh->m_nCarMission) = 0;
-                    (*(unsigned short*)&veh->pad_390[39]) = 0;
-                    (*(unsigned char*)&veh->pad_3cc[4]) = 0;
+                    (*(unsigned short*)&veh->m_autoPilot.m_nCarMission) = 0;
+                    (*(unsigned short*)&veh->m_autoPilot.m_nCurrentLane) = 0;
+                    veh->m_autoPilot.m_nCruiseSpeed = 0;
 
                     if (!flag) {
                         if (((CVehicle*)veh)->UsesSiren() && (rand() & 1)) {

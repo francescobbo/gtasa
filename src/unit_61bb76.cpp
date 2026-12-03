@@ -2068,10 +2068,10 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     }
     }
     // the player's pad rumble and a quiet sound event for a hard hit
-    char* pd = ped->m_playerData;
+    CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
         CEntity* dc = (*(CEntity **)&ped->m_collisionEntity);
-        if ((dc->m_type == 1 || dc->m_type == 4) && (*(CPlayerDataView_620**)(pd + 4))->Func_5bb690()) {
+        if ((dc->m_type == 1 || dc->m_type == 4) && ((*(CPlayerDataView_620 **)&pd->m_pPedClothesDesc))->Func_5bb690()) {
             dc = (*(CEntity **)&ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;

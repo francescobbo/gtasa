@@ -708,7 +708,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     float h = ped->field_558;
     ped->field_55c = h;
     if (ped->IsPlayer()) {
-        ped->m_playerData[0x8d] = 1;
+        ((char*)ped->m_playerData)[0x8d] = 1;
         ((CPlayerPed*)ped)->Func_626cd0();
     }
     char* v = (char*)field_10;
@@ -824,7 +824,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     ((CVehicle*)field_10)->Func_70b6c0(ped);
     ped->field_46c |= 0x100;
     if (ped->IsPlayer()) {
-        ped->m_playerData[0x8d] = 1;
+        ((char*)ped->m_playerData)[0x8d] = 1;
         ((CPlayerPed*)ped)->Func_626cd0();
     }
     char* v = (char*)field_10;

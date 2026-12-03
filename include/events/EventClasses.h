@@ -120,7 +120,9 @@ public:
     int GetEventPriority();
     int GetLifeTime();
     bool CanBeInterruptedBySameEvent();
-    char pad_c[0x8];       // +0xc piece (short), +0xe mode (short), +0x10 impulse (float)
+    short field_c;         // +0xc piece (Clone passes it to the ctor's 1st argument)
+    short field_e;         // +0xe mode (1 = ignored by AffectsPed/the response)
+    float field_10;        // +0x10 impulse
     CEvent* Clone(); // 0x4bf8b0
     bool AffectsPed(void* p); // 0x4b4870
     bool TakesPriorityOver(CEvent* other); // 0x4b4840
@@ -489,6 +491,16 @@ public:
     void* field_10; // +0x10
     void* field_14; // +0x14
     bool field_18;  // +0x18
+};
+
+// Event type 88 (CEventSignalAtPed in gta-reversed, EVENT_SIGNAL_AT_PED; dispatch case 88 of the
+// event handler). Layout only, from the response's reads: no vtable/ctor/RTTI for it in this exe
+// (never instantiated here), so no size check.
+class CEventSignalAtPed : public CEvent {
+public:
+    CReferenced* field_c; // +0xc the ped to signal at
+    int field_10;         // +0x10 initial pause
+    bool field_14;        // +0x14 play the anim at the end
 };
 
 class CEventKnockOffBike : public CEvent { // vtable 0x8a4dc4

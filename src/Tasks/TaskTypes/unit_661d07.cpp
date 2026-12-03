@@ -282,7 +282,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
         field_18 = Func_65e410();
         if (Func_6753b0(field_c, field_14, field_18)) {
             if (ped->IsPlayer()) {
-                *(float*)(ped->m_playerData + 0x14) = 0.0f;
+                ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                 ped->SetMoveState(1);
                 ((CPlayerPed*)ped)->Func_627780();
             } else {

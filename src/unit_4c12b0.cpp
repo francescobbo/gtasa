@@ -1248,8 +1248,8 @@ void CEventHandler_4cd::Response_4c4130(CEvent* ev, CTask* active, CTask* simple
 // signal at the ped +0xc
 // 0x4c41b0
 void CEventHandler_4cd::Response_4c41b0(CEvent* ev, CTask* active, CTask* simplest) {
-    char* e = (char*)ev;
-    field_24 = new CTaskComplexSignalAtPed(*(CReferenced**)(e + 0xc), *(int*)(e + 0x10), *(bool*)(e + 0x14));
+    CEventSignalAtPed* e = (CEventSignalAtPed*)ev;
+    field_24 = new CTaskComplexSignalAtPed(e->field_c, e->field_10, e->field_14);
 }
 
 // 0x4c43d0

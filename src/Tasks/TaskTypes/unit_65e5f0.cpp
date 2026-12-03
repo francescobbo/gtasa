@@ -1174,8 +1174,8 @@ CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction(CReferenced* veh, int a
 bool CTaskSimpleCarSetTempAction::MakeAbortable(void* a, int b, void* c) {
     bool r = CTaskSimpleCarDrive::MakeAbortable(a, b, c);
     if (r && field_8) {
-        ((CVehicle*)field_8)->m_nTempAction = 0;
-        ((CVehicle*)field_8)->m_nTempActionTime = g_c0fd74_65f;
+        ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = 0;
+        ((CVehicle*)field_8)->m_autoPilot.m_nTempActionTime = g_c0fd74_65f;
     }
     return r;
 }

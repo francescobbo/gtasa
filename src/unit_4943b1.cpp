@@ -1001,7 +1001,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         CollectParameters(2);
         CVehicle* a = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
         char* b = gVehiclePool->AtHandle(gScriptParams[1]);
-        (*(char **)&a->pad_3cc[80]) = b;
+        (*(char**)&a->m_autoPilot.m_TargetEntity) = b;
         ((CReferenced*)b)->AddReference((CReferenced**)((char*)a + 0x41c));
         char kind = ((char*)a)[0x3ba];
         if (kind != 0x39 && kind != 0x3a)

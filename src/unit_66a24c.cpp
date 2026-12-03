@@ -56,18 +56,18 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
             field_8->AddReference(&field_8);
     }
     if (CTaskSimpleCarDrive::ProcessPed(ped) && field_8) {
-        ((CVehicle*)field_8)->m_nTempAction = 0;
-        ((CVehicle*)field_8)->m_nTempActionTime = gTimeMs;
+        ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = 0;
+        ((CVehicle*)field_8)->m_autoPilot.m_nTempActionTime = gTimeMs;
         return true;
     }
     if (field_8) {
         if (field_60) {
-            ((CVehicle*)field_8)->m_nTempAction = (unsigned char)field_60;
-            ((CVehicle*)field_8)->m_nTempActionTime = field_64 + gTimeMs;
+            ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = (unsigned char)field_60;
+            ((CVehicle*)field_8)->m_autoPilot.m_nTempActionTime = field_64 + gTimeMs;
             field_60 = 0;
             return false;
         }
-        if (field_8 && !((CVehicle*)field_8)->m_nTempAction)
+        if (field_8 && !((CVehicle*)field_8)->m_autoPilot.m_nTempAction)
             return true;
     }
     return false;

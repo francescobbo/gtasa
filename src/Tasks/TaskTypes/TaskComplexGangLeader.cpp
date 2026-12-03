@@ -161,7 +161,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         CPedGroup* og = FindPedGroupOf(o);
         if (og == field_c || (o->field_46c & 0x100))
             continue;
-        int pg = *(int*)(FindPlayerPed(-1)->m_playerData + 0x38);
+        int pg = (FindPlayerPed(-1)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[pg].membership.IsMember(o))
             continue;
         CTask* w = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x390);

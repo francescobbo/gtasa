@@ -100,7 +100,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
             field_20 = gTimeMs - field_20;
         if (field_20 > 0x215)
             field_20 = 0x215;
-        *(float*)(ped->m_playerData + 0x2c) = (float)(field_20 * 50.0 / 1000.0);
+        ped->m_playerData->m_fAttackButtonCounter = (float)(field_20 * 50.0 / 1000.0);
     }
     if (field_10)
         field_14 = *EntityPos(field_10);

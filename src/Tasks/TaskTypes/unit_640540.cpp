@@ -796,7 +796,7 @@ void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
     if (!Func_444000())
         gCamera.Func_518740(0x37, 0, 0);
     if (ped->m_playerData)
-        *(unsigned*)(ped->m_playerData + 0x34) |= 8;
+        ped->m_playerData->m_nPlayerFlags |= 8;
     if (ped->IsPlayer())
         ((CPlayerPed*)ped)->Func_626c50()[0x153] = 0;
 }
@@ -1216,7 +1216,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
         field_39 = 0;
     field_d = 0;
     if (!field_30) {
-        if (ped->m_playerData && ped->m_playerData[0x20] != ped->m_currentWeaponSlot)
+        if (ped->m_playerData && ((char*)ped->m_playerData)[0x20] != ped->m_currentWeaponSlot)
             return false;
         CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
         field_30 = wi;
@@ -1238,9 +1238,9 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             Func_63e4a0(ped, -4.0f);
             goto finish;
         }
-        char* pd = ped->m_playerData;
-        if (pd && 0.0f < *(float*)(pd + 0x2c))
-            *(float*)(pd + 0x2c) = *(float*)(pd + 0x2c) * (float)pow(g_946738, gTimeStep);
+        CPlayerPedData* pd = ped->m_playerData;
+        if (pd && 0.0f < pd->m_fAttackButtonCounter)
+            pd->m_fAttackButtonCounter = pd->m_fAttackButtonCounter * (float)pow(g_946738, gTimeStep);
         if (!field_9) {
             field_b = 0;
             field_14 = 0.0f;
@@ -1498,7 +1498,7 @@ flags:
 finish:
     ((CTaskSimpleUseGun*)this)->Func_63dad0(ped);
     if (ped->m_playerData)
-        *(float*)(ped->m_playerData + 0x2c) = 0.0f;
+        ped->m_playerData->m_fAttackButtonCounter = 0.0f;
     return true;
 }
 
@@ -1960,9 +1960,9 @@ bool CTaskSimpleFight::MakeAbortable(void* p, int prio, void* e) {
         field_20 = 0;
     }
     if (ped && ped->IsPlayer()) {
-        char* pd = ped->m_playerData;
-        *(float*)(pd + 0xc) = 0.0f;
-        *(float*)(pd + 0x10) = 0.0f;
+        CPlayerPedData* pd = ped->m_playerData;
+        pd->m_vecFightMovementX = 0.0f;
+        pd->m_vecFightMovementY = 0.0f;
         Func_63c220(ped);
     }
     field_8 = 1;
@@ -2059,9 +2059,9 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
         }
         if (ped->IsPlayer()) {
-            char* pd = ped->m_playerData;
-            *(float*)(pd + 0xc) = 0.0f;
-            *(float*)(pd + 0x10) = 0.0f;
+            CPlayerPedData* pd = ped->m_playerData;
+            pd->m_vecFightMovementX = 0.0f;
+            pd->m_vecFightMovementY = 0.0f;
             Func_63c220(ped);
         }
         field_24 = 0;
@@ -2118,14 +2118,14 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
     }
     case 1: case 15: case 16: case 17: case 18: {
         if (ped->m_playerData) {
-            char* pd = ped->m_playerData;
-            *(float*)(pd + 0xc) = 0.0f;
-            *(float*)(pd + 0x10) = 0.0f;
+            CPlayerPedData* pd = ped->m_playerData;
+            pd->m_vecFightMovementX = 0.0f;
+            pd->m_vecFightMovementY = 0.0f;
             Func_63c220(ped);
             if (state == 0x11)
-                *(float*)(ped->m_playerData + 0x14) = 2.0f;
+                ped->m_playerData->m_fMoveBlendRatio = 2.0f;
             else if (state == 0x10)
-                *(float*)(ped->m_playerData + 0x14) = 1.0f;
+                ped->m_playerData->m_fMoveBlendRatio = 1.0f;
         } else {
             ped->SetMoveState(state == 0x11 ? 6 : state == 0x10 ? 4 : 1);
             ped->field_538 = ped->field_534;
@@ -2492,7 +2492,7 @@ bool CTaskSimpleUseGun::MakeAbortable(void* p, int prio, void* e) {
     field_8 = 1;
     Func_63dad0(ped);
     if (ped->m_playerData)
-        *(float*)(ped->m_playerData + 0x2c) = 0.0f;
+        ped->m_playerData->m_fAttackButtonCounter = 0.0f;
     return true;
 }
 

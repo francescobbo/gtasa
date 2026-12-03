@@ -254,10 +254,10 @@ extern double  g_8a17c8; // 0x8a17c8
 // two nodes by their distance from the vehicle's point (+0x14 entity, else +4); 0 when a node is unloaded
 float Func_423730(CEntity* e) {
     char* v = (char*)e;
-    if (((CVehicle*)e)->m_currentAddressArea == 0xffff || ((CVehicle*)e)->m_startingRouteNodeArea == 0xffff)
+    if (((CVehicle*)e)->m_autoPilot.m_currentAddress.m_wAreaId == 0xffff || ((CVehicle*)e)->m_autoPilot.m_startingRouteNode.m_wAreaId == 0xffff)
         return 0.0f;
-    unsigned ia = *(unsigned*)&((CVehicle*)e)->m_currentAddressArea; // (a vehicle: Physical.cpp calls it with this, casting to CVehicle next to it)
-    unsigned ib = *(unsigned*)&((CVehicle*)e)->m_startingRouteNodeArea;
+    unsigned ia = *(unsigned*)&((CVehicle*)e)->m_autoPilot.m_currentAddress; // (a vehicle: Physical.cpp calls it with this, casting to CVehicle next to it)
+    unsigned ib = *(unsigned*)&((CVehicle*)e)->m_autoPilot.m_startingRouteNode;
     if (gPathNodes_4234[ia & 0xffff] == 0 || gPathNodes_4234[ib & 0xffff] == 0)
         return 0.0f;
     float buf[3];

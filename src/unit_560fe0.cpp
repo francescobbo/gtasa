@@ -190,7 +190,7 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
         ((CPed*)d[0])->m_physicalFlags |= 0x800000;
         ((CPed*)d[0])->m_physicalFlags |= 0x100000;
         ((CPed*)d[0])->m_physicalFlags |= 0x200000;
-        *(unsigned*)(((CPed*)d[0])->m_playerData + 0x34) &= ~0x10u;
+        (((CPed*)d[0])->m_playerData)->m_nPlayerFlags &= ~0x10u;
         ((CPlayerPed*)d[0])->Func_626cd0();
         if (*(float*)&d[7] < 0.0f)
             *(float*)&d[7] = 0.0f;
@@ -215,7 +215,7 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
     ((CPed*)d[0])->m_physicalFlags &= ~0x800000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x100000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x200000u;
-    *(unsigned*)(((CPed*)d[0])->m_playerData + 0x34) |= 0x10;
+    (((CPed*)d[0])->m_playerData)->m_nPlayerFlags |= 0x10;
     Func_57fb50(1);
     Func_45f6c0();
 }

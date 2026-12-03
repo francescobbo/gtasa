@@ -360,11 +360,11 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
     }
     case 0x8f4: { // player's record +0x43 = param; then followers of the player's group beyond (count - record +0x43) removed
         CollectParameters(1);
-        *(char*)((FindPlayerPed_9d9(-1))->m_playerData + 0x43) = (char)gScriptParams[0];
-        int idx = *(int*)((FindPlayerPed_9d9(-1))->m_playerData + 0x38);
-        char* rec = (FindPlayerPed_9d9(-1))->m_playerData;
+        *(char*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x43) = (char)gScriptParams[0];
+        int idx = *(int*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        CPlayerPedData* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_8f4* g = (CGroupMembers_8f4*)((char*)gPedGroups_c96788 + idx * 0x2d4);
-        int n = g->Func_6121a0() - (unsigned char)rec[0x43];
+        int n = g->Func_6121a0() - (unsigned char)((char*)rec)[0x43];
         if (n > 0)
             g->Func_616ce0(n);
         return 0;
@@ -2888,10 +2888,10 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         return 0;
     case 0x9dd: { // remove followers of the player's group beyond (count - record +0x43 - param) (original: when > 0)
         CollectParameters(1);
-        int idx = *(int*)((FindPlayerPed_9d9(-1))->m_playerData + 0x38);
-        char* rec = (FindPlayerPed_9d9(-1))->m_playerData;
+        int idx = *(int*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        CPlayerPedData* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_9dd* g = (CGroupMembers_9dd*)((char*)gPedGroups_c96788 + idx * 0x2d4);
-        int n = g->Func_6121a0() - (unsigned char)rec[0x43] - gScriptParams[0];
+        int n = g->Func_6121a0() - (unsigned char)((char*)rec)[0x43] - gScriptParams[0];
         if (n > 0)
             g->Func_616ce0(n);
         return 0;
@@ -2956,7 +2956,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             ((CTaskMgr_9eb*)(*(char**)(ped + 0x47c) + 4))->SetTask(m, 3, 0);
             char* rec = *(char**)(ped + 0x480);
             if (rec)
-                rec[0x85] = 1;
+                ((char*)rec)[0x85] = 1;
         } else {
             ((CPed_9eb*)ped)->Func_6023d0();
         }
@@ -3847,7 +3847,7 @@ void Func_6cbe50_b3(const char* text, int n1, unsigned short time, int flag, int
 // the current weapon of a ped set to slot (players: their chosen weapon)
 static void SetCurrentWeapon_b3(CPed* ped, int slot) {
     if (ped->IsPlayer())
-        *(char*)(ped->m_playerData + 0x20) = (char)slot;
+        *(char*)((char*)ped->m_playerData + 0x20) = (char)slot;
     else
         ped->SetCurrentWeaponSlot(slot);
 }
@@ -3938,7 +3938,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         CPed* ped = (CPed*)gPedPool_b3->AtHandle(gScriptParams[0]);
         int slot = ped->GiveWeapon(gScriptParams[1], gScriptParams[2], 1);
         if (ped->IsPlayer()) {
-            *(char*)(ped->m_playerData + 0x20) = (char)slot;
+            *(char*)((char*)ped->m_playerData + 0x20) = (char)slot;
             return 0;
         }
         ped->SetCurrentWeaponSlot(slot);
@@ -4865,7 +4865,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
         ((CVeh_41cc90_918*)v)->Func_41cc90(1);
         unsigned char s = (unsigned char)((char*)v)[0x3d0];
         v[0x3d0] = s > 1 ? s : 1;
-        (*(unsigned int*)&v->pad_390[28]) = gTimeInMs_b3;
+        (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_b3;
         return 0;
     }
     case 0x2cf: { // start script fire at (x, y, z) (propagation, size) -> its handle
@@ -4906,14 +4906,14 @@ char CRunningScript::ProcessCommands700To799(int command) {
         unsigned char m = (unsigned char)((char*)v)[0x3ba];
         if (m != 0x39 && m != 0x3a)
             v[0x3ba] = 0xe;
-        (*(float*)&v->pad_3cc[32]) = x;
-        (*(float*)&v->pad_3cc[36]) = y;
+        v->m_autoPilot.m_vecDestinationCoors.x = x;
+        v->m_autoPilot.m_vecDestinationCoors.y = y;
         ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x18;
-        (*(float*)&v->pad_3cc[40]) = z;
+        v->m_autoPilot.m_vecDestinationCoors.z = z;
         ((CVeh_41cc90_918*)v)->Func_41cc90(1);
         unsigned char s = (unsigned char)((char*)v)[0x3d0];
         v[0x3d0] = s > 1 ? s : 1;
-        (*(unsigned int*)&v->pad_390[28]) = gTimeInMs_b3;
+        (*(unsigned int*)&v->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_b3;
         return 0;
     }
     case 0x2d4: { // vehicle (handle): stop (mission 0 unless 0x39 / 0x3a)
@@ -6312,7 +6312,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         if (((char*)v)[0x3ba] != 0x39 && ((char*)v)[0x3ba] != 0x3a)
             ((char*)v)[0x3ba] = 0;
         ((char*)v)[0x428] &= 0xef;
-        ((CVehicle*)v)->m_fAutoPilotCurrentSpeed = 9.0f;
+        ((CVehicle*)v)->m_autoPilot.m_speed = 9.0f;
         ((char*)v)[0x3bb] = 0;
         ((char*)v)[0x3b9] = 0;
         ((char*)v)[0x3d0] = 9;
@@ -7792,9 +7792,9 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
-            (*(unsigned char*)&v->pad_3cc[15]) |= 4;
+            v->m_autoPilot.m_nCarCtrlFlags |= 4;
         else
-            (*(unsigned char*)&v->pad_3cc[15]) &= 0xfb;
+            v->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
         return 0;
     }
     case 0x42b: { // 0x57fa60 on the box (x1,y1,z1,x2,y2,z2), each axis ordered low, high

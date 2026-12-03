@@ -547,7 +547,7 @@ void CAutomobile::PlayCarHorn() {
             if (k < 2) {
                 this->m_hornTimer = 0x2d;
             } else if (k < 4) {
-                if (this->m_driver && ((*(unsigned char*)&this->pad_3cc[15]) & 1))
+                if (this->m_driver && (this->m_autoPilot.m_nCarCtrlFlags & 1))
                     this->m_driver->Say(0x16, 0, 1.0f, 0, 0, 0);
                 this->m_hornTimer = 0x2d;
             } else if (this->m_driver) {
@@ -1576,8 +1576,8 @@ void CAutomobile::VehicleDamage(float imp, int a1, int a2, int a3, int a4, int a
         float d = DotProduct(*normal, m_matrix->up);
         float lim = g_94a4f4;
         if ((m_typeStatus & 0xf8) == 0x18 && (*(char*)&this->m_nCreatedBy) != 2 && d < -lim && g_94a4f0 < imp / m_mass) {
-            (*(char*)&this->m_nTempAction) = 0x13;
-            (*(unsigned int*)&this->m_nTempActionTime) = gTimeInMs_6df + 4000;
+            (*(char*)&this->m_autoPilot.m_nTempAction) = 0x13;
+            (*(unsigned int*)&this->m_autoPilot.m_nTempActionTime) = gTimeInMs_6df + 4000;
         }
         if (gCurrArea) {
             float ad = fabsf(d);
@@ -3762,7 +3762,7 @@ void CAutomobile::ProcessControl() {
     ((CVehAudio_6df*)((char*)this + 0x138))->Service();
     int type = m_nVehicleSubType;
     if (type == 4 || type == 3) {
-        char c = m_nCarMission;
+        char c = m_autoPilot.m_nCarMission;
         if ((c == 0x39 || c == 0x3a ||
              ((m_typeStatus & 0xf8) == 0 && m_fHealth < 250.0 && (char&)m_fireParticleCounter == 2)) &&
             (m_typeStatus & 0xf8) != 0x28 &&
@@ -4432,15 +4432,15 @@ short CAutomobile::Func_6e2c30() {
 // 0x6e2e00
 bool CAutomobile::Vfunc66(int* flags) {
     char* col = GetColModel();
-    (*(unsigned char*)&this->pad_3cc[15]) &= 0xfc;
-    signed char area = (*(signed char*)&this->pad_3cc[88]);
+    this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
+    signed char area = this->m_autoPilot.m_vehicleRecordingId;
     if (area >= 0 && !g_9f50c0[area])
         return false;
     if (FindPlayerVehicle_560da0(-1, 0) && this != FindPlayerVehicle_560da0(-1, 0)) {
         int** wp = (int**)((CPed*)FindPlayerPed(-1))->m_playerData;
         int* wanted = wp ? *wp : 0;
         if (wanted[0x2c / 4] > 3) {
-            char c = (*(char*)&this->m_nCarMission);
+            char c = (*(char*)&this->m_autoPilot.m_nCarMission);
             if ((c == 2 || c == 4 || c == 3 || c == 5) &&
                 sqrtf(FindPlayerSpeed(-1)->MagnitudeSqrInline()) > 0.3f) {
                 *flags |= 1;
@@ -4471,7 +4471,7 @@ flagsDone:
                 unsigned f = this->m_nHandlingFlags;
                 if (f & 0x10000) {
                     char* data = *(char**)(col + 0x2c);
-                    if ((*(char*)&this->m_nCarMission) && data && (signed char)data[6] > 0) {
+                    if ((*(char*)&this->m_autoPilot.m_nCarMission) && data && (signed char)data[6] > 0) {
                         char* l = *(char**)(data + 0x10);
                         f |= 8;
                         m_centreOfMassY = (*(float*)(l + 0x24) + *(float*)(l + 4)) * 0.5;
@@ -4501,7 +4501,7 @@ flagsDone:
     unsigned char st = m_typeStatus >> 3;
     if (st != 4 && st != 5 && st != 0 && st != 8 && st != 9 && ((*(unsigned char*)&this->m_nVehicleUpperFlags) & 1))
         Func_6dc660();
-    if (((*(unsigned char*)&this->m_nVehicleLowerFlags) & 8) && !((*(unsigned char*)&this->m_nVehicleLowerFlags) & 4) && (*(char*)&this->m_nCreatedBy) != 2 && (*(char*)&this->m_nCarMission) == 1 &&
+    if (((*(unsigned char*)&this->m_nVehicleLowerFlags) & 8) && !((*(unsigned char*)&this->m_nVehicleLowerFlags) & 4) && (*(char*)&this->m_nCreatedBy) != 2 && (*(char*)&this->m_autoPilot.m_nCarMission) == 1 &&
         !(((*(unsigned short*)&this->m_randomSeed) + gFrameCounter) & 0xf) && m_modelIndex != 0x1a4 && m_modelIndex != 0x1b6) {
         CMatrix* m = m_matrix;
         CVector* pos = m ? &m->pos : (CVector*)&m_placement;
@@ -4666,7 +4666,7 @@ flagsDone:
         UpdateSimpleBikeAI(this);
         CPhysical::ProcessControl();
         MoveSimpleBike(this);
-        float speed = this->m_fAutoPilotCurrentSpeed / 50.0;
+        float speed = this->m_autoPilot.m_speed / 50.0;
         (*(char*)&this->m_NumDriveWheelsOnGroundLastFrame) = (*(char*)&this->m_NumDriveWheelsOnGround);
         AF(short, 0x960) = 0x404;
         ((CTransmission_6df*)(AF(char*, 0x384) + 0x2c))->Func_70a320(speed, this->m_currentGear);
@@ -5033,12 +5033,12 @@ float NextBulkCall_54cbd0(float, float); // 0x54cbd0
 void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6) {
     int param_1 = (intptr_t)this;
 
-    (*(float*)&this->pad_3cc[32]) = param_2;
+    this->m_autoPilot.m_vecDestinationCoors.x = param_2;
     *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
-    (*(float*)&this->pad_3cc[36]) = param_3;
-    (*(float*)&this->pad_3cc[40]) = param_4;
-    this->m_nCarMission = 0x14;
-    (*(unsigned char*)&this->pad_3cc[4]) = 100;
+    this->m_autoPilot.m_vecDestinationCoors.y = param_3;
+    this->m_autoPilot.m_vecDestinationCoors.z = param_4;
+    this->m_autoPilot.m_nCarMission = 0x14;
+    this->m_autoPilot.m_nCruiseSpeed = 100;
     *(float *)(param_1 + 0x9b0) = param_5;
     *(float *)(param_1 + 0x9a8) = param_6;
     if ((*(float*)&this->pad_8a8[0]) == 0.0) {
@@ -5059,11 +5059,11 @@ void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float
 void CAutomobile::Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6) {
     int param_1 = (intptr_t)this;
 
-    (*(float*)&this->pad_3cc[32]) = param_2;
-    this->m_nCarMission = 0x16;
-    (*(unsigned char*)&this->pad_3cc[4]) = 0;
-    (*(float*)&this->pad_3cc[36]) = param_3;
-    (*(float*)&this->pad_3cc[40]) = param_4;
+    this->m_autoPilot.m_vecDestinationCoors.x = param_2;
+    this->m_autoPilot.m_nCarMission = 0x16;
+    this->m_autoPilot.m_nCruiseSpeed = 0;
+    this->m_autoPilot.m_vecDestinationCoors.y = param_3;
+    this->m_autoPilot.m_vecDestinationCoors.z = param_4;
     *(float *)(param_1 + 0x9b0) = param_5;
     *(float *)(param_1 + 0x9a8) = (param_4 < param_6) ? param_6 : param_4;
     *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
@@ -6752,9 +6752,9 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     char param_4 = (char)a2;
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if (this->m_nVehicleSubType == 4 && (AF(unsigned char, 0x36) & 0xf8) != 0) {
-        switch ((*(char*)&this->m_nCarMission)) {
+        switch ((*(char*)&this->m_autoPilot.m_nCarMission)) {
         case 0x16: case 0x23: case 0x24: case 0x25: case 0x3b: case 0x3e: case 0x3f:
-            this->m_nCarMission = 0x39;
+            this->m_autoPilot.m_nCarMission = 0x39;
             return;
         }
     }

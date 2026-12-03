@@ -4283,11 +4283,11 @@ void Func_568dc0() {
     CEntity* ped = FindPlayerPed_568d(-1);
     if (ped) {
         FindPlayerPed_568d(-1)->ResolveReferences();
-        int idx = *(int*)(((CPed*)FindPlayerPed_568d(-1))->m_playerData + 0x38);
+        int idx = (((CPed*)FindPlayerPed_568d(-1))->m_playerData)->m_nPlayerGroup;
         CUnkPedView_568ca0* p1 = (CUnkPedView_568ca0*)(gPedGroups_c96780[0] + idx * 0x2d4 + 8);
         CEntity* p2 = FindPlayerPed_568d(-1);
         p1->Func_617570(p2);
-        idx = *(int*)(((CPed*)FindPlayerPed_568d(-1))->m_playerData + 0x38);
+        idx = (((CPed*)FindPlayerPed_568d(-1))->m_playerData)->m_nPlayerGroup;
         ((CUnkPedView_568ca0*)(gPedGroups_c96780[idx]))->Func_618480();
     }
 }
