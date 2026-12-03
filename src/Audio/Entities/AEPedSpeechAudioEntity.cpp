@@ -791,10 +791,10 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     CAESound* sound = (CAESound*)s;
     if ((short)playPos != -1) {
         *(short*)SLOT_4ps(PS_W(0xa8)) = 5;
-        char* ped = (char*)m_Entity;
-        if ((*(unsigned*)(ped + 0x46c) & 0x8000) && ped[0x754] == 2)
+        CPed* ped = (CPed*)((char*)m_Entity);
+        if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
             sound->StopSound();
-        else if (!this->field_7c[31] && ped) {
+        else if (!this->field_7c[31] && (char*)ped) {
             CPlaceable* p = (CPlaceable*)ped;
             CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
             sound->SetPosition(*v);
@@ -1129,8 +1129,8 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     this->field_7c[31] = (char)frontend;
     this->field_7c[32] = (char)flag;
     (*(float*)&this->field_7c[48]) = (float)vol;
-    char* ped = (char*)m_Entity;
-    if (*(CEntity**)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100) && *(CEntity**)(ped + 0x58c) == FindVehicleOfPlayer())
+    CPed* ped = (CPed*)((char*)m_Entity);
+    if ((*(CEntity **)&ped->field_58c) && (ped->field_46c & 0x100) && (*(CEntity **)&ped->field_58c) == FindVehicleOfPlayer())
         this->field_7c[31] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
         (*(float*)&this->field_7c[48]) += gSpeech_9382b8;
@@ -1159,11 +1159,11 @@ short GetCurrentCJMood() {
     else if (n == 1) {
         g = &gPedGroups[*(int*)((FindPlayerPed_4ps(-1))->m_playerData + 0x38)].membership;
         for (int i = 0; i < 8; i++) {
-            char* m = (char*)g->GetMember(i);
-            if (m && (*(int*)(m + 0x598) == 8
-                      || *(short*)(m + 0x326) == 3
-                             && (*(short*)(m + 0x328) == 0x1a || *(short*)(m + 0x328) == 0x25
-                                 || *(short*)(m + 0x328) == 0x20)))
+            CPed* m = (CPed*)((char*)g->GetMember(i));
+            if (m && (m->m_pedType == 8
+                      || (*(short*)&m->m_speechAudio.field_7c[22]) == 3
+                             && ((*(short*)&m->m_speechAudio.field_7c[24]) == 0x1a || (*(short*)&m->m_speechAudio.field_7c[24]) == 0x25
+                                 || (*(short*)&m->m_speechAudio.field_7c[24]) == 0x20)))
                 gang = 1;
         }
     }

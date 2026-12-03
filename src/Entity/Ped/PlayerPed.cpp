@@ -224,9 +224,9 @@ char CUnk_625f30::CanPickUpWeapon(int wt, int b) {
 // 0x6264a0
 void CUnk_625f30::Func_6264a0() {
     char* self = (char*)this;
-    char* pd = (char*)field_480;
+    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
     int group = (*(int*)&this->pad_484[80]);
-    float f50 = *(float*)(pd + 0x50);
+    float f50 = (*(float*)&pd->pad_40[16]);
     bool cameraPath;
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
@@ -366,9 +366,9 @@ extern float g_8a38d4; // 0x8a38d4
 
 // 0x626a10
 float CUnk_625f30::Func_626a10(CPed* p) {
-    char* e = (char*)p;
+    CPed* e = ((CPed*)((char*)p));
     float r = g_8a2564;
-    switch (*(unsigned char*)(e + 0x36) & 7) {
+    switch (*(unsigned char*)((char*)e + 0x36) & 7) {
     case 3:
         if ((*(unsigned char*)&p->m_createdBy) == 2)
             r = g_8a1f3c;
@@ -525,12 +525,12 @@ extern float g_8a1d44; // 0x8a1d44
 extern float g_8a1f80; // 0x8a1f80
 // 0x626e40
 void CUnk_625f30::Func_626e40(bool a1, bool a2, bool a3) {
-    char* pd = (char*)field_480;
-    if ((*(unsigned*)(pd + 0x34) & 0x200) && !a1)
+    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
+    if (((*(unsigned int*)&pd->field_34) & 0x200) && !a1)
         return;
-    if ((*(unsigned*)(pd + 0x34) & 0x400) && a1)
+    if (((*(unsigned int*)&pd->field_34) & 0x400) && a1)
         return;
-    int idx = *(int*)(pd + 0x38);
+    int idx = (*(int*)&pd->pad_35[3]);
     if (!a3 && !((SUnkCalls_626e40*)(0xc96788u + idx * 0x2d4))->Func_6121a0())
         return;
     *(char*)(0xc96784u + idx * 0x2d4) = a1;
@@ -568,8 +568,8 @@ void CUnk_625f30::Func_626e40(bool a1, bool a2, bool a3) {
 
 // 0x6271c0
 void CUnk_625f30::Func_6271c0() {
-    char* pd = (char*)field_480;
-    *(float*)(pd + 0x18) = GetStatModifier(7);
+    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
+    (*(float*)&pd->pad_0[24]) = GetStatModifier(7);
 }
 
 // the player data's +0x18 energy: used (rate per step, down to -150) or regained up to stat 7
@@ -586,19 +586,19 @@ bool CUnk_625f30::Func_6271e0(bool use, float rate) {
     }
     if (gPlayers[gPlayerIndex].pad_4[0x14c - 4])
         return true;
-    char* pd = (char*)field_480;
-    if (pd[0x34] & 2)
+    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
+    if (((char*)pd)[0x34] & 2)
         return true;
     if (rate == 0.0f)
         return true;
-    if (!(-150.0f < *(float*)(pd + 0x18)))
+    if (!(-150.0f < (*(float*)&pd->pad_0[24])))
         return false;
     float step = rate * gTimeStep;
-    float r = *(float*)(pd + 0x18) - step;
+    float r = (*(float*)&pd->pad_0[24]) - step;
     if (r < -150.0)
-        *(float*)(pd + 0x18) = -150.0f;
+        (*(float*)&pd->pad_0[24]) = -150.0f;
     else
-        *(float*)(pd + 0x18) = r;
+        (*(float*)&pd->pad_0[24]) = r;
     return true;
 }
 

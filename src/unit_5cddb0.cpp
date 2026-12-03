@@ -879,16 +879,16 @@ void Func_5cf8a0(void* extra) {
             n = gNumInstances;
             continue;
         }
-        char* e = (char*)gInstances[i];
-        if (e[0x34] || *(float*)((char*)gModelInfos_5cf[*(short*)(e + 0x22)] + 0x18) * g_bfc538 > 300.0f)
+        CEntity* e = (CEntity*)(gInstances[i]);
+        if (((char*)e)[0x34] || *(float*)((char*)gModelInfos_5cf[e->m_modelIndex] + 0x18) * g_bfc538 > 300.0f)
             ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
-        char* l = *(char**)(e + 0x30);
+        char* l = (*(char **)&e->m_lod);
         if (l) {
-            char* mi = (char*)gModelInfos_5cf[*(short*)(e + 0x22)];
+            char* mi = (char*)gModelInfos_5cf[e->m_modelIndex];
             char* lmi = (char*)gModelInfos_5cf[*(short*)(l + 0x22)];
             if (l[0x34] == 1) {
-                if (*(unsigned*)(e + 0x1c) & 0x100000)
+                if (*(unsigned*)((char*)e + 0x1c) & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
                 if (*(void**)(lmi + 0x14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
                     ((CModelInfo*)lmi)->DeleteCollision();
@@ -897,7 +897,7 @@ void Func_5cf8a0(void* extra) {
                 }
             } else if (!(mi[0x12] & 0x20)) {
                 l[0x34]--;
-                *(int*)(e + 0x30) = 0;
+                (*(int*)&e->m_lod) = 0;
             } else
                 *(float*)(mi + 0x18) = 400.0f;
         }

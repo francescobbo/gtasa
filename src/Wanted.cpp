@@ -134,7 +134,7 @@ void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
 void CUnk_56061a::Func_57adf0() {
-    char* b = (char*)this;
+    CUnk_56061a* b = this;
     int old = this->field_2c;
     if (*(int*)b > gMaxChaos)
         *(int*)b = gMaxChaos;
@@ -142,44 +142,44 @@ void CUnk_56061a::Func_57adf0() {
     if (chaos >= 4600) {
         IncrementStat(0x83, (float)(6 - old));
         this->field_2c = 6;
-        *(short*)(b + 0x19) = 0x30a;
+        *(short*)((char*)b + 0x19) = 0x30a;
         (*(short*)&this->pad_1c) = 30;
     } else if (chaos >= 2400) {
         IncrementStat(0x83, (float)(5 - old));
         this->field_2c = 5;
-        *(short*)(b + 0x19) = 0x308;
+        *(short*)((char*)b + 0x19) = 0x308;
         (*(short*)&this->pad_1c) = 24;
     } else if (chaos >= 1200) {
         IncrementStat(0x83, (float)(4 - old));
         this->field_2c = 4;
-        *(short*)(b + 0x19) = 0x206;
+        *(short*)((char*)b + 0x19) = 0x206;
         (*(short*)&this->pad_1c) = 18;
     } else if (chaos >= 550) {
         IncrementStat(0x83, (float)(3 - old));
         this->field_2c = 3;
-        *(short*)(b + 0x19) = 0x204;
+        *(short*)((char*)b + 0x19) = 0x204;
         (*(short*)&this->pad_1c) = 12;
     } else if (chaos >= 180) {
         IncrementStat(0x83, (float)(2 - old));
         this->field_2c = 2;
-        *(short*)(b + 0x19) = 0x203;
+        *(short*)((char*)b + 0x19) = 0x203;
         (*(short*)&this->pad_1c) = 0;
     } else if (chaos >= 50) {
         IncrementStat(0x83, (float)(1 - old));
         this->field_2c = 1;
-        *(short*)(b + 0x19) = 0x101;
+        *(short*)((char*)b + 0x19) = 0x101;
         (*(short*)&this->pad_1c) = 0;
     } else {
         if (old == 1)
             IncrementStat(0x84, 1.0f);
         this->field_2c = 0;
-        *(short*)(b + 0x19) = 0;
+        *(short*)((char*)b + 0x19) = 0;
         (*(short*)&this->pad_1c) = 0;
     }
     if (old != this->field_2c)
         (*(int*)&this->pad_c) = gTimeMs;
-    if (b[0x1e] & 7) {
-        *(short*)(b + 0x19) = 0;
+    if (((char*)b)[0x1e] & 7) {
+        *(short*)((char*)b + 0x19) = 0;
         (*(short*)&this->pad_1c) = 0;
     }
 }

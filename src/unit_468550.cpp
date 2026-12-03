@@ -860,22 +860,22 @@ void CMissionEntities_4687::Remove(int handle, char type) {
     for (int n = 0x4b; n; n--, p++) {
         if (p->type != type || p->handle != handle)
             continue;
-        char* ent = 0;
+        CPhysical* ent = (CPhysical*)(0);
         int k = handle >> 8;
         if (type == 1) {
             if (gVehiclePool_46a5->flags[k] == (char)handle)
-                ent = gVehiclePool_46a5->objects + k * 0xa18;
+                ent = (CPhysical*)(gVehiclePool_46a5->objects + k * 0xa18);
         } else if (type == 2) {
             if (gPedPool_46a5->flags[k] == (char)handle)
-                ent = gPedPool_46a5->objects + k * 0x7c4;
+                ent = (CPhysical*)(gPedPool_46a5->objects + k * 0x7c4);
         } else if (type == 3) {
             if (gObjectPool_46a5->flags[k] == (char)handle)
-                ent = gObjectPool_46a5->objects + k * 0x19c;
+                ent = (CPhysical*)(gObjectPool_46a5->objects + k * 0x19c);
         }
-        if (type && ent && (*(unsigned*)(ent + 0x1c) & 0x40000)) {
-            *(unsigned*)(ent + 0x1c) &= ~0x40000u;
-            if (!((CPhysical*)ent)->IsStaticOrWaitingForCollision())
-                ((CPhysical*)ent)->AddToMovingList();
+        if (type && ent && (*(unsigned*)((char*)ent + 0x1c) & 0x40000)) {
+            *(unsigned*)((char*)ent + 0x1c) &= ~0x40000u;
+            if (!ent->IsStaticOrWaitingForCollision())
+                ent->AddToMovingList();
         }
         p->handle = 0;
         p->type = 0;
@@ -889,19 +889,19 @@ void CUpsideDownCarCheck::UpdateTimers() {
     unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
     int* e = (int*)b + 1;
     for (int k = 6; k != 0; k--, e += 2) {
-        char* v = GetVehicle_46a(e[-1]);
+        CVehicle* v = (CVehicle*)(GetVehicle_46a(e[-1]));
         if (!v) {
             e[-1] = -1;
             e[0] = 0;
             continue;
         }
-        int type = *(int*)(v + 0x590);
+        int type = *(int*)((char*)v + 0x590);
         unsigned wheels = 0;
         if (type == 0)
-            wheels = (unsigned char)v[0x960];
+            wheels = (unsigned char)((char*)v)[0x960];
         else if (type == 9)
-            wheels = (unsigned char)v[0x804];
-        float upZ = *(float*)(*(char**)(v + 0x14) + 0x28);
+            wheels = (unsigned char)((char*)v)[0x804];
+        float upZ = *(float*)(*(char**)((char*)v + 0x14) + 0x28);
         if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ)
             || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
             e[0] = 0;
@@ -937,16 +937,16 @@ void CStuckCarCheck_46a::Process() {
         int h = *(int*)e;
         if (h < 0)
             continue;
-        char* v = GetVehicle_46a(h);
+        CVehicle* v = (CVehicle*)(GetVehicle_46a(h));
         if (v) {
             CVec_46a* last = (CVec_46a*)(e + 4);
-            if (!*(int*)(v + 0x460)) {
-                *last = *EntityPos_46a(v);
+            if (!*(int*)((char*)v + 0x460)) {
+                *last = *EntityPos_46a((char*)v);
                 *(unsigned*)(e + 0x10) = now;
                 continue;
             }
             if (now > *(unsigned*)(e + 0x18) + *(unsigned*)(e + 0x10)) {
-                CVec_46a* p = EntityPos_46a(v);
+                CVec_46a* p = EntityPos_46a((char*)v);
                 float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
                 float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
                 e[0x1c] = *(float*)(e + 0x14) <= d ? 0 : 1;
@@ -956,11 +956,11 @@ void CStuckCarCheck_46a::Process() {
             if (!e[0x1d])
                 continue;
             bool warp = e[0x1e] && e[0x1c];
-            if (e[0x1f] && gScrB.IsCarUpsideDown(v))
+            if (e[0x1f] && gScrB.IsCarUpsideDown((char*)v))
                 warp = true;
-            if (!(e[0x20] && (*(unsigned*)(v + 0x40) & 0x100)) && !warp)
+            if (!(e[0x20] && (*(unsigned*)((char*)v + 0x40) & 0x100)) && !warp)
                 continue;
-            float r = *(float*)(*(char**)(gModelInfos[*(short*)(v + 0x22)] + 0x14) + 0x24);
+            float r = *(float*)(*(char**)(gModelInfos[*(short*)((char*)v + 0x22)] + 0x14) + 0x24);
             CVec_46a c;
             if (gCamera_46a7.IsSphereVisible((CVector *)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
                 continue;
@@ -970,9 +970,9 @@ void CStuckCarCheck_46a::Process() {
                 float heading;
                 bool found;
                 CVec_46a t;
-                pos = *gPaths.NodeCoorsForCar(&t, *(int*)(v + 0x390), *(int*)(v + 0x394), &heading, &found);
+                pos = *gPaths.NodeCoorsForCar(&t, *(int*)((char*)v + 0x390), *(int*)((char*)v + 0x394), &heading, &found);
                 if (found)
-                    WarpCar(v, &pos, heading);
+                    WarpCar((char*)v, &pos, heading);
                 continue;
             }
             bool done = false;
@@ -982,7 +982,7 @@ void CStuckCarCheck_46a::Process() {
                 bool ok;
                 node = *gPaths.FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
                 pos = *gPaths.NodeCoors(&t, node, &ok);
-                if (ok && WarpCar(v, &pos, gPaths.NodeHeading(node)))
+                if (ok && WarpCar((char*)v, &pos, gPaths.NodeHeading(node)))
                     done = true;
             }
         } else {

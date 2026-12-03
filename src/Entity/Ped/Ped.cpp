@@ -2250,19 +2250,19 @@ void CPed::MarkForRemoval() {
     m_flags |= 0x800;
     if (!(field_46c & 0x100))
         return;
-    char* veh = (char*)field_58c;
-    if (!veh)
+    CVehicle* veh = ((CVehicle*)((char*)field_58c));
+    if (!(char*)veh)
         return;
-    if (*(CPed**)(veh + 0x460) == this) {
-        if (*(CEntity**)(veh + 0x460))
-            (*(CEntity**)(veh + 0x460))->CleanUpOldReference((void**)(veh + 0x460));
+    if (veh->m_driver == this) {
+        if ((*(CEntity **)&veh->m_driver))
+            ((*(CEntity **)&veh->m_driver))->CleanUpOldReference((void**)((char*)veh + 0x460));
         *(int*)((char*)field_58c + 0x460) = 0;
         if (m_pedType == 0 || m_pedType == 1) {
             if ((((unsigned char*)field_58c)[0x36] & 0xf8) != 0x28)
                 ((char*)field_58c)[0x36] = ((char*)field_58c)[0x36] & 7 | 0x20;
         }
     } else
-        ((CVehicle*)veh)->RemovePassenger((char *)(this));
+        ((CVehicle*)(char*)veh)->RemovePassenger((char *)(this));
     field_46c &= ~0x100u;
     if (IsVehiclePointerValid((char*)field_58c) && field_58c)
         ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);

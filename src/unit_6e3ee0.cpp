@@ -340,7 +340,7 @@ struct BikeSuspensionLine_6e72 {
 
 // 0x6e7210
 void CBike::SetupSuspensionLines() {
-    char* bike = (char*)this;
+    CBike* bike = (CBike*)((char*)this);
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     CColModel_41a* col = *(CColModel_41a**)(model + 0x14);
     char* data = (char*)col->data;
@@ -557,8 +557,8 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 
 // 0x6e7780
 void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
-    char* bike = (char*)this;
-    if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(bike[0x42a] & 0x20))
+    CBike* bike = (CBike*)((char*)this);
+    if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(((char*)bike)[0x42a] & 0x20))
         return;
 
     unsigned status = m_typeStatus >> 3;
@@ -570,12 +570,12 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
         bikeFlags &= ~0x10;
     CEntity* hit = (CEntity*)m_collisionEntity;
     ApplyBikeImpact(this, m_collisionImpulse, (*(unsigned short*)&this->m_collisionPiece), hit,
-                       (CVector*)(bike + 0xec), (CVector*)(bike + 0xe0));
+                       (CVector*)((char*)bike + 0xec), (CVector*)((char*)bike + 0xe0));
     hit = (CEntity*)m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
-        bike[0x508] = 0x31;
+        ((char*)bike)[0x508] = 0x31;
         (*(CEntity **)&this->pad_4e4[40]) = hit;
-        hit->RegisterReference((void**)(bike + 0x50c));
+        hit->RegisterReference((void**)((char*)bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||
         (hit && (hit->m_typeStatus & 7) == 1 && DotProduct((*(CVector*)&this->m_collisionNormal[0]), m_matrix->at) > 0.6f))
@@ -584,12 +584,12 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     float& health = this->m_fHealth;
     if (impulse > 25.0f && status != 5) {
         CVehicle* playerVehicle = FindPlayerVehicle_560da0(-1, false);
-        if ((bike[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
+        if ((((char*)bike)[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
             ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() &&
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
             FindPlayerPed(-1)->RaiseWantedLevel(1);
 
-        float damage = (impulse - 25.0f) * *(float*)(*(char**)(bike + 0x384) + 0xc8);
+        float damage = (impulse - 25.0f) * *(float*)(*(char**)((char*)bike + 0x384) + 0xc8);
         if (damage > 0.0f) {
             CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
@@ -597,8 +597,8 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
                 driver->Say(0x42, 0, 1.0f, 0, 0, 0);
             float oldHealth = health;
             if (playerVehicle == this)
-                damage = bike[0x429] & 0x80 ? damage / 6.0f : damage * 0.5f;
-            else if (bike[0x429] & 0x80)
+                damage = ((char*)bike)[0x429] & 0x80 ? damage / 6.0f : damage * 0.5f;
+            else if (((char*)bike)[0x429] & 0x80)
                 damage /= 12.0f;
             else if (hit && hit == playerVehicle)
                 damage /= 1.5f;
@@ -614,7 +614,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
         bikeFlags |= 0x40;
         this->m_fireDamageEntity = hit;
         if (hit)
-            hit->RegisterReference((void**)(bike + 0x800));
+            hit->RegisterReference((void**)((char*)bike + 0x800));
     }
 }
 

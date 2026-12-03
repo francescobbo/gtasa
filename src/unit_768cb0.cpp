@@ -1383,33 +1383,33 @@ void Func_76d130() {
             char** peds = (char**)(*(char**)(r->owner + 0x47c) + 0x130);
             int k = 0x10;
             do {
-                char* p = peds[k]; // sic: entries 16..1
+                CPed* p = (CPed*)peds[k]; // sic: entries 16..1
                 k--;
-                if (!p || !((CPedAlive_76*)p)->Func_600030() || (*(unsigned*)(p + 0x46c) & 0x100))
+                if (!p || !((CPedAlive_76*)(char*)p)->Func_600030() || (p->field_46c & 0x100))
                     continue;
-                CVector* pp = EntPos_76d(p);
+                CVector* pp = EntPos_76d((char*)p);
                 CVector d;
                 d.x = pp->x - r->pos.x;
                 d.y = pp->y - r->pos.y;
                 d.z = pp->z - r->pos.z;
-                if ((*(unsigned*)(p + 0x40) & 0x80000) || !((CPed*)p)->Func_5ff670())
+                if ((*(unsigned*)((char*)p + 0x40) & 0x80000) || !p->Func_5ff670())
                     continue;
                 float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
                 if (!(lim > d2))
                     continue;
                 if (r->type == 0x29 || r->type == 0x2a) {
                     if (!r->flag) {
-                        CVector* a = EntPos_76d(p);
+                        CVector* a = EntPos_76d((char*)p);
                         CVector* o = EntPos_76d(r->owner);
                         CVector dir;
                         dir.x = o->x - a->x;
                         dir.y = o->y - a->y;
-                        int side = ((CPed*)p)->GetDirectionQuadrant((float *)(&dir));
-                        Func_76d6f0_76d(p, r->owner, r->type, (*(short*)&info->pad_22[0]), 3, side);
+                        int side = p->GetDirectionQuadrant((float *)(&dir));
+                        Func_76d6f0_76d((char*)p, r->owner, r->type, (*(short*)&info->pad_22[0]), 3, side);
                         r->flag = 1;
                     }
                 } else
-                    gFireManager_76d.StartFire(p, r->owner, 0.8f, 1, 7000, 100);
+                    gFireManager_76d.StartFire((char*)p, r->owner, 0.8f, 1, 7000, 100);
             } while (k > 0);
         }
         if (r->type == 0x29) {
@@ -2310,7 +2310,8 @@ char* Func_4ddc10_76d6(void* clump, int a, int b); // 0x4ddc10
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id); // 0x4e07c0
 
 // 0x76d6f0
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir) {
+bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int piece, int dir) {
+    CPed* ped = (CPed*)ped_;
     CDamageCalc calc((CEntity*)by, (float)damage, weapon, piece, false); // 0x4b4bf0 (ebp-0x24)
     CEvtDamage_768 evt;
     bool result = true;
@@ -2320,19 +2321,19 @@ bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int pi
     char* clump;
     char* assoc;
     CAnimAssoc* anim;
-    evt.Ctor_4b5070(by, gTimeMs_768, weapon, piece, dir, 0, (*(unsigned*)(ped + 0x46c) >> 8) & 1);
+    evt.Ctor_4b5070(by, gTimeMs_768, weapon, piece, dir, 0, (ped->field_46c >> 8) & 1);
 
     // 0x76d76a..0x76d7c7: an animation for the ped when it is in task 0xda
-    f540 = *(float*)(ped + 0x540);
+    f540 = ped->field_540;
     if (f540 > 0.0f) goto L832;
     if (!BloodOn()) goto L832;
     if (!Func_54d790_76d6()) goto L832;
     {
-        CPedIntelSub_76d6* intel = (CPedIntelSub_76d6*)(*(char**)(ped + 0x47c) + 4);
+        CPedIntelSub_76d6* intel = (CPedIntelSub_76d6*)((*(char **)&ped->m_intelligence) + 4);
         if (!intel->Func_6adb90()) goto L832;
         CTaskVt_76d6* task = (CTaskVt_76d6*)intel->Func_6adb90();
         if (task->GetType_76d6() != 0xda) goto L832;
-        clump = *(char**)(ped + 0x18);
+        clump = (*(char **)&ped->m_rwObject);
         assoc = (char*)FirstAssocWithFlag(clump, 0x800);
         anim = BlendAnimation_768(clump, 0, assoc ? 0x27 : 0x24, gBlendDelta_8a251c);
         if (!anim) goto END;
@@ -2345,11 +2346,11 @@ bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int pi
     }
 
 L832:
-    if (!((CPed*)ped)->IsAlive()) goto END;
-    if (!evt.Func_4bb140(ped)) return false;
+    if (!ped->IsAlive()) goto END;
+    if (!evt.Func_4bb140((char*)ped)) return false;
 
     // 0x76d87b: the event is taken; a crime report when the attacker is the player
-    if (by == FindPlayerPed_76d(-1)) ReportCrime(2, ped, by);
+    if (by == FindPlayerPed_76d(-1)) ReportCrime(2, (char*)ped, by);
     calc.Func_4bdb30((CEntity*)ped, (int*)&evt.resp, true);
     {
         char* info = Func_7771e0_76d6(weapon, 1);
@@ -2358,14 +2359,14 @@ L832:
         }
     }
     // (asm 0x76d8d5)
-    if (*(unsigned*)(ped + 0x46c) & 0x100) goto L98e;
-    if (0.0f < *(float*)(ped + 0x540))
-        evt.Func_4bbb40(ped, true);
+    if (ped->field_46c & 0x100) goto L98e;
+    if (0.0f < ped->field_540)
+        evt.Func_4bbb40((char*)ped, true);
     else
-        evt.Func_4bb600(ped, true);
+        evt.Func_4bb600((char*)ped, true);
     type = evt.f2c;
     if ((unsigned)(type - 0x1c) <= 3) {
-        clump = *(char**)(ped + 0x18);
+        clump = (*(char **)&ped->m_rwObject);
         assoc = RpAnimBlendClumpGetAssociation_770(clump, type);
         if (!assoc) assoc = Func_4ddc10_76d6(clump, evt.f28, type);
         *(float*)(assoc + 0x18) = 0.0f;
@@ -2380,7 +2381,7 @@ L832:
         result = false;
         goto L98e;
     }
-    clump = *(char**)(ped + 0x18);
+    clump = (*(char **)&ped->m_rwObject);
     anim = BlendAnimation_768(clump, evt.f28, type, evt.f30);
     anim->speed = evt.f34;
     evt.flags25 |= 4;
@@ -2395,17 +2396,17 @@ L98e:
             bl = true;
     }
     evt.flags25 = (unsigned char)((evt.flags25 & ~0x10) | (bl ? 0x10 : 0));
-    if (*(unsigned*)(ped + 0x46c) & 0x100) {
-        if (!(0.0f < *(float*)(ped + 0x540))) goto La22;
+    if (ped->field_46c & 0x100) {
+        if (!(0.0f < ped->field_540)) goto La22;
         {
-            CPedIntelSub_76d6* intel = (CPedIntelSub_76d6*)(*(char**)(ped + 0x47c) + 4);
+            CPedIntelSub_76d6* intel = (CPedIntelSub_76d6*)((*(char **)&ped->m_intelligence) + 4);
             if (!intel->Func_6ad8d0()) goto La22;
             CTaskVt_76d6* task = (CTaskVt_76d6*)intel->Func_6ad8d0();
             if (task->GetType_76d6() == 0x3fe) goto END;
         }
     }
 La22:
-    ((CEventGroup_76d6*)(*(char**)(ped + 0x47c) + 0x68))->Add_4b2b30(&evt, false);
+    ((CEventGroup_76d6*)((*(char **)&ped->m_intelligence) + 0x68))->Add_4b2b30(&evt, false);
 
 END:
     return result;

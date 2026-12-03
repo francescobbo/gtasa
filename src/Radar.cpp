@@ -360,14 +360,14 @@ void DrawBlipMarkers() {
         float size;
         switch (d >> 2 & 0xf) {
         case 1: {
-            char* v = AtHandle_5a2(gVehiclePool, *(int*)(b + 4), 0xa18);
+            CEntity* v = ((CEntity*)(AtHandle_5a2(gVehiclePool, *(int*)(b + 4), 0xa18)));
             if (!shown)
                 continue;
-            float h = *(float*)(((CEntity*)v)->GetColModel() + 0x14);
-            CVector* p = EntPos_5a2(v);
+            float h = *(float*)(((CEntity*)(char*)v)->GetColModel() + 0x14);
+            CVector* p = EntPos_5a2((char*)v);
             pos.x = p->x;
             pos.y = p->y;
-            pos.z = (float)(h * (*(short*)(v + 0x22) == 0x229 ? 0.6000000238418579 : 1.2000000476837158) + 2.0 + p->z);
+            pos.z = (float)(h * (v->m_modelIndex == 0x229 ? 0.6000000238418579 : 1.2000000476837158) + 2.0 + p->z);
             size = 2.0f;
             break;
         }

@@ -550,15 +550,15 @@ static __forceinline void ClearRef_445(CRefEntity_445** ref) {
 static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, CVector& rp, float& heading) {
     char* ped = (char*)gPlayers;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-        char* veh = *(char**)(ped + 0x58c);
-        if (*(char**)(veh + 0x460) == ped) {
-            ClearRef_445((CRefEntity_445**)(veh + 0x460));
+        CVehicle* veh = ((CVehicle*)(*(char**)(ped + 0x58c)));
+        if ((*(char **)&veh->m_driver) == ped) {
+            ClearRef_445((CRefEntity_445**)((char*)veh + 0x460));
             *(char**)(*(char**)((char*)gPlayers + 0x58c) + 0x460) = 0;
             CEntity* ve = (CEntity*)*(char**)((char*)gPlayers + 0x58c);
             if (ve->m_status != 5)
                 ve->m_status = 4;
         } else
-            ((CVehicle*)veh)->RemovePassenger(ped);
+            ((CVehicle*)(char*)veh)->RemovePassenger(ped);
     }
     ClearPrints(false);
     if (kind != 3)

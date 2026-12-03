@@ -101,13 +101,13 @@ extern float gTypedDraft_c0fd50; // 0xc0fd50
 
 // 0x703db0
 void CTrailer::ProcessControl() {
-    int param_1 = (intptr_t)this;
+    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
     float fVar1;
     unsigned char bVar2;
 
     CAutomobile::ProcessControl();
     fVar1 = gTypedDraft_c0fd50;
-    if ((*(unsigned int *)(param_1 + 0x1c) >> 6 & 1) != 0) {
+    if ((*(unsigned int *)((intptr_t)param_1 + 0x1c) >> 6 & 1) != 0) {
       return;
     }
     if ((float)gTypedDraft_8a8d20 == this->field_9ec) {
@@ -144,7 +144,7 @@ void CTrailer::ProcessControl() {
       }
     }
 LAB_00703ef1:
-    bVar2 = *(unsigned char *)(param_1 + 0x36) >> 3;
+    bVar2 = *(unsigned char *)((intptr_t)param_1 + 0x36) >> 3;
     if ((bVar2 == 10) || (bVar2 == 0xb)) {
       fVar1 = gTypedDraft_94b4f0;
       if (gTypedDraft_94b4f0 <= this->field_9ec) {
@@ -229,7 +229,7 @@ extern unsigned int gBranchDraft_b12818; // 0xb12818
 // 0x7046e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 bool CTrailer::Vfunc66(int* param_2) {
-    int param_1 = (intptr_t)this;
+    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
     float fVar1;
     float fVar2;
     bool bVar3;
@@ -237,11 +237,11 @@ bool CTrailer::Vfunc66(int* param_2) {
     long double fVar5;
 
     bVar3 = CAutomobile::Vfunc66(param_2);
-    bVar4 = *(unsigned char *)(param_1 + 0x36) >> 3;
+    bVar4 = *(unsigned char *)((intptr_t)param_1 + 0x36) >> 3;
     if ((bVar4 == 4) &&
        ((gBranchDraft_8a1e20 < this->field_9ec ||
         (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
-      ((CBranchBulkCall_704110*)((int *)param_1))->Call();
+      ((CBranchBulkCall_704110*)((int *)(intptr_t)param_1))->Call();
       return bVar3;
     }
     if ((bVar4 == 10) && ((*(int*)&this->m_pTowingVehicle) != 0)) {
@@ -653,7 +653,7 @@ void CBranchBulkCall_704110::Call() {
 
 // 0x704290
 void CTrailer::Func_704290() {
-    int param_1 = (intptr_t)this;
+    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
     int info = gModelInfoPtrs[this->m_modelIndex];
     float* local_18 = Func_545010();
     int blk = *(int*)&local_18[11];
@@ -682,8 +682,8 @@ void CTrailer::Func_704290() {
     idx = 0;
     off = 0;
     cnt = 16;
-    mp = *(int*)(param_1 + 0x384);
-    pfVar8 = (float*)(param_1 + 0x878);
+    mp = *(int*)((intptr_t)param_1 + 0x384);
+    pfVar8 = (float*)((intptr_t)param_1 + 0x878);
     pfVar6 = local_18;
     do {
         Func_4d2040(idx, v, 0);
@@ -767,7 +767,7 @@ void CTrailer::Func_704290() {
             ((*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4) < 0 ? -(*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4)) : (*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4))) * (float)gTypedDraft_8a1dd0 +
              (ay < 0 ? -ay : ay));
     fVar4 = (this->m_aSuspensionSpringLength[0] *
-             (1.0f - fVar3 / (*(float*)(*(int*)(param_1 + 0x384) + 0xac) * (float)g_8a1de8))
+             (1.0f - fVar3 / (*(float*)(*(int*)((intptr_t)param_1 + 0x384) + 0xac) * (float)g_8a1de8))
              - fz) + *(float*)(info + 0x40) * (float)gTypedDraft_8a1dd0;
     this->m_fFrontHeightAboveRoad = fVar4;
     this->m_fRearHeightAboveRoad = fVar4;
@@ -776,7 +776,7 @@ void CTrailer::Func_704290() {
     *(float*)(*(int*)(blk + 0x10) + 0x98) = fVar1 - local_20;
     *(unsigned int*)(*(int*)(blk + 0x10) + 0xb8) = *(unsigned int*)(*(int*)(blk + 0x10) + 0x98);
 
-    pfVar8 = (float*)(param_1 + 0x838);
+    pfVar8 = (float*)((intptr_t)param_1 + 0x838);
     iVar11 = 4;
     do {
         float t2 = Func_6ce0b0(1);

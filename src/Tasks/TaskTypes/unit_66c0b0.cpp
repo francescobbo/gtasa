@@ -248,9 +248,8 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         ped->m_matrix->SetRotateZOnly(h);
     else
         ped->m_placement.heading = h;
-    char* v = (char*)veh;
-    if (*(int*)(v + 0x590) == 5) {
-        if (*(unsigned*)(*(char**)(v + 0x384) + 0xcc) & 0x400) {
+    if (veh->m_nVehicleType == 5) {
+        if (*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x400) {
             CVector* at = &veh->m_matrix->at;
             float x = at->x * 0.5, y = at->y * 0.5, z = at->z * 0.5;
             CMatrixLink* m = ped->m_matrix;
@@ -260,7 +259,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         }
         if (ped->TestCollision(0)) {
             CMatrixLink* m = ped->m_matrix;
-            if (*(unsigned char*)(v + 0x42b) & 0x40) {
+            if (veh->m_vehicleFlagBytes[3] & 0x40) {
                 m->pos.z -= 0.3;
                 if (!ped->TestCollision(0))
                     return;
@@ -298,12 +297,12 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector q = {p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2)};
     CEntity* e = Func_5831a0(q, 0.4f, veh, true, true, false, false, false, false);
-    if (e && e != *(CEntity**)(v + 0xfc))
+    if (e && e != (*(CEntity **)&veh->m_attachedTo))
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector r = {p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2)};
     e = Func_5831a0(r, 0.4f, veh, true, true, false, false, false, false);
-    if (e && e != *(CEntity**)(v + 0xfc))
+    if (e && e != (*(CEntity **)&veh->m_attachedTo))
         blocked = true;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -341,17 +340,17 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
             ((CVehicle*)field_8)->Func_70d1f0(field_14);
         if (field_15)
             *((char*)field_8 + 0x485) -= field_15;
-        char* veh = (char*)ped->field_58c;
-        if (*(CPed**)(veh + 0x460) == ped) {
-            ((CVehicle*)veh)->Func_70b9a0(!field_10);
-            veh = (char*)ped->field_58c;
-            *(unsigned char*)(veh + 0x36) = (*(unsigned char*)(veh + 0x36) & 7) | 0x20;
+        CVehicle* veh = (CVehicle*)ped->field_58c;
+        if (veh->m_driver == ped) {
+            veh->Func_70b9a0(!field_10);
+            veh = (CVehicle*)ped->field_58c;
+            *(unsigned char*)((char*)veh + 0x36) = (*(unsigned char*)((char*)veh + 0x36) & 7) | 0x20;
             if (*(int*)((char*)ped->field_58c + 0x4f8) == 5)
                 *(int*)((char*)ped->field_58c + 0x4f8) = 1;
             if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
                 ((CVehicle*)ped->field_58c)->Func_70c480(0);
         } else
-            ((CVehicle*)veh)->RemovePassenger((char *)(ped));
+            veh->RemovePassenger((char *)(ped));
         CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
         if (Func_44b8f0(&pos)) {
             *((unsigned char*)ped->field_58c + 0x4a8) &= 0xe7;

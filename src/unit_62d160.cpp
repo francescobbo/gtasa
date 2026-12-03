@@ -330,9 +330,9 @@ int Func_62dcf0() {
     float f = sqrtf(g_d0d074);
     f = (float)(1.0 - f * g_8b7fa0_62d);
     if (Func_469de0()) {
-        char* p = FindPlayerPed(-1);
-        if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
-            int m = *(short*)(*(char**)(p + 0x58c) + 0x22);
+        CPed* p = (CPed*)(FindPlayerPed(-1));
+        if (p && (p->field_46c & 0x100) && (*(char **)&p->field_58c)) {
+            int m = *(short*)((*(char **)&p->field_58c) + 0x22);
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
         }
@@ -1358,8 +1358,8 @@ static void DeletePed_62d(char* ped) {
 void* Func_630840(float* param_1, void* param_2) {
     if (Func_421df0_62d(&g_bfce94_62d, param_1, g_8a1f38_62d) ||
         (g_bfcdb8_62d && Func_421df0_62d(&g_bfcedc_62d, param_1, g_8a1f38_62d))) {
-        char* pl = FindPlayerPed(-1);
-        float* pf = *(int*)(pl + 0x14) == 0 ? (float*)(pl + 4) : (float*)(*(int*)(pl + 0x14) + 0x30);
+        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        float* pf = (*(int*)&pl->m_matrix) == 0 ? (float*)((char*)pl + 4) : (float*)((*(int*)&pl->m_matrix) + 0x30);
         float dy = param_1[1] - pf[1];
         float dx = param_1[0] - pf[0];
         float d = sqrtf(dx * dx + dy * dy);
@@ -1373,38 +1373,38 @@ void* Func_630840(float* param_1, void* param_2) {
     if (*(int*)(g_b12834_62d + 0x1c) == 0) return 0;
 
     float at[3] = {param_1[0], param_1[1], z};
-    char* ped = (char*)AddPed(4, 7, (CVector*)at, false);
+    CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
     void* task = alloc ? Func_652310_62d(alloc, 0, 0, 0xf, g_8a24b8_62d, 0, 0, 0, 0, 0) : 0;
     char evbuf[24];
     Func_4b82d0_62d(4, task, 0);
     Func_4b2b30_62d(evbuf, 0);
-    *(unsigned*)(ped + 0x470) |= 0x400000;
-    *(short*)(ped + 0x756) = 0;
-    *(void**)(ped + 0x590) = param_2;
-    Func_568e60_62d(ped + 0x590);
+    ped->field_470 |= 0x400000;
+    ped->field_756 = 0;
+    (*(void **)&ped->field_590) = param_2;
+    Func_568e60_62d((char*)ped + 0x590);
 
     void* nearby[3] = {0, 0, 0};
     bool blocked = false;
     if (!Func_624980((CVector*)param_1, g_8a1f38_62d, 3, (CEntity**)nearby, true, true, true)) {
         for (int i = 0; i < 3; i++) {
             void* e = nearby[i];
-            if (e && e != param_2 && e != ped) { blocked = true; break; }
+            if (e && e != param_2 && e != (char*)ped) { blocked = true; break; }
         }
     }
     if (!blocked) {
         unsigned char buf[1408];
         int v6 = ((int*)param_2)[5];
-        int v7 = Func_545010_62d(*(int*)(ped + 0x14), 0,
-                                 *(int*)(gModelInfos_62d[*(short*)(ped + 0x22)] + 0x14),
+        int v7 = Func_545010_62d((*(int*)&ped->m_matrix), 0,
+                                 *(int*)(gModelInfos_62d[ped->m_modelIndex] + 0x14),
                                  buf, 0, 0, 0);
         if (Func_417140_62d(v6, v7) == 0) {
-            Func_767200_62d(*(void**)(ped + 0x18), 0);
+            Func_767200_62d(ped->m_rwObject, 0);
             Func_4b8320_62d();
             return ped;
         }
     }
-    DeletePed_62d(ped);
+    DeletePed_62d((char*)ped);
     Func_4b8320_62d();
     return 0;
 }
@@ -1492,8 +1492,8 @@ extern float g_d0d074; // 0xd0d074 rain
 // decoded yet), so this is not a faithful copy.
 void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
     param_3 = param_3 + g_8a1dc0_62d;
-    char* pl = FindPlayerPed(-1);
-    char* w = *(char**)(pl + 0x480);
+    CPed* pl = (CPed*)(FindPlayerPed(-1));
+    char* w = pl->m_playerData;
     char* obj = w ? *(char**)w : 0;
     int kind = obj ? *(int*)(obj + 0x2c) : 0;
 
@@ -1550,13 +1550,13 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     if (onGround) {
                         void* np = PedPoolNew(0x7c4);
                         void* ped = np ? ((CPedInit*)np)->Func_5f9c50(0) : 0;
-                        char* p = (char*)ped;
-                        if (*(int*)(p + 0x14) == 0) {
-                            *(float*)(p + 4) = tgt[0];
-                            *(float*)(p + 8) = tgt[1];
-                            *(float*)(p + 0xc) = gz;
+                        CPed* p = (CPed*)((char*)ped);
+                        if ((*(int*)&p->m_matrix) == 0) {
+                            p->m_placement.x = tgt[0];
+                            p->m_placement.y = tgt[1];
+                            p->m_placement.z = gz;
                         } else {
-                            float* q2 = (float*)(*(int*)(p + 0x14) + 0x30);
+                            float* q2 = (float*)((*(int*)&p->m_matrix) + 0x30);
                             q2[0] = tgt[0];
                             q2[1] = tgt[1];
                             q2[2] = gz;
@@ -1565,13 +1565,13 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         Func_5b3380_62d();   // draft: the original passes rel through ecx (object lost)
                         float yaw = -rel[0];
                         yaw = Func_8547ea_62d();
-                        *(float*)(p + 0x55c) = yaw;
-                        *(float*)(p + 0x558) = yaw;
-                        if (*(int*)(p + 0x14) == 0) *(float*)(p + 0x10) = yaw;
+                        p->field_55c = yaw;
+                        p->field_558 = yaw;
+                        if ((*(int*)&p->m_matrix) == 0) p->m_placement.heading = yaw;
                         else Func_5b1f00_62d(yaw);
-                        Func_57c410_62d(p);
-                        char* pl2 = FindPlayerPed(-1);
-                        char* w2 = *(char**)(pl2 + 0x480);
+                        Func_57c410_62d((char*)p);
+                        CPed* pl2 = (CPed*)(FindPlayerPed(-1));
+                        char* w2 = pl2->m_playerData;
                         char* o2 = w2 ? *(char**)w2 : 0;
                         if (o2 && *(int*)(o2 + 0x2c) > 1) {
                             Func_602450_62d(0x16, 30000, 1);
@@ -1713,8 +1713,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (param_1 != 4 || param_3 != 5) return;
     if (IsPlayerInSpecialArea()) return;
     if (Func_421f00_631(&param_5, g_8a2000_631)) {
-        char* pl = FindPlayerPed(-1);
-        float* pf = (*(int*)(pl + 0x14) == 0) ? (float*)(pl + 4) : (float*)(*(char**)(pl + 0x14) + 0x30);
+        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        float* pf = ((*(int*)&pl->m_matrix) == 0) ? (float*)((char*)pl + 4) : (float*)((*(char **)&pl->m_matrix) + 0x30);
         float dy = param_6 - pf[1];
         float dist = (float)sqrt((param_5 - pf[0]) * (param_5 - pf[0]) + dy * dy);
         if (dist < Func_62f090() * g_8b7508_631) return;

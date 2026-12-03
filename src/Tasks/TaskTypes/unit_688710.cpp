@@ -2002,12 +2002,12 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     int iVar1 = 0;
     if (param_2 > 0x2d5) {
         if (param_2 == 0x38b) {
-            int obj = *(int*)(*(int*)(self + 0xc) + 0x58c);
+            CEntity* obj = (CEntity*)(intptr_t)*(int*)(*(int*)(self + 0xc) + 0x58c);
             CMatrix m;
             CVector a, b, t, out;
-            Func_5b1b70_68f(*(int*)(obj + 0x14), &m);
-            Func_674f20_68f(&a, obj, 10);
-            Func_674f20_68f(&b, obj, 8);
+            Func_5b1b70_68f(*(int*)((intptr_t)obj + 0x14), &m);
+            Func_674f20_68f(&a, (intptr_t)obj, 10);
+            Func_674f20_68f(&b, (intptr_t)obj, 8);
             int tgt = *(int*)(param_3 + 0x14);
             float* tp = tgt == 0 ? (float*)(param_3 + 4) : (float*)(tgt + 0x30);
             float dbx = tp[0] - b.x, dby = tp[1] - b.y, dbz = tp[2] - b.z;
@@ -2019,7 +2019,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
                 pos = *Func_5b3320_68d(&out, &m, &a);
             void* mem = CTask::operator new(0x58);
             CTaskComplexSeekEntityXY_68a* seek =
-                mem ? ::new (mem) CTaskComplexSeekEntityXY_68a((CEntity*)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
+                mem ? ::new (mem) CTaskComplexSeekEntityXY_68a((CEntity*)(intptr_t)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
             seek->calc.offset = pos; // sic: unchecked when the allocation failed
             Func_5b1130_68f();
             iVar1 = reinterpret_cast<intptr_t>(seek);

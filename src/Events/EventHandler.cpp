@@ -167,16 +167,16 @@ static bool StatsPick_4c6(char* me, char* other) {
 // 0x4c6fe0
 void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedCollisionWithPed* e = (CEventPedCollisionWithPed*)ev;
-    char* other = (char*)e->field_14;
+    CPed* other = (CPed*)(e->field_14);
     if (!other)
         return;
     char* me = ped;
-    ((CTaskMgrF_4c6*)(*(char**)(other + 0x47c) + 4))->GetSimplestActiveTask(); // sic: result unused
+    ((CTaskMgrF_4c6*)((*(char **)&other->m_intelligence) + 4))->GetSimplestActiveTask(); // sic: result unused
     CVector* pm = Pos_4c6(me);
-    CVector* po = Pos_4c6(other);
+    CVector* po = Pos_4c6((char*)other);
     CVector d = { po->x - pm->x, po->y - pm->y, po->z - pm->z };
     CMatrix* mm = *(CMatrix**)(me + 0x14);
-    CMatrix* om = *(CMatrix**)(other + 0x14);
+    CMatrix* om = (*(CMatrix **)&other->m_matrix);
     float d1 = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z;
     bool frontal = 0.0f < d1 || 0.0f == d1;
     float d2 = d.y * om->up.y + d.x * om->up.x + d.z * om->up.z;
@@ -194,8 +194,8 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
         bool same = false;
         if (myGroup == otherGroup) {
             same = true;
-            if (other == myLeader)
-                *(unsigned*)(other + 0x474) |= 0x80000000;
+            if ((char*)other == myLeader)
+                other->field_474 |= 0x80000000;
             if (me == myLeader)
                 *(unsigned*)(me + 0x474) |= 0x80000000;
         }
@@ -222,11 +222,11 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
             if (RandomFloat(0.0f, 1.0f) < 0.25f) {
                 float r = RandomFloat(0.0f, 1.0f);
                 if (r < 0.33f)
-                    Look_4c6(me, other);
+                    Look_4c6(me, (char*)other);
                 else if (r < 0.66f)
                     field_2c = Say_4c6();
             }
-        } else if (other != otherLeader) {
+        } else if ((char*)other != otherLeader) {
             if (!myLeader || (*(CIntel_4c6**)(myLeader + 0x47c))->Func_61e170() != 1)
                 goto done;
         }
@@ -270,19 +270,19 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
         if (os == 1 || os == 0) {
             if (frontal) {
                 if (simplest && Func_6399d0_4c6(simplest))
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6(me, (char*)other, simplest);
             } else
-                Look_4c6(me, other);
+                Look_4c6(me, (char*)other);
             field_2c = Say_4c6();
             goto done;
         }
         if (os == 4) {
             if (frontal) {
                 if (Func_6399d0_4c6(simplest))
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6(me, (char*)other, simplest);
             } else if (!behind)
                 goto done;
-            Look_4c6(me, other);
+            Look_4c6(me, (char*)other);
             field_2c = Say_4c6();
             goto done;
         }
@@ -293,40 +293,40 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
             if (!behind)
                 goto done;
             field_2c = Say_4c6();
-            Look_4c6(me, other);
+            Look_4c6(me, (char*)other);
             goto done;
         }
         if (!behind) {
             field_2c = Say_4c6();
-            Look_4c6(me, other);
+            Look_4c6(me, (char*)other);
             goto done;
         }
-        if (StatsPick_4c6(me, other)) {
-            result = Task6a3_4c6(me, other);
+        if (StatsPick_4c6(me, (char*)other)) {
+            result = Task6a3_4c6(me, (char*)other);
             goto done;
         }
         field_2c = Say_4c6();
-        Look_4c6(me, other);
-        result = Task654_4c6(me, other);
+        Look_4c6(me, (char*)other);
+        result = Task654_4c6(me, (char*)other);
         goto done;
     }
     if ((cs == 1 || cs == 0) && (os == 4 || os == 6 || os == 7) && behind) {
-        if ((os == 6 || os == 7) && StatsPick_4c6(me, other)) {
-            result = Task6a3_4c6(me, other);
+        if ((os == 6 || os == 7) && StatsPick_4c6(me, (char*)other)) {
+            result = Task6a3_4c6(me, (char*)other);
             goto done;
         }
         field_2c = Say_4c6();
-        Look_4c6(me, other);
+        Look_4c6(me, (char*)other);
         if (os != 4)
-            result = Task654_4c6(me, other);
+            result = Task654_4c6(me, (char*)other);
         goto done;
     }
 rest:
     if ((os == 1 || os == 0) && (cs == 4 || cs == 6 || cs == 7) && behind) {
         field_2c = Say_4c6();
-        Look_4c6(me, other);
+        Look_4c6(me, (char*)other);
         if (cs != 4)
-            result = Task654_4c6(me, other);
+            result = Task654_4c6(me, (char*)other);
     }
 done:
     field_24 = result;
@@ -538,11 +538,11 @@ void CEventHandler_4cd::Response_4caf00(CEvent* e, CTask* active, CTask* simples
 // 0x4cafa0
 void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simplest) {
     CEventAcquaintancePed* e = (CEventAcquaintancePed*)ev;
-    char* other = (char*)e->field_14;
+    CPed* other = (CPed*)(e->field_14);
     if (!other)
         return;
     CIntel* intel = *(CIntel**)(ped + 0x47c);
-    char* veh = *(char**)(ped + 0x58c);
+    CVehicle* veh = (CVehicle*)(*(char**)(ped + 0x58c));
     switch (e->field_e) {
     case 200:
         field_24 = 0;
@@ -597,7 +597,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         return;
     }
     case 0x38f:
-        if (!CopFleeCase_4ca(ped, other)) {
+        if (!CopFleeCase_4ca(ped, (char*)other)) {
             field_24 = Flee_4ca(other);
             if (ev->GetEventType() == 0x25)
                 *(int*)((char*)field_24 + 0x30) = 4;
@@ -619,7 +619,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             field_24 = Task_640c70_4ca(other, e->field_e == 1000 ? -1 : 10000);
             return;
         }
-        if (CopFleeCase_4ca(ped, other)) {
+        if (CopFleeCase_4ca(ped, (char*)other)) {
             field_24 = FleeCop_4ca(other);
             return;
         }
@@ -636,7 +636,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         return;
     case 0x3fc: { TASK_NEW(0x3c); if (t) ((CTaskSimpleGunControl*)t)->Ctor_63eff0(other, 0, 0, 0, 1, 10000); field_24 = (CTask*)t; return; }
     case 0x3fe: {
-        if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == *(char**)(veh + 0x460))
+        if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !veh || ped == (*(char **)&veh->m_driver))
             return;
         if (!((CTaskMgr2_4ca*)((char*)intel + 4))->FindActiveTaskByType(0x2c5))
             return;
@@ -649,8 +649,8 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             r = range;
         CMatrix* m1 = *(CMatrix**)(ped + 0x14);
         CVector* p1 = m1 ? &m1->pos : (CVector*)(ped + 4);
-        CMatrix* m2 = *(CMatrix**)(other + 0x14);
-        CVector* p2 = m2 ? &m2->pos : (CVector*)(other + 4);
+        CMatrix* m2 = (*(CMatrix **)&other->m_matrix);
+        CVector* p2 = m2 ? &m2->pos : (CVector*)((char*)other + 4);
         CVector d = { p2->x - p1->x, p2->y - p1->y, p2->z - p1->z };
         if (!(d.Magnitude() < r)) {
             field_24 = 0;
@@ -668,7 +668,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             field_24 = Task_640c70_4ca(other, -1);
             return;
         }
-        field_24 = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
+        field_24 = CopFleeCase_4ca(ped, (char*)other) ? FleeCop_4ca((char*)other) : Flee_4ca((char*)other);
         return;
     case 0x404: { TASK_NEW(0x48); if (t) ((CTaskComplexKillPedOnFootStealth*)t)->Ctor_640da0(other); field_24 = (CTask*)t; return; }
     case 0x405:
@@ -677,7 +677,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             field_24 = Task_640c70_4ca(other, -1);
             return;
         }
-        field_24 = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
+        field_24 = CopFleeCase_4ca(ped, (char*)other) ? FleeCop_4ca((char*)other) : Flee_4ca((char*)other);
         return;
     case 0x406:
         if (veh) {
@@ -1592,14 +1592,14 @@ static CTask* FleeScene_4cca(char* veh) {
 // 0x4cca10
 void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simplest) {
     CEventVehicleDamage* e = (CEventVehicleDamage*)ev;
-    char* me = ped;
-    char* other = (char*)e->field_18;
-    if (!*(char**)(me + 0x58c) || *(char**)(me + 0x58c) != (char*)e->field_14)
+    CPed* me = (CPed*)(ped);
+    CPed* other = (CPed*)(e->field_18);
+    if (!(*(char **)&me->field_58c) || (*(char **)&me->field_58c) != (char*)e->field_14)
         return;
     CTask* t;
     switch (e->field_e) {
     case 0xf4: {
-        int i = *(signed char*)(*(char**)(me + 0x47c) + 0xd0);
+        int i = *(signed char*)((*(char **)&me->m_intelligence) + 0xd0);
         if (i < 0 || !g_ca5118_4ca[i * 16])
             return;
         t = (CTask*)CTask::operator new(0x1c);
@@ -1618,7 +1618,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
         field_24 = t;
         return;
     case 0x2d6:
-        if ((*(CVehicle**)(me + 0x58c))->Func_70bcd0((CPed*)me)) {
+        if (((*(CVehicle **)&me->field_58c))->Func_70bcd0((CPed*)me)) {
             field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
             return;
         }
@@ -1630,7 +1630,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 0x2d9: {
         if (!other)
             return;
-        unsigned char type = *(unsigned char*)(other + 0x36) & 7;
+        unsigned char type = *(unsigned char*)((char*)other + 0x36) & 7;
         if (type != 3 && type != 2)
             return;
         void* src = ev->GetSourceEntity();
@@ -1644,7 +1644,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 1000:
         if (!other)
             return;
-        if ((*(unsigned char*)(other + 0x36) & 7) == 3 && !Func_4c5680(me, other, ev)) {
+        if ((*(unsigned char*)((char*)other + 0x36) & 7) == 3 && !Func_4c5680(me, other, ev)) {
             if (*(char**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped)) {
                 field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
@@ -1655,19 +1655,19 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = t;
             return;
         }
-        switch (*(unsigned char*)(other + 0x36) & 7) {
+        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
         case 3:
             field_24 = Task_640c70_4ca(other, -1);
             return;
         case 2:
-            field_24 = Task_640c70_4ca(*(char**)(other + 0x460), -1);
+            field_24 = Task_640c70_4ca((*(char **)&other->field_460), -1);
             return;
         }
         return;
     case 0x407:
         if (!other)
             return;
-        switch (*(unsigned char*)(other + 0x36) & 7) {
+        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
         case 3:
             t = (CTask*)CTask::operator new(0x10);
             if (t)
@@ -1677,7 +1677,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
         case 2:
             t = (CTask*)CTask::operator new(0x10);
             if (t)
-                ((CTaskComplexRoadRage*)t)->Ctor_642070(*(char**)(other + 0x460));
+                ((CTaskComplexRoadRage*)t)->Ctor_642070((*(char **)&other->field_460));
             field_24 = t;
             return;
         }
@@ -1685,7 +1685,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 0x451:
         if (!other)
             return;
-        switch (*(unsigned char*)(other + 0x36) & 7) {
+        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
         case 3:
             if (((CPed*)other)->IsPlayer()) {
                 field_24 = 0;
@@ -1697,13 +1697,13 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = t;
             return;
         case 2:
-            if (*(char**)(other + 0x460) && ((CPed*)*(char**)(other + 0x460))->IsPlayer()) {
+            if ((*(char **)&other->field_460) && ((CPed*)(*(char **)&other->field_460))->IsPlayer()) {
                 field_24 = 0;
                 return;
             }
             t = (CTask*)CTask::operator new(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020(*(int*)(other + 0x460), 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((*(int*)&other->field_460), 0);
             field_24 = t;
             return;
         }
@@ -1969,29 +1969,29 @@ static void KeepToLeader_4c7(char* me, CTask* follow, CTask* walk, CTask* t384, 
 // 0x4c7bd0
 void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedCollisionWithPlayer* e = (CEventPedCollisionWithPlayer*)ev;
-    char* other = (char*)e->field_14;
+    CPed* other = (CPed*)(e->field_14);
     if (!other)
         return;
-    char* me = ped;
-    CVector* pm = Pos_4c6(me);
-    CVector* po = Pos_4c6(other);
+    CPed* me = (CPed*)(ped);
+    CVector* pm = Pos_4c6((char*)me);
+    CVector* po = Pos_4c6((char*)other);
     CVector d = { po->x - pm->x, po->y - pm->y, po->z - pm->z };
-    CMatrix* mm = *(CMatrix**)(me + 0x14);
-    CMatrix* om = *(CMatrix**)(other + 0x14);
+    CMatrix* mm = (*(CMatrix **)&me->m_matrix);
+    CMatrix* om = (*(CMatrix **)&other->m_matrix);
     bool frontal = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z >= 0.0f;
     bool behind = d.z * om->up.z + om->up.y * d.y + om->up.x * d.x <= 0.0f;
-    int rank = *(int*)(other + 0x534);
+    int rank = other->field_534;
     bool rank467 = rank == 4 || rank == 6 || rank == 7;
     int s = e->field_30;
     CTask* result = 0;
     bool keep = false;
     bool groupTask = false;
-    CIntel_4c6* intel = *(CIntel_4c6**)(me + 0x47c);
+    CIntel_4c6* intel = (*(CIntel_4c6 **)&me->m_intelligence);
     CTask* follow = intel->Func_61d280(0x4b7);
-    CTask* walk = ((CTaskMgrF_4c6*)(*(char**)(me + 0x47c) + 4))->FindActiveTaskByType(0x395);
-    CTask* t384 = (*(CIntel_4c6**)(me + 0x47c))->Func_61d280(0x384);
-    CTask* t38b = (*(CIntel_4c6**)(me + 0x47c))->Func_61d280(0x38b);
-    CTask* tf3 = (*(CIntel_4c6**)(me + 0x47c))->Func_61d280(0xf3);
+    CTask* walk = ((CTaskMgrF_4c6*)((*(char **)&me->m_intelligence) + 4))->FindActiveTaskByType(0x395);
+    CTask* t384 = ((*(CIntel_4c6 **)&me->m_intelligence))->Func_61d280(0x384);
+    CTask* t38b = ((*(CIntel_4c6 **)&me->m_intelligence))->Func_61d280(0x38b);
+    CTask* tf3 = ((*(CIntel_4c6 **)&me->m_intelligence))->Func_61d280(0xf3);
     if (tf3 && !((CTaskComplexBeInGroup*)tf3)->field_c) {
         groupTask = true;
         if (gPedGroups[0].membership.CountMembers() <= 2)
@@ -2009,15 +2009,15 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
             say = !frontal || !(s == 4 || s == 6 || s == 7);
         if (!say) {
             if (follow && t38b && (walk || t384) && groupTask && !rank467) {
-                KeepToLeader_4c7(me, follow, walk, t384, t38b);
+                KeepToLeader_4c7((char*)me, follow, walk, t384, t38b);
             } else if (!follow || !groupTask || rank467) {
                 if (simplest && Func_6399d0_4c6(simplest)) {
-                    result = Task69b_4c6(me, other, simplest);
+                    result = Task69b_4c6((char*)me, (char*)other, simplest);
                     keep = false;
                 }
             }
             field_2c = Say_4c6();
-            Look_4c7(me, other);
+            Look_4c7((char*)me, (char*)other);
             goto tail;
         }
         if (frontal) {
@@ -2036,26 +2036,26 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
             }
             field_2c = (CTask*)t;
         }
-        Look_4c7(me, other);
+        Look_4c7((char*)me, (char*)other);
         if (keep)
             goto group;
-        result = Evade_4c7(other);
+        result = Evade_4c7((char*)other);
         goto done;
     }
     if (((CPed*)other)->IsPlayer()) {
         field_2c = Say_4c6();
     } else {
-        CTaskMgrF_4c6* otm = (CTaskMgrF_4c6*)(*(char**)(other + 0x47c) + 4);
+        CTaskMgrF_4c6* otm = (CTaskMgrF_4c6*)((*(char **)&other->m_intelligence) + 4);
         if (((CTaskMgr_4cd*)otm)->GetActiveTask() && ((CTaskMgr_4cd*)otm)->GetActiveTask()->GetTaskType() == 0x391
             && RandomFloat(0.0f, 1.0f) < 0.25f) {
             float r = RandomFloat(0.0f, 1.0f);
             if (r < 0.33f)
-                Look_4c7(me, other);
+                Look_4c7((char*)me, (char*)other);
             else if (r < 0.66)
                 field_2c = Say_4c6();
         }
     }
-    if (behind && other == *(char**)((char*)active + 0x10))
+    if (behind && (char*)other == *(char**)((char*)active + 0x10))
         goto group;
 tail:
     if (!keep)
@@ -2066,7 +2066,7 @@ group:
             if (!groupTask)
                 goto evade;
             if (!rank467) {
-                KeepToLeader_4c7(me, follow, walk, t384, t38b);
+                KeepToLeader_4c7((char*)me, follow, walk, t384, t38b);
                 goto done;
             }
         }
@@ -2074,7 +2074,7 @@ group:
             goto done;
     }
 evade:
-    result = Evade_4c7(other);
+    result = Evade_4c7((char*)other);
 done:
     field_24 = result;
 }
@@ -2349,17 +2349,17 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                 if ((*(unsigned short*)(GetAnimAssociation(e->field_28, e->field_2c) + 10) >> 10) & 1) {
                     if (!e->field_25_b2) {
                         if (e->field_2c < 0x1c || e->field_2c > 0x1f) {
-                            char* a = BlendAnim_4de870(*(void**)(ped + 0x18), e->field_28, e->field_2c, e->field_30);
-                            *(float*)(a + 0x24) = e->field_34;
+                            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(BlendAnim_4de870(*(void**)(ped + 0x18), e->field_28, e->field_2c, e->field_30));
+                            a->speed = e->field_34;
                             ((CAnimAssoc*)a)->SetCurrentTime(0.0f);
                             e->field_25_b2 = 1;
                         } else {
-                            char* a = GetAnimById_4e07c0(*(void**)(ped + 0x18), e->field_2c);
+                            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(GetAnimById_4e07c0(*(void**)(ped + 0x18), e->field_2c));
                             if (!a)
-                                a = AddAnim_4ddc10(*(void**)(ped + 0x18), e->field_28, e->field_2c);
-                            *(float*)(a + 0x18) = 0.0f;
-                            *(float*)(a + 0x1c) = e->field_30;
-                            *(float*)(a + 0x24) = e->field_34;
+                                a = (CAnimBlendAssociation*)AddAnim_4ddc10(*(void**)(ped + 0x18), e->field_28, e->field_2c);
+                            a->blendAmount = 0.0f;
+                            a->blendDelta = e->field_30;
+                            a->speed = e->field_34;
                             ((CAnimAssoc*)a)->SetCurrentTime(0.0f);
                             e->field_25_b2 = 1;
                         }

@@ -4746,9 +4746,9 @@ flagsDone:
         } else {
             CPed* d = this->m_driver;
             if (d && d->IsPlayer()) {
-                char* dd = (char*)this->m_driver;
-                CTaskManager* tm = (CTaskManager*)(*(char**)(dd + 0x47c) + 4);
-                if (*(int*)(dd + 0x530) == 0x3f || tm->FindActiveTaskByType(0x337) ||
+                CPed* dd = this->m_driver;
+                CTaskManager* tm = (CTaskManager*)((*(char **)&dd->m_intelligence) + 4);
+                if (dd->m_pedState == 0x3f || tm->FindActiveTaskByType(0x337) ||
                     ((CTaskManager*)((*(char **)&(this->m_driver)->m_intelligence) + 4))->FindActiveTaskByType(0x339) ||
                     ((CTaskManager*)((*(char **)&(this->m_driver)->m_intelligence) + 4))->FindActiveTaskByType(0x329))
                     brake = true;
@@ -6004,8 +6004,8 @@ void CAutomobile::ProcessControlInputs(int a0) {
             mouseSteer = true;
         }
         if (mouseSteer) {
-            char* padRaw = (char*)GetPad(padIdx);
-            if (*(short*)(padRaw + 0x2c) == 0) {
+            CPad* padRaw = GetPad(padIdx);
+            if ((*(short*)&padRaw->pad_2c) == 0) {
                 (*(float*)&this->pad_580[12]) -= g_c007c4 * (float)0.0035000001080334187;
             }
             d6c_cb92d4 = 2;
@@ -6031,8 +6031,8 @@ void CAutomobile::ProcessControlInputs(int a0) {
         typedef int (__thiscall *GetTypeFn)(void*);
         int tid = (*(GetTypeFn*)(*task + 0x10))(task);
         if (tid == 0x3fe && *(short*)gCams == 0x37) {
-            char* padRaw = (char*)GetPad(padIdx);
-            gas = (float)((int)*(short*)(padRaw + 0xe) - (int)*(short*)(padRaw + 10)) / (float)255.0;
+            CPad* padRaw = GetPad(padIdx);
+            gas = (float)((int)*(short*)((char*)(char*)padRaw + 0xe) - (int)*(short*)((char*)(char*)padRaw + 10)) / (float)255.0;
         }
     }
     if (this->m_modelIndex == -2 && gas < 0.0f) {
@@ -6117,8 +6117,8 @@ void CAutomobile::ProcessControlInputs(int a0) {
         this->pad_519[1] = 0;
     }
 
-    char* pad0 = (char*)GetPad(0);
-    if ((*(short*)(pad0 + 0x10e) != 0 && d6c_9e2358 != 2) || *(char*)(pad0 + 0x118) != 0) {
+    CPad* pad0 = GetPad(0);
+    if ((pad0->field_10e != 0 && d6c_9e2358 != 2) || pad0->pad_110[8] != 0) {
         (*(unsigned char*)&this->m_nVehicleUpperFlags) |= 0x20;
         this->m_brakePedal = 1.0f;
         this->m_gasPedal = 0.0f;

@@ -1335,8 +1335,8 @@ void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
 
 // 0x6f3a90
 CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
-    char* p = (char*)this;
-    for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)(p + off) = 0;
+    CBoat* p = this;
+    for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)((char*)p + off) = 0;
 
     char* mi = *(char**)(0xb12818u + (unsigned int)model * 4);
     unsigned char kind = (unsigned char)*(short*)(mi + 0x4a);
@@ -1345,20 +1345,20 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_PropellerAngle = 0.0f;
     this->m_nVehicleSubType = 5;
     this->m_nVehicleType = 5;
-    for (int off = 0x610; off <= 0x624; off += 4) *(int*)(p + off) = 0;
+    for (int off = 0x610; off <= 0x624; off += 4) *(int*)((char*)p + off) = 0;
     this->m_PadNum = 0;
     this->m_NextTalkTimer = g_c0fd74;
     CVehicle::SetModelIndex(model);
-    for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)(p + off) = 0;
+    for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)((char*)p + off) = 0;
 
-    TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)(p + 0x5b0));
+    TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
-    *(char**)(p + 0x384) = e;
+    *(char**)((char*)p + 0x384) = e;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
     this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
     this->m_BoatHandling = ((CCallee_6f8920*)0xcaca10)->Call(kind);
-    ((CCallee_4d2800*)mi)->Call(p + 0x434, p + 0x435, p + 0x436, p + 0x437, 1);
+    ((CCallee_4d2800*)mi)->Call((char*)p + 0x434, (char*)p + 0x435, (char*)p + 0x436, (char*)p + 0x437, 1);
 
     this->m_mass = *(float*)(e + 4);
     this->m_turnMass = (float)(*(float*)(e + 0xc) * g_8a1dd0);
@@ -1370,7 +1370,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
 
     this->m_nBoatFlags |= 7;
-    *(unsigned int*)(p + 0x40) |= 0x8000100;
+    *(unsigned int*)((char*)p + 0x40) |= 0x8000100;
     this->m_steerAngle = 0.0f;
     this->m_gasPedal = 0.0f;
     this->m_brakePedal = 0.0f;
@@ -1382,7 +1382,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->field_60c = 0;
     this->m_LockedHeading = g_8bc5bc;
     this->m_BlowUpTimer = 0.0f;
-    for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)(p + off) = 0;
+    for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)((char*)p + off) = 0;
     (*(unsigned char*)&this->pad_4a9[2]) = 0x14;
     this->m_BoatDoor.field_a = 2;
 
@@ -1398,7 +1398,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     }
     this->m_BoatDoor.field_4 = pending;
 
-    ((CCallee_503200*)(p + 0x138))->Call(this);
+    ((CCallee_503200*)((char*)p + 0x138))->Call(this);
     this->field_62c = 0;
     this->field_628 = 0;
 }

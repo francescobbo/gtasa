@@ -1647,12 +1647,12 @@ void CTimer_61fc::Func_620380(CPed* ped) {
     CTask* t = tm->Func_6adb90();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
     CTask* active = (CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
-    char* fire = (char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false);
+    CUnk_549a70* fire = (CUnk_549a70*)((char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
     float d2;
     float dz;
     if (fire) {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector* fp = (CVector*)(fire + 4);
+        CVector* fp = (CVector*)((char*)fire + 4);
         CVector d;
         d.x = fp->x - p->x;
         d.y = fp->y - p->y;
@@ -1667,7 +1667,7 @@ void CTimer_61fc::Func_620380(CPed* ped) {
     if (active && active->GetTaskType() != 0x202) {
         CTask* g = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6adb90();
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
-            CEventPotentialWalkIntoFire ev(*(Vec3*)(fire + 4),*(float*)(fire + 0x1c), move);
+            CEventPotentialWalkIntoFire ev((*(Vec3*)&fire->pos),fire->field_1c, move);
             ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         }
     }
@@ -2102,18 +2102,18 @@ out:
 
 // 0x6217d0
 void CUnk_6217d0::Construct() {
-    char* b = (char*)this;
-    *(int*)(b + 4) = 0; *(int*)(b + 8) = 0; *(short*)(b + 0xc) = 0;
-    *(int*)(b + 0x10) = 0; *(int*)(b + 0x14) = 0; *(short*)(b + 0x18) = 0;
-    b[0x1c] = 1;
-    *(int*)(b + 0x20) = 0; *(int*)(b + 0x24) = 0; *(short*)(b + 0x28) = 0;
-    *(int*)(b + 0x2c) = 0; *(int*)(b + 0x30) = 0;
-    ((CUnk_61c1d0*)(b + 0x1c))->Init();
-    *(int*)(b + 0xac) = 0; *(int*)(b + 0xb0) = 0; *(short*)(b + 0xb4) = 0;
-    *(short*)(b + 0xb8) = 1;
-    b[0xba] = 0;
-    *(int*)(b + 0xbc) = 0; *(int*)(b + 0xc0) = 0; *(short*)(b + 0xc4) = 0;
-    *(int*)(b + 0xc8) = 0; *(int*)(b + 0xcc) = 0; *(short*)(b + 0xd0) = 0;
+    CUnk_6217d0* b = this;
+    *(int*)((char*)b + 4) = 0; *(int*)((char*)b + 8) = 0; *(short*)((char*)b + 0xc) = 0;
+    *(int*)((char*)b + 0x10) = 0; *(int*)((char*)b + 0x14) = 0; *(short*)((char*)b + 0x18) = 0;
+    ((char*)b)[0x1c] = 1;
+    *(int*)((char*)b + 0x20) = 0; *(int*)((char*)b + 0x24) = 0; *(short*)((char*)b + 0x28) = 0;
+    *(int*)((char*)b + 0x2c) = 0; *(int*)((char*)b + 0x30) = 0;
+    ((CUnk_61c1d0*)((char*)b + 0x1c))->Init();
+    *(int*)((char*)b + 0xac) = 0; *(int*)((char*)b + 0xb0) = 0; *(short*)((char*)b + 0xb4) = 0;
+    *(short*)((char*)b + 0xb8) = 1;
+    ((char*)b)[0xba] = 0;
+    *(int*)((char*)b + 0xbc) = 0; *(int*)((char*)b + 0xc0) = 0; *(short*)((char*)b + 0xc4) = 0;
+    *(int*)((char*)b + 0xc8) = 0; *(int*)((char*)b + 0xcc) = 0; *(short*)((char*)b + 0xd0) = 0;
     int now = g_c0fd74_621;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     *(int*)b = now + (int)(__int64)(r * 3000.0);
@@ -2523,12 +2523,12 @@ bool CTypedBulkView_61bb76::Func_61e080(int param_2) {
 
 // 0x61ed60
 void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
-    int param_1 = (intptr_t)this;
+    CTypedBulkView_61bb76* param_1 = this;
     int iVar1;
     int iVar2;
 
     iVar2 = 0;
-    iVar1 = param_1;
+    iVar1 = (intptr_t)param_1;
     do {
       if (iVar1 == param_2) {
         *(unsigned int *)(iVar1 + 4) = 0;
@@ -2536,8 +2536,8 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
           ((CTypedBulkCall_568cf0*)(*(int *)(iVar1 + 8)))->Call((int)(iVar1 + 8));
           *(unsigned int *)(iVar1 + 8) = 0;
         }
-        if (*(char *)(param_1 + 0x154) == iVar2) {
-          *(unsigned char *)(param_1 + 0x154) = 0xff;
+        if (*(char *)((char*)param_1 + 0x154) == iVar2) {
+          *(unsigned char *)((char*)param_1 + 0x154) = 0xff;
         }
         return;
       }

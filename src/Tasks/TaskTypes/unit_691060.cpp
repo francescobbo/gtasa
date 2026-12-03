@@ -43,12 +43,12 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
 
 // 0x691170
 void CTaskSimpleGoTo::Func_691170(CPed* ped) {
-    char* pad = GetPad(0);
+    CPad* pad = (CPad*)(GetPad(0));
     if (!((CEntity*)ped)->IsOnScreen() || (field_1c & 0x10) || gIkMgr.Func_635f70(ped))
         return;
     if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(5))
         return;
-    if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
+    if ((char*)ped == FindPlayerPed(-1) && !*(short*)((char*)pad + 0x10e))
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;

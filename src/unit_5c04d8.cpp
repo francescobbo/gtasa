@@ -4454,11 +4454,11 @@ void Func_5cc1d0() {
     }
     for (int i = 0; i < gNumCutAttach_c4faa0; i++) {
         CCutAttach_5c* a = &gCutAttach_c4fad8[i];
-        char* o = (char*)gCutObjects[a->object];
-        char* to = (char*)gCutObjects[a->attachTo];
+        CCutsceneObject* o = gCutObjects[a->object];
+        CCutsceneObject* to = gCutObjects[a->attachTo];
         int bone = a->bone;
-        *(int*)(to + 0x17c) = RpHAnimIDGetIndex(GetAnimHierarchyFromSkinClump(*(void**)(o + 0x18)), bone);
-        *(char**)(to + 0x180) = o;
+        to->m_attachBone = RpHAnimIDGetIndex(GetAnimHierarchyFromSkinClump(o->m_rwObject), bone);
+        (*(char **)&to->m_attachTo) = (char*)o;
     }
 }
 
@@ -4625,10 +4625,10 @@ void Func_5cc740() {
         gNextCutText_c51060++;
     }
     for (int i = 0; i < gNumCutObjects_c51054; i++) {
-        char* o = (char*)gCutObjects[i];
-        int mi = *(short*)(o + 0x22);
+        CCutsceneObject* o = gCutObjects[i];
+        int mi = o->m_modelIndex;
         if ((unsigned)(mi - 300) <= 0x13)
-            Func_5cb0b0(*(void**)(o + 0x18), mi);
+            Func_5cb0b0(o->m_rwObject, mi);
     }
     if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale")
         && *(short*)(gCams + gActiveCam * 0x238) == 0x11 && g_bd6f38 == 2) {

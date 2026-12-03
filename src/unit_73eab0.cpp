@@ -2904,7 +2904,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
                                  int a, float zDist, float scale, void** polys, char* shadow, int unk) {
     if (!shadow)
         return;
-    CShadowCamera_745* cam = ((CRealTimeShadow_745*)shadow)->GetCam();
+    CRealTimeShadow_745* rts = (CRealTimeShadow_745*)shadow;
+    CShadowCamera_745* cam = rts->GetCam();
     char* colModel = *(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14);
     char* col = *(char**)(colModel + 0x2c);
     if (!col)
@@ -2945,7 +2946,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     float rw[16], inv[16];
     ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(rw);
     RwMatrixInvert(inv, rw);
-    CVector c = *(CVector*)(shadow + 0x3c);
+    CVector c = rts->worldCentre;
     c.x += -fx * 1.1;
     c.y += -fy * 1.1;
     c.z = (float)(c.z - 0.5);

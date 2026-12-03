@@ -391,9 +391,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6ff: { // condition: another ped within a radius of ped (handle) (param 1)
         CollectParameters(2);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
-        char* m = *(char**)(ped + 0x14);
-        const float* pp = m ? (float*)(m + 0x30) : (float*)(ped + 4);
+        CPed* ped = (CPed*)(gPedPool->AtHandle(gScriptParams[0]));
+        char* m = (*(char **)&ped->m_matrix);
+        const float* pp = m ? (float*)(m + 0x30) : (float*)((char*)ped + 4);
         float r = PF_1700(1);
         float r2 = r * r;
         CVector p = {pp[0], pp[1], pp[2]};
@@ -405,7 +405,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 if (found)
                     break;
                 char* o = ((CPedPoolAt_1700*)gPedPool)->GetAt(n);
-                if (o && o != ped) {
+                if (o && o != (char*)ped) {
                     char* om = *(char**)(o + 0x14);
                     const float* op = om ? (float*)(om + 0x30) : (float*)(o + 4);
                     CVector d = {op[0] - p.x, op[1] - p.y, op[2] - p.z};
@@ -441,28 +441,28 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x704: { // vehicle (handle) placed at (x, y, z; z <= -100: the ground there) + its height above the road
         CollectParameters(4);
-        char* veh = gVehPool_lb7->AtHandle(gScriptParams[0]);
+        CVehicle* veh = (CVehicle*)(gVehPool_lb7->AtHandle(gScriptParams[0]));
         float x = PF_1700(1), y = PF_1700(2), z = PF_1700(3);
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
         z = ((CVeh_546c30_1700*)veh)->Func_546c30() + z;
         CVector pos = {x, y, z};
-        char ok = Func_4317b0_41e(veh, &pos, 0, 0);
-        unsigned char s = veh[0x3ba];
+        char ok = Func_4317b0_41e((char*)veh, &pos, 0, 0);
+        unsigned char s = ((char*)veh)[0x3ba];
         if (ok) {
             if (s != 0x39 && s != 0x3a)
-                veh[0x3ba] = 9;
+                ((char*)veh)[0x3ba] = 9;
         } else {
             if (s != 0x39 && s != 0x3a)
-                veh[0x3ba] = 0x21;
+                ((char*)veh)[0x3ba] = 0x21;
         }
-        veh[0x36] = (veh[0x36] & 7) | 0x18;
+        ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x18;
         ((CVeh_41cc90_1700*)veh)->Func_41cc90(1);
-        unsigned char c = veh[0x3d0];
+        unsigned char c = ((char*)veh)[0x3d0];
         if (c <= 1)
             c = 1;
-        veh[0x3d0] = c;
-        *(unsigned*)(veh + 0x3ac) = g_c0fd74_1700;
+        ((char*)veh)[0x3d0] = c;
+        (*(unsigned int*)&veh->pad_390[28]) = g_c0fd74_1700;
         return 0;
     }
     case 0x705: // start the recorded path param 1 on vehicle (handle) (0x45ef80)
@@ -542,10 +542,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6ac: { // speed of ped (handle), or of its vehicle, times 50 (name from behaviour: 0x408600 is a vector's length)
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
-        char* e = ped;
-        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c))
-            e = *(char**)(ped + 0x58c);
+        CPed* ped = (CPed*)(gPedPool->AtHandle(gScriptParams[0]));
+        char* e = (char*)ped;
+        if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c))
+            e = (*(char **)&ped->field_58c);
         float m = ((CVector*)(e + 0x44))->Magnitude();
         *(float*)&gScriptParams[0] = (float)(m * 50.0);
         StoreParameters(1);

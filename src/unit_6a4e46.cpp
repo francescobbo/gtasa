@@ -16,7 +16,7 @@ char Func_583820(float* a, float* b, char c, char d, char e, char f, char g, cha
 
 // 0x6a4e50
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
-    char* self = (char*)ped;
+    CPed* self = ped;
     int perm[4] = { 0, 1, 2, 3 };
     float* pfVar7;
     float* pfVar6;
@@ -34,7 +34,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     float fVar1, fVar2;
 
     if ((ped->field_46c & 0x100) != 0) return 0;
-    if ((*(unsigned int*)(self + 0x40) & 0x100) != 0) return 0;
+    if ((*(unsigned int*)((char*)self + 0x40) & 0x100) != 0) return 0;
 
     pfVar7 = (*(float **)&ped->m_matrix);
 
@@ -107,7 +107,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             if (cVar3 != 0) {
                 int iVar = (*(int*)&ped->m_matrix);
                 pfVar7 = (float*)(iVar + 0x30);
-                if (iVar == 0) pfVar7 = (float*)(self + 4);
+                if (iVar == 0) pfVar7 = (float*)((char*)self + 4);
                 local_40 = pfVar7[1] - 0.0f;
                 local_3c = pfVar7[2] - g_948df4;
                 local_44 = pfVar7[0] - 0.0f;
@@ -115,7 +115,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
                 local_28 = local_c * g_948de8;
                 local_24 = local_8 * g_948de8;
                 pfVar6 = (float*)(iVar + 0x30);
-                if (iVar == 0) pfVar6 = (float*)(self + 4);
+                if (iVar == 0) pfVar6 = (float*)((char*)self + 4);
                 local_1c = local_10 * (float)g_8a2270;
                 local_18 = local_c * (float)g_8a2270;
                 local_14 = local_8 * (float)g_8a2270;

@@ -396,13 +396,13 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplLoadingDisabled)
         return;
     if (FindPlayerPed(-1) && !noLookAhead) {
-        char* v = FindPlayerVehicle_560da0(-1, false);
+        CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
         if (v) {
-            float d = (float)(*(float*)(v + 0x44) * 80.0);
+            float d = (float)(*(float*)((char*)v + 0x44) * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             x = d + x;
-            d = (float)(*(float*)(v + 0x48) * 80.0);
+            d = (float)(*(float*)((char*)v + 0x48) * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             y = d + y;
@@ -706,13 +706,13 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         if (n > 0) {
             *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                char* e = CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
-                e[0x2e] = (char)slot;
-                LinkLod_405(e, lods);
-                if (*(float*)(gModelInfos[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0));
+                ((char*)e)[0x2e] = (char)slot;
+                LinkLod_405((char*)e, lods);
+                if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                     d->field_31 = 1;
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, e);
+                AddEntityToIplRange_404da0(slot, (char*)e);
                 CRect r;
                 CRect* b = ((CEntity*)e)->GetBoundRect(&r);
                 if (b->left < d->left)
@@ -734,13 +734,13 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    char* e = (char*)LoadObjectInstance(l);
-                    e[0x2e] = (char)slot;
-                    LinkLod_405(e, lods);
-                    if (*(float*)(gModelInfos[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                    CEntity* e = (CEntity*)(LoadObjectInstance(l));
+                    ((char*)e)[0x2e] = (char)slot;
+                    LinkLod_405((char*)e, lods);
+                    if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                         d->field_31 = 1;
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, e);
+                    AddEntityToIplRange_404da0(slot, (char*)e);
                     CRect r;
                     ((CRect*)d)->Include(((CEntity*)e)->GetBoundRect(&r));
                 }
@@ -819,17 +819,17 @@ bool LoadIpl_406140(int slot, char* data, int size) {
         if (*(short*)(data + 4) > 0) {
             *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
             for (unsigned i = 0; i < (unsigned)*(short*)(data + 4); i++) {
-                char* e = CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
-                e[0x2e] = (char)slot;
-                if (*(int*)(e + 0x30) == -1)
-                    *(int*)(e + 0x30) = 0;
+                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0));
+                ((char*)e)[0x2e] = (char)slot;
+                if ((*(int*)&e->m_lod) == -1)
+                    (*(int*)&e->m_lod) = 0;
                 else {
-                    char* lod = lods[*(int*)(e + 0x30)];
-                    *(char**)(e + 0x30) = lod;
+                    char* lod = lods[(*(int*)&e->m_lod)];
+                    (*(char **)&e->m_lod) = lod;
                     lod[0x34]++;
                 }
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, e);
+                AddEntityToIplRange_404da0(slot, (char*)e);
             }
         }
         if (*(short*)(data + 0x14) > 0) {
@@ -845,17 +845,17 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    char* e = (char*)LoadObjectInstance(l);
-                    e[0x2e] = (char)slot;
-                    if (*(int*)(e + 0x30) == -1)
-                        *(int*)(e + 0x30) = 0;
+                    CEntity* e = (CEntity*)(LoadObjectInstance(l));
+                    ((char*)e)[0x2e] = (char)slot;
+                    if ((*(int*)&e->m_lod) == -1)
+                        (*(int*)&e->m_lod) = 0;
                     else {
-                        char* lod = lods[*(int*)(e + 0x30)];
-                        *(char**)(e + 0x30) = lod;
+                        char* lod = lods[(*(int*)&e->m_lod)];
+                        (*(char **)&e->m_lod) = lod;
                         lod[0x34]++;
                     }
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, e);
+                    AddEntityToIplRange_404da0(slot, (char*)e);
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
                 inInst = true;

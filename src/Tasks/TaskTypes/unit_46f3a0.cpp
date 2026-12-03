@@ -928,13 +928,14 @@ static void SetEntityQuat_p2(char* e, int* p) {
         q.q[i] = *(float*)&p[i + 1];
     float rw[18];
     q.Get(rw);
-    float* src = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+    CPlaceable* pl = (CPlaceable*)e;
+    float* src = (*(char **)&pl->m_matrix) ? (float*)((*(char **)&pl->m_matrix) + 0x30) : (float*)((char*)pl + 4);
     float pos[3] = { src[0], src[1], src[2] };
     {
         CMatrix m(rw, false);
-        ((CPlaceable*)e)->SetMatrix_560620(&m);
+        pl->SetMatrix_560620(&m);
     }
-    ((CPlaceable*)e)->SetPosnV((CVector*)pos);
+    pl->SetPosnV((CVector*)pos);
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
 static void GetEntityQuat_p2(char* e, int* p) {

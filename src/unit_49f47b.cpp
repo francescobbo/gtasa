@@ -2032,7 +2032,7 @@ void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 // the splash emitter branches (0x4b2990 parameters) and the tail after 0x4a6449 are not.
 // The argument layout (force byte, submerged flag, brightness) follows the 0x1c ret.
 void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
-    char* ent = (char*)vehicle;
+    CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - point;
@@ -2048,7 +2048,7 @@ void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool subm
         return;
     }
 near_camera:
-    CVector vel = *(CVector*)(ent + 0x44);
+    CVector vel = *(CVector*)((char*)ent + 0x44);
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
     if (!(fabsf(speed) > g_8a1efc || submerged) || force == 0)
         return;

@@ -731,8 +731,8 @@ void CEntity::DetachFromRwObject() {
         ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->RemoveRef();
         RemoveTxdRef_409b50(m_rwObjectListNode);
         m_rwObjectListNode = 0;
-        char* mi = gModelInfos_542[m_modelIndex];
-        if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
+        CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+        if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.DeleteItem(this);
         Remove2dEffects();
@@ -765,8 +765,8 @@ void CEntity::DeleteRwObject() {
     m_rwObjectListNode = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
-    char* mi = gModelInfos_542[m_modelIndex];
-    if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
+    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+    if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
     Remove2dEffects();

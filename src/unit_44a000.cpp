@@ -389,10 +389,11 @@ void PrintGarageMessages() {
 // a respray garage takes the vehicle: not 0x70c4c0, not vehicle type 10 and not one of the models 0x197,
 // 0x1a0, 0x1af, 0x1b5 (and -2)
 // 0x44a890
-bool CanBeResprayed_44a890(char* v) {
-    if (((CVehicle*)v)->Func_70c4c0() || *(int*)(v + 0x594) == 10)
+bool CanBeResprayed_44a890(char* v_) {
+    CVehicle* v = (CVehicle*)v_;
+    if (v->Func_70c4c0() || v->m_nVehicleSubType == 10)
         return false;
-    switch ((unsigned)*(short*)(v + 0x22)) {
+    switch ((unsigned)v->m_modelIndex) {
     case 0x197:
     case 0x1a0:
     case 0x1af:
@@ -546,7 +547,7 @@ float CGarage_44b::CalcDistToGarageRectangleSquared(float x, float y) {
 // 0x44ad30, 0x44c810. The 0x40-byte record layout is proven by the two methods below and agrees with
 // gta-reversed's CStoredCar (names paired by offset).
 struct CStoredCar_44b {
-    char* RestoreCar();
+    CVehicle* RestoreCar();
     void StoreCar(char* v);
     CVector m_vPosn;                // +0x0
     unsigned m_nHandlingFlags;      // +0xc
@@ -581,7 +582,7 @@ void* VehicleNew(unsigned size);          // 0x71d270
 // a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
-char* CStoredCar_44b::RestoreCar() {
+CVehicle* CStoredCar_44b::RestoreCar() {
     char* r = (char*)this;
     RequestModel_44ad(this->m_wModelIndex, 8);
     for (int i = 0; i < 15; i++) {
@@ -600,108 +601,108 @@ char* CStoredCar_44b::RestoreCar() {
     g_916448 = r[0x37];
     int model = this->m_wModelIndex;
     void* m;
-    char* v;
+    CVehicle* v;
     switch (*(int*)(gModelInfos_44ad[model] + 0x3c)) {
     case 1:
         m = VehicleNew(0x99c);
-        v = m ? ((CVehCtor*)m)->Ctor1(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor1(model, 1) : 0;
         break;
     case 2:
         m = VehicleNew(0x9bc);
-        v = m ? ((CVehCtor*)m)->Ctor2(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor2(model, 1) : 0;
         break;
     case 3:
         m = VehicleNew(0xa18);
-        v = m ? ((CVehCtor*)m)->Ctor3(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor3(model, 1) : 0;
         break;
     case 4:
         m = VehicleNew(0xa04);
-        v = m ? ((CVehCtor*)m)->Ctor4(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor4(model, 1) : 0;
         break;
     case 5:
         m = VehicleNew(0x7e8);
-        v = m ? ((CVehCtor*)m)->Ctor5(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor5(model, 1) : 0;
         break;
     case 9:
         m = VehicleNew(0x814);
-        v = m ? ((CVehCtor*)m)->Ctor9(model, 1) : 0;
-        v[0x614] |= 0x10; // also through NULL, sic
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor9(model, 1) : 0;
+        ((char*)v)[0x614] |= 0x10; // also through NULL, sic
         break;
     case 10:
         m = VehicleNew(0x838);
-        v = m ? ((CVehCtor*)m)->Ctor10(model, 1) : 0;
-        v[0x614] |= 0x10;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor10(model, 1) : 0;
+        ((char*)v)[0x614] |= 0x10;
         break;
     case 11:
         m = VehicleNew(0x9f4);
-        v = m ? ((CVehCtor*)m)->Ctor11(model, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->Ctor11(model, 1) : 0;
         break;
     default:
         m = VehicleNew(0x988);
-        v = m ? ((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
+        v = m ? (CVehicle*)((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
         break;
     }
     float px = *(float*)r, py = this->m_vPosn.y, pz = this->m_vPosn.z;
-    float* mat = *(float**)(v + 0x14);
+    float* mat = (*(float **)&v->m_matrix);
     if (mat) {
         mat[12] = px;
-        (*(float**)(v + 0x14))[13] = py;
-        (*(float**)(v + 0x14))[14] = pz;
+        ((*(float **)&v->m_matrix))[13] = py;
+        ((*(float **)&v->m_matrix))[14] = pz;
     } else {
-        *(float*)(v + 4) = px;
-        *(float*)(v + 8) = py;
-        *(float*)(v + 0xc) = pz;
+        v->m_placement.x = px;
+        v->m_placement.y = py;
+        v->m_placement.z = pz;
     }
     float fx = (float)((signed char)r[0x3c] / 100.0), fy = (float)((signed char)r[0x3d] / 100.0),
           fz = (float)((signed char)r[0x3e] / 100.0);
-    (*(float**)(v + 0x14))[4] = fx;
-    (*(float**)(v + 0x14))[5] = fy;
-    (*(float**)(v + 0x14))[6] = fz;
-    (*(float**)(v + 0x14))[0] = fy;
-    (*(float**)(v + 0x14))[1] = -fx;
-    (*(float**)(v + 0x14))[2] = 0.0f;
-    v[0x36] = (v[0x36] & 7) | 0x20;
-    (*(float**)(v + 0x14))[8] = 0.0f;
-    (*(float**)(v + 0x14))[9] = 0.0f;
-    (*(float**)(v + 0x14))[10] = 1.0f;
-    *(int*)(v + 0x460) = 0;
-    v[0x1d2] = r[0x36];
-    v[0x428] &= 0x7f;
-    v[0x42a] |= 2;
-    *(int*)(v + 0x38c) = (*(int*)&this->m_nHandlingFlags);
-    *(int*)(v + 0x4f8) = 1;
-    if (*(int*)(v + 0x590) == 0)
-        v[0x4a8] ^= (r[0x39] ^ v[0x4a8]) & 7;
+    ((*(float **)&v->m_matrix))[4] = fx;
+    ((*(float **)&v->m_matrix))[5] = fy;
+    ((*(float **)&v->m_matrix))[6] = fz;
+    ((*(float **)&v->m_matrix))[0] = fy;
+    ((*(float **)&v->m_matrix))[1] = -fx;
+    ((*(float **)&v->m_matrix))[2] = 0.0f;
+    ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x20;
+    ((*(float **)&v->m_matrix))[8] = 0.0f;
+    ((*(float **)&v->m_matrix))[9] = 0.0f;
+    ((*(float **)&v->m_matrix))[10] = 1.0f;
+    (*(int*)&v->m_driver) = 0;
+    ((char*)v)[0x1d2] = r[0x36];
+    ((char*)v)[0x428] &= 0x7f;
+    ((char*)v)[0x42a] |= 2;
+    (*(int*)&v->m_nHandlingFlags) = (*(int*)&this->m_nHandlingFlags);
+    (*(int*)&v->pad_4e4[20]) = 1;
+    if (v->m_nVehicleType == 0)
+        ((char*)v)[0x4a8] ^= (r[0x39] ^ ((char*)v)[0x4a8]) & 7;
     unsigned char f = r[0x10];
     if (f & 1)
-        *(unsigned*)(v + 0x40) |= 0x40000;
+        *(unsigned*)((char*)v + 0x40) |= 0x40000;
     if (r[0x10] & 2)
-        *(unsigned*)(v + 0x40) |= 0x80000;
+        *(unsigned*)((char*)v + 0x40) |= 0x80000;
     if (r[0x10] & 4)
-        *(unsigned*)(v + 0x40) |= 0x800000;
+        *(unsigned*)((char*)v + 0x40) |= 0x800000;
     if (r[0x10] & 8)
-        *(unsigned*)(v + 0x40) |= 0x100000;
+        *(unsigned*)((char*)v + 0x40) |= 0x100000;
     if (r[0x10] & 0x10)
-        *(unsigned*)(v + 0x40) |= 0x200000;
+        *(unsigned*)((char*)v + 0x40) |= 0x200000;
     if (r[0x10] & 0x20) {
-        v[0x42e] |= 0x10;
-        v[0x1be] = 1;
+        ((char*)v)[0x42e] |= 0x10;
+        ((char*)v)[0x1be] = 1;
     }
     if (r[0x10] & 0x40)
-        *(unsigned*)(v + 0x38c) |= 0x20000;
+        v->m_nHandlingFlags |= 0x20000;
     if (r[0x10] & 0x80)
-        *(unsigned*)(v + 0x38c) |= 0x80000;
+        v->m_nHandlingFlags |= 0x80000;
     for (int i = 0; i < 15; i++)
-        *(short*)(v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
-    ((CVehicle*)v)->Func_71d8c0();
-    ((CVehicle*)v)->Func_70aa60((signed char)r[0x3a]);
-    v[0x428] &= 0xef;
-    v[0x48a] = r[0x3b];
-    v[0x434] = r[0x32];
-    v[0x435] = r[0x33];
-    v[0x436] = r[0x34];
-    v[0x42f] |= 4;
-    v[0x437] = r[0x35];
+        *(short*)((char*)v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
+    v->Func_71d8c0();
+    v->Func_70aa60((signed char)r[0x3a]);
+    ((char*)v)[0x428] &= 0xef;
+    ((char*)v)[0x48a] = r[0x3b];
+    ((char*)v)[0x434] = r[0x32];
+    ((char*)v)[0x435] = r[0x33];
+    ((char*)v)[0x436] = r[0x34];
+    ((char*)v)[0x42f] |= 4;
+    ((char*)v)[0x437] = r[0x35];
     (void)f;
     return v;
 }
@@ -756,10 +757,10 @@ bool CGarage_44b::Func_44b420(char* sc) {
         char* r = sc + i * 0x40;
         if (!*(short*)(r + 0x12))
             continue;
-        char* v = ((CStoredCar_44b*)r)->RestoreCar();
+        CVehicle* v = ((CStoredCar_44b*)r)->RestoreCar();
         if (!v)
             continue;
-        v[0x42d] &= 0xdf;
+        ((char*)v)[0x42d] &= 0xdf;
         WorldAdd(v);
         *(short*)(r + 0x12) = 0;
     }
@@ -777,15 +778,15 @@ bool CGarage_44b::Func_44b490(char* sc) {
         char* r = sc + i * 0x40;
         if (!*(short*)(r + 0x12))
             continue;
-        char* v = ((CStoredCar_44b*)r)->RestoreCar();
+        CVehicle* v = ((CStoredCar_44b*)r)->RestoreCar();
         if (!v)
             continue;
-        v[0x42d] |= 0x20;
+        ((char*)v)[0x42d] |= 0x20;
         WorldAdd(v);
-        if (*(int*)(v + 0x594) == 0)
-            ((CVehicle*)v)->AutomobileSetup();
-        else if (*(int*)(v + 0x594) == 9)
-            ((CVehicle*)v)->BikeSetup();
+        if (v->m_nVehicleSubType == 0)
+            v->AutomobileSetup();
+        else if (v->m_nVehicleSubType == 9)
+            v->BikeSetup();
         *(short*)(r + 0x12) = 0;
     }
     for (int i = 0; i < 3; i++)
@@ -801,13 +802,13 @@ char* GetWeaponInfo_44b(int type, int skill);  // 0x7771e0
 // the player gets a detonator (weapon 0x28) and switches to it
 // 0x44b530
 void GiveDetonator_44b530() {
-    char* ped = (char*)FindPlayerPed_44b(-1);
+    CPed* ped = (CPed*)FindPlayerPed_44b(-1);
     int slot = *(int*)(GetWeaponInfo_44b(0x28, 1) + 0x14);
-    ((CPed*)ped)->GiveWeapon(0x28, 1, 1);
-    *(int*)(ped + 0x5a4 + slot * 0x1c) = 0;
-    (*(char**)(ped + 0x480))[0x20] = (char)slot;
-    if (*(int*)(ped + 0x70c) != 0x37)
-        *(int*)(ped + 0x70c) = 0x28;
+    ped->GiveWeapon(0x28, 1, 1);
+    *(int*)((char*)ped + 0x5a4 + slot * 0x1c) = 0;
+    (ped->m_playerData)[0x20] = (char)slot;
+    if (ped->field_70c != 0x37)
+        ped->field_70c = 0x28;
 }
 
 // p inside the garage box: base +0..+8, z up to +0x1c, edge directions +0xc / +0x14 with lengths +0x20 / +0x24
@@ -1075,14 +1076,14 @@ bool CGarage_44b::Func_44c1b0(char* except) {
         i--;
         if (p->flags[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
-        if (!v || v == except || (v[0x36] & 0xf8) == 0x28 || !Func_44bf80(v))
+        CEntity* v = (CEntity*)(p->objects + i * 0xa18);
+        if (!v || (char*)v == except || (((char*)v)[0x36] & 0xf8) == 0x28 || !Func_44bf80((char*)v))
             continue;
-        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(v->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
-            CMatrix* m = *(CMatrix**)(v + 0x14);
+            CMatrix* m = (*(CMatrix **)&v->m_matrix);
             CVector* c = MultiplyMatrixWithVector(&t, m, sp);
             if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                 return true;
@@ -1137,14 +1138,14 @@ bool CGarage_44b::Func_44c590() {
         i--;
         if (p->flags[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
-        if (!v || !Func_44bf80(v))
+        CEntity* v = (CEntity*)(p->objects + i * 0xa18);
+        if (!v || !Func_44bf80((char*)v))
             continue;
-        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(v->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             int off = k * 0x14;
-            CVector* c = MultiplyMatrixWithVector(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + off));
+            CVector* c = MultiplyMatrixWithVector(&t, (*(CMatrix **)&v->m_matrix), (CVector*)(*(char**)(data + 8) + off));
             if (!IsPointInsideGarage(*c, *(float*)(off + *(char**)(data + 8) + 0xc)))
                 return true;
         }
@@ -1177,14 +1178,14 @@ void CGarage_44b::Func_44c720() {
         i--;
         if (p->flags[i] & 0x80)
             continue;
-        char* v = p->objects + i * 0xa18;
-        if (!v || !Func_44bf80(v))
+        CVehicle* v = (CVehicle*)(p->objects + i * 0xa18);
+        if (!v || !Func_44bf80((char*)v))
             continue;
-        CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
-        if (IsPointInside(*q) || (v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted())
+        CVector* q = (*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
+        if (IsPointInside(*q) || (((char*)v)[0x428] & 8) || !v->CanBeDeleted())
             continue;
-        WorldRemove_44c7(v);
-        ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
+        WorldRemove_44c7((char*)v);
+        ((void (__thiscall*)(char*, int))(**(void***)v))((char*)v, 1);
         return;
     }
 }
@@ -1200,50 +1201,51 @@ bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
 // a stored car record (0x40): position +0, the vehicle's +0x38c flags +0xc, packed flags +0x10, model
 // +0x12, the upgrades (+0x43a, 15 shorts) +0x14, colours / extras +0x32..+0x3b, forward x/y/z * 100 +0x3c
 // 0x44c810
-void CStoredCar_44b::StoreCar(char* v) {
+void CStoredCar_44b::StoreCar(char* v_) {
+    CVehicle* v = (CVehicle*)v_;
     char* r = (char*)this;
-    (*(short*)&this->m_wModelIndex) = *(short*)(v + 0x22);
-    CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    (*(short*)&this->m_wModelIndex) = v->m_modelIndex;
+    CVector* p = (*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
     *(float*)r = p->x;
-    p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    p = (*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
     this->m_vPosn.y = p->y;
-    p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    p = (*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)((char*)v + 4);
     this->m_vPosn.z = p->z;
-    r[0x3c] = (char)(int)(((float*)*(char**)(v + 0x14))[4] * 100.0);
-    r[0x3d] = (char)(int)(((float*)*(char**)(v + 0x14))[5] * 100.0);
-    r[0x3e] = (char)(int)(((float*)*(char**)(v + 0x14))[6] * 100.0);
-    r[0x32] = v[0x434];
-    r[0x33] = v[0x435];
-    r[0x34] = v[0x436];
-    r[0x35] = v[0x437];
-    r[0x36] = v[0x1d2];
-    (*(int*)&this->m_nHandlingFlags) = *(int*)(v + 0x38c);
-    r[0x37] = v[0x438];
-    r[0x38] = v[0x439];
+    r[0x3c] = (char)(int)(((float*)(*(char **)&v->m_matrix))[4] * 100.0);
+    r[0x3d] = (char)(int)(((float*)(*(char **)&v->m_matrix))[5] * 100.0);
+    r[0x3e] = (char)(int)(((float*)(*(char **)&v->m_matrix))[6] * 100.0);
+    r[0x32] = ((char*)v)[0x434];
+    r[0x33] = ((char*)v)[0x435];
+    r[0x34] = ((char*)v)[0x436];
+    r[0x35] = ((char*)v)[0x437];
+    r[0x36] = ((char*)v)[0x1d2];
+    (*(int*)&this->m_nHandlingFlags) = (*(int*)&v->m_nHandlingFlags);
+    r[0x37] = ((char*)v)[0x438];
+    r[0x38] = ((char*)v)[0x439];
     unsigned short& fl = (*(unsigned short*)&this->m_nStoredCarFlags);
     fl = 0;
-    if (*(unsigned*)(v + 0x40) & 0x40000)
+    if (*(unsigned*)((char*)v + 0x40) & 0x40000)
         fl = 1;
-    if (*(unsigned*)(v + 0x40) & 0x80000)
+    if (*(unsigned*)((char*)v + 0x40) & 0x80000)
         fl |= 2;
-    if (*(unsigned*)(v + 0x40) & 0x800000)
+    if (*(unsigned*)((char*)v + 0x40) & 0x800000)
         fl |= 4;
-    if (*(unsigned*)(v + 0x40) & 0x100000)
+    if (*(unsigned*)((char*)v + 0x40) & 0x100000)
         fl |= 8;
-    if (*(unsigned*)(v + 0x40) & 0x200000)
+    if (*(unsigned*)((char*)v + 0x40) & 0x200000)
         fl |= 0x10;
-    if (v[0x42e] & 0x10)
+    if (((char*)v)[0x42e] & 0x10)
         fl |= 0x20;
-    if (*(unsigned*)(v + 0x38c) & 0x20000)
+    if (v->m_nHandlingFlags & 0x20000)
         fl |= 0x40;
-    if (*(unsigned*)(v + 0x38c) & 0x80000)
+    if (v->m_nHandlingFlags & 0x80000)
         fl |= 0x80;
-    if (*(int*)(v + 0x590) == 0 || *(int*)(v + 0x590) == 9)
-        r[0x39] = v[0x4a8] & 7;
+    if (v->m_nVehicleType == 0 || v->m_nVehicleType == 9)
+        r[0x39] = ((char*)v)[0x4a8] & 7;
     for (int i = 0; i < 15; i++)
-        *(short*)(r + 0x14 + i * 2) = *(short*)(v + 0x43a + i * 2);
-    r[0x3a] = (char)((CVehicle*)v)->GetRemapIndex();
-    r[0x3b] = v[0x48a];
+        *(short*)(r + 0x14 + i * 2) = *(short*)((char*)v + 0x43a + i * 2);
+    r[0x3a] = (char)v->GetRemapIndex();
+    r[0x3b] = ((char*)v)[0x48a];
 }
 
 // stores up to max (at most 4) of the vehicles inside the garage (+0x4a4 != 2) in the records and removes
@@ -1731,7 +1733,7 @@ void CGarage_44b::Update(int index) {
     CVector tmp;
     char c;
     if (g[0x4c] != 0xd && state < 6 && FindPlayerPed_44b(-1) && !(flags & 0x20)) {
-        char* veh = FindPlayerVehicle_560da0(-1, false);
+        CVehicle* veh = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
         char* e = (char*)FindPlayerPed_44b(-1);
         if ((((CPed*)FindPlayerPed_44b(-1))->field_46c & 0x100) && *(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c
             && *(short*)(*(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c + 0x22) == 0x23b)
@@ -1743,7 +1745,7 @@ void CGarage_44b::Update(int index) {
         if (veh) {
             if (!IsEntityEntirelyOutside((CEntity*)veh, 0.0f))
                 gGarageNotOutside_bfcc68 = g;
-            if (*(short*)(veh + 0x22) == 0x1a7) {
+            if (veh->m_modelIndex == 0x1a7) {
                 CVector* p = PosOf_44b((CEntity*)veh);
                 float x = p->x, y = p->y;
                 float m = 0.5;
@@ -1952,21 +1954,21 @@ void CGarage_44b::Update(int index) {
                     }
                 }
                 changed = 0;
-                char* v = FindPlayerVehicle_560da0(-1, false);
-                if (!(v[0x868] & 2) && ((CVehicle*)v)->GetRemapIndex() < 0) {
+                CVehicle* v = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
+                if (!(((char*)v)[0x868] & 2) && v->GetRemapIndex() < 0) {
                     char c1, c2, c3, c4;
-                    ((CModelInfo*)gModelInfos_44d[*(short*)(v + 0x22)])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
-                    if (v[0x434] != c1 || v[0x435] != c2 || v[0x436] != c3 || v[0x437] != c4)
+                    ((CModelInfo*)gModelInfos_44d[v->m_modelIndex])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
+                    if (((char*)v)[0x434] != c1 || ((char*)v)[0x435] != c2 || ((char*)v)[0x436] != c3 || ((char*)v)[0x437] != c4)
                         changed = 1;
-                    v[0x434] = c1;
-                    v[0x435] = c2;
-                    v[0x436] = c3;
-                    v[0x437] = c4;
-                    ((CVehicle*)v)->Func_70aa60(-1);
+                    ((char*)v)[0x434] = c1;
+                    ((char*)v)[0x435] = c2;
+                    ((char*)v)[0x436] = c3;
+                    ((char*)v)[0x437] = c4;
+                    v->Func_70aa60(-1);
                     if (changed) {
                         CFxPrtMult_44d prt;
                         prt.Init(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
-                        unsigned col = gCarColours[(unsigned char)v[0x434]];
+                        unsigned col = gCarColours[(unsigned char)((char*)v)[0x434]];
                         float s = 255.0;
                         prt.r = (int)(col & 0xff) / s;
                         prt.g = (int)(col >> 8 & 0xff) / s;
@@ -1984,8 +1986,8 @@ void CGarage_44b::Update(int index) {
                         }
                     }
                 }
-                v[0x42e] &= 0x7f;
-                *(int*)(v + 0x4b0) = 0;
+                ((char*)v)[0x42e] &= 0x7f;
+                (*(int*)&v->pad_4a9[7]) = 0;
             }
             const char* key;
             if (!(flags & 0x80)) {

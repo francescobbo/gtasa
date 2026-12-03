@@ -177,12 +177,12 @@ static inline CVector* PlayerPos_561(CPed* p) {
 // 0x561590
 void CPlayerInfo_562::Func_561590(char on, float radius) {
     CPlayerPed* ped = (CPlayerPed*)d[0];
-    char* pad = (char *)(ped->GetPad());
+    CPad* pad = ped->GetPad();
     char* p1 = (char*)d[1];
     if (on) {
         p1[0x1e] |= 4;
         Func_57fea0();
-        *(unsigned short*)(pad + 0x10e) |= 0x20;
+        (*(unsigned short*)&pad->field_10e) |= 0x20;
         Func_552b40();
         ((CPed*)d[0])->m_physicalFlags |= 0x400000;
         ((CPed*)d[0])->m_physicalFlags |= 0x40000;
@@ -208,7 +208,7 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
         return;
     }
     p1[0x1e] &= ~4;
-    *(unsigned short*)(pad + 0x10e) &= 0xffdf;
+    (*(unsigned short*)&pad->field_10e) &= 0xffdf;
     ((CPed*)d[0])->m_physicalFlags &= ~0x400000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x40000u;
     ((CPed*)d[0])->m_physicalFlags &= ~0x80000u;

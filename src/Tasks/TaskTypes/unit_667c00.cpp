@@ -253,17 +253,17 @@ int Func_675820(void* veh, CPed* ped);               // 0x675820
 // 0x6686c0
 void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
     char* t = (char*)this;
-    char* target = (*(char **)&this->field_50);
-    if (target && *(int*)(target + 0x58c) && (*(unsigned*)(target + 0x46c) & 0x100)
-        && (Func_70bc60(target) || Func_70bcd0(target))) {
+    CPed* target = ((CPed*)((*(char **)&this->field_50)));
+    if ((char*)target && target->field_58c && (target->field_46c & 0x100)
+        && (Func_70bc60((char*)target) || Func_70bcd0((char*)target))) {
         int* slot = (int*)(t + 0xc);
         if (*slot)
             Func_568cf0(slot);
-        *slot = *(int*)(target + 0x58c);
+        *slot = target->field_58c;
         Func_568e60(slot);
         int veh = *slot;
         unsigned char* flags = (unsigned char*)(t + 0x10);
-        if (*(char**)(veh + 0x460) == target)
+        if (*(char**)(veh + 0x460) == (char*)target)
             *flags |= 1;
         else
             *flags &= 0xfe;
@@ -271,7 +271,7 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
         if (veh) {
             if ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) & 0x200) == 0
                 && *(int*)(veh + 0x590) != 9 && *(int*)(veh + 0x594) != 2) {
-                this->field_1c = Func_675820((void*)veh, (CPed*)target);
+                this->field_1c = Func_675820((void*)veh, (CPed*)(char*)target);
                 CTaskComplexEnterCar::CreateFirstSubTask(p);
                 return;
             }

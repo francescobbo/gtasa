@@ -425,8 +425,8 @@ struct CTaskSimpleUseGunNew_682 {
 };
 void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
     char* self = (char*)this;
-    char* ped = (char*)p0;
-    CPedTaskSlots_682* slots = (CPedTaskSlots_682*)(*(char**)(ped + 0x47c) + 4);
+    CPed* ped = (CPed*)p0;
+    CPedTaskSlots_682* slots = (CPedTaskSlots_682*)((*(char **)&ped->m_intelligence) + 4);
     void* sec = slots->GetTaskSecondary(0);
     if (sec == 0) {
         this->field_30 = 7;
@@ -436,9 +436,9 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 this->field_51 = 0;
             }
             if ((unsigned)((*(int*)&this->field_48) + this->field_4c) <= gTimeMs) {
-                int wOff = *(signed char*)(ped + 0x718) * 28;
-                void* weapon = *(void**)(ped + 0x5a0 + wOff);
-                unsigned char r = ((CPed*)ped)->GetCurrentWeaponSkill();
+                int wOff = (*(signed char*)&ped->m_currentWeaponSlot) * 28;
+                void* weapon = *(void**)((char*)ped + 0x5a0 + wOff);
+                unsigned char r = ((CPed*)(char*)ped)->GetCurrentWeaponSkill();
                 unsigned int* info = Func_7771e0_682((intptr_t)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     this->field_48 = gTimeMs;
@@ -465,7 +465,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 mode = -1;
             }
             if (mode != -1)
-                ((CTaskSimpleUseGun*)sec)->Func_63db60((CPed*)ped, (*(CEntity **)&this->field_c), (char)mode);
+                ((CTaskSimpleUseGun*)sec)->Func_63db60((CPed*)(char*)ped, (*(CEntity **)&this->field_c), (char)mode);
         }
     }
     return ((CTaskComplexSmartFleeEntity*)this)->CTaskComplexSmartFleeEntity::ControlSubTask(p0);

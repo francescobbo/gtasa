@@ -433,26 +433,26 @@ void __fastcall Func_763160(unsigned* h) {
 void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
     int* h = (int*)this;
     char* d = (char*)dst;
-    char* nb = d + sz + 0x10;
+    CNode_762* nb = (CNode_762*)(d + sz + 0x10);
     *(unsigned*)d = sz;
     if ((uintptr_t)nb < (uintptr_t)(end - 0x10)) {
         d[4] = 1;
         dst->field_6 = (*(short*)&this->field_44);
         h[0x10] += (int)sz + 0x10;
-        *(unsigned*)nb = (unsigned)(end - nb - 0x10);
-        *(char**)(nb + 0xc) = d;
-        nb[4] = 0;
-        *(char**)(end + 0xc) = nb;
+        *(unsigned*)nb = (unsigned)(end - (char*)nb - 0x10);
+        (*(char **)&nb->pad_8[4]) = d;
+        ((char*)nb)[4] = 0;
+        *(char**)(end + 0xc) = (char*)nb;
         CNode_762* e = (CNode_762*)nb;
-        char* nbEnd = nb + e->size + 0x10;
-        if (nbEnd[4] == 0) {
+        CNode_762* nbEnd = (CNode_762*)((char*)nb + e->size + 0x10);
+        if (((char*)nbEnd)[4] == 0) {
             CNode_762* nx = (CNode_762*)nbEnd;
             nx->next->prev = nx->prev;
             nx->prev->next = nx->next;
-            nbEnd = nbEnd + nx->size + 0x10;
+            nbEnd = (CNode_762*)((char*)nbEnd + nx->size + 0x10);
         }
-        char* fb = nb;
-        char* pv = *(char**)(nb + 0xc);
+        char* fb = (char*)nb;
+        char* pv = (*(char **)&nb->pad_8[4]);
         if (pv != 0 && pv[4] == 0) {
             CNode_762* pn = (CNode_762*)pv;
             pn->next->prev = pn->prev;
@@ -460,8 +460,8 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
             fb = pv;
         }
         CNode_762* f = (CNode_762*)fb;
-        f->size = (unsigned)(nbEnd - fb - 0x10);
-        *(char**)(nbEnd + 0xc) = fb;
+        f->size = (unsigned)((char*)nbEnd - fb - 0x10);
+        (*(char **)&nbEnd->pad_8[4]) = fb;
         if (h[0xe] != 0 && f->size <= 0x400) {
             unsigned idx = f->size >> 4;
             CNode_762* base = (CNode_762*)((char*)h[0xe] + (idx * 15) * 4 - 0x3c);
@@ -518,13 +518,13 @@ void* CPool_763530::Func_763530(unsigned size) {
             } while (off < 0xf00);
         }
     }
-    char* p;
-    for (p = (char*)h[6]; p != (char*)(h + 8); p = *(char**)(p + 0x10)) {
+    CNode_762* p;
+    for (p = (CNode_762*)h[6]; (char*)p != (char*)(h + 8); p = p->next) {
         if (*(unsigned*)p >= size) {
-            *(char**)(*(char**)(p + 0x10) + 0x14) = *(char**)(p + 0x14);
-            *(char**)(*(char**)(p + 0x14) + 0x10) = *(char**)(p + 0x10);
-            ((CHeap_7637e0*)this)->Func_763400((CNode_762*)p, p + 0x10 + *(unsigned*)p, size);
-            return p + 0x10;
+            *(char**)((*(char **)&p->next) + 0x14) = (*(char **)&p->prev);
+            *(char**)((*(char **)&p->prev) + 0x10) = (*(char **)&p->next);
+            ((CHeap_7637e0*)this)->Func_763400((CNode_762*)p, (char*)p + 0x10 + *(unsigned*)p, size);
+            return (char*)p + 0x10;
         }
     }
     return 0;
@@ -611,7 +611,7 @@ void* CHeap_7637e0::Func_763700(void* p, unsigned size) {
 // 0x763890
 void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
     unsigned old = *pOld;
-    char* N = (char*)Find_7632e0(p);
+    CNode_762* N = (CNode_762*)(char*)Find_7632e0(p);
     if (!N)
         return p;
     unsigned mask = ~(align - 1);
@@ -619,10 +619,10 @@ void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
     unsigned mid = ((uintptr_t)p + sA - old) & mask;
     int saved = field_44;
     field_44 = *(short*)((char*)p - 0xa);
-    char* newp = N + 0x10;
-    *(char**)(*(char**)(N + 0x10) + 0x14) = *(char**)(N + 0x14);
-    *(char**)(*(char**)(N + 0x14) + 0x10) = *(char**)(N + 0x10);
-    Func_763400((CNode_762*)N, N + *(unsigned*)N + 0x10, sA);
+    char* newp = (char*)N + 0x10;
+    *(char**)((*(char **)&N->next) + 0x14) = (*(char **)&N->prev);
+    *(char**)((*(char **)&N->prev) + 0x10) = (*(char **)&N->next);
+    Func_763400((CNode_762*)N, (char*)N + *(unsigned*)(char*)N + 0x10, sA);
     field_44 = saved;
     memmove(newp, p, old - (uintptr_t)p);
     unsigned dst = (sA - mid + (uintptr_t)newp) & mask;

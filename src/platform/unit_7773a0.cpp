@@ -21,7 +21,7 @@ extern char g_c007a0;    // 0xc007a0: debug pad on the keyboard
 // 0x7773a0
 int KeyboardDown_7773a0(int* event) {
     GetPad(0);
-    char* pad1 = (char*)GetPad(1);
+    CPad* pad1 = (CPad*)((char*)GetPad(1));
     int key = *event;
     if (key == 0x420)
         return 1;
@@ -168,30 +168,30 @@ int KeyboardDown_7773a0(int* event) {
         break;
     }
     if (g_c007a0) {
-        if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 128; return 1; }
-        if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = -128; return 1; }
-        if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 128; return 1; }
-        if (key == 0x53) { *(short*)((char*)pad1 + 0x7a) = -128; return 1; }
-        if (key == 0x4a) { *(short*)((char*)pad1 + 0x7c) = 128; return 1; }
-        if (key == 0x47) { *(short*)((char*)pad1 + 0x7c) = -128; return 1; }
-        if (key == 0x59) { *(short*)((char*)pad1 + 0x7e) = 128; return 1; }
-        if (key == 0x48) { *(short*)((char*)pad1 + 0x7e) = -128; return 1; }
-        if (key == 0x5a) { *(short*)((char*)pad1 + 0x80) = 255; return 1; }
-        if (key == 0x58) { *(short*)((char*)pad1 + 0x82) = 255; return 1; }
-        if (key == 0x43) { *(short*)((char*)pad1 + 0x84) = 255; return 1; }
-        if (key == 0x56) { *(short*)((char*)pad1 + 0x86) = 255; return 1; }
-        if (key == 0x4f) { *(short*)((char*)pad1 + 0x88) = 255; return 1; }
-        if (key == 0x4c) { *(short*)((char*)pad1 + 0x8a) = 255; return 1; }
-        if (key == 0x4b) { *(short*)((char*)pad1 + 0x8c) = 255; return 1; }
-        if (key == 0x3b) { *(short*)((char*)pad1 + 0x8e) = 255; return 1; }
-        if (key == 0x42) { *(short*)((char*)pad1 + 0x90) = 255; return 1; }
-        if (key == 0x4e) { *(short*)((char*)pad1 + 0x92) = 255; return 1; }
-        if (key == 0x4d) { *(short*)((char*)pad1 + 0x94) = 255; return 1; }
-        if (key == 0x2c) { *(short*)((char*)pad1 + 0x96) = 255; return 1; }
-        if (key == 0x2e) { *(short*)((char*)pad1 + 0x98) = 255; return 1; }
-        if (key == 0x2f) { *(short*)((char*)pad1 + 0x9a) = 255; return 1; }
-        if (key == 0x417) { *(short*)((char*)pad1 + 0x9c) = 255; return 1; }
-        if (key == 0x41a) { *(short*)((char*)pad1 + 0x9e) = 255; return 1; }
+        if (key == 0x44) { *(short*)((char*)(char*)pad1 + 0x78) = 128; return 1; }
+        if (key == 0x41) { *(short*)((char*)(char*)pad1 + 0x78) = -128; return 1; }
+        if (key == 0x57) { *(short*)((char*)(char*)pad1 + 0x7a) = 128; return 1; }
+        if (key == 0x53) { *(short*)((char*)(char*)pad1 + 0x7a) = -128; return 1; }
+        if (key == 0x4a) { *(short*)((char*)(char*)pad1 + 0x7c) = 128; return 1; }
+        if (key == 0x47) { *(short*)((char*)(char*)pad1 + 0x7c) = -128; return 1; }
+        if (key == 0x59) { *(short*)((char*)(char*)pad1 + 0x7e) = 128; return 1; }
+        if (key == 0x48) { *(short*)((char*)(char*)pad1 + 0x7e) = -128; return 1; }
+        if (key == 0x5a) { *(short*)((char*)(char*)pad1 + 0x80) = 255; return 1; }
+        if (key == 0x58) { *(short*)((char*)(char*)pad1 + 0x82) = 255; return 1; }
+        if (key == 0x43) { *(short*)((char*)(char*)pad1 + 0x84) = 255; return 1; }
+        if (key == 0x56) { *(short*)((char*)(char*)pad1 + 0x86) = 255; return 1; }
+        if (key == 0x4f) { *(short*)((char*)(char*)pad1 + 0x88) = 255; return 1; }
+        if (key == 0x4c) { *(short*)((char*)(char*)pad1 + 0x8a) = 255; return 1; }
+        if (key == 0x4b) { *(short*)((char*)(char*)pad1 + 0x8c) = 255; return 1; }
+        if (key == 0x3b) { *(short*)((char*)(char*)pad1 + 0x8e) = 255; return 1; }
+        if (key == 0x42) { *(short*)((char*)(char*)pad1 + 0x90) = 255; return 1; }
+        if (key == 0x4e) { *(short*)((char*)(char*)pad1 + 0x92) = 255; return 1; }
+        if (key == 0x4d) { *(short*)((char*)(char*)pad1 + 0x94) = 255; return 1; }
+        if (key == 0x2c) { *(short*)((char*)(char*)pad1 + 0x96) = 255; return 1; }
+        if (key == 0x2e) { *(short*)((char*)(char*)pad1 + 0x98) = 255; return 1; }
+        if (key == 0x2f) { *(short*)((char*)(char*)pad1 + 0x9a) = 255; return 1; }
+        if (key == 0x417) { *(short*)((char*)(char*)pad1 + 0x9c) = 255; return 1; }
+        if (key == 0x41a) { *(short*)((char*)(char*)pad1 + 0x9e) = 255; return 1; }
     }
     return 1;
 }
@@ -201,7 +201,7 @@ int KeyboardDown_7773a0(int* event) {
 // 0x7779e0
 int KeyboardUp_7779e0(int* event) {
     GetPad(0);
-    char* pad1 = (char*)GetPad(1);
+    CPad* pad1 = (CPad*)((char*)GetPad(1));
     int key = *event;
     if (key == 0x420)
         return 1;
@@ -348,30 +348,30 @@ int KeyboardUp_7779e0(int* event) {
         break;
     }
     if (g_c007a0) {
-        if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
-        if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
-        if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 0; return 1; }
-        if (key == 0x53) { *(short*)((char*)pad1 + 0x7a) = 0; return 1; }
-        if (key == 0x4a) { *(short*)((char*)pad1 + 0x7c) = 0; return 1; }
-        if (key == 0x47) { *(short*)((char*)pad1 + 0x7c) = 0; return 1; }
-        if (key == 0x59) { *(short*)((char*)pad1 + 0x7e) = 0; return 1; }
-        if (key == 0x48) { *(short*)((char*)pad1 + 0x7e) = 0; return 1; }
-        if (key == 0x5a) { *(short*)((char*)pad1 + 0x80) = 0; return 1; }
-        if (key == 0x58) { *(short*)((char*)pad1 + 0x82) = 0; return 1; }
-        if (key == 0x43) { *(short*)((char*)pad1 + 0x84) = 0; return 1; }
-        if (key == 0x56) { *(short*)((char*)pad1 + 0x86) = 0; return 1; }
-        if (key == 0x4f) { *(short*)((char*)pad1 + 0x88) = 0; return 1; }
-        if (key == 0x4c) { *(short*)((char*)pad1 + 0x8a) = 0; return 1; }
-        if (key == 0x4b) { *(short*)((char*)pad1 + 0x8c) = 0; return 1; }
-        if (key == 0x3b) { *(short*)((char*)pad1 + 0x8e) = 0; return 1; }
-        if (key == 0x42) { *(short*)((char*)pad1 + 0x90) = 0; return 1; }
-        if (key == 0x4e) { *(short*)((char*)pad1 + 0x92) = 0; return 1; }
-        if (key == 0x4d) { *(short*)((char*)pad1 + 0x94) = 0; return 1; }
-        if (key == 0x2c) { *(short*)((char*)pad1 + 0x96) = 0; return 1; }
-        if (key == 0x2e) { *(short*)((char*)pad1 + 0x98) = 0; return 1; }
-        if (key == 0x2f) { *(short*)((char*)pad1 + 0x9a) = 0; return 1; }
-        if (key == 0x417) { *(short*)((char*)pad1 + 0x9c) = 0; return 1; }
-        if (key == 0x41a) { *(short*)((char*)pad1 + 0x9e) = 0; return 1; }
+        if (key == 0x44) { *(short*)((char*)(char*)pad1 + 0x78) = 0; return 1; }
+        if (key == 0x41) { *(short*)((char*)(char*)pad1 + 0x78) = 0; return 1; }
+        if (key == 0x57) { *(short*)((char*)(char*)pad1 + 0x7a) = 0; return 1; }
+        if (key == 0x53) { *(short*)((char*)(char*)pad1 + 0x7a) = 0; return 1; }
+        if (key == 0x4a) { *(short*)((char*)(char*)pad1 + 0x7c) = 0; return 1; }
+        if (key == 0x47) { *(short*)((char*)(char*)pad1 + 0x7c) = 0; return 1; }
+        if (key == 0x59) { *(short*)((char*)(char*)pad1 + 0x7e) = 0; return 1; }
+        if (key == 0x48) { *(short*)((char*)(char*)pad1 + 0x7e) = 0; return 1; }
+        if (key == 0x5a) { *(short*)((char*)(char*)pad1 + 0x80) = 0; return 1; }
+        if (key == 0x58) { *(short*)((char*)(char*)pad1 + 0x82) = 0; return 1; }
+        if (key == 0x43) { *(short*)((char*)(char*)pad1 + 0x84) = 0; return 1; }
+        if (key == 0x56) { *(short*)((char*)(char*)pad1 + 0x86) = 0; return 1; }
+        if (key == 0x4f) { *(short*)((char*)(char*)pad1 + 0x88) = 0; return 1; }
+        if (key == 0x4c) { *(short*)((char*)(char*)pad1 + 0x8a) = 0; return 1; }
+        if (key == 0x4b) { *(short*)((char*)(char*)pad1 + 0x8c) = 0; return 1; }
+        if (key == 0x3b) { *(short*)((char*)(char*)pad1 + 0x8e) = 0; return 1; }
+        if (key == 0x42) { *(short*)((char*)(char*)pad1 + 0x90) = 0; return 1; }
+        if (key == 0x4e) { *(short*)((char*)(char*)pad1 + 0x92) = 0; return 1; }
+        if (key == 0x4d) { *(short*)((char*)(char*)pad1 + 0x94) = 0; return 1; }
+        if (key == 0x2c) { *(short*)((char*)(char*)pad1 + 0x96) = 0; return 1; }
+        if (key == 0x2e) { *(short*)((char*)(char*)pad1 + 0x98) = 0; return 1; }
+        if (key == 0x2f) { *(short*)((char*)(char*)pad1 + 0x9a) = 0; return 1; }
+        if (key == 0x417) { *(short*)((char*)(char*)pad1 + 0x9c) = 0; return 1; }
+        if (key == 0x41a) { *(short*)((char*)(char*)pad1 + 0x9e) = 0; return 1; }
     }
     return 1;
 }

@@ -2597,11 +2597,11 @@ CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector*
     d.z = c->z - field_0[2];
     m_radius = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) * 1.75;
     if (!(m_flags & 2) || (m_flags & 1)) {
-        char* s = (char*)GetSurfaceEntry(surface);
+        CPlantSurf_5f9* s = GetSurfaceEntry(surface);
         float area = Func_5f8050(this);
-        unsigned short n0 = (unsigned short)(area * *(float*)(s + 0x20));
-        unsigned short n1 = (unsigned short)(area * *(float*)(s + 0x48));
-        unsigned short n2 = (unsigned short)(area * *(float*)(s + 0x70));
+        unsigned short n0 = (unsigned short)(area * s->m_e[0].field_1c);
+        unsigned short n1 = (unsigned short)(area * s->m_e[1].field_1c);
+        unsigned short n2 = (unsigned short)(area * s->m_e[2].field_1c);
         if (n2 + n1 + n0 > 0) {
             double k = 1.0 - 0.0;
             field_34 = (float)(rand() / 32767.0) * k + 0.0;
@@ -2611,7 +2611,7 @@ CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector*
             field_40 = n0;
             field_44 = n2;
             field_3c = f * k + 0.0;
-            Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[*(unsigned short*)s], this);
+            Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[*(unsigned short*)(char*)s], this);
             return this;
         }
         if (!(m_flags & 2))

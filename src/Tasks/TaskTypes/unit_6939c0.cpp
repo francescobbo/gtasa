@@ -454,8 +454,8 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693f50(void* e, void* sphere)
 
 // 0x693fe0
 void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
-    char* pad = GetPad(0);
-    if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
+    CPad* pad = (CPad*)(GetPad(0));
+    if ((char*)ped == FindPlayerPed(-1) && !*(short*)((char*)pad + 0x10e))
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
         return;
@@ -539,13 +539,13 @@ bool CWanderStandardView_69d::Func_6947c0(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     char* in = (char*)ped->m_intelligence;
     for (int i = 0; i < 16; ) {
-        char* v = *(char**)(in + 0xe0 + i * 4);
+        CVehicle* v = (CVehicle*)(*(char**)(in + 0xe0 + i * 4));
         i++;
-        if (!v || v == (char*)ped->field_58c)
+        if (!v || (char*)v == (char*)ped->field_58c)
             continue;
-        if (!(*(unsigned*)(*(char**)(v + 0x384) + 0xd8) > 40000))
+        if (!(*(unsigned*)(*(char**)((char*)v + 0x384) + 0xd8) > 40000))
             continue;
-        if (!(*(float*)(v + 0x4c0) > 500.0))
+        if (!(v->m_fHealth > 500.0))
             continue;
         CEntity* ve = (CEntity*)v;
         CVector* q = ve->m_matrix ? &ve->m_matrix->pos : (CVector*)&ve->m_placement;
@@ -614,9 +614,9 @@ void CWanderCopView_694::Func_6949f0(CPed* ped) {
         return;
     if (*(int*)(FindPlayerVehicle_560da0(-1, 0) + 0x590) != 0)
         return;
-    char* v = FindPlayerVehicle_560da0(-1, 0);
-    unsigned short id = *(unsigned short*)(v + 0x45c);
-    if (!id || id == 0xffff || (v[0x36] & 0xf8) == 0x28)
+    CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, 0));
+    unsigned short id = (*(unsigned short*)&v->m_nAlarmState);
+    if (!id || id == 0xffff || (((char*)v)[0x36] & 0xf8) == 0x28)
         return;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CEntity* ve = (CEntity*)FindPlayerVehicle_560da0(-1, 0);
@@ -2534,11 +2534,11 @@ void* CTaskComplexWander::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->field_46c & 0x100)
         return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
-    char* b = (char*)this;
+    CTaskComplexWander* b = (CTaskComplexWander*)(this);
     UpdateDir(ped);
-    UpdatePathNodes(ped, b[0x10], (int*)(b + 0x18), (int*)(b + 0x1c), (unsigned char*)(b + 0x10));
+    UpdatePathNodes(ped, ((char*)b)[0x10], (int*)((char*)b + 0x18), (int*)((char*)b + 0x1c), (unsigned char*)((char*)b + 0x10));
     CVector tmp;
-    CVector pt = *gPaths.Func_454540(&tmp, *(int*)(b + 0x1c), ped->m_randomSeed);
+    CVector pt = *gPaths.Func_454540(&tmp, *(int*)((char*)b + 0x1c), ped->m_randomSeed);
     pt.z = pt.z + 1.0;
     return new CTaskSimpleGoToPoint(this->field_c, &pt, this->field_14, 0, 0);
 }
@@ -3452,8 +3452,8 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, int entity, int*
 
 // 0x6942d0
 void CTaskComplexAvoidEntity::Func_6942d0(CPed* ped) {
-    char* pad = GetPad(0);
-    if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
+    CPad* pad = (CPad*)(GetPad(0));
+    if ((char*)ped == FindPlayerPed(-1) && !*(short*)((char*)pad + 0x10e))
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_50 & 1) || gIkMgr.Func_635f70(ped))
         return;

@@ -906,13 +906,13 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
 // an entity of a sector list against the render list (see 0x56a060 for the results)
 // 0x56a350
 int Func_56a350(CEntity* e, float* dist) {
-    char* mi = (char*)gModelInfos_56b[e->m_modelIndex];
-    void* atomic = AtomicInfo_56a(mi);
+    CBaseModelInfo* mi = ((CBaseModelInfo*)((char*)gModelInfos_56b[e->m_modelIndex]));
+    void* atomic = AtomicInfo_56a((char*)mi);
     bool timeOk = true;
     if ((e->m_typeStatus & 7) == 2 && ZoneHidden_56a(e))
         return 0;
     if (!atomic) {
-        if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
+        if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
             if ((CEntity*)FindPlayerVehicle_56a(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
                 int mode = *(int*)(gCams_bfc5c8 + (unsigned char)g_bfc4a1 * 0x238 + 0x1c);
                 if (!(*(int*)((char*)FindPlayerVehicle_56a(-1, false) + 0x590) == 9
@@ -949,8 +949,8 @@ int Func_56a350(CEntity* e, float* dist) {
             Func_5694f0(e, CamDist_56a(EntPos_56a(e)));
             return 0;
         }
-    } else if (MiType_56a(mi) == 3) {
-        unsigned char* t = MiTime_56a(mi);
+    } else if (MiType_56a((char*)mi) == 3) {
+        unsigned char* t = MiTime_56a((char*)mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
             if (other == -1 || gModelInfos_56b[other]->m_pRwObject) {
@@ -959,7 +959,7 @@ int Func_56a350(CEntity* e, float* dist) {
             }
             timeOk = false;
         } else if (other != -1 && gModelInfos_56b[other]->m_pRwObject)
-            mi[0xc] = (char)0xff;
+            ((char*)mi)[0xc] = (char)0xff;
     } else if (e->m_flags & 0x80000) {
         if (!e->m_rwObject)
             return 0;
@@ -982,11 +982,11 @@ int Func_56a350(CEntity* e, float* dist) {
     float d = sqrtf(dy * dy + dx * dx + dz * dz);
     *dist = d;
     if (300.0f < d) {
-        float fd = *(float*)(mi + 0x18) * g_bfc538;
+        float fd = mi->m_fDrawDistance * g_bfc538;
         if (300.0 < fd && d < fd + 20.0)
             *dist = (float)(fd - 300.0) + d;
     }
-    return Func_56a060(e, mi, *dist, timeOk);
+    return Func_56a060(e, (char*)mi, *dist, timeOk);
 }
 
 // a big building (lod sector list) against the render list

@@ -159,18 +159,18 @@ extern CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
 static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
-    char* e = (char*)rec->id;
-    CShadowData_758* sd = *(CShadowData_758**)(((CEntity*)e)->GetColModel() + 0x2c);
+    CBike* e = ((CBike*)((char*)rec->id));
+    CShadowData_758* sd = *(CShadowData_758**)(((CEntity*)(char*)e)->GetColModel() + 0x2c);
     if (!sd || sd->numTris != rec->numTris)
         return false;
-    if (*(void**)(e + 0x14) == 0) {
-        ((CEntity*)e)->AllocateMatrix();
-        ((CTransformSh_758*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+    if ((*(void **)&e->m_matrix)= 0) {
+        ((CEntity*)(char*)e)->AllocateMatrix();
+        ((CTransformSh_758*)((char*)e + 4))->UpdateMatrix((*(void **)&e->m_matrix));
     }
-    CMatrix* mat = *(CMatrix**)(e + 0x14);
-    if (vehicle && (e[0x36] & 7) == 2 && *(int*)(e + 0x590) == 9) {
-        ((CBike*)e)->CalculateLeanMatrix();
-        mat = (CMatrix*)(e + 0x5cc);
+    CMatrix* mat = (*(CMatrix **)&e->m_matrix);
+    if (vehicle && (((char*)e)[0x36] & 7) == 2 && e->m_nVehicleType == 9) {
+        ((CBike*)(char*)e)->CalculateLeanMatrix();
+        mat = (CMatrix*)((char*)e + 0x5cc);
     }
     CMatrix inv;
     inv.m_attached = 0;

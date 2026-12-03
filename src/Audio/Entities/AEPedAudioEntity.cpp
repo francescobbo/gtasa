@@ -8,6 +8,7 @@
 #include "AESound.h"
 #include "PedIntelligence.h"
 #include "AECollision.h"
+#include "AnimBlendAssoc.h"
 #include "Weapon.h"
 class CAESound;
 
@@ -694,13 +695,13 @@ void CAEPedAudioEntity::Func_4edce0() {
             speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f;
         } else {
             vol = -7.0f;
-            char* as = (char*)GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel");
+            CAnimBlendAssociation* as = (CAnimBlendAssociation*)(GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel"));
             if (as)
-                skydive = *(float*)(as + 0x18);
+                skydive = as->blendAmount;
             skydive = Clamp01_4ed(skydive);
-            as = (char*)GetAnimAssociation_4e0780(PED->m_rwObject, "Para_decel");
+            as = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(PED->m_rwObject, "Para_decel");
             if (as)
-                para = *(float*)(as + 0x18);
+                para = as->blendAmount;
             para = Clamp01_4ed(para);
         }
         speed = Clamp01_4ed(speed);

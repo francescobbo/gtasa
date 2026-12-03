@@ -3620,19 +3620,19 @@ int CVehicleModelInfo::Func_548ae0(int param_2) {
 void CFire::Func_548b00() {
     unsigned char *param_1 = (unsigned char *)this;
     CVector_54b zero = {0.0f, 0.0f, 0.0f};
-    (*(short*)&this->pad_0[2]) = 1;
-    (*(CVector_54b*)&this->pad_0[4]) = zero;
+    this->field_2 = 1;
+    (*(CVector_54b*)&this->field_4) = zero;
     this->field_1c = 1.0f;
     unsigned char flags = *param_1 & 0xf4 | 0x14;
     int z = 0;
-    (*(int*)&this->pad_18) = z;
-    (*(int*)&this->pad_0[16]) = z;
+    this->field_18 = z;
+    (*(int*)&this->field_10) = z;
     (*(int*)&this->field_14) = z;
     *param_1 = flags;
     this->field_24 = z;
     // two byte stores: matches the original's single imm16 store
-    (*(unsigned char*)&this->pad_20[0]) = 0x64;
-    (*(unsigned char*)&this->pad_20[1]) = 0x3c;
+    this->field_20 = 0x64;
+    this->field_21 = 0x3c;
 }
 
 // 0x5496e0
@@ -3825,8 +3825,7 @@ V3_552e00 Func_552e00(const V3_552e00 *a, const V3_552e00 *b) {
 
 // 0x552e40
 int CColData::Func_552e40(int param_2) {
-    int param_1 = (intptr_t)this;
-    return param_2 * 0x20 + *(int *)(param_1 + 0x10);
+    return param_2 * 0x20 + *(int *)((char*)this + 0x10);
 }
 
 // 0x552e50
@@ -4482,11 +4481,11 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
     unsigned char* base = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++) {
         if ((base[i * 0x28] & 3) == 0) {
-            unsigned char* p = base + i * 0x28;
-            *p = (*p & 0xfd) | 0x15;
-            *(float*)(p + 4) = x;
-            *(float*)(p + 8) = y;
-            *(float*)(p + 12) = z;
+            CFire* p = (CFire*)(base + i * 0x28);
+            *(unsigned char*)p = (*(unsigned char*)p & 0xfd) | 0x15;
+            p->field_4 = x;
+            p->field_8 = y;
+            p->field_c = z;
             int now = gDraft_c0fd74;
             int rnd = BranchBulkCall_853e0c();
             float fTime = (float)time;
@@ -4495,23 +4494,23 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
             float fNow = (float)now;
             if (now < 0)
                 fNow += 4.2949673e+09f;
-            *(int*)(p + 0x18) = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
-            if (*(int*)(p + 0x10) != 0)
-                ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
-            *p &= 0xf7;
-            *(int*)(p + 0x10) = 0;
-            if (*(int*)(p + 0x14) != 0)
-                ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
-            *(void**)(p + 0x14) = creator;
+            p->field_18 = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
+            if ((*(int*)&p->field_10) != 0)
+                ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+            *(unsigned char*)p &= 0xf7;
+            (*(int*)&p->field_10) = 0;
+            if ((*(int*)&p->field_14) != 0)
+                ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+            (*(void **)&p->field_14) = creator;
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
                 g = gDraft_bffbb0;
-            p[0x20] = (unsigned char)g;
-            *(float*)(p + 0x1c) = 1.0f;
+            ((unsigned char*)p)[0x20] = (unsigned char)g;
+            p->field_1c = 1.0f;
             if (creator != 0)
-                ((CEntity*)creator)->RegisterReference((void**)(p + 0x14));
-            ((CFire*)p)->Draft_5491a0(p + 4, 0);
-            return p;
+                ((CEntity*)creator)->RegisterReference((void**)((char*)p + 0x14));
+            ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
+            return (unsigned char*)p;
         }
     }
     return 0;
@@ -4544,10 +4543,10 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
         if (i >= 0x3c)
             return 0;
     }
-    unsigned char* p = base + i * 0x28;
+    CFire* p = (CFire*)(base + i * 0x28);
     t = *(unsigned char*)(entity + 0x36) & 7;
     if (t == 3) {
-        *(unsigned char**)(entity + 0x730) = p;
+        *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
         FindPlayerPed_54a2(-1);
         if (creator != 0) {
             if (*(int*)(entity + 0x598) == 6)
@@ -4556,40 +4555,40 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
                 ReportCrime(0xd, (CEntity*)entity, (CPed*)creator);
         }
     } else if (t == 2) {
-        *(unsigned char**)(entity + 0x490) = p;
+        *(unsigned char**)(entity + 0x490) = (unsigned char*)p;
         if (creator != 0)
             ReportCrime(0xf, (CEntity*)entity, (CPed*)creator);
     } else if (t == 4) {
-        *(unsigned char**)(entity + 0x164) = p;
+        *(unsigned char**)(entity + 0x164) = (unsigned char*)p;
     }
     float* pos = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
-    *(float*)(p + 0x1c) = 1.0f;
-    *(float*)(p + 4) = pos[0];
-    *(float*)(p + 8) = pos[1];
-    *p = (*p & 0xf5) | 0x11;
-    *(float*)(p + 12) = pos[2];
+    p->field_1c = 1.0f;
+    p->field_4 = pos[0];
+    p->field_8 = pos[1];
+    *(unsigned char*)p = (*(unsigned char*)p & 0xf5) | 0x11;
+    p->field_c = pos[2];
     if (((*(unsigned char*)(entity + 0x36) & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
-        *(int*)(p + 0x18) = gDraft_c0fd74 + 0x91d;
+        p->field_18 = gDraft_c0fd74 + 0x91d;
     } else if ((*(unsigned char*)(entity + 0x36) & 7) == 2) {
-        *(int*)(p + 0x18) = RandomRange(0, 1000) + 3000 + gDraft_c0fd74;
+        p->field_18 = RandomRange(0, 1000) + 3000 + gDraft_c0fd74;
     } else {
-        *(int*)(p + 0x18) = RandomRange(0, 1000) + gDraft_c0fd74 + time;
+        p->field_18 = RandomRange(0, 1000) + gDraft_c0fd74 + time;
     }
-    if (*(int*)(p + 0x10) != 0)
-        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
-    *(int*)(p + 0x10) = entity;
-    ((CEntity*)entity)->RegisterReference((void**)(p + 0x10));
-    if (*(int*)(p + 0x14) != 0)
-        ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
-    *(int*)(p + 0x14) = creator;
+    if ((*(int*)&p->field_10) != 0)
+        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+    (*(int*)&p->field_10) = entity;
+    ((CEntity*)entity)->RegisterReference((void**)((char*)p + 0x10));
+    if ((*(int*)&p->field_14) != 0)
+        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+    (*(int*)&p->field_14) = creator;
     if (creator != 0)
-        ((CEntity*)creator)->RegisterReference((void**)(p + 0x14));
-    *p |= 4;
+        ((CEntity*)creator)->RegisterReference((void**)((char*)p + 0x14));
+    *(unsigned char*)p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
-    p[0x20] = gen;
-    ((CFire*)p)->Draft_5491a0(p + 4, 0);
-    return p;
+    ((unsigned char*)p)[0x20] = gen;
+    ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
+    return (unsigned char*)p;
 }
 
 // 0x549fb0
@@ -4612,41 +4611,41 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
                 ((CUnk_6f53d0*)(entity + 0x5a0))->Func_6f55a0(0xd7);
         }
     }
-    unsigned char* p = Draft_549b70(1);
+    CFire* p = (CFire*)Draft_549b70(1);
     if (p == 0)
         return -1;
-    *p |= 7;
-    *(float*)(p + 4) = pos[0];
-    *(float*)(p + 8) = pos[1];
-    *p = (*p & 0xf7) | 0x10;
-    *(float*)(p + 12) = pos[2];
+    *(unsigned char*)p |= 7;
+    p->field_4 = pos[0];
+    p->field_8 = pos[1];
+    *(unsigned char*)p = (*(unsigned char*)p & 0xf7) | 0x10;
+    p->field_c = pos[2];
     int g = (int)gen;
     if (gDraft_bffbb0 <= gen)
         g = gDraft_bffbb0;
-    p[0x20] = (unsigned char)g;
-    if (*(int*)(p + 0x10) != 0)
-        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
-    *(int*)(p + 0x10) = entity;
+    ((unsigned char*)p)[0x20] = (unsigned char)g;
+    if ((*(int*)&p->field_10) != 0)
+        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+    (*(int*)&p->field_10) = entity;
     if (entity != 0)
-        ((CEntity*)entity)->RegisterReference((void**)(p + 0x10));
-    if (*(int*)(p + 0x14) != 0)
-        ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
-    *(int*)(p + 0x14) = 0;
-    *(float*)(p + 0x1c) = (float)size;
+        ((CEntity*)entity)->RegisterReference((void**)((char*)p + 0x10));
+    if ((*(int*)&p->field_14) != 0)
+        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+    (*(int*)&p->field_14) = 0;
+    p->field_1c = (float)size;
     float localPos[3] = { 0.0f, 0.0f, 0.0f };
     float* fxPos = pos;
     bool createFx = true;
     if (entity != 0) {
         unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
         if (t == 3) {
-            *(unsigned char**)(entity + 0x730) = p;
+            *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
             float* ep = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
             localPos[0] = ep[0];
             localPos[1] = ep[1];
             localPos[2] = ep[2];
             fxPos = localPos;
         } else if (t == 2) {
-            *(unsigned char**)(entity + 0x490) = p;
+            *(unsigned char**)(entity + 0x490) = (unsigned char*)p;
             float* ep = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
             localPos[0] = ep[0];
             localPos[1] = ep[1];

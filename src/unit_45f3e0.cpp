@@ -521,12 +521,12 @@ void RecordThisFrame_462de0() {
         } while (i < vehs->size);
     }
     for (int i = 0; i < peds->size; i++) {
-        char* p = peds->objects + i * 0x7c4;
-        if ((peds->flags[i] & 0x80) || !p || !*(int*)(p + 0x18))
+        CPed* p = (CPed*)(peds->objects + i * 0x7c4);
+        if ((peds->flags[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
             continue;
-        if (!(*(unsigned*)(p + 0x470) & 0x2000)) {
+        if (!(p->field_470 & 0x2000)) {
             size += 8;
-            if (((CPed*)p)->IsPlayer())
+            if (p->IsPlayer())
                 size += 0x78;
         }
         size += 0x34;
@@ -608,25 +608,25 @@ void RecordThisFrame_462de0() {
         }
     }
     for (int i = 0; i < peds->size; i++) {
-        char* p = peds->objects + i * 0x7c4;
-        if ((peds->flags[i] & 0x80) || !p || !*(int*)(p + 0x18))
+        CPed* p = (CPed*)(peds->objects + i * 0x7c4);
+        if ((peds->flags[i] & 0x80) || !p || !(*(int*)&p->m_rwObject))
             continue;
-        if (!(*(unsigned*)(p + 0x470) & 0x2000)) {
+        if (!(p->field_470 & 0x2000)) {
             char* b = g_9f7538_462 + g_9f7534_462;
             b[0] = 3;
             b[1] = (char)i;
-            *(short*)(b + 2) = *(short*)(p + 0x22);
-            if ((unsigned short)(*(short*)(p + 0x22) - 0x122) <= 10)
+            *(short*)(b + 2) = p->m_modelIndex;
+            if ((unsigned short)(p->m_modelIndex - 0x122) <= 10)
                 *(short*)(b + 2) = 7;
-            b[4] = p[0x598];
+            b[4] = ((char*)p)[0x598];
             g_9f7534_462 += 8;
-            if (((CPed*)p)->IsPlayer()) {
-                MakeRecord13_460db0(*(const int**)(*(char**)(p + 0x480) + 4), g_9f7538_462 + g_9f7534_462);
+            if (p->IsPlayer()) {
+                MakeRecord13_460db0(*(const int**)(p->m_playerData + 4), g_9f7538_462 + g_9f7534_462);
                 g_9f7534_462 += 0x78;
             }
-            *(unsigned*)(p + 0x470) |= 0x2000;
+            p->field_470 |= 0x2000;
         }
-        RecordPed_460fb0(p, i);
+        RecordPed_460fb0((char*)p, i);
     }
     for (int i = 0; i < 16; i++) {
         char* s = gRecords16[i];

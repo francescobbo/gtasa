@@ -386,13 +386,13 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x682: case 0x684: { // detach an object / vehicle (handle) from its entity (x, y, z, push) when it is attached (+0xfc)
         CollectParameters(5);
-        char* e = command == 0x682 ? gObjectPool->AtHandle(gScriptParams[0]) : gVehiclePool->AtHandle(gScriptParams[0]);
+        CPhysical* e = (CPhysical*)(command == 0x682 ? gObjectPool->AtHandle(gScriptParams[0]) : gVehiclePool->AtHandle(gScriptParams[0]));
         float x = *(float*)&gScriptParams[1];
         float y = *(float*)&gScriptParams[2];
         float z = *(float*)&gScriptParams[3];
         y = (float)(y * -1.0);
-        if (e && *(int*)(e + 0xfc))
-            ((CPhysical*)e)->DetachFromEntityWithPush(Rad_1600(x), Rad_1600(y), z, gScriptParams[4] != 0);
+        if (e && e->m_attachedTo)
+            e->DetachFromEntityWithPush(Rad_1600(x), Rad_1600(y), z, gScriptParams[4] != 0);
         return 0;
     }
     case 0x683: { // attach a vehicle (handle) to a vehicle (handle) (offset xyz, rotation xyz in degrees; offset x <= -999.9: keep the relative position)
@@ -446,15 +446,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x68b: { // vehicle (handle): everyone in it leaves (the driver at once, passengers staggered)
         CollectParameters(1);
-        char* veh = gVehiclePool->AtHandle(gScriptParams[0]);
-        if (*(char**)(veh + 0x460)) {
+        CVehicle* veh = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
+        if ((*(char **)&veh->m_driver)) {
             void* t = TaskNew(0x14);
             if (t)
                 ((CTaskLeaveAnyCar_1600*)t)->Ctor_422340(0, true, false);
-            Func_46ad60(PedHandle_1600(*(char**)(veh + 0x460)), t, command);
+            Func_46ad60(PedHandle_1600((*(char **)&veh->m_driver)), t, command);
         }
-        for (int i = 0; i < *(unsigned char*)(veh + 0x488); i++) {
-            char* p = *(char**)(veh + 0x464 + i * 4);
+        for (int i = 0; i < veh->m_nMaxPassengers; i++) {
+            char* p = *(char**)((char*)veh + 0x464 + i * 4);
             if (p) {
                 int delay = RandomRange(-250, 250) + i * 500 + 500;
                 void* t = TaskNew(0x14);
@@ -524,8 +524,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x648: { // ped (handle) intelligence +0xcc = float
         CollectParameters(2);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
-        *(float*)(*(char**)(ped + 0x47c) + 0xcc) = *(float*)&gScriptParams[1];
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
+        *(float*)((*(char **)&ped->m_intelligence) + 0xcc) = *(float*)&gScriptParams[1];
         return 0;
     }
     case 0x64b: { // create script fx (name, x, y, z, flag)
@@ -714,10 +714,10 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         int r = -1;
         if (Func_625070((intptr_t)ped, 0x618))
-            r = *(int*)(*(char**)(*(char**)(ped + 0x47c) + 0x10) + 0x10);
+            r = *(int*)(*(char**)((*(char **)&ped->m_intelligence) + 0x10) + 0x10);
         gScriptParams[0] = r;
         StoreParameters(1);
         return 0;
@@ -802,8 +802,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x685: case 0x686: { // condition: object / vehicle (handle) +0xfc set
         CollectParameters(1);
-        char* e = command == 0x685 ? gObjectPool->AtHandle(gScriptParams[0]) : gVehiclePool->AtHandle(gScriptParams[0]);
-        UpdateCompareFlag(e && *(int*)(e + 0xfc));
+        CPhysical* e = (CPhysical*)(command == 0x685 ? gObjectPool->AtHandle(gScriptParams[0]) : gVehiclePool->AtHandle(gScriptParams[0]));
+        UpdateCompareFlag(e && e->m_attachedTo);
         return 0;
     }
     case 0x68d: case 0x68e: { // active camera source / source + front

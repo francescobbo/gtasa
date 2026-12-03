@@ -331,7 +331,6 @@ char* Func_7771e0_628(int weaponType, int skill);                    // 0x7771e0
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
-    char* t = (char*)target;
     if (!((*(unsigned char*)&target->m_flags) & 0x80)) return true;
     float scale = Func_76de70_627(target, w);
     CPed* tp = (CPed*)target;
@@ -343,7 +342,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float range = *(float*)(Func_7771e0_628(other, skill) + 4);
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
-    if (*(int*)other == 0x29 && (*(unsigned char*)(t + 0x36) & 7) == 1 && Func_4a3130(target) &&
+    if (*(int*)other == 0x29 && (*(unsigned char*)((char*)target + 0x36) & 7) == 1 && Func_4a3130(target) &&
         Func_4a3410_628(target) == 0xff)
         return true;
     CVector at = *q;
@@ -527,12 +526,11 @@ void CPed::Func_629d70() {
 // behavioural (the original has an EH frame)
 // 0x629e50
 void CPlayerPed::SetInitialState(bool groupMember) {
-    char* b = (char*)this;
     CPlayerPed* p = this;
     Func_73b830();
     g_c0fd58 = 1.0f;
-    *(unsigned*)(b + 0x1c) |= 1;
-    *(unsigned*)(b + 0x40) |= 2;
+    *(unsigned*)((char*)this + 0x1c) |= 1;
+    *(unsigned*)((char*)this + 0x40) |= 2;
     p->Func_5fafd0();
     p->Func_5fd600();
     this->field_46c |= 0x2000;
@@ -554,8 +552,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         *(unsigned*)(data + 0x34) &= ~2u;
     ((CPlayerPed*)this)->Func_627780();
     (this->m_pedStats)[0x25] = 0x32;
-    if (this->m_attachedTo && !(*(unsigned*)(b + 0x1c) & 1))
-        *(unsigned*)(b + 0x1c) |= 1;
+    if (this->m_attachedTo && !(*(unsigned*)((char*)this + 0x1c) & 1))
+        *(unsigned*)((char*)this + 0x1c) |= 1;
     this->m_attachedTo = 0;
     this->field_784 = 0;
     t = TaskNew(0x20);
@@ -769,20 +767,20 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
 // 0x62aca0
 void SetupPlayerPed(int idx) {
     void* m = PedPoolNew();
-    char* p = 0;
+    CPlayerPed* p = 0;
     if (m)
-        p = (char*)::new (m) CPlayerPed(idx, false);
-    *(char**)gPlayers_62a[idx] = p;
+        p = ::new (m) CPlayerPed(idx, false);
+    *(char**)gPlayers_62a[idx] = (char*)p;
     if (idx == 1)
-        *(int*)(p + 0x598) = 1;
-    p = *(char**)gPlayers_62a[idx];
-    char* mat = *(char**)(p + 0x14);
+        p->m_pedType = 1;
+    p = *(CPlayerPed**)gPlayers_62a[idx];
+    CMatrix* mat = (*(CMatrix **)&p->m_matrix);
     if (!mat)
-        *(float*)(p + 0x10) = 0.0f;
+        p->m_placement.heading = 0.0f;
     else {
-        float x = *(float*)(mat + 0x30), y = *(float*)(mat + 0x34), z = *(float*)(mat + 0x38);
-        ((CMatrix*)mat)->SetRotateXYZ(0, 0, 0);
-        char* m2 = *(char**)(p + 0x14);
+        float x = mat->pos.x, y = mat->pos.y, z = mat->pos.z;
+        mat->SetRotateXYZ(0, 0, 0);
+        char* m2 = (*(char **)&p->m_matrix);
         *(float*)(m2 + 0x30) += x;
         *(float*)(m2 + 0x34) += y;
         *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);

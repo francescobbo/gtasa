@@ -29,12 +29,12 @@ CVector* CrossProduct_6ed(CVector* out, const CVector* a, const CVector* b); // 
 // vtable's height above road (slot 53)
 // 0x6edb00
 void CBike::PlaceOnRoadProperly() {
-    char* b = (char*)this;
+    CBike* b = (CBike*)((char*)this);
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
     float* m = (*(float **)&this->m_matrix);
     CVector fwd = {m[4], m[5], m[6]};
-    float* pos = m ? m + 12 : (float*)(b + 4);
+    float* pos = m ? m + 12 : (float*)((char*)b + 4);
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
     float fx = pos[0] + fwd.x * front, fy = pos[1] + fwd.y * front;
     char col[0x2c];
@@ -49,8 +49,8 @@ void CBike::PlaceOnRoadProperly() {
         (*(int*)&this->pad_519[43]) = *(unsigned char*)(col + 0x25);
         (*(CEntity **)&this->pad_48c[0]) = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
-        *(unsigned*)(b + 0x1c) ^= (*(unsigned*)(b + 0x1c) ^ hf) & 0x40000000;
-        *(unsigned*)(b + 0x1c) = (hf ^ *(unsigned*)(b + 0x1c)) & 0x7fffffff ^ hf;
+        *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
+        *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
     } else {
         fz = pos[2];
     }
@@ -62,8 +62,8 @@ void CBike::PlaceOnRoadProperly() {
         (*(int*)&this->pad_519[87]) = *(unsigned char*)(col + 0x25);
         (*(CEntity **)&this->pad_48c[0]) = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
-        *(unsigned*)(b + 0x1c) ^= (*(unsigned*)(b + 0x1c) ^ hf) & 0x40000000;
-        *(unsigned*)(b + 0x1c) = (hf ^ *(unsigned*)(b + 0x1c)) & 0x7fffffff ^ hf;
+        *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
+        *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
     } else {
         rz = pos[2];
     }
@@ -84,7 +84,7 @@ void CBike::PlaceOnRoadProperly() {
     float nx = (float)((fx + rx) * 0.5), ny = (float)((fy + ry) * 0.5);
     float nz = (float)((fz + rz) * 0.5);
     typedef float(__thiscall * HeightAboveRoad)(char*);
-    nz = (*(HeightAboveRoad*)(*(char**)b + 0xd4))(b) + nz;
+    nz = (*(HeightAboveRoad*)(*(char**)(char*)b + 0xd4))((char*)b) + nz;
     float* mm = (*(float **)&this->m_matrix);
     if (mm) {
         mm[12] = nx;
@@ -399,7 +399,7 @@ struct BikeVehicle_6eb {
 
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
-    char* bike = (char*)this;
+    CBike* bike = (CBike*)((char*)this);
     CVehicle* vehicle = (CVehicle*)this;
     char* model = gModelInfos[vehicle->m_modelIndex];
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
@@ -527,7 +527,7 @@ extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
 void CBike::ProcessControlInputs(int a0) {
-    char* bike = (char*)this;
+    CBike* bike = (CBike*)((char*)this);
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = BIKE_AT(CVector, 0x44);
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);

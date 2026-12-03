@@ -1131,18 +1131,18 @@ static CTask* StandStillFor_6a75e0(char* p) {
 }
 // 0x6a75e0
 void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
-    char* p = (char*)ped;
+    CPed* p = (CPed*)(char*)ped;
     int t = ((CVtTaskType_6a75e0*)(*(void **)&this->m_pSubTask))->S4();
-    char* intel = *(char**)(p + 0x47c);
+    char* intel = (*(char **)&p->m_intelligence);
     unsigned short w = *(unsigned short*)(intel + 0x272);
     CTask* r = 0;
     if (t == 0xd0) {
-        if (w) r = StandStillFor_6a75e0(p);
+        if (w) r = StandStillFor_6a75e0((char*)p);
     } else if (t == 0xcb) {
         if (w) {
-            *(unsigned*)(p + 0x46c) |= 1;
-            if (*(void**)(p + 0x480)) {
-                r = StandStillFor_6a75e0(p);
+            p->field_46c |= 1;
+            if ((*(void **)&p->m_playerData)) {
+                r = StandStillFor_6a75e0((char*)p);
             } else {
                 *(int*)(intel + 0x270) = 0;
                 void* m = CTask::operator new(0x14);
@@ -1156,10 +1156,10 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
             }
         }
     } else if (t == 0xd3) {
-        if (w) r = StandStillFor_6a75e0(p);
-        else if (!*(void**)(p + 0x480)) r = Func_6a7350(0x38c, (CPed*)p);
+        if (w) r = StandStillFor_6a75e0((char*)p);
+        else if (!(*(void **)&p->m_playerData)) r = Func_6a7350(0x38c, (CPed*)p);
     } else if (t == 0x38c) {
-        if (w) r = StandStillFor_6a75e0(p);
+        if (w) r = StandStillFor_6a75e0((char*)p);
     }
     return r;
 }

@@ -755,12 +755,12 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x731: { // vehicle (handle, heading degrees): rebuild its matrix rotation about Z, keep the position
         CollectParameters(2);
-        char* v = gVehPoolH_lb8->AtHandle(gScriptParams[0]);
+        CVehicle* v = (CVehicle*)gVehPoolH_lb8->AtHandle(gScriptParams[0]);
         float deg = *(float*)&gScriptParams[1];
-        float* p = *(float**)(v + 0x14) ? *(float**)(v + 0x14) + 12 : (float*)(v + 4);
+        float* p = (*(float **)&v->m_matrix) ? (*(float **)&v->m_matrix) + 12 : (float*)((char*)v + 4);
         CVector pos = {p[0], p[1], p[2]};
-        CMatrix* m = *(CMatrix**)(v + 0x14);
-        m->SetRotateZ(((CEntity*)v)->GetHeading());
+        CMatrix* m = (*(CMatrix **)&v->m_matrix);
+        m->SetRotateZ(v->GetHeading());
         m->Func_5b14e0((float)(deg * 3.1415927410125732 / 180.0));
         m->Func_470200(pos);
         return 0;
@@ -786,23 +786,23 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         CVehPool_lb8* pool = gVehPool_lb8;
         for (int i = pool->size; i;) {
             i--;
-            char* v = pool->GetAt(i);
+            CVehicle* v = (CVehicle*)pool->GetAt(i);
             if (!v)
                 continue;
-            int k = ((CVehicle*)v)->Func_70b040();
+            int k = v->Func_70b040();
             if (k != 1 && k != 2)
                 continue;
-            if (*(unsigned char*)(v + 0x428) & 1)
+            if ((*(unsigned char*)&v->m_nVehicleUpperFlags) & 1)
                 continue;
-            if (*(short*)(v + 0x22) != gScriptParams[4]
-                && (gScriptParams[4] >= 0 || !((CVehicle*)v)->CanBeDeleted()))
+            if (v->m_modelIndex != gScriptParams[4]
+                && (gScriptParams[4] >= 0 || !v->CanBeDeleted()))
                 continue;
-            float* p = *(float**)(v + 0x14) ? *(float**)(v + 0x14) + 12 : (float*)(v + 4);
+            float* p = (*(float **)&v->m_matrix) ? (*(float **)&v->m_matrix) + 12 : (float*)((char*)v + 4);
             CVector d = {p[0] - px, p[1] - py, p[2] - pz};
             float dist = d.Magnitude();
             if (r > dist && best > dist) {
                 best = dist;
-                found = ((v - pool->objects) / 0xa18 << 8) + (unsigned char)pool->flags[(v - pool->objects) / 0xa18];
+                found = (((char*)v - pool->objects) / 0xa18 << 8) + (unsigned char)pool->flags[((char*)v - pool->objects) / 0xa18];
             }
         }
         gScriptParams[0] = found;

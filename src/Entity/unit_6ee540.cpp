@@ -368,8 +368,8 @@ void CBmx::Func_6ef340() {
         }
         return;
     }
-    char* pad = (char*)((BmxPlayer_6f0*)this->m_driver)->GetPad();
-    if (*(short*)(pad + 0x8) && !*(short*)(pad + 0x38) && !*(short*)(pad + 0x10e) && charge == 0.0f) {
+    CPad* pad = ((BmxPlayer_6f0*)this->m_driver)->GetPad();
+    if ((*(short*)&pad->pad_4[4]) && !(*(short*)&pad->pad_30[8]) && !pad->field_10e && charge == 0.0f) {
         charge += gTimeStep;
         hop = Func_4de870(this->m_driver->m_rwObject, (*(int*)&this->pad_640), 0xce, 8.0f);
         hop->Func_4d8c70(0.0f);
@@ -377,13 +377,13 @@ void CBmx::Func_6ef340() {
     }
     bool fade = true;
     if (0.0f < charge) {
-        if (!*(short*)(pad + 0x10e)) {
+        if (!pad->field_10e) {
             if (!hop) {
                 charge = 0.0f;
                 return;
             }
             fade = false;
-            if (*(short*)(pad + 0x8)) {
+            if ((*(short*)&pad->pad_4[4])) {
                 if (!(hop->field_2e & 1)) {
                     charge = (float)(charge + gTimeStep);
                     if (25.0 < charge)

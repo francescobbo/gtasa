@@ -1174,8 +1174,8 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
         Func_4d1040(reinterpret_cast<intptr_t>(clump));
         return (char*)m_pHitColModel;
     }
-    char* col = (char*)m_pHitColModel;
-    char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>(col + 0x2c) + 8);
+    CColModel* col = m_pHitColModel;
+    char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>((char*)col + 0x2c) + 8);
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
@@ -1197,10 +1197,10 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     int spine = RpHAnimIDGetIndex(hierarchy, 3);
     RwMatrixTransform(combined, RpHAnimHierarchyGetMatrixArray(hierarchy) + spine * 0x40, 1);
     RwV3dTransformPoints(&centre, &centre, 1, combined);
-    reinterpret_cast<CColSphere*>(col + 0x18)->Set(1.5f, centre);
+    reinterpret_cast<CColSphere*>((char*)col + 0x18)->Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
-    reinterpret_cast<CColModel_4d1*>(col)->SetBox(centre - extent, centre + extent);
-    return col;
+    reinterpret_cast<CColModel_4d1*>((char*)col)->SetBox(centre - extent, centre + extent);
+    return (char*)col;
 }
 
 // the hit col model (made first if missing) moved to the clump's current skinned pose: sphere
@@ -1252,7 +1252,7 @@ extern char gAnimBlocks[][0x20];                 // 0xbd4b90
 // (flag 0x100) start their anim
 // 0x4cf190
 char* CClumpModelInfo::CreateInstance() {
-    char* self = (char*)this;
+    CClumpModelInfo* self = this;
     if (!(*(void **)&this->m_pRwObject))
         return 0;
     ((CUnk_4ce300*)this)->Func_4ceb90();
@@ -1267,7 +1267,7 @@ char* CClumpModelInfo::CreateInstance() {
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
         void* an = GetAnimationByHash(this->m_nKey,
-                                           (CAnimBlock_4cf1*)gAnimBlocks[*(int*)(self + 0x20)]);
+                                           (CAnimBlock_4cf1*)gAnimBlocks[*(int*)((char*)self + 0x20)]);
         if (an)
             BlendAnimation_4de620(c, an, 2, 1.0f);
     }

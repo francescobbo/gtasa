@@ -231,9 +231,9 @@ public:
 
 // 0x6f8de0
 void CTypedBulkView_6f8a10::Func_6f8de0() {
-    int param_1 = (intptr_t)this;
-    ((CTypedBulkCall_6f53d0*)(param_1 + 0x5a0))->Call();
-    *(unsigned char *)(param_1 + 0x42a) = *(unsigned char *)(param_1 + 0x42a) & 0xfe;
+    CTypedBulkView_6f8a10* param_1 = this;
+    ((CTypedBulkCall_6f53d0*)((char*)param_1 + 0x5a0))->Call();
+    *(unsigned char *)((char*)param_1 + 0x42a) = *(unsigned char *)((char*)param_1 + 0x42a) & 0xfe;
     return;
 }
 
@@ -1131,12 +1131,12 @@ struct TC_6f8 {
 // 0x6fb5d0
 // Draft. Every branch is written from the asm; the float stores are plain.
 void CHeli::BlowUpCar(int a0, int a1) {
-    char* self = reinterpret_cast<char*>(this);
-    if (!(self[0x42a] & 0x20)) return;
-    if ((self[0x36] & 0xf8) != 0) {
+    CHeli* self = this;
+    if (!(((char*)self)[0x42a] & 0x20)) return;
+    if ((((char*)self)[0x36] & 0xf8) != 0) {
         short t = this->m_modelIndex;
-        if (self[0x3ba] != ':' && t != 0x1d1 && t != 0x1f5) {
-            self[0x3ba] = ':';
+        if (((char*)self)[0x3ba] != ':' && t != 0x1d1 && t != 0x1f5) {
+            ((char*)self)[0x3ba] = ':';
             this->m_fHealth = 0.0f;
             return;
         }
@@ -1150,8 +1150,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
         Func_572cd0_d(0x7d, (float)(r % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
-    if ((self[0x36] & 0xf8) == 0) {
-        *(unsigned*)(self + 0x1c) &= 0xffffff7e;
+    if ((((char*)self)[0x36] & 0xf8) == 0) {
+        *(unsigned*)((char*)self + 0x1c) &= 0xffffff7e;
         this->m_moveSpeed[2] = 0.0f;
         this->m_moveSpeed[1] = 0.0f;
         this->m_moveSpeed[0] = 0.0f;
@@ -1159,11 +1159,11 @@ void CHeli::BlowUpCar(int a0, int a1) {
         this->m_turnSpeed[1] = 0.0f;
         this->m_turnSpeed[0] = 0.0f;
     }
-    *(unsigned*)(self + 0x40) |= 0x20000000;
-    self[0x36] = (char)((self[0x36] & 7) | 0x28);
+    *(unsigned*)((char*)self + 0x40) |= 0x20000000;
+    ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
     (*(int*)&this->pad_4d4[4]) = g_c0fd74;
     Func_766980_d((*(int*)&this->m_rwObject), 0x4000);
-    TC(self + 0x5a0)->Func_6f5910(0);
+    TC((char*)self + 0x5a0)->Func_6f5910(0);
     short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
         TC(self)->Func_6df8c0(5, 0);
@@ -1175,36 +1175,36 @@ void CHeli::BlowUpCar(int a0, int a1) {
         if (out) ((char*)out)[2] = 0;
     }
     int base = (*(int*)&this->m_matrix);
-    self[0x4a8] &= 0xf8;
+    ((char*)self)[0x4a8] &= 0xf8;
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
-    char* p = base ? (char*)base + 0x30 : self + 4;
-    TC(gCamera_6f8)->Func_517080(gFlt_8a2290_6f8, *(float*)p, *(float*)(p + 4), *(float*)(p + 8));
+    Vec3_6f8* p = (Vec3_6f8*)(base ? (char*)base + 0x30 : (char*)self + 4);
+    TC(gCamera_6f8)->Func_517080(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
     TC(self)->Func_70bd20();
-    self[0x428] &= 0xaf;
-    unsigned char al = self[0x428];
-    self[0x4a8] &= 0xe7;
-    self[0x42d] &= 0x7f;
-    self[0x868] &= 0xfe;
+    ((char*)self)[0x428] &= 0xaf;
+    unsigned char al = ((char*)self)[0x428];
+    ((char*)self)[0x4a8] &= 0xe7;
+    ((char*)self)[0x42d] &= 0x7f;
+    ((char*)self)[0x868] &= 0xfe;
     if (al & 2) {
         al &= 0xfd;
-        self[0x428] = (char)al;
+        ((char*)self)[0x428] = (char)al;
         g_9e0be8--;
     }
-    al = self[0x428];
+    al = ((char*)self)[0x428];
     if (al & 4) {
         al &= 0xfb;
-        self[0x428] = (char)al;
+        ((char*)self)[0x428] = (char)al;
         g_9e0bec--;
     }
     TC(self)->Func_70c480(0);
-    TC(gFireMgr_6f8)->Func_549da0(self, (char*)a0, gFlt_8a38d4_6f8, 1, 0x1b58, 0);
+    TC(gFireMgr_6f8)->Func_549da0((char*)self, (char*)a0, gFlt_8a38d4_6f8, 1, 0x1b58, 0);
     Func_4408d0_d(self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
     Vec3_6f8 pos = *(Vec3_6f8*)p;
-    Func_769940_d(self, (char*)a0, type, pos, 0, 1, gFlt_8a1dc8, 0);
+    Func_769940_d((char*)self, (char*)a0, type, pos, 0, 1, gFlt_8a1dc8, 0);
     (void)a1;
 }
 
@@ -1212,9 +1212,9 @@ void CHeli::BlowUpCar(int a0, int a1) {
 // Draft. The camera-relative branch (no vehicle) and the distance-blend section are left to
 // gta_missing_at; the ring-buffer shifts are exact, the sample values fed into it are not.
 void CHeli::ProcessControl() {
-    char* self = reinterpret_cast<char*>(this);
+    CHeli* self = this;
     CAutomobile::ProcessControl();
-    if (!(self[0x428] & 0x10)) {
+    if (!(((char*)self)[0x428] & 0x10)) {
         void* fx = (*(void **)&this->pad_580[0]);
         if (fx) {
             TC(fx)->Kill();
@@ -1225,17 +1225,17 @@ void CHeli::ProcessControl() {
     char* a460 = (*(char **)&this->m_driver);
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
     char* r = Func_550530_d(arg);
-    if (TC(r)->Func_550910()) self[0xa11] = (char)(self[0xa11] == 0);
+    if (TC(r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
     char* edi = 0;
-    if ((*(unsigned*)(self + 0x40) & 0x20000000) || Func_7608e0_d()) {
+    if ((*(unsigned*)((char*)self + 0x40) & 0x20000000) || Func_7608e0_d()) {
         this->m_fSearchLightIntensity = 0.0f;
     } else {
         // Vehicle choice (asm 0x6fb9b7..0x6fba68).
         int sel = 0;
-        if (self[0x3ba] == 0x28) {
+        if (((char*)self)[0x3ba] == 0x28) {
             sel = 1;
             if (Func_560da0_d(-1, 0)) {
                 if (*(int*)(Func_560da0_d(-1, 0) + 0x594) == 3) sel = 0;
@@ -1248,18 +1248,18 @@ void CHeli::ProcessControl() {
             edi = Func_560df0_d(-1);
         } else {
             char* a41c = (*(char **)&this->pad_3cc[80]);
-            if (self[0x3ba] == 0x27 && a41c && (self[0x988] & 2)) {
+            if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
                 edi = a41c;
-            } else if ((self[0x36] & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && self[0xa11]) {
+            } else if ((((char*)self)[0x36] & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && ((char*)self)[0xa11]) {
                 bl = 1;
                 edi = 0;
             } else {
                 edi = 0; // the original reads an unwritten stack slot here
             }
         }
-        if (*(unsigned*)(self + 0x40) & 0x100) { bl = 0; fl = 0; }
-        self[0xa11] = (char)bl;
+        if (*(unsigned*)((char*)self + 0x40) & 0x100) { bl = 0; fl = 0; }
+        ((char*)self)[0xa11] = (char)bl;
 
         if (bl) {
             float pos[3];
@@ -1301,9 +1301,9 @@ void CHeli::ProcessControl() {
     }
 
     // 0x6fc0e3: tail, shared by every path above.
-    if (self[0x3ba] == 0x28 && self[0x9b9] > 0) {
-        Func_6fb260(self);
-        TC(gObj_c97e88_6f8)->Func_61e970(self, 0x1a);
+    if (((char*)self)[0x3ba] == 0x28 && ((char*)self)[0x9b9] > 0) {
+        Func_6fb260((char*)self);
+        TC(gObj_c97e88_6f8)->Func_61e970((char*)self, 0x1a);
     }
     // Four per-slot updates at +0x9ba (asm 0x6fc109..0x6fc1fe): not written here.
     gta_missing_at(0x6fc109, "per-slot loop at +0x9ba not written");

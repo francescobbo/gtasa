@@ -382,25 +382,25 @@ extern CUnk_5bb5f0 gOldClothesDesc_c4a2a8; // 0xc4a2a8
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
 // 0x5bc1d0
 void Func_5bc1d0(int pedArg, char keepFatMuscle) {
-    char* ped = (char*)pedArg;
-    void* assoc = Func_4e0b10(*(void**)(ped + 0x18));
-    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetTaskPrimary(5);
+    CEntity* ped = (CEntity*)(char*)pedArg;
+    void* assoc = Func_4e0b10(ped->m_rwObject);
+    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskMgr*)(*(char**)((char*)ped + 0x47c) + 4))->GetTaskPrimary(5);
     if (t)
-        t->MakeAbortable(ped, 2, 0);
+        t->MakeAbortable((char*)ped, 2, 0);
     ((CEntity*)ped)->DeleteRwObject();
     WorldRemove(ped);
     if (!keepFatMuscle) {
-        char* pd = *(char**)(ped + 0x480);
+        char* pd = *(char**)((char*)ped + 0x480);
         float f = GetStatValue(21);
         (*(CUnk_5bb5f0**)(pd + 4))->field_70 = f;
-        pd = *(char**)(ped + 0x480);
+        pd = *(char**)((char*)ped + 0x480);
         f = GetStatValue(23);
         (*(CUnk_5bb5f0**)(pd + 4))->field_74 = f;
     }
-    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), &gOldClothesDesc_c4a2a8, 0);
+    Func_5bc0e0(((CEntity*)ped)->m_modelIndex, *(CUnk_5bb5f0**)(*(char**)((char*)ped + 0x480) + 4), &gOldClothesDesc_c4a2a8, 0);
     ((CPed*)ped)->ReloadModel();
-    RpAnimBlendClumpGiveAssociations(*(void**)(ped + 0x18), assoc);
-    memcpy(&gOldClothesDesc_c4a2a8, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), 0x78);
+    RpAnimBlendClumpGiveAssociations(ped->m_rwObject, assoc);
+    memcpy(&gOldClothesDesc_c4a2a8, *(CUnk_5bb5f0**)(*(char**)((char*)ped + 0x480) + 4), 0x78);
 }
 
 // rebuilds the player when the description's fat or muscle differ from the stats

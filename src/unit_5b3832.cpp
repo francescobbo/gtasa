@@ -954,7 +954,6 @@ void CBreakManager_5b5::Func_5b55e0() {
 
 // 0x5b5660
 bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
-    char* obj = (char*)o;
     char* rw = (*(char **)&o->m_rwObject);
     if (rw == 0 || *rw != 1)
         return false;
@@ -967,7 +966,7 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     brightAlpha = (unsigned char)a;
     active = 1;
     ((char*)this)[2] = *(char*)((*(char **)&o->m_objectData) + 0x4c);
-    pass = (char)((*(unsigned int*)(obj + 0x1c) >> 14) & 1);
+    pass = (char)((*(unsigned int*)((char*)o + 0x1c) >> 14) & 1);
     frames = 0;
 
     // ground point the group rests on: from the matrix, or interpolated from the table entry

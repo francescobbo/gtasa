@@ -1753,13 +1753,13 @@ void Func_583470(CVector* centre, float radius, bool a3) {
     for (int i = 0; i < vehs->size; i++) {
         if (vehs->flags[i] & 0x80)
             continue;
-        char* v = vehs->objects + i * 0xa18;
+        CVehicle* v = (CVehicle*)(vehs->objects + i * 0xa18);
         if (!v)
             continue;
         char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
         bool keep = false;
-        for (int k = 0; k < (unsigned char)v[0x488]; k++) {
-            char* occ = *(char**)(v + 0x464 + k * 4);
+        for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
+            char* occ = *(char**)((char*)v + 0x464 + k * 4);
             if (occ && group && ((CGroupMembers*)(group + 8))->Func_6120f0(occ)) {
                 keep = true;
                 break;
@@ -1767,29 +1767,29 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         }
         if (keep)
             continue;
-        if (v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && *(int*)(v + 0x590) == 5)
+        if ((char*)v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && v->m_nVehicleType == 5)
             continue;
-        CVector p = *EntPos_583(v);
+        CVector p = *EntPos_583((char*)v);
         if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius)
-            || (v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583(v)))
+            || (((char*)v)[0x428] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((char*)v)))
             continue;
-        char** driver = (char**)(v + 0x460);
+        char** driver = (char**)((char*)v + 0x460);
         if (*driver) {
             RemovePed_62e8f0(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((void**)driver);
             *driver = 0;
         }
-        for (int k = 0; k < (unsigned char)v[0x488]; k++) {
-            char* occ = *(char**)(v + 0x464 + k * 4);
+        for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
+            char* occ = *(char**)((char*)v + 0x464 + k * 4);
             if (occ) {
-                ((CVehicle*)v)->RemovePassenger(occ);
+                v->RemovePassenger(occ);
                 RemovePed_62e8f0(occ);
             }
         }
-        if (IsKeptCar(v))
-            Func_44d740_583(v);
-        RemoveKeptCar(v);
+        if (IsKeptCar((char*)v))
+            Func_44d740_583((char*)v);
+        RemoveKeptCar((char*)v);
         CEntity* e = (CEntity*)v;
         e->Remove();
         unsigned char t = e->m_typeStatus & 7;
@@ -2610,36 +2610,36 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
     for (int i = 0; i < count; i++) {
         if (vehs->flags[i] & 0x80)
             continue;
-        char* v = vehs->objects + i * 0xa18;
+        CVehicle* v = (CVehicle*)(vehs->objects + i * 0xa18);
         if (!v)
             continue;
-        if (v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && *(int*)(v + 0x590) == 5)
+        if ((char*)v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && v->m_nVehicleType == 5)
             continue;
-        CVector pos = *EntPos_583(v);
+        CVector pos = *EntPos_583((char*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
             continue;
-        if ((v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted())
+        if ((((char*)v)[0x428] & 8) || !v->CanBeDeleted())
             continue;
-        char** driver = (char**)(v + 0x460);
+        char** driver = (char**)((char*)v + 0x460);
         if (*driver) {
             RemovePed_62e8f0(*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((void**)driver);
             *driver = 0;
         }
-        if (v[0x488]) {
-            char** occ = (char**)(v + 0x464);
-            for (int k = 0; k < (unsigned char)v[0x488]; k++, occ++) {
+        if (((char*)v)[0x488]) {
+            char** occ = (char**)((char*)v + 0x464);
+            for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++, occ++) {
                 char* o = *occ;
                 if (o) {
-                    ((CVehicle*)v)->RemovePassenger(o);
+                    v->RemovePassenger(o);
                     RemovePed_62e8f0(o);
                 }
             }
         }
-        if (IsKeptCar(v))
-            Func_44d740_583(v);
-        RemoveKeptCar(v);
+        if (IsKeptCar((char*)v))
+            Func_44d740_583((char*)v);
+        RemoveKeptCar((char*)v);
         WorldRemove((CEntity*)v);
         delete (CEntity*)v;
     }

@@ -201,8 +201,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 task = ((CTask6bed10_494*)t)->Ctor_6bed10();
         }
         if (ped != -1) {
-            char* p = gPedPool->AtHandle(ped);
-            ((CTaskMgr_494*)(*(char**)(p + 0x47c) + 4))->SetTaskSecondary((CTask*)task, slot);
+            CPed* p = (CPed*)gPedPool->AtHandle(ped);
+            ((CTaskMgr_494*)((*(char **)&p->m_intelligence) + 4))->SetTaskSecondary((CTask*)task, slot);
             return 0;
         }
         void* t = TaskNew(0x14);
@@ -318,19 +318,19 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     }
     case 0x588: { // ped (handle) frozen / unfrozen, as 0x587 does for a vehicle
         CollectParameters(2);
-        char* v = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* v = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)(v + 0x40) &= ~0x4000u;
+            *(unsigned*)((char*)v + 0x40) &= ~0x4000u;
             if (missionCleanup) {
-                WorldRemove(v);
-                *(unsigned*)(v + 0x1c) |= 0x40000;
-                WorldAdd(v);
+                WorldRemove((char*)v);
+                *(unsigned*)((char*)v + 0x1c) |= 0x40000;
+                WorldAdd((char*)v);
             }
         } else {
-            *(unsigned*)(v + 0x40) |= 0x4000;
-            unsigned f = *(unsigned*)(v + 0x1c);
+            *(unsigned*)((char*)v + 0x40) |= 0x4000;
+            unsigned f = *(unsigned*)((char*)v + 0x1c);
             if (f & 0x40000) {
-                *(unsigned*)(v + 0x1c) = f & ~0x40000u;
+                *(unsigned*)((char*)v + 0x1c) = f & ~0x40000u;
                 if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
                     ((CPhysical_lb*)v)->AddToMovingList();
             }
@@ -351,14 +351,14 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     }
     case 0x594: { // vehicle (handle) clump plugin int = param 1
         CollectParameters(2);
-        char* v = gVehiclePool->AtHandle(gScriptParams[0]);
-        SetClumpPluginInt(*(void**)(v + 0x18), gScriptParams[1]);
+        CVehicle* v = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
+        SetClumpPluginInt(*(void**)((char*)v + 0x18), gScriptParams[1]);
         return 0;
     }
     case 0x597: { // ped (handle) flag +0x46c bit 26
         CollectParameters(1);
-        char* p = gPedPool->AtHandle(gScriptParams[0]);
-        UpdateCompareFlag((char)((*(unsigned*)(p + 0x46c) >> 26) & 1));
+        CPed* p = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
+        UpdateCompareFlag((char)((p->field_46c >> 26) & 1));
         return 0;
     }
     case 0x59c: { // 0xc0fd80 .Func_450740(the next global variable's offset, param 0 != 0)
@@ -390,32 +390,32 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     }
     case 0x5a1: { // object (handle): turn speed += (x, y, z) / 50 rotated by its matrix
         CollectParameters(4);
-        char* o = gObjectPool->AtHandle(gScriptParams[0]);
+        CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
         float* f = (float*)gScriptParams;
-        CVector cur = *(CVector*)(o + 0x50);
+        CVector cur = *(CVector*)((char*)o + 0x50);
         CVector v = {(float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0)};
         CVector r;
-        CVector* res = Func_5b3260_494(&r, *(CMatrix**)(o + 0x14), &v);
+        CVector* res = Func_5b3260_494(&r, *(CMatrix**)((char*)o + 0x14), &v);
         cur.x = cur.x + res->x;
         cur.y = cur.y + res->y;
         cur.z = cur.z + res->z;
-        if (*(unsigned char*)(o + 0x1c) & 4) {
-            ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])(o, 0);
+        if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+            ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
             ((CPhysical_lb*)o)->AddToMovingList();
         }
-        *(CVector*)(o + 0x50) = cur;
+        *(CVector*)((char*)o + 0x50) = cur;
         return 0;
     }
     case 0x5a2: { // object (handle): (x, y, z) * time step rotated by its matrix, applied by 0x45f520 / 50
         CollectParameters(4);
-        char* o = gObjectPool->AtHandle(gScriptParams[0]);
+        CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
         float* f = (float*)gScriptParams;
         float ts = gTimeStep_494;
         CVector v = {ts * f[1], ts * f[2], ts * f[3]};
         CVector r;
-        v = *Func_5b3260_494(&r, *(CMatrix**)(o + 0x14), &v);
-        if (*(unsigned char*)(o + 0x1c) & 4) {
-            ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])(o, 0);
+        v = *Func_5b3260_494(&r, *(CMatrix**)((char*)o + 0x14), &v);
+        if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+            ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
             ((CPhysical_lb*)o)->AddToMovingList();
         }
         ((CPhys_494*)o)->Func_45f520((float)(v.x / 50.0), (float)(v.y / 50.0), (float)(v.z / 50.0));
@@ -431,7 +431,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     }
     case 0x5a7: { // object (handle): speed += (x, y, z) * time step * 0.02 in the frame of its speed direction
         CollectParameters(4);
-        char* o = gObjectPool->AtHandle(gScriptParams[0]);
+        CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
         float* f = (float*)gScriptParams;
         float ts = gTimeStep_494;
         CVector v = {f[1], f[2], f[3]};
@@ -441,8 +441,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         v.x = (float)(v.x * 0.02);
         v.y = (float)(v.y * 0.02);
         v.z = (float)(v.z * 0.02);
-        if (!(*(unsigned char*)(o + 0x1c) & 4)) {
-            CVector dir = *(CVector*)(o + 0x44);
+        if (!(*(unsigned char*)((char*)o + 0x1c) & 4)) {
+            CVector dir = *(CVector*)((char*)o + 0x44);
             dir.Normalise();
             CVector dirCopy = dir;
             if (dir.z != 1.0f) {
@@ -452,7 +452,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 right.Normalise();
                 CVector up2 = *CrossProduct_5b3220(&t2, &right, &dirCopy);
                 up2.Normalise();
-                CVector sp = *(CVector*)(o + 0x44);
+                CVector sp = *(CVector*)((char*)o + 0x44);
                 float ax = v.x * right.x, ay = v.x * right.y, az = v.x * right.z;
                 sp.x = ax + sp.x;
                 sp.y = sp.y + ay;
@@ -465,11 +465,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 sp.x = cx + sp.x;
                 sp.y = sp.y + cy;
                 sp.z = sp.z + cz;
-                if (*(unsigned char*)(o + 0x1c) & 4) {
-                    ((void(__thiscall*)(char*, int))(*(void***)o)[0x10 / 4])(o, 0);
+                if (*(unsigned char*)((char*)o + 0x1c) & 4) {
+                    ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                     ((CPhysical_lb*)o)->AddToMovingList();
                 }
-                *(CVector*)(o + 0x44) = sp;
+                *(CVector*)((char*)o + 0x44) = sp;
             }
         }
         return 0;
@@ -546,19 +546,19 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         return 0;
     case 0x587: { // vehicle (handle) frozen / unfrozen: +0x40 bit 14, +0x1c bit 18, re-added to the world
         CollectParameters(2);
-        char* v = gVehiclePool->AtHandle(gScriptParams[0]);
+        CVehicle* v = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)(v + 0x40) &= ~0x4000u;
+            *(unsigned*)((char*)v + 0x40) &= ~0x4000u;
             if (missionCleanup) {
-                WorldRemove(v);
-                *(unsigned*)(v + 0x1c) |= 0x40000;
-                WorldAdd(v);
+                WorldRemove((char*)v);
+                *(unsigned*)((char*)v + 0x1c) |= 0x40000;
+                WorldAdd((char*)v);
             }
         } else {
-            *(unsigned*)(v + 0x40) |= 0x4000;
-            unsigned f = *(unsigned*)(v + 0x1c);
+            *(unsigned*)((char*)v + 0x40) |= 0x4000;
+            unsigned f = *(unsigned*)((char*)v + 0x1c);
             if (f & 0x40000) {
-                *(unsigned*)(v + 0x1c) = f & ~0x40000u;
+                *(unsigned*)((char*)v + 0x1c) = f & ~0x40000u;
                 if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
                     ((CPhysical_lb*)v)->AddToMovingList();
             }
@@ -592,9 +592,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     }
     case 0x5a6: { // object (handle) turn speed in its own frame * 50 -> x, y, z
         CollectParameters(1);
-        char* o = gObjectPool->AtHandle(gScriptParams[0]);
-        CVector t = *(CVector*)(o + 0x50), r;
-        t = *Multiply3x3_VM(&r, &t, *(void**)(o + 0x14));
+        CObject* o = (CObject*)gObjectPool->AtHandle(gScriptParams[0]);
+        CVector t = *(CVector*)((char*)o + 0x50), r;
+        t = *Multiply3x3_VM(&r, &t, *(void**)((char*)o + 0x14));
         *(float*)&gScriptParams[0] = (float)(t.x * 50.0);
         *(float*)&gScriptParams[1] = (float)(t.y * 50.0);
         *(float*)&gScriptParams[2] = (float)(t.z * 50.0);
@@ -998,13 +998,13 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         return 0;
     case 0x5f1: case 0x5f2: { // car (handle) follows car: its +0x41c reference, and its kind (0x1d / 0x1e) unless 0x39 / 0x3a
         CollectParameters(2);
-        char* a = gVehiclePool->AtHandle(gScriptParams[0]);
+        CVehicle* a = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
         char* b = gVehiclePool->AtHandle(gScriptParams[1]);
-        *(char**)(a + 0x41c) = b;
-        ((CReferenced*)b)->AddReference((CReferenced**)(a + 0x41c));
-        char kind = a[0x3ba];
+        *(char**)((char*)a + 0x41c) = b;
+        ((CReferenced*)b)->AddReference((CReferenced**)((char*)a + 0x41c));
+        char kind = ((char*)a)[0x3ba];
         if (kind != 0x39 && kind != 0x3a)
-            a[0x3ba] = command == 0x5f1 ? 0x1d : 0x1e;
+            ((char*)a)[0x3ba] = command == 0x5f1 ? 0x1d : 0x1e;
         return 0;
     }
     case 0x5f5: { // task follow node route (ped, x, y, z, move state, time; -1 default, -2 none)
@@ -1074,9 +1074,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         int h = gScriptParams[0];
         float r = *(float*)&gScriptParams[1];
         if (h != -1) {
-            char* ped = gPedPool->AtHandle(h);
-            ((CPedIntel*)*(char**)(ped + 0x47c))->SetSeeingRange(r);
-            ((CPedIntel*)*(char**)(ped + 0x47c))->SetHearingRange(r);
+            CPed* ped = (CPed*)gPedPool->AtHandle(h);
+            ((CPedIntel*)(*(char **)&ped->m_intelligence))->SetSeeingRange(r);
+            ((CPedIntel*)(*(char **)&ped->m_intelligence))->SetHearingRange(r);
             return 0;
         }
         for (CPtrNode_15* n = gPtrList_c100cc_15; n;) {
@@ -1216,7 +1216,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x630: { // ped (handle) leads a group (handle): it joins as its leader
         CollectParameters(2);
         unsigned g = GetScriptThingIndex(gScriptParams[0], 8);
-        char* ped = gPedPool->AtHandle(gScriptParams[1]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[1]);
         if (g > 7)
             return 0;
         if (!((CPed*)ped)->IsPlayer()) {
@@ -1224,7 +1224,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (t)
                 t = ::new (t) CTaskComplexBeInGroup(g, 1);
             CEvScript_15 ev(3, t, false);
-            ((CEventGroup_15*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+            ((CEventGroup_15*)((*(char **)&ped->m_intelligence) + 0x68))->Add(&ev, false);
         }
         gPedGroups[g].membership.SetLeader((CPed*)ped);
         gPedGroups[g].Process();
@@ -1233,14 +1233,14 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x631: { // ped (handle) joins a group (handle); the leader's car gets it as a passenger when it has a free seat
         CollectParameters(2);
         unsigned g = GetScriptThingIndex(gScriptParams[0], 8);
-        char* ped = gPedPool->AtHandle(gScriptParams[1]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[1]);
         if (g > 7)
             return 0;
         void* t = TaskNew(0x28);
         if (t)
             t = ::new (t) CTaskComplexBeInGroup(g, 0);
         CEvScript_15 ev(3, t, false);
-        ((CEventGroup_15*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+        ((CEventGroup_15*)((*(char **)&ped->m_intelligence) + 0x68))->Add(&ev, false);
         CPedGroup* grp = &gPedGroups[g];
         if (grp->membership.CountFollowers() >= 7) {
             CPed* l = grp->membership.GetLeader();
@@ -1249,14 +1249,14 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         grp->membership.AddFollower((CPed*)ped);
         grp->Process();
-        char* leader = (char*)grp->membership.GetLeader();
+        CPed* leader = (CPed*)(char*)grp->membership.GetLeader();
         if (!leader)
             return 0;
         char* veh = 0;
-        if (*(unsigned*)(leader + 0x46c) & 0x100)
-            veh = *(char**)(leader + 0x58c);
+        if (leader->field_46c & 0x100)
+            veh = (*(char **)&leader->field_58c);
         if (!veh) {
-            char* tk = (char*)((CPedIntel*)*(char**)(leader + 0x47c))->Func_61d280(0x2bd);
+            char* tk = (char*)((CPedIntel*)(*(char **)&leader->m_intelligence))->Func_61d280(0x2bd);
             if (!tk)
                 return 0;
             veh = *(char**)(tk + 0xc);
@@ -1283,8 +1283,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         } else if (ev2.response == 0x5e8) {
             CTaskComplexEnterCarAsPassenger enter((CReferenced*)veh, 0, true);
             grp->intel.SetScriptCommandTask((CPed*)ped, &enter);
-            if (!(*(unsigned*)(ped + 0x474) & 0x2000000)) {
-                *(unsigned*)(ped + 0x474) |= 0x2000000;
+            if (!(ped->field_474 & 0x2000000)) {
+                ped->field_474 |= 0x2000000;
                 CTaskComplexSequence seq;
                 void* d = TaskNew(0x60);
                 if (d)
@@ -1369,38 +1369,38 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         return 0;
     case 0x612: case 0x614: { // ped (handle) named anim: flag bit 0 of +0x2e / current time (param * total)
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char name[0x18];
         ReadTextLabel(name, 0x18);
-        char* a = (char*)GetAnimAssociation_4e0780(*(void**)(ped + 0x18), name);
+        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(char*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
         CollectParameters(1);
         if (!a)
             return 0;
         if (command == 0x612) {
             if (gScriptParams[0])
-                *(unsigned short*)(a + 0x2e) |= 1;
+                a->flags |= 1;
             else
-                *(unsigned short*)(a + 0x2e) &= 0xfffe;
+                a->flags &= 0xfffe;
         } else {
-            ((CAnimAssoc*)a)->SetCurrentTime(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
+            ((CAnimAssoc*)a)->SetCurrentTime(*(float*)((*(char **)&a->hier) + 0x10) * *(float*)&gScriptParams[0]);
         }
         return 0;
     }
     case 0x619: { // ped (handle) flag bit 0 of +0x1c
         CollectParameters(2);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
-            *(unsigned*)(ped + 0x1c) |= 1;
+            *(unsigned*)((char*)ped + 0x1c) |= 1;
         else
-            *(unsigned*)(ped + 0x1c) &= ~1u;
+            *(unsigned*)((char*)ped + 0x1c) &= ~1u;
         return 0;
     }
     case 0x61a: { // ped (handle) named anim total time (ms), 0 when not playing
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char name[0x18];
         ReadTextLabel(name, 0x18);
-        char* a = (char*)GetAnimAssociation_4e0780(*(void**)(ped + 0x18), name);
+        char* a = (char*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
         float t = 0.0f;
         if (a)
             t = (float)(*(float*)(*(char**)(a + 0x14) + 0x10) * 1000.0);
@@ -1449,18 +1449,18 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     }
     case 0x611: { // condition: ped (handle) has the named anim playing
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char name[0x18];
         ReadTextLabel(name, 0x18);
-        UpdateCompareFlag(GetAnimAssociation_4e0780(*(void**)(ped + 0x18), name) != 0);
+        UpdateCompareFlag(GetAnimAssociation_4e0780(ped->m_rwObject, name) != 0);
         return 0;
     }
     case 0x613: { // ped (handle) named anim time (current time / total), 0 when not playing
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char name[0x18];
         ReadTextLabel(name, 0x18);
-        char* a = (char*)GetAnimAssociation_4e0780(*(void**)(ped + 0x18), name);
+        char* a = (char*)GetAnimAssociation_4e0780(ped->m_rwObject, name);
         float t = 0.0f;
         if (a)
             t = *(float*)(a + 0x20) / *(float*)(*(char**)(a + 0x14) + 0x10);
@@ -1540,10 +1540,10 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         return 0;
     case 0x602: { // is char in taxi (vehicle model 0x1a4 or 0x1b6)
         CollectParameters(1);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char r = 0;
-        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-            short m = *(short*)(*(char**)(ped + 0x58c) + 0x22);
+        if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c)) {
+            short m = *(short*)((*(char **)&ped->field_58c) + 0x22);
             if (m == 0x1a4 || m == 0x1b6)
                 r = 1;
         }
@@ -1562,11 +1562,11 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     }
     case 0x60b: { // set char decision maker (ped, decision maker or -1)
         CollectParameters(2);
-        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         int dm = -1;
         if (gScriptParams[1] != -1)
             dm = GetScriptThingIndex(gScriptParams[1], 7);
-        (*(CPedIntel**)(ped + 0x47c))->SetDecisionMaker(dm);
+        ((*(CPedIntel **)&ped->m_intelligence))->SetDecisionMaker(dm);
         return 0;
     }
     case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
@@ -1669,20 +1669,20 @@ public:
 
 // 0x498640
 void CBulkView_4943b1::Func_498640(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
+    CBulkView_4943b1* param_1 = this;
     bool bVar1;
     int iVar2;
 
     iVar2 = 0;
-    *(unsigned char *)(param_1 + 0x20) = 1;
+    *(unsigned char *)((char*)param_1 + 0x20) = 1;
     bVar1 = false;
     do {
       if (bVar1) {
         return;
       }
-      if (*(int *)(param_1 + iVar2 * 4) == -1) {
-        *(unsigned int *)(param_1 + iVar2 * 4) = 0xfffffffe;
-        *(unsigned int *)(param_1 + 0x10 + iVar2 * 4) = param_2;
+      if (*(int *)((char*)param_1 + iVar2 * 4) == -1) {
+        *(unsigned int *)((char*)param_1 + iVar2 * 4) = 0xfffffffe;
+        *(unsigned int *)((char*)param_1 + 0x10 + iVar2 * 4) = param_2;
         bVar1 = true;
       }
       iVar2 = iVar2 + 1;
