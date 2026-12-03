@@ -1098,6 +1098,8 @@ extern float g_8a2444;                      // 0x8a2444 1000
 char* GetPad(int i);                        // 0x550530
 void* FirstAssocWithFlag(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t); // 0x6a3770 (unit_6a35d0.cpp)
+class CUnk_6a39e0;
+CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1); // 0x6a3de0 CTaskSimpleFall's anim finish callback
 struct CPedDamageCalc_6a8 {                     // the ctor 0x4b4bf0 writes up to +0x10
     void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
     void Func_4bdb30(CEntity* target, void* resp, bool b); // 0x4bdb30
@@ -1240,7 +1242,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x69);
         if (!field_14) field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x6a);
         a = (CUnk_4d8050*)field_14;
-        if (a) a->Func_4d8e10(0x6a3de0, (intptr_t)this);
+        if (a) a->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
         return;
     }
     field_14 = (intptr_t)GetAnimById_4e07c0(clump, field_c);
@@ -1251,14 +1253,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         a->field_1c = g_8a251c;
         a->field_2e |= 5;
         a->field_2e &= 0xfff7;
-        a->Func_4d8e10(0x6a3de0, (intptr_t)this);
+        a->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
         return;
     }
     CUnk_4d8050* b = Func_4de870(clump, field_10, field_c, g_8a251c);
     field_14 = (intptr_t)b;
     b->field_2e |= 4;
     b->field_2e &= 0xfff7;
-    b->Func_4d8e10(0x6a3de0, (intptr_t)this);
+    b->Func_4d8e10((intptr_t)Func_6a3de0, (intptr_t)this);
     if (field_c == 0x6a) b->Func_4d8c70(*(float*)&g_8a2290);
 }
 

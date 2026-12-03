@@ -56,6 +56,7 @@ def main():
         env.pop("GTA_WATCHDOG", None)
     else:
         env["GTA_WATCHDOG"] = str(max(5, timeout - 10))
+    env.setdefault("GTA_STALL", "10")  # a freeze in play (no frame for 10 s) is logged as HANG
     for l in open(os.path.join(B, NAME + ".map"), errors="replace"):  # player infos for the STATE log
         if "?gCurrentPlayer_c100bc@@3EA " in l:
             env["GTA_STATE"] = "%x" % (int(l.split()[2], 16) - 0xc100bc + 0xc100d0)

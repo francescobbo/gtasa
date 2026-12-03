@@ -173,6 +173,7 @@ static HANDLE g_main;
 
 /* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG, CRASH or MISSING */
 static void mark_counts(void);
+static int g_mark_hits[16];
 static void dump(void)
 {
     char v[2048], buf[64], *t, *ctx;
@@ -186,11 +187,10 @@ static void dump(void)
     }
 }
 
-static DWORD WINAPI watchdog(void *secs)
+static void hang_report(void)
 {
     char buf[128];
     CONTEXT c;
-    Sleep((DWORD)(size_t)secs * 1000);
     SuspendThread(g_main);
     c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
     GetThreadContext(g_main, &c);
@@ -201,7 +201,30 @@ static DWORD WINAPI watchdog(void *secs)
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0x48);
+}
+
+static DWORD WINAPI watchdog(void *secs)
+{
+    Sleep((DWORD)(size_t)secs * 1000);
+    hang_report();
     return 0;
+}
+
+/* GTA_STALL=secs: a freeze in play (no frame-end present, the FIRST_PRESENT mark's count, for that
+   long once frames have started) is logged as HANG too, whatever the watchdog's time limit. */
+static int g_present_mark = -1;
+static DWORD WINAPI stall_watch(void *secs)
+{
+    int last = -1, still = 0;
+    for (;;) {
+        int n;
+        Sleep(1000);
+        n = g_present_mark >= 0 ? g_mark_hits[g_present_mark] : 0;
+        still = n > 0 && n == last ? still + 1 : 0;
+        last = n;
+        if (still >= (int)(size_t)secs)
+            hang_report();
+    }
 }
 
 /* GTA_POLL="26fc8c=00ff80ff[@armaddr:min]" (test only): a thread polls the dword; once it holds the value every
@@ -391,7 +414,7 @@ static LONG WINAPI on_watch(EXCEPTION_POINTERS *e)
 typedef struct { unsigned char *fn; const char *label; } Mark;
 extern Mark gta_marks[];
 static unsigned char g_mark_byte[16];
-static int g_mark_fired[16], g_mark_hits[16], g_mark_rearm = -1;
+static int g_mark_fired[16], g_mark_rearm = -1;
 static DWORD g_t0;
 static int mark_index(const char *name, int len)
 {
@@ -485,6 +508,13 @@ static int __cdecl rt_init(void)
         DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE,
                         DUPLICATE_SAME_ACCESS);
         CreateThread(NULL, 0, watchdog, (void *)(size_t)atoi(v), 0, NULL);
+    }
+    if (GetEnvironmentVariableA("GTA_STALL", v, sizeof v) && atoi(v) > 0) {
+        if (!g_main)
+            DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE,
+                            DUPLICATE_SAME_ACCESS);
+        g_present_mark = mark_index("FIRST_PRESENT", 13);
+        CreateThread(NULL, 0, stall_watch, (void *)(size_t)atoi(v), 0, NULL);
     }
     {
         char pv[64];
