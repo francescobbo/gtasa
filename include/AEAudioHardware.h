@@ -114,5 +114,5 @@ public:
     char m_nPlayingTrackFlags;                   // +0x1010
     char m_bStartTrackPlayback;                  // +0x1011
 };
-typedef char CAEAudioHardware_size_check[sizeof(CAEAudioHardware) == 0x1014 ? 1 : -1];
+typedef char CAEAudioHardware_size_check[sizeof(CAEAudioHardware) == 0x1014 || sizeof(void*) != 4 ? 1 : -1];
 extern CAEAudioHardware AEAudioHardware; // 0xbd6f60

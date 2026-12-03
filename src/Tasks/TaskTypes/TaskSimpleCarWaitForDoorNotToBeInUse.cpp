@@ -48,9 +48,9 @@ public:
 void CEhBulkView_66bc00::Func_66bc90() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b9e34;
+        *param_1 = (uintptr_t)gDraftVtable_8b9e34;
         if (param_1[2] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((int)(param_1 + 2)));
+          ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
         }
         ((CEhBulkCall_639a20*)(param_1))->Call();
         return;
@@ -69,7 +69,7 @@ public:
 
 // 0x66bd20
 bool CLayoutBulkView_66bc00::Func_66bd20(int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     bool bVar1;
 
     if (*(void **)(param_1 + 8) == (void *)0x0) {
@@ -81,7 +81,7 @@ bool CLayoutBulkView_66bc00::Func_66bd20(int unused0) {
 
 // 0x66bd50
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::SetPedPosition(void* a) {
-    if (field_8 != nullptr && (int)field_8 == *(int*)((char*)a + 0x58c) &&
+    if (field_8 != nullptr && (intptr_t)field_8 == *(int*)((char*)a + 0x58c) &&
         (*(unsigned int*)((char*)a + 0x46c) & 0x100)) {
         ((CPed*)a)->SetPositionInVehicle();
     }

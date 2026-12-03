@@ -1225,10 +1225,10 @@ placed:
         if (best) {
             char ev[0x40];
             ((CEvent*)ev)->Func_4b7090(best);
-            *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
+            *(unsigned*)ev = (uintptr_t)&gVtbl_CEventAcquaintancePedHate;
             *(short*)(ev + 0xe) = 1000;
             ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
-            *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
+            *(unsigned*)ev = (uintptr_t)&gVtbl_CEventAcquaintancePedHate;
             ((CEvent*)ev)->Func_4b7100();
         }
     }
@@ -1446,7 +1446,7 @@ int Func_630e10(bool cops, char* veh) {
     for (int round = 0;;) {
         for (int use = 0; use <= 4; use++) {
             // unidiomatic, only for matching: signed compare of the slot pointers (the original's `jl`)
-            for (int* slot = gPedModelSlots; (int)slot < (int)(gPedModelSlots + 8); slot++) {
+            for (int* slot = gPedModelSlots; (intptr_t)slot < (intptr_t)(gPedModelSlots + 8); slot++) {
                 int m = *slot;
                 if (m < 0 || gStreamingLoaded[m * 0x14] != 1)
                     continue;
@@ -1968,7 +1968,7 @@ extern char* gPathNodes[];            // 0x9e7294 the node arrays per area (0x1c
 extern CCamera gCamera_632;                  // 0xbfc448
 struct CScriptBrains_632 { void CheckBrains(char* e, char type, int unused); }; // 0x4756e0
 extern CScriptBrains_632 gBrains;     // 0xb08648
-struct CObjectInit_632 { static void* operator new(unsigned size); void* Ctor(int model, bool create); }; // 0x5b90b0 / 0x5b8f40
+struct CObjectInit_632 { static void* operator new(size_t size); void* Ctor(int model, bool create); }; // 0x5b90b0 / 0x5b8f40
 CObjectInit_632* ObjectNew_632(unsigned size);  // 0x5b90b0 the object pool
 CTask* GetWanderTaskByPedType_69ece0(CPed* ped); // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);    // 0x725200 (an object at pos)
@@ -2132,7 +2132,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     }
     gPaths.AddLaneOffset(nodeA, nodeB, (short)rand(), &pos.x, &pos.y);
     if ((unsigned)(type - 7) <= 9) {
-        Func_6196d0(type, count, (unsigned)&pos, 5);
+        Func_6196d0(type, count, (uintptr_t)&pos, 5);
         return underBudget;
     }
     if (model1 >= 0 && model2 >= 0) {
@@ -2883,7 +2883,7 @@ bool Func_62f1a0(int param_1) {
 
 // 0x62f910
 int CBulkIndexedView_62d160::Func_62f910(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     short sVar1;
     int iVar2;
     int iVar3;
@@ -2932,7 +2932,7 @@ public:
 
 // 0x62e6e0
 unsigned short CMoreBulkView_62d160::Func_62e6e0(unsigned char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return ((unsigned short)(((unsigned short)(unsigned char)((char)(*(unsigned short *)(param_1 + 0x30) >> 8)) << 8) | (unsigned char)((1 << (param_2 & 0x1f) & (unsigned int)*(unsigned short *)(param_1 + 0x30)) != 0)));
 }
 

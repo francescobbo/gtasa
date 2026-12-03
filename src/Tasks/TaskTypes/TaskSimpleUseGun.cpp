@@ -69,7 +69,7 @@ CTaskSimpleUseGun::~CTaskSimpleUseGun() {
         field_1c->RemoveReference(&field_1c);
     }
     if (field_2c) {
-        field_2c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_2c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
@@ -194,7 +194,7 @@ public:
 
 // 0x63dcc0
 void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     int iVar2;
 
@@ -490,7 +490,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
 }
 // 0x63e4a0
 void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int unused0 = *(int*)&unused0_f;
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     int iVar2;
     bool bVar3;
@@ -502,37 +502,37 @@ void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int u
     void *pvVar9;
 
     pvVar5 = *(void **)(param_1 + 0x2c);
-    if (((pvVar5 != (void *)0x0) && ((*(unsigned char *)((int)pvVar5 + 0x2e) & 1) == 0)) &&
-       (*(float *)((int)pvVar5 + 0x20) < *(float *)(*(int *)((int)pvVar5 + 0x14) + 0x10))) {
+    if (((pvVar5 != (void *)0x0) && ((*(unsigned char *)((intptr_t)pvVar5 + 0x2e) & 1) == 0)) &&
+       (*(float *)((intptr_t)pvVar5 + 0x20) < *(float *)(*(int *)((intptr_t)pvVar5 + 0x14) + 0x10))) {
       iVar2 = *(int *)(param_1 + 0x30);
-      if ((iVar2 != 0) && (*(float *)((int)pvVar5 + 0x20) == *(float *)(iVar2 + 0x40))) {
+      if ((iVar2 != 0) && (*(float *)((intptr_t)pvVar5 + 0x20) == *(float *)(iVar2 + 0x40))) {
         ((CLayoutBulkCall_4d8c70*)(pvVar5))->Call((float)(*(float *)(iVar2 + 0x44)));
       }
       puVar1 = (unsigned short *)(*(int *)(param_1 + 0x2c) + 0x2e);
       *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = LayoutBulkCall_4e07c0((void *)(*(void **)((int)param_2 + 0x18)), (int)(0x31));
+    pvVar5 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x31));
     if (pvVar5 != (void *)0x0) {
-      *(unsigned short *)((int)pvVar5 + 0x2e) = *(unsigned short *)((int)pvVar5 + 0x2e) | 4;
+      *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 4;
     }
-    pvVar6 = LayoutBulkCall_4e07c0((void *)(*(void **)((int)param_2 + 0x18)), (int)(0x32));
+    pvVar6 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x32));
     if (pvVar6 != (void *)0x0) {
-      *(unsigned short *)((int)pvVar6 + 0x2e) = *(unsigned short *)((int)pvVar6 + 0x2e) | 4;
+      *(unsigned short *)((intptr_t)pvVar6 + 0x2e) = *(unsigned short *)((intptr_t)pvVar6 + 0x2e) | 4;
     }
-    pvVar7 = LayoutBulkCall_4e07c0((void *)(*(void **)((int)param_2 + 0x18)), (int)(0x33));
+    pvVar7 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x33));
     if (pvVar7 != (void *)0x0) {
-      *(unsigned short *)((int)pvVar7 + 0x2e) = *(unsigned short *)((int)pvVar7 + 0x2e) | 4;
+      *(unsigned short *)((intptr_t)pvVar7 + 0x2e) = *(unsigned short *)((intptr_t)pvVar7 + 0x2e) | 4;
     }
-    pvVar8 = LayoutBulkCall_4e07c0((void *)(*(void **)((int)param_2 + 0x18)), (int)(0x34));
+    pvVar8 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x34));
     if (pvVar8 != (void *)0x0) {
-      *(unsigned short *)((int)pvVar8 + 0x2e) = *(unsigned short *)((int)pvVar8 + 0x2e) | 4;
+      *(unsigned short *)((intptr_t)pvVar8 + 0x2e) = *(unsigned short *)((intptr_t)pvVar8 + 0x2e) | 4;
     }
-    pvVar9 = LayoutBulkCall_4e07c0((void *)(*(void **)((int)param_2 + 0x18)), (int)(0x35));
+    pvVar9 = LayoutBulkCall_4e07c0((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0x35));
     if (pvVar9 != (void *)0x0) {
-      *(unsigned short *)((int)pvVar9 + 0x2e) = *(unsigned short *)((int)pvVar9 + 0x2e) | 4;
+      *(unsigned short *)((intptr_t)pvVar9 + 0x2e) = *(unsigned short *)((intptr_t)pvVar9 + 0x2e) | 4;
     }
     ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(1));
-    *(unsigned int *)((int)param_2 + 0x538) = 1;
+    *(unsigned int *)((intptr_t)param_2 + 0x538) = 1;
     if (pvVar9 != (void *)0x0 ||
         (pvVar8 != (void *)0x0 ||
         (pvVar7 != (void *)0x0 || (pvVar6 != (void *)0x0 || pvVar5 != (void *)0x0)))) {
@@ -542,22 +542,22 @@ void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int u
           (((sVar4 = ((CLayoutBulkCall_550700*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0 ||
             (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), 50.0 < (double)(int)sVar4)) ||
            (sVar4 = ((CLayoutBulkCall_550650*)(pvVar5))->Call(), (double)(int)sVar4 < -50.0)))))) {
-        pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((int)param_2 + 0x18)), (int)(*(int *)((int)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
-        *(unsigned short *)((int)pvVar5 + 0x2e) = *(unsigned short *)((int)pvVar5 + 0x2e) | 1;
+        pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(*(int *)((intptr_t)param_2 + 0x4d4)), (int)(0), (float)(8.0f));
+        *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 1;
         ((CLayoutBulkCall_5faca0*)(param_2))->Call((int)(4));
-        *(unsigned int *)((int)param_2 + 0x538) = 4;
-        if (*(int *)((int)param_2 + 0x480) == 0) {
+        *(unsigned int *)((intptr_t)param_2 + 0x538) = 4;
+        if (*(int *)((intptr_t)param_2 + 0x480) == 0) {
           return;
         }
-        *(unsigned int *)(*(int *)((int)param_2 + 0x480) + 0x14) = 0x3f800000;
+        *(unsigned int *)(*(int *)((intptr_t)param_2 + 0x480) + 0x14) = 0x3f800000;
         return;
       }
-      pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((int)param_2 + 0x18)), (int)(*(int *)((int)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
-      *(unsigned short *)((int)pvVar5 + 0x2e) = *(unsigned short *)((int)pvVar5 + 0x2e) | 1;
+      pvVar5 = LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(*(int *)((intptr_t)param_2 + 0x4d4)), (int)(3), (float)(8.0f));
+      *(unsigned short *)((intptr_t)pvVar5 + 0x2e) = *(unsigned short *)((intptr_t)pvVar5 + 0x2e) | 1;
       if (((*(char *)(param_1 + 0xf) == '\x06') &&
-          (iVar2 = *(int *)((int)param_2 + 0x4d4), iVar2 != 0x39)) &&
+          (iVar2 = *(int *)((intptr_t)param_2 + 0x4d4), iVar2 != 0x39)) &&
          ((iVar2 != 0x3a && (iVar2 != 0x3b)))) {
-        LayoutBulkCall_4de870((void *)(*(void **)((int)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
+        LayoutBulkCall_4de870((void *)(*(void **)((intptr_t)param_2 + 0x18)), (int)(0), (int)(0x36), (float)(8.0f));
       }
       return;
     }
@@ -594,7 +594,7 @@ public:
 // 0x63e6f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_63d997::Func_63e6f0(int param_2, unsigned int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char cVar1;
     float *pfVar2;
     int *piVar3;
@@ -733,10 +733,10 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
-                    Func_636940("CTaskSimpleUseGun", 0, p, (int)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                    Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
                         !(*(unsigned int*)(p + 0x474) & 0x20000))
-                        Func_636940("CTaskSimpleUseGun", 1, p, (int)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                        Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     this->field_39 = 1;
                 }
             }
@@ -792,10 +792,10 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        Func_636940("CTaskSimpleUseGun", 0, p, (int)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+        Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(*(unsigned int*)(p + 0x474) & 0x20000))
-            Func_636940("CTaskSimpleUseGun", 1, p, (int)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+            Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
         if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18))
             Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);

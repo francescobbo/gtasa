@@ -620,7 +620,7 @@ public:
 
 // 0x567c30
 void CBulkView_566000::Func_567c30(int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 

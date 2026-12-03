@@ -1225,12 +1225,12 @@ void CPlane::Func_701bb0(int param_2, int) {
         g_9e0bec--;
     }
     ((CPlaneOps_6fdb*)this)->Func70c480(0);
-    gFireManager.StartFire(iVar4, (int)this, g_8a38d4, 1, 7000, 0);
+    gFireManager.StartFire(iVar4, (intptr_t)this, g_8a38d4, 1, 7000, 0);
     Func_4408d0(this, 0);
     iVar5 = AtI(p, 0x14);
     v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : p + 4);
     unsigned int uVar7 = (AtS(p, 0x22) == 0x1d0) ? 0xc : 7;
-    Func_769940((int)this, iVar4, (int)uVar7, v[0], v[1], v[2], 0, 1, g_8a1dc8, 0);
+    Func_769940((intptr_t)this, iVar4, (int)uVar7, v[0], v[1], v[2], 0, 1, g_8a1dc8, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -1263,7 +1263,7 @@ public:
 
 // 0x6ff950
 void CTypedBulkView_6fdb00::Func_6ff950() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6f53d0*)(param_1 + 0x5a0))->Call();
     if ((*(unsigned int *)(*(int *)(param_1 + 900) + 0xcc) & 0x100) != 0) {
       ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
@@ -1277,7 +1277,7 @@ void CTypedBulkView_6fdb00::Func_6ff950() {
 
 // 0x6ffb50
 unsigned int CTypedBulkView_6fdb00::Func_6ffb50(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6fde50*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_71d2e0((int)(param_1));
@@ -1316,7 +1316,7 @@ public:
 
 // 0x6ffa40
 void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int param_4, unsigned int param_5, unsigned int param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     try {
         unsigned int local_64 [12];
         unsigned int local_34;
@@ -1328,14 +1328,14 @@ void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int para
 
         ((CEhBulkCall_6d4a20*)(param_1))->Call((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((*(short *)(param_1 + 0x22) == 0x201) && (gEhDraft_cb9194 != '\0')) {
-          ((CEhBulkCall_5b2770*)((int)local_64))->Call((unsigned int)(*(int *)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
+          ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int *)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
           local_1c = local_34;
           local_14 = local_2c;
           local_18 = (*(float *)(param_1 + 0x5c4 + param_4 * 0x18) -
                      *(float *)(param_1 + param_4 * 0x18 + 0x5c8)) + local_30;
           ((CEhBulkCall_5b1390*)(local_64))->Call(*(float*)&local_34, local_18, *(float*)&local_2c);
-          ((CEhBulkCall_5b1e00*)((int)local_64))->Call();
-          ((CEhBulkCall_5b1130*)((int)local_64))->Call();
+          ((CEhBulkCall_5b1e00*)((intptr_t)local_64))->Call();
+          ((CEhBulkCall_5b1130*)((intptr_t)local_64))->Call();
         }
         return;
     } catch (...) {

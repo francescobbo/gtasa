@@ -485,13 +485,13 @@ CUnk_606350* Func_606800(CUnk_606350* p0, CUnk_606350* p1) {
 int Func_606820(int a0) { return a0; }
 
 // 0x606840
-int Func_606840(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_606840(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x606890
-int Func_606890(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_606890(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x6068e0
-int Func_6068e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_6068e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x606930
 int Func_606930(int a0) { return a0; }
@@ -558,7 +558,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, int a1) {
 }
 
 // 0x606bb0
-bool CPedAttractor::IsAtHeadOfQueue(int a0) { return (int)field_1c[0] == a0; }
+bool CPedAttractor::IsAtHeadOfQueue(int a0) { return (intptr_t)field_1c[0] == a0; }
 
 // 0x606bd0
 int CPedAttractor::Func_606bd0(CPed* ped) {
@@ -1001,13 +1001,13 @@ CPedTaskPair_606* Func_607b30(CPedTaskPair_606* first, CPedTaskPair_606* last, C
 }
 
 // 0x607b70
-int Func_607b70(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607b70(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x607ba0
-int Func_607ba0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607ba0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x607bd0
-int Func_607bd0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_607bd0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x607c20
 CUnk_606350* CUnk_606350::Func_607c20(CUnk_606350* p0, CUnk_606350* p1) {
@@ -1326,13 +1326,13 @@ CUnk_606350* Func_6086c0(int a0, CUnk_606350* p1, CUnk_606350* p2) {
 }
 
 // 0x6086e0
-int CUnk_606350::Func_6086e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_6086e0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x608710
-int CUnk_606350::Func_608710(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_608710(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x608740
-int CUnk_606350::Func_608740(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUnk_606350::Func_608740(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x608790
 CUnk_606350* Func_608790(int a0, CUnk_606350* p1, CUnk_606350* p2) {
@@ -1571,7 +1571,7 @@ bool CPedAttractorManager_606::Func_608d00(CPed* ped, CPedAttractor* a, CAttract
     }
     if (!found)
         return false;
-    found->BroadcastDeparture((int)ped);
+    found->BroadcastDeparture((intptr_t)ped);
     if ((found->field_10 - found->field_c) + (found->field_20 - found->field_1c) == 0) {
         for (CPedAttractor** it = list->first; it != list->last; it++) {
             if (*it == found) {
@@ -1739,12 +1739,12 @@ void CUnk_606350::Func_609240() {
 
 // 0x609280
 CPedTaskPair_606* CPairList_606::UMove(CPedTaskPair_606* first, CPedTaskPair_606* last, CPedTaskPair_606* dest) {
-    return Func_608b30(first, last, dest, &alval, 0, (unsigned)dest);
+    return Func_608b30(first, last, dest, &alval, 0, (uintptr_t)dest);
 }
 
 // 0x6092b0
 CVector* CVectorList_606::UMove(CVector* first, CVector* last, CVector* dest) {
-    return Func_608b70(first, last, dest, &alval, 0, (unsigned)dest);
+    return Func_608b70(first, last, dest, &alval, 0, (uintptr_t)dest);
 }
 
 // 0x6092e0
@@ -1925,7 +1925,7 @@ bool CPedAttractor::Func_609ac0(CPed* ped) {
             return true;
         }
     }
-    return BroadcastDeparture((int)ped);
+    return BroadcastDeparture((intptr_t)ped);
 }
 
 // as 0x608d00 with 0x609ac0 for the ped
@@ -2243,9 +2243,9 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     ((CPedList_606*)&field_c)->PushBack(&ped);
     int slot = field_20 - field_1c;
     CVector pos;
-    ComputeAttractPos(slot, (int)&pos);
+    ComputeAttractPos(slot, (intptr_t)&pos);
     float heading;
-    ComputeAttractHeading(slot, (int)&heading);
+    ComputeAttractHeading(slot, (intptr_t)&heading);
     float f = field_44;
     void* m = CTask::operator new(0x2c);
     CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, slot, field_80) : 0;
@@ -2274,21 +2274,21 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
         CPed* p = *it++;
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (int)&pos);
+        ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
-        ComputeAttractHeading(slot, (int)&heading);
+        ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = field_44;
         Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
 queued:
     CTask* t;
-    if (IsAtHeadOfQueue((int)ped)) {
+    if (IsAtHeadOfQueue((intptr_t)ped)) {
         if (GetType() == 7)
-            t = new CTaskComplexUsePairedAttractor((int)this);
+            t = new CTaskComplexUsePairedAttractor((intptr_t)this);
         else
-            t = new CTaskComplexUseAttractor((int)this);
+            t = new CTaskComplexUseAttractor((intptr_t)this);
     } else {
-        t = new CTaskComplexWaitAtAttractor((int)this, Func_606bd0(ped));
+        t = new CTaskComplexWaitAtAttractor((intptr_t)this, Func_606bd0(ped));
     }
     Func_60a8b0(ped, t);
     return true;
@@ -2309,9 +2309,9 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
     for (int k = idx + 1; k < n; k++) {
         CPed* p = field_1c[k];
         CVector pos;
-        ComputeAttractPos(k - 1, (int)&pos);
+        ComputeAttractPos(k - 1, (intptr_t)&pos);
         float heading;
-        ComputeAttractHeading(k - 1, (int)&heading);
+        ComputeAttractHeading(k - 1, (intptr_t)&heading);
         float f = field_48;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         void* m = CTask::operator new(0x20);
@@ -2337,9 +2337,9 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         CPed* p = field_c[j];
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (int)&pos);
+        ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
-        ComputeAttractHeading(slot, (int)&heading);
+        ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = field_44;
         void* m = CTask::operator new(0x2c);
         CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, slot, 4) : 0;
@@ -2412,9 +2412,9 @@ bool CPedShelterAttractor::BroadcastDeparture(int a0) {
         CPed* p = field_c[i];
         int slot = field_20 - field_1c;
         CVector pos;
-        ComputeAttractPos(slot, (int)&pos);
+        ComputeAttractPos(slot, (intptr_t)&pos);
         float heading;
-        ComputeAttractHeading(slot, (int)&heading);
+        ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = field_44;
         Func_60a8b0(p, new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4));
     }
@@ -2454,9 +2454,9 @@ bool CPedAttractorManager_606::Func_60b4f0(CPed* ped, CPedAttractor* a, CAttract
             int slot = found->field_20 - found->field_1c;
             CPed* p = *it++;
             CVector pos;
-            found->ComputeAttractPos(slot, (int)&pos);
+            found->ComputeAttractPos(slot, (intptr_t)&pos);
             float heading;
-            found->ComputeAttractHeading(slot, (int)&heading);
+            found->ComputeAttractHeading(slot, (intptr_t)&heading);
             float f = found->field_44;
             void* m = CTask::operator new(0x2c);
             CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(found, &pos, heading, f, slot, 4) : 0;
@@ -2464,11 +2464,11 @@ bool CPedAttractorManager_606::Func_60b4f0(CPed* ped, CPedAttractor* a, CAttract
         }
     }
     CTask* t;
-    if (found->IsAtHeadOfQueue((int)ped)) {
+    if (found->IsAtHeadOfQueue((intptr_t)ped)) {
         if (found->GetType() == 7)
-            t = new CTaskComplexUsePairedAttractor((int)found);
+            t = new CTaskComplexUsePairedAttractor((intptr_t)found);
         else
-            t = new CTaskComplexUseAttractor((int)found);
+            t = new CTaskComplexUseAttractor((intptr_t)found);
     } else {
         int q = found->field_20 - found->field_1c;
         int slot = -1;
@@ -2478,7 +2478,7 @@ bool CPedAttractorManager_606::Func_60b4f0(CPed* ped, CPedAttractor* a, CAttract
                 break;
             }
         }
-        t = new CTaskComplexWaitAtAttractor((int)found, slot);
+        t = new CTaskComplexWaitAtAttractor((intptr_t)found, slot);
     }
     found->Func_60a8b0(ped, t);
     return true;

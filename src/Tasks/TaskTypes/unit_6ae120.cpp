@@ -1234,7 +1234,7 @@ public:
 
 // 0x6ae160
 void CBulkView_6ae120::Func_6ae160(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     *param_2 = *(unsigned int *)(param_1 + 0x14);
@@ -1246,7 +1246,7 @@ void CBulkView_6ae120::Func_6ae160(unsigned int *param_2) {
 
 // 0x6ae660
 void CBulkView_6ae120::Func_6ae660(unsigned char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(char *)(param_1 + 0x5a) == -1) {
       *(unsigned char *)(param_1 + 0x5a) = param_2;
     }
@@ -1269,10 +1269,10 @@ public:
 // 0x6b1a30
 unsigned int * CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bbab4;
+    *param_1 = (uintptr_t)gDraftVtable_8bbab4;
     ((CVtBulkCall_6affa0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }

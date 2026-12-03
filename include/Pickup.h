@@ -17,4 +17,4 @@ public:
     unsigned char m_flags;  // +0x1d
     short pad_1e;
 };
-typedef char CPickup_size_check[sizeof(CPickup) == 0x20 ? 1 : -1];
+typedef char CPickup_size_check[sizeof(CPickup) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

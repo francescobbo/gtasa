@@ -12,5 +12,5 @@ public:
     unsigned m_nLightsStatus; // +0x10
     unsigned m_nPanelsStatus; // +0x14
 };
-typedef char CDamageManager_size_check[sizeof(CDamageManager) == 0x18 ? 1 : -1];
+typedef char CDamageManager_size_check[sizeof(CDamageManager) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 typedef CDamageManager CDamageMgr; // legacy shared spelling

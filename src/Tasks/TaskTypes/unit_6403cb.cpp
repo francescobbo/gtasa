@@ -22,9 +22,9 @@ void CTaskSimpleChoking::Func_6403d0(CPed* ped, int attacker, unsigned char b) {
     if (field_19)
         field_19 = 0;
     if (field_c && field_c->field_2c != 0x15) {
-        field_c->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_c = Func_4de870(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->Func_4d8e10((int)Func_640180, (int)this);
+        field_c->Func_4d8e10((intptr_t)Func_640180, (intptr_t)this);
         float r = rand() / 32767.0;
         field_c->field_24 = r * 0.30000001192092896 + 0.800000011920929;
         field_14 = gTimeMs - field_10;

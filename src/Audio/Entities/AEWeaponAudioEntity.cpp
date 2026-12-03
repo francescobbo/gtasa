@@ -144,7 +144,7 @@ void CAEWeaponAudioEntity::PlayFlameThrowerIdleGasLoop(CEntity* e) {
         s.Initialise(5, 10, this, *p, (float)gFrontendVolumes[0x9e], 0.66f, 1.0f, 1.0f, false, 0x84,
                      0.0f, 0);
         s.RegisterWithPhysicalEntity(e);
-        m_FlameThrowerIdleGasLoopSound = (int)AESoundManager.RequestNewSound(&s);
+        m_FlameThrowerIdleGasLoopSound = (intptr_t)AESoundManager.RequestNewSound(&s);
     }
 }
 

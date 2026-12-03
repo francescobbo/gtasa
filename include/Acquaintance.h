@@ -8,4 +8,4 @@ public:
     void SetAcquaintances(int how, unsigned bits); // 0x625310
     unsigned m_bits[5]; // +0x0 (0x14 per ped type at *0xc98f80)
 };
-typedef char CAcquaintance_size_check[sizeof(CAcquaintance) == 0x14 ? 1 : -1];
+typedef char CAcquaintance_size_check[sizeof(CAcquaintance) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

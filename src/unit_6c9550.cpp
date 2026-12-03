@@ -239,7 +239,7 @@ int CTaskAllocatorKillThreatsBasic::ProcessGroup(int a0) {
         timer.length = 0;
         timer.set = true;
         if (!timer.set)
-            return (int)this;
+            return (intptr_t)this;
     }
     if (timer.reset) {
         timer.start = gTimeMs;
@@ -251,7 +251,7 @@ int CTaskAllocatorKillThreatsBasic::ProcessGroup(int a0) {
         timer.set = true;
         AllocateTasks(a0);
     }
-    return (int)this;
+    return (intptr_t)this;
 }
 
 // 0x6ca260
@@ -352,7 +352,7 @@ int CTaskAllocatorKillThreatsDriveby::ProcessGroup(int a0) {
             AllocateTasks(a0);
         }
     }
-    return (int)this;
+    return (intptr_t)this;
 }
 
 // 0x6ca670
@@ -383,10 +383,10 @@ int CTaskAllocatorAttack::ProcessGroup(int a0) {
             timer.reset = false;
         }
         if (gTimeMs < timer.length + timer.start)
-            return (int)this;
+            return (intptr_t)this;
     }
     CTaskAllocatorAttack::AllocateTasks(a0);
-    return (int)this;
+    return (intptr_t)this;
 }
 
 // 0x6cab70
@@ -401,7 +401,7 @@ int CTaskAllocatorPlayerCommandAttack::ProcessGroup(int a0) {
     }
     CTaskAllocatorAttack::AllocateTasks(a0);
 check:
-    return IsFinished(a0) ? 0 : (int)this;
+    return IsFinished(a0) ? 0 : (intptr_t)this;
 }
 
 // each member not a player: kill the threat (its group: the nearest member, 0x6ca260), then say so
@@ -513,7 +513,7 @@ template struct ObjectPool<CTaskAllocatorPoolSlot>;
 // 0x6cb330 target: ?Delete@?$ObjectPool@UCTaskAllocatorPoolSlot@@@@QAEXPAUCTaskAllocatorPoolSlot@@@Z
 
 // 0x6cb350 target: ??2CTaskAllocator@@SAPAXI@Z
-void* CTaskAllocator::operator new(unsigned size) { return gTaskAllocatorPool->New(); }
+void* CTaskAllocator::operator new(size_t size) { return gTaskAllocatorPool->New(); }
 
 // 0x6cb360 target: ??3CTaskAllocator@@SAXPAX@Z
 void CTaskAllocator::operator delete(void* obj) {

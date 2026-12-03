@@ -580,7 +580,7 @@ public:
 
 // 0x5fc280
 void CBulkView_5faa00::Func_5fc280(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
     int iVar2;
     unsigned char *pbVar3;
@@ -633,14 +633,14 @@ public:
 
 // 0x5fabb0
 void CTypedBulkView_5faa00::Func_5fabb0(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(3));
     return;
 }
 
 // 0x5fac20
 unsigned int CTypedBulkView_5faa00::Func_5fac20(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6238f0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_623b00((int)(param_1));
@@ -650,7 +650,7 @@ unsigned int CTypedBulkView_5faa00::Func_5fac20(unsigned char param_2) {
 
 // 0x5fb2f0
 void CTypedBulkView_5faa00::Func_5fb2f0(unsigned int param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
     unsigned int uVar3;
@@ -677,7 +677,7 @@ void CTypedBulkView_5faa00::Func_5fb2f0(unsigned int param_2, int param_3) {
 
 // 0x5fb360
 void CTypedBulkView_5faa00::Func_5fb360(unsigned int param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int *puVar2;
     int iVar3;
@@ -713,7 +713,7 @@ public:
 
 // 0x5fba70
 void CMoreBulkView_5faa00::Func_5fba70() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
@@ -745,7 +745,7 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
 
     pbVar2 = GlobalBulkCall_4dda70((char *)((char *)param_2));
     for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
-      iVar1 = (*(int *)(iVar3 + 0x14) + -((unsigned int)&gBulkAddress_bc6130)) / 0x18;
+      iVar1 = (*(int *)(iVar3 + 0x14) + -((uintptr_t)&gBulkAddress_bc6130)) / 0x18;
       if ((*(int *)(pbVar2 + 0x14) <= iVar1) &&
          (iVar1 < *(int *)(pbVar2 + 0x18) + *(int *)(pbVar2 + 0x14))) {
         *(unsigned int *)(iVar3 + 0x1c) = -1e+03f;
@@ -767,7 +767,7 @@ public:
 
 // 0x5fabd0
 void CLayoutBulkView_5faa00::Func_5fabd0(void *param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_6adda0*)((void *)(param_1 + 4)))->Call((unsigned int *)(param_2), (int)(param_3));
     return;
 }
@@ -792,7 +792,7 @@ public:
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
 
     if ((*(unsigned int *)(param_1 + 0x748) < gBranchDraft_c0fd74) || (param_4 != '\0')) {
@@ -816,7 +816,7 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
 // 0x5faf80
 // Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
 void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
 
     *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xffffffdf | 0x10;
@@ -980,7 +980,7 @@ void CPed::PositionOnAttachedEntity() {
 // Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
 void CBranchBulkView_5faa00::Func_5fbe10(int param_2) {
     int *param_1 = (int *)this;
-    int iVar1 = (int)*(short *)((int)param_1 + 0x22);
+    int iVar1 = (int)*(short *)((intptr_t)param_1 + 0x22);
     (**(void (__thiscall **)(void *))(*param_1 + 0x20))(param_1);
     if ((param_1[0x166] == 0) || (param_1[0x166] == 1)) {
       iVar1 = 0;

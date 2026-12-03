@@ -60,4 +60,4 @@ public:
     float              m_timeUnitsPerMs;        // +0xc0 media time units per ms (44.1)
 };
 
-static_assert(sizeof(CAEQTDecoder) == 0xc4, "CAEQTDecoder size");
+static_assert(sizeof(CAEQTDecoder) == 0xc4 || sizeof(void*) != 4, "CAEQTDecoder size");

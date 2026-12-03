@@ -479,7 +479,7 @@ void CAESound::UpdateParameters(int playPos) {
             m_HasRequestedStopped = 1;
     }
     if ((m_Flags & 4) && m_AudioEntity) {
-        ((CAEAudioEntity*)m_AudioEntity)->UpdateParameters((int)this, playPos);
+        ((CAEAudioEntity*)m_AudioEntity)->UpdateParameters((intptr_t)this, playPos);
         if (m_SpeedVariance == 0.0f)
             m_ListenerSpeed = m_Speed;
     }

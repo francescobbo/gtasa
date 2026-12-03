@@ -203,9 +203,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     case 0x6ca: { // 0x498f00 (type 2 script thing (handle), object, object, object (handles), x, y, z)
         CollectParameters(7);
         CVector pos = {PF_1700(4), PF_1700(5), PF_1700(6)};
-        int o3 = (int)gObjPool_1700->AtHandle(gScriptParams[3]);
-        int o2 = (int)gObjPool_1700->AtHandle(gScriptParams[2]);
-        int o1 = (int)gObjPool_1700->AtHandle(gScriptParams[1]);
+        int o3 = (intptr_t)gObjPool_1700->AtHandle(gScriptParams[3]);
+        int o2 = (intptr_t)gObjPool_1700->AtHandle(gScriptParams[2]);
+        int o1 = (intptr_t)gObjPool_1700->AtHandle(gScriptParams[1]);
         Func_498f00(gScriptParams[0], o1, o2, o3, pos.x, pos.y, pos.z);
         return 0;
     }
@@ -253,7 +253,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         float speed = PF_1700(4);
         int mission = gScriptParams[3];
         int style = gScriptParams[5];
-        CTaskComplexCarDriveMission* t = new CTaskComplexCarDriveMission((int)veh, (int)target, mission, style, speed);
+        CTaskComplexCarDriveMission* t = new CTaskComplexCarDriveMission((intptr_t)veh, (intptr_t)target, mission, style, speed);
         Func_46ad60(ped, t, command);
         return 0;
     }
@@ -386,7 +386,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     case 0x6fd: { // 0x45de70 (vehicle (handle), float)
         CollectParameters(2);
         float v = PF_1700(1);
-        Func_45de70((int)gVehPool_lb7->AtHandle(gScriptParams[0]), v);
+        Func_45de70((intptr_t)gVehPool_lb7->AtHandle(gScriptParams[0]), v);
         return 0;
     }
     case 0x6ff: { // condition: another ped within a radius of ped (handle) (param 1)
@@ -617,12 +617,12 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         return 0;
     case 0x6b6: // type 2 script thing (handle) 0x498e40 (ped (handle), float)
         CollectParameters(3);
-        Func_498e40(gScriptParams[0], (int)gPedPool->AtHandle(gScriptParams[1]), *(float*)&gScriptParams[2]);
+        Func_498e40(gScriptParams[0], (intptr_t)gPedPool->AtHandle(gScriptParams[1]), *(float*)&gScriptParams[2]);
         return 0;
     case 0x6b7: { // condition: 0x4993c0 (script thing (handle), ped (handle))
         CollectParameters(2);
         char r = 0;
-        if ((char)Func_4993c0(gScriptParams[0], (int)gPedPool->AtHandle(gScriptParams[1])))
+        if ((char)Func_4993c0(gScriptParams[0], (intptr_t)gPedPool->AtHandle(gScriptParams[1])))
             r = 1;
         UpdateCompareFlag(r);
         return 0;
@@ -641,7 +641,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         if (gScriptParams[1] >= 0)
             veh = gVehPool_lb7->AtHandle(gScriptParams[1]);
         float speed = *(float*)&gScriptParams[2];
-        CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((int)veh, (int)gRoute_ca64a0_lb8, speed, 2, -1, g_8a1dc8_lb8, 0);
+        CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)gRoute_ca64a0_lb8, speed, 2, -1, g_8a1dc8_lb8, 0);
         Func_46ad60(ped, t, command);
         return 0;
     }
@@ -691,7 +691,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     case 0x6c3: { // fire near a position (x, y, z, radius) -> fire
         CollectParameters(4);
         CVector pos = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1], *(float*)&gScriptParams[2]};
-        gScriptParams[0] = (int)gFireMgr_lb8.Func_549640(&pos, *(float*)&gScriptParams[3]);
+        gScriptParams[0] = (intptr_t)gFireMgr_lb8.Func_549640(&pos, *(float*)&gScriptParams[3]);
         StoreParameters(1);
         return 0;
     }
@@ -699,7 +699,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         CollectParameters(1);
         char* ped = gPedPool->AtHandle(gScriptParams[0]);
         char* g = FindPedGroupOf(ped);
-        if (g && !((CGroupMembers_lb7*)(g + 8))->Func_6120d0((int)ped)) {
+        if (g && !((CGroupMembers_lb7*)(g + 8))->Func_6120d0((intptr_t)ped)) {
             ((CGroupMembers_lb7*)(g + 8))->Func_616d30(ped);
             ((CPedGroup*)g)->Process();
         }
@@ -757,7 +757,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (command == 0x6ee)
                 r = gPedGroupActive[i] && g->IsMember(ped);
             else
-                r = g->Func_6120d0((int)ped) != 0;
+                r = g->Func_6120d0((intptr_t)ped) != 0;
         }
         UpdateCompareFlag(r);
         return 0;

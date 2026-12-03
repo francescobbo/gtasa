@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 // CDummy, CDummyObject (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Entity.h"
 
@@ -6,7 +7,7 @@ class CDummy : public CEntity { // vtable 0x8ae44c
 public:
     CDummy();          // 0x541e50
     virtual ~CDummy(); // 0x541e70 (slot 0: 0x542070)
-    static void* operator new(unsigned int size); // 0x541fe0 a slot of the dummy pool (0xc018b8)
+    static void* operator new(size_t size); // 0x541fe0 a slot of the dummy pool (0xc018b8)
     static void operator delete(void* p);         // 0x541ff0 back to the dummy pool
 };
 class CDummyObject : public CDummy { // vtable 0x8b1cf4

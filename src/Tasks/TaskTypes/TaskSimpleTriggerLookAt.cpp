@@ -60,9 +60,9 @@ public:
 void CEhBulkView_656900::Func_6569b0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b935c;
+        *param_1 = (uintptr_t)gDraftVtable_8b935c;
         if (param_1[2] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((int)(param_1 + 2)));
+          ((CEhBulkCall_568cf0*)(param_1[2]))->Call((int)((intptr_t)(param_1 + 2)));
         }
         ((CEhBulkCall_639a20*)(param_1))->Call();
         return;

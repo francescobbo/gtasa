@@ -22,4 +22,4 @@ struct CDoor_6cf {
     float field_10;                   // +0x10 previous angle
     float field_14;                   // +0x14 angular speed
 };
-typedef char CDoor_6cf_size_check[sizeof(CDoor_6cf) == 0x18 ? 1 : -1];
+typedef char CDoor_6cf_size_check[sizeof(CDoor_6cf) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

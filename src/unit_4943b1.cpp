@@ -172,10 +172,10 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             time = 20000;
         else if (time == -2)
             time = atVeh ? 0x7fffffff : -1;
-        int target = (int)(atVeh ? gVehiclePool->AtHandle(gScriptParams[1]) : gPedPool->AtHandle(gScriptParams[1]));
+        int target = (intptr_t)(atVeh ? gVehiclePool->AtHandle(gScriptParams[1]) : gPedPool->AtHandle(gScriptParams[1]));
         int how = atVeh ? -1 : 5;
         if (ped != -1) {
-            gIkMgr_494.Func_636750((int)(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT"),
+            gIkMgr_494.Func_636750((intptr_t)(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT"),
                                    (CPed*)gPedPool->AtHandle(ped), target, time, how, 0, false, g_8a1f3c, 500, 6, 1);
             return 0;
         }
@@ -207,7 +207,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         void* t = TaskNew(0x14);
         if (t)
-            ((CTask6bf460_494*)t)->Ctor_6bf460(1, slot, (int)task);
+            ((CTask6bf460_494*)t)->Ctor_6bf460(1, slot, (intptr_t)task);
         gSeq_494[gOpenSequence].AddTask(t);
         return 0;
     }
@@ -1033,7 +1033,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             veh = gVehiclePool->AtHandle(gScriptParams[5]);
         void* t = TaskNew(0x34);
         if (t)
-            t = ::new (t) CTaskComplexGoToPointAnyMeans(ms, (int*)pos, (int)veh, g_94882c_15, -1);
+            t = ::new (t) CTaskComplexGoToPointAnyMeans(ms, (int*)pos, (intptr_t)veh, g_94882c_15, -1);
         Func_46ad60(ped, t, command);
         return 0;
     }
@@ -1528,7 +1528,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x62e: { // ped (handle) 0x625070 (param 1) -> value, 7 when -1
         CollectParameters(2);
         char* ped = gPedPool->AtHandle(gScriptParams[0]);
-        gScriptParams[0] = Func_625070((int)ped, gScriptParams[1]);
+        gScriptParams[0] = Func_625070((intptr_t)ped, gScriptParams[1]);
         if (gScriptParams[0] == -1)
             gScriptParams[0] = 7;
         StoreParameters(1);
@@ -1669,7 +1669,7 @@ public:
 
 // 0x498640
 void CBulkView_4943b1::Func_498640(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     bool bVar1;
     int iVar2;
 

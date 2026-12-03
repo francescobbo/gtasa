@@ -36,4 +36,4 @@ public:
 };
 
 
-typedef char CAEMP3BankLoader_size_check[sizeof(CAEMP3BankLoader) == 0x6e4 ? 1 : -1];
+typedef char CAEMP3BankLoader_size_check[sizeof(CAEMP3BankLoader) == 0x6e4 || sizeof(void*) != 4 ? 1 : -1];

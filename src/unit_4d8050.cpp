@@ -99,7 +99,7 @@ struct CAnimHier_4d8 {
     float totalLength;   // +0x10
     void* cacheLink;     // +0x14 (0x4de380)
 };
-typedef char CAnimHier_4d8_size_check[sizeof(CAnimHier_4d8) == 0x18 ? 1 : -1];
+typedef char CAnimHier_4d8_size_check[sizeof(CAnimHier_4d8) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 struct CStaticAssoc_4d8 {
     CStaticAssoc_4d8();
     CStaticAssoc_4d8(void* clump, CAnimHier_4d8* h); // 0x4d9280

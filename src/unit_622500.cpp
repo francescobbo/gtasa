@@ -497,7 +497,7 @@ int CUnk_622500::Func_623650(int a0, int a1, int a2) {
         }
         return Func_6235b0(&field_e824, a1, a2);
     } else {
-        return Func_6235b0(a0 * 2460 + (int)this + 4, a1, a2);
+        return Func_6235b0(a0 * 2460 + (intptr_t)this + 4, a1, a2);
     }
 }
 
@@ -515,7 +515,7 @@ char* CPedIntelligence_623::Construct(void* ped) {
     char* b = (char*)this;
 #define D(o) (*(int*)(b + (o)))
 #define F(o) (*(float*)(b + (o)))
-    D(0) = (int)ped;
+    D(0) = (intptr_t)ped;
     ((CTaskManager*)(b + 4))->Construct(ped);
     ((CEventHandler*)(b + 0x34))->Construct(ped);
     ((CEventGroup*)(b + 0x68))->Construct(ped);
@@ -530,7 +530,7 @@ char* CPedIntelligence_623::Construct(void* ped) {
     b[0xd0] = (char)0xff;
     // vehicle scanner at +0xd4, ped scanner at +0x124: vtable, +4 0, +8 count 16, 16 entries, +0x4c 0
     for (int s = 0xd4; s <= 0x124; s += 0x50) {
-        D(s) = (int)(s == 0xd4 ? gVehicleScannerVtbl_8b7aa0 : gPedScannerVtbl_8b7aa8);
+        D(s) = (intptr_t)(s == 0xd4 ? gVehicleScannerVtbl_8b7aa0 : gPedScannerVtbl_8b7aa8);
         D(s + 4) = 0;
         D(s + 8) = 16;
         for (int i = 0; i < 16; i++)
@@ -591,7 +591,7 @@ public:
 
 // 0x6225d0
 void CTypedBulkView_622500::Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short *param_9, unsigned short *param_10) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_620600*)((float *)(param_1 + param_2 * 0x3c)))->Call((int)(param_3), (char)(param_4), (float)(param_5), (float)(param_6), (float)(param_7), (unsigned int)(param_8), (unsigned short *)(param_9), (unsigned short *)(param_10));
     return;
 }

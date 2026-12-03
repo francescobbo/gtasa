@@ -42,7 +42,7 @@ struct tRadioSettings {
     char PrevTrackIdx; // +0x39
     char pad_3a[2];
 };
-typedef char tRadioSettings_size_check[sizeof(tRadioSettings) == 0x3c ? 1 : -1];
+typedef char tRadioSettings_size_check[sizeof(tRadioSettings) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 struct tRadioState {
     int Elapsed[3]; // +0x0
     int TimeInPauseModeInMs; // +0xc
@@ -54,7 +54,7 @@ struct tRadioState {
     char GameClockHours; // +0x28
     char pad_29[3];
 };
-typedef char tRadioState_size_check[sizeof(tRadioState) == 0x2c ? 1 : -1];
+typedef char tRadioState_size_check[sizeof(tRadioState) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CAERadioTrackManager {
 public:
@@ -130,7 +130,7 @@ public:
     unsigned char m_UserTrackPlayMode; // +0x368 (v3.0 getter/store)
     char pad_369[7];
 };
-typedef char CAERadioTrackManager_size_check[sizeof(CAERadioTrackManager) == 0x370 ? 1 : -1];
+typedef char CAERadioTrackManager_size_check[sizeof(CAERadioTrackManager) == 0x370 || sizeof(void*) != 4 ? 1 : -1];
 extern CAERadioTrackManager AERadioTrackManager; // 0x93b9e0
 
 // v3.0 news/statistics bytes. Names describe the observed update/reset behaviour.
@@ -143,7 +143,7 @@ struct tRadioStatistics {
     char SpecialDJBanterIndex; // +0x1a
     char SpecialDJBanterPending; // +0x1b
 };
-typedef char tRadioStatistics_size_check[sizeof(tRadioStatistics) == 0x1c ? 1 : -1];
+typedef char tRadioStatistics_size_check[sizeof(tRadioStatistics) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern tRadioStatistics gRadioStatistics; // 0xbf2250
 extern char gRadioMusicTrackHistory[14][20]; // 0xbf2138
 extern int gRadioIdentTrackHistory[14][8]; // 0xbf1f78

@@ -14,4 +14,4 @@ struct CColDisk {
     CVector end;            // +0x14
     float endRadius;        // +0x20
 };
-typedef char CColDisk_size_check[sizeof(CColDisk) == 0x24 ? 1 : -1];
+typedef char CColDisk_size_check[sizeof(CColDisk) == 0x24 || sizeof(void*) != 4 ? 1 : -1];

@@ -254,7 +254,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         int h = r.bottom;
         int w = r.right;
         if (gField_d1dc48 && h > 0 && w > 0) {
-            Func_637a10(0, (int)&r);
+            Func_637a10(0, (intptr_t)&r);
             if (r.right != w && r.bottom != h) {
                 gField_d1dfb4 = 1;
                 ReleaseCapture();
@@ -587,7 +587,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     char* cmdLine = GetCommandLineA();
     char** argv = Func_77a520(cmdLine, &argc);
     for (int i = 1; i < argc; i++)
-        Func_637a10(0x25, (int)argv[i]);
+        Func_637a10(0x25, (intptr_t)argv[i]);
 
     gApp->hWnd = CreateMainWindow(hInstance);
     if (!gApp->hWnd)
@@ -603,7 +603,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     {
         gControls.Func_53d9f0(gMouseInvert.Func_54fd90(), gField_c33a04 == 0);
     }
-    if (!Func_637a10(0x15, (int)gApp->hWnd)) {
+    if (!Func_637a10(0x15, (intptr_t)gApp->hWnd)) {
         DestroyWindow(gApp->hWnd);
         Func_637a10(0x19, 0);
         return 0;
@@ -618,11 +618,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         SetWindowPos(gApp->hWnd, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
     }
     for (int i = 1; i < argc; i++)
-        Func_637a10(1, (int)argv[i]);
+        Func_637a10(1, (intptr_t)argv[i]);
 
     {
         RECT rect = { 0, 0, gScreenW, gScreenH };
-        Func_637a10(0, (int)&rect);
+        Func_637a10(0, (intptr_t)&rect);
     }
     SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, FALSE, NULL, SPIF_SENDCHANGE);
     SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, FALSE, NULL, SPIF_SENDCHANGE);

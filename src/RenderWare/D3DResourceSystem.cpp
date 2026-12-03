@@ -493,7 +493,7 @@ void Func_764d40(char on) { g_94d86c = on; }
 bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
     if (list.count >= list.capacity)
         return false;
-    list.data[list.count++] = (int)t;
+    list.data[list.count++] = (intptr_t)t;
     return true;
 }
 
@@ -525,7 +525,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 if ((float)p->size == fw && d.Format == p->fmt && lv == p->levels) {
                     p->list.field_4++;
                     if (p->list.count < p->list.capacity) {
-                        p->list.data[p->list.count++] = (int)t;
+                        p->list.data[p->list.count++] = (intptr_t)t;
                         return;
                     }
                     p->Resize(p->list.capacity * 2);
@@ -540,7 +540,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 p->Init(d.Format, d.Width, lv, 0x10);
                 p->list.field_4++;
                 if (p->list.count < p->list.capacity)
-                    p->list.data[p->list.count++] = (int)t;
+                    p->list.data[p->list.count++] = (intptr_t)t;
                 gNumTexPools++;
                 return;
             }
@@ -552,7 +552,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 if (p->list.count >= p->list.capacity)
                     return;
             }
-            p->list.data[p->list.count++] = (int)t;
+            p->list.data[p->list.count++] = (intptr_t)t;
             return;
         }
     }
@@ -578,7 +578,7 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
             if (n >= e->list.capacity)
                 return;
         }
-        e->list.data[n] = (int)b;
+        e->list.data[n] = (intptr_t)b;
         e->list.count += 1;
     } else {
         CEntry_d13e58* e = &gEntries_d13e58[16];
@@ -588,7 +588,7 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
             if (e->list.count >= e->list.capacity)
                 return;
         }
-        e->list.data[e->list.count] = (int)b;
+        e->list.data[e->list.count] = (intptr_t)b;
         e->list.count += 1;
     }
 }

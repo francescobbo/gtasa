@@ -1,4 +1,5 @@
 // Unit 0x66bff5–0x66c0b0: reconstructed game code.
+#include <stddef.h> // intptr_t
 
 extern double gDraft_8a1f70; // 0x8a1f70
 float * BulkCall_674f20(float *, int *, int); // 0x674f20
@@ -11,7 +12,7 @@ public:
 
 // 0x66c000
 void CBulkCallView_66bff5::Func_66c000(float *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     float fVar3;

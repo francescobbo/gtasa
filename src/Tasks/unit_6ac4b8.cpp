@@ -208,7 +208,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         } else if (field_24_b1) {
             if (ped->moveSpeed.z <= 0.0f) {
                 field_1c = Func_4de870(ped->clump, 0, 0x79, 4.0f);
-                field_1c->Func_4d8df0((int)Func_6a45d0, (int)this);
+                field_1c->Func_4d8df0((intptr_t)Func_6a45d0, (intptr_t)this);
                 field_1c->field_1c = 0.5f;
                 field_1c->field_18 = 1.0f;
             }
@@ -219,7 +219,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
                 field_1c = Func_4de870(ped->clump, 0, 0x79, 4.0f);
         }
         if (field_1c)
-            field_1c->Func_4d8df0((int)Func_6a45d0, (int)this);
+            field_1c->Func_4d8df0((intptr_t)Func_6a45d0, (intptr_t)this);
     }
     CUnk_4d8050* a = field_1c;
     if (a && a->field_2c == 0x80 && !(ped->field_46c & 1) && a->field_20 < a->field_14->field_10
@@ -264,16 +264,16 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
                 if (field_1c && field_24_b1) {
                     field_1c->field_1c = -1000.0f;
                     field_1c->field_2e |= 4;
-                    field_1c->Func_4d8e10((int)AssocDeleteCB, 0);
+                    field_1c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
                     field_1c = 0;
                 }
                 ped->field_46c &= ~0x200;
                 return true;
             }
         } else if (ped->state != 0x27 && ped->moveSpeed.z < -0.1 && field_1c && field_1c->field_2c != 0x78 && field_1c) {
-            field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             field_1c = Func_4de870(ped->clump, 0, 0x78, 4.0f);
-            field_1c->Func_4d8df0((int)Func_6a45d0, (int)this);
+            field_1c->Func_4d8df0((intptr_t)Func_6a45d0, (intptr_t)this);
         }
     }
     if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !gCurrArea

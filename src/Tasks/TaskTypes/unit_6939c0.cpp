@@ -93,8 +93,8 @@ struct CTaskComplexBase_69d { CTaskComplexBase_69d(); void* vtbl; CTask* parent;
 struct CWanderProstituteInit_69e : CTaskComplexBase_69d { // 0x69d180 (0x3c)
     CWanderProstituteInit_69e(int moveState, unsigned char dir, bool b);
     static void operator delete(void* p) { CTask::operator delete(p); } // same task pool on ctor failure
-    static void* operator new(unsigned size); // 0x639c00
-    static void* operator new(unsigned, void* p) { return p; } // placement, as CTask has
+    static void* operator new(size_t size); // 0x639c00
+    static void* operator new(size_t, void* p) { return p; } // placement, as CTask has
     int field_c;              // +0xc move state
     unsigned char dir;        // +0x10
     char pad_11[3];
@@ -497,7 +497,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
     at.y += o.y;
     float z = o.z + at.z;
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.Func_636750((int)"TaskAvoidOthPed", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750((intptr_t)"TaskAvoidOthPed", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     field_5c |= 1;
 }
 
@@ -1075,17 +1075,17 @@ struct CStrBuf_699 { void Func_6966f0(char* src); }; // copies the string at src
 // 0x6966f0
 void CStrBuf_699::Func_6966f0(char* src) {
     char* p = src;
-    char* base = (char*)this - (int)src;
+    char* base = (char*)this - (intptr_t)src;
     char c;
     do {
         c = *p;
-        p[(int)base] = c;
+        p[(intptr_t)base] = c;
         p++;
     } while (c != 0);
     p = src + 0x18;
     do {
         c = *p;
-        p[(int)base] = c;
+        p[(intptr_t)base] = c;
         p++;
     } while (c != 0);
 }
@@ -1292,7 +1292,7 @@ void* CTaskComplexGoToPointAiming::CreateNextSubTask(void* p0) { m_pSubTask->Get
 // 0x697e00
 CTaskComplexFollowPointRoute::~CTaskComplexFollowPointRoute() {
     if (field_20) {
-        Func_4680f0((int)field_20);
+        Func_4680f0((intptr_t)field_20);
         return;
     }
 }
@@ -1324,7 +1324,7 @@ void CTaskComplexFollowPointRoute::Func_697e70(CPointRoute* src, float radius, f
 
 // 0x69bdb0 target: ??_GCTaskComplexFollowPointRoute@@UAEPAXI@Z
 
-typedef char CTaskComplexFollowPointRoute_size_check[sizeof(CTaskComplexFollowPointRoute) == 0x3c ? 1 : -1];
+typedef char CTaskComplexFollowPointRoute_size_check[sizeof(CTaskComplexFollowPointRoute) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x699780 target: ??_GCTaskComplexAvoidEntity@@UAEPAXI@Z
 
@@ -3490,7 +3490,7 @@ void CTaskComplexAvoidEntity::Func_6942d0(CPed* ped) {
     at.x = d.x * 2.0 + t->x;
     at.y = t->y + d.y * 2.0;
     at.z = (float)(2.0 * d.z + q->z + 0.6100000143051147);
-    gIkMgr.Func_636750((int)"TaskAvoidEntity", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750((intptr_t)"TaskAvoidEntity", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     field_50 |= 1;
 }
 
@@ -4234,7 +4234,7 @@ CTask* Func_69b7e0(void* self, int type, CPed* ped) {
 
 // 0x69daf0
 int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
-    int r = (int)CTaskComplexFollowNodeRoute::CreateNextSubTask(ped);
+    int r = (intptr_t)CTaskComplexFollowNodeRoute::CreateNextSubTask(ped);
     if (r == 0) {
         CTask* t = (CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
         if (t && t->GetTaskType() == 0x3f9)

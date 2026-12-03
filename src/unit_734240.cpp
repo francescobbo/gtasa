@@ -270,7 +270,7 @@ struct CUnk_ccef50 {
     int id;             // +0xa4 the owner (a registered reference)
     char* objects[42];  // +0xa8
 };
-typedef char CUnk_ccef50_size_check[sizeof(CUnk_ccef50) == 0x150 ? 1 : -1];
+typedef char CUnk_ccef50_size_check[sizeof(CUnk_ccef50) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
 extern CUnk_ccef50 gRecs_ccef50[32]; // 0xccef50
 extern char gDeletingObjects;            // 0xccef44 (set while deleting)
 void WorldRemove(char* e);       // 0x57c480
@@ -280,7 +280,7 @@ struct CDeletable_734 { virtual void Delete(int flags); };
 void CEntity::Func_734b90() {
     for (int i = 0; i < 32; i++) {
         CUnk_ccef50* r = &gRecs_ccef50[i];
-        if (!r->active || r->id != (int)this)
+        if (!r->active || r->id != (intptr_t)this)
             continue;
         if (r->created) {
             for (int k = 0; k < r->count[2] + r->count[0] + r->count[1]; k++) {
@@ -368,7 +368,7 @@ void CUnk_ccef50::Init(const CVector& a, const CVector& b, const CVector& c, con
     center.y = (p[3].y + p[0].y) * 0.5;
     center.z = (p[0].z + p[3].z) * 0.5;
     radius = Dist_734(p[0], center);
-    id = (int)owner;
+    id = (intptr_t)owner;
     owner->RegisterReference((void**)&id);
 }
 
@@ -1253,7 +1253,7 @@ void RenderFontBuffer_737150() {
             do {
                 q = p;
                 p = q + 1;
-            } while ((unsigned)p & 3);
+            } while ((uintptr_t)p & 3);
             if (gFontBufferPtr <= p)
                 break;
             gRunCopy_cd2078.Copy((const CFontRun*)p);
@@ -1420,7 +1420,7 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
     *d = 0;
     do
         d++;
-    while ((unsigned)d & 3);
+    while ((uintptr_t)d & 3);
     gFontBufferPtr = d;
     if (!gFontIsShadow_cd2056) {
         gFontColor[0] = col[0];

@@ -76,7 +76,7 @@ int CTaskSimpleShakeFist::GetTaskType() { return 302; }
 // 0x6bed40
 CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -295,8 +295,8 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     }
     pad_28 = animFlags;
     field_2c = (char*)FindAnimBlock(block);
-    field_30 = (int)GetAnimation_4d8(anim, (CAnimBlock_4d8*)field_2c);
-    AddAnimBlockRef(((int)field_2c - 0xbd4b90) >> 5); // gAnimBlocks
+    field_30 = (intptr_t)GetAnimation_4d8(anim, (CAnimBlock_4d8*)field_2c);
+    AddAnimBlockRef(((intptr_t)field_2c - 0xbd4b90) >> 5); // gAnimBlocks
 }
 
 // 0x6bf750 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDPADHH@Z
@@ -320,7 +320,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     field_2c = block;
     pad_28 = animFlags;
     field_30 = anim;
-    AddAnimBlockRef(((int)field_2c - 0xbd4b90) >> 5); // gAnimBlocks
+    AddAnimBlockRef(((intptr_t)field_2c - 0xbd4b90) >> 5); // gAnimBlocks
 }
 
 void RemoveAnimBlockRef(int i); // 0x4de160
@@ -334,7 +334,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
         field_8 = 0;
     }
     if (field_38)
-        field_38->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_38->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     if (field_2c)
         RemoveAnimBlockRef((field_2c - gAnimBlocks[0]) >> 5);
 }
@@ -412,7 +412,7 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
         field_c->CleanUpOldReference((void**)&field_c);
     if (field_30) {
         int block = *(int*)(gAnimAssocGroups + field_2c * 0x14);
-        RemoveAnimBlockRef((block - (int)gAnimBlocks) >> 5);
+        RemoveAnimBlockRef((block - (intptr_t)gAnimBlocks) >> 5);
         field_30 = 0;
     }
 }
@@ -515,7 +515,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
     if (field_2c != 0 && field_30 == 0) {
         int block = *(int*)(gAnimAssocGroups + field_2c * 0x14);
         if (block == 0)
-            block = (int)FindAnimBlock_4dda70(GetAnimBlockName(field_2c));
+            block = (intptr_t)FindAnimBlock_4dda70(GetAnimBlockName(field_2c));
         int idx = (block - 0xbd4b90) >> 5; // gAnimBlocks
         if (*(char*)(block + 0x10) == 0) {
             RequestModel(idx + 0x63e7, 8);
@@ -569,13 +569,13 @@ extern float gLayoutDraft_8a3ed4; // 0x8a3ed4
 // 0x6c0300 target: ??1CTaskSimpleDuck@@UAE@XZ
 CTaskSimpleDuck::~CTaskSimpleDuck() {
     if (field_10) {
-        ((CUnk_4d8050*)field_10)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         char* p = (char*)field_10;
         if (*(float*)(p + 0x18) > 0.0f && *(float*)(p + 0x1c) >= 0.0f && ((p[0x2e] >> 4) & 1))
             *(float*)(p + 0x1c) = gLayoutDraft_8a3ed4;
     }
     if (field_14) {
-        ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         char* p = (char*)field_14;
         if (*(float*)(p + 0x18) > 0.0f && *(float*)(p + 0x1c) >= 0.0f && ((p[0x2e] >> 4) & 1))
             *(float*)(p + 0x1c) = gLayoutDraft_8a3ed4;
@@ -602,12 +602,12 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
                 Func_4de870(*(void**)(ped + 0x18), *(int*)(ped + 0x4d4), 3, gLayoutDraft_8a2444);
             else
                 *(float*)(p + 0x1c) = gLayoutDraft_8a2478;
-            ((CUnk_4d8050*)field_10)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_10 = 0;
         }
         if (field_14) {
             *(float*)((char*)field_14 + 0x1c) = gLayoutDraft_8a2478;
-            ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_14 = 0;
         }
         return finish();
@@ -627,7 +627,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
                 *(int*)(ped + 0x538) = 1;
             }
             if (b == 1) {
-                ((CUnk_4d8050*)field_10)->Func_4d8e10((int)AssocDeleteCB, 0);
+                ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
                 field_10 = 0;
             }
         }
@@ -639,7 +639,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
                 *(unsigned short*)(p + 0x2e) &= 0xfffe;
             }
             if (b == 1) {
-                ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+                ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
                 field_14 = 0;
             }
         }
@@ -720,10 +720,10 @@ bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(void* a, int b, void* c) {
     typedef int(__thiscall * VSlot1Fn)(void*);
     if (c && ((VSlot1Fn)(*(void***)c)[1])(c) == 0x31) {
         if (field_10 != 0) {
-            ((CUnk_4d8050*)field_10)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_10 = 0;
             if (field_14 != 0) {
-                ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+                ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
                 field_14 = 0;
             }
             ((CPed*)a)->field_46c &= 0xfbffffff;
@@ -746,7 +746,7 @@ CTask* CTaskSimpleFacial::Clone() { return new CTaskSimpleFacial(field_14, field
 // 0x6c0c50
 CTask* CTaskSimpleAffectSecondaryBehaviour::Clone() {
     CTask* sub = field_10 ? ((CTask*)field_10)->Clone() : 0;
-    return new CTaskSimpleAffectSecondaryBehaviour(field_8, field_c, (int)sub);
+    return new CTaskSimpleAffectSecondaryBehaviour(field_8, field_c, (intptr_t)sub);
 }
 
 // 0x6c0cf0
@@ -776,7 +776,7 @@ CTask* CTaskSimplePickUpEntity::Clone() {
     p->field_48 = 0.0f;
     return p;
 }
-typedef char CTaskSimplePickUpEntity_clone_size_check[sizeof(CTaskSimplePickUpEntity) == 0x4c ? 1 : -1];
+typedef char CTaskSimplePickUpEntity_clone_size_check[sizeof(CTaskSimplePickUpEntity) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x6c0eb0
 CTask* CTaskSimplePutDownEntity::Clone() {
@@ -792,7 +792,7 @@ CTask* CTaskSimplePutDownEntity::Clone() {
     *(char**)p = vt_8bbe90_6bed;
     return p;
 }
-typedef char CTaskSimplePutDownEntity_clone_size_check[sizeof(CTaskSimplePutDownEntity) == 0x40 ? 1 : -1];
+typedef char CTaskSimplePutDownEntity_clone_size_check[sizeof(CTaskSimplePutDownEntity) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x6c0fc0
 CTask* CTaskComplexGoPickUpEntity::Clone() { return new CTaskComplexGoPickUpEntity(field_c, field_2c); }
@@ -925,10 +925,10 @@ bool CTaskSimpleShakeFist::ProcessPed(void* p) {
         return true;
     if (!field_c) {
         CUnk_4d8050* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x90, 4.0f);
-        field_c = (int)a;
+        field_c = (intptr_t)a;
         a->field_2e |= 8;
         ((CUnk_4d8050*)field_c)->field_2e |= 4;
-        ((CUnk_4d8050*)field_c)->Func_4d8df0((int)Func_6bee00, (int)this);
+        ((CUnk_4d8050*)field_c)->Func_4d8df0((intptr_t)Func_6bee00, (intptr_t)this);
     }
     return false;
 }
@@ -989,8 +989,8 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
                 id2 = id - 0x56;
             }
             CUnk_4d8050* n = Func_4de870(ped->m_rwObject, 0, id, 4.0f);
-            field_10 = (int)n;
-            n->Func_4d8df0((int)Func_6c0880, (int)this);
+            field_10 = (intptr_t)n;
+            n->Func_4d8df0((intptr_t)Func_6c0880, (intptr_t)this);
             CUnk_4d8050* o = Func_4e07c0(ped->m_rwObject, id2);
             if (o && o->field_18 > 0.0f && o->field_1c >= 0.0f) {
                 if (o->field_2e & 0x10)
@@ -1051,9 +1051,9 @@ void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
         field_38 = BlendAnimation_4de620(ped->m_rwObject, field_30, pad_28, 4.0f);
     }
     if (GetTaskType() == 0x134)
-        field_38->Func_4d8e10((int)Func_6bf930, (int)this);
+        field_38->Func_4d8e10((intptr_t)Func_6bf930, (intptr_t)this);
     else
-        field_38->Func_4d8df0((int)Func_6bf930, (int)this);
+        field_38->Func_4d8df0((intptr_t)Func_6bf930, (intptr_t)this);
 }
 
 // ---- 0x6c16e0
@@ -1219,7 +1219,7 @@ bool CTaskSimpleHoldEntity::MakeAbortable(void* ped, int prio, void* ev) {
     if (prio == 1 || prio == 2) {
         if (field_38) {
             field_38->field_1c = -4.0f;
-            field_38->Func_4d8e10((int)AssocDeleteCB, 0);
+            field_38->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_38 = 0;
         }
         Func_6c16e0((CPed*)ped, true);
@@ -1447,7 +1447,7 @@ public:
 
 // 0x6c07f0
 void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
 
     bVar1 = param_2;
@@ -1462,7 +1462,7 @@ void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
 
 // 0x6c0820
 unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     if ((*(char *)(param_1 + 0x18) == '\0') && (*(char *)(param_1 + 0x19) == '\0')) {
@@ -1510,13 +1510,13 @@ public:
 
 // 0x6c1240
 void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     int *piVar2;
 
     piVar2 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
     *(int **)(param_1 + 0xc) = piVar2;
-    *(unsigned short *)((int)piVar2 + 0x2e) = *(unsigned short *)((int)piVar2 + 0x2e) | 8;
+    *(unsigned short *)((intptr_t)piVar2 + 0x2e) = *(unsigned short *)((intptr_t)piVar2 + 0x2e) | 8;
     puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
     *puVar1 = *puVar1 | 4;
     ((CTypedBulkCall_4d8df0*)(*(int *)(param_1 + 0xc)))->Call((unsigned int)(0x6bee00), (unsigned int)(param_1));
@@ -1525,7 +1525,7 @@ void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
 
 // 0x6c1b90
 unsigned int CTypedBulkView_6bed10::Func_6c1b90(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6bf820*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -1535,7 +1535,7 @@ unsigned int CTypedBulkView_6bed10::Func_6c1b90(unsigned char param_2) {
 
 // 0x6c1bc0
 unsigned int CTypedBulkView_6bed10::Func_6c1bc0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6bf820*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -1646,7 +1646,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
 
 // 0x6c1fb0
 unsigned int CTypedBulkView_6bed10::Func_6c1fb0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6c0300*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -1668,7 +1668,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         void* clump = *(void**)(pd + 0x18);
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
         (*(void **)&this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
-        Func_4d8df0_draft((int)Func_6c0880, (int)self);
+        Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         return;
     }
     float v20 = this->field_20;
@@ -1686,7 +1686,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
             (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x38, (float)*(double*)0x8a251c);
-            Func_4d8df0_draft((int)Func_6c0880, (int)self);
+            Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = -v20;
     } else {
@@ -1694,7 +1694,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
             (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x3a, (float)*(double*)0x8a251c);
-            Func_4d8df0_draft((int)Func_6c0880, (int)self);
+            Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = v20;
     }
@@ -1704,13 +1704,13 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
 
 // 0x6c2ce0
 void CTypedBulkView_6bed10::Func_6c2ce0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
 
     if (*(int *)(param_1 + 0x10) == 0) {
       piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x8d), (float)(gTypedDraft_8a24b8));
       *(int **)(param_1 + 0x10) = piVar1;
-      ((CTypedBulkCall_4d8df0*)((int)piVar1))->Call((unsigned int)(0x6c0880), (unsigned int)(param_1));
+      ((CTypedBulkCall_4d8df0*)((intptr_t)piVar1))->Call((unsigned int)(0x6c0880), (unsigned int)(param_1));
     }
     ((CTypedBulkCall_6c2a30*)((int *)param_1))->Call((int *)((int *)param_2));
     return;
@@ -1762,7 +1762,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bf9a0(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf5a0*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned char)(0));
     param_1[0xf] = param_8;
-    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe68;
     param_1[0x10] = 0;
     param_1[0x11] = 0;
     param_1[0x12] = 0;
@@ -1774,7 +1774,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bfa10(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf670*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
     param_1[0xf] = param_9;
-    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe68;
     param_1[0x10] = 0;
     param_1[0x11] = 0;
     param_1[0x12] = 0;
@@ -1786,7 +1786,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bfa60(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf750*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
     param_1[0xf] = param_9;
-    *param_1 = (unsigned int)gDraftVtable_8bbe68;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe68;
     param_1[0x10] = 0;
     param_1[0x11] = 0;
     param_1[0x12] = 0;
@@ -1798,7 +1798,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bfab0(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf5a0*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned char)(0));
     param_1[0xf] = param_8;
-    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe90;
     return param_1;
 }
 
@@ -1807,7 +1807,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bfb10(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf670*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (unsigned int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
     param_1[0xf] = param_9;
-    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe90;
     return param_1;
 }
 
@@ -1816,7 +1816,7 @@ unsigned int * CVtBulkView_6bed10::Func_6bfb50(unsigned int param_2, unsigned in
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_6bf750*)(param_1))->Call((unsigned int)(param_2), (unsigned int *)((unsigned int *)param_3), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_5), (int)(param_6), (unsigned int)(param_7), (unsigned int)(param_8));
     param_1[0xf] = param_9;
-    *param_1 = (unsigned int)gDraftVtable_8bbe90;
+    *param_1 = (uintptr_t)gDraftVtable_8bbe90;
     return param_1;
 }
 
@@ -1847,17 +1847,17 @@ void* CPutDownInit_6c2::Func_6bfb90() {
 unsigned int * CVtBulkView_6bed10::Func_6c0290(unsigned char param_2, unsigned short param_3, unsigned short param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bbeec;
+    *param_1 = (uintptr_t)gDraftVtable_8bbeec;
     param_1[6] = 0x1010000;
     param_1[7] = 0;
     param_1[8] = 0;
     *(unsigned char *)(param_1 + 9) = param_2;
-    *(unsigned char *)((int)param_1 + 0x25) = 0xff;
+    *(unsigned char *)((intptr_t)param_1 + 0x25) = 0xff;
     param_1[2] = gVtDraft_c0fd74;
     param_1[4] = 0;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 3) = param_3;
-    *(unsigned short *)((int)param_1 + 0xe) = param_4;
+    *(unsigned short *)((intptr_t)param_1 + 0xe) = param_4;
     return param_1;
 }
 
@@ -1865,7 +1865,7 @@ unsigned int * CVtBulkView_6bed10::Func_6c0290(unsigned char param_2, unsigned s
 unsigned int * CVtBulkView_6bed10::Func_6c09d0(unsigned short param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bbeec;
+    *param_1 = (uintptr_t)gDraftVtable_8bbeec;
     param_1[6] = 0x1010000;
     param_1[7] = 0;
     param_1[8] = 0;
@@ -1874,18 +1874,18 @@ unsigned int * CVtBulkView_6bed10::Func_6c09d0(unsigned short param_2) {
     param_1[4] = 0;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 3) = param_2;
-    *(unsigned short *)((int)param_1 + 0xe) = 0xffff;
-    *param_1 = (unsigned int)gDraftVtable_8bbf1c;
+    *(unsigned short *)((intptr_t)param_1 + 0xe) = 0xffff;
+    *param_1 = (uintptr_t)gDraftVtable_8bbf1c;
     return param_1;
 }
 
 // 0x6c2190
 unsigned int * CVtBulkView_6bed10::Func_6c2190(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bbf1c;
+    *param_1 = (uintptr_t)gDraftVtable_8bbf1c;
     ((CVtBulkCall_6c0300*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -1947,7 +1947,7 @@ public:
 
 // 0x6beda0
 unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((param_3 != 1) && (param_3 != 2)) {
       if (*(int *)(param_1 + 0xc) != 0) {
         *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
@@ -1964,7 +1964,7 @@ unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param
 
 // 0x6c0630
 void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(void **)(param_1 + 0x10) != (void *)0x0) {
       ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x10)))->Call((int)(0x4db9e0), (int)(0));
       *(unsigned int *)(param_1 + 0x10) = 0;
@@ -1992,7 +1992,7 @@ public:
 // 0x6c0680
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 int CBranchBulkView_6bed10::Func_6c0680(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     short sVar1;
 
     if (*(char *)(param_1 + 0x1a) != '\0') {

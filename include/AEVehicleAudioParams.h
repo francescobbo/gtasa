@@ -43,4 +43,4 @@ struct tVehicleAudioParams {
     char NumDriveWheelsOnGroundLastFrame; // +0x47
     int* WheelState; // +0x48
 };
-typedef char tVehicleAudioParams_size_check[sizeof(tVehicleAudioParams) == 0x4c ? 1 : -1];
+typedef char tVehicleAudioParams_size_check[sizeof(tVehicleAudioParams) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

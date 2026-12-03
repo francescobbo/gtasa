@@ -37,6 +37,7 @@ public:
 // 0x690950
 CUnk_690941* CUnk_690941::Func_690950(CUnk_690941* p0) { field_0 = p0->field_0; field_4 = p0->field_4; return this; }
 
+#include <stddef.h> // intptr_t
 #include "Vector.h"
 // a path node: position in 1/8 units at +0x8 (3 shorts)
 struct CPathNode_690 {
@@ -78,13 +79,13 @@ bool CUnk_690941::Func_690d90(int a0) { return Func_690d20(a0) == 0; }
 bool CUnk_690941::Func_690ee0(int a0) { return Func_690e30(a0) == 0; }
 
 // 0x690f00
-int CUnk_690941::Func_690f00(int a0) { return (int)this + (a0 + a0 * 2 + 81) * 4; }
+int CUnk_690941::Func_690f00(int a0) { return (intptr_t)this + (a0 + a0 * 2 + 81) * 4; }
 
 // 0x690f20
-int CUnk_690941::Func_690f20(int a0) { return (int)this + (a0 + a0 * 4) * 8 + 4; }
+int CUnk_690941::Func_690f20(int a0) { return (intptr_t)this + (a0 + a0 * 4) * 8 + 4; }
 
 // 0x690f60
-int CUnk_690941::Func_690f60(int a0) { return (int)this + a0 * 4 + 4; }
+int CUnk_690941::Func_690f60(int a0) { return (intptr_t)this + a0 * 4 + 4; }
 
 // 0x690f80
 void CUnk_690941_2::Func_690f80(int a0) {

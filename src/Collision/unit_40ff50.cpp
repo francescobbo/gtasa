@@ -1752,7 +1752,7 @@ struct CSphereSweepCandidate {
     unsigned short sphere; // +0xa
     unsigned short box; // +0xc
 };
-typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 ? 1 : -1];
+typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x416d60
 bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* move,
@@ -2568,13 +2568,13 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         for (int x = x0; x <= x1; x++) {
             if (testBuildings) {
                 g_9dd15c_4196 = 1;
-                if (TestSphereSectorBuildings_419230(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p))
+                if (TestSphereSectorBuildings_419230(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p))
                     hit = true;
                 g_9dd15c_4196 = 0;
             }
-            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p, (const float*)pv))
+            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p, (const float*)pv))
                 hit = true;
-            if (testObjects && TestSphereSectorObjects_419550(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p))
+            if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.center.x, (void*)sphere, (void*)p))
                 hit = true;
         }
     gIgnoredEntity_c100b0 = saved;

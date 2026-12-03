@@ -1,4 +1,5 @@
 
+#include <stddef.h> // intptr_t
 #include "AEAudioEntity.h"
 #include "AESound.h"
 // the water cannon's audio entity (CAEWaterCannonAudioEntity, vtable 0x8ad83c's neighbour; RTTI row 0x50e3e0):
@@ -96,7 +97,7 @@ void CAEWaterCannonAudioEntity::UpdateParameters(int sound, int playPos) {
     if ((short)playPos == -1) {
         CAESound** p = field_90;
         for (int i = 4; i != 0; i--, p++) {
-            if ((int)*p == sound)
+            if ((intptr_t)*p == sound)
                 *p = 0;
         }
     }

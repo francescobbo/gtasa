@@ -280,7 +280,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     target = *(int*)((char*)((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0) + 8);
             }
             if (obj) {
-                if ((int)obj == target)
+                if ((intptr_t)obj == target)
                     r = 1;
             } else if (target)
                 r = 1;
@@ -297,7 +297,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                         target = *(int*)((char*)((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0) + 8);
                 }
                 if (obj) {
-                    if ((int)obj == target)
+                    if ((intptr_t)obj == target)
                         r = 1;
                 } else if (target)
                     r = 1;
@@ -619,7 +619,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         void* t = TaskNew(0x44);
         if (t)
-            ((CTaskSimpleGangDriveBy*)t)->Ctor_641740(ent, (int)&pos, rad, p9, c7, c8);
+            ((CTaskSimpleGangDriveBy*)t)->Ctor_641740(ent, (intptr_t)&pos, rad, p9, c7, c8);
         *((char*)t + 0xe) = 1;
         Func_46ad60(h, t, command);
         return 0;
@@ -775,7 +775,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         return 0;
     case 0x736: // condition: 0x567bf0 (model, 1, "Used in script") -- always false
         CollectParameters(1);
-        UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0], 1, (int)gUsedInScript_8a3808_lb8));
+        UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
         return 0;
     case 0x73e: { // random car in sphere, no save (x, y, z, radius, model; <0 any deletable) -> nearest handle or -1
         CollectParameters(5);
@@ -840,7 +840,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         return 0;
     case 0x735: // condition: 0x567c00 (model, 1, "Used in script") -- always false
         CollectParameters(1);
-        UpdateCompareFlag(g_c019a8b_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (int)gUsedInScript_8a3808_lb8));
+        UpdateCompareFlag(g_c019a8b_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
         return 0;
     case 0x73b: { // vehicle (handle) +0x3db bit 6 = !param
         CollectParameters(2);

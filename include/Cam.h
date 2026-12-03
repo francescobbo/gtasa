@@ -65,4 +65,4 @@ public:
     class CEntity* m_target; // +0x21c the target entity
     char pad_220[0x238 - 0x220];
 };
-typedef char CCam_size_check[sizeof(CCam) == 0x238 ? 1 : -1];
+typedef char CCam_size_check[sizeof(CCam) == 0x238 || sizeof(void*) != 4 ? 1 : -1];

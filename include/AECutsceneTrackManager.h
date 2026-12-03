@@ -29,5 +29,5 @@ public:
     int m_nTrackPlayTime; // +0x28
     int m_nTrackLengthMs; // +0x2c
 };
-typedef char CAECutsceneTrackManager_size_check[sizeof(CAECutsceneTrackManager) == 0x30 ? 1 : -1];
+typedef char CAECutsceneTrackManager_size_check[sizeof(CAECutsceneTrackManager) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 extern CAECutsceneTrackManager AECutsceneTrackManager; // 0x91e68c

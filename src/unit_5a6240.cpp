@@ -78,7 +78,7 @@ public:
 
 // 0x5a6830
 int CBulkView_5a6240::Func_5a6830(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
 
     iVar1 = *(int *)(param_1 + 0x5c);
@@ -94,7 +94,7 @@ int CBulkView_5a6240::Func_5a6830(int param_2) {
 
 // 0x5a6d90
 unsigned char CBulkView_5a6240::Func_5a6d90(int param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((((param_2 < (int)(unsigned int)*(unsigned char *)(*(int *)(param_1 + 0x14) + 2)) &&
          (param_3 < (int)(unsigned int)*(unsigned char *)(*(int *)(param_1 + 0x14) + 3))) && (-1 < param_2)) &&
        (-1 < param_3)) {
@@ -138,7 +138,7 @@ int CTypedBulkCall_5a6de0::Call(int x, int y, int dir, int run) {
 
 // 0x5a6f00
 void CBulkView_5a6240::Func_5a6f00(int param_2, int param_3, int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char *pcVar1;
     int iVar2;
     int local_8;
@@ -285,7 +285,7 @@ unsigned int CTypedBulkView_5a6240::Func_5a6600(int param_2, unsigned int param_
 
 // 0x5a6670
 unsigned int CTypedBulkView_5a6240::Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
 
@@ -303,7 +303,7 @@ unsigned int CTypedBulkView_5a6240::Func_5a6670(int param_2, int param_3, unsign
 
 // 0x5a66b0
 unsigned int CTypedBulkView_5a6240::Func_5a66b0(int param_2, int param_3, unsigned int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
 
@@ -359,7 +359,7 @@ void CTypedBulkCall_5a6ba0::Call(int x, int y, int w, int h, int v, char flag) {
 
 // 0x5a6c70
 void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char cVar1;
 
     cVar1 = (char)param_5;
@@ -433,7 +433,7 @@ int CTypedBulkCall_5a6860::Call(float *p, float e0, float e1, float e2) {
 
 // 0x5a6970
 void CMoreBulkView_5a6240::Func_5a6970(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     unsigned int uVar2;
     unsigned int local_10;
@@ -457,7 +457,7 @@ void CMoreBulkView_5a6240::Func_5a6970(unsigned int param_2) {
     *(unsigned int *)(param_1 + 0x50) = 0;
     *(unsigned int *)(param_1 + 0x4c) = 0;
     *(unsigned int *)(param_1 + 0x48) = 0;
-    MoreBulkCall_8267f0((unsigned int)(puVar1), (float *)(&local_10), (float)(*(unsigned int *)(*(int *)(param_1 + 0x14) + 0x20)), (unsigned int)(0));
+    MoreBulkCall_8267f0((uintptr_t)(puVar1), (float *)(&local_10), (float)(*(unsigned int *)(*(int *)(param_1 + 0x14) + 0x20)), (unsigned int)(0));
     MoreBulkCall_826c70((float *)(puVar1), (float *)(param_2), (int)(2));
     uVar2 = ((CMoreBulkCall_5aa800*)(*(int *)(param_1 + 0xc)))->Call();
     if (*(int *)(uVar2 + 0x18) != 0) {
@@ -470,7 +470,7 @@ void CMoreBulkView_5a6240::Func_5a6970(unsigned int param_2) {
 
 // 0x5a7080
 void CMoreBulkView_5a6240::Func_5a7080(float param_2, float param_3, float *param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
 
@@ -479,7 +479,7 @@ void CMoreBulkView_5a6240::Func_5a7080(float param_2, float param_3, float *para
     *param_4 = param_2 + (float)(int)-(unsigned int)*(unsigned char *)(iVar1 + 2) * fVar2 + fVar2;
     param_4[1] = (float)(int)-(unsigned int)*(unsigned char *)(iVar1 + 3) * fVar2 + param_3 + fVar2;
     param_4[2] = fVar2 * (float)(int)-(unsigned int)*(unsigned char *)(iVar1 + 4);
-    MoreBulkCall_8225a0((unsigned int)(param_4), (unsigned int)(param_4), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+    MoreBulkCall_8225a0((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
     return;
 }
 
@@ -510,7 +510,7 @@ bool CTypedBulkView_5a6240::Func_5a70f0(int param_1, int param_2, int* param_3, 
 
 // 0x5a71b0
 void CMoreBulkView_5a6240::Func_5a71b0(int param_2, int param_3, float param_4, float param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     char cVar2;
     int iVar3;
@@ -534,7 +534,7 @@ void CMoreBulkView_5a6240::Func_5a71b0(int param_2, int param_3, float param_4, 
       local_c = (float)(int)-(unsigned int)*(unsigned char *)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8
       ;
       local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char *)(iVar3 + 4);
-      MoreBulkCall_8225a0((unsigned int)(&local_10), (unsigned int)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+      MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
       cVar2 = *(char *)(param_1 + 0x40c);
       *(float *)(param_1 + 0x414 + cVar2 * 0x10) = local_10;
       iVar3 = param_1 + 0x414 + cVar2 * 0x10;
@@ -640,7 +640,7 @@ public:
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     void *pvVar2;
     int iVar3;
@@ -652,7 +652,7 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
         BranchBulkCall_853e0c();
         iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
         pvVar2 = ((CBranchBulkCall_4b0520*)((void *)(param_1 + 0xc)))->Call((bool)(true), (int)(iVar1));
-        return (int)pvVar2;
+        return (intptr_t)pvVar2;
       }
       for (iVar1 = *(int *)(param_1 + 0xc); iVar1 != 0; iVar1 = *(int *)(iVar1 + 4)) {
       }

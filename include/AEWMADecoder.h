@@ -32,4 +32,4 @@ public:
     IWMSyncReader* m_pReader;              // +0x20030
 };
 
-static_assert(sizeof(CAEWMADecoder) == 0x20038, "CAEWMADecoder size");
+static_assert(sizeof(CAEWMADecoder) == 0x20038 || sizeof(void*) != 4, "CAEWMADecoder size");

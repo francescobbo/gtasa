@@ -425,7 +425,7 @@ public:
 
 // 0x4b1c70
 void CBulkView_4b155f::Func_4b1c70(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int *puVar2;
 
@@ -483,7 +483,7 @@ public:
 
 // 0x4b1c50
 void CTypedBulkView_4b155f::Func_4b1c50(int param_2, unsigned char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_4b1560*)(*(int *)(*(int *)(param_1 + 0x78) + param_2 * 4)))->Call((unsigned char)(param_3));
     return;
 }
@@ -501,7 +501,7 @@ public:
 // 0x4b2270
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     int iVar2;
 
@@ -534,7 +534,7 @@ void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
 // 0x4b22f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_4b155f::Func_4b22f0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     unsigned int *puVar2;
     int iVar3;
@@ -598,7 +598,7 @@ public:
 };
 
 int CUnk_4b1fe0::Func_4b1fe0(void (*cb)(int, int, int*), int extra) {
-    int self = (int)this;
+    int self = (intptr_t)this;
     int count = 0;
     int i = 0;
     if (*(signed char*)(*(int*)(self + 8) + 0x1b) <= 0)
@@ -624,7 +624,7 @@ extern float g_8a32e0; // 0x8a32e0 -999999.0
 void CFxSystem::GetBoundingBoxWld(float* out) {
     out[0] = out[2] = out[4] = g_8a4448;
     out[1] = out[3] = out[5] = g_8a32e0;
-    if (((CUnk_4b1fe0*)this)->Func_4b1fe0(Func_4b2060, (int)out) == 0) {
+    if (((CUnk_4b1fe0*)this)->Func_4b1fe0(Func_4b2060, (intptr_t)out) == 0) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         if (m_parent)
             RwMatrixMultiply(m, &m_local, m_parent);
@@ -640,7 +640,7 @@ void CFxSystem::GetBoundingBoxWld(float* out) {
 // copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
 // 0x4b2230
 bool CBranchBulkView_4b155f::Func_4b2230(unsigned int *param_2) {
-    unsigned int *puVar1 = *(unsigned int **)(((int)this) + 0x74);
+    unsigned int *puVar1 = *(unsigned int **)(((intptr_t)this) + 0x74);
     if (puVar1 == 0)
         return false;
     param_2[0] = puVar1[0];

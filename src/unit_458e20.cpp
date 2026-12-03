@@ -296,8 +296,8 @@ void WorldRemove_459(void* e);                     // 0x57c480
 // 0x459540
 CPickup_459* FindPickupForObject_459540(void* object) {
     int index = 0;
-    for (CRec_9f02dc* pickup = gRecs_9f02dc; (int)pickup < (int)(gRecs_9f02dc + 620); ++pickup, ++index)
-        if (pickup->c && pickup->a == (int)object)
+    for (CRec_9f02dc* pickup = gRecs_9f02dc; (intptr_t)pickup < (intptr_t)(gRecs_9f02dc + 620); ++pickup, ++index)
+        if (pickup->c && pickup->a == (intptr_t)object)
             return &gPickups[index];
     return gPickups;
 }
@@ -408,7 +408,7 @@ void Func_459c10_545(void* object) {
                 unsigned char colour = (unsigned char)(int)(red * (double)0.7f);
                 float phase = (float)((gPickupTime_459 & 0x1fff) * 0.0007666015881113708);
                 float size = (float)((sinf(phase) + (double)1.7f) * (double)3.7f);
-                RegisterCorona((unsigned)&object + 1, 0, (unsigned char)red, colour, colour,
+                RegisterCorona((uintptr_t)&object + 1, 0, (unsigned char)red, colour, colour,
                     255, entity->GetPosition(), size, 100.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             }
         }
@@ -421,7 +421,7 @@ void Func_459c10_545(void* object) {
     if (*(unsigned*)(data + 0x140) & 0x2000000)
         return;
 
-    short colourIndex = (short)(unsigned)object; // sic: several original model branches keep the input word
+    short colourIndex = (short)(uintptr_t)object; // sic: several original model branches keep the input word
     if (model == gModel_93fe44 || model == gPickupModel_93fe50_459 || model == gPickupModel_93fe54_459 ||
         model == gPickupModel || model == gPickupModel_93fe78_459)
         colourIndex = 0x2f;
@@ -627,7 +627,7 @@ void WorldRemove_45b5(void* e);            // 0x57c480
 // every type 0x16 pickup removed: its blip cleared, its object taken out of the world and deleted
 // 0x45b550
 void Func_45b550() {
-    for (CRec_9f02dc* p = gRecs_9f02dc; (int)p < (int)(gRecs_9f02dc + 620); p++) {
+    for (CRec_9f02dc* p = gRecs_9f02dc; (intptr_t)p < (intptr_t)(gRecs_9f02dc + 620); p++) {
         if (p->c != 0x16)
             continue;
         int i = (int)(p - gRecs_9f02dc);
@@ -1646,7 +1646,7 @@ struct CarRecordingFrame_45e {
     unsigned char handbrake;
     CVector pos;
 };
-typedef char CarRecordingFrame_size_check[sizeof(CarRecordingFrame_45e) == 0x20 ? 1 : -1];
+typedef char CarRecordingFrame_size_check[sizeof(CarRecordingFrame_45e) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 void* RwMalloc(unsigned size, int hint); // 0x778660
 unsigned RwStreamRead(void* stream, void* buffer, unsigned size); // 0x8211e0
@@ -1660,7 +1660,7 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
     if ((unsigned)gCarRecs_9f5280[index].pad[0] - 0x20 > 0x20) {
         int* base = (int*)gCarRecs_9f5280[index].data;
         int* p = base + 0x10;
-        int negBase = -0x20 - (int)base;
+        int negBase = -0x20 - (intptr_t)base;
         do {
             int sum = p[-0x10] + *p;
             double d = (double)sum;
@@ -1668,14 +1668,14 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
                 d += g_8a1ef8_45e;
             p[-8] = (int)(d * 0.5);
             p += 8;
-        } while ((unsigned)((int)p + negBase) < (unsigned)gCarRecs_9f5280[index].pad[0] - 0x20);
+        } while ((unsigned)((intptr_t)p + negBase) < (unsigned)gCarRecs_9f5280[index].pad[0] - 0x20);
     }
 }
 
 // 0x45ef00
 void LoadCarRecording_45ef00(void* stream, int index, int size) {
     void* buffer = RwMalloc(size, 0);
-    gCarRecs_9f5280[index].data = (int)buffer;
+    gCarRecs_9f5280[index].data = (intptr_t)buffer;
     gCarRecs_9f5280[index].pad[0] = RwStreamRead(stream, buffer, 9999999);
     RwStreamClose(stream, 0);
     for (int offset = 0; offset < gCarRecs_9f5280[index].pad[0]; offset += sizeof(CarRecordingFrame_45e)) {
@@ -1802,7 +1802,7 @@ void CBulkCallView_458e20::Func_45d8f0() {
 
 // 0x45d980
 void CBulkCallView_458e20::Func_45d980(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -1864,18 +1864,18 @@ unsigned int Func_45b160(unsigned int param_1) {
 void Func_45de70(int param_1, float param_2) {
     int i = 0;
     do {
-        if (gRecActive_45dd[i] && (int)gRecVehicle_45dd[i] == param_1) {
+        if (gRecActive_45dd[i] && (intptr_t)gRecVehicle_45dd[i] == param_1) {
             goto store;
         }
-        if (gRecActive_45dd[i + 1] && (int)gRecVehicle_45dd[i + 1] == param_1) {
+        if (gRecActive_45dd[i + 1] && (intptr_t)gRecVehicle_45dd[i + 1] == param_1) {
             i = i + 1;
             goto store;
         }
-        if (gRecActive_45dd[i + 2] && (int)gRecVehicle_45dd[i + 2] == param_1) {
+        if (gRecActive_45dd[i + 2] && (intptr_t)gRecVehicle_45dd[i + 2] == param_1) {
             i = i + 2;
             goto store;
         }
-        if (gRecActive_45dd[i + 3] && (int)gRecVehicle_45dd[i + 3] == param_1) {
+        if (gRecActive_45dd[i + 3] && (intptr_t)gRecVehicle_45dd[i + 3] == param_1) {
             i = i + 3;
             goto store;
         }
@@ -1933,7 +1933,7 @@ void Func_45df80(int param_1) {
         return;
       }
       if (((&gGlobalDraft_9f50f3)[iVar1] != '\0') && ((&gGlobalDraft_9f524c)[iVar1] == param_1)) {
-        *(unsigned char *)(iVar1 + ((unsigned int)&gBulkAddress_9f50d3)) = 0;
+        *(unsigned char *)(iVar1 + ((uintptr_t)&gBulkAddress_9f50d3)) = 0;
         return;
       }
       iVar1 = iVar1 + 4;
@@ -1988,10 +1988,10 @@ void Func_458f90(char *param_1) {
       cVar1 = *pcVar2;
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
-    iVar3 = (int)pcVar2 - (int)pcVar5;
+    iVar3 = (intptr_t)pcVar2 - (intptr_t)pcVar5;
     if ((2 < iVar3) && (param_1[iVar3 + -2] == '_')) {
       pvVar4 = NextBulkCall_550530((int)(0));
-      switch(*(unsigned short *)((int)pvVar4 + 0x10a)) {
+      switch(*(unsigned short *)((intptr_t)pvVar4 + 0x10a)) {
       case 0:
       case 1:
         param_1[iVar3 + -1] = 'L';
@@ -2012,13 +2012,13 @@ void Func_45ba10(unsigned int param_1, unsigned int param_2, unsigned int param_
 
     pvVar1 = NextBulkCall_7771e0((int)(param_4), (char)('\x01'));
     // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewPickup that way
-    ((int (*)(CVector, int, int, int, int, int, const char*))GenerateNewPickup)(*(CVector*)&param_1, (int)*(unsigned int *)((int)pvVar1 + 0xc), (int)param_5, (int)param_6, 0, (int)param_7, (const char *)param_8);
+    ((int (*)(CVector, int, int, int, int, int, const char*))GenerateNewPickup)(*(CVector*)&param_1, (int)*(unsigned int *)((intptr_t)pvVar1 + 0xc), (int)param_5, (int)param_6, 0, (int)param_7, (const char *)param_8);
     return;
 }
 
 // 0x45d000
 void CNextBulkView_458e20::Func_45d000(unsigned int param_2, unsigned int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     bool bVar2;
     unsigned int *puVar3;
@@ -2113,7 +2113,7 @@ void Func_459580(unsigned int param_1) {
             }
         }
         e += 5;
-    } while ((int)e < (int)&gLayoutAddress_9f5064);
+    } while ((intptr_t)e < (intptr_t)&gLayoutAddress_9f5064);
 }
 
 // 0x45b480
@@ -2184,7 +2184,7 @@ void Func_45d810(unsigned int param_1, unsigned int param_2) {
         }
       }
       piVar5 = piVar5 + 8;
-    } while ((int)piVar5 < ((int)&gLayoutAddress_9f505c));
+    } while ((intptr_t)piVar5 < ((intptr_t)&gLayoutAddress_9f505c));
     return;
 }
 
@@ -2222,7 +2222,7 @@ void Func_45e6d0(int param_1) {
       }
       puVar1 = puVar1 + 4;
       iVar2 = iVar2 + 1;
-    } while ((int)puVar1 < (int)&gBranchAddress_9f7034);
+    } while ((intptr_t)puVar1 < (intptr_t)&gBranchAddress_9f7034);
     return;
 }
 
@@ -2412,14 +2412,14 @@ void Func_45a3a0(CEntity* entity) {
     CVector d = { cam.x - pos.x, cam.y - pos.y, cam.z - pos.z };
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 14.0) {
-        float phase = (float)((gPickupTime_459 + (unsigned)entity) & 0x7ff) * 0.003066406352445483;
+        float phase = (float)((gPickupTime_459 + (uintptr_t)entity) & 0x7ff) * 0.003066406352445483;
         float sn = sinf(phase);
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((14.0 - dist) * factor) / 14.0);
         unsigned char c = (unsigned char)(int)(intensity * 255.0);
-        Unk458_AddShadow((unsigned)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        Unk458_AddShadow((uintptr_t)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
             0, c, c, c, 4.0f, 1.0f, 40.0f, false, 0.0f);
-        RegisterCorona((unsigned)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
+        RegisterCorona((uintptr_t)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
             0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
     float angle = (float)((gPickupTime_459 & 0xfff) * 0.0015283203683793545);
@@ -2443,14 +2443,14 @@ void Func_45a6f0(CEntity* entity) {
     CVector d = { cam.x - pos.x, cam.y - pos.y, cam.z - pos.z };
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 20.0f) {
-        float phase = (float)((gPickupTime_459 + (unsigned)entity) & 0x1ff) * 0.012265625409781933;
+        float phase = (float)((gPickupTime_459 + (uintptr_t)entity) & 0x1ff) * 0.012265625409781933;
         float sn = sinf(phase);
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((20.0 - dist) * factor) / 20.0);
         unsigned char c = (unsigned char)(int)(intensity * 64.0);
-        Unk458_AddShadow((unsigned)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        Unk458_AddShadow((uintptr_t)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
             0, c, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
-        RegisterCorona((unsigned)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
+        RegisterCorona((uintptr_t)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
             0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
     float angle = (float)((gPickupTime_459 & 0xfff) * 0.0015283203683793545);

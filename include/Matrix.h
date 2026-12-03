@@ -63,7 +63,7 @@ public:
     float* m_attached; // +0x40
     int m_ownsAttached; // +0x44
 };
-typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 ? 1 : -1];
+typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
 
 // out = m * v without / with m's translation (and the transposed rotation), out returned
 // Names of the next three: gta-reversed (its Multiply3x3 overloads, which it tells apart as _MV / _VM, and

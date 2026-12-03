@@ -66,5 +66,5 @@ public:
     CSimpleTransform m_placement; // +0x4
     CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
 };
-typedef char CMatrixLink_size_check[sizeof(CMatrixLink) == 0x54 ? 1 : -1];
-typedef char CPlaceable_size_check[sizeof(CPlaceable) == 0x18 ? 1 : -1];
+typedef char CMatrixLink_size_check[sizeof(CMatrixLink) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CPlaceable_size_check[sizeof(CPlaceable) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

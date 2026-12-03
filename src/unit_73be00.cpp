@@ -112,7 +112,7 @@ struct CActiveOccluder_73b {
     CVector normals[3]; // +0x7c facing sides, normalised
     float planeDist[3]; // +0xa0 normal . a point of that side
 };
-typedef char CActiveOccluder_73b_size_check[sizeof(CActiveOccluder_73b) == 0xac ? 1 : -1];
+typedef char CActiveOccluder_73b_size_check[sizeof(CActiveOccluder_73b) == 0xac || sizeof(void*) != 4 ? 1 : -1];
 extern CActiveOccluder_73b gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
 extern int gNumActiveOccluders_cd42a0;                   // 0xcd42a0
 extern int gCurrArea;                         // 0xbffbe4

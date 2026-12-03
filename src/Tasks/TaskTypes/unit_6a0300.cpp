@@ -232,7 +232,7 @@ struct CSitInChairFields_6a1060 {
 CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
     CSitInChairFields_6a1060* t = (CSitInChairFields_6a1060*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
 }
 
 // ctor body inlined into 0x6a10c0 (it has no address of its own)
@@ -264,7 +264,7 @@ bool CTaskInteriorSitInChair::MakeAbortable(void* ped, int b, void* c) {
             gIkMgr.Func_636020((CPed*)ped, 0xfa);
         if (t->field_14) {
             t->field_14->field_1c = gDraft_8a2478;
-            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             t->field_14 = 0;
         }
         return true;
@@ -279,7 +279,7 @@ int CTaskInteriorLieInBed::GetTaskType() { return 1406; }
 // 0x6a12a0
 CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
     if (field_14) {
-        field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
@@ -292,7 +292,7 @@ bool CTaskInteriorLieInBed::MakeAbortable(void* ped, int b, void* c) {
     if (b == 2) {
         if (field_14) {
             field_14->field_1c = gDraft_8a2478;
-            field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             field_14 = 0;
         }
         char* intel = (char*)*(void**)((char*)ped + 0x47c); // CPed::m_intelligence
@@ -317,7 +317,7 @@ struct CSitAtDeskFields_6a1490 {
 CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
     CSitAtDeskFields_6a1490* t = (CSitAtDeskFields_6a1490*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
 }
 
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
@@ -375,7 +375,7 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
     if (!n)
         return 0;
     ((CTaskSimpleCtor_6a14f0*)n)->Construct();
-    n[0] = (unsigned int)gDraftVtable_8bb564;
+    n[0] = (uintptr_t)gDraftVtable_8bb564;
     n[7] = 0;                                        // +0x1c
     n[8] = 0;                                        // +0x20
     *(unsigned short*)(n + 9) = 0;                   // +0x24
@@ -396,20 +396,20 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 void* CTaskInteriorBeInHouse::CreateNextSubTask(void* ped) {
     *(unsigned int*)((char*)ped + 0x474) |= 0x80;
     ((CVtBulkCall_6a03e0*)this)->Call(ped, &ped);
-    return new CTaskInteriorUseInfo(field_14, field_10, (int)ped, 0);
+    return new CTaskInteriorUseInfo(field_14, field_10, (intptr_t)ped, 0);
 }
 
 // 0x6a1700
 void* CTaskInteriorBeInHouse::CreateFirstSubTask(void* ped) {
     ((CVtBulkCall_6a03e0*)this)->Call(ped, &ped);
-    return new CTaskInteriorUseInfo(field_14, field_10, (int)ped, 1);
+    return new CTaskInteriorUseInfo(field_14, field_10, (intptr_t)ped, 1);
 }
 
 // 0x6a17b0
 void* CTaskInteriorBeInOffice::CreateNextSubTask(void* ped) {
     *(unsigned int*)((char*)ped + 0x474) |= 0x80;
     Func_6a0640((int*)&ped);
-    return new CTaskInteriorUseInfo(field_14, field_10, (int)ped, 0);
+    return new CTaskInteriorUseInfo(field_14, field_10, (intptr_t)ped, 0);
 }
 
 // 0x6a1840
@@ -458,7 +458,7 @@ unsigned int Func_6a07b0() {
 
 // 0x6a0fd0
 unsigned int CBulkView_6a0300::Func_6a0fd0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
 
     if (*(int *)(param_1 + 0xc) == 0) {
@@ -574,7 +574,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned in
     ((CVtBulkCall_639a30*)(param_1))->Call();
     param_1[3] = param_2;
     *(unsigned char *)(param_1 + 6) = param_5;
-    *param_1 = (unsigned int)gDraftVtable_8bb4e4;
+    *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
     param_1[4] = param_3;
     param_1[5] = param_4;
     return param_1;
@@ -584,14 +584,14 @@ unsigned int * CVtBulkView_6a0300::Func_6a0e00(unsigned int param_2, unsigned in
 unsigned int * CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bb514;
+    *param_1 = (uintptr_t)gDraftVtable_8bb514;
     param_1[7] = 0;
     param_1[8] = 0;
     *(unsigned short *)(param_1 + 9) = 0;
     param_1[2] = param_2;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 10) = 0;
-    *(unsigned char *)((int)param_1 + 0x2a) = 0;
+    *(unsigned char *)((intptr_t)param_1 + 0x2a) = 0;
     param_1[3] = param_3;
     *(unsigned char *)(param_1 + 4) = param_4;
     param_1[6] = 0xffffffff;
@@ -602,7 +602,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a1000(unsigned int param_2, unsigned in
 unsigned int * CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned int param_3, char param_4, unsigned char param_5) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bb53c;
+    *param_1 = (uintptr_t)gDraftVtable_8bb53c;
     param_1[7] = 0;
     param_1[8] = 0;
     *(unsigned short *)(param_1 + 9) = 0;
@@ -610,8 +610,8 @@ unsigned int * CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned in
     param_1[2] = param_2;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 10) = 0;
-    *(unsigned char *)((int)param_1 + 0x2a) = 0;
-    *(unsigned char *)((int)param_1 + 0x11) = param_5;
+    *(unsigned char *)((intptr_t)param_1 + 0x2a) = 0;
+    *(unsigned char *)((intptr_t)param_1 + 0x11) = param_5;
     param_1[6] = 0xffffffff;
     param_1[0xb] = (-(unsigned int)(param_4 != '\0') & 3) + 0x151;
     return param_1;
@@ -621,7 +621,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a1230(unsigned int param_2, unsigned in
 unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned int param_3, unsigned char param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bb564;
+    *param_1 = (uintptr_t)gDraftVtable_8bb564;
     param_1[7] = 0;
     param_1[8] = 0;
     *(unsigned short *)(param_1 + 9) = 0;
@@ -631,7 +631,7 @@ unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned in
     param_1[2] = param_2;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 0xd) = 0;
-    *(unsigned char *)((int)param_1 + 0x36) = 0;
+    *(unsigned char *)((intptr_t)param_1 + 0x36) = 0;
     param_1[3] = param_3;
     *(unsigned char *)(param_1 + 4) = param_4;
     param_1[6] = 0xffffffff;
@@ -641,13 +641,13 @@ unsigned int * CVtBulkView_6a0300::Func_6a1420(unsigned int param_2, unsigned in
 // 0x6a18f0
 unsigned int * CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bb484;
+    *param_1 = (uintptr_t)gDraftVtable_8bb484;
     if (param_1[6] != 0) {
       *(unsigned char *)(param_1[6] + 1) = 0;
     }
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -655,13 +655,13 @@ unsigned int * CVtBulkView_6a0300::Func_6a18f0(unsigned char param_2) {
 // 0x6a1d10
 unsigned int * CVtBulkView_6a0300::Func_6a1d10(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bb4e4;
+    *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
     if (param_1[3] != 0) {
       *(unsigned char *)(param_1[3] + 1) = 0;
     }
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -680,7 +680,7 @@ public:
 
 // 0x6a15a0
 unsigned int CLayoutBulkView_6a0300::Func_6a15a0(unsigned int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_3 == 2) {
       if (*(int *)(param_1 + 0x14) != 0) {
         *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -1e+03f;
@@ -920,9 +920,9 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
             t->field_14->field_1c = g_8a3ed4;
         } else if (cur == t->field_2c + 1) {
             if (!t->field_28) {
-                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
-                t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+                t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
                 t->field_28 = 1;
                 return false;
             }
@@ -944,12 +944,12 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
                     t->field_24 = 1;
                 }
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
-                t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+                t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
                 t->field_28 = 1;
                 return false;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c, g_8a24b8);
-            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
             return false;
         }
         if (t->field_18 == t->field_2c) {
@@ -959,7 +959,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
                 t->field_24 = 1;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 1, g_8a2444);
-            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
             t->field_28 = 1;
         }
         return false;
@@ -990,9 +990,9 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
             t->field_25 = 0;
         }
         if (t->field_20 + t->field_1c <= gTimeMs && (short)t->field_14->field_2c != t->field_2c + 2) {
-            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, t->field_2c + 2, g_8a2444);
-            t->field_14->Func_4d8e10((int)Func_6a13d0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a13d0, (intptr_t)this);
             t->field_28 = 1;
         }
     }
@@ -1037,7 +1037,7 @@ int Func_853e30();  // 0x853e30
 void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
     CSitAtDeskAnim_6a2d90* t = (CSitAtDeskAnim_6a2d90*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     Func_853e0c();
     int roll = Func_853e30();
     int anim, dur;
@@ -1053,7 +1053,7 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
         dur = 7000;
     }
     t->field_14 = Func_4de870(ped->m_rwObject, 0x55, anim, blend);
-    t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+    t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
     t->field_2c = dur - roll;
     t->field_28 = gTimeMs;
     t->field_30 = 1;
@@ -1063,7 +1063,7 @@ void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
 void CTaskInteriorSitAtDesk::Func_6a2eb0(CPed* ped) {
     CSitAtDeskFields_6a1490* t = (CSitAtDeskFields_6a1490*)this;
     if (t->field_14)
-        t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     float r = (float)(rand() & 0xffff) * g_8a1cf8;
     int a = (int)(r * g_8a2228);
     int id;
@@ -1074,7 +1074,7 @@ void CTaskInteriorSitAtDesk::Func_6a2eb0(CPed* ped) {
     else
         id = 0x14d + (a > 10 ? 3 : 0);
     t->field_14 = Func_4de870(ped->m_rwObject, 0x55, id, g_8a24b8);
-    t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+    t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
 }
 
 // 0x6a2f50
@@ -1102,9 +1102,9 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
             t->field_14->field_1c = g_8a3ed4;
         } else if ((unsigned)(cur - 0x14a) <= 6) {
             if (!t->field_34) {
-                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
-                t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+                t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
                 t->field_34 = 1;
                 return false;
             }
@@ -1127,7 +1127,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
                 return false;
             }
             t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x148, g_8a24b8);
-            t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
             return false;
         }
         if (t->field_18 == 0x148) {
@@ -1162,9 +1162,9 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
     }
     if (t->field_1c.set && (t->field_1c.reset ? (t->field_1c.start = gTimeMs, t->field_1c.reset = 0) : 0, t->field_1c.length + t->field_1c.start <= gTimeMs)) {
         if ((short)t->field_14->field_2c != 0x149) {
-            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x55, 0x149, g_8a2444);
-            t->field_14->Func_4d8e10((int)Func_6a15f0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a15f0, (intptr_t)this);
             t->field_34 = 1;
         }
     } else if (t->field_28.set) {
@@ -1219,9 +1219,9 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
             t->field_14->field_1c = g_8a3ed4;
         } else if (cur == 0x159) {
             if (!t->field_28) {
-                t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+                t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
-                t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+                t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
                 t->field_28 = 1;
                 return false;
             }
@@ -1235,7 +1235,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
         if (t->field_18 == -1) {
             if (!t->field_10) {
                 t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x157, g_8a24b8);
-                t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+                t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
                 goto tail;
             }
         } else if (t->field_18 != 0x157) {
@@ -1247,7 +1247,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
             t->field_1c.set = 1;
         }
         t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x159, g_8a2444);
-        t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+        t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
         t->field_28 = 1;
         goto tail;
     }
@@ -1276,9 +1276,9 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
             t->field_1c.reset = 0;
         }
         if (t->field_1c.length + t->field_1c.start <= gTimeMs && (short)t->field_14->field_2c != 0x158) {
-            t->field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            t->field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             t->field_14 = Func_4de870(ped->m_rwObject, 0x54, 0x158, g_8a2444);
-            t->field_14->Func_4d8e10((int)Func_6a11e0, (int)this);
+            t->field_14->Func_4d8e10((intptr_t)Func_6a11e0, (intptr_t)this);
             t->field_28 = 1;
         }
     }
@@ -1299,7 +1299,7 @@ tail:
                 node->Func_5aa430(0, sph, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
-                    gIkMgr.Func_636750((int)"TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
+                    gIkMgr.Func_636750((intptr_t)"TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
                     return false;
                 }
             }

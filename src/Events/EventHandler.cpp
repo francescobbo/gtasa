@@ -203,7 +203,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
             if (t) {
                 t->Ctor_639a10();
                 int* w = (int*)t;
-                w[0] = (int)gSayTaskVtbl;
+                w[0] = (intptr_t)gSayTaskVtbl;
                 w[2] = 0x1c;
                 w[3] = -1;
                 w[4] = 0;
@@ -502,7 +502,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
                 height = 2;
             TASK_NEW_4C8(0x30);
             if (t)
-                t->Climb_6a5840((int)handhold, (int*)&climbPos, heading, surface, height, 1);
+                t->Climb_6a5840((intptr_t)handhold, (int*)&climbPos, heading, surface, height, 1);
             field_24 = (CTask*)t;
             return;
         }
@@ -702,7 +702,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         {
             TASK_NEW(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 1);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 1);
             field_24 = (CTask*)t;
         }
         return;
@@ -833,7 +833,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
     CVector normals[4];
     float distances[4];
     CVector escape;
-    Func_60f530(pedPos.z, (int)vehicle, (int)corners);
+    Func_60f530(pedPos.z, (intptr_t)vehicle, (intptr_t)corners);
     GetObjectOutlinePlanes(EntityPos_4cb(ped)->z, vehicle, normals, distances);
     Func_60f5f0(pedestrian, vehicle, &escape);
 
@@ -856,7 +856,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             || gCollisionLook_4ca0.Func_635f30(pedestrian))
             return;
         ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
-        gCollisionLook_4ca0.Func_636750((int)"CompVhclPotCollResp", pedestrian, (int)vehicle, 1500,
+        gCollisionLook_4ca0.Func_636750((intptr_t)"CompVhclPotCollResp", pedestrian, (intptr_t)vehicle, 1500,
                                       -1, 0, true, g_8a1f3c, 500, 3, 0);
         int weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
         if (weapon == 0 || weapon == 5 || weapon == 0x16 || weapon == 0x17 || weapon == 0x1c)
@@ -893,7 +893,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
         if (random < 200)
             field_24 = MakeFaceVehicleTask_4ca0(ped, vehicleBytes);
         if (random < 400)
-            gCollisionLook_4ca0.Func_636750((int)lookName, pedestrian, (int)vehicle, 1300, -1, 0,
+            gCollisionLook_4ca0.Func_636750((intptr_t)lookName, pedestrian, (intptr_t)vehicle, 1300, -1, 0,
                                           true, g_8a1f3c, 500, 3, 0);
         return;
     }
@@ -1377,7 +1377,7 @@ void CEventHandler_4cd::Response_4ccf60(CEvent* ev, CTask* active, CTask* simple
         }
         TASK_NEW(0x20);
         if (t)
-            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)driver, 0);
+            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)driver, 0);
         field_24 = (CTask*)t;
         return;
     }
@@ -1563,7 +1563,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
         }
         t = (CTask*)CTask::operator new(0x20);
         if (t)
-            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
         field_24 = t;
         return;
     }
@@ -1637,7 +1637,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
             return;
         }
-        field_24 = new CTaskComplexCarDriveMissionKillPed((int)*(char**)(ped + 0x58c), (int)other);
+        field_24 = new CTaskComplexCarDriveMissionKillPed((intptr_t)*(char**)(ped + 0x58c), (intptr_t)other);
         return;
     }
     case 1000:
@@ -1692,7 +1692,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             }
             t = (CTask*)CTask::operator new(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
             field_24 = t;
             return;
         case 2:
@@ -1921,7 +1921,7 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
         {
             TASK_NEW(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
             field_24 = (CTask*)t;
         }
         break;
@@ -2026,7 +2026,7 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
             if (t) {
                 t->Ctor_639a10();
                 int* w = (int*)t;
-                w[0] = (int)gSayTaskVtbl;
+                w[0] = (intptr_t)gSayTaskVtbl;
                 w[2] = 0x1c;
                 w[3] = -1;
                 w[4] = 0;
@@ -2113,7 +2113,7 @@ void CEventHandler_4cd::Response_4c8db0(CEvent* ev, char* other) {
         if (!(*(unsigned*)(ped + 0x46c) & 0x100) || !*(char**)(ped + 0x58c))
             field_24 = Task_640c70_4ca(other, -1);
         else
-            field_24 = new CTaskComplexCarDriveMissionKillPed((int)*(char**)(ped + 0x58c), (int)other);
+            field_24 = new CTaskComplexCarDriveMissionKillPed((intptr_t)*(char**)(ped + 0x58c), (intptr_t)other);
         return;
     case 0x38d:
         if (*(unsigned*)(ped + 0x478) & 0x800) {
@@ -2163,7 +2163,7 @@ void CEventHandler_4cd::Response_4c8db0(CEvent* ev, char* other) {
         {
             TASK_NEW(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
             field_24 = (CTask*)t;
         }
         return;
@@ -2336,10 +2336,10 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                     || *((char*)(*(CIntel**)(ped + 0x47c))->Func_61d310() + 0x10) != 5)) {
                 CTask* t0 = *(CTask**)(*(char**)(ped + 0x47c) + 4);
                 if (t0 && t0->GetTaskType() == 0x107) {
-                    ((CTaskSimpleChoking*)t0)->Func_6403d0(me, (int)attacker, weapon == 0x11);
+                    ((CTaskSimpleChoking*)t0)->Func_6403d0(me, (intptr_t)attacker, weapon == 0x11);
                     goto repeat;
                 }
-                field_20 = new CTaskSimpleChoking((int)attacker, weapon == 0x11);
+                field_20 = new CTaskSimpleChoking((intptr_t)attacker, weapon == 0x11);
             } else if (e->field_25_b1) {
                 field_20 = new CTaskComplexFallAndGetUp(e->field_2c, e->field_28,
                                                         (int)(1000.0 / ((unsigned char)p->field_719 / 40.0)));
@@ -2490,7 +2490,7 @@ void CEventHandler_4cd::Response_4cbfa0(CEvent* ev, CTask* active, CTask* simple
         }
         t = (CTask*)CTask::operator new(0x20);
         if (t)
-            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+            ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
         field_24 = t;
         return;
     }

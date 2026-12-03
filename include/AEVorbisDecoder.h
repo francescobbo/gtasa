@@ -25,4 +25,4 @@ public:
     int             m_nLengthMs;           // +0x28 length in milliseconds
 };
 
-static_assert(sizeof(CAEVorbisDecoder) == 0x2c, "CAEVorbisDecoder size");
+static_assert(sizeof(CAEVorbisDecoder) == 0x2c || sizeof(void*) != 4, "CAEVorbisDecoder size");

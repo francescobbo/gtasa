@@ -122,12 +122,12 @@ void Func_626020(int a0) {
     if (!ped)
         return;
     char* t = *(char**)(ped + 0x58c);
-    if (t && *(int*)(t + 0x460) == (int)ped) {
+    if (t && *(int*)(t + 0x460) == (intptr_t)ped) {
         *(unsigned char*)(t + 0x36) = (*(unsigned char*)(t + 0x36) & 7) | 0x18;
         *(float*)(*(char**)(ped + 0x58c) + 0x49c) = 0.0f;
         *(float*)(*(char**)(ped + 0x58c) + 0x4a0) = g_8a2564;
     }
-    WorldRemove((int)*slot);
+    WorldRemove((intptr_t)*slot);
     void* obj = *slot;
     if (obj) {
         void** vt = *(void***)obj;
@@ -414,7 +414,7 @@ bool CUnk_625f30::Func_626bd0(float x, float y, float z, int* p, int a5) {
 // 0x626c50
 char* CPlayerPed::Func_626c50() {
     for (int i = 0; i < 2; i++)
-        if (gPlayers[i].field_0 == (int)this)
+        if (gPlayers[i].field_0 == (intptr_t)this)
             return (char*)&gPlayers[i];
     return 0;
 }
@@ -759,13 +759,13 @@ void CTypedBulkCall_625f30::Call() {
     char* p = *(char**)(self + 0x480);
     if (*(int*)(p + 0x48)) {
         int idx = *(int*)(p + 0x48);
-        RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (int)gAnimBlocks) >> 5);
+        RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (intptr_t)gAnimBlocks) >> 5);
         *(int*)(*(char**)(self + 0x480) + 0x48) = 0;
     }
     p = *(char**)(self + 0x480);
     if (*(int*)(p + 0x4c)) {
         int idx = *(int*)(p + 0x4c);
-        RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (int)gAnimBlocks) >> 5);
+        RemoveAnimBlockRef((*(int*)(gAnimAssocGroups + idx * 20) - (intptr_t)gAnimBlocks) >> 5);
         *(int*)(*(char**)(self + 0x480) + 0x4c) = 0;
     }
     if (!(*(int*)(self + 0x478) & 0x200000))
@@ -787,7 +787,7 @@ public:
 
 // 0x626390
 void CTypedBulkView_625f30::Func_626390() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     uVar1 = ((CTypedBulkCall_771290*)((unsigned int *)(param_1 + 0x5a0 + *(char *)(*(int *)(param_1 + 0x480) + 0x20) * 0x1c
@@ -800,7 +800,7 @@ void CTypedBulkView_625f30::Func_626390() {
 
 // 0x627750
 unsigned int CTypedBulkView_625f30::Func_627750(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_625f30*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_600a00((int)(param_1));

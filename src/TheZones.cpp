@@ -210,7 +210,7 @@ void Func_585ee0(bool off) {
 }
 
 // 0x586120
-int Func_586120(unsigned short a0) { return (a0 << 5) + (int)g_lit_c2eb10; }
+int Func_586120(unsigned short a0) { return (a0 << 5) + (intptr_t)g_lit_c2eb10; }
 
 static void ClearZone_586(CZone_586& z, char type) {
     memset(z.name, 0, 16);

@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> (RTTI, vtable 0x8a3788, 0x4c bytes).
 // A real template like the original: the ctor and dtor bodies are here because the original
 // inlines them into 0x615730; the other members are defined (and explicitly instantiated) in the
@@ -84,7 +85,7 @@ template <class T> CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity() {
 // the subtasks CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> creates (local views:
 // their ctors with the argument types these calls use, CTask's operator new)
 struct CSeekSubTask_472 {
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);     // 0x639c10
 };
 struct CStandStill_472 : CSeekSubTask_472 { // CTaskSimpleStandStill (0x20)
@@ -161,4 +162,4 @@ template <class T> CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPe
 }
 
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
-typedef char CTaskComplexSeekEntityStandard_size_check[sizeof(CTaskComplexSeekEntityStandard) == 0x4c ? 1 : -1];
+typedef char CTaskComplexSeekEntityStandard_size_check[sizeof(CTaskComplexSeekEntityStandard) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

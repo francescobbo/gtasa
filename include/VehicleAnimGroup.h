@@ -17,5 +17,5 @@ public:
     float field_30[4];    // +0x30 (0x66a530)
     char pad_40[0x54];
 };
-typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 ? 1 : -1]; // imul 0x94 at 0xcb9468
+typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
 extern CVehicleAnimGroup gVehicleAnimGroups[]; // 0xcb9468 (index: handling +0xde)

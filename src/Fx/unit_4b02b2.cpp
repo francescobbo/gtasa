@@ -417,15 +417,15 @@ void CBulkView_4b02b2::Func_4b0480(int *param_2, int *param_3) {
       }
       if (piVar2 != (int *)0x0) {
         iVar1 = *piVar2;
-        *piVar2 = (int)param_2;
+        *piVar2 = (intptr_t)param_2;
         *param_2 = iVar1;
-        param_2[1] = (int)piVar2;
+        param_2[1] = (intptr_t)piVar2;
         if (iVar1 != 0) {
           *(int **)(iVar1 + 4) = param_2;
           param_1[2] = param_1[2] + 1;
           return;
         }
-        *param_1 = (int)param_2;
+        *param_1 = (intptr_t)param_2;
       }
     }
     param_1[2] = param_1[2] + 1;
@@ -445,7 +445,7 @@ public:
 
 // 0x4b0620
 unsigned int CTypedBulkView_4b02b2::Func_4b0620() {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_4b02c0*)((unsigned int *)param_1))->Call();
     return param_1;
 }
@@ -464,7 +464,7 @@ void CMoreBulkView_4b02b2::Func_4b03e0(int *param_2) {
     unsigned int uVar1;
 
     uVar1 = param_1[1];
-    param_1[1] = (unsigned int)param_2;
+    param_1[1] = (uintptr_t)param_2;
     *param_2 = uVar1;
     param_2[1] = 0;
     if (uVar1 != 0) {
@@ -472,7 +472,7 @@ void CMoreBulkView_4b02b2::Func_4b03e0(int *param_2) {
       param_1[2] = param_1[2] + 1;
       return;
     }
-    *param_1 = (unsigned int)param_2;
+    *param_1 = (uintptr_t)param_2;
     param_1[2] = param_1[2] + 1;
     return;
 }
@@ -504,19 +504,19 @@ void CLayoutBulkView_4b02b2::Func_4b1020() {
     int iVar1;
     unsigned int *puVar2;
 
-    ((CLayoutBulkCall_4b0e40*)((int)param_1))->Call();
+    ((CLayoutBulkCall_4b0e40*)((intptr_t)param_1))->Call();
     ((CLayoutBulkCall_4b03c0*)(param_1))->Call();
-    *(unsigned int *)((int)param_1 + 0x18) = 0;
-    ((CLayoutBulkCall_4b03c0*)((void *)((int)param_1 + 0x1c)))->Call();
-    LayoutBulkCall_766310((int)(*(int *)((int)param_1 + 0x28)));
-    puVar2 = (unsigned int *)((int)param_1 + 0x8c);
+    *(unsigned int *)((intptr_t)param_1 + 0x18) = 0;
+    ((CLayoutBulkCall_4b03c0*)((void *)((intptr_t)param_1 + 0x1c)))->Call();
+    LayoutBulkCall_766310((int)(*(int *)((intptr_t)param_1 + 0x28)));
+    puVar2 = (unsigned int *)((intptr_t)param_1 + 0x8c);
     iVar1 = 8;
     do {
       LayoutBulkCall_827260((unsigned int)(*puVar2));
       puVar2 = puVar2 + 1;
       iVar1 = iVar1 + -1;
     } while (iVar1 != 0);
-    ((CLayoutBulkCall_4b12c0*)((int *)((int)param_1 + 0xac)))->Call();
+    ((CLayoutBulkCall_4b12c0*)((int *)((intptr_t)param_1 + 0xac)))->Call();
     return;
 }
 
@@ -536,7 +536,7 @@ public:
 // 0x4b08d0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_4b02b2::Func_4b08d0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CBranchBulkCall_4b1880*)((void *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       (gta_missing_at(0x4b08e2, "unwritten call in bulk reconstruction"));
@@ -581,13 +581,13 @@ void CCastBulkView_4b02b2::Func_4b0420(int *param_2, int param_3) {
         puVar1 = *(unsigned int **)(iVar2 + 4);
         *(int **)(iVar2 + 4) = param_2;
         *param_2 = iVar2;
-        param_2[1] = (int)puVar1;
+        param_2[1] = (intptr_t)puVar1;
         if (puVar1 != (unsigned int *)0x0) {
-          *puVar1 = reinterpret_cast<unsigned int>(param_2);
+          *puVar1 = reinterpret_cast<uintptr_t>(param_2);
           param_1[2] = param_1[2] + 1;
           return;
         }
-        param_1[1] = (int)param_2;
+        param_1[1] = (intptr_t)param_2;
       }
     }
     param_1[2] = param_1[2] + 1;

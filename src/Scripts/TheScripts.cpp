@@ -2208,7 +2208,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             gScriptParams[0] = GetScriptThingHandle_f(h, 7);
             if (missionCleanup) {
                 gMissionEntities_f.Add(gScriptParams[0], 9);
-                gScriptModelList_f.Add(gScriptParams[0], 3, (int)this);
+                gScriptModelList_f.Add(gScriptParams[0], 3, (intptr_t)this);
             }
         }
         StoreParameters(1);
@@ -2263,7 +2263,7 @@ void CUnk_47a1b1::Func_47f3e0(float a0) { field_10 = a0; }
 void CUnk_47a1b1_2::Func_47f400(char a0) { field_d_b3 = a0; }
 
 // 0x47f420
-int Func_47f420(unsigned short a0) { return (int)&g_ca8a70[a0]; }
+int Func_47f420(unsigned short a0) { return (intptr_t)&g_ca8a70[a0]; }
 
 // 0x47f440
 void Func_47f440(int a0, int a1) { gRecs_ca8978.Func_6f4000(a0, a1); }
@@ -3120,7 +3120,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
     case 0xa19: { // 0x594c80 (text of a key, 1)
         char key[8];
         ReadTextLabel(key, 8);
-        Func_594c80((int)gText_a19.Get(key), 1);
+        Func_594c80((intptr_t)gText_a19.Get(key), 1);
         return 0;
     }
     case 0x9d4: // player's wanted 0x57b6c0
@@ -3171,7 +3171,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             if (plate[i] == '_' || plate[i] == 0)
                 plate[i] = ' ';
         plate[8] = 0;
-        gRecs_ca8978.Func_6f4000(g, (int)plate);
+        gRecs_ca8978.Func_6f4000(g, (intptr_t)plate);
         gScriptParams[0] = g;
         StoreParameters(1);
         return 0;
@@ -4263,7 +4263,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             Func_44ab30(g, 0);
             return 0;
         }
-        Func_44ab30(g, (int)gVehPool_b3->AtHandle(gScriptParams[0]));
+        Func_44ab30(g, (intptr_t)gVehPool_b3->AtHandle(gScriptParams[0]));
         return 0;
     }
     case 0x22a: { // box (x1, y1, z1, x2, y2, z2) sorted per axis to 0x456ce0 of 0x9e6a90 (0, 0)
@@ -4305,7 +4305,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             z = FindGroundZFor2DCoord(x, y);
         CVector pos = {x, y, z};
         unsigned id = (unsigned)(((double)x - g_8a32a8_500) + (double)(unsigned)(((double)y - g_8a32a8_500) * g_8a38c8_500));
-        RegisterCorona(id + (*(int*)&this->ip) + (unsigned)this, 0, (unsigned char)gScriptParams[6],
+        RegisterCorona(id + (*(int*)&this->ip) + (uintptr_t)this, 0, (unsigned char)gScriptParams[6],
                        (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8], 0xff, &pos,
                        *(float*)&gScriptParams[3], g_8a38d0_500, (unsigned char)gScriptParams[4],
                        (unsigned char)gScriptParams[5], 1, 0, 0, 0.0f, 0, g_8a2000_500, 0, g_8a250c_500, 0, 0);
@@ -4400,7 +4400,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             if (name[i] >= 'A' && name[i] <= 'Z')
                 name[i] += 0x20;
         RequestSpecialChar(gScriptParams[0], name, 0xc);
-        gScriptModels_b3.Add(gScriptParams[0] + 0x122, 2, (int)this);
+        gScriptModels_b3.Add(gScriptParams[0] + 0x122, 2, (intptr_t)this);
         return 0;
     }
     case 0x23d: // has special character loaded (slot)
@@ -4412,7 +4412,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
         CollectParameters(1);
         int m = ModelParam_b3(gScriptParams[0]);
         RequestModel(m, 0xc);
-        gScriptModels_b3.Add(m, 2, (int)this);
+        gScriptModels_b3.Add(m, 2, (intptr_t)this);
         return 0;
     }
     case 0x248: // has model loaded
@@ -4422,7 +4422,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
     case 0x249: { // mark model as no longer needed
         CollectParameters(1);
         int m = ModelParam_b3(gScriptParams[0]);
-        if (gScriptModels_b3.Func_475d10(m, 2, (int)this))
+        if (gScriptModels_b3.Func_475d10(m, 2, (intptr_t)this))
             ClearModelFlag4_b3(m);
         return 0;
     }
@@ -4567,7 +4567,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
     case 0x296: // unload special character (slot)
         CollectParameters(1);
         gScriptParams[0]--;
-        if (gScriptModels_b3.Func_475d10(gScriptParams[0] + 0x122, 2, (int)this))
+        if (gScriptModels_b3.Func_475d10(gScriptParams[0] + 0x122, 2, (intptr_t)this))
             SetSpecialCharDeletable(gScriptParams[0]);
         return 0;
     case 0x29b: { // create object no offset (model, x, y, z) -> object handle
@@ -4938,7 +4938,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
         }
         UpdateCompareFlag(r);
         if (gScriptParams[5])
-            HighlightImportantArea_48c((int)this + (int)ip, *(float*)&gScriptParams[1], *(float*)&gScriptParams[2],
+            HighlightImportantArea_48c((intptr_t)this + (intptr_t)ip, *(float*)&gScriptParams[1], *(float*)&gScriptParams[2],
                                        *(float*)&gScriptParams[3], *(float*)&gScriptParams[4], -100.0f);
         if (gDbgScriptAreas)
             DrawDebugSquare_48c(*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3],
@@ -5275,7 +5275,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
 void CPed::SetTargetReference(CEntity* target) {
     if (field_71c)
         ((CEntity*)field_71c)->CleanUpOldReference((void**)&field_71c);
-    field_71c = (int)target;
+    field_71c = (intptr_t)target;
     if (target)
         target->RegisterReference((void**)&field_71c);
 }
@@ -6154,7 +6154,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
         float pos[3] = {x, y, z};
-        PlaceMarkerSet((int)this + (int)ip, 1, pos, *(float*)&gScriptParams[3], 0xff, 0, 0, 0xe4, 0x800, 0.1f, 0);
+        PlaceMarkerSet((intptr_t)this + (intptr_t)ip, 1, pos, *(float*)&gScriptParams[3], 0xff, 0, 0, 0xe4, 0x800, 0.1f, 0);
         return 0;
     }
     case 0x3a2: { // vehicle byte +0x36 bits 3.. = param (a vehicle of kind 2 slows down at its path node first)
@@ -6221,7 +6221,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             }
             if (best) {
                 best->ReplaceModelIndex((short)to);
-                Func_4865d0((int)best, from, to);
+                Func_4865d0((intptr_t)best, from, to);
             }
         }
         return 0;
@@ -6243,7 +6243,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             z = FindGroundZFor2DCoord(x, y);
         float radius = *(float*)&gScriptParams[3];
         GetScriptThingIndex_488d00(PeekIntParam(), 0);
-        gScriptParams[0] = Func_488ea0((int)this + (int)ip, x, y, z, radius);
+        gScriptParams[0] = Func_488ea0((intptr_t)this + (intptr_t)ip, x, y, z, radius);
         StoreParameters(1);
         return 0;
     }
@@ -7214,7 +7214,7 @@ void CRunningScript::LocateCharCommand(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48c((int)this + (int)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
+        HighlightImportantArea_48c((intptr_t)this + (intptr_t)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48c(x - rx, y - ry, x + rx, y + ry);
 }
@@ -7267,7 +7267,7 @@ void CRunningScript::LocateCharObjectCommand(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48c((int)this + (int)ip, ox - rx, oy - ry, ox + rx, oy + ry, is3d ? oz : -100.0f);
+        HighlightImportantArea_48c((intptr_t)this + (intptr_t)ip, ox - rx, oy - ry, ox + rx, oy + ry, is3d ? oz : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48c(ox - rx, oy - ry, ox + rx, oy + ry);
 }
@@ -7317,7 +7317,7 @@ void CRunningScript::LocateCarCommand(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48c((int)this + (int)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
+        HighlightImportantArea_48c((intptr_t)this + (intptr_t)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48c(x - rx, y - ry, x + rx, y + ry);
 }
@@ -7431,7 +7431,7 @@ void CRunningScript::Func_48d610(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantAngledArea_48d6((int)this + (int)ip, x1, y1, x2, y2, x3, y3, x4, y4,
+        HighlightImportantAngledArea_48d6((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, x3, y3, x4, y4,
                                           is3d ? (z2 + z1) * 0.5f : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugAngledSquare_48d6(x1, y1, x2, y2, x3, y3, x4, y4);
@@ -7513,7 +7513,7 @@ void CRunningScript::Func_48df60(int command) {
     }
     UpdateCompareFlag(result);
     if (marker)
-        HighlightImportantAngledArea_48d6((int)this + (int)ip, x1, y1, x2, y2, x3, y3, x4, y4,
+        HighlightImportantAngledArea_48d6((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, x3, y3, x4, y4,
                                           is3d ? (float)((z2 + z1) * 0.5) : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugAngledSquare_48d6(x1, y1, x2, y2, x3, y3, x4, y4);
@@ -7564,7 +7564,7 @@ void CRunningScript::LocateCharCarCommand(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48c((int)this + (int)ip, ox - rx, oy - ry, ox + rx, oy + ry, is3d ? oz : -100.0f);
+        HighlightImportantArea_48c((intptr_t)this + (intptr_t)ip, ox - rx, oy - ry, ox + rx, oy + ry, is3d ? oz : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48c(ox - rx, oy - ry, ox + rx, oy + ry);
 }
@@ -7873,7 +7873,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
                 SetUserFilesWorkDir();
                 sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", g_bffbe0);
                 FILE* f = FileOpen(g_bfe9b0, "rb");
-                if ((int)f > 0) {
+                if ((intptr_t)f > 0) {
                     FileSeek(f, off, 0);
                     read = FileRead(f, gMissionSpace_af2010, 0x10d88);
                     FileClose(f);
@@ -8854,7 +8854,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
         CVector pos = {x, y, z};
-        RegisterCorona((unsigned)this + (*(int*)&this->ip), 0, (unsigned char)gScriptParams[6],
+        RegisterCorona((uintptr_t)this + (*(int*)&this->ip), 0, (unsigned char)gScriptParams[6],
                        (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8], 0xff, &pos,
                        *(float*)&gScriptParams[3], 150.0f, (unsigned char)gScriptParams[4],
                        (unsigned char)gScriptParams[5], 1, 0, 0, 0.0f, 0, 0.2f, 0, 15.0f, 0, 0);
@@ -8891,14 +8891,14 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         ReadTextLabel(name, 0x10);
         int b = GetAnimBlockIndex(name);
         RequestAnim(b, 4);
-        gScriptModelList_d10.Add(b, 1, (int)this);
+        gScriptModelList_d10.Add(b, 1, (intptr_t)this);
         return 0;
     }
     case 0x4ef: { // remove animation (block name)
         char name[16];
         ReadTextLabel(name, 0x10);
         int b = GetAnimBlockIndex(name);
-        if (b != -1 && gScriptModelList_d10.Func_475d10(b, 1, (int)this))
+        if (b != -1 && gScriptModelList_d10.Func_475d10(b, 1, (intptr_t)this))
             Func_490ed0(b);
         return 0;
     }
@@ -8973,7 +8973,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         if (pos.z <= -100.0)
             pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
         Func_59f940(PeekIntParam());
-        int blip = Func_5a0af0(4, pos, 5, 3, (int)((char*)this + 8));
+        int blip = Func_5a0af0(4, pos, 5, 3, (intptr_t)((char*)this + 8));
         Func_5a0f50(blip, (char)gScriptParams[3]);
         gScriptParams[0] = blip;
         StoreParameters(1);
@@ -9261,7 +9261,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         d.x = 0.0f;
         d.y = gFloat_8a2564; // d.z stays uninitialised, as in the original
         ((CWeapon_76e050*)&w)->FireAreaEffect_76e050(v, &a, &d, gFloat_8a3954);
-        gAudio_la.ReportWeaponEvent(0x95, 0x26, (int)v);
+        gAudio_la.ReportWeaponEvent(0x95, 0x26, (intptr_t)v);
         *(unsigned*)(v + 0x4d4) = gTimeInMs_48b;
         return 0;
     }
@@ -9327,7 +9327,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         if (w) {
             if (*(int*)(ped + 0x61c) >= gScriptParams[1])
                 return 0;
-            ((CPed_5fb360*)ped)->Func_5fb360((int)w, gScriptParams[1]);
+            ((CPed_5fb360*)ped)->Func_5fb360((intptr_t)w, gScriptParams[1]);
             return 0;
         }
         ((CPed*)ped)->GiveWeapon(0x1c, gScriptParams[1], 1);
@@ -9499,7 +9499,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         if (pos.z <= -100.0)
             pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
         Func_59f940(PeekIntParam());
-        int blip = Func_5a0af0(5, pos, 2, 3, (int)((char*)this + 8));
+        int blip = Func_5a0af0(5, pos, 2, 3, (intptr_t)((char*)this + 8));
         Func_5a0f50(blip, (char)gScriptParams[3]);
         gScriptParams[0] = blip;
         StoreParameters(1);
@@ -9981,7 +9981,7 @@ void CRunningScript::LocateCharCharCommand(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48b370((int)this + (int)ip, p2[0] - rx, p2[1] - ry, p2[0] + rx, p2[1] + ry,
+        HighlightImportantArea_48b370((intptr_t)this + (intptr_t)ip, p2[0] - rx, p2[1] - ry, p2[0] + rx, p2[1] + ry,
                                       is3d ? p2[2] : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48bd40(p2[0] - rx, p2[1] - ry, p2[0] + rx, p2[1] + ry);
@@ -10014,7 +10014,7 @@ void CRunningScript::Func_48d370(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48b370((int)this + (int)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
+        HighlightImportantArea_48b370((intptr_t)this + (intptr_t)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48bd40(x - rx, y - ry, x + rx, y + ry);
 }
@@ -10085,7 +10085,7 @@ void CRunningScript_47a::Func_48db10(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantAngledArea_48d6((int)this + (int)ip, x1, y1, x2, y2, x3, y3, x4, y4,
+        HighlightImportantAngledArea_48d6((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, x3, y3, x4, y4,
                                           is3d ? (z1 + z2) * 0.5f : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugAngledSquare_48d6(x1, y1, x2, y2, x3, y3, x4, y4);
@@ -10183,7 +10183,7 @@ void CRunningScript_47a::Func_48e400(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48b370((int)this + (int)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
+        HighlightImportantArea_48b370((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48bd40(x1, y1, x2, y2);
 }
@@ -10235,7 +10235,7 @@ void CRunningScript_47a::Func_48e790(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48b370((int)this + (int)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
+        HighlightImportantArea_48b370((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48bd40(x1, y1, x2, y2);
 }
@@ -10284,7 +10284,7 @@ void CRunningScript_47a::Func_48ea50(int command) {
     }
     UpdateCompareFlag(result);
     if (marker != 0.0f)
-        HighlightImportantArea_48b370((int)this + (int)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
+        HighlightImportantArea_48b370((intptr_t)this + (intptr_t)ip, x1, y1, x2, y2, is3d ? (z1 + z2) * 0.5f : -100.0f);
     if (gDbgScriptAreas && !is3d)
         DrawDebugSquare_48bd40(x1, y1, x2, y2);
 }

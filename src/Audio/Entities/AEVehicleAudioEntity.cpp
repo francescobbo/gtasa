@@ -33,7 +33,7 @@ extern char g_c339e4; // 0xc339e4
 
 
 #include "AudioVectorArray.h"
-typedef char CAudioVectorArray_first_element_size_check[sizeof(CAudioVectorArray) == 0xc ? 1 : -1];
+typedef char CAudioVectorArray_first_element_size_check[sizeof(CAudioVectorArray) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 // 0x5004c0
 void CAESound::SetDoppler(float a0) { m_Doppler = a0; }
 
@@ -1904,13 +1904,13 @@ void CAEVehicleAudioEntity::TurnOnRadioForVehicle() {
     int mode = m_AuSettings.RadioType;
     switch (mode) {
     case 0:
-        gAudio.StartRadio((int)&m_AuSettings);
+        gAudio.StartRadio((intptr_t)&m_AuSettings);
         break;
     case 2:
-        gAudio.StartRadio((int)&m_AuSettings);
+        gAudio.StartRadio((intptr_t)&m_AuSettings);
         break;
     case 3:
-        gAudio.StartRadio((int)&m_AuSettings);
+        gAudio.StartRadio((intptr_t)&m_AuSettings);
         break;
     }
 }
@@ -1923,7 +1923,7 @@ void CAEVehicleAudioEntity::TurnOffRadioForVehicle() {
     case 0:
     case 2:
     case 3:
-        gAudio.StopRadio((int)&m_AuSettings, 0);
+        gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
     }
     gVehicleAudioRadioDriver = 0;
     gVehicleAudioSettingsForRadio = 0;
@@ -1937,13 +1937,13 @@ void CAEVehicleAudioEntity::PlayerAboutToExitVehicleAsDriver() {
     int mode = m_AuSettings.RadioType;
     switch (mode) { // one body per case: only that gives the original's compare chain
     case 0:
-        gAudio.StopRadio((int)&m_AuSettings, 0);
+        gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
         break;
     case 2:
-        gAudio.StopRadio((int)&m_AuSettings, 0);
+        gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
         break;
     case 3:
-        gAudio.StopRadio((int)&m_AuSettings, 0);
+        gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
         break;
     }
     gVehicleAudioRadioDriver = 0;
@@ -2170,7 +2170,7 @@ void CAEVehicleAudioEntity::JustWreckedVehicle() {
         case 0:
         case 2:
         case 3:
-            gAudio.StopRadio((int)&m_AuSettings, 0);
+            gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
         }
         gVehicleAudioRadioDriver = 0;
         gVehicleAudioSettingsForRadio = 0;
@@ -2934,7 +2934,7 @@ int CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(short idx, float speed
 // 0x505350
 CVector* CAEVehicleAudioEntity::GetAircraftNearPosition(CVector* out) {
     if (m_AuSettings.VehicleAudioType == 4) {
-        ((CVehicle*)m_Entity)->GetComponentWorldPosition(g_93c0b8, (int)out); // slot 25: a component's position
+        ((CVehicle*)m_Entity)->GetComponentWorldPosition(g_93c0b8, (intptr_t)out); // slot 25: a component's position
         return out;
     }
     *out = *GetVehicleAudioPosition(((CEntity*)m_Entity));
@@ -3247,7 +3247,7 @@ void CAEVehicleAudioEntity::Terminate() {
         m_FastSirenSound = 0;
     }
     if (m_IsPlayerDriver && (m_AuSettings.RadioType == 0 || m_AuSettings.RadioType == 2 || m_AuSettings.RadioType == 3))
-        gAudio.StopRadio((int)&m_AuSettings, 0);
+        gAudio.StopRadio((intptr_t)&m_AuSettings, 0);
     if (m_DummySlot != -1) {
         unsigned short i = m_DummySlot - 7;
         if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank) {
@@ -3860,7 +3860,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
             gas = pad->GetAccelerate();
         }
     } else {
-        gas = brake = (short)(int)params; // sic: both read the argument slot's low word
+        gas = brake = (short)(intptr_t)params; // sic: both read the argument slot's low word
     }
     if (gas > 0)
         pedal = 0.1f;

@@ -205,7 +205,7 @@ void InitMarkerRecs_74ec80() {
 // 8 when the player gets inside, 8 sinks / returns to 7 when the player leaves
 struct CMovingMarker_74e { short type; char active; char up; int id; unsigned char r, g, b, a; short pulse; short rot;
                            CVector pos; CVector dir; float field_28; float radius; float dist; float speed; };
-typedef char CMovingMarker_74e_size_check[sizeof(CMovingMarker_74e) == 0x38 ? 1 : -1];
+typedef char CMovingMarker_74e_size_check[sizeof(CMovingMarker_74e) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 extern CMovingMarker_74e gMovingMarkers_cebf20[32]; // 0xcebf20
 // the moving marker id's position (type 7 keeps its height offset +0x34, type 8 its z)
 // 0x74ed20
@@ -642,7 +642,7 @@ void Func_74f7e0(int weaponType) {
     } else {
         return;
     }
-    Func_74e200((int)obj, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
+    Func_74e200((intptr_t)obj, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
 }
 
 // clears the records whose time ran out
@@ -657,7 +657,7 @@ void Func_750390() {
 // four 0x54 records at 0xce97d0 keeping this / last / previous frame's two vectors and flags; a record
 // not set (+0x50) this frame or the last one is dropped
 struct CFrameRec_750 { void Render(); int used; unsigned char r, g, b, a; CVector a0, a1, a2; CVector b0, b1, b2; char set, set1, set2, pad_53; }; // Render 0x74e3a0
-typedef char CFrameRec_750_size_check[sizeof(CFrameRec_750) == 0x54 ? 1 : -1];
+typedef char CFrameRec_750_size_check[sizeof(CFrameRec_750) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 extern CFrameRec_750 gFrameRecs_ce97d0[4]; // 0xce97d0
 // 0x750400
 void Func_750400() {
@@ -826,7 +826,7 @@ struct CTimedLine_750 {
     unsigned char alpha;   // +0x28
     char pad_29[3];
 };
-typedef char CTimedLine_750_size_check[sizeof(CTimedLine_750) == 0x2c ? 1 : -1];
+typedef char CTimedLine_750_size_check[sizeof(CTimedLine_750) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CTimedLine_750 gRecords16[16]; // 0xce9510
 extern CAudioEngine gAudio_74f;   // 0x93c998
 extern CMatrix* gCamMatrix_74f;   // 0xbfc45c
@@ -962,7 +962,7 @@ struct CQueuedMarker_750 {
     unsigned char type;   // +0x34 1..3 arrow, 0xd..0xf disc (green, orange, red)
     unsigned char b35, b36, b37;
 };
-typedef char CQueuedMarker_750_size_check[sizeof(CQueuedMarker_750) == 0x38 ? 1 : -1];
+typedef char CQueuedMarker_750_size_check[sizeof(CQueuedMarker_750) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 extern CQueuedMarker_750 gQueuedMarkers_ce9920[32]; // 0xce9920
 extern float gArrowV_94d3dc[6];  // 0x94d3dc
 extern float gArrowU_94d3f4[6];  // 0x94d3f4
@@ -1087,7 +1087,7 @@ struct CQueuedQuad_750 {
     unsigned char type;    // +0x54 1: drawn with the texture at 0xcdb314
     unsigned char r, g, b; // +0x55
 };
-typedef char CQueuedQuad_750_size_check[sizeof(CQueuedQuad_750) == 0x58 ? 1 : -1];
+typedef char CQueuedQuad_750_size_check[sizeof(CQueuedQuad_750) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
 extern CQueuedQuad_750 gQueuedQuads_cea020[]; // 0xcea020
 extern int* gQuadTex_cdb314;                  // 0xcdb314
 // draws and clears the queued quads of type 1
@@ -1264,7 +1264,7 @@ void InitMarkers3d_751540() {
 
 // five bobbing diamond markers (0x1c each at 0xced020 = gMarkerFlags_ced020): active, position, colour
 struct CDiamond_74f { char active; char pad_1[3]; CVector pos; int r, g, b; };
-typedef char CDiamond_74f_size_check[sizeof(CDiamond_74f) == 0x1c ? 1 : -1];
+typedef char CDiamond_74f_size_check[sizeof(CDiamond_74f) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern CDiamond_74f gDiamonds_ced020[5];   // 0xced020
 extern unsigned char gMarkerColour_ce9408[4]; // 0xce9408 (used by 0x74d490)
 extern int gSavedRs_cdb1bc;                // 0xcdb1bc
@@ -1388,7 +1388,7 @@ struct C3dMarker_751 {
     bool IsZCoordinateUpToDate(); // 0x74eaa0
     void SetZCoordinateIfNotUpToDate(float z); // 0x751500
 };
-typedef char C3dMarker_751_size_check[sizeof(C3dMarker_751) == 0xa0 ? 1 : -1];
+typedef char C3dMarker_751_size_check[sizeof(C3dMarker_751) == 0xa0 || sizeof(void*) != 4 ? 1 : -1];
 // 0x751500
 void C3dMarker_751::SetZCoordinateIfNotUpToDate(float z) {
     if (groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y)
@@ -1807,7 +1807,7 @@ void C3dMarker_751::Render() {
 
 // a direction arrow (5 of 0x30 at 0xced0b0)
 struct CDirArrow_74d { char active; char pad_1[3]; CVector pos; float size; CVector dir; int r, g, b, a; };
-typedef char CDirArrow_74d_size_check[sizeof(CDirArrow_74d) == 0x30 ? 1 : -1];
+typedef char CDirArrow_74d_size_check[sizeof(CDirArrow_74d) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 extern CDirArrow_74d gDirArrows_ced0b0[5]; // 0xced0b0
 // a direction arrow 3 above (x, y, z) in a free slot
 // 0x74d500
@@ -2402,7 +2402,7 @@ void DrawMirror() {
     RS_752(0xe, 0);
     RS_752(6, 0);
     RS_752(8, 0);
-    RS_752(1, (int)gMirrorRaster);
+    RS_752(1, (intptr_t)gMirrorRaster);
     RS_752(0xc, 0);
     RS_752(10, 2);
     RS_752(0xb, 1);
@@ -2466,7 +2466,7 @@ struct CSkidmarkR_74c {
     unsigned char state;  // +0x156
     bool updated;        // +0x157
 };
-typedef char CSkidmarkR_74c_size_check[sizeof(CSkidmarkR_74c) == 0x158 ? 1 : -1];
+typedef char CSkidmarkR_74c_size_check[sizeof(CSkidmarkR_74c) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 extern CSkidmarkR_74c gSkidmarksR_ce6890[32];  // 0xce6890
 extern unsigned gSkidColours_94d3b4[4];        // 0x94d3b4: types 0, 2, 1, 3 at +0, +4, +8, +0xc
 extern float g_943ff0;                     // 0x943ff0

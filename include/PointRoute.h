@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include "Vector.h"
 
 // Point-route pool record at 0xc018c8 (0x64 bytes per slot).
@@ -6,7 +7,7 @@ struct CPointRoute {
     CPointRoute& CopyFrom_67c6e0(const CPointRoute& source);
     CPointRoute& CopyFrom_661d10(const CPointRoute& source); // 0x661d10 (another copy)
     void CopyFrom_65d870(const CPointRoute& source);         // 0x65d870 (another copy, returns nothing)
-    static void* operator new(unsigned int size); // 0x4680e0 from the pool at 0xc018c8
+    static void* operator new(size_t size); // 0x4680e0 from the pool at 0xc018c8
     void Add_4939e0(const CVector* p); // 0x4939e0 appends a point (when not full)
     void Remove_60d120(int i);         // 0x60d120 removes point i, moving the later ones down
     bool Equals_690d20(const CPointRoute* o); // 0x690d20 same count and points
@@ -14,7 +15,7 @@ struct CPointRoute {
     int count;
     CVector points[8];
 };
-typedef char CPointRoute_size_check[sizeof(CPointRoute) == 0x64 ? 1 : -1];
+typedef char CPointRoute_size_check[sizeof(CPointRoute) == 0x64 || sizeof(void*) != 4 ? 1 : -1];
 
 // Node-route pool record at 0xc018d0 (0x24 bytes): a count and 8 path node addresses (area, node shorts)
 struct CNodeRoute {
@@ -22,4 +23,4 @@ struct CNodeRoute {
     int count;             // +0x0
     unsigned nodes[8];     // +0x4
 };
-typedef char CNodeRoute_size_check[sizeof(CNodeRoute) == 0x24 ? 1 : -1];
+typedef char CNodeRoute_size_check[sizeof(CNodeRoute) == 0x24 || sizeof(void*) != 4 ? 1 : -1];

@@ -61,9 +61,9 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         field_c &= ~1;
         if ((ped->field_46c & 1) || ((ped->field_46c >> 1) & 1))
             fallen = true;
-        if (((CPed*)FindPlayerPed(0))->field_71c == (int)ped)
+        if (((CPed*)FindPlayerPed(0))->field_71c == (intptr_t)ped)
             isPlayer = true;
-        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == (int)ped)
+        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == (intptr_t)ped)
             isPlayer = true;
         if (!(field_c & 2) && !ped->field_568 && !isPlayer)
             ped->m_flags &= ~1u;
@@ -87,8 +87,8 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         a->field_2e &= 0xfff7;
         lean = true;
     } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->field_46c & 1) && !ped->field_568 &&
-               ((CPed*)FindPlayerPed(0))->field_71c != (int)ped &&
-               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != (int)ped) && !isPlayer) {
+               ((CPed*)FindPlayerPed(0))->field_71c != (intptr_t)ped &&
+               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != (intptr_t)ped) && !isPlayer) {
         ped->m_flags &= ~1u;
         lean = true;
     } else if (fallen) {

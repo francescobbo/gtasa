@@ -88,7 +88,7 @@ public:
     char pad_10[0xf];
     char field_1f; // +0x1f
 };
-typedef char CTaskSimpleRunAnim_size_check[sizeof(CTaskSimpleRunAnim) == 0x20 ? 1 : -1];
+typedef char CTaskSimpleRunAnim_size_check[sizeof(CTaskSimpleRunAnim) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleRunTimedAnim : public CTaskSimpleAnim { // vtable 0x8b8368
 public:
@@ -199,7 +199,7 @@ public:
     int field_20; // +0x20
     CUnk_4d8050* field_24; // +0x24 the anim
 };
-typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 ? 1 : -1];
+typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
@@ -250,7 +250,7 @@ public:
     char pad_25[3];
     struct CDriveTargetDtor* field_28; // +0x28 a 0x1c drive target (0x676300), deleted by the dtor
 };
-typedef char CTaskSimpleBikeJacked_size_check[sizeof(CTaskSimpleBikeJacked) == 0x2c ? 1 : -1];
+typedef char CTaskSimpleBikeJacked_size_check[sizeof(CTaskSimpleBikeJacked) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCarAlign : public CTaskSimple { // vtable 0x8b9ccc
 public:
@@ -352,7 +352,7 @@ public:
     unsigned char field_5c; // +0x5c flags
     char pad_5d[3];
 };
-typedef char CTaskSimpleCarDrive_size_check[sizeof(CTaskSimpleCarDrive) == 0x60 ? 1 : -1];
+typedef char CTaskSimpleCarDrive_size_check[sizeof(CTaskSimpleCarDrive) == 0x60 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive { // vtable 0x8a37b8
 public:
@@ -367,7 +367,7 @@ public:
     bool timerStarted;    // +0x6c
     bool timerReset;      // +0x6d
 };
-typedef char CTaskSimpleCarDriveTimed_size_check[sizeof(CTaskSimpleCarDriveTimed) == 0x70 ? 1 : -1];
+typedef char CTaskSimpleCarDriveTimed_size_check[sizeof(CTaskSimpleCarDriveTimed) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCarFallOut : public CTaskSimple { // vtable 0x8ba084
 public:
@@ -695,7 +695,7 @@ public:
     char pad_24[0xf];
     char field_33; // +0x33
 };
-typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 ? 1 : -1];
+typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
@@ -755,7 +755,7 @@ public:
     CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
 };
-typedef char CTaskSimpleCower_field_1f_check[(size_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f ? 1 : -1];
+typedef char CTaskSimpleCower_field_1f_check[(size_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple { // vtable 0x8ba134
 public:
@@ -811,7 +811,7 @@ public:
     char pad_21[3];
     CUnk_4d8050* field_24; // +0x24 the anim
 };
-typedef char CTaskSimpleDie_size_check[sizeof(CTaskSimpleDie) == 0x28 ? 1 : -1];
+typedef char CTaskSimpleDie_size_check[sizeof(CTaskSimpleDie) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleDieInCar : public CTaskSimpleDie { // vtable 0x8b8cbc
 public:
@@ -880,7 +880,7 @@ public:
     bool Func_6c06f0(float a, float b); // 0x6c06f0 (returns bool: see the definition in unit_6bed10.cpp)
     void Func_6c0680(void* ped);                                         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp)
 };
-typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 ? 1 : -1];
+typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleDuckToggle : public CTaskSimple { // vtable 0x8b8c6c
 public:
@@ -1146,7 +1146,7 @@ public:
     char pad_21[3];
     CVector field_24;       // +0x24 the ped's position at the last step (0x6972c0)
 };
-typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x30 ? 1 : -1]; // new 0x30 (0x6156ba)
+typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x30 || sizeof(void*) != 4 ? 1 : -1]; // new 0x30 (0x6156ba)
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo { // vtable 0x8baacc
 public:
@@ -1593,7 +1593,7 @@ public:
     void Func_63b300(void* ped);   // 0x63b300 starts the anim
     char pad_10[0x54];
 };
-typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) == 0x64 ? 1 : -1];
+typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) == 0x64 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:

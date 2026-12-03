@@ -187,7 +187,7 @@ struct CScriptedTasks_46ad : CStatic_624cb0 {
     void AddGroupTask(char* ped, int command, void* task);  // 0x624e20
     void AddEventTask(char* ped, int command, void* ev);    // 0x624d10
 };
-typedef char CScriptedTasks_46ad_size_check[sizeof(CScriptedTasks_46ad) == 0x14 ? 1 : -1];
+typedef char CScriptedTasks_46ad_size_check[sizeof(CScriptedTasks_46ad) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 extern CScriptedTasks_46ad g_c98580[];           // 0xc98580 (0x14 each)
 struct CGroupIntel_46ad {
     void SetScriptCommandTask(char* ped, void* task);       // 0x6141a0
@@ -198,7 +198,7 @@ struct CEventScriptCommand_46ad {
     ~CEventScriptCommand_46ad();                            // 0x4b8320
     char pad[0x18];
 };
-typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 ? 1 : -1];
+typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern CTaskComplexSequence gSequences_46ad[];             // 0xca5108 (0x40 each)
 extern int gOpenSequence;                              // 0x946bb8
 struct CPedPool_46ad { char* objects; signed char* flags; };
@@ -562,7 +562,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         float* f = (float*)gScriptParams;
         UpdateCompareFlag(((CEntity*)v)->IsWithinArea(f[1], f[2], f[3], f[4]));
         if (gScriptParams[5])
-            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[3], f[4], -100.0f);
+            HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[3], f[4], -100.0f);
         return 0;
     }
     case 0xb1: { // is vehicle in area 3d (vehicle, x1, y1, z1, x2, y2, z2, highlight)
@@ -571,7 +571,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         float* f = (float*)gScriptParams;
         UpdateCompareFlag(((CEntity*)v)->IsWithinArea3D(f[1], f[2], f[3], f[4], f[5], f[6]));
         if (gScriptParams[7])
-            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
+            HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
         return 0;
     }
     case 0x64: case 0x65: case 0x66: case 0x67: { // V -= V
@@ -716,7 +716,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         float* f = (float*)gScriptParams;
         UpdateCompareFlag(((CEntity*)e)->IsWithinArea(f[1], f[2], f[3], f[4]));
         if (gScriptParams[5])
-            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[3], f[4], -100.0f);
+            HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[3], f[4], -100.0f);
         return 0;
     }
     case 0xa4: { // is char in area 3d (char, x1, y1, z1, x2, y2, z2, highlight)
@@ -726,7 +726,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         float* f = (float*)gScriptParams;
         UpdateCompareFlag(((CEntity*)e)->IsWithinArea3D(f[1], f[2], f[3], f[4], f[5], f[6]));
         if (gScriptParams[7])
-            HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
+            HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
         return 0;
     }
     case 0xa5: { // create car (model, x, y, z) -> handle
@@ -1281,7 +1281,7 @@ void InitScripts() {
         prev = s;
     }
     gIdleScripts_ac02cc = prev;
-    B_(0xb08400 - 0xb081a8 + (int)gScrA_b081a8) = 0;
+    B_(0xb08400 - 0xb081a8 + (intptr_t)gScrA_b081a8) = 0;
     for (int i = 0; i < 0x4b; i++) {
         gScrA_b081a8[i * 8] = 0;
         *(int*)(gScrA_b081a8 + i * 8 + 4) = 0;
@@ -1316,7 +1316,7 @@ void InitScripts() {
             SetUserFilesWorkDir();
             sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", (unsigned char)g_bffbe0);
             FILE* f = FileOpen(g_bfe9b0, "rb");
-            if ((int)f > 0) {
+            if ((intptr_t)f > 0) {
                 n = FileRead(f, gScriptSpace_ac12d0, 200000);
                 FileClose(f);
             }

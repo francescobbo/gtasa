@@ -112,7 +112,7 @@ CUnk_56061a* FindPlayerWanted(int player); // 0x560f00
 // 0x5fa080
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))
-        FindPlayerWanted(-1)->Func_57be20((int)this);
+        FindPlayerWanted(-1)->Func_57be20((intptr_t)this);
     CEntity** r = (CEntity**)((char*)this + 0x7a8);
     if (*r)
         (*r)->CleanUpOldReference((void **)(r));

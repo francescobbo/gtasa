@@ -83,7 +83,7 @@ public:
     short GetAllocatedVoice();
     char pad_100[0x18]; // +0x100; +0x114 cleared by Initialise (0x4efd50)
 };
-typedef char CAEPedlessSpeechAudioEntity_size_check[sizeof(CAEPedlessSpeechAudioEntity) == 0x118 ? 1 : -1];
+typedef char CAEPedlessSpeechAudioEntity_size_check[sizeof(CAEPedlessSpeechAudioEntity) == 0x118 || sizeof(void*) != 4 ? 1 : -1];
 
 // fields +0x7c..+0xa4 from the CPed ctor; which of them are CAEWeaponAudioEntity's and which
 // CAEPedWeaponAudioEntity's is not known (all declared here)
@@ -422,8 +422,8 @@ public:
     char pad_245[3];
     float m_CurrentNitroRatio; // +0x248
 };
-typedef char VehicleEngineSound_size_check[sizeof(CAEVehicleAudioEntity::tEngineSound) == 8 ? 1 : -1];
-typedef char CAEVehicleAudioEntity_size_check[sizeof(CAEVehicleAudioEntity) == 0x24c ? 1 : -1];
+typedef char VehicleEngineSound_size_check[sizeof(CAEVehicleAudioEntity::tEngineSound) == 8 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEVehicleAudioEntity_size_check[sizeof(CAEVehicleAudioEntity) == 0x24c || sizeof(void*) != 4 ? 1 : -1];
 
 // The entity destructors below are inline, as in the original: its out-of-line copies (0x512b00..0x512ca0)
 // exist only for the exception-cleanup funclets of the audio engine's constructor and destructor, and
@@ -454,7 +454,7 @@ public:
     CAETwinLoopSoundEntity m_twinLoop1; // +0x9c
     CAETwinLoopSoundEntity m_twinLoop2; // +0x144
 };
-typedef char CAEFrontendAudioEntity_size_check[sizeof(CAEFrontendAudioEntity) == 0x1ec ? 1 : -1];
+typedef char CAEFrontendAudioEntity_size_check[sizeof(CAEFrontendAudioEntity) == 0x1ec || sizeof(void*) != 4 ? 1 : -1];
 
 // door sounds (inside CAEScriptAudioEntity +0x114 and the audio engine +0x1f50)
 class CAEDoorAudioEntity : public CAEAudioEntity { // vtable 0x8a3178
@@ -469,7 +469,7 @@ public:
     int m_nMovingDoorTime;   // +0x80 time of the last 0xa3 sound
     float field_84; // +0x84
 };
-typedef char CAEDoorAudioEntity_size_check[sizeof(CAEDoorAudioEntity) == 0x88 ? 1 : -1];
+typedef char CAEDoorAudioEntity_size_check[sizeof(CAEDoorAudioEntity) == 0x88 || sizeof(void*) != 4 ? 1 : -1];
 
 // the police scanner (one per player info, at its +0x21c); its state is static (0xbf1300..0xbf1360,
 // src/AEPoliceScannerAudioEntity.cpp)
@@ -495,7 +495,7 @@ public:
     char field_7c; // +0x7c which of the three speeds (0x91e734) is next
     char pad_7d[3];
 };
-typedef char CAEExplosionAudioEntity_size_check[sizeof(CAEExplosionAudioEntity) == 0x80 ? 1 : -1];
+typedef char CAEExplosionAudioEntity_size_check[sizeof(CAEExplosionAudioEntity) == 0x80 || sizeof(void*) != 4 ? 1 : -1];
 
 // Mission slots: position, attached entity, managed sound, event, bank and sound IDs.
 struct CAEMissionAudioSlot {
@@ -506,7 +506,7 @@ struct CAEMissionAudioSlot {
     int m_Bank; // +0x18
     int m_SoundId; // +0x1c
 };
-typedef char CAEMissionAudioSlot_size_check[sizeof(CAEMissionAudioSlot) == 0x20 ? 1 : -1];
+typedef char CAEMissionAudioSlot_size_check[sizeof(CAEMissionAudioSlot) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 // the script (mission) audio entity: the audio engine's +0x2a0
 class CAEScriptAudioEntity : public CAEAudioEntity { // vtable 0x8ad81c
@@ -547,12 +547,12 @@ public:
     CAEDoorAudioEntity m_door;           // +0x114
     CAEExplosionAudioEntity m_explosion; // +0x19c
 };
-typedef char CAEScriptAudioEntity_size_check[sizeof(CAEScriptAudioEntity) == 0x21c ? 1 : -1];
+typedef char CAEScriptAudioEntity_size_check[sizeof(CAEScriptAudioEntity) == 0x21c || sizeof(void*) != 4 ? 1 : -1];
 
 
-typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 ? 1 : -1];
-typedef char CAEAudioEntity_size_check[sizeof(CAEAudioEntity) == 0x7c ? 1 : -1];
-typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 ? 1 : -1];
-typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 ? 1 : -1];
-typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 ? 1 : -1];
-typedef char CAEPedAudioEntity_size_check[sizeof(CAEPedAudioEntity) == 0x15c ? 1 : -1];
+typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEAudioEntity_size_check[sizeof(CAEAudioEntity) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEPedAudioEntity_size_check[sizeof(CAEPedAudioEntity) == 0x15c || sizeof(void*) != 4 ? 1 : -1];

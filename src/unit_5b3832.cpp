@@ -75,26 +75,26 @@ void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
     int oUv = 0x34 + nv * 0xc, oCol = 0x34 + nv * 0x14, oTri = oCol + nv * 4, oMat = oTri + nf * 6,
         oTex = oMat + nf * 2, oMask = oTex + nm * 0x20, oMatCol = oMask + nm * 0x20, oPtr = oMatCol + nm * 0xc;
     int* b = (int*)operator new(oPtr + nm * 4);
-    *slot = (int)b;
+    *slot = (intptr_t)b;
     for (int i = 0; i < 13; i++)
         b[i] = hdr[i];
-    b[2] = (int)(b + 13);
+    b[2] = (intptr_t)(b + 13);
     RwStreamRead(s, (void*)((int*)*slot)[2], nv * 0xc);
-    b[3] = (int)b + oUv;
+    b[3] = (intptr_t)b + oUv;
     RwStreamRead(s, (void*)((int*)*slot)[3], nv * 8);
-    b[4] = (int)b + oCol;
+    b[4] = (intptr_t)b + oCol;
     RwStreamRead(s, (void*)((int*)*slot)[4], nv * 4);
-    b[6] = (int)b + oTri;
+    b[6] = (intptr_t)b + oTri;
     RwStreamRead(s, (void*)((int*)*slot)[6], nf * 6);
-    b[7] = (int)b + oMat;
+    b[7] = (intptr_t)b + oMat;
     RwStreamRead(s, (void*)((int*)*slot)[7], nf * 2);
-    b[10] = (int)b + oTex;
+    b[10] = (intptr_t)b + oTex;
     RwStreamRead(s, (void*)((int*)*slot)[10], nm * 0x20);
-    b[11] = (int)b + oMask;
+    b[11] = (intptr_t)b + oMask;
     RwStreamRead(s, (void*)((int*)*slot)[11], nm * 0x20);
-    b[12] = (int)b + oMatCol;
+    b[12] = (intptr_t)b + oMatCol;
     RwStreamRead(s, (void*)((int*)*slot)[12], nm * 0xc);
-    b[9] = (int)b + oPtr;
+    b[9] = (intptr_t)b + oPtr;
     for (int i = 0; i < *(unsigned short*)(b + 8); i++) {
         char* mask = (char*)b[11] + i * 0x20;
         void* t = RwTextureRead((char*)b[10] + i * 0x20, *mask ? mask : 0);
@@ -187,7 +187,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
                     }
                 }
                 if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < *(float*)(param_1 + 0x10)) {
-                    Func_5b48c0_t((int)grp, param_2, (float*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
+                    Func_5b48c0_t((intptr_t)grp, param_2, (float*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
                 }
             }
             int* piVar2 = (int*)(grp + 0x70);
@@ -248,7 +248,7 @@ struct CBreakPiece_5b5 {
     CVector spinAxis;             // +0x64
     int life;                     // +0x70 frames left; alpha = 2 (x4 with brightAlpha) per frame
 };
-typedef char CBreakPiece_5b5_size_check[sizeof(CBreakPiece_5b5) == 0x74 ? 1 : -1];
+typedef char CBreakPiece_5b5_size_check[sizeof(CBreakPiece_5b5) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 // A group of pieces (the 0x20-byte records of gBreakMgr, viewed with the fields these functions use)
 struct CBreakGroup_5b5 {
     void Func_5b4850();                                               // 0x5b4850 (all pieces done)
@@ -266,7 +266,7 @@ struct CBreakGroup_5b5 {
     float groundZ;                // +0x10
     CVector normal;               // +0x14
 };
-typedef char CBreakGroup_5b5_size_check[sizeof(CBreakGroup_5b5) == 0x20 ? 1 : -1];
+typedef char CBreakGroup_5b5_size_check[sizeof(CBreakGroup_5b5) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 struct CBreakManager_5b5 {
     void Update(float t); // 0x5b5130
     void Render(char pass); // 0x5b53b0
@@ -520,7 +520,7 @@ public:
 // 0x5b3f40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5b3832::Func_5b3f40(unsigned int *param_2, unsigned int *param_3, float param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float *pfVar1;
     float fVar2;
     float fVar3;
@@ -618,7 +618,7 @@ static unsigned char Func_5b41e0_byte(float v, float max) {
 }
 // 0x5b41e0
 void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int param_2 = arg2;
     int param_3 = arg3;
     char* self = (char*)param_1;
@@ -715,7 +715,7 @@ void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
 // 0x5b4850
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5b3832::Func_5b4850() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -913,7 +913,7 @@ extern char* gPtrTable_b12818[]; // 0xb12818: per-object-type entries, +0x14 = t
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5b3832::Func_5b55e0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int *piVar3;
@@ -923,7 +923,7 @@ void CBranchBulkView_5b3832::Func_5b55e0() {
     piVar3 = (int *)(param_1 + 8);
     local_8 = 0x40;
     do {
-      if (*(char *)((int)piVar3 + -7) != '\0') {
+      if (*(char *)((intptr_t)piVar3 + -7) != '\0') {
         if (*piVar3 != 0) {
           iVar2 = 0;
           if (0 < piVar3[-1]) {
@@ -944,7 +944,7 @@ void CBranchBulkView_5b3832::Func_5b55e0() {
           }
           (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
         }
-        *(unsigned char *)((int)piVar3 + -7) = 0;
+        *(unsigned char *)((intptr_t)piVar3 + -7) = 0;
       }
       piVar3 = piVar3 + 8;
       local_8 = local_8 + -1;

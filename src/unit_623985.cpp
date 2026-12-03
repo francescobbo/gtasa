@@ -180,7 +180,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
 struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CDecisionMakers_5dcab0 {
-    static void* operator new(unsigned size) { return operator_new_8535ae(size); }
+    static void* operator new(size_t size) { return operator_new_8535ae(size); }
     CDecisionMakers_5dcab0();
     void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
     void Func_61cb60();                                                  // 0x61cb60
@@ -230,7 +230,7 @@ int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int*
         }
     check:
         if (f > 0.0f || (i == 4 && f != 0.0f)) {
-            *found = (int)other;
+            *found = (intptr_t)other;
             *idx = i;
             if (type != -1)
                 return type;
@@ -254,7 +254,7 @@ bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out) {
     SetWorkDir("data\\decision\\allowed\\");
     FILE* f = FileOpen(name, "r");
     SetWorkDir("");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     FileReadLine(f, line, 0x200);
     while (FileReadLine(f, line, 0x200)) {
@@ -594,7 +594,7 @@ void CStaticRaw_623::Func_624d10(CEntity* ped, int a1, int a2) {
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
-    r->field_c = (int)ped;
+    r->field_c = (intptr_t)ped;
     ped->RegisterReference((void**)&r->field_c);
     r->field_8 = 0;
     r->field_10 = 0;
@@ -613,11 +613,11 @@ void CStaticRaw_623::Func_624d60(CEntity* ped, int command, CTask* task) {
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
-    r->field_c = (int)ped;
+    r->field_c = (intptr_t)ped;
     ped->RegisterReference((void**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
-    r->field_8 = (int)task;
+    r->field_8 = (intptr_t)task;
     r->field_10 = 1;
 }
 
@@ -632,11 +632,11 @@ void CStaticRaw_623::Func_624dc0(CEntity* ped, int command, CTask* task) {
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
-    r->field_c = (int)ped;
+    r->field_c = (intptr_t)ped;
     ped->RegisterReference((void**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
-    r->field_8 = (int)task;
+    r->field_8 = (intptr_t)task;
     r->field_10 = 5;
 }
 
@@ -651,11 +651,11 @@ void CStaticRaw_623::Func_624e20(CEntity* ped, int command, CTask* task) {
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
-    r->field_c = (int)ped;
+    r->field_c = (intptr_t)ped;
     ped->RegisterReference((void**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
-    r->field_8 = (int)task;
+    r->field_8 = (intptr_t)task;
     r->field_10 = 4;
 }
 
@@ -1055,7 +1055,7 @@ int Func_6252e0(int param_1) {
 
 // 0x625970
 long double CBulkView_623985::Func_625970(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
       return (long double)*(float *)(param_1 + 0x4c);
     }
@@ -1064,7 +1064,7 @@ long double CBulkView_623985::Func_625970(char param_2) {
 
 // 0x6259a0
 long double CBulkView_623985::Func_6259a0(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
       return (long double)*(float *)(param_1 + 0x50);
     }
@@ -1109,14 +1109,14 @@ public:
 
 // 0x624c90
 void CLayoutBulkView_623985::Func_624c90(void *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_6ad9e0*)((void *)(param_1 + 4)))->Call((void *)(param_2));
     return;
 }
 
 // 0x624ca0
 void CLayoutBulkView_623985::Func_624ca0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_4b2db0*)((void *)(param_1 + 0x68)))->Call((int)(param_2));
     return;
 }

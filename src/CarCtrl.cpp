@@ -1125,7 +1125,7 @@ void Func_4255a0(int veh) {
 // 0x425660
 char IsKeptCar_425660(char* v) {
     for (short i = 0; i < 2; i++)
-        if ((&g_9e0bc4)[i] == (int)v)
+        if ((&g_9e0bc4)[i] == (intptr_t)v)
             return 1;
     return 0;
 }
@@ -1135,7 +1135,7 @@ char IsKeptCar_425660(char* v) {
 void RemoveKeptCar(char* v) {
     int* p = &g_9e0bc4;
     for (int n = 2; n; n--, p++)
-        if (*p == (int)v)
+        if (*p == (intptr_t)v)
             *p = 0;
 }
 

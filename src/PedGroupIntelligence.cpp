@@ -161,7 +161,7 @@ void CPedGroupIntelligence::Func_6145e0(CPed* p) {
                 delete pairs_1ec[i].task;
             pairs_1ec[i].task = 0;
         }
-    defaultAllocator->AllocateDefaultTasks((int)group, (int)p);
+    defaultAllocator->AllocateDefaultTasks((intptr_t)group, (intptr_t)p);
 }
 
 // draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
@@ -237,7 +237,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 char seq[0x1c]; // the temp sequence of the original (its class not named yet)
                 Func_654f40(seq, 0);
                 void* a1 = Func_639c00(0x24);
-                Func_6550a0(seq, 0, a1 ? Func_65eb40(a1, 0, src, (int)prev, flag, 6) : 0);
+                Func_6550a0(seq, 0, a1 ? Func_65eb40(a1, 0, src, (intptr_t)prev, flag, 6) : 0);
                 void* a2 = Func_639c00(0x1c);
                 Func_6550a0(seq, 0, a2 ? Func_657940(a2, 0, fieldWord) : 0);
                 in->SetTask_612fe0(t, (CTask*)seq, in->pairs_c, -1, false);
@@ -260,7 +260,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                             flag = 0;
                     }
                 }
-                Func_65eb40(&e, 0, src, (int)prev, flag, 6);
+                Func_65eb40(&e, 0, src, (intptr_t)prev, flag, 6);
                 Func_639a10(&e, 0);
                 // the matching pair of the +0xc list: its task replaced when the response differs
                 for (int i = 0; i < 8; i++) {

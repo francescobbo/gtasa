@@ -231,7 +231,7 @@ void CNextBulkView_57a570::Func_57ab70() {
       NextBulkCall_594c80((int)(iVar1), (int)(0));
       return;
     }
-    NextBulkCall_594c80((int)((int)param_1), (int)(0));
+    NextBulkCall_594c80((int)((intptr_t)param_1), (int)(0));
     return;
 }
 

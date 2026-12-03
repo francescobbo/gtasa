@@ -581,7 +581,7 @@ void CBulkCallView_57abf0::Func_57b6c0() {
 
 // 0x57be60
 void CBulkCallView_57abf0::Func_57be60() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -639,7 +639,7 @@ bool CWanted_57abf0::Func_57c1b0(void *ped) {
     if (w[0x1e] & 7) return false;
     for (i = 0; i < 10; i++) copy[i] = ((unsigned int *)(w + 0x1f4))[i];
     flag = w[0x18];
-    return Func_57c160((unsigned int)ped, w[0x19], (unsigned int)copy, &flag) != 0;
+    return Func_57c160((uintptr_t)ped, w[0x19], (uintptr_t)copy, &flag) != 0;
 }
 
 // 0x57c250
@@ -650,7 +650,7 @@ bool CWanted_57abf0::Func_57c250(void *ped) {
 
     if (!Func_57c1b0(ped)) return false;
     while (w[0x19] <= w[0x18]) {
-        int victim = BulkCall_57bce0((int)ped, (int)arr);
+        int victim = BulkCall_57bce0((intptr_t)ped, (intptr_t)arr);
         for (i = 0; i < 10; i++) {
             if (arr[i] == victim) {
                 arr[i] = 0;
@@ -662,7 +662,7 @@ bool CWanted_57abf0::Func_57c250(void *ped) {
     for (i = 0; i < 10; i++) {
         if (arr[i] == 0) {
             w[0x18]++;
-            arr[i] = (int)ped;
+            arr[i] = (intptr_t)ped;
             return true;
         }
     }
@@ -922,12 +922,12 @@ switchD_0057b2cc_default:
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_57abf0::Func_57b540(int param_2, int *param_3, int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     uVar1 = ((CBranchBulkCall_57b160*)(param_1))->Call((int)(param_2), (int)(param_4), (int *)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
-      Func_57b240((unsigned int)param_2, (unsigned int)param_3, (int)param_5);
+      Func_57b240((unsigned int)param_2, (uintptr_t)param_3, (int)param_5);
     }
     return;
 }

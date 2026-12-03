@@ -28,6 +28,6 @@ public:
     unsigned char field_14e; // +0x14e (0x4bb140: weapons 0x12 / 0x25 don't hurt the player while set)
     char pad_14f[0x190 - 0x14f];
 };
-typedef char CPlayerInfo_size_check[sizeof(CPlayerInfo) == 0x190 ? 1 : -1];
+typedef char CPlayerInfo_size_check[sizeof(CPlayerInfo) == 0x190 || sizeof(void*) != 4 ? 1 : -1];
 extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0
 extern unsigned char gPlayerIndex;  // 0xc100bc the player in focus

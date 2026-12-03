@@ -21,4 +21,4 @@ public:
     void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23
     void GetSurfaceB_4104c0(unsigned char* out);      // 0x4104c0
 };
-typedef char CColPoint_size_check[sizeof(CColPoint) == 0x2c ? 1 : -1];
+typedef char CColPoint_size_check[sizeof(CColPoint) == 0x2c || sizeof(void*) != 4 ? 1 : -1];

@@ -24,7 +24,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (field_c) {
         ((CUnk_4d8050*)field_c)->field_1c = g_8a2590;
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -67,7 +67,7 @@ public:
 
 // 0x63f950
 void CMoreBulkView_63f830::Func_63f950(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     unsigned char bVar2;
     unsigned int *puVar3;
@@ -87,7 +87,7 @@ void CMoreBulkView_63f830::Func_63f950(int param_2) {
     puVar3 = MoreBulkCall_4e09a0((int)(*(int *)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = MoreBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int *)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
     *(int **)(param_1 + 0xc) = piVar4;
-    ((CMoreBulkCall_4d8c70*)((int)piVar4))->Call((float)(0.0));
+    ((CMoreBulkCall_4d8c70*)((intptr_t)piVar4))->Call((float)(0.0));
     puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
     *puVar1 = *puVar1 | 1;
     puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
@@ -100,7 +100,7 @@ void CMoreBulkView_63f830::Func_63f950(int param_2) {
       uVar5 = MoreBulkCall_761890((unsigned int)(*(unsigned int *)(param_2 + 0x18)));
       iVar6 = MoreBulkCall_7f99a0((int)(uVar5), (int)(*(unsigned int *)(*(int *)(param_2 + 0x490) + 0x14)));
       iVar7 = MoreBulkCall_7f9920((int)(uVar5));
-      MoreBulkCall_8225a0((unsigned int)(&local_10), (unsigned int)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
+      MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
     ((CMoreBulkCall_4d8e10*)(*(int *)(param_1 + 0xc)))->Call((unsigned int)(0x63f930), (unsigned int)(param_1));
     return;
@@ -120,7 +120,7 @@ public:
 
 // 0x63f8d0
 unsigned int CLayoutBulkView_63f830::Func_63f8d0(unsigned int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short *puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {

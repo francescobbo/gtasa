@@ -10,4 +10,4 @@ public:
     unsigned char m_type;       // +0x26 bits 2..5 the type
     char pad_27;
 };
-typedef char CUnk_5f1580_size_check[sizeof(CUnk_5f1580) == 0x28 ? 1 : -1];
+typedef char CUnk_5f1580_size_check[sizeof(CUnk_5f1580) == 0x28 || sizeof(void*) != 4 ? 1 : -1];

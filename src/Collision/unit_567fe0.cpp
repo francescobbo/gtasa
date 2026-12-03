@@ -465,7 +465,7 @@ public:
 
 // 0x567fe0
 void CEhBulkView_567fe0::Func_567fe0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     try {
         int iVar1;
         int iVar2;
@@ -510,7 +510,7 @@ public:
 
 // 0x568680
 void CNextBulkView_567fe0::Func_568680(int param_2, unsigned int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     bool bVar1;
     int *piVar2;
     int iVar3;
@@ -558,7 +558,7 @@ public:
 // 0x568360
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_567fe0::Func_568360(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     unsigned int uVar2;
     unsigned int *puVar3;
@@ -576,7 +576,7 @@ void CBranchBulkView_567fe0::Func_568360(unsigned int *param_2) {
         *puVar3 = uVar2;
       }
       puVar3[1] = *param_2;
-      *param_2 = (unsigned int)puVar3;
+      *param_2 = (uintptr_t)puVar3;
     }
     piVar4 = (int *)(param_1 + 0x14);
     iVar5 = 4;

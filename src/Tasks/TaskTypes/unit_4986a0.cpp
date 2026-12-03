@@ -351,15 +351,15 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         CVector b = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
         if (command == 0x67c) {
             b = *(CVector*)&gScriptParams[4];
-            int ped = (int)gPedPool->AtHandle(gScriptParams[0]);
+            int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[0]);
             gCamera.Func_5190d0(0, ped, (float*)&a, (float*)&b, *(float*)&gScriptParams[7], (unsigned short)gScriptParams[8], 1);
         } else if (command == 0x67b) {
-            int veh = (int)gVehiclePool->AtHandle(gScriptParams[0]);
-            int ped = (int)gPedPool->AtHandle(gScriptParams[4]);
+            int veh = (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]);
+            int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[4]);
             gCamera.Func_5190d0(ped, veh, (float*)&a, (float*)&b, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
         } else {
-            int p0 = (int)gPedPool->AtHandle(gScriptParams[0]);
-            int p4 = (int)gPedPool->AtHandle(gScriptParams[4]);
+            int p0 = (intptr_t)gPedPool->AtHandle(gScriptParams[0]);
+            int p4 = (intptr_t)gPedPool->AtHandle(gScriptParams[4]);
             gCamera.Func_5190d0(p4, p0, (float*)&a, (float*)&b, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
         }
         return 0;
@@ -541,7 +541,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         CVector pos = {x, y, z};
         CFxSystem* fx = gFxManager.CreateFxSystemByName(name, &pos, 0, gScriptParams[3] != 0);
         if (fx) {
-            int h = Func_498940((unsigned)fx);
+            int h = Func_498940((uintptr_t)fx);
             gScriptParams[0] = h;
             if (missionCleanup)
                 gMissionEntities.Add(h, 4);
@@ -582,7 +582,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             time = 0x7fffffff;
         char* o = gObjectPool->AtHandle(oh);
         if (ped != -1) {
-            gIkMgr.Func_636750((int)"COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)gPedPool->AtHandle(ped), (int)o, time, -1, 0, false, 0.25f, 500, 6, 1);
+            gIkMgr.Func_636750((intptr_t)"COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)gPedPool->AtHandle(ped), (intptr_t)o, time, -1, 0, false, 0.25f, 500, 6, 1);
         } else {
             CVector zero = {0.0f, 0.0f, 0.0f};
             void* t = TaskNew(0x30);
@@ -617,7 +617,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         if (!t) {
             t = TaskNew(0x3c);
             if (t)
-                ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (int)&pos, 0, 3, 5, gScriptParams[4]);
+                ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (intptr_t)&pos, 0, 3, 5, gScriptParams[4]);
         }
         Func_46ad60(h, t, command);
         return 0;
@@ -654,7 +654,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             }
         }
         if (fx) {
-            int h = Func_498940((unsigned)fx);
+            int h = Func_498940((uintptr_t)fx);
             gScriptParams[0] = h;
             if (missionCleanup)
                 gMissionEntities.Add(h, 4);
@@ -702,21 +702,21 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         CollectParameters(9);
         CVector off = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         CVector look = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
-        gCamera.Func_5190d0(0, (int)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&look, *(float*)&gScriptParams[7], (unsigned short)gScriptParams[8], 1);
+        gCamera.Func_5190d0(0, (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&look, *(float*)&gScriptParams[7], (unsigned short)gScriptParams[8], 1);
         return 0;
     }
     case 0x67a: { // camera: vehicle (handle) to vehicle (handle) (offset xyz, float, short)
         CollectParameters(7);
         CVector off = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         CVector unused = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
-        gCamera.Func_5190d0((int)gVehiclePool->AtHandle(gScriptParams[4]), (int)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&unused, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
+        gCamera.Func_5190d0((intptr_t)gVehiclePool->AtHandle(gScriptParams[4]), (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&unused, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
         return 0;
     }
     case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
         CollectParameters(1);
         char* ped = gPedPool->AtHandle(gScriptParams[0]);
         int r = -1;
-        if (Func_625070((int)ped, 0x618))
+        if (Func_625070((intptr_t)ped, 0x618))
             r = *(int*)(*(char**)(*(char**)(ped + 0x47c) + 0x10) + 0x10);
         gScriptParams[0] = r;
         StoreParameters(1);
@@ -787,7 +787,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         float pos[3] = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         void* t = TaskNew(0x3c);
         if (t)
-            ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (int)pos, 0, 0, 500, gScriptParams[4]);
+            ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (intptr_t)pos, 0, 0, 500, gScriptParams[4]);
         Func_46ad60(ped, t, command);
         return 0;
     }
@@ -922,7 +922,7 @@ unsigned int Func_499200() {
 
 // 0x49b9b0
 void CBulkView_4986a0::Func_49b9b0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 4) = *(unsigned int *)(param_2 + 4);
     *(unsigned int *)(param_1 + 8) = *(unsigned int *)(param_2 + 8);
     return;
@@ -1053,7 +1053,7 @@ int CUnk_49ba80::Func_49be20(char* ped) {
             if (type == 0xcb) {
                 if (*(int*)(ped + 0xfc) == 0)
                     return ((PedFn_49be20)(*(void***)self)[9])(self, ped);
-                return (int)Func_651550(TaskNew(0x20), 0, 2000, 0, 0, gDraft_8a251c);
+                return (intptr_t)Func_651550(TaskNew(0x20), 0, 2000, 0, 0, gDraft_8a251c);
             }
             if (type == 0xdb) {
                 Func_6515b0(ped);
@@ -1062,7 +1062,7 @@ int CUnk_49ba80::Func_49be20(char* ped) {
             }
         } else if (type == 0x2c0) {
             if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0)
-                return (int)Func_49ba80(0x2cf, (char*)ped);
+                return (intptr_t)Func_49ba80(0x2cf, (char*)ped);
             return 0;
         }
         return 0;
@@ -1084,14 +1084,14 @@ int CUnk_49ba80::Func_49be20(char* ped) {
                 return 0;
             void* mem = TaskNew(0x28);
             if (mem)
-                return (int)Func_695120(mem, 0, (*(void **)&this->pad_0[12]), gDraft_8badf4, gDraft_8badf8);
+                return (intptr_t)Func_695120(mem, 0, (*(void **)&this->pad_0[12]), gDraft_8badf4, gDraft_8badf8);
             return 0;
         }
         if ((*(float*)&this->pad_0[32]) == 0.0f) {
             void* mem = TaskNew(0x60);
             if (mem) {
                 fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
-                return (int)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, r1, r2,
+                return (intptr_t)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, r1, r2,
                                         (*(float*)&this->pad_0[36]), 0, -1, 1);
             }
             return 0;
@@ -1102,12 +1102,12 @@ int CUnk_49ba80::Func_49be20(char* ped) {
                 return 0;
             fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
             void* t = Func_691820(mem, 0, (*(void **)&this->field_4c), vec, r1, r2, 0, 0);
-            return (int)t;
+            return (intptr_t)t;
         }
         void* mem = TaskNew(0x60);
         if (mem) {
             fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
-            return (int)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, r1, r2,
+            return (intptr_t)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, r1, r2,
                                     (*(float*)&this->pad_0[36]), 0, -1, 1);
         }
     }
@@ -1160,12 +1160,12 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     }
     if ((*(int*)&this->pad_0[12]) == 0) {
         void* mem = TaskNew(0x1c);
-        if (mem) return (int)Func_652fb0(mem, 0, 1000);
+        if (mem) return (intptr_t)Func_652fb0(mem, 0, 1000);
         return 0;
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x100) != 0 && *(int*)(ped + 0x58c) != 0) {
         void* mem = TaskNew(0x34);
-        if (mem) return (int)Func_65f0d0(mem, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0);
+        if (mem) return (intptr_t)Func_65f0d0(mem, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0);
         return 0;
     }
     float out[3];
@@ -1177,7 +1177,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     if (d2 < (*(float*)&this->pad_0[24]) * (*(float*)&this->pad_0[24])) {
         self[0x50] = self[0x50] | 4;
         Func_5faca0(1);
-        return (int)Func_49ba80(0xf4, ped);
+        return (intptr_t)Func_49ba80(0xf4, ped);
     }
     float r = (*(float*)&this->pad_0[32]);
     if (r == 0.0f) {
@@ -1185,7 +1185,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
         if (mem) {
             float vec[3];
             CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
-            return (int)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, (*(float*)&this->pad_0[24]),
+            return (intptr_t)Func_698990(mem, 0, (*(void **)&this->field_4c), vec, (*(float*)&this->pad_0[24]),
                                     (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
         }
         return 0;
@@ -1197,7 +1197,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
             void* t = Func_691820(mem, 0, (*(void **)&this->field_4c), out, (*(float*)&this->pad_0[24]),
                                   (*(float*)&this->pad_0[28]), 0, 0);
             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
-            return (int)t;
+            return (intptr_t)t;
         }
         // sic: the original also writes flag bit 8 through the failed (null) task pointer here
         return 0;
@@ -1205,7 +1205,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     void* mem = TaskNew(0x60);
     if (mem) {
         CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), out);
-        return (int)Func_698990(mem, 0, (*(void **)&this->field_4c), out, (*(float*)&this->pad_0[24]),
+        return (intptr_t)Func_698990(mem, 0, (*(void **)&this->field_4c), out, (*(float*)&this->pad_0[24]),
                                 (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
     }
     return 0;
@@ -1268,10 +1268,10 @@ LAB_c695:
                 float ang = Func_54cae0(dir.x, dir.y, 0, 0);
                 ang = Func_54ca40(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                Func_6040f0((int)other, v[0], v[1], v[2], ai, gDraft_8a23c4,
+                Func_6040f0((intptr_t)other, v[0], v[1], v[2], ai, gDraft_8a23c4,
                             *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
                 void* mem = TaskNew(0x20);
-                if (mem) return (int)Func_651550(mem, 0, 2000, 0, 0, gDraft_8a251c);
+                if (mem) return (intptr_t)Func_651550(mem, 0, 2000, 0, 0, gDraft_8a251c);
                 Func_5b1130();
                 return 0;
             }
@@ -1297,7 +1297,7 @@ LAB_c695:
                 if (!SubCheck_49c((*(char **)&this->pad_0[8]), ped)) goto LAB_cc15;
                 if (self[0x50] & 1) {
                     void* mem = TaskNew(0x1c);
-                    ret = mem ? (int)Func_652fb0(mem, 0, 1000) : 0;
+                    ret = mem ? (intptr_t)Func_652fb0(mem, 0, 1000) : 0;
                     goto LAB_cc15;
                 }
                 ret = 0;
@@ -1333,7 +1333,7 @@ LAB_c695:
                             void* t = Func_691820(mem, 0, (*(void **)&this->field_4c), d, (*(float*)&this->pad_0[24]),
                                                   (*(float*)&this->pad_0[28]), 0, 0);
                             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
-                            return (int)t;
+                            return (intptr_t)t;
                         }
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
                         return 0;
@@ -1347,7 +1347,7 @@ LAB_c695:
                         if (mem) {
                             float v2[3];
                             CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), v2);
-                            return (int)Func_698990(mem, 0, (*(void **)&this->field_4c), v2, (*(float*)&this->pad_0[24]),
+                            return (intptr_t)Func_698990(mem, 0, (*(void **)&this->field_4c), v2, (*(float*)&this->pad_0[24]),
                                                     (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
                         }
                         return 0;
@@ -1478,17 +1478,17 @@ unsigned int * CVtBulkView_4986a0::Func_4987d0(unsigned int param_2) {
     local_10[1] = 0;
     local_10[2] = 0;
     ((CVtBulkCall_679c40*)(param_1))->Call((int)(0), (unsigned int)(param_2), (unsigned int *)(local_10), (unsigned char)(1));
-    *param_1 = (unsigned int)gDraftVtable_8a3c10;
+    *param_1 = (uintptr_t)gDraftVtable_8a3c10;
     return param_1;
 }
 
 // 0x4988a0
 unsigned int * CVtBulkView_4986a0::Func_4988a0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8a3c10;
+    *param_1 = (uintptr_t)gDraftVtable_8a3c10;
     ((CVtBulkCall_679cd0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -1497,7 +1497,7 @@ unsigned int * CVtBulkView_4986a0::Func_4988a0(unsigned char param_2) {
 void CVtBulkView_4986a0::Func_4988f0(unsigned int param_2, unsigned int param_3) {
     unsigned int *param_1 = (unsigned int *)this;
     param_1[1] = param_2;
-    *param_1 = (unsigned int)gDraftVtable_8a3c40;
+    *param_1 = (uintptr_t)gDraftVtable_8a3c40;
     param_1[2] = param_3;
     return;
 }
@@ -1505,7 +1505,7 @@ void CVtBulkView_4986a0::Func_4988f0(unsigned int param_2, unsigned int param_3)
 // 0x498910
 void CVtBulkView_4986a0::Func_498910() {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8a3748;
+    *param_1 = (uintptr_t)gDraftVtable_8a3748;
     return;
 }
 
@@ -1583,7 +1583,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
 switchD_00499040_default:
     pfVar3 = CastBulkCall_74f0c0(fVar2, (short)((short)param_8), (float *)(&local_28), (float *)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
     gCastDraft_abb9f8 = gCastDraft_abb9f8 + 1;
-    (&gCastDraft_abba04)[uVar4 * 2] = reinterpret_cast<unsigned int>(pfVar3);
+    (&gCastDraft_abba04)[uVar4 * 2] = reinterpret_cast<uintptr_t>(pfVar3);
     return (unsigned int)fVar2;
 }
 
@@ -1607,27 +1607,27 @@ void Func_499910() {
       if ((char)piVar4[-0x11] != '\0') {
         pvVar5 = (void *)*piVar4;
         if ((pvVar5 == (void *)0x0) && (pvVar5 = (void *)piVar4[4], pvVar5 == (void *)0x0)) {
-          CastBulkCall_6fa220((unsigned int)(uVar3), (float)((float)piVar4[-0xf]), (float)((float)piVar4[-0xe]), (float)((float)piVar4[-0xd]), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((int)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((int)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+          CastBulkCall_6fa220((unsigned int)(uVar3), (float)((float)piVar4[-0xf]), (float)((float)piVar4[-0xe]), (float)((float)piVar4[-0xd]), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
         }
         else {
           local_14 = (float)piVar4[-0xf];
           local_10 = (float)piVar4[-0xe];
           local_c = (float)piVar4[-0xd];
-          if (*(int *)((int)pvVar5 + 0x14) == 0) {
+          if (*(int *)((intptr_t)pvVar5 + 0x14) == 0) {
             ((CCastBulkCall_560570*)(pvVar5))->Call();
-            ((CCastBulkCall_5600f0*)((void *)((int)pvVar5 + 4)))->Call((void *)(*(void **)((int)pvVar5 + 0x14)));
+            ((CCastBulkCall_5600f0*)((void *)((intptr_t)pvVar5 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar5 + 0x14)));
           }
-          pfVar1 = reinterpret_cast<float *>(CastBulkCall_5b3260((float *)(local_20), (float *)(*(void **)((int)pvVar5 + 0x14)), (float *)(&local_14)));
-          if (*(int *)((int)pvVar5 + 0x14) == 0) {
-            pfVar2 = (float *)((int)pvVar5 + 4);
+          pfVar1 = reinterpret_cast<float *>(CastBulkCall_5b3260((float *)(local_20), (float *)(*(void **)((intptr_t)pvVar5 + 0x14)), (float *)(&local_14)));
+          if (*(int *)((intptr_t)pvVar5 + 0x14) == 0) {
+            pfVar2 = (float *)((intptr_t)pvVar5 + 4);
           }
           else {
-            pfVar2 = (float *)(*(int *)((int)pvVar5 + 0x14) + 0x30);
+            pfVar2 = (float *)(*(int *)((intptr_t)pvVar5 + 0x14) + 0x30);
           }
           local_14 = *pfVar2 + *pfVar1;
           local_10 = pfVar2[1] + pfVar1[1];
           local_c = pfVar2[2] + pfVar1[2];
-          CastBulkCall_6fa220((unsigned int)(uVar3), (float)(local_14), (float)(local_10), (float)(local_c), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((int)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((int)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+          CastBulkCall_6fa220((unsigned int)(uVar3), (float)(local_14), (float)(local_10), (float)(local_c), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
         }
       }
       piVar4 = piVar4 + 0x1f;

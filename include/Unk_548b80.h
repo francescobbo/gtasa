@@ -20,7 +20,7 @@ struct CUnk_549a70 { // 0x28 bytes
     short pad_22;
     int field_24;        // +0x24
 };
-typedef char CUnk_549a70_size_check[sizeof(CUnk_549a70) == 0x28 ? 1 : -1];
+typedef char CUnk_549a70_size_check[sizeof(CUnk_549a70) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 class CUnk_bff250 {
 public:
     CVector* GetFirePosition(short slot); // 0x549620

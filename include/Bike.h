@@ -123,4 +123,4 @@ public:
     int m_wheelState[2];         // +0x80c front, rear; gta-reversed: m_WheelStates
 };
 // CBmx's first member, its hop charge, starts at +0x814.
-typedef char CBike_size_check[sizeof(CBike) == 0x814 ? 1 : -1];
+typedef char CBike_size_check[sizeof(CBike) == 0x814 || sizeof(void*) != 4 ? 1 : -1];

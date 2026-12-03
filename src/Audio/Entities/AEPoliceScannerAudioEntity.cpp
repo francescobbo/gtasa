@@ -159,7 +159,7 @@ void Func_4f21f0() {
     gAudio.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
     if (g_bf1310 == 0) {
         g_bf1310 = 1;
-        g_bf131c = (int)gArr_bf132c;
+        g_bf131c = (intptr_t)gArr_bf132c;
         for (int j = 0; j < 5; j++)
             state[j] = (gArr_bf132c[j * 2] < 0 || gArr_bf132c[j * 2 + 1] < 0) ? 1 : 0;
         g_bf1314 = gTimeMs + g_938390;
@@ -257,8 +257,8 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     g_bf1310 = 0;
-    g_bf131c = (int)g_bf1340;
-    g_bf1354 = (int)this;
+    g_bf131c = (intptr_t)g_bf1340;
+    g_bf1354 = (intptr_t)this;
     PrepSlots();
     g_bf1318 = now + g_93838c;
     g_bf1314 = now + g_938390;

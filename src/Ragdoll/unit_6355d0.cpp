@@ -607,7 +607,7 @@ public:
 
 // 0x6359e0
 int CBulkView_6355d0::Func_6359e0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
 
@@ -627,7 +627,7 @@ int CBulkView_6355d0::Func_6359e0(int param_2) {
 
 // 0x635ba0
 void CBulkView_6355d0::Func_635ba0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x38) = param_3;
     *(unsigned int *)(param_1 + 0x34) = param_2;
     *(unsigned int *)(param_1 + 0x3c) = param_4;
@@ -658,7 +658,7 @@ public:
 
 // 0x636320
 void CTypedBulkView_6355d0::Func_636320(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
 
@@ -682,7 +682,7 @@ LAB_00636348:
 
 // 0x636370
 void CTypedBulkView_6355d0::Func_636370(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
 
@@ -706,7 +706,7 @@ LAB_00636398:
 
 // 0x636410
 void CTypedBulkView_6355d0::Func_636410(int param_2, unsigned int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
 
@@ -739,7 +739,7 @@ public:
 // 0x635b80
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_6355d0::Func_635b80(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(int *)(param_1 + 0x30) = param_2;
     if (param_2 != 0) {
       (gta_missing_at(0x635b90, "unwritten call in bulk reconstruction"));

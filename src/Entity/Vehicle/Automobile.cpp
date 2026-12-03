@@ -506,8 +506,8 @@ void CUnk_6cfae0::Func_6d0b50(CUnk_6cfae0* p0) {
         int* tex = (int*)*a;
         ++tex[0x54 / 4];
         int m = (*(int*)&this->pad_28[1376]);
-        g_ca8080 = (int)tex;
-        RpMaterialSetTexture_7823b0((int)a, m);
+        g_ca8080 = (intptr_t)tex;
+        RpMaterialSetTexture_7823b0((intptr_t)a, m);
     }
 }
 
@@ -770,7 +770,7 @@ void CAutomobile::Func_6d1ea0() {
     if (this->m_wMiscComponentAngle != g_94a3f4 || (*(void **)&this->m_pVehicleBeingTowed))
         return;
     CVector bar = {0.0f, 0.0f, 0.0f}, hitch = {0.0f, 0.0f, 0.0f};
-    if (!GetTowBarPos((int)&hitch, 0, (int)this))
+    if (!GetTowBarPos((intptr_t)&hitch, 0, (intptr_t)this))
         return;
     short n;
     CEntity* list[16];
@@ -779,14 +779,14 @@ void CAutomobile::Func_6d1ea0() {
         CAutomobile* v = (CAutomobile*)list[i];
         if (v == this)
             continue;
-        if (!v->GetTowHitchPos((int)&bar, 1, (int)this) || (*((unsigned char*)v + 0x428) & 8))
+        if (!v->GetTowHitchPos((intptr_t)&bar, 1, (intptr_t)this) || (*((unsigned char*)v + 0x428) & 8))
             continue;
         CVector d;
         d.x = bar.x - hitch.x;
         d.y = bar.y - hitch.y;
         d.z = bar.z - hitch.z;
         if (d.Magnitude2D() < 0.5f && fabsf(d.z) < 1.0f) {
-            v->SetTowLink((int)this, 0);
+            v->SetTowLink((intptr_t)this, 0);
             this->m_wMiscComponentAngle += 0xff9c; // -100
             return;
         }
@@ -1497,7 +1497,7 @@ void CAutomobile::Func_6d5000(char a0) {
                 if (st != 0 && st != 8) {
                     if (!small && RandomRange(0, 250) < 3) {
                         CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                        AddExplosion((int)this, (*(int*)&this->pad_928[0]), 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
+                        AddExplosion((intptr_t)this, (*(int*)&this->pad_928[0]), 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
                     }
                 } else if (!(*(CFx_6df **)&this->m_pFireParticle) && 2500.0f < (*(float*)&this->pad_8b4[48])) {
                     fire = 2;
@@ -1820,12 +1820,12 @@ notBuilding:
             this->m_fHealth = h;
             CEntity* o = AF(CEntity*, 0xdc);
             if (gCheat_9e0c8c && o && o == FindPlayerVehicle_560da0(-1, 0)) {
-                BlowUpCar((int)AF(CEntity*, 0xdc), 0);
+                BlowUpCar((intptr_t)AF(CEntity*, 0xdc), 0);
             } else if (this->m_fHealth <= 0.0f && oldHealth > 0) {
                 this->m_fHealth = 1.0f;
                 o = AF(CEntity*, 0xdc);
                 if (o && o->m_modelIndex == 0x1b0 && FindPlayerVehicle_560da0(-1, 0) != this)
-                    BlowUpCar((int)AF(CEntity*, 0xdc), 0);
+                    BlowUpCar((intptr_t)AF(CEntity*, 0xdc), 0);
             }
         }
         for (int i = 0; i < 4; i++) {
@@ -2030,7 +2030,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     CMatrix* partMatrix = component->m_matrix;
     if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
                                 g_c2e008, 0, 0, false) > 0)
-        component->m_ignoredCollisionEntity = (int)this;
+        component->m_ignoredCollisionEntity = (intptr_t)this;
     if (m_physicalFlags & 0x20000000)
         component->m_physicalFlags |= 0x20000000;
     WorldAdd(component);
@@ -2040,7 +2040,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
 // the in-water part of 0x6d6d70 (one function in the original; split here for readability)
 void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
     if (this->m_nVehicleSubType == 4 && m_moveSpeed[2] < -1.0f)
-        BlowUpCar((int)this, 0);
+        BlowUpCar((intptr_t)this, 0);
     m_physicalFlags |= 0x8000000;
     float k = gTimeStep;
     if (k < 0.009999999776482582)
@@ -2749,11 +2749,11 @@ void CAutomobile::PreRender() {
                 q.z = (float)(zz * 0.3333333432674408);
                 switch (((gTimeInMs_6df + i * 0x40) >> 8) & 3) {
                 case 0:
-                    RegisterCorona((unsigned)this + i + 0x15, this, r1, z1, z1, 0xff, &q, 0.4f,
+                    RegisterCorona((uintptr_t)this + i + 0x15, this, r1, z1, z1, 0xff, &q, 0.4f,
                                        (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                     break;
                 case 2:
-                    RegisterCorona((unsigned)this + i + 0x15, this, r2, g2, b2, 0xff, &q, 0.4f,
+                    RegisterCorona((uintptr_t)this + i + 0x15, this, r2, g2, b2, 0xff, &q, 0.4f,
                                        (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                     break;
                 }
@@ -2772,7 +2772,7 @@ void CAutomobile::PreRender() {
             Func_5b3320_6e2(&p, m_matrix, &off);
             unsigned char c = (unsigned char)(int)((float)(g_c0f6e4 / 10.0) * 100.0);
             float far = (float)(g_bfc538 * 150.0);
-            RegisterCorona((unsigned)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, far, 1, 0, 1, 0, 0, 0.0f, 0,
+            RegisterCorona((uintptr_t)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, far, 1, 0, 1, 0, 0, 0.0f, 0,
                                1.5f, 0, 15.0f, 0, 1);
             AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, 10.0f, 0.1f, 0.1f, 0.05f, 0, 1, 0);
         }
@@ -2790,7 +2790,7 @@ void CAutomobile::PreRender() {
                 float d = m->up.x * f->x + m->up.y * f->y + m->up.z * f->z;
                 if (d < 0.0f) {
                     float far = (float)(g_bfc538 * 150.0);
-                    RegisterCorona((unsigned)this + 0x15, this, 0, 0, 0xff, 0xff, &off, 0.4f, far, 0, 0, 0, 0, 0,
+                    RegisterCorona((uintptr_t)this + 0x15, this, 0, 0, 0xff, 0xff, &off, 0.4f, far, 0, 0, 0, 0, 0,
                                        0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                 }
             }
@@ -2963,9 +2963,9 @@ void CAutomobile::PreRender() {
             // the tow arm aimed at the towed vehicle's hitch
             a = (float)(a * -1.0);
             CVector p1, p2;
-            if (!tw->GetTowHitchPos((int)&p1, 1, (int)this))
+            if (!tw->GetTowHitchPos((intptr_t)&p1, 1, (intptr_t)this))
                 break;
-            if (!GetTowBarPos((int)&p2, 1, (int)tw))
+            if (!GetTowBarPos((intptr_t)&p2, 1, (intptr_t)tw))
                 break;
             p1.x = p1.x - p2.x;
             p1.y = p1.y - p2.y;
@@ -4549,7 +4549,7 @@ flagsDone:
     switch (m_typeStatus >> 3) {
     case 8:
         if (GetPad(0)->Func_5509f0() && !g_cb92d0) {
-            BlowUpCar((int)FindPlayerPed(-1), 0);
+            BlowUpCar((intptr_t)FindPlayerPed(-1), 0);
             Func_45f3e0(1);
         }
         if (m_modelIndex == 0x1b9 && !g_cb92d1) {
@@ -4557,7 +4557,7 @@ flagsDone:
             FindPlayerCoors_560ce0(&tmp, -1); // sic: unused
             if (Func_6e2c30() || (m_physicalFlags & 0x100)) {
                 Func_45f3e0(1);
-                BlowUpCar((int)FindPlayerPed(-1), 0);
+                BlowUpCar((intptr_t)FindPlayerPed(-1), 0);
             }
         }
         if (*(CAutomobile**)(gStreamingFocus + gPlayerIndex * 0x190) == this) {
@@ -4905,7 +4905,7 @@ public:
 
 // 0x6dc5f0
 void CTypedBulkView_6cfae0::Func_6dc5f0(int param_2, unsigned int param_3, char param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
     int iVar2;
 
@@ -4928,7 +4928,7 @@ void CTypedBulkView_6cfae0::Func_6dc5f0(int param_2, unsigned int param_3, char 
 
 // 0x6e2570
 void CTypedBulkView_6cfae0::Func_6e2570() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(int *)(param_1 + 0x678) != 0) {
       ((CTypedBulkCall_6df8c0*)(param_1))->Call((unsigned int)(5), (char)('\0'));
     }
@@ -4993,7 +4993,7 @@ public:
 
 // 0x6df8c0
 void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char cVar1;
     unsigned int uVar2;
     short *psVar3;
@@ -5056,7 +5056,7 @@ public:
 
 // 0x6cff90
 void CNextBulkView_6cfae0::Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
 
     *(float *)(param_1 + 0x3ec) = param_2;
     *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
@@ -5082,7 +5082,7 @@ void CNextBulkView_6cfae0::Func_6cff90(float param_2, float param_3, float param
 
 // 0x6d0070
 void CNextBulkView_6cfae0::Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
 
     *(float *)(param_1 + 0x3ec) = param_2;
     *(unsigned char *)(param_1 + 0x3ba) = 0x16;
@@ -5482,7 +5482,7 @@ void CAutomobile::Func_6d03f0(char param_2) {
 void CAutomobile::Func_6d0bd0() {
     char* mi = gModelInfos[AF(short, 0x22)];
     void* pv = FindPlayerVehicle_560da0(-1, false);
-    if ((pv == (void*)this && *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == 0) || *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == (int)this) {
+    if ((pv == (void*)this && *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == 0) || *(int*)(gStreamingFocus + (unsigned int)gPlayerIndex * 0x190) == (intptr_t)this) {
         int hIdx = (unsigned char)mi[0x4a];
         char* h = gHandling_caca24[hIdx];
         AF(float, 0x8c) = *(float*)(h + 0x04);
@@ -5772,7 +5772,7 @@ void CAutomobile::Func_6d2270() {
 // 0x6d2340
 void CAutomobile::Vfunc69() {
     if (0.3f <= *(float*)(AF(int, 0x14) + 0x28) && (AF(unsigned char, 0x42b) & 0x40) == 0) {
-        int col = (int)((CEntity_6cfae0*)this)->GetColModel_545010();
+        int col = (intptr_t)((CEntity_6cfae0*)this)->GetColModel_545010();
         int colData = *(int*)(col + 0x2c);
         float* cp = (float*)((char*)this + 0x724);
         float* ratio = (float*)((char*)this + 0x7d4);
@@ -6394,7 +6394,7 @@ void CAutomobile::Func_6dcef0() {
         d6c_7701d0(this, (*(void **)&this->m_driver), &muzzle, &end);
         CEntity* hitEnt = 0;
         char colPt[0x2c];
-        d6c_c100b0 = (int)this;
+        d6c_c100b0 = (intptr_t)this;
         ProcessLineOfSight(&muzzle, &end, colPt, &hitEnt, true, true, true, true, true, true, false, false);
         d6c_c100b0 = 0;
         if (hitEnt != 0) {
@@ -6404,7 +6404,7 @@ void CAutomobile::Func_6dcef0() {
             end.y = hp[1] - (hp[1] - muzzle.y) * back;
             end.z = hp[2] - (hp[2] - muzzle.z) * back;
         }
-        AddExplosion(0, (int)FindPlayerPed(-1), 10, end.x, end.y, end.z, 0, 1, -1.0f, 0);
+        AddExplosion(0, (intptr_t)FindPlayerPed(-1), 10, end.x, end.y, end.z, 0, 1, -1.0f, 0);
         CVector fireDir;
         fireDir.x = end.x - muzzle.x;
         fireDir.y = end.y - muzzle.y;
@@ -6731,7 +6731,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
         Func_6dfb70(5, 0);
         SpawnFlyingComponent(5, 1);
         int atomic = 0;
-        RwFrameForAllObjects(this->m_aCarNodes[5], d6c_6ce120, (int)&atomic);
+        RwFrameForAllObjects(this->m_aCarNodes[5], d6c_6ce120, (intptr_t)&atomic);
         if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
     }
     this->m_bombFlags &= 0xf8;
@@ -6764,7 +6764,7 @@ void CAutomobile::BlowUpCar(int a0, int a1) {
     float ry = ((2.0f * spread) * ((float)d6c_853e0c() / (float)32767.0) - spread) * col[4];
     float rz = ((float)d6c_853e0c() / (float)32767.0 + (float)0.5) * col[5];
     int expType = (AF(short, 0x22) == 0x234 || AF(short, 0x22) == 0x1b9) ? 5 : 4;
-    AddExplosion((int)this, a0, expType,
+    AddExplosion((intptr_t)this, a0, expType,
         pos[0] + rx * m[0] + ry * m[4],
         pos[1] + rx * m[1] + ry * m[5],
         pos[2] + rx * m[2] + ry * m[6] - rz,
@@ -6804,7 +6804,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         }
         int atomic = 0;
         if (param_4 == 0) {
-            RwFrameForAllObjects(this->m_aCarNodes[5], d6c_6ce120, (int)&atomic);
+            RwFrameForAllObjects(this->m_aCarNodes[5], d6c_6ce120, (intptr_t)&atomic);
             if (atomic != 0) *(unsigned char*)(atomic + 2) = 0;
         }
     }
@@ -6833,7 +6833,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         d6c_4408d0(this, 0);
         d6c_549da0(this, 0, d6c_8a38d4, 1, 7000, 0);
         float* pos = AF(int, 0x14) ? (float*)(AF(int, 0x14) + 0x30) : (float*)((char*)this + 4);
-        AddExplosion((int)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, d6c_8a1dc8, 0);
+        AddExplosion((intptr_t)this, 0, 1, pos[0], pos[1], pos[2], 0, a3, d6c_8a1dc8, 0);
     }
 }
 
@@ -6879,9 +6879,9 @@ bool CAutomobile::SetTowLink(int a0, int a1) {
         d6c_425790(this);
     }
     AF(unsigned char, 0x36) = (AF(unsigned char, 0x36) & 7) | 0x50;
-    *pTow = (int)param_2;
+    *pTow = (intptr_t)param_2;
     ((CEntity_6cfae0*)param_2)->RegisterReference_568e60(pTow);
-    param_2[0x132] = (int)this;
+    param_2[0x132] = (intptr_t)this;
     ((CEntity_6cfae0*)this)->RegisterReference_568e60(param_2 + 0x132);
     ((CPhysical_6cfae0*)this)->ResetTurnSpeed_553850();
     ((CPhysical_6cfae0*)param_2)->ResetTurnSpeed_553850();
@@ -6910,9 +6910,9 @@ bool CAutomobile::SetTowLink(int a0, int a1) {
     CVector pt1, pt2;
     pt1.x = pt1.y = pt1.z = 0.0f;
     pt2.x = pt2.y = pt2.z = 0.0f;
-    if (GetTowHitchPos((int)&pt1, 1, (int)this)) {
+    if (GetTowHitchPos((intptr_t)&pt1, 1, (intptr_t)this)) {
         typedef bool (__thiscall *Vfn60)(void*, int, int, int);
-        if ((*(Vfn60*)(*param_2 + 0xf0))(param_2, (int)&pt2, 1, (int)this)) {
+        if ((*(Vfn60*)(*param_2 + 0xf0))(param_2, (intptr_t)&pt2, 1, (intptr_t)this)) {
             float* mypos = AF(int, 0x14) ? (float*)(AF(int, 0x14) + 0x30) : (float*)((char*)this + 4);
             CVector newPos;
             newPos.x = pt2.x - (pt1.x - mypos[0]);

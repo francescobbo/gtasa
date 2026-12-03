@@ -29,7 +29,7 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float
     if (block) {
         block[0] = *(int*)list;
         if (block[0] > 0) {
-            int off = list - (int)block; // source to block distance, as the original computes it
+            int off = list - (intptr_t)block; // source to block distance, as the original computes it
             int* d = block + 1;
             int i = 0;
             do {
@@ -42,7 +42,7 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, int list, float
         }
     }
     field_14 = f0;
-    field_10 = (int)block;
+    field_10 = (intptr_t)block;
     field_20 = f1;
     field_24 = a3;
     field_18 = a1;
@@ -127,7 +127,7 @@ void* CTaskComplexShuffleSeats::CreateFirstSubTask(void* p) {
         if (Func_6755e0(field_c)) {
             if (Func_675600(p)) {
                 Func_661020((CPed*)p);
-                return new CTaskSimpleCarShuffle(field_c, field_10, (int)field_24);
+                return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
             }
         }
     }
@@ -364,7 +364,7 @@ void* CTaskComplexLeaveCarAsPassengerWait::CreateFirstSubTask(void* p) {
         return 0;
     if (Func_65ed20() == (CPed*)p) {
         Func_65ed60((CPed*)p);
-        return new CTaskComplexLeaveCar((int)field_c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
     }
     return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
@@ -374,7 +374,7 @@ void* CTaskComplexLeaveCarAsPassengerWait::ControlSubTask(void* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5 && Func_65ed20() == (CPed*)p && sub->MakeAbortable(p, 1, 0)) {
         Func_65ed60((CPed*)p);
-        return new CTaskComplexLeaveCar((int)field_c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
     }
     return sub;
 }
@@ -504,7 +504,7 @@ void* CTaskComplexScreamInCarThenLeave::ControlSubTask(void* p) {
             return CreateSubTask(0x2c2, (CPed*)p);
         if (((VCallIntChar_669)(*(void***)field_c)[57])(field_c, 0))
             return CreateSubTask(0x2c2, (CPed*)p);
-        if (((VCallIntChar_669)(*(void***)field_c)[58])(field_c, (int)p))
+        if (((VCallIntChar_669)(*(void***)field_c)[58])(field_c, (intptr_t)p))
             return CreateSubTask(0x2c2, (CPed*)p);
         ((CSpeechSay_669*)p)->Say(0x15b, 0, 1.0f, 0, 0, 0);
         return m_pSubTask;
@@ -544,7 +544,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CPedGroup* group = FindPedGroupOf(ped);
     if (gScrB.Func_468750((CEntity*)v)) {
         CPed* pl = FindPlayerPed(-1);
-        if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && FindPlayerPed(-1)->field_58c == (int)*veh)
+        if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && FindPlayerPed(-1)->field_58c == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || ((CPedGroupMembership*)((char*)group + 8))->Func_6120d0(ped)) {
             field_4c += DrivingStatFrameTime();
@@ -588,10 +588,10 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), 0x182);
                 float one = 1.0f;
-                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((int)ped, 10, a, 0x182, *(int*)&one);
+                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
         } else if (*(int*)(pv + 0x590) != 0 || ((CVehDamage_669*)(pv + 0x5a0))->Func_6f5530(2) != 1) {
-            ((CVehicle*)*veh)->ProcessDrivingAnims((int)ped, audio);
+            ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             Func_6675d0(ped, true);
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
             char* anim = (char*)Func_4e07c0_669(ped->m_rwObject, 0x182);
@@ -607,12 +607,12 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             } else if (anim) {
                 int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), *(short*)(anim + 0x2c));
                 float blend = *(float*)(anim + 0x20);
-                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((int)ped, 10, a, 0x182, *(int*)&blend);
+                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
             }
             Func_6675d0(ped, false);
         }
     } else if (*(CPed**)((char*)*veh + 0x460) == ped) {
-        ((CVehicle*)*veh)->ProcessDrivingAnims((int)ped, audio);
+        ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
         Func_6675d0(ped, true);
     } else if (((CVehicle*)*veh)->Func_70bc60(ped)) {
         if (!(field_5c & 0x18)) {
@@ -842,10 +842,10 @@ public:
 // 0x668060
 unsigned int * CVtBulkView_667c00::Func_668060(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b9a8c;
+    *param_1 = (uintptr_t)gDraftVtable_8b9a8c;
     ((CVtBulkCall_65fc50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -853,10 +853,10 @@ unsigned int * CVtBulkView_667c00::Func_668060(unsigned char param_2) {
 // 0x668590
 unsigned int * CVtBulkView_667c00::Func_668590(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b9acc;
+    *param_1 = (uintptr_t)gDraftVtable_8b9acc;
     ((CVtBulkCall_661d60*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -864,10 +864,10 @@ unsigned int * CVtBulkView_667c00::Func_668590(unsigned char param_2) {
 // 0x6685c0
 unsigned int * CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b9b00;
+    *param_1 = (uintptr_t)gDraftVtable_8b9b00;
     ((CVtBulkCall_661d60*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -875,10 +875,10 @@ unsigned int * CVtBulkView_667c00::Func_6685c0(unsigned char param_2) {
 // 0x6685f0
 unsigned int * CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b9b34;
+    *param_1 = (uintptr_t)gDraftVtable_8b9b34;
     ((CVtBulkCall_661d60*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -886,10 +886,10 @@ unsigned int * CVtBulkView_667c00::Func_6685f0(unsigned char param_2) {
 // 0x668620
 unsigned int * CVtBulkView_667c00::Func_668620(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b9b68;
+    *param_1 = (uintptr_t)gDraftVtable_8b9b68;
     ((CVtBulkCall_661d60*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -923,13 +923,13 @@ public:
 unsigned int * CEhBulkView_667c00::Func_668650(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b9b9c;
+        *param_1 = (uintptr_t)gDraftVtable_8b9b9c;
         if (param_1[0x14] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[0x14]))->Call((int)((int)(param_1 + 0x14)));
+          ((CEhBulkCall_568cf0*)(param_1[0x14]))->Call((int)((intptr_t)(param_1 + 0x14)));
         }
         ((CEhBulkCall_661d60*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_639c10((int)((int)param_1));
+          EhBulkCall_639c10((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -941,13 +941,13 @@ unsigned int * CEhBulkView_667c00::Func_668650(unsigned char param_2) {
 unsigned int * CEhBulkView_667c00::Func_66a1e0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b9c44;
+        *param_1 = (uintptr_t)gDraftVtable_8b9c44;
         if (param_1[4] != 0) {
           EhBulkCall_4680f0((int)(param_1[4]));
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_639c10((int)((int)param_1));
+          EhBulkCall_639c10((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {

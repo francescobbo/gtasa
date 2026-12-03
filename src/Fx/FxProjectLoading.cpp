@@ -65,14 +65,14 @@ public:
 class FxEmitterBP_c_5d4 : public FxPrimBP_c_5d4 { // FxEmitterBP_c (vtable 0x8a411c)
 public:
     FxEmitterBP_c_5d4(); // 0x4a81e0
-    static void* operator new(unsigned int size); // 0x4a8210 from the effects pool
+    static void* operator new(size_t size); // 0x4a8210 from the effects pool
     bool Func_5d7180(FILE* f, int version, char* textures); // 0x5d7180 (slot 1)
     bool Func_5d51c0(char* textures, int version);          // 0x5d51c0 (slot 2)
 };
 // effect system blueprint (0x24 bytes, built by 0x5d6f00)
 struct CFxSystemBP_5d4 {
     CFxSystemBP_5d4(); // 0x4b16f0
-    static void* operator new(unsigned int size); // 0x4b1720 from the effects pool
+    static void* operator new(size_t size); // 0x4b1720 from the effects pool
     void SetBoundingSphere_4b1820(float* centre, float radius); // 0x4b1820 bounding sphere
     bool Load(char* name, FILE* f, int version);   // 0x5d4d60
     int field_0;              // +0x0
@@ -479,7 +479,7 @@ bool CFxManager_5d6::LoadFxProject_5d6f00(char* name) {
     PushCurrentTxd();
     SetCurrentTxd(m_txdSlot);
     FILE* f = Func_4b2940(name, "r");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     Func_4b2950(f, line, 256);
     sscanf(line, "%s", word);

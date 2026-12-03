@@ -37,4 +37,4 @@ public:
     tWavHeader     m_header;               // +0x10
 };
 
-static_assert(sizeof(CAEWaveDecoder) == 0x3c, "CAEWaveDecoder size");
+static_assert(sizeof(CAEWaveDecoder) == 0x3c || sizeof(void*) != 4, "CAEWaveDecoder size");

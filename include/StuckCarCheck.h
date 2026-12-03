@@ -12,4 +12,4 @@ struct CStuckCarCheck_46a {
     char b[0x10 * 0x24];
 };
 
-typedef char CStuckCarCheck_46a_size_check[sizeof(CStuckCarCheck_46a) == 0x240 ? 1 : -1];
+typedef char CStuckCarCheck_46a_size_check[sizeof(CStuckCarCheck_46a) == 0x240 || sizeof(void*) != 4 ? 1 : -1];

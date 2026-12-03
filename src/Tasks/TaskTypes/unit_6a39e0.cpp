@@ -40,7 +40,7 @@ int CTaskSimpleFall::GetTaskType() { return 207; }
 // 0x6a3a30
 CTaskSimpleFall::~CTaskSimpleFall() {
     if (field_14) {
-        ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -67,7 +67,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     if (anim) anim->field_1c = v;
     if (field_14) {
         DRAFT_AT(float, (CUnk_4d8050*)field_14, 0x1c) = v;
-        ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
     field_14 = 0;
     field_1c = 0;
@@ -240,7 +240,7 @@ unsigned int * CVtBulkView_6a39e0::Func_6a39e0(unsigned int param_2, unsigned in
     param_1[5] = 0;
     param_1[6] = param_4;
     param_1[7] = param_4;
-    *param_1 = (unsigned int)gDraftVtable_8bb644;
+    *param_1 = (uintptr_t)gDraftVtable_8bb644;
     param_1[3] = param_2;
     param_1[4] = param_3;
     return param_1;

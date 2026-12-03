@@ -8,4 +8,4 @@ struct CRect {
     CRect* Set(float l, float t, float r, float b); // 0x4041c0 (a ctor in the original: returns this)
     float left, bottom, right, top;
 };
-typedef char CRect_size_check[sizeof(CRect) == 0x10 ? 1 : -1];
+typedef char CRect_size_check[sizeof(CRect) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

@@ -44,11 +44,11 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_18) field_18->RemoveReference(&field_18);
-    if (field_1c) field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
-    if (field_20) field_20->Func_4d8df0((int)AssocDeleteCB, 0);
+    if (field_1c) field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+    if (field_20) field_20->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     if (field_a != 0 && field_c != 0x21) {
         int blk = *(int*)(gAnimAssocGroups + field_c * 0x14);
-        blk -= (int)gAnimBlocks;
+        blk -= (intptr_t)gAnimBlocks;
         RemoveAnimBlockRef(blk >> 5);
         field_a = 0;
     }
@@ -65,7 +65,7 @@ public:
 
 // 0x63bc20
 unsigned int CBulkView_63bb20::Func_63bc20() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((((*(float *)(param_1 + 0x1c) == 0.0) && (*(float *)(param_1 + 0x20) == 0.0)) &&
         (*(int *)(param_1 + 0x10) != 0)) &&
        (((1.0 <= *(float *)(*(int *)(param_1 + 0x10) + 0x18) && (*(char *)(param_1 + 0x19) == '\0'))
@@ -77,7 +77,7 @@ unsigned int CBulkView_63bb20::Func_63bc20() {
 
 // 0x63bc70
 unsigned int CBulkView_63bb20::Func_63bc70() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((((*(float *)(param_1 + 0x1c) == 0.0) && (*(int *)(param_1 + 0x10) != 0)) &&
         (1.0 <= *(float *)(*(int *)(param_1 + 0x10) + 0x18))) &&
        ((*(char *)(param_1 + 0x19) == '\0' && (*(short *)(param_1 + 0xe) < 1)))) {
@@ -114,17 +114,17 @@ public:
 unsigned int * CVtBulkView_63bb20::Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_4b91f0*)(param_1))->Call((int)(param_2), (int)(param_3), (unsigned int)(param_4));
-    *param_1 = (unsigned int)gDraftVtable_8b8444;
+    *param_1 = (uintptr_t)gDraftVtable_8b8444;
     return param_1;
 }
 
 // 0x63bbd0
 unsigned int * CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b8444;
+    *param_1 = (uintptr_t)gDraftVtable_8b8444;
     ((CVtBulkCall_4b92b0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((int)param_1));
+      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -148,7 +148,7 @@ public:
 
 // 0x63c060
 char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char *pbVar1;
     unsigned int *puVar2;
     int iVar3;
@@ -163,7 +163,7 @@ char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
           pbVar1 = GlobalBulkCall_4dda70((char *)((char *)pbVar1));
         }
         if (pbVar1[0x10] != 0) {
-          GlobalBulkCall_4de140((int)((int)(pbVar1 + -((unsigned int)&gBulkAddress_bd4b90)) >> 5));
+          GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
           *(unsigned char *)(param_1 + 10) = 1;
         }
       }
@@ -178,7 +178,7 @@ char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
       }
     }
     puVar2 = GlobalBulkCall_7771e0((short)((short)*(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c)), (char)('\x01'));
-    cStack0000000b = *(char *)((int)puVar2 + 0x6e);
+    cStack0000000b = *(char *)((intptr_t)puVar2 + 0x6e);
     if (param_3 == '\f') {
       cStack0000000b = *(char *)(param_2 + 0x72d);
     }
@@ -203,7 +203,7 @@ LAB_0063c148:
     }
     else {
       if (*(char *)(param_1 + 10) != '\0') {
-        GlobalBulkCall_4de160((int)(*(int *)(gGlobalDraft_bc612c + *(int *)(param_1 + 0xc) * 0x14) + -((unsigned int)&gBulkAddress_bd4b90) >> 5));
+        GlobalBulkCall_4de160((int)(*(int *)(gGlobalDraft_bc612c + *(int *)(param_1 + 0xc) * 0x14) + -((uintptr_t)&gBulkAddress_bd4b90) >> 5));
         *(unsigned char *)(param_1 + 10) = 0;
       }
       *(unsigned int *)(param_1 + 0xc) = (&gGlobalDraft_ca4908)[(iVar3 + -4) * 0x22];
@@ -214,13 +214,13 @@ LAB_0063c148:
       pbVar1 = GlobalBulkCall_4dda70((char *)((char *)pbVar1));
     }
     if (pbVar1[0x10] == 0) {
-      GlobalBulkCall_408b00((int)(((int)(pbVar1 + -((unsigned int)&gBulkAddress_bd4b90)) >> 5) + 0x63e7), (unsigned int)(8));
+      GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5) + 0x63e7), (unsigned int)(8));
       if (('\n' < *(char *)(param_1 + 0x26)) && (*(char *)(param_1 + 0x26) < '\x0f')) {
         *(unsigned char *)(param_1 + 0x26) = 0xb;
       }
       return '\x04';
     }
-    GlobalBulkCall_4de140((int)((int)(pbVar1 + -((unsigned int)&gBulkAddress_bd4b90)) >> 5));
+    GlobalBulkCall_4de140((int)((intptr_t)(pbVar1 + -((uintptr_t)&gBulkAddress_bd4b90)) >> 5));
     *(unsigned char *)(param_1 + 10) = 1;
     return cStack0000000b;
 }
@@ -242,7 +242,7 @@ public:
 
 // 0x63bfa0
 long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
     int iVar2;
     bool bVar3;
@@ -253,16 +253,16 @@ long double CNextBulkView_63bb20::Func_63bfa0(void *param_2) {
     local_8 = (float)bVar1;
     bVar3 = ((CNextBulkCall_5fb9a0*)(param_2))->Call();
     if (!bVar3) {
-      iVar2 = *(int *)((int)param_2 + *(char *)((int)param_2 + 0x718) * 0x1c + 0x5a0);
+      iVar2 = *(int *)((intptr_t)param_2 + *(char *)((intptr_t)param_2 + 0x718) * 0x1c + 0x5a0);
       if (iVar2 == 1) {
         return (long double)(local_8 * (float)1.5);
       }
       if (iVar2 == 0) {
-        local_8 = *(float *)(*(int *)((int)param_2 + 0x59c) + 0x28) * local_8;
+        local_8 = *(float *)(*(int *)((intptr_t)param_2 + 0x59c) + 0x28) * local_8;
       }
       return (long double)local_8;
     }
-    if ((*(unsigned char *)(*(int *)((int)param_2 + 0x480) + 0x34) & 2) != 0) {
+    if ((*(unsigned char *)(*(int *)((intptr_t)param_2 + 0x480) + 0x34) & 2) != 0) {
       return (long double)5e+01f;
     }
     fVar4 = (long double)NextBulkCall_570260((int)(4));
@@ -284,7 +284,7 @@ public:
 // 0x63be20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
     void *pvVar2;
 
@@ -383,8 +383,8 @@ unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, c
 
 // 0x63c220
 void CTaskSimpleFight::Func_63c220(CPed* arg2) {
-    int param_1 = (int)this;
-    int param_2 = (int)arg2;
+    int param_1 = (intptr_t)this;
+    int param_2 = (intptr_t)arg2;
     int iVar5 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x29);
     int iVar6 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2a);
     int local_8 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2b);
@@ -435,11 +435,11 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
 // Partial draft. The SEH frame (ExceptionList, cleanup funclets) and the stack CEventSoundQuiet
 // object are not reconstructed; the calls that use them are kept. Args of Func_63be90 not reconciled.
 CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
-    int param_1 = (int)this;
-    int param_2 = (int)arg2;
-    int param_3 = (int)arg3;
+    int param_1 = (intptr_t)this;
+    int param_2 = (intptr_t)arg2;
+    int param_3 = (intptr_t)arg3;
     unsigned int * param_4 = (unsigned int *)arg4;
-    unsigned int param_5 = (unsigned int)arg5;
+    unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
     int saved = param_2;
     if (Func_5fb9a0()) {
@@ -604,6 +604,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         Func_568e60((char*)veh + 0x50c);
     }
     if (*(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c) == 9) Func_4f1c70(0x9b);
-    Func_4ed9e0(0, 0, 0x3f800000, (int)pos, 0, 0, 0);
+    Func_4ed9e0(0, 0, 0x3f800000, (intptr_t)pos, 0, 0, 0);
     Func_4a5cc0(pos, normal, 4);
 }

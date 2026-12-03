@@ -35,7 +35,7 @@ bool CAEMP3TrackLoader::LoadStreamPackTable() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0);
-    (*(int*)&this->pad_1[15]) = (int)RwMalloc(n, 0);
+    (*(int*)&this->pad_1[15]) = (intptr_t)RwMalloc(n, 0);
     ReadFile(h, (void*)(*(int*)&this->pad_1[15]), n, &n, 0);
     CloseHandle(h);
     (*(int*)&this->pad_1[7]) = n >> 4;
@@ -49,7 +49,7 @@ bool CAEMP3TrackLoader::LoadTrackLookupTable() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0), got;
-    (*(int*)&this->pad_1[11]) = (int)RwMalloc(n, 0);
+    (*(int*)&this->pad_1[11]) = (intptr_t)RwMalloc(n, 0);
     ReadFile(h, (void*)(*(int*)&this->pad_1[11]), n, &got, 0);
     (*(int*)&this->pad_1[3]) = n / 12;
     CloseHandle(h);
@@ -67,13 +67,13 @@ bool CAEMP3TrackLoader::Func_4eb830(int track) {
 // 0x4eb860
 bool CAEMP3TrackLoader::IsCurrentAudioStreamAvailable() {
     char path[0x104];
-    (*(int*)&this->m_pszDvdDrivePath) = (int)FindGameCdDrive();
+    (*(int*)&this->m_pszDvdDrivePath) = (intptr_t)FindGameCdDrive();
     if ((*(int*)&this->m_pszDvdDrivePath)) {
         lstrcpyA(path, (char*)(*(int*)&this->m_pszDvdDrivePath));
         lstrcatA(path, "AUDIO\\STREAMS\\");
         lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
         FILE* f = FileOpen(path, "rb");
-        if ((int)f > 0) {
+        if ((intptr_t)f > 0) {
             (*(unsigned char*)&this->m_bStreamingFromDVD) = 1;
             FileClose(f);
             return (*(unsigned char*)&this->m_bStreamingFromDVD) != 0;
@@ -93,11 +93,11 @@ bool CAEMP3TrackLoader::Initialise() {
     lstrcpyA(path, "AUDIO\\STREAMS\\");
     lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
     FILE* f = FileOpen(path, "rb");
-    if ((int)f > 0)
+    if ((intptr_t)f > 0)
         (*(unsigned char*)&this->m_bStreamingFromDVD) = 0;
     else {
         char* cd = FindGameCdDrive();
-        (*(int*)&this->m_pszDvdDrivePath) = (int)cd;
+        (*(int*)&this->m_pszDvdDrivePath) = (intptr_t)cd;
         if (!cd) {
             operator delete(path);
             return false;
@@ -106,7 +106,7 @@ bool CAEMP3TrackLoader::Initialise() {
         lstrcatA(path, "AUDIO\\STREAMS\\");
         lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
         f = FileOpen(path, "rb");
-        if ((int)f <= 0) {
+        if ((intptr_t)f <= 0) {
             operator delete(path);
             return false;
         }

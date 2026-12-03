@@ -35,4 +35,4 @@ public:
 };
 extern CAESoundManager AESoundManager; // 0xbf2278
 
-typedef char CAESoundManager_size_check[sizeof(CAESoundManager) == 0x8cbc ? 1 : -1];
+typedef char CAESoundManager_size_check[sizeof(CAESoundManager) == 0x8cbc || sizeof(void*) != 4 ? 1 : -1];

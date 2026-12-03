@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 // A patrol route (CTaskComplexFollowPatrolRoute +0x1c; pool 0xc018cc of 0x1a4-byte records, and the
 // global at 0xca6508): a count, an anim per point (two names) and the points. Names from behaviour.
 #include "Vector.h"
@@ -17,7 +18,7 @@ class CPatrolRoute {
 public:
     CPatrolRoute(); // 0x697000
     ~CPatrolRoute(); // 0x6952f0 deleting dtor (pairs, then delete when flag bit 0)
-    static void* operator new(unsigned int size); // 0x468130 the pool at 0xc018cc
+    static void* operator new(size_t size); // 0x468130 the pool at 0xc018cc
     static void operator delete(void* p);         // 0x468140
     void Assign(const CPatrolRoute* o); // 0x697070 count, then points and names up to it
     void Reverse();                     // 0x697100
@@ -26,4 +27,4 @@ public:
     CNamePair_697 pairs[8]; // +0x4
     CVector points[8];      // +0x144
 };
-typedef char CPatrolRoute_size_check[sizeof(CPatrolRoute) == 0x1a4 ? 1 : -1];
+typedef char CPatrolRoute_size_check[sizeof(CPatrolRoute) == 0x1a4 || sizeof(void*) != 4 ? 1 : -1];

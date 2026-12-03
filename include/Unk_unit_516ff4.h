@@ -67,7 +67,7 @@ class CPadView_516ff4 { public: unsigned short Func_551600(void*); short Func_55
 #include <stdlib.h>
 
 typedef int (__cdecl *GhidraCodeFn)(...);
-template<typename T> inline float* _to_fptr(T x) { return (float*)(int)x; }
+template<typename T> inline float* _to_fptr(T x) { return (float*)(intptr_t)x; }
 inline float* _to_fptr(float x) { union { float f; float* p; } u; u.f = x; return u.p; }
 inline float* _to_fptr(double x) { union { float f; float* p; } u; u.f = (float)x; return u.p; }
 template<typename T> inline float _to_flt(T x) { return (float)x; }
@@ -77,6 +77,7 @@ inline unsigned int CONCAT22(unsigned short a, unsigned short b) { return ((unsi
 inline unsigned int CONCAT31(unsigned int a, unsigned char b) { return (a << 8) | (unsigned int)b; }
 inline unsigned __int64 CONCAT44(unsigned int a, unsigned int b) { return ((unsigned __int64)a << 32) | (unsigned __int64)b; }
 inline double ABS(double x) { return fabs(x); }
+#undef NAN // macOS math.h defines it as a macro
 inline bool NAN(double x) { return x != x; }
 inline double __CIsqrt(double x = 0.0) { return sqrt(x); }
 inline double __CIcos(double x = 0.0) { return cos(x); }

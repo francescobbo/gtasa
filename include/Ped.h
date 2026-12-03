@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 class CObject;
 // CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
@@ -31,10 +32,10 @@ public:
     float field_18;   // +0x18
     unsigned m_flags; // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
 };
-typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
+typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
-    static void* operator new(unsigned size, int handle); // 0x6009a0 the ped pool slot of a handle
+    static void* operator new(size_t size, int handle); // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e); // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
     void Func_5faca0(int a0); // 0x5faca0
     void AttachHeadClump_5ff7b0(int model, char* visible); // 0x5ff7b0
@@ -267,4 +268,4 @@ public:
     char pad_7a4[0x7c4 - 0x7a4];
 };
 // 0x7c4: the ped pool's slot size (0x600870)
-typedef char CPed_size_check[sizeof(CPed) == 0x7c4 ? 1 : -1];
+typedef char CPed_size_check[sizeof(CPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];

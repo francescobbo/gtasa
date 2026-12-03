@@ -3617,7 +3617,7 @@ void Func_548ac0(float *dst, float *src) {
 
 // 0x548ae0
 int CBulkView_5483f0::Func_548ae0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(int *)(param_1 + 0x5c) + param_2 * 0xc;
 }
 
@@ -3713,7 +3713,7 @@ float Func_54c9d0(float param_1) {
 
 // 0x5505d0
 short CBulkView_5483f0::Func_5505d0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(short *)(param_1 + 0x10e) == 0) {
       int m = *(unsigned short *)(param_1 + 0x10a);
       if (m > 2) {
@@ -3728,7 +3728,7 @@ short CBulkView_5483f0::Func_5505d0() {
 
 // 0x550610
 unsigned int CBulkView_5483f0::Func_550610() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(short *)(param_1 + 0x10e) == 0) {
       int m = *(unsigned short *)(param_1 + 0x10a);
       if (m > 2) {
@@ -3743,7 +3743,7 @@ unsigned int CBulkView_5483f0::Func_550610() {
 
 // 0x550d60
 unsigned char CBulkView_5483f0::Func_550d60(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(short *)(param_1 + 0x10e) == 0) {
       if (*(short *)(param_1 + 0x22) != 0) {
         return 1;
@@ -3765,7 +3765,7 @@ unsigned char CBulkView_5483f0::Func_550d60(char param_2) {
 
 // 0x551130
 bool CBulkView_5483f0::Func_551130() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(short *)(param_1 + 0x10e) != 0) return false;
     if (*(char *)(param_1 + 0x11a) != '\0') return false;
     if (*(short *)(param_1 + 0x24)) return true;
@@ -3774,7 +3774,7 @@ bool CBulkView_5483f0::Func_551130() {
 
 // 0x551180
 bool CBulkView_5483f0::Func_551180() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(short *)(param_1 + 0x10e) != 0) return false;
     if (*(char *)(param_1 + 0x11e) != '\0') return false;
     if (*(short *)(param_1 + 0x1c)) return true;
@@ -3801,7 +3801,7 @@ unsigned short CBulkView_5483f0::Func_551810(int param_2) {
 
 // 0x551860
 unsigned short CBulkView_5483f0::Func_551860(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short uVar1;
 
     uVar1 = 0;
@@ -3830,7 +3830,7 @@ V3_552e00 Func_552e00(const V3_552e00 *a, const V3_552e00 *b) {
 
 // 0x552e40
 int CBulkView_5483f0::Func_552e40(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return param_2 * 0x20 + *(int *)(param_1 + 0x10);
 }
 
@@ -3907,11 +3907,11 @@ void CMathBulkView_5483f0::Func_54c6f0(unsigned int *param_2, void *param_3, voi
     int _Size;
 
     if (_Dst != param_4) {
-      _Size = ((int)(param_1[1] - (unsigned int)param_4) >> 2) * 4;
+      _Size = ((int)(param_1[1] - (uintptr_t)param_4) >> 2) * 4;
       memmove(_Dst, param_4, _Size);
-      param_1[1] = _Size + (unsigned int)_Dst;
+      param_1[1] = _Size + (uintptr_t)_Dst;
     }
-    *param_2 = (unsigned int)_Dst;
+    *param_2 = (uintptr_t)_Dst;
 }
 
 // 0x54c750
@@ -3922,7 +3922,7 @@ void CMathBulkView_5483f0::Func_54c750() {
     _Dst = (void *)*param_1;
     if (_Dst != (void *)param_1[1]) {
       memmove((void*)(_Dst), (const void*)((void *)param_1[1]), (size_t)(0));
-      param_1[1] = (unsigned int)_Dst;
+      param_1[1] = (uintptr_t)_Dst;
     }
     return;
 }
@@ -3967,7 +3967,7 @@ public:
 // 0x549300
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned char CBranchBulkView_5483f0::Func_549300(float param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float *pfVar1;
     unsigned char bVar2;
     unsigned int uVar3;
@@ -4026,7 +4026,7 @@ unsigned char CBranchBulkView_5483f0::Func_549300(float param_2, float param_3, 
             iVar4 = (gta_missing_at(0x5494e9, "unwritten call in bulk reconstruction"), (int)0);
             iVar5 = (gta_missing_at(0x5494e9, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar4 != iVar5) {
-              ((CBranchBulkCall_5491a0*)((int)(pfVar6 + -7)))->Call((unsigned int)((unsigned int)pfVar1), (unsigned int)(0));
+              ((CBranchBulkCall_5491a0*)((intptr_t)(pfVar6 + -7)))->Call((unsigned int)((uintptr_t)pfVar1), (unsigned int)(0));
             }
           }
           else {
@@ -4292,12 +4292,12 @@ void CDraft_5483f0::Draft_5491a0(void* pos, void* mat) {
     }
     int fx;
     if (*(float*)(self + 0x1c) <= 1.0f) {
-        fx = (int)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+        fx = (intptr_t)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     } else {
         if (2.0f < *(float*)(self + 0x1c))
-            fx = (int)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)mat, 1);
         else
-            fx = (int)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)mat, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     }
     *(int*)(self + 0x24) = fx;
     if (fx != 0) {
@@ -4388,11 +4388,11 @@ static __forceinline void StartFx_5499e0(CFireFx_5499e0* f, void* pos) {
     int fx;
     if (1.0f < f->size) {
         if (gDraft_8a1f38 < f->size)
-            fx = (int)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)0, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)0, 1);
         else
-            fx = (int)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)0, 1);
+            fx = (intptr_t)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)0, 1);
     } else {
-        fx = (int)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)0, 1);
+        fx = (intptr_t)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)0, 1);
     }
     f->fx = fx;
     if (fx != 0)
@@ -4663,7 +4663,7 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
     }
     if (createFx)
         ((CDraft_5483f0*)p)->Draft_5491a0(fxPos, 0);
-    return GetScriptThingHandle_488ad0(((int)p - (int)this) / 0x28, 5);
+    return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / 0x28, 5);
 }
 
 // 0x54a170
@@ -4673,7 +4673,7 @@ char Draft_54a170(CVector pos, int gen, int a5, char script, float dist) {
     if (*cell != 0)
         return ret;
     int freeCount = 0;
-    for (int p = (int)gDraft_bff250; p < (int)gDraft_bff250 + 0x3c * 0x28; p += 0x28) {
+    for (int p = (intptr_t)gDraft_bff250; p < (intptr_t)gDraft_bff250 + 0x3c * 0x28; p += 0x28) {
         if ((*(unsigned char*)p & 1) == 0 && ++freeCount >= 6)
             goto found;
     }
@@ -5009,7 +5009,7 @@ bool Draft_54c7c0() {
     Func_734fa0();
     DraftCall_76d640();
     DraftCall_6254e0();
-    for (int* pi = gDraft_c100d0; (int)pi < (int)(gDraft_c100d0 + 200); pi += 100) {
+    for (int* pi = gDraft_c100d0; (intptr_t)pi < (intptr_t)(gDraft_c100d0 + 200); pi += 100) {
         if (*pi != 0) {
             WorldRemove((CEntity*)*pi);
             if (*pi != 0)
@@ -5367,7 +5367,7 @@ int CDraft_5483f0::Draft_550b90(int ped) {
             useAlt = true;
         } else {
             if (((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask() != 0) {
-                int task = (int)((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+                int task = (intptr_t)((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask();
                 int* vt = *(int**)task;
                 if (((int (__thiscall*)(int))vt[4])(task) == 0x3fe)
                     useAlt = true;

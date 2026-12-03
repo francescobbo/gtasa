@@ -28,4 +28,4 @@ public:
     bool Initialise();                    // 0x4eb8f0
     char pad_20[0x1fa4 - 0x20];                   // size from the operator new in 0x4feb60 and the sound hardware's ctor
 };
-typedef char CAEMP3TrackLoader_size_check[sizeof(CAEMP3TrackLoader) == 0x1fa4 ? 1 : -1];
+typedef char CAEMP3TrackLoader_size_check[sizeof(CAEMP3TrackLoader) == 0x1fa4 || sizeof(void*) != 4 ? 1 : -1];

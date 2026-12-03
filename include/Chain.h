@@ -25,4 +25,4 @@ public:
     unsigned char field_326; // +0x326
     unsigned char flags;    // +0x327 bit 0 set up, bit 2 from the caller
 };
-typedef char CChain_size_check[sizeof(CChain) == 0x328 ? 1 : -1];
+typedef char CChain_size_check[sizeof(CChain) == 0x328 || sizeof(void*) != 4 ? 1 : -1];

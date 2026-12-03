@@ -6,7 +6,7 @@ struct tTransmissionGear {
     float ChangeUpVelocity; // +0x4
     float ChangeDownVelocity; // +0x8
 };
-typedef char tTransmissionGear_size_check[sizeof(tTransmissionGear) == 0xc ? 1 : -1];
+typedef char tTransmissionGear_size_check[sizeof(tTransmissionGear) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 class CTransmission {
 public:
     tTransmissionGear m_aGears[6]; // +0x0, reverse then forward gears
@@ -22,4 +22,4 @@ public:
     float m_MaxReverseVelocity; // +0x60
     float m_Velocity; // +0x64
 };
-typedef char CTransmission_size_check[sizeof(CTransmission) == 0x68 ? 1 : -1];
+typedef char CTransmission_size_check[sizeof(CTransmission) == 0x68 || sizeof(void*) != 4 ? 1 : -1];

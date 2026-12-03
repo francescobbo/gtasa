@@ -10,4 +10,4 @@ public:
     char field_18[0x18]; // +0x18
 };
 
-typedef char CUnk_46f270_size_check[sizeof(CUnk_46f270) == 0x30 ? 1 : -1];
+typedef char CUnk_46f270_size_check[sizeof(CUnk_46f270) == 0x30 || sizeof(void*) != 4 ? 1 : -1];

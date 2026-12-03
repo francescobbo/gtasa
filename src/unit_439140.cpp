@@ -407,7 +407,7 @@ void Func_43b5d0() {
       local[0] = 0x52;
       local[1] = 0x53;
       local[2] = 0x54;
-      BulkCall_40ce10((int)(local));
+      BulkCall_40ce10((intptr_t)(local));
     }
     return;
 }
@@ -426,7 +426,7 @@ void Func_43b760() {
       local[5] = 0x6c;
       local[6] = 0x6d;
       local[7] = 0x6e;
-      BulkCall_40ce10((int)(local));
+      BulkCall_40ce10((intptr_t)(local));
     }
     return;
 }
@@ -445,7 +445,7 @@ void Func_43c350() {
       local[2] = 0x11f;
       local[3] = 0x11c;
       local[4] = 0xf8;
-      BulkCall_40ce10((int)(local));
+      BulkCall_40ce10((intptr_t)(local));
       BulkCall_43c1f0();
       gDraft_9e0c68 = 1;
       return;
@@ -499,9 +499,9 @@ void Func_43b7f0() {
       local[5] = 0x55;
       local[6] = 0xcf;
       local[7] = 0xfffffffe;
-      GlobalBulkCall_40ce10((int)local);
+      GlobalBulkCall_40ce10((intptr_t)local);
       uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-      ((CGlobalBulkCall_5bbef0*)(*(int *)(*(int *)(uVar1 + 0x480) + 4)))->Call((int)(((unsigned int)&gBulkAddress_8a2620)), (int)(((unsigned int)&gBulkAddress_8a2620)), (unsigned int)(0x11));
+      ((CGlobalBulkCall_5bbef0*)(*(int *)(*(int *)(uVar1 + 0x480) + 4)))->Call((int)(((uintptr_t)&gBulkAddress_8a2620)), (int)(((uintptr_t)&gBulkAddress_8a2620)), (unsigned int)(0x11));
       uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
       if (*(int *)(uVar1 + 0x530) != 0x32) {
         GlobalBulkCall_5bc1d0((int *)(GlobalBulkCall_560ee0((unsigned int)(0xffffffff))), (char)('\0'));
@@ -557,8 +557,8 @@ struct NextObjB_4b5070 {
 void Func_43b3e0() {
     NextObjA_4b4bf0 a(0, gNextDraft_8a2444, 0, 3, 0);
     NextObjB_4b5070 b(0, gNextDraft_c0fd74, 0, 3, 0, 0, 0);
-    if (b.Call((int)NextBulkCall_560ee0(-1))) {
-        a.Call((int)NextBulkCall_560ee0(-1), b.vec, 1);
+    if (b.Call((intptr_t)NextBulkCall_560ee0(-1))) {
+        a.Call((intptr_t)NextBulkCall_560ee0(-1), b.vec, 1);
     } else {
         ((unsigned char *)b.vec)[10] = 1;
     }
@@ -586,7 +586,12 @@ extern unsigned char gBranchDraft_9e0c86; // 0x9e0c86
 extern unsigned char gBranchDraft_9e0c87; // 0x9e0c87
 extern unsigned char gBranchDraft_9e0c9e; // 0x9e0c9e
 extern unsigned char gBranchDraft_9e0ca3; // 0x9e0ca3
+#if defined(GTA_PORT) || defined(__clang__)
+struct BranchDraft_9e0c78 { unsigned char a, b; }; // clang: an extern of an unnamed type has no linkage
+extern BranchDraft_9e0c78 gBranchDraft_9e0c78; // 0x9e0c78
+#else
 extern struct { unsigned char a, b; } gBranchDraft_9e0c78; // 0x9e0c78
+#endif
 void * BranchBulkCall_560ee0(int); // 0x560ee0
 void BranchBulkCall_408b00(int, int); // 0x408b00
 void BranchBulkCall_40ce10(int); // 0x40ce10
@@ -604,7 +609,7 @@ void Func_43c3d0() {
     gBranchDraft_9e0c84 = gBranchDraft_9e0c84 == (unsigned char)zero.v;
     if (gBranchDraft_9e0c84 != (unsigned char)zero.v) {
         unsigned int ids[8] = { 0x75, 0x76, 0x78, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe };
-        BranchBulkCall_40ce10((int)ids);
+        BranchBulkCall_40ce10((intptr_t)ids);
         if (gBranchDraft_9e0c81 != (unsigned char)zero.v) {
             BranchBulkCall_43b630();
         }
@@ -655,16 +660,16 @@ void Func_43c4e0() {
       local_24[5] = 0x9f;
       local_24[6] = 0xa0;
       local_24[7] = 0xa1;
-      BranchBulkCall_40ce10((int)((int)&local_24));
+      BranchBulkCall_40ce10((int)((intptr_t)&local_24));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((int)pvVar1 + 0x480) + 4)))->Call((void *)("timberfawn"), (void *)("bask1"), (int)(3));
+      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void *)("timberfawn"), (void *)("bask1"), (int)(3));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((int)pvVar1 + 0x480) + 4)))->Call((void *)("captruck"), (void *)("captruck"), (int)(0x10));
+      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void *)("captruck"), (void *)("captruck"), (int)(0x10));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((int)pvVar1 + 0x480) + 4)))->Call((void *)("countrytr"), (void *)("countrytr"), (int)(0x11));
+      ((CBranchBulkCall_5bbef0*)(*(void **)(*(int *)((intptr_t)pvVar1 + 0x480) + 4)))->Call((void *)("countrytr"), (void *)("countrytr"), (int)(0x11));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      if (*(int *)((int)pvVar1 + 0x530) != 0x32) {
-        BranchBulkCall_5bc1d0((int)BranchBulkCall_560ee0((int)(-1)), (char)0);
+      if (*(int *)((intptr_t)pvVar1 + 0x530) != 0x32) {
+        BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0((int)(-1)), (char)0);
       }
       if (gBranchDraft_9e0c81 != '\0') {
         BranchBulkCall_43b630();
@@ -869,7 +874,7 @@ void Func_43b630() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        BranchBulkCall_40ce10((int)models);
+        BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
         ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call(&g_8a2618, 0, 0);
@@ -882,7 +887,7 @@ void Func_43b630() {
 
         ped = BranchBulkCall_560ee0(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((int)BranchBulkCall_560ee0(-1), 0);
+            BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
         }
         Func_75cb50(0);
         Func_43be70(0x29);
@@ -923,7 +928,7 @@ void Func_43bb10() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        BranchBulkCall_40ce10((int)models);
+        BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
         ((CBranchBulkCall_5bbef0*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Call(&g_8a2618, &g_8a2618, 0);
@@ -938,7 +943,7 @@ void Func_43bb10() {
 
         ped = BranchBulkCall_560ee0(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((int)BranchBulkCall_560ee0(-1), 0);
+            BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
         }
         Func_43be70(0x46);
         Func_40bc10();

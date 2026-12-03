@@ -661,7 +661,7 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
                           (gDf_94a624 - *(float*)(b + 0x748 + local_c * 4)) * gDf_94a62c + param_3;
             if (fabsf(*(float*)(b + 0x648 + local_c * 8) - param_1) < fVar2 &&
                 fabsf(*(float*)(b + 0x64c + local_c * 8) - param_2) < fVar2) {
-                param_4[local_5] = (int)iVar1;
+                param_4[local_5] = (intptr_t)iVar1;
                 local_5 = 1;
                 break;
             }
@@ -747,7 +747,7 @@ public:
 
 // 0x6f1e00
 void CBulkView_6f0fc0::Func_6f1e00() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float *pfVar1;
     unsigned short uVar2;
 
@@ -837,7 +837,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 
 // 0x6f21c0
 long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return (long double)(*(float *)(*(int *)((&gIndexedDraft_b12818)[*(short *)(param_1 + 0x22)] + 0x14) + 8) *
                     (float)gIndexedDraft_8a1df8);
 }
@@ -869,7 +869,7 @@ public:
 
 // 0x6f21f0
 unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6f0fc0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_71d2e0((int)(param_1));
@@ -879,7 +879,7 @@ unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
 
 // 0x6f2220
 void CTypedBulkView_6f0fc0::Func_6f2220(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
     *(unsigned int *)(param_1 + 0x5b0) = 0;
     *(unsigned int *)(param_1 + 0x5b4) = 0;
@@ -955,7 +955,7 @@ void CUnk_6f2270::Func_6f2270() {
 
 // 0x6f31d0
 void CTypedBulkView_6f0fc0::Func_6f31d0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     TypedBulkCall_57c480((int *)((int *)param_1));
     if (*(int *)(param_1 + 0x14) == 0) {
       *(unsigned int *)(param_1 + 4) = param_2;
@@ -990,7 +990,7 @@ public:
 
 // 0x6f11f0
 void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int *param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
     unsigned int uVar2;
     int iVar3;
@@ -1032,7 +1032,7 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
         int iVar1;
         unsigned int *puVar2;
 
-        *param_1 = (unsigned int)gDraftVtable_8bcab4;
+        *param_1 = (uintptr_t)gDraftVtable_8bcab4;
         if (param_1[0x15f] != 0) {
           ((CEhBulkCall_4b1a10*)(param_1[0x15f]))->Call();
           param_1[0x15f] = 0;
@@ -1047,7 +1047,7 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
           puVar2 = puVar2 + 1;
           iVar1 = iVar1 + -1;
         } while (iVar1 != 0);
-        ((CEhBulkCall_507550*)((int)(param_1 + 0x4e)))->Call();
+        ((CEhBulkCall_507550*)((intptr_t)(param_1 + 0x4e)))->Call();
         ((CEhBulkCall_71cff0*)(param_1))->Call();
         return;
     } catch (...) {
@@ -1065,7 +1065,7 @@ public:
 
 // 0x6f1d60
 void CMathBulkView_6f0fc0::Func_6f1d60() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char local_44 [64];
 
     sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float *)(*(int *)(param_1 + 900) + 0x7c) *
@@ -1212,8 +1212,8 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     ((CCallee_70c480*)this)->Call(0);
 
     // approximate: the 3-float copy of the position pushed for 0x769940 is not written
-    Func_769940((int)this, a0, 6);
-    Func_4408d0((int)this, 0);
+    Func_769940((intptr_t)this, a0, 6);
+    Func_4408d0((intptr_t)this, 0);
 
     int h = *(int*)(p + 0x5b4);
     if (h == 0) return;
@@ -1358,7 +1358,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)(p + off) = 0;
 
-    TypedBulkCall_4cf4a0(*(int*)(p + 0x18), (unsigned int)(p + 0x5b0));
+    TypedBulkCall_4cf4a0(*(int*)(p + 0x18), (uintptr_t)(p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
     *(char**)(p + 0x384) = e;

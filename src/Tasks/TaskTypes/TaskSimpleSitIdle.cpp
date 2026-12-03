@@ -63,7 +63,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc6_653290(void* ped, int prio, void* e) {
         CUnk_4d8050* anim = *(CUnk_4d8050**)(b + 0x10);
         if (anim) {
             anim->field_1c = -1000.0f;
-            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((int)AssocDeleteCB, 0);
+            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             *(int*)(b + 0x10) = 0;
         }
         if (gIkMgr.Func_635f30((CPed *)(ped)))
@@ -119,7 +119,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 CVector* f = ((CPlaceable*)ped)->GetForward(&fo);
                 float dot = f->y * d.y + f->x * d.x + f->z * d.z;
                 if (dot > 0.2 && RandomRange(0, 100) < 0x19) {
-                    gIkMgr.Func_636750((int)"TaskSitIdle", ped, (int)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
+                    gIkMgr.Func_636750((intptr_t)"TaskSitIdle", ped, (intptr_t)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
                     done = true;
                 }
             }
@@ -137,7 +137,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 at.x = rt.x * s + at.x;
                 at.y = rt.y * s + at.y;
                 at.z = s * rt.z + at.z;
-                gIkMgr.Func_636750((int)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
+                gIkMgr.Func_636750((intptr_t)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
             }
         }
     }

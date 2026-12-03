@@ -109,7 +109,7 @@ struct C2dfxEntry_729 {
         struct { float f[8]; float f30; char b34; } t10;
     } u;
 };
-typedef char C2dfxEntry_729_size_check[sizeof(C2dfxEntry_729) == 0x40 ? 1 : -1];
+typedef char C2dfxEntry_729_size_check[sizeof(C2dfxEntry_729) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 struct C2dfxBlock_729 { unsigned count; C2dfxEntry_729 e[1]; };
 
 int   RwStreamRead(void* s, void* buf, unsigned len); // 0x8211e0
@@ -147,8 +147,8 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.t0.b2a = d.b49; e->u.t0.b2b = d.b4b; e->u.t0.b2c = d.b4c; e->u.t0.b2d = d.b4d;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.t0.tex0 = (int)RwTextureRead_725t(d.tex0, 0);
-                    e->u.t0.tex1 = (int)RwTextureRead_725t(d.tex1, 0);
+                    e->u.t0.tex0 = (intptr_t)RwTextureRead_725t(d.tex0, 0);
+                    e->u.t0.tex1 = (intptr_t)RwTextureRead_725t(d.tex1, 0);
                     PopCurrentTxd();
                 } else if (size == 0x4c) {
                     RwStreamRead(stream, &d, size);
@@ -162,8 +162,8 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.t0.b2d = 100;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.t0.tex0 = (int)RwTextureRead_725t(d.tex0, 0);
-                    e->u.t0.tex1 = (int)RwTextureRead_725t(d.tex1, 0);
+                    e->u.t0.tex0 = (intptr_t)RwTextureRead_725t(d.tex0, 0);
+                    e->u.t0.tex1 = (intptr_t)RwTextureRead_725t(d.tex1, 0);
                     PopCurrentTxd();
                 } else
                     goto skip;
@@ -411,7 +411,7 @@ struct CBird_72a {
     char circling;   // +0x40
     char pad_41[3];
 };
-typedef char CBird_72a_size_check[sizeof(CBird_72a) == 0x44 ? 1 : -1];
+typedef char CBird_72a_size_check[sizeof(CBird_72a) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 extern CBird_72a gBirds_cc9ee0[6];       // 0xcc9ee0
 extern int gNumBirds_cc9edc;             // 0xcc9edc
 extern CPlaceable gCamera_72a;           // 0xbfc448
@@ -1842,7 +1842,7 @@ struct CCorona_731 {
     char* entity;           // +0x38
     __declspec(noinline) void Update();
 };
-typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c ? 1 : -1];
+typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 extern int gNumCoronas;           // 0xccdfd0
 struct CSimpleTransform_730 { void UpdateMatrix(void* m); }; // 0x5600f0
 CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
@@ -2571,7 +2571,7 @@ void CEntityLights_731::Func_731390() {
                     pos.x = tc.x + pos.x;
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
-                    RegisterCorona((unsigned)(eb + u + 0x21), 0,
+                    RegisterCorona((uintptr_t)(eb + u + 0x21), 0,
                                           (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[0] + 0x1fe) / 3.0),
                                           (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + 0x1fe) * f / 3.0),
                                           (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + 0x1fe) / 3.0),
@@ -2737,7 +2737,7 @@ void CEntityLights_731::Func_731390() {
             }
             float lm = (float)(g_c0f6e4 / 10.0);
             intensity = lm * intensity;
-            RegisterCorona_730ca0((unsigned)(eb + u), 0, (unsigned char)(int)(fx->r * intensity),
+            RegisterCorona_730ca0((uintptr_t)(eb + u), 0, (unsigned char)(int)(fx->r * intensity),
                                   (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),
                                   (unsigned char)(int)(bright * 255.0), &pos, fx->size * sizeMul, fx->farClip,
                                   fx->coronaTex, fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 0.8f, 0,
@@ -2747,10 +2747,10 @@ void CEntityLights_731::Func_731390() {
     off:
         if (dimFlash) {
         dim:
-            RegisterCorona_730ca0((unsigned)(eb + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
+            RegisterCorona_730ca0((uintptr_t)(eb + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
                                   fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 1.5f, 0, 15.0f, 0, 0);
         } else if (update)
-            UpdateCoronaCoors_731010((unsigned)(eb + u), &pos, fx->farClip, 0.0f);
+            UpdateCoronaCoors_731010((uintptr_t)(eb + u), &pos, fx->farClip, 0.0f);
     lights:
         if (fx->range != 0.0f && on) {
             if (fx->r == 0 && fx->g == 0 && fx->b == 0)

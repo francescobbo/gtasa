@@ -101,7 +101,7 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
             return 0;
         char* e = (char*)field_c;
         int r14 = *(int*)(e + 0x14);
-        int target = r14 != 0 ? r14 + 0x30 : (int)(e + 4);
+        int target = r14 != 0 ? r14 + 0x30 : (intptr_t)(e + 4);
         return ((CTaskCtorCallees_687d10*)obj)->Func_698990(6, (void*)target, gTrackEntityF_8a1e20, gTrackEntityF_8a23c4, gTrackEntityF_8bae20, false, -1, true);
     }
     void* obj = TaskNew(0x20);

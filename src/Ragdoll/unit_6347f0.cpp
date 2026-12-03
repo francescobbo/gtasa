@@ -372,7 +372,7 @@ public:
 
 // 0x634890
 void CTypedBulkView_6347f0::Func_634890(int param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     *(unsigned int *)(param_2 + 0x2c) = param_1;
     ((CTypedBulkCall_4b0300*)((unsigned int *)(param_1 + 0x30)))->Call((unsigned int *)((unsigned int *)param_2));
     return;
@@ -380,7 +380,7 @@ void CTypedBulkView_6347f0::Func_634890(int param_2) {
 
 // 0x635040
 void CTypedBulkView_6347f0::Func_635040() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     int iVar2;
 
@@ -397,7 +397,7 @@ void CTypedBulkView_6347f0::Func_635040() {
 
 // 0x6355b0
 void CTypedBulkView_6347f0::Func_6355b0(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(5));
     return;
 }
@@ -423,14 +423,14 @@ public:
 
 // 0x635030
 void CLayoutBulkView_6347f0::Func_635030() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_4b03c0*)((void *)(param_1 + 0x4c00)))->Call();
     return;
 }
 
 // 0x635130
 void CLayoutBulkView_6347f0::Func_635130(char param_2, char param_3, char param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     short *psVar1;
     int iVar2;
     int iVar3;
@@ -445,7 +445,7 @@ void CLayoutBulkView_6347f0::Func_635130(char param_2, char param_3, char param_
         if (*(int *)(param_1 + 8) == (int)*psVar1) goto LAB_00635165;
         psVar1 = psVar1 + 0x14;
         iVar2 = iVar2 + 1;
-      } while ((int)psVar1 < ((unsigned int)&gLayoutAddress_946360));
+      } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutAddress_946360));
       iVar2 = -1;
 LAB_00635165:
       puVar4 = (unsigned int *)(&gLayoutDraft_945e60 + iVar2 * 0x14);

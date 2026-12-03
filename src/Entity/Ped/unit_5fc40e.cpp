@@ -267,7 +267,7 @@ public:
 
 // 0x5fc410
 void CTypedBulkView_5fc40e::Func_5fc410() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((*(int *)(param_1 + 0x598) != 0) && (*(int *)(param_1 + 0x598) != 1)) {
       if (*(char *)(param_1 + 0x484) != '\x02') {
         ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)((int)*(char *)(*(int *)(param_1 + 0x59c) + 0x32)));
@@ -637,7 +637,7 @@ public:
 
 // 0x5fd6a0
 long double CNextBulkView_5fc40e::Func_5fd6a0(float param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
     short sVar3;

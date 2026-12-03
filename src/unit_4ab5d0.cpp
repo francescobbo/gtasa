@@ -1049,7 +1049,7 @@ void CEhBulkView_4ab5d0::Func_4ab940() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8850c8, "unwritten exception cleanup for 0x4ab940");
@@ -1061,7 +1061,7 @@ void CEhBulkView_4ab5d0::Func_4aba70() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885108, "unwritten exception cleanup for 0x4aba70");
@@ -1073,7 +1073,7 @@ void CEhBulkView_4ab5d0::Func_4abb80() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885148, "unwritten exception cleanup for 0x4abb80");
@@ -1085,7 +1085,7 @@ void CEhBulkView_4ab5d0::Func_4abca0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885188, "unwritten exception cleanup for 0x4abca0");
@@ -1097,7 +1097,7 @@ void CEhBulkView_4ab5d0::Func_4abdb0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8851c8, "unwritten exception cleanup for 0x4abdb0");
@@ -1109,7 +1109,7 @@ void CEhBulkView_4ab5d0::Func_4abec0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885208, "unwritten exception cleanup for 0x4abec0");
@@ -1121,7 +1121,7 @@ void CEhBulkView_4ab5d0::Func_4abfe0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885248, "unwritten exception cleanup for 0x4abfe0");
@@ -1133,7 +1133,7 @@ void CEhBulkView_4ab5d0::Func_4ac100() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885288, "unwritten exception cleanup for 0x4ac100");
@@ -1145,7 +1145,7 @@ void CEhBulkView_4ab5d0::Func_4ac210() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8852c8, "unwritten exception cleanup for 0x4ac210");
@@ -1157,7 +1157,7 @@ void CEhBulkView_4ab5d0::Func_4ac420() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885308, "unwritten exception cleanup for 0x4ac420");
@@ -1169,7 +1169,7 @@ void CEhBulkView_4ab5d0::Func_4ac560() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885348, "unwritten exception cleanup for 0x4ac560");
@@ -1181,7 +1181,7 @@ void CEhBulkView_4ab5d0::Func_4ac6c0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885388, "unwritten exception cleanup for 0x4ac6c0");
@@ -1193,7 +1193,7 @@ void CEhBulkView_4ab5d0::Func_4ac870() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8853c8, "unwritten exception cleanup for 0x4ac870");
@@ -1205,7 +1205,7 @@ void CEhBulkView_4ab5d0::Func_4aca50() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885408, "unwritten exception cleanup for 0x4aca50");
@@ -1217,7 +1217,7 @@ void CEhBulkView_4ab5d0::Func_4acb30() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885448, "unwritten exception cleanup for 0x4acb30");
@@ -1229,7 +1229,7 @@ void CEhBulkView_4ab5d0::Func_4acc90() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885488, "unwritten exception cleanup for 0x4acc90");
@@ -1241,7 +1241,7 @@ void CEhBulkView_4ab5d0::Func_4ace60() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8854c8, "unwritten exception cleanup for 0x4ace60");
@@ -1253,7 +1253,7 @@ void CEhBulkView_4ab5d0::Func_4acf80() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885508, "unwritten exception cleanup for 0x4acf80");
@@ -1265,7 +1265,7 @@ void CEhBulkView_4ab5d0::Func_4ad060() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885548, "unwritten exception cleanup for 0x4ad060");
@@ -1277,7 +1277,7 @@ void CEhBulkView_4ab5d0::Func_4ad150() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885588, "unwritten exception cleanup for 0x4ad150");
@@ -1289,7 +1289,7 @@ void CEhBulkView_4ab5d0::Func_4ad2f0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8855c8, "unwritten exception cleanup for 0x4ad2f0");
@@ -1301,7 +1301,7 @@ void CEhBulkView_4ab5d0::Func_4ad440() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4b0040*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885608, "unwritten exception cleanup for 0x4ad440");
@@ -1313,7 +1313,7 @@ void CEhBulkView_4ab5d0::Func_4ad560() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4b0040*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885648, "unwritten exception cleanup for 0x4ad560");
@@ -1325,7 +1325,7 @@ void CEhBulkView_4ab5d0::Func_4ad650() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885688, "unwritten exception cleanup for 0x4ad650");
@@ -1337,7 +1337,7 @@ void CEhBulkView_4ab5d0::Func_4ad790() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8856c8, "unwritten exception cleanup for 0x4ad790");
@@ -1349,7 +1349,7 @@ void CEhBulkView_4ab5d0::Func_4ad8f0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885708, "unwritten exception cleanup for 0x4ad8f0");
@@ -1361,7 +1361,7 @@ void CEhBulkView_4ab5d0::Func_4ada50() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afe90*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885748, "unwritten exception cleanup for 0x4ada50");
@@ -1373,7 +1373,7 @@ void CEhBulkView_4ab5d0::Func_4adb80() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885788, "unwritten exception cleanup for 0x4adb80");
@@ -1385,7 +1385,7 @@ void CEhBulkView_4ab5d0::Func_4add80() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x8857c8, "unwritten exception cleanup for 0x4add80");
@@ -1397,7 +1397,7 @@ void CEhBulkView_4ab5d0::Func_4ade60() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885808, "unwritten exception cleanup for 0x4ade60");
@@ -1409,7 +1409,7 @@ void CEhBulkView_4ab5d0::Func_4ae040() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4afcf0*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885848, "unwritten exception cleanup for 0x4ae040");
@@ -1421,7 +1421,7 @@ void CEhBulkView_4ab5d0::Func_4ae1a0() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
         ((CEhBulkCall_4af930*)(param_1 + 2))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a4180;
+        *param_1 = (uintptr_t)gDraftVtable_8a4180;
         return;
     } catch (...) {
         gta_missing_at(0x885888, "unwritten exception cleanup for 0x4ae1a0");

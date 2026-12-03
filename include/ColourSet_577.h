@@ -58,4 +58,4 @@ struct CColourSet_577 {
     CColourSet_577(int hour, int weather); // 0x577c50
     void Interpolate(CColourSet_577* a, CColourSet_577* b, float fa, float fb, bool skipSome); // 0x578010
 };
-typedef char CColourSet_577_size_check[sizeof(CColourSet_577) == 0xac ? 1 : -1];
+typedef char CColourSet_577_size_check[sizeof(CColourSet_577) == 0xac || sizeof(void*) != 4 ? 1 : -1];

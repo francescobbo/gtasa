@@ -135,7 +135,7 @@ void CVehicleModelInfo::SetAnimFile(int a0) {
         field_304 = -1;
         return;
     }
-    field_304 = (int)new char[strlen(name) + 1];
+    field_304 = (intptr_t)new char[strlen(name) + 1];
     strcpy((char*)field_304, name);
 }
 
@@ -277,11 +277,11 @@ void* SetBigRenderCB_4d1da0(char* atomic, void*) {
 CUnk_4d1810_3* Func_4d1d20(CUnk_4d1810_3* p0) {
     int r0 = Func_763c00(p0->field_4);
     if (!strncmp((const char*)r0, g_str_8a5b1c, 8)) {
-        Func_766fb0(p0, (int)Fn_lit_768720);
+        Func_766fb0(p0, (intptr_t)Fn_lit_768720);
         return p0;
     }
     if (!strncmp((const char*)r0, g_str_8a61e4, 9)) {
-        Func_766fb0(p0, (int)Fn_lit_7687e0);
+        Func_766fb0(p0, (intptr_t)Fn_lit_7687e0);
     } else {
         Func_766fb0(p0, 0);
     }
@@ -296,18 +296,18 @@ void Fn_lit_4d1c00(); // 0x4d1c00
 // 0x4d1e10
 int CUnk_4d1810::Func_4d1e10() {
     if (field_3c == 6) {
-        return Func_77e360(field_1c, (int)Fn_lit_4d1da0, 0);
+        return Func_77e360(field_1c, (intptr_t)Fn_lit_4d1da0, 0);
     }
     if (field_3c != 8 && field_3c != 4) {
         if (field_3c == 5) {
-            return Func_77e360(field_1c, (int)Fn_lit_4d1c70, field_1c);
+            return Func_77e360(field_1c, (intptr_t)Fn_lit_4d1c70, field_1c);
         }
         if (field_3c == 3) {
-            return Func_77e360(field_1c, (int)Fn_lit_4d1af0, field_1c);
+            return Func_77e360(field_1c, (intptr_t)Fn_lit_4d1af0, field_1c);
         }
-        return Func_77e360(field_1c, (int)Fn_lit_4d1a60, field_1c);
+        return Func_77e360(field_1c, (intptr_t)Fn_lit_4d1a60, field_1c);
     } else {
-        return Func_77e360(field_1c, (int)Fn_lit_4d1c00, 0);
+        return Func_77e360(field_1c, (intptr_t)Fn_lit_4d1c00, 0);
     }
 }
 
@@ -744,7 +744,7 @@ int* Func_4d2b20(int* mat, int data) {
         Func_8464b0(mat, 0);
         return mat;
     }
-    if (RpMatFXMaterialGetEffects((int)mat) == 2) {
+    if (RpMatFXMaterialGetEffects((intptr_t)mat) == 2) {
         Func_846de0_4d2(mat, g_bc5df4);
         if (!*mat)
             RpMaterialSetTexture_7823b0(mat, g_bc5b2c);
@@ -755,7 +755,7 @@ int* Func_4d2b20(int* mat, int data) {
 
 // 0x4d2b90
 int* Func_4d2b90(int* mat, unsigned brightness) {
-    if (RpMatFXMaterialGetEffects((int)mat) == 2)
+    if (RpMatFXMaterialGetEffects((intptr_t)mat) == 2)
         Func_846eb0_4d2(mat, (float)((float)brightness / 1000.0));
     return mat;
 }
@@ -775,7 +775,7 @@ void CVehicleModelInfo::SetupPipelinesAndMirror() {
     if (g_bc5df4)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};
-    g_bc5df4 = (int)RwFrameCreate_4d2();
+    g_bc5df4 = (intptr_t)RwFrameCreate_4d2();
     RwMatrixRotate((char*)g_bc5df4 + 0x10, axis, 60.0f, 0);
     RwFrameUpdateObjects_4d2((void*)g_bc5df4);
     RwFrameGetLTM((void*)g_bc5df4);
@@ -997,7 +997,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         RpClumpRemoveAtomic(clump, a);
                         RwFrameRemoveChild_4d3(fr);
                         SetComponentFlags_4d1f10(fr, f);
-                        vs->extras[vs->numExtras] = (int)a;
+                        vs->extras[vs->numExtras] = (intptr_t)a;
                         vs->numExtras++;
                     } else {
                         int idx = t[i].id;
@@ -1122,7 +1122,7 @@ void* CVehicleStructPool_4d3::New() {
 }
 
 // 0x4d31a0
-int Func_4d31a0(int a0, int a1) { Func_8255d0(a0, (int)Fn_lit_4d31a0, a1); Func_825a10(a0, (int)Fn_lit_4d1980, a1); Func_824db0(a0); return a0; }
+int Func_4d31a0(int a0, int a1) { Func_8255d0(a0, (intptr_t)Fn_lit_4d31a0, a1); Func_825a10(a0, (intptr_t)Fn_lit_4d1980, a1); Func_824db0(a0); return a0; }
 
 struct CModelVirt_4d3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); }; // slot 4 (+0x10)
@@ -1146,10 +1146,10 @@ void AddVehicleRemapTxd_4d36b0(const char* txdName, int slot) {
 
 void Fn_lit_4d2b20(); // 0x4d2b20
 // 0x4d3750
-CUnk_4d1810* Func_4d3750(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (int)Fn_lit_4d2b20, a1); return p0; }
+CUnk_4d1810* Func_4d3750(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (intptr_t)Fn_lit_4d2b20, a1); return p0; }
 
 // 0x4d3780
-CUnk_4d1810* Func_4d3780(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (int)Func_4d2b90, a1); return p0; }
+CUnk_4d1810* Func_4d3780(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (intptr_t)Func_4d2b90, a1); return p0; }
 
 struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light); };
 
@@ -1159,7 +1159,7 @@ void CVehicleModelLighting_4d3::UpdatePreRenderLighting(float light) {
     if (clump) {
         float scaled = (float)(light * 1000.0);
         float rounded = (float)floor(scaled);
-        Func_77e360(clump, (int)Func_4d3780, (int)(__int64)rounded);
+        Func_77e360(clump, (intptr_t)Func_4d3780, (int)(__int64)rounded);
     }
 }
 

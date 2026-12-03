@@ -66,7 +66,7 @@ struct CIKChainCtorRaw_655 : CTaskSimpleIKChain {
 CTask* CTaskSimpleIKChain::Clone() {
     CIKChainCtorRaw_655* n = (CIKChainCtorRaw_655*)CTask::operator new(0x58);
     if (n)
-        n = n->Construct_655e00((int)g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30, field_3c,
+        n = n->Construct_655e00((intptr_t)g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30, field_3c,
                                 field_8, field_c);
     if (field_10 != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
@@ -184,7 +184,7 @@ int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 CTask* CTaskSimpleIKLookAt::Clone() {
     CIKLookAtRaw_656* n = (CIKLookAtRaw_656*)CTask::operator new(0x5c);
     if (n)
-        n = n->Construct_656210((int)g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c, field_c,
+        n = n->Construct_656210((intptr_t)g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c, field_c,
                                 field_59);
     if (field_10 != 0) {
         n->field_44 = field_44;
@@ -200,7 +200,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
     field_16 = 4;
-    field_10 = gIkMgr.Func_6364f0((int)g_8a1d6c, 0, (int)ped, field_18, field_1c, 4, (int)field_28,
+    field_10 = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, field_18, field_1c, 4, (intptr_t)field_28,
                                     field_2c, field_30, field_3c, field_59);
     if (!field_10)
         return false;
@@ -257,7 +257,7 @@ CTask* CTaskSimpleIKPointArm::Clone() {
     CIKPointArmCtorRaw_655* n = (CIKPointArmCtorRaw_655*)CTask::operator new(0x5c);
     if (n)
         n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, *(int*)((char*)this + 0x58),
-                                                         (int)field_28, field_2c, field_30, field_3c, field_c);
+                                                         (intptr_t)field_28, field_2c, field_30, field_3c, field_c);
     if (field_10 != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
         n->field_48 = field_48;
@@ -291,7 +291,7 @@ public:
 // 0x6564b0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, float param_11, int param_12, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
     int iVar2;
 
@@ -299,7 +299,7 @@ void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int para
     if (*(void **)(param_1 + 0x28) != (void *)0x0) {
       ((CBranchBulkCall_568cf0*)(*(void **)(param_1 + 0x28)))->Call((void *)(piVar1));
     }
-    *piVar1 = (int)param_4;
+    *piVar1 = (intptr_t)param_4;
     if (param_4 == (void *)0x0) {
       *(unsigned char *)(param_1 + 0x40) = 0;
     }
@@ -350,7 +350,7 @@ void CIKChainDtorRaw_655::Func_6562f0() {
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
 bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
-    int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, 3, (int)ped, field_18, field_1c, field_16, (int)field_28,
+    int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, field_18, field_1c, field_16, (intptr_t)field_28,
                                    field_2c, field_30, field_3c, 3);
     field_10 = chain;
     if (chain)
@@ -379,8 +379,8 @@ void CIKChainDtorRaw2_655::Func_6566a0() {
 // 0x6567b0
 bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
     field_16 = 4;
-    int chain = gIkMgr.Func_6364f0((int)g_8a1d6c, (*(int*)((char*)this + 0x58) != 0) + 1, (int)ped, field_18,
-                                   field_1c, 4, (int)field_28, field_2c, field_30, field_3c, 3);
+    int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (*(int*)((char*)this + 0x58) != 0) + 1, (intptr_t)ped, field_18,
+                                   field_1c, 4, (intptr_t)field_28, field_2c, field_30, field_3c, 3);
     field_10 = chain;
     return chain != 0;
 }

@@ -21,4 +21,4 @@ public:
     unsigned char field_2e;     // +0x2e object +0x145
     unsigned char field_2f;     // +0x2f physical flags 0x4, 0x2000, 0x40000, 0x80000, 0x100000, 0x200000, 0x800000 as bits 0..6
 };
-typedef char CUnk_5edc00_size_check[sizeof(CUnk_5edc00) == 0x30 ? 1 : -1];
+typedef char CUnk_5edc00_size_check[sizeof(CUnk_5edc00) == 0x30 || sizeof(void*) != 4 ? 1 : -1];

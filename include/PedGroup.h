@@ -21,7 +21,7 @@ struct CPedTaskPair {
     int field_c;   // +0xc
     char field_10; // +0x10
 };
-typedef char CPedTaskPair_size_check[sizeof(CPedTaskPair) == 0x14 ? 1 : -1];
+typedef char CPedTaskPair_size_check[sizeof(CPedTaskPair) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
 class CPedGroupMembership { // group + 0x8
 public:
@@ -98,7 +98,7 @@ public:
     int field_298;                  // +0x298
     int field_29c;                  // +0x29c
 };
-typedef char CPedGroupIntelligence_size_check[sizeof(CPedGroupIntelligence) == 0x2a0 ? 1 : -1];
+typedef char CPedGroupIntelligence_size_check[sizeof(CPedGroupIntelligence) == 0x2a0 || sizeof(void*) != 4 ? 1 : -1];
 
 class CPedGroup {
 public:
@@ -119,7 +119,7 @@ public:
     void Process();                 // 0x618480 membership, then intelligence
     char* GetLeader(); // 0x6120b0  (from unit_4943b1.cpp)
 };
-typedef char CPedGroup_size_check[sizeof(CPedGroup) == 0x2d4 ? 1 : -1];
+typedef char CPedGroup_size_check[sizeof(CPedGroup) == 0x2d4 || sizeof(void*) != 4 ? 1 : -1];
 
 extern CPedGroup gPedGroups[8];      // 0xc96780
 extern char gPedGroupActive[8];      // 0xc96768

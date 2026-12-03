@@ -309,7 +309,7 @@ void CEventHandler_4cd::Response_4c2350(CEvent* event, CTask*, CTask* simplest) 
     CReferenced* object = collision->field_14;
     collision->IsHeadOnFor(ped);
     if (object)
-        field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (int)object);
+        field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (intptr_t)object);
 }
 
 // 0x4c4230
@@ -356,7 +356,7 @@ void CEventHandler_4cd::Response_4c4da0(CEvent* event, CTask*, CTask* simplest) 
     if (moveState == 1 || !simplest || !Func_6399d0(simplest))
         return;
 
-    field_24 = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), (int)object);
+    field_24 = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), (intptr_t)object);
 }
 
 // event types after which a temporary event (0x4c5770) is stored separately
@@ -552,7 +552,7 @@ static CVector* Pos_4c1(CPlaceable* p) {
 }
 #define INTEL_4CD(p) ((CIntel_4cd*)((CPed*)(p))->m_intelligence)
 static void Look_4c1(char* me, CPed* other, int time) {
-    gIkMgr_4c1.Func_636750((int)"CompPlayerCollPedResp", (CPed*)me, (int)other, time, 5, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr_4c1.Func_636750((intptr_t)"CompPlayerCollPedResp", (CPed*)me, (intptr_t)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a player bumping into a ped (CEventPedCollisionWithPlayer): looks / says, maybe the 0x654000 or
@@ -739,7 +739,7 @@ void CEventHandler_4cd::Response_4c2520(CEvent* ev, CTask* active, CTask* simple
             return;
         if (((CCam*)cam)->Func_516350())
             return;
-        gIkMgr_4c1.Func_636750((int)"CompDeadPedResp", (CPed*)ped, (int)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
+        gIkMgr_4c1.Func_636750((intptr_t)"CompDeadPedResp", (CPed*)ped, (intptr_t)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
     }
     CTask* t;
@@ -837,7 +837,7 @@ void CEventHandler_4cd::Response_4c2b50(CEvent* ev, CTask* active, CTask* simple
         return;
     g_c97e88.Func_61e970(8, veh);
     field_24 = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-    gIkMgr_4c1.Func_636750((int)"CompSexyVhclResp", (CPed*)ped, (int)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr_4c1.Func_636750((intptr_t)"CompSexyVhclResp", (CPed*)ped, (intptr_t)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a disturbance (+0x1c position) caused by the entity +0x14: investigate it
@@ -1721,7 +1721,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
         if (Func_4c5680(ped, other, ev)) {
             t = (CTask*)CTask::operator new(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)other, 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
             break;
         }
         CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CReferenced*)other, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);

@@ -1306,7 +1306,7 @@ void CBulkView_560fe0::Func_561860(int param_2) {
 
     iVar1 = *param_1;
     fVar2 = (float)param_2 + *(float *)(iVar1 + 0x540);
-    fVar4 = (float)*(unsigned char *)((int)param_1 + 0x14f);
+    fVar4 = (float)*(unsigned char *)((intptr_t)param_1 + 0x14f);
     fVar3 = fVar4;
     if (fVar2 < fVar4) {
       fVar3 = fVar2;
@@ -1341,7 +1341,7 @@ unsigned int * CTypedBulkView_560fe0::Func_562610() {
     param_1[1] = 0;
     param_1[0x12] = 0;
     param_1[0x13] = 0;
-    ((CTypedBulkCall_562070*)((int)param_1))->Call();
+    ((CTypedBulkCall_562070*)((intptr_t)param_1))->Call();
     param_1[0x18] = 0;
     param_1[0x25] = 0;
     param_1[0x26] = 0;
@@ -1361,7 +1361,7 @@ public:
 
 // 0x5647a0
 void CMathBulkView_560fe0::Func_5647a0(char *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
 
     strncpy((char*)((char *)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
@@ -1386,7 +1386,7 @@ public:
 
 // 0x5612d0
 void CNextBulkView_560fe0::Func_5612d0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(char *)(param_1 + 0xdc) == '\0') {
       *(unsigned char *)(param_1 + 0xdc) = 2;
       *(unsigned char *)(param_1 + 0x154) = 0;
@@ -1437,7 +1437,7 @@ public:
 // 0x562650
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CBranchBulkCall_4f2090*)((unsigned int *)(param_1 + 0x21c)))->Call();
     if ((param_2 & 1) != 0) {
       (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
@@ -1815,7 +1815,7 @@ void Func_45f3e0(unsigned char a);    // 0x45f3e0
 // 0x565160
 int Func_565160(CPed* ped) {
     int* pool = gPedPoolRaw;
-    int idx = ((int)ped - pool[0]) / 0x7c4;
+    int idx = ((intptr_t)ped - pool[0]) / 0x7c4;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
@@ -1867,7 +1867,7 @@ int Func_565190(int handle) {
 // 0x5651c0
 int Func_5651c0(CVehicle* v) {
     int* pool = gVehPoolRaw;
-    int idx = ((int)v - pool[0]) / 0xa18;
+    int idx = ((intptr_t)v - pool[0]) / 0xa18;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
@@ -1887,7 +1887,7 @@ extern int* gObjectPoolRaw;               // 0xc018b4: object pool header, [0] o
 // 0x565220
 int Func_565220(CObject* o) {
     int* pool = gObjectPoolRaw;
-    int idx = ((int)o - pool[0]) / 0x19c;
+    int idx = ((intptr_t)o - pool[0]) / 0x19c;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 

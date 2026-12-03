@@ -173,11 +173,11 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 m_fContactSurfaceBrightness = Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
-                field_568 = (int)e;
+                field_568 = (intptr_t)e;
                 e->RegisterReference((void**)&field_568);
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
-                field_584 = (int)e;
+                field_584 = (intptr_t)e;
                 (*(CVector*)&this->field_56c) = off;
                 e->RegisterReference((void**)&field_584);
                 if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x590) == 5)
@@ -187,7 +187,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 if ((e->m_typeStatus & 7) == 2)
                     m_fContactSurfaceBrightness = ((CPhysical*)field_568)->m_fContactSurfaceBrightness;
             } else {
-                field_584 = (int)e;
+                field_584 = (intptr_t)e;
                 e->RegisterReference((void**)&field_584);
                 field_470 &= 0xffffff7d;
             }
@@ -449,9 +449,9 @@ void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
         CBaseModelInfo* info = (CBaseModelInfo*)gModelInfos_b12818_5ff[model];
         if (field_4f4[2])
             RemoveHeadClump();
-        field_4f4[2] = (int)info->CreateInstance();
+        field_4f4[2] = (intptr_t)info->CreateInstance();
         ((CModelInfoRefs*)info)->AddRef();
-        field_4f4[3] = (int)visible;
+        field_4f4[3] = (intptr_t)visible;
         *visible = 1;
     }
 }
@@ -743,7 +743,7 @@ void Func_600940(CPed* ped) {
 char* PedPoolNew() { return (char*)((ObjectPool<CPed>*)g_c018a8)->New(); }
 
 // 0x6009a0 target: ??2CPed@@SAPAXIH@Z
-void* CPed::operator new(unsigned size, int handle) {
+void* CPed::operator new(size_t size, int handle) {
     (void)size;
     return ((ObjectPool<CPed>*)g_c018a8)->NewAt(handle);
 }
@@ -954,7 +954,7 @@ copy:
 void WorldAdd_6005(CEntity* e);                         // 0x57c410
 struct CTaskHold_6005 {
     char raw_0x3c[0x3c]; // size 0x3c: the new-expression asks CTask's operator new (0x639c00) for it
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskHold_6005(CEntity* e, CVector* off, int bone, int flags, int anim, int group, int b); // 0x6bf5a0
 };
 void* TaskNew(unsigned int size);                  // 0x639c00
@@ -1588,9 +1588,9 @@ void CPed::AddWeaponModel(int model) {
     CModelInfoVirt_602* mi = (CModelInfoVirt_602*)gModelInfos_b12818_600[model];
     if (field_4f4[0])
         RemoveWeaponModel(-1);
-    field_4f4[0] = (int)mi->CreateInstance();
+    field_4f4[0] = (intptr_t)mi->CreateInstance();
     if (field_4f4[0])
-        field_4f4[1] = (int)GetFrameFromName((void*)field_4f4[0], "gunflash");
+        field_4f4[1] = (intptr_t)GetFrameFromName((void*)field_4f4[0], "gunflash");
     else
         field_4f4[1] = 0;
     ((CModelInfoRefs*)mi)->AddRef();
@@ -1605,7 +1605,7 @@ void CPed::AddWeaponModel(int model) {
     char* mats = Func_7f9920_602(h);
     CVector pos;
     pos.x = pos.y = pos.z = 0.0f;
-    w->field_18 = (int)gFxManager_b12650.Func_4b1200("molotov_flame", &pos, mats + bone * 0x40, 0);
+    w->field_18 = (intptr_t)gFxManager_b12650.Func_4b1200("molotov_flame", &pos, mats + bone * 0x40, 0);
     if (w->field_18) {
         ((CFxSystem*)w->field_18)->Func_4b1fc0(1);
         ((CFxSystem*)w->field_18)->Func_4b1f40();
@@ -1866,7 +1866,7 @@ void CPed::DoPreRender() {
         this->m_member50c.m_flags &= ~8u;
     }
     if (((CPedIntel_6029*)m_intelligence)->Func_61d4f0()) {
-        ((CTaskSimpleInAir*)((CPedIntel_6029*)m_intelligence)->Func_61d4f0())->Func_6a45f0((int)this);
+        ((CTaskSimpleInAir*)((CPedIntel_6029*)m_intelligence)->Func_61d4f0())->Func_6a45f0((intptr_t)this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1)
                || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.field_c != 0.0f)) {
@@ -2049,7 +2049,7 @@ void CPed::DoPreRender() {
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
             char* mi = gModelInfos_6029[*(short*)(p + 0x22)];
-            ((CPedModelInfo*)mi)->Func_4d13b0((int)m_rwObject);
+            ((CPedModelInfo*)mi)->Func_4d13b0((intptr_t)m_rwObject);
             char* col = *(char**)(mi + 0x34);
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);
@@ -2283,12 +2283,12 @@ void CPed::MarkForRemoval() {
 }
 
 struct CTaskCtorA_604 {
-    static void* operator new(unsigned size);       // 0x639c00 (CTask::operator new)
+    static void* operator new(size_t size);       // 0x639c00 (CTask::operator new)
     CTaskCtorA_604();                               // 0x6beee0
     char pad[0x20];
 };
 struct CTaskCtorB_604 {
-    static void* operator new(unsigned size);       // 0x639c00 (CTask::operator new)
+    static void* operator new(size_t size);       // 0x639c00 (CTask::operator new)
     CTaskCtorB_604(int a, int b, int c, float d);   // 0x651550
     char pad[0x20];
 };
@@ -2313,7 +2313,7 @@ void  PedStatsInit_604(void* ped, int a); // 0x62ef40
 int   GetPedTypeBit(int type);        // 0x6251d0
 char* FindPlayerPed_604(int player);      // 0x560ee0
 struct CIntelCtor_604 {
-    static void* operator new(unsigned size);       // 0x623a90 (CPedIntelligence::operator new)
+    static void* operator new(size_t size);       // 0x623a90 (CPedIntelligence::operator new)
     CIntelCtor_604(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
     char pad[0x294];
 };
@@ -2328,7 +2328,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         return 0;
     if (field_46c & 0x100)
         return 0;
-    m_attachedTo = (int)entity;
+    m_attachedTo = (intptr_t)entity;
     entity->RegisterReference((void**)&m_attachedTo);
     m_attachHeadingRange = angle;
     m_attachOffset = offset;
@@ -2581,7 +2581,7 @@ void CPed::ProcessControl() {
                     int bone = Func_7f99a0_602(h, 0x18);
                     char* mats = Func_7f9920_602(h);
                     CVector pos = {0.0f, 0.0f, 0.0f};
-                    w->field_18 = (int)gFxManager_b12650.Func_4b1200("molotov_flame", &pos, mats + bone * 0x40, 0);
+                    w->field_18 = (intptr_t)gFxManager_b12650.Func_4b1200("molotov_flame", &pos, mats + bone * 0x40, 0);
                     if (w->field_18) {
                         ((CFxSystem*)w->field_18)->Func_4b1fc0(1);
                         ((CFxSystem*)w->field_18)->Func_4b1f40();
@@ -2855,7 +2855,7 @@ public:
 
 // 0x6007c0
 unsigned int * CBulkView_5fe210::Func_6007c0(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
     puVar1 = *(unsigned int **)(param_1 + 0x20);
@@ -2912,7 +2912,7 @@ public:
 
 // 0x605100
 void CTypedBulkView_5fe210::Func_605100() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
     if ((*(int *)(param_1 + 0x5a0 + *(char *)(param_1 + 0x718) * 0x1c) == 0) &&

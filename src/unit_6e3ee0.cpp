@@ -808,7 +808,7 @@ static inline float IdBike(float x) { return x; }
 static inline float SqBike(float x) { /* matching only: key pad */ int hp0 = 0; return x * x; } // the original rounds x and x*x to float
 
 // arguments are evaluated right to left: the original reads the member before calling FindPlayerPed
-static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; return a != (int)b; }
+static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: key pad */ int hp0 = 0; int hp1 = 0; int hp2 = 0; return a != (intptr_t)b; }
 
 // file scope so the tracer's --func substring match selects ProcessControl alone
             struct BikeDampCopy {
@@ -1650,7 +1650,7 @@ commonTail:
         unsigned elapsed = (unsigned)(gTimeStep / 50.0 * 1000.0);
         m_fireTimer += (float)elapsed;
         if (m_fireTimer > 5000.0f)
-            BlowUpCar(reinterpret_cast<int>(m_fireDamageEntity), 0);
+            BlowUpCar(reinterpret_cast<intptr_t>(m_fireDamageEntity), 0);
     } else {
         m_fireTimer = 0.0f;
         if (m_pFireParticle) {
@@ -2245,7 +2245,7 @@ public:
 
 // 0x6e71a0
 void CTypedBulkView_6e3ee0::Func_6e71a0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
     *(unsigned int *)(param_1 + 0x5a0) = 0;
     *(unsigned int *)(param_1 + 0x5a4) = 0;
@@ -2281,7 +2281,7 @@ public:
 
 // 0x6e4f10
 unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     unsigned short *puVar3;

@@ -228,7 +228,7 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
                 break;
             if (gArr_ca70c0[i].num[0] == n1 && gArr_ca70c0[i].num[1] == n2 && gArr_ca70c0[i].num[2] == n3
                 && gArr_ca70c0[i].num[3] == n4 && gArr_ca70c0[i].num[4] == n5 && gArr_ca70c0[i].num[5] == n6
-                && gArr_ca70c0[i].field_0 == (int)text && gArr_ca70c0[i].field_1c == (int)str)
+                && gArr_ca70c0[i].field_0 == (intptr_t)text && gArr_ca70c0[i].field_1c == (intptr_t)str)
                 return;
             i++;
         } while (gArr_ca70c0[i].field_0);
@@ -240,14 +240,14 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
                 gArr_ca70c0[j + 1] = gArr_ca70c0[j];
         }
     }
-    gArr_ca70c0[0].field_0 = (int)text;
+    gArr_ca70c0[0].field_0 = (intptr_t)text;
     gArr_ca70c0[0].num[1] = n2;
     gArr_ca70c0[0].num[2] = n3;
     gArr_ca70c0[0].num[3] = n4;
     gArr_ca70c0[0].num[0] = n1;
     gArr_ca70c0[0].num[4] = n5;
     gArr_ca70c0[0].num[5] = n6;
-    gArr_ca70c0[0].field_1c = (int)str;
+    gArr_ca70c0[0].field_1c = (intptr_t)str;
 }
 
 // 0x6cb9c0
@@ -752,7 +752,7 @@ void CTable_6cd030::Func_6cd030(unsigned size, FILE* f, int* offset, int unused)
             FileRead(f, p++, 1);
             (*cnt)++;
         } while (--m);
-        e->offset = (int)offset;
+        e->offset = (intptr_t)offset;
     }
     count = (unsigned short)n;
 }
@@ -766,7 +766,7 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
     if (skip > 0)
         p += skip;
     if (p) {
-        int off = (int)gGxtAnsiBuf - (int)p; // output index from the input pointer, as the original does
+        int off = (intptr_t)gGxtAnsiBuf - (intptr_t)p; // output index from the input pointer, as the original does
         do {
             if (i >= 255)
                 break;
@@ -900,7 +900,7 @@ void CText::LoadMissionText(const char* name) {
         }
     }
     for (unsigned j = 0; j < second.keys.nKeys; j++)
-        second.keys.keys[j].offset += (unsigned)second.data.data;
+        second.keys.keys[j].offset += (uintptr_t)second.data.data;
     FileClose(f);
     ResumeCounter();
     SetWorkDir("");
@@ -1019,7 +1019,7 @@ void CText::Func_6cdba0(bool keepSecond) {
         }
     }
     for (unsigned i = 0; i < keys.nKeys; i++)
-        keys.keys[i].offset += (unsigned)tdat.data;
+        keys.keys[i].offset += (uintptr_t)tdat.data;
     FileClose(f);
     strcpy(cdError, GxtToAnsi(Get("CDERROR"), 0));
     field_22 = true;
@@ -1382,7 +1382,7 @@ void CText::Func_6cd370() {
     sprintf(file, "MPACK//MPACK%d//TEXT.GXT", g_bffbe0);
     FILE* f = FileOpen(file, "rb");
     char hdr[2];
-    if ((int)f > 0 && FileRead(f, hdr, 2) == 2 && FileRead(f, hdr, 2) == 2) {
+    if ((intptr_t)f > 0 && FileRead(f, hdr, 2) == 2 && FileRead(f, hdr, 2) == 2) {
         int offset = 4;
         while (!gotKeys || !gotData) {
             char chunk[8]; // tag, then the size
@@ -1417,7 +1417,7 @@ void CText::Func_6cd370() {
             }
         }
         for (unsigned j = 0; j < second.keys.nKeys; j++)
-            second.keys.keys[j].offset += (unsigned)second.data.data;
+            second.keys.keys[j].offset += (uintptr_t)second.data.data;
         strcpy((char*)&field_24, "MPNAME"); // the tail of "HBMPNAME"
         field_23 = 1;
         return;

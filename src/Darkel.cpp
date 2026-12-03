@@ -377,37 +377,37 @@ void Func_440040() {
     }
     if (gBranchDraft_9e21c8 != 0) {
       pvVar1 = BranchBulkCall_7771e0((int)(gBranchDraft_9e21c8), (char)('\x01'));
-      ((CBranchBulkCall_4ceba0*)((void *)(&gBranchDraft_b12818)[*(int *)((int)pvVar1 + 0xc)]))->Call();
+      ((CBranchBulkCall_4ceba0*)((void *)(&gBranchDraft_b12818)[*(int *)((intptr_t)pvVar1 + 0xc)]))->Call();
     }
     pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
     cVar3 = '\x01';
-    iVar5 = (unsigned int)*(unsigned char *)((int)pvVar1 + 0x14) * 0x1c;
+    iVar5 = (unsigned int)*(unsigned char *)((intptr_t)pvVar1 + 0x14) * 0x1c;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    pvVar1 = BranchBulkCall_7771e0((int)(*(int *)((int)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
-    iVar2 = *(int *)((int)pvVar1 + 0xc);
+    pvVar1 = BranchBulkCall_7771e0((int)(*(int *)((intptr_t)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
+    iVar2 = *(int *)((intptr_t)pvVar1 + 0xc);
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
     ((CBranchBulkCall_5ff6a0*)(pvVar1))->Call((int)(iVar2));
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    *(unsigned int *)((int)pvVar1 + iVar5 + 0x5a0) = 0;
+    *(unsigned int *)((intptr_t)pvVar1 + iVar5 + 0x5a0) = 0;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    *(unsigned int *)((int)pvVar1 + iVar5 + 0x5ac) = 0;
+    *(unsigned int *)((intptr_t)pvVar1 + iVar5 + 0x5ac) = 0;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    *(unsigned int *)((int)pvVar1 + iVar5 + 0x5a8) = 0;
+    *(unsigned int *)((intptr_t)pvVar1 + iVar5 + 0x5a8) = 0;
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
     uVar4 = gBranchDraft_8a2478;
-    *(unsigned int *)((int)pvVar1 + iVar5 + 0x5a4) = 0;
+    *(unsigned int *)((intptr_t)pvVar1 + iVar5 + 0x5a4) = 0;
     iVar2 = iVar6;
     BranchBulkCall_560ee0((int)(-1));
     (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
     pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
-    if (0 < *(short *)((&gBranchDraft_b12818)[*(int *)((int)pvVar1 + 0xc)] + 8)) {
+    if (0 < *(short *)((&gBranchDraft_b12818)[*(int *)((intptr_t)pvVar1 + 0xc)] + 8)) {
       pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
-      ((CBranchBulkCall_4ceba0*)((void *)(&gBranchDraft_b12818)[*(int *)((int)pvVar1 + 0xc)]))->Call();
+      ((CBranchBulkCall_4ceba0*)((void *)(&gBranchDraft_b12818)[*(int *)((intptr_t)pvVar1 + 0xc)]))->Call();
     }
     pvVar1 = BranchBulkCall_560ee0((int)(-1));
-    iVar6 = *(int *)((int)pvVar1 + 0x480);
+    iVar6 = *(int *)((intptr_t)pvVar1 + 0x480);
     pvVar1 = BranchBulkCall_7771e0((int)(gBranchDraft_9e21cc), (char)('\x01'));
-    *(unsigned char *)(iVar6 + 0x20) = *(unsigned char *)((int)pvVar1 + 0x14);
+    *(unsigned char *)(iVar6 + 0x20) = *(unsigned char *)((intptr_t)pvVar1 + 0x14);
     iVar5 = 1;
     iVar6 = gBranchDraft_9e21c8;
     iVar2 = gBranchDraft_9e21c4;
@@ -417,28 +417,28 @@ LAB_0044019f:
     pvVar1 = BranchBulkCall_560da0((int)(-1), (bool)(false));
     if (pvVar1 != (void *)0x0) {
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      pvVar1 = BranchBulkCall_7771e0((int)(*(int *)((int)pvVar1 + *(char *)((int)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
-      iVar6 = *(int *)((int)pvVar1 + 0xc);
+      pvVar1 = BranchBulkCall_7771e0((int)(*(int *)((intptr_t)pvVar1 + *(char *)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
+      iVar6 = *(int *)((intptr_t)pvVar1 + 0xc);
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
       ((CBranchBulkCall_5ff6a0*)(pvVar1))->Call((int)(iVar6));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      if (*(int *)((int)pvVar1 + 0x610) == 0) {
+      if (*(int *)((intptr_t)pvVar1 + 0x610) == 0) {
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        *(unsigned char *)(*(int *)((int)pvVar1 + 0x480) + 0x20) = 0;
+        *(unsigned char *)(*(int *)((intptr_t)pvVar1 + 0x480) + 0x20) = 0;
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        cVar3 = *(char *)(*(int *)((int)pvVar1 + 0x480) + 0x20);
+        cVar3 = *(char *)(*(int *)((intptr_t)pvVar1 + 0x480) + 0x20);
       }
       else {
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        *(unsigned char *)(*(int *)((int)pvVar1 + 0x480) + 0x20) = 4;
+        *(unsigned char *)(*(int *)((intptr_t)pvVar1 + 0x480) + 0x20) = 4;
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
-        cVar3 = *(char *)(*(int *)((int)pvVar1 + 0x480) + 0x20);
+        cVar3 = *(char *)(*(int *)((intptr_t)pvVar1 + 0x480) + 0x20);
       }
       iVar6 = (int)cVar3;
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
       ((CBranchBulkCall_6025c0*)(pvVar1))->Call((int)(iVar6));
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
-      iVar6 = *(int *)((int)pvVar1 + *(char *)((int)pvVar1 + 0x718) * 0x1c + 0x5a0);
+      iVar6 = *(int *)((intptr_t)pvVar1 + *(char *)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0);
       pvVar1 = BranchBulkCall_560ee0((int)(-1));
       ((CBranchBulkCall_628270*)(pvVar1))->Call((int)(iVar6));
     }

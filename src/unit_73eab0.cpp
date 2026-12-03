@@ -195,7 +195,7 @@ void* Func_73fe10(int a, int b, int w, int h) {
 // 0x740070
 void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, void* raster) {
-    RS_PFX(1, (int)raster);
+    RS_PFX(1, (intptr_t)raster);
     gF_cdb108 = x;
     gF_cdb10c = y;
     gF_cdb110 = gF_cdb080;
@@ -467,7 +467,7 @@ struct CPointLight_73f {
     char generateShadows; // +0x2e
     char pad_2f;
 };
-typedef char CPointLight_73f_size_check[sizeof(CPointLight_73f) == 0x30 ? 1 : -1];
+typedef char CPointLight_73f_size_check[sizeof(CPointLight_73f) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 extern CPointLight_73f gPointLights_cda010[32]; // 0xcda010
 extern int gNumPointLights;              // 0xcda008
 // the brightness the point lights add at p (dark lights, type 2, scale it down); types 3 and 4 skipped
@@ -1763,7 +1763,7 @@ void Func_7437b0() {
         g_cdb208 = 0;
     }
     if (!g_cdb208) {
-        g_cdb208 = (int)RwRasterCreate(w, h, RD(RD(gRwCamera, 0x60), 0x14), 5);
+        g_cdb208 = (intptr_t)RwRasterCreate(w, h, RD(RD(gRwCamera, 0x60), 0x14), 5);
         if (!g_cdb208) {
             printf("Error subrastering\n");
             RasterDestroy((void*)g_cdb208); // sic: NULL
@@ -1791,7 +1791,7 @@ extern int gD_cdb1e0; // 0xcdb1e0: 256x256 noise texture
 // 0x743a50
 void Func_743a50() {
     Func_7437b0();
-    gD_cdb1e0 = (int)RwRasterCreate(0x100, 0x100, 0x20, 0x504);
+    gD_cdb1e0 = (intptr_t)RwRasterCreate(0x100, 0x100, 0x20, 0x504);
     if (!gD_cdb1e0)
         return;
     unsigned char* px = (unsigned char*)Func_82fb20((void*)gD_cdb1e0, 0, 1);
@@ -2194,7 +2194,7 @@ void* CShadowCamera_745::Blur(void* raster) {
         RENDERSTATE_744(0xb, 1);
         RENDERSTATE_744(6, 0);
         RENDERSTATE_744(9, 2);
-        RENDERSTATE_744(1, (int)raster);
+        RENDERSTATE_744(1, (intptr_t)raster);
         Func_7450d0(0.0f, 0.0f, w, w, *(float*)(gRwEngineInstance + 0x18), 1.0f / nearZ, (float)(0.5 / w));
         RENDERSTATE_744(6, 1);
         RENDERSTATE_744(10, 5);
@@ -2219,13 +2219,13 @@ void* CShadowCamera_745::BlurPasses(void* raster, int n) {
                 RENDERSTATE_744(6, 0);
                 RENDERSTATE_744(9, 2);
             }
-            RENDERSTATE_744(1, (int)raster);
+            RENDERSTATE_744(1, (intptr_t)raster);
             Func_7450d0(0.0f, 0.0f, w, w, *(float*)(gRwEngineInstance + 0x18), rhw, (float)(1.0 / w));
             RwCameraEndUpdate_745(camera);
         }
         *(void**)(camera + 0x60) = raster;
         if (RwCameraBeginUpdate(camera)) {
-            RENDERSTATE_744(1, (int)own);
+            RENDERSTATE_744(1, (intptr_t)own);
             Func_7450d0(0.0f, 0.0f, w, w, *(float*)(gRwEngineInstance + 0x18), rhw, (float)(1.0 / w * 0.0));
             if (i == n - 1) {
                 RENDERSTATE_744(6, 1);
@@ -2251,7 +2251,7 @@ void* CShadowCamera_745::ApplyGradient(void* raster) {
         RENDERSTATE_744(0xb, 3);
         RENDERSTATE_744(6, 0);
         RENDERSTATE_744(9, 2);
-        RENDERSTATE_744(1, (int)own);
+        RENDERSTATE_744(1, (intptr_t)own);
         Func_7450d0(0.0f, 0.0f, (float)w, (float)w, *(float*)(gRwEngineInstance + 0x18), 1.0f / nearZ, 0.0f);
         RENDERSTATE_744(6, 1);
         RENDERSTATE_744(10, 5);
@@ -2295,7 +2295,7 @@ struct CRealTimeShadow_745 {
     bool SetShadowedObject(char* e);
     void* Update();
 };
-typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c ? 1 : -1];
+typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 // both cameras and the light released, no owner
 // 0x745040
 void CRealTimeShadow_745::Destroy() {
@@ -2698,7 +2698,7 @@ struct CStaticShadow_74b {
     char temporary;         // +0x3c
     char pad_3d[3];
 };
-typedef char CStaticShadow_74b_size_check[sizeof(CStaticShadow_74b) == 0x40 ? 1 : -1];
+typedef char CStaticShadow_74b_size_check[sizeof(CStaticShadow_74b) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern CStaticShadow_74b gStaticShadowsS_ce4f30[48]; // 0xce4f30
 extern unsigned short gScanCode;   // 0xc100c0
 struct CShadowEntity_749 {
@@ -3771,7 +3771,7 @@ struct CShadowToRender_746 {
     unsigned char flags;    // +0x32 bit 0 drawOnWater, bit 2 drawOnBuildings
     char pad_33;
 };
-typedef char CShadowToRender_746_size_check[sizeof(CShadowToRender_746) == 0x34 ? 1 : -1];
+typedef char CShadowToRender_746_size_check[sizeof(CShadowToRender_746) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 extern CShadowToRender_746 gShadowsToRender_cdb330[48]; // 0xcdb330
 extern unsigned short gNumShadowsToRender_cdb2ec;      // 0xcdb2ec
 // 0x746960
@@ -3925,7 +3925,7 @@ void RenderStoredShadows() {
                         if (t->realTime)
                             CastRtShadowOnSectorList_749fa0(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy, t->sx,
                                                             t->sy, (unsigned short)t->intensity, t->r, t->g, t->b,
-                                                            t->zDist, t->scale, 0, (char*)t->realTime, (int)&tmp);
+                                                            t->zDist, t->scale, 0, (char*)t->realTime, (intptr_t)&tmp);
                         else if (t->flags & 4)
                             CastShadowOnSectorListBuildings_749de0(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy,
                                                                    t->sx, t->sy, (unsigned short)t->intensity, t->r,
@@ -4244,7 +4244,7 @@ struct CPermShadow_74c {
     unsigned char r, g, b; // +0x33
     char pad_36[2];
 };
-typedef char CPermShadow_74c_size_check[sizeof(CPermShadow_74c) == 0x38 ? 1 : -1];
+typedef char CPermShadow_74c_size_check[sizeof(CPermShadow_74c) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 extern CPermShadow_74c gPermShadows_ce5b30[48]; // 0xce5b30
 extern unsigned gTimeMs_74c2;      // 0xc0fd74
 extern unsigned gFrameCounter; // 0xc0fd40

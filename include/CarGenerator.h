@@ -14,4 +14,4 @@ public:
     char pad_1e[2];
 
 };
-typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 ? 1 : -1];
+typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

@@ -318,7 +318,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
     field_98c.field_0 = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
     int idx = (unsigned char)mi[0x4a];
-    field_988 = (int)(g_cb5964 + (idx << 6));
+    field_988 = (intptr_t)(g_cb5964 + (idx << 6));
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
     Func_6d44d0();

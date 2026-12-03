@@ -108,7 +108,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
         CRoute_66f* r = (CRoute_66f*)AllocateObjectDetourRoute(0x64);
         if (r)
             r->count = 0;
-        (*(int*)&this->pad_48[4]) = (int)r;
+        (*(int*)&this->pad_48[4]) = (intptr_t)r;
     }
     CRoute_66f* route = (CRoute_66f*)(*(int*)&this->pad_48[4]);
     route->count = 0;

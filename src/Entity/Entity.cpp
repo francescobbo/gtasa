@@ -246,7 +246,7 @@ void CEntity::Func_542b30() {
 
 // 0x542b70
 // material callback: byte +7 (the colour's alpha) = data
-void* Func_542b70(void* material, void* data) { ((char*)material)[7] = (char)(int)data; return material; }
+void* Func_542b70(void* material, void* data) { ((char*)material)[7] = (char)(intptr_t)data; return material; }
 
 void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
@@ -522,7 +522,7 @@ void CEntity::Process2dEffects() {
                 unsigned day = gClockDay;
                 if (b[0x38] > b[0x39] && gClockHours < b[0x39])
                     day--;
-                srand(day + (unsigned)this);
+                srand(day + (uintptr_t)this);
             }
             int idx = AddEntryExit(pos.x, pos.y, pos.z,
                                    (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x10)),
@@ -1088,9 +1088,9 @@ void CEntity::ApplyWindSway() {
         return;
     if (gWind < 0.5f) {
         if (gWind < 0.2f)
-            m[8] = sinf((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332032f) * 0.005f;
+            m[8] = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.005f;
         else
-            m[8] = sinf((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332032f) * 0.008f;
+            m[8] = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.008f;
     } else {
         unsigned t = (gTimeMs * 8 + (unsigned short)m_randomSeed) & 0xffff;
         unsigned hi = t >> 12 & 0xf;
@@ -1330,7 +1330,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
     CVector p = *EntPos_545(e);
     StoreShadowToBeRendered(2, gTex, &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, lightRange, lr, lg, lb, 0, 1, 0);
-    RegisterCorona_730ca0((unsigned)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTex0, 0, 1, 0, 0, 0.0f, 0,
+    RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTex0, 0, 1, 0, 0, 0.0f, 0,
                        1.5f, 0, 15.0f, 0, 0);
 }
 // pre-render: the model's first-render setup (2d effect lights, pipeline, alpha fade in), tree

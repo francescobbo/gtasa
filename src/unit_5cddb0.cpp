@@ -53,7 +53,7 @@ int Func_5cdf50(int a0, int a1) { RwTexDictionaryAddTexture(a1, a0); return a0; 
 
 void Fn_lit_5cdf50(); // 0x5cdf50
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return Func_827f70(a1, (int)Fn_lit_5cdf50, a0); }
+int Func_5cdf70(int a0, int a1) { return Func_827f70(a1, (intptr_t)Fn_lit_5cdf50, a0); }
 
 const char* GetFrameNodeName_763c00(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
@@ -870,7 +870,7 @@ void Func_5cf8a0(void* extra) {
             l[0x34]++;
         }
     }
-    int total = n + (int)extra;
+    int total = n + (intptr_t)extra;
     for (unsigned i = 0; total && i < (unsigned)total; i++) {
         if (!ColAccelIsCached()) {
             if ((int)i >= gNumInstances)
@@ -901,7 +901,7 @@ void Func_5cf8a0(void* extra) {
             } else
                 *(float*)(mi + 0x18) = 400.0f;
         }
-        total = n + (int)extra;
+        total = n + (intptr_t)extra;
     }
     ColAccelFinish_5cd550(gInstances, n);
     for (int i = 0; i < gNumInstances; i++)
@@ -1756,7 +1756,7 @@ void LoadCdDirectory_5d2be0() {
         if (!gImgs[img].notPlayer)
             continue;
         FILE* f = FileOpen(gImgs[img].name, "rb");
-        if ((int)f <= 0)
+        if ((intptr_t)f <= 0)
             continue;
         char ver[5] = {0};
         int count;
@@ -2286,7 +2286,7 @@ unsigned int CastBulkCall_839240(unsigned int, unsigned int); // 0x839240
 void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
     int iVar1;
 
-    iVar1 = reinterpret_cast<int>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int *)(param_2)));
+    iVar1 = reinterpret_cast<intptr_t>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int *)(param_2)));
     if (iVar1 != 0) {
       CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
       CastBulkCall_821630((unsigned int *)(iVar1), (unsigned int *)(0));
@@ -2409,7 +2409,7 @@ extern const char g_str_8a2a60[];  // 0x8a2a60: scanf format for the numeric id
 // 0x5d0880
 void Func_5d0880(const char* path, int img) {
     FILE* f = FileOpen(path, g_lit_8a3568);
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return;
     int count;
     int version;

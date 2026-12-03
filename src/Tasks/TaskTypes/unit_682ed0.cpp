@@ -74,7 +74,7 @@ CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
 struct CObj_6835f0_682 { CTask* Func_6835f0(int taskType); };
 // CTaskComplexFleePoint built by a new-expression: CTask::operator new (0x639c00) and the ctor at 0x682f40 (returns this).
 struct CTaskFleePointNew_682 {
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskFleePointNew_682(CVector* pos, bool a, float r, int b); // 0x682f40
 };
 
@@ -122,7 +122,7 @@ unsigned CFleeEntity_6836a0_682::Func_6836a0(void* ped) {
     *(unsigned*)(self + 0x18) = src[2];
     void* m = Func_639c00(0x3c);
     if (m)
-        return (unsigned)Func_682f40_6836a0(m, (CVector*)(self + 0x10), *(unsigned char*)(self + 0x30), *(float*)(self + 0x2c), *(int*)(self + 0x1c));
+        return (uintptr_t)Func_682f40_6836a0(m, (CVector*)(self + 0x10), *(unsigned char*)(self + 0x30), *(float*)(self + 0x2c), *(int*)(self + 0x1c));
     return 0;
 }
 
@@ -400,7 +400,7 @@ void* CTaskComplexSmartFleeEntity::CreateFirstSubTask(void* p) {
     g_c97e88.Func_61e970(13, ped);
     if (!(ped->field_46c & 0x100) && !gIkMgr.Func_635f30(ped)) {
         CEntity* e = (CEntity*)field_c;
-        gIkMgr.Func_636750("TaskSmartFleeEntity", ped, (int)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
+        gIkMgr.Func_636750("TaskSmartFleeEntity", ped, (intptr_t)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
                                      0, 1, g_8a1f3c, 500, 3, 0);
     }
     return CreateSubTask(910);
@@ -426,7 +426,7 @@ struct CPedTaskSlots_682 {
 unsigned int* Func_7771e0_682(int weapon, char r);              // 0x7771e0
 struct CTaskSimpleUseGunNew_682 {
     char b[0x3c];
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskSimpleUseGunNew_682(void* e, CVector v, char a, short b, char c); // 0x63d9a0
 };
 void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
@@ -445,7 +445,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 int wOff = *(signed char*)(ped + 0x718) * 28;
                 void* weapon = *(void**)(ped + 0x5a0 + wOff);
                 unsigned char r = ((CPed*)ped)->GetCurrentWeaponSkill();
-                unsigned int* info = Func_7771e0_682((int)weapon, (char)r);
+                unsigned int* info = Func_7771e0_682((intptr_t)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     this->field_48 = gTimeMs;
                     this->field_4c = (*(int*)&this->pad_40[0]);
@@ -863,7 +863,7 @@ CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
     ((CTaskComplexDtorBase_682*)this)->Func_639a50();
 }
 
-inline void* operator new(unsigned int, void* p) { return p; } // placement new for Clone below
+inline void* operator new(size_t, void* p) { return p; } // placement new for Clone below
 // 0x684e50
 CTask* CTaskComplexSmartFleePoint::Clone() {
     CTaskComplexSmartFleePoint* t = (CTaskComplexSmartFleePoint*)CTask::operator new(0x44);
@@ -916,7 +916,7 @@ CTask* CTaskComplexFleeEntity::Clone() {
 // (CTaskComplex base ctor, then the SmartFleeEntity fields and vtable), then the result gets this's field_30.
 struct CSmartFleeEntityCopyNew_684ec0 {
     char b[0x40];
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CSmartFleeEntityCopyNew_684ec0(CTaskComplexSmartFleeEntity* src) {
         char* t = (char*)this;
         CReferenced* e = src->field_c;
@@ -951,7 +951,7 @@ CTask* CTaskComplexSmartFleeEntity::Clone() {
 // CTaskComplexFleeShooting::Clone: new-expression; the ctor 0x6847a0 takes this's fields as arguments.
 struct CTaskComplexFleeShootingNew_682 {
     char b[0x54];
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskComplexFleeShootingNew_682(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0
 };
 CTask* CTaskComplexFleeShooting::Clone() {
@@ -965,7 +965,7 @@ CTask* CTaskComplexFleeShooting::Clone() {
 // CTaskComplexFleeAnyMeans::Clone: new-expression; the ctor 0x684b40 takes this's fields as arguments.
 struct CTaskComplexFleeAnyMeansNew_682 {
     char b[0x54];
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskComplexFleeAnyMeansNew_682(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40
 };
 CTask* CTaskComplexFleeAnyMeans::Clone() {
@@ -979,7 +979,7 @@ CTask* CTaskComplexFleeAnyMeans::Clone() {
 // The original inlines the CTaskComplexLeaveAnyCar ctor here, so bytes may differ.
 // CTaskSimpleGoToPoint built by a new-expression (0x30 bytes, ctor 0x691390); the header copy has no ctor.
 struct CTaskSimpleGoToPointNew_682 {
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     CTaskSimpleGoToPointNew_682(int moveState, CVector* target, float radius, bool a3, bool a4); // 0x691390
 };
 extern float g_8badf0; // 0x8badf0
@@ -1061,7 +1061,7 @@ void* CObj_685610_682::Func_685610(int type, void* ped) {
         } else if (type == 0x385) {
             if (Func_639c00(0x38)) {
                 char* v = *(char**)(self + 0x50);
-                int pos = (*(int*)(v + 0x14) == 0) ? (int)(v + 4) : *(int*)(v + 0x14) + 0x30;
+                int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
                 char* tbl = (char*)g_b12818[*(short*)(v + 0x22)];
                 float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
                 return Func_6924a0_682(6, pos, *(void**)(self + 0x50), 0, 0, 0, r, g_8bae0c);

@@ -25,7 +25,7 @@ public:
     int count;        // +0x0
     CPed* peds[30];   // +0x4
 };
-typedef char CUnk_6c7ba2_4_size_check[sizeof(CUnk_6c7ba2_4) == 0x7c ? 1 : -1];
+typedef char CUnk_6c7ba2_4_size_check[sizeof(CUnk_6c7ba2_4) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
 
 // a list of up to 24 points (0x124 bytes)
 class CUnk_6c7ba2_3 {
@@ -42,7 +42,7 @@ public:
     CUnk_6c7ba2_3 list; // +0x0
     char taken[24];     // +0x124
 };
-typedef char CUnk_6c7ba2_2_size_check[sizeof(CUnk_6c7ba2_2) == 0x13c ? 1 : -1];
+typedef char CUnk_6c7ba2_2_size_check[sizeof(CUnk_6c7ba2_2) == 0x13c || sizeof(void*) != 4 ? 1 : -1];
 
 extern int g_ca6e30[8];           // 0xca6e30 per ped of g_ca7038: the index of its point / entity (-1: none)
 extern int g_ca6e50[8];           // 0xca6e50 the same, scratch of 0x6c8ad0

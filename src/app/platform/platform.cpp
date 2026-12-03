@@ -452,7 +452,7 @@ bool Func_637c00() {
         return gField_ca3dec != 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
     void* file = iface->Open(path, s_r_8a3e08);
-    LayoutBulkCall_7794e0((int)path);
+    LayoutBulkCall_7794e0((intptr_t)path);
     if (file) {
         char line[1024];
         char name[64];
@@ -511,7 +511,7 @@ int Func_637e30(void* obj) {
         return 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
     void* file = iface->Open(path, s_8ae5f4);
-    LayoutBulkCall_7794e0((int)path);
+    LayoutBulkCall_7794e0((intptr_t)path);
     if (!file) {
         Func_637990("Cannot open preset view file");
         return result;
@@ -531,7 +531,7 @@ int Func_637e30(void* obj) {
     } else {
         result = Func_637c00();
         if (result != 0)
-            GlobalBulkCall_637600((int)obj, gField_ca3dec - 1);
+            GlobalBulkCall_637600((intptr_t)obj, gField_ca3dec - 1);
     }
     iface->Close(file);
     return result;

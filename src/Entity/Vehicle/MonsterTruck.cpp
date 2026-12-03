@@ -523,7 +523,7 @@ void CUnk_6fc670::Func_6fc6f0() {
 
 // 0x6fc8a0
 void CMonsterTruck::Func_6fc8a0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float v[3];
 
     if (this->m_aSuspensionSpringLength[0] < this->m_wheelPosition[0])
@@ -550,7 +550,7 @@ void CMonsterTruck::Func_6fc8a0() {
 
 // 0x6fca90
 void CMonsterTruck::Func_6fca90() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char *mi = gModelInfos[*(short *)(param_1 + 0x22)];
     float *ext = *(float **)(mi + 0x14);
     char *d = *(char **)((char *)ext + 0x2c);
@@ -634,7 +634,7 @@ public:
 
 // 0x6fcd50
 void CTypedBulkView_6fc670::Func_6fcd50() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     char cVar2;
 
@@ -702,7 +702,7 @@ void CTypedBulkView_6fc670::Func_6fcd50() {
 
 // 0x6fcf60
 void CMonsterTruck::Func_6fcf60(int a1) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
 
     ((CUnk_6fc670 *)this)->Func_6fc6f0();
@@ -745,10 +745,10 @@ public:
 // 0x6fca60
 unsigned int * CVtBulkView_6fc670::Func_6fca60(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bcf44;
+    *param_1 = (uintptr_t)gDraftVtable_8bcf44;
     ((CVtBulkCall_6d40e0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_71d2e0((int)((int)param_1));
+      VtBulkCall_71d2e0((int)((intptr_t)param_1));
     }
     return param_1;
 }

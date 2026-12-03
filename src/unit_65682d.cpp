@@ -1,4 +1,5 @@
 // Unit 0x65682d–0x656900: reconstructed game code.
+#include <stddef.h> // intptr_t
 
 class CBranchBulkCall_568cf0 {
 public:
@@ -31,7 +32,7 @@ public:
 // 0x656830
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_65682d::Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
     int iVar2;
 

@@ -140,7 +140,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
             return new CTaskSimpleAchieveHeading(field_28, g_8a1e20, g_8a23c4);
         if (type == 203) {
             CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-            gIkMgr.Func_636750((int)"TaskInvDeadPed", ped, (int)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)"TaskInvDeadPed", ped, (intptr_t)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
             return t;
         }
         if (type == 400)
@@ -238,7 +238,7 @@ void* CTaskComplexInvestigateDeadPed::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
-            gIkMgr.Func_636750((int)"TaskInvDeadPed", ped, (int)field_c, field_38, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)"TaskInvDeadPed", ped, (intptr_t)field_c, field_38, 5, 0, 0, g_8a1f3c, 500, 3, 0);
             return new CTaskComplexSignalAtPed(field_c, -1, false);
         }
         if (type == 203) {
@@ -266,7 +266,7 @@ void* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(void* p) {
     field_2c = *Pos_6c5ce0(ped);
     field_38 = 5000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8b8ee0);
     CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-    gIkMgr.Func_636750((int)"TaskInvDeadPed", ped, (int)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750((intptr_t)"TaskInvDeadPed", ped, (intptr_t)field_c, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
     return t;
 }
 
@@ -412,7 +412,7 @@ void* CTaskComplexExtinguishFires::CreateFirstSubTask(void* p) {
         field_c = 0;
         return 0;
     }
-    field_c = (int)fire;
+    field_c = (intptr_t)fire;
     return new CTaskComplexGoToPointAndStandStill(6, (int*)&fire->pos, g_8a2000, g_8bae00, 0, 0);
 }
 
@@ -425,7 +425,7 @@ void* CTaskComplexExtinguishFires::ControlSubTask(void* p) {
             if (!fire)
                 return 0;
             if ((CUnk_549a70*)field_c != fire) {
-                field_c = (int)fire;
+                field_c = (intptr_t)fire;
                 ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, g_8a2000, g_8bae00, 0);
             }
         }

@@ -1,4 +1,5 @@
 // Unit 0x655bc7–0x655c20: reconstructed game code.
+#include <stddef.h> // intptr_t
 
 class CTypedBulkCall_4b2b30 {
 public:
@@ -13,7 +14,7 @@ public:
 
 // 0x655c00
 unsigned int CTypedBulkView_655bc7::Func_655c00(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_4b2b30*)(*(int *)(param_2 + 0x47c) + 0x68))->Call((int *)(*(int **)(param_1 + 8)), (unsigned char)(0));
     return 1;
 }

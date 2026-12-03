@@ -1,4 +1,5 @@
 // Unit 0x5fe210–0x605a20: reconstructed game code.
+#include <stddef.h> // intptr_t
 
 class CNextBulkCall_568cf0 {
 public:
@@ -27,7 +28,7 @@ public:
 
 // 0x604ce0
 void CNextBulkView_5fe210::Func_604ce0(float param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
     unsigned int *pvVar2;
 
@@ -54,7 +55,7 @@ void CNextBulkView_5fe210::Func_604ce0(float param_2) {
 
 // 0x604fc0
 void CNextBulkView_5fe210::Func_604fc0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     void *pvVar1;
 
     if ((*(char *)(param_1 + 0x484) != '\x02') &&
@@ -66,12 +67,12 @@ void CNextBulkView_5fe210::Func_604fc0() {
         if (((*(unsigned short *)(param_1 + 0x20) & 0x3ff) < 200) && (*(int *)(param_1 + 0x710) == 0x37)) {
           ((CNextBulkCall_604eb0*)((void *)param_1))->Call((int)(4), (int)(0x32));
           pvVar1 = NextBulkCall_7771e0((int)(4), (char)('\x01'));
-          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((int)pvVar1 + 0x14)));
+          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((intptr_t)pvVar1 + 0x14)));
         }
         if (((*(unsigned short *)(param_1 + 0x20) & 0x3ff) < 400) && (*(int *)(param_1 + 0x710) == 0x37)) {
           ((CNextBulkCall_604eb0*)((void *)param_1))->Call((int)(0x16), (int)(0x32));
           pvVar1 = NextBulkCall_7771e0((int)(0x16), (char)('\x01'));
-          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((int)pvVar1 + 0x14)));
+          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((intptr_t)pvVar1 + 0x14)));
           return;
         }
         break;
@@ -88,7 +89,7 @@ void CNextBulkView_5fe210::Func_604fc0() {
         if (((*(unsigned short *)(param_1 + 0x20) & 0x3ff) < 400) && (*(int *)(param_1 + 0x710) == 0x37)) {
           ((CNextBulkCall_604eb0*)((void *)param_1))->Call((int)(0x16), (int)(0x32));
           pvVar1 = NextBulkCall_7771e0((int)(0x16), (char)('\x01'));
-          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((int)pvVar1 + 0x14)));
+          ((CNextBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((intptr_t)pvVar1 + 0x14)));
         }
         break;
       }
@@ -139,7 +140,7 @@ public:
 // 0x603eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5fe210::Func_603eb0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     int iVar2;
 
@@ -167,7 +168,7 @@ void CBranchBulkView_5fe210::Func_603eb0(unsigned int param_2) {
 // 0x604310
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_5fe210::Func_604310() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
     float fVar3;
@@ -178,11 +179,11 @@ void CBranchBulkView_5fe210::Func_604310() {
     if (*(int *)(param_1 + 0x530) == 0x36) {
       *(void **)(param_1 + 0x128) = pvVar4;
       fVar2 = (float)gBranchDraft_8a1de8;
-      if (*(int *)((int)pvVar4 + 0x14) == 0) {
+      if (*(int *)((intptr_t)pvVar4 + 0x14) == 0) {
         ((CBranchBulkCall_560570*)(pvVar4))->Call();
-        ((CBranchBulkCall_5600f0*)((void *)((int)pvVar4 + 4)))->Call((void *)(*(void **)((int)pvVar4 + 0x14)));
+        ((CBranchBulkCall_5600f0*)((void *)((intptr_t)pvVar4 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar4 + 0x14)));
       }
-      iVar1 = *(int *)((int)pvVar4 + 0x14);
+      iVar1 = *(int *)((intptr_t)pvVar4 + 0x14);
       fVar3 = (float)gBranchDraft_8a3520;
       (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
       *(unsigned int *)(param_1 + 0x46c) = *(unsigned int *)(param_1 + 0x46c) & 0xfffffffe;
@@ -195,7 +196,7 @@ void CBranchBulkView_5fe210::Func_604310() {
         *(unsigned int *)(param_1 + 0x5a8 + *(char *)(param_1 + 0x718) * 0x1c) = 0;
         *(unsigned int *)(param_1 + 0x5ac + *(char *)(param_1 + 0x718) * 0x1c) = 0;
         pvVar4 = BranchBulkCall_7771e0((int)(*(int *)(param_1 + 0x70c)), (char)('\x01'));
-        ((CBranchBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((int)pvVar4 + 0x14)));
+        ((CBranchBulkCall_6025c0*)((void *)param_1))->Call((int)(*(int *)((intptr_t)pvVar4 + 0x14)));
         *(unsigned int *)(param_1 + 0x5ac + *(char *)(param_1 + 0x718) * 0x1c) =
              *(unsigned int *)(param_1 + 0x784);
         *(unsigned int *)(param_1 + 0x70c) = 0x37;

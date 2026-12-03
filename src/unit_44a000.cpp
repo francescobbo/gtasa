@@ -280,7 +280,7 @@ struct CAEDoorAudio_44b {
 void InitialiseGarageAudio() {
     gNumGarages_9e3ab4 = 0;
     char* audio = gGarages_9e3ac0[0] + 0x50;
-    for (; (int)audio < (int)(gGarages_9e3ac0[50] + 0x50); audio += 0xd8)
+    for (; (intptr_t)audio < (intptr_t)(gGarages_9e3ac0[50] + 0x50); audio += 0xd8)
         ((CAEDoorAudio_44b*)audio)->Initialise();
 }
 
@@ -4123,7 +4123,7 @@ bool CUnk_44a000::Func_4584c0(int a0) {
 }
 
 // 0x458500
-char CUnk_4437ab::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (int)this + 8; }
+char CUnk_4437ab::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (intptr_t)this + 8; }
 
 // 0x458cc0
 char CUnk_4437ab_2::Func_458cc0(int a0) { return (field_18 & a0) != 0; }
@@ -4212,7 +4212,7 @@ void CBulkView_44a000::Func_4508c0(float param_2) {
 
 // 0x4512c0
 void CBulkView_44a000::Func_4512c0(float param_2, float param_3, float param_4, float param_5, char param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     float fVar2;
     int iVar3;
@@ -4248,7 +4248,7 @@ void CBulkView_44a000::Func_4512c0(float param_2, float param_3, float param_4, 
 
 // 0x451aa0
 void CBulkView_44a000::Func_451aa0(unsigned int param_2, unsigned int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned char bVar2;
     short sVar3;
@@ -4323,7 +4323,7 @@ void CBulkView_44a000::Func_451aa0(unsigned int param_2, unsigned int param_3) {
 
 // 0x454f70
 void CBulkView_44a000::Func_454f70(short *param_2, int param_3, short param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
     int iVar2;
 
@@ -4405,7 +4405,7 @@ unsigned char Func_44ad00(short param_1) {
 
 // 0x450bf0
 bool CBulkIndexedView_44a000::Func_450bf0(int param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
     int iVar3;
@@ -4496,18 +4496,18 @@ public:
 
 // 0x450ad0
 void CMoreBulkView_44a000::Func_450ad0(unsigned int *param_2, unsigned short param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int *piVar1;
     short idx = (short)(param_3 & 0x1ff);
 
     piVar1 = (int *)(param_1 + 4 + idx * 4);
     *param_2 = *(unsigned int *)(param_1 + 4 + idx * 4);
-    param_2[1] = (unsigned int)piVar1;
+    param_2[1] = (uintptr_t)piVar1;
     if (*piVar1 != 0) {
       *(unsigned int **)(*piVar1 + 4) = param_2;
     }
-    *piVar1 = (int)param_2;
-    *(unsigned short *)((int)param_2 + 0xe) = param_3;
+    *piVar1 = (intptr_t)param_2;
+    *(unsigned short *)((intptr_t)param_2 + 0xe) = param_3;
     *(int *)(param_1 + 0x3544) = *(int *)(param_1 + 0x3544) + 1;
     return;
 }
@@ -4536,7 +4536,7 @@ public:
 
 // 0x451930
 void CGlobalBulkView_44a000::Func_451930(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
 
     gGlobalDraft_9e69e4 = param_2;
@@ -4609,7 +4609,7 @@ public:
 
 // 0x450670
 void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_3, char *param_4, unsigned short param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
     puVar1 = (unsigned int *)(param_1 + 0x40 + (unsigned int)param_5 * 0x44);
@@ -4621,8 +4621,8 @@ void CMathBulkView_44a000::Func_450670(unsigned int param_2, unsigned int param_
       } else {
         *(unsigned char *)(puVar1 + 2) = 0;
       }
-      *(unsigned short *)((int)puVar1 + 0x12) = 2;
-      *(unsigned char *)((int)puVar1 + 0x3f) = 1;
+      *(unsigned short *)((intptr_t)puVar1 + 0x12) = 2;
+      *(unsigned char *)((intptr_t)puVar1 + 0x3f) = 1;
     }
     return;
 }
@@ -4689,7 +4689,7 @@ void Func_44d000() {
             }
         }
         p += 0xd8;
-    } while ((int)p < (int)&gLayoutAddress_9e653d);
+    } while ((intptr_t)p < (intptr_t)&gLayoutAddress_9e653d);
     gLayoutDraft_9e3aac = 0;
     gLayoutDraft_9e3ab0 = 0;
 }
@@ -4736,7 +4736,7 @@ void Func_44ab30(short param_1, int param_2) {
 // 0x453e30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 long double CBranchBulkView_44a000::Func_453e30(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     unsigned char bVar3;
@@ -4806,7 +4806,7 @@ long double CBranchBulkView_44a000::Func_453e30(unsigned int param_2) {
 // 0x455060
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int* CBranchBulkView_44a000::Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     float fVar2;
     bool bVar3;
@@ -5076,7 +5076,7 @@ static inline unsigned int * FuncD44a_453020(unsigned int * a0, unsigned int a1,
 static inline void FuncD44a_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
 extern float FuncD44a_8547ea(); // 0x8547ea
 struct TT_FuncD44a_421b80 { struct CVector M(); }; // 0x421b80 thiscall on the first argument
-static inline float * FuncD44a_421b80(void * a0) { static struct CVector v; v = ((TT_FuncD44a_421b80*)(int)a0)->M(); return (float *)&v; }
+static inline float * FuncD44a_421b80(void * a0) { static struct CVector v; v = ((TT_FuncD44a_421b80*)(intptr_t)a0)->M(); return (float *)&v; }
 static inline void FuncD44a_451f20() { DRAFT_NO_THIS(0x451f20); } // stub (0x451f20): a thiscall member whose object the draft lost
 extern void FuncD44a_454630(int a0); // 0x454630
 // callee is a thiscall member (0x455230); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
@@ -5181,7 +5181,7 @@ unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
 
 // 0x44d0a0
 void CUnk_unit_44a000::Func_44d0a0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
     char cVar3;
@@ -5263,7 +5263,7 @@ void Func_44d3c0() {
         }
         *(float*)(pcVar3 - 0x14) = 0.0f;
         pcVar3 = pcVar3 + 0xd8;
-    } while ((int)pcVar3 < 0x9e653c);
+    } while ((intptr_t)pcVar3 < 0x9e653c);
 }
 
 struct CStoredRec_44d { unsigned int d[16]; }; // one 0x40-byte stored car record
@@ -5339,7 +5339,7 @@ void CUnk_unit_44a000::Func_450280() {
     if (iVar1 != 0) {
         int iVar2 = *(int*)(gD44a_ac12d0 + iVar1);
         int local_10 = (int)(long long)(gD44a_c0fd50 / gD44a_8a1d38 * gD44a_8a1ee0);
-        if (*(char*)((int)param_1 + 0x39) == '\0') {
+        if (*(char*)((intptr_t)param_1 + 0x39) == '\0') {
             *(int*)(gD44a_ac12d0 + iVar1) = iVar2 + local_10;
         } else {
             *(int*)(gD44a_ac12d0 + iVar1) = iVar2 - local_10;
@@ -5424,7 +5424,7 @@ void __stdcall Func_451a10(int param_1) {
 
 // 0x451c30
 void CUnk_unit_44a000::Func_451c30(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int* puVar11 = (unsigned int*)(param_1 + 0x904);
     int local_14 = 0;
     do {
@@ -5525,7 +5525,7 @@ void CUnk_unit_44a000::Func_451c30(int param_2) {
 // 0x4520f0
 void CUnk_unit_44a000::Func_4520f0(char param_2) {
     int local_10 = 0x40;
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar9 = 0x40;
     int* piVar11 = (int*)(param_1 + 0x10c4);
     int iVar7 = 0;
@@ -5573,7 +5573,7 @@ void CUnk_unit_44a000::Func_4520f0(char param_2) {
             if (iVar7 < iVar9) {
                 puVar5 = (unsigned int*)(piVar11[-0x230] + iVar7 * 0x1c);
                 int iVar4 = iVar7;
-                while (*(char*)((int)puVar5 + 0x17) != '\0') {
+                while (*(char*)((intptr_t)puVar5 + 0x17) != '\0') {
                     iVar4 = iVar4 + 1;
                     puVar5 = puVar5 + 7;
                     if (iVar9 <= iVar4) {
@@ -5590,24 +5590,24 @@ void CUnk_unit_44a000::Func_4520f0(char param_2) {
             }
         }
         *puVar5 = 0;
-        *(char*)((int)puVar5 + 0x17) = cVar2;
+        *(char*)((intptr_t)puVar5 + 0x17) = cVar2;
         do {
             unsigned int* puVar12 = (unsigned int*)*puVar5;
             short sVar10 = 0;
             if ((*(unsigned char*)(puVar5 + 6) & 0xf) != 0) {
                 int iVar4 = 0;
                 do {
-                    unsigned int uVar3 = *(unsigned int*)(*(int*)(param_1 + 0xa44 + (unsigned int)*(unsigned short*)((int)puVar5 + 0x12) * 4) +
+                    unsigned int uVar3 = *(unsigned int*)(*(int*)(param_1 + 0xa44 + (unsigned int)*(unsigned short*)((intptr_t)puVar5 + 0x12) * 4) +
                                                           (*(short*)(puVar5 + 4) + iVar4) * 4);
                     unsigned int uVar6 = uVar3 >> 16;
                     int nodeBase = *(int*)(param_1 + 0x804 + (uVar3 & 0xffff) * 4);
                     unsigned int* puVar1 = (unsigned int*)(nodeBase + uVar6 * 0x1c);
                     if (*(char*)(nodeBase + 0x17 + uVar6 * 0x1c) == '\0') {
-                        *(char*)((int)puVar1 + 0x17) = cVar2;
+                        *(char*)((intptr_t)puVar1 + 0x17) = cVar2;
                         if (cVar2 == '\0') {
-                            *(unsigned char*)((int)puVar1 + 0x17) = 0x80;
+                            *(unsigned char*)((intptr_t)puVar1 + 0x17) = 0x80;
                         }
-                        *puVar1 = (unsigned int)puVar12;
+                        *puVar1 = (uintptr_t)puVar12;
                         puVar12 = puVar1;
                     }
                     sVar10 = sVar10 + 1;
@@ -5623,7 +5623,7 @@ void CUnk_unit_44a000::Func_4520f0(char param_2) {
 
 // 0x4527c0
 unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     (void)param_5;
     (void)param_6;
     unsigned int local_14 = 0;
@@ -5674,7 +5674,7 @@ unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* 
                                 pfVar14[2] = fVar11 * (float)(int)sVar6 * fVar13 +
                                              fVar12 * (float)(int)sVar4 * fVar13;
                                 char found = 0;
-                                float fVar20 = FuncD44a_582a50(*pfVar14, pfVar14[1], pfVar14[2] + (float)gD44a_8a1f70, (int)&found, 0);
+                                float fVar20 = FuncD44a_582a50(*pfVar14, pfVar14[1], pfVar14[2] + (float)gD44a_8a1f70, (intptr_t)&found, 0);
                                 if (found != '\0') {
                                     fVar11 = fabsf(fVar20 - pfVar14[2]);
                                     if (fVar11 < gD44a_8a1d44) {
@@ -5697,7 +5697,7 @@ unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* 
 
 // 0x4533f0
 unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int* puVar2 = (unsigned int*)(param_1 + 0x10c4);
     int local_c = 0x48;
     unsigned int uVar5 = param_6;
@@ -5748,7 +5748,7 @@ unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, unsigned int 
 
 // 0x453650
 int CUnk_unit_44a000::Func_453650(float* param_2, float param_3, char param_4, int param_5, int param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     (void)param_8;
     float fVar5 = param_3;
     unsigned char bVar6 = (unsigned char)(param_10 & 0xff);
@@ -5800,7 +5800,7 @@ int CUnk_unit_44a000::Func_453650(float* param_2, float param_3, char param_4, i
 
 // 0x453a60
 void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     (void)param_12;
     float local_20 = 1e+04f;
     double fVar4 = 0.125;
@@ -5879,7 +5879,7 @@ void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, 
 
 // 0x454080
 unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     // the three float arguments are read as floats; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&param_2, *(float*)&param_3, *(float*)&param_4};
     ((CPathFind_456*)this)->FindNodeClosestToCoors((unsigned int*)&param_2, pos, 0, gD44a_8a23c0, false, false, false, false, false);
@@ -5887,14 +5887,14 @@ unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int pa
         int iVar2 = *(int*)(param_1 + 0x804 + (param_2 & 0xffff) * 4);
         unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (param_2 >> 16) * 0x1c);
         *pbVar1 = *pbVar1 | 4;
-        param_2 = (unsigned int)pbVar1;
+        param_2 = (uintptr_t)pbVar1;
     }
     return param_2;
 }
 
 // 0x454110
 float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsigned char* param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char local_30[12];
     unsigned char local_24[12];
     float local_18;
@@ -5947,7 +5947,7 @@ float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsig
 
 // 0x4542d0
 float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsigned short param_4, float* param_5, unsigned char* param_6) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char local_4c[12];
     unsigned char local_40[12];
     unsigned char local_34[12];
@@ -6006,7 +6006,7 @@ struct CObj_44a000_454 { void Func_454630(int a); }; // 0x454630
 
 // 0x454930
 void CUnk_unit_44a000::Func_454930(float param_2, float param_3, float param_4, float param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(float*)(param_1 + 0x3c70) = param_2;
     *(unsigned char*)(param_1 + 0x3c6c) = 1;
     *(float*)(param_1 + 0x3c74) = param_3;
@@ -6069,7 +6069,7 @@ void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, uns
 
 // 0x454fc0
 void CUnk_unit_44a000::Func_454fc0(unsigned short* param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *param_2 = 0xffff;
     unsigned int uVar2 = param_3 & 0xffff;
     // param_4 is read as two words in memory (the original does the same)
@@ -6101,7 +6101,7 @@ int __stdcall Func_455d20(unsigned int param_1, unsigned int param_2, unsigned i
 
 // 0x455ff0
 void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
         *param_2 = 0xffff;
     }
@@ -6311,11 +6311,11 @@ void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
         local_10 = (int*)local_10[1];
         if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
             *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
-            int iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            int iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
             float local_24 = *(float*)(iVar4 + 0x10) + gD44a_8a2248;
-            iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
             float local_28 = *(float*)(iVar4 + 4) - gD44a_8a2248;
-            iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+            iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
             float local_20 = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
             if (*(int*)(iVar6 + 0x14) == 0) {
                 FuncD44a_560570();
@@ -6363,11 +6363,11 @@ void Func_457450(int param_1, char* param_2, float* param_3) {
     unsigned char local_48[12];
     float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_14, local_10;
     if ((*(unsigned char*)(param_1 + 0x36) & 7) == 1) {
-        int iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        int iVar4 = (intptr_t)((CEntity*)param_1)->GetColModel();
         local_20 = *(float*)(iVar4 + 0x10) + gD44a_8a2248;
-        iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        iVar4 = (intptr_t)((CEntity*)param_1)->GetColModel();
         local_24 = *(float*)(iVar4 + 4) - gD44a_8a2248;
-        iVar4 = (int)((CEntity*)param_1)->GetColModel();
+        iVar4 = (intptr_t)((CEntity*)param_1)->GetColModel();
         local_1c = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
         if (*(int*)(param_1 + 0x14) == 0) {
             ((CPlaceable*)param_1)->AllocateMatrix();
@@ -6447,11 +6447,11 @@ void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
         if ((*(unsigned short*)(iVar6 + 0x2c) != gD44a_c100c0) && ((*(unsigned char*)(iVar6 + 0x1c) & 1) != 0)) {
             *(unsigned short*)(iVar6 + 0x2c) = gD44a_c100c0;
             if ((*(unsigned char*)(iVar6 + 0x36) & 7) == 1) {
-                int iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                int iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
                 float local_24 = *(float*)(iVar4 + 0x10) + 0.30000001192092896;
-                iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
                 float local_28 = *(float*)(iVar4 + 4) - 0.30000001192092896;
-                iVar4 = (int)((CEntity*)iVar6)->GetColModel();
+                iVar4 = (intptr_t)((CEntity*)iVar6)->GetColModel();
                 float local_20 = *(float*)(iVar4 + 0xc) + 0.30000001192092896;
                 if (*(int*)(iVar6 + 0x14) == 0) {
                     FuncD44a_560570();
@@ -6568,7 +6568,7 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
             *(unsigned short*)(endCell + 4) = 0;
             bucketPtrs[0] = endCell;
             *(int*)(endCell + 8) = 0;
-            *(int*)(endCell + 12) = (int)buckets;
+            *(int*)(endCell + 12) = (intptr_t)buckets;
             int distIdx = 0;
             int cost = 5;
             while (true) {
@@ -6694,7 +6694,7 @@ int CUnk_unit_44a000::Func_458620(const float* pos) {
     if (0 < iVar1) {
         float* piVar3 = (float*)(param_1 + 3);
         do {
-            if (*(int*)(((int)gD44a_9ef628 - (int)param_1) + (int)piVar3) == 0) {
+            if (*(int*)(((intptr_t)gD44a_9ef628 - (intptr_t)param_1) + (intptr_t)piVar3) == 0) {
                 float d[3];
                 d[0] = piVar3[-1] - pos[0];
                 d[1] = piVar3[0] - pos[1];
@@ -6752,8 +6752,8 @@ void CUnk_unit_44a000::Func_4586d0() {
         fVar1 = pos[1];
     }
     int local_1c = 0;
-    if (0 < *(int*)((int)this + 4)) {
-        int* piVar12 = (int*)((int)this + 0x30);
+    if (0 < *(int*)((intptr_t)this + 4)) {
+        int* piVar12 = (int*)((intptr_t)this + 0x30);
         do {
             if ((char)piVar12[2] == '\0') {
                 if (((unsigned int)*(unsigned short*)(*piVar12 + 0x20) + gD44a_c0fd40 & 0xf) == 0) {
@@ -6878,6 +6878,6 @@ void CUnk_unit_44a000::Func_4586d0() {
             }
             local_1c = local_1c + 1;
             piVar12 = piVar12 + 0xd;
-        } while (local_1c < *(int*)((int)this + 4));
+        } while (local_1c < *(int*)((intptr_t)this + 4));
     }
 }

@@ -6,6 +6,7 @@ extern float g_ca6478; // 0xca6478
 extern float g_ca647c; // 0xca647c
 extern float g_ca6480; // 0xca6480
 extern int g_ca6484; // 0xca6484
+#include <stddef.h> // intptr_t
 #include <math.h>
 
 class CUnk_687f22 { // placeholder: class unknown (row 0x687f22)
@@ -108,7 +109,7 @@ public:
 
 // 0x687f50
 void CNextBulkView_687f22::Func_687f50(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     void *pvVar2;
     float fVar3;
@@ -123,11 +124,11 @@ void CNextBulkView_687f22::Func_687f50(int param_2) {
     unsigned char bVar12;
 
     pvVar2 = *(void **)(param_1 + 0xc);
-    if (*(int *)((int)pvVar2 + 0x14) == 0) {
-      puVar10 = (unsigned int *)((int)pvVar2 + 4);
+    if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
+      puVar10 = (unsigned int *)((intptr_t)pvVar2 + 4);
     }
     else {
-      puVar10 = (unsigned int *)(*(int *)((int)pvVar2 + 0x14) + 0x30);
+      puVar10 = (unsigned int *)(*(int *)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
     *(unsigned int *)(param_1 + 0x44) = *puVar10;
     *(unsigned int *)(param_1 + 0x48) = puVar10[1];
@@ -137,21 +138,21 @@ void CNextBulkView_687f22::Func_687f50(int param_2) {
       *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x14) + *(float *)(param_1 + 0x48);
     }
     else {
-      if (*(int *)((int)pvVar2 + 0x14) == 0) {
+      if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
         ((CNextBulkCall_560570*)(pvVar2))->Call();
-        ((CNextBulkCall_5600f0*)((void *)((int)pvVar2 + 4)))->Call((void *)(*(void **)((int)pvVar2 + 0x14)));
+        ((CNextBulkCall_5600f0*)((void *)((intptr_t)pvVar2 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar2 + 0x14)));
       }
-      pfVar11 = *(float **)((int)pvVar2 + 0x14);
+      pfVar11 = *(float **)((intptr_t)pvVar2 + 0x14);
       fVar3 = *pfVar11;
       pvVar2 = *(void **)(param_1 + 0xc);
       fVar4 = pfVar11[1];
       fVar5 = pfVar11[2];
-      if (*(int *)((int)pvVar2 + 0x14) == 0) {
+      if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
         ((CNextBulkCall_560570*)(pvVar2))->Call();
-        ((CNextBulkCall_5600f0*)((void *)((int)pvVar2 + 4)))->Call((void *)(*(void **)((int)pvVar2 + 0x14)));
+        ((CNextBulkCall_5600f0*)((void *)((intptr_t)pvVar2 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar2 + 0x14)));
       }
       fVar1 = *(float *)(param_1 + 0x10);
-      iVar6 = *(int *)((int)pvVar2 + 0x14);
+      iVar6 = *(int *)((intptr_t)pvVar2 + 0x14);
       fVar7 = *(float *)(iVar6 + 0x10);
       fVar8 = *(float *)(iVar6 + 0x14);
       fVar9 = *(float *)(iVar6 + 0x18);

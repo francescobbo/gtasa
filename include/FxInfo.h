@@ -31,7 +31,7 @@ struct FxEmissionInfo {
     float m_rotMax;     // +0x54 EmRotation curve 1
     float m_weather[4]; // +0x58 EmWeather curves 0..3 (default 0, 2, 0, 2)
 };
-typedef char FxEmissionInfo_size_check[sizeof(FxEmissionInfo) == 0x68 ? 1 : -1];
+typedef char FxEmissionInfo_size_check[sizeof(FxEmissionInfo) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
 
 // movement (0x2000 infos): the particle's position and velocity in and out
 struct FxMovementInfo {
@@ -70,7 +70,7 @@ struct FxRenderInfo {
     CVector m_dir;              // +0x7c Dir curves 0..2
     float m_smokeVals[7];       // +0x88 Smoke curves 1..7
 };
-typedef char FxRenderInfo_size_check[sizeof(FxRenderInfo) == 0xa4 ? 1 : -1];
+typedef char FxRenderInfo_size_check[sizeof(FxRenderInfo) == 0xa4 || sizeof(void*) != 4 ? 1 : -1];
 
 class CFxMemPool { // the effects memory pool (0xb126fc = +0xac of the effects manager at 0xb12650)
 public:
@@ -84,7 +84,7 @@ public:
     virtual void Load(FILE* f, int version) = 0;
     virtual void GetValue(float time, float sysTime, float dt, float life, bool flag, void* out) = 0;
     // C4291 is expected: no matching delete, the original also unwinds with the global operator delete
-    static void* operator new(unsigned int size) { return g_b126fc.Alloc(size, 4); }
+    static void* operator new(size_t size) { return g_b126fc.Alloc(size, 4); }
     unsigned short m_type; // +0x4 0x1000 emitter, 0x2000 movement, 0x4000/0x8000 render infos
     unsigned char m_flag;  // +0x6 (the "%s %d" line after 0x2000+ keywords)
 };

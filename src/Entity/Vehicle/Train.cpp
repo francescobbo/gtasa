@@ -1548,10 +1548,10 @@ void Func_705c80(float param_1, unsigned short *param_2, float *param_3) {
     int iVar12;
     int iVar13;
 
-    iVar6 = (&gIndexedDraft_cb91c8)[(int)param_2];
+    iVar6 = (&gIndexedDraft_cb91c8)[(intptr_t)param_2];
     iVar12 = 0;
     if (0 < iVar6) {
-      iVar7 = (&gIndexedDraft_cb91d8)[(int)param_2];
+      iVar7 = (&gIndexedDraft_cb91d8)[(intptr_t)param_2];
       param_2 = (unsigned short *)(iVar7 + 6);
       while( true ) {
         iVar13 = (iVar12 + 1) % iVar6;
@@ -1605,7 +1605,7 @@ public:
 
 // 0x705780
 void CTypedBulkView_7056e0::Func_705780(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
     *(unsigned int *)(param_1 + 0x668) = 0;
     *(unsigned int *)(param_1 + 0x66c) = 0;
@@ -1646,7 +1646,7 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 
 // 0x7074e0
 void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     TypedBulkCall_57c480((int *)((int *)param_1));
     if (*(int *)(param_1 + 0x14) == 0) {
       *(unsigned int *)(param_1 + 4) = param_2;
@@ -1682,7 +1682,7 @@ public:
 
 // 0x706660
 bool CNextBulkView_7056e0::Func_706660() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     bool bVar2;
     void *pvVar3;

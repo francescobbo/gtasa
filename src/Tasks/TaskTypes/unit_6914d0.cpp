@@ -81,7 +81,7 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
     float cs = cosf(field_8);
     pt.y = cs + cs + q->y;
     pt.z = (float)(q->z + 0.61);
-    gIkMgr.Func_636750((int)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750((intptr_t)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
     field_14 |= 1;
 }
 

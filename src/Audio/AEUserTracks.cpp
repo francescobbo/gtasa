@@ -33,8 +33,8 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param); // 0x5002f0, gets the object as it
 
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
-typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c ? 1 : -1];
-typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0xc ? 1 : -1];
+typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 
 class CUserTrackPointerAllocator {
 public:
@@ -115,7 +115,7 @@ bool CUserTracks::LoadUserTracks() {
     SetUserFilesWorkDir();
     FILE* f = FileOpen("sa-utrax.dat", "rb");
     SetWorkDir("");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     unsigned size = FileGetSize(f);
     if (!size) {
@@ -204,7 +204,7 @@ char* CUserTracks::LoadTrackFilename(int track) {
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
     SetWorkDir("");
-    if ((int)file < 0) // sic: sign test, a FILE* is never negative in user space
+    if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
     const UserTrackEntry* entry = &((const UserTrackEntry*)tracks->m_pTracks)[track];
@@ -263,11 +263,11 @@ void CUserTracks::SetCurrentTrackIndex(int a0) {
 }
 
 // 0x4ff7f0
-int CUserTrackEntryVector::ElementAddress(int a0) { return (int)first + a0 * 4; }
+int CUserTrackEntryVector::ElementAddress(int a0) { return (intptr_t)first + a0 * 4; }
 
 // 0x4ff800
 int CUserTrackEntryVector::ContainsAddress(int a0) {
-    if ((unsigned)a0 < (unsigned)last && (unsigned)(unsigned)first <= a0) {
+    if ((unsigned)a0 < (uintptr_t)last && (unsigned)(uintptr_t)first <= a0) {
         return 1;
     }
     return 0;
@@ -283,7 +283,11 @@ int Func_4ff8b0(int a0) { return a0; }
 void* Func_4ff8c0(unsigned int count) {
     void* p = 0;
     if (count != 0 && (count > 0x3fffffff || (p = operator new(count * 4)) == 0))
-        throw std::bad_alloc((const char*)0);
+#ifdef GTA_PORT
+        throw std::bad_alloc();
+#else
+        throw std::bad_alloc((const char*)0); // MSVC's bad_alloc(const char*)
+#endif
     return p;
 }
 
@@ -327,7 +331,7 @@ int* Func_4ff9a0(int* p0, int* p1) {
 }
 
 // 0x4ff9d0
-int Func_4ff9d0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_4ff9d0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x4ffa00
 void CUserTracks::Initialise() {
@@ -392,7 +396,11 @@ __declspec(noinline) void* CUserTrackStorageAllocator::Allocate(unsigned int cou
     void* p = 0;
     if (count != 0) {
         if (count > 0x3fffffff || !(p = operator_new_8535ae(count * 4)))
-            throw std::bad_alloc((const char*)0);
+#ifdef GTA_PORT
+            throw std::bad_alloc();
+#else
+            throw std::bad_alloc((const char*)0); // MSVC's bad_alloc(const char*)
+#endif
     }
     return p;
 }
@@ -414,7 +422,7 @@ int* CUserTrackPointerAllocator::CopyElement(int* p0, int* p1) {
 }
 
 // 0x4ffd60
-int Func_4ffd60(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int Func_4ffd60(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x4ffdb0
 int* Func_4ffdb0(int a0, int* p1, int* p2) {
@@ -425,7 +433,7 @@ int* Func_4ffdb0(int a0, int* p1, int* p2) {
 }
 
 // 0x4ffdd0
-int CUserTrackPointerAllocator::MoveElements(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+int CUserTrackPointerAllocator::MoveElements(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x4ffe00
 void CUserTrackEntryVector::ReleaseStorage() {

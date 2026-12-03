@@ -274,17 +274,25 @@ void* GetAnimHierarchyFromClump(char* clump) {
 char* RpSkinGetSkinToBoneMatrices(void* skin); // 0x7fc020 (returns skin->+0xc, the bone matrices)
 void  RwMatrixInvert_762(float* out, const float* m); // 0x826890
 // copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
+#ifdef GTA_PORT
+void Func_7619c0(void* skin, void* dst, int index) { // the skin comes in eax in the original
+#else
 // 0x7619c0
 void Func_7619c0(void* dst, int index) {
     void* skin;
     __asm mov skin, eax
+#endif
     memcpy(dst, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
 }
 // the same matrix, inverted into dst
+#ifdef GTA_PORT
+void Func_7619f0(void* skin, void* dst, int index) { // the skin comes in eax in the original
+#else
 // 0x7619f0
 void Func_7619f0(void* dst, int index) {
     void* skin;
     __asm mov skin, eax
+#endif
     float m[16];
     memcpy(m, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
     RwMatrixInvert_762((float*)dst, m);
@@ -297,7 +305,7 @@ void Func_761ab0(int a0) { Func_7fbd50(a0); }
 void* Func_761bc0(void* mat, void* data) {
     char* tex = *(char**)mat;
     if (tex)
-        tex[0x50] = (char)(int)data;
+        tex[0x50] = (char)(intptr_t)data;
     return mat;
 }
 void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
@@ -654,7 +662,7 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
             if (arr->data[i] != 0)
                 Func_7814b0(arr->data[i]);
         }
-        Func_778680((int)arr->data);
+        Func_778680((intptr_t)arr->data);
     }
     arr->count = 0;
     return arr;
@@ -854,6 +862,9 @@ bool Func_761c30(void* clump, void* data) {
 }
 
 // Thunk: tail-jumps to the RenderWare engine's function at vtable slot +0x2c (args stay on the stack).
+#ifdef GTA_PORT
+void Func_761d20() { GTA_PORT_TODO("RenderWare engine slot +0x2c thunk (arguments unknown)"); }
+#else
 // 0x761d20 target: ?Func_761d20@@YAXXZ
 __declspec(naked) void Func_761d20() {
     __asm {
@@ -865,6 +876,7 @@ __declspec(naked) void Func_761d20() {
         jmp eax
     }
 }
+#endif
 
 // 0x761fd0
 void Func_761fd0(void* clump) {

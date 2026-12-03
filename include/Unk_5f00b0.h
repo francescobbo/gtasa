@@ -21,4 +21,4 @@ public:
     char field_189;             // +0x189 ped +0x72e
     char pad_18a[2];
 };
-typedef char CUnk_5f00b0_size_check[sizeof(CUnk_5f00b0) == 0x18c ? 1 : -1];
+typedef char CUnk_5f00b0_size_check[sizeof(CUnk_5f00b0) == 0x18c || sizeof(void*) != 4 ? 1 : -1];

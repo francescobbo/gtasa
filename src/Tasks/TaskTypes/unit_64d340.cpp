@@ -737,7 +737,7 @@ unsigned Func_650840(void* self, unsigned a) { // draft: asm is thiscall (self i
         Func_568e60_ref(ref1);
         Func_568e60_ref(ref2);
         void* so = Func_639c00(0x40);
-        if (so != 0) ret = (unsigned)Func_654f40_on(so);  // draft: sequence object
+        if (so != 0) ret = (uintptr_t)Func_654f40_on(so);  // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
         *(unsigned*)((char*)seq + 0x44) = g_8a2000;

@@ -77,7 +77,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
     if (field_2c) {
         if (field_f == 7 && -8.0f < field_2c->field_1c && 0.0f < field_2c->field_18 && field_10 < 4)
             field_2c->field_1c = -8.0f;
-        field_2c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_2c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         field_2c = 0;
     }
     switch (field_f) {
@@ -106,7 +106,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             field_2c->Func_4d8c70(info->Func_625970((ped->field_46c >> 26) & 1));
             field_2c->field_2e &= 0xfffe;
         }
-        field_2c->Func_4d8e10((int)UseGunAnimFinishCB_63efa0, (int)this);
+        field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
         break;
     }
     case 4: {
@@ -118,7 +118,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
             field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
             field_2c->Func_4d8d90(0.0f);
-            field_2c->Func_4d8e10((int)UseGunAnimFinishCB_63efa0, (int)this);
+            field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
             field_36--;
         } else {
             field_f = 0;
@@ -129,7 +129,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
         if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
             return;
         field_2c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
-        field_2c->Func_4d8e10((int)UseGunAnimFinishCB_63efa0, (int)this);
+        field_2c->Func_4d8e10((intptr_t)UseGunAnimFinishCB_63efa0, (intptr_t)this);
         break;
     case 0: case 6:
         Func_63e4a0(ped, 4.0f);
@@ -383,7 +383,7 @@ void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
         blend = 1000.0f;
     }
     field_c = Func_4de870(ped->m_rwObject, info->animGroup, id, blend);
-    field_c->Func_4d8e10((int)ThrowAnimFinishCB_63f4b0, (int)this);
+    field_c->Func_4d8e10((intptr_t)ThrowAnimFinishCB_63f4b0, (intptr_t)this);
 }
 
 
@@ -914,7 +914,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     char* block = *(char**)(g_bc612c + field_28 * 0x14);
     if (!block)
         block = (char*)FindAnimBlock(GetAnimBlockName(field_28));
-    int blockIdx = ((int)block - (int)0xbd4b90) >> 5;
+    int blockIdx = ((intptr_t)block - (int)0xbd4b90) >> 5;
     if (block[0x10] != 1) {
         RequestModel(blockIdx + 0x63e7, 8);
         return false;
@@ -936,12 +936,12 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     }
     if (start) {
         if (prev) {
-            prev->Func_4d8df0((int)AssocDeleteCB, 0);
+            prev->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             prev->field_2e &= ~1;
         }
         CUnk_4d8050* anim = Func_4de870(*(void**)((char*)ped + 0x18), field_28, field_24, g_8a24b8);
         field_2c = anim;
-        anim->Func_4d8df0((int)Func_641ba0, (int)this);
+        anim->Func_4d8df0((intptr_t)Func_641ba0, (intptr_t)this);
         if (field_f == 3 && field_11 < 2)
             field_11 = (char)RandomRange(2, *(short*)(field_30 + 0x20));
         if (!prev) {
@@ -1203,7 +1203,7 @@ CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
     case 0x3ec:
         return new CTaskComplexDestroyCarMelee(field_10);
     case 0x3ed:
-        return new CTaskComplexDestroyCarArmed((int)field_10, field_14, field_18, field_1c);
+        return new CTaskComplexDestroyCarArmed((intptr_t)field_10, field_14, field_18, field_1c);
     default:
         return 0;
     }
@@ -1535,24 +1535,24 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
     if (field_c)
         field_c->RemoveReference(&field_c);
     if (field_18)
-        field_18->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_18->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
 }
 
 // 0x64a810
 // Owner class not known yet. The +0x8 flag, +0xc ped, +0x10 group index and +0x18 result are read straight from
 // the object. Draft: the helper calls are free-function placeholders, not the original thiscall members.
 void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
-    int self = (int)this;
-    int ped = (int)arg2;
+    int self = (intptr_t)this;
+    int ped = (intptr_t)arg2;
      // thiscall in the original (ecx = self); plain here, MSVC rejects it on free functions
     int idx = this->field_10;
     int grp = *(int*)(g_bc612c + idx * 0x14);
     if (grp != 0 && *(char*)(grp + 0x10) != 0) {
         if (this->field_8 == 0) {
             if (this->field_15 == 0) {
-                (*(int*)&this->field_18) = (int)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15d, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15d, g_8a251c);
             } else {
-                (*(int*)&this->field_18) = (int)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15e, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15e, g_8a251c);
                 int ent = (*(int*)&this->field_c);
                 Func_4b4bf0(ent, g_9158a8, *(int*)(ent + 0x5a0 + *(char*)(ent + 0x718) * 0x1c), 3, 0);
                 ent = (*(int*)&this->field_c);
@@ -1573,7 +1573,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 Func_4b4c20();
             }
         } else {
-            (*(int*)&this->field_18) = (int)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15c, g_8a251c);
+            (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(*(void**)(ped + 0x18), idx, 0x15c, g_8a251c);
         }
         Func_4d8e10((void*)Func_642750, self);
         this->field_15 = 1;

@@ -282,7 +282,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (target != (CPed*)field_79c) {
         if (field_79c)
             ((CEntity*)field_79c)->CleanUpOldReference((void**)&field_79c);
-        field_79c = (int)target;
+        field_79c = (intptr_t)target;
         ((CEntity*)target)->RegisterReference((void**)&field_79c);
     }
     field_7a0 = g_gameTime_627 + 1000;
@@ -1133,7 +1133,7 @@ public:
 
 // 0x62a0f0
 void CTypedBulkView_627771::Func_62a0f0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != -1) {
       ((CTypedBulkCall_628270*)(param_1))->Call((unsigned int)(*(unsigned int *)(param_1 + 0x5a0 + param_2 * 0x1c)));
     }
@@ -1166,7 +1166,7 @@ float Func_415cd0_629(float* a, float* b, float* c); // 0x415cd0
 // 0x629540
 // target: ?Func_629540@CPedPick_629d70@@QAEHXZ
 int CPedPick_629d70::Func_629540() {
-    int self = (int)this;
+    int self = (intptr_t)this;
     char* pd = *(char**)(self + 0x480);
     float origin[3];
     FindPlayerCoors_560ce0(origin, -1);
@@ -1201,7 +1201,7 @@ int CPedPick_629d70::Func_629540() {
         }
         if (dist < best) {
             best = dist;
-            bestPed = (int)ped;
+            bestPed = (intptr_t)ped;
         }
     }
     return bestPed;
@@ -1330,7 +1330,7 @@ struct CPedAim_62a120 { void Func_62a120(int other, int* outIdx, float* outBest,
 // 0x62a120
 // target: ?Func_62a120@CPedAim_62a120@@QAEXHPAHPAMMM@Z
 void CPedAim_62a120::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle) {
-    int self = (int)this;
+    int self = (intptr_t)this;
     float dx0 = 0.0f, dy0 = 0.0f;
     float* ps = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
@@ -1420,7 +1420,7 @@ extern float gAngNone_8b7f58;                       // 0x8b7f58 (score when the 
 
 // 0x62a330
 void CPedAim_62a120::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
-    int self = (int)this;
+    int self = (intptr_t)this;
     float* ps = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     float* pc = gCamMatrix == 0 ? (float*)&gCamPos : (float*)(gCamMatrix + 0x30);
@@ -1469,7 +1469,7 @@ void   Func_568e60(void* slot);                     // 0x568e60 (add reference)
 
 // 0x62b200
 void CPed::AcquireTarget() {
-    int p = (int)this;
+    int p = (intptr_t)this;
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = Func_602970();
@@ -1522,8 +1522,8 @@ extern float gC_bfcdd0;                             // 0xbfcdd0
 // (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
 void CPed::SwitchTarget(CEntity* arg2, int arg3) {
-    int p = (int)this;
-    int target = (int)arg2;
+    int p = (intptr_t)this;
+    int target = (intptr_t)arg2;
     int b = arg3;
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);

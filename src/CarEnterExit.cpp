@@ -182,7 +182,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         else if (door == 0x12)
             index = 2;
         else
-            index = (int)&out; // sic: uninitialised in the original (its register holds the result pointer)
+            index = (intptr_t)&out; // sic: uninitialised in the original (its register holds the result pointer)
         CVector e = gVehicleAnimGroups[(unsigned char)handling[0xde]].GetEntryPoint_71e460(index);
         off = e;
         char* seats = *(char**)(mi + 0x5c);
@@ -728,7 +728,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         else if (id == 0x17a || id == 0x17b)
             index = 5;
         else
-            index = (int)&out; // sic: uninitialised in the original (its register holds the result pointer)
+            index = (intptr_t)&out; // sic: uninitialised in the original (its register holds the result pointer)
     }
     if (index == 0 || index == 3) {
         if (door == 10 || door == 8)
@@ -1578,7 +1578,7 @@ public:
 
 // 0x674c60
 unsigned int CTypedBulkView_6749a5::Func_674c60(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_673110*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));

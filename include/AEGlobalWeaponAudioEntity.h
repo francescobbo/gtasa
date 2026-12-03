@@ -23,4 +23,4 @@ public:
     char field_a4; // +0xa4 (0 in the ctor)
     char pad_a5[3];
 };
-typedef char CAEGlobalWeaponAudioEntity_size_check[sizeof(CAEGlobalWeaponAudioEntity) == 0xa8 ? 1 : -1];
+typedef char CAEGlobalWeaponAudioEntity_size_check[sizeof(CAEGlobalWeaponAudioEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];

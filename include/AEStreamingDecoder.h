@@ -20,4 +20,4 @@ public:
     CAEDataStream* m_dataStream; // +0x4
 };
 
-typedef char CAEStreamingDecoder_size_check[sizeof(CAEStreamingDecoder) == 0x8 ? 1 : -1];
+typedef char CAEStreamingDecoder_size_check[sizeof(CAEStreamingDecoder) == 0x8 || sizeof(void*) != 4 ? 1 : -1];

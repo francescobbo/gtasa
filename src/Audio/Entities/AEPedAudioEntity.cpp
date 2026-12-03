@@ -553,17 +553,17 @@ void CAEPedAudioEntity::Func_4ed690() {
     TEMPSOUND->Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     TEMPSOUND->m_Speed = 1.0f;
     TEMPSOUND->m_Flags = 4;
-    field_9c = (int)AESoundManager.RequestNewSound(TEMPSOUND);
+    field_9c = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
     p = PedPos_4ec(PED);
     TEMPSOUND->Initialise(5, 10, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     TEMPSOUND->m_Speed = 1.0f;
     TEMPSOUND->m_Flags = 4;
-    field_a0 = (int)AESoundManager.RequestNewSound(TEMPSOUND);
+    field_a0 = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
     p = PedPos_4ec(PED);
     TEMPSOUND->Initialise(0, 0, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     TEMPSOUND->m_Speed = 1.0f;
     TEMPSOUND->m_Flags = 4;
-    field_a4 = (int)AESoundManager.RequestNewSound(TEMPSOUND);
+    field_a4 = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
 }
 
 // 0x4ed880
@@ -830,7 +830,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
 int CAEPedAudioEntity::Initialise(CPed* ped) {
     field_84 = -100.0f;
     field_88 = -100.0f;
-    field_94 = (int)ped;
+    field_94 = (intptr_t)ped;
     (*(float*)&this->pad_154[0]) = -100.0f;
     (*(float*)&this->pad_154[4]) = -100.0f;
     (*(short*)&this->pad_7d[1]) = 0;

@@ -86,7 +86,7 @@ void* ReadTxdFromStream(void* stream) {
     struct { unsigned short count, device; } hdr;
     if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version))
         return 0;
-    if ((unsigned)RwStreamRead(stream, &hdr, size) != size) // returns the bytes read
+    if ((uintptr_t)RwStreamRead(stream, &hdr, size) != size) // returns the bytes read
         return 0;
     void* txd = RwTexDictionaryCreate();
     if (!txd)
@@ -166,7 +166,7 @@ void* ReadTxdFirstHalf_765410(char* stream) {
     unsigned size, version;
     struct { unsigned short count, device; } hdr;
     gTxdTexturesLeft_94d870 = 0;
-    if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version) || (unsigned)RwStreamRead(stream, &hdr, size) != size)
+    if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version) || (uintptr_t)RwStreamRead(stream, &hdr, size) != size)
         return 0;
     void* txd = RwTexDictionaryCreate();
     if (!txd)
@@ -327,7 +327,7 @@ void Func_765b40(int a, int b, int c) {
 // object built with capacity 5000 (CArray32 ctor 0x541bb0, layout in unit_4d9422.cpp).
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CArray32_7650c0 {
-    static void* operator new(unsigned size) { return operator_new_8535ae(size); }
+    static void* operator new(size_t size) { return operator_new_8535ae(size); }
     CArray32_7650c0(int capacity); // 0x541bb0
     char b[0x10];
 };

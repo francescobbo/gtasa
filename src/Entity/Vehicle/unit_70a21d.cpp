@@ -288,7 +288,7 @@ public:
 
 // 0x70aa10
 void CBulkCallView_70a21d::Func_70aa10(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != *(short *)(param_1 + 0x598)) {
       if (param_2 == -1) {
         *(unsigned int *)(param_1 + 0x59c) = 0;
@@ -359,13 +359,13 @@ public:
 void CEhBulkView_70a21d::Func_70a840() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8ad618;
+        *param_1 = (uintptr_t)gDraftVtable_8ad618;
         if ((char)param_1[0x29] != '\0') {
-          ((CEhBulkCall_507550*)((int)param_1))->Call();
+          ((CEhBulkCall_507550*)((intptr_t)param_1))->Call();
         }
         ((CEhBulkCall_4fefa0*)(param_1 + 0x61))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8a3170;
-        ((CEhBulkCall_4fb500*)((int)(param_1 + 2)))->Call();
+        *param_1 = (uintptr_t)gDraftVtable_8a3170;
+        ((CEhBulkCall_4fb500*)((intptr_t)(param_1 + 2)))->Call();
         return;
     } catch (...) {
         gta_missing_at(0x898966, "unwritten exception cleanup for 0x70a840");
@@ -379,6 +379,11 @@ int CUnk_70a21d::Func_70a8b0() {
     unsigned int cw2;
     unsigned short cw;
     int outv;
+#ifdef GTA_PORT
+    (void)cw2; (void)cw;
+    r = (long long)v; // rounding control 0xc00: truncate toward zero
+    outv = (int)r & 0xf;
+#else
     __asm {
         fld v
         fnstcw cw
@@ -392,13 +397,14 @@ int CUnk_70a21d::Func_70a8b0() {
         mov outv, eax
         fldcw cw
     }
+#endif
     return outv;
 }
 
 extern char gColModelSlots_cb9338[]; // 0xcb9338
 // 0x70a9a0
 void Func_70a9a0() {
-    for (char* p = gColModelSlots_cb9338; (int)p < (int)(gColModelSlots_cb9338 + 0xc0); p += 0x30) {
+    for (char* p = gColModelSlots_cb9338; (intptr_t)p < (intptr_t)(gColModelSlots_cb9338 + 0xc0); p += 0x30) {
         if (*(int*)(p + 0x2c) != 0)
             ((CColModel_41a*)p)->RemoveCollisionVolumes();
     }

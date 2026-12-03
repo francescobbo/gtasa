@@ -375,7 +375,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(void* p, int prio, void* ev) {
     if (prio == 2) {
         CPed* ped = (CPed*)p;
         if ((ped->field_46c & 0x100) && ped->field_58c) {
-            CTaskSimpleCarSetPedOut t(field_8, Func_675820(ped->field_58c, (int)ped), 0);
+            CTaskSimpleCarSetPedOut t(field_8, Func_675820(ped->field_58c, (intptr_t)ped), 0);
             if (*(int*)((char*)ped->field_58c + 0x590) == 9 && ev)
                 t.field_12 = 1;
             t.ProcessPed(ped);
@@ -882,7 +882,7 @@ CTask* CTaskComplexLeaveBoat::CreateSubTask(int type) {
 void* CTaskComplexLeaveAnyCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->field_58c && (ped->field_46c & 0x100))
-        return new CTaskComplexLeaveCar(ped->field_58c, 0, (int)field_c, field_10, field_11);
+        return new CTaskComplexLeaveCar(ped->field_58c, 0, (intptr_t)field_c, field_10, field_11);
     return new CTaskSimpleNone();
 }
 
@@ -902,7 +902,7 @@ CTask* CTaskComplexLeaveCarAndWander::CreateSubTask(int type) {
     case 0xc8:
         return new CTaskSimpleNone();
     case 0x2c0:
-        return new CTaskComplexLeaveCar((int)field_c, field_10, field_14, field_18, 0);
+        return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_14, field_18, 0);
     case 0x516:
         return 0;
     }
@@ -926,7 +926,7 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateSubTask(int type) {
     case 0x384:
         return new CTaskSimpleGoToPoint(6, &field_14, 0.5f, false, false);
     case 0x2c0:
-        return new CTaskComplexLeaveCar((int)field_c, field_10, field_20, field_24, 1);
+        return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_20, field_24, 1);
     case 0x38e:
         if (field_24) {
             CEntity* veh = (CEntity*)field_c;
@@ -1054,14 +1054,14 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
             veh->Func_70b9a0(1);
         else
             veh->RemovePassenger((char*)ped);
-        return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (int)field_24);
+        return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
     case 0x328:
-        return new CTaskSimpleCarShuffle(field_c, field_10, (int)field_24);
+        return new CTaskSimpleCarShuffle(field_c, field_10, (intptr_t)field_24);
     case 0x32c:
         veh->RemovePassenger((char*)ped);
-        return new CTaskSimpleCarSetPedInAsDriver(field_c, (int)field_24);
+        return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
     case 0x330: {
-        int door = Func_675820(ped->field_58c, (int)ped);
+        int door = Func_675820(ped->field_58c, (intptr_t)ped);
         return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
     }
     case 0x516:
@@ -1083,7 +1083,7 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
             return CreateSubTask(0x330, ped);
         case 0x32b:
         case 0x32c: {
-            int door = Func_675820(ped->field_58c, (int)ped);
+            int door = Func_675820(ped->field_58c, (intptr_t)ped);
             return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
         }
         case 0xc8:
@@ -1105,14 +1105,14 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
             if (field_14 == 10) {
                 if (!veh->m_driver) {
                     veh->RemovePassenger((char*)ped);
-                    return new CTaskSimpleCarSetPedInAsDriver(field_c, (int)field_24);
+                    return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
                 }
             } else if (!((CVehicle*)field_c)->m_passengers[Func_675900(veh, field_14)]) {
                 if (((CVehicle*)field_c)->m_driver == ped)
                     ((CVehicle*)field_c)->Func_70b9a0(1);
                 else
                     ((CVehicle*)field_c)->RemovePassenger((char*)ped);
-                return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (int)field_24);
+                return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
             }
             break;
         }

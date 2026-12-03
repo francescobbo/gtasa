@@ -57,7 +57,7 @@ bool IsInTaskPool(void* p) {
 // 0x639be0 target: ?Delete@?$ObjectPool@UCTaskPoolSlot@@@@QAEXPAUCTaskPoolSlot@@@Z
 
 // 0x639c00 target: ??2CTask@@SAPAXI@Z
-void* CTask::operator new(unsigned int size) { return g_taskPool->New(); }
+void* CTask::operator new(size_t size) { return g_taskPool->New(); }
 
 // 0x639c10 target: ??3CTask@@SAXPAX@Z
 void CTask::operator delete(void* p) { g_taskPool->Delete((CTaskPoolSlot*)p); }

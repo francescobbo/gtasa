@@ -1172,7 +1172,7 @@ public:
 
 // 0x6f4040
 void CBulkView_6f3e47::Func_6f4040(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     unsigned int *puVar3;
@@ -1196,7 +1196,7 @@ void CBulkView_6f3e47::Func_6f4040(int param_2) {
 
 // 0x6f53f0
 void CBulkView_6f3e47::Func_6f53f0(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x10) =
          ~(3 << (param_2 * '\x02' & 0x1fU)) & *(unsigned int *)(param_1 + 0x10) |
          param_3 << (param_2 * '\x02' & 0x1fU);
@@ -1205,7 +1205,7 @@ void CBulkView_6f3e47::Func_6f53f0(char param_2, int param_3) {
 
 // 0x6f5440
 void CBulkView_6f3e47::Func_6f5440(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x14) =
          ~(0xf << (param_2 * '\x04' & 0x1fU)) & *(unsigned int *)(param_1 + 0x14) |
          param_3 << (param_2 * '\x04' & 0x1fU);
@@ -1214,7 +1214,7 @@ void CBulkView_6f3e47::Func_6f5440(char param_2, int param_3) {
 
 // 0x6f55d0
 void CBulkView_6f3e47::Func_6f55d0(char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char bVar1;
 
     bVar1 = (param_2 + -0xc) * '\x02';
@@ -1225,7 +1225,7 @@ void CBulkView_6f3e47::Func_6f55d0(char param_2, int param_3) {
 
 // 0x6f5600
 unsigned int CBulkView_6f3e47::Func_6f5600(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(unsigned int *)(param_1 + 0x14) >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
 }
 
@@ -1264,7 +1264,7 @@ public:
 
 // 0x6f84d0
 unsigned int CTypedBulkView_6f3e47::Func_6f84d0() {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_70a220*)(param_1 + 0x2c))->Call();
     return param_1;
 }
@@ -1287,7 +1287,7 @@ public:
 
 // 0x6f5620
 unsigned int CNextBulkView_6f3e47::Func_6f5620(unsigned char param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int uVar1;
     char cVar2;
     unsigned int uVar3;
@@ -1494,22 +1494,22 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float pa
     case 4:
       cVar4 = (gta_missing_at(0x6f5869, "unwritten call in bulk reconstruction"), (char)0);
       if (cVar4 != '\0') {
-        ((CBranchBulkCall_6dfb70*)(param_2))->Call((int)((unsigned int)pvVar3 & 0xff), (char)('\0'));
+        ((CBranchBulkCall_6dfb70*)(param_2))->Call((int)((uintptr_t)pvVar3 & 0xff), (char)('\0'));
         return 1;
       }
       break;
     case 5:
-      *(unsigned int *)((int)param_1 + 0x10) =
-           ~(3 << (bVar6 * '\x02' & 0x1f)) & *(unsigned int *)((int)param_1 + 0x10) |
+      *(unsigned int *)((intptr_t)param_1 + 0x10) =
+           ~(3 << (bVar6 * '\x02' & 0x1f)) & *(unsigned int *)((intptr_t)param_1 + 0x10) |
            1 << (bVar6 * '\x02' & 0x1f);
     case 0:
-      uVar5 = ((CBranchBulkCall_6f56d0*)((int)param_1))->Call((char)(bVar6));
+      uVar5 = ((CBranchBulkCall_6f56d0*)((intptr_t)param_1))->Call((char)(bVar6));
       if ((char)uVar5 != '\0') {
         if (iVar2 == 0) {
           (gta_missing_at(0x6f58c2, "unwritten call in bulk reconstruction"));
           return 1;
         }
-        ((CBranchBulkCall_6df9f0*)(param_2))->Call((int)((unsigned int)pvVar3 & 0xff), (char)('\0'));
+        ((CBranchBulkCall_6df9f0*)(param_2))->Call((int)((uintptr_t)pvVar3 & 0xff), (char)('\0'));
       }
     }
     return 1;
@@ -1618,7 +1618,7 @@ void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector arg
 // 0x6f7eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     int iVar2;
     float fVar3;
@@ -1655,7 +1655,7 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
         local_34 = local_10;
         local_30 = local_8;
         local_2c = 0.0;
-        ((CBranchBulkCall_6f6c60*)((float *)param_1))->Call((int)(param_1 + 0x58), (int)((int)&local_34), (unsigned int *)(&local_38));
+        ((CBranchBulkCall_6f6c60*)((float *)param_1))->Call((int)(param_1 + 0x58), (int)((intptr_t)&local_34), (unsigned int *)(&local_38));
         gBranchDraft_94a6f0 = 0x3f800000;
         if (local_38 == 0) {
           pfVar5[2] = *(float *)(param_1 + 0x84);
@@ -1765,10 +1765,10 @@ void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) { unsigned 
     unsigned int *puVar5;
 
     if (((*(unsigned char *)(param_2 + 0x36) & 7) == 2) && (*(int *)(param_2 + 0x590) == 5)) {
-      *(unsigned char *)((int)param_1 + 0xba) = 1;
+      *(unsigned char *)((intptr_t)param_1 + 0xba) = 1;
     }
     else {
-      *(unsigned char *)((int)param_1 + 0xba) = 0;
+      *(unsigned char *)((intptr_t)param_1 + 0xba) = 0;
     }
     puVar5 = reinterpret_cast<unsigned int *>(((CCastBulkCall_545010*)((void *)param_2))->Call());
     param_1[0x1f] = *puVar5;
@@ -1777,7 +1777,7 @@ void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) { unsigned 
     param_1[0x1c] = puVar5[3];
     param_1[0x1d] = puVar5[4];
     param_1[0x1e] = puVar5[5];
-    if (*(char *)((int)param_1 + 0xba) == '\0') {
+    if (*(char *)((intptr_t)param_1 + 0xba) == '\0') {
       if (*(short *)(param_2 + 0x22) == 0x1a1) {
         param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
         param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
@@ -2285,7 +2285,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
     if (!(char)r) return false;
 
     Func_5b1e10(*(int*)(p2 + 0x14));
-    ((CCastBulkView_6f3e47*)this)->Func_6f6fe0((int)a2, a3);
+    ((CCastBulkView_6f3e47*)this)->Func_6f6fe0((intptr_t)a2, a3);
 
     k = 0;
     outer = 3;
@@ -2301,7 +2301,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
             int hit = 0;
             float t[3];
             // sic: 4th argument of Func_6f6d20 per the member declaration; Ghidra shows only 3 at this call
-            ((CNextBulkView_6f3e47*)(self + 0x58))->Func_6f6d20((int)s48, (int)&hit, (unsigned int*)n, 0u);
+            ((CNextBulkView_6f3e47*)(self + 0x58))->Func_6f6d20((intptr_t)s48, (intptr_t)&hit, (unsigned int*)n, 0u);
             (void)t;
             float c3 = (float)gDraft__DAT_008a1dd8 * g_94a7c0;
             float c4 = g_94a7c0;

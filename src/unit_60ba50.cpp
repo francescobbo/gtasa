@@ -203,7 +203,7 @@ CUnk_60ba50* Func_60bd80(CUnk_60ba50* p0, int a1) {
 }
 
 // 0x60bda0
-int Func_60bda0(int a0, int a1) { RwFrameForAllObjects(a0, (int)Func_60bd80, a1); RwFrameForAllChildren(a0, (int)Func_60bda0, 0); return a0; }
+int Func_60bda0(int a0, int a1) { RwFrameForAllObjects(a0, (intptr_t)Func_60bd80, a1); RwFrameForAllChildren(a0, (intptr_t)Func_60bda0, 0); return a0; }
 
 // 0x60bdd0
 int Func_60bdd0(int a0, int a1) {
@@ -223,8 +223,8 @@ void* Func_60be10(char* frame, void* parent) {
     void* f = RwFrameCreate_824c20();
     RwFrameAddChild(parent, f);
     RwFrameTransform(f, frame + 0x10, 0);
-    RwFrameForAllObjects((int)frame, (int)Func_60bdd0, (int)f);
-    RwFrameForAllChildren((int)frame, (int)Func_60be10, (int)f);
+    RwFrameForAllObjects((intptr_t)frame, (intptr_t)Func_60bdd0, (intptr_t)f);
+    RwFrameForAllChildren((intptr_t)frame, (intptr_t)Func_60be10, (intptr_t)f);
     return f;
 }
 
@@ -317,7 +317,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         int type = GetIntelligence()->GetTaskManager()->Func_6adb90()->GetTaskType();
         if (type == 0xcf || type == 0xd4) {
             if (!m_ignoredCollisionEntity || !(veh->m_typeStatus & 0xf8))
-                m_ignoredCollisionEntity = (int)veh;
+                m_ignoredCollisionEntity = (intptr_t)veh;
             return;
         }
         if (type == 0xda)
@@ -525,7 +525,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!m_ignoredCollisionEntity)
-                m_ignoredCollisionEntity = (int)veh;
+                m_ignoredCollisionEntity = (intptr_t)veh;
             if (hitKind == 1) {
                 field_470 |= 0x10;
                 *((char*)m_intelligence + 0x260) = 1;
@@ -563,7 +563,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)
-                m_ignoredCollisionEntity = (int)veh;
+                m_ignoredCollisionEntity = (intptr_t)veh;
             *((char*)m_intelligence + 0x260) = 1;
         }
         field_470 &= ~0x10u;
@@ -626,7 +626,7 @@ float CUnk_60ba50_2::Func_60d070() { return (float)(field_4 * field_4 + field_0 
 void CUnk_60ba50_2::Func_60d090(CUnk_60ba50_2* p0, float a1) { field_0 = p0->field_0 * a1; field_4 = p0->field_4 * a1; field_8 = a1 * p0->field_8; }
 
 // 0x60d0f0
-int CUnk_60ba50::Func_60d0f0(int a0) { return (int)this + (a0 + a0 * 2) * 4 + 4; }
+int CUnk_60ba50::Func_60d0f0(int a0) { return (intptr_t)this + (a0 + a0 * 2) * 4 + 4; }
 
 // 0x60d120
 void CPointRoute::Remove_60d120(int i) {
@@ -1426,7 +1426,7 @@ int Func_60e980(float z, int entity, int normals, int offsets) {
     }
     centre.x *= 0.25f;
     centre.y *= 0.25f;
-    return reinterpret_cast<int>(Func_60d500(corners, &centre, reinterpret_cast<CVector*>(normals),
+    return reinterpret_cast<intptr_t>(Func_60d500(corners, &centre, reinterpret_cast<CVector*>(normals),
                                              reinterpret_cast<float*>(offsets)));
 }
 
@@ -1482,8 +1482,8 @@ bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* c
 int FindObjectOutlineSide(const CVector* point, CEntity* entity) {
     CVector normals[4];
     float offsets[4];
-    Func_60e980(point->z, reinterpret_cast<int>(entity), reinterpret_cast<int>(normals),
-                reinterpret_cast<int>(offsets));
+    Func_60e980(point->z, reinterpret_cast<intptr_t>(entity), reinterpret_cast<intptr_t>(normals),
+                reinterpret_cast<intptr_t>(offsets));
     return Func_60d200(point, normals, offsets);
 }
 
@@ -1500,7 +1500,7 @@ int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity) {
     const CVector* point = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector normals[4];
     float offsets[4];
-    Func_60e980(point->z, (int)entity, (int)normals, (int)offsets);
+    Func_60e980(point->z, (intptr_t)entity, (intptr_t)normals, (intptr_t)offsets);
     return Func_60d200(point, normals, offsets);
 }
 
@@ -1563,8 +1563,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
             return 0;
     CVector sectors[4];
     float sectorOffsets[4];
-    Func_60e980(z, reinterpret_cast<int>(obstacle), reinterpret_cast<int>(sectors),
-                reinterpret_cast<int>(sectorOffsets));
+    Func_60e980(z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
+                reinterpret_cast<intptr_t>(sectorOffsets));
     if (Func_60d200(from, sectors, sectorOffsets) == Func_60d200(to, sectors, sectorOffsets))
         return 0;
     Func_60ddc0(z, obstacle, corners);
@@ -1659,11 +1659,11 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
     for (int i = 1; i < counts[selected]; ++i)
         route->points[route->count++] = paths[selected][i];
     if (route->count > 1) {
-        Func_60e980(from->z, reinterpret_cast<int>(obstacle), reinterpret_cast<int>(sectors),
-                    reinterpret_cast<int>(sectorOffsets));
+        Func_60e980(from->z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
+                    reinterpret_cast<intptr_t>(sectorOffsets));
         int startSector = Func_60d200(from, sectors, sectorOffsets);
-        Func_60e980(route->points[1].z, reinterpret_cast<int>(obstacle), reinterpret_cast<int>(sectors),
-                    reinterpret_cast<int>(sectorOffsets));
+        Func_60e980(route->points[1].z, reinterpret_cast<intptr_t>(obstacle), reinterpret_cast<intptr_t>(sectors),
+                    reinterpret_cast<intptr_t>(sectorOffsets));
         if (startSector == Func_60d200(&route->points[1], sectors, sectorOffsets)) {
             for (int i = 1; i < route->count; ++i)
                 route->points[i - 1] = route->points[i];

@@ -17,5 +17,5 @@ struct CMeleeCombo {
     unsigned short flags;      // +0x84
     short pad_86;
 };
-typedef char CMeleeCombo_size_check[sizeof(CMeleeCombo) == 0x88 ? 1 : -1];
+typedef char CMeleeCombo_size_check[sizeof(CMeleeCombo) == 0x88 || sizeof(void*) != 4 ? 1 : -1];
 extern CMeleeCombo gMeleeCombos[13]; // 0xca4908

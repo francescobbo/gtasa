@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 // CObject, CCutsceneObject (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
 class CDummyObject;
@@ -18,9 +19,9 @@ public:
     CObject();                       // 0x5b8ee0
     CObject(int model, bool b); // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
     CObject(CDummyObject* d);        // 0x5b8fb0 from a dummy: its model, matrix or rw object
-    static void* operator new(unsigned int size); // 0x5b90b0 a slot of the object pool (0xc018b4)
+    static void* operator new(size_t size); // 0x5b90b0 a slot of the object pool (0xc018b4)
     static void operator delete(void* p);         // 0x5b9120 back to the object pool
-    static void* operator new(unsigned int size, int handle); // 0x5b90c0 the pool slot of a handle
+    static void* operator new(size_t size, int handle); // 0x5b90c0 the pool slot of a handle
     bool Func_5ee310(); // 0x5ee310 save (0x5edc00 record)
     bool Func_5ee350(); // 0x5ee350 load
     bool CanBeDeleted();              // 0x5b6000 false for object types 2, 4, 5, 6
@@ -95,7 +96,7 @@ void Func_5b8a00();         // 0x5b8a00
 void Func_5b8a70();         // 0x5b8a70
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
 bool Func_5b9d80(CObject* o); // 0x5b9d80 o is a used slot of the object pool
-typedef char CObject_size_check[sizeof(CObject) == 0x17c ? 1 : -1];
+typedef char CObject_size_check[sizeof(CObject) == 0x17c || sizeof(void*) != 4 ? 1 : -1];
 // fields from the ctor (0x5cca20) and 0x5ccbf0 / 0x5cce80 (src/unit_5cca20.cpp); 0x19c, CObject pool slot
 class CCutsceneObject : public CObject { // vtable 0x8b3924
 public:
@@ -111,4 +112,4 @@ public:
     CVector m_offset;                   // +0x184
     CVector m_moved;                    // +0x190 integrated move speed
 };
-typedef char CCutsceneObject_size_check[sizeof(CCutsceneObject) == 0x19c ? 1 : -1];
+typedef char CCutsceneObject_size_check[sizeof(CCutsceneObject) == 0x19c || sizeof(void*) != 4 ? 1 : -1];

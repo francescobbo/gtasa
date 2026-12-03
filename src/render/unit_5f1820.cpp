@@ -185,7 +185,7 @@ void SetVehiclePipelineCB_5f18b0(char* atomic) {
 }
 
 // 0x5f18d0
-int SetVehicleAtomicRender(int a0) { RpClumpForAllAtomics_77e360(a0, (int)Fn_lit_5f18b0, 0); return a0; }
+int SetVehicleAtomicRender(int a0) { RpClumpForAllAtomics_77e360(a0, (intptr_t)Fn_lit_5f18b0, 0); return a0; }
 
 // 0x5f18f0
 int SetupMatFxAtomic(int a0) { Func_5f61c0(a0); return a0; }
@@ -230,7 +230,7 @@ void Func_5f1950() { // returns true in the original (unused)
 
 void Fn_lit_5f1ac0(); // 0x5f1ac0
 // 0x5f1b10
-CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, (int)Fn_lit_5f1ac0, a1); return p0; }
+CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, (intptr_t)Fn_lit_5f1ac0, a1); return p0; }
 
 void * ApplyDirtMaterialTexture_5f1(void* material, void* texture); // 0x7823b0
 
@@ -393,7 +393,7 @@ void Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flag
             Func_5f6200((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh);
         else {
             if (lighting)
-                Func_830d20((int)(*(char**)(mesh + 8) + 0xc), (int)(*(char**)(mesh + 8) + 4), flags);
+                Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
             Func_5f6260((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
@@ -535,18 +535,18 @@ int Func_5f2860(const char* geometry) {
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
 void* ReadExtraColours_5f2880(void* s, int, char* geo) {
-    int* p = (int*)(gPlugin + (int)geo);
+    int* p = (int*)(gPlugin + (intptr_t)geo);
     char* g = geo;
     RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
-        p[0] = (int)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
-        p[1] = (int)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
+        p[0] = (intptr_t)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
+        p[1] = (intptr_t)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
         *(float*)&p[2] = 1.0f;
         RwStreamRead(s, (void*)p[0], *(int*)(g + 0x14) * 4);
         unsigned char* pre = *(unsigned char**)(g + 0x30);
         int nv = *(int*)(g + 0x14);
         if (pre) {
-            unsigned char* d = *(unsigned char**)(gPlugin + 4 + (int)g);
+            unsigned char* d = *(unsigned char**)(gPlugin + 4 + (intptr_t)g);
             for (int i = 0; i < nv; i++) {
                 d[i * 4 + 0] = pre[i * 4 + 0];
                 d[i * 4 + 2] = pre[i * 4 + 2];
@@ -608,7 +608,7 @@ float GetEnvMapShininess_5f2ba0(const char* material) {
 
 // 0x5f2bd0
 int Func_5f2bd0() {
-    g_c8fb80 = (int)CreatePipeline_5f24d0();
+    g_c8fb80 = (intptr_t)CreatePipeline_5f24d0();
     return g_c8fb80 != 0;
 }
 
@@ -656,7 +656,7 @@ void SetupAtomicPipeline(char* atomic, int force) {
     float d = fabs(*(float*)(*(char**)(atomic + 0x18) + 8 + gPlugin) - g_943ff0);
     if (!(d > 0.01f) && !force)
         return;
-    if (((unsigned)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
+    if (((uintptr_t)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
         Func_5f25d0(atomic, g_943ff0);
         return;
     }
@@ -669,7 +669,7 @@ int Func_5f2da0(int a0, CUnk_5cd0de* p1) { SetupAtomicPipeline(a0, p1->field_0);
 
 // 0x5f2dc0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
-    RpClumpForAllAtomics_77e360(clump, (int)Func_5f2da0, (int)&pipeline);
+    RpClumpForAllAtomics_77e360(clump, (intptr_t)Func_5f2da0, (intptr_t)&pipeline);
 }
 
 
@@ -714,7 +714,7 @@ void* CreatePipeline_5f3560() {
 
 // 0x5f3850
 int Func_5f3850() {
-    gPipeBuilding = (int)CreatePipeline_5f3560();
+    gPipeBuilding = (intptr_t)CreatePipeline_5f3560();
     return gPipeBuilding != 0;
 }
 
@@ -1890,7 +1890,7 @@ bool Func_5f6350(float* surf, unsigned char* colour, unsigned flags, float specu
 }
 
 // 0x5f6650
-int Func_5f6650() { return Func_830d20((int)g_lit_944054, (int)g_lit_944060, 32); }
+int Func_5f6650() { return Func_830d20((intptr_t)g_lit_944054, (intptr_t)g_lit_944060, 32); }
 
 // the point of triangle (a, b, c) at barycentric (u, v), folded back into the triangle when u + v > 1
 // 0x5f6670
@@ -2020,7 +2020,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
         c[1] = (unsigned char)(((unsigned char)p[0x41] * light) >> 8);
         c[3] = alpha;
         g_c8fd20 = *(void**)(p + 0x3c);
-        Func_780f80(*(int*)(atomic + 0x18), (int)Func_5f67d0, (int)c);
+        Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0, (intptr_t)c);
         int n = *(unsigned short*)(p + 0x32);
         if (n <= 0)
             continue;
@@ -2082,7 +2082,7 @@ int CUnk_5cd0de::Func_5f6df0(int a0) {
     if (field_0 + a0 > 32) {
         Func_5f6d70();
     }
-    return field_0 * 92 + (int)this + 4;
+    return field_0 * 92 + (intptr_t)this + 4;
 }
 
 // 0x5f6e20
@@ -2153,7 +2153,7 @@ struct CPlantRec54_5f9 {
     void Func_5f7440();      // 0x5f7440 back to the free list
     CPlantRec54_5f9* Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1); // 0x5f80e0
 };
-typedef char CPlantRec54_5f9_size_check[sizeof(CPlantRec54_5f9) == 0x54 ? 1 : -1];
+typedef char CPlantRec54_5f9_size_check[sizeof(CPlantRec54_5f9) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 struct CPlantRec14_5f9 {
     CEntity* m_entity;        // +0x0 (registered reference)
     CPlantRec54_5f9** m_tris; // +0x4
@@ -2404,7 +2404,7 @@ struct CPlantSurf_5f9 {
     char pad_2[2];
     CPlantSurfEntry_5f9 m_e[3]; // +0x4 (col 1 picks one)
 };
-typedef char CPlantSurf_5f9_size_check[sizeof(CPlantSurf_5f9) == 0x7c ? 1 : -1];
+typedef char CPlantSurf_5f9_size_check[sizeof(CPlantSurf_5f9) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
 extern CPlantSurf_5f9* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 extern CPlantSurf_5f9 gPlantSurfs_cc4230[57];            // 0xcc4230
 extern int gNumPlantSurfs_cc5dcc;                        // 0xcc5dcc
@@ -3147,10 +3147,10 @@ bool Func_5f9900() {
     gGrassAtomicSets_c90980[1] = gGrassAtomics1_c90950;
     gGrassAtomicSets_c90980[2] = gGrassAtomics0_c90940;
     gGrassAtomicSets_c90980[3] = gGrassAtomics1_c90950;
-    Func_5f6890(0, (int)gGrassAtomics0_c90940);
-    Func_5f6890(1, (int)gGrassAtomicSets_c90980[0]);
-    Func_5f6890(2, (int)gGrassAtomicSets_c90980[0]);
-    Func_5f6890(3, (int)gGrassAtomicSets_c90980[0]);
+    Func_5f6890(0, (intptr_t)gGrassAtomics0_c90940);
+    Func_5f6890(1, (intptr_t)gGrassAtomicSets_c90980[0]);
+    Func_5f6890(2, (intptr_t)gGrassAtomicSets_c90980[0]);
+    Func_5f6890(3, (intptr_t)gGrassAtomicSets_c90980[0]);
     Func_5f67a0(3.0f, 60.0f);
     return true;
 }
@@ -3426,9 +3426,9 @@ unsigned int Func_5f3b90(int param_1) {
 
     piVar1 = &gLayoutDraft_c8fc78;
     uVar2 = 0xc;
-    int delta = param_1 - (int)piVar1; // hoisted: the original keeps param - &g in a register
+    int delta = param_1 - (intptr_t)piVar1; // hoisted: the original keeps param - &g in a register
     do {
-      if (*(int *)(delta + (int)piVar1) != *piVar1) {
+      if (*(int *)(delta + (intptr_t)piVar1) != *piVar1) {
         return 0;
       }
       uVar2 = uVar2 - 4;
@@ -3971,7 +3971,7 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
             Func_5f6200((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh);
         else {
             if (lighting)
-                Func_830d20((int)(*(char**)(mesh + 8) + 0xc), (int)(*(char**)(mesh + 8) + 4), flags);
+                Func_830d20((intptr_t)(*(char**)(mesh + 8) + 0xc), (intptr_t)(*(char**)(mesh + 8) + 4), flags);
             Func_5f6260((CUnk_5cd0de_5*)header, (CUnk_5cd0de_5*)mesh, (char)flags, **(int**)(mesh + 8));
         }
     }
@@ -4255,7 +4255,7 @@ void Func_5f67d0_cb(); // 0x5f67d0
 // 0x5f6800
 void Func_5f6800(char* atomic, int data, int val) {
     g_c8fd20_5f = val;
-    Func_780f80(*(int*)(atomic + 0x18), (int)Func_5f67d0_cb, (int)&data);
+    Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0_cb, (intptr_t)&data);
 }
 
 // callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
@@ -4455,7 +4455,7 @@ void Func_5f9030_cb(); // 0x5f9030
 
 // 0x5f9060
 void __fastcall Func_5f9060(char* atomic, int, int data) {
-    Func_780f80(*(int*)(atomic + 0x18), (int)Func_5f9030_cb, (int)&data);
+    Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f9030_cb, (intptr_t)&data);
 }
 
 // 0x5f9170
@@ -4487,7 +4487,7 @@ unsigned short* Func_5f9330(unsigned short index, char reset) {
     } else {
         if ((unsigned int)g_cc5dcc_5f < 0x39) {
             unsigned int offset = g_cc5dcc_5f * 0x7c;
-            unsigned int slot = (unsigned int)g_cc4230_5f + offset;
+            unsigned int slot = (uintptr_t)g_cc4230_5f + offset;
             g_cc5dcc_5f++;
             g_cc3f68_5f[index] = (unsigned short*)slot;
             return (unsigned short*)slot;

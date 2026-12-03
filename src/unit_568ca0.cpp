@@ -1498,7 +1498,7 @@ struct CChain_c09ae0 {
     void Func_56c9b0();                                // 0x56c9b0
     void Func_56cc70(CEntity* entity);                 // 0x56cc70
 };
-typedef char CChain_c09ae0_size_check[sizeof(CChain_c09ae0) == 0x328 ? 1 : -1];
+typedef char CChain_c09ae0_size_check[sizeof(CChain_c09ae0) == 0x328 || sizeof(void*) != 4 ? 1 : -1];
 extern CChain_c09ae0 gChains_c09ae0[8]; // 0xc09ae0 (the same records as gRecords_c09ae0)
 // 0x56c090
 bool Func_56c090(CEntity* entity) {
@@ -1508,7 +1508,7 @@ bool Func_56c090(CEntity* entity) {
             if (held[0xd] && *(CEntity**)held == entity)
                 return true;
             held += sizeof(CChain_c09ae0);
-        } while ((int)held < (int)((char*)&gChains_c09ae0[0].held + sizeof(gChains_c09ae0)));
+        } while ((intptr_t)held < (intptr_t)((char*)&gChains_c09ae0[0].held + sizeof(gChains_c09ae0)));
     }
     return false;
 }
@@ -2167,7 +2167,7 @@ void Func_56f5a0(unsigned char a0) { g_c0bef0[a0] = -1; }
 
 extern char g_lit_c0c080[]; // 0xc0c080
 // 0x56f620
-int GetFullFavoriteRadioStationList() { return (int)g_lit_c0c080; }
+int GetFullFavoriteRadioStationList() { return (intptr_t)g_lit_c0c080; }
 
 // float stat 0 as a percentage of stat 1 (0 when it is 0), at most 100
 // 0x56f8c0

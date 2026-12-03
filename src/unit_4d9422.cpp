@@ -339,7 +339,7 @@ const char* AnimGroupName(int i) { return gAnimGroups_91a640[i].group; }
 
 extern char g_lit_91a650[]; // 0x91a650
 // 0x4ddb90
-int GetAnimBlockName(int a0) { return (a0 + a0 * 2 << 4) + (int)g_lit_91a650; }
+int GetAnimBlockName(int a0) { return (a0 + a0 * 2 << 4) + (intptr_t)g_lit_91a650; }
 
 // next free group descriptor, filled from a ANIMGRP.DAT header line
 // 0x4ddd20
@@ -405,7 +405,7 @@ int CUnk_4d9422::Func_4dfb60() {
 
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CArray32_4df {
-    static void* operator new(unsigned size) { return operator_new_8535ae(size); }
+    static void* operator new(size_t size) { return operator_new_8535ae(size); }
     CArray32_4df(int capacity); // 0x541bb0
     ~CArray32_4df(); // 0x541bf0
     char b[0x10];
@@ -737,11 +737,11 @@ void CAnimSeq_4de::SetNumFrames(int n, bool trans, bool compressed, void* data) 
     if (trans) {
         flags |= 3;
         if (!data)
-            data = RwMalloc(compressed ? n << 4 : n << 5, (int)data);
+            data = RwMalloc(compressed ? n << 4 : n << 5, (intptr_t)data);
     } else {
         flags |= 1;
         if (!data)
-            data = RwMalloc(compressed ? n * 10 : n * 0x14, (int)data);
+            data = RwMalloc(compressed ? n * 10 : n * 0x14, (intptr_t)data);
     }
     frames = (char*)data;
     numFrames = (short)n;
@@ -1121,17 +1121,17 @@ void FindByFrameNameText(CAnimFrame_4e0* frame, void* name) {
 // 0x4e0440
 void FindByBoneNameCB_4e0440(CAnimFrame_4e0* f, void* key) {
     const char* n = GetBoneName_4df7a0(f->nodeId);
-    if (n && HashKeyUpper(n) == (unsigned)key)
+    if (n && HashKeyUpper(n) == (uintptr_t)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e0470
 void FindByFrameNameCB_4e0470(CAnimFrame_4e0* f, void* key) {
-    if (HashKeyUpper(GetFrameNodeName_4e0(f->frame)) == (unsigned)key)
+    if (HashKeyUpper(GetFrameNodeName_4e0(f->frame)) == (uintptr_t)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04a0
 void FindByBoneIdCB_4e04a0(CAnimFrame_4e0* f, void* id) {
-    if ((int)id == f->nodeId)
+    if ((intptr_t)id == f->nodeId)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04c0

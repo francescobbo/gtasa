@@ -10,7 +10,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 FxEmitterBP_c::FxEmitterBP_c() { m_type = 0; }
 
 // 0x4a8210 target: ??2FxEmitterBP_c@@SAPAXI@Z
-void* FxEmitterBP_c::operator new(unsigned int size) { return gFxManager.m_pool.GetMem(size, 4); }
+void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 
@@ -56,7 +56,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RS_4a9(0xc, 1);
     RS_4a9(10, 5);
     RS_4a9(0xb, 2);
-    FxRenderBegin((int)curRaster, 0, 1);
+    FxRenderBegin((intptr_t)curRaster, 0, 1);
     float* camMat = (float*)(*(char**)((char*)cam + 4) + 0x10);
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
@@ -148,7 +148,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         if (curRaster != raster) {
             FxRenderEnd();
             curRaster = raster;
-            FxRenderBegin((int)raster, 0, 1); // inlined in the original
+            FxRenderBegin((intptr_t)raster, 0, 1); // inlined in the original
         }
         unsigned char cr = rv.m_colour[0], cg = rv.m_colour[1], cb = rv.m_colour[2], ca = rv.m_colour[3];
         float h0 = rv.m_sizeY * rv.m_rect[0];
@@ -396,7 +396,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         dst = gFxBlendModes_9157dc[0];
     }
     RS_4a9(0xb, dst);
-    FxRenderBegin((int)curRaster, 0, 1);
+    FxRenderBegin((intptr_t)curRaster, 0, 1);
     float* camMat = (float*)(*(char**)((char*)cam + 4) + 0x10); // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
@@ -599,7 +599,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         if (curRaster != raster) {
             FxRenderEnd();
             curRaster = raster;
-            FxRenderBegin((int)raster, 0, 1);
+            FxRenderBegin((intptr_t)raster, 0, 1);
         }
         if (rv.m_trailType > 0) {
             rv.m_rect[0] = RwV3dLength(&trail);

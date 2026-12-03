@@ -245,7 +245,7 @@ void CRunningScript::Func_475930(int command) {
     char seq = gOpenSequence >= 0;
     CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
     if (command == 0xa1a) {
-        CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, (int)t);
+        CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
         t = s;
     }
     Func_46ad60(ped, t, command);
@@ -513,7 +513,7 @@ CRunningScript* CStreamedScripts_476::StartNewStreamedScript(int index) {
 }
 
 // 0x476110
-int CUnk_4756df::Func_476110(unsigned short a0) { return (a0 << 5) + (int)this + 8; }
+int CUnk_4756df::Func_476110(unsigned short a0) { return (a0 << 5) + (intptr_t)this + 8; }
 
 // index of the streamed script whose code starts at base (0x52 = none)
 // 0x476130
@@ -1658,7 +1658,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         int p5 = gScriptParams[5];
         void* t = TaskNew_829(0x2c);
         if (t)
-            ((CTaskDrivePointRoute_s0*)t)->Ctor((int)veh, (int)gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
+            ((CTaskDrivePointRoute_s0*)t)->Ctor((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
         Func_46ad60(ped, t, command);
         return 0;
     }

@@ -34,7 +34,7 @@ public:
 unsigned int * CVtBulkView_6559b0::Func_6559b0() {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8b92b4;
+    *param_1 = (uintptr_t)gDraftVtable_8b92b4;
     param_1[2] = 0;
     param_1[3] = 0;
     *(unsigned short *)(param_1 + 4) = 0;

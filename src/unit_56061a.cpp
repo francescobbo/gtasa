@@ -342,7 +342,7 @@ public:
 
 // 0x5606d0
 void CBulkView_56061a::Func_5606d0(unsigned char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
     puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);

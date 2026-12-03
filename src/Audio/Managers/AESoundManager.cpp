@@ -32,7 +32,7 @@ static inline void FollowSoundEntity(CAESound* s) {
 }
 static inline void UpdateSoundOwnerParameters(CAESound* s, int pos) {
     if (((unsigned char&)s->m_Flags & 4) && (CAEAudioEntity*&)s->m_AudioEntity) {
-        ((CAEAudioEntity*&)s->m_AudioEntity)->UpdateParameters((int)s, pos);
+        ((CAEAudioEntity*&)s->m_AudioEntity)->UpdateParameters((intptr_t)s, pos);
         if (s->m_SpeedVariance == 0.0f)
             s->m_ListenerSpeed = s->m_Speed;
     }

@@ -1656,7 +1656,7 @@ bool  IsBoatModel_434(int id);                       // 0x4cfad0
 void* VehicleNew(unsigned size);                 // 0x71d270
 struct CBoatCtor_434 {
     char d_0[0x7e8];                          // the boat's size (placeholder layout)
-    static void* operator new(unsigned size); // 0x71d270 (vehicle pool operator new)
+    static void* operator new(size_t size); // 0x71d270 (vehicle pool operator new)
     CBoatCtor_434(int model, int createdBy);  // 0x6f3a90 target: ??0CBoat@@QAE@HH@Z
 };
 char* CreateVehicleForModel_434(int model, int createdBy); // 0x422640
@@ -2292,7 +2292,7 @@ void Func_42ef00_434(char* other, char* vehicle, float* speed, float cruise) {
     float dot = car->m_matrix->up.y * obstacle->GetMatrix()->up.y
         + car->m_matrix->up.x * obstacle->GetMatrix()->up.x;
     if (other != FindPlayerVehicle_42e(-1, false) && dot < -0.5f
-        && (unsigned)vehicle < (unsigned)other) {
+        && (uintptr_t)vehicle < (uintptr_t)other) {
         float minimum = (float)(cruise * 0.20000000298023224);
         if (minimum < *speed)
             minimum = *speed;
@@ -2990,13 +2990,13 @@ void Func_42b390(int param_1) {
       pvVar3 = CastBulkCall_560da0(-1, false);
       if (((CCastBulkCall_70b040*)(pvVar3))->Call() == 5) {
         pvVar3 = CastBulkCall_560da0(-1, false);
-        CastBulkCall_42aeb0(param_1, (int)pvVar3);
+        CastBulkCall_42aeb0(param_1, (intptr_t)pvVar3);
       }
     }
     pvVar3 = CastBulkCall_560da0(-1, false);
-    CastBulkCall_42b0f0(param_1, (int)pvVar3);
+    CastBulkCall_42b0f0(param_1, (intptr_t)pvVar3);
     pvVar3 = CastBulkCall_560da0(-1, false);
-    CastBulkCall_42b1d0(param_1, (int)pvVar3);
+    CastBulkCall_42b1d0(param_1, (intptr_t)pvVar3);
 }
 
 // 0x42ca30
@@ -3024,7 +3024,7 @@ void Func_42ca30(int param_1) {
     }
     pfVar3 = reinterpret_cast<float *>(CastBulkCall_560ce0((unsigned int *)(local_c), (int)(-1)));
     pvVar4 = CastBulkCall_560ce0((unsigned int *)(local_18), (int)(-1));
-    fVar6 = (long double)CastBulkCall_54cbd0((float)(*pfVar3 - *pfVar5), (float)(*(float *)((int)pvVar4 + 4) - *(float *)(param_1 + 4)));
+    fVar6 = (long double)CastBulkCall_54cbd0((float)(*pfVar3 - *pfVar5), (float)(*(float *)((intptr_t)pvVar4 + 4) - *(float *)(param_1 + 4)));
     CastBulkCall_42b6c0(iVar2, (float)(fVar6 + (long double)gCastDraft_8a1fa8), (float)(gCastDraft_8a2444), (char)('\0'));
     return;
 }

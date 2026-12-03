@@ -139,16 +139,16 @@ void CObject::Func_5b6230(int texture, int txd) {
 int FindRecord_5b62(int key);                   // 0x56c110
 extern CChain gChains_5b9[8];                   // 0xc09ae0
 // 0x5b6260
-float CObject::Func_5b6260() { return gChains_5b9[FindRecord_5b62((int)this)].field_31c; }
+float CObject::Func_5b6260() { return gChains_5b9[FindRecord_5b62((intptr_t)this)].field_31c; }
 
 // 0x5b6280
-void CObject::SetChainLength(float f) { gChains_5b9[FindRecord_5b62((int)this)].field_31c = f; }
+void CObject::SetChainLength(float f) { gChains_5b9[FindRecord_5b62((intptr_t)this)].field_31c = f; }
 
 // 0x5b62a0
-char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord_5b62((int)this)].held; }
+char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord_5b62((intptr_t)this)].held; }
 
 // 0x5b62c0
-void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord_5b62((int)this)].Func_56c140(); }
+void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord_5b62((intptr_t)this)].Func_56c140(); }
 
 // 0x5b6470
 void CObject::Func_5b6470() { m_physicalFlags |= 12; m_objectFlags &= 0xffff7fff; Func_5b6390(); }
@@ -488,7 +488,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             *skip = true;
             if ((e->m_typeStatus & 7) != 2)
                 return;
-            m_ignoredCollisionEntity = (int)e;
+            m_ignoredCollisionEntity = (intptr_t)e;
             goto end;
         }
         unsigned char t = e->m_typeStatus & 7;
@@ -521,12 +521,12 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
-                m_ignoredCollisionEntity = (int)e;
+                m_ignoredCollisionEntity = (intptr_t)e;
             } else {
                 inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv)); // sic: assigns the inverse to itself
                 if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
-                    m_ignoredCollisionEntity = (int)e;
+                    m_ignoredCollisionEntity = (intptr_t)e;
                 }
             }
             goto end;
@@ -1173,7 +1173,7 @@ static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
 float Func_56c910(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::Func_5b8c10(CEntity* e) {
-    int i = FindRecord_5b62((int)this);
+    int i = FindRecord_5b62((intptr_t)this);
     gChains_5b9[i].Func_56c140();
     CEntity** held = &gChains_5b9[i].held;
     *held = e;
@@ -1265,10 +1265,10 @@ CObject::CObject(CDummyObject* d) {
 }
 
 // 0x5b90b0 target: ??2CObject@@SAPAXI@Z
-void* CObject::operator new(unsigned int size) { return gObjectPool_5b6->New(); }
+void* CObject::operator new(size_t size) { return gObjectPool_5b6->New(); }
 
 // 0x5b90c0 target: ??2CObject@@SAPAXIH@Z
-void* CObject::operator new(unsigned int size, int handle) { return gObjectPool_5b6->NewAt(handle); }
+void* CObject::operator new(size_t size, int handle) { return gObjectPool_5b6->NewAt(handle); }
 
 // 0x5b9120 target: ??3CObject@@SAXPAX@Z
 void CObject::operator delete(void* p) { gObjectPool_5b6->Delete((CObjectPoolSlot*)p); }
@@ -1487,7 +1487,7 @@ void CObject::ProcessSpecialObject() {
     if (m_modelIndex == g_93ff44 || m_modelIndex == g_93ff48 || m_modelIndex == g_93ff4c) {
         zoff = 0.0f;
         count = 0;
-        int idx = FindRecord_5b9((int)this);
+        int idx = FindRecord_5b9((intptr_t)this);
         CVector v;
         v.x = 0.0f;
         v.y = 0.0f;
@@ -1520,7 +1520,7 @@ void CObject::ProcessSpecialObject() {
         CVector p;
         MultiplyMatrixWithVector(&p, m_matrix, &v);
         p.z += zoff;
-        SetupChain((int)this, type, p, 0, count, 1, this, 20000);
+        SetupChain((intptr_t)this, type, p, 0, count, 1, this, 20000);
     }
     if (IsModelGarageDoor(m_modelIndex))
         Func_44d860();

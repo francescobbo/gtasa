@@ -78,17 +78,17 @@ public:
 unsigned int * CVtBulkView_625a00::Func_625dc0(unsigned int param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_4b9dc0*)(param_1))->Call((unsigned int)(2), (int)(param_2));
-    *param_1 = (unsigned int)gDraftVtable_8b7e6c;
+    *param_1 = (uintptr_t)gDraftVtable_8b7e6c;
     return param_1;
 }
 
 // 0x625e60
 unsigned int * CVtBulkView_625a00::Func_625e60(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b7e6c;
+    *param_1 = (uintptr_t)gDraftVtable_8b7e6c;
     ((CVtBulkCall_4b9e60*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((int)param_1));
+      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -119,9 +119,9 @@ public:
 void CEhBulkView_625a00::Func_625a60() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b7ddc;
+        *param_1 = (uintptr_t)gDraftVtable_8b7ddc;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_4b3770*)(param_1))->Call();
         return;
@@ -134,13 +134,13 @@ void CEhBulkView_625a00::Func_625a60() {
 unsigned int * CEhBulkView_625a00::Func_625b70(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b7ddc;
+        *param_1 = (uintptr_t)gDraftVtable_8b7ddc;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_4b3770*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_4bd3e0((int)((int)param_1));
+          EhBulkCall_4bd3e0((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -152,9 +152,9 @@ unsigned int * CEhBulkView_625a00::Func_625b70(unsigned char param_2) {
 void CEhBulkView_625a00::Func_625c40() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b7e24;
+        *param_1 = (uintptr_t)gDraftVtable_8b7e24;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_4b3770*)(param_1))->Call();
         return;
@@ -167,13 +167,13 @@ void CEhBulkView_625a00::Func_625c40() {
 unsigned int * CEhBulkView_625a00::Func_625d50(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b7e24;
+        *param_1 = (uintptr_t)gDraftVtable_8b7e24;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_4b3770*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_4bd3e0((int)((int)param_1));
+          EhBulkCall_4bd3e0((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {

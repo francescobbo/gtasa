@@ -1606,7 +1606,7 @@ void WaterLevelInitialise() {
     FILE* f;
     do
         f = FileOpen(name, "rb");
-    while ((int)f < 0);
+    while ((intptr_t)f < 0);
     gNumWaterTriangles_cbef14 = 0;
     gNumWaterQuads_cbef18 = 0;
     gNumWaterVertices_cbef1c = 0;
@@ -2236,7 +2236,7 @@ void Func_6f3810();                // 0x6f3810 (collects the boats)
 // 0x7271a0
 void RenderBoatWakes_7271a0() {
     typedef void (*RS)(int, int);
-    (*(RS*)(gRwEngineInstance_728 + 0x20))(1, (int)gWaterWakeRaster_cbef48);
+    (*(RS*)(gRwEngineInstance_728 + 0x20))(1, (intptr_t)gWaterWakeRaster_cbef48);
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {

@@ -267,8 +267,8 @@ void CUnk_61c1d0::Func_61c250(char* fx, CEntity* e, CPed* ped) {
         m.Func_5b1320(1.0f);
     if (Func_606ff0(fx, &m, 0, ped)) {
         dists[t] = d2;
-        field_18[t] = (int)e;
-        field_40[t] = (int)fx;
+        field_18[t] = (intptr_t)e;
+        field_40[t] = (intptr_t)fx;
     }
     m.Func_5b1130();
 }
@@ -1000,7 +1000,7 @@ public:
     char field_154;             // +0x154
     char pad_155[3];
 };
-typedef char CUnk_c97e88_size_check[sizeof(CUnk_c97e88) == 0x158 ? 1 : -1];
+typedef char CUnk_c97e88_size_check[sizeof(CUnk_c97e88) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 extern int gFrameCounter_c0fd40; // 0xc0fd40
 // the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
 extern CIkMgr gIkMgr; // 0xca21e0
@@ -1035,7 +1035,7 @@ busy:
     FindObjectsInRange_57dc80(p, g_8a250c, 0, &count, 0x400, found, 0, 1, 1, 1, 0);
     for (int k = 0; k < (int)count; k++) {
         CEntity* f = found[k];
-        if (Func_61e490((int)f))
+        if (Func_61e490((intptr_t)f))
             picks[n++] = f;
     }
     if (!n)
@@ -1046,7 +1046,7 @@ busy:
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gIkMgr.Func_636750((int)"InterestingEntities", (CPed*)field_0, (int)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750((intptr_t)"InterestingEntities", (CPed*)field_0, (intptr_t)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
 }
 
 // 0x61e7b0
@@ -1940,7 +1940,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 break;
             }
             if (fc && fc->m_type == 2) {
-                int r = Func_60f510((int)ped, e);
+                int r = Func_60f510((intptr_t)ped, e);
                 float dmg = d8;
                 char calc[0x20], resp[0x20], ev[0x60];
                 ((CDamageCalc_620*)calc)->Func_4b4bf0(e, dmg, 0x31, 3, 0);
@@ -1955,7 +1955,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             break;
         }
         if (fc && fc->m_type == 2) {
-            int r = Func_60f510((int)ped, e);
+            int r = Func_60f510((intptr_t)ped, e);
             float dmg = d8;
             char calc[0x20], resp[0x20], ev[0x60];
             ((CDamageCalc_620*)calc)->Func_4b4bf0(e, dmg, 0x31, 3, 0);
@@ -2296,7 +2296,7 @@ void CBulkView_61bb76::Func_61ca30(int param_2, int param_3, int param_4) {
     if (0 < param_4) {
       puVar3 = param_1;
       do {
-        *puVar3 = *(unsigned int *)((param_2 - (int)param_1) + (int)puVar3);
+        *puVar3 = *(unsigned int *)((param_2 - (intptr_t)param_1) + (intptr_t)puVar3);
         *pfAcc = (float)((unsigned char *)param_3)[iVar5] + *pfAcc;
         iVar5 = iVar5 + 1;
         *(float *)(puVar3 + 6) = *pfAcc;
@@ -2372,7 +2372,7 @@ void CBulkView_61bb76::Func_61ee90(int param_2) {
 
 // 0x61ef00
 void CBulkView_61bb76::Func_61ef00(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned short *puVar2;
 
@@ -2433,7 +2433,7 @@ void CBulkView_61bb76::Func_620740() {
     param_1[0xc] = 6;
     puVar2 = param_1;
     do {
-      *puVar2 = *(unsigned int *)(((int)local_28 - (int)param_1) + (int)puVar2);
+      *puVar2 = *(unsigned int *)(((intptr_t)local_28 - (intptr_t)param_1) + (intptr_t)puVar2);
       pbVar1 = local_10 + iVar4;
       iVar4 = iVar4 + 1;
       local_8 = (float)*pbVar1 + local_8;
@@ -2523,7 +2523,7 @@ bool CTypedBulkView_61bb76::Func_61e080(int param_2) {
 
 // 0x61ed60
 void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
@@ -2549,7 +2549,7 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
 
 // 0x61f000
 unsigned int CTypedBulkView_61bb76::Func_61f000(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_4b3770*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_4bd3e0((int)(param_1));
@@ -2688,7 +2688,7 @@ bool Func_620010(int param_1, int param_2) {
     }
     void *pvVar2 = NextBulkCall_6139f0((void *)param_2);
     if (pvVar2 != (void *)0x0) {
-        pvVar2 = (void *)((int)pvVar2 + 8);
+        pvVar2 = (void *)((intptr_t)pvVar2 + 8);
         if (((CNextBulkCall_6120b0*)(pvVar2))->Call()) {
             int iVar4 = ((CNextBulkCall_6120b0*)(pvVar2))->Call();
             if (((CNextBulkCall_5fb9a0*)(iVar4))->Call()) {

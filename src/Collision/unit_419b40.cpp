@@ -348,12 +348,12 @@ void CColData_414::RemoveTrianglePlanes() {
 // the planes' link pointer, in the 4-aligned slot after the last plane
 // 0x41a440
 void CColData_414::SetLinkPtr(CLinkNode_414* n) {
-    *(CLinkNode_414**)((unsigned)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
+    *(CLinkNode_414**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
 }
 
 // 0x41a460
 CLinkNode_414* CColData_414::GetPlanesLink() {
-    return *(CLinkNode_414**)((unsigned)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
+    return *(CLinkNode_414**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
 }
 
 // 0x41a480

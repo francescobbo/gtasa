@@ -64,7 +64,13 @@ details in `docs/binary-facts.md`.
 - **Layouts come from the binary:** declare only what matched code proves; comment offsets (`// +0xc`).
   One shared header per class or family (`include/Placeable.h`, `Entity.h`, `Physical.h`, `Ped.h`, `PlayerPed.h`, `Object.h`, `Vehicle.h`, `Automobile.h`, `Bike.h`, `Building.h`, `Dummy.h` for the entity hierarchy, each including its base;
   `Matrix.h`, `Vector.h`, `Rect.h`, `Weapon.h`, `include/tasks/`, `include/events/`, `include/AE*.h`) with a size check
-  (`typedef char X_size_check[sizeof(X) == 0x38 ? 1 : -1];`). No per-file copies of a class.
+  (`typedef char X_size_check[sizeof(X) == 0x38 || sizeof(void*) != 4 ? 1 : -1];`: the 32-bit layout; the
+  64-bit macOS port on branch `macos-port` skips it). No per-file copies of a class.
+- **Keep the source 64-bit-clean where it costs no bytes** (branch `macos-port` builds `src/` for arm64):
+  a pointer goes to an integer as `(intptr_t)p` / `(uintptr_t)p`, never `(int)p` / `(unsigned)p` (for MSVC
+  x86 they are `int` / `unsigned int`: same code); `operator new(size_t)`; Win32 values as `DWORD`, not
+  `unsigned long`; fields by name, not `*(T*)((char*)p + K)` (`tools/fieldify.py`). Leave `#ifdef GTA_PORT`
+  blocks alone: MSVC never sees them, the `#else` branch is the original code.
 - `tools/exe/build.py` resolves addresses by name: overloaded functions need distinct names.
 - Prefer real ctors/dtors (+ `// 0x… target: ??_GX@@…` for the deleting dtor) over hand-written vtable stores.
 - **Unit files** are named after their class once it's clear (`AEWaveDecoder.cpp`, "name inferred"

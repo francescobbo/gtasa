@@ -14,7 +14,7 @@ public:
     void* m_texture;    // +0x184 ped texture used by the hand material
     bool m_firstFrame;  // +0x188 skip hiding the ped's own hand on the first pre-render
 };
-typedef char CHandObject_size_check[sizeof(CHandObject) == 0x18c ? 1 : -1];
+typedef char CHandObject_size_check[sizeof(CHandObject) == 0x18c || sizeof(void*) != 4 ? 1 : -1];
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 float* RpHAnimHierarchyGetMatrixArray(void* hierarchy); // 0x7f9920

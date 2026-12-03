@@ -32,5 +32,5 @@ public:
         char pad_9[3];
     } m_RequestedSettings; // +0x20
 };
-typedef char CAEAmbienceTrackManager_size_check[sizeof(CAEAmbienceTrackManager) == 0x2c ? 1 : -1];
+typedef char CAEAmbienceTrackManager_size_check[sizeof(CAEAmbienceTrackManager) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CAEAmbienceTrackManager AEAmbienceTrackManager; // 0x91c21c

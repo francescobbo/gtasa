@@ -26,7 +26,7 @@ struct tCollisionSound {
     unsigned char SurfaceB;        // +0x12
     char pad_13;
 };
-typedef char tCollisionSound_size_check[sizeof(tCollisionSound) == 0x14 ? 1 : -1];
+typedef char tCollisionSound_size_check[sizeof(tCollisionSound) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
 // the collision audio entity (RTTI CAECollisionAudioEntity, vtable 0x8ad834; the audio engine's +0x4bc,
 // ctor inlined in 0x513890). The one-shot sounds are built in the base's sound at +0x8.
@@ -58,5 +58,5 @@ public:
     int m_NumActiveCollisionSounds; // +0x204
     tCollisionSound m_CollisionSoundList[300]; // +0x208
 };
-typedef char CAECollisionAudioEntity_size_check[sizeof(CAECollisionAudioEntity) == 0x1978 ? 1 : -1];
+typedef char CAECollisionAudioEntity_size_check[sizeof(CAECollisionAudioEntity) == 0x1978 || sizeof(void*) != 4 ? 1 : -1];
 float Func_4e4cd0(unsigned char surfaceClass); // 0x4e4cd0 sqrt(hardness / 100) * 20 (the 0x91da20 table)

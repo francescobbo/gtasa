@@ -20,7 +20,7 @@ struct CRec_5a7770 { // 0x794 bytes
     short field_3f0;         // +0x3f0 -1 in the ctor
     char pad_3f2[0x3a2];
 };
-typedef char CRec_5a7770_size_check[sizeof(CRec_5a7770) == 0x794 ? 1 : -1];
+typedef char CRec_5a7770_size_check[sizeof(CRec_5a7770) == 0x794 || sizeof(void*) != 4 ? 1 : -1];
 
 struct CRec_5adf40 { // 0xbc bytes
     CRec_5adf40();  // 0x5adf40
@@ -28,7 +28,7 @@ struct CRec_5adf40 { // 0xbc bytes
     CPair_4b02c0 m_pair; // +0x0
     char pad_c[0xb0];
 };
-typedef char CRec_5adf40_size_check[sizeof(CRec_5adf40) == 0xbc ? 1 : -1];
+typedef char CRec_5adf40_size_check[sizeof(CRec_5adf40) == 0xbc || sizeof(void*) != 4 ? 1 : -1];
 
 // one point of an entity: an offset in its frame, +0x10 handed to the records, +0x11 an id
 struct CPoint_5ae9d0 {
@@ -46,7 +46,7 @@ struct CEntry_5ae9d0 {
     float minDist;            // +0x48 nearest point's squared 2d distance to the camera
     bool skip;                // +0x4c
 };
-typedef char CEntry_5ae9d0_size_check[sizeof(CEntry_5ae9d0) == 0x50 ? 1 : -1];
+typedef char CEntry_5ae9d0_size_check[sizeof(CEntry_5ae9d0) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
 
 // nodes of m_list428c (free ones in m_list4298): +0x4 next, +0x36 count of the ids at +0x38
 struct CNode_5ae1b0 {

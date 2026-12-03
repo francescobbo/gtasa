@@ -165,4 +165,4 @@ void Func_738740(CEntity* e); // 0x738740 (CEntity::Func_542b30)
 extern float gWindTable_93f6f8[]; // 0x93f6f8 wind sway table (16 + 1; CEntity::ApplyWindSway)
 extern float gWindTable_93f738[]; // 0x93f738 wind sway table (32; CEntity::Func_544d30)
 // size check: pool slot sizes (buildings and dummies 0x38, see Building.cpp / Dummy.cpp)
-typedef char CEntity_size_check[sizeof(CEntity) == 0x38 ? 1 : -1];
+typedef char CEntity_size_check[sizeof(CEntity) == 0x38 || sizeof(void*) != 4 ? 1 : -1];

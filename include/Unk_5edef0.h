@@ -14,4 +14,4 @@ public:
     unsigned char field_80;     // +0x80 player data +0x20
     char pad_81[3];
 };
-typedef char CUnk_5edef0_size_check[sizeof(CUnk_5edef0) == 0x84 ? 1 : -1];
+typedef char CUnk_5edef0_size_check[sizeof(CUnk_5edef0) == 0x84 || sizeof(void*) != 4 ? 1 : -1];

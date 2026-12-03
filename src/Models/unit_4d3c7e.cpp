@@ -145,7 +145,7 @@ extern float gGunflashRadius_8a1f5c;               // 0x8a1f5c
 // 0x4d3ca0
 void CWeaponModelInfo_4d3::SetClump(void* clump) {
     ClumpSetClump(clump);
-    RpClumpForAllAtomics_77e360(clump, Fn_lit, (int)RenderWeaponCB);
+    RpClumpForAllAtomics_77e360(clump, Fn_lit, (intptr_t)RenderWeaponCB);
     void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
         return;

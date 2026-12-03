@@ -70,7 +70,7 @@ public:
 
 // 0x6523d0
 void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     bool bVar1;
     void *pvVar2;
 
@@ -92,7 +92,7 @@ void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
       if (bVar1) {
         pvVar2 = NextBulkCall_560ee0((int)(-1));
         pvVar2 = ((CNextBulkCall_626c50*)(pvVar2))->Call();
-        if (*(char *)((int)pvVar2 + 0x146) != '\0') {
+        if (*(char *)((intptr_t)pvVar2 + 0x146) != '\0') {
           return;
         }
       }
@@ -110,11 +110,11 @@ switchD_006523e2_caseD_33:
 void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     // draft: the original runs an SEH frame around this (not modelled here)
-    ((CNextBulkView_652310*)this)->Func_6523d0((unsigned int)p);
+    ((CNextBulkView_652310*)this)->Func_6523d0((uintptr_t)p);
     if (field_c == 0x35 && (*(unsigned int*)(ped + 0x46c) & 0x100) && !(ped[0x478] & 0x80)) {
         void* veh = *(void**)(ped + 0x58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
-            return new CTaskComplexLeaveCar((int)veh, 0, 0, 0, 1);
+            return new CTaskComplexLeaveCar((intptr_t)veh, 0, 0, 0, 1);
         }
     }
     ((CPed*)ped)->SetPedState(0x36);

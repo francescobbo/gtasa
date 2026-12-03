@@ -178,12 +178,12 @@ static inline void ClearList_57c(CPtrNode_57c* n) {
 // 0x57c660
 void ClearScanCodes() {
     CPtrNode_57c** p = (CPtrNode_57c**)gSectors_57c;
-    for (; (int)p < (int)((CPtrNode_57c**)gSectors_57c + 120 * 120 * 2); p += 2) {
+    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)gSectors_57c + 120 * 120 * 2); p += 2) {
         ClearList_57c(p[0]);
         ClearList_57c(p[1]);
     }
     p = (CPtrNode_57c**)gRepeatSectors;
-    for (; (int)p < (int)((CPtrNode_57c**)gRepeatSectors + 16 * 16 * 3); p += 3) {
+    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)gRepeatSectors + 16 * 16 * 3); p += 3) {
         ClearList_57c(p[0]);
         ClearList_57c(p[1]);
         ClearList_57c(p[2]);
@@ -278,7 +278,7 @@ extern char* gPlayerPeds_57d[];  // 0xc100d0 (0x190 per player)
 int Func_57d1a0(char* p) {
     int i = 0;
     // The original compares the record addresses as signed 32-bit values.
-    for (char** r = gPlayerPeds_57d; (int)r < (int)(gPlayerPeds_57d + 2 * 100); r += 100, i++)
+    for (char** r = gPlayerPeds_57d; (intptr_t)r < (intptr_t)(gPlayerPeds_57d + 2 * 100); r += 100, i++)
         if (*r == p)
             return i;
     return -1;
@@ -290,7 +290,7 @@ extern char* gPlayerRemoteVehicles_57d[]; // 0xc10180 (0x190 per player)
 int FindPlayerByRemoteVehicle_57d1d0(char* vehicle) {
     int i = 0;
     for (char** r = gPlayerRemoteVehicles_57d;
-         (int)r < (int)(gPlayerRemoteVehicles_57d + 2 * 100); r += 100, ++i)
+         (intptr_t)r < (intptr_t)(gPlayerRemoteVehicles_57d + 2 * 100); r += 100, ++i)
         if (*r == vehicle)
             return i;
     return -1;
@@ -300,9 +300,9 @@ int FindPlayerByRemoteVehicle_57d1d0(char* vehicle) {
 // 0x57d200
 int FindPlayerByPedVehicle_57d200(CVehicle* vehicle) {
     int i = 0;
-    for (char** r = gPlayerPeds_57d; (int)r < (int)(gPlayerPeds_57d + 2 * 100); r += 100, ++i) {
+    for (char** r = gPlayerPeds_57d; (intptr_t)r < (intptr_t)(gPlayerPeds_57d + 2 * 100); r += 100, ++i) {
         CPed* ped = (CPed*)*r;
-        if (ped && ped->field_58c == (int)vehicle)
+        if (ped && ped->field_58c == (intptr_t)vehicle)
             return i;
     }
     return 0;
@@ -1429,7 +1429,7 @@ void Func_581770() {
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
     if (g_c100b5 && g_bd6f3d) {
-        for (CEntity** p = g_c50f88_581; (int)p < (int)(g_c50f88_581 + 50); p++) { // sic: signed compare in the original
+        for (CEntity** p = g_c50f88_581; (intptr_t)p < (intptr_t)(g_c50f88_581 + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
             if (e && *(int*)((char*)e + 0xb0)) {
                 ((CEntity*)e)->UpdateAnim();
@@ -2099,13 +2099,13 @@ static inline void DeleteList_57d(CPtrNode_57c* n) {
 // every building and dummy of the sectors and every object of the repeat sectors deleted
 // 0x57ca50
 void Func_57ca50() {
-    for (CPtrNode_57c** s = gSectors_57c[0]; (int)s < (int)gRepeatSectors; s += 2) {
+    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CStaticSingleList_57c*)&s[0])->Flush();
         ((CStaticDoubleList_57c*)&s[1])->Flush();
     }
-    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (int)r < (int)&gRepeatSectors[256][2]; r += 3)
+    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (intptr_t)r < (intptr_t)&gRepeatSectors[256][2]; r += 3)
         DeleteList_57c(*r);
 }
 
@@ -2217,7 +2217,7 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
         if (!ped->IsAlive())
             continue;
         if (ped->m_pedType == 6)
-            FindPlayerWanted(-1)->Func_57be20((int)ped);
+            FindPlayerWanted(-1)->Func_57be20((intptr_t)ped);
         CEventScriptCommand ev(3, new CTaskSimpleStandStill(0, true, false, 8.0f), false);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
     }
@@ -2228,21 +2228,21 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
 // 0x57d250
 void Func_57d250() {
     Func_406060();
-    for (CPtrNode_57c** s = gLodSectors_57e; (int)s < (int)&g_c2e000; s++)
+    for (CPtrNode_57c** s = gLodSectors_57e; (intptr_t)s < (intptr_t)&g_c2e000; s++)
         DeleteList_57c(*s);
-    for (CPtrNode_57c** r = gRepeatSectors[0]; (int)r < (int)gLodSectors_57e; r += 3) {
+    for (CPtrNode_57c** r = gRepeatSectors[0]; (intptr_t)r < (intptr_t)gLodSectors_57e; r += 3) {
         DeleteList_57c(r[0]);
         DeleteList_57c(r[1]);
         DeleteList_57c(r[2]);
     }
-    for (CPtrNode_57c** s = gSectors_57c[0]; (int)s < (int)gRepeatSectors; s += 2) {
+    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CStaticSingleList_57c*)&s[0])->Flush();
         ((CStaticDoubleList_57c*)&s[1])->Flush();
     }
     unsigned i = 0;
-    for (CPtrNode_57c** s = gSectors_57c[0]; (int)s < (int)gRepeatSectors; s += 2, i++) {
+    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2, i++) {
         if (s[0]) {
             sprintf(g_bfe9b0, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CStaticSingleList_57c*)&s[0])->Flush();
@@ -2253,7 +2253,7 @@ void Func_57d250() {
         }
     }
     i = 0;
-    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (int)r < (int)&gRepeatSectors[256][2]; r += 3, i++) {
+    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (intptr_t)r < (intptr_t)&gRepeatSectors[256][2]; r += 3, i++) {
         if (r[-2]) {
             sprintf(g_bfe9b0, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CStaticDoubleList_57c*)&r[-2])->Flush();
@@ -2289,7 +2289,7 @@ void Func_57d5d0() {
         DeleteList_57d(r[1]);
         DeleteList_57d(r[0]);
         r += 3;
-    } while ((int)r < (int)gLodSectors_57e);
+    } while ((intptr_t)r < (intptr_t)gLodSectors_57e);
     Func_45b5d0();
     Func_567550();
 }

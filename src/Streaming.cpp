@@ -423,7 +423,7 @@ void ClearStreamingFlags_407ce0(unsigned char mask) {
     do {
         info->flags &= ~mask;
         ++info;
-    } while ((int)info + (int)offsetof(CStreamingInfo_407, flags) < (int)gStreamingInfoEnd_9dd096);
+    } while ((intptr_t)info + (int)offsetof(CStreamingInfo_407, flags) < (intptr_t)gStreamingInfoEnd_9dd096);
 }
 
 // 0x407d60
@@ -1307,7 +1307,7 @@ bool RemoveUnusedSectorModels_409db0(CPtrNode_408** list, int limit) {
                     scanned = code;
                 } else if ((scanned = code, entity->m_rwObject)) {
                     int model = entity->m_modelIndex;
-                    if (gStreamingInfo_408[model].next != -1 && FindPlayerPed(-1)->field_584 != (int)entity) {
+                    if (gStreamingInfo_408[model].next != -1 && FindPlayerPed(-1)->field_584 != (intptr_t)entity) {
                         entity->DeleteRwObject();
                         if (!g_b12818[model]->field_8) {
                             RemoveModel_408cd0(model);
@@ -2657,7 +2657,7 @@ void Update_40f870() {
     }
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e_40f8 && gCurrArea_40f8 == 0 && g_abaa48 != 1 && h < 50.0f) {
-        StreamVehiclesAndPeds_40c600((int)FindPlayerCoors_40f8(&tmp, -1));
+        StreamVehiclesAndPeds_40c600((intptr_t)FindPlayerCoors_40f8(&tmp, -1));
         if (!IsStreamingBusy()) {
             StreamWantedAndZoneModels_40c670();
             StreamZonePeds(FindPlayerCoors_40f8(&tmp, -1));

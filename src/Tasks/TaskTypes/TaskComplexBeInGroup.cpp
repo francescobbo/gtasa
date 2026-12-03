@@ -49,7 +49,7 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
     intel->Func_614370(ped, m_pSubTask);
     CTask* t = intel->Func_6141e0(ped);
     if (t) {
-        field_18 = (int)t;
+        field_18 = (intptr_t)t;
         field_1c = t->GetTaskType();
         return t->Clone();
     }
@@ -62,11 +62,11 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
 // 0x6553b0
 void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    field_14 = (int)ped;
+    field_14 = (intptr_t)ped;
     ped->RegisterReference((void**)&field_14);
     CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
     if (t) {
-        field_18 = (int)t;
+        field_18 = (intptr_t)t;
         field_1c = t->GetTaskType();
         return t->Clone();
     }
@@ -98,7 +98,7 @@ void CTaskComplexBeInGroup::Func_6554d0(void* p) {
         ((CTask*)((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(field_24))->MakeAbortable(ped, 0, 0);
     if (cur && !cur->MakeAbortable(ped, 1, 0))
         return;
-    field_20 = (int)t;
+    field_20 = (intptr_t)t;
     field_24 = slot;
     if (t)
         ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t->Clone(), slot);
@@ -123,7 +123,7 @@ void* CTaskComplexBeInGroup::Func_655420(void* p) {
         return old;
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return old;
-    field_18 = (int)t;
+    field_18 = (intptr_t)t;
     field_1c = t->GetTaskType();
     return t->Clone();
 }

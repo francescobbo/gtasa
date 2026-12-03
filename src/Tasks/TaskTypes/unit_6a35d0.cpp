@@ -26,7 +26,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -62,7 +62,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     if (field_c == 0 || bVar3) {
         if (((char*)this)[8] == 0 && !bVar4) return false;
     } else {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_c = 0;
         field_8 = 0x101;
     }
@@ -141,7 +141,7 @@ CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_
 CTaskSimpleJump::~CTaskSimpleJump() {
     void* assoc = *(void**)((char*)this + 0x28);
     if (assoc) {
-        ((CUnk_4d8050*)assoc)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)assoc)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
     CReferenced* ref = *(CReferenced**)((char*)this + 0x1c);
     if (ref) {
@@ -177,7 +177,7 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (field_24) ((CReferenced*)field_24)->RemoveReference((CReferenced**)&field_24);
     void** f2c = (void**)((char*)this + 0x2c);
     if (*f2c) {
-        ((CUnk_4d8050*)*f2c)->Func_4d8df0((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)*f2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         *f2c = 0;
     }
 }
@@ -239,7 +239,7 @@ CTask* CTaskComplexJump::Clone() {
 // 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
 // (body of the deleting dtor; the ~ body is the one below)
 CTaskSimpleFall::~CTaskSimpleFall() {
-    if (field_14) ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
+    if (field_14) ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
 }
 
 // 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z

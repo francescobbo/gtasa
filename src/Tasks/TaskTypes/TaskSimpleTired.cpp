@@ -30,7 +30,7 @@ unsigned int * CVtBulkView_652fb0::Func_652fb0(unsigned int param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[2] = param_2;
-    *param_1 = (unsigned int)gDraftVtable_8b8dd4;
+    *param_1 = (uintptr_t)gDraftVtable_8b8dd4;
     param_1[3] = 0;
     param_1[4] = 0;
     *(unsigned short *)(param_1 + 5) = 0;
@@ -49,7 +49,7 @@ public:
 
 // 0x653090
 unsigned int CLayoutBulkView_652fb0::Func_653090(int param_2, int unused0, int unused1) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     void *pvVar1;
     void *pvVar2;
 
@@ -57,7 +57,7 @@ unsigned int CLayoutBulkView_652fb0::Func_653090(int param_2, int unused0, int u
       pvVar1 = *(void **)(param_1 + 0x18);
       pvVar2 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(10));
       if (pvVar1 == pvVar2) {
-        *(unsigned int *)((int)pvVar1 + 0x1c) = -4.0f;
+        *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -4.0f;
       }
       return 1;
     }

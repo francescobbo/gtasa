@@ -399,7 +399,7 @@ void CBmx::Func_6ef340() {
                 }
                 hop->field_2e |= 1;
                 hop->field_24 = gBmxHopSpeed_8bc968;
-                hop->Func_4d8e10((int)BmxHopFinished_6ef, (int)this);
+                hop->Func_4d8e10((intptr_t)BmxHopFinished_6ef, (intptr_t)this);
             }
         } else
             charge = 0.0f;

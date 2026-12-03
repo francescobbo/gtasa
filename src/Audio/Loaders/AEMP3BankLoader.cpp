@@ -71,7 +71,7 @@ void CAEBankLoader::CalculateBankSlotsInfosOffsets() {
 // 0x4ea840
 bool CAEBankLoader::LoadBankLookupFile() {
     FILE* f = FileOpen("AUDIO\\CONFIG\\BANKLKUP.DAT", "rb");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     int size = FileGetSize(f);
     if (!size) {
@@ -79,7 +79,7 @@ bool CAEBankLoader::LoadBankLookupFile() {
         return false;
     }
     (*(short*)&this->pad_0[14]) = (short)(size / 12);
-    (*(int*)&this->pad_0[4]) = (int)operator new((*(short*)&this->pad_0[14]) * 12);
+    (*(int*)&this->pad_0[4]) = (intptr_t)operator new((*(short*)&this->pad_0[14]) * 12);
     if (size != FileRead(f, (void*)(*(int*)&this->pad_0[4]), size)) {
         operator delete((void*)(*(int*)&this->pad_0[4]));
         (*(int*)&this->pad_0[4]) = 0;
@@ -94,7 +94,7 @@ bool CAEBankLoader::LoadBankLookupFile() {
 // 0x4ea8f0
 bool CAEBankLoader::LoadSFXPakLookupFile() {
     FILE* f = FileOpen("AUDIO\\CONFIG\\PAKFILES.DAT", "rb");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     int size = FileGetSize(f);
     if (!size) {
@@ -102,7 +102,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile() {
         return false;
     }
     (*(short*)&this->pad_0[16]) = (short)(size / 52);
-    (*(int*)&this->pad_0[8]) = (int)operator new((*(short*)&this->pad_0[16]) * 52);
+    (*(int*)&this->pad_0[8]) = (intptr_t)operator new((*(short*)&this->pad_0[16]) * 52);
     int got = FileRead(f, (void*)(*(int*)&this->pad_0[8]), size);
     FileClose(f);
     if (size != got) {
@@ -110,7 +110,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile() {
         (*(int*)&this->pad_0[8]) = 0;
         return false;
     }
-    (*(int*)&this->pad_15[11]) = (int)operator new((*(short*)&this->pad_0[16]) * 4);
+    (*(int*)&this->pad_15[11]) = (intptr_t)operator new((*(short*)&this->pad_0[16]) * 4);
     for (int i = 0; i < (*(short*)&this->pad_0[16]); i++) {
         char path[0x88] = "AUDIO\\SFX\\";
         strcat(path, (char*)(*(int*)&this->pad_0[8]) + i * 52);
@@ -313,7 +313,7 @@ void CAEMP3BankLoader::UpdateVirtualChannels(short* ids, short* lengths, short* 
 // 0x4eb2b0
 bool CAEBankLoader::LoadBankSlotFile() {
     FILE* f = FileOpen("AUDIO\\CONFIG\\BANKSLOT.DAT", "rb");
-    if ((int)f <= 0)
+    if ((intptr_t)f <= 0)
         return false;
     unsigned size = FileGetSize(f);
     if (size <= 2) {
@@ -321,7 +321,7 @@ bool CAEBankLoader::LoadBankSlotFile() {
         return false;
     }
     FileRead(f, (char*)this + 0xc, 2);
-    (*(int*)&this->pad_0[0]) = (int)operator new((*(short*)&this->pad_0[12]) * 0x12d4);
+    (*(int*)&this->pad_0[0]) = (intptr_t)operator new((*(short*)&this->pad_0[12]) * 0x12d4);
     if (!(*(int*)&this->pad_0[0])) {
         FileClose(f);
         return false;
@@ -336,7 +336,7 @@ bool CAEBankLoader::LoadBankSlotFile() {
     CalculateBankSlotsInfosOffsets();
     char* last = (char*)(*(int*)&this->pad_0[0]) + ((*(short*)&this->pad_0[12]) - 1) * 0x12d4;
     (*(int*)&this->pad_15[3]) = *(int*)last + *(int*)(last + 4);
-    (*(int*)&this->pad_15[7]) = (int)RwMalloc((*(int*)&this->pad_15[3]), 0);
+    (*(int*)&this->pad_15[7]) = (intptr_t)RwMalloc((*(int*)&this->pad_15[3]), 0);
     return true;
 }
 

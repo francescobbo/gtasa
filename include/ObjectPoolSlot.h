@@ -6,4 +6,4 @@ class CObjectPoolSlot {
 public:
     char data[0x19c]; // a slot of the object pool (0xc018b4); CObject and the larger subclasses
 };
-typedef char CObjectPoolSlot_size_check[sizeof(CObjectPoolSlot) == 0x19c ? 1 : -1];
+typedef char CObjectPoolSlot_size_check[sizeof(CObjectPoolSlot) == 0x19c || sizeof(void*) != 4 ? 1 : -1];

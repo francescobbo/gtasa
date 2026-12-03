@@ -248,7 +248,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (who == ped)
             who = (CPed*)field_10;
         if (who)
-            gIkMgr.Func_636750((int)"TaskGangFollower", ped, (int)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)"TaskGangFollower", ped, (intptr_t)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
     if (!bit0 || ped->field_534 >= 6)
         return m_pSubTask;

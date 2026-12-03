@@ -14,7 +14,7 @@ public:
     void* field_34; // +0x34
     char pad_38[0x40 - 0x38];
 };
-typedef char CUnk_4cf830_size_check[sizeof(CUnk_4cf830) == 0x40 ? 1 : -1];
+typedef char CUnk_4cf830_size_check[sizeof(CUnk_4cf830) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 
 class CUnk_4cf830Store { // 0xbc3a20
 public:

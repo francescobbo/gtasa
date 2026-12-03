@@ -10,4 +10,4 @@ public:
     signed char field_c; // +0xc
     signed char field_d; // +0xd
 };
-typedef char CUnk_71fa50_size_check[sizeof(CUnk_71fa50) == 0x10 ? 1 : -1];
+typedef char CUnk_71fa50_size_check[sizeof(CUnk_71fa50) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

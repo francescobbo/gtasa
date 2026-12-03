@@ -73,7 +73,7 @@ struct CFxSlot_76cee0 {
     char flag;       // +0x29
     char pad_2a[2];
 };
-typedef char CFxSlot_76cee0_size_check[sizeof(CFxSlot_76cee0) == 0x2c ? 1 : -1];
+typedef char CFxSlot_76cee0_size_check[sizeof(CFxSlot_76cee0) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CFxSlot_76cee0 gFxSlots_d150f8[100]; // 0xd150f8
 extern float gRandTab_d150a0[20];           // 0xd150a0 (random offsets)
 int Func_853e0c_76cee0();                   // 0x853e0c (random)
@@ -83,11 +83,11 @@ char* Func_7771e0_76cee0(int handle, int kind); // 0x7771e0
 // 0x76cee0
 bool Func_76cee0(int p1, char* p2, float p3, float p4, float p5, float p6, float p7, float p8) {
     int i = 0;
-    char* ent = Func_7771e0_76cee0((int)p2, 1);
+    char* ent = Func_7771e0_76cee0((intptr_t)p2, 1);
     if (gFxSlots_d150f8[0].active) {
         char* pc = &gFxSlots_d150f8[0].active;
         do {
-            if ((int)pc > 0xd1624f) break; // sic: the scan stops at the table end
+            if ((intptr_t)pc > 0xd1624f) break; // sic: the scan stops at the table end
             pc += 0x2c;
             i++;
         } while (*pc);
@@ -161,7 +161,7 @@ struct CBullet_768 {
     short damage;     // +0x28
     short pad_2a;
 };
-typedef char CBullet_768_size_check[sizeof(CBullet_768) == 0x2c ? 1 : -1];
+typedef char CBullet_768_size_check[sizeof(CBullet_768) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CBullet_768 gBullets_d14260[8]; // 0xd14260 (gFxRecords_d14260's records)
 struct CColPoint_768 {
     CVector pos; float pad_c; CVector normal; float pad_1c;
@@ -420,7 +420,7 @@ struct CExplosionRec_76a {
     float fuelOffset[3]; // +0x64
     float fuelSpeed[3];  // +0x70
 };
-typedef char CExplosionRec_76a_size_check[sizeof(CExplosionRec_76a) == 0x7c ? 1 : -1];
+typedef char CExplosionRec_76a_size_check[sizeof(CExplosionRec_76a) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
 extern CExplosionRec_76a gExplosionRecs_d143d8[16]; // 0xd143d8
 // 0x769710
 // is there an active explosion of this type (-1: any) with its position inside the box?
@@ -476,7 +476,7 @@ struct CProjectileRec_76b {
     void* fx;          // +0x20
     void Func_76ad90(bool destroy); // 0x76ad90 destroys (or kills) fx and clears it
 };
-typedef char CProjectileRec_76b_size_check[sizeof(CProjectileRec_76b) == 0x24 ? 1 : -1];
+typedef char CProjectileRec_76b_size_check[sizeof(CProjectileRec_76b) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
 extern char* gProjectileObjects_d14b98[32];           // 0xd14b98
 extern char g_abaa48;                          // 0xabaa48
@@ -619,7 +619,7 @@ void InitFxRecords_76ce20() {
     }
 }
 struct CFxRec100_76d { int type; CVector pos; CVector vel; float radius; char* owner; float endTime; char active; char flag; char pad_2a[2]; }; // 0x2c
-typedef char CFxRec100_76d_size_check[sizeof(CFxRec100_76d) == 0x2c ? 1 : -1];
+typedef char CFxRec100_76d_size_check[sizeof(CFxRec100_76d) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 extern CFxRec100_76d gFxRecs100_d150f8[100]; // 0xd150f8
 CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
 extern unsigned gTimeMs_76d;        // 0xc0fd74
@@ -1438,7 +1438,7 @@ static CVector CamOffset_76f190() {
 static bool ClearOrSelf_76f190(CVector& from, CVector& to, char* self) {
     int hit = 0;
     bool ok = Func_584a90_76f190(&from, &to, 0, &hit, true, true, true, true, true, true, false, false);
-    return !ok || hit == (int)self;
+    return !ok || hit == (intptr_t)self;
 }
 
 // 0x76f190
@@ -1446,7 +1446,7 @@ static bool ClearOrSelf_76f190(CVector& from, CVector& to, char* self) {
 // each record it reaches (the Ghidra locals are not all typed yet)
 int Func_76f190(int param_1, char* ent) {
     (void)param_1;
-    if (ent && Func_4b1200_76f190("camflash", (int)ent, 0, 0) != 0)
+    if (ent && Func_4b1200_76f190("camflash", (intptr_t)ent, 0, 0) != 0)
         Func_4b19f0_76f190();
     if (*(short*)(gCams + gActiveCam * 0x238) != 0x2e) // draft: the asm's mode read is not checked
         return 0;
@@ -2000,7 +2000,7 @@ struct CEvtDamage_768 {
     void Func_4bb600(char* ped, int b);   // 0x4bb600
     void Func_4bbb40(char* ped, int b);   // 0x4bbb40
 };
-typedef char CEvtDamage_768_size_check[sizeof(CEvtDamage_768) == 0x44 ? 1 : -1];
+typedef char CEvtDamage_768_size_check[sizeof(CEvtDamage_768) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 struct CPedIntelSub_76d6 {                 // ped+0x47c, +4
     char* Func_6adb90();                   // 0x6adb90
     char* Func_6ad8d0();                   // 0x6ad8d0
@@ -2180,7 +2180,7 @@ bool CAim_76da70::Func_76da70(CVector* out, float* outDist) {
     out->y = pos.y;
     out->z = pos.z;
     *outDist = (float)(scale / gDiv_8a1d50);
-    Func_7310c0_76da70((int)((char*)this + 7), 0, 0x80, 0, 0, 0xff, &cp, gF_8a2550, gF_8a1f30, 0, 0,
+    Func_7310c0_76da70((intptr_t)((char*)this + 7), 0, 0x80, 0, 0, 0xff, &cp, gF_8a2550, gF_8a1f30, 0, 0,
                        1, 0, 1, 0.0f, 0, gF_8a2000, 0, gF_8a250c, 0, 0);
     return true;
 }
@@ -2383,7 +2383,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
         } while (i != 0);
         (void)base;
     }
-    return (int)found;
+    return (intptr_t)found;
 }
 
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
@@ -2843,7 +2843,7 @@ int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float m
             }
         } while (n != 0);
     }
-    return (int)found;
+    return (intptr_t)found;
 }
 
 // 0x772d40
@@ -3039,12 +3039,12 @@ char Func_774e80_768(int* weapon, int owner) {
 // Most branches call the helpers above; the ped-camera and bullet tails are transcribed as in the Ghidra draft.
 char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVector* arg6, CVector* arg7) {
     int* weapon = (int*)this;
-    int owner = (int)arg2;
+    int owner = (intptr_t)arg2;
     float* pos = (float*)arg3;
     float* dir = (float*)arg4;
-    int target = (int)arg5;
+    int target = (intptr_t)arg5;
     float* aim = (float*)arg6;
-    unsigned flags = (unsigned)arg7;
+    unsigned flags = (uintptr_t)arg7;
     float zero[3];
     int ownerCar = 0;
     if (owner != 0 && (*(unsigned char*)(owner + 0x36) & 7) == 3) {

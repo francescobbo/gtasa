@@ -72,4 +72,4 @@ public:
     bool field_136;         // +0x136
     char pad_137;
 };
-typedef char CUnk_5ed5f0_size_check[sizeof(CUnk_5ed5f0) == 0x138 ? 1 : -1];
+typedef char CUnk_5ed5f0_size_check[sizeof(CUnk_5ed5f0) == 0x138 || sizeof(void*) != 4 ? 1 : -1];

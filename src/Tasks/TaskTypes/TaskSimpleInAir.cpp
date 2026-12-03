@@ -33,7 +33,7 @@ int CTaskSimpleInAir::GetTaskType() { return 241; }
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {
     if (field_1c) {
-        field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     }
     if (field_38) {
         field_38->RemoveReference(&field_38);
@@ -58,7 +58,7 @@ bool CTaskSimpleInAir::MakeAbortable(void* p, int priority, void* cause) {
         char* association = reinterpret_cast<char*>(field_1c);
         *reinterpret_cast<float*>(association + 0x1c) = -8.0f;
         *reinterpret_cast<unsigned short*>(association + 0x2e) |= 4;
-        field_1c->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_1c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_1c = 0;
     }
     ped->field_46c &= ~0x200u;

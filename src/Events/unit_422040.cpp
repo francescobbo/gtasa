@@ -70,17 +70,17 @@ public:
 unsigned int * CVtBulkView_422040::Func_422040(unsigned int param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
-    *param_1 = (unsigned int)gDraftVtable_8a2194;
+    *param_1 = (uintptr_t)gDraftVtable_8a2194;
     return param_1;
 }
 
 // 0x422190
 unsigned int * CVtBulkView_422040::Func_422190(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8a2194;
+    *param_1 = (uintptr_t)gDraftVtable_8a2194;
     ((CVtBulkCall_4b7100*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((int)param_1));
+      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }

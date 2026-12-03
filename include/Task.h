@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 struct CVector;
 class CEntity;
 class CPed;
@@ -30,7 +31,7 @@ public:
     virtual void   StopTimer(void* p) {}  // 0x422370
     virtual bool   MakeAbortable(void* a, int b, void* c) = 0;
 
-    static void* operator new(unsigned int size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);         // 0x639c10
     void Func_4c5720(float a); // 0x4c5720  (from EventHandler.cpp)
 

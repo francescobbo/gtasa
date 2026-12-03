@@ -15,4 +15,4 @@ public:
     unsigned char field_4c;     // +0x4c garage +0x4f
     char pad_4d[3];
 };
-typedef char CUnk_5eeb40_size_check[sizeof(CUnk_5eeb40) == 0x50 ? 1 : -1];
+typedef char CUnk_5eeb40_size_check[sizeof(CUnk_5eeb40) == 0x50 || sizeof(void*) != 4 ? 1 : -1];

@@ -1260,7 +1260,7 @@ void UpdateGangWars_449510() {
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632_4495 = 0;
     else if (!g_9e2632_4495) {
-        StreamGangs((int)FindPlayerCoors_4495(&c4, -1));
+        StreamGangs((intptr_t)FindPlayerCoors_4495(&c4, -1));
         g_9e2632_4495 = 1;
     }
 }
@@ -1278,14 +1278,14 @@ void CEntity::UpdateRW() {
 }
 
 // 0x449ea0
-int CUnk_4437ab::Func_449ea0(unsigned char a0) { return a0 * 224 + (int)this + 20; }
+int CUnk_4437ab::Func_449ea0(unsigned char a0) { return a0 * 224 + (intptr_t)this + 20; }
 
 // 0x449f40
 void CUnk_4437ab::Func_449f40(char a0) { field_4d = a0; }
 
 extern char gCarColours[]; // 0xbc5bc0
 // 0x449f70
-int Func_449f70(int a0) { return a0 * 4 + (int)gCarColours; }
+int Func_449f70(int a0) { return a0 * 4 + (intptr_t)gCarColours; }
 
 // 0x449f80
 void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }
@@ -1354,8 +1354,8 @@ void Func_443e90() {
     (&gGlobalDraft_c101ac)[(unsigned int)gGlobalDraft_c100bc * 400] = 1;
     gGlobalDraft_9e2307 = 1;
     gGlobalDraft_9e2360 = iVar1 + -0xbb9;
-    ((CGlobalBulkCall_518690*)(((unsigned int)&gBulkAddress_bfc448)))->Call((char)('\0'), (char)('\0'), (char)('\0'));
-    ((CGlobalBulkCall_5172f0*)(((unsigned int)&gBulkAddress_bfc448)))->Call((float)(gGlobalDraft_8a24b8), (short)(0));
+    ((CGlobalBulkCall_518690*)(((uintptr_t)&gBulkAddress_bfc448)))->Call((char)('\0'), (char)('\0'), (char)('\0'));
+    ((CGlobalBulkCall_5172f0*)(((uintptr_t)&gBulkAddress_bfc448)))->Call((float)(gGlobalDraft_8a24b8), (short)(0));
     return;
 }
 
@@ -1455,7 +1455,7 @@ void Func_444a90(int param_1) {
         *(Block7_444a90*)dst = *(Block7_444a90*)src;
         dst += 0x1c;
         src += 0x1c;
-    } while ((int)dst < (int)&gLayoutAddress_9e25c4);
+    } while ((intptr_t)dst < (intptr_t)&gLayoutAddress_9e25c4);
 }
 
 // 0x4456e0
@@ -1471,24 +1471,24 @@ void Func_4456e0(char param_1) {
     int iVar9;
 
     pvVar1 = LayoutBulkCall_560ee0((int)(0));
-    puVar2 = (unsigned int *)((int)pvVar1 + 0x5a0);
+    puVar2 = (unsigned int *)((intptr_t)pvVar1 + 0x5a0);
     puVar4 = &gLayoutDraft_9e2458;
     do {
       puVar5 = puVar4 + 7;
       memcpy(puVar4, puVar2, 7 * sizeof(unsigned int));
       puVar2 = puVar2 + 7;
       puVar4 = puVar5;
-    } while ((int)puVar5 < ((unsigned int)&gLayoutAddress_9e25c4));
+    } while ((intptr_t)puVar5 < ((uintptr_t)&gLayoutAddress_9e25c4));
     if (param_1 != '\0') {
       iVar3 = 0;
       do {
         pvVar1 = LayoutBulkCall_560ee0((int)(0));
-        if (*(int *)((int)pvVar1 + iVar3 + 0x5a0) != 0) {
+        if (*(int *)((intptr_t)pvVar1 + iVar3 + 0x5a0) != 0) {
           iVar9 = 1;
           pvVar1 = LayoutBulkCall_560ee0((int)(0));
-          iVar8 = *(int *)((int)pvVar1 + iVar3 + 0x5ac);
+          iVar8 = *(int *)((intptr_t)pvVar1 + iVar3 + 0x5ac);
           pvVar1 = LayoutBulkCall_560ee0((int)(0));
-          iVar7 = *(int *)((int)pvVar1 + iVar3 + 0x5a0);
+          iVar7 = *(int *)((intptr_t)pvVar1 + iVar3 + 0x5a0);
           pvVar1 = LayoutBulkCall_560ee0((int)(1));
           ((CLayoutBulkCall_602450*)(pvVar1))->Call((int)(iVar9), (int)(iVar7), (int)(iVar8));
         }
@@ -1497,9 +1497,9 @@ void Func_4456e0(char param_1) {
       pvVar1 = LayoutBulkCall_560ee0((int)(0));
       ((CLayoutBulkCall_626390*)(pvVar1))->Call();
       pvVar1 = LayoutBulkCall_560ee0((int)(0));
-      iVar3 = *(int *)((int)pvVar1 + 0x480);
+      iVar3 = *(int *)((intptr_t)pvVar1 + 0x480);
       pvVar1 = LayoutBulkCall_560ee0((int)(1));
-      unsigned char *dst = (unsigned char *)*(int *)((int)pvVar1 + 0x480);
+      unsigned char *dst = (unsigned char *)*(int *)((intptr_t)pvVar1 + 0x480);
       dst[0x20] = *(unsigned char *)(iVar3 + 0x20);
     }
     return;
@@ -1748,7 +1748,7 @@ void Func_444ac0(char* ped) {
             ((CThis_444ac0_602450*)ped)->Call((int)*slot, (int)slot[3], 1);
         }
         slot += 7;
-    } while ((int)slot < (int)&gLayoutAddress_9e25c4);
+    } while ((intptr_t)slot < (intptr_t)&gLayoutAddress_9e25c4);
 }
 
 // 0x444e10

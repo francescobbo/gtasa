@@ -1,4 +1,5 @@
 // Unit 0x625f30–0x627771: reconstructed game code.
+#include <stddef.h> // intptr_t
 
 extern float gNextDraft_8a2478; // 0x8a2478
 unsigned int * NextBulkCall_4e07c0(void *, int); // 0x4e07c0
@@ -13,7 +14,7 @@ public:
 
 // 0x6261d0
 void CNextBulkView_625f30::Func_6261d0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     void *pvVar2;
     void *pvVar3;
@@ -30,12 +31,12 @@ void CNextBulkView_625f30::Func_6261d0() {
       pvVar2 = NextBulkCall_4e07c0((void *)(*(void **)(param_1 + 0x18)), (int)(iVar1));
       if (pvVar2 != (void *)0x0) {
         pvVar3 = NextBulkCall_4ddbd0((int)(*(int *)(param_1 + 0x4d4)), (int)(iVar1));
-        if (**(int **)((int)pvVar2 + 0x14) != **(int **)((int)pvVar3 + 0x10)) {
+        if (**(int **)((intptr_t)pvVar2 + 0x14) != **(int **)((intptr_t)pvVar3 + 0x10)) {
           pvVar3 = NextBulkCall_4ddc10((void *)(*(void **)(param_1 + 0x18)), (int)(*(int *)(param_1 + 0x4d4)), (int)(iVar1));
-          *(unsigned int *)((int)pvVar3 + 0x1c) = *(unsigned int *)((int)pvVar2 + 0x1c);
-          *(unsigned int *)((int)pvVar3 + 0x18) = *(unsigned int *)((int)pvVar2 + 0x18);
-          *(unsigned short *)((int)pvVar2 + 0x2e) = *(unsigned short *)((int)pvVar2 + 0x2e) | 4;
-          *(unsigned int *)((int)pvVar2 + 0x1c) = -1e+03f;
+          *(unsigned int *)((intptr_t)pvVar3 + 0x1c) = *(unsigned int *)((intptr_t)pvVar2 + 0x1c);
+          *(unsigned int *)((intptr_t)pvVar3 + 0x18) = *(unsigned int *)((intptr_t)pvVar2 + 0x18);
+          *(unsigned short *)((intptr_t)pvVar2 + 0x2e) = *(unsigned short *)((intptr_t)pvVar2 + 0x2e) | 4;
+          *(unsigned int *)((intptr_t)pvVar2 + 0x1c) = -1e+03f;
         }
       }
       local_1c[5] = local_1c[5] + 1;
@@ -61,7 +62,7 @@ public:
 
 // 0x626b30
 void CLayoutBulkView_625f30::Func_626b30(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(unsigned int **)(param_1 + 0x480) != (unsigned int *)0x0) {
       ((CLayoutBulkCall_57b580*)((unsigned int *)**(unsigned int **)(param_1 + 0x480)))->Call((int)(param_2));
       return;
@@ -72,7 +73,7 @@ void CLayoutBulkView_625f30::Func_626b30(int param_2) {
 
 // 0x626b60
 void CLayoutBulkView_625f30::Func_626b60(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (*(unsigned int **)(param_1 + 0x480) != (unsigned int *)0x0) {
       ((CLayoutBulkCall_57b690*)((void *)**(unsigned int **)(param_1 + 0x480)))->Call((int)(param_2));
       return;
@@ -97,7 +98,7 @@ public:
 // 0x627620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_625f30::Func_627620(char param_2, float param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     float fVar2;
     int iVar3;
@@ -166,7 +167,7 @@ long double CCastBulkView_625f30::Func_6268d0() {
     int *piVar4;
     float local_8;
 
-    iVar1 = *(int *)((int)param_1 + *(char *)((int)param_1 + 0x718) * 0x1c + 0x5a0);
+    iVar1 = *(int *)((intptr_t)param_1 + *(char *)((intptr_t)param_1 + 0x718) * 0x1c + 0x5a0);
     bVar3 = ((CCastBulkCall_602970*)(param_1))->Call();
     piVar4 = reinterpret_cast<int *>(CastBulkCall_7771e0((int)(iVar1), (char)(bVar3)));
     local_8 = (float)gCastDraft_8a1dd0 / (float)piVar4[0xe];
@@ -179,9 +180,9 @@ long double CCastBulkView_625f30::Func_6268d0() {
         if (1.0 < fVar2) {
           fVar2 = 1.0;
         }
-        local_8 = (*(float *)(*(int *)((int)param_1 + 0x480) + 0x2c) * gCastDraft_945c50 + 1.0) *
+        local_8 = (*(float *)(*(int *)((intptr_t)param_1 + 0x480) + 0x2c) * gCastDraft_945c50 + 1.0) *
                   fVar2 * local_8;
-        if ((*(unsigned int *)((int)param_1 + 0x46c) & 0x4000000) != 0) {
+        if ((*(unsigned int *)((intptr_t)param_1 + 0x46c) & 0x4000000) != 0) {
           local_8 = (float)gCastDraft_8a1dd0 * local_8;
         }
       }

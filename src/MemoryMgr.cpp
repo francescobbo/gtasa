@@ -67,7 +67,7 @@ void Func_778700() {}
 // 0x778710
 void* RwMallocAlign(int size, int align, int unused) {
     char* raw = (char*)malloc(size + align);
-    char* p = (char*)((int)(raw + align) & ~(align - 1));
+    char* p = (char*)((intptr_t)(raw + align) & ~(align - 1));
     ((void**)p)[-1] = raw;
     return p;
 }
@@ -93,7 +93,7 @@ int Func_778800(int a0) { return g_d18984[a0]; }
 // 0x778820
 void* MallocAligned_778820(int size, int align, int unused) {
     char* raw = (char*)malloc(size + align);
-    char* p = (char*)((int)(raw + align) & ~(align - 1));
+    char* p = (char*)((intptr_t)(raw + align) & ~(align - 1));
     ((void**)p)[-1] = raw;
     return p;
 }
@@ -264,7 +264,7 @@ void Func_7789f0(int a0) {
 
 // 0x778bd0
 void Func_778bd0(char* p) {
-    char* q = (char*)gPool_d18a38.Func_763530((unsigned)p);
+    char* q = (char*)gPool_d18a38.Func_763530((uintptr_t)p);
     int bytes = *(int*)(q - 0x10) + 0x10;
     int idx = *(short*)(q - 0xa);
     g_d189a0++;
@@ -277,7 +277,7 @@ void Func_778bd0(char* p) {
 
 // 0x778c20
 void* Func_778c20(char* p, int align) {
-    char* q = (char*)gPool_d18a38.Func_763530((unsigned)(p + align));
+    char* q = (char*)gPool_d18a38.Func_763530((uintptr_t)(p + align));
     int bytes = *(int*)(q - 0x10) + 0x10;
     int idx = *(short*)(q - 0xa);
     g_d189a0++;
@@ -286,7 +286,7 @@ void* Func_778c20(char* p, int align) {
         g_d18988[idx] += bytes;
         g_d18984[idx]++;
     }
-    char* r = (char*)(((unsigned)(q + align)) & ~(unsigned)(align - 1));
+    char* r = (char*)(((uintptr_t)(q + align)) & ~(unsigned)(align - 1));
     *(char**)(r - 4) = q;
     return r;
 }

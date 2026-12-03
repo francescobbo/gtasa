@@ -43,8 +43,8 @@ public:
     unsigned char m_bSmoothFadesDisabled;           // +0x814 set: SetVolume doesn't look for fades
     int           m_nNumAvailableBuffers;           // +0x818
 };
-static_assert(sizeof(tVolumeFade) == 0x20, "tVolumeFade size");
-static_assert(sizeof(CAESmoothFadeThread) == 0x81c, "CAESmoothFadeThread size");
+static_assert(sizeof(tVolumeFade) == 0x20 || sizeof(void*) != 4, "tVolumeFade size");
+static_assert(sizeof(CAESmoothFadeThread) == 0x81c || sizeof(void*) != 4, "CAESmoothFadeThread size");
 
 extern CAESmoothFadeThread gVolumeFader; // 0xbd7f78
 extern int gNumSoundChannelsUsed;              // 0xbd6f58: buffers held by fades

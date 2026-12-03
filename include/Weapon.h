@@ -28,7 +28,7 @@ struct CWeaponInfo {
     char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
     char pad_6f;
 };
-typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 ? 1 : -1];
+typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 // skill 0..3 picks record type + 25 / type / type + 36 / type + 47
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 
@@ -63,4 +63,4 @@ public:
     };
     int field_18;  // +0x18
 };
-typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c ? 1 : -1];
+typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

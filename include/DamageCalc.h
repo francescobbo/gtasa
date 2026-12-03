@@ -10,7 +10,7 @@ struct CDamageResponse {
     char field_a;  // +0xa set: the calculation was already done
     char field_b;  // +0xb
 };
-typedef char CDamageResponse_size_check[sizeof(CDamageResponse) == 0xc ? 1 : -1];
+typedef char CDamageResponse_size_check[sizeof(CDamageResponse) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 // CDamageCalc: shared class of the units' copies CDamageCalc_620, CDamageCalc_6b26 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.

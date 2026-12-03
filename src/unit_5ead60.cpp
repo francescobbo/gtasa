@@ -121,7 +121,7 @@ void CUnk_5cd0de::Func_5ec2f0(int a0) { field_0 = a0; }
 
 extern char gSaveSlotNames[]; // 0xca3100
 // 0x5ec940
-int SaveSlotName(int a0) { return a0 * 260 + (int)gSaveSlotNames; }
+int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames; }
 
 extern char g_b0d05c[]; // 0xb0d05c
 extern char g_b0d068[]; // 0xb0d068
@@ -1957,7 +1957,7 @@ void CUnk_5f00b0::Func_5f0190(CPed* ped) {
             ped->field_78c = 0;
             return;
         }
-        ped->field_78c = (int)&gEntryExits->objects[field_184];
+        ped->field_78c = (intptr_t)&gEntryExits->objects[field_184];
         return;
     }
     ped->field_78c = 0;
@@ -2280,7 +2280,7 @@ void Func_5f0d00() {
             break;
         case 2:
             index--;
-            gScrJ_abc3a0[i][0] = gBuildingPool->flags[index].free ? 0 : (int)&gBuildingPool->objects[index];
+            gScrJ_abc3a0[i][0] = gBuildingPool->flags[index].free ? 0 : (intptr_t)&gBuildingPool->objects[index];
             break;
         }
         CEntity* b = (CEntity*)gScrJ_abc3a0[i][0];
@@ -2369,7 +2369,7 @@ bool Func_5f10f0() {
     for (int i = 0; i < 175; i++) {
         Func_5ecd30(&gBlips_c36858[i], sizeof(CUnk_5f1580));
         if (gBlips_c36858[i].m_entryExit) {
-            int index = (int)gBlips_c36858[i].m_entryExit - 1;
+            int index = (intptr_t)gBlips_c36858[i].m_entryExit - 1;
             gBlips_c36858[i].m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
     }

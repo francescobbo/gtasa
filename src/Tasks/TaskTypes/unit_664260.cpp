@@ -199,7 +199,7 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
     case 0x330:
         return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
     case 0x32e:
-        return new CTaskSimpleCarJumpOut(field_c, field_10, (int)field_1c);
+        return new CTaskSimpleCarJumpOut(field_c, field_10, (intptr_t)field_1c);
     case 0x32f: {
         void* m = CTask::operator new(0x10);
         return m ? ((CTaskInit*)m)->Func_66c800((void*)field_c, field_10) : 0;
@@ -259,7 +259,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         if (!((CVehicle*)field_c)->CanPedStepOutCar(0)) {
             Func_65f210(ped);
             ped->SetPedState(0);
-            return new CTaskSimpleCarJumpOut(field_c, field_10, (int)field_1c);
+            return new CTaskSimpleCarJumpOut(field_c, field_10, (intptr_t)field_1c);
         }
         if (!Func_676ba0((void*)field_c, field_10, 0)) {
             int door = 0;

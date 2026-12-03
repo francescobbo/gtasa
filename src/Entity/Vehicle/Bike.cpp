@@ -649,7 +649,7 @@ public:
 
 // 0x6ebac0
 void CTypedBulkView_6eb39e::Func_6ebac0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     TypedBulkCall_57c480((int *)((int *)param_1));
     if (*(int *)(param_1 + 0x14) == 0) {
       *(unsigned int *)(param_1 + 4) = param_2;
@@ -697,9 +697,9 @@ public:
 // 0x6ee060
 void CLayoutBulkView_6eb39e::Func_6ee060(void *param_2, int unused0) {
     void *param_1 = (void *)this;
-    if (((*(unsigned int *)((int)param_1 + 0x1c) & 0x20000) == 0) ||
-       ((*(unsigned char *)((int)param_1 + 0x36) & 0xf8) == 0)) {
-      LayoutBulkCall_6e5ab0((void *)(param_2), (void *)(param_1), (void *)((void *)((int)param_1 + 0x640)), (void *)(*(void **)((int)param_1 + 0x63c)), (int)(0));
+    if (((*(unsigned int *)((intptr_t)param_1 + 0x1c) & 0x20000) == 0) ||
+       ((*(unsigned char *)((intptr_t)param_1 + 0x36) & 0xf8) == 0)) {
+      LayoutBulkCall_6e5ab0((void *)(param_2), (void *)(param_1), (void *)((void *)((intptr_t)param_1 + 0x640)), (void *)(*(void **)((intptr_t)param_1 + 0x63c)), (int)(0));
     }
     return;
 }

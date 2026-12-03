@@ -101,7 +101,7 @@ int CUnk_586ad0_2::Func_59c690(unsigned char a0, char a1, char a2, char a3, char
     field_0[a0].field_1 = a2;
     field_0[a0].field_2 = a3;
     field_0[a0].field_3 = a4;
-    return (int)this + a0 * 4;
+    return (intptr_t)this + a0 * 4;
 }
 
 // 0xc33938. Layout from 0x590720 only.
@@ -1761,7 +1761,7 @@ void CClass_c33938::Func_58c9c0() {
         SetUserFilesWorkDir();
         sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", (unsigned)g_bffbe0);
         FILE* f = FileOpen(g_bfe9b0, "rb");
-        if ((int)f > 0)
+        if ((intptr_t)f > 0)
             FileClose(f);
         else {
             a = false;
@@ -2251,7 +2251,7 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
     if (enter) {
         if ((*(unsigned char*)&this->pad_158[1]) == 0x26) {
             MW(0x1b04) = 0x101;
-            (*(int*)&this->pad_e8[4]) = (int)((char*)this + 0x38);
+            (*(int*)&this->pad_e8[4]) = (intptr_t)((char*)this + 0x38);
             MD(0x1afc) = 0x10;
         }
         Func_58ac40(0, &back, enter);
@@ -2982,7 +2982,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
         MB(0x1b10) = 1;
         MD(0x1b08) = (*(int*)&this->pad_53[1]);
         MW(0x1b04) = 0x101;
-        (*(int*)&this->pad_e8[4]) = (int)this + 0x38;
+        (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
         return true;
     case 0x2e:
         gField_c33931 = !gField_c33931;
@@ -3103,7 +3103,7 @@ void CClass_c33938::Func_5913b0() {
         SetUserFilesWorkDir();
         sprintf(g_bfe9b0, "MPACK//MPACK%d//MPACK.DAT", i);
         FILE* f = FileOpen(g_bfe9b0, "rb");
-        if ((int)f <= 0)
+        if ((intptr_t)f <= 0)
             continue;
         any = 1;
         int size = FileGetSize(f);
@@ -3316,7 +3316,7 @@ bool CClass_c33938::Func_592560() {
         if (MB(0x1b04))
             MB(0x1b04) = 0;
         else {
-            (*(int*)&this->pad_e8[4]) = (int)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
+            (*(int*)&this->pad_e8[4]) = (intptr_t)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
             MD(0x1adc) = 0;
             MD(0x1ae0) = 0;
             GetPad_592560(0);
@@ -3344,7 +3344,7 @@ bool CClass_c33938::Func_592560() {
             }
             int kind = 3;
             if (!joy)
-                kind = (int)this; // the original reads an uninitialised local here (it holds `this`)
+                kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
             if (MD(0x1adc))
                 kind = 2;
             if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420)
@@ -3479,7 +3479,7 @@ void CClass_c33938::Func_592ff0(char* enter, char* back) {
         MD(0x1afc) = 0x10;
         MW(0x1b04) = 0x101;
         MB(0x1b06) = 1;
-        (*(int*)&this->pad_e8[4]) = (int)this + 0x38;
+        (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
     } else {
         MB(0x1b11) = 0;
     }
@@ -3583,7 +3583,7 @@ void CClass_c33938::Func_5933b0() {
                 clickedBinding = true;
                 if (row == (*(int*)&this->pad_8d[3])) {
                     MW(0x1b04) = 0x101;
-                    (*(int*)&this->pad_e8[4]) = (int)this + 0x38;
+                    (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
                     clickedBinding = false;
                 }
             }
@@ -5184,7 +5184,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
             char** tex = FindTextureByKey_599(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
             if (tex) {
                 (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 0);
-                (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, (int)*tex);
+                (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, (intptr_t)*tex);
                 float z = gNearClip;
                 float h = SH / 448.0 * 58.0 * 0.5;
                 float w = SW / 640.0 * 47.0 * 0.5;
@@ -5438,7 +5438,7 @@ void Func_59a7f0() {
         if (tex) {
             RWSTATE_59A(6, 0);
             RWSTATE_59A(2, 3);
-            RWSTATE_59A(1, (int)*tex);
+            RWSTATE_59A(1, (intptr_t)*tex);
             float z = gNearClip;
             DrawSprite_59a(SW / 2 - w * 0.5 - ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 0, 0);
@@ -6461,13 +6461,13 @@ bool CClass_c33938::CheckMissionPackValidMenu() {
     sprintf(g_bfe9b0, "MPACK//MPACK%d//TEXT.GXT", g_bffbe0);
     FILE* txt = FileOpen(g_bfe9b0, "rb");
     SetWorkDir("");
-    if ((int)scr > 0) {
+    if ((intptr_t)scr > 0) {
         FileClose(scr);
-        if ((int)txt > 0) {
+        if ((intptr_t)txt > 0) {
             FileClose(txt);
             return true;
         }
-    } else if ((int)txt > 0) {
+    } else if ((intptr_t)txt > 0) {
         FileClose(txt);
     }
     Func_57a900();
@@ -7501,7 +7501,7 @@ void CClass_c33938::Func_589ee0() {
     for (int i = (*(unsigned char*)&this->pad_0[8]); i >= (int)(*(unsigned char*)&this->pad_0[8]) - 3; i--) {
         char** b = gBriefs_ca70c0[i];
         if (b[0]) {
-            InsertNumbers(b[0], (int)b[1], (int)b[2], (int)b[3], (int)b[4], (int)b[5], (int)b[6], g_ca7c48);
+            InsertNumbers(b[0], (intptr_t)b[1], (intptr_t)b[2], (intptr_t)b[3], (intptr_t)b[4], (intptr_t)b[5], (intptr_t)b[6], g_ca7c48);
             Func_6cbb40(g_ca7c48, b[7]);
             ExpandKeyTokens(g_ca7c48);
             float sy2 = gScreenH == 448 ? y : y / 448.0f * gScreenH;

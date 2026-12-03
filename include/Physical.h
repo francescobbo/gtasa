@@ -142,4 +142,4 @@ public:
 // tuning of 0x557f10 (attached entities turned towards the heading of what they are attached to)
 extern float g_9400b0_558; // 0x9400b0 turn rate
 extern float g_9400b4_558; // 0x9400b4 heading difference limit
-typedef char CPhysical_size_check[sizeof(CPhysical) == 0x138 ? 1 : -1];
+typedef char CPhysical_size_check[sizeof(CPhysical) == 0x138 || sizeof(void*) != 4 ? 1 : -1];

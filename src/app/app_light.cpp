@@ -130,7 +130,7 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight,
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
 // 0x762e60
-int Func_762e60(CUnk_762390* p0) { return p0->field_0 + (int)p0 + 16; }
+int Func_762e60(CUnk_762390* p0) { return p0->field_0 + (intptr_t)p0 + 16; }
 
 // 0x763270
 void CUnk_762390::Func_763270(CUnk_762390* p0) { p0->field_4 = 1; p0->field_6 = field_44; field_40 += p0->field_0 + 16; }
@@ -141,9 +141,9 @@ void CUnk_762390::Func_763290(CUnk_762390* p0) { field_40 += -16 - p0->field_0; 
 // 0x763960
 void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     int* h = (int*)this;
-    h[0] = (int)mem;
+    h[0] = (intptr_t)mem;
     char* last = (char*)mem + size - 0x10;
-    h[1] = (int)last;
+    h[1] = (intptr_t)last;
     h[0x11] = -1;
     h[0x10] = 0;
     *(char*)&h[0xf] = 1;
@@ -155,8 +155,8 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     *(char*)(h[0] + 4) = 0;
     *(int*)(h[0] + 0xc) = 0;
     h[8] = 0x7fffffff;
-    h[0xd] = (int)(h + 2);
-    h[6] = (int)(h + 8);
+    h[0xd] = (intptr_t)(h + 2);
+    h[6] = (intptr_t)(h + 8);
     int first = h[0];
     *(int*)(first + 0x10) = h[6];
     *(int*)(h[6] + 0x14) = first;
@@ -164,7 +164,7 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     h[6] = first;
     if ((char)lists) {
         h[0xe] = 0;
-        h[0xe] = (int)Func_763530(0xf00);
+        h[0xe] = (intptr_t)Func_763530(0xf00);
         for (int i = 0, sz = 0x10; i < 0x40; i++, sz += 0x10) {
             char* l = (char*)h[0xe] + i * 0x3c;
             *(char**)(l + 0x2c) = l;
@@ -398,7 +398,7 @@ void __fastcall Func_763160(unsigned* h) {
     int fd = Func_5488b0(g_8be2ec);
     Func_57a8b0();
     unsigned* blk = (unsigned*)h[0];
-    if ((unsigned)blk < h[1]) {
+    if ((uintptr_t)blk < h[1]) {
         do {
             unsigned n = blk[0] >> 4;
             unsigned char t = ((unsigned char*)blk)[6];
@@ -421,7 +421,7 @@ void __fastcall Func_763160(unsigned* h) {
                 Func_548910(fd, &c, 1);
             }
             blk = (unsigned*)((char*)blk + blk[0] + 0x10);
-        } while ((unsigned)blk < h[1]);
+        } while ((uintptr_t)blk < h[1]);
     }
     Func_57a920();
     Func_548970(fd);
@@ -435,7 +435,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
     char* d = (char*)dst;
     char* nb = d + sz + 0x10;
     *(unsigned*)d = sz;
-    if ((unsigned)nb < (unsigned)(end - 0x10)) {
+    if ((uintptr_t)nb < (uintptr_t)(end - 0x10)) {
         d[4] = 1;
         dst->field_6 = (*(short*)&this->field_44);
         h[0x10] += (int)sz + 0x10;
@@ -616,7 +616,7 @@ void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
         return p;
     unsigned mask = ~(align - 1);
     unsigned sA = *(unsigned*)((char*)p - 0x10);
-    unsigned mid = ((unsigned)p + sA - old) & mask;
+    unsigned mid = ((uintptr_t)p + sA - old) & mask;
     int saved = field_44;
     field_44 = *(short*)((char*)p - 0xa);
     char* newp = N + 0x10;
@@ -624,8 +624,8 @@ void* CHeap_7637e0::Func_763890(void* p, unsigned* pOld, unsigned align) {
     *(char**)(*(char**)(N + 0x14) + 0x10) = *(char**)(N + 0x10);
     Func_763400((CNode_762*)N, N + *(unsigned*)N + 0x10, sA);
     field_44 = saved;
-    memmove(newp, p, old - (unsigned)p);
-    unsigned dst = (sA - mid + (unsigned)newp) & mask;
+    memmove(newp, p, old - (uintptr_t)p);
+    unsigned dst = (sA - mid + (uintptr_t)newp) & mask;
     memmove((void*)dst, (void*)*pOld, mid);
     *pOld = dst;
     g_d13c68 += sA;
@@ -816,6 +816,6 @@ void* CHeap_7637e0::Find_7632e0(void* p) {
 int CHeap_7637e0::Func_763860(int p) {
     void* r = Find_7632e0((void*)p);
     if (r != 0)
-        return (int)Func_7637e0(r, (void*)(p - 0x10));
+        return (intptr_t)Func_7637e0(r, (void*)(p - 0x10));
     return p;
 }

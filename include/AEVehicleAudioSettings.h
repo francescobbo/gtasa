@@ -34,4 +34,4 @@ struct tVehicleAudioSettings {
     char pad_1d[3];
     float EngineVolumeOffset; // +0x20
 };
-typedef char tVehicleAudioSettings_size_check[sizeof(tVehicleAudioSettings) == 0x24 ? 1 : -1];
+typedef char tVehicleAudioSettings_size_check[sizeof(tVehicleAudioSettings) == 0x24 || sizeof(void*) != 4 ? 1 : -1];

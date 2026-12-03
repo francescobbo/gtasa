@@ -107,7 +107,7 @@ bool CTaskSimpleUninterruptable::ProcessPed(void* p) { return false; }
 // 0x440da0 target: ??_GCTaskSimpleUninterruptable@@UAEPAXI@Z
 
 // 0x440dd0
-int CUnk_440b90::Func_440dd0(int a0) { return (int)this + a0 * 8; }
+int CUnk_440b90::Func_440dd0(int a0) { return (intptr_t)this + a0 * 8; }
 
 // 0x440df0
 char Func_440df0() { return g_9e22a4 != 0; }
@@ -149,12 +149,12 @@ int CUnk_440b90_2::Func_441080() {
     if (g_9e229c->field_32 == 0 || p->field_0 == 0)
         return 0;
     if (p->field_32 == 0)
-        return (int)p;
+        return (intptr_t)p;
     int n = g_9e22a0;
     if (n <= 1)
-        return (int)p;
-    if ((&gIndexedDraft_9e21fc)[n] != (unsigned int)g_9e229c)
-        return (int)p;
+        return (intptr_t)p;
+    if ((&gIndexedDraft_9e21fc)[n] != (uintptr_t)g_9e229c)
+        return (intptr_t)p;
     return (&gIndexedDraft_9e21fc)[n - 1];
 }
 
@@ -674,17 +674,17 @@ public:
 unsigned int * CVtBulkView_440b90::Func_440b90(unsigned int param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_4b9b80*)(param_1))->Call((int)(param_2));
-    *param_1 = (unsigned int)gDraftVtable_8a2ab4;
+    *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
     return param_1;
 }
 
 // 0x440c70
 unsigned int * CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8a2ab4;
+    *param_1 = (uintptr_t)gDraftVtable_8a2ab4;
     ((CVtBulkCall_4b9c00*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_4bd3e0((int)((int)param_1));
+      VtBulkCall_4bd3e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -710,7 +710,7 @@ void CGlobalBulkView_440b90::Func_4410c0() {
     v[0] = *(float*)(g + 0x20);
     v[1] = t1;
     v[2] = t2;
-    GlobalBulkCall_56be00((unsigned int)v, *(float*)((char*)this + 0x2c), 0x20);
+    GlobalBulkCall_56be00((uintptr_t)v, *(float*)((char*)this + 0x2c), 0x20);
 }
 
 // 0x441810
@@ -754,7 +754,7 @@ void CMathBulkView_440b90::Func_441110() {
       blk[5] = 0x16;
       blk[6] = 0x3a;
       blk[7] = 0x3c;
-      MathBulkCall_40ce10((int)blk);
+      MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("strip2"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -766,7 +766,7 @@ void CMathBulkView_440b90::Func_441110() {
       blk[5] = 0xffffffff;
       blk[6] = 0xffffffff;
       blk[7] = 0xffffffff;
-      MathBulkCall_40ce10((int)blk);
+      MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("LAstrip"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -778,7 +778,7 @@ void CMathBulkView_440b90::Func_441110() {
       blk[5] = 0xffffffff;
       blk[6] = 0xffffffff;
       blk[7] = 0xffffffff;
-      MathBulkCall_40ce10((int)blk);
+      MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("MAFCAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -790,7 +790,7 @@ void CMathBulkView_440b90::Func_441110() {
       blk[5] = 0x52;
       blk[6] = 0x5f;
       blk[7] = 0xe;
-      MathBulkCall_40ce10((int)blk);
+      MathBulkCall_40ce10((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("TRICAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -802,7 +802,7 @@ void CMathBulkView_440b90::Func_441110() {
       blk[5] = 0x5b;
       blk[6] = 0x3a;
       blk[7] = 0x53;
-      MathBulkCall_40ce10((int)blk);
+      MathBulkCall_40ce10((intptr_t)blk);
     }
     return;
 }
@@ -877,7 +877,7 @@ void Func_441770() {
     int *piVar5;
 
     piVar5 = &gCastDraft_d19d28;
-    iVar2 = CastBulkCall_56ae40((int)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
+    iVar2 = CastBulkCall_56ae40((intptr_t)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
     pvVar3 = CastBulkCall_560ee0((int)(-1));
     iVar4 = 0;
     gCastDraft_9e22b4 = 0;
@@ -887,10 +887,10 @@ void Func_441770() {
         if (iVar4 >= 0x20)
           break;
         pvVar1 = (void *)*piVar5;
-        if ((*(unsigned char *)((int)pvVar1 + 0x2f) == gCastDraft_bffbe4) && (pvVar1 != pvVar3)) {
-          (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<unsigned int>(pvVar1);
+        if ((*(unsigned char *)((intptr_t)pvVar1 + 0x2f) == gCastDraft_bffbe4) && (pvVar1 != pvVar3)) {
+          (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
           gCastDraft_9e22b4 = iVar4 + 1;
-          *(unsigned char *)((int)pvVar1 + 0x2f) = 0xd;
+          *(unsigned char *)((intptr_t)pvVar1 + 0x2f) = 0xd;
           iVar4 = gCastDraft_9e22b4;
         }
         piVar5 = piVar5 + 1;

@@ -28,13 +28,13 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
         ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
 
 // 0x66b5f0
-bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) { field_18->Func_677940(p0, (int)field_10, field_c); return true; }
+bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) { field_18->Func_677940(p0, (intptr_t)field_10, field_c); return true; }
 
 // the close-door anim for the door (8: 0x17d, 9: 0x17f, 10: 0x17c, 11: 0x17e; others keep *anim)
 // and its group from the vehicle's anim group (handling +0xde)
@@ -70,6 +70,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
     // slot 28's last argument is a float; Vehicle.h declares it int
     typedef void (__thiscall *Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (int)ped, ((CUnk_4d8050*)field_c)->field_20);
+    ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (intptr_t)ped, ((CUnk_4d8050*)field_c)->field_20);
     return false;
 }

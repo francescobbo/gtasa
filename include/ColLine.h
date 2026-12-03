@@ -10,4 +10,4 @@ public:
     CVector end;   // +0x10
     float pad_1c;
 };
-typedef char CColLine_size_check[sizeof(CColLine) == 0x20 ? 1 : -1];
+typedef char CColLine_size_check[sizeof(CColLine) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

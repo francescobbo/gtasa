@@ -69,7 +69,7 @@ int CTaskSimpleSwim::GetTaskType() { return 1304; }
 // The entity references (+0x38, then +0x20) are released before the CTaskSimple dtor runs.
 CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (pad_9)
-        RemoveAnimBlockRef((*(int*)(g_bc612c + 0x58c) - (int)g_bd4b90) >> 5);
+        RemoveAnimBlockRef((*(int*)(g_bc612c + 0x58c) - (intptr_t)g_bd4b90) >> 5);
     if (field_38)
         field_38->CleanUpOldReference((void**)&field_38);
     if (field_20)
@@ -570,7 +570,7 @@ public:
 
 // 0x6b82a0
 unsigned int CTypedBulkView_6b5690::Func_6b82a0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6b5760*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));

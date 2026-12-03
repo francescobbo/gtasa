@@ -12,4 +12,4 @@ public:
     float u;        // +0x1c
     float v;        // +0x20
 };
-typedef char CIm3DVertex_size_check[sizeof(CIm3DVertex) == 0x24 ? 1 : -1];
+typedef char CIm3DVertex_size_check[sizeof(CIm3DVertex) == 0x24 || sizeof(void*) != 4 ? 1 : -1];

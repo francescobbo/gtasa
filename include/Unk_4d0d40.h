@@ -13,4 +13,4 @@ public:
     char field_1a;        // +0x1a
     char loaded;          // +0x1b
 };
-typedef char CUnk_4d0d40_size_check[sizeof(CUnk_4d0d40) == 0x1c ? 1 : -1];
+typedef char CUnk_4d0d40_size_check[sizeof(CUnk_4d0d40) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

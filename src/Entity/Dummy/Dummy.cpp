@@ -87,7 +87,7 @@ void CUnk_541e50::Func_541fb0(char* p) {
 }
 
 // 0x541fe0 target: ??2CDummy@@SAPAXI@Z
-void* CDummy::operator new(unsigned int) { return gDummyPool->Func_541f50(); }
+void* CDummy::operator new(size_t) { return gDummyPool->Func_541f50(); }
 
 // 0x541ff0 target: ??3CDummy@@SAXPAX@Z
 void CDummy::operator delete(void* p) {

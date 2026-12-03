@@ -59,7 +59,7 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
     case 0:
         if (CallVehSlot_66b(field_8, 57, 0))
             return true;
-        return CallVehSlot_66b(field_8, 58, (int)ped) != 0;
+        return CallVehSlot_66b(field_8, 58, (intptr_t)ped) != 0;
     case 1:
         return CallVehSlot_66b(field_8, 57, 0);
     }

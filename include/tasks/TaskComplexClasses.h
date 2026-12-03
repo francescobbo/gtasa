@@ -154,7 +154,7 @@ public:
     char field_4c;  // +0x4c
     char field_4d;  // +0x4d
 };
-typedef char CTaskComplexWanderCop_size_check[sizeof(CTaskComplexWanderCop) == 0x50 ? 1 : -1];
+typedef char CTaskComplexWanderCop_size_check[sizeof(CTaskComplexWanderCop) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexBeCop : public CTaskComplexWanderCop { // vtable 0x8a3cec
 public:
@@ -180,7 +180,7 @@ public:
     float field_18;       // +0x18
     char field_1c;        // +0x1c
 };
-typedef char CTaskComplexBeInCouple_size_check[sizeof(CTaskComplexBeInCouple) == 0x20 ? 1 : -1];
+typedef char CTaskComplexBeInCouple_size_check[sizeof(CTaskComplexBeInCouple) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexBeInGroup : public CTaskComplex { // vtable 0x8b9194
 public:
@@ -337,7 +337,7 @@ public:
     char pad_1b;
     int field_1c;          // +0x1c frames since silent
 };
-typedef char CTaskComplexChat_size_check[sizeof(CTaskComplexChat) == 0x20 ? 1 : -1];
+typedef char CTaskComplexChat_size_check[sizeof(CTaskComplexChat) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexJump : public CTaskComplex { // vtable 0x8bb7bc
 public:
@@ -631,7 +631,7 @@ public:
     CVector field_24; // +0x24 target
     char pad_30[0xc]; // +0x30
 };
-typedef char CTaskComplexDriveToPoint_size_check[sizeof(CTaskComplexDriveToPoint) == 0x3c ? 1 : -1];
+typedef char CTaskComplexDriveToPoint_size_check[sizeof(CTaskComplexDriveToPoint) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexEnterAnyCarAsDriver : public CTaskComplex { // vtable 0x8b9a2c
 public:
@@ -972,7 +972,7 @@ public:
     int field_20;          // +0x20 4 in the ctor
     float field_24;        // +0x24 distance
 };
-typedef char CTaskComplexFollowLeaderInFormation_size_check[sizeof(CTaskComplexFollowLeaderInFormation) == 0x28 ? 1 : -1];
+typedef char CTaskComplexFollowLeaderInFormation_size_check[sizeof(CTaskComplexFollowLeaderInFormation) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexFollowNodeRoute : public CTaskComplex { // vtable 0x8bb28c
 public:
@@ -1197,7 +1197,7 @@ public:
     int field_2c;     // +0x2c ctor argument (0x51 from 0x5626e0)
     char field_30;    // +0x30
 };
-typedef char CTaskComplexGoPickUpEntity_size_check[sizeof(CTaskComplexGoPickUpEntity) == 0x34 ? 1 : -1];
+typedef char CTaskComplexGoPickUpEntity_size_check[sizeof(CTaskComplexGoPickUpEntity) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexGoToAttractor : public CTaskComplex { // vtable 0x8bb0f4
 public:
@@ -1432,7 +1432,7 @@ public:
     CVector field_1c;     // +0x1c the evasive step's position
     bool Func_67a130(void* ped); // 0x67a130 (a hurt rather than an evasive step)
 };
-typedef char CTaskComplexHitPedWithCar_size_check[sizeof(CTaskComplexHitPedWithCar) == 0x28 ? 1 : -1];
+typedef char CTaskComplexHitPedWithCar_size_check[sizeof(CTaskComplexHitPedWithCar) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexHitResponse : public CTaskComplex { // vtable 0x8b8f74
 public:
@@ -1593,7 +1593,7 @@ public:
     char field_35; // +0x35
     char pad_36[0x2];
 };
-typedef char CTaskComplexKillPedOnFoot_size_check[sizeof(CTaskComplexKillPedOnFoot) == 0x38 ? 1 : -1];
+typedef char CTaskComplexKillPedOnFoot_size_check[sizeof(CTaskComplexKillPedOnFoot) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexKillPedOnFootArmed : public CTaskComplex { // vtable 0x8b8760
 public:
@@ -1955,7 +1955,7 @@ public:
     void StreamRequiredAnims(); // 0x6ae770
     void* GetPartnerSequence(); // 0x6ae7e0
 };
-typedef char CTaskComplexPartnerDeal_size_check[sizeof(CTaskComplexPartnerDeal) == 0x74 ? 1 : -1];
+typedef char CTaskComplexPartnerDeal_size_check[sizeof(CTaskComplexPartnerDeal) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
 public:
@@ -2296,7 +2296,7 @@ public:
     char field_24; // +0x24
     char field_25; // +0x25
 };
-typedef char CTaskComplexStareAtPed_size_check[sizeof(CTaskComplexStareAtPed) == 0x28 ? 1 : -1];
+typedef char CTaskComplexStareAtPed_size_check[sizeof(CTaskComplexStareAtPed) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexStealCar : public CTaskComplex { // vtable 0x8b97e8
 public:
@@ -2352,7 +2352,7 @@ public:
     int field_30;  // +0x30 anim block B index
     int field_34; // +0x34
 };
-typedef char CTaskComplexSunbathe_size_check[sizeof(CTaskComplexSunbathe) == 0x38 ? 1 : -1];
+typedef char CTaskComplexSunbathe_size_check[sizeof(CTaskComplexSunbathe) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexTrackEntity : public CTaskComplex { // vtable 0x8baaf4
 public:
@@ -2541,7 +2541,7 @@ public:
     void Func_656ee0(char* ped); // 0x656ee0  (from unit_4724f0.cpp)
     void* Func_656d50(int a);  // 0x656d50 ctor (task type 0x640)  (from unit_4724f0.cpp)
 };
-typedef char CTaskComplexUseMobilePhone_size_check[sizeof(CTaskComplexUseMobilePhone) == 0x20 ? 1 : -1];
+typedef char CTaskComplexUseMobilePhone_size_check[sizeof(CTaskComplexUseMobilePhone) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexUsePairedAttractor : public CTaskComplex { // vtable 0x8b91c4
 public:
@@ -2610,7 +2610,7 @@ public:
     int field_14; // +0x14 progress handed to a nested use-sequence task, -1: none
     int field_18; // +0x18
 };
-typedef char CTaskComplexUseSequence_size_check[sizeof(CTaskComplexUseSequence) == 0x1c ? 1 : -1];
+typedef char CTaskComplexUseSequence_size_check[sizeof(CTaskComplexUseSequence) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexUseSwatRope : public CTaskComplex { // vtable 0x8ba6c4
 public:
@@ -2721,7 +2721,7 @@ public:
     char pad_26[2];
     int field_28;         // +0x28 frame counter (0..10)
 };
-typedef char CTaskComplexWaitForPed_size_check[sizeof(CTaskComplexWaitForPed) == 0x2c ? 1 : -1];
+typedef char CTaskComplexWaitForPed_size_check[sizeof(CTaskComplexWaitForPed) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWalkAlongsidePed : public CTaskComplex { // vtable 0x8bb96c
 public:
@@ -2772,7 +2772,7 @@ public:
     unsigned char field_49_5 : 1;
     char field_4a; // +0x4a
 };
-typedef char CTaskComplexWalkRoundBuildingAttempt_size_check[sizeof(CTaskComplexWalkRoundBuildingAttempt) == 0x4c ? 1 : -1];
+typedef char CTaskComplexWalkRoundBuildingAttempt_size_check[sizeof(CTaskComplexWalkRoundBuildingAttempt) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWalkRoundCar : public CTaskComplex { // vtable 0x8ba414
 public:
@@ -2806,7 +2806,7 @@ public:
     CVector field_48; // +0x48
     int field_54; // +0x54
 };
-typedef char CTaskComplexWalkRoundCar_size_check[sizeof(CTaskComplexWalkRoundCar) == 0x58 ? 1 : -1];
+typedef char CTaskComplexWalkRoundCar_size_check[sizeof(CTaskComplexWalkRoundCar) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWalkRoundFire : public CTaskComplex { // vtable 0x8ba504
 public:
@@ -2826,7 +2826,7 @@ public:
 public:
     void Ctor_67bea0(int a, CVector* pos, float r, int* target);         // 0x67bea0 CTaskComplexWalkRoundFire (0x38)  (from unit_4c12b0.cpp)
 };
-typedef char CTaskComplexWalkRoundFire_size_check[sizeof(CTaskComplexWalkRoundFire) == 0x38 ? 1 : -1];
+typedef char CTaskComplexWalkRoundFire_size_check[sizeof(CTaskComplexWalkRoundFire) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWalkRoundObject : public CTaskComplex { // vtable 0x8ba474
 public:
@@ -2854,7 +2854,7 @@ public:
     CVector obstacleForward; // +0x3c
     CVector obstacleRight; // +0x48
 };
-typedef char CTaskComplexWalkRoundObject_size_check[sizeof(CTaskComplexWalkRoundObject) == 0x54 ? 1 : -1];
+typedef char CTaskComplexWalkRoundObject_size_check[sizeof(CTaskComplexWalkRoundObject) == 0x54 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
 public:
@@ -2945,7 +2945,7 @@ public:
 public:
     void Ctor_688710(void* ped, int a, int b, int c);                    // 0x688710 CTaskGangHasslePed (0x2c)  (from unit_4c12b0.cpp)
 };
-typedef char CTaskGangHasslePed_size_check[sizeof(CTaskGangHasslePed) == 0x2c ? 1 : -1];
+typedef char CTaskGangHasslePed_size_check[sizeof(CTaskGangHasslePed) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskGangHassleVehicle : public CTaskComplex { // vtable 0x8bab24
 public:
@@ -2977,7 +2977,7 @@ public:
     char field_41;         // +0x41 timer reset
     char pad_42[2];
 };
-typedef char CTaskGangHassleVehicle_size_check[sizeof(CTaskGangHassleVehicle) == 0x44 ? 1 : -1];
+typedef char CTaskGangHassleVehicle_size_check[sizeof(CTaskGangHassleVehicle) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskGoToVehicleAndLean : public CTaskComplex { // vtable 0x8bac2c
 public:

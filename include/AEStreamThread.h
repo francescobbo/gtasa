@@ -9,10 +9,10 @@ public:
     CAEStreamThread(); // 0x4fe3f0
     ~CAEStreamThread(); // 0x4fe400
     void  Resume(); // 0x4fe410
-    unsigned long WaitForExit(); // 0x4fe440
+    DWORD WaitForExit(); // 0x4fe440
     void  PlayTrack(int track, int next, int startMs, char flag, bool user, bool nextUser); // 0x4fe450
     void  Service(); // 0x4fe4c0 one step of the thread's loop
-    static unsigned long __stdcall MainLoop(void* param); // 0x4fe820 the thread function (gta-reversed name)
+    static DWORD __stdcall MainLoop(void* param); // 0x4fe820 the thread function (gta-reversed name)
     int   GetTrackPlayTime(); // 0x4fe760 (-8 while preparing a stream)
     int   GetTrackLengthMs(); // 0x4fe780
     int   GetActiveTrackID(); // 0x4fe790
@@ -25,7 +25,7 @@ public:
     void  CacheStatus();
 
     HANDLE               m_nHandle; // +0x0
-    unsigned long        m_lpThreadId; // +0x4
+    DWORD                m_lpThreadId; // +0x4
     CAEStreamingChannel* m_pStreamingChannel; // +0x8
     CAEMP3TrackLoader*         m_pMp3TrackLoader; // +0xc
     bool                 m_bActive; // +0x10
@@ -47,4 +47,4 @@ public:
     int                  m_nPlayingTrackId;// +0x34
     CRITICAL_SECTION     m_criticalSection; // +0x38
 };
-typedef char CAEStreamThread_size_check[sizeof(CAEStreamThread) == 0x50 ? 1 : -1];
+typedef char CAEStreamThread_size_check[sizeof(CAEStreamThread) == 0x50 || sizeof(void*) != 4 ? 1 : -1];

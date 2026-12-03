@@ -827,7 +827,7 @@ void DrawRadarMapTile(int x, int y, CRect rect) {
     void** texture = (void**)GetFirstTexture(txd->dictionary);
     if (!texture)
         return;
-    RadarRenderState(1, (unsigned)*texture);
+    RadarRenderState(1, (uintptr_t)*texture);
     const CRGBA_72f340 white(255, 255, 255, 255);
     SetSpriteVertices(rect, white, white, white, white);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
@@ -867,7 +867,7 @@ void DrawRadarTile_5a3570(int x, int y) {
         uv[i].y = (float)((north - wy) * (double)0.002f);
         Func_5a0620(&screen[i].x, &clipped[i].x);
     }
-    RadarRenderState(1, texture ? (unsigned)*texture : 0);
+    RadarRenderState(1, texture ? (uintptr_t)*texture : 0);
     unsigned char shade = g_abbe24 ? 204 : 255;
     CRGBA_72f340 color = ocean ? CRGBA_72f340(111, 137, 170, 255) : CRGBA_72f340(shade, shade, shade, 255);
     SetTexturedSpriteVertices_757010(count, &screen[0].x, &uv[0].x, color);
@@ -1944,7 +1944,7 @@ void Func_5a5280(unsigned int param_1) {
       (&gIndexedDraft_c3687e)[param_1 * 0x28] = (&gIndexedDraft_c3687e)[param_1 * 0x28] & 0xc0;
       (&gIndexedDraft_c36878)[param_1 * 10] = 0;
       *(unsigned char *)(&gIndexedDraft_c3687c + param_1 * 0x14) = 0;
-      *(unsigned char *)((int)&gIndexedDraft_c3687c + param_1 * 0x28 + 1) = 1;
+      *(unsigned char *)((intptr_t)&gIndexedDraft_c3687c + param_1 * 0x28 + 1) = 1;
     }
     return;
 }
@@ -1984,7 +1984,7 @@ void Func_5a1eb0() {
       } while ((int)uVar2 < 0xc);
       local_8 = local_8 + 4;
       piVar1 = piVar1 + 1;
-    } while ((int)piVar1 < 0xc36628);
+    } while ((intptr_t)piVar1 < 0xc36628);
     return;
 }
 
@@ -2081,5 +2081,5 @@ void Func_5a2c00() {
         } while ((int)y < 12);
         local += 4;
         piVar1++;
-    } while ((int)piVar1 < 0xc36628);
+    } while ((intptr_t)piVar1 < 0xc36628);
 }

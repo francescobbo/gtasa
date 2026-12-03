@@ -120,7 +120,7 @@ struct CAESound { // gta-reversed name (was CAESound_4fb)
     char pad_72[2];
 };
 typedef CAESound CAESound_4fb; // the old placeholder name, still used by src/Audio/unit_4e9ad7.cpp
-typedef char CAESound_4fb_size_check[sizeof(CAESound) == 0x74 ? 1 : -1];
+typedef char CAESound_4fb_size_check[sizeof(CAESound) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 
 // the sound manager at 0xbf2278 (placeholder name)
 

@@ -43,7 +43,7 @@ struct CPtrNodeDouble_638 {
     CEntity* item;            // +0x0
     CPtrNodeDouble_638* next; // +0x4
     CPtrNodeDouble_638* prev; // +0x8
-    static void* operator new(unsigned int size); // 0x567e70
+    static void* operator new(size_t size); // 0x567e70
     static void operator delete(void* p);         // 0x567e80
 };
 struct CPtrListDoubleHead_638 { bool IsMemberOfList(CEntity* e); }; // 0x567cb0
@@ -298,7 +298,7 @@ float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
 // candidate points (type 2) or its own position (type 3) to out. Returns false when no point fits.
 bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
-    if (r->field_18 != (int)who && r->field_14 != (int)who) return false;
+    if (r->field_18 != (intptr_t)who && r->field_14 != (intptr_t)who) return false;
     switch (r->used) {
     case 1: {
         CEntity* e = r->entity;
@@ -549,7 +549,7 @@ void CPedSlots_639::Update(CPed* ped) {
     Func_6c7bc0(t, &a, &b);
     if (!b) {
         char c = 0, d = 0;
-        Func_6c7bf0((int)t, (CUnk_6c7ba2*)&c, (CUnk_6c7ba2*)&d);
+        Func_6c7bf0((intptr_t)t, (CUnk_6c7ba2*)&c, (CUnk_6c7ba2*)&d);
         if (!d) {
             char e = 0, f = 0;
             Func_6c7bc0(t, &e, &f);
@@ -720,7 +720,7 @@ void Func_638710(char *param_1) {
 
 // 0x639810
 unsigned char CBulkView_638000::Func_639810(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
 
     iVar1 = 0;
@@ -746,7 +746,7 @@ public:
 
 // 0x638830
 void CTypedBulkView_638000::Func_638830(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
     int iVar3;
@@ -757,7 +757,7 @@ void CTypedBulkView_638000::Func_638830(int param_2) {
       iVar1 = *piVar2;
       if (iVar1 == param_2) {
         if (iVar1 != 0) {
-          ((CTypedBulkCall_568cf0*)(iVar1))->Call((int)((int)piVar2));
+          ((CTypedBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)piVar2));
         }
         *piVar2 = 0;
       }
@@ -778,7 +778,7 @@ public:
 // 0x6387f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_638000::Func_6387f0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int *piVar2;
 

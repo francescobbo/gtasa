@@ -306,8 +306,8 @@ extern char g_lit_8b1ffc[]; // 0x8b1ffc
 // 0x5bc020
 void Func_5bc020() {
     int r0 = Func_5bbe40();
-    int r1 = GetAnimBlockIndex((int)g_lit_8a3dd4);
-    int r2 = GetAnimBlockIndex((int)g_lit_8b1ffc);
+    int r1 = GetAnimBlockIndex((intptr_t)g_lit_8a3dd4);
+    int r2 = GetAnimBlockIndex((intptr_t)g_lit_8b1ffc);
     if (r0 == 55) {
         RequestModel(r1 + 25575, 18);
         SetModelIsDeletable(r2 + 25575);
@@ -432,7 +432,7 @@ void Func_5bc2b0(char* ped) {
         if (f == GetStatValue(23))
             return;
     }
-    Func_5bc1d0((int)ped, 0);
+    Func_5bc1d0((intptr_t)ped, 0);
 }
 
 // 0x5bc320
@@ -1177,7 +1177,7 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     char* torso = CopyTexture_5be1e0(base);
     if (tattoo) {
         Func_5be6f0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c, tattoo);
-        RwTextureDestroy((int)tattoo);
+        RwTextureDestroy((intptr_t)tattoo);
     } else
         Func_5be4a0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
     RemoveModel(torsoSlot + 20000);
@@ -1498,7 +1498,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
         } while (iVar6 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18));
     }
     g_c4ece4.Func_5c05c0(0x100 - param_2);
-    g_c4ece4.Func_5c0020((int)gColPluginBuf);
+    g_c4ece4.Func_5c0020((intptr_t)gColPluginBuf);
     iVar6 = 0;
     if (0 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18)) {
         do {
@@ -1514,7 +1514,7 @@ void Func_5bf5e0(int* param_1, int param_2) {
             iVar6 = iVar6 + 1;
         } while (iVar6 < *(int*)(iVar2 + 0x10) * *(int*)(iVar2 + 0x18));
     }
-    iVar6 = (int)gColPluginBuf - (int)puVar4;
+    iVar6 = (intptr_t)gColPluginBuf - (intptr_t)puVar4;
     iVar5 = 0x100;
     do {
         *puVar4 = *(int*)((char*)puVar4 + iVar6);
@@ -1634,7 +1634,7 @@ public:
 
 // 0x5bb710
 bool CBulkView_5bb5d7::Func_5bb710() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (((((*(int *)(param_1 + 0x38) == 0) && (*(int *)(param_1 + 0x3c) == 0)) &&
          (*(int *)(param_1 + 0x40) == 0)) &&
         ((*(int *)(param_1 + 0x44) == 0 && (*(int *)(param_1 + 0x48) == 0)))) &&

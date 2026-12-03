@@ -81,7 +81,7 @@ int CTaskSimpleHitHead::GetTaskType() { return 500; }
 // 0x679560
 CTaskSimpleHitHead::~CTaskSimpleHitHead() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -97,7 +97,7 @@ bool CTaskSimpleHitHead::MakeAbortable(void*, int priority, void*) {
     }
     if (field_c) {
         ((CUnk_4d8050*)field_c)->field_1c = g_8a2590;
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_c = 0;
     }
     field_8 = 1;
@@ -117,7 +117,7 @@ int CTaskSimpleEvasiveStep::GetTaskType() { return 501; }
 // 0x6796b0
 CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     if (field_10) {
-        field_10->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
     if (field_8) {
         field_8->RemoveReference(&field_8);
@@ -131,7 +131,7 @@ bool CTaskSimpleEvasiveStep::MakeAbortable(void*, int priority, void*) {
         return false;
     if (field_10) {
         field_10->field_1c = g_8a2590;
-        field_10->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         field_10 = 0;
     }
     return true;
@@ -216,7 +216,7 @@ CTaskSimpleEvasiveDive::~CTaskSimpleEvasiveDive() {
         field_8->RemoveReference(&field_8);
     }
     if (field_10) {
-        ((CUnk_4d8050*)field_10)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
@@ -493,7 +493,7 @@ int Func_60f510(CPed* ped, CReferenced* veh); // 0x60f510
 
 // a point route from the pool at 0xc018c8 (CPointRoute); 0x4680e0 is its operator new
 struct CPointRoute_67a {
-    static void* operator new(unsigned int size); // 0x4680e0
+    static void* operator new(size_t size); // 0x4680e0
     CPointRoute_67a() { count = 0; }
     int count;
     CVector points[8];
@@ -545,7 +545,7 @@ CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(char moveState, CVector* targ
     field_e = (field_e & 0xf0) | (side & 0xf);
     if (field_1c)
         field_1c->AddReference(&field_1c);
-    field_20 = (int)new CPointRoute_67a;
+    field_20 = (intptr_t)new CPointRoute_67a;
 }
 
 // 0x67a8b0
@@ -630,7 +630,7 @@ void* CTaskComplexWalkRoundCar::ControlSubTask(void* p) {
 float CTaskComplexWalkRoundCar::BuildRoute(CPed* ped) {
     CVector corners[4], normals[4];
     float offsets[4];
-    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, (int)field_1c, (int)corners);
+    Func_60f530((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z, (intptr_t)field_1c, (intptr_t)corners);
     GetObjectOutlinePlanes((ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z,
                            (CEntity*)field_1c, normals, offsets);
     int side = FindAttachedEntitySide_67e(ped, (CPhysical*)field_1c);
@@ -720,8 +720,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char 
     field_49_5 = 0;
     field_4a = 0;
     field_2c.Normalise();
-    field_c = (int)new CPointRoute_67a;
-    field_10 = (int)new CPointRoute_67a;
+    field_c = (intptr_t)new CPointRoute_67a;
+    field_10 = (intptr_t)new CPointRoute_67a;
 }
 
 // 0x67ae20
@@ -745,8 +745,8 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char 
     field_49_2 = 1;
     field_4a = 0;
     field_2c.Normalise();
-    field_c = (int)new CPointRoute_67a;
-    field_10 = (int)new CPointRoute_67a;
+    field_c = (intptr_t)new CPointRoute_67a;
+    field_10 = (intptr_t)new CPointRoute_67a;
     field_38->AddReference(&field_38);
 }
 
@@ -831,7 +831,7 @@ CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, int* des
     int* route = (int*)AllocateObjectDetourRoute();
     if (route)
         *route = 0;
-    field_20 = (int)route;
+    field_20 = (intptr_t)route;
 }
 
 // 0x67b7a0
@@ -862,7 +862,7 @@ struct CDetourStandStill_679 {
 };
 
 struct CTaskLookAbout_67b {
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* task); // 0x639c10
     CTaskLookAbout_67b(int time); // 0x4938d0
     char storage[0x34];
@@ -1124,15 +1124,15 @@ CPointRoute& CPointRoute::CopyFrom_67c6e0(const CPointRoute& source) {
 // 0x67c7a0
 void CTaskSimpleHitHead::Func_67c7a0(CPed* ped) {
     CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
-    field_c = (int)anim;
-    anim->Func_4d8e10((int)Func_679620, (int)this);
+    field_c = (intptr_t)anim;
+    anim->Func_4d8e10((intptr_t)Func_679620, (intptr_t)this);
 }
 
 // 0x67c860
 void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
     field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
     field_10->field_2e &= ~4;
-    field_10->Func_4d8e10((int)Func_679770, (int)this);
+    field_10->Func_4d8e10((intptr_t)Func_679770, (intptr_t)this);
 }
 
 // 0x67c920 target: ??_GCTaskSimpleEvasiveDive@@UAEPAXI@Z
@@ -1147,8 +1147,8 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     CPed* ped = (CPed*)p;
     ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
     CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, 0, 0x7f, g_8a251c);
-    field_10 = (int)anim;
-    anim->Func_4d8e10((int)Func_679c20, (int)this);
+    field_10 = (intptr_t)anim;
+    anim->Func_4d8e10((intptr_t)Func_679c20, (intptr_t)this);
     if (field_8 && ped->m_pedType == 6) {
         CPed* driver = *(CPed**)((char*)field_8 + 0x460);
         if (driver && driver->IsPlayer()) {
@@ -1165,13 +1165,13 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
 // 0x67c8b0 target: ??_GCTaskComplexEvasiveStep@@UAEPAXI@Z
 
 struct CKillPedWithCarInit_67d { // CTaskSimpleKillPedWithCar (0x10)
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);     // 0x639c10
     CKillPedWithCarInit_67d(CReferenced* veh, float speed); // 0x67a250
     char pad[0x10];
 };
 struct CHurtPedWithCarInit_67d { // CTaskSimpleHurtPedWithCar (0x14)
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);     // 0x639c10
     CHurtPedWithCarInit_67d(CReferenced* veh, float speed); // 0x67a510
     char pad[0x14];
@@ -1218,13 +1218,13 @@ void* CTaskComplexHitPedWithCar::CreateFirstSubTask(void* p) {
 // 0x67ca60 target: ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z
 
 struct CGetUpInit_67c { // CTaskSimpleGetUp (0x10)
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);     // 0x639c10
     CGetUpInit_67c(); // 0x6a35d0
     char pad[0x10];
 };
 struct CAchieveHeadingInit_67c { // CTaskSimpleAchieveHeading (0x18)
-    static void* operator new(unsigned size); // 0x639c00
+    static void* operator new(size_t size); // 0x639c00
     static void operator delete(void* p);     // 0x639c10
     CAchieveHeadingInit_67c(float heading, float a, float b); // 0x6914d0
     char pad[0x18];
@@ -1762,7 +1762,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(void* p) {
             ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
         field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
         field_10->field_2e &= ~4;
-        field_10->Func_4d8e10((int)Func_679770, (int)this);
+        field_10->Func_4d8e10((intptr_t)Func_679770, (intptr_t)this);
     }
     return false;
 }
@@ -2036,8 +2036,8 @@ bool CTaskSimpleHitHead::ProcessPed(void* p) {
     if (!field_c) {
         CPed* ped = (CPed*)p;
         CUnk_4d8050* assoc = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
-        field_c = (int)assoc;
-        assoc->Func_4d8e10((int)Func_679620, (int)this);
+        field_c = (intptr_t)assoc;
+        assoc->Func_4d8e10((intptr_t)Func_679620, (intptr_t)this);
     }
     return field_8;
 }

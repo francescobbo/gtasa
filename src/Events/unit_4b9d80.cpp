@@ -302,7 +302,7 @@ void __stdcall Func_441d30(int* ped) {
             CVector target;
             bool found = false;
             for (int attempt = 0; attempt < 3; ++attempt) {
-                if (attempt > 0 && (unsigned int)nextOffsetY > 0xca6de3) {
+                if (attempt > 0 && (uintptr_t)nextOffsetY > 0xca6de3) {
                     return;
                 }
                 float ox = g_ca6da0[(posIdx + attempt) * 2];
@@ -650,7 +650,7 @@ finish_transition:
     if (ped[0x163] != 0 && ((unsigned int)ped[0x11b] & 0x100u) != 0) {
         *(unsigned char*)(ped[0x163] + 0x2f) = (unsigned char)g_bffbe4;
     }
-    ped[0x1e3] = (g_bffbe4 != 0) ? (int)self : 0;
+    ped[0x1e3] = (g_bffbe4 != 0) ? (intptr_t)self : 0;
     Func_440e00(self);
     ped[0x11d] |= 0x4000000;
     int playerInfo = Func_550530(0);
@@ -737,7 +737,7 @@ finish_transition:
     Func_4413c0(ped);
     *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x8000) != 0) {
-        Func_4428b0(((int)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
+        Func_4428b0(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
     }
     GetTaskSecondary(3);
     StopAll();

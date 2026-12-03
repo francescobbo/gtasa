@@ -72,16 +72,16 @@ unsigned int * CEhBulkView_5b58f0::Func_5b5910(int param_2) {
         unsigned char bVar1;
 
         ((CEhBulkCall_541e50*)(param_1))->Call();
-        *param_1 = (unsigned int)gDraftVtable_8b1cf4;
-        ((CEhBulkCall_543000*)((int)param_1))->Call((int)((int)*(short *)(param_2 + 0x22)));
+        *param_1 = (uintptr_t)gDraftVtable_8b1cf4;
+        ((CEhBulkCall_543000*)((intptr_t)param_1))->Call((int)((int)*(short *)(param_2 + 0x22)));
         if (*(int *)(param_2 + 0x18) != 0) {
           ((CEhBulkCall_5437b0*)((int *)param_1))->Call((int)(*(int *)(param_2 + 0x18)), (char)('\x01'));
         }
         ((CEhBulkCall_543890*)(param_2))->Call();
         bVar1 = *(unsigned char *)(param_2 + 0x2e);
-        *(unsigned char *)((int)param_1 + 0x2e) = bVar1;
-        *(unsigned char *)((int)param_1 + 0x2f) = *(unsigned char *)(param_2 + 0x2f);
-        EhBulkCall_404da0((int)((unsigned int)bVar1), (int)((int)param_1));
+        *(unsigned char *)((intptr_t)param_1 + 0x2e) = bVar1;
+        *(unsigned char *)((intptr_t)param_1 + 0x2f) = *(unsigned char *)(param_2 + 0x2f);
+        EhBulkCall_404da0((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
         return param_1;
     } catch (...) {
         gta_missing_at(0x889e98, "unwritten exception cleanup for 0x5b5910");

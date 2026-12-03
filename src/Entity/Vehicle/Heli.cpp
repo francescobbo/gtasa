@@ -238,7 +238,7 @@ public:
 
 // 0x6f8de0
 void CTypedBulkView_6f8a10::Func_6f8de0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6f53d0*)(param_1 + 0x5a0))->Call();
     *(unsigned char *)(param_1 + 0x42a) = *(unsigned char *)(param_1 + 0x42a) & 0xfe;
     return;
@@ -246,7 +246,7 @@ void CTypedBulkView_6f8a10::Func_6f8de0() {
 
 // 0x6f9130
 unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6f8bf0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_71d2e0((int)(param_1));
@@ -293,7 +293,7 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         param_1[0x265] = 0;
         param_1[0x266] = 0;
         param_1[0x267] = 0;
-        *param_1 = (unsigned int)gDraftVtable_8bcdc4;
+        *param_1 = (uintptr_t)gDraftVtable_8bcdc4;
         param_1[0x268] = 0;
         param_1[0x165] = 3;
         param_1[0x269] = 0;
@@ -304,14 +304,14 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         param_1[0x26d] = 0;
         param_1[0x280] = 0;
         if (param_2 == 0x1a9) {
-          ((CEhBulkCall_6f54c0*)((int)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
+          ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
           param_1[0x17a] = gEhDraft_8bc638;
-          *(unsigned char *)((int)param_1 + 0x5f2) = 1;
+          *(unsigned char *)((intptr_t)param_1 + 0x5f2) = 1;
           param_1[0x17b] = 0;
           *(unsigned short *)(param_1 + 0x17c) = 0x13;
         }
-        *(unsigned char *)((int)param_1 + 0x9b9) = 4;
-        *(unsigned int *)((int)param_1 + 0x9ba) = 0;
+        *(unsigned char *)((intptr_t)param_1 + 0x9b9) = 4;
+        *(unsigned int *)((intptr_t)param_1 + 0x9ba) = 0;
         param_1[0x27c] = gEhDraft_c0fd74;
         param_1[0x270] = 0;
         param_1[0x276] = 0;
@@ -329,7 +329,7 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         uVar1 = gEhDraft_c0fd74;
         *(unsigned char *)(param_1 + 0x10b) = (unsigned char)param_1[0x10b] | 0x40;
         param_1[0x282] = uVar1;
-        *(unsigned char *)((int)param_1 + 0x3df) = 10;
+        *(unsigned char *)((intptr_t)param_1 + 0x3df) = 10;
         param_1[0x283] = 0;
         *(unsigned char *)(param_1 + 0x26e) = 0;
         *(unsigned short *)(param_1 + 0x284) = 0x10;

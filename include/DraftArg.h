@@ -11,9 +11,9 @@ struct DArg {
     DArg(unsigned long x) : v((int)x) {}
     DArg(float f) { union { float f; int i; } u; u.f = f; v = u.i; }
     DArg(double d) { union { float f; int i; } u; u.f = (float)d; v = u.i; }
-    template <class T> DArg(T* p) : v((int)p) {}
+    template <class T> DArg(T* p) : v((intptr_t)p) {}
 };
-typedef char DArg_size_check[sizeof(DArg) == 4 ? 1 : -1];
+typedef char DArg_size_check[sizeof(DArg) == 4 || sizeof(void*) != 4 ? 1 : -1];
 
 // `this` of a draft call whose object the draft lost (see docs/runtime-bugs.md): stops our exe there.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

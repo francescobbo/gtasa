@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 class CVehicle;
 // Event classes derived from CEvent / CEventEditableResponse (RTTI names; vtable addresses in comments).
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
@@ -28,7 +29,7 @@ public:
 class CEventAcquaintancePedDislike : public CEventAcquaintancePed { // vtable 0x8b77cc
 public:
     CEventAcquaintancePedDislike(CReferenced* ped) : CEventAcquaintancePed(ped) {}
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     ~CEventAcquaintancePedDislike() {}
     int GetEventType();
@@ -40,7 +41,7 @@ class CEventAcquaintancePedHate : public CEventAcquaintancePed { // vtable 0x8a2
 public:
     CEventAcquaintancePedHate(CReferenced* ped) : CEventAcquaintancePed(ped) {} // inlined: 0x4b7090 then the vtable store (0x43c1f0)
     ~CEventAcquaintancePedHate() {} // inlined: vtable store then 0x4b7100 (out-of-line copy 0x422110)
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     CEvent* CloneEditable(); // 0x422130
     int GetEventType();
@@ -50,7 +51,7 @@ public:
 class CEventAcquaintancePedHateBadlyLit : public CEventAcquaintancePed { // vtable 0x8b7814
 public:
     CEventAcquaintancePedHateBadlyLit(CReferenced* ped, int time, CVector* pos); // 0x61b440
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     CEvent* CloneEditable(); // 0x61b4d0
     ~CEventAcquaintancePedHateBadlyLit(); // 0x61b4b0
     int GetEventType();
@@ -64,7 +65,7 @@ public:
 class CEventAcquaintancePedLike : public CEventAcquaintancePed { // vtable 0x8b7784
 public:
     CEventAcquaintancePedLike(CReferenced* ped) : CEventAcquaintancePed(ped) {}
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     ~CEventAcquaintancePedLike() {}
     int GetEventType();
@@ -75,7 +76,7 @@ public:
 class CEventAcquaintancePedRespect : public CEventAcquaintancePed { // vtable 0x8b773c
 public:
     CEventAcquaintancePedRespect(CReferenced* ped) : CEventAcquaintancePed(ped) {}
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     ~CEventAcquaintancePedRespect() {}
     int GetEventType();
@@ -105,7 +106,7 @@ public:
     int GetLifeTime();
     bool AffectsPed(void* ped);         // 0x4b6d20
     CEvent* CloneEditable();        // 0x4c0170
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     char* field_14;        // +0x14 the attractor's 2d effect (type byte +0x34, position at +0)
     CReferenced* field_18; // +0x18 the entity holding it
     bool field_1c;         // +0x1c
@@ -210,7 +211,7 @@ public:
     float field_34;         // +0x34 1.0 in the ctor
     int response[3];        // +0x38 the damage response (filled by 0x4bdb30; a CDamageResponse, DamageCalc.h)
 };
-typedef char CEventDamage_size_check[sizeof(CEventDamage) == 0x44 ? 1 : -1];
+typedef char CEventDamage_size_check[sizeof(CEventDamage) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 
 class CEventDanger : public CEventEditableResponse { // vtable 0x8a5374
 public:
@@ -244,7 +245,7 @@ public:
     char pad_19[3];
     unsigned field_1c;     // +0x1c (ctor argument 3, a time)
 };
-typedef char CEventDeadPed_size_check[sizeof(CEventDeadPed) == 0x20 ? 1 : -1];
+typedef char CEventDeadPed_size_check[sizeof(CEventDeadPed) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CEventDeath : public CEvent { // vtable 0x8a485c
 public:
@@ -265,7 +266,7 @@ class CEventDontJoinPlayerGroup : public CEvent { // vtable 0x8b7e24
 public:
     CEventDontJoinPlayerGroup(CReferenced* ref); // 0x625be0
     CReferenced* field_c;                        // +0xc
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     CEvent* Clone();                             // 0x625cc0
     int GetEventType();
     int GetEventPriority();
@@ -294,7 +295,7 @@ class CEventEscalator : public CEvent { // vtable 0x8b7a0c
 public:
     CEventEscalator() {} // inlined into Clone (out-of-line CEvent ctor 0x4b3720, then the vtable store)
     CEvent* Clone(); // 0x61efb0
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool (out of line, cdecl)
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool (out of line, cdecl)
     static void operator delete(void* p);         // 0x4bd3e0
     int GetEventType();
     int GetEventPriority();
@@ -399,7 +400,7 @@ class CEventHealthLow : public CEventEditableResponse { // vtable 0x8b78a4
 public:
     CEventHealthLow() {} // 0x61b650 (inline: callers inline it, e.g. 0x61cbc0)
     ~CEventHealthLow(); // 0x61b670
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b6a0
     bool AffectsPed(void* ped); // 0x4b8760 (ped->IsAlive() != 0)
@@ -412,7 +413,7 @@ class CEventHealthReallyLow : public CEventEditableResponse { // vtable 0x8b78ec
 public:
     CEventHealthReallyLow() {} // 0x61b720 (inline: callers inline it, e.g. 0x61cbc0)
     ~CEventHealthReallyLow(); // 0x61b740
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b770
     bool AffectsPed(void* ped); // 0x4b8780 (ped->IsAlive() != 0)
@@ -425,7 +426,7 @@ class CEventHighAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b79
 public:
     CEventHighAngerAtPlayer(); // 0x61b8c0
     ~CEventHighAngerAtPlayer(); // 0x61b8e0
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b910
     bool AffectsPed(void* ped); // 0x4b87c0 (ped->IsAlive() != 0)
@@ -477,7 +478,7 @@ public:
     CEventInteriorUseInfo(void* a, void* b, void* c, bool d); // 0x6a01d0
     ~CEventInteriorUseInfo(); // 0x6a0200
     int IsValid(void* p);     // 0x4b8f60
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     int GetEventType();
     int GetEventPriority();
@@ -540,7 +541,7 @@ public:
 class CEventLeaderEntryExit : public CEventAreaCodes { // vtable 0x8a2ab4
 public:
     CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {} // inlined: vtable store after call 0x4b9b80 (0x440c00)
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool (out of line, cdecl)
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool (out of line, cdecl)
     static void operator delete(void* p);         // 0x4bd3e0
     int GetEventType();
     int GetLifeTime();
@@ -566,7 +567,7 @@ class CEventLeaderQuitEnteringCarAsDriver : public CEvent { // vtable 0x8b967c
 public:
     CEventLeaderQuitEnteringCarAsDriver(); // 0x65d940
     ~CEventLeaderQuitEnteringCarAsDriver() {} // inline: 0x65d9f0 (??_G) has it inlined
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* Clone();         // 0x65d990
     bool AffectsPedGroup(void* p);    // 0x4b8910
@@ -581,7 +582,7 @@ class CEventLeanOnVehicle : public CEvent { // vtable 0x8ba9c4
 public:
     CEventLeanOnVehicle(class CEntity* veh, int time); // 0x686050
     ~CEventLeanOnVehicle();                      // 0x6860b0
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* Clone();                             // 0x686130
     int IsValid(void* p);                        // 0x4b8fe0
@@ -597,7 +598,7 @@ class CEventLowAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b793
 public:
     CEventLowAngerAtPlayer(); // 0x61b7f0
     ~CEventLowAngerAtPlayer(); // 0x61b810
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b840
     bool AffectsPed(void* ped); // 0x4b87a0 (ped->IsAlive() != 0)
@@ -609,7 +610,7 @@ public:
 class CEventNewGangMember : public CEvent { // vtable 0x8b7ddc
 public:
     CEventNewGangMember(CReferenced* ref); // 0x625a00
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     CEvent* Clone();                       // 0x625ae0
     CReferenced* field_c;                  // +0xc
     int GetEventType();
@@ -637,7 +638,7 @@ public:
     CVector field_18;      // +0x18 collision normal
     CVector field_24;      // +0x24 collision point
 };
-typedef char CEventObjectCollision_size_check[sizeof(CEventObjectCollision) == 0x30 ? 1 : -1];
+typedef char CEventObjectCollision_size_check[sizeof(CEventObjectCollision) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
 class CEventOnFire : public CEvent { // vtable 0x8b79c4
 public:
@@ -652,7 +653,7 @@ class CEventPassObject : public CEvent { // vtable 0x8baa0c
 public:
     CEventPassObject(class CEntity* e, bool b); // 0x686230
     ~CEventPassObject();                        // 0x6862b0
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* Clone();                            // 0x686330
     int IsValid(void* p);                       // 0x4b9020
@@ -688,7 +689,7 @@ public:
     CEventPedCollisionWithPlayer(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d); // 0x61aec0
     ~CEventPedCollisionWithPlayer(); // 0x61af00
     CEvent* Clone(); // 0x61af20
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     int GetEventType();
 };
@@ -738,7 +739,7 @@ public:
     CEventPlayerCollisionWithPed(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d); // 0x61afe0
     ~CEventPlayerCollisionWithPed(); // 0x61b020
     CEvent* Clone(); // 0x61b040
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     int GetEventType();
 };
@@ -768,7 +769,7 @@ public:
 
 class CEventPlayerCommandToGroupGather : public CEventPlayerCommandToGroup { // vtable 0x8b7e6c
 public:
-    static void* operator new(unsigned int size);          // 0x4bd3d0 the event pool
+    static void* operator new(size_t size);          // 0x4bd3d0 the event pool
     CEventPlayerCommandToGroupGather(CReferenced* target) : CEventPlayerCommandToGroup(2, target) {} // 0x625dc0
     CEvent* CloneEditable();                               // 0x625e00
     int GetEventType();
@@ -889,7 +890,7 @@ public:
 class CEventSeenCop : public CEventAcquaintancePed { // vtable 0x8b785c
 public:
     CEventSeenCop(CReferenced* ped) : CEventAcquaintancePed(ped) {}
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     ~CEventSeenCop() {}
     int GetEventType();
@@ -1013,7 +1014,7 @@ public:
 class CEventVehicleDamageWeapon : public CEventVehicleDamage { // vtable 0x8b8444
 public:
     CEventVehicleDamageWeapon(); // 0x63bb50
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     CEventVehicleDamageWeapon(CReferenced* veh, CReferenced* by, int weapon) : CEventVehicleDamage(veh, by, weapon) {}
     CEvent* CloneEditable(); // 0x63bb70
     int GetEventType();
@@ -1090,7 +1091,7 @@ class CEventCreatePartnerTask : public CEvent { // vtable 0x8b7354
 public:
     CEventCreatePartnerTask(int type, class CPed* partner, bool leader, float dist); // 0x611790
     ~CEventCreatePartnerTask();                   // 0x611800
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* Clone();                              // 0x611880
     int GetEventType();
@@ -1107,7 +1108,7 @@ class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4
 public:
     CEventSoundQuiet(void* entity, float level, int time, CVector* pos); // 0x5fc2f0
     ~CEventSoundQuiet();                          // 0x5faa00
-    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
     CEvent* CloneEditable();                      // 0x5fc3a0
     int GetEventType();

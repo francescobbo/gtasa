@@ -117,18 +117,18 @@ public:
 void CEhBulkView_654296::Func_654360() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8b8fe8;
+        *param_1 = (uintptr_t)gDraftVtable_8b8fe8;
         if (param_1[0xd] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((int)(param_1 + 0xd)));
+          ((CEhBulkCall_568cf0*)(param_1[0xd]))->Call((int)((intptr_t)(param_1 + 0xd)));
           *(unsigned char *)(param_1[0xd] + 0x13c) = 3;
         }
-        if (*(char *)((int)param_1 + 0xe) != '\0') {
+        if (*(char *)((intptr_t)param_1 + 0xe) != '\0') {
           EhBulkCall_4de160((int)(param_1[0xb]));
-          *(unsigned char *)((int)param_1 + 0xe) = 0;
+          *(unsigned char *)((intptr_t)param_1 + 0xe) = 0;
         }
-        if (*(char *)((int)param_1 + 0xf) != '\0') {
+        if (*(char *)((intptr_t)param_1 + 0xf) != '\0') {
           EhBulkCall_4de160((int)(param_1[0xc]));
-          *(unsigned char *)((int)param_1 + 0xf) = 0;
+          *(unsigned char *)((intptr_t)param_1 + 0xf) = 0;
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         return;

@@ -189,7 +189,7 @@ public:
 
 // 0x651810
 unsigned int CBulkView_6513d0::Func_651810(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_2 + 0x46c) =
          *(unsigned int *)(param_2 + 0x46c) ^
          ((unsigned int)*(unsigned char *)(param_1 + 8) << 0x15 ^ *(unsigned int *)(param_2 + 0x46c)) & 0x200000;
@@ -236,18 +236,18 @@ public:
 unsigned int * CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_65f0d0*)(param_1))->Call((int)(param_2), (unsigned int)(param_3), (unsigned int)(param_4), (unsigned char)(0), (unsigned char)(1));
-    *param_1 = (unsigned int)gDraftVtable_8b8bc4;
-    *(unsigned char *)((int)param_1 + 0x1a) = 1;
+    *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
+    *(unsigned char *)((intptr_t)param_1 + 0x1a) = 1;
     return param_1;
 }
 
 // 0x651490
 unsigned int * CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8b8bc4;
+    *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
     ((CVtBulkCall_65f180*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -263,7 +263,7 @@ unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned in
     param_1[4] = 0;
     param_1[5] = 0;
     param_1[9] = 0;
-    *param_1 = (unsigned int)gDraftVtable_8b8c94;
+    *param_1 = (uintptr_t)gDraftVtable_8b8c94;
     param_1[3] = param_3;
     return param_1;
 }
@@ -277,7 +277,7 @@ unsigned int * CVtBulkView_6513d0::Func_651d00(unsigned int param_2, unsigned in
     *(unsigned char *)(param_1 + 8) = (unsigned char)param_1[8] & 0xfc;
     param_1[2] = 0;
     param_1[9] = 0;
-    *param_1 = (unsigned int)gDraftVtable_8b8c94;
+    *param_1 = (uintptr_t)gDraftVtable_8b8c94;
     param_1[3] = 0xf;
     param_1[4] = param_2;
     param_1[5] = param_3;
@@ -296,7 +296,7 @@ unsigned int * CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned in
     param_1[5] = 0;
     param_1[9] = 0;
     param_1[3] = param_3;
-    *param_1 = (unsigned int)gDraftVtable_8b8cbc;
+    *param_1 = (uintptr_t)gDraftVtable_8b8cbc;
     return param_1;
 }
 
@@ -305,7 +305,7 @@ unsigned int * CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a30*)(param_1))->Call();
     param_1[3] = param_2;
-    *param_1 = (unsigned int)gDraftVtable_8b8ce4;
+    *param_1 = (uintptr_t)gDraftVtable_8b8ce4;
     param_1[4] = 0;
     param_1[5] = 0;
     *(unsigned short *)(param_1 + 6) = 0;
@@ -327,7 +327,7 @@ unsigned int * CVtBulkView_6513d0::Func_652150() {
     param_1[5] = 0;
     param_1[9] = 0;
     param_1[3] = 0x8c;
-    *param_1 = (unsigned int)gDraftVtable_8b8d14;
+    *param_1 = (uintptr_t)gDraftVtable_8b8d14;
     *(unsigned char *)(param_1 + 10) = 1;
     return param_1;
 }
@@ -410,7 +410,7 @@ struct CEvent_651 { virtual void Slot0(); virtual int Slot1(); };
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
-    if (field_24) field_24->Func_4d8e10((int)&AssocDeleteCB, 0);
+    if (field_24) field_24->Func_4d8e10((intptr_t)&AssocDeleteCB, 0);
 }
 
 // 0x651db0
@@ -439,7 +439,7 @@ void Func_425790_651(void* v); // 0x425790
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->Func_4d8e10((int)&AssocDelete_651, 0);
+    if (self->field_24) self->field_24->Func_4d8e10((intptr_t)&AssocDelete_651, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 
@@ -493,7 +493,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
         void* p = Func_639c00_651(0x34);
         if (!p) return nullptr;
         // placement-new: the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
-        return ::new (p) CTaskComplexLeaveCarAndDie((int)veh, 0, 0);
+        return ::new (p) CTaskComplexLeaveCarAndDie((intptr_t)veh, 0, 0);
     }
     return nullptr;
 }
@@ -501,7 +501,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
 // 0x6521a0
 void __fastcall Func_6521a0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->Func_4d8e10((int)&AssocDelete_651, 0);
+    if (self->field_24) self->field_24->Func_4d8e10((intptr_t)&AssocDelete_651, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 

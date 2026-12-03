@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
 #include "HandlingData.h"
@@ -7,7 +8,7 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
-    static void* operator new(unsigned size, int handle); // 0x71d280 the vehicle pool slot of a handle
+    static void* operator new(size_t size, int handle); // 0x71d280 the vehicle pool slot of a handle
     void ClearVehicleTexture_70b120(); // 0x70b120
     bool DriverMatchesModel_70bcf0(int model); // 0x70bcf0
     bool Func_70bf10(); // 0x70bf10
@@ -232,4 +233,4 @@ public:
     int m_nVehicleSubType;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     char pad_598[0x5a0 - 0x598];
 };
-typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0
+typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0

@@ -14,4 +14,4 @@ public:
     CAESound* m_SoundRight; // +0x80
     CFxSystem* m_FxSystem; // +0x84
 };
-typedef char CAEFireAudioEntity_size_check[sizeof(CAEFireAudioEntity) == 0x88 ? 1 : -1];
+typedef char CAEFireAudioEntity_size_check[sizeof(CAEFireAudioEntity) == 0x88 || sizeof(void*) != 4 ? 1 : -1];

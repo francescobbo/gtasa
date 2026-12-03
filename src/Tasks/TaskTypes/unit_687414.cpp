@@ -236,7 +236,7 @@ public:
 
 // 0x687a90
 void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((((param_2 != *(float *)(param_1 + 0xc)) || (param_3 != *(float *)(param_1 + 0x10))) ||
         (param_4 != *(float *)(param_1 + 0x14))) || (*(float *)(param_1 + 0x18) != gDraft_8badf0)) {
       *(float *)(param_1 + 0x18) = gDraft_8badf0;

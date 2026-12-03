@@ -14,4 +14,4 @@ public:
     unsigned char field_4f;     // +0x4f
     char pad_50[0x88];          // +0x50 door audio (0x4e7150)
 };
-typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 ? 1 : -1];
+typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 || sizeof(void*) != 4 ? 1 : -1];

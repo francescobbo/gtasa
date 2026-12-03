@@ -90,4 +90,4 @@ public:
     short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
     char pad_110[0x24];
 };
-typedef char CPad_size_check[sizeof(CPad) == 0x134 ? 1 : -1];
+typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];

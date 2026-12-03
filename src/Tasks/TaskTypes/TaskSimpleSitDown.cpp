@@ -14,7 +14,7 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -23,14 +23,14 @@ bool CTaskSimpleSitDown::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
             ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;

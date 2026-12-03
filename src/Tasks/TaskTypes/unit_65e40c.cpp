@@ -59,5 +59,5 @@ void CTaskComplexEnterCar::Func_65e550(CPed* ped) {
     d.y = door.y - p->y;
     d.z = door.z - p->z;
     void* m = ::operator new(0x1c);
-    field_38 = m ? (int)((CDriveTarget_65e*)m)->Func_676300(&d, 600, 0, field_14) : 0;
+    field_38 = m ? (intptr_t)((CDriveTarget_65e*)m)->Func_676300(&d, 600, 0, field_14) : 0;
 }

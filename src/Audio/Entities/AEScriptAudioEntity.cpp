@@ -59,7 +59,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x3ed:
     case 0x406:
     case 0x47f:
-        Func_4f80c0(ev, pos, (int)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x3ee:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x3ed, this);
@@ -76,11 +76,11 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
         return;
     case 0x3f2:
-        Func_4f80c0(ev, pos, (int)entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(0, 2), 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x3f3:
     case 0x43f:
-        Func_4f80c0(ev, pos, (int)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x3f4:
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
@@ -93,7 +93,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         a8 = 1.0f; slot = 3; sfx = 10;
         goto play2;
     case 0x3f8:
-        Func_4f80c0(ev, pos, (int)entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 8, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x3f9:
         a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3;
@@ -148,7 +148,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         if (!AEAudioHardware.IsSoundBankLoaded(0xf2, 0x1c)) {
             if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
                 return;
-            Func_4f80c0(ev, pos, (int)entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 0, 0.0f, 2.0f, 1.0f);
             return;
         }
     case 0x44e:
@@ -158,7 +158,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 2; sfx = 0; a7 = 2.0f;
         break;
     case 0x407:
-        Func_4f80c0(ev, pos, (int)entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, RandomTrackIndex(2, 6), 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x408:
     case 0x42a:
@@ -198,33 +198,33 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         break;
     case 0x412:
     case 0x48f:
-        Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
         (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x413:
         check = 1; slot = 3;
         goto play1;
     case 0x414:
-        Func_4f80c0(ev, pos, (int)entity, 1, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x415:
-        Func_4f80c0(ev, pos, (int)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x417:
     case 0x49a:
-        Func_4f80c0(ev, pos, (int)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x418:
-        Func_4f80c0(ev, pos, (int)entity, 7, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 7, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x419:
         a8 = 1.0f; vol2 = 0.0f; check = 1; slot = 3; sfx = 6;
         break;
     case 0x41a:
-        Func_4f80c0(ev, pos, (int)entity, 9, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 9, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x41b:
-        Func_4f80c0(ev, pos, (int)entity, 10, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 10, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x41c:
     case 0x41e:
@@ -251,7 +251,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x424:
     case 0x45b:
     case 0x494:
-        Func_4f80c0(ev, pos, (int)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x425:
     case 0x45c:
@@ -272,27 +272,27 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
         return;
     case 0x428:
-        Func_4f80c0(ev, pos, (int)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x429:
     case 0x460:
-        Func_4f80c0(ev, pos, (int)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x42b:
-        Func_4f80c0(ev, pos, (int)entity, 4, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x42c:
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x96);
         return;
     case 0x42e:
-        Func_4f80c0(ev, pos, (int)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 6, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x430:
-        Func_4f80c0(ev, pos, (int)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x431:
     case 0x497:
-        Func_4f80c0(ev, pos, (int)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 5, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x433:
         a8 = 0.79f;
@@ -301,7 +301,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(0x8d);
         return;
     case 0x436:
-        Func_4f80c0(ev, pos, (int)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x437:
         check = 1; slot = 2; a7 = 3.0f;
@@ -309,15 +309,15 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         a8 = 1.0f; vol2 = 0.0f; sfx = 2;
         break;
     case 0x438:
-        Func_4f80c0(ev, pos, (int)entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 1, 0.0f, 3.0f, 1.0f);
         return;
     case 0x439:
-        Func_4f80c0(ev, pos, (int)entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 2, 1, 0.0f, 3.0f, 1.0f);
         a7 = 3.0f;
         goto pair2;
     case 0x43a:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x439, this);
-        Func_4f80c0(ev, pos, (int)entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
         return;
     case 0x43b:
         gAudio.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
@@ -329,7 +329,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         gAudio.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
         return;
     case 0x43e:
-        Func_4f80c0(ev, pos, (int)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
         (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         d[0x7c] = 0;
         return;
@@ -338,7 +338,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x441, this);
         else
             AESoundManager.CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(0x441, this, entity);
-        Func_4f80c0(ev, pos, (int)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x447:
         Func_4f7f30(2, 0x27, 0x41, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x10, 1.0f);
@@ -370,14 +370,14 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         if (!AEAudioHardware.IsSoundBankLoaded(0xa7, 0x1c)) {
             if (!AEAudioHardware.IsSoundBankLoaded(0x159, 0x1c))
                 return;
-            Func_4f80c0(ev, pos, (int)entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
+            Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 0, 0.0f, 2.0f, 1.0f);
             return;
         }
         sfx = 3; a7 = 2.0f;
         goto pair3;
     case 0x454:
-        Func_4f80c0(ev, pos, (int)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
-        Func_4f80c0(ev, pos, (int)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x455:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x454, this);
@@ -386,7 +386,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         check = 0; slot = 2; a7 = 2.0f;
         goto play1;
     case 0x459:
-        Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
         (*(float*)&this->field_8c) = 1.0f;
         return;
     case 0x45a:
@@ -394,15 +394,15 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         (*(float*)&this->field_8c) = 2.0f;
         return;
     case 0x45e:
-        Func_4f80c0(ev, pos, (int)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
         (*(float*)&this->field_8c) = 1.0f;
         return;
     case 0x462:
-        Func_4f80c0(ev, pos, (int)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
         return;
     case 0x463:
     case 0x49b:
-        Func_4f80c0(ev, pos, (int)entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 4, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x464:
         a8 = 1.0f; vol2 = 0.0f; check = 1; slot = 3; sfx = 5;
@@ -412,17 +412,17 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         goto pair1;
     case 0x467:
         AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(0x466, this);
-        Func_4f80c0(ev, pos, (int)entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 2, 2, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x468:
         sfx = 2;
     pair1:
-        Func_4f80c0(ev, pos, (int)entity, sfx, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, 2.0f, 1.0f);
         a7 = 2.0f;
     pair2:
         sfx = 0;
     pair3:
-        Func_4f80c0(ev, pos, (int)entity, sfx, 2, 0, 0.0f, a7, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, 2, 0, 0.0f, a7, 1.0f);
         return;
     case 0x469:
         if (!entity)
@@ -441,7 +441,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     case 0x46c:
         if (entity) {
-            gAudio.ReportWeaponEvent(0x91, 0x2b, (int)entity);
+            gAudio.ReportWeaponEvent(0x91, 0x2b, (intptr_t)entity);
             return;
         }
         a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; entity = 0; sfx = 0x2d;
@@ -494,7 +494,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         gAudio.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
         return;
     case 0x483:
-        Func_4f80c0(ev, pos, (int)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x484:
         a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 2; sfx = 1;
@@ -502,10 +502,10 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x485:
         if (!entity)
             return;
-        gAudio.ReportWeaponEvent(0x91, 0x1f, (int)entity);
+        gAudio.ReportWeaponEvent(0x91, 0x1f, (intptr_t)entity);
         return;
     case 0x486:
-        Func_4f80c0(ev, pos, (int)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x487:
         if (entity)
@@ -549,7 +549,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         m_door.AddAudioEvent_4e7310(0xa0, (((CEntity*)entity)->m_matrix ? &((CEntity*)entity)->m_matrix->pos : (CVector*)&((CEntity*)entity)->m_placement), 0.0f, 1.0f);
         return;
     case 0x491:
-        Func_4f80c0(ev, pos, (int)entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, 1.0f);
         return;
     case 0x492:
         a8 = 1.0f; vol2 = 0.0f; check = 0; slot = 3; sfx = 6;
@@ -557,7 +557,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x493:
         a8 = 1.0f;
     play4:
-        Func_4f80c0(ev, pos, (int)entity, 1, 3, 0, 0.0f, 2.0f, a8);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 1, 3, 0, 0.0f, 2.0f, a8);
         return;
     case 0x495:
         vol2 = 0.0f; check = 0; slot = 3; sfx = 5; a8 = 0.67f;
@@ -567,13 +567,13 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     play3:
         slot = 3; sfx = 5;
     play2:
-        Func_4f80c0(ev, pos, (int)entity, sfx, slot, 0, 0.0f, 2.0f, a8);
+        Func_4f80c0(ev, pos, (intptr_t)entity, sfx, slot, 0, 0.0f, 2.0f, a8);
         return;
     case 0x498:
         vol2 = 0.0f; check = 1; slot = 3; sfx = 8; a8 = 0.38f;
         break;
     case 0x499:
-        Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
+        Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
         (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x49c:
@@ -594,7 +594,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x4a5:
         if (!BloodOn() || !entity || (((CEntity*)entity)->m_typeStatus & 7) != 3)
             return;
-        ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (int)entity, 0, 0, 0);
+        ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (intptr_t)entity, 0, 0, 0);
         return;
     case 0x4a6:
         a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f;
@@ -604,7 +604,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         Func_4f7f30(5, 0x8f, sfx, (unsigned short)ev, pos, entity, vol2, a7, check, a8);
         return;
     }
-    Func_4f80c0(ev, pos, (int)entity, sfx, slot, check, vol2, a7, a8);
+    Func_4f80c0(ev, pos, (intptr_t)entity, sfx, slot, check, vol2, a7, a8);
 }
 
 // 0x4fa4e0
@@ -630,7 +630,7 @@ int CAEScriptAudioEntity::SetMissionAudioPosition(unsigned char index, void* pos
     (int&)slot.m_Position.y = ((int*)position)[1];
     (int&)slot.m_Position.z = ((int*)position)[2];
     slot.m_Entity = 0;
-    return (index << 5) + (int)this; // sic: the original returns this + index*0x20, without +0x90.
+    return (index << 5) + (intptr_t)this; // sic: the original returns this + index*0x20, without +0x90.
 }
 
 extern CAESoundManager gSoundManager_4f7;    // 0xbf2278

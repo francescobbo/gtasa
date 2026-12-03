@@ -143,7 +143,7 @@ bool CUnk_403e00::Func_404060(CPoolSlot_403* p) {
 }
 
 // 0x4040a0 target: ??2CBuilding@@SAPAXI@Z
-void* CBuilding::operator new(unsigned int) { return g_c018b0->Func_403fd0(); }
+void* CBuilding::operator new(size_t) { return g_c018b0->Func_403fd0(); }
 
 // true if p is a building-pool slot in use (null-safe)
 // 0x4040f0

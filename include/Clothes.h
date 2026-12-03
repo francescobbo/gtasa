@@ -12,4 +12,4 @@ public:
     float field_70;   // +0x70
     float field_74;   // +0x74
 };
-typedef char CClothes_size_check[sizeof(CClothes) == 0x78 ? 1 : -1];
+typedef char CClothes_size_check[sizeof(CClothes) == 0x78 || sizeof(void*) != 4 ? 1 : -1];

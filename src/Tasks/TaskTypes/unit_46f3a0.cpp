@@ -692,7 +692,7 @@ void CRunningScript::Func_470360(int command) {
         return;
     void* s = TaskNew_4703(0x14);
     if (s)
-        ((CTaskAffect_4703*)s)->Ctor(1, 4, (int)t);
+        ((CTaskAffect_4703*)s)->Ctor(1, 4, (intptr_t)t);
     ((CSequence*)gSequences[gOpenSequence])->AddTask(s);
 }
 
@@ -1053,7 +1053,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         CollectParameters(1);
         char* v = gVehPool_h0->AtHandle(gScriptParams[0]);
         if (v)
-            Func_7060b0((int)v);
+            Func_7060b0((intptr_t)v);
         return 0;
     }
     case 0x7bf: // 0x5a0f90 (handle, byte)
@@ -1076,7 +1076,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     case 0x7c7: { // vehicle (handle) 0x707480 (x, y, z)
         CollectParameters(4);
         char* v = gVehPool_h0->AtHandle(gScriptParams[0]);
-        Func_707480((int)v, gScriptParams[1], gScriptParams[2], gScriptParams[3]);
+        Func_707480((intptr_t)v, gScriptParams[1], gScriptParams[2], gScriptParams[3]);
         return 0;
     }
     case 0x7c9: { // task go pick up object (ped, object)
@@ -1212,7 +1212,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     case 0x78a: { // vehicle (handle) 0x706190 (vehicle, byte) -> vehicle handle or -1
         CollectParameters(2);
         char* veh = gVehPool_h0->AtHandle(gScriptParams[0]);
-        char* r = (char*)Func_706190((int)veh, (unsigned char)gScriptParams[1]);
+        char* r = (char*)Func_706190((intptr_t)veh, (unsigned char)gScriptParams[1]);
         if (r) {
             int i = (r - gVehiclePool->objects) / 0xa18;
             gScriptParams[0] = (i << 8) + (unsigned char)gVehiclePool->flags[i];
@@ -1273,7 +1273,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         CollectParameters(1);
         char* ped = gPedPool_470_h->AtHandle(gScriptParams[0]);
         int a = -1, b = -1;
-        if (Func_625070((int)ped, 0x618)) {
+        if (Func_625070((intptr_t)ped, 0x618)) {
             char* o = *(char**)(*(char**)(ped + 0x47c) + 0x10);
             a = *(int*)(o + 0x10);
             char* t = ((PtrThis_h0)(*(char***)o)[2])(o);
@@ -1541,7 +1541,7 @@ public:
 
 // 0x470250
 void CBulkView_46f3a0::Func_470250(char *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char cVar1;
     char *pcVar2;
     int iVar3;
@@ -1549,11 +1549,11 @@ void CBulkView_46f3a0::Func_470250(char *param_2) {
     pcVar2 = param_2;
     do {
       cVar1 = *pcVar2;
-      pcVar2[param_1 - (int)param_2] = cVar1;
+      pcVar2[param_1 - (intptr_t)param_2] = cVar1;
       pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
     param_2 = param_2 + 0x18;
-    iVar3 = (param_1 + 0x18) - (int)param_2;
+    iVar3 = (param_1 + 0x18) - (intptr_t)param_2;
     do {
       cVar1 = *param_2;
       param_2[iVar3] = cVar1;
@@ -1576,7 +1576,7 @@ public:
 
 // 0x46fb40
 void CMoreBulkView_46f3a0::Func_46fb40(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short uVar1;
     int iVar2;
 

@@ -1,11 +1,12 @@
 #pragma once
+#include <stddef.h>
 // CBuilding, CAnimatedBuilding (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Entity.h"
 
 class CBuilding : public CEntity { // vtable 0x8a176c
 public:
     CBuilding(); // 0x403e00
-    static void* operator new(unsigned int size); // 0x4040a0 a slot of the building pool (0xc018b0)
+    static void* operator new(size_t size); // 0x4040a0 a slot of the building pool (0xc018b0)
     static void operator delete(void* p);         // 0x4040b0 back to the building pool
 };
 class CAnimatedBuilding : public CBuilding { // vtable 0x8ae574

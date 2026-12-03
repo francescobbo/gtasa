@@ -77,7 +77,7 @@ public:
 class FxEmitterBP_c : public FxPrimBP_c { // vtable 0x8a411c
 public:
     FxEmitterBP_c(); // 0x4a81e0
-    static void* operator new(unsigned int size); // 0x4a8210 from the effects pool
+    static void* operator new(size_t size); // 0x4a8210 from the effects pool
     virtual ~FxEmitterBP_c() {} // declared (its ??_G 0x4a9590 stores the vtable)
     virtual bool Load(FILE* f, int version, char* textures); // 0x5d7180
     virtual bool LoadTextures(char* textures, int version);  // 0x5d51c0
@@ -145,7 +145,7 @@ struct CFxFrustum {
 };
 
 struct CFxParticle : CFxListItem { // 0x3c bytes, 1000 of them in the manager
-    static void* operator new[](unsigned int size); // 0x4a81c0 from the effects pool
+    static void* operator new[](size_t size); // 0x4a81c0 from the effects pool
     float m_life;        // +0x8 total
     float m_time;        // +0xc age
     CVector m_pos;       // +0x10
@@ -158,7 +158,7 @@ struct CFxParticle : CFxListItem { // 0x3c bytes, 1000 of them in the manager
     unsigned char m_local;   // +0x37 the position is relative to the prim's matrix
     float m_rotation;    // +0x38
 };
-typedef char CFxParticle_size_check[sizeof(CFxParticle) == 0x3c ? 1 : -1];
+typedef char CFxParticle_size_check[sizeof(CFxParticle) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
 // the emission infos' values (0x4ab5f0 fills it; 0x68 bytes)
 struct CFxEmitterValues {
@@ -234,7 +234,7 @@ struct CFxPrtMult {
 // FX_SYSTEM_DATA: one effect as loaded from the project (0x24 bytes)
 struct CFxSystemBP : CFxListItem {
     CFxSystemBP(); // 0x4b16f0
-    static void* operator new(unsigned int size); // 0x4b1720 from the effects pool
+    static void* operator new(size_t size); // 0x4b1720 from the effects pool
     int Update(float dt);                          // 0x4b1750 (always 0)
     void Render(RwCamera_fx* cam, float brightness, bool b); // 0x4b1790
     void SetBoundingSphere(CVector* centre, float radius);    // 0x4b1820
@@ -311,7 +311,7 @@ struct CFxSystem : CFxListItem {
     FxPrim_c** m_prims;    // +0x78
     CFxSystemAudio m_audio; // +0x7c
 };
-typedef char CFxSystem_size_check[sizeof(CFxSystem) == 0x104 ? 1 : -1];
+typedef char CFxSystem_size_check[sizeof(CFxSystem) == 0x104 || sizeof(void*) != 4 ? 1 : -1];
 
 // the manager (0xb12650)
 struct CFxManager {

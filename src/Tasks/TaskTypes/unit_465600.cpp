@@ -38,7 +38,7 @@ extern char gRoadBlockCars_abb460[16][0x1c]; // 0xabb460
 // every road block car record's first byte cleared
 // 0x4658a0
 void Func_4658a0() {
-    for (char* r = gRoadBlockCars_abb460[0]; (int)r < (int)gRoadBlockCars_abb460[16]; r += 0x1c)
+    for (char* r = gRoadBlockCars_abb460[0]; (intptr_t)r < (intptr_t)gRoadBlockCars_abb460[16]; r += 0x1c)
         r[0] = 0;
 }
 
@@ -184,7 +184,7 @@ LAB_00465831:
       }
       pcVar1 = pcVar1 + 0x70;
       iVar2 = iVar2 + 4;
-    } while ((int)pcVar1 < 0xabb63c);
+    } while ((intptr_t)pcVar1 < 0xabb63c);
 }
 
 extern float gDraft_8a35e8; // 0x8a35e8

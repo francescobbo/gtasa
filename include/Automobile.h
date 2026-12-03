@@ -163,4 +163,4 @@ public:
     unsigned char m_fireParticleCounter;       // +0x981
     char pad_982[0x988 - 0x982];
 };
-typedef char CAutomobile_size_check[sizeof(CAutomobile) == 0x988 ? 1 : -1]; // CHeli / CPlane / CQuadBike / CMonsterTruck / CTrailer fields start at +0x988
+typedef char CAutomobile_size_check[sizeof(CAutomobile) == 0x988 || sizeof(void*) != 4 ? 1 : -1]; // CHeli / CPlane / CQuadBike / CMonsterTruck / CTrailer fields start at +0x988

@@ -102,7 +102,7 @@ public:
 
 // 0x703db0
 void CTypedBulkView_703db0::Func_703db0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     unsigned char bVar2;
 
@@ -177,10 +177,10 @@ public:
 // 0x704260
 unsigned int * CVtBulkView_703db0::Func_704260(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bd3ec;
+    *param_1 = (uintptr_t)gDraftVtable_8bd3ec;
     ((CVtBulkCall_6d40e0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_71d2e0((int)((int)param_1));
+      VtBulkCall_71d2e0((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -235,7 +235,7 @@ public:
 // 0x7046e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned char CBranchBulkView_703db0::Func_7046e0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     float fVar2;
     bool bVar3;
@@ -275,7 +275,7 @@ unsigned char CBranchBulkView_703db0::Func_7046e0(unsigned int param_2) {
 // 0x704c30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_703db0::Func_704c30() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     try {
         int iVar1;
         bool bVar2;
@@ -368,7 +368,7 @@ public:
 
 // 0x704f10
 unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     unsigned char local_10 [12];
 
@@ -407,10 +407,10 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
     if (type != 3 && type != 10 && type != 4) return false;
     m_typeStatus = (m_typeStatus & 7) | 0x50;
     int* slot = (int*)((char*)this + 0x4c4);
-    *slot = (int)other;
+    *slot = (intptr_t)other;
     ((CReferenced*)other)->AddReference((CReferenced**)slot);
     int* slot2 = (int*)((char*)other + 0x4c8);
-    *slot2 = (int)this;
+    *slot2 = (intptr_t)this;
     ((CReferenced*)this)->AddReference((CReferenced**)slot2);
     ((CThisCall_553850*)this)->Call();
     ((CThisCall_553850*)other)->Call();
@@ -498,7 +498,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     }
     short sVar12 = -1;
     short sVar5 = -1;
-    if ((*(int*)&this->m_pTowingVehicle) == (int)other || (*(int*)&this->m_pVehicleBeingTowed) == (int)other) {
+    if ((*(int*)&this->m_pTowingVehicle) == (intptr_t)other || (*(int*)&this->m_pVehicleBeingTowed) == (intptr_t)other) {
         sVar12 = *(short*)(local_8 + 4);
         *(short*)(local_8 + 4) = 0;
         float* o = Func_545010();
@@ -537,7 +537,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
                 *((unsigned char*)this + 0x574 + i) = src[0x1d];
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
-                    slot[0] = (int)other;
+                    slot[0] = (intptr_t)other;
                     ((CReferenced*)other)->AddReference((CReferenced**)slot);
                     float* pos = ((CThisCall_404b30*)other)->Call();
                     local_2c[2] = *(float*)(src - 0x8) - pos[0];
@@ -553,7 +553,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
                 }
                 *((unsigned char*)this + 0xba) = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
-                    (*(int*)&this->pad_48c[0]) = (int)other;
+                    (*(int*)&this->pad_48c[0]) = (intptr_t)other;
                     unsigned int* f1c = (unsigned int*)((char*)this + 0x1c);
                     unsigned int o1c = *(unsigned int*)((char*)other + 0x1c);
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);
@@ -659,7 +659,7 @@ void CBranchBulkCall_704110::Call() {
 
 // 0x704290
 void CTrailer::Func_704290() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int info = gModelInfoPtrs[*(short*)(param_1 + 0x22)];
     float* local_18 = Func_545010();
     int blk = *(int*)&local_18[11];

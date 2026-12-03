@@ -3683,7 +3683,7 @@ void CUnk_5c04d8::Func_5ca030(FILE* f) {
             sscanf(line, "%d", &left);
             unsigned n = (block == 0 || block == 1 ? left * 4 : left * 10) + 1;
             float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * 4); // new[]-style saturating size (0x5ca0f7)
-            *slot = (int)a;
+            *slot = (intptr_t)a;
             a[0] = (float)left;
             out = (float*)(*slot + 4);
             wantCount = false;

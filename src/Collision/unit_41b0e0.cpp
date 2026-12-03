@@ -2118,9 +2118,9 @@ public:
 
 // 0x41b180
 void Func_41b180(float *param_1, float *param_2) {
-    if ((((*(char *)((int)param_2 + 0x2b) != '\0') && (*param_2 <= *param_1)) &&
+    if ((((*(char *)((intptr_t)param_2 + 0x2b) != '\0') && (*param_2 <= *param_1)) &&
         (*param_1 <= param_2[2])) && ((param_2[3] <= param_1[1] && (param_1[1] <= param_2[1])))) {
-      *(unsigned char *)((int)param_2 + 0x29) = 1;
+      *(unsigned char *)((intptr_t)param_2 + 0x29) = 1;
     }
     return;
 }
@@ -2142,13 +2142,13 @@ int CBulkView_41b0e0::Func_41b2f0(int param_2) {
 
 // 0x41b330
 unsigned char CBulkView_41b0e0::Func_41b330(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(unsigned char *)(*(int *)(param_1 + 4) + param_2) & 0x7f;
 }
 
 // 0x41b350
 void CBulkView_41b0e0::Func_41b350(int param_2, char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char *pbVar1;
 
     if (param_3 != '\0') {
@@ -2163,7 +2163,7 @@ void CBulkView_41b0e0::Func_41b350(int param_2, char param_3) {
 
 // 0x41b380
 void CBulkView_41b0e0::Func_41b380(int param_2, unsigned char param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned char *pbVar1;
 
     pbVar1 = (unsigned char *)(*(int *)(param_1 + 4) + param_2);
@@ -2186,13 +2186,13 @@ void CBulkView_41b0e0::Func_41be30(int param_2) {
 
 // 0x41c750
 bool CBulkView_41b0e0::Func_41c750(unsigned short param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(int *)(param_1 + 0x804 + (unsigned int)(param_2 >> 10) * 4) != 0;
 }
 
 // 0x41c770
 int CBulkView_41b0e0::Func_41c770(unsigned short param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(int *)(param_1 + 0x924 + (unsigned int)(param_2 >> 10) * 4) + (param_2 & 0x3ff) * 0xe;
 }
 
@@ -2203,27 +2203,27 @@ unsigned char Func_41cae0() {
 
 // 0x41cb90
 unsigned int CBulkView_41b0e0::Func_41cb90() {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     return param_1;
 }
 
 // 0x41cbb0
 void CBulkView_41b0e0::Func_41cbb0(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned char *)(param_1 + 0x36) = param_2 * '\b' | *(unsigned char *)(param_1 + 0x36) & 7;
     return;
 }
 
 // 0x41cc80
 void CBulkView_41b0e0::Func_41cc80(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x494) = param_2;
     return;
 }
 
 // 0x41cc90
 void CBulkView_41b0e0::Func_41cc90(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if ((*(unsigned char *)(param_1 + 0x42d) & 2) == 0) {
       *(unsigned char *)(param_1 + 0x428) =
            *(unsigned char *)(param_1 + 0x428) ^ (param_2 << 4 ^ *(unsigned char *)(param_1 + 0x428)) & 0x10;
@@ -2235,7 +2235,7 @@ void CBulkView_41b0e0::Func_41cc90(char param_2) {
 
 // 0x41cd40
 unsigned int CBulkView_41b0e0::Func_41cd40(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(unsigned int *)(param_1 + param_2 * 4);
 }
 
@@ -2292,13 +2292,13 @@ void CBulkView_41b0e0::Func_421a50(unsigned short param_2, unsigned short param_
 
 // 0x421c10
 bool CBulkView_41b0e0::Func_421c10(unsigned short param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(int *)(param_1 + 0x804 + (unsigned int)param_2 * 4) != 0;
 }
 
 // 0x421c30
 int CBulkView_41b0e0::Func_421c30(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     return *(int *)(param_1 + 0x804 + (param_2 & 0xffff) * 4) + (param_2 >> 0x10) * 0x1c;
 }
 
@@ -2309,7 +2309,7 @@ long double Func_421d50() {
 
 // 0x421f70
 void CBulkView_41b0e0::Func_421f70(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x44) = *param_2;
     *(unsigned int *)(param_1 + 0x48) = param_2[1];
     *(unsigned int *)(param_1 + 0x4c) = param_2[2];
@@ -2318,7 +2318,7 @@ void CBulkView_41b0e0::Func_421f70(unsigned int *param_2) {
 
 // 0x421f90
 void CBulkView_41b0e0::Func_421f90(char param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned char *)(param_1 + 0x428) =
          *(unsigned char *)(param_1 + 0x428) ^ (param_2 << 5 ^ *(unsigned char *)(param_1 + 0x428)) & 0x20;
     return;
@@ -2326,14 +2326,14 @@ void CBulkView_41b0e0::Func_421f90(char param_2) {
 
 // 0x421fc0
 void CBulkView_41b0e0::Func_421fc0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x49c) = param_2;
     return;
 }
 
 // 0x421fd0
 void CBulkView_41b0e0::Func_421fd0(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x4a0) = param_2;
     return;
 }
@@ -2349,7 +2349,7 @@ void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {
 
 // 0x422030
 void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned short *)(param_1 + 0xe) = param_2;
     return;
 }
@@ -2444,14 +2444,14 @@ public:
 
 // 0x41cd50
 void CNextBulkView_41b0e0::Func_41cd50(void *param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CNextBulkCall_6add10*)((void *)(param_1 + 4)))->Call((void *)(param_2), (int)(3), (int)(param_3));
     return;
 }
 
 // 0x41cd70
 void CNextBulkView_41b0e0::Func_41cd70(void *param_2, int param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CNextBulkCall_6add10*)((void *)(param_1 + 4)))->Call((void *)(param_2), (int)(4), (int)(param_3));
     return;
 }
@@ -2461,7 +2461,7 @@ void Func_41da40(int param_1) {
     void *pvVar1;
 
     pvVar1 = NextBulkCall_560f00((int)(-1));
-    switch(*(unsigned int *)((int)pvVar1 + 0x2c)) {
+    switch(*(unsigned int *)((intptr_t)pvVar1 + 0x2c)) {
     case 0:
       *(unsigned char *)(param_1 + 0x3d0) = 8;
       return;
@@ -2499,7 +2499,7 @@ public:
 
 // 0x41cda0
 void CLayoutBulkView_41b0e0::Func_41cda0(void *param_2, bool param_3) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_4b2b30*)((void *)(param_1 + 0x68)))->Call((int *)(param_2), (bool)(param_3));
     return;
 }

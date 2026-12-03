@@ -15,4 +15,4 @@ public:
     char  field_31;                 // +0x31
     short pad_32;
 };
-typedef char CIplDef_size_check[sizeof(CIplDef) == 0x34 ? 1 : -1];
+typedef char CIplDef_size_check[sizeof(CIplDef) == 0x34 || sizeof(void*) != 4 ? 1 : -1];

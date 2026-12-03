@@ -18,7 +18,7 @@ int CTaskSimpleLand::GetTaskType() { return 242; }
 // 0x6a4650
 CTaskSimpleLand::~CTaskSimpleLand() {
     if (field_8) {
-        field_8->Func_4d8e10((int)AssocDeleteCB, 0);
+        field_8->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -30,8 +30,8 @@ bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
         if (field_8) {
             field_8->field_1c = -1000.0f;
             field_8->field_2e |= 4;
-            field_8->Func_4d8e10((int)AssocDeleteCB, 0);
-            field_8->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_8->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            field_8->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             field_8 = 0;
         }
         *(unsigned*)((char*)ped + 0x46c) &= ~0x400u;

@@ -687,7 +687,7 @@ public:
 
 // 0x45f4a0
 void CBulkView_45f3e0::Func_45f4a0(float param_2) {
-    float *pfVar1 = (float *)((int)this + 8);
+    float *pfVar1 = (float *)((intptr_t)this + 8);
     int iVar2 = 4;
     do {
       pfVar1[-2] = pfVar1[-2] * param_2;
@@ -702,7 +702,7 @@ void CBulkView_45f3e0::Func_45f4a0(float param_2) {
 // 0x45f520
 void CBulkView_45f3e0::Func_45f520(float param_2, float param_3, float param_4) {
     struct V { float x, y, z; } v = { param_2, param_3, param_4 };
-    *(V *)((int)this + 0x50) = v;
+    *(V *)((intptr_t)this + 0x50) = v;
 }
 
 // 0x460b10
@@ -719,7 +719,7 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[6] = param_2[6];
     param_1[7] = param_2[7];
     *(unsigned char *)(param_1 + 8) = *(unsigned char *)(param_2 + 8);
-    *(unsigned char *)((int)param_1 + 0x21) = *(unsigned char *)((int)param_2 + 0x21);
+    *(unsigned char *)((intptr_t)param_1 + 0x21) = *(unsigned char *)((intptr_t)param_2 + 0x21);
     param_1[9] = param_2[9];
     param_1[10] = param_2[10];
     param_1[0xb] = param_2[0xb];
@@ -751,9 +751,9 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0xe] = param_2[0xe];
     param_1[0xf] = param_2[0xf];
     *(unsigned char *)(param_1 + 0x10) = *(unsigned char *)(param_2 + 0x10);
-    *(unsigned char *)((int)param_1 + 0x41) = *(unsigned char *)((int)param_2 + 0x41);
-    *(unsigned char *)((int)param_1 + 0x42) = *(unsigned char *)((int)param_2 + 0x42);
-    *(unsigned char *)((int)param_1 + 0x43) = *(unsigned char *)((int)param_2 + 0x43);
+    *(unsigned char *)((intptr_t)param_1 + 0x41) = *(unsigned char *)((intptr_t)param_2 + 0x41);
+    *(unsigned char *)((intptr_t)param_1 + 0x42) = *(unsigned char *)((intptr_t)param_2 + 0x42);
+    *(unsigned char *)((intptr_t)param_1 + 0x43) = *(unsigned char *)((intptr_t)param_2 + 0x43);
     param_1[0x11] = param_2[0x11];
     param_1[0x12] = param_2[0x12];
     param_1[0x13] = param_2[0x13];
@@ -771,13 +771,13 @@ void CBulkView_45f3e0::Func_460b10(unsigned int *param_2) {
     param_1[0x1f] = param_2[0x1f];
     param_1[0x20] = param_2[0x20];
     *(unsigned char *)(param_1 + 0x21) = *(unsigned char *)(param_2 + 0x21);
-    *(unsigned char *)((int)param_1 + 0x85) = *(unsigned char *)((int)param_2 + 0x85);
-    *(unsigned char *)((int)param_1 + 0x86) = *(unsigned char *)((int)param_2 + 0x86);
+    *(unsigned char *)((intptr_t)param_1 + 0x85) = *(unsigned char *)((intptr_t)param_2 + 0x85);
+    *(unsigned char *)((intptr_t)param_1 + 0x86) = *(unsigned char *)((intptr_t)param_2 + 0x86);
     *(unsigned short *)(param_1 + 0x22) = *(unsigned short *)(param_2 + 0x22);
-    *(unsigned short *)((int)param_1 + 0x8a) = *(unsigned short *)((int)param_2 + 0x8a);
+    *(unsigned short *)((intptr_t)param_1 + 0x8a) = *(unsigned short *)((intptr_t)param_2 + 0x8a);
     *(unsigned char *)(param_1 + 0x23) = *(unsigned char *)(param_2 + 0x23);
-    *(unsigned char *)((int)param_1 + 0x8d) = *(unsigned char *)((int)param_2 + 0x8d);
-    *(unsigned char *)((int)param_1 + 0x8e) = *(unsigned char *)((int)param_2 + 0x8e);
+    *(unsigned char *)((intptr_t)param_1 + 0x8d) = *(unsigned char *)((intptr_t)param_2 + 0x8d);
+    *(unsigned char *)((intptr_t)param_1 + 0x8e) = *(unsigned char *)((intptr_t)param_2 + 0x8e);
     param_1[0x24] = param_2[0x24];
     param_1[0x25] = param_2[0x25];
     param_1[0x26] = param_2[0x26];
@@ -928,12 +928,12 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x33] = param_2[0x33];
     param_1[0x34] = param_2[0x34];
     *(char *)(param_1 + 0x35) = (char)param_2[0x35];
-    *(unsigned char *)((int)param_1 + 0xd5) = *(unsigned char *)((int)param_2 + 0xd5);
+    *(unsigned char *)((intptr_t)param_1 + 0xd5) = *(unsigned char *)((intptr_t)param_2 + 0xd5);
     param_1[0x36] = param_2[0x36];
     *(char *)(param_1 + 0x37) = (char)param_2[0x37];
-    *(unsigned char *)((int)param_1 + 0xdd) = *(unsigned char *)((int)param_2 + 0xdd);
-    *(unsigned char *)((int)param_1 + 0xde) = *(unsigned char *)((int)param_2 + 0xde);
-    *(unsigned char *)((int)param_1 + 0xdf) = *(unsigned char *)((int)param_2 + 0xdf);
+    *(unsigned char *)((intptr_t)param_1 + 0xdd) = *(unsigned char *)((intptr_t)param_2 + 0xdd);
+    *(unsigned char *)((intptr_t)param_1 + 0xde) = *(unsigned char *)((intptr_t)param_2 + 0xde);
+    *(unsigned char *)((intptr_t)param_1 + 0xdf) = *(unsigned char *)((intptr_t)param_2 + 0xdf);
     param_1[0x38] = param_2[0x38];
     param_1[0x39] = param_2[0x39];
     param_1[0x3a] = param_2[0x3a];
@@ -960,26 +960,26 @@ unsigned int * CTypedBulkView_45f3e0::Func_462910(unsigned int *param_2) {
     param_1[0x4f] = param_2[0x4f];
     param_1[0x50] = param_2[0x50];
     *(short *)(param_1 + 0x51) = (short)param_2[0x51];
-    *(unsigned char *)((int)param_1 + 0x146) = *(unsigned char *)((int)param_2 + 0x146);
+    *(unsigned char *)((intptr_t)param_1 + 0x146) = *(unsigned char *)((intptr_t)param_2 + 0x146);
     param_1[0x52] = param_2[0x52];
     *(char *)(param_1 + 0x53) = (char)param_2[0x53];
-    *(unsigned char *)((int)param_1 + 0x14d) = *(unsigned char *)((int)param_2 + 0x14d);
-    *(unsigned char *)((int)param_1 + 0x14e) = *(unsigned char *)((int)param_2 + 0x14e);
-    *(unsigned char *)((int)param_1 + 0x14f) = *(unsigned char *)((int)param_2 + 0x14f);
+    *(unsigned char *)((intptr_t)param_1 + 0x14d) = *(unsigned char *)((intptr_t)param_2 + 0x14d);
+    *(unsigned char *)((intptr_t)param_1 + 0x14e) = *(unsigned char *)((intptr_t)param_2 + 0x14e);
+    *(unsigned char *)((intptr_t)param_1 + 0x14f) = *(unsigned char *)((intptr_t)param_2 + 0x14f);
     *(char *)(param_1 + 0x54) = (char)param_2[0x54];
-    *(unsigned char *)((int)param_1 + 0x151) = *(unsigned char *)((int)param_2 + 0x151);
-    *(unsigned char *)((int)param_1 + 0x152) = *(unsigned char *)((int)param_2 + 0x152);
-    *(unsigned char *)((int)param_1 + 0x153) = *(unsigned char *)((int)param_2 + 0x153);
+    *(unsigned char *)((intptr_t)param_1 + 0x151) = *(unsigned char *)((intptr_t)param_2 + 0x151);
+    *(unsigned char *)((intptr_t)param_1 + 0x152) = *(unsigned char *)((intptr_t)param_2 + 0x152);
+    *(unsigned char *)((intptr_t)param_1 + 0x153) = *(unsigned char *)((intptr_t)param_2 + 0x153);
     *(char *)(param_1 + 0x55) = (char)param_2[0x55];
-    *(unsigned short *)((int)param_1 + 0x156) = *(unsigned short *)((int)param_2 + 0x156);
+    *(unsigned short *)((intptr_t)param_1 + 0x156) = *(unsigned short *)((intptr_t)param_2 + 0x156);
     param_1[0x56] = param_2[0x56];
     param_1[0x57] = param_2[0x57];
     param_1[0x58] = param_2[0x58];
     puVar1 = param_1 + 0x59;
     iVar2 = 0x20;
     do {
-      *(unsigned char *)puVar1 = *(unsigned char *)(((int)param_2 - (int)param_1) + (int)puVar1);
-      puVar1 = (unsigned int *)((int)puVar1 + 1);
+      *(unsigned char *)puVar1 = *(unsigned char *)(((intptr_t)param_2 - (intptr_t)param_1) + (intptr_t)puVar1);
+      puVar1 = (unsigned int *)((intptr_t)puVar1 + 1);
       iVar2 = iVar2 + -1;
     } while (iVar2 != 0);
     param_1[0x61] = param_2[0x61];
@@ -1158,7 +1158,7 @@ void Func_74e180(); // 0x74e180
 void Func_75a5f0(); // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3); // 0x5b8ae0
 struct CVec3Arg_464970 { float x, y, z; };
-typedef char CVec3Arg_464970_size_check[sizeof(CVec3Arg_464970) == 12 ? 1 : -1];
+typedef char CVec3Arg_464970_size_check[sizeof(CVec3Arg_464970) == 12 || sizeof(void*) != 4 ? 1 : -1];
 void Func_5b8ae0_v(CVec3Arg_464970 centre, float radius); // 0x5b8ae0
 void Func_74c940(); // 0x74c940
 void Func_775fc0(); // 0x775fc0
@@ -1230,7 +1230,7 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
     (*(float*)&p0->pad_3c[1120]) = (float)(unsigned char)rec[3] / 100.0f;
 
     if ((*(int*)&p0->pad_3c[1364]) == 0)
-        Func_5b34c0((*(int*)&this->pad_0[28]), (int)v, 1);
+        Func_5b34c0((*(int*)&this->pad_0[28]), (intptr_t)v, 1);
 
     float moveScale = 1.0f / 8000.0f;
     (*(float*)&p0->pad_3c[8]) = (float)(int)(signed char)rec[0x20] * moveScale;
@@ -1379,7 +1379,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
             if (*vehRef != 0)
                 ((CEntityRef_45f*)*vehRef)->CleanUpOldReference(vehRef);
             int slot = g_9f7054_45f[(unsigned char)rec[3]];
-            int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (int)(gVehiclePool->objects + slot * 0xa18) : 0;
+            int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
             *vehRef = veh;
             if (veh != 0) {
                 ((CEntityRef_45f*)veh)->RegisterReference(vehRef);
@@ -1434,7 +1434,7 @@ void CReplayRec_462_Ext::Func_461410(int param_2, float param_3) {
         if (*ref != 0)
             ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
         int slot = g_9f7054_45f[*(int*)(rec + 0x40)];
-        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (int)(gVehiclePool->objects + slot * 0xa18) : 0;
+        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntityRef_45f*)veh)->RegisterReference(ref);
@@ -1444,7 +1444,7 @@ void CReplayRec_462_Ext::Func_461410(int param_2, float param_3) {
         if (*ref != 0)
             ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
         int slot = g_9f7054_45f[*(int*)(rec + 0x44)];
-        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (int)(gVehiclePool->objects + slot * 0xa18) : 0;
+        int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntityRef_45f*)veh)->RegisterReference(ref);
@@ -1488,7 +1488,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
     ((CPedHelper_45f*)ped)->SetPedState(3);
     Func_57c480(ped);
     Func_57c410(ped);
-    return (int)ped;
+    return (intptr_t)ped;
 }
 
 // 0x4616c0
@@ -1622,13 +1622,13 @@ int Func_461bd0() {
                 char type = buf[off];
                 if (type == 3) {
                     if (playerPed == 0)
-                        playerPed = Func_461500((int)(buf + off), 1, (int)(buf + off + 8));
+                        playerPed = Func_461500((intptr_t)(buf + off), 1, (intptr_t)(buf + off + 8));
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {
-                        int ped = (!(gPedPool->flags[slot] & 0x80)) ? (int)(gPedPool->objects + slot * 0x7c4) : 0;
+                        int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
                         if (ped == playerPed) {
-                            int cursor[2] = { off, (int)buf };
+                            int cursor[2] = { off, (intptr_t)buf };
                             Func_4610f0(ped, 1.0f, cursor);
                             return playerPed;
                         }
@@ -1927,7 +1927,7 @@ void Func_463850() {
     int slot = 0;
     int off = 0;
     do {
-        if ((gVehiclePool->flags[slot] & 0x80) || (int)gVehiclePool->objects + off == 0) {
+        if ((gVehiclePool->flags[slot] & 0x80) || (intptr_t)gVehiclePool->objects + off == 0) {
             while (!Func_462780(dst)) {
                 dst++;
                 if (dst >= 0x6e)
@@ -2045,7 +2045,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             bufIdx = (unsigned char)((bufIdx + 1) % 8);
             *(unsigned char*)(param_1 + 2) = bufIdx;
             param_1[0] = 0;
-            param_1[1] = (int)(g_9f7548_462 + bufIdx * 100000);
+            param_1[1] = (intptr_t)(g_9f7548_462 + bufIdx * 100000);
             break;
         }
         case 1: {
@@ -2138,7 +2138,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             break;
         }
         case 3:
-            Func_461500((int)rec, 0, 0);
+            Func_461500((intptr_t)rec, 0, 0);
             param_1[0] += 8;
             break;
         case 4: {
@@ -2146,7 +2146,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             if (slot < 0) {
                 param_1[0] += 0x34;
             } else {
-                int ped = (!(gPedPool->flags[slot] & 0x80)) ? (int)(gPedPool->objects + slot * 0x7c4) : 0;
+                int ped = (!(gPedPool->flags[slot] & 0x80)) ? (intptr_t)(gPedPool->objects + slot * 0x7c4) : 0;
                 Func_4610f0(ped, param_2, param_1);
             }
             break;
@@ -2353,7 +2353,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             slot = g_9f7058[(unsigned char)rec[1]];
             if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
                 char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CReplayRec_462_Ext*)rec)->Func_461410((int)v, param_2);
+                ((CReplayRec_462_Ext*)rec)->Func_461410((intptr_t)v, param_2);
             }
             param_1[0] += 0x4c;
             break;
@@ -2397,7 +2397,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     CVec3Arg_464970 pos = { 0.0f, 0.0f, 0.0f };
     unsigned char cur = (unsigned char)idx;
     g_9f7530_462 = cur;
-    g_9f752c_462 = (int)(g_9f7548_462 + cur * 100000);
+    g_9f752c_462 = (intptr_t)(g_9f7548_462 + cur * 100000);
     g_9f7528_462 = 0;
     Func_5b8ae0_v(pos, 999999.9f);
     Func_463a40();

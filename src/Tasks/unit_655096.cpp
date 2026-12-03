@@ -68,7 +68,7 @@ void DraftCall_6551a0() {
         *rec = 0;
         *(rec + 1) = 0;
         rec += 0x10;
-    } while ((int)rec < 0xca6138);
+    } while ((intptr_t)rec < 0xca6138);
 }
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none

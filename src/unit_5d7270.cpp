@@ -656,382 +656,382 @@ void Func_5d7d50() {
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0594))->Call(2.0f, (int)(frame + 0x100 - 0xc));
+    ((T5d7d50_41aa60*)(gO_9e0594))->Call(2.0f, (intptr_t)(frame + 0x100 - 0xc));
     LF(0xc) = 2.0f;
     LF(0x8) = 2.0f;
     LF(0x4) = 2.0f;
     LF(0x18) = -2.0f;
     LF(0x14) = -2.0f;
     LF(0x10) = -2.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e057c))->Call((int)(frame + 0x100 - 0x18), (int)(frame + 0x100 - 0xc));
+    ((T5d7d50_40ffa0*)(gColModel_9e057c))->Call((intptr_t)(frame + 0x100 - 0x18), (intptr_t)(frame + 0x100 - 0xc));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e05a4 = 0;
-    ((T5d7d50_41aa60*)(gO_9e05c8))->Call(2.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e05c8))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gCutColModels))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gCutColModels))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e05d8 = 0;
-    ((T5d7d50_41aa60*)(gO_9e05f8))->Call(2.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e05f8))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e05e0))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gO_9e05e0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0608 = 0;
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0628))->Call(2.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0628))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0610))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gO_9e0610))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e0638 = 0;
-    ((T5d7d50_41aa60*)(gO_9e0658))->Call(2.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0658))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0640))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gO_9e0640))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     gB_9e0668 = 0;
-    ((T5d7d50_41aa60*)(gO_9e0688))->Call(2.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0688))->Call(2.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 2.0f;
     LF(0x14) = 2.0f;
     LF(0x10) = 2.0f;
     LF(0xc) = -2.0f;
     LF(0x8) = -2.0f;
     LF(0x4) = -2.0f;
-    ((T5d7d50_40ffa0*)(gO_9e0670))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gO_9e0670))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0698 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0970))->Call(0x3, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e099c) + 0x8))))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e099c) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.6000000238418579f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((*(int*)((char*)(gD_9e099c) + 0x10))))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_4100c0*)((*(int*)((char*)(gD_9e099c) + 0x10))))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((int)((char*)((*(int*)((char*)(gD_9e099c) + 0x10))) + 0x20)))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_4100c0*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x10))) + 0x20)))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     (*(unsigned char*)((char*)(gD_9e099c) + 0x6)) = 0;
-    ((T5d7d50_41aa60*)(gO_9e0988))->Call(1.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0988))->Call(1.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.3499999940395355f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.949999988079071f;
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0970))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0970))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0998 = 0;
     ((T5d7d50_41a600*)(gColModel_9e09a0))->Call(0x9, 0, 0x2, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -0.19999998807907104f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gPlayerColData) + 0x8))))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gPlayerColData) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.6000000238418579f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x28)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
     LF(0x18) = 0.18000000715255737f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x3c)))->Call(0.12999999523162842f, (int)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x3c)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
     LF(0x18) = 0.18000000715255737f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x50)))->Call(0.12999999523162842f, (int)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x50)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
     LF(0x18) = -0.18000000715255737f;
     LF(0x14) = 0.3499999940395355f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x64)))->Call(0.12999999523162842f, (int)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x64)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
     LF(0x18) = -0.18000000715255737f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.75f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x78)))->Call(0.12999999523162842f, (int)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x78)))->Call(0.12999999523162842f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.4500000476837158f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x8c)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x3e, 0x8, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0x8c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x8, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.550000011920929f;
     LF(0x10) = 0.20000004768371582f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0xa0)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3e, 0x4, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x8))) + 0xa0)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0x4, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = -1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((*(int*)((char*)(gPlayerColData) + 0x10))))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_4100c0*)((*(int*)((char*)(gPlayerColData) + 0x10))))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 1.0f;
     LF(0xc) = 0.0f;
     LF(0x8) = 0.0f;
     LF(0x4) = 0.0f;
-    ((T5d7d50_4100c0*)((int)((char*)((*(int*)((char*)(gPlayerColData) + 0x10))) + 0x20)))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_4100c0*)((intptr_t)((char*)((*(int*)((char*)(gPlayerColData) + 0x10))) + 0x20)))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
     (*(unsigned char*)((char*)(gPlayerColData) + 0x6)) = 0;
-    ((T5d7d50_41aa60*)(gO_9e09b8))->Call(1.0f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e09b8))->Call(1.0f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.3499999940395355f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.949999988079071f;
     LF(0xc) = -0.3499999940395355f;
     LF(0x8) = -0.3499999940395355f;
     LF(0x4) = -1.0f;
-    ((T5d7d50_40ffa0*)(gColModel_9e09a0))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e09a0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e09c8 = 0;
     ((T5d7d50_41a600*)(gColModel_9e09d0))->Call(0x3, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.25f;
     LF(0x10) = -0.3499999940395355f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e09fc) + 0x8))))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e09fc) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.949999988079071f;
     LF(0x10) = -0.3499999940395355f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.25f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x28)))->Call(0.25f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x28)))->Call(0.25f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e09e8))->Call(1.5f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e09e8))->Call(1.5f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = -1.2000000476837158f;
     LF(0x10) = 0.6000000238418579f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = 0.0f;
     LF(0x4) = -0.6000000238418579f;
-    ((T5d7d50_40ffa0*)(gColModel_9e09d0))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e09d0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e09f8 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0a00))->Call(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.8500000238418579f;
     LF(0x14) = -0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a2c) + 0x8))))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a2c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.8500000238418579f;
     LF(0x14) = -0.05000000074505806f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a18))->Call(2.200000047683716f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0a18))->Call(2.200000047683716f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 1.2000000476837158f;
     LF(0x14) = 0.30000001192092896f;
     LF(0x10) = 0.20000000298023224f;
     LF(0xc) = -1.2000000476837158f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.20000000298023224f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a00))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0a00))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0a28 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0a30))->Call(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = 0.15000000596046448f;
     LF(0x14) = 0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a5c) + 0x8))))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a5c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.15000000596046448f;
     LF(0x14) = -0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.15000000596046448f;
     LF(0x14) = -0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x28)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.15000000596046448f;
     LF(0x14) = 0.44999998807907104f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x3c)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a48))->Call(1.399999976158142f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0a48))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = 0.6000000238418579f;
     LF(0x10) = 0.15000000596046448f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.6000000238418579f;
     LF(0x4) = -0.15000000596046448f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a30))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0a30))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0a58 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0a60))->Call(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a8c) + 0x8))))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0a8c) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.8999999761581421f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.5f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0a78))->Call(1.7000000476837158f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0a78))->Call(1.7000000476837158f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 1.2000000476837158f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a60))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0a60))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0a88 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0a90))->Call(0x4, 0, 0, 0, 0, 0);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = -0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0abc) + 0x8))))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0abc) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = -0.4000000059604645f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = -0.10000000149011612f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x28)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = -0.6000000238418579f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x3c)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = -0.4000000059604645f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0aa8))->Call(1.399999976158142f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0aa8))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.20000000298023224f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.8999999761581421f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0a90))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0a90))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0ab8 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0ac0))->Call(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = -0.30000001192092896f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0aec) + 0x8))))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0aec) + 0x8))))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
     LF(0x18) = 0.30000001192092896f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0aec) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (int)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0aec) + 0x8))) + 0x14)))->Call(0.3499999940395355f, (intptr_t)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0ad8))->Call(1.399999976158142f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0ad8))->Call(1.399999976158142f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.4000000059604645f;
     LF(0x10) = 0.4000000059604645f;
     LF(0xc) = -0.699999988079071f;
     LF(0x8) = -0.4000000059604645f;
     LF(0x4) = -0.4000000059604645f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0ac0))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0ac0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0ae8 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0af0))->Call(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b1c) + 0x8))))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b1c) + 0x8))))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.800000011920929f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0b1c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b1c) + 0x8))) + 0x14)))->Call(0.20000000298023224f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.4000000059604645f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0b08))->Call(0.699999988079071f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0b08))->Call(0.699999988079071f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 1.100000023841858f;
     LF(0x14) = 0.30000001192092896f;
     LF(0x10) = 0.30000001192092896f;
     LF(0xc) = -0.30000001192092896f;
     LF(0x8) = -0.30000001192092896f;
     LF(0x4) = -0.30000001192092896f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0af0))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0af0))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gB_9e0b18 = 0;
     ((T5d7d50_41a600*)(gColModel_9e0b20))->Call(0x2, 0, 0, 0, 0, 0);
     LF(0x18) = 0.0f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b4c) + 0x8))))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((*(int*)((char*)(gD_9e0b4c) + 0x8))))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.5f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa80*)((int)((char*)((*(int*)((char*)(gD_9e0b4c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (int)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
+    ((T5d7d50_41aa80*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b4c) + 0x8))) + 0x14)))->Call(0.15000000596046448f, (intptr_t)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
     LF(0x18) = 0.25f;
     LF(0x14) = 0.0f;
     LF(0x10) = 0.0f;
-    ((T5d7d50_41aa60*)(gO_9e0b38))->Call(0.5f, (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_41aa60*)(gO_9e0b38))->Call(0.5f, (intptr_t)(frame + 0x100 - 0x18));
     LF(0x18) = 0.699999988079071f;
     LF(0x14) = 0.20000000298023224f;
     LF(0x10) = 0.20000000298023224f;
     LF(0xc) = -0.20000000298023224f;
     LF(0x8) = -0.20000000298023224f;
     LF(0x4) = -0.20000000298023224f;
-    ((T5d7d50_40ffa0*)(gColModel_9e0b20))->Call((int)(frame + 0x100 - 0xc), (int)(frame + 0x100 - 0x18));
+    ((T5d7d50_40ffa0*)(gColModel_9e0b20))->Call((intptr_t)(frame + 0x100 - 0xc), (intptr_t)(frame + 0x100 - 0x18));
     gF_9e0b74 = 0.25f;
     gB_9e0b48 = 0;
     LF(0xc) = -0.25f;
@@ -1412,7 +1412,7 @@ void CClass_bfc448::Func_5d99d0() {
     if (!FindPlayerVehicle_560da0(-1, 0))
         D(0x958) = *(int*)(gArr_c100d0 + 0x190 * gField_c100bc);
     else
-        D(0x958) = (int)FindPlayerVehicle_560da0(-1, 0);
+        D(0x958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
     if (D(0x958))
         ((CEntity*)D(0x958))->RegisterReference((void**)(this_ + 0x958));
     B(0x23) = 0;
@@ -2020,7 +2020,7 @@ void LoadScene_40fd60(float* pos); // 0x40fd60
 void Func_5dae30() {
     CVector v;
     FILE* f = FileOpen("playercoords.txt", "r");
-    if ((int)f > 0) {
+    if ((intptr_t)f > 0) {
         if (sscanf(LoadLine(f), "%f%f%f", &v.x, &v.y, &v.z) == 3) {
             CPlaceable* ped = *(CPlaceable**)gPlayers_c100d0;
             if (ped) {
@@ -3093,14 +3093,14 @@ public:
 
 // 0x5d7430
 unsigned int CTypedBulkView_5d7270::Func_5d7430(unsigned int param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_61c9a0*)(param_1))->Call((int)(param_2));
     return param_1;
 }
 
 // 0x5d7450
 void CTypedBulkView_5d7270::Func_5d7450(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
@@ -3116,7 +3116,7 @@ void CTypedBulkView_5d7270::Func_5d7450(int param_2) {
 
 // 0x5dab40
 int CTypedBulkView_5d7270::Func_5dab40(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
@@ -3132,7 +3132,7 @@ int CTypedBulkView_5d7270::Func_5dab40(int param_2) {
 
 // 0x5dab80
 void CTypedBulkView_5d7270::Func_5dab80(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -3150,7 +3150,7 @@ void CTypedBulkView_5d7270::Func_5dab80(int param_2) {
 
 // 0x5dabb0
 void CTypedBulkView_5d7270::Func_5dabb0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -3168,7 +3168,7 @@ void CTypedBulkView_5d7270::Func_5dabb0(int param_2) {
 
 // 0x5dabe0
 void CTypedBulkView_5d7270::Func_5dabe0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -3186,7 +3186,7 @@ void CTypedBulkView_5d7270::Func_5dabe0(int param_2) {
 
 // 0x5dac10
 void CTypedBulkView_5d7270::Func_5dac10(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -3204,7 +3204,7 @@ void CTypedBulkView_5d7270::Func_5dac10(int param_2) {
 
 // 0x5dac40
 void CTypedBulkView_5d7270::Func_5dac40(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
@@ -3234,18 +3234,18 @@ int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     pvVar1 = (void *)NextBulkCall_822d00();
     if (pvVar1 != (void *)0x0) {
       uVar2 = NextBulkCall_824c20();
-      NextBulkCall_839740((int)(pvVar1), (int)(uVar2));
+      NextBulkCall_839740((intptr_t)(pvVar1), (int)(uVar2));
       uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
-      *(unsigned int *)((int)pvVar1 + 0x60) = uVar2;
+      *(unsigned int *)((intptr_t)pvVar1 + 0x60) = uVar2;
       if (param_3 != 0) {
         uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
-        *(unsigned int *)((int)pvVar1 + 100) = uVar2;
+        *(unsigned int *)((intptr_t)pvVar1 + 100) = uVar2;
       }
-      if ((((*(int *)((int)pvVar1 + 4) != 0) && (*(int **)((int)pvVar1 + 0x60) != (int *)0x0)) &&
-          (**(int **)((int)pvVar1 + 0x60) != 0)) &&
+      if ((((*(int *)((intptr_t)pvVar1 + 4) != 0) && (*(int **)((intptr_t)pvVar1 + 0x60) != (int *)0x0)) &&
+          (**(int **)((intptr_t)pvVar1 + 0x60) != 0)) &&
          ((param_3 == 0 ||
-          ((*(int **)((int)pvVar1 + 100) != (int *)0x0 && (**(int **)((int)pvVar1 + 100) != 0)))))) {
-        return (int)pvVar1;
+          ((*(int **)((intptr_t)pvVar1 + 100) != (int *)0x0 && (**(int **)((intptr_t)pvVar1 + 100) != 0)))))) {
+        return (intptr_t)pvVar1;
       }
     }
     NextBulkCall_763e50((void *)(pvVar1));

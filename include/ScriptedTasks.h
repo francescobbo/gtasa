@@ -6,4 +6,4 @@ class CScriptedTasks {
 public:
     char pad_0[0x14];
 };
-typedef char CScriptedTasks_size_check[sizeof(CScriptedTasks) == 0x14 ? 1 : -1];
+typedef char CScriptedTasks_size_check[sizeof(CScriptedTasks) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

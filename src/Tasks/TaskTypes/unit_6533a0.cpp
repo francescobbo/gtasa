@@ -26,7 +26,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 
@@ -37,14 +37,14 @@ bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
             ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
@@ -64,8 +64,8 @@ CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) { p1->field_c = 0; p1->field_9
 void CTaskSimpleStandUp::Func_6534e0(void* ped) {
     CUnk_4d8050* anim = field_8 ? Func_4de870(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
                                 : Func_4de870(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
-    field_c = (int)anim;
-    anim->Func_4d8e10((int)Func_6534c0, (int)this);
+    field_c = (intptr_t)anim;
+    anim->Func_4d8e10((intptr_t)Func_6534c0, (intptr_t)this);
 }
 
 // 0x653540
@@ -77,7 +77,7 @@ int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
 // 0x653580
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp() {
     if (field_12) {
-        int r0 = Func_4ddac0((int)"attractors");
+        int r0 = Func_4ddac0((intptr_t)"attractors");
         RemoveAnimBlockRef(r0);
         field_12 = 0;
     }

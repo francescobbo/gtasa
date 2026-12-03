@@ -24,8 +24,8 @@ struct tAudioZoneBox : tAudioZoneData {
     void SetMin(float x, float y, float z);  // 0x514430
     void SetMax(float x, float y, float z);  // 0x514470
 };
-typedef char tAudioZoneSphere_size_check[sizeof(tAudioZoneSphere) == 0x1c ? 1 : -1];
-typedef char tAudioZoneBox_size_check[sizeof(tAudioZoneBox) == 0x18 ? 1 : -1];
+typedef char tAudioZoneSphere_size_check[sizeof(tAudioZoneSphere) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+typedef char tAudioZoneBox_size_check[sizeof(tAudioZoneBox) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
 class CAudioZones {
 public:

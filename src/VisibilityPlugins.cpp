@@ -169,7 +169,7 @@ void ClearAtomicFlags(char* atomic, unsigned flags) {
 
 // 0x7669c0
 void* ClearAtomicFlagCB_7669c0(char* atomic, void* flag) {
-    *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(int)flag;
+    *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(intptr_t)flag;
     return atomic;
 }
 void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(char*, void*), void* data); // 0x77e360
@@ -592,8 +592,8 @@ static char* RenderVehicleHiDetailAlpha_768(char* atomic, float lodDistance, dou
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028
         || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         CData12_768140 data;
-        data.a = (int)atomic;
-        data.b = (int)RenderQueuedVehicleAtomic_767240;
+        data.a = (intptr_t)atomic;
+        data.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
         if (flags & 0x40)
             data.key = (float)(distance - sortOffset);
         else
@@ -899,13 +899,13 @@ extern short gModelC; // 0x93ff7c
 // 0x768c10
 bool AddToRenderList(char* e, float dist) {
     CData12_768140 d;
-    d.a = (int)e;
-    d.b = (int)Func_767260;
+    d.a = (intptr_t)e;
+    d.b = (intptr_t)Func_767260;
     d.key = dist;
     if (*(short*)(e + 0x22) == gModelC) {
         CData12_768140 d4;
-        d4.a = (int)e;
-        d4.b = (int)Func_767260;
+        d4.a = (intptr_t)e;
+        d4.b = (intptr_t)Func_767260;
         d4.key = dist;
         if (gSortedLists_d14068[4].list.InsertSorted(&d4))
             return true;
@@ -925,7 +925,7 @@ float g_d14060 = g_94d894 * 10.0; // 0xd14060
 // Draft (first pass, unit 0x7667c0 bring-up): ORs flags into the 16-bit word at the atomic's plugin slot +2.
 // 0x766960
 void* Func_766960(char* atomic, void* flags) {
-    *(unsigned short*)(atomic + gPlugin_94d87c + 2) |= (unsigned short)(int)flags;
+    *(unsigned short*)(atomic + gPlugin_94d87c + 2) |= (unsigned short)(intptr_t)flags;
     return atomic;
 }
 
@@ -1055,7 +1055,7 @@ void CNodeOwner_7682c0::MoveAfterSentinel_7682c0(char* n) {
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the first sorted list (0xd14068).
 // 0x7683b0
 bool Func_7683b0(int a, float key) {
-    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
     void* r = gSortedLists_d14068[0].list.InsertSorted(&d);
     return r != 0;
 }
@@ -1063,14 +1063,14 @@ bool Func_7683b0(int a, float key) {
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the second sorted list (0xd140c0).
 // 0x7683e0
 bool Func_7683e0(int a, float key) {
-    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
     return gSortedLists_d14068[1].list.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fourth sorted list (0xd14170).
 // 0x768410
 bool Func_768410(int a, float key) {
-    CData12_768140 d = {a, (int)Func_767260, key};
+    CData12_768140 d = {a, (intptr_t)Func_767260, key};
     return gSortedLists_d14068[3].list.InsertSorted(&d) ? true : false;
 }
 
@@ -1084,14 +1084,14 @@ bool Func_768440(int a, float key, int b) {
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the fifth sorted list (0xd141c8).
 // 0x768470
 bool Func_768470(int a, float key) {
-    CData12_768140 d = {a, (int)RenderQueuedVehicleAtomic_767240, key};
+    CData12_768140 d = {a, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
     return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fifth sorted list (0xd141c8).
 // 0x7684a0
 bool Func_7684a0(int a, float key) {
-    CData12_768140 d = {a, (int)Func_767260, key};
+    CData12_768140 d = {a, (intptr_t)Func_767260, key};
     return gSortedLists_d14068[4].list.InsertSorted(&d) ? true : false;
 }
 
@@ -1112,8 +1112,8 @@ char* Func_768720(char* atomic) {
         t.y = *(float*)(pos + 0x34) - cam->y;
         t.z = *(float*)(pos + 0x38) - cam->z;
         float dot = *(float*)(m + 0x20) * t.x + *(float*)(m + 0x24) * t.y + *(float*)(m + 0x28) * t.z;
-        t.d.a = (int)atomic;
-        t.d.b = (int)RenderQueuedVehicleAtomic_767240;
+        t.d.a = (intptr_t)atomic;
+        t.d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
         t.d.key = (float)(dot * 20.0 + gVehicleCameraDistanceSquared_d1402c);
         if (!gSortedLists_d14068[0].list.InsertSorted(&t.d))
             AtomicDefaultRenderCB(atomic);
@@ -1136,8 +1136,8 @@ char* Func_7687e0(char* atomic) {
         t.z = *(float*)(pos + 0x38) - cam->z;
         float r = -(*(float*)(m + 0x0) * t.x + *(float*)(m + 0x4) * t.y + *(float*)(m + 0x8) * t.z)
                   - (*(float*)(m + 0x10) * t.x + *(float*)(m + 0x14) * t.y + *(float*)(m + 0x18) * t.z);
-        t.d.a = (int)atomic;
-        t.d.b = (int)RenderQueuedVehicleAtomic_767240;
+        t.d.a = (intptr_t)atomic;
+        t.d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
         t.d.key = (float)(r + gVehicleCameraDistanceSquared_d1402c);
         if (!gSortedLists_d14068[0].list.InsertSorted(&t.d))
             AtomicDefaultRenderCB(atomic);
@@ -1159,7 +1159,7 @@ char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
         return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
-    CData12_768140 d = {(int)atomic, (int)RenderQueuedVehicleAtomic_767240, key};
+    CData12_768140 d = {(intptr_t)atomic, (intptr_t)RenderQueuedVehicleAtomic_767240, key};
     if (!gSortedLists_d14068[0].list.InsertSorted(&d))
         AtomicDefaultRenderCB(atomic);
     return atomic;
@@ -1178,8 +1178,8 @@ char* Func_768b30(char* atomic) {
             *flags |= 0x2000;
         if (*flags & 0x40) {
             CData12_768140 d;
-            d.a = (int)atomic;
-            d.b = (int)RenderQueuedVehicleAtomic_767240;
+            d.a = (intptr_t)atomic;
+            d.b = (intptr_t)RenderQueuedVehicleAtomic_767240;
             d.key = dist;
             if (!gSortedLists_d14068[1].list.InsertSorted(&d))
                 AtomicDefaultRenderCB(atomic);

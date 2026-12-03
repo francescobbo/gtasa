@@ -196,7 +196,7 @@ bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
     void** f2c = (void**)(t + 0x2c);
     if (*f2c) {
         *(float*)((char*)*f2c + 0x1c) = g_8a2590;
-        ((CUnk_4d8050*)*f2c)->Func_4d8df0((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)*f2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         *f2c = 0;
     }
     CVector v;
@@ -265,7 +265,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     if ((b[0x36] & 7) > 1 && (b[0x36] & 7) < 5) {
         if (*(void**)(b + 0x14) == 0) {
             ((CUnk_560570_6a5*)b)->Func_560570();
-            ((CUnk_5600f0_6a5*)(b + 4))->Func_5600f0((int)*(void**)(b + 0x14));
+            ((CUnk_5600f0_6a5*)(b + 4))->Func_5600f0((intptr_t)*(void**)(b + 0x14));
         }
         CVector out;
         V = *MultiplyMatrixWithVector(&out, *(void**)(b + 0x14), &V);
@@ -1222,8 +1222,8 @@ getup:
         a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444);
     else
         a = Func_4de870(ped->m_rwObject, 0, 0x70, g_8a2444);
-    field_c = (int)a;
-    a->Func_4d8e10((int)Func_6a3770, (int)this);
+    field_c = (intptr_t)a;
+    a->Func_4d8e10((intptr_t)Func_6a3770, (intptr_t)this);
     ped->SetPedState(1);
     return true;
 }
@@ -1237,13 +1237,13 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     if (*(int*)((char*)ped + 0xfc)) return;
     CUnk_4d8050* a;
     if (field_c == 0xbf) {
-        field_14 = (int)GetAnimById_4e07c0(clump, 0x69);
-        if (!field_14) field_14 = (int)GetAnimById_4e07c0(clump, 0x6a);
+        field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x69);
+        if (!field_14) field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x6a);
         a = (CUnk_4d8050*)field_14;
-        if (a) a->Func_4d8e10(0x6a3de0, (int)this);
+        if (a) a->Func_4d8e10(0x6a3de0, (intptr_t)this);
         return;
     }
-    field_14 = (int)GetAnimById_4e07c0(clump, field_c);
+    field_14 = (intptr_t)GetAnimById_4e07c0(clump, field_c);
     a = (CUnk_4d8050*)field_14;
     if (a) {
         a->Func_4d8c70(0.0f);
@@ -1251,14 +1251,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         a->field_1c = g_8a251c;
         a->field_2e |= 5;
         a->field_2e &= 0xfff7;
-        a->Func_4d8e10(0x6a3de0, (int)this);
+        a->Func_4d8e10(0x6a3de0, (intptr_t)this);
         return;
     }
     CUnk_4d8050* b = Func_4de870(clump, field_10, field_c, g_8a251c);
-    field_14 = (int)b;
+    field_14 = (intptr_t)b;
     b->field_2e |= 4;
     b->field_2e &= 0xfff7;
-    b->Func_4d8e10(0x6a3de0, (int)this);
+    b->Func_4d8e10(0x6a3de0, (intptr_t)this);
     if (field_c == 0x6a) b->Func_4d8c70(*(float*)&g_8a2290);
 }
 
@@ -1293,7 +1293,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
             if (air->field_1c) {
                 air->field_1c->field_2e |= 4;
                 air->field_1c->field_1c = g_8a3ed4;
-                air->field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
+                air->field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
                 ((CTaskSimpleInAir*)m_pSubTask)->field_1c = 0;
             }
             if (ped->m_moveSpeed[2] < -0.1f)
@@ -1370,7 +1370,7 @@ void* CTaskComplexInAirAndLand::ControlSubTask(void* p) {
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (air->field_10 - pos->z < g_948e1c - 0.3f)
         how = 2;
-    return new CTaskSimpleClimb((int)air->field_38, (int*)&air->field_8, air->field_14, air->field_18, how, 0);
+    return new CTaskSimpleClimb((intptr_t)air->field_38, (int*)&air->field_8, air->field_14, air->field_18, how, 0);
 }
 
 // 0x6a9080
@@ -1394,7 +1394,7 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
     }
     if (!field_8 && !(field_10 & 2)) {
         field_8 = Func_4de870(ped->m_rwObject, 0, field_c, g_8a24c8);
-        field_8->Func_4d8e10((int)Func_6a4720, (int)this);
+        field_8->Func_4d8e10((intptr_t)Func_6a4720, (intptr_t)this);
     }
     if (field_10 & 4) {
         if (ped->m_matrix->at.z != 1.0f || ped->m_turnSpeed[0] != 0.0f || ped->m_turnSpeed[1] != 0.0f || ped->m_turnSpeed[2] != 0.0f) {
@@ -1438,9 +1438,9 @@ struct CUnk_6a96e0 { void* Func_6a96e0(int ev, void* ped); }; // 0x6a96e0 (thisc
 // 0x6a94c0
 bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
     char* p = (char*)ped;
-    field_28 = (int)Func_4e07c0(*(void**)(p + 0x18), 0x74);
+    field_28 = (intptr_t)Func_4e07c0(*(void**)(p + 0x18), 0x74);
     if (field_28 != 0) return false;
-    field_28 = (int)Func_4e07c0(*(void**)(p + 0x18), 0x75);
+    field_28 = (intptr_t)Func_4e07c0(*(void**)(p + 0x18), 0x75);
     if (field_28 != 0) return false;
     bool ok = true;
     if (!Func_576f10_6a9(p[0xba])) {
@@ -1469,10 +1469,10 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
         if (1.0f < f) f = f - (float)g_8a1dc0;
         if (*(float*)&g_8a1e20 <= f) id = 0x75;
     }
-    field_28 = (int)Func_4de870(*(void**)(p + 0x18), 0, id, g_8a251c);
+    field_28 = (intptr_t)Func_4de870(*(void**)(p + 0x18), 0, id, g_8a251c);
     if (*(int*)(p + 0x480) != 0)
         *(float*)((char*)field_28 + 0x24) = GetStatModifier(2);
-    ((CUnk_4d8050*)field_28)->Func_4d8e10((int)Func_6a5740, (int)this);
+    ((CUnk_4d8050*)field_28)->Func_4d8e10((intptr_t)Func_6a5740, (intptr_t)this);
     *(unsigned*)(p + 0x55c) = *(unsigned*)(p + 0x558);
     return true;
 }
@@ -1541,7 +1541,7 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
             self[0xe] = 1;
             *(short*)(self + 9) = 0;
         } else {
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
             self[0xe] = 1;
             *(short*)(self + 9) = 0;
@@ -1556,7 +1556,7 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
             *(short*)(self + 9) = 0;
         } else {
             if (*(int*)(self + 0x2c) != 0)
-                ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((int)AssocDeleteCB, 0);
+                ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             *(void**)(self + 0x2c) = Func_4de870(clump, 0, 0x82, g_8a2444);
             self[0xe] = 2;
             *(short*)(self + 9) = 0;
@@ -1564,7 +1564,7 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
         break;
     case 3:
         if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x83, g_8a2444);
         *(short*)(self + 9) = 0x100;
         *(void**)(self + 0x2c) = anim;
@@ -1577,14 +1577,14 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
         if (*(int*)(p + 0x480) != 0)
             *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
         if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
         *(short*)(self + 9) = 0x100;
         *(void**)(self + 0x2c) = anim;
         break;
     case 5:
         if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((int)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x85,
                            (*(int*)(self + 0x2c) == 0 || *(short*)(*(char**)(self + 0x2c) + 0x2c) != 0x83)
                                ? g_8a2444 : g_8a1f5c);
@@ -1597,7 +1597,7 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
     // trailer: the anim the task is now playing
     if (*(int*)(self + 0x2c) != 0) {
         CUnk_4d8050* a = (CUnk_4d8050*)*(void**)(self + 0x2c);
-        a->Func_4d8df0((int)Func_6a5a90, (int)this);
+        a->Func_4d8df0((intptr_t)Func_6a5a90, (intptr_t)this);
         if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->field_2e) & 1) != 0) {
             short id = a->field_2c;
             if (id == 0x82 || id == 0x83 || id == 0x85)
@@ -1765,7 +1765,7 @@ public:
 
 // 0x6a5290
 bool CBulkIndexedView_6a51e0::Func_6a5290(unsigned int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     unsigned int uVar2;
 
@@ -1865,7 +1865,7 @@ public:
 
 // 0x6ac2c0
 unsigned int CTypedBulkView_6a51e0::Func_6ac2c0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_6aa3f0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -1902,9 +1902,9 @@ unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[7] = 0;
     param_1[8] = 0;
-    *(unsigned char *)((int)param_1 + 0x25) = 0;
+    *(unsigned char *)((intptr_t)param_1 + 0x25) = 0;
     param_1[10] = 0;
-    *param_1 = (unsigned int)gDraftVtable_8bb784;
+    *param_1 = (uintptr_t)gDraftVtable_8bb784;
     *(unsigned char *)(param_1 + 9) = param_2;
     return param_1;
 }
@@ -1912,10 +1912,10 @@ unsigned int * CVtBulkView_6a51e0::Func_6a51e0(unsigned char param_2) {
 // 0x6a87c0
 unsigned int * CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bb674;
+    *param_1 = (uintptr_t)gDraftVtable_8bb674;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -1923,10 +1923,10 @@ unsigned int * CVtBulkView_6a51e0::Func_6a87c0(unsigned char param_2) {
 // 0x6a8880
 unsigned int * CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bb6a4;
+    *param_1 = (uintptr_t)gDraftVtable_8bb6a4;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -1934,10 +1934,10 @@ unsigned int * CVtBulkView_6a51e0::Func_6a8880(unsigned char param_2) {
 // 0x6a9230
 unsigned int * CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    *param_1 = (unsigned int)gDraftVtable_8bb754;
+    *param_1 = (uintptr_t)gDraftVtable_8bb754;
     ((CVtBulkCall_639a50*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-      VtBulkCall_639c10((int)((int)param_1));
+      VtBulkCall_639c10((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -2107,13 +2107,13 @@ int Func_6a9c80(unsigned int* list, CPed* ped, float* outPos, float* outHeading,
                     char* a = (char*)Func_545010();
                     **(short**)(a + 0x2c) = saved;
                 }
-                return (int)e;
+                return (intptr_t)e;
             }
             // (remaining cases of the asm are drafted as plain writes to the outputs)
             outPos[0] = (*(float*)&g_c2e008); outPos[1] = (*(float*)&g_c2e00c); outPos[2] = (*(float*)&g_c2e010);
             *outHeading = ped->field_558;
             *outKind = g_c2e02b;
-            found = (int)e;
+            found = (intptr_t)e;
         }
         if ((*(unsigned char*)(e + 0x36) & 7) == 2 && saved >= 0) {
             char* a = (char*)Func_545010();

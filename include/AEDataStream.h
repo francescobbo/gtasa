@@ -53,4 +53,4 @@ public:
     LONG     m_nRefCount;        // +0x28
 };
 
-typedef char CAEDataStream_size_check[sizeof(CAEDataStream) == 0x2c ? 1 : -1];
+typedef char CAEDataStream_size_check[sizeof(CAEDataStream) == 0x2c || sizeof(void*) != 4 ? 1 : -1];

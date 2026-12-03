@@ -95,7 +95,7 @@ template <class T> struct ObjectPool {
     }
     bool IsValidPointer(T* object) {
         // The pointer may come from outside this pool. Compare 32-bit addresses first.
-        int offset = (int)((unsigned)object - (unsigned)objects);
+        int offset = (int)((uintptr_t)object - (uintptr_t)objects);
         int index = offset / (int)sizeof(T);
         if (index < 0 || index >= size)
             return false;

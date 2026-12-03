@@ -15,4 +15,4 @@ public:
     char pad_33[5];
     CEntryExit* m_link;         // +0x38 (0x5f00b0 tests the linked one's +0x32 when set)
 };
-typedef char CEntryExit_size_check[sizeof(CEntryExit) == 0x3c ? 1 : -1]; // 0x3c-byte pool slots (0x5f00b0)
+typedef char CEntryExit_size_check[sizeof(CEntryExit) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // 0x3c-byte pool slots (0x5f00b0)

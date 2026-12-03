@@ -644,7 +644,12 @@ bool Func_4a0f90(int model, CEntity* e) {
 // 0x4a1060
 void Func_4a1060() {
     int model;
+#ifdef GTA_PORT
+    model = -1;
+    GTA_PORT_TODO("model index arrives in edi; the caller's value is not in our source");
+#else
     __asm mov model, edi
+#endif
     CVehicle* veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
     char* mi_model = (char*)gModelInfos_49f[model];
     char* mi_veh = (char*)gModelInfos_49f[veh->m_modelIndex];
@@ -825,7 +830,7 @@ void Func_4a1b80(char* name) {
             strcpy(buf, strtok(NULL, " \t"));
             Func_4a1850_lb8(buf);
         } else if (!strcmp(tok, "item")) {
-            unsigned int id = Func_4a09d0((unsigned int)strtok(NULL, " \t"), (int)gNextDraft_b12010);
+            unsigned int id = Func_4a09d0((uintptr_t)strtok(NULL, " \t"), (int)gNextDraft_b12010);
             if (gNextDraft_b12010 == 1 && !Func_4a0f90((int)id, (CEntity*)FindPlayerVehicle_49f(-1, false)))
                 continue;
             g_b11b60[g_b12038++] = id;
@@ -1638,7 +1643,7 @@ void Func_4a4050(CPlaceable* e) {
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
         float k = (float)(g_c0f6e4 / 10.0) * 0.7;
-        RegisterCorona((unsigned)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
+        RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
                               (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(g_c0f6e0 / 10.0) * 1.75), 50.0f, 0, 0,
                               1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         CVector zero;
@@ -2408,7 +2413,7 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b12638 = 0;
     g_b12644 = raster;
     g_b12640 = a2;
-    g_b1264c = (int)gTempVerts;
+    g_b1264c = (intptr_t)gTempVerts;
     ((RwRenderState_4a7) * (void**)(gRwEngineInstance + 0x24))(1, &old);
     if (old != raster)
         ((RwRenderState_4a7) * (void**)(gRwEngineInstance + 0x20))(1, (void*)raster);
@@ -2444,26 +2449,26 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
     }
     g_b1263c++;
     if (g_b12638 >= 0x7fd || g_b1263c >= 0xfff) {
-        if (RwIm3DTransform((int)gTempVerts, g_b1263c * 3, g_b12648, g_b12640)) {
+        if (RwIm3DTransform((intptr_t)gTempVerts, g_b1263c * 3, g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (int)gTempVerts;
+        g_b1264c = (intptr_t)gTempVerts;
     }
 }
 
 // 0x4a7ec0
 void FxRenderEnd() {
     if (g_b1263c) {
-        if (RwIm3DTransform((int)gTempVerts, g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
+        if (RwIm3DTransform((intptr_t)gTempVerts, g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (int)gTempVerts;
+        g_b1264c = (intptr_t)gTempVerts;
         return;
     }
 }
@@ -2811,7 +2816,7 @@ public:
 
 // 0x4a4bc0
 unsigned int CTypedBulkView_49f47b::Func_4a4bc0() {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_4b02e0*)((unsigned int *)(param_1 + 0x44)))->Call();
     return param_1;
 }
@@ -3119,35 +3124,35 @@ void Func_4a1210() {
 
     pvVar2 = BranchBulkCall_560da0((int)(-1), (bool)(false));
     puVar3 = &gBranchDraft_b0eac4;
-    puVar5 = (unsigned short *)((int)pvVar2 + 0x43a);
+    puVar5 = (unsigned short *)((intptr_t)pvVar2 + 0x43a);
     do {
       *puVar3 = *puVar5;
       puVar3 = puVar3 + 1;
       puVar5 = puVar5 + 1;
-    } while ((int)puVar3 < ((unsigned int)&gBranchAddress_b0eae2));
-    if (*(int *)((int)pvVar2 + 0x590) == 0) {
+    } while ((intptr_t)puVar3 < ((uintptr_t)&gBranchAddress_b0eae2));
+    if (*(int *)((intptr_t)pvVar2 + 0x590) == 0) {
       puVar7 = &gBranchDraft_b0eaa8;
       iVar6 = -2;
       local_8 = 0x19;
       do {
         switch(iVar6) {
         case 0:
-          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(2));
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(2));
           *puVar7 = (char)iVar4;
           break;
         default:
           *puVar7 = 0;
           break;
         case 2:
-          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(3));
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(3));
           *puVar7 = (char)iVar4;
           break;
         case 3:
-          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(0));
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(0));
           *puVar7 = (char)iVar4;
           break;
         case 5:
-          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(1));
+          iVar4 = ((CBranchBulkCall_6f54b0*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(1));
           *puVar7 = (char)iVar4;
           break;
         case 10:
@@ -3159,11 +3164,11 @@ void Func_4a1210() {
           *puVar7 = uVar1;
           break;
         case 0xe:
-          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(0));
+          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(0));
           *puVar7 = (char)iVar4;
           break;
         case 0xf:
-          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((int)pvVar2 + 0x5a0)))->Call((int)(1));
+          iVar4 = ((CBranchBulkCall_6f5530*)((void *)((intptr_t)pvVar2 + 0x5a0)))->Call((int)(1));
           *puVar7 = (char)iVar4;
         }
         iVar6 = iVar6 + 1;
@@ -3260,7 +3265,7 @@ void CBranchBulkView_49f47b::Func_4a2cb0() {
 // 0x4a50a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBranchBulkView_49f47b::Func_4a50a0(float *param_2, float *param_3, int param_4, float param_5) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float fVar1;
     bool bVar2;
     float *pfVar3;
@@ -3586,7 +3591,7 @@ void Func_4a1850_lb8(const char* name) {
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
         char* tok = strtok(l, g_8a3de8);
-        int key = Func_4a09d0((unsigned int)tok, (int)gNextDraft_b12010);
+        int key = Func_4a09d0((uintptr_t)tok, (int)gNextDraft_b12010);
         int cnt = g_b12014_4a2;
         int* row = &g_b0ff38_ent[cnt * 6];
         row[0] = key;
@@ -3647,7 +3652,7 @@ void CFx_b125e0::Func_4a7b60() {
     for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
         next = (CFxEntityNode_49f*)n->next;
         m_entityFx.Remove((CListNode_4b0300*)n);
-        g_b12650.Func_4b0db0((int)n->system);
+        g_b12650.Func_4b0db0((intptr_t)n->system);
         n->~CFxEntityNode_49f();
         operator delete(n);
     }

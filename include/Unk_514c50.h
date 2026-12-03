@@ -24,4 +24,4 @@ public:
     char* m_data; // +0x0 (operator new / delete)
     size_t m_size; // +0x4
 };
-typedef char CUnk_514c50_size_check[sizeof(CUnk_514c50) == 8 ? 1 : -1];
+typedef char CUnk_514c50_size_check[sizeof(CUnk_514c50) == 8 || sizeof(void*) != 4 ? 1 : -1];

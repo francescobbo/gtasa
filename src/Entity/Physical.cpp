@@ -234,7 +234,7 @@ void CPhysical::RecordCollision(float a, CEntity* other, void* colPoint, float b
         m_collisionImpulse = a;
         if (m_collisionEntity)
             ((CEntity*)m_collisionEntity)->CleanUpOldReference((void**)&m_collisionEntity);
-        m_collisionEntity = (int)other;
+        m_collisionEntity = (intptr_t)other;
         other->RegisterReference((void**)&m_collisionEntity);
         CVector n = { b * cp->normal.x, cp->normal.y * b, b * cp->normal.z };
         *(CVector*)&m_collisionNormal[3] = cp->point;
@@ -554,10 +554,10 @@ void CPhysical::AddCollidedEntity(CEntity* e) {
         return;
     unsigned char n = *((unsigned char*)this + 0xb9);
     for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
-        if (m_collidedEntities[i] == (int)e)
+        if (m_collidedEntities[i] == (intptr_t)e)
             return;
     if (n < 6) {
-        m_collidedEntities[n] = (int)e;
+        m_collidedEntities[n] = (intptr_t)e;
         (*((unsigned char*)this + 0xb9))++;
     }
 }
@@ -568,7 +568,7 @@ bool CPhysical::HasCollidedWith(CEntity* e) {
     if (!(bool)((m_physicalFlags >> 28) & 1)) // bool: shr/test as in the original
         return false;
     for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
-        if (m_collidedEntities[i] == (int)e)
+        if (m_collidedEntities[i] == (intptr_t)e)
             return true;
     return false;
 }
@@ -864,7 +864,7 @@ bool CPhysical::Func_554ff0(float damping, float unused, CVector* normal, CVecto
 // 0x5551a0
 void CPhysical::RemoveCollidedEntity(CEntity* e) {
     for (short i = 0; i < *((unsigned char*)this + 0xb9);) {
-        if (m_collidedEntities[i] == (int)e) {
+        if (m_collidedEntities[i] == (intptr_t)e) {
             for (short j = i; j < *((unsigned char*)this + 0xb9) - 1; j++)
                 m_collidedEntities[j] = m_collidedEntities[j + 1];
             (*((unsigned char*)this + 0xb9))--;
@@ -903,14 +903,14 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
 
             if (ProcessColModels_417140(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
 
-                m_ignoredCollisionEntity = (int)to;
-            else if (m_ignoredCollisionEntity == (int)to)
+                m_ignoredCollisionEntity = (intptr_t)to;
+            else if (m_ignoredCollisionEntity == (intptr_t)to)
                 m_ignoredCollisionEntity = 0;
             data[6] = saved;
-        } else if (m_ignoredCollisionEntity == (int)to)
+        } else if (m_ignoredCollisionEntity == (intptr_t)to)
             m_ignoredCollisionEntity = 0;
     } else
-        m_ignoredCollisionEntity = (int)to;
+        m_ignoredCollisionEntity = (intptr_t)to;
     rot.Func_5b1300();
     rot.RotateZ(b);
     rot.Func_5b13f0(a);
@@ -1590,13 +1590,13 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 else if ((fl & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                     skip = 1;
             } else
-                GetCollisionFlags((int)e, 1, (int)&skip, (int)&skipCol, (int)&b1d, (int)&b25);
+                GetCollisionFlags((intptr_t)e, 1, (intptr_t)&skip, (intptr_t)&skipCol, (intptr_t)&b1d, (intptr_t)&b25);
             if ((m_typeStatus & 7) == 3)
                 m_physicalFlags |= 0x1000;
             if (skipCol || skip)
                 continue;
             e->m_ScanCode = gScanCode;
-            int num = ProcessEntityCollision((int)e, (int)cps);
+            int num = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
             for (int i = 0; i < num; i++) {
                 CVector& nrm = cps[i].normal;
                 if (!(cps[i].field_28 > 0.0f) || (cps[i].field_24[0] >= 13 && cps[i].field_24[0] <= 16))
@@ -2662,13 +2662,13 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     bool onA = false, onB = false;
     if (linearB && !(m_physicalFlags & 0x60)) {
         factorA = 10.0f;
-        onA = reinterpret_cast<CPed*>(other)->field_568 == (int)this;
+        onA = reinterpret_cast<CPed*>(other)->field_568 == (intptr_t)this;
     }
     if (linearA && !(other->m_physicalFlags & 0x60)) {
         factorB = 10.0f;
         if ((m_typeStatus & 7) == 3) {
             CPed* ped = reinterpret_cast<CPed*>(this);
-            onB = ped->field_568 == (int)other;
+            onB = ped->field_568 == (intptr_t)other;
             if (ped->IsPlayer() && (other->m_typeStatus & 7) == 2 &&
                 (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
                 double excess = other->m_mass - 2000.0;
@@ -2937,12 +2937,12 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     else if ((f40 & 0x1000000) && m_status != 0 && m_status != 8 && e->Func_5426b0())
                         D = 1;
                 } else
-                    GetCollisionFlags((int)e, 0, (int)&D, (int)&f19, (int)&f2a, (int)&E);
+                    GetCollisionFlags((intptr_t)e, 0, (intptr_t)&D, (intptr_t)&f19, (intptr_t)&f2a, (intptr_t)&E);
 
                 if (m_flagBits.bit0 && !f19 && !D) {
                     if ((e->m_typeStatus & 7) != 1 && !(pe->m_physicalFlags & 8) && !f2a) {
                         *(unsigned short*)&e->m_ScanCode = gScanCode;
-                        int n = ProcessEntityCollision((int)e, (int)cps);
+                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
                         int count = 0;
                         if (n <= 0)
                             continue;
@@ -3053,7 +3053,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     } else {
                         // against a building / fixed entity: only this moves
                         *(unsigned short*)&e->m_ScanCode = gScanCode;
-                        int n = ProcessEntityCollision((int)e, (int)cps);
+                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
                         if (n <= 0)
                             continue;
                         float maxA = 0.0f;
@@ -3152,7 +3152,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                 } else {
                     *(unsigned short*)&e->m_ScanCode = gScanCode;
                     if (!D) {
-                        int n = ProcessEntityCollision((int)e, (int)cps);
+                        int n = ProcessEntityCollision((intptr_t)e, (intptr_t)cps);
                         if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
                             return true;
                         if (n == 0 && *(CEntity**)&m_ignoredCollisionEntity == e && (CPhysical*)FindPlayerPed(-1) == this)
@@ -3205,7 +3205,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
                 || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             *(unsigned short*)&e->m_ScanCode = gScanCode;
-            int n = ProcessEntityCollision((int)e, (int)colPoints);
+            int n = ProcessEntityCollision((intptr_t)e, (intptr_t)colPoints);
             if (n <= 0)
                 continue;
             CPhysical* p = (CPhysical*)e;
@@ -3254,7 +3254,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
 CPhysical* CPhysical::AttachToEntity(CPhysical* e, float ox, float oy, float oz, float rx, float ry, float rz) {
     if (!e)
         return 0;
-    m_attachedTo = (int)e;
+    m_attachedTo = (intptr_t)e;
     e->RegisterReference((void**)&m_attachedTo);
     m_attachOffset[0] = *(int*)&ox;
     m_attachOffset[1] = *(int*)&oy;
@@ -3293,7 +3293,7 @@ CPhysical* CPhysical::AttachToEntity(CPhysical* e, float ox, float oy, float oz,
 CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float* quat) {
     if (!e)
         return 0;
-    m_attachedTo = (int)e;
+    m_attachedTo = (intptr_t)e;
     e->RegisterReference((void**)&m_attachedTo);
     if (!e->m_matrix) {
         e->AllocateMatrix();
@@ -3560,7 +3560,7 @@ void CPhysical::ProcessCollision() {
     CVector savedSpeed = *(CVector*)m_moveSpeed;
     char flagA = 0, flagB = 0;
     CCamMatrix saved(*m_matrix);
-    unsigned char steps = GetCollisionSubSteps((int)&flagA, (int)&flagB);
+    unsigned char steps = GetCollisionSubSteps((intptr_t)&flagA, (intptr_t)&flagB);
     float subStep = step / steps;
     if (flagA) {
         ApplySpeed();
@@ -3854,7 +3854,7 @@ public:
 
 // 0x55f730
 void CBulkView_5531f0::Func_55f730(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
     *(int *)(*(int *)(param_1 + 0x50) + 0x4c) = param_2;
     *(int *)(param_2 + 0x4c) = param_1;
@@ -3864,7 +3864,7 @@ void CBulkView_5531f0::Func_55f730(int param_2) {
 
 // 0x55f8a0
 void CBulkView_5531f0::Func_55f8a0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
     *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x50);
@@ -3876,7 +3876,7 @@ void CBulkView_5531f0::Func_55f8a0(int param_2) {
 
 // 0x55f8d0
 void CBulkView_5531f0::Func_55f8d0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
     *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0xf8);
@@ -3888,7 +3888,7 @@ void CBulkView_5531f0::Func_55f8d0(int param_2) {
 
 // 0x55f910
 void CBulkView_5531f0::Func_55f910(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(*(int *)(param_2 + 0x50) + 0x4c) = *(unsigned int *)(param_2 + 0x4c);
     *(unsigned int *)(*(int *)(param_2 + 0x4c) + 0x50) = *(unsigned int *)(param_2 + 0x50);
     *(unsigned int *)(param_2 + 0x50) = *(unsigned int *)(param_1 + 0x1a0);
@@ -3916,7 +3916,7 @@ public:
 
 // 0x55fc00
 int CTypedBulkView_5531f0::Func_55fc00(unsigned int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(unsigned int *)(param_1 + 0x40) = 0;
     *(unsigned int *)(param_1 + 0x44) = 0;
     ((CTypedBulkCall_5b1320*)((unsigned int *)param_1))->Call(*(float*)&param_2);
@@ -3942,10 +3942,10 @@ void Func_55fea0(int param_1, int param_2, float *param_3, int param_4) {
         float *pfVar2 = (float *)(param_4 + 4);
         do {
             param_2 = param_2 + -1;
-            pfVar1[-2] = (*(float *)((param_4 - param_1) + -8 + (int)pfVar1) * fVar3 -
+            pfVar1[-2] = (*(float *)((param_4 - param_1) + -8 + (intptr_t)pfVar1) * fVar3 -
                          *pfVar2 * fVar4) + *param_3;
             pfVar1[-1] = *pfVar2 * fVar3 +
-                         *(float *)((param_4 - param_1) + -0x14 + (int)(pfVar1 + 3)) * fVar4 +
+                         *(float *)((param_4 - param_1) + -0x14 + (intptr_t)(pfVar1 + 3)) * fVar4 +
                          param_3[1];
             *pfVar1 = pfVar2[1] + param_3[2];
             pfVar1 = pfVar1 + 3;

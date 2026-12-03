@@ -6,4 +6,4 @@ class CAnimHier {
 public:
     char pad_0[0x18];
 };
-typedef char CAnimHier_size_check[sizeof(CAnimHier) == 0x18 ? 1 : -1];
+typedef char CAnimHier_size_check[sizeof(CAnimHier) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

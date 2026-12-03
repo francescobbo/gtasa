@@ -134,7 +134,7 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         return new CTaskSimpleCarDrive(field_c, 0, 0);
     case 0x2c0:
         Func_65ed60(ped);
-        return new CTaskComplexLeaveCar((int)field_c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
     case 0x384: {
         // a random point beside the vehicle: 1..2 along its up row (either side), 1..2 along its right row
         CEntity* veh = (CEntity*)field_c;
@@ -189,7 +189,7 @@ void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(void* p) {
 // 0x664fb0
 void* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (ped->field_584 == (int)field_c || ped->field_568 == (int)field_c)
+    if (ped->field_584 == (intptr_t)field_c || ped->field_568 == (intptr_t)field_c)
         return CreateSubTask(0x33e);
     return 0;
 }
@@ -211,7 +211,7 @@ CTask* CTaskComplexStealCar::CreateSubTask(int type, CPed* ped) {
     case 0xca:
         return new CTaskSimplePause(0);
     case 0x2d6:
-        return new CTaskComplexCarDriveMissionFleeScene((int)field_c);
+        return new CTaskComplexCarDriveMissionFleeScene((intptr_t)field_c);
     case 0x33b:
         return new CTaskSimpleSetPedAsAutoDriver(field_c);
     case 0x516:

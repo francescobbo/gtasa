@@ -86,7 +86,7 @@ public:
     unsigned char flags;  // +0x54 bit0, bit1 from the ctor; 4 near; 8 for the go-to subtask
     char pad_55[3];
 };
-typedef char CTaskComplexSeekEntityXY_68a_size_check[sizeof(CTaskComplexSeekEntityXY_68a) == 0x58 ? 1 : -1];
+typedef char CTaskComplexSeekEntityXY_68a_size_check[sizeof(CTaskComplexSeekEntityXY_68a) == 0x58 || sizeof(void*) != 4 ? 1 : -1];
 int Func_4ddac0(int); // 0x4ddac0
 void Func_4de160(int); // 0x4de160
 
@@ -138,7 +138,7 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
         field_c->RemoveReference(&field_c);
     }
     if (field_1c) {
-        int r0 = Func_4ddac0((int)"gangs");
+        int r0 = Func_4ddac0((intptr_t)"gangs");
         Func_4de160(r0);
         field_1c = 0;
         return;
@@ -195,7 +195,7 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
         field_10->RemoveReference(&field_10);
     }
     if (field_25) {
-        int r0 = Func_4ddac0((int)"gangs");
+        int r0 = Func_4ddac0((intptr_t)"gangs");
         Func_4de160(r0);
         field_25 = 0;
         return;
@@ -311,7 +311,7 @@ int CTaskComplexSignalAtPed::GetTaskType() { return 1210; }
 // 0x689310
 CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
     if (field_15) {
-        int r0 = Func_4ddac0((int)"gangs");
+        int r0 = Func_4ddac0((intptr_t)"gangs");
         Func_4de160(r0);
         field_15 = 0;
     }
@@ -414,7 +414,7 @@ int CTaskGoToVehicleAndLean::GetTaskType() { return 1216; }
 // 0x689740
 CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
     if (field_14) {
-        int r0 = Func_4ddac0((int)"gangs");
+        int r0 = Func_4ddac0((intptr_t)"gangs");
         Func_4de160(r0);
         field_14 = 0;
     }
@@ -444,7 +444,7 @@ CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
         field_8->RemoveReference(&field_8);
     }
     if (field_14) {
-        field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
@@ -458,7 +458,7 @@ extern float g_8a24b8_68d; // 0x8a24b8
 // 0x68d760
 bool CTaskLeanOnVehicle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    int veh = (int)field_8;
+    int veh = (intptr_t)field_8;
     if (!field_8)
         field_2a = 1;
     ped->m_ignoredCollisionEntity = veh;
@@ -478,9 +478,9 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
         if (animId == 0x12f) {
             field_14->field_1c = g_8a3ed4_68d;
         } else if (animId == 0x130) {
-            field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+            field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
-            field_14->Func_4d8e10((int)Func_689a10, (int)this);
+            field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
             return false;
         } else if (animId == 0x131) {
             field_14->field_24 = g_8a1d44_68d;
@@ -491,7 +491,7 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
         if (field_18 == -1) {
             if (!field_10) {
                 field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x12f, g_8a24b8_68d);
-                field_14->Func_4d8e10((int)Func_689a10, (int)this);
+                field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
                 return false;
             }
             lean = true;
@@ -506,11 +506,11 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
             field_1c.set = true;
         }
         field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x130, g_8a2444_68d);
-        field_14->Func_4d8e10((int)Func_689a10, (int)this);
+        field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
     } else if (field_1c.set && field_1c.IsOutOfTime() && field_14->field_2c != 0x131) {
-        field_14->Func_4d8df0((int)AssocDeleteCB, 0);
+        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
-        field_14->Func_4d8e10((int)Func_689a10, (int)this);
+        field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
     }
     return false;
 }
@@ -632,7 +632,7 @@ int CTaskComplexGangJoinRespond::GetTaskType() { return 1219; }
 // 0x689fe0
 CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
     if (field_d) {
-        int r0 = Func_4ddac0((int)"gangs");
+        int r0 = Func_4ddac0((intptr_t)"gangs");
         Func_4de160(r0);
         field_d = 0;
     }
@@ -926,14 +926,14 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
         if (m_pSubTask->MakeAbortable(p, 1, 0)) return 0;
         return m_pSubTask;
     }
-    reinterpret_cast<CTrackBulk_688710*>(this)->Func_687f50((int)p);
+    reinterpret_cast<CTrackBulk_688710*>(this)->Func_687f50((intptr_t)p);
     int type = m_pSubTask->GetTaskType();
     if (type == 0x38a) {
         if (field_28 * field_28 < f50) return 0;
         if (f50 < field_24 * field_24 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
     } else if (type == 0x39e) {
         if (field_24 * field_24 <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
-        reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((int)p);
+        reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((intptr_t)p);
         reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90(
             (*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
         *(float*)((char*)m_pSubTask + 0x20) = this->field_3c;
@@ -990,7 +990,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     CPed* target = (CPed*)field_10;
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
-        if (!field_24 || gStareIk_688.Func_635f70(ped) != (int)target) {
+        if (!field_24 || gStareIk_688.Func_635f70(ped) != (intptr_t)target) {
             gIk_6895.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
                                   g_8a240c_689, 500, 3, 0);
             field_24 = 1;
@@ -1763,7 +1763,7 @@ public:
 
 // 0x68cdc0
 void CBulkIndexedView_688710::Func_68cdc0() {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float *pfVar1;
     float fVar2;
     float fVar3;
@@ -1820,7 +1820,7 @@ public:
 
 // 0x68da20
 unsigned int CTypedBulkView_688710::Func_68da20(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_68a3e0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -1857,13 +1857,13 @@ void CEhBulkView_688710::Func_68a3e0() {
         unsigned int uVar2;
         unsigned int *puVar3;
 
-        *param_1 = (unsigned int)gDraftVtable_8bacfc;
+        *param_1 = (uintptr_t)gDraftVtable_8bacfc;
         uVar2 = EhBulkCall_560ee0((unsigned int)(0xffffffff));
         if (uVar2 != 0) {
           iVar1 = *(int *)(*(int *)(uVar2 + 0x480) + 0xa4);
           puVar3 = (unsigned int *)(*(int *)(uVar2 + 0x480) + 0xa4);
           if (iVar1 != 0) {
-            ((CEhBulkCall_568cf0*)(iVar1))->Call((int)((int)puVar3));
+            ((CEhBulkCall_568cf0*)(iVar1))->Call((int)((intptr_t)puVar3));
             *puVar3 = 0;
           }
           if (((unsigned short)param_1[0xb] & 0x100) != 0) {
@@ -1881,13 +1881,13 @@ void CEhBulkView_688710::Func_68a3e0() {
 unsigned int * CEhBulkView_688710::Func_68c190(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8baaf4;
+        *param_1 = (uintptr_t)gDraftVtable_8baaf4;
         if (param_1[3] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((int)(param_1 + 3)));
+          ((CEhBulkCall_568cf0*)(param_1[3]))->Call((int)((intptr_t)(param_1 + 3)));
         }
         ((CEhBulkCall_639a50*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_639c10((int)((int)param_1));
+          EhBulkCall_639c10((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -1917,7 +1917,7 @@ public:
 
 // 0x68a220
 unsigned int CNextBulkView_688710::Func_68a220(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     bool bVar1;
     void *pvVar2;
     float *pfVar3;
@@ -1933,11 +1933,11 @@ unsigned int CNextBulkView_688710::Func_68a220(int param_2) {
       pfVar5 = (float *)(param_2 + 4);
     }
     pvVar2 = NextBulkCall_560ee0((int)(-1));
-    if (*(int *)((int)pvVar2 + 0x14) == 0) {
-      pfVar3 = (float *)((int)pvVar2 + 4);
+    if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
+      pfVar3 = (float *)((intptr_t)pvVar2 + 4);
     }
     else {
-      pfVar3 = (float *)(*(int *)((int)pvVar2 + 0x14) + 0x30);
+      pfVar3 = (float *)(*(int *)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
     local_10 = *pfVar3 - *pfVar5;
     local_c = pfVar3[1] - pfVar5[1];
@@ -1984,7 +1984,7 @@ public:
 
 // 0x6899b0
 unsigned int CLayoutBulkView_688710::Func_6899b0(int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_3 == 2) {
       if (*(int *)(param_1 + 0x14) != 0) {
         *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -1e+03f;
@@ -2039,11 +2039,11 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
                 mem ? ::new (mem) CTaskComplexSeekEntityXY_68a((CEntity*)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
             seek->calc.offset = pos; // sic: unchecked when the allocation failed
             Func_5b1130_68f();
-            iVar1 = reinterpret_cast<int>(seek);
+            iVar1 = reinterpret_cast<intptr_t>(seek);
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
-            return reinterpret_cast<int>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
+            return reinterpret_cast<intptr_t>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
         }
         return iVar1;
     }
@@ -2055,7 +2055,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     }
     if (param_2 == 0xcb) {
         void* mem = CTask::operator new(0x20);
-        if (mem) return reinterpret_cast<int>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c));
+        if (mem) return reinterpret_cast<intptr_t>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c));
         return 0;
     }
     if (param_2 == 700) {
@@ -2065,7 +2065,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     }
     if (param_2 != 0x2c0) return 0;
     void* mem = CTask::operator new(0x34);
-    if (mem) return reinterpret_cast<int>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
+    if (mem) return reinterpret_cast<intptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
     return 0;
 }
 
@@ -2080,7 +2080,7 @@ public:
 // 0x68fb70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_688710::Func_68fb70(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     unsigned int uVar3;
@@ -2163,7 +2163,7 @@ unsigned int CBranchBulkView_688710::Func_68fc60(int param_2) {
         }
         void* mem = CTask::operator new(0x34);
         if (mem)
-            return reinterpret_cast<unsigned int>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
+            return reinterpret_cast<uintptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
         return 0;
     }
     if (id == 0x38b) {
@@ -2171,14 +2171,14 @@ unsigned int CBranchBulkView_688710::Func_68fc60(int param_2) {
                              g_8a1f3c_688, 500, 3, 0);
         void* mem = CTask::operator new(0x28);
         if (mem)
-            return reinterpret_cast<unsigned int>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
+            return reinterpret_cast<uintptr_t>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
         return 0;
     }
     if (id != 0x398) return 0;
     Func_60bd00_688(0xc0, 0, 1.0f, 0, 0, 0);
     Func_6ccaa0_688(Func_6cda20_688("PROS_04"), 5000, 1, 1);
     void* mem = CTask::operator new(0x20);
-    if (mem) return reinterpret_cast<unsigned int>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c));
+    if (mem) return reinterpret_cast<uintptr_t>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c));
     return 0;
 }
 
@@ -2294,7 +2294,7 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
         *(int*)(self + 0x20) = now + 1000;
         int** arr = (int**)(*(char**)((char*)param_2 + 0x47c) + 0x130);
         for (int i = 0; i < 16; ++i) {
-            int other = reinterpret_cast<int>(arr[i]);
+            int other = reinterpret_cast<intptr_t>(arr[i]);
             if (!other || other == ped || *(int*)(other + 0x598) == 0x16) continue;
             int off = *(int*)(other + 0x14);
             float* bp = off ? (float*)(off + 0x30) : (float*)(other + 4);

@@ -45,7 +45,7 @@ void Func_636c50() {}
 bool Func_636de0() { return false; }
 
 // 0x636e00
-int Func_636e00(int a0) { return a0 * 4 + (int)g_lit_ca3c54; }
+int Func_636e00(int a0) { return a0 * 4 + (intptr_t)g_lit_ca3c54; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -243,7 +243,7 @@ void Func_636c70() {
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
     Func_4a3260();
-    Func_5bc1d0((int)g_c100d0, 0);
+    Func_5bc1d0((intptr_t)g_c100d0, 0);
     Func_62e5a0();
     Func_40c220();
     Func_446f00();

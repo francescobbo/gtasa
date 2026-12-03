@@ -23,15 +23,15 @@ public:
 unsigned int * CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned int *param_3, unsigned char param_4, unsigned char param_5) {
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a30*)(param_1))->Call();
-    *param_1 = (unsigned int)gDraftVtable_8bb754;
+    *param_1 = (uintptr_t)gDraftVtable_8bb754;
     param_1[3] = *param_3;
     param_1[4] = param_3[1];
     param_1[5] = param_3[2];
     param_1[6] = 0xffffffff;
     param_1[7] = 0xffffffff;
     *(unsigned char *)(param_1 + 8) = param_2;
-    *(unsigned char *)((int)param_1 + 0x21) =
-         ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char *)((int)param_1 + 0x21) & 0xe0;
+    *(unsigned char *)((intptr_t)param_1 + 0x21) =
+         ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char *)((intptr_t)param_1 + 0x21) & 0xe0;
     return param_1;
 }
 
@@ -46,20 +46,20 @@ public:
 
 // 0x6a4860
 unsigned int CLayoutBulkView_6a47e0::Func_6a4860(int param_2, int param_3, int unused0) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     void *pvVar1;
 
     if (param_3 == 2) {
       if (*(int *)(param_1 + 0x18) != -1) {
         pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x18)));
         if (pvVar1 != (void *)0x0) {
-          *(unsigned int *)((int)pvVar1 + 0x1c) = -1e+03f;
+          *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
         }
       }
       if (*(int *)(param_1 + 0x1c) != -1) {
         pvVar1 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(*(int *)(param_1 + 0x1c)));
         if (pvVar1 != (void *)0x0) {
-          *(unsigned int *)((int)pvVar1 + 0x1c) = -1e+03f;
+          *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
         }
       }
       return 1;
@@ -165,5 +165,5 @@ int CFallDraft_6a4c90::Func_6a4c90(void* ped) {
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
     Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    return (int)obj;
+    return (intptr_t)obj;
 }

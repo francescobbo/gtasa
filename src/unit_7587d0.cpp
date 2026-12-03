@@ -113,7 +113,7 @@ struct CListRec_759 {
     void Release();
     CListRec_759* Init_759f90(int id, unsigned char kind); // 0x759f90
 };
-typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
+typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 
 // ---- stencil shadow volumes (0x758860 .. 0x759070); layouts by offset
 // toggles the edge (a, b) in the list: removed when present in either direction (the last one moves
@@ -564,7 +564,7 @@ static void TakeRec_75a(char* e, char kind) {
         int n = *(int*)(sd + 0x20);
         if (n > 0) {
             r->numTris = (short)n;
-            r->id = (int)e;
+            r->id = (intptr_t)e;
             r->kind = kind;
             r->fc = 0;
             r->f8 = n * 9;
@@ -653,7 +653,7 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     int size = pool->size;
     for (int i = 0; i < size; i++) {
         char* v = (char*)pool->GetAt(i);
-        if (!v || !HasShadow_75a(v) || *(int*)(v + 0xb0) == 0 || FindRec_759850((int)v))
+        if (!v || !HasShadow_75a(v) || *(int*)(v + 0xb0) == 0 || FindRec_759850((intptr_t)v))
             continue;
         if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
             continue;
@@ -2556,7 +2556,7 @@ void Func_75cdc0() {
 // a record of 0x14 bytes (x, y, z, an int, a float) appended to the 16-entry table at 0xd0d110 when the
 // point (x, y, z) is nearer than 200 to the camera (its matrix position, else the camera position)
 struct CZoneRec_75ef { float x, y, z; int w; float r; };
-typedef char CZoneRec_75ef_size_check[sizeof(CZoneRec_75ef) == 0x14 ? 1 : -1];
+typedef char CZoneRec_75ef_size_check[sizeof(CZoneRec_75ef) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 extern CZoneRec_75ef gZoneRecs_d0d110[16]; // 0xd0d110
 extern int g_d0d108;                       // 0xd0d108
 extern char* gCamMatrix_75ef;              // 0xbfc45c
@@ -2621,7 +2621,7 @@ int* Func_760be0(int* arr, void* stream) {
         return nullptr;
     arr[1] = count;
     if (count > 0) {
-        arr[0] = (int)RwMalloc(count * 4, 0);
+        arr[0] = (intptr_t)RwMalloc(count * 4, 0);
         if (arr[0] == 0)
             return nullptr;
     } else {

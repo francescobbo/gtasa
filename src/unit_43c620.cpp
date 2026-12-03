@@ -286,7 +286,7 @@ void ClearConversationsForPed(int ped) {
 // some record (0x9e0ce0, 14 of 0x1c) is in use
 // 0x43d0c0
 bool AnyRecordInUse_43d0c0() {
-    for (int* p = g_9e0cf4_43d; (int)p < (int)(g_9e0cf4_43d + 14 * 7); p += 7)
+    for (int* p = g_9e0cf4_43d; (intptr_t)p < (intptr_t)(g_9e0cf4_43d + 14 * 7); p += 7)
         if (*p)
             return true;
     return false;
@@ -295,7 +295,7 @@ bool AnyRecordInUse_43d0c0() {
 // 0x43cfb0
 CRec_9e0ce0* FindConversationRecord(int handle) {
     CRec_9e0ce0* entry = gRecs_9e0ce0;
-    for (int i = 0; (int)&entry->c < (int)&gRecs_9e0ce0[14].c; ++entry, ++i)
+    for (int i = 0; (intptr_t)&entry->c < (intptr_t)&gRecs_9e0ce0[14].c; ++entry, ++i)
         if (entry->c == handle)
             return &gRecs_9e0ce0[i];
     return 0;
@@ -626,7 +626,7 @@ void UpdatePedToPlayerConversations_43d720() {
             if (PickLine_43d(ped, player, &line)) {
                 ped->Say(line, 0, 1.0f, 1, 0, 0);
                 g_9e1528_43d = 1;
-                g_9e0cd0_43d = (int)ped;
+                g_9e0cd0_43d = (intptr_t)ped;
                 ped->RegisterReference((CPed_43d**)&g_9e0cd0_43d);
                 g_9e0cc4_43d = gTimeInMs_43d;
                 g_9e0cc8_43d = gTimeInMs_43d;
@@ -732,7 +732,7 @@ struct CConversationDraftNode_43d {
     int yesSpeech;
     int noSpeech;
 };
-typedef char CConversationDraftNode_43d_size_check[sizeof(CConversationDraftNode_43d) == 0x2c ? 1 : -1];
+typedef char CConversationDraftNode_43d_size_check[sizeof(CConversationDraftNode_43d) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 extern int gConversationDraftCount_43d; // 0x9e0cd8
 extern CPed_43d* gConversationDraftPed_43d; // 0x9e0cdc
@@ -950,7 +950,7 @@ void CRecUpdate_43e::Update() {
             FindPlayerPed(-1)->Say((short)sp, 0, 1.0f, 0, 0, 0);
         sp = no ? gConvNodes_9e1078[node].noSpeech : gConvNodes_9e1078[node].yesSpeech;
         if (sp < 0)
-            Func_43cdb0(-sp, (int)FindPlayerPed(-1));
+            Func_43cdb0(-sp, (intptr_t)FindPlayerPed(-1));
         char silent = r[0x19];
         node = no ? gConvNodes_9e1078[node].no : gConvNodes_9e1078[node].yes;
         t = gTimeInMs_43e;
@@ -979,7 +979,7 @@ void UpdateRecords_43ec60() {
             return;
         g_9e0cd4 = 0;
     }
-    for (int r = (int)gRecs_43e; r < (int)(gRecs_43e + 14); r += sizeof(CRecUpdate_43e))
+    for (int r = (intptr_t)gRecs_43e; r < (intptr_t)(gRecs_43e + 14); r += sizeof(CRecUpdate_43e))
         ((CRecUpdate_43e*)r)->Update();
 }
 

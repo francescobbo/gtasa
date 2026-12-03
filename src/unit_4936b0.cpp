@@ -55,7 +55,7 @@ int CTaskSimpleRunTimedAnim::GetTaskType() { return *(unsigned short*)((char*)th
 
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(field_20); }
-typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 ? 1 : -1];
+typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
@@ -283,14 +283,14 @@ public:
 
 // 0x494030
 void CTypedBulkView_4936b0::Func_494030(unsigned int *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6adda0*)(param_1 + 4))->Call((unsigned int *)(param_2), (int)(2));
     return;
 }
 
 // 0x4941e0
 unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_639da0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -300,7 +300,7 @@ unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
 
 // 0x494240
 unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_639da0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -310,7 +310,7 @@ unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
 
 // 0x494360
 unsigned int CTypedBulkView_4936b0::Func_494360(unsigned char param_2) {
-    unsigned int param_1 = (unsigned int)this;
+    unsigned int param_1 = (uintptr_t)this;
     ((CTypedBulkCall_639da0*)((unsigned int *)param_1))->Call();
     if ((param_2 & 1) != 0) {
       TypedBulkCall_639c10((int)(param_1));
@@ -341,9 +341,9 @@ public:
 void CEhBulkView_4936b0::Func_493a90() {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8a3a44;
+        *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((int)(param_1 + 5)));
+          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         return;
@@ -356,13 +356,13 @@ void CEhBulkView_4936b0::Func_493a90() {
 unsigned int * CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
     unsigned int *param_1 = (unsigned int *)this;
     try {
-        *param_1 = (unsigned int)gDraftVtable_8a3a44;
+        *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((int)(param_1 + 5)));
+          ((CEhBulkCall_568cf0*)(param_1[5]))->Call((int)((intptr_t)(param_1 + 5)));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
-          EhBulkCall_4bd3e0((int)((int)param_1));
+          EhBulkCall_4bd3e0((int)((intptr_t)param_1));
         }
         return param_1;
     } catch (...) {
@@ -425,8 +425,8 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(0x18);
     if (p == 0) return 0;
     ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
-    p[0] = (unsigned int)gDraftVtable_8a3a44;
-    p[5] = (unsigned int)field_14;
+    p[0] = (uintptr_t)gDraftVtable_8a3a44;
+    p[5] = (uintptr_t)field_14;
     if (p[5] != 0) {
         ((CReferenced*)p[5])->AddReference((CReferenced**)(p + 5));
     }
@@ -440,7 +440,7 @@ CTask* CTaskSimplePause::Clone() {
     unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);
     if (p == 0) return 0;
     ((CTaskCtors*)p)->Ctor_639a10();
-    p[0] = (unsigned int)gTaskVtbl_8a3b34;
+    p[0] = (uintptr_t)gTaskVtbl_8a3b34;
     p[2] = 0;
     p[3] = 0;
     *(unsigned short*)(p + 4) = 0;

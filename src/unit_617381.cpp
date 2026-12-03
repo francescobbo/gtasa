@@ -264,9 +264,9 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750((int)g_str_8b74e0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)g_str_8b74e0, q, (intptr_t)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
-    g->field_0 = (int)o;
+    g->field_0 = (intptr_t)o;
     return 0;
 }
 
@@ -319,9 +319,9 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750((int)g_str_8b74f0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750((intptr_t)g_str_8b74f0, q, (intptr_t)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
-    g->field_0 = (int)o;
+    g->field_0 = (intptr_t)o;
     ((CTaskComplexPartnerGreet*)task)->Func_6b08b0();
     return 0;
 }
@@ -804,14 +804,14 @@ void CPedGroupIntelligence::Process() {
     }
     if (changed) {
         if (field_290) {
-            field_290->AllocateTasks((int)this);
+            field_290->AllocateTasks((intptr_t)this);
         } else {
             for (int i = 0; i < 8; i++) {
                 if (pairs_1ec[i].task)
                     delete pairs_1ec[i].task;
                 pairs_1ec[i].task = 0;
             }
-            defaultAllocator->AllocateDefaultTasks((int)group, 0);
+            defaultAllocator->AllocateDefaultTasks((intptr_t)group, 0);
             Func_6132f0();
             if (field_4) {
                 if (field_294) {
@@ -820,7 +820,7 @@ void CPedGroupIntelligence::Process() {
                             delete pairs_c[i].task;
                         pairs_c[i].task = 0;
                     }
-                    field_294->AllocateTasks((int)this);
+                    field_294->AllocateTasks((intptr_t)this);
                 } else {
                     field_294 = Func_618090();
                 }
@@ -854,7 +854,7 @@ void CPedGroupIntelligence::Process() {
                 repeat = field_8->Clone();
         }
     }
-    if (field_290 && !field_290->ProcessGroup((int)this)) {
+    if (field_290 && !field_290->ProcessGroup((intptr_t)this)) {
         if (field_290)
             delete field_290;
         field_290 = 0;
@@ -864,7 +864,7 @@ void CPedGroupIntelligence::Process() {
         field_8 = 0;
     }
     if (!field_290 && field_4 && field_294)
-        field_294->ProcessGroup((int)this);
+        field_294->ProcessGroup((intptr_t)this);
     if (repeat) {
         AddEvent(repeat);
         delete repeat;

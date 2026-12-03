@@ -108,7 +108,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
         sub = new CTaskSimpleCarDriveTimed(field_c, -1);
         break;
     case 0x320:
-        sub = new CTaskComplexGoToCarDoorAndStandStill((int)field_c, field_24, flag_10_0, field_1c, 0.5f, 4.0f,
+        sub = new CTaskComplexGoToCarDoorAndStandStill((intptr_t)field_c, field_24, flag_10_0, field_1c, 0.5f, 4.0f,
                                                        50.0f, 30000);
         break;
     case 0x32a:
@@ -445,9 +445,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             CTask* t;
             CPed* d = *(CPed**)((char*)field_c + 0x460);
             if (d->IsAlive())
-                t = new CTaskComplexLeaveCarAndDie((int)field_c, Func_675820((CVehicle*)field_c, d), 0);
+                t = new CTaskComplexLeaveCarAndDie((intptr_t)field_c, Func_675820((CVehicle*)field_c, d), 0);
             else
-                t = new CTaskComplexLeaveCar((int)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
+                t = new CTaskComplexLeaveCar((intptr_t)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
             Intel_6627(*(CPed**)((char*)field_c + 0x460))->Func_61d1c0(t, true);
         }
         return CreateSubTask(0x328, ped);
@@ -463,11 +463,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 CTask* t;
                 CPed* d = *(CPed**)((char*)field_c + 0x460);
                 if (d->IsAlive() && 0.0f < (*(CPed**)((char*)field_c + 0x460))->field_540)
-                    t = new CTaskComplexLeaveCar((int)field_c,
+                    t = new CTaskComplexLeaveCar((intptr_t)field_c,
                                                  Func_675820((CVehicle*)field_c, *(CPed**)((char*)field_c + 0x460)),
                                                  0, 0, 1);
                 else
-                    t = new CTaskComplexLeaveCarAndDie((int)field_c,
+                    t = new CTaskComplexLeaveCarAndDie((intptr_t)field_c,
                                                        Func_675820((CVehicle*)field_c, *(CPed**)((char*)field_c + 0x460)),
                                                        0);
                 Intel_6627(*(CPed**)((char*)field_c + 0x460))->Func_61d1c0(t, true);

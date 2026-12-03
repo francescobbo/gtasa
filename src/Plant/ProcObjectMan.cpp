@@ -69,7 +69,7 @@ struct CObjectInfo_5b9 {
     unsigned char kind;    // +0x1d
     char pad_1e[0x32];
 };
-typedef char CObjectInfo_5b9_size_check[sizeof(CObjectInfo_5b9) == 0x50 ? 1 : -1];
+typedef char CObjectInfo_5b9_size_check[sizeof(CObjectInfo_5b9) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
 extern CObjectInfo_5b9 gObjectData[]; // 0xc41b18
 extern char* gModelInfos[];              // 0xb12818
 // the object's physics data from its model's record (the default one: immovable)
@@ -138,7 +138,7 @@ struct CProcObjInfo_5ba {
     float field_38;        // +0x38
     CList_4b0300 m_list;   // +0x3c
 };
-typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 ? 1 : -1];
+typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
 // 0x5ba0a0
 CProcObjInfo_5ba::CProcObjInfo_5ba() {}
 
@@ -286,7 +286,7 @@ public:
 
 // 0x5ba060
 void CBulkView_5b9e0b::Func_5ba060(float param_2, float param_3, float param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     float *pfVar1;
     int iVar2;
 
@@ -315,7 +315,7 @@ public:
 
 // 0x5bb3e0
 char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     char cVar1;
     int iVar2;
     char *pcVar3;
@@ -329,7 +329,7 @@ char CTypedBulkView_5b9e0b::Func_5bb3e0(int param_2) {
       pcVar3 = (char *)(param_1 + 8);
       do {
         if (*pcVar3 == *(char *)(param_2 + 0x46)) {
-          iVar2 = ((CTypedBulkCall_5bab40*)((int)pcVar3))->Call((float *)((float *)param_2));
+          iVar2 = ((CTypedBulkCall_5bab40*)((intptr_t)pcVar3))->Call((float *)((float *)param_2));
           local_8 = local_8 + iVar2;
         }
         iVar4 = iVar4 + 1;
@@ -358,7 +358,7 @@ void CUnk_c44d20_5f7::Func_5bb430(CPlantRec54_5f9* r) {
                 int* node = (int*)piVar3[0];
                 while (node != 0) {
                     int* next = (int*)node[1];
-                    if (node[3] == (int)r) {
+                    if (node[3] == (intptr_t)r) {
                         if ((*(unsigned char*)(node[2] + 0x36) & 7) == 4) {
                             g_c41b10 = (unsigned short)(g_c41b10 - 1);
                         }
@@ -400,7 +400,7 @@ public:
 
 // 0x5ba340
 void CLayoutBulkView_5b9e0b::Func_5ba340(void *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CLayoutBulkCall_4b0300*)((void *)(param_1 + 0x4c08)))->Call((unsigned int *)(param_2));
     return;
 }
@@ -441,7 +441,7 @@ CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, floa
         obj = new CObject(model, true);
         g_c41b10++;
     }
-    node[2] = (int)obj;
+    node[2] = (intptr_t)obj;
     if (!obj) {
         g_c49928.AddToFront((CListNode_4b0300*)node);
         return 0;

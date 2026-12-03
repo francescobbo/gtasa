@@ -49,7 +49,7 @@ int CTaskComplexGangLeader::GetTaskType() { return 1201; }
 // 0x686550
 CTaskComplexGangLeader::~CTaskComplexGangLeader() {
     if (field_34) {
-        int r0 = GetAnimBlockIndex((int)"gangs");
+        int r0 = GetAnimBlockIndex((intptr_t)"gangs");
         RemoveAnimBlockRef(r0);
         field_34 = 0;
         return;

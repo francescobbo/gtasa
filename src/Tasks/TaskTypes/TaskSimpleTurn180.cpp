@@ -17,7 +17,7 @@ bool CTaskSimpleTurn180::MakeAbortable(void* a, int b, void* c) { return false; 
 // 0x653f80
 CTaskSimpleTurn180::~CTaskSimpleTurn180() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
 }
 

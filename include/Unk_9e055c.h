@@ -8,4 +8,4 @@ struct CUnk_9e055c {
     short maxId; // +0x24
     char pad_26[0x2c - 0x26];
 };
-typedef char CUnk_9e055c_size_check[sizeof(CUnk_9e055c) == 0x2c ? 1 : -1];
+typedef char CUnk_9e055c_size_check[sizeof(CUnk_9e055c) == 0x2c || sizeof(void*) != 4 ? 1 : -1];

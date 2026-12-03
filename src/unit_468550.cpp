@@ -145,9 +145,9 @@ char CStuckCarCheck_46a::HasCar(int handle) {
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
     if (field_dc) {
-        return a0 * 4 + (int)g_lit_ac02d0;
+        return a0 * 4 + (intptr_t)g_lit_ac02d0;
     }
-    return (int)this + a0 * 4 + 60;
+    return (intptr_t)this + a0 * 4 + 60;
 }
 
 extern char g_lit_ac12d0[]; // 0xac12d0
@@ -594,12 +594,12 @@ int GetRunningScriptIndex(CRunningScript* script) {
 }
 
 // 0x469dd0
-void Func_469dd0() { Func_469cb0((int)g_lit_ac12d0); }
+void Func_469dd0() { Func_469cb0((intptr_t)g_lit_ac12d0); }
 
 // g_abf01c is used as a byte offset into the table at 0xac12d0
 // 0x469de0
 bool Func_469de0() {
-    if (g_abf01c && *(int*)((char*)g_abf01c + (int)g_lit_ac12d0) == 1) {
+    if (g_abf01c && *(int*)((char*)g_abf01c + (intptr_t)g_lit_ac12d0) == 1) {
         return true;
     }
     return false;
@@ -646,7 +646,7 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
     ClearSpaceForMissionEntity(&pos, ped);
     CPedGroup_469* g = FindPedGroupOf(ped);
-    if (g && (char)((CPedGroupMembers*)((char*)g + 8))->Func_6120d0((int)ped) && a) {
+    if (g && (char)((CPedGroupMembers*)((char*)g + 8))->Func_6120d0((intptr_t)ped) && a) {
         ((CPedGroup*)g)->Teleport_613630(&pos);
         return;
     }
@@ -778,7 +778,7 @@ static char* GetVehicle_46a(int h) {
 struct CVec_46a {
     float x, y, z;
 };
-typedef char CVec_46a_size_check[sizeof(CVec_46a) == 12 ? 1 : -1];
+typedef char CVec_46a_size_check[sizeof(CVec_46a) == 12 || sizeof(void*) != 4 ? 1 : -1];
 static CVec_46a* EntityPos_46a(char* e) {
     return *(char**)(e + 0x14) ? (CVec_46a*)(*(char**)(e + 0x14) + 0x30) : (CVec_46a*)(e + 4);
 }
@@ -1101,7 +1101,7 @@ struct CStuckCarEntry_468 {
         field_18 = field_1c = field_20 = 0;
     }
 };
-typedef char CStuckCarEntry_468_size_check[sizeof(CStuckCarEntry_468) == 0x24 ? 1 : -1];
+typedef char CStuckCarEntry_468_size_check[sizeof(CStuckCarEntry_468) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 class CStuckCarEntries_468 {
 public:

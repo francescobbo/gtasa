@@ -65,7 +65,7 @@ int RwTextureGetFindCallBack_4d1();              // 0x827d30
 // 0x4d17d0
 void UseVehicleTextures() {
     g_bc5ddc = RwTextureGetFindCallBack_4d1();
-    Func_827d10((int)FindVehicleTexture_4d1740);
+    Func_827d10((intptr_t)FindVehicleTexture_4d1740);
 }
 
 // 0x4d17f0

@@ -31,9 +31,9 @@ public:
 
 // 0x64cf30
 void CNextBulkView_64cec0::Func_64cf30(void *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     ((CNextBulkCall_60bd00*)(param_2))->Call((short)(0xcd), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-    ((CNextBulkCall_64ca10*)(param_1))->Call((int)((int)param_2));
+    ((CNextBulkCall_64ca10*)(param_1))->Call((int)((intptr_t)param_2));
     return;
 }
 

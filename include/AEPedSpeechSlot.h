@@ -29,4 +29,4 @@ struct CAEPedSpeechSlot {
     char ReservedForPlayerConversation; // +0x1a
     char pad_1b;
 };
-typedef char CAEPedSpeechSlot_size_check[sizeof(CAEPedSpeechSlot) == 0x1c ? 1 : -1];
+typedef char CAEPedSpeechSlot_size_check[sizeof(CAEPedSpeechSlot) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

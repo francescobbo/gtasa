@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include "PtrListDouble.h"
 // CEntryInfoNode: shared class of the units' copies CEntryInfoNode_546, CEntryInfoNode_553 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -17,7 +18,7 @@ public:
     void SetList(CPtrListDouble* list); // 0x553120
     void InsertAtHead(CEntryInfoNode** head); // 0x553130
     void RemoveFromList(CEntryInfoNode** head); // 0x546d00 unlinks it
-    static void* operator new(unsigned size) { return EntryInfoNodeNew(size); }
+    static void* operator new(size_t size) { return EntryInfoNodeNew(size); }
     static void operator delete(void* p) { EntryInfoNodeDelete(p); }
     CPtrListDouble* list;  // +0x0 the sector list the entity is on  (from Physical.cpp)
     CPtrNodeDouble* node;  // +0x4 its node in that list
@@ -25,4 +26,4 @@ public:
     CEntryInfoNode* prev;  // +0xc
     CEntryInfoNode* next;  // +0x10
 };
-typedef char CEntryInfoNode_size_check[sizeof(CEntryInfoNode) == 0x14 ? 1 : -1];
+typedef char CEntryInfoNode_size_check[sizeof(CEntryInfoNode) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

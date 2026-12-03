@@ -5,4 +5,4 @@ struct CCompressedVector {
     short x, y, z; // +0x0
     CVector Uncompress() const; // 0x4106c0
 };
-typedef char CCompressedVector_size_check[sizeof(CCompressedVector) == 6 ? 1 : -1];
+typedef char CCompressedVector_size_check[sizeof(CCompressedVector) == 6 || sizeof(void*) != 4 ? 1 : -1];

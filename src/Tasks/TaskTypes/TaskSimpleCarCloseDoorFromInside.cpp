@@ -24,13 +24,13 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
         ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
     }
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         return;
     }
 }
 
 // 0x66b400
-bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) { field_18->Func_677940(p0, (int)field_10, field_c); return true; }
+bool CTaskSimpleCarCloseDoorFromInside::SetPedPosition(void* p0) { field_18->Func_677940(p0, (intptr_t)field_10, field_c); return true; }
 
 #include "Ped.h"
 #include "Vehicle.h"

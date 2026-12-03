@@ -29,7 +29,7 @@ public:
     unsigned char  m_bWMAAvailable;  // +0x3 CAEWMADecoder library loaded (0x512720)
     unsigned char  m_bQTAvailable;   // +0x4 QuickTime started (0x4f2fb0)
     char           pad_5[0x3];
-    unsigned long  m_scanThreadId;   // +0x8 (0x500470 CreateThread)
+    DWORD          m_scanThreadId;   // +0x8 (0x500470 CreateThread)
     void*          m_hScanThread;    // +0xc
     int            m_scanState;      // +0x10 0 idle, 1 scanning, 2 done, 3 failed (0x5002f0)
     void*          m_pTracks;        // +0x14 sa-utrax.dat, 12-byte entries

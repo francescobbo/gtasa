@@ -156,9 +156,9 @@ public:
     char pad_8e[2];
 };
 
-static_assert(sizeof(CAEAudioChannel) == 0x60, "CAEAudioChannel size");
-static_assert(sizeof(CAEStreamingChannel) == 0x60098, "CAEStreamingChannel size");
-static_assert(sizeof(CAEStaticChannel) == 0x90, "CAEStaticChannel size");
+static_assert(sizeof(CAEAudioChannel) == 0x60 || sizeof(void*) != 4, "CAEAudioChannel size");
+static_assert(sizeof(CAEStreamingChannel) == 0x60098 || sizeof(void*) != 4, "CAEStreamingChannel size");
+static_assert(sizeof(CAEStaticChannel) == 0x90 || sizeof(void*) != 4, "CAEStaticChannel size");
 
 // Two-byte channel-to-sound mapping used by the sound manager's counted array.
 struct CAESoundChannelSlot {

@@ -427,7 +427,7 @@ public:
 
 // 0x5cd980
 void CBulkView_5cd100::Func_5cd980(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xa7ff | 0x2000;
     }
@@ -436,7 +436,7 @@ void CBulkView_5cd100::Func_5cd980(int param_2) {
 
 // 0x5cd9b0
 void CBulkView_5cd100::Func_5cd9b0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xafff | 0x2800;
     }
@@ -445,7 +445,7 @@ void CBulkView_5cd100::Func_5cd9b0(int param_2) {
 
 // 0x5cd9e0
 void CBulkView_5cd100::Func_5cd9e0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xb7ff | 0x3000;
     }
@@ -454,7 +454,7 @@ void CBulkView_5cd100::Func_5cd9e0(int param_2) {
 
 // 0x5cda10
 void CBulkView_5cd100::Func_5cda10(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xbfff | 0x3800;
     }
@@ -463,7 +463,7 @@ void CBulkView_5cd100::Func_5cda10(int param_2) {
 
 // 0x5cda40
 void CBulkView_5cd100::Func_5cda40(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x8fff | 0x800;
     }
@@ -472,7 +472,7 @@ void CBulkView_5cd100::Func_5cda40(int param_2) {
 
 // 0x5cda70
 void CBulkView_5cd100::Func_5cda70(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0x97ff | 0x1000;
     }
@@ -481,7 +481,7 @@ void CBulkView_5cd100::Func_5cda70(int param_2) {
 
 // 0x5cdad0
 void CBulkView_5cd100::Func_5cdad0(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xd7ff | 0x5000;
     }
@@ -490,7 +490,7 @@ void CBulkView_5cd100::Func_5cdad0(int param_2) {
 
 // 0x5cdb00
 void CBulkView_5cd100::Func_5cdb00(int param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     if (param_2 != 0) {
       *(unsigned short *)(param_1 + 0x12) = *(unsigned short *)(param_1 + 0x12) & 0xdfff | 0x5800;
     }
@@ -499,7 +499,7 @@ void CBulkView_5cd100::Func_5cdb00(int param_2) {
 
 // 0x5cdc10
 void CBulkView_5cd100::Func_5cdc10(int param_2, unsigned int param_3, unsigned int param_4) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     *(float *)(param_1 + 0x58) = (float)param_2;
     *(unsigned int *)(param_1 + 0x40) = param_3;
     *(unsigned int *)(param_1 + 0x44) = param_4;
@@ -516,7 +516,7 @@ public:
 
 // 0x5cdbc0
 void CMathBulkView_5cd100::Func_5cdbc0(char *param_2) {
-    int param_1 = (int)this;
+    int param_1 = (intptr_t)this;
     strncpy((char*)((char *)(param_1 + 0x32)), (const char*)(param_2), (size_t)(8));
     return;
 }

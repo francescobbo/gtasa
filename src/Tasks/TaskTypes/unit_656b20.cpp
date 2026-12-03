@@ -119,7 +119,7 @@ int SetScriptedBrainTask(char* ped, void* t) {
             if (gScriptedBrains_ca6108[i].task)
                 delete gScriptedBrains_ca6108[i].task;
             gScriptedBrains_ca6108[i].task = task;
-            return (int)task;
+            return (intptr_t)task;
         }
     }
     if (freeSlot == -1) {
@@ -133,7 +133,7 @@ int SetScriptedBrainTask(char* ped, void* t) {
     if (b->task)
         delete b->task;
     b->task = task;
-    return (int)task;
+    return (intptr_t)task;
 }
 
 // 0x657e50
@@ -668,7 +668,7 @@ void* CTaskComplexInWater::CreateNextSubTask(void* p) {
     unsigned char how = 1;
     if (swim->field_3c.z - ped->GetPosition()->z < 1.4f)
         how = 2;
-    return new CTaskSimpleClimb((int)swim->field_38, (int*)&swim->field_3c, swim->field_48, swim->field_4c, how, 0);
+    return new CTaskSimpleClimb((intptr_t)swim->field_38, (int*)&swim->field_3c, swim->field_48, swim->field_4c, how, 0);
 }
 
 // swims (players, swimmer models, group members following a player leader, mission peds going to a
@@ -682,7 +682,7 @@ void* CTaskComplexInWater::CreateFirstSubTask(void* p) {
         return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
-        return new CTaskSimpleSwim(0, (int)g->membership.GetLeader());
+        return new CTaskSimpleSwim(0, (intptr_t)g->membership.GetLeader());
     if (ped->m_createdBy == 2 && ((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(900)) {
         CVector target = ((CTaskSimpleGoToPoint*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(900))->field_c;
         return new CTaskSimpleSwim((int*)&target, 0);
@@ -859,7 +859,7 @@ void* CTaskComplexUseScriptedBrain::CreateNextSubTask(void* ped) {
     if (m_pSubTask->GetTaskType() == 0x709)
         return 0;
     CTask* t = GetScriptedBrainTask_657d00(ped);
-    field_18 = (int)t;
+    field_18 = (intptr_t)t;
     if (t)
         return t->Clone();
     return new CTaskSimplePause(2000);
@@ -869,7 +869,7 @@ void* CTaskComplexUseScriptedBrain::CreateNextSubTask(void* ped) {
 void* CTaskComplexUseScriptedBrain::CreateFirstSubTask(void* ped) {
     CTask* t = GetScriptedBrainTask_657d00(ped);
     if (t) {
-        field_18 = (int)t;
+        field_18 = (intptr_t)t;
         return t->Clone();
     }
     field_18 = 0;
@@ -881,7 +881,7 @@ void* CTaskComplexUseScriptedBrain::CreateFirstSubTask(void* ped) {
 void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
     CTask* t = GetScriptedBrainTask_657d00(ped);
     if (t != (CTask*)field_18 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-        field_18 = (int)t;
+        field_18 = (intptr_t)t;
         if (t)
             return t->Clone();
         return 0;
@@ -1080,7 +1080,7 @@ void CTaskSimpleDie::Func_659f30(void* p) {
         field_24 = Func_4de870(ped->m_rwObject, field_8, field_c, field_18);
     else
         field_24 = BlendAnimation_4de620(ped->m_rwObject, field_10, field_14, field_18);
-    field_24->Func_4d8e10((int)Func_651e20, (int)this);
+    field_24->Func_4d8e10((intptr_t)Func_651e20, (intptr_t)this);
     field_24->field_2e &= ~8;
     if (field_1c > 0.0f)
         field_24->field_24 = field_1c;
@@ -1196,16 +1196,16 @@ void CTaskSimpleSitDown::Func_65a6f0(void* p) {
         a = Func_4de870(ped->m_rwObject, 0, 0x94, 4.0f);
     else
         a = Func_4de870(ped->m_rwObject, 0x35, 0x134, 4.0f);
-    field_c = (int)a;
-    a->Func_4d8e10((int)Func_6531f0, (int)this);
+    field_c = (intptr_t)a;
+    a->Func_4d8e10((intptr_t)Func_6531f0, (intptr_t)this);
 }
 
 
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(void* p) {
     CUnk_4d8050* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
-    field_c = (int)a;
-    a->Func_4d8e10((int)Func_653fe0, (int)this);
+    field_c = (intptr_t)a;
+    a->Func_4d8e10((intptr_t)Func_653fe0, (intptr_t)this);
 }
 
 
@@ -1451,14 +1451,14 @@ void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
                     CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindTaskByType(0xf6);
                     if (t && !t->field_10 && !field_10) {
                         field_1c = slot;
-                        field_10 = (int)other;
+                        field_10 = (intptr_t)other;
                         other->RegisterReference((void**)&field_10);
                         field_14 = 1;
-                        field_18 = (int)rec;
-                        t->field_10 = (int)ped;
+                        field_18 = (intptr_t)rec;
+                        t->field_10 = (intptr_t)ped;
                         ((CPed*)ped)->RegisterReference((void**)&t->field_10);
                         t->field_14 = 0;
-                        t->field_18 = (int)rec;
+                        t->field_18 = (intptr_t)rec;
                     }
                 }
             }

@@ -40,9 +40,9 @@ struct tHandlingData {
     unsigned char m_nRearLights;      // +0xdd
     unsigned char m_nAnimGroup;       // +0xde
 };
-typedef char tHandlingData_size_check[sizeof(tHandlingData) == 0xe0 ? 1 : -1];
-typedef char tHandlingData_brake_check[offsetof(tHandlingData, m_fBrakeDeceleration) == 0x94 ? 1 : -1];
-typedef char tHandlingData_anim_check[offsetof(tHandlingData, m_nAnimGroup) == 0xde ? 1 : -1];
+typedef char tHandlingData_size_check[sizeof(tHandlingData) == 0xe0 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tHandlingData_brake_check[offsetof(tHandlingData, m_fBrakeDeceleration) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tHandlingData_anim_check[offsetof(tHandlingData, m_nAnimGroup) == 0xde || sizeof(void*) != 4 ? 1 : -1];
 
 struct tBikeHandlingData {
     int m_nVehicleId;          // +0x0
@@ -62,4 +62,4 @@ struct tBikeHandlingData {
     float m_fWheelieStabMult;  // +0x38
     float m_fStoppieStabMult;  // +0x3c
 };
-typedef char tBikeHandlingData_size_check[sizeof(tBikeHandlingData) == 0x40 ? 1 : -1];
+typedef char tBikeHandlingData_size_check[sizeof(tBikeHandlingData) == 0x40 || sizeof(void*) != 4 ? 1 : -1];

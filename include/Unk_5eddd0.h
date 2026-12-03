@@ -24,4 +24,4 @@ public:
     int field_60;               // +0x60 vehicle +0x428
     int field_64;               // +0x64 vehicle +0x42c
 };
-typedef char CUnk_5eddd0_size_check[sizeof(CUnk_5eddd0) == 0x68 ? 1 : -1];
+typedef char CUnk_5eddd0_size_check[sizeof(CUnk_5eddd0) == 0x68 || sizeof(void*) != 4 ? 1 : -1];

@@ -133,7 +133,7 @@ void CUnk_6c30d0::Func_6c4c90(CUnk_6c30d0* p0) { field_28 = p0->field_4; field_2
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (0x58, declared in Tasks/TaskTypes/unit_688710.cpp)
 struct CSeekXYInit_6c5 {
     CSeekXYInit_6c5(CReferenced* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0
-    static void* operator new(unsigned int n) { return CTask::operator new(n); }
+    static void* operator new(size_t n) { return CTask::operator new(n); }
     static void operator delete(void* p) { CTask::operator delete(p); }
     char pad_0[0x44];
     CVector offset; // +0x44 the calculator's offset
@@ -391,7 +391,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(int ped) {
         r->count = 0;
     else
         r = 0;
-    field_18 = (int)r;
+    field_18 = (intptr_t)r;
     if (r)
         r->count = 0;
 }

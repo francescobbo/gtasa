@@ -158,7 +158,7 @@ int LayoutBulkCall_7792a0() {
         }
         row += locked.Pitch;
     }
-    return (int)img;
+    return (intptr_t)img;
 }
 
 // ShowCursor passthrough.
@@ -319,6 +319,10 @@ extern char gCpuVendor[13]; // 0x94db88: CPUID leaf 0 vendor string (ebx, edx, e
 // 0x779800
 void DetectCpu() {
     unsigned features, extFeatures;
+#ifdef GTA_PORT
+    features = extFeatures = 0; // no x86 feature flags
+    strcpy(gCpuVendor, "arm64");
+#else
     __asm {
         mov eax, 1
         cpuid
@@ -341,6 +345,7 @@ void DetectCpu() {
         mov dword ptr gCpuVendor + 4, edx
         mov dword ptr gCpuVendor + 8, ecx
     }
+#endif
     Func_421900("Running on a %s", gCpuVendor);
     if (features & 0x800000)
         Func_421900("with MMX");
@@ -411,10 +416,14 @@ void Func_779990(HWND combo) {
 }
 
 // Thunk: tail-jumps to NumVideoModes (0x827500).
+#ifdef GTA_PORT
+int Func_779ac0() { return NumVideoModes(); }
+#else
 // 0x779ac0 target: ?Func_779ac0@@YAHXZ
 __declspec(naked) int Func_779ac0() {
     __asm { jmp NumVideoModes }
 }
+#endif
 
 // 0x779ad0
 int FreeVideoModeNames() {
@@ -522,10 +531,14 @@ bool Func_779d00() {
 // Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
 // and the video mode combo (0x3e9), selects the saved subsystem and mode, focuses the subsystem combo.
 int  Func_827560();                // 0x827560 (RenderWare): current video mode
+#ifdef GTA_PORT
+void Func_779d30(HWND hDlg) { // the dialog handle comes in eax in the original
+#else
 // 0x779d30
 void Func_779d30() {
     HWND hDlg;
     __asm mov hDlg, eax
+#endif
     HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
@@ -599,11 +612,17 @@ int SelectVideoDevice() {
             Func_827470(gSubSystems[i], i);
         gCurSubSystem = Func_8274a0();
         unsigned hi, lo;
+#ifdef GTA_PORT
+        unsigned long long tsc = __builtin_readcyclecounter();
+        hi = (unsigned)(tsc >> 32);
+        lo = (unsigned)tsc;
+#else
         __asm {
             rdtsc
             mov hi, edx
             mov lo, eax
         }
+#endif
         gTsc_d1dc64 = hi;
         gTsc_d1dc68 = lo;
     }
@@ -724,7 +743,7 @@ void DetectLanguage() {
     Func_54d6a0();
     int sys = GetSystemDefaultLCID() & 0x3ff;
     int user = GetUserDefaultLCID() & 0x3ff;
-    int kb = (int)GetKeyboardLayout(0) & 0x3ff;
+    int kb = (intptr_t)GetKeyboardLayout(0) & 0x3ff;
     GetSystemDefaultLCID();
     int sub = (WORD)GetUserDefaultLCID() >> 10;
     GetKeyboardLayout(0);
@@ -805,11 +824,15 @@ CStaticE_89d130 gStatic_89d130;
 // 0x7797b0
 unsigned Func_7797b0() {
     unsigned features;
+#ifdef GTA_PORT
+    features = 0; // no x86 feature flags
+#else
     __asm {
         mov eax, 1
         cpuid
         mov features, edx
     }
+#endif
     return features;
 }
 
@@ -817,6 +840,9 @@ unsigned Func_7797b0() {
 // 0x7797d0
 unsigned Func_7797d0() {
     unsigned ext;
+#ifdef GTA_PORT
+    ext = 0; // no extended x86 leaves
+#else
     __asm {
         mov eax, 0x80000000
         cpuid
@@ -831,6 +857,7 @@ unsigned Func_7797d0() {
         mov ext, eax
     done:
     }
+#endif
     return ext;
 }
 
@@ -868,14 +895,14 @@ int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
     int iVar4 = 0, iVar5 = 0;
     unsigned int uVar3 = 0;
     if (param_1 < param_2) {
-        int iVar2 = (int)param_2 + (3 - (int)param_1);
+        int iVar2 = (intptr_t)param_2 + (3 - (intptr_t)param_1);
         if (1 < (iVar2 + (iVar2 >> 0x1f & 3)) >> 2) {
             do {
                 iVar4 = iVar4 + (int)(*param_1 & 0xffffff);
                 unsigned int* puVar1 = param_1 + 1;
                 param_1 = param_1 + 2;
                 iVar5 = iVar5 + (int)(*puVar1 & 0xffffff);
-            } while ((int)param_1 < (int)(param_2 + -1));
+            } while ((intptr_t)param_1 < (intptr_t)(param_2 + -1));
         }
         if (param_1 < param_2) {
             uVar3 = *param_1 & 0xffffff;
@@ -908,6 +935,9 @@ extern int g_94db10; // 0x94db10: one-time init flag for the call through 0x8a00
 // The one-time call through 0x8a00d8 is kept as inline asm (its target is not identified).
 // 0x77a9d0
 int Func_77a9d0() {
+#ifdef GTA_PORT
+    GTA_PORT_TODO("self-check over the original's code bytes 0x77a9e5..0x77aa18");
+#else
     unsigned int* lo = (unsigned int*)0x77a9e5;
     unsigned int* hi = (unsigned int*)0x77aa18;
     if (g_94db10) {
@@ -925,6 +955,7 @@ int Func_77a9d0() {
         }
     }
     return Func_77a960(lo, hi);
+#endif
 }
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).
@@ -940,10 +971,14 @@ typedef long (__stdcall *MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, l
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
 // The dialog handle comes in eax (its caller is in another file).
+#ifdef GTA_PORT
+void Func_779e40(HWND hDlg) { // the dialog handle comes in eax in the original
+#else
 // 0x779e40
 void Func_779e40() {
     HWND hDlg;
     __asm mov hDlg, eax
+#endif
     HWND cbSub = GetDlgItem(hDlg, 1000);
     GetDlgItem(hDlg, 0x3e9);
     int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
@@ -964,10 +999,14 @@ void Func_779e40() {
 // 0x779ee0
 INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_INITDIALOG) {
+#ifdef GTA_PORT
+        Func_779d30(hDlg);
+#else
         __asm {
             mov eax, hDlg
             call Func_779d30
         }
+#endif
         return 0;
     }
     if (msg != WM_COMMAND)
@@ -975,10 +1014,14 @@ INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) 
     unsigned id = wParam & 0xffff;
     unsigned notify = wParam >> 16;
     if (id == 1000) {
+#ifdef GTA_PORT
+        Func_779e40(hDlg);
+#else
         __asm {
             mov eax, hDlg
             call Func_779e40
         }
+#endif
         return 1;
     }
     if (id == 0x3e9) {
@@ -1040,7 +1083,7 @@ int Func_77a490(int param1, int param2) {
     HWND hwnd = gApp->hWnd;
     gVideoMode = param2;
     gField_d1dc5c = 1;
-    if (Func_637a10(0x15, (int)hwnd) == 0) return 0;
+    if (Func_637a10(0x15, (intptr_t)hwnd) == 0) return 0;
     int rc[4];
     int w = gField_ca3db0_779;
     int h = gScreenH;
@@ -1050,7 +1093,7 @@ int Func_77a490(int param1, int param2) {
     rc[1] = 0;
     rc[2] = w;
     rc[3] = h;
-    Func_637a10(0, (int)rc);
+    Func_637a10(0, (intptr_t)rc);
     return 1;
 }
 

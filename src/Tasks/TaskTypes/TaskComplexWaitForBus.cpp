@@ -18,7 +18,7 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(void* p) {
     char* player = 0;
     int type = m_pSubTask->GetTaskType();
     if (type == 238) {
-        field_c = (int)((CTaskComplex*)m_pSubTask)->m_pSubTask;
+        field_c = (intptr_t)((CTaskComplex*)m_pSubTask)->m_pSubTask;
         return new CTaskComplexEnterCarAsPassenger((CReferenced*)field_c, 0, false);
     } else if (type == 700) {
         ((CPed*)p)->field_46c |= 0x20000000;
