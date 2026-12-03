@@ -107,11 +107,11 @@ static inline int Fn_70ad10(...) { DRAFT_NO_THIS(0x70ad10); } // stub (0x70ad10)
 int Fn_823c60(...); // 0x00823c60
 int Fn_823d30(...); // 0x00823d30
 int Fn_823d60(...); // 0x00823d60
-extern unsigned int gD_008a1dc8; // 0x008a1dc8
-extern unsigned int gD_008a1e10; // 0x008a1e10
-extern unsigned int gD_008a301c; // 0x008a301c
-extern unsigned int gD_008a35e4; // 0x008a35e4
-extern unsigned int gD_008a4078; // 0x008a4078
+extern float gD_008a1dc8; // 0x008a1dc8
+extern float gD_008a1e10; // 0x008a1e10
+extern float gD_008a301c; // 0x008a301c
+extern float gD_008a35e4; // 0x008a35e4
+extern float gD_008a4078; // 0x008a4078
 extern unsigned int gD_008ae8f8; // 0x008ae8f8
 extern unsigned int gD_008bb810; // 0x008bb810
 extern unsigned int gD_008bcbbc; // 0x008bcbbc

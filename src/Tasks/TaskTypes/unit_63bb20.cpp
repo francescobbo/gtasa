@@ -320,7 +320,7 @@ extern unsigned int gDraft_946714; // 0x946714
 extern float gDraft_8a1ef8; // 0x8a1ef8
 extern double gDraft_8b84b0; // 0x8b84b0
 extern float gDraft_8a1f38; // 0x8a1f38
-extern unsigned int gDraft_8a3ed4; // 0x8a3ed4
+extern float gDraft_8a3ed4; // 0x8a3ed4
 extern double gDraft_8a1d10; // 0x8a1d10
 extern float gDraft_8a1e10; // 0x8a1e10
 extern unsigned int gDraft_8a4850; // 0x8a4850

@@ -2289,8 +2289,8 @@ extern float gF_8a301c_770;     // 0x8a301c
 extern float gF_8a33e8_770;     // 0x8a33e8
 extern double gF_8a38a0_770;     // 0x8a38a0
 extern double gF_8a2490_770;     // 0x8a2490
-extern float gF_ca3db0_770;     // 0xca3db0 (screen width)
-extern float gF_ca3db4_770;     // 0xca3db4 (screen height)
+extern int gF_ca3db0_770;     // 0xca3db0 (screen width)
+extern int gF_ca3db4_770;     // 0xca3db4 (screen height)
 struct Pool770 { char* objects; unsigned char* flags; int size; }; // flag bit 7 = free
 extern Pool770* gPool7c4_770;   // 0xc018a8 (entries 0x7c4)
 extern Pool770* gPool_a18_770;  // 0xc018ac (entries 0xa18)

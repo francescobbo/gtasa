@@ -259,7 +259,7 @@ extern double g_8a1d10; // 0x8a1d10
 extern double g_8a24b0; // 0x8a24b0
 extern double g_8a2258; // 0x8a2258
 extern float g_8a24b8; // 0x8a24b8
-extern unsigned int g_8a2590; // 0x8a2590 (stored as raw bits)
+extern float g_8a2590; // 0x8a2590 (stored as raw bits)
 extern float g_8a1f3c; // 0x8a1f3c
 extern float g_8a24c8; // 0x8a24c8
 extern float g_8a1f7c; // 0x8a1f7c

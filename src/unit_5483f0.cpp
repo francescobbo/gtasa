@@ -4079,7 +4079,7 @@ extern int gDraft_bffbb0; // 0xbffbb0
 extern int gDraft_bffbb8; // 0xbffbb8
 extern int gDraft_bffbdc; // 0xbffbdc
 extern char gDraft_bffbe0; // 0xbffbe0
-extern int gDraft_bffbe4; // 0xbffbe4
+extern unsigned int gDraft_bffbe4; // 0xbffbe4
 extern char gDraft_bffc14; // 0xbffc14
 extern char gDraft_bffc15; // 0xbffc15
 extern float gDraft_bfff24; // 0xbfff24

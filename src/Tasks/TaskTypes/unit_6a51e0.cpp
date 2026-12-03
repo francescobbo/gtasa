@@ -320,7 +320,7 @@ extern unsigned int g_8a1fc8; // 0x8a1fc8
 extern unsigned int g_8a2230; // 0x8a2230
 extern unsigned int g_8a227c; // 0x8a227c
 extern unsigned int g_8a2280; // 0x8a2280
-extern unsigned int g_8a2290; // 0x8a2290
+extern float g_8a2290; // 0x8a2290
 extern unsigned int g_8a22c0; // 0x8a22c0
 extern unsigned int g_8a22e0; // 0x8a22e0
 extern unsigned int g_8a2318; // 0x8a2318
@@ -330,7 +330,7 @@ extern unsigned int g_8a2440; // 0x8a2440
 extern unsigned int g_8a2524; // 0x8a2524
 extern unsigned int g_8a2550; // 0x8a2550
 extern unsigned int g_8a2b70; // 0x8a2b70
-extern unsigned int g_8a301c; // 0x8a301c
+extern float g_8a301c; // 0x8a301c
 extern unsigned int g_8a30e0; // 0x8a30e0
 extern unsigned int g_8a3154; // 0x8a3154
 extern unsigned int g_8a3424; // 0x8a3424

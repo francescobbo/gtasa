@@ -3083,7 +3083,7 @@ extern float gBranchDraft_8a24b8; // 0x8a24b8
 extern float gBranchDraft_8a2564; // 0x8a2564
 extern float gBranchDraft_8a38d4; // 0x8a38d4
 extern float gBranchDraft_8a4000; // 0x8a4000
-extern float gBranchDraft_bfc44c; // 0xbfc44c
+extern unsigned int gBranchDraft_bfc44c; // 0xbfc44c
 extern unsigned char gBranchAddress_b0eae2; // 0xb0eae2
 extern unsigned char gBranchDraft_b0eaa8; // 0xb0eaa8
 extern unsigned int gBranchDraft_b125e0; // 0xb125e0

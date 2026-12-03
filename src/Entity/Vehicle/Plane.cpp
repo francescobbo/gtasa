@@ -83,9 +83,9 @@ static inline float& AtF(void* b, int off) { return *(float*)((char*)b + off); }
 static inline void CallVirt0(void* self, int off) { (*(void (**)(void*))(*(int*)self + off))(self); }
 
 // Constant and global placeholders (names by address; float unless noted).
-extern int g_8a250c; // 0x8a250c
-extern int g_8a2454; // 0x8a2454
-extern int g_8a1f7c; // 0x8a1f7c
+extern float g_8a250c; // 0x8a250c
+extern float g_8a2454; // 0x8a2454
+extern float g_8a1f7c; // 0x8a1f7c
 extern int g_8bd0b0; // 0x8bd0b0
 extern int g_8b8970; // 0x8b8970
 extern int g_8bc644; // 0x8bc644
@@ -482,7 +482,7 @@ extern unsigned char g_bfc063;
 extern float g_c007c4;
 extern float g_c007c8;
 extern unsigned char g_cb92d3;
-extern unsigned char g_cb92d4;
+extern int g_cb92d4;
 
 static inline short Func_550550() { DRAFT_NO_THIS(0x550550); } // stub (0x550550): the draft passes fewer arguments than the callee takes
 static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes

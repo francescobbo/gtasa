@@ -3539,7 +3539,7 @@ public:
 };
 
 extern float g_8a24c8; // 0x8a24c8
-extern unsigned char gDraft_bffbe4; // 0xbffbe4
+extern unsigned int gDraft_bffbe4; // 0xbffbe4
 static inline char * Func_4cec80(int i) { DRAFT_NO_THIS(0x4cec80); } // stub (0x4cec80): the draft passes fewer arguments than the callee takes
 void FindObjectsInRange_57dc80(CVector *pos, float radius, bool flat, short *count, short max, CEntity **out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float *Draft_PedBoxPos_5ae680(char *ped) {

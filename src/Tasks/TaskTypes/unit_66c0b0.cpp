@@ -2263,7 +2263,7 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
 }
 
 // 0x670770 target: ??_GCTaskSimpleCarCloseDoorFromInside@@UAEPAXI@Z
-extern unsigned int g_8a2478_66c; // 0x8a2478 (bit pattern of a float)
+extern float g_8a2478_66c; // 0x8a2478 (bit pattern of a float)
 
 // 0x6707f0
 unsigned int CTaskSimpleCarCloseDoorFromInside::Func_6707f0(int a2, int a3) {

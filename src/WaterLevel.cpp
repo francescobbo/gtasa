@@ -662,7 +662,7 @@ extern float g_8a22e0;      // 0x8a22e0 (near radius threshold)
 extern double g_8a1de8;      // 0x8a1de8 (falloff scale)
 extern double g_8a1d10;      // 0x8a1d10
 extern float g_8bda00;      // 0x8bda00
-extern float g_94bd40;      // 0x94bd40 (radius)
+extern int g_94bd40;      // 0x94bd40 (radius)
 extern float g_94bd9c;      // 0x94bd9c (block step)
 extern float g_94bd7c;      // 0x94bd7c (colour scale for the far layer)
 extern float g_cbd808;      // 0xcbd808
@@ -2311,7 +2311,7 @@ CStatic_729e20::~CStatic_729e20() {}
 
 extern double gDraft_8a1de8; // 0x8a1de8
 extern float gDraft_8a22e0; // 0x8a22e0
-extern unsigned int gDraft_94bd40; // 0x94bd40
+extern int gDraft_94bd40; // 0x94bd40
 
 // 0x7214a0
 long double Func_7214a0(float param_1) {

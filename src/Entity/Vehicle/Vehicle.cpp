@@ -4168,7 +4168,7 @@ LAB_0071fe53:
 }
 
 extern double gIndexedDraft_8a31b8; // 0x8a31b8
-extern unsigned char gIndexedDraft_bfc44c; // 0xbfc44c
+extern unsigned int gIndexedDraft_bfc44c; // 0xbfc44c
 extern unsigned int gIndexedDraft_bfc45c; // 0xbfc45c
 
 // Field offsets follow the original object layout.
@@ -5028,7 +5028,7 @@ extern float gBranchDraft_8a2550; // 0x8a2550
 extern float gBranchDraft_8a2b70; // 0x8a2b70
 extern float gBranchDraft_8a5624; // 0x8a5624
 extern float gBranchDraft_8bd750; // 0x8bd750
-extern float gBranchDraft_bfc44c; // 0xbfc44c
+extern unsigned int gBranchDraft_bfc44c; // 0xbfc44c
 extern unsigned int gBranchDraft_b12610; // 0xb12610
 extern unsigned int gBranchDraft_bfc45c; // 0xbfc45c
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
