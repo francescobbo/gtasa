@@ -17,7 +17,8 @@ field of that size at K. The verdict:
   single-partial  one class fits some accesses (missing fields, or reads of a subclass)
   ambiguous       several classes fit and nothing says which (a variable reused for different objects)
   nofit           evidence names classes but none has the fields at those offsets
-  none            no evidence: a human (or the Sonnet pass) decides
+  none            no evidence on the variable itself: column `from` says which field it was read from (the class is
+                  then a property of that FIELD: retype the field, not the variable), a human or the Sonnet pass decides
 A candidate no access fits (a cast to a too-small base view such as CPlaceable) is ignored; when base and subclass both
 fit every access, the class named by init/assign evidence wins.
 A placeholder class (sizeof <= 1) never counts as a candidate: it is what the retyping is meant to remove.
@@ -108,6 +109,32 @@ def class_of(expr):
     return None
 
 
+def field_origin(expr):
+    """`class::field (+0xK)` when expr reads a pointer out of a field: `x->f` or the raw `*(T*)((char*)p + K)`; else None."""
+    x = F.strip(expr)
+    while x is not None and F.is_cast(x):
+        x = F.strip(F.operand(x))
+    if x is None:
+        return None
+    if x.kind == F.K.MEMBER_REF_EXPR and x.referenced is not None:
+        owner = x.referenced.semantic_parent
+        return f"{owner.spelling if owner is not None else '?'}::{x.spelling}"
+    if x.kind == F.K.CALL_EXPR and x.referenced is not None:   # a function declared to return char*/int
+        return "call " + x.referenced.spelling
+    if x.kind == F.K.ARRAY_SUBSCRIPT_EXPR:
+        kids = list(x.get_children())
+        b = F.strip(kids[0]) if kids else None
+        return "array " + (b.spelling if b is not None and b.spelling else "?")
+    if x.kind == F.K.DECL_REF_EXPR and x.referenced is not None and x.referenced.kind in (F.K.VAR_DECL, F.K.PARM_DECL):
+        return ("global " if x.referenced.semantic_parent is not None and x.referenced.semantic_parent.kind == F.K.TRANSLATION_UNIT
+                else "var ") + x.spelling
+    if x.kind == F.K.UNARY_OPERATOR:
+        m = F.match_deref(x)
+        if m is not None and m[0] is not None and len(m) == 4:   # (cast, base, record, K): a class-typed base
+            return f"{m[2].spelling}+{hex(m[3])}"
+    return None
+
+
 def suggest_unit(path):
     """[row dict] for one unit: every variable used as a raw-offset base in a function of this file."""
     F.init()
@@ -131,7 +158,7 @@ def suggest_unit(path):
         def info(decl):
             k = F.dkey(decl)
             if k not in vars_:
-                vars_[k] = {"decl": decl, "acc": [], "ev": collections.Counter(), "cls": {}}
+                vars_[k] = {"decl": decl, "acc": [], "ev": collections.Counter(), "cls": {}, "origin": collections.Counter()}
             return vars_[k]
 
         def note(decl, rec, src):
@@ -155,6 +182,9 @@ def suggest_unit(path):
                 inits = [k for k in c.get_children() if k.kind.is_expression()]
                 if len(inits) == 1:
                     note(c, class_of(inits[0]), "init")
+                    fo = field_origin(inits[0])
+                    if fo:
+                        info(c)["origin"][fo] += 1
             elif c.kind == F.K.BINARY_OPERATOR:
                 try:
                     isassign = c.binary_operator == F.ci.BinaryOperator.Assign
@@ -166,6 +196,9 @@ def suggest_unit(path):
                         ref = var_ref(kids[0]) if F.strip(kids[0]).kind == F.K.DECL_REF_EXPR else None
                         if ref is not None and var_kind(ref.referenced) is not None:
                             note(ref.referenced, class_of(kids[1]), "assign")
+                            fo = field_origin(kids[1])
+                            if fo:
+                                info(ref.referenced)["origin"][fo] += 1
             for k in c.get_children():
                 walk(k)
 
@@ -203,7 +236,8 @@ def suggest_unit(path):
             ev = "; ".join(f"{c}({', '.join(s)}; fit {fits[c]}/{n})" for c, s in cands.items())
             rows.append({"loc": f"{os.path.relpath(path, ROOT)}:{decl.location.line}", "var": decl.spelling, "func": name,
                          "kind": var_kind(decl), "origin": "param" if decl.kind == F.K.PARM_DECL else "local", "n": n, "verdict": verdict, "evidence": ev,
-                         "offsets": ",".join(sorted({hex(k) for k, _, _ in i["acc"]})[:12])})
+                         "offsets": ",".join(sorted({hex(k) for k, _, _ in i["acc"]})[:12]),
+                         "from": ",".join(sorted(i["origin"]))})
 
     def visit(c):
         if c.kind in fn_kinds and c.is_definition() and in_file(c):
@@ -239,9 +273,9 @@ def main(files):
             rows.extend(r)
     name = "suggest-partial.tsv" if explicit else "suggest.tsv"
     with open(os.path.join(OUT, name), "w") as o:
-        o.write("loc\tvar\tfunc\tkind\taccesses\tverdict\tevidence\toffsets\torigin\n")
+        o.write("loc\tvar\tfunc\tkind\taccesses\tverdict\tevidence\toffsets\torigin\tfrom\n")
         for r in sorted(rows, key=lambda r: (r["loc"].split(":")[0], int(r["loc"].split(":")[1]))):
-            o.write("\t".join(str(r[k]) for k in ("loc", "var", "func", "kind", "n", "verdict", "evidence", "offsets", "origin")) + "\n")
+            o.write("\t".join(str(r[k]) for k in ("loc", "var", "func", "kind", "n", "verdict", "evidence", "offsets", "origin", "from")) + "\n")
     c = collections.Counter(r["verdict"] for r in rows)
     sites = collections.Counter()
     for r in rows:

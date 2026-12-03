@@ -2,6 +2,7 @@
 #include "AudioEngine.h"
 #include "Pad.h"
 #include "Unk_unit_4d9422.h"
+#include "AnimBlendAssoc.h"
 // bit views of a flag byte (the original reads them as bitfields: shr + test)
 struct FlagBit3_4db { unsigned char lo : 3, b3 : 1; };
 struct FlagBit4_4db { unsigned char lo : 4, b4 : 1; };
@@ -603,10 +604,10 @@ CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) { p0->field_0 = 0; return p0; }
 
 // the clump's first association with any of the flags (+0x2e)
 // 0x4e09a0
-void* FirstAssocWithFlag(void* clump, int flags) {
+CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags) {
     char* l = **(char***)((char*)clump + gPluginAnim);
     for (; l; l = *(char**)l) {
-        void* assoc = l - 4;
+        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(l - 4);
         unsigned short v = *(unsigned short*)(l + 0x2a);
         if (flags & v)
             return assoc;
@@ -638,9 +639,9 @@ void CUnk_4d9422::SetName_4dd9e0(const char* name) {
 }
 
 // 0x4e0a00
-void* NextAssocWithFlag(void* assoc, int flags) {
-    for (char* link = *reinterpret_cast<char**>(static_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
-        char* next = link - 4;
+CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags) {
+    for (char* link = *reinterpret_cast<char**>(reinterpret_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
+        CAnimBlendAssociation* next = reinterpret_cast<CAnimBlendAssociation*>(link - 4);
         if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
             return next;
     }
