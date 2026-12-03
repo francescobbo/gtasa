@@ -2913,7 +2913,8 @@ extern unsigned char g_bfcc78;                 // 0xbfcc78 (weapon/camera type w
 extern unsigned char g_9e0ca0;                 // 0x9e0ca0
 extern char g_c1021d[];                        // 0xc1021d (400-byte stride by gPlayerIndex)
 extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
-extern float k_8a1fc8, k_8a1fc0, k_8a23c4, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1e10, k_8a4058, k_8a1b28, k_8a251c, k_8a2228;
+extern float k_8a1fc8, k_8a1fc0, k_8a23c4, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1e10, k_8a1b28, k_8a251c, k_8a2228;
+extern double k_8a4058; // 0x8a4058 (read as a double by every x87 access)
 extern unsigned gTimeMs_768;                   // 0xc0fd74 (also used as int)
 extern float gTimeStep;                        // 0xc0fd50
 
@@ -3036,7 +3037,14 @@ char Func_774e80_768(int* weapon, int owner) {
 // 0x775590
 // draft: the fire step of weapon `weapon` (thiscall in the original, ecx = weapon) by owner aimed at target.
 // Most branches call the helpers above; the ped-camera and bullet tails are transcribed as in the Ghidra draft.
-char __fastcall Func_775590_768(int* weapon, int, int owner, float* pos, float* dir, int target, float* aim, unsigned flags) {
+char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVector* arg6, CVector* arg7) {
+    int* weapon = (int*)this;
+    int owner = (int)arg2;
+    float* pos = (float*)arg3;
+    float* dir = (float*)arg4;
+    int target = (int)arg5;
+    float* aim = (float*)arg6;
+    unsigned flags = (unsigned)arg7;
     float zero[3];
     int ownerCar = 0;
     if (owner != 0 && (*(unsigned char*)(owner + 0x36) & 7) == 3) {

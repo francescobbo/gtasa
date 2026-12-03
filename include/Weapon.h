@@ -48,7 +48,7 @@ public:
     void Func_76de50(); // 0x76de50  (from unit_627771.cpp)
     bool Func_76dda0(); // 0x76dda0  (from unit_627771.cpp)
     bool Func_771290(); // 0x771290  (from unit_627771.cpp)
-    void Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e); // 0x775590  (from TaskSimplePlayerOnFoot.cpp)
+    char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e); // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
     int type;      // +0x0
     int state;     // +0x4 (3: out of ammo, see CPed::GiveWeapon)
     int inClip;    // +0x8
