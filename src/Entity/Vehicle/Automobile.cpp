@@ -1890,6 +1890,7 @@ float DotProductNT(const CVector& a, const CVector& b) throw(); // 0x410150
 static inline CVector MakeVector(float x, float y, float z) { CVector v = {x, y, z}; return v; }
 static inline float SqCar(float x) { return x * x; } // the original rounds x and x*x to float
 static inline float MaxCar(float a, float b) { return a > b ? a : b; } // the original rounds the result to float
+static inline float MinCar(float a, float b) { return a < b ? a : b; } // the original rounds the result to float
 // 0x6d6670
 CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     if (g_c41b10 >= 150)
@@ -3823,7 +3824,7 @@ void CAutomobile::ProcessControl() {
     unsigned char status = m_typeStatus >> 3;
     if (status == 4 || status == 5) {
         char forceStop = 0;
-        if (!(m_vehicleFlagBytes[3] & 1) && m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f &&
+        if (!(m_vehicleFlagBytes[3] & 1) && 0.0f == m_moveSpeed[0] && m_moveSpeed[1] == 0.0f &&
             m_moveSpeed[2] == 0.0f &&
             // sic: the same wheel (+0x7f0) four times
             (m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f))
@@ -3831,7 +3832,7 @@ void CAutomobile::ProcessControl() {
         float moveLimit, turnLimit, forceLimit;
         if (m_nVehicleSubType == 4) {
             CEntity* g = ((CEntity*)m_collisionEntity);
-            if (0.0f < m_collisionImpulse && g && (g->m_typeStatus & 7) == 2)
+            if (m_collisionImpulse > 0.0f && g && (g->m_typeStatus & 7) == 2)
                 moveLimit = 0.003f;
             else
                 moveLimit = 0.009f;
@@ -3860,7 +3861,7 @@ void CAutomobile::ProcessControl() {
             SqCar(gTimeStep * turnLimit) >= m_vecTorque.MagnitudeSqrInline() &&
             m_movedDistance < forceLimit) {
             CEntity* g = ((CEntity*)m_collisionEntity);
-            if (!(0.0f < m_collisionImpulse && g && (g->m_typeStatus & 7) == 3)) {
+            if (!(m_collisionImpulse > 0.0f && g && (g->m_typeStatus & 7) == 3)) {
                 still = true;
                 if (m_physicalFlags & 0x100) {
                     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
@@ -3890,29 +3891,25 @@ void CAutomobile::ProcessControl() {
             m_restFrames = 0;
         }
         short m = m_modelIndex;
-        if ((m_pHandling->m_nModelFlags & 0x2000000) && 0.0f < m_wheelSpeed[1]) {
+        if ((m_pHandling->m_nModelFlags & 0x2000000) && m_wheelSpeed[1] > 0.0f) {
             stopped = 0;
             m_restFrames = 0;
-        } else if ((m == 0x1bf || m == 0x1a1) && !(char&)m_nNumContactWheels && !(0.0f < m_collisionImpulse)) {
+        } else if ((m == 0x1bf || m == 0x1a1) && !(char&)m_nNumContactWheels && 0.0f >= m_collisionImpulse) {
             stopped = 0;
             m_restFrames = 0;
-        } else if (m == 0x21b) {
+        } else if (m == 0x21b ||
+                   (gCheat_9e0c7a && ((1.0f > m_fWheelsSuspensionCompression[0] && (char)m_wheelColPoint[0].surfaceB == 0x27) ||
+                               (1.0f > m_fWheelsSuspensionCompression[1] && (char)m_wheelColPoint[1].surfaceB == 0x27) ||
+                               (1.0f > m_fWheelsSuspensionCompression[2] && (char)m_wheelColPoint[2].surfaceB == 0x27) ||
+                               (1.0f > m_fWheelsSuspensionCompression[3] && (char)m_wheelColPoint[3].surfaceB == 0x27)))) {
             stopped = 0;
             m_restFrames = 0;
-        } else if (gCheat_9e0c7a) {
-            if ((m_fWheelsSuspensionCompression[0] < 1.0f && (char)m_wheelColPoint[0].surfaceB == 0x27) ||
-                (m_fWheelsSuspensionCompression[1] < 1.0f && (char)m_wheelColPoint[1].surfaceB == 0x27) ||
-                (m_fWheelsSuspensionCompression[2] < 1.0f && (char)m_wheelColPoint[2].surfaceB == 0x27) ||
-                (m_fWheelsSuspensionCompression[3] < 1.0f && (char)m_wheelColPoint[3].surfaceB == 0x27)) {
-                stopped = 0;
-                m_restFrames = 0;
-            }
         }
     }
     for (int i = 0; i < 4; i++) {
         if (m_apWheelCollisionEntity[i]) {
             m_vehicleLowerFlagBytes[0] |= 2;
-            if (!bForceProcessControl && m_apWheelCollisionEntity[i]->m_flagBits.bit5) {
+            if (!bForceProcessControl && (bool)((m_apWheelCollisionEntity[i]->m_flags >> 5) & 1)) {
                 m_flags |= 0x40;
                 return;
             }
@@ -3975,7 +3972,7 @@ void CAutomobile::ProcessControl() {
         bool wasCollided = (m_physicalFlags >> 8) & 1;
         bool flag1c = (m_flags >> 12) & 1;
         bool onGround = false;
-        if (0.0f < m_collisionImpulse && m_collisionNormal[2] > (double)0.1f)
+        if (m_collisionImpulse > 0.0f && m_collisionNormal[2] > (double)0.1f)
             onGround = true;
         CPhysical::ProcessControl();
         if (m_modelIndex == 0x1cc) {
@@ -4050,7 +4047,7 @@ void CAutomobile::ProcessControl() {
         float fwdSpeed = *(float*)((char*)mat + 0x14) * m_moveSpeed[1] + m_moveSpeed[0] * *(float*)((char*)mat + 0x10) +
                          *(float*)((char*)mat + 0x18) * m_moveSpeed[2];
         if ((m_vehicleFlagBytes[3] & 0x20) && m_gasPedal > (double)0.4f && m_brakePedal < (double)0.1f &&
-            0.15f < fwdSpeed && FindPlayerVehicle_560da0(-1, 0) == this &&
+            fwdSpeed > 0.15f && FindPlayerVehicle_560da0(-1, 0) == this &&
             *(short*)(gCams + gActiveCam * 0x238) != 0x10) {
             if ((m_typeStatus & 0xf8) == 0 && !(*(unsigned char*)(m_pHandlingData + 0xcc) & 2)) {
                 unsigned t = m_nBusDoorTimerEnd;
@@ -4063,21 +4060,15 @@ void CAutomobile::ProcessControl() {
                     m_nBusDoorTimerEnd = 1000;
                 }
             }
-            if ((m_fWheelsSuspensionCompression[0] < 1.0f || m_fWheelsSuspensionCompression[2] < 1.0f) && (m_fWheelsSuspensionCompression[1] < 1.0f || m_fWheelsSuspensionCompression[3] < 1.0f)) {
+            if ((m_fWheelsSuspensionCompression[0] < 1.0f || m_fWheelsSuspensionCompression[2] < 1.0f) && (m_fWheelsSuspensionCompression[1] < 1.0f || 1.0f > m_fWheelsSuspensionCompression[3])) {
                 float* fwd = (float*)((char*)mat + 0x10);
                 float* up = (float*)((char*)mat + 0x20);
-                CVector point, force;
+                CVector point;
                 point.x = fwd[0] * -1.0;
                 point.y = fwd[1] * -1.0;
                 point.z = fwd[2] * -1.0;
-                float k = m_turnMass;
-                if (!(k < 2500.0f))
-                    k = 2500.0f;
-                k = k * (double)-0.008f;
-                force.x = up[0] * k;
-                force.y = up[1] * k;
-                force.z = up[2] * k;
-                ApplyTurnForce(force, point);
+                float k = MinCar(m_turnMass, 2500.0f) * (double)-0.008f;
+                ApplyTurnForce(MakeVector(up[0] * k, up[1] * k, up[2] * k), point);
             }
         }
         float brakeForce = m_pHandling->m_fBrakeDeceleration * m_brakePedal * gTimeStep;
@@ -4123,9 +4114,9 @@ void CAutomobile::ProcessControl() {
                 accel = (double)1.4f * accel;
             }
         }
-        if (0.0f < g_94a540) {
+        if (g_94a540 > 0.0f) {
             float factor;
-            if (0.01f < fwdSpeed && (0.0f < m_WheelCounts[0] || 0.0f < m_WheelCounts[1]) && (m_typeStatus & 0xf8) == 0) {
+            if (fwdSpeed > 0.01f && (0.0f < m_WheelCounts[0] || 0.0f < m_WheelCounts[1]) && (m_typeStatus & 0xf8) == 0) {
                 struct { char pad[0x20]; unsigned char surfaceA, pieceA, lightA, surfaceB; char pad2[8]; } cp;
                 cp.surfaceA = 0x3c;
                 cp.surfaceB = 1;
@@ -4137,7 +4128,7 @@ void CAutomobile::ProcessControl() {
                     q = 1.0f;
                 float a = asin(q);
                 factor = a / (m_pHandling->m_fSteeringLock * 3.1415927410125732 / 180.0);
-                if ((m_steerAngle < 0.0f && sideSpeed > (double)0.05f) || (0.0f < m_steerAngle && sideSpeed < (double)-0.05f) || (m_vehicleFlagBytes[0] & 0x20))
+                if ((m_steerAngle < 0.0f && sideSpeed > (double)0.05f) || (m_steerAngle > 0.0f && sideSpeed < (double)-0.05f) || (m_vehicleFlagBytes[0] & 0x20))
                     factor = 1.0f;
                 if (factor > 1.0)
                     factor = 1.0f;
@@ -4185,9 +4176,9 @@ void CAutomobile::ProcessControl() {
     for (int i = 0; i < 4; i++) {
         float* ratio = &m_fWheelsSuspensionCompression[i];
         float d = ratio[4] - ratio[0];
-        if (0.3f < d && !(flags & 8) && g_8add80 < speedSq) {
+        if (d > 0.3f && !(flags & 8) && g_8add80 < speedSq) {
             ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i); // sic: result unused
-            if (maxCompress < d)
+            if (d > maxCompress)
                 maxCompress = d;
         }
         if (ratio[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
@@ -4196,7 +4187,7 @@ void CAutomobile::ProcessControl() {
                 maxSkid = s;
         }
         unsigned char hid = *(unsigned char*)m_pHandlingData;
-        if (ratio[8] <= 0.0f && (0.5f < m_gasPedal || -0.5f > m_gasPedal) &&
+        if (ratio[8] <= 0.0f && (m_gasPedal > 0.5f || m_gasPedal < -0.5f) &&
             (((i == 0 || i == 2) && gHandling_caca24[hid][0x74] != 'R') ||
              ((i == 1 || i == 3) && gHandling_caca24[hid][0x74] != 'F')))
             spin = spin + g_94b9dc;
@@ -4216,7 +4207,7 @@ void CAutomobile::ProcessControl() {
         r = (float)pow(g_94b9e0, gTimeStep);
     m_fWheelSpinForAudio = (1.0f - r) * spin + m_fWheelSpinForAudio * r;
     if ((gTimeInMs_6df & 0x7ff) > 800) {
-        if (!(0.29f > maxSkid))
+        if (!(maxSkid < 0.29f))
             maxCompress = 0.0f;
         maxSkid = 0.0f;
     }
@@ -4252,8 +4243,7 @@ void CAutomobile::ProcessControl() {
             unsigned char st = m_typeStatus >> 3;
             bool apply = false;
             if (st == 3) {
-                float* rc = gVehVals[m_vehicleSpecialColIndex];
-                if ((0.5f < rc[0] && 0.5f < rc[1]) || (0.5f < rc[2] && 0.5f < rc[3]))
+                if ((0.5f < gVehVals[m_vehicleSpecialColIndex][0] && 0.5f < gVehVals[m_vehicleSpecialColIndex][1]) || (0.5f < gVehVals[m_vehicleSpecialColIndex][2] && 0.5f < gVehVals[m_vehicleSpecialColIndex][3]))
                     apply = true;
             }
             if (!apply && st == 0) {
@@ -4336,7 +4326,7 @@ void CAutomobile::ProcessControl() {
         m_vecFrictionTurnSpeed = MakeVector(0.0f, 0.0f, 0.0f);
     } else if (!stopped && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_moveSpeed[0]) < 0.005f && fabsf(m_moveSpeed[1]) < 0.005f && fabsf(m_moveSpeed[2]) < 0.005f &&
-               !(0.0f < m_collisionImpulse && ((CEntity*)m_collisionEntity) == FindPlayerPed(-1)) &&
+               !(m_collisionImpulse > 0.0f && ((CEntity*)m_collisionEntity) == FindPlayerPed(-1)) &&
                !(m_nVehicleSubType == 4 && AF(float, 0x994) != 0.0f) &&
                !(m_nVehicleSubType == 3 && AF(float, 0x998) != 0.0f) &&
                ((float)m_wMiscComponentAngle == 0.0f || m_wMiscComponentAngle == m_wMiscComponentAnglePrev) &&
@@ -4352,11 +4342,11 @@ void CAutomobile::ProcessControl() {
                                (m_fWheelsSuspensionCompressionPrev[3] < 1.0f && (char)m_wheelColPoint[3].surfaceB == 0x27)))) {
             m_restFrames = 0;
         } else {
-            m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
-            m_turnSpeed[2] = 0.0f;
+            m_vecMoveSpeed = MakeVector(0.0f, 0.0f, 0.0f);
+            m_vecTurnSpeed.z = 0.0f;
         }
     }
-    if (0.0f < g_d0d090) {
+    if (g_d0d090 > 0.0f) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CVector pos = *p;
         float hi = g_d0d090 * 0.5;
