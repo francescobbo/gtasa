@@ -7,7 +7,7 @@
 #define DDSCAPS_LOCALVIDMEM 0x10000000
 typedef struct _DDSCAPS2 { DWORD dwCaps, dwCaps2, dwCaps3, dwCaps4; } DDSCAPS2, *LPDDSCAPS2;
 struct IDirectDraw7 : public IUnknown {
-    virtual HRESULT GetAvailableVidMem(LPDDSCAPS2 caps, LPDWORD total, LPDWORD free) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetAvailableVidMem(LPDDSCAPS2 caps, LPDWORD total, LPDWORD free) = 0;
 };
 typedef IDirectDraw7* LPDIRECTDRAW7;
 extern "C" const GUID IID_IDirectDraw7;

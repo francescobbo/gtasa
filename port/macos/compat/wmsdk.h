@@ -19,47 +19,47 @@ typedef struct _WMMediaType {
 } WM_MEDIA_TYPE;
 
 struct INSSBuffer : public IUnknown {
-    virtual HRESULT GetLength(DWORD* len) = 0;
-    virtual HRESULT SetLength(DWORD len) = 0;
-    virtual HRESULT GetMaxLength(DWORD* len) = 0;
-    virtual HRESULT GetBuffer(BYTE** buf) = 0;
-    virtual HRESULT GetBufferAndLength(BYTE** buf, DWORD* len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetLength(DWORD* len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetLength(DWORD len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetMaxLength(DWORD* len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetBuffer(BYTE** buf) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetBufferAndLength(BYTE** buf, DWORD* len) = 0;
 };
 struct IWMMediaProps : public IUnknown {
-    virtual HRESULT GetType(GUID* type) = 0;
-    virtual HRESULT GetMediaType(WM_MEDIA_TYPE* type, DWORD* size) = 0;
-    virtual HRESULT SetMediaType(WM_MEDIA_TYPE* type) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetType(GUID* type) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetMediaType(WM_MEDIA_TYPE* type, DWORD* size) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetMediaType(WM_MEDIA_TYPE* type) = 0;
 };
 struct IWMOutputMediaProps : public IWMMediaProps {
-    virtual HRESULT GetStreamGroupName(WCHAR* name, WORD* len) = 0;
-    virtual HRESULT GetConnectionName(WCHAR* name, WORD* len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStreamGroupName(WCHAR* name, WORD* len) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetConnectionName(WCHAR* name, WORD* len) = 0;
 };
 struct IWMStreamConfig : public IUnknown {
-    virtual HRESULT GetStreamType(GUID* type) = 0;
-    virtual HRESULT GetStreamNumber(WORD* num) = 0;
-    virtual HRESULT SetStreamNumber(WORD num) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStreamType(GUID* type) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStreamNumber(WORD* num) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetStreamNumber(WORD num) = 0;
 };
 struct IWMProfile : public IUnknown {
-    virtual HRESULT GetStreamCount(DWORD* count) = 0;
-    virtual HRESULT GetStream(DWORD index, IWMStreamConfig** config) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStreamCount(DWORD* count) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetStream(DWORD index, IWMStreamConfig** config) = 0;
 };
 struct IWMHeaderInfo3 : public IUnknown {
-    virtual HRESULT GetAttributeIndices(WORD stream, LPCWSTR name, WORD* lang, WORD* indices, WORD* count) = 0;
-    virtual HRESULT GetAttributeByIndexEx(WORD stream, WORD index, LPWSTR name, WORD* nameLen,
+    virtual HRESULT STDMETHODCALLTYPE GetAttributeIndices(WORD stream, LPCWSTR name, WORD* lang, WORD* indices, WORD* count) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetAttributeByIndexEx(WORD stream, WORD index, LPWSTR name, WORD* nameLen,
                                           WMT_ATTR_DATATYPE* type, WORD* lang, BYTE* value, DWORD* len) = 0;
 };
 struct IWMSyncReader : public IUnknown {
-    virtual HRESULT Open(const WCHAR* file) = 0;
-    virtual HRESULT Close() = 0;
-    virtual HRESULT SetRange(QWORD start, LONGLONG duration) = 0;
-    virtual HRESULT SetRangeByFrame(WORD stream, QWORD frame, LONGLONG frames) = 0;
-    virtual HRESULT GetNextSample(WORD stream, INSSBuffer** sample, QWORD* time, QWORD* duration, DWORD* flags,
+    virtual HRESULT STDMETHODCALLTYPE Open(const WCHAR* file) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Close() = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetRange(QWORD start, LONGLONG duration) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetRangeByFrame(WORD stream, QWORD frame, LONGLONG frames) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetNextSample(WORD stream, INSSBuffer** sample, QWORD* time, QWORD* duration, DWORD* flags,
                                   DWORD* output, WORD* streamNum) = 0;
-    virtual HRESULT SetStreamsSelected(WORD count, WORD* streams, WMT_STREAM_SELECTION* sel) = 0;
-    virtual HRESULT SetReadStreamSamples(WORD stream, BOOL compressed) = 0;
-    virtual HRESULT GetOutputNumberForStream(WORD stream, DWORD* output) = 0;
-    virtual HRESULT GetOutputProps(DWORD output, IWMOutputMediaProps** props) = 0;
-    virtual HRESULT OpenStream(IStream* stream) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetStreamsSelected(WORD count, WORD* streams, WMT_STREAM_SELECTION* sel) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetReadStreamSamples(WORD stream, BOOL compressed) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetOutputNumberForStream(WORD stream, DWORD* output) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetOutputProps(DWORD output, IWMOutputMediaProps** props) = 0;
+    virtual HRESULT STDMETHODCALLTYPE OpenStream(IStream* stream) = 0;
 };
 extern "C" const GUID IID_IWMProfile, IID_IWMHeaderInfo3, WMMEDIATYPE_Audio;
 extern "C" const WCHAR g_wszWMDuration[];
