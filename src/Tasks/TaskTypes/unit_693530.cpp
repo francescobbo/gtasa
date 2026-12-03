@@ -20,11 +20,11 @@ void CTaskComplexWander::UpdateDir(void* p) {
     CPed* ped = (CPed*)p;
     char* b = (char*)this;
     unsigned char newDir = b[0x10];
-    unsigned short area = *(unsigned short*)(b + 0x1c);
+    unsigned short area = (*(unsigned short*)&this->node);
     if (area != 0xffff && gPathNodes[area]) {
-        char* node = gPathNodes[*(unsigned short*)(b + 0x1c)] + (*(unsigned*)(b + 0x1c) >> 16) * 0x1c;
-        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != *(unsigned*)(b + 0x20) && (b[0x24] & 1)) {
-            *(unsigned*)(b + 0x20) = gFrameCounter;
+        char* node = gPathNodes[(*(unsigned short*)&this->node)] + (*(unsigned*)(b + 0x1c) >> 16) * 0x1c;
+        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != (*(unsigned int*)&this->field_20) && (b[0x24] & 1)) {
+            (*(unsigned int*)&this->field_20) = gFrameCounter;
             unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter * 3) % 100);
             if (r > 90)
                 newDir = (unsigned char)(b[0x10] + 6) % 8;
@@ -73,8 +73,8 @@ void CWanderDirection_693::SetDirection(unsigned dir) {
 void CTaskComplexWander::Func_693560(CTaskComplexWander* other) {
     unsigned char* b = (unsigned char*)this;
     unsigned char* o = (unsigned char*)other;
-    if (*(short*)(b + 0x18) != *(short*)(o + 0x18) || *(short*)(b + 0x1a) != *(short*)(o + 0x1a)
-        || *(short*)(b + 0x1c) != *(short*)(o + 0x1c) || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
+    if ((*(short*)&this->lastNode) != (*(short*)&other->lastNode) || *(short*)(b + 0x1a) != *(short*)(o + 0x1a)
+        || (*(short*)&this->node) != (*(short*)&other->node) || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
         *(int*)(b + 0x18) = *(int*)(o + 0x18);
         *(int*)(b + 0x1c) = *(int*)(o + 0x1c);
         b[0x24] |= 4;

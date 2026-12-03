@@ -468,7 +468,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
     if (o->m_objectFlags & 0x20)
         return;
     o->m_objectFlags |= 0x10;
-    char* colModel = *(char**)((char*)gModelInfos_738[o->m_modelIndex] + 0x14);
+    char* colModel = (*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
     char* colData = *(char**)(colModel + 0x2c);
     if (colData && *(short*)(colData + 4) == 2) {
         const short* cv = *(short**)(colData + 0x14);
@@ -758,7 +758,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
         if ((kind != 0x2000 && kind != 0x2800) || !(o->m_flags & 1))
             continue;
-        char* col = *(char**)((char*)gModelInfos_738[o->m_modelIndex] + 0x14);
+        char* col = (*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
         char* data = *(char**)(col + 0x2c);
         if (!data || *(short*)(data + 4) < 2)
             continue;
@@ -769,7 +769,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
         sphere.center.y = o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.center.z = dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
-        ColModelGetTrianglePlanes(*(char**)((char*)gModelInfos_738[o->m_modelIndex] + 0x14));
+        ColModelGetTrianglePlanes((*(char **)&gModelInfos_738[o->m_modelIndex]->m_pColModel));
         for (int t = 0; t < *(short*)(data + 4); t++)
             if (TestSphereTriangle(&sphere.center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
                                    *(char**)(data + 0x1c) + t * 10))

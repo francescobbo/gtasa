@@ -625,8 +625,18 @@ def progress(what, i, n, _t0=[None]):
             _t0[0] = None
 
 
+def skip_funcs():
+    """Functions the rewrite makes worse (a named field changes the compiler's alias/scheduling decisions): tools/fieldify-skip.txt."""
+    p = os.path.join(ROOT, "tools", "fieldify-skip.txt")
+    return {l.split("#")[0].strip() for l in open(p)} - {""} if os.path.exists(p) else set()
+
+
 def main():
     argv = sys.argv[1:]
+    if "--suggest" in argv:  # evidence for the class of char*/int variables: tools/suggest.py
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I: no script dir on sys.path
+        import suggest
+        return suggest.main([os.path.realpath(a) for a in argv if not a.startswith("-")])
     apply = "--apply" in argv
     files = [os.path.realpath(a) for a in argv if not a.startswith("-")] or sources()
     os.makedirs(OUT, exist_ok=True)
@@ -653,8 +663,9 @@ def main():
     if not apply:
         return 0
     byfile = collections.defaultdict(list)
+    skip = skip_funcs()
     for s in sites:
-        if "new" in s and not s.get("reason"):
+        if "new" in s and not s.get("reason") and not any(s.get("func", "").endswith(f) for f in skip):
             byfile[s["file"]].append(s)
     total, failed = 0, 0
     with ProcessPoolExecutor(os.cpu_count()) as ex:

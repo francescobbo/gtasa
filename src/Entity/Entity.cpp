@@ -652,7 +652,7 @@ void CEntity::CreateRwObject() {
             SetupBreakableGlass(this);
         if (m_rwObject)
             SetupAtomicPipeline((char*)m_rwObject, 1);
-    } else if (type == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100)) {
+    } else if (type == 2 && (mi->m_nFlags & 0x100)) {
         if (m_type == 4) {
             if (!((CPhysical*)this)->m_pMovingList)
                 ((CPhysical*)this)->AddToMovingList();
@@ -1344,19 +1344,19 @@ void CEntity::PreRender() {
     char* mb = (char*)mi;
     if (mb[0xd])
         Func_731390();
-    if (!(*(unsigned short*)(mb + 0x12) & 1)) {
-        *(unsigned short*)(mb + 0x12) |= 1;
+    if (!(mi->m_nFlags & 1)) {
+        mi->m_nFlags |= 1;
         char* atomic;
         if (ami && (atomic = *(char**)(ami + 0x1c)) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
             RpGeometryForAllMaterials(*(void**)(atomic + 0x18), Func_5426f0_545, 0);
-        if (*(unsigned char*)(mb + 0xc) < 0xef)
-            *(unsigned char*)(mb + 0xc) += 0x10;
+        if (mi->m_nAlpha < 0xef)
+            mi->m_nAlpha += 0x10;
         else
-            *(unsigned char*)(mb + 0xc) = 0xff;
+            mi->m_nAlpha = 0xff;
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
         else if (mi->GetModelType() == 5)
-            SetupClumpPipeline(*(void**)(mb + 0x1c), 0);
+            SetupClumpPipeline((*(void **)&mi->m_pRwObject), 0);
     }
     if (!(m_flags & 0x200000))
         return;

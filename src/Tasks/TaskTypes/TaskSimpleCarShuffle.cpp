@@ -57,7 +57,7 @@ bool CTaskSimpleCarShuffle::Func_66b980(CPed* ped) {
     CAnimAssoc* assoc = (CAnimAssoc*)field_c;
     if (ped->field_46c & 0x100) {
         // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through
-        if (!assoc || !((double)*(float*)((char*)assoc + 0x18) > gDraft_8a1e08)) {
+        if (!assoc || !((double)assoc->blendAmount > gDraft_8a1e08)) {
             ped->SetPositionInVehicle();
             return true;
         }

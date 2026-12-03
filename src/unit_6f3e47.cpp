@@ -1232,11 +1232,11 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
     *param_1 = param_2;
     param_1[1] = param_3;
     (*(unsigned int*)&this->field_4) = 0;
-    *(unsigned int *)(param_1 + 6) = 0;
-    *(unsigned int *)(param_1 + 10) = 0;
+    (*(unsigned int*)&this->field_c) = 0;
+    (*(unsigned int*)&this->pad_14[0]) = 0;
     (*(unsigned int*)&this->field_8) = 0;
     (*(unsigned int*)&this->field_c) = 0;
-    *(unsigned int *)(param_1 + 0xe) = 0;
+    (*(unsigned int*)&this->pad_14[8]) = 0;
     return;
 }
 

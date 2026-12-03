@@ -5345,7 +5345,7 @@ void COnscreenTimerEntry_450::Process() {
             if (*(int*)(gD44a_ac12d0 + *param_1) < 0) {
                 *(unsigned int*)(gD44a_ac12d0 + *param_1) = 0;
                 *param_1 = 0;
-                *(unsigned char*)(param_1 + 1) = 0;
+                (*(unsigned char*)&this->m_szDescriptionTextKey[0]) = 0;
                 (*(unsigned char*)&this->m_szDisplayedText[0]) = 0;
                 return;
             }
