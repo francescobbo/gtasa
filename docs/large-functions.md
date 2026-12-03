@@ -1,151 +1,237 @@
 # Matching a large function: what to hunt, in what order
 
 Written after `CBike::ProcessControl` (`0x6e7b10`, 14,484 bytes, 4,297 instructions) reached MATCH on
-2026-12-03. From "exact size" to MATCH took 3 days 16 hours of wall clock and about 85 commits. Most of that
-time went into working stages in the wrong order and into the last 1.5%. This is the order to use next time.
-Details of each pattern are in `matching-patterns.md`; the diary is in `handoff.md` and
-`git log --grep ProcessControl`.
+2026-12-03. It took about a week of calendar time: two days of drafting and hand passes, then 3 days 16 hours
+and about 85 commits from "exact size" to MATCH. Much of that went into working stages in the wrong order and
+into the last 1.5%. This is the order to use next time. Details of each pattern are in `matching-patterns.md`;
+the diary is in `handoff.md` and `git log --grep ProcessControl`.
 
 ## The one rule
 
-The compiler works in stages, and each stage's decisions are computed from function-wide counts made by the
-stage before it. **Fix the stages in the compiler's order, score only the current stage, and accept that
-later-stage scores fall while you do.** Every time we broke this rule the work was redone:
+The compiler works in stages, and each stage decides from function-wide counts made by the stage before it.
+**Fix the stages in the compiler's order, score only the current stage, and accept that later-stage scores
+fall while you do.** Every time we broke this rule the work was redone:
 
-- Slots went from 16% to 64% on 11-29, then the shape pass on 11-30 put them back at 13%.
-- Key pads for operand orders were searched three times on 12-02, because loop and aliasing fixes kept
-  landing after them. The spring-loop rewrite alone took the count from 4,263 to 4,250 and needed a new search.
+- **Slots before shape.** Slot agreement went from 16% to 64% on 11-29. The shape pass on 11-30 put it back
+  at 13%.
+- **Operand orders before the frame.** On 11-29, at 60% slots, a dozen operand orders were tuned one by one
+  by moving reference declarations ("fixed x, reversed y and z"). None of it survived the next two days.
+- **Pads before structure.** Key pads were searched three times on 12-02, because loop and aliasing fixes
+  kept landing after them. The spring-loop rewrite alone took the count from 4,263 to 4,250.
+- **A hack kept because it scored.** On 11-29 the four `!= 1.0f` compression tests got mixed literal sides,
+  because that moved a call back into place. The consistent form was known to be right on 11-30 and parked
+  because it cost 40 instructions. It was the last-day blocker on 12-03, and by then it was free.
+
+The opposite also happened and is the model to follow: the zero-shape candidate was merged on 11-30 although
+it dropped the exact count from 3,737 to 3,676. The count was back above 3,700 within the hour and never
+looked back.
 
 ## Phases
 
-| # | Phase | Hunt this number | Until | Tool | Ignore |
+| # | Phase | Hunt this number | Until | Tools | Ignore |
 |---|---|---|---|---|---|
-| 0 | Behaviour | call-target multiset, relocation targets, constants | all equal | `calldiff.py`, `score.py --relocs`, reading the asm between call anchors | everything else |
-| 1 | Shape | order-free instruction multiset: missing / extra | 0 / 0 (a handful left is fine) | `shape.py --where`, `variants.py` | exact count, slots, bytes |
-| 2 | Frame | frame size, then stack-slot agreement | exact size, 100% | `stackmap.py`, `c2.py slotscore / want / colours` | registers, operand order |
-| 3 | Registers and order | exact aligned instructions, by window | only commutative operand swaps and their consequences left | `c2.py regmap`, `schedwant.py`, `score.py --at` | positional bytes |
+| 0 | Behaviour | call-target multiset, relocation targets, FP constants in order, size of each interval between call anchors | all equal, size within about 1% | `calldiff.py`, `score.py --relocs`, reading the asm | everything else |
+| 1 | Shape | order-free instruction multiset: missing / extra | 0 / 0 (two or three left is fine) | `shape.py --where`, `variants.py` | exact count, slots, bytes |
+| 2 | Frame | frame size, then stack-slot agreement | exact size, 100% | `stackmap.py`, `c2.py slotscore / want / colours`, `c2slots.py what` | scratch registers, operand order |
+| 3 | Registers and order | exact aligned instructions, by address window | only commutative operand swaps and their consequences left | `c2.py regmap`, `schedwant.py`, `score.py --at` | positional bytes |
 | 4 | Operand order | the list of non-exact instructions | empty | `symkeys.py sites`, `c2solve.py sorts` | |
 | 5 | Confirm | `./match`, `score.py --relocs` | MATCH, 0 differ | | |
 
-Where this function stood at each boundary: phase 0-1 ended at 3,676 exact (zero shape, 13% positional
+Where this function stood at each boundary: phases 0-1 ended at 3,676 exact (zero shape, 13% positional
 bytes); phase 2 at 4,214 (100% slots); phase 3 at about 4,263; phase 4 closed the last 34.
+
+### Which phase am I in
+
+Classify the non-exact instructions by their first difference. The mix says where the work is:
+
+| Remaining differences are mostly | You are in |
+|---|---|
+| outside any matching mnemonic run; missing or extra instructions | phase 0 or 1 |
+| stack offset alone | phase 2 |
+| callee-saved register (`esi / edi / ebx`), or one load / store sitting earlier or later | phase 3 |
+| swapped operands of `fmul / fadd / add`, `eax / ecx / edx` rotated in a two-instruction pair, `fxch` | phase 4 |
+
+At 3,710 exact the split was 225 stack-only, 85 register, 14 x87, 115 other operands, 148 unaligned: a phase 2
+function, whatever the 97% mnemonic score suggested. The 88 scratch-register rotations listed then were never
+worked on directly. They went away as consequences of frame, aliasing and operand-order fixes.
 
 ### Metrics, and when each one lies
 
 - **Positional bytes:** useless until size is exact and nearly everything matches (13% at 3,710 exact, 42% at
-  4,058, 95% at 4,277). One short instruction early shifts all later bytes. Use it only as the last check.
-- **Size:** a weak early signal. An 18-byte-short candidate looked better than it was. Always compare the same
-  original extent for every variant.
-- **Mnemonic alignment %:** good in phase 0 only. It sat at 97-98% for two days while 500 instructions differed.
-- **Shape diff (missing / extra):** the phase 1 target. It is the only score an allocation change cannot move.
-- **Slot agreement %:** the phase 2 target. It is meaningless before shape is zero and before the frame size is
-  exact: one missing 4-byte colour shifts every colour after it.
-- **Exact aligned instructions:** the main score from phase 3 on. Always read gained / lost, not the net: a
-  correct structural fix often scores negative because it flips unrelated operand orders (see phase 4).
-- **Per-window exact:** from phase 3 on, judge a candidate on its own address window (the non-exact originals
-  there plus our extra instructions). "Zeroes its window" is the test for a source fact.
+  4,058, 67% at 4,220 with exact size, 95% at 4,277). One short instruction early shifts all later bytes. A
+  day was spent tracking where disp8 / disp32 and 5 / 6-byte loads drift apart; every one of those was a slot
+  or register difference that the later phases fixed anyway.
+- **Total size:** a weak signal. An 18-byte-short candidate looked better than it was, and extra code in one
+  place hides missing code in another. Size *between two call anchors* is a good phase 0 lead.
+- **Mnemonic alignment %:** phase 0 only. It sat at 97-98% for two days while 500 instructions differed.
+- **Shape diff (missing / extra):** the phase 1 target, and the only score an allocation change cannot move.
+- **Slot agreement %:** the phase 2 target. Meaningless before shape is zero and the frame size is exact: one
+  missing 4-byte colour shifts every colour after it. It counts plain `ebp` operands only, so check indexed
+  arrays (`[ebp+edi-0x138]`) by hand.
+- **Exact aligned instructions:** the main score from phase 3 on. Read gained / lost, never the net: a
+  correct structural fix often nets negative because it flips unrelated operand orders.
+- **Per-window exact:** judge a candidate on its own address window (non-exact originals there plus our
+  extra instructions). "Zeroes its window" is the test for a source fact.
 
 ## Phase notes
 
 ### 0. Behaviour
 
-Ghidra's draft is wrong in ways no later tool reports: wrong member offsets, wrong constants (`0.35` vs
-`0.35f`), missing branches, repeated calls attributed to the wrong site. `relocs.py` only checks matched
-functions, so use `score.py --relocs` on the function itself. Anchor on calls and compare block by block.
+Ghidra's draft is wrong in ways no later tool reports: wrong member offsets (`centre + right` for
+`centre + up`), wrong constants (`* 2.0` where the original has `(double)0.075f`), one loop where the original
+has three passes, repeated calls attributed to the wrong site. `relocs.py` only checks matched functions, so
+run `score.py --relocs` on the function itself.
 
-This is the only phase that parallelises well: split the function into 4 to 8 address windows, one agent per
-window (87% to 95% aligned in one afternoon). After this phase every change is coupled function-wide, and
-parallel agents only help as independent investigators of one question each.
+- Check the function's real end in the disassembly first. `functions.tsv` was six bytes short here.
+- Count call sites by resolved target, repeats included, and use them as anchors. Tell repeated calls apart
+  by what consumes their result. Then compare block by block between anchors.
+- Compare the float constants loaded, in order.
+- This is the only phase that parallelises: 4, then 8 address windows, one agent each on its own copy, scored
+  on its window, merged three-way. The merge kept about 90% of the summed gains (87% to 95% aligned in one
+  afternoon). From phase 1 on every change is coupled function-wide; extra agents only help as independent
+  investigators of one question each.
+- `permute.py` is usable here and nowhere later, and every result needs a behaviour audit: it kept an
+  unbraced second store, `x / 1000.0 * 50.0` for `x / 50.0 * 1000.0`, and `!8 & flags`. All compiled and
+  scored better.
 
 ### 1. Shape
 
-Each remaining item is a real source difference: a staged vector, a `?:` against an `if`, a tail merge, one
-pointer plus an index against two pointers, `pow(float, float)` against `(float)pow(double, double)`. Read the
-original at the place `shape.py --where` names, write five to fifty spellings with `variants.py`, score them
-all. A tail or head merge that the original has and we lack is shape, however it looks: one fixed here was
-worth 102 instructions.
+Each remaining item is a real source difference: a vector staged or scaled in place, a `?:` against an `if`,
+a call written once or in both branches, one pointer plus an index against two pointers, `pow(float, float)`
+against `(float)pow(double, double)`, a value rounded through an inline getter. Read the original at the
+place `shape.py --where` names, write five to fifty spellings with `variants.py`, score them together.
+
+A tail or head merge the original has and we lack is shape. One (the pad-shake call written in both
+branches) was worth 102 instructions.
 
 ### 2. Frame
 
-Get the frame size first, then colours from the top. The packer sorts by use counts taken *before* flow
-optimisation, so the questions are always "which locals share a slot" and "how many uses did the compiler
-count". The answers were source facts each time: one local reused across exclusive branches, a per-pass copy,
-a `CVector axles[2]`, an address-taken float. Ask the trace why (`c2.py want`, `colours --elem`), do not
-guess. 16% to 100% took about ten such facts.
+How the packer works (replayed for all 347 elements here, so trust it): elements are visited by increasing
+size, then decreasing use count; each joins the newest compatible colour; colours are laid out by
+`1000 * uses / size`. Declaration order and symbol numbers play no part. What follows from that:
+
+- **Use counts are taken before flow optimisation.** A call or test written in two branches counts twice
+  even when the final code has it once. Several slots only fell into place by writing code in both branches
+  that the compiler later merged, or by testing a flag on both paths.
+- **Lifetimes decide sharing.** The source facts were of four kinds: one local reused across exclusive
+  branches (a shared `weight`, a shared `speed`); one local per pass instead of one for all; an array where
+  we had two locals (`CVector axles[2]`); an address-taken local. Scope braces matter: a call keeps its
+  whole scope's address-taken locals live.
+- **Read storage reuse off the original.** The pointer arguments at each call site and the stores before it
+  show which values share an address. Do this before asking the model.
+- **Aggregate by colour, not by symbol or displacement.** A 12-byte colour's uses are the sum over its three
+  words. Per-displacement counts made colours look out of order for hours.
+- **The loop:** frame size first, then colours from the top. For each wrong colour ask the trace why
+  (`c2.py want`, `colours --elem`), predict the edit (`c2slots.py what`), compile it, trace again. A
+  prediction that the compile does not confirm is a model knob, not a source edit.
+- A single use is often the whole difference (`53` against `52` moved 26 elements). Equal keys go through an
+  unstable sort; do not try to tune a tie, change a count.
+
+16% to 100% took about fifteen such facts over a day and a half. With the loop above from the start it is a
+half-day job.
 
 ### 3. Registers and instruction order
 
-- Global registers (`esi / edi / ebx`): which value is live across what. Usually a pointer local kept too long
-  or a `bool` that needs a byte register.
-- Instruction order of independent loads and stores: aliasing the compiler assumed. `schedwant.py` names the
-  dependence; every verdict it gave was a source fact (reference local against direct member, `extern` against
-  file-static, a pointer bound in its own statement).
-- Counted loops: get the counter type and the form (`for` with `unsigned short`, source pointer or index)
-  right here, not later.
+- **Callee-saved registers:** which value is live across what. A pointer local kept alive too long took
+  `edi` here; a `bool` needed a byte register and so could not have `edi`.
+- **Order of independent loads and stores = aliasing the compiler assumed.** `schedwant.py` names the
+  dependence. Every verdict was a source fact: a reference local against direct member access, `extern`
+  against file-static, a pointer bound in a statement of its own.
+- **Counted loops:** settle counter type and form here (`for` with `unsigned short`, which pointer is
+  source-level, which is an index).
+- **Constant loads:** a named constant is its own symbol and gets hoisted on its own; a literal shares one
+  candidate with every equal literal in the function.
+- **Keep the symbol count constant from here on.** An edit that adds a local should remove one nearby. Edits
+  made that way (reusing an existing `CMatrix*`, trading one reference for another) scored `+14 / -0`,
+  `+8 / -0`; edits that changed the count scored like `+90 / -61`.
+- **Do not use live reference locals as padding.** Six of them were added for their key effect on 12-01 and
+  removed on 12-02, because a reference that is read through changes aliasing. A pad must be dead.
 
-Finish this phase completely, with loops and aliasing settled, before touching phase 4.
+Finish this phase completely, loops and aliasing included, before phase 4.
 
 ### 4. Operand order
 
 What is left is which operand of a commutative operation is evaluated first. The compiler sorts by a weight
-whose low bits are a hash of symbol keys, and keys depend on how many symbols and temporaries exist. So any
-edit anywhere flips 20 to 100 of these sites. Three consequences:
+whose low bits hash the operands' symbol keys, and keys depend on how many symbols and temporaries precede
+them. So any edit anywhere flips 20 to 100 sites.
 
-1. Never do this before phase 3 is final.
-2. Read the weights. `symkeys.py sites --line L --pass 1|2` prints both operands' weights for one site, and
-   the hash rules are in `matching-patterns.md` ("Operand order: parentheses and early keys"). Then compute
-   which key must move and by how much, and use the cheapest lever: redundant float parentheses, an early
-   first reference, a position swap of two existing pads, a dead reference. The last seven instructions fell
-   in three hours this way after a night of search had stalled on them.
-3. Several sites sharing one operand are one fix. Look for the shared operand before fixing sites one by one.
+1. Run `c2solve.py sorts --classes frame,tmp,glob --kinds add,sub,swap --n 1,2,3,4,5,6,7,8` once. Its
+   source-expressible edits compiled as predicted (+28 in one go). The default `--n` stops at 4 and misses
+   shifts of 5 to 6.
+2. For each site left, read the weights: `symkeys.py sites --line L --pass 1|2` prints both operands'. The
+   hash rules are in `matching-patterns.md` ("Operand order: parentheses and early keys"). Compute which key
+   must move and by how much.
+3. Use the cheapest lever with no side effects, in this order: swap the positions of two existing pads;
+   redundant float parentheses (each shifts later temporaries by one, four are neutral); an early first
+   reference for a named local; a dead reference. Check where an inline helper binds its reference, too.
+4. Several sites sharing one operand are one fix. Look for the shared operand first.
 
-`c2solve.py sorts --n 1..8` is worth one run at the start of the phase: its source-expressible edits compiled
-as predicted (+28 in one go). Its default `--n` stops at 4 and misses shifts of 5 to 6.
+The last seven instructions fell in about three hours this way, after a night of search had stalled on them.
 
 ## Brain or search
 
 | Situation | Use |
 |---|---|
-| Any phase 0-3 difference | Brain plus compiler trace. Each one had a cause that could be read off. |
-| Five to fifty spellings of one window | Enumerate with `variants.py`, score at once. Directed, not random. |
-| Several fixes that each zero their window but lose elsewhere | Compiled combination search over toggles (process pool, about 12 variants in 2 s). This is the one place search was necessary. |
-| Pad counts in inline helpers | Search, but only once, at the very end of phase 3. |
-| One stubborn site | Never search. 900 spellings of the rest-tilt clamp and 19 of the blend found nothing; the cause was a compiler rule each time (constant hoisting per symbol; a key threshold). |
-| Random permuter (`permute.py`) | Early only, and audit every result: it kept candidates that changed behaviour (an unbraced store, swapped operator precedence, a disabled test). |
+| Any phase 0-3 difference | Brain plus compiler trace. Every one had a cause that could be read off. |
+| Five to fifty spellings of one window | Enumerate with `variants.py`, score together. Directed, not random. |
+| Several fixes that each zero their window but lose elsewhere | Compiled combination search over toggles (process pool, about 12 variants in 2 s, about 10k compiles). The one place search was necessary. |
+| Pad counts in inline helpers | Search, once, at the very end of phase 3. |
+| One stubborn site | Never search. 900 spellings of the rest-tilt clamp, 19 of the blend and 16 orientations of the compression tests found nothing. Each cause was a compiler rule (per-symbol constant hoisting; a key threshold; consistency across four tests). |
+| Random permuter | Phase 0 only, with a behaviour audit. |
 
-Search results expire. A search answers "which pads suit this exact symbol count", so the next structural
-edit invalidates it. Negative results expire too: a de-hack sweep of 10k compiles found nothing, and the same
-sites fell later to a different lever.
+Search results expire: a search answers "which pads suit this exact symbol count", and the next structural
+edit changes the count. Negative results expire too: a de-hack sweep of 10k compiles found nothing, and the
+same sites fell later to another lever.
 
 ## Tools
 
 Essential, in the order they earn their keep:
 
-1. `score.py` (`--try`, gained / lost lists, `--relocs`, `--at`): the scoreboard for everything.
-2. `shape.py --where`: made phase 1 possible. Before it, shape and allocation differences were indistinguishable.
+1. `score.py` (`--try`, gained / lost lists, `--relocs`, `--at`): the scoreboard throughout.
+2. `shape.py --where`: made phase 1 possible. Before it, shape and allocation differences looked alike.
 3. `variants.py`: cheap directed enumeration.
-4. `stackmap.py` and `c2.py slotscore / want / colours` (c2scope slot replay): phase 2.
+4. `stackmap.py`, `c2.py slotscore / want / colours`, `c2slots.py what` (c2scope's frame replay): phase 2.
 5. `schedwant.py` (c2scope): instruction order as aliasing verdicts.
-6. `symkeys.py sites` (c2scope): phase 4. Had it existed on 12-01, phase 4 would have been a few hours.
+6. `symkeys.py sites` (c2scope): phase 4.
 
-Useful once or twice: `c2.py regmap`, `c2.py il`, `c2solve.py sorts`, `score.py --sync`.
+Useful once or twice: `c2.py regmap`, `c2.py il`, `c2.py regs --why`, `c2solve.py sorts`, `score.py --sync`.
 
 Did not pay back here: `c2force.py` (forcing derived choices did not converge), `lift.py`, `permute.py` after
-the first day, the positional-bytes score, about forty compiler-flag trials.
+the first day, the positional-bytes score, about forty compiler-flag trials, reverse-engineering the sort's
+tie-breaking.
+
+Gaps to close before the next one (each cost hours and exists only as scratch scripts or a known bug):
+
+- The classification above ("which phase am I in") as a `score.py` mode.
+- Per-window scoring and the list of non-exact instructions as a `score.py` mode.
+- `score.py` masks relocation placeholders only when they have five or more hex digits, so shorter ones show
+  as false differences.
+- The toggle-search harness, with a count of failed compiles in its report.
+
+## Working habits that paid
+
+- Commit every state that beats the last, with the score in the subject. Backtracking was needed often.
+- Report every change as `+gained / -lost` with addresses, not as a new total.
+- After each commit, list what remains by address cluster and by class. That list is the plan.
+- Verify a model prediction on both sides: what-if on the trace, then a real compile, then a new trace.
+- Every matching-only construct gets its comment when added. They are the first suspects later.
+- The unit's other matches must hold after every commit. Inline helpers are shared.
 
 ## Traps that cost hours
 
-- Comparing variants over different extents (use the original's return address for all).
+- Comparing variants over different extents. Use the original's return address for all.
 - A toggle harness that adds a pad on top of an existing one redeclares it: 50 to 80% of compiles silently
-  failed in two searches. Count failed compiles in every search report.
+  failed in two searches.
 - Searching while someone else renames across the tree.
-- Non-exact listings that count a short relocation placeholder as a difference. Confirm with `--relocs`.
-- Parking a known structural fix because it scores negative. Apply it, then recover the operand orders.
-- `c2solve` edits are model knobs. Check each one compiles to its prediction before building on it.
+- Parking a known structural fix because it nets negative. Apply it, then recover the operand orders.
+- A sequence aligner pairing two similar blocks 228 bytes apart. Check the call opcodes before believing a
+  large drift.
+- Inferring a local's type from a frame-size change. Look at the emitted spills.
+- A local struct inside the function hides the function from the tracer's `--func`. Keep helpers at file scope.
 
 ## A budget for the next one
 
-For a function of this size, with the tools as they now are. These are estimates, not measurements:
+For a function of this size, with the tools as they are now. These are estimates, not measurements:
 
 | Phase | Aim |
 |---|---|
@@ -155,8 +241,8 @@ For a function of this size, with the tools as they now are. These are estimates
 | 3 Registers and order | half a day |
 | 4 Operand order | a few hours |
 
-If a phase runs over twice its aim, the usual cause is an unfinished earlier phase. Go back and check its
-number before pushing on.
+If a phase runs to twice its aim, the usual cause is an unfinished earlier phase. Check its number again
+before pushing on.
 
 **Open decision:** phase 4 fixes are mostly matching-only (pads, parentheses, early references) and say
 nothing about the original source. For the remaining few hundred large functions it may be right to stop at
