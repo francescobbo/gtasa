@@ -9,7 +9,7 @@ class CUnk_655e00 { // placeholder: class unknown (row 0x655e00)
 public:
     int Func_656090();
     int Func_656570();
-    void Func_656580(CUnk_655e00* p0);
+    CUnk_655e00* Func_656580(CUnk_655e00* p0);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -212,7 +212,7 @@ bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
 int CUnk_655e00::Func_656570() { return field_28; }
 
 // 0x656580
-void CUnk_655e00::Func_656580(CUnk_655e00* p0) { p0->field_0 = field_30; p0->field_4 = field_34; p0->field_8 = field_38; }
+CUnk_655e00* CUnk_655e00::Func_656580(CUnk_655e00* p0) { p0->field_0 = field_30; int y = field_34, z = field_38; p0->field_4 = y; p0->field_8 = z; return p0; }
 
 // CTaskSimpleIKPointArm's ctor (0x6565a0) as a raw view; the 9 arguments are the ones unit_6355d0.cpp pushes
 struct CIKPointArmCtorRaw_655 : CTaskSimpleIKPointArm {

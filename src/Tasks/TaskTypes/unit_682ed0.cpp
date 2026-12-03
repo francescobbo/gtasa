@@ -580,7 +580,7 @@ bool CTaskComplexFleeShooting::MakeAbortable(void* ped, int a, void* b) {
 
 // 0x684b40
 // CTaskComplexFleeAnyMeans ctor: SmartFleeEntity fields, then the FleeAnyMeans vtable.
-void CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j) {
+void* CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j) {
     char* t = (char*)this;
     ((CTaskComplexCtorBase_682*)this)->Func_639a30();
     *(float*)(t + 0x20) = b;
@@ -603,6 +603,7 @@ void CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int 
     *(int*)(t + 0x50) = 0;
     *(void**)t = vt_8ba93c_682;
     if (*slot) (*slot)->AddReference(slot);
+    return this;
 }
 
 // 0x684c00
@@ -619,11 +620,11 @@ CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field
 
 // 0x685480 target: ??_GCTaskComplexSmartFleeEntity@@UAEPAXI@Z
 
-// 0x682f40 target: ?Ctor_682f40@CTaskComplexFleePoint@@QAEXPAUCVector@@_NMH@Z
+// 0x682f40 target: ?Ctor_682f40@CTaskComplexFleePoint@@QAEPAXPAUCVector@@_NMH@Z
 // Draft: CTaskComplex ctor (0x639a30) then the CTaskComplexFleePoint fields, raw offsets.
 extern char gVtbl_CTaskComplexFleePoint[]; // 0x8ba804
 struct CTaskComplexInit_682f40 { void Func_639a30(); }; // 0x639a30 CTaskComplex ctor
-void CTaskComplexFleePoint::Ctor_682f40(CVector* pos, bool a, float r, int b) {
+void* CTaskComplexFleePoint::Ctor_682f40(CVector* pos, bool a, float r, int b) {
     char* self = (char*)this;
     ((CTaskComplexInit_682f40*)this)->Func_639a30();
     *(void**)self = gVtbl_CTaskComplexFleePoint;
@@ -641,6 +642,7 @@ void CTaskComplexFleePoint::Ctor_682f40(CVector* pos, bool a, float r, int b) {
         *(int*)(self + 0x2c) = b;
         *(unsigned char*)(self + 0x30) = 1;
     }
+    return this;
 }
 
 // 0x682fd0

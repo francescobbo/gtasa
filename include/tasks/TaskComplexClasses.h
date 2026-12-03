@@ -895,7 +895,7 @@ public:
     void* CreateFirstSubTask(void*);    // 0x685b20
     void* ControlSubTask(void*);   // 0x685cb0
 public:
-    void Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
+    void* Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
 };
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
@@ -921,7 +921,7 @@ public:
     void* CreateFirstSubTask(void*);                  // 0x685110
     void* ControlSubTask(void*);                 // 0x683220
 public:
-    void Ctor_682f40(CVector* pos, bool a, float r, int b);              // 0x682f40 CTaskComplexFleePoint (0x3c)  (from unit_4c12b0.cpp)
+    void* Ctor_682f40(CVector* pos, bool a, float r, int b);              // 0x682f40 CTaskComplexFleePoint (0x3c)  (from unit_4c12b0.cpp)
 };
 
 class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c

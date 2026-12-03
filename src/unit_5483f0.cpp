@@ -3700,7 +3700,7 @@ unsigned char CBulkView_5483f0::Func_54c2a0() {
 }
 
 // 0x54c9d0
-void Func_54c9d0(float param_1) {
+float Func_54c9d0(float param_1) {
     while (param_1 >= 1.8e+02f)
         param_1 -= 360.0;
     if (param_1 < -1.8e+02f) {
@@ -3708,6 +3708,7 @@ void Func_54c9d0(float param_1) {
             param_1 += 360.0;
         while (param_1 < -1.8e+02f);
     }
+    return param_1;
 }
 
 // 0x5505d0

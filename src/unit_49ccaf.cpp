@@ -138,7 +138,7 @@ void Func_706e20();                                // 0x706e20
 void Func_706d60();                                // 0x706d60
 char* Func_706150(char* train);                    // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
 struct CTaskSeek_46fc70_1700 { void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); }; // 0x46fc70
-struct CVehModel_71d740_1700 { int Func_71d740(int model); }; // 0x71d740 (eax is left as the original has it)
+struct CVehModel_71d740_1700 { int Func_71d740(int model); }; // 0x71d740 (declcheck-ok: the original script code reads the eax the callee leaves, so the caller reads an int the definition never sets)
 struct CFirePos_1700 { CVector* GetFirePosition(short slot); }; // 0x549620
 struct CPathFind_1700 {
     int* FindNodeClosest(int* out, CVector pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0

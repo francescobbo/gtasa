@@ -44,7 +44,7 @@ class CUnk_5bfb00 { // placeholder: class unknown
 public:
     void Func_5c0020(int); // 0x5c0020
     int Func_5c0000(int a0); // 0x5c0000
-    int Func_5c05c0(int a0); // 0x5c05c0
+    int Func_5c05c0(int a0); // 0x5c05c0 (declcheck-ok: the matched caller reads the eax the callee leaves; the original has no return statement)
     void Func_5c04e0(int, int, int); // 0x5c04e0
     int Func_5bff90(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90
 };

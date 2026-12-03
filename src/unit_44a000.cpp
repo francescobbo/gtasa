@@ -4710,7 +4710,7 @@ extern unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
 class CBranchBulkView_44a000 {
 public:
     long double Func_453e30(unsigned int param_2);
-    void Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8);
+    unsigned int* Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8);
 };
 
 struct CRefHolder_44a000 { void RegisterReference(char** ref); }; // 0x568e60
@@ -4805,7 +4805,7 @@ long double CBranchBulkView_44a000::Func_453e30(unsigned int param_2) {
 
 // 0x455060
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_44a000::Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
+unsigned int* CBranchBulkView_44a000::Func_455060(unsigned int *param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8) {
     int param_1 = (int)this;
     float fVar1;
     float fVar2;
@@ -4883,17 +4883,17 @@ void CBranchBulkView_44a000::Func_455060(unsigned int *param_2, float param_3, f
         *param_2 = local_30;
         param_2[1] = local_2c;
         param_2[2] = local_28;
-        return;
+        return param_2;
       }
       *param_2 = local_24;
       param_2[1] = local_20;
       param_2[2] = local_1c;
-      return;
+      return param_2;
     }
     *param_2 = 0;
     param_2[1] = 0;
     param_2[2] = 0;
-    return;
+    return param_2;
 }
 
 extern unsigned char gCastDraft_9ef5ec; // 0x9ef5ec

@@ -1491,12 +1491,12 @@ void Func_7060b0(int param_1) {
 }
 
 // 0x706150
-void Func_706150(int param_1) {
-    int iVar1;
-
-    for (iVar1 = *(int *)(param_1 + 0x5d4); iVar1 != 0; iVar1 = *(int *)(iVar1 + 0x5d4)) {
-    }
-    return;
+// the last carriage of the chain linked through +0x5d4 (the argument itself when it has no next link)
+char* Func_706150(char* param_1) {
+    char* last = param_1;
+    while (*(char**)(last + 0x5d4) != 0)
+        last = *(char**)(last + 0x5d4);
+    return last;
 }
 
 // 0x706170
