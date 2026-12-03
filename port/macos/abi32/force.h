@@ -1,6 +1,4 @@
-// Force-included by check.py --abi32: what the real MSVC 2010 / SDK 7.1 headers make visible transitively
-// (crtdefs.h: intptr_t / uintptr_t; windows.h -> string.h).
+// Force-included by check.py --abi32. unit_6a51e0 calls memcpy with no CRT include of its own; with MSVC
+// 2010 a game header brings it in. Nothing else is added: intptr_t etc. only through <stddef.h> (crtdefs.h).
 #pragma once
-#include <stddef.h>
-#include <stdint.h>
-#include <string.h>
+extern "C" void* memcpy(void*, const void*, __SIZE_TYPE__);
