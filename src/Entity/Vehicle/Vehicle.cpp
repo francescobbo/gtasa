@@ -2540,7 +2540,7 @@ void CVehicleExhaust_718::Func_718490() {
     const char* handling = *(char**)(data + 0x384);
     bool dual = (*(const unsigned*)(handling + 0xcc) & 0x2000) != 0;
     if (*(int*)(data + 0x594) == 9) {
-        ((CBike*)this)->UpdateLeanMatrix();
+        ((CBike*)this)->CalculateLeanMatrix();
         exhaustMatrix.Func_5b1e10((CMatrix*)(data + 0x5cc));
         unsigned char variant = (unsigned char)data[0x438];
         switch (vehicle->m_modelIndex) {

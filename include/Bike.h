@@ -1,5 +1,8 @@
 #pragma once
 // CBike (split out of Placeable.h). Conventions: see Placeable.h.
+// Names marked "gta-reversed" are taken from that project's CBike (1.0 US), paired by member offset: both
+// layouts are 0x814 bytes and every member we had found sits at the same offset there. A "gta-reversed:" note
+// after one of our own names gives that project's name for the same offset; types stay as our code proves them.
 #include "Vehicle.h"
 #include "ColPoint.h"
 
@@ -7,7 +10,7 @@ class CBike : public CVehicle { // vtable 0x8bc76c
 public:
     static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
-    void Func_6e5500(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp)
+    void DoSoftGroundResistance(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
     virtual void SetModelIndex(int id); // 0x6e71a0
     virtual void ProcessControl(); // 0x6e7b10 (name from behaviour)
     virtual void Teleport(float x, float y, float z, char a3); // 0x6ebac0 (name from behaviour)
@@ -43,14 +46,14 @@ public:
     virtual int Vfunc55(); // 0x6e3fe0
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
     virtual float Vfunc63(int a0); // 0x6e7100
-    virtual bool Vfunc66(int* flags); // 0x6eb3b0
+    virtual bool ProcessAI(int* flags); // 0x6eb3b0 name: gta-reversed (the one virtual CBike adds)
     void UpdateHorn(); // 0x6e5900 Vfunc54 when +0x3db & 3
-    void UpdateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp)
+    void CalculateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed
     void RenderWithDirt(); // 0x70ad10  (from unit_6eb39e.cpp)
     void RenderLights(int mode, CMatrix* matrix, char mask); // 0x71b1b0  (from unit_6eb39e.cpp)
     void Func_70b320(); // 0x70b320  (from unit_6e3ee0.cpp)
     void BikeSetup(); // 0x6edb00  (from unit_427520.cpp)
-    CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp)
+    CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed
     char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
     void UpdateHornTimer(); // 0x6e4720  (from unit_6ee540.cpp)
     void Func_70d7d0(int a0);         // 0x70d7d0  (from unit_6cfae0.cpp)
@@ -65,54 +68,54 @@ public:
     void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp)
     bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp)
     void Func_71be90(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp)
-    char pad_5a0[0x5c8 - 0x5a0];
-    unsigned char field_5c8;     // +0x5c8
-    char pad_5c9[0x614 - 0x5c9];
-    unsigned char m_bikeFlags;   // +0x614
+    char pad_5a0[0x5c8 - 0x5a0]; // gta-reversed: m_aBikeNodes (10 frames)
+    unsigned char m_bLeanMatrixCalculated; // +0x5c8 gta-reversed
+    char pad_5c9[0x614 - 0x5c9]; // gta-reversed: m_mLeanMatrix at +0x5cc
+    unsigned char m_bikeFlags;   // +0x614 gta-reversed: nBikeFlags (bit 4 bOnSideStand, 5 bPlayerBoost, 6 bEngineOnFire)
     char pad_615[3];
-    CVector m_groundNormal;      // +0x618 average of active suspension contacts
-    CVector m_leanAxis;          // +0x624
-    CVector m_previousMoveSpeed; // +0x630
-    float* m_bikeHandling;       // +0x63c
-    char pad_640[4];
+    CVector m_groundNormal;      // +0x618 average of active suspension contacts; gta-reversed: m_vecAveGroundNormal
+    CVector m_leanAxis;          // +0x624 gta-reversed: m_vecGroundRight
+    CVector m_previousMoveSpeed; // +0x630 gta-reversed: m_vecOldSpeedForPlayback
+    float* m_bikeHandling;       // +0x63c gta-reversed: tBikeHandlingData* m_BikeHandling
+    char pad_640[4];             // +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
     float m_leanInput;           // +0x644
     float m_leanAngle;           // +0x648
     float m_leanTarget;          // +0x64c
     char pad_650[0x65c - 0x650];
-    unsigned char m_wheelStatus[2]; // +0x65c front, rear
+    unsigned char m_wheelStatus[2]; // +0x65c front, rear; gta-reversed: m_nWheelStatus
     char pad_65e[2];
-    CColPoint m_wheelColPoints[4]; // +0x660 one per suspension line
-    float m_suspensionCompression[4]; // +0x710
-    float m_previousCompression[4];   // +0x720
-    float m_contactTime[4];           // +0x730
-    char pad_740[4];
-    int m_wheelSurface[2];       // +0x744 surface group returned by 0x576dd0
-    char pad_74c[2];
-    unsigned char field_74e[2];  // +0x74e set for surface group 2
-    float m_wheelRotation[2];    // +0x750
-    float m_wheelSpeed[2];       // +0x758
-    char pad_760[0x770 - 0x760];
-    float m_springLength[4];     // +0x770
-    float m_lineLength[4];       // +0x780
-    char pad_790[4];
-    float m_gripScale;           // +0x794
-    char pad_798[0x7a8 - 0x798];
-    short field_7a8;             // +0x7a8 enables the burnout path
+    CColPoint m_wheelColPoints[4]; // +0x660 one per suspension line; gta-reversed: m_aWheelColPoints
+    float m_suspensionCompression[4]; // +0x710 gta-reversed: m_aWheelRatios
+    float m_previousCompression[4];   // +0x720 gta-reversed: m_aRatioHistory
+    float m_contactTime[4];           // +0x730 gta-reversed: m_WheelCounts
+    char pad_740[4];             // gta-reversed: float m_fBrakeCount
+    int m_wheelSurface[2];       // +0x744 surface group returned by 0x576dd0; gta-reversed: m_aWheelSkidmarkType
+    char pad_74c[2];             // gta-reversed: bool m_bWheelBloody[2]
+    unsigned char m_bMoreSkidMarks[2]; // +0x74e set for surface group 2; gta-reversed
+    float m_wheelRotation[2];    // +0x750 gta-reversed: m_aWheelPitchAngles
+    float m_wheelSpeed[2];       // +0x758 gta-reversed: m_aWheelAngularVelocity
+    char pad_760[0x770 - 0x760]; // gta-reversed: float m_aWheelSuspensionHeights[2], m_aWheelOrigHeights[2]
+    float m_springLength[4];     // +0x770 gta-reversed: m_fSuspensionLength
+    float m_lineLength[4];       // +0x780 gta-reversed: m_fLineLength
+    char pad_790[4];             // gta-reversed: float m_fHeightAboveRoad
+    float m_gripScale;           // +0x794 gta-reversed: m_fExtraTractionMult
+    char pad_798[0x7a8 - 0x798]; // gta-reversed: float m_fSwingArmLength, m_fForkYOffset, m_fForkZOffset, m_fSteerAngleTan
+    short m_nBrakesOn;           // +0x7a8 enables the burnout path; gta-reversed (uint16 there)
     char pad_7aa[2];
-    float m_burnout;             // +0x7ac
-    float field_7b0;             // +0x7b0
-    char pad_7b4[2];
-    unsigned char field_7b6;     // +0x7b6 player rider state
-    char pad_7b7[5];
-    float m_fireTimer;           // +0x7bc
-    CEntity* field_7c0[4];       // +0x7c0 contact entity for each suspension line
-    CVector m_contactOffsets[4]; // +0x7d0 point relative to the contact entity
-    CEntity* m_fireDamageEntity; // +0x800 registered by 0x6e7780 when collision damage starts a fire
-    unsigned char field_804;     // +0x804 number of active suspension lines
-    unsigned char m_rearWheelContact; // +0x805
-    unsigned char m_previousRearWheelContact; // +0x806
-    char pad_807[5];
-    int m_wheelState[2];         // +0x80c front, rear
+    float m_burnout;             // +0x7ac gta-reversed: m_fTyreTemp
+    float m_fBrakingSlide;       // +0x7b0 gta-reversed
+    char pad_7b4[2];             // gta-reversed: uint8 m_nFixLeftHand, m_nFixRightHand
+    unsigned char m_nTestPedCollision; // +0x7b6 player rider state; gta-reversed
+    char pad_7b7[5];             // gta-reversed: float m_PrevSpeed at +0x7b8
+    float m_fireTimer;           // +0x7bc gta-reversed: m_BlowUpTimer
+    CEntity* m_aGroundPhysicalPtrs[4]; // +0x7c0 contact entity for each suspension line; gta-reversed (CPhysical* there)
+    CVector m_contactOffsets[4]; // +0x7d0 point relative to the contact entity; gta-reversed: m_aGroundOffsets
+    CEntity* m_fireDamageEntity; // +0x800 registered by 0x6e7780 when collision damage starts a fire; gta-reversed: m_Damager
+    unsigned char m_nNoOfContactWheels; // +0x804 number of active suspension lines; gta-reversed
+    unsigned char m_rearWheelContact; // +0x805 gta-reversed: m_NumDriveWheelsOnGround
+    unsigned char m_previousRearWheelContact; // +0x806 gta-reversed: m_NumDriveWheelsOnGroundLastFrame
+    char pad_807[5];             // gta-reversed: float m_GasPedalAudioRevs at +0x808
+    int m_wheelState[2];         // +0x80c front, rear; gta-reversed: m_WheelStates
 };
 // CBmx's first member, its hop charge, starts at +0x814.
 typedef char CBike_size_check[sizeof(CBike) == 0x814 ? 1 : -1];

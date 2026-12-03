@@ -257,7 +257,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         if (*(int*)(veh + 0x590) == 9) {
             if (door == 9 || door == 8)
                 off.x = (float)(e.x * -1.0);
-            return ((CBike*)veh)->GetDoorPosition_6ede90(off, seat);
+            return ((CBike*)veh)->GetCorrectedWorldDoorPosition(off, seat);
         }
         float add = *(float*)(*(char**)(veh + 0x384) + 0xd4);
         if (door == 9 || door == 8) {
@@ -792,7 +792,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         out.z = seat.z - e.z;
     }
     if (*(int*)(veh + 0x590) == 9 && door != 0x12) {
-        out = ((CBike*)veh)->GetDoorPosition_6ede90(e, seat);
+        out = ((CBike*)veh)->GetCorrectedWorldDoorPosition(e, seat);
         CVector* vp = PosOf_6749(veh);
         out.x -= vp->x;
         out.y -= vp->y;

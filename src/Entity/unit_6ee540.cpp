@@ -16,7 +16,7 @@ public:
     bool Vfunc44(int a0, int a1);
     void Vfunc46(int a0, int a1); // 0x6ee880
     float Vfunc63(int a0);
-    bool Vfunc66(int* flags);
+    bool ProcessAI(int* flags);
     void Func_6ef240(float* a0, float* a1); // 0x6ef240
     void Func_6ef340(); // 0x6ef340
     void Func_70c650(); // 0x70c650 (CVehicle)
@@ -643,7 +643,7 @@ extern float gBmxSprintTap_8bc918;    // 0x8bc918
 extern float gBmxSprint_8bca80;       // 0x8bca80
 
 // 0x6f0360
-bool CBmx::Vfunc66(int* flags) {
+bool CBmx::ProcessAI(int* flags) {
     char* bike = (char*)this;
     CPed* driver = BMX_FIELD(CPed*, 0x460);
     unsigned char& input = BMX_FIELD(unsigned char, 0x428);
@@ -696,7 +696,7 @@ bool CBmx::Vfunc66(int* flags) {
             PruneReferences();
             if (!(m_typeStatus & 0xf8))
                 ((CBmxFx_6f0*)this)->Func_775260();
-            Func_6e5500(flags);
+            DoSoftGroundResistance(flags);
             float* suspension = &BMX_FIELD(float, 0x710);
             if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
                 float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);

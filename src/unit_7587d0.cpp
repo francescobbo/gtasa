@@ -168,7 +168,7 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     }
     CMatrix* mat = *(CMatrix**)(e + 0x14);
     if (vehicle && (e[0x36] & 7) == 2 && *(int*)(e + 0x590) == 9) {
-        ((CBike*)e)->UpdateLeanMatrix();
+        ((CBike*)e)->CalculateLeanMatrix();
         mat = (CMatrix*)(e + 0x5cc);
     }
     CMatrix inv;

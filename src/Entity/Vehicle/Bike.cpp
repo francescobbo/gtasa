@@ -96,7 +96,7 @@ void CBike::BikeSetup() {
 // side x up, all of seat - offset, then the bike's position (called from 0x674f20 with the
 // entry-point offset and the seat position)
 // 0x6ede90
-CVector CBike::GetDoorPosition_6ede90(CVector offset, CVector seat) {
+CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     char* b = (char*)this;
     CMatrix* m = *(CMatrix**)(b + 0x14);
     CVector z;
@@ -163,7 +163,7 @@ void CBike::Render() {
     CBike* rendering = (CBike*)this;
     rendering->RenderWithDirt();
     if (bike[0x584] & 1) {
-        rendering->UpdateLeanMatrix();
+        rendering->CalculateLeanMatrix();
         rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);
     }
     (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, previous);
@@ -393,7 +393,7 @@ struct BikeVehicle_6eb {
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
 
 // 0x6eb3b0
-bool CBike::Vfunc66(int* flags) {
+bool CBike::ProcessAI(int* flags) {
     char* bike = (char*)this;
     CVehicle* vehicle = (CVehicle*)this;
     char* model = gModelInfos[vehicle->m_modelIndex];
@@ -862,7 +862,7 @@ void CBike::PreRender() {
         }
     }
     At_6eb<unsigned char>(b, 0x5c8) = 0;
-    UpdateLeanMatrix();
+    CalculateLeanMatrix();
     Func_70cc20_6eb();
     if (At_6eb<float>(b, 0x794) > 0.0f && g_8bc5d4 > 0.0f) Func_718490_6eb(); // draft: condition not checked
     Func_71be90((CMatrix*)(b + 0x5cc), 4);

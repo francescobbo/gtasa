@@ -1712,7 +1712,7 @@ void CPhysical::UpdateAttachedPosition() {
     CCamMatrix m(*to->m_matrix);
     to = (CPhysical*)m_attachedTo;
     if (to->m_type == 2 && *(int*)((char*)to + 0x590) == 9) {
-        ((CBike*)to)->UpdateLeanMatrix();
+        ((CBike*)to)->CalculateLeanMatrix();
         m.Func_5b1e10((CMatrix*)((char*)m_attachedTo + 0x5cc));
     } else if (m_type == 4 && to->m_modelIndex == 0x212 && *(void**)((char*)to + 0x698))
         m.Func_5b1180((CMatrix*)RwFrameGetLTM(*(void**)((char*)to + 0x698)));

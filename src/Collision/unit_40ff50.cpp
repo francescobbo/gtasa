@@ -2855,7 +2855,7 @@ bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
     }
     if (v->field_590 == 9)
         for (int i = 0; i < 4; i++)
-            if (((CBike*)v)->field_7c0[i] == e)
+            if (((CBike*)v)->m_aGroundPhysicalPtrs[i] == e)
                 return true;
     return false;
 }

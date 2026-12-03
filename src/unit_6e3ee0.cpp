@@ -867,8 +867,8 @@ void CBike::ProcessControl() {
     GetVehicleAudio().Func_50de40();
     m_hasWheelContactEntity = false;
     m_scannedForPeds = false;
-    field_5c8 = 0;
-    field_7a8 = 0;
+    m_bLeanMatrixCalculated = 0;
+    m_nBrakesOn = 0;
     // Naming this global here preserves the x87 operand order in the wheelie update (0x6eb0d0).
     const float& wheelieLeanScale = gBikeWheelieLean_94a5d8;
     m_bikeFlags &= 0xdf;
@@ -883,13 +883,13 @@ void CBike::ProcessControl() {
     unsigned wheel; wheel = 0;
     const CVector* axisp; axisp = 0;
     if (m_driver && (m_driver->IsPlayer() || (m_passengers[0] && m_passengers[0]->IsPlayer()))) {
-        if (field_7b6 == 1)
-            field_7b6 = 2;
-        else if (field_7b6 < 1)
-            field_7b6 = 1;
+        if (m_nTestPedCollision == 1)
+            m_nTestPedCollision = 2;
+        else if (m_nTestPedCollision < 1)
+            m_nTestPedCollision = 1;
     } else
-        field_7b6 = 0;
-    Vfunc66(&flags);
+        m_nTestPedCollision = 0;
+    ProcessAI(&flags);
     unsigned char status = m_status;
     if (status == 2)
         return;
@@ -1018,9 +1018,9 @@ void CBike::ProcessControl() {
     }
     float inverseCount; inverseCount = 0.0f; // matching only: first reference here gives inverseCount the key the ground-normal scale needs (0x6e924f..0x6e9267)
     for (int i = 0; i < 4; ++i) {
-        if (field_7c0[i]) {
+        if (m_aGroundPhysicalPtrs[i]) {
             m_hasWheelContactEntity = true;
-            if (g_c100b6 && (bool)((field_7c0[i]->m_flags >> 5) & 1)) {
+            if (g_c100b6 && (bool)((m_aGroundPhysicalPtrs[i]->m_flags >> 5) & 1)) {
                 m_flags |= 0x40;
                 return;
             }
@@ -1147,7 +1147,7 @@ steeringDone:
         }
     }
     m_wheelSurface[0] = m_wheelSurface[1] = 0;
-    field_74e[0] = field_74e[1] = 0;
+    m_bMoreSkidMarks[0] = m_bMoreSkidMarks[1] = 0;
     for (int i = 0; i < 4; ++i) {
         if (m_suspensionCompression[i] < 1.0f) {
             float bias = handling[0xc0 / 4];
@@ -1162,7 +1162,7 @@ steeringDone:
             int surface = gSurfaceInfos.Func_576dd0(m_wheelColPoints[i].surfaceB);
             m_wheelSurface[wheel] = surface;
             if (surface == 2)
-                field_74e[wheel] = 1;
+                m_bMoreSkidMarks[wheel] = 1;
         } else {
             BikeSuspensionLine_6e72* line = lines + i;
             suspMatrix = m_matrix;
@@ -1171,7 +1171,7 @@ steeringDone:
         }
     }
     {
-        CEntity** contacts = field_7c0;
+        CEntity** contacts = m_aGroundPhysicalPtrs;
         for (unsigned short i = 0; i < 4; ++i) {
             speed[i] = GetSpeedAtPointV(points[i]);
             CPhysical* contact = static_cast<CPhysical*>(*contacts);
@@ -1226,8 +1226,8 @@ steeringDone:
     {
         for (unsigned short i = 0; i < 4; ++i) {
             speed[i] = GetSpeedAtPointV(points[i]);
-            if (field_7c0[i]) {
-                SubBikeInto(speed[i], static_cast<CPhysical*>(field_7c0[i])->GetSpeedAtPointV(m_contactOffsets[i]));
+            if (m_aGroundPhysicalPtrs[i]) {
+                SubBikeInto(speed[i], static_cast<CPhysical*>(m_aGroundPhysicalPtrs[i])->GetSpeedAtPointV(m_contactOffsets[i]));
             }
         }
     }
@@ -1248,7 +1248,7 @@ steeringDone:
     float rearGrip = plain ? 1.0f : 2.0f - frontGrip;
     float* contactTime = m_contactTime;
     m_previousRearWheelContact = m_rearWheelContact;
-    field_804 = m_rearWheelContact = 0;
+    m_nNoOfContactWheels = m_rearWheelContact = 0;
     for (unsigned short i = 0; i < 4; ++i) {
         if (m_suspensionCompression[i] < 1.0f) {
             m_contactTime[i] = 4.0f;
@@ -1257,11 +1257,11 @@ steeringDone:
             if (!(m_contactTime[i] > 0.0f))
                 continue;
         }
-        ++field_804;
+        ++m_nNoOfContactWheels;
         if (i == 2 || i == 3)
             m_rearWheelContact = 1;
         const CVector& normal = m_wheelColPoints[i].normal;
-        if (field_804 == 1) {
+        if (m_nNoOfContactWheels == 1) {
             m_groundNormal = normal;
         } else {
             m_groundNormal.x = ((m_groundNormal.x + normal.x));
@@ -1269,8 +1269,8 @@ steeringDone:
             m_groundNormal.z = (m_groundNormal.z + normal.z);
         }
     }
-    if (field_804 != 0) {
-        float count = field_804;
+    if (m_nNoOfContactWheels != 0) {
+        float count = m_nNoOfContactWheels;
         inverseCount = 1.0f / count;
         m_groundNormal = CBikeVectorC(m_groundNormal.x * inverseCount, m_groundNormal.y * inverseCount,
                                       m_groundNormal.z * inverseCount);
@@ -1371,7 +1371,7 @@ steeringDone:
                 m_wheelColPoints[frontLine].surfaceA = 0x3c;
                 wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
                 float sideGrip = 1.0f;
-                if (field_7b0 > 0.0f) {
+                if (m_fBrakingSlide > 0.0f) {
                     switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
                     case 1:
                     case 3:
@@ -1388,7 +1388,7 @@ steeringDone:
                     wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                 gBikeWheelStates_6e[0] = m_wheelState[0];
                 wheelSpeed = GetSpeedAtPointV(axles[0]);
-                CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
+                CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[frontLine]);
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
@@ -1429,7 +1429,7 @@ steeringDone:
                 rearAxleBrake = 20000.0f;
                 m_burnout = 1.0f;
             } else {
-                if (field_7a8 != 0) {
+                if (m_nBrakesOn != 0) {
                     rearAxleBrake = 0.0f;
                     rearAxleGrip = 0.0f;
                     const float& tm = m_turnMass;
@@ -1448,7 +1448,7 @@ steeringDone:
             m_wheelColPoints[rearLine].surfaceA = 0x3c;
             wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[rearLine]) * rearAxleGrip;
             float sideGrip = 1.0f;
-            if (field_7b0 > 0.0f) {
+            if (m_fBrakingSlide > 0.0f) {
                 switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB)) {
                 case 1:
                 case 3:
@@ -1465,7 +1465,7 @@ steeringDone:
                 wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
             gBikeWheelStates_6e[1] = m_wheelState[1];
             wheelSpeed = GetSpeedAtPointV(axles[1]);
-            CPhysical* contact = static_cast<CPhysical*>(field_7c0[rearLine]);
+            CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[rearLine]);
             if (contact) {
                 SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
             }
@@ -1490,7 +1490,7 @@ steeringDone:
             m_wheelRotation[1] += spin * gTimeStep;
         }
 
-        if (field_7a8 != 0 && m_wheelState[1] == 1) {
+        if (m_nBrakesOn != 0 && m_wheelState[1] == 1) {
             m_burnout = (float)(m_burnout - gTimeStep * (double)0.002f);
             if (m_burnout < 0.0f)
                 m_burnout = 0.0f;
@@ -1519,7 +1519,7 @@ steeringDone:
                 m_wheelColPoints[frontLine].surfaceA = 0x3c;
                 wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
                 float sideGrip = 1.0f;
-                if (field_7b0 > 0.0f) {
+                if (m_fBrakingSlide > 0.0f) {
                     switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
                     case 1:
                     case 3:
@@ -1536,7 +1536,7 @@ steeringDone:
                     wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                 gBikeWheelStates_6e[0] = m_wheelState[0];
                 wheelSpeed = GetSpeedAtPointV(axles[0]);
-                CPhysical* contact = static_cast<CPhysical*>(field_7c0[frontLine]);
+                CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[frontLine]);
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
@@ -1555,7 +1555,7 @@ steeringDone:
             }
         }
     }
-    memset(field_7c0, 0, sizeof(field_7c0));
+    memset(m_aGroundPhysicalPtrs, 0, sizeof(m_aGroundPhysicalPtrs));
     float adjustment = 0.0f;
     if (m_driver) {
         char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
@@ -1593,7 +1593,7 @@ steeringDone:
         float lateral;
         if (m_attachedTo) {
             lateral = 0.0f;
-        } else if (field_804 == 0) {
+        } else if (m_nNoOfContactWheels == 0) {
             lateral = (float)(steer / (handling[0xa0 / 4] * (double)3.1415927f / 180.0) * -0.5 * (double)0.008f * gTimeStep);
         } else if (m_physicalFlags & 4) {
             CVector diff = SubtractBikeVector(preWheelSpeed, m_previousMoveSpeed);
@@ -1811,7 +1811,7 @@ extern float g_94b9ec;     // 0x94b9ec
 // a wheel on an adhesion group 4 surface (0x576d40) drags the speed across the at axis (and, with
 // gas over 0.3, across the up axis; slow enough: *flags += 4); else a wheel on surface 0xb2 drags it
 // 0x6e5500
-void CBike::Func_6e5500(int* flags) {
+void CBike::DoSoftGroundResistance(int* flags) {
     char* bike = (char*)this;
     float* suspension = (float*)(bike + 0x710);
     unsigned char* surface = (unsigned char*)(bike + 0x683); // the wheels' col points, 0x2c apart
