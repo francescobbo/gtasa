@@ -423,7 +423,6 @@ struct CPedTaskSlots_682 {
     void* GetTaskSecondary(int slot);            // 0x6ad9d0
     void Func_6adda0(void* task, int slot); // 0x6adda0
 };
-struct CPedAim_682 { unsigned char Func_602970(void* slot); }; // 0x602970 (slot ptr in eax in the original)
 unsigned int* Func_7771e0_682(int weapon, char r);              // 0x7771e0
 struct CTaskSimpleUseGunNew_682 {
     char b[0x3c];
@@ -445,7 +444,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
             if ((unsigned)(*(int*)(self + 0x48) + *(int*)(self + 0x4c)) <= gTimeMs) {
                 int wOff = *(signed char*)(ped + 0x718) * 28;
                 void* weapon = *(void**)(ped + 0x5a0 + wOff);
-                unsigned char r = ((CPedAim_682*)ped)->Func_602970(ped + 0x5a0 + wOff);
+                unsigned char r = ((CPed*)ped)->GetCurrentWeaponSkill();
                 unsigned int* info = Func_7771e0_682((int)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     *(unsigned*)(self + 0x48) = gTimeMs;

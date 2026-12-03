@@ -774,7 +774,7 @@ void CTypedBulkCall_625f30::Call() {
 }
 class CTypedBulkCall_771290 {
 public:
-    unsigned int Call(); // 0x771290
+    bool Call();         // 0x771290
 };
 void TypedBulkCall_600a00(int); // 0x600a00
 

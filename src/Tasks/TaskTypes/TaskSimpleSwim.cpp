@@ -81,8 +81,8 @@ struct CUnk_b12650_6b7 {
 }; // fx manager at 0xb12650
 extern CUnk_b12650_6b7 gFxMgr_6b7a70; // 0xb12650
 
-bool Func_5511a0();          // callee at 0x5511a0
-bool Func_550c60(void* ped); // callee at 0x550c60
+static inline bool Func_5511a0() { DRAFT_NO_THIS(0x5511a0); }          // stub (0x5511a0): CPad member, the draft lost the pad
+static inline bool Func_550c60(void* ped) { DRAFT_NO_THIS(0x550c60); } // stub (0x550c60): CPad member, the draft lost the pad
 
 // 0x6b57f0
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and

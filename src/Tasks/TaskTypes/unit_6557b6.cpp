@@ -27,7 +27,7 @@ void Func_655800(CPed* ped, float* out) {
 }
 
 extern void* Func_639c00(unsigned size);                                  // 0x639c00 operator new (TaskNew)
-extern void Func_639a30(void* self);                                       // 0x639a30 CTaskComplex ctor
+extern void __fastcall Func_639a30(void* self, int);                                       // 0x639a30 CTaskComplex ctor
 extern char* FindPlayerPed(int player);                                    // 0x560ee0
 extern void __fastcall Func_6842c0(void* self, int, void* e, bool a1, float a2, int a3, int a4, float a5); // 0x6842c0 ctor CTaskComplexSmartFleeEntity (draft: asm also leaves 5 stack args, not modelled)
 extern float g_8a24b8;  // 0x8a24b8
@@ -41,7 +41,7 @@ void* CTaskComplexOnFire::Func_6558a0(int type) {
     if (type == 0xd9) {
         CTaskComplexDie* die = (CTaskComplexDie*)Func_639c00(0x28);
         if (die) {
-            ::Func_639a30(die);
+            ::Func_639a30(die, 0);
             die->field_20 &= ~7;
             die->field_18 = g_8a24b8;
             die->field_c = 0;

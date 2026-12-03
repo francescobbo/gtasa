@@ -866,7 +866,7 @@ bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
 
 void* Func_8251a0(void* frame, int zero);            // 0x8251a0 (LTM of the frame)
 void* Func_5b2590(void* out, void* a, void* b);      // 0x5b2590
-void* Func_5b3260(void* out, void* m, void* v);      // 0x5b3260
+void* Multiply3x3_MV(void* out, void* m, void* v);      // 0x5b3260
 void __fastcall Func_560570(void* self, int);                        // 0x560570
 void __fastcall Func_5600f0(void* self, int, unsigned v);            // 0x5600f0
 float Func_8547ea();                                 // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
@@ -878,7 +878,7 @@ extern double g_8a1fa8;                              // 0x8a1fa8
 extern double g_8a1fb0;                              // 0x8a1fb0 (2pi)
 extern double g_8a1fb8;                              // 0x8a1fb8
 struct CMatTmp_5fbad0 {                              // the matrix temporaries' methods
-    void Func_5b2470(void* ltm);                     // 0x5b2470
+    void Func_5b2470(void* ltm, bool owns);                   // 0x5b2470
     void Func_5b1150();                              // 0x5b1150
     void Func_5b1e10(void* src);                     // 0x5b1e10
     void Func_5b2040(float a);                       // 0x5b2040 (this: the seg temp)
@@ -909,13 +909,13 @@ void CPed::PositionOnAttachedEntity() {
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatTmp_5fbad0*)mat)->Func_5b2470(Func_8251a0(*(void**)(att + 0x69c), 0));
+        ((CMatTmp_5fbad0*)mat)->Func_5b2470(Func_8251a0(*(void**)(att + 0x69c), 0), false);
         ((CMatTmp_5fbad0*)mat)->Func_5b1150();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = (float)(m_attachOffset.z + g_8a1ee0);
     }
-    float* d = (float*)Func_5b3260(out, mat, off);
+    float* d = (float*)Multiply3x3_MV(out, mat, off);
     acc[0] = d[0];
     acc[1] = d[1];
     acc[2] = d[2];

@@ -782,7 +782,7 @@ void __fastcall Func_7633e0(void** p) {
 }
 
 // 0x7637e0 (free function here; the member MoveBlock_7637e0 above is thiscall)
-void* __stdcall Func_7637e0(void* dst, void* src);
+void* __stdcall Func_7637e0(void* dst, void* src); // declcheck-ok: the original calls this thiscall member with the ecx Find_7632e0 leaves behind (no mov ecx before the call at 0x763876)
 
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.

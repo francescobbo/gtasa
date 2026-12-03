@@ -762,7 +762,7 @@ static inline int __cdecl DraftCall_00560570(...) { DRAFT_NO_THIS(0x560570); } /
 extern int __cdecl DraftCall_005831a0(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 static inline int __cdecl DraftCall_005b3380(...) { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_005fb9a0(...) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): a thiscall member whose object the draft lost
-extern int __cdecl DraftCall_005fbad0(...); // 0x5fbad0
+static inline int DraftCall_005fbad0(...) { DRAFT_NO_THIS(0x5fbad0); } // stub (0x5fbad0): CPed::PositionOnAttachedEntity, the draft lost the ped
 static inline int __cdecl DraftCall_00602970(...) { DRAFT_NO_THIS(0x602970); } // stub (0x602970): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0061d2d0(...) { DRAFT_NO_THIS(0x61d2d0); } // stub (0x61d2d0): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0061d310(...) { DRAFT_NO_THIS(0x61d310); } // stub (0x61d310): a thiscall member whose object the draft lost

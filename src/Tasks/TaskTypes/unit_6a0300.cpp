@@ -815,7 +815,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 struct CTaskStandStill_6a1d50 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
 struct CTaskRunAnim_6a1d50 { void* Ctor(int a, int b, DArg c, DArg d, int e, char f); }; // 0x63a250
 struct CTaskCtor_6a1d50 { void* Ctor(int group, int id, float blend, char flag); }; // 0x639f80
-struct CInteriorMgrCall_6a1d50 { int Func_5ae050(int a); int Func_5aa7c0(int a); }; // 0x5ae050, 0x5aa7c0
+struct CInteriorMgrCall_6a1d50 { bool Func_5ae050(int a); int Func_5aa7c0(int a); }; // 0x5ae050, 0x5aa7c0
 extern float g_8a251c; // 0x8a251c
 static inline void Func_60bd00(int id, int a, float vol, char b, char c, char d) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 void Func_654f40(void* self);                                       // 0x654f40 sequence ctor

@@ -206,7 +206,6 @@ struct CUnk_6bd391_tc {
     void Func_6a3ee0(int a);                                  // 0x6a3ee0
     bool Func_6a3f10();                                       // 0x6a3f10
     bool Func_5fbea0();                                       // 0x5fbea0
-    bool Func_5fb9a0(int ped);                                // 0x5fb9a0
     bool Func_422000();                                       // 0x422000
     bool Func_70be30();                                       // 0x70be30
     bool Func_70be70();                                       // 0x70be70
@@ -550,7 +549,7 @@ int Func_6be070(CUnk_6bd391_tc* t, int P) {
         t->Func_6a3ee0(100000);
         return t->Func_6ba090(0x44c, P);
     }
-    if (*(int*)(P + 0x598) != 6 && t->Func_5fb9a0(P)) {
+    if (*(int*)(P + 0x598) != 6 && ((CPed*)P)->IsPlayer()) {
         int* piVar3 = *(int**)(T[4] + 0x480);
         int iVar5 = piVar3 ? *piVar3 : 0;
         if (*(char*)(iVar5 + 0x18) != 0)
