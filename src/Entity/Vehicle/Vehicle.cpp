@@ -9148,7 +9148,7 @@ int CDraft_70ad60::Func_71a660(unsigned int param_2) {
   }
   iVar4 = DraftCall_70ad60_772c40(*puVar8,puVar8[1],puVar8[2],*(unsigned int *)(iVar4 + 0x10),
                        *(unsigned int *)(iVar4 + 0x14),*(unsigned int *)(iVar4 + 0x18),*(float*)&gDraft_70ad60__DAT_008a2550,
-                       param_1,1,param_2);
+                       (char*)param_1,1,(char*)param_2);
   local_8 = 0;
   if (*(int *)(param_1 + 0x594) == 4) {
     uVar5 = (unsigned int)((*(unsigned int *)(param_1 + 0x9e4) & 0x7fffffff) == 0);

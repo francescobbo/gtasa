@@ -617,7 +617,10 @@ static unsigned char Func_5b41e0_byte(float v, float max) {
     return (unsigned char)(int)(v + 0.5f); // colours are >= 0 here, so this is round-half-up
 }
 // 0x5b41e0
-void __fastcall Func_5b41e0(int param_1, int, int param_2, int param_3) {
+void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
+    int param_1 = (int)this;
+    int param_2 = arg2;
+    int param_3 = arg3;
     char* self = (char*)param_1;
     char* src = (char*)param_2;
     if (param_3 == 1)

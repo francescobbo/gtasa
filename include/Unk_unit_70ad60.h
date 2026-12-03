@@ -157,7 +157,7 @@ extern int DraftCall_70ad60_70d5d0(...); // 0x70d5d0
 extern int DraftCall_70ad60_70d600(...); // 0x70d600
 extern int DraftCall_70ad60_70d640(...); // 0x70d640
 extern int DraftCall_70ad60_7668d0(...); // 0x7668d0
-extern int DraftCall_70ad60_772c40(...); // 0x772c40
+extern int DraftCall_70ad60_772c40(DArg, DArg, DArg, DArg, DArg, DArg, DArg, char*, int, char*); // 0x772c40
 extern int DraftCall_70ad60_8255d0(...); // 0x8255d0
 extern int DraftCall_70ad60_825a10(...); // 0x825a10
 extern int DraftCall_70ad60_853e0c(...); // 0x853e0c

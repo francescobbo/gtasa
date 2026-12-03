@@ -816,7 +816,7 @@ extern unsigned int gBranchDraft_945cbc; // 0x945cbc
 extern unsigned int gBranchDraft_9e229c; // 0x9e229c
 extern unsigned int gBranchDraft_bffbe4; // 0xbffbe4
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
-void BranchBulkCall_6343d0(CVector v, int c); // 0x6343d0
+void BranchBulkCall_6343d0(int c, CVector v); // 0x6343d0
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_440b90 {
@@ -857,7 +857,7 @@ LAB_00441375:
       cVar1 = param_1[0x36];
     }
     gBranchDraft_945cbc = (int)cVar1;
-    BranchBulkCall_6343d0(*(CVector *)param_2, (int)cVar1);
+    BranchBulkCall_6343d0((int)cVar1, *(CVector *)param_2);
 }
 
 extern float gCastDraft_8a2460; // 0x8a2460

@@ -669,7 +669,7 @@ static inline void* Func_654f40() { DRAFT_NO_THIS(0x654f40); } // stub (0x654f40
 static inline void Func_6550a0(void* seq, void* task) { DRAFT_NO_THIS(0x6550a0); } // stub (0x6550a0): the draft passes fewer arguments than the callee takes
 static inline void* Func_639f80(int group, int id, float blend, bool b) { DRAFT_NO_THIS(0x639f80); } // stub (0x639f80): the draft passes fewer arguments than the callee takes
 static inline void* Func_652fb0(int time) { DRAFT_NO_THIS(0x652fb0); } // stub (0x652fb0): the draft passes fewer arguments than the callee takes
-void Func_639a30(void* self);                                           // 0x639a30 CTaskComplex ctor
+void __fastcall Func_639a30(void* self, int);                                        // 0x639a30 CTaskComplex ctor
 static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 void Func_853e0c();                                                     // 0x853e0c
 static inline int Func_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
@@ -697,7 +697,7 @@ void* CFlee_683010_682::Func_683010(int taskType) {
             if (taskType == 0x2ca) {
                 void* p = Func_639c00(0x14);
                 if (p) {
-                    Func_639a30(p);
+                    Func_639a30(p, 0);
                     *(void**)p = (void*)0x8a21e4;  // CTaskComplexLeaveAnyCar vtable
                     *(int*)((char*)p + 0xc) = 0;
                     *(unsigned short*)((char*)p + 0x10) = 1;

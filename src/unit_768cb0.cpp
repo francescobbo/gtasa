@@ -2259,7 +2259,7 @@ void Func_73f180_770(int, float, float, float, int, int, int, float, float, floa
 void Func_584a90_770(CVector* s, CVector* e, float* hit, char** dist, bool a, bool b, bool c, bool d, bool e2,
                      bool f, bool g, bool h); // 0x584a90 (args not checked)
 void Func_74fb10_770(CVector* a, float* b, float c, int d, int e); // 0x74fb10
-char Func_725b30_770(float x, float y, float z, float* out, char a, char b); // 0x725b30
+char Func_725b30_770(float x, float y, float z, float* out, char a, CVector* b); // 0x725b30
 char Func_43fb70_770(char* e);  // 0x43fb70
 char Func_43fbd0_770(char* e);  // 0x43fbd0
 char Func_7539f0_770(float* pos, float* sx, float* sy, unsigned* a, int b, int c); // 0x7539f0 (args not checked)

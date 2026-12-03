@@ -1468,7 +1468,8 @@ static inline void Func_568cf0(void* slot) { DRAFT_NO_THIS(0x568cf0); } // stub 
 void   Func_568e60(void* slot);                     // 0x568e60 (add reference)
 
 // 0x62b200
-int __fastcall Func_62b200(int p, int) {
+void CPed::AcquireTarget() {
+    int p = (int)this;
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = Func_602970();
@@ -1486,9 +1487,9 @@ int __fastcall Func_62b200(int p, int) {
         if (dist > lim) {
             Func_568cf0(slot);
             *slot = 0;
-            return 0;
+            return;
         }
-        return 1;
+        return;
     }
     float bestScore = gC_8a3910;
     float heading = Func_54cbd0_629(*(float*)(*(int*)(self + 0x14) + 0x10), *(float*)(*(int*)(self + 0x14) + 0x14));
@@ -1510,7 +1511,7 @@ int __fastcall Func_62b200(int p, int) {
     (void)Func_54ca40;
     (void)Func_54cae0;
     // The pool scans are not drafted yet: no candidate is chosen here.
-    return 0;
+    return;
 }
 
 // Partial draft of 0x62bc00 (1434 bytes; Ped.h calls it SwitchTarget). Drafted: the setup and the
@@ -1520,7 +1521,10 @@ extern float gC_bfcdcc;                             // 0xbfcdcc (the no-object f
 extern float gC_bfcdd0;                             // 0xbfcdd0
 // (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
-int __fastcall Func_62bc00(int p, int, int target, int b) {
+void CPed::SwitchTarget(CEntity* arg2, int arg3) {
+    int p = (int)this;
+    int target = (int)arg2;
+    int b = arg3;
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = Func_602970();
@@ -1543,12 +1547,12 @@ int __fastcall Func_62bc00(int p, int, int target, int b) {
     (void)range;
     // The pool scans are not drafted yet: chosen stays 0 and the commit below is the only path.
     if (chosen == 0)
-        return 0;
+        return;
     int* slot = (int*)(self + 0x71c);
     if (*slot != 0)
         Func_568cf0(slot);
     *slot = chosen;
     Func_568e60(slot);
     *(unsigned char*)(*(int*)(self + 0x480) + 0x85) = 1;
-    return 1;
+    return;
 }
