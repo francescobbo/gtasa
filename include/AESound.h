@@ -39,6 +39,7 @@ struct CAESound { // gta-reversed name (was CAESound_4fb)
     float GetRelativeFrequency(); // 0x4fad80
     short GetInUse(); // 0x4fad90
     short GetAudioHardwareAware(); // 0x4fadb0
+    void SetPlayTime(short value); // 0x4f7890, inferred inline owner from the +0x5c halfword
     short GetPlayTime(); // 0x4fadd0
     float GetListenerVolume(); // 0x4fae00
     short GetHasRequestedStopped(); // 0x4fae10

@@ -1,7 +1,25 @@
 #pragma once
-// CTransmission: shared class of the units' copies CTransmission_6df, CTransmission_70a230 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// Names follow the reference transmission; layout is corroborated by v3.0 InitGears/CalcGear
+// and the vehicle-audio consumers. No constructors/default initialisation are introduced.
+struct tTransmissionGear {
+    float MaxVelocity; // +0x0
+    float ChangeUpVelocity; // +0x4
+    float ChangeDownVelocity; // +0x8
+};
+typedef char tTransmissionGear_size_check[sizeof(tTransmissionGear) == 0xc ? 1 : -1];
 class CTransmission {
 public:
+    tTransmissionGear m_aGears[6]; // +0x0, reverse then forward gears
+    unsigned char m_nDriveType; // +0x48 F/R/4
+    unsigned char m_nEngineType; // +0x49 P/D/E
+    unsigned char m_nNumberOfGears; // +0x4a
+    char pad_4b;
+    unsigned m_handlingFlags; // +0x4c
+    float m_EngineAcceleration; // +0x50
+    float m_EngineInertia; // +0x54
+    float m_MaxVelocity; // +0x58
+    float m_MaxFlatVelocity; // +0x5c
+    float m_MaxReverseVelocity; // +0x60
+    float m_Velocity; // +0x64
 };
+typedef char CTransmission_size_check[sizeof(CTransmission) == 0x68 ? 1 : -1];

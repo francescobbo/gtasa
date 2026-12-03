@@ -1176,7 +1176,7 @@ bool CAutomobile::Load() {
     Func_5ecd30(&size, 4);
     Func_5ecd30(&s, sizeof(s));
     s.Func_5ede60(this);
-    Func_5ecd30(m_damageManager, 0x18);
+    Func_5ecd30(&m_damageManager, 0x18);
     return true;
 }
 
@@ -2003,7 +2003,7 @@ bool CAutomobile::Save() {
         Func_5eccb0(&size, 4);
         Func_5eccb0(&s, sizeof(s));
     }
-    Func_5eccb0(m_damageManager, 0x18);
+    Func_5eccb0(&m_damageManager, 0x18);
     return true;
 }
 

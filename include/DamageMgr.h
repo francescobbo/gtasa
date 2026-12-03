@@ -1,7 +1,16 @@
 #pragma once
-// CDamageMgr: shared class of the units' copies CDamageMgr_6cf, CDamageMgr_6df (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CDamageMgr {
+// CDamageManager inferred from damage behaviour/reference names. v3.0 reset/getters and
+// the 0x18-byte save/load copy prove the fields below; the leading word remains unnamed.
+class CDamageManager {
 public:
+    int GetWheelStatus(int wheel); // 0x6f54b0, zero-extends the byte at +5+wheel
+    char pad_0[4];
+    unsigned char m_nEngineStatus; // +0x4
+    unsigned char m_anWheelsStatus[4]; // +0x5
+    unsigned char m_aDoorsStatus[6]; // +0x9
+    char pad_f;
+    unsigned m_nLightsStatus; // +0x10
+    unsigned m_nPanelsStatus; // +0x14
 };
+typedef char CDamageManager_size_check[sizeof(CDamageManager) == 0x18 ? 1 : -1];
+typedef CDamageManager CDamageMgr; // legacy shared spelling

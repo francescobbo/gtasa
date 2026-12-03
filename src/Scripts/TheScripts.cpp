@@ -857,7 +857,6 @@ extern char gByte_bfd136_47b;                            // 0xbfd136
 short FindGarageIndex(const char* name);             // 0x44a550
 extern char gGarages_47b[][0xd8];                        // 0x9e3ac0
 extern CAudioEngine gAudio_47b;                            // 0x93c998
-static inline char GetBeatTrackStatus() { DRAFT_NO_THIS(0x513310); } // stub (0x513310): the draft passes fewer arguments than the callee takes
 extern CPedPool* gPedPool_47b;                       // 0xc018a8
 int GetFatAndMuscle();                               // 0x5701b0
 extern unsigned short gPickupModel_93fe60_47b;           // 0x93fe60
@@ -1469,7 +1468,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         gAudio_47b.PreloadBeatTrack((unsigned short)gScriptParams[0]);
         return 0;
     case 0x953: // -> audio 0x513310
-        gScriptParams[0] = GetBeatTrackStatus();
+        gScriptParams[0] = gAudio_47b.GetBeatTrackStatus();
         StoreParameters(1);
         return 0;
     case 0x954: // audio 0x513320 (0)

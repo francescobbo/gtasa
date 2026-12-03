@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "Vector.h"
+#include "Transmission.h"
 // Vehicle handling data (handling.cfg rows). Member names and order are gta-reversed's tHandlingData and
 // tBikeHandlingData; the offsets were computed from its declarations (sizes 0xe0 and 0x40 there) and agree with
 // every field CBike::ProcessControl (matched) reads: brake deceleration and bias, traction bias, suspension
@@ -16,7 +17,7 @@ struct tHandlingData {
     unsigned char m_nPercentSubmerged; // +0x20
     float m_fBuoyancyConstant;        // +0x24
     float m_fTractionMultiplier;      // +0x28
-    char m_transmissionData[0x68];    // +0x2c gta-reversed: cTransmission
+    CTransmission m_transmissionData; // +0x2c
     float m_fBrakeDeceleration;       // +0x94
     float m_fBrakeBias;               // +0x98
     char m_bABS;                      // +0x9c

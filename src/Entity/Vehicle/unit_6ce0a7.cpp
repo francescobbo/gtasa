@@ -65,7 +65,7 @@ extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
 extern char* gModelInfos[];       // 0xb12818
 struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local); }; // 0x4d2040
-struct CVehAudio_6ce { void Func_501ec0(int ev, float a); }; // 0x501ec0
+struct CVehAudio_6ce { void AddAudioEvent(int ev, float a); }; // 0x501ec0
 struct CVehHyd_6ce { bool Func_719630(); }; // 0x719630
 extern float gTimeStep;           // 0xc0fd50
 extern float g_94a4a8;                // 0x94a4a8
@@ -152,7 +152,7 @@ void CAutomobile::Func_6ce1a0() {
     if (w < 20 && 0.02f < AF6(float, 0x8b0) && AF6(float, 0x49c) != 0.0f) {
         if (!w) {
             AF6(unsigned short, 0x86c) = 20;
-            audio->Func_501ec0(0x6e, 0.0f);
+            audio->AddAudioEvent(0x6e, 0.0f);
             bounce = 1;
         } else {
             AF6(unsigned short, 0x86c) = w + 1;
@@ -160,7 +160,7 @@ void CAutomobile::Func_6ce1a0() {
     } else if (w && w < 0x3d && AF6(float, 0x8b0) < 0.01f) {
         AF6(unsigned short, 0x86c) = w - 1;
         if (!(unsigned short)(w - 1))
-            audio->Func_501ec0(0x6f, 0.0f);
+            audio->AddAudioEvent(0x6f, 0.0f);
     }
     float old[4];
     char* lines = *(char**)(data + 0x10);
@@ -195,7 +195,7 @@ void CAutomobile::Func_6ce1a0() {
                     AF6(float, 0x7d4 + 4 * i) = 1.0f;
             }
         }
-        audio->Func_501ec0(raise ? 0x6d : 0x6b, 0.0f);
+        audio->AddAudioEvent(raise ? 0x6d : 0x6b, 0.0f);
         if (raise)
             bounce = 1;
     } else {
@@ -287,11 +287,11 @@ void CAutomobile::Func_6ce1a0() {
             if (v < 0.4 || 0.6f < v)
                 bounce = 1;
             if (v < 0.5 - gTimeStep * g_94a4b0)
-                audio->Func_501ec0(0x6b, 0.0f);
+                audio->AddAudioEvent(0x6b, 0.0f);
             else if (0.5 + gTimeStep * g_94a4ac < v)
-                audio->Func_501ec0(0x6d, 0.0f);
+                audio->AddAudioEvent(0x6d, 0.0f);
             else if (!(v <= 0.5 + gTimeStep * g_94a4a8))
-                audio->Func_501ec0(0x6b, 0.0f);
+                audio->AddAudioEvent(0x6b, 0.0f);
         }
     }
     if (bounce) {

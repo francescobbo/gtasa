@@ -3,6 +3,7 @@
 #include "Vehicle.h"
 #include "Door.h"
 #include "ColPoint.h"
+#include "DamageMgr.h"
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
@@ -104,7 +105,7 @@ public:
     void Func_6dfb70(int a0, char a1); // 0x6dfb70
     void Func_6e28b0(); // 0x6e28b0
 
-    char m_damageManager[0x18];        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
+    CDamageManager m_damageManager;        // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
     CDoor_6cf m_doors[6];        // +0x5b8 gta-reversed
     void* m_aCarNodes[25];       // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
                                  // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
@@ -138,7 +139,9 @@ public:
     float m_fRearHeightAboveRoad;        // +0x89c
     float m_fCarTraction;                // +0x8a0
     float m_fTireTemperature;            // +0x8a4
-    char pad_8a8[0x8e8 - 0x8a8];
+    char pad_8a8[8];
+    float m_PrevSpeed; // +0x8b0, audio speed history; reference name
+    char pad_8b4[0x8e8 - 0x8b4];
     CEntity* m_apWheelCollisionEntity[4];       // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
     CVector m_vWheelCollisionPos[4];     // +0x8f8
     char pad_928[0x94c - 0x928];
@@ -152,7 +155,9 @@ public:
         short m_wheelCountPair;          // +0x960 both counts, cleared together by ProcessControl
     };
     unsigned char m_NumDriveWheelsOnGroundLastFrame; // +0x962
-    char pad_963[0x978 - 0x963];
+    char pad_963;
+    float m_GasPedalAudioRevs; // +0x964
+    int m_WheelStates[4]; // +0x968
     struct CFx_6df* m_exhaustNitroFxSystem[2]; // +0x978
     unsigned char m_harvesterParticleCounter;  // +0x980
     unsigned char m_fireParticleCounter;       // +0x981

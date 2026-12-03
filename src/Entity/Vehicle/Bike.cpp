@@ -716,7 +716,7 @@ void Func_766980(void* clump, int flags); // 0x766980
 static inline void Func_517080(float vol, float x, float y, float z) { DRAFT_NO_THIS(0x517080); } // stub (0x517080): the draft passes fewer arguments than the callee takes
 void Func_4408d0(void* v, int a);  // 0x4408d0
 void Func_425790(void* v);         // 0x425790
-static inline void Func_501ec0(int ev, float a) { DRAFT_NO_THIS(0x501ec0); } // stub (0x501ec0): the draft passes fewer arguments than the callee takes
+static inline void AddAudioEvent(int ev, float a) { DRAFT_NO_THIS(0x501ec0); } // stub (0x501ec0): the draft passes fewer arguments than the callee takes
 static inline void Func_7104f0() { DRAFT_NO_THIS(0x7104f0); } // stub (0x7104f0): the draft passes fewer arguments than the callee takes
 static inline void Func_4b7600(void* a, void* b, void* c, int d, int e, int f, int g, int h, int i, int j, int k) { DRAFT_NO_THIS(0x4b7600); } // stub (0x4b7600): the draft passes fewer arguments than the callee takes
 static inline void Func_4b2b30(void* obj, int a) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
@@ -778,7 +778,7 @@ bool CBike::BurstTyre(int a0, int a1) {
     bool result = false;
     if (At_6eb<char>(b, 0x65c + wheel) == 0) {
         At_6eb<char>(b, 0x65c + wheel) = 1;
-        Func_501ec0(0x5a, 0);
+        AddAudioEvent(0x5a, 0);
         if ((At_6eb<unsigned char>(b, 0x36) & 0xf8) == 0x10) Func_425790(this);
         if (a1 != 0) {
             float* m = At_6eb<float*>(b, 0x14);

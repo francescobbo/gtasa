@@ -263,3 +263,99 @@ loop stop time +0xc, state byte +0x10, and surface bytes +0x11/+0x12 (unused=0xc
 Service, Reset and Initialise corroborate all these fields; the record stride is
 0x14 and the pool contains 300 entries. Replacing padding with the shared record
 layout preserves the entity's 0x1978-byte extent.
+
+### Radio inline owners and signed bytes (v3.0)
+
+`0x4f3260` receives GetPad(0) in radio Service. It tests halfwords at +0x2e and
++0x5e (new/old controller state), not radio listen-time or retune fields. It is
+`CPad::IsRadioTrackSkipPressed`, emitted alongside the radio code. The uncalled
+halfword setter `0x4f7890` agrees with `CAESound::m_PlayTime` at +0x5c; its new
+`SetPlayTime` name/owner is an inference, not an independently proven symbol.
+
+The radio's 14 histories at `0xbf2138` contain 20 signed byte indices apiece.
+The following global begins at `0xbf2250`, exactly 14*20 bytes later. The other
+history tables contain 8 ident, 40 advert and 15 DJ-banter ints per station.
+News state occupies 0x1c bytes at `0xbf2250`: timeout/hour/day, 22 cached mission
+statistics, cities passed, special-banter index and pending mode. Reset and the
+mission-statistics update corroborate those offsets.
+
+`m_TracksInARow` at radio +8 uses a signed comparison in this version:
+`0x4f637b` compares the byte with 2 and `0x4f6380` branches with `jge`.
+The reference project's unsigned declaration must not be copied here.
+
+### Vehicle audio settings, lifecycle and extent (v3.0)
+
+The vehicle audio at CVehicle +0x138 ends at +0x384, where the independent
+handling-data pointer begins. Its named final float is Nitro ratio at audio
++0x248, so sizeof(CAEVehicleAudioEntity) is **0x24c**. The previous 0x258 size
+included an unproved twelve-byte tail overlapping handling members; that tail
+has been removed. The twin-loop entity remains at audio +0x184.
+
+Initialise (`0x503200`) proves twelve engine records at +0xe4, stride eight:
+a WORD index at record +0 and sound pointer at +4. It does not initialise the
+two bytes between them. The 0x24-byte settings record is copied from the model
+table at `0x8ab410` into audio +0x80; `0x5015e0` independently proves that stride.
+Names from the reference project are used with the observed v3.0 access widths.
+
+The ten shared dummy-bank slots at `0xbfaf64` are pairs of signed shorts
+(bank ID/reference count). `0x500610`, `0x500700`, `0x500740` and `0x500770`
+allocate/release/test/demand them. Demand retains this binary's first slot whose
+count is below slot zero's, rather than choosing a global minimum.
+The radio settings pointer at `0xbfaf60` points directly to an entity's +0x80
+settings; its getter `0x5008c0` returns that pointer. Driver pointers are at
+`0xbfaf50`/`0xbfaf54`, helicopter disable byte at `0xbfaf58`, next slot at `0xbfaf5c`.
+
+The former boolean "GetVol/GetFreq" methods are inhibition checks:
+`0x500960` checks bank/brake/handbrake/wheel-spin/wheels-on-ground, while
+`0x5009e0` checks single-gear state and low speed. The actual float volume and
+frequency functions are `0x5016e0` and `0x503c20`. `0x504060` controls skid twin
+loops; the entity's full termination routine is `0x507550`.
+
+### Vehicle playback records and source ownership
+
+`0x50da40` constructs a **0x4c-byte** per-frame block, not the old comment's 0x44.
+Vehicle/transmission pointers are +0x10/+0x14, signed pedal shorts +0x20/+0x22,
+gear/handbrake bytes +0x38/+0x39, wheel spin +0x40, gear count +0x44, current/previous
+drive-wheel counts +0x46/+0x47 and wheel-state pointer +0x48. The shared
+`tVehicleAudioParams` declares these observed fields and preserves partial initialisation.
+
+`0x50de40` is `CAEVehicleAudioEntity::Service`: it tracks driver/passenger/wreck state
+and calls the vehicle sound dispatcher. The propeller/helicopter/seaplane processing
+names agree with the reference implementation and their player-bank/dummy-bank paths.
+The engine-state-10 restart-after-exit label is behavioural, not a recovered enum symbol.
+
+The callback's seven slot entries are the named surface, road, flat-tyre, reverse, horn,
+siren and fast-siren fields. A C++ data-member-pointer table retains exactly the old
+four-byte displacement values `0x158,0x160,0x168,0x170,0x178,0x17c,0x180` in MSVC COFF.
+This replaces a table of untyped `this` offsets without changing its data.
+
+Cached object-map proposals throughout `0x5004c0–0x50dfa0` have low confidence.
+Cuts at `0x5009e0` and `0x50d6d0` run through coherent vehicle-audio methods, so they
+do not justify car/bike/aircraft source splits. The core stays together provisionally;
+its roughly 5,000-line reference counterpart supports the scale, not a proof of v3.0
+object boundaries or ownership of every inline helper/static initialiser.
+
+### Vehicle transmission and damage views used by audio
+
+The v3.0 gear code (`0x70a230`/`0x70a320`) and audio readers agree with a 0x68
+transmission: six 0xc-byte gear records; drive/engine/gear-count bytes at +0x48/+0x49/+0x4a;
+handling flags +0x4c; acceleration/inertia +0x50/+0x54; maximum/flat/reverse/current
+velocities +0x58/+0x5c/+0x60/+0x64. Gear members are maximum, change-up and change-down
+velocity at +0/+4/+8. This now occupies the existing handling-record +0x2c..+0x94
+space as CTransmission, without changing handling size or adding initialisation.
+
+`0x6f54b0` zero-extends the wheel-status byte at damage-manager +5+index. Reset and
+the other accessors corroborate engine status +4, four wheels +5, six doors +9,
+light flags +0x10 and panel flags +0x14. Save/load copies 0x18 bytes. The leading
+four bytes remain unnamed in the shared CDamageManager view. Automobile's embedded
+record remains at +0x5a0; serialization still passes its address and copies 0x18 bytes.
+
+Vehicle +0x518 is the byte horn-pattern index, not the timer/counter at +0x514.
+The clamp compares at `0x501cd3` and branches with `jbe` at `0x501cd5`;
+GetHornState retains an unsigned view of the existing
+signed shared timer. Naming the field must not silently change that comparison.
+
+The audio rev/speed/wheel-state fields fit existing padding: car revs +0x964,
+wheel states +0x968, previous speed +0x8b0; bike revs +0x808, previous speed +0x7b8.
+Vehicle/car/bike sizes remain 0x5a0/0x988/0x814. These views introduce no constructors
+or blanket zeroing, so stored and uninitialised bytes retain their old treatment.

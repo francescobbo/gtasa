@@ -1,5 +1,28 @@
 #pragma once
+#include "AEVehicleAudioSettings.h"
 // Radio manager layout: reference-project names, corroborated against v3.0 accesses.
+// Values corroborated by queue construction and the playback state machine.
+enum eRadioTrackType {
+    RADIO_TRACK_IDENT = 0,
+    RADIO_TRACK_ADVERT = 1,
+    RADIO_TRACK_DJ_BANTER = 2,
+    RADIO_TRACK_INTRO = 3,
+    RADIO_TRACK_MUSIC = 4,
+    RADIO_TRACK_OUTRO = 5,
+    RADIO_TRACK_NONE = 6,
+    RADIO_TRACK_USER = 7
+};
+enum eRadioTrackMode {
+    RADIO_STARTING = 0,
+    RADIO_WAITING_TO_PLAY,
+    RADIO_PLAYING,
+    RADIO_STOPPING,
+    RADIO_STOPPING_SILENCED,
+    RADIO_STOPPING_CHANNELS_STOPPED,
+    RADIO_WAITING_TO_STOP,
+    RADIO_STOPPED
+};
+
 struct tRadioSettings {
     int TrackQueue[5]; // +0x0
     int CurrTrackID; // +0x14
@@ -35,10 +58,10 @@ typedef char tRadioState_size_check[sizeof(tRadioState) == 0x2c ? 1 : -1];
 
 class CAERadioTrackManager {
 public:
-    void StartRadioWithSettings(char* req); // 0x4f6df0  (from AudioEngine.cpp)
+    void StartRadioWithSettings(tVehicleAudioSettings* settings); // 0x4f6df0  (from AudioEngine.cpp)
     bool IsRadioOn();             // 0x4f3830  (from AudioEngine.cpp)
     char GetCurrentRadioStationID();             // 0x4f38d0: current radio station  (from AudioEngine.cpp)
-    void StopRadio(char* req, char force); // 0x4f4ec0  (from AudioEngine.cpp)
+    void StopRadio(tVehicleAudioSettings* settings, char force); // 0x4f4ec0  (from AudioEngine.cpp)
     void Service(int t);        // 0x4f72e0  (from AudioEngine.cpp)
     void InitialiseRadioStationID(char a0); // 0x4f3810
     void GetRadioStationNameKey(char station, char* key); // 0x4f3860
@@ -51,14 +74,13 @@ public:
     void Reset();                     // 0x4f33b0  (from AudioEngine.cpp)
     char* GetRadioStationName(char station); // 0x4f54d0  (from AudioEngine.cpp)
     void StartRadio(char station, char a, float c, int d); // 0x4f6c60  (from AudioEngine.cpp)
-    bool Initialise_5d40f0(int channel); // 0x5d40f0
+    bool Initialise(int channel); // 0x5d40f0
     void SetBassEnhanceOnOff(char v); // 0x4f5470  (from AERadioTrackManager.cpp)
-    int Func_4f3260(); // 0x4f3260  (from AERadioTrackManager.cpp)
     void RetuneRadio(char station); // 0x4f3760 a scripted station change (+0x7c), or pending while paused (+0x78)  (from AERadioTrackManager.cpp)
     void SetRadioAutoRetuneOnOff(char a0); // 0x4f37b0  (from AERadioTrackManager.cpp)
-    void Func_4f38f0(); // 0x4f38f0  (from AERadioTrackManager.cpp)
-    char Func_4f4300();                        // 0x4f4300 (station 11's pick)  (from AERadioTrackManager.cpp)
-    int Func_4f4970(char station);             // 0x4f4970 a random music track (not in the recent history)  (from AERadioTrackManager.cpp)
+    void CheckForMissionStatsChanges(); // 0x4f38f0  (from AERadioTrackManager.cpp)
+    char ChooseTalkRadioShow();                        // 0x4f4300 (station 11's pick)  (from AERadioTrackManager.cpp)
+    int ChooseIdentIndex(char station);             // 0x4f4970 a random music track (not in the recent history)  (from AERadioTrackManager.cpp)
     int ChooseAdvertIndex(int a); // 0x4f4a60  (from AERadioTrackManager.cpp)
     int ChooseDJBanterIndexFromList(char station, int* table); // 0x4f4c00 a track from the station's range in table  (from AERadioTrackManager.cpp)
     void AddMusicTrackIndexToHistory(char station, char id); // 0x4f4d00  (from AERadioTrackManager.cpp)
@@ -66,17 +88,16 @@ public:
     void AddAdvertIndexToHistory(char station, int track); // 0x4f4df0  (from AERadioTrackManager.cpp)
     void AddDJBanterIndexToHistory(char station, int track); // 0x4f4e40  (from AERadioTrackManager.cpp)
     void UpdateRadioVolumes(); // 0x4f56e0  (from AERadioTrackManager.cpp)
-    char Func_4f5930(char station);            // 0x4f5930 a DJ / ident set index  (from AERadioTrackManager.cpp)
+    char ChooseMusicTrackIndex(char station);            // 0x4f5930 a DJ / ident set index  (from AERadioTrackManager.cpp)
     int ChooseDJBanterIndex(char station);             // 0x4f59f0 an advert / news / special track  (from AERadioTrackManager.cpp)
     void CheckForPause(); // 0x4f5cc0  (from AERadioTrackManager.cpp)
-    void StartTrackPlayback_4f5d70(); // 0x4f5d70  (from AERadioTrackManager.cpp)
-    bool QueueUpTracksForStation(char station, char* n, char kind, int* list); // 0x4f5da0 adds tracks of a kind to the queue  (from AERadioTrackManager.cpp)
+    void StartTrackPlayback(); // 0x4f5d70  (from AERadioTrackManager.cpp)
+    bool QueueUpTracksForStation(char station, char* n, char kind, tRadioSettings& settings); // 0x4f5da0 adds tracks of a kind to the queue  (from AERadioTrackManager.cpp)
     void CheckForTrackConcatenation(); // 0x4f60e0  (from AERadioTrackManager.cpp)
     bool TrackRadioStation(char station, int a); // 0x4f6470  (from AERadioTrackManager.cpp)
     void ChooseTracksForStation(char station); // 0x4f6a00  (from AERadioTrackManager.cpp)
-    void CheckForMissionStatsChanges(); // 0x4f6f30  (from AERadioTrackManager.cpp)
-    void CheckForStationRetune(); // 0x4f71b0  (from AERadioTrackManager.cpp)
-    void Func_4f7890(short a0); // 0x4f7890  (from AERadioTrackManager.cpp)
+    void CheckForStationRetune(); // 0x4f6f30  (from AERadioTrackManager.cpp)
+    void CheckForStationRetuneDuringPause(); // 0x4f71b0  (from AERadioTrackManager.cpp)
     char m_IsInitialised; // +0x0
     char m_DisplayStationName; // +0x1
     char m_Prev; // +0x2
@@ -85,20 +106,14 @@ public:
     char m_PauseMode; // +0x5
     char m_RetuneJustStarted; // +0x6
     char m_RadioAutoSelect; // +0x7
-    unsigned char m_TracksInARow[14]; // +0x8
+    char m_TracksInARow[14]; // +0x8, signed compare at 0x4f637b
     unsigned char m_SavedGameClockDays; // +0x16
     unsigned char m_SavedGameClockHours; // +0x17
-    union {
-        int m_ListenTimes[14]; // +0x18
-        short m_ListenTimeWords[28]; // legacy halfword access in IsRadioOn
-    };
+    int m_ListenTimes[14]; // +0x18
     unsigned m_TimeRadioStationRetuned; // +0x50
     unsigned m_TimeToDisplayRadioName; // +0x54
     unsigned m_SavedTimeMs; // +0x58
-    union {
-        unsigned m_RetuneStartedTime; // +0x5c
-        struct { short field_5c; short field_5e; }; // legacy halfword accesses
-    };
+    unsigned m_RetuneStartedTime; // +0x5c
     unsigned m_PlayBeginTime; // +0x60
     int m_HwClientHandle; // +0x64
     int m_Mode; // +0x68
@@ -117,3 +132,20 @@ public:
 };
 typedef char CAERadioTrackManager_size_check[sizeof(CAERadioTrackManager) == 0x370 ? 1 : -1];
 extern CAERadioTrackManager AERadioTrackManager; // 0x93b9e0
+
+// v3.0 news/statistics bytes. Names describe the observed update/reset behaviour.
+struct tRadioStatistics {
+    char TimeoutHours; // +0x0, interpreted unsigned when testing expiry
+    char LastGameClockHours; // +0x1
+    char LastGameClockDays; // +0x2
+    char MissionStats[22]; // +0x3, reverse story order
+    char CitiesPassed; // +0x19
+    char SpecialDJBanterIndex; // +0x1a
+    char SpecialDJBanterPending; // +0x1b
+};
+typedef char tRadioStatistics_size_check[sizeof(tRadioStatistics) == 0x1c ? 1 : -1];
+extern tRadioStatistics gRadioStatistics; // 0xbf2250
+extern char gRadioMusicTrackHistory[14][20]; // 0xbf2138
+extern int gRadioIdentTrackHistory[14][8]; // 0xbf1f78
+extern int gRadioAdvertTrackHistory[14][40]; // 0xbf16b8
+extern int gRadioDJBanterTrackHistory[14][15]; // 0xbf1370

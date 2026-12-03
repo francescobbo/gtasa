@@ -1,3 +1,4 @@
+#include "AEVehicleAudioState.h"
 #include <new> // declare array delete separately from scalar delete
 // The audio engine (CAudioEngine, gta-reversed's name), units.txt row 0x512af7-0x514370: the engine's
 // members' inline destructors, its wrappers onto the member entities and the audio managers, the service and
@@ -21,7 +22,6 @@ extern char gCodePause;  // 0xc0fd39
 extern char gUserPause;  // 0xc0fd3a
 extern char g_bd6f3d;  // 0xbd6f3d
 extern char* gFrontendVolumes; // 0xc5d0fc
-int StaticGetPlayerVehicleAudioSettingsForRadio(); // 0x5008c0
 char* FindPlayerPed(int player); // 0x560ee0
 void DestroyAudioEngine();  // 0x89d600
 extern "C" int __cdecl atexit(void (__cdecl*)(void));
@@ -117,7 +117,7 @@ void CAudioEngine::ReportWeaponEvent(int ev, int a, int b) { m_globalWeaponAudio
 void CAudioEngine::ReportDoorMovement(CObject* o) { m_doorAudio.AddAudioEvent(0xa3, (CEntity*)o); }
 
 // 0x5130f0
-void CAudioEngine::StopRadio(int a, int b) { AERadioTrackManager.StopRadio((char*)a, b); }
+void CAudioEngine::StopRadio(int a, int b) { AERadioTrackManager.StopRadio((tVehicleAudioSettings*)a, b); }
 
 // 0x513100
 void CAudioEngine::SetRadioAutoRetuneOnOff(char v) { AERadioTrackManager.SetRadioAutoRetuneOnOff(v); }
@@ -185,7 +185,7 @@ int CAudioEngine::StopCutsceneTrack(int a) {
         return 0;
     }
     if (AERadioTrackManager.IsVehicleRadioActive())
-        AERadioTrackManager.StartRadioWithSettings((char*)StaticGetPlayerVehicleAudioSettingsForRadio());
+        AERadioTrackManager.StartRadioWithSettings(StaticGetPlayerVehicleAudioSettingsForRadio());
     m_bPlayingMissionCompleteTrack = 0;
     return 0;
 }
@@ -342,7 +342,7 @@ void CAudioEngine::Service() {
     else if (m_bStoppingMissionCompleteTrack && t == -6) {
         m_bStoppingMissionCompleteTrack = 0;
         if (AERadioTrackManager.IsVehicleRadioActive())
-            AERadioTrackManager.StartRadioWithSettings((char*)StaticGetPlayerVehicleAudioSettingsForRadio());
+            AERadioTrackManager.StartRadioWithSettings(StaticGetPlayerVehicleAudioSettingsForRadio());
     }
     AECutsceneTrackManager.Service(t);
     AEAmbienceTrackManager.Service(t);
@@ -491,7 +491,7 @@ void CAudioEngine::StartRadio_5140c0(unsigned char station, int mode) {
 // 0x5140f0
 void CAudioEngine::StartRadio(int a) {
     if (!AECutsceneTrackManager.GetCutsceneTrackStatus())
-        AERadioTrackManager.StartRadioWithSettings((char*)a);
+        AERadioTrackManager.StartRadioWithSettings((tVehicleAudioSettings*)a);
 }
 
 // 0x514110
@@ -507,7 +507,7 @@ void CAudioEngine::RetuneRadio(char v) {
 void CAudioEngine::PreloadCutsceneTrack(int track, int a) {
     if (AERadioTrackManager.IsRadioOn()) {
         m_nCurrentRadioStationId = AERadioTrackManager.GetCurrentRadioStationID();
-        AERadioTrackManager.StopRadio((char*)StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
+        AERadioTrackManager.StopRadio(StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
         m_frontendAudio.AddAudioEvent(0x23, 0.0f, 1.0f);
         while (AERadioTrackManager.IsRadioOn()) {
             AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
@@ -534,7 +534,7 @@ void CAudioEngine::PreloadCutsceneTrack(int track, int a) {
 void CAudioEngine::PreloadBeatTrack(int track) {
     if (AERadioTrackManager.IsRadioOn()) {
         m_nCurrentRadioStationId = AERadioTrackManager.GetCurrentRadioStationID();
-        AERadioTrackManager.StopRadio((char*)StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
+        AERadioTrackManager.StopRadio(StaticGetPlayerVehicleAudioSettingsForRadio(), 1);
         m_frontendAudio.AddAudioEvent(0x23, 0.0f, 1.0f);
         while (AERadioTrackManager.IsRadioOn()) {
             AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());

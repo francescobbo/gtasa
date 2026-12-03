@@ -146,7 +146,7 @@ public:
     void Func_75bf90(void* fire); // 0x75bf90 (a fire truck at a fire, 0x681d90)
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
-    // Vehicle audio is serviced at +0x138. Its standalone layout still overlaps +0x384.
+    // Vehicle audio occupies +0x138..+0x384 (sizeof(CAEVehicleAudioEntity) == 0x24c).
     CAEVehicleAudioEntity& GetVehicleAudio() { return reinterpret_cast<CAEVehicleAudioEntity&>(pad_138); }
     // Field names with an m_n / m_f / m_p prefix below are from gta-reversed's CVehicle, paired by offset (both layouts
     // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
@@ -163,7 +163,9 @@ public:
     unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
-    char pad_3c0[0x428 - 0x3c0];
+    char pad_3c0[8];
+    float m_fAutoPilotCurrentSpeed; // +0x3c8, the embedded autopilot speed
+    char pad_3cc[0x428 - 0x3cc];
     union {
         int m_nVehicleUpperFlags;              // +0x428
         unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
@@ -222,7 +224,8 @@ public:
     CEntity* m_pWhoDetonatedMe;  // +0x4e0 gta-reversed
     char pad_4e4[0x514 - 0x4e4];
     int m_hornTimer;            // +0x514 counted down by the horn update
-    char pad_518[0x57c - 0x518];
+    char m_nHornPattern; // +0x518, horn pattern index
+    char pad_519[0x57c - 0x519];
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
     char pad_580[0x590 - 0x580];
     int m_nVehicleType;              // +0x590 the vehicle type (9: a bike, 0x4b7850)

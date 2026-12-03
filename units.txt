@@ -94,7 +94,7 @@
 004f1c70 004f1de0      4  wip   Audio/Entities/AEPedWeaponAudioEntity.cpp  ped weapon event dispatcher and lifetime/service methods; provisional boundary
 004f1de0 004f2a20     13  wip   Audio/Entities/AEPoliceScannerAudioEntity.cpp  scanner report loading, dialogue, callback and per-frame service; provisional start
 004f2a20 004f321f     18  done  Audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
-004f321f 004f78b0     42  wip   Audio/Managers/AERadioTrackManager.cpp  radio; script entity methods moved to their class source; provisional end
+004f321f 004f78b0     42  wip   Audio/Managers/AERadioTrackManager.cpp  named radio state/settings/history; inline CPad query and inferred CAESound setter emissions; provisional bounds
 004f78b0 004fa550     17  wip   Audio/Entities/AEScriptAudioEntity.cpp  mission slots, event dispatch, callback and service; shared slot layout; provisional start
 004fa550 004fad00     12  wip   Audio/AESmoothFadeThread.cpp  CAESmoothFadeThread (reference name; 9/12 MATCH); provisional object boundaries
 004fad00 004fcb00     69  wip   Audio/Managers/AESoundManager.cpp  provisional group: class-owned code split between Audio/AESound.cpp and this file; methods interleave; original object boundaries unresolved
@@ -106,7 +106,7 @@
 004fe3e2 004fef00     21  wip   Audio/AEStreamThread.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
 004fef00 004ff2d9      6  wip   Audio/Entities/AETwinLoopSoundEntity.cpp  CAETwinLoopSoundEntity; bulk: 1 written, compiles
 004ff2d9 005004c0     45  wip   Audio/AEUserTracks.cpp  user-track scan/load/selection and emitted vector/allocator helpers; provisional end
-005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  vehicle audio callbacks/engine processing and emitted sound/vehicle/vector helpers; original object ownership of helpers unresolved
+005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  named playback/events/service; typed audio/vehicle/transmission/damage views; no access macros; aircraft/train views and config names remain; original object ownership unresolved
 0050dfa0 0050e040      4  wip   Audio/AudioMemoryHooks.cpp  zeroing RenderWare-backed allocation callbacks; host library unidentified
 0050e040 0050e3c5     15  done  Audio/Loaders/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
 0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)

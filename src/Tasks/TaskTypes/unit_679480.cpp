@@ -1362,7 +1362,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
             *(CVector*)ped->m_moveSpeed = speed;
             ped->m_moveSpeed[2] = 0.0f;
             if (Func_54d7b0())
-                ((CAEVehicleAudioEntity*)((char*)field_8 + 0x138))->Func_501ec0(0x77, 0.0f);
+                ((CAEVehicleAudioEntity*)((char*)field_8 + 0x138))->AddAudioEvent(0x77, 0.0f);
             if (damageDirection == 1 || damageDirection == 3)
                 damageDirection = 0;
         }
@@ -1413,7 +1413,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
         if (damageDirection == 1 || damageDirection == 3)
             damageDirection = 0;
         if (Func_54d7b0())
-            ((CAEVehicleAudioEntity*)((char*)field_8 + 0x138))->Func_501ec0(0x77, 0.0f);
+            ((CAEVehicleAudioEntity*)((char*)field_8 + 0x138))->AddAudioEvent(0x77, 0.0f);
     }
 
     CEventVehicleHitAndRun hit((CReferenced*)ped, field_8);

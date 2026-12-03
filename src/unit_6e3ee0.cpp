@@ -859,7 +859,7 @@ void CBike::ProcessControl() {
     // The angular damping copy and the per-wheel speed share this vector: only an address-taken vector keeps
     // the original's dead z store and its z/x/y copy order at 0x6e7ca8.
     CVector wheelSpeed;
-    GetVehicleAudio().Func_50de40();
+    GetVehicleAudio().Service();
     m_hasWheelContactEntity = false;
     m_scannedForPeds = false;
     m_bLeanMatrixCalculated = 0;

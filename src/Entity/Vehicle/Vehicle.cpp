@@ -8253,7 +8253,7 @@ LAB_00716d69:
     local_3c = (double)(int)sVar10;
     fVar2 = (float)(int)sVar10 * *(float *)(param_2 + 0x1c);
     if ((float)gDraft_70ad60__DAT_008a1c20 < fVar2) {
-      ((CAEVehicleAudioEntity*)((int)this + 0x138))->Func_501ec0(99, fVar2);
+      ((CAEVehicleAudioEntity*)((int)this + 0x138))->AddAudioEvent(99, fVar2);
     }
     if (200 < sVar10) {
       fVar15 = (double)((CVector*)(param_1 + 0x44))->MagnitudeSqr();

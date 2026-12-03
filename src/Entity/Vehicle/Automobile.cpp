@@ -59,9 +59,9 @@ struct CPanel_6df { void Func_6f6470(int a0, int a1, float a2); }; // 0x6f6470
 struct CVehModel_6df { void Func_4d2800(char* a, char* b, char* c, char* d, int e); }; // 0x4d2800 colours
 struct CVehAudio_6df {
     void Func_503200(void* veh); // 0x503200
-    void Func_50de40();          // 0x50de40
+    void Service();          // 0x50de40
     short Func_5008f0();         // 0x5008f0
-    void Func_501ec0(int ev, float a); // 0x501ec0
+    void AddAudioEvent(int ev, float a); // 0x501ec0
     void Dtor_507550();          // 0x507550
 };
 struct CFx_6df { void Kill(); }; // 0x4b1a10
@@ -1343,7 +1343,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
         if (shut != ang) {
             RwFrameForAllObjects(AF(void*, 0x648 + a1 * 4), Func_4d1e90, 0x400);
             if ((char)a4) {
-                ((CVehAudio_6df*)((char*)this + 0x138))->Func_501ec0(a2 + 0x4e, 0.0f);
+                ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x4e, 0.0f);
                 if (a0) {
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
@@ -1359,7 +1359,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
         else if (dm->Func_6f5530(a2) == 3)
             ((CDamageMgr_6df*)dm)->Func_6f54c0(a2, 2);
         if ((char)a4) {
-            ((CVehAudio_6df*)((char*)this + 0x138))->Func_501ec0(a2 + 0x54, 0.0f);
+            ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(a2 + 0x54, 0.0f);
             if (a0) {
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
@@ -1830,7 +1830,7 @@ notBuilding:
         }
         for (int i = 0; i < 4; i++) {
             if (wheels[i] != 1 && dm->Func_6f5420(i) == 1) {
-                ((CVehAudio_6df*)((char*)this + 0x138))->Func_501ec0(0x5c, 0.0f); // a tyre burst
+                ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(0x5c, 0.0f); // a tyre burst
                 break;
             }
         }
@@ -2203,7 +2203,7 @@ struct CDoorPhys_6d7 {                // a door (vehicle +0x5b8 + 0x18 * door)
     bool Func_6f5ff0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ff0 knocked open
     bool Func_6f5ab0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ab0 swung shut
 };
-struct CVehAudio2_6d7 { void AddAudioEvent_503100(int ev, CPhysical* obj); }; // 0x503100
+struct CVehAudio2_6d7 { void AddFlyingComponentEvent(int ev, CPhysical* obj); }; // 0x503100
 struct CVehOther_6d7 {
     bool Func_70bf10();               // 0x70bf10
     void Func_70c870(int a0, int a1); // 0x70c870
@@ -2262,7 +2262,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
         if (d->Func_6f5ab0(this, &AF(CVector, 0x8b4), &AF(CVector, 0x8c0), &w)) {
             st--;
             ((CDamageMgr_6df*)dm)->Func_6f54c0(door, st);
-            ((CVehAudio_6df*)((char*)this + 0x138))->Func_501ec0(door + 0x54, 0.0f);
+            ((CVehAudio_6df*)((char*)this + 0x138))->AddAudioEvent(door + 0x54, 0.0f);
         }
         CDoor_6cf* dd = &((CDoor_6cf*)((char*)this + 0x5b8))[door];
         float ang = dd->field_c;
@@ -2277,7 +2277,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
             float fwd = m->up.x * m_moveSpeed[0] + m->up.y * m_moveSpeed[1] + m->up.z * m_moveSpeed[2];
             if (fwd > 0.4000000059604645) {
                 CPhysical* obj = SpawnFlyingComponent(0x10, 2);
-                ((CVehAudio2_6d7*)((char*)this + 0x138))->AddAudioEvent_503100(0x5d, obj);
+                ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, obj);
                 ((CVehOther_6d7*)this)->Func_70c870(AF(int, 0x688), 0);
                 ((CDamageMgr_6df*)dm)->Func_6f54c0(0, 4);
                 if (obj) {
@@ -2316,7 +2316,7 @@ CPhysical* CAutomobile::DetachBonnet() {
     if (AF(void*, 0x688) && (damage->Func_6f5530(0) == 1 || damage->Func_6f5530(0) == 3)
         && AF(float, 0x5c4) > AF(float, 0x5b8) * 0.4000000059604645) {
         CPhysical* bonnet = SpawnFlyingComponent(0x10, 2);
-        ((CVehAudio2_6d7*)((char*)this + 0x138))->AddAudioEvent_503100(0x5d, bonnet);
+        ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, bonnet);
         Func_70c870(AF(void*, 0x688), 0);
         ((CDamageMgr_6df*)damage)->Func_6f54c0(0, 4);
         return bonnet;
@@ -3235,7 +3235,7 @@ void CAutomobile::Func_6dc560(int node, int door, bool detach) {
             switch (node) {
             case 0: {
                 CPhysical* flying = SpawnFlyingComponent(0, 3);
-                ((CVehAudio2_6d7*)((char*)this + 0x138))->AddAudioEvent_503100(0x5d, flying);
+                ((CVehAudio2_6d7*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, flying);
                 break;
             }
             case 1:
@@ -3781,15 +3781,15 @@ void CAutomobile::ProcessControl() {
     m_vehicleLowerFlagBytes[0] &= 0xfd;
     m_doingBurnout = 0;
     m_vehicleFlagBytes[1] &= 0xdf;
-    ((CVehAudio_6df*)((char*)this + 0x138))->Func_50de40();
+    ((CVehAudio_6df*)((char*)this + 0x138))->Service();
     int type = m_nVehicleSubType;
     if (type == 4 || type == 3) {
         char c = m_nCarMission;
         if ((c == 0x39 || c == 0x3a ||
              ((m_typeStatus & 0xf8) == 0 && m_fHealth < 250.0 && (char&)m_fireParticleCounter == 2)) &&
             (m_typeStatus & 0xf8) != 0x28 &&
-            ((0.0f < m_collisionImpulse && 0.0f < m_collisionNormal[2]) || !Func_6d4060()) &&
-            (0.0f <= m_moveSpeed[2] || (m_physicalFlags & 0x100)))
+            ((m_collisionImpulse > 0.0f && m_collisionNormal[2] > 0.0f) || !Func_6d4060()) &&
+            (m_moveSpeed[2] >= 0.0f || (m_physicalFlags & 0x100)))
             extraHandbrake = 1;
     }
     if (gCheat_9e0cb3 && (m_typeStatus & 0xf8) == 0 && (m_modelIndex == 0x1a4 || m_modelIndex == 0x1b6))
@@ -3824,7 +3824,7 @@ void CAutomobile::ProcessControl() {
     unsigned char status = m_typeStatus >> 3;
     if (status == 4 || status == 5) {
         char forceStop = 0;
-        if (!(m_vehicleFlagBytes[3] & 1) && 0.0f == m_moveSpeed[0] && m_moveSpeed[1] == 0.0f &&
+        if (!(m_vehicleFlagBytes[3] & 1) && m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f &&
             m_moveSpeed[2] == 0.0f &&
             // sic: the same wheel (+0x7f0) four times
             (m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f || m_fWheelsSuspensionCompressionPrev[3] != 1.0f))
@@ -3857,8 +3857,8 @@ void CAutomobile::ProcessControl() {
         t.z = m_turnSpeed[2] + m_vecTorque.z;
         m_vecTorque = MakeVector(t.x * 0.5, t.y * 0.5, t.z * 0.5);
         bool still = false;
-        if (SqCar(gTimeStep * moveLimit) >= m_vecForce.MagnitudeSqrInline() &&
-            SqCar(gTimeStep * turnLimit) >= m_vecTorque.MagnitudeSqrInline() &&
+        if (m_vecForce.MagnitudeSqrInline() <= SqCar(gTimeStep * moveLimit) &&
+            m_vecTorque.MagnitudeSqrInline() <= SqCar(gTimeStep * turnLimit) &&
             m_movedDistance < forceLimit) {
             CEntity* g = ((CEntity*)m_collisionEntity);
             if (!(m_collisionImpulse > 0.0f && g && (g->m_typeStatus & 7) == 3)) {
@@ -3878,8 +3878,9 @@ void CAutomobile::ProcessControl() {
         if (still || forceStop) {
             m_restFrames++;
             if (m_restFrames > 10 || forceStop) {
-                CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                if (!Func_4258f0(pos->x, pos->y)) {
+                CVector* posX = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                CVector* posY = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                if (!Func_4258f0(posX->x, posY->y)) {
                     if (!forceStop || m_restFrames > 10)
                         m_restFrames = 10;
                     stopped = 1;
@@ -3890,18 +3891,17 @@ void CAutomobile::ProcessControl() {
         } else {
             m_restFrames = 0;
         }
-        short m = m_modelIndex;
         if ((m_pHandling->m_nModelFlags & 0x2000000) && m_wheelSpeed[1] > 0.0f) {
             stopped = 0;
             m_restFrames = 0;
-        } else if ((m == 0x1bf || m == 0x1a1) && !(char&)m_nNumContactWheels && 0.0f >= m_collisionImpulse) {
+        } else if ((m_modelIndex == 0x1bf || m_modelIndex == 0x1a1) && !(char&)m_nNumContactWheels && m_collisionImpulse <= 0.0f) {
             stopped = 0;
             m_restFrames = 0;
-        } else if (m == 0x21b ||
-                   (gCheat_9e0c7a && ((1.0f > m_fWheelsSuspensionCompression[0] && (char)m_wheelColPoint[0].surfaceB == 0x27) ||
-                               (1.0f > m_fWheelsSuspensionCompression[1] && (char)m_wheelColPoint[1].surfaceB == 0x27) ||
-                               (1.0f > m_fWheelsSuspensionCompression[2] && (char)m_wheelColPoint[2].surfaceB == 0x27) ||
-                               (1.0f > m_fWheelsSuspensionCompression[3] && (char)m_wheelColPoint[3].surfaceB == 0x27)))) {
+        } else if (m_modelIndex == 0x21b ||
+                   (gCheat_9e0c7a && ((m_fWheelsSuspensionCompression[0] < 1.0f && (char)m_wheelColPoint[0].surfaceB == 0x27) ||
+                               (m_fWheelsSuspensionCompression[1] < 1.0f && (char)m_wheelColPoint[1].surfaceB == 0x27) ||
+                               (m_fWheelsSuspensionCompression[2] < 1.0f && (char)m_wheelColPoint[2].surfaceB == 0x27) ||
+                               (m_fWheelsSuspensionCompression[3] < 1.0f && (char)m_wheelColPoint[3].surfaceB == 0x27)))) {
             stopped = 0;
             m_restFrames = 0;
         }
@@ -3921,20 +3921,19 @@ void CAutomobile::ProcessControl() {
     }
     VehicleDamage(0.0f, 0, 0, 0, 0, 0x31);
     status = m_typeStatus >> 3;
-    short m = m_modelIndex;
-    if (status == 0 && (m == 0x197 || m == 0x259)) {
+    if (status == 0 && (m_modelIndex == 0x197 || m_modelIndex == 0x259)) {
         ((CBike*)this)->Func_75bf90(0);
-    } else if (m == 0x1b0 || m == 0x234) {
+    } else if (m_modelIndex == 0x1b0 || m_modelIndex == 0x234) {
         Func_6dcef0();
-    } else if (m == 0x1bb || m == 0x1e6 || m == 0x196 || m == 0x20c || m == 0x250 || m == 0x212) {
+    } else if (m_modelIndex == 0x1bb || m_modelIndex == 0x1e6 || m_modelIndex == 0x196 || m_modelIndex == 0x20c || m_modelIndex == 0x250 || m_modelIndex == 0x212) {
         if (Func_6cef60(-1.0f))
             stopped = 0;
-    } else if (m == 0x20d || m == 0x213) {
+    } else if (m_modelIndex == 0x20d || m_modelIndex == 0x213) {
         Func_6d1ea0();
     } else if (m_nHandlingFlags & 0x20000) {
         Func_6ce1a0();
     } else if ((gCheat || (flags & 0x10)) && status == 0 &&
-               ((CVector*)m_moveSpeed)->MagnitudeSqr() > g_8add80) {
+               ((CVector*)m_moveSpeed)->MagnitudeSqr() > 0.2f * 0.2f) {
         Func_6d17f0();
     }
     if (m_nHandlingFlags & 0x80000) {
@@ -4060,9 +4059,9 @@ void CAutomobile::ProcessControl() {
                     m_nBusDoorTimerEnd = 1000;
                 }
             }
-            if ((m_fWheelsSuspensionCompression[0] < 1.0f || m_fWheelsSuspensionCompression[2] < 1.0f) && (m_fWheelsSuspensionCompression[1] < 1.0f || 1.0f > m_fWheelsSuspensionCompression[3])) {
-                float* fwd = (float*)((char*)mat + 0x10);
-                float* up = (float*)((char*)mat + 0x20);
+            if ((m_fWheelsSuspensionCompression[0] < 1.0f || m_fWheelsSuspensionCompression[2] < 1.0f) && (m_fWheelsSuspensionCompression[1] < 1.0f || m_fWheelsSuspensionCompression[3] < 1.0f)) {
+                float* fwd = (float*)((char*)m_matrix + 0x10);
+                float* up = (float*)((char*)m_matrix + 0x20);
                 CVector point;
                 point.x = fwd[0] * -1.0;
                 point.y = fwd[1] * -1.0;
@@ -4075,7 +4074,7 @@ void CAutomobile::ProcessControl() {
         (char&)m_NumDriveWheelsOnGroundLastFrame = (char&)m_NumDriveWheelsOnGround;
         m_wheelCountPair = 0;
         for (int i = 0; i < 4; i++) {
-            if (1.0f <= m_fWheelsSuspensionCompression[i]) {
+            if (m_fWheelsSuspensionCompression[i] >= 1.0f) {
                 m_WheelCounts[i] = MaxCar(m_WheelCounts[i] - gTimeStep, 0.0f);
                 if (!(m_WheelCounts[i] > 0.0f))
                     continue;
@@ -4083,7 +4082,7 @@ void CAutomobile::ProcessControl() {
                 m_WheelCounts[i] = 4.0f;
             }
             m_nNumContactWheels++;
-            char drive = m_pHandling->m_transmissionData[0x48];
+            char drive = m_pHandling->m_transmissionData.m_nDriveType;
             if (drive == '4' || (drive == 'F' && (i == 0 || i == 2)) || (drive == 'R' && (i == 1 || i == 3)))
                 m_NumDriveWheelsOnGround++;
         }
@@ -4116,21 +4115,20 @@ void CAutomobile::ProcessControl() {
         }
         if (g_94a540 > 0.0f) {
             float factor;
-            if (fwdSpeed > 0.01f && (0.0f < m_WheelCounts[0] || 0.0f < m_WheelCounts[1]) && (m_typeStatus & 0xf8) == 0) {
+            if (fwdSpeed > 0.01f && (m_WheelCounts[0] > 0.0f || m_WheelCounts[1] > 0.0f) && (m_typeStatus & 0xf8) == 0) {
                 struct { char pad[0x20]; unsigned char surfaceA, pieceA, lightA, surfaceB; char pad2[8]; } cp;
                 cp.surfaceA = 0x3c;
                 cp.surfaceB = 1;
-                float sideSpeed = mat->right.y * m_moveSpeed[1] + m_moveSpeed[0] * mat->right.x + mat->right.z * m_moveSpeed[2];
+                float sideSpeed = m_matrix->right.y * m_moveSpeed[1] + m_moveSpeed[0] * m_matrix->right.x + m_matrix->right.z * m_moveSpeed[2];
                 float adh = gSurfaceInfos.GetAdhesiveLimit(&cp);
                 float q = g_94a540 * 4.0 * traction * adh;
-                factor = q / (fwdSpeed * fwdSpeed);
-                if (factor > 1.0)
-                    factor = 1.0f;
+                q = q / (fwdSpeed * fwdSpeed);
+                factor = (1.0 < q) ? 1.0f : q;
                 float a = asin(factor);
                 factor = a / (m_pHandling->m_fSteeringLock * 3.1415927410125732 / 180.0);
                 if ((m_steerAngle < 0.0f && sideSpeed > (double)0.05f) || (m_steerAngle > 0.0f && sideSpeed < (double)-0.05f) || (m_vehicleFlagBytes[0] & 0x20))
                     factor = 1.0f;
-                if (factor > 1.0)
+                if (1.0 < factor)
                     factor = 1.0f;
             } else {
                 factor = 1.0f;
@@ -4166,7 +4164,7 @@ void CAutomobile::ProcessControl() {
             Vfunc68();
     }
     Func_6d5000(extraHandbrake);
-    if ((m_vehicleLowerFlagBytes[1] & 0x80) && (char)(gFrameCounter & 7) == 5 && UsesSiren() &&
+    if ((m_vehicleLowerFlagBytes[1] & 0x80) && (gFrameCounter & 7) == 5 && UsesSiren() &&
         m_modelIndex != 0x1a7 && FindPlayerVehicle_560da0(-1, 0) == this)
         Func_41e650(this);
 
@@ -4176,7 +4174,7 @@ void CAutomobile::ProcessControl() {
     for (int i = 0; i < 4; i++) {
         float* ratio = &m_fWheelsSuspensionCompression[i];
         float d = ratio[4] - ratio[0];
-        if (d > 0.3f && !(flags & 8) && g_8add80 < speedSq) {
+        if (d > 0.3f && !(flags & 8) && speedSq > 0.2f * 0.2f) {
             ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i); // sic: result unused
             if (d > maxCompress)
                 maxCompress = d;
@@ -4186,17 +4184,16 @@ void CAutomobile::ProcessControl() {
             if (!(s < maxSkid))
                 maxSkid = s;
         }
-        unsigned char hid = *(unsigned char*)m_pHandlingData;
         if (ratio[8] <= 0.0f && (m_gasPedal > 0.5f || m_gasPedal < -0.5f) &&
-            (((i == 0 || i == 2) && gHandling_caca24[hid][0x74] != 'R') ||
-             ((i == 1 || i == 3) && gHandling_caca24[hid][0x74] != 'F')))
+            (((i == 0 || i == 2) && gHandling_caca24[*(unsigned char*)m_pHandlingData][0x74] != 'R') ||
+             ((i == 1 || i == 3) && gHandling_caca24[*(unsigned char*)m_pHandlingData][0x74] != 'F')))
             spin = spin + g_94b9dc;
         else if (*(int*)&ratio[0x65] == 1) // +0x968
             spin = spin + g_94b9d8;
         ratio[4] = ratio[0];
         ratio[0] = 1.0f;
     }
-    if (m_pHandling->m_transmissionData[0x48] == '4')
+    if (m_pHandling->m_transmissionData.m_nDriveType == '4')
         spin = spin * 0.25;
     else
         spin = spin * 0.5;
@@ -4211,9 +4208,9 @@ void CAutomobile::ProcessControl() {
             maxCompress = 0.0f;
         maxSkid = 0.0f;
     }
-    if (!(flags & 8) && (0.0f < maxCompress || 0.0f < maxSkid) && (m_typeStatus & 0xf8) == 0) {
+    if (!(flags & 8) && (maxCompress > 0.0f || maxSkid > 0.0f) && (m_typeStatus & 0xf8) == 0) {
         float s = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
-        if (s > g_8adaf8) {
+        if (s > 0.1f * 0.1f) {
             s = sqrtf(s);
             if (!(maxCompress <= 0.0f)) {
                 double f = maxCompress * 200.0 * s * 2000.0 / m_mass + 100.0;
@@ -4243,7 +4240,7 @@ void CAutomobile::ProcessControl() {
             unsigned char st = m_typeStatus >> 3;
             bool apply = false;
             if (st == 3) {
-                if ((0.5f < gVehVals[m_vehicleSpecialColIndex][0] && 0.5f < gVehVals[m_vehicleSpecialColIndex][1]) || (0.5f < gVehVals[m_vehicleSpecialColIndex][2] && 0.5f < gVehVals[m_vehicleSpecialColIndex][3]))
+                if ((gVehVals[m_vehicleSpecialColIndex][0] > 0.5f && gVehVals[m_vehicleSpecialColIndex][1] > 0.5f) || (gVehVals[m_vehicleSpecialColIndex][2] > 0.5f && gVehVals[m_vehicleSpecialColIndex][3] > 0.5f))
                     apply = true;
             }
             if (!apply && st == 0) {
@@ -4292,7 +4289,7 @@ void CAutomobile::ProcessControl() {
         if ((m_typeStatus & 0xf8) == 0x50) {
             bool moving = false;
             if (tower->m_moveSpeed[0] != 0.0f || tower->m_moveSpeed[1] != 0.0f || tower->m_moveSpeed[2] != 0.0f ||
-                m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2] > g_8adaf8) {
+                m_vecMoveSpeed.MagnitudeSqrInline() > 0.1f * 0.1f) {
                 moving = true;
                 ((CBike*)tower)->UpdateTractorLink(0, 0);
             }
@@ -6690,7 +6687,7 @@ void CAutomobile::Func_6dfb70(int door, char param_3) {
         if (param_3 == 0) {
             if (door == 0) {
                 void* comp = SpawnFlyingComponent(node, 3);
-                ((CAudio_6cfae0*)((char*)this + 0x138))->AddAudioEvent_503100(0x5d, comp);
+                ((CAudio_6cfae0*)((char*)this + 0x138))->AddFlyingComponentEvent(0x5d, comp);
             } else {
                 SpawnFlyingComponent(node, door == 1 ? 4 : 2);
             }

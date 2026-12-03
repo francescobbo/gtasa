@@ -1,5 +1,156 @@
 # Handoff
 
+## 2026-12-03 Vehicle audio external views / transmission cleanup (uncommitted)
+
+- Named base-vehicle, physical, car and bike fields replace the corresponding byte-offset reads
+  throughout vehicle audio: alarm, horn pattern, pedals, health, flags, surface, movement vectors,
+  contact counts, wheel states/contacts, lean angle, moving components, audio revs and speed history.
+  Primary vehicle locals are typed pointers. Matrix calculations use the shared rows/vectors with
+  their original expression order and zero terms retained.
+- Populated shared CTransmission/tTransmissionGear from the existing v3.0 gear implementation and
+  reference names: six 0xc gear records, control bytes +0x48..+0x4a, flags +0x4c, floats +0x50..+0x64,
+  total 0x68. tHandlingData embeds it at +0x2c; tVehicleAudioParams carries a typed pointer at +0x14.
+  Both record sizes stay unchanged (0xe0 / 0x4c). Audio uses named maximum/reverse speeds, gear
+  count, drive type and gear thresholds instead of transmission offsets.
+- Added the proved 0x18 CDamageManager layout to DamageMgr.h; its leading four bytes remain
+  unnamed. Automobile embeds it and audio calls GetWheelStatus. Save/load and the quad-bike view
+  now take the record's address, preserving their previous pointer values and copy sizes.
+- Expanded existing padding with observed fields: vehicle's embedded-autopilot speed +0x3c8 and
+  horn pattern +0x518; car revs +0x964, wheel states +0x968, previous speed +0x8b0; bike revs +0x808
+  and previous speed +0x7b8. Vehicle/car/bike remain 0x5a0/0x988/0x814. All new records are trivial;
+  no automatic constructor/initialisation behaviour is introduced.
+- GetHornState's timer clamp is unsigned in the binary. Retained an explicit unsigned view of the
+  legacy signed shared timer rather than changing signedness for all existing vehicle callers.
+  This restores its exact prior MATCH. Bit-preserving speed-history copies also remain explicit.
+- **571 addressed bodies / 319 prior MATCHes**, all retained. Only already nonmatching player-car
+  engine processing, player-jet processing and CAutomobile::ProcessControl change masked code.
+  The latter's two former transmission-byte accesses now use the shared drive-type field.
+  All other affected bodies retain their previous bytes/statuses. Final spelling cleanup changes
+  no code/status records.
+- Fresh layout probes and all eight units' vtables pass. ABI has no findings. Matching relocations:
+  1340 OK, 36 unknown CRT/library targets, zero mismatches. Callee-target counts are unchanged.
+  Whole-tree match: **8783/14206**, identical MATCH set to the preceding playback run; no compile
+  errors. No slow global size/alias/declaration scans repeated.
+- Scratch, complete source/header snapshots, checks and explicit task paths:
+  `build/audio-vehicle-views/`. Remaining byte views mainly need aircraft/train-specific layouts
+  and some autopilot flags. Address-named audio configuration globals/tables also remain. This is
+  still WIP; original object ownership remains provisional. Other dirty work is outside this pass.
+
+
+## 2026-12-03 Vehicle audio playback, event and service cleanup (uncommitted)
+
+- Removed **all** VA/VP/VS, SND/S1, event-construction, position/status and other access macros
+  from AEVehicleAudioEntity.cpp. No raw `(char*)this` access or helper taking the audio entity as
+  a byte pointer remains. Looped-sound helpers take named slot/sound references; engine entries
+  use the shared array. Callback slot lookup uses pointers to named data members, not offset ints.
+- Added the shared POD `tVehicleAudioParams` (0x4c) and converted playback signatures/call sites.
+  ProcessVehicle retains the old partial initialisation coverage, including uncleared fields/padding;
+  it does not default-clear the whole record. Named fields cover every offset through WheelState
+  at +0x48. Transmission remains an explicit opaque byte view pending its own layout recovery.
+- Renamed 0x50de40 to Service and updated its callers. It now uses shared vehicle/driver fields
+  rather than raw offsets. Identified every remaining CAEVehicleAudioEntity::Func_* method:
+  AddAudioEvent, AddFlyingComponentEvent (distinct name for the component overload),
+  PlayTrainBrakeSound, UpdateVehicleEngineSound, GetHornState, GetFreqForIdle,
+  JustFinishedAccelerationLoop, RequestNewPlayerCarEngineSound, player/AI/dummy prop/heli methods,
+  and player/dummy seaplane methods. Names follow behaviour and the reference implementation;
+  original return/argument widths are retained, including the void engine-sound updater.
+- Named the unaddressed helpers, removed the counterfeit CAESound_503 declaration and used the
+  shared sound fields. Flying-component volume takes CPhysical*, matching its producer and the
+  sound's registered physical entity, and reads the shared angular-velocity vector.
+  Engine-state labels follow the reference; state 10's restart-after-exit label is behavioural.
+- Original object ownership is still **not proven**. The cached objmap proposals here are all low
+  confidence, including cuts at 0x5009e0 and 0x50d6d0 inside coherent vehicle methods. The reference
+  vehicle-audio file is itself about 5,000 lines. Keep the core together rather than splitting by
+  line count or vehicle kind; helper/static-initialiser ownership remains explicitly provisional.
+- Focused baseline: **339 bodies / 211 MATCHes**, all retained (vehicle file still 87/158).
+  Eight already nonmatching bodies change masked code: GetAccelAndBrake, AddAudioEvent,
+  PlayAircraftSound, ProcessDummyRCPlane, ProcessDummyRCHeli, ProcessPlayerJet, ProcessVehicle,
+  Service. Fresh field/size probes and all five units' vtables pass. Relocations: 763 OK,
+  20 unknown CRT/library targets, zero mismatches. Full-body ABI checks have no findings.
+  Callee sets agree after helper renames/signature changes; event construction emits one extra
+  static Initialise call site through code duplication (the same 15 source event-construction paths).
+- Scratch, complete source/header snapshots, scripts, checks and explicit task paths:
+  `build/audio-vehicle-playback/`. Remaining work includes address-named configuration floats/tables,
+  byte views of external vehicle/transmission objects, and genuine byte matching of WIP bodies.
+  Other dirty work remains outside this pass. No slow global size/alias/declaration scans repeated.
+- Whole-tree match: **8783/14206**, identical MATCH set to the preceding lifecycle run; no compile
+  errors. The seven callback data-member displacements were checked directly in before/after COFF
+  and are identical. The file remains WIP, not fully byte matched or fully named.
+
+
+## 2026-12-03 Vehicle audio lifecycle/settings cleanup (uncommitted)
+
+- First vehicle-audio pass: initialisation, termination, bank-slot state, settings, driver/radio
+  integration and small lifecycle accessors. Playback/event/state-machine bodies are for the next
+  pass; their existing VA/VP offset macros are intentionally still present.
+- Replaced the shared class's anonymous padding with observed fields, 12 eight-byte engine-sound
+  entries, the existing twin-loop member, and named surface/horn/siren/Nitro state. Field names are
+  corroborated against the reference project; v3.0 widths/stores determine the declarations. Engine
+  entry IDs are initialised with WORD stores; do not silently widen that store to match a reference
+  uint32 declaration. Initialisation still leaves the same uninitialised fields/padding untouched.
+- Corrected the old standalone size from **0x258 to 0x24c**: its last float is at +0x248, and the
+  embedded audio occupies vehicle +0x138..+0x384, immediately followed by handling data. The old
+  twelve-byte tail padding overlapped vehicle handling members. All named offsets remain unchanged;
+  the correction changes no addressed body. Vehicle.h's stale overlap comment is corrected.
+- Expanded shared tVehicleAudioSettings (0x24) and added AEVehicleAudioState.h for the ten bank-slot
+  records (bank/refcount, four bytes), round-robin index, driver/settings pointers and helicopter
+  switch. The actual settings getter and radio/engine callers now share a pointer-returning prototype.
+  Initialisation uses typed settings/table copies; the bank allocator's original first-less-used
+  eviction rule is retained, not replaced with the reference implementation's minimum search.
+- Named the real 0x507550 routine Terminate, and 0x504060 PlaySkidSound. The plane's typed call is
+  updated; address-tagged destructor aliases elsewhere remain outside this pass. Corrected four
+  misleading names: 0x500960 IsAccInhibited, 0x5009e0 IsAccInhibitedForLowSpeed, 0x5016e0
+  GetVolForPlayerEngineSound, 0x503c20 GetFreqForPlayerEngineSound. Signatures/argument widths remain
+  unchanged. Removed leftover user-track/decoder includes from the vehicle source.
+- Focused baseline: **339 bodies / 211 MATCHes**, all retained (vehicle file itself 87/158).
+  Only already nonmatching Initialise and Terminate change masked code. Fresh layout probes and
+  vtables pass; relocations: 763 OK, 20 unknown CRT/library targets, zero mismatches. ABI has no
+  fatal findings; Terminate loses one scalar stack slot. Callee sets agree; Terminate's three explicit
+  horn/siren cleanup blocks emit three StopSoundAndForget sites in place of the old one-site loop.
+- Scratch, complete source/header snapshots, scripts, logs and explicit task paths:
+  `build/audio-vehicle-cleanup/`. Other dirty script/tool changes are not part of this work.
+- Whole-tree match: **8783/14206**, identical MATCH set to the preceding radio run; no compile errors.
+  The final 0x24c size correction was rechecked with fresh layouts/vtables and all 339 focused bodies;
+  it changes neither their code nor statuses. No slow global size/alias/declaration scans were repeated.
+
+
+## 2026-12-03 Radio manager cleanup (uncommitted)
+
+- Replaced the radio manager's raw `this`/saved-state byte walks with shared settings and station
+  records. Queue construction now takes `tRadioSettings&`; its tracks/types/indices use named arrays.
+  Vehicle radio settings use a shared 0x24 layout with only the observed fields declared. The stride
+  and copy size are proved by vehicle settings copies at 0x5015e0 and vehicle initialisation.
+- Named the news/statistics bytes and all four history tables. Music history really is 20 byte
+  indices per station, not five ints. Existing reset/initialise code still clears all 20 bytes.
+  Named track kinds/playback states, radio selection helpers, retuning helpers and behaviour-backed
+  lookup tables. Table names describe their use; they are not claims of original symbol recovery.
+- Corrected 0x4f3260 to `CPad::IsRadioTrackSkipPressed`: its caller passes GetPad(0), and its +0x2e /
+  +0x5e halfwords are the new/old controller button states. It remains emitted in this source.
+  The dead +0x5c halfword setter at 0x4f7890 is now inferred `CAESound::SetPlayTime`; its layout fits,
+  but there are no surviving direct callers, so this owner/name remains explicitly provisional.
+  Removed both artificial radio unions introduced to accommodate these misplaced methods.
+- v3.0 compares `m_TracksInARow` signed (`jge` at 0x4f6380). Correcting the shared field from unsigned
+  char to char retains the original byte-identical concatenation body. Do not copy reference uint8
+  signedness blindly. Saved-clock sentinel reads retain explicit signed-byte interpretation.
+- The radio ResetStatistics call remains an instance call: the v3.0 engine wrapper loads ecx with
+  the radio object. Making it static, as in the reference, loses that wrapper's MATCH.
+- Focused baseline: 157 addressed bodies / 114 MATCHes across radio, engine and initialisation;
+  all retained. Radio itself remains 18/46 annotated bodies and WIP. Seven already nonmatching bodies
+  changed: Reset, mission-statistics update, StopRadio, station-name display, saved-station tracking,
+  Service and Initialise. IsVehicleRadioActive now has its actual declared instance-method owner,
+  including its two internal calls; the engine's existing instance-call wrappers remain MATCHes.
+  No addressed function was lost. Fresh layouts and vtables pass. Matching relocations: 463 OK,
+  18 unknown CRT/library targets, zero mismatches. ABI: no fatal changes; scalar-frame warnings only.
+  Before/after COFF call-target counts also agree for every addressed body, including nonmatches.
+- Scratch, true source/header snapshots, scripts, logs and explicit task paths:
+  `build/audio-radio-cleanup/`. Other dirty vehicle/tool changes are not part of this cleanup.
+- Whole-tree run: **8783/14206**. Against the older pre-pass full log, gains/losses are all outside
+  the touched units: gains 0x4412c0, 0x4d1740, 0x54c9d0, 0x6e7b10, 0x706150; losses 0x5afdb0,
+  0x7054c0, 0x772d40. This is a shared tree with other work; the current pass's own captured audio
+  baseline loses nothing. A final focused check after the IsVehicleRadioActive ownership correction
+  also retains every match. No slow global size/alias/declaration scans were repeated.
+
+
 ## 2026-12-03 CBike::ProcessControl (`0x6e7b10`): MATCH, 14,484 bytes, 0 reloc diffs
 
 - The last instruction (`0x6e8f04`): the damping loop walks a source-level `float* force = springForce` (incremented

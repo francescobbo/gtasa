@@ -1054,3 +1054,11 @@ operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps
   `b[i]`, in creation order. Two source pointers with the same stride are merged into one plus a difference
   (`[ecx+ebx]`); if the original keeps two registers, one is source-level and the other is an index. The one
   initialised first in the preheader is the source-level one.
+
+### Named data-member tables instead of raw this offsets
+
+For single-inheritance MSVC classes, a table such as `CAESound* C::* const slots[] =
+{ &C::surfaceSound, &C::hornSound }` can retain the same four-byte field displacements
+as an `int` offset table. Use `this->*slots[i]` for the access. Vehicle audio's callback
+keeps its previous code and all seven table values with this form. Verify the actual
+COFF data; do not assume the same representation with multiple/virtual inheritance.

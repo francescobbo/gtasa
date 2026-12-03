@@ -109,7 +109,8 @@ public:
     float m_fBrakingSlide;       // +0x7b0 gta-reversed
     char pad_7b4[2];             // gta-reversed: uint8 m_nFixLeftHand, m_nFixRightHand
     unsigned char m_nTestPedCollision; // +0x7b6 player rider state; gta-reversed
-    char pad_7b7[5];             // gta-reversed: float m_PrevSpeed at +0x7b8
+    char pad_7b7;
+    float m_PrevSpeed; // +0x7b8
     float m_fireTimer;           // +0x7bc gta-reversed: m_BlowUpTimer
     CEntity* m_aGroundPhysicalPtrs[4]; // +0x7c0 contact entity for each suspension line; gta-reversed (CPhysical* there)
     CVector m_contactOffsets[4]; // +0x7d0 point relative to the contact entity; gta-reversed: m_aGroundOffsets
@@ -117,7 +118,8 @@ public:
     unsigned char m_nNoOfContactWheels; // +0x804 number of active suspension lines; gta-reversed
     unsigned char m_rearWheelContact; // +0x805 gta-reversed: m_NumDriveWheelsOnGround
     unsigned char m_previousRearWheelContact; // +0x806 gta-reversed: m_NumDriveWheelsOnGroundLastFrame
-    char pad_807[5];             // gta-reversed: float m_GasPedalAudioRevs at +0x808
+    char pad_807;
+    float m_GasPedalAudioRevs; // +0x808
     int m_wheelState[2];         // +0x80c front, rear; gta-reversed: m_WheelStates
 };
 // CBmx's first member, its hop charge, starts at +0x814.

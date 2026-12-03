@@ -261,7 +261,7 @@ CPlane::~CPlane() {
         one->Kill();
         *(CFxSystem**)((char*)this + 0x9f8) = 0;
     }
-    GetVehicleAudio().Func_507550();
+    GetVehicleAudio().Terminate();
 }
 
 // 0x6fdf40

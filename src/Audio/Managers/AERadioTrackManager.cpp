@@ -1,174 +1,165 @@
+#include "AEVehicleAudioState.h"
 #include "AEAudioEntity.h"
 #include "AERadioTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AESound.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
-#include "VecMag.h"
 #include "Text.h"
 #include "AEUserTracks.h"
 #include "Pad.h"
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 #include "Vector.h"
-class CAEAudioHardware;
-extern CAEAudioHardware g_bd6f60; // 0xbd6f60
 
-// 0x93b9e0 (layout from this function only).
+// Radio manager and inline emissions; original object boundaries remain provisional.
+// The pad query at 0x4f3260 is emitted here but belongs to CPad.
 
 // 0x4f3260
-int CAERadioTrackManager::Func_4f3260() {
-    if (m_ListenTimeWords[11] && !field_5e) {
+int CPad::IsRadioTrackSkipPressed() {
+    if (m_NewRadioTrackSkip && !m_OldRadioTrackSkip) {
         return 1;
     }
     return 0;
 }
 
-struct CRadioTime_4f3 { int w[14]; };      // what 0x56f620 returns (0x38 bytes, copied to +0x18)
-CRadioTime_4f3* GetFullFavoriteRadioStationList();         // 0x56f620
+int* GetFullFavoriteRadioStationList();         // 0x56f620
 int RandomTrackIndex(int lo, int hi);       // 0x4e4240 random in [lo, hi]
-extern int g_bf2138[14][5];             // 0xbf2138 per-station history tables (placeholders)
-extern int g_bf1f78[14][8];             // 0xbf1f78
-extern int g_bf16b8[14][0x28];          // 0xbf16b8
-extern int g_bf1370[14][0xf];           // 0xbf1370
-extern char g_bf226b; // 0xbf226b
-extern char g_bf226a; // 0xbf226a
-extern char g_bf2269; // 0xbf2269
-extern char g_bf2252; // 0xbf2252
-extern char g_bf2251; // 0xbf2251
-extern char g_bf2250; // 0xbf2250
-extern char gArr_bf2253[0x16];             // 0xbf2253 .. 0xbf2268
-// resets the radio: the time snapshot, the 14 stations' track histories and state (0x2c each at
-// +0x10c), a random current station (1..13 at +0xad), the 5 queued tracks
 // tracks that never play (cut content ranges)
 // Steam-only (the 1.0 exe has nothing between CPad::IsRadioTrackSkipPressed 0x4e7f20 and
 // CAERadioTrackManager::Reset 0x4e7f80, its neighbours here): true for the music tracks removed from later
 // releases. Each range starts at a song in gta-reversed's 1.0 gRadioMusicTracks (294 = Playback FM's 10th,
 // 513 / 527 = K-DST's 1st / 3rd, ...); the 14 ranges cover 17 songs. Name from that behaviour.
 // 0x4f32c0 target: ?IsTrackRemoved@@YA_NH@Z
-__declspec(noinline) bool IsTrackRemoved(int t) {
-    return (t >= 0x126 && t <= 300) || (t >= 0x201 && t <= 0x207) || (t >= 0x20f && t <= 0x215)
-        || (t >= 0x350 && t <= 0x356) || (t >= 0x373 && t <= 0x379) || (t >= 0x3a4 && t <= 0x3aa)
-        || (t >= 0x45e && t <= 0x464) || (t >= 0x480 && t <= 0x485) || (t >= 0x515 && t <= 0x522)
-        || (t >= 0x614 && t <= 0x621) || (t >= 0x6aa && t <= 0x6b0) || (t >= 0x6cd && t <= 0x6d3)
-        || (t >= 0x6da && t <= 0x6e7) || (t >= 0x6f6 && t <= 0x6fa) || (unsigned)(t - 0x711) <= 4;
+__declspec(noinline) bool IsTrackRemoved(int trackId) {
+    return (trackId >= 0x126 && trackId <= 300) || (trackId >= 0x201 && trackId <= 0x207) || (trackId >= 0x20f && trackId <= 0x215)
+        || (trackId >= 0x350 && trackId <= 0x356) || (trackId >= 0x373 && trackId <= 0x379) || (trackId >= 0x3a4 && trackId <= 0x3aa)
+        || (trackId >= 0x45e && trackId <= 0x464) || (trackId >= 0x480 && trackId <= 0x485) || (trackId >= 0x515 && trackId <= 0x522)
+        || (trackId >= 0x614 && trackId <= 0x621) || (trackId >= 0x6aa && trackId <= 0x6b0) || (trackId >= 0x6cd && trackId <= 0x6d3)
+        || (trackId >= 0x6da && trackId <= 0x6e7) || (trackId >= 0x6f6 && trackId <= 0x6fa) || (unsigned)(trackId - 0x711) <= 4;
 }
 
 
 // 0x4f33b0
 void CAERadioTrackManager::Reset() {
-    char* d = (char*)this;
-    *(short*)d = 0;
-    *(CRadioTime_4f3*)(d + 0x18) = *GetFullFavoriteRadioStationList();
+    m_IsInitialised = 0;
+    m_DisplayStationName = 0;
+    memcpy(m_ListenTimes, GetFullFavoriteRadioStationList(), sizeof(m_ListenTimes));
     for (int i = 0; i < 14; i++) {
-        for (int k = 0; k < 5; k++) g_bf2138[i][k] = -1;
-        for (int k = 0; k < 8; k++) g_bf1f78[i][k] = -1;
-        for (int k = 0; k < 0x28; k++) g_bf16b8[i][k] = -1;
-        for (int k = 0; k < 0xf; k++) g_bf1370[i][k] = -1;
-        char* s = d + 0x110 + i * 0x2c;
-        *(int*)(s - 4) = -1;
-        *(int*)s = -1;
-        *(int*)(s + 4) = -1;
-        *(short*)(s + 0x17) = -1;
+        memset(gRadioMusicTrackHistory[i], -1, sizeof(gRadioMusicTrackHistory[i]));
+        for (int k = 0; k < 8; k++) gRadioIdentTrackHistory[i][k] = -1;
+        for (int k = 0; k < 0x28; k++) gRadioAdvertTrackHistory[i][k] = -1;
+        for (int k = 0; k < 0xf; k++) gRadioDJBanterTrackHistory[i][k] = -1;
+        tRadioState& saved = m_RadioStates[i];
+        saved.TimeInPauseModeInMs = -1;
+        saved.TimeInMs = -1;
+        saved.TrackPlayTime = -1;
+        saved.GameClockDays = -1;
+        saved.GameClockHours = -1;
         for (int j = 0; j < 3; j++) {
-            *(int*)(s - 0x10 + j * 4) = 0;
-            *(int*)(s + 8 + j * 4) = -1;
-            s[0x14 + j] = 6;
+            saved.Elapsed[j] = 0;
+            saved.TrackQueue[j] = -1;
+            saved.TrackTypes[j] = RADIO_TRACK_NONE;
         }
-        d[8 + i] = 0;
+        m_TracksInARow[i] = 0;
     }
-    d[0xad] = (char)RandomTrackIndex(1, 0xd);
-    d[0xae] = 0;
-    d[0xac] = 2;
+    m_RequestedSettings.StationID = (char)RandomTrackIndex(1, 0xd);
+    m_RequestedSettings.BassSetting = 0;
+    m_RequestedSettings.TrackFlags = 2;
     for (int i = 0; i < 5; i++) {
-        d[0xbb + i] = -1;
-        *(int*)(d + 0x88 + i * 4) = -1;
-        d[0xb4 + i] = 6;
+        m_RequestedSettings.TrackIndices[i] = -1;
+        m_RequestedSettings.TrackQueue[i] = -1;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
     }
-    *(short*)(d + 0xb9) = 0x606;
-    *(short*)(d + 0xc0) = -1;
-    *(short*)(d + 0x16) = -1;
-    d[7] = 1;
-    d[4] = 1;
-    *(int*)(d + 0x9c) = -1;
-    *(int*)(d + 0xa0) = -1;
-    *(int*)(d + 0xa4) = 0;
-    *(int*)(d + 0xa8) = 0;
-    *(int*)(d + 0x6c) = 0;
-    *(int*)(d + 0x70) = 0;
-    *(int*)(d + 0x50) = 0;
-    *(int*)(d + 0x54) = 0;
-    *(int*)(d + 0x58) = 0;
-    *(int*)(d + 0x60) = 0;
-    *(int*)(d + 0x5c) = 0;
-    *(short*)(d + 2) = 0;
-    for (int i = 0; i < 0xf; i++)
-        *(int*)(d + 0xc4 + i * 4) = *(int*)(d + 0x88 + i * 4);
-    *(int*)(d + 0x74) = -1;
-    *(int*)(d + 0x78) = -1;
-    *(int*)(d + 0x7c) = -1;
-    g_bf226b = 3;
-    g_bf226a = -1;
-    *(short*)(d + 5) = 0;
-    *(int*)(d + 0x80) = 0;
-    *(int*)(d + 0x84) = 0;
-    g_bf2269 = 0;
-    g_bf2252 = -1;
-    g_bf2251 = -1;
-    g_bf2250 = -1;
+    m_RequestedSettings.CurrTrackType = RADIO_TRACK_NONE;
+    m_RequestedSettings.PrevTrackType = RADIO_TRACK_NONE;
+    m_RequestedSettings.CurrTrackIdx = -1;
+    m_RequestedSettings.PrevTrackIdx = -1;
+    m_SavedGameClockDays = 0xff;
+    m_SavedGameClockHours = 0xff;
+    m_RadioAutoSelect = 1;
+    m_BassEnhance = 1;
+    m_RequestedSettings.CurrTrackID = -1;
+    m_RequestedSettings.PrevTrackID = -1;
+    m_RequestedSettings.PlayTime = 0;
+    m_RequestedSettings.TrackLengthMs = 0;
+    m_StationsListed = 0;
+    m_StationsListDown = 0;
+    m_TimeRadioStationRetuned = 0;
+    m_TimeToDisplayRadioName = 0;
+    m_SavedTimeMs = 0;
+    m_PlayBeginTime = 0;
+    m_RetuneStartedTime = 0;
+    m_Prev = 0;
+    m_EnabledInPauseMode = 0;
+    memcpy(&m_ActiveSettings, &m_RequestedSettings, sizeof(m_ActiveSettings));
+    m_SavedRadioStationId = -1;
+    m_RadioStationMenuRequest = -1;
+    m_RadioStationScriptRequest = -1;
+    gRadioStatistics.SpecialDJBanterPending = 3;
+    gRadioStatistics.SpecialDJBanterIndex = -1;
+    m_PauseMode = 0;
+    m_RetuneJustStarted = 0;
+    m_RadioDuckedVolume = 0.0f;
+    m_RadioDuckFadeRate = 0.0f;
+    gRadioStatistics.CitiesPassed = 0;
+    gRadioStatistics.LastGameClockDays = -1;
+    gRadioStatistics.LastGameClockHours = -1;
+    gRadioStatistics.TimeoutHours = -1;
     for (int i = 0x15; i >= 0; i--)
-        gArr_bf2253[i] = 0;
+        gRadioStatistics.MissionStats[i] = 0;
 }
 
 extern char gUserPause; // 0xc0fd3a
 extern char gCodePause; // 0xc0fd39
-extern int gTime2;                         // 0xc0fd78
-extern unsigned short g_bfaf4e; // 0xbfaf4e
+extern int gPauseModeTimeMs;                         // 0xc0fd78
+extern unsigned short gUserTrackCount; // 0xbfaf4e
 // the same reset as the end of 0x4f33b0
 // 0x4f36d0
-void ResetStatistics() {
-    g_bf2269 = 0;
-    g_bf2252 = -1;
-    g_bf2251 = -1;
-    g_bf2250 = -1;
+void CAERadioTrackManager::ResetStatistics() {
+    gRadioStatistics.CitiesPassed = 0;
+    gRadioStatistics.LastGameClockDays = -1;
+    gRadioStatistics.LastGameClockHours = -1;
+    gRadioStatistics.TimeoutHours = -1;
     for (int i = 0x15; i >= 0; i--)
-        gArr_bf2253[i] = 0;
+        gRadioStatistics.MissionStats[i] = 0;
 }
 
 // 0x4f3760
 void CAERadioTrackManager::RetuneRadio(char station) {
-    char* d = (char*)this;
-    if (station == 12 && g_bfaf4e <= 1)
+    if (station == 12 && gUserTrackCount <= 1)
         station = 13;
     if (!gUserPause && !gCodePause) {
-        *(int*)(d + 0x7c) = station;
+        m_RadioStationScriptRequest = station;
         return;
     }
-    *(int*)(d + 0x78) = station;
-    *(int*)(d + 0x5c) = gTime2;
+    m_RadioStationMenuRequest = station;
+    m_RetuneStartedTime = gPauseModeTimeMs;
 }
 
 // 0x4f37b0
-void CAERadioTrackManager::SetRadioAutoRetuneOnOff(char a0) { m_RadioAutoSelect = a0; }
+void CAERadioTrackManager::SetRadioAutoRetuneOnOff(char enabled) { m_RadioAutoSelect = enabled; }
 
 // 0x4f37c0
-void CAERadioTrackManager::SetBassSetting(char a0, float a1) {
-    m_RequestedSettings.BassGain = a1;
-    m_ActiveSettings.BassGain = a1;
-    m_RequestedSettings.BassSetting = a0;
-    m_ActiveSettings.BassSetting = a0;
+void CAERadioTrackManager::SetBassSetting(char bassSetting, float bassGain) {
+    m_RequestedSettings.BassGain = bassGain;
+    m_ActiveSettings.BassGain = bassGain;
+    m_RequestedSettings.BassSetting = bassSetting;
+    m_ActiveSettings.BassSetting = bassSetting;
     if (m_BassEnhance) {
-        g_bd6f60.SetBassSetting(a0, a1);
+        AEAudioHardware.SetBassSetting(bassSetting, bassGain);
         return;
     }
-    g_bd6f60.SetBassSetting(0, a1);
+    AEAudioHardware.SetBassSetting(0, bassGain);
 }
 
 // 0x4f3810
-void CAERadioTrackManager::InitialiseRadioStationID(char a0) { m_RequestedSettings.StationID = a0; m_ActiveSettings.StationID = a0; }
+void CAERadioTrackManager::InitialiseRadioStationID(char station) { m_RequestedSettings.StationID = station; m_ActiveSettings.StationID = station; }
 
 // 0x4f3830
 bool CAERadioTrackManager::IsRadioOn() {
-    if (m_Mode == 7 && !m_IsInitialised && !m_StationsListed && !m_StationsListDown) {
+    if (m_Mode == RADIO_STOPPED && !m_IsInitialised && !m_StationsListed && !m_StationsListDown) {
         return false;
     }
     return true;
@@ -177,8 +168,6 @@ bool CAERadioTrackManager::IsRadioOn() {
 // 0x4f3850
 char CAERadioTrackManager::HasRadioRetuneJustStarted() { return m_RetuneJustStarted; }
 
-#include <stdio.h>
-#include <string.h>
 // the text key of a station's name ("FEA_NON" off, "FEA_MP3" user tracks, "FEA_R<n>")
 // 0x4f3860
 void CAERadioTrackManager::GetRadioStationNameKey(char station, char* key) {
@@ -196,65 +185,64 @@ int* CAERadioTrackManager::GetRadioStationListenTimes() { return &m_ListenTimes[
 // current radio station (+0xe9; -1 shows as 13)
 // 0x4f38d0
 char CAERadioTrackManager::GetCurrentRadioStationID() {
-    char s = *((char*)this + 0xe9);
+    char s = m_ActiveSettings.StationID;
     return s == -1 ? 13 : s;
 }
 
-int StaticGetPlayerVehicleAudioSettingsForRadio(); // 0x5008c0 the current user-track / cutscene request (char* really)
 float GetStatValue(int stat); // 0x56f540
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockDay; // 0xbfd4c8
 extern unsigned char gClockMonth; // 0xbfd4c9
-extern unsigned char gDaysInMonth_93f66c[12]; // 0x93f66c
+extern unsigned char gDaysInMonth[12]; // 0x93f66c
 // the radio news: a story (0x93b9e0's +0x... byte at 0xbf226a) becomes due when its stat counter rises
 // (0xb5: mode 1 for 24 h, the others mode 2 for 168 h); mode 3 once the time has passed
 // 0x4f38f0
-void CAERadioTrackManager::Func_4f38f0() {
-    if (g_bf226b != 3) {
-        int days = gClockDay - g_bf2252;
+void CAERadioTrackManager::CheckForMissionStatsChanges() {
+    if (gRadioStatistics.SpecialDJBanterPending != 3) {
+        int days = gClockDay - gRadioStatistics.LastGameClockDays;
         if (days < 0) {
             char m = gClockMonth - 1;
             if (m < 0)
                 m += 12;
-            days += gDaysInMonth_93f66c[m];
+            days += gDaysInMonth[m];
         }
-        if (days * 24 - g_bf2251 + gClockHours >= (int)(unsigned char)g_bf2250)
-            g_bf226b = 3;
+        if (days * 24 - gRadioStatistics.LastGameClockHours + gClockHours >= (int)(unsigned char)gRadioStatistics.TimeoutHours)
+            gRadioStatistics.SpecialDJBanterPending = 3;
     }
-    if ((float)g_bf2269 < GetStatValue(0xb5)) {
-        g_bf2269 = (char)(int)GetStatValue(0xb5);
-        if (g_bf2269 == 1 || g_bf2269 == 2) {
-            g_bf226a = g_bf2269 - 1;
-            g_bf2252 = gClockDay;
-            g_bf2251 = gClockHours;
-            g_bf2250 = 0x18;
-            g_bf226b = 1;
+    if ((float)gRadioStatistics.CitiesPassed < GetStatValue(0xb5)) {
+        gRadioStatistics.CitiesPassed = (char)(int)GetStatValue(0xb5);
+        if (gRadioStatistics.CitiesPassed == 1 || gRadioStatistics.CitiesPassed == 2) {
+            gRadioStatistics.SpecialDJBanterIndex = gRadioStatistics.CitiesPassed - 1;
+            gRadioStatistics.LastGameClockDays = gClockDay;
+            gRadioStatistics.LastGameClockHours = gClockHours;
+            gRadioStatistics.TimeoutHours = 0x18;
+            gRadioStatistics.SpecialDJBanterPending = 1;
         }
     }
-    // stat -> story (the story's counter byte is gArr_bf2253[0x15 - story])
+    // stat -> story (the story's counter byte is gRadioStatistics.MissionStats[0x15 - story])
     static const short stats[22] = {0x147, 0x148, 0x149, 0x13e, 0x140, 0x14a, 0x14b, 0x14c, 0x14d, 0x137, 0x143,
                                     0x134, 0x136, 0x14f, 0x150, 0x151, 0x12e, 0x152, 0x153, 0x154, 0x155, 0x156};
     for (int k = 0; k < 22; k++) {
-        char& c = gArr_bf2253[0x15 - k];
+        char& c = gRadioStatistics.MissionStats[0x15 - k];
         if ((float)c < GetStatValue(stats[k])) {
             c = (char)(int)GetStatValue(stats[k]);
             if (c == 1) {
-                g_bf2252 = gClockDay;
-                g_bf2251 = gClockHours;
-                g_bf2250 = (char)0xa8;
-                g_bf226b = 2;
-                g_bf226a = (char)k;
+                gRadioStatistics.LastGameClockDays = gClockDay;
+                gRadioStatistics.LastGameClockHours = gClockHours;
+                gRadioStatistics.TimeoutHours = (char)0xa8;
+                gRadioStatistics.SpecialDJBanterPending = 2;
+                gRadioStatistics.SpecialDJBanterIndex = (char)k;
             }
         }
     }
 }
 
-extern int gIdentCounts_9392e0[];          // 0x9392e0 per station
+extern int gRadioMusicTrackCounts[];          // 0x9392e0 per station
 // station 11's DJ / ident set: one per stat-gated group (stats 0x12e-0x146, 0xb5), then a random one
 // of those not in its recent history; the retry bound is indexed by the count and the 0x4f32c0 test
 // gets the set index itself (sic, both as the original)
 // 0x4f4300
-char CAERadioTrackManager::Func_4f4300() {
+char CAERadioTrackManager::ChooseTalkRadioShow() {
     char list[0x1f];
     memset(list, -1, sizeof(list));
     char n = 0;
@@ -327,135 +315,133 @@ char CAERadioTrackManager::Func_4f4300() {
 #undef ST
     int cnt = n;
     int tries = 0;
-    char pick;
-    bool dup;
+    char showIndex;
+    bool recentlyPlayed;
     do {
-        pick = list[RandomTrackIndex(0, cnt - 1)];
-        dup = false;
-        if (tries++ < gIdentCounts_9392e0[cnt])
+        showIndex = list[RandomTrackIndex(0, cnt - 1)];
+        recentlyPlayed = false;
+        if (tries++ < gRadioMusicTrackCounts[cnt])
             for (char k = 0; k < cnt - 1; k++)
-                if (pick == ((char*)g_bf2138[0xb])[k]) {
-                    dup = true;
+                if (showIndex == gRadioMusicTrackHistory[0xb][k]) {
+                    recentlyPlayed = true;
                     break;
                 }
-    } while (IsTrackRemoved(pick) || dup);
-    return pick;
+    } while (IsTrackRemoved(showIndex) || recentlyPlayed);
+    return showIndex;
 }
 
-extern int g_938e58; // 0x938e58 the music track id range
-extern int g_938e5c; // 0x938e5c
-extern int gArr_93b0a0[][0x17];    // 0x93b0a0 per station: 23 excluded ids
-// a random music track for `station`: not one of its excluded ids nor (in the first 40 tries) of
-// its last 40, and not in the id ranges below (the DJ / advert blocks)
+extern int gRadioAdvertFirstTrack; // 0x938e58 the music track id range
+extern int gRadioAdvertLastTrack; // 0x938e5c
+extern int gRadioExcludedAdvertTracks[][0x17];    // 0x93b0a0 per station: 23 excluded ids
+// Choose an advert outside the station exclusions, recent history and Steam removal ranges.
 // 0x4f4a60
 int CAERadioTrackManager::ChooseAdvertIndex(int station) {
-    char st = (char)station;
+    char stationId = (char)station;
     int tries = 0;
     for (;;) {
-        int id = RandomTrackIndex(g_938e58, g_938e5c);
-        bool found = false;
+        int trackId = RandomTrackIndex(gRadioAdvertFirstTrack, gRadioAdvertLastTrack);
+        bool alreadyPlayed = false;
         int i;
         for (i = 0; i < 0x17; i++)
-            if (id == gArr_93b0a0[st][i]) {
-                found = true;
+            if (trackId == gRadioExcludedAdvertTracks[stationId][i]) {
+                alreadyPlayed = true;
                 break;
             }
-        if (!found && tries++ < 0x28) {
+        if (!alreadyPlayed && tries++ < 0x28) {
             for (i = 0; i < 0x28; i++)
-                if (id == g_bf16b8[st][i]) {
-                    found = true;
+                if (trackId == gRadioAdvertTrackHistory[stationId][i]) {
+                    alreadyPlayed = true;
                     break;
                 }
         }
-        if ((id < 0x126 || id > 300) && (id < 0x201 || id > 0x207) && (id < 0x20f || id > 0x215) &&
-            (id < 0x350 || id > 0x356) && (id < 0x373 || id > 0x379) && (id < 0x3a4 || id > 0x3aa) &&
-            (id < 0x45e || id > 0x464) && (id < 0x480 || id > 0x485) && (id < 0x515 || id > 0x522) &&
-            (id < 0x614 || id > 0x621) && (id < 0x6aa || id > 0x6b0) && (id < 0x6cd || id > 0x6d3) &&
-            (id < 0x6da || id > 0x6e7) && (id < 0x6f6 || id > 0x6fa) && (unsigned)(id - 0x711) > 4 && !found)
-            return id;
+        if ((trackId < 0x126 || trackId > 300) && (trackId < 0x201 || trackId > 0x207) && (trackId < 0x20f || trackId > 0x215) &&
+            (trackId < 0x350 || trackId > 0x356) && (trackId < 0x373 || trackId > 0x379) && (trackId < 0x3a4 || trackId > 0x3aa) &&
+            (trackId < 0x45e || trackId > 0x464) && (trackId < 0x480 || trackId > 0x485) && (trackId < 0x515 || trackId > 0x522) &&
+            (trackId < 0x614 || trackId > 0x621) && (trackId < 0x6aa || trackId > 0x6b0) && (trackId < 0x6cd || trackId > 0x6d3) &&
+            (trackId < 0x6da || trackId > 0x6e7) && (trackId < 0x6f6 || trackId > 0x6fa) && (unsigned)(trackId - 0x711) > 4 && !alreadyPlayed)
+            return trackId;
     }
 }
 
-// the per-station history of played tracks: kind 3..5 / 7 (DJ / advert ids, bytes, 20 kept), 0 (8
-// kept), 1 (40 kept), 2 (15 kept); a new entry is pushed at the front unless it repeats the last
-extern int gMusicRanges_939280[][2];        // 0x939280 (lo, hi) music tracks per station; lo 0x782: none
+// Per-station ident ranges; 0x782 marks a station with no ident tracks.
+extern int gRadioIdentTrackRanges[][2];        // 0x939280 (lo, hi) music tracks per station; lo 0x782: none
 // 0x4f4970
-int CAERadioTrackManager::Func_4f4970(char station) {
+int CAERadioTrackManager::ChooseIdentIndex(char station) {
     int st = station;
-    int r = -1;
+    int trackId = -1;
     int tries = 0;
-    if (gMusicRanges_939280[st][0] == 0x782)
-        return r;
-    bool dup;
+    if (gRadioIdentTrackRanges[st][0] == 0x782)
+        return trackId;
+    bool recentlyPlayed;
     do {
-        r = RandomTrackIndex(gMusicRanges_939280[st][0], gMusicRanges_939280[st][1]);
-        if (station == 6 && r == 0x44c && GetStatValue(0x152) == 0.0f)
+        trackId = RandomTrackIndex(gRadioIdentTrackRanges[st][0], gRadioIdentTrackRanges[st][1]);
+        if (station == 6 && trackId == 0x44c && GetStatValue(0x152) == 0.0f)
             continue; // re-picked without counting (as the original)
         int n = tries++;
-        dup = false;
-        int span = gMusicRanges_939280[st][1] - gMusicRanges_939280[st][0];
+        recentlyPlayed = false;
+        int span = gRadioIdentTrackRanges[st][1] - gRadioIdentTrackRanges[st][0];
         if (n < span) {
             int lim = span - 1 < 9 ? span - 1 : 8;
             for (int k = 0; k < lim; k++)
-                if (r == g_bf1f78[st][k]) {
-                    dup = true;
+                if (trackId == gRadioIdentTrackHistory[st][k]) {
+                    recentlyPlayed = true;
                     break;
                 }
         }
-        if (!IsTrackRemoved(r) && !dup)
+        if (!IsTrackRemoved(trackId) && !recentlyPlayed)
             break;
     } while (true);
-    return r;
+    return trackId;
 }
 
-extern int gSpecialRanges_938f80[][2];       // 0x938f80 (lo, hi) per station
+extern int gRadioDefaultBanterTrackRanges[];       // 0x938f80 (lo, hi) per station
 // 0x4f4c00
 int CAERadioTrackManager::ChooseDJBanterIndexFromList(char station, int* table) {
-    int st = station;
-    int lo = table[st * 2];
-    int r = -1;
-    int seen = 0;
-    char bad = 0;
+    int stationId = station;
+    int lo = table[stationId * 2];
+    int trackId = -1;
+    int attempts = 0;
+    char unavailable = 0;
     if (lo == 0x782)
         return -1;
-    int count = table[st * 2 + 1] - lo + 1;
-    int start = RandomTrackIndex(0, table[st * 2 + 1] - lo);
-    for (int i = 0; i < count; i++, seen++) {
-        bad = 0;
-        r = (i + start) % count + table[st * 2];
-        if (seen < 0xf) {
-            int span = gSpecialRanges_938f80[st][1] - gSpecialRanges_938f80[st][0] - 1;
+    int count = table[stationId * 2 + 1] - lo + 1;
+    int start = RandomTrackIndex(0, table[stationId * 2 + 1] - lo);
+    for (int i = 0; i < count; i++, attempts++) {
+        unavailable = 0;
+        trackId = (i + start) % count + table[stationId * 2];
+        if (attempts < 0xf) {
+            int span = gRadioDefaultBanterTrackRanges[stationId * 2 + 1] - gRadioDefaultBanterTrackRanges[stationId * 2] - 1;
             int lim = span < 0x10 ? span : 0xf;
             for (int k = 0; k < lim; k++)
-                if (r == g_bf1370[st][k]) {
-                    bad = 1;
+                if (trackId == gRadioDJBanterTrackHistory[stationId][k]) {
+                    unavailable = 1;
                     break;
                 }
         }
-        if (IsTrackRemoved(r))
-            bad = 1;
-        else if (!bad)
-            return r;
+        if (IsTrackRemoved(trackId))
+            unavailable = 1;
+        else if (!unavailable)
+            return trackId;
     }
-    return bad ? -1 : r;
+    return unavailable ? -1 : trackId;
 }
 
 // 0x4f4d00 target: ?AddMusicTrackIndexToHistory@CAERadioTrackManager@@QAEXDD@Z
 __declspec(noinline) void CAERadioTrackManager::AddMusicTrackIndexToHistory(char station, char id) {
     if (id < 0)
         return;
-    char* h = (char*)g_bf2138[station];
+    char* h = gRadioMusicTrackHistory[station];
     if (h[0] == id)
         return;
     for (int i = 0x13; i > 0; i--)
         h[i] = h[i - 1];
     h[0] = id;
-    ((char*)this)[8 + station]++;
+    m_TracksInARow[station]++;
 }
 
 // 0x4f4d60 target: ?AddIdentIndexToHistory@CAERadioTrackManager@@QAEXDH@Z
 __declspec(noinline) void CAERadioTrackManager::AddIdentIndexToHistory(char station, int track) {
-    int* h = g_bf1f78[station];
+    int* h = gRadioIdentTrackHistory[station];
     if (h[0] == track)
         return;
     for (int i = 7; i > 0; i--)
@@ -465,32 +451,32 @@ __declspec(noinline) void CAERadioTrackManager::AddIdentIndexToHistory(char stat
 
 // 0x4f4df0 target: ?AddAdvertIndexToHistory@CAERadioTrackManager@@QAEXDH@Z
 __declspec(noinline) void CAERadioTrackManager::AddAdvertIndexToHistory(char station, int track) {
-    int* h = g_bf16b8[station];
+    int* h = gRadioAdvertTrackHistory[station];
     if (h[0] == track)
         return;
     for (int i = 0x27; i > 0; i--)
         h[i] = h[i - 1];
     h[0] = track;
-    ((char*)this)[8 + station] = 0;
+    m_TracksInARow[station] = 0;
 }
 
 // 0x4f4e40 target: ?AddDJBanterIndexToHistory@CAERadioTrackManager@@QAEXDH@Z
 __declspec(noinline) void CAERadioTrackManager::AddDJBanterIndexToHistory(char station, int track) {
-    int* h = g_bf1370[station];
+    int* h = gRadioDJBanterTrackHistory[station];
     if (h[0] == track)
         return;
     for (int i = 0xe; i > 0; i--)
         h[i] = h[i - 1];
     h[0] = track;
-    ((char*)this)[8 + station] = 0;
+    m_TracksInARow[station] = 0;
 }
 
 // is a retune request pending (its state +0x1b 0, 2 or 3)?
-// 0x4f4ea0 target: ?IsVehicleRadioActive@@YA_NXZ
-__declspec(noinline) bool IsVehicleRadioActive() {
-    char* r = (char*)StaticGetPlayerVehicleAudioSettingsForRadio();
-    if (r) {
-        char st = r[0x1b];
+// 0x4f4ea0 target: ?IsVehicleRadioActive@CAERadioTrackManager@@QAE_NXZ
+__declspec(noinline) bool CAERadioTrackManager::IsVehicleRadioActive() {
+    tVehicleAudioSettings* vehicleSettings = StaticGetPlayerVehicleAudioSettingsForRadio();
+    if (vehicleSettings) {
+        char st = vehicleSettings->RadioType;
         if (st == 0 || st == 3 || st == 2)
             return true;
     }
@@ -498,135 +484,130 @@ __declspec(noinline) bool IsVehicleRadioActive() {
 }
 
 extern CAudioEngine gAudio;        // 0x93c998
-extern char g_abaa48;                       // 0xabaa48
-extern unsigned char gClockHours; // 0xbfd4c7 hour?
-extern unsigned char gClockDay; // 0xbfd4c8 day?
-extern unsigned char gClockMonth; // 0xbfd4c9 month?
-extern unsigned char gDaysInMonth_93f66c[12]; // 0x93f66c
-extern unsigned gTimeInMs_4f6;             // 0xc0fd74
-extern int gArr_93b020[];   // 0x93b020 (indexed by +0xf7, for station 11)
+extern char gReplayMode;                       // 0xabaa48
+extern unsigned gAudioTimeMs;             // 0xc0fd74
+extern int gRadioTalkShowLengths[];   // 0x93b020 (indexed by +0xf7, for station 11)
 // the radio stops (state < 3): the station being left (+0xe9) remembers where its tracks were
 // (positions +0x114.., kinds +0x124.., time / clock at +0x110 / +0x127), its play time (+0x18 + 4s)
 // grows; with a retune request `req` the station is reported back (+0x1a, +6) and the last station
 // (+0x74) recorded unless the radio was idle
 // 0x4f4ec0
-void CAERadioTrackManager::StopRadio(char* req, char force) {
-    char* d = (char*)this;
-    int st = *(int*)(d + 0x68);
+void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* vehicleSettings, char force) {
+    int st = m_Mode;
     if (st == 0 || st == 1 || st == 2) {
         if (st == 2) {
             for (int j = 0; j < 3; j++) {
-                char* s = d + d[0xe9] * 0x2c;
-                *(int*)(s + 0x100 + j * 4) = 0;
-                *(int*)(s + 0x114) = -1;
-                *(int*)(s + 0x118 + j * 4) = -1;
-                s[0x124 + j] = 6;
+                tRadioState* saved = &m_RadioStates[m_ActiveSettings.StationID];
+                saved->Elapsed[j] = 0;
+                saved->TrackPlayTime = -1;
+                saved->TrackQueue[j] = -1;
+                saved->TrackTypes[j] = RADIO_TRACK_NONE;
             }
-            char* s = d + d[0xe9] * 0x2c;
-            *(unsigned*)(s + 0x110) = gTimeInMs_4f6;
-            s[0x127] = gClockDay;
-            s[0x128] = gClockHours;
-            char e9 = d[0xe9];
-            if (*(int*)(d + e9 * 0x2c + 0x10c) >= 0 && e9 != 0 && e9 != 0xd)
-                *(int*)(d + e9 * 4 + 0x18) += gTime2 - *(int*)(d + e9 * 0x2c + 0x10c);
-            if (d[0xe9] == 0xd) {
-                *(int*)(d + 0x33c) = 0;
+            tRadioState* saved = &m_RadioStates[m_ActiveSettings.StationID];
+            saved->TimeInMs = gAudioTimeMs;
+            saved->GameClockDays = gClockDay;
+            saved->GameClockHours = gClockHours;
+            char e9 = m_ActiveSettings.StationID;
+            if (m_RadioStates[e9].TimeInPauseModeInMs >= 0 && e9 != 0 && e9 != 0xd)
+                m_ListenTimes[e9] += gPauseModeTimeMs - m_RadioStates[e9].TimeInPauseModeInMs;
+            if (m_ActiveSettings.StationID == 0xd) {
+                m_RadioStates[13].Elapsed[0] = 0;
             } else {
-                s = d + d[0xe9] * 0x2c;
-                *(int*)(s + 0x100) = *(int*)(d + 0xe4) - *(int*)(d + 0xe0) - 100;
-                switch (d[0xf5]) {
-                case 0:
-                case 1:
-                case 2:
-                case 5:
-                    *(int*)(s + 0x114) = *(int*)(d + 0xe0);
-                    *(int*)(s + 0x118) = *(int*)(d + 0xd8);
-                    s[0x124] = d[0xf5];
+                saved = &m_RadioStates[m_ActiveSettings.StationID];
+                saved->Elapsed[0] = m_ActiveSettings.TrackLengthMs - m_ActiveSettings.PlayTime - 100;
+                switch (m_ActiveSettings.CurrTrackType) {
+                case RADIO_TRACK_IDENT:
+                case RADIO_TRACK_ADVERT:
+                case RADIO_TRACK_DJ_BANTER:
+                case RADIO_TRACK_OUTRO:
+                    saved->TrackPlayTime = m_ActiveSettings.PlayTime;
+                    saved->TrackQueue[0] = m_ActiveSettings.CurrTrackID;
+                    saved->TrackTypes[0] = m_ActiveSettings.CurrTrackType;
                     break;
-                case 3:
-                    if (d[0xe9] == 0xb)
-                        *(int*)(d + 0x2e8) = gArr_93b020[d[0xf7]];
+                case RADIO_TRACK_INTRO:
+                    if (m_ActiveSettings.StationID == 0xb)
+                        m_RadioStates[11].Elapsed[1] = gRadioTalkShowLengths[m_ActiveSettings.TrackIndices[0]];
                     else
-                        *(int*)(s + 0x104) = 150000;
-                    *(int*)(s + 0x108) = 5000;
-                    *(int*)(s + 0x114) = *(int*)(d + 0xe0);
-                    if (*(int*)(d + 0xc4) == *(int*)(d + 0xd8)) {
-                        *(int*)(s + 0x118) = *(int*)(d + 0xc4);
-                        s[0x124] = d[0xf0];
-                        *(int*)(s + 0x11c) = *(int*)(d + 0xc8);
-                        s[0x125] = d[0xf1];
-                        *(int*)(s + 0x120) = *(int*)(d + 0xcc);
-                        s[0x126] = d[0xf2];
+                        saved->Elapsed[1] = 150000;
+                    saved->Elapsed[2] = 5000;
+                    saved->TrackPlayTime = m_ActiveSettings.PlayTime;
+                    if (m_ActiveSettings.TrackQueue[0] == m_ActiveSettings.CurrTrackID) {
+                        saved->TrackQueue[0] = m_ActiveSettings.TrackQueue[0];
+                        saved->TrackTypes[0] = m_ActiveSettings.TrackTypes[0];
+                        saved->TrackQueue[1] = m_ActiveSettings.TrackQueue[1];
+                        saved->TrackTypes[1] = m_ActiveSettings.TrackTypes[1];
+                        saved->TrackQueue[2] = m_ActiveSettings.TrackQueue[2];
+                        saved->TrackTypes[2] = m_ActiveSettings.TrackTypes[2];
                     } else {
-                        *(int*)(s + 0x118) = *(int*)(d + 0xd8);
-                        s[0x124] = d[0xf5];
-                        *(int*)(s + 0x11c) = *(int*)(d + 0xc4);
-                        s[0x125] = d[0xf0];
-                        *(int*)(s + 0x120) = *(int*)(d + 0xc8);
-                        s[0x126] = d[0xf1];
+                        saved->TrackQueue[0] = m_ActiveSettings.CurrTrackID;
+                        saved->TrackTypes[0] = m_ActiveSettings.CurrTrackType;
+                        saved->TrackQueue[1] = m_ActiveSettings.TrackQueue[0];
+                        saved->TrackTypes[1] = m_ActiveSettings.TrackTypes[0];
+                        saved->TrackQueue[2] = m_ActiveSettings.TrackQueue[1];
+                        saved->TrackTypes[2] = m_ActiveSettings.TrackTypes[1];
                     }
                     break;
-                case 4:
-                case 7:
-                    *(int*)(s + 0x104) = 5000;
-                    *(int*)(s + 0x114) = *(int*)(d + 0xe0);
-                    if (*(int*)(d + 0xc4) == *(int*)(d + 0xd8)) {
-                        *(int*)(s + 0x118) = *(int*)(d + 0xc4);
-                        s[0x124] = d[0xf0];
-                        *(int*)(s + 0x11c) = *(int*)(d + 0xc8);
-                        s[0x125] = d[0xf1];
+                case RADIO_TRACK_MUSIC:
+                case RADIO_TRACK_USER:
+                    saved->Elapsed[1] = 5000;
+                    saved->TrackPlayTime = m_ActiveSettings.PlayTime;
+                    if (m_ActiveSettings.TrackQueue[0] == m_ActiveSettings.CurrTrackID) {
+                        saved->TrackQueue[0] = m_ActiveSettings.TrackQueue[0];
+                        saved->TrackTypes[0] = m_ActiveSettings.TrackTypes[0];
+                        saved->TrackQueue[1] = m_ActiveSettings.TrackQueue[1];
+                        saved->TrackTypes[1] = m_ActiveSettings.TrackTypes[1];
                     } else {
-                        *(int*)(s + 0x118) = *(int*)(d + 0xd8);
-                        s[0x124] = d[0xf5];
-                        *(int*)(s + 0x11c) = *(int*)(d + 0xc4);
-                        s[0x125] = d[0xf0];
+                        saved->TrackQueue[0] = m_ActiveSettings.CurrTrackID;
+                        saved->TrackTypes[0] = m_ActiveSettings.CurrTrackType;
+                        saved->TrackQueue[1] = m_ActiveSettings.TrackQueue[0];
+                        saved->TrackTypes[1] = m_ActiveSettings.TrackTypes[0];
                     }
                     break;
                 }
             }
         }
         if ((!gUserPause && !gCodePause) || force)
-            *(int*)(d + 0x68) = 3;
+            m_Mode = RADIO_STOPPING;
     }
-    d[0] = 0;
-    d[3] = 0;
+    m_IsInitialised = 0;
+    m_EnabledInPauseMode = 0;
     if ((gUserPause || gCodePause) && !force) {
-        *(int*)(d + 0x78) = -1;
-        *(int*)(d + 0x5c) = 0;
+        m_RadioStationMenuRequest = -1;
+        m_RetuneStartedTime = 0;
     }
-    if (!req) {
+    if (!vehicleSettings) {
         if (force) {
-            *(int*)(d + 0x6c) = 0;
-            *(int*)(d + 0x70) = 0;
-            d[6] = 0;
+            m_StationsListed = 0;
+            m_StationsListDown = 0;
+            m_RetuneJustStarted = 0;
         }
         return;
     }
-    *(int*)(d + 0x6c) = 0;
-    *(int*)(d + 0x70) = 0;
-    *(int*)(d + 0x7c) = -1;
-    d[1] = 0;
-    d[6] = 0;
+    m_StationsListed = 0;
+    m_StationsListDown = 0;
+    m_RadioStationScriptRequest = -1;
+    m_DisplayStationName = 0;
+    m_RetuneJustStarted = 0;
     gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-    if (d[0xe9] == -1)
-        d[0xe9] = 0xd;
-    req[0x1a] = d[0xe9];
-    req[6] = d[0xea];
-    if (*(int*)(d + 0x68) != 7 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70)) {
-        *(unsigned*)(d + 0x58) = gTimeInMs_4f6;
-        d[0x16] = gClockDay;
-        d[0x17] = gClockHours;
-        *(int*)(d + 0x74) = d[0xe9];
+    if (m_ActiveSettings.StationID == -1)
+        m_ActiveSettings.StationID = 0xd;
+    vehicleSettings->RadioStation = m_ActiveSettings.StationID;
+    vehicleSettings->BassSetting = m_ActiveSettings.BassSetting;
+    if (m_Mode != RADIO_STOPPED || m_IsInitialised || m_StationsListed || m_StationsListDown) {
+        m_SavedTimeMs = gAudioTimeMs;
+        m_SavedGameClockDays = gClockDay;
+        m_SavedGameClockHours = gClockHours;
+        m_SavedRadioStationId = m_ActiveSettings.StationID;
     }
-    if (d[0xe9] == 0)
-        d[0xe9] = (char)RandomTrackIndex(1, 0xd);
+    if (m_ActiveSettings.StationID == 0)
+        m_ActiveSettings.StationID = (char)RandomTrackIndex(1, 0xd);
 }
 
 // Sets +0x4; in state 2 copies +0xea/+0xec to +0xae/+0xb0 and passes them (or 0) to 0xbd6f60.
 // 0x4f5470
 void CAERadioTrackManager::SetBassEnhanceOnOff(char v) {
     m_BassEnhance = v;
-    if (m_Mode == 2) {
+    if (m_Mode == RADIO_PLAYING) {
         float f = m_ActiveSettings.BassGain;
         char c = m_ActiveSettings.BassSetting;
         m_RequestedSettings.BassSetting = c;
@@ -666,24 +647,23 @@ void FontSetColor(CRGBA_4f5 c);               // 0x736ca0
 void PrintString(float x, float y, const char* s); // 0x738180
 void FontRender();                             // 0x737b80
 void* FindPlayerVehicle_560da0(int player, bool b);  // 0x560da0
-extern char g_bfc485;                          // 0xbfc485
+extern char gCameraWideScreenOn;                          // 0xbfc485
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
 // 0x4f5510
 void CAERadioTrackManager::DisplayRadioStationName() {
-    char* d = (char*)this;
-    if (gUserPause || gCodePause || g_bfc485)
+    if (gUserPause || gCodePause || gCameraWideScreenOn)
         return;
-    if (!FindPlayerVehicle_560da0(-1, false) || g_abaa48 == 1)
+    if (!FindPlayerVehicle_560da0(-1, false) || gReplayMode == 1)
         return;
-    if (d[1] && ::IsVehicleRadioActive()) {
-        *(unsigned*)(d + 0x54) = gTimeInMs_4f6 + 0x9c4;
-        d[1] = 0;
+    if (m_DisplayStationName && IsVehicleRadioActive()) {
+        m_TimeToDisplayRadioName = gAudioTimeMs + 0x9c4;
+        m_DisplayStationName = 0;
     }
-    if (!(gTimeInMs_4f6 < *(unsigned*)(d + 0x54)))
+    if (!(gAudioTimeMs < m_TimeToDisplayRadioName))
         return;
-    int st = d[0xad] + *(int*)(d + 0x6c);
+    int st = m_RequestedSettings.StationID + m_StationsListed;
     if (!st)
         return;
     if (st <= 0)
@@ -702,7 +682,7 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     CRGBA_4f5 c;
     Font_736db0(*c.Set(0, 0, 0, 0xff));
     CRGBA_4f5 h;
-    if (!*(int*)(d + 0x6c) && !*(int*)(d + 0x70))
+    if (!m_StationsListed && !m_StationsListDown)
         FontSetColor(*gHudColours.Get(&h, 6));
     else
         FontSetColor(*gHudColours.Get(&h, 8));
@@ -710,28 +690,21 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     FontRender();
 }
 
-struct CAEHardwareVol_4f5 {                         // 0xbd6f60
-    float GetEffectsMasterScalingFactor();                            // 0x4e3ad0
-    float GetMusicMasterScalingFactor();                            // 0x4e3ae0
-    void SetChannelVolume(short bank, unsigned short i, float v, int a3); // 0x4e2c50
-};
-extern CAEHardwareVol_4f5 gAEHardwareVol_4f5;       // 0xbd6f60
 bool IsSlowMotionActive();                             // 0x57a8e0
 void GetPositionRelativeToCamera(CVector* out, void* entity);   // 0x4e2400
-extern char g_bf0a12;                               // 0xbf0a12
+extern char gPedSpeechPlaying;                               // 0xbf0a12
 // the radio volume: ducked (by the hardware's two volumes, in dB) while 0xbf0a12 or a nearby script
 // sound plays, recovering at +0x84 per frame; -100 while 0x57a8e0, -16 while 0xbfc485
 // 0x4f56e0
 void CAERadioTrackManager::UpdateRadioVolumes() {
-    char* d = (char*)this;
     float vol = -4.0f;
-    if (!((gUserPause || gCodePause) && d[3])) {
+    if (!((gUserPause || gCodePause) && m_EnabledInPauseMode)) {
         if (IsSlowMotionActive())
             vol = -100.0f;
-        else if (g_bfc485)
+        else if (gCameraWideScreenOn)
             vol = -16.0f;
-        else if (gAEHardwareVol_4f5.GetEffectsMasterScalingFactor() > 0.0f && gAEHardwareVol_4f5.GetMusicMasterScalingFactor() > 0.0f) {
-            bool duck = g_bf0a12 != 0;
+        else if (AEAudioHardware.GetEffectsMasterScalingFactor() > 0.0f && AEAudioHardware.GetMusicMasterScalingFactor() > 0.0f) {
+            bool duck = gPedSpeechPlaying != 0;
             for (int i = 0; !duck && i < 2; i++) {
                 if (gAudio.IsMissionAudioSampleFinished(i) || gAudio.GetMissionAudioEvent(i) == 0xffff)
                     continue;
@@ -742,85 +715,84 @@ void CAERadioTrackManager::UpdateRadioVolumes() {
                 }
                 CVector p;
                 GetPositionRelativeToCamera(&p, e);
-                if (((CVecMag*)&p)->Magnitude() <= 15.0)
+                if (p.Magnitude() <= 15.0)
                     duck = true;
             }
-            float* f80 = (float*)(d + 0x80);
+            float* duckedVolume = &m_RadioDuckedVolume;
             if (duck) {
-                double a = gAEHardwareVol_4f5.GetEffectsMasterScalingFactor();
-                float r = (float)(a / gAEHardwareVol_4f5.GetMusicMasterScalingFactor());
+                double a = AEAudioHardware.GetEffectsMasterScalingFactor();
+                float r = (float)(a / AEAudioHardware.GetMusicMasterScalingFactor());
                 float v = (float)(log10f(r) * 20.0 - 9.0);
                 if (!(0.0f <= v)) {
-                    double a2 = gAEHardwareVol_4f5.GetEffectsMasterScalingFactor();
-                    float r2 = (float)(a2 / gAEHardwareVol_4f5.GetMusicMasterScalingFactor());
+                    double a2 = AEAudioHardware.GetEffectsMasterScalingFactor();
+                    float r2 = (float)(a2 / AEAudioHardware.GetMusicMasterScalingFactor());
                     v = (float)(log10f(r2) * 20.0 - 9.0);
                 } else
                     v = 0.0f;
-                *f80 = v;
-                *(float*)(d + 0x84) = (float)(-v / 50.0);
+                *duckedVolume = v;
+                m_RadioDuckFadeRate = (float)(-v / 50.0);
                 vol = (float)(v - 4.0);
-            } else if (!(0.0f <= *f80)) {
-                float x = *(float*)(d + 0x84) + *f80;
-                *f80 = 0.0f <= x ? 0.0f : x;
-                vol = (float)(*f80 - 4.0);
+            } else if (!(0.0f <= *duckedVolume)) {
+                float x = m_RadioDuckFadeRate + *duckedVolume;
+                *duckedVolume = 0.0f <= x ? 0.0f : x;
+                vol = (float)(*duckedVolume - 4.0);
             }
         }
         if (gAudio.IsAmbienceRadioActive())
             vol = (float)(vol - 20.0);
     }
-    if (d[4]) {
-        if (d[0xea] == 1)
+    if (m_BassEnhance) {
+        if (m_ActiveSettings.BassSetting == 1)
             vol = (float)(vol - 2.0);
-        else if (d[0xea] == 2)
+        else if (m_ActiveSettings.BassSetting == 2)
             vol = (float)(vol + 1.5);
     }
-    gAEHardwareVol_4f5.SetChannelVolume(*(unsigned short*)(d + 0x64), 0, vol, 0);
+    AEAudioHardware.SetChannelVolume((unsigned short)m_HwClientHandle, 0, vol, 0);
 }
 
-extern int gIdentTracks_939310[][0x1f];    // 0x939310
-extern int gDjRanges_9398e0[][2];          // 0x9398e0 per (station * 0x1f + set): (lo, hi)
-extern int gOutroRanges_93a480[][2];       // 0x93a480
+extern int gRadioMusicTracks[][0x1f];    // 0x939310
+extern int gRadioIntroTrackRanges[][2];          // 0x9398e0 per (station * 0x1f + set): (lo, hi)
+extern int gRadioOutroTrackRanges[][2];       // 0x93a480
 // 0x4f5930
-char CAERadioTrackManager::Func_4f5930(char station) {
+char CAERadioTrackManager::ChooseMusicTrackIndex(char station) {
     if (station == 0xb)
-        return Func_4f4300();
+        return ChooseTalkRadioShow();
     int st = station;
     int tries = 0;
     for (;;) {
-        char pick = (char)RandomTrackIndex(0, gIdentCounts_9392e0[st] - 1);
+        char trackIndex = (char)RandomTrackIndex(0, gRadioMusicTrackCounts[st] - 1);
         int n = tries++;
-        bool dup = false;
-        if (n < gIdentCounts_9392e0[st]) {
+        bool recentlyPlayed = false;
+        if (n < gRadioMusicTrackCounts[st]) {
             for (char k = 0;; k++) {
-                int lim = gIdentCounts_9392e0[st] - 2;
+                int lim = gRadioMusicTrackCounts[st] - 2;
                 if (lim > 0x14)
                     lim = 0x14;
                 if (k >= lim)
                     break;
-                if (pick == ((char*)g_bf2138[st])[k]) {
-                    dup = true;
+                if (trackIndex == gRadioMusicTrackHistory[st][k]) {
+                    recentlyPlayed = true;
                     break;
                 }
             }
         }
-        if (!IsTrackRemoved(gIdentTracks_939310[st][pick]) && !dup)
-            return pick;
+        if (!IsTrackRemoved(gRadioMusicTracks[st][trackIndex]) && !recentlyPlayed)
+            return trackIndex;
     }
 }
 
-extern int gTracks_938ec0[][2];            // 0x938ec0 (the first: this station's news track)
-extern int gTracks_938f20[][2];            // 0x938f20
-extern int gNewsTracks_93b550[][0x16];     // 0x93b550 per story
-extern int gTable_939100[]; // 0x939100
-extern int gTable_939160[]; // 0x939160
-extern int gTable_9391c0[]; // 0x9391c0
-extern int gTable_939220[]; // 0x939220
-extern int gTable_9390a0[]; // 0x9390a0
-extern int gTable_939040[]; // 0x939040
-extern int gTable_938f80[];                // 0x938f80
+extern int gRadioInitialNewsTracks[][2];            // 0x938ec0 (the first: this station's news track)
+extern int gRadioCityNewsTracks[][2];            // 0x938f20
+extern int gRadioMissionNewsTracks[][0x16];     // 0x93b550 per story
+extern int gRadioNightBanterTrackRanges[]; // 0x939100
+extern int gRadioWeatherBanterTrackRanges1[]; // 0x939160
+extern int gRadioWeatherBanterTrackRanges2[]; // 0x9391c0
+extern int gRadioWeatherBanterTrackRanges3[]; // 0x939220
+extern int gRadioMorningBanterTrackRanges[]; // 0x9390a0
+extern int gRadioEveningBanterTrackRanges[]; // 0x939040
 extern unsigned gCurrArea;             // 0xbffbe4
 bool IsPlayerInSpecialArea();                    // 0x4449a0
-bool Func_75cbf0_4f5(int weather, int a);  // 0x75cbf0
+bool IsWeatherInUpcomingCycle(int weather, int a);  // 0x75cbf0
 bool RandomBool(float p);             // 0x4e42c0
 // the news story, the station's mission / weather / time-of-day specials, else a random advert
 // 0x4f59f0
@@ -828,16 +800,16 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
     int r = -1;
     int st = station;
     bool tried = false;
-    if (g_bf226b == 0) {
-        r = gTracks_938ec0[st][0];
+    if (gRadioStatistics.SpecialDJBanterPending == 0) {
+        r = gRadioInitialNewsTracks[st][0];
         tried = true;
-    } else if (g_bf226b == 1) {
-        if (g_bf226a == 0 || (g_bf226a == 1 && gTracks_938f20[st][0] != gTracks_938f20[st][1])) {
-            r = gTracks_938f20[st][g_bf226a];
+    } else if (gRadioStatistics.SpecialDJBanterPending == 1) {
+        if (gRadioStatistics.SpecialDJBanterIndex == 0 || (gRadioStatistics.SpecialDJBanterIndex == 1 && gRadioCityNewsTracks[st][0] != gRadioCityNewsTracks[st][1])) {
+            r = gRadioCityNewsTracks[st][gRadioStatistics.SpecialDJBanterIndex];
             tried = true;
         }
-    } else if (g_bf226b == 2) {
-        r = gNewsTracks_93b550[st][g_bf226a];
+    } else if (gRadioStatistics.SpecialDJBanterPending == 2) {
+        r = gRadioMissionNewsTracks[st][gRadioStatistics.SpecialDJBanterIndex];
         tried = true;
     }
     if (tried) {
@@ -845,7 +817,7 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
             r = -1;
         else if (r >= 0)
             for (int i = 0; i < 0xf; i++)
-                if (r == g_bf1370[st][i]) {
+                if (r == gRadioDJBanterTrackHistory[st][i]) {
                     r = -1;
                     break;
                 }
@@ -853,20 +825,20 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
     if (tried && r != -1)
         return r;
     if (station == 0)
-        return ChooseDJBanterIndexFromList(0, IsPlayerInSpecialArea() ? gTable_939100 : gTable_938f80);
+        return ChooseDJBanterIndexFromList(0, IsPlayerInSpecialArea() ? gRadioNightBanterTrackRanges : gRadioDefaultBanterTrackRanges);
     unsigned char hour = gClockHours;
     if (!RandomBool(0.6f) || gCurrArea != 0)
         return r;
     int* t = 0;
-    if (Func_75cbf0_4f5(0x10, 3) || Func_75cbf0_4f5(8, 3)) {
+    if (IsWeatherInUpcomingCycle(0x10, 3) || IsWeatherInUpcomingCycle(8, 3)) {
         if (RandomBool(0.5f))
-            t = gTable_939160;
-    } else if ((!Func_75cbf0_4f5(0, 3) && !Func_75cbf0_4f5(2, 3) && !Func_75cbf0_4f5(0xd, 3) && !Func_75cbf0_4f5(6, 3)
-                && !Func_75cbf0_4f5(0xb, 3) && !Func_75cbf0_4f5(0x11, 3)) || hour < 8 || hour > 5) {
-        if (Func_75cbf0_4f5(9, 3) && RandomBool(0.5f))
-            t = gTable_939220;
+            t = gRadioWeatherBanterTrackRanges1;
+    } else if ((!IsWeatherInUpcomingCycle(0, 3) && !IsWeatherInUpcomingCycle(2, 3) && !IsWeatherInUpcomingCycle(0xd, 3) && !IsWeatherInUpcomingCycle(6, 3)
+                && !IsWeatherInUpcomingCycle(0xb, 3) && !IsWeatherInUpcomingCycle(0x11, 3)) || hour < 8 || hour > 5) {
+        if (IsWeatherInUpcomingCycle(9, 3) && RandomBool(0.5f))
+            t = gRadioWeatherBanterTrackRanges3;
     } else if (RandomBool(0.5f))
-        t = gTable_9391c0;
+        t = gRadioWeatherBanterTrackRanges2;
     if (t) {
         r = ChooseDJBanterIndexFromList(station, t);
         if (r != -1)
@@ -874,173 +846,172 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
     }
     if ((unsigned char)(hour - 6) < 3) {
         if (!RandomBool(0.3f))
-            return ChooseDJBanterIndexFromList(station, gTable_938f80);
-        t = gTable_9390a0;
+            return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
+        t = gRadioMorningBanterTrackRanges;
     } else if ((unsigned char)(hour - 0x12) < 3) {
         if (!RandomBool(0.3f))
-            return ChooseDJBanterIndexFromList(station, gTable_938f80);
-        t = gTable_939040;
+            return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
+        t = gRadioEveningBanterTrackRanges;
     } else {
         if ((hour < 0x16 && hour > 2) || !RandomBool(0.3f))
-            return ChooseDJBanterIndexFromList(station, gTable_938f80);
-        t = gTable_939100;
+            return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
+        t = gRadioNightBanterTrackRanges;
     }
     r = ChooseDJBanterIndexFromList(station, t);
     if (r != -1)
         return r;
-    return ChooseDJBanterIndexFromList(station, gTable_938f80);
+    return ChooseDJBanterIndexFromList(station, gRadioDefaultBanterTrackRanges);
 }
 
-extern CUserTracks gUserTracks_4f5;     // 0xbfaf34
-// a track of the kind into list[*n] (kind byte at list+0x2c, set index at list+0x33): 0 music, 1 the
-// kind of 0x4f4a60, 2 advert / news, 3 DJ intro + ident + outro, 4 ident + outro (user tracks on 12),
-// 5 outro
-// 0x4f5da0 target: ?QueueUpTracksForStation@CAERadioTrackManager@@QAE_NDPADDPAH@Z
-__declspec(noinline) bool CAERadioTrackManager::QueueUpTracksForStation(char station, char* n, char kind, int* list) {
-    char* kinds = (char*)list + 0x2c;
-    char* sets = (char*)list + 0x33;
+extern CUserTracks AEUserTracks;     // 0xbfaf34
+// Append an ident, advert, banter, intro/music/outro sequence, or user track to the settings queue.
+// 0x4f5da0 target: ?QueueUpTracksForStation@CAERadioTrackManager@@QAE_NDPADDAAUtRadioSettings@@@Z
+__declspec(noinline) bool CAERadioTrackManager::QueueUpTracksForStation(char station, char* trackCount, char trackType, tRadioSettings& settings) {
+    int* list = settings.TrackQueue;
+    char* trackTypes = settings.TrackTypes;
+    char* trackIndices = settings.TrackIndices;
     int base = station * 0x1f;
-    switch (kind) {
-    case 0:
+    switch (trackType) {
+    case RADIO_TRACK_IDENT:
         if (station == 0xc)
             return false;
-        list[*n] = Func_4f4970(station);
-        if (list[*n] == -1)
+        list[*trackCount] = ChooseIdentIndex(station);
+        if (list[*trackCount] == -1)
             return false;
-        kinds[*n] = 0;
-        ++*n;
+        trackTypes[*trackCount] = RADIO_TRACK_IDENT;
+        ++*trackCount;
         return true;
-    case 1:
-        list[*n] = ChooseAdvertIndex(station);
-        kinds[*n] = 1;
-        ++*n;
+    case RADIO_TRACK_ADVERT:
+        list[*trackCount] = ChooseAdvertIndex(station);
+        trackTypes[*trackCount] = RADIO_TRACK_ADVERT;
+        ++*trackCount;
         return true;
-    case 2:
+    case RADIO_TRACK_DJ_BANTER:
         if (station == 0xc)
             return false;
-        list[*n] = ChooseDJBanterIndex(station);
-        if (list[*n] == -1)
+        list[*trackCount] = ChooseDJBanterIndex(station);
+        if (list[*trackCount] == -1)
             return false;
-        kinds[*n] = 2;
-        ++*n;
+        trackTypes[*trackCount] = RADIO_TRACK_DJ_BANTER;
+        ++*trackCount;
         return true;
-    case 3:
+    case RADIO_TRACK_INTRO:
         if (station == 0xc)
             return false;
-        sets[*n] = Func_4f5930(station);
-        list[*n] = RandomTrackIndex(gDjRanges_9398e0[sets[*n] + base][0], gDjRanges_9398e0[sets[*n] + base][1]);
-        kinds[*n] = 3;
-        ++*n;
-        sets[*n] = sets[*n - 1];
-        list[*n] = gIdentTracks_939310[0][sets[*n] + base];
-        kinds[*n] = 4;
-        ++*n;
-        sets[*n] = sets[*n - 1];
-        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
-        kinds[*n] = 5;
-        ++*n;
+        trackIndices[*trackCount] = ChooseMusicTrackIndex(station);
+        list[*trackCount] = RandomTrackIndex(gRadioIntroTrackRanges[trackIndices[*trackCount] + base][0], gRadioIntroTrackRanges[trackIndices[*trackCount] + base][1]);
+        trackTypes[*trackCount] = RADIO_TRACK_INTRO;
+        ++*trackCount;
+        trackIndices[*trackCount] = trackIndices[*trackCount - 1];
+        list[*trackCount] = gRadioMusicTracks[0][trackIndices[*trackCount] + base];
+        trackTypes[*trackCount] = RADIO_TRACK_MUSIC;
+        ++*trackCount;
+        trackIndices[*trackCount] = trackIndices[*trackCount - 1];
+        list[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[trackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[trackIndices[*trackCount] + base][1]);
+        trackTypes[*trackCount] = RADIO_TRACK_OUTRO;
+        ++*trackCount;
         return true;
-    case 4: {
+    case RADIO_TRACK_MUSIC: {
         if (station == 0xc) {
-            list[*n] = gUserTracks_4f5.SelectTrackIndex();
-            kinds[*n] = 7;
-            sets[*n] = (char)list[*n];
-            ++*n;
+            list[*trackCount] = AEUserTracks.SelectTrackIndex();
+            trackTypes[*trackCount] = RADIO_TRACK_USER;
+            trackIndices[*trackCount] = (char)list[*trackCount];
+            ++*trackCount;
             return true;
         }
-        sets[*n] = Func_4f5930(station);
-        list[*n] = gIdentTracks_939310[0][sets[*n] + base];
-        kinds[*n] = 4;
-        ++*n;
-        sets[*n] = sets[*n - 1];
-        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
-        if (IsTrackRemoved(list[*n])) {
+        trackIndices[*trackCount] = ChooseMusicTrackIndex(station);
+        list[*trackCount] = gRadioMusicTracks[0][trackIndices[*trackCount] + base];
+        trackTypes[*trackCount] = RADIO_TRACK_MUSIC;
+        ++*trackCount;
+        trackIndices[*trackCount] = trackIndices[*trackCount - 1];
+        list[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[trackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[trackIndices[*trackCount] + base][1]);
+        if (IsTrackRemoved(list[*trackCount])) {
             for (int t = 4;; t++) {
                 if (t > 10) {
-                    list[*n] = -1;
+                    list[*trackCount] = -1;
                     break;
                 }
-                list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
-                if (!IsTrackRemoved(list[*n]))
+                list[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[trackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[trackIndices[*trackCount] + base][1]);
+                if (!IsTrackRemoved(list[*trackCount]))
                     break;
             }
         }
-        kinds[*n] = 5;
-        ++*n;
+        trackTypes[*trackCount] = RADIO_TRACK_OUTRO;
+        ++*trackCount;
         return true;
     }
-    case 5:
+    case RADIO_TRACK_OUTRO:
         if (station == 0xc)
             return false;
-        sets[*n] = Func_4f5930(station);
-        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
-        kinds[*n] = 5;
-        ++*n;
+        trackIndices[*trackCount] = ChooseMusicTrackIndex(station);
+        list[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[trackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[trackIndices[*trackCount] + base][1]);
+        trackTypes[*trackCount] = RADIO_TRACK_OUTRO;
+        ++*trackCount;
         return true;
     }
     return true;
 }
 
-extern char g_c339e4;                   // 0xc339e4 (user tracks: shuffle off?)
+extern char gUserTrackRadioMode;                   // 0xc339e4 (frontend user-track radio mode)
 // the queue advances when the hardware starts the second track: the next tracks are picked (music,
 // then DJ / advert / ident by the station's rules); user-track mode changes restart the queue
 // 0x4f60e0
 void CAERadioTrackManager::CheckForTrackConcatenation() {
-    char* d = (char*)this;
     char n = 1;
-    if (d[0xe9] == 0xc) {
-        char mode = d[0x368];
-        if (mode != gUserTracks_4f5.GetPlayMode()) {
-            if ((mode == 2 || gUserTracks_4f5.GetPlayMode() == 2) && *(int*)(d + 0xe0) != -4) {
-                gUserTracks_4f5.SetCurrentTrackIndex(*(int*)(d + 0xc4));
-                *(int*)(d + 0xc8) = gUserTracks_4f5.SelectTrackIndex();
-                d[0xf1] = 7;
-                d[0xf8] = d[0xc8];
+    if (m_ActiveSettings.StationID == 0xc) {
+        char mode = (char)m_UserTrackPlayMode;
+        if (mode != AEUserTracks.GetPlayMode()) {
+            if ((mode == 2 || AEUserTracks.GetPlayMode() == 2) && m_ActiveSettings.PlayTime != -4) {
+                AEUserTracks.SetCurrentTrackIndex(m_ActiveSettings.TrackQueue[0]);
+                m_ActiveSettings.TrackQueue[1] = AEUserTracks.SelectTrackIndex();
+                m_ActiveSettings.TrackTypes[1] = RADIO_TRACK_USER;
+                m_ActiveSettings.TrackIndices[1] = (char)m_ActiveSettings.TrackQueue[1];
                 n = 2;
-                g_bd6f60.PlayTrack(*(int*)(d + 0xc4), *(int*)(d + 0xc8), 0, d[0xe8], d[0xf0] == 7, d[0xf1] == 7);
+                AEAudioHardware.PlayTrack(m_ActiveSettings.TrackQueue[0], m_ActiveSettings.TrackQueue[1], 0, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
             }
-            d[0x368] = gUserTracks_4f5.GetPlayMode();
+            m_UserTrackPlayMode = AEUserTracks.GetPlayMode();
         }
     }
-    int next = *(int*)(d + 0xc8);
-    if (g_bd6f60.GetActiveTrackID() != next || next < 0)
+    int next = m_ActiveSettings.TrackQueue[1];
+    if (AEAudioHardware.GetActiveTrackID() != next || next < 0)
         return;
-    int* list = (int*)(d + 0xc4);
-    d[0xfd] = d[0xf7];
-    *(int*)(d + 0xdc) = list[0];
-    d[0xf6] = d[0xf0];
+    tRadioSettings& settings = m_ActiveSettings;
+    int* list = settings.TrackQueue;
+    m_ActiveSettings.PrevTrackIdx = m_ActiveSettings.TrackIndices[0];
+    m_ActiveSettings.PrevTrackID = list[0];
+    m_ActiveSettings.PrevTrackType = m_ActiveSettings.TrackTypes[0];
     list[0] = list[1];
-    d[0xf7] = d[0xf8];
-    d[0xf0] = d[0xf1];
+    m_ActiveSettings.TrackIndices[0] = m_ActiveSettings.TrackIndices[1];
+    m_ActiveSettings.TrackTypes[0] = m_ActiveSettings.TrackTypes[1];
     list[1] = list[2];
-    d[0xf8] = d[0xf9];
-    d[0xf1] = d[0xf2];
+    m_ActiveSettings.TrackIndices[1] = m_ActiveSettings.TrackIndices[2];
+    m_ActiveSettings.TrackTypes[1] = m_ActiveSettings.TrackTypes[2];
     list[2] = list[3];
-    d[0xf9] = d[0xfa];
-    d[0xf2] = d[0xf3];
+    m_ActiveSettings.TrackIndices[2] = m_ActiveSettings.TrackIndices[3];
+    m_ActiveSettings.TrackTypes[2] = m_ActiveSettings.TrackTypes[3];
     list[3] = list[4];
-    d[0xfa] = d[0xfb];
-    d[0xf3] = d[0xf4];
+    m_ActiveSettings.TrackIndices[3] = m_ActiveSettings.TrackIndices[4];
+    m_ActiveSettings.TrackTypes[3] = m_ActiveSettings.TrackTypes[4];
     list[4] = -1;
-    d[0xf4] = 6;
-    d[0xfb] = (char)0xff;
+    m_ActiveSettings.TrackTypes[4] = RADIO_TRACK_NONE;
+    m_ActiveSettings.TrackIndices[4] = (char)0xff;
     if (list[1] == -1) {
-        char st = d[0xe9];
+        char st = m_ActiveSettings.StationID;
         if (st == 0xc) {
-            if (!g_c339e4 && RandomBool(0.33f)) {
+            if (!gUserTrackRadioMode && RandomBool(0.33f)) {
                 list[n] = ChooseAdvertIndex(0xc);
-                ((char*)list)[n + 0x2c] = 1;
+                settings.TrackTypes[n] = RADIO_TRACK_ADVERT;
                 n++;
             }
-            list[n] = gUserTracks_4f5.SelectTrackIndex();
-            ((char*)list)[n + 0x2c] = 7;
-            ((char*)list)[n + 0x33] = (char)list[n];
+            list[n] = AEUserTracks.SelectTrackIndex();
+            settings.TrackTypes[n] = RADIO_TRACK_USER;
+            settings.TrackIndices[n] = (char)list[n];
             char m = n + 1;
-            list[m] = gUserTracks_4f5.SelectTrackIndex();
-            ((char*)list)[m + 0x2c] = 7;
-            ((char*)list)[m + 0x33] = (char)list[m];
+            list[m] = AEUserTracks.SelectTrackIndex();
+            settings.TrackTypes[m] = RADIO_TRACK_USER;
+            settings.TrackIndices[m] = (char)list[m];
         } else {
-            char k = d[0xf0];
+            char k = m_ActiveSettings.TrackTypes[0];
             char kind;
             char who = st;
             if (k == 3 || k == 4 || k == 5) {
@@ -1048,51 +1019,50 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
                     kind = 2;
                     who = 0;
                 } else {
-                    if (d[st + 8] < 2 && RandomBool(0.5f)) {
+                    if (m_TracksInARow[st] < 2 && RandomBool(0.5f)) {
                         if (RandomBool(0.5f))
-                            QueueUpTracksForStation(d[0xe9], &n, 0, list);
+                            QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_IDENT, settings);
                         kind = 3;
                     } else {
                         if (RandomBool(0.5f))
-                            QueueUpTracksForStation(d[0xe9], &n, 0, list);
-                        if (QueueUpTracksForStation(d[0xe9], &n, 2, list))
+                            QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_IDENT, settings);
+                        if (QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_DJ_BANTER, settings))
                             goto queued;
                         kind = 1;
                     }
-                    who = d[0xe9];
+                    who = m_ActiveSettings.StationID;
                 }
             } else
                 kind = 3;
-            QueueUpTracksForStation(who, &n, kind, list);
+            QueueUpTracksForStation(who, &n, kind, settings);
         }
     }
 queued:
-    g_bd6f60.PlayTrack(list[0], *(int*)(d + 0xc8), 0, d[0xe8], d[0xf0] == 7, d[0xf1] == 7);
+    AEAudioHardware.PlayTrack(list[0], m_ActiveSettings.TrackQueue[1], 0, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
 }
 
 // 0x4f5cc0
 void CAERadioTrackManager::CheckForPause() {
-    char* d = (char*)this;
     float v;
     if (!gUserPause && !gCodePause) {
-        char* r = (char*)StaticGetPlayerVehicleAudioSettingsForRadio();
-        if ((!r || (r[0x1b] != 0 && r[0x1b] != 3 && r[0x1b] != 2)) && !gAudio.IsAmbienceRadioActive()) {
+        tVehicleAudioSettings* vehicleSettings = StaticGetPlayerVehicleAudioSettingsForRadio();
+        if ((!vehicleSettings || (vehicleSettings->RadioType != 0 && vehicleSettings->RadioType != 3 && vehicleSettings->RadioType != 2)) && !gAudio.IsAmbienceRadioActive()) {
             StopRadio(0, 0);
             gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-            d[5] = 0;
+            m_PauseMode = 0;
             return;
         }
         v = 1.0f;
-        d[5] = 0;
+        m_PauseMode = 0;
     } else {
-        v = d[3] ? 1.0f : 0.0f;
-        d[5] = 1;
+        v = m_EnabledInPauseMode ? 1.0f : 0.0f;
+        m_PauseMode = 1;
     }
-    g_bd6f60.SetChannelFrequencyScalingFactor(*(short*)(d + 0x64), 0, v);
+    AEAudioHardware.SetChannelFrequencyScalingFactor((short)m_HwClientHandle, 0, v);
 }
 
 // 0x4f5d70
-void CAERadioTrackManager::StartTrackPlayback_4f5d70() { g_bd6f60.SetChannelFlags((unsigned short)m_HwClientHandle, 0, 55); g_bd6f60.StartTrackPlayback(); UpdateRadioVolumes(); }
+void CAERadioTrackManager::StartTrackPlayback() { AEAudioHardware.SetChannelFlags((unsigned short)m_HwClientHandle, 0, 55); AEAudioHardware.StartTrackPlayback(); UpdateRadioVolumes(); }
 
 // retunes to `station` (13 = off): while paused only the station's timestamp is refreshed; a
 // pending station change may be blocked (event 0x23); else the tuning starts (state 3) at a
@@ -1101,95 +1071,95 @@ void CAERadioTrackManager::StartTrackPlayback_4f5d70() { g_bd6f60.SetChannelFlag
 // +0x110, the offset in the first track +0x114, 3 tracks +0x118, kinds +0x124, day +0x127, hour
 // +0x128) as if it kept playing; false when it is too old (over 5 game hours / past the queue)
 // 0x4f6470
-bool CAERadioTrackManager::TrackRadioStation(char station, int a) {
-    char* d = (char*)this;
+bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
     int st = station;
-    char* b = d + st * 0x2c;
-    char hour = b[0x128];
+    tRadioState* saved = &m_RadioStates[st];
+    char hour = saved->GameClockHours;
     char n = 0;
     int cum = 0;
-    if (hour >= 0 && b[0x127] >= 0) {
-        int days = gClockDay - b[0x127];
+    if (hour >= 0 && saved->GameClockDays >= 0) {
+        int days = gClockDay - saved->GameClockDays;
         if (days < 0) {
             char m = gClockMonth - 1;
             if (m < 0)
                 m = gClockMonth + 11;
-            days += gDaysInMonth_93f66c[m];
+            days += gDaysInMonth[m];
         }
         if (days * 24 - hour + gClockHours > 5)
             return false;
     }
-    int elapsed = gTimeInMs_4f6 - *(int*)(b + 0x110);
+    int elapsed = gAudioTimeMs - saved->TimeInMs;
     if (elapsed < 7001)
         elapsed = 7000;
-    if ((char)a && elapsed <= *(int*)(b + 0x100) + 1)
-        elapsed = *(int*)(b + 0x100) + 1;
-    int* list = (int*)(d + 0x88);
+    if ((char)skipTrack && elapsed <= saved->Elapsed[0] + 1)
+        elapsed = saved->Elapsed[0] + 1;
+    tRadioSettings& settings = m_RequestedSettings;
+    int* list = settings.TrackQueue;
     for (int i = 0; i < 5; i++) {
         list[i] = -1;
-        d[0xb4 + i] = 6;
-        d[0xbb + i] = (char)0xff;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
+        m_RequestedSettings.TrackIndices[i] = (char)0xff;
     }
-    int* dur = (int*)(b + 0x100);
-    int* trk = (int*)(b + 0x118);
-    char* kind = b + 0x124;
+    int* dur = saved->Elapsed;
+    int* trk = saved->TrackQueue;
+    char* kind = saved->TrackTypes;
     for (int i = 0; i < 3; i++) {
         cum += dur[i];
         if (elapsed > cum)
             continue;
         if (i == 0)
-            *(int*)(d + 0xa4) = *(int*)(b + 0x114) + elapsed;
+            m_RequestedSettings.PlayTime = saved->TrackPlayTime + elapsed;
         else
-            *(int*)(d + 0xa4) = dur[i] - cum + elapsed;
+            m_RequestedSettings.PlayTime = dur[i] - cum + elapsed;
         switch (kind[i]) {
-        case 0:
-        case 1:
-        case 2:
+        case RADIO_TRACK_IDENT:
+        case RADIO_TRACK_ADVERT:
+        case RADIO_TRACK_DJ_BANTER:
             list[0] = trk[i];
-            d[0xb4] = kind[i];
+            m_RequestedSettings.TrackTypes[0] = kind[i];
             n = 1;
             if (station == 0xc)
-                QueueUpTracksForStation(0xc, &n, 4, list);
+                QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
             else
-                QueueUpTracksForStation(station, &n, 3, list);
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_INTRO, settings);
             return true;
-        case 3:
+        case RADIO_TRACK_INTRO:
             list[0] = trk[i];
-            d[0xb4] = kind[i];
+            m_RequestedSettings.TrackTypes[0] = kind[i];
             list[1] = trk[i + 1];
-            d[0xb5] = kind[i + 1];
+            m_RequestedSettings.TrackTypes[1] = kind[i + 1];
             list[2] = trk[i + 2];
-            d[0xb6] = kind[i + 2];
+            m_RequestedSettings.TrackTypes[2] = kind[i + 2];
             return true;
-        case 4:
+        case RADIO_TRACK_MUSIC:
             list[0] = trk[i];
-            d[0xb4] = kind[i];
+            m_RequestedSettings.TrackTypes[0] = kind[i];
             list[1] = trk[i + 1];
-            d[0xb5] = kind[i + 1];
+            m_RequestedSettings.TrackTypes[1] = kind[i + 1];
             return true;
-        case 5:
+        case RADIO_TRACK_OUTRO:
             list[0] = trk[i];
-            d[0xb4] = kind[i];
+            m_RequestedSettings.TrackTypes[0] = kind[i];
             n = 1;
             if (station == 0) {
-                QueueUpTracksForStation(0, &n, 2, list);
+                QueueUpTracksForStation(0, &n, RADIO_TRACK_DJ_BANTER, settings);
                 return true;
             }
             if (RandomBool(0.5f))
-                QueueUpTracksForStation(station, &n, 0, list);
-            if (!QueueUpTracksForStation(station, &n, 2, list))
-                QueueUpTracksForStation(station, &n, 1, list);
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
+            if (!QueueUpTracksForStation(station, &n, RADIO_TRACK_DJ_BANTER, settings))
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_ADVERT, settings);
             return true;
-        case 7:
+        case RADIO_TRACK_USER:
             list[0] = trk[i];
-            d[0xb4] = kind[i];
+            m_RequestedSettings.TrackTypes[0] = kind[i];
             list[1] = trk[i + 1];
-            d[0xb5] = kind[i + 1];
+            m_RequestedSettings.TrackTypes[1] = kind[i + 1];
             if (list[1] == -1) {
-                gUserTracks_4f5.SetCurrentTrackIndex(list[0]);
-                list[1] = gUserTracks_4f5.SelectTrackIndex();
-                d[0xb5] = 7;
-                d[0xbc] = (char)list[1];
+                AEUserTracks.SetCurrentTrackIndex(list[0]);
+                list[1] = AEUserTracks.SelectTrackIndex();
+                m_RequestedSettings.TrackTypes[1] = RADIO_TRACK_USER;
+                m_RequestedSettings.TrackIndices[1] = (char)list[1];
             }
             return true;
         default:
@@ -1199,124 +1169,123 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int a) {
     char kindNext;
     if (elapsed <= cum + 7000) {
         if (station == 0xc) {
-            if (*(int*)(d + 0x328) != -1 && d[0x334] == 7)
-                gUserTracks_4f5.SetCurrentTrackIndex(*(int*)(d + 0x328));
-            QueueUpTracksForStation(0xc, &n, 4, list);
+            if (m_RadioStates[12].TrackQueue[0] != -1 && m_RadioStates[12].TrackTypes[0] == 7)
+                AEUserTracks.SetCurrentTrackIndex(m_RadioStates[12].TrackQueue[0]);
+            QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
             kindNext = 4;
         } else
             kindNext = 3;
-        QueueUpTracksForStation(station, &n, kindNext, list);
+        QueueUpTracksForStation(station, &n, kindNext, settings);
         elapsed -= cum;
         if (elapsed > 4999)
             elapsed = 5000;
-        *(int*)(d + 0xa4) = elapsed;
+        m_RequestedSettings.PlayTime = elapsed;
         return true;
     }
     if (elapsed <= cum + 0x25d78) {
-        QueueUpTracksForStation(station, &n, 4, list);
-        *(int*)(d + 0xa4) = elapsed - cum - 5000;
+        QueueUpTracksForStation(station, &n, RADIO_TRACK_MUSIC, settings);
+        m_RequestedSettings.PlayTime = elapsed - cum - 5000;
         return true;
     }
     if (cum + 160000 < elapsed)
         return false;
     if (station == 0xc) {
-        if (*(int*)(d + 0x328) != -1 && d[0x334] == 7)
-            gUserTracks_4f5.SetCurrentTrackIndex(*(int*)(d + 0x328));
-        QueueUpTracksForStation(0xc, &n, 4, list);
-        if (g_c339e4 || !RandomBool(0.33f))
+        if (m_RadioStates[12].TrackQueue[0] != -1 && m_RadioStates[12].TrackTypes[0] == 7)
+            AEUserTracks.SetCurrentTrackIndex(m_RadioStates[12].TrackQueue[0]);
+        QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
+        if (gUserTrackRadioMode || !RandomBool(0.33f))
             goto done;
         kindNext = 1;
     } else {
-        QueueUpTracksForStation(station, &n, 5, list);
-        AddMusicTrackIndexToHistory(station, d[0xba + n]);
+        QueueUpTracksForStation(station, &n, RADIO_TRACK_OUTRO, settings);
+        AddMusicTrackIndexToHistory(station, m_RequestedSettings.TrackIndices[n - 1]);
         if (station == 0)
             kindNext = 2;
         else if (!RandomBool(0.5f)) {
             if (RandomBool(0.5f))
-                QueueUpTracksForStation(station, &n, 0, list);
-            if (QueueUpTracksForStation(station, &n, 2, list))
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
+            if (QueueUpTracksForStation(station, &n, RADIO_TRACK_DJ_BANTER, settings))
                 goto done;
             kindNext = 1;
         } else {
             if (RandomBool(0.5f))
-                QueueUpTracksForStation(station, &n, 0, list);
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
             kindNext = 3;
         }
     }
-    QueueUpTracksForStation(station, &n, kindNext, list);
+    QueueUpTracksForStation(station, &n, kindNext, settings);
 done:
-    *(int*)(d + 0xa4) = elapsed - cum - 0x25d78;
+    m_RequestedSettings.PlayTime = elapsed - cum - 0x25d78;
     return true;
 }
 
 // a fresh queue for the station at +0x88 (5 tracks, kinds at +0xb4, sets at +0xbb)
 // 0x4f6a00
 void CAERadioTrackManager::ChooseTracksForStation(char station) {
-    char* d = (char*)this;
-    int* list = (int*)(d + 0x88);
+    tRadioSettings& settings = m_RequestedSettings;
+    int* list = settings.TrackQueue;
     char n = 0;
     for (int i = 0; i < 5; i++) {
         list[i] = -1;
-        d[0xb4 + i] = 6;
-        d[0xbb + i] = (char)0xff;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
+        m_RequestedSettings.TrackIndices[i] = (char)0xff;
     }
     if (!RandomBool(0.95f)) {
         if (station == 0) {
-            QueueUpTracksForStation(0, &n, 2, list);
-            QueueUpTracksForStation(station, &n, 3, list);
+            QueueUpTracksForStation(0, &n, RADIO_TRACK_DJ_BANTER, settings);
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_INTRO, settings);
             return;
         }
         if (RandomBool(0.5f))
-            QueueUpTracksForStation(station, &n, 0, list);
-        if (!QueueUpTracksForStation(station, &n, 2, list))
-            QueueUpTracksForStation(station, &n, 1, list);
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
+        if (!QueueUpTracksForStation(station, &n, RADIO_TRACK_DJ_BANTER, settings))
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_ADVERT, settings);
         if (station == 0xc) {
-            QueueUpTracksForStation(0xc, &n, 4, list);
+            QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
             return;
         }
     } else {
         if (station == 0xc) {
-            QueueUpTracksForStation(0xc, &n, 4, list);
-            QueueUpTracksForStation(0xc, &n, 4, list);
-            if (!g_c339e4 && RandomBool(0.33f))
-                QueueUpTracksForStation(0xc, &n, 1, list);
+            QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
+            QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
+            if (!gUserTrackRadioMode && RandomBool(0.33f))
+                QueueUpTracksForStation(0xc, &n, RADIO_TRACK_ADVERT, settings);
             return;
         }
         if (RandomBool(0.9f)) {
-            QueueUpTracksForStation(station, &n, 4, list);
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_MUSIC, settings);
             return;
         }
         if (!RandomBool(0.5f)) {
-            QueueUpTracksForStation(station, &n, 5, list);
-            AddMusicTrackIndexToHistory(station, d[0xba + n]);
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_OUTRO, settings);
+            AddMusicTrackIndexToHistory(station, m_RequestedSettings.TrackIndices[n - 1]);
             if (station == 0) {
-                QueueUpTracksForStation(0, &n, 2, list);
+                QueueUpTracksForStation(0, &n, RADIO_TRACK_DJ_BANTER, settings);
                 return;
             }
             if (!RandomBool(0.5f)) {
                 if (RandomBool(0.5f))
-                    QueueUpTracksForStation(station, &n, 0, list);
-                if (QueueUpTracksForStation(station, &n, 2, list))
+                    QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
+                if (QueueUpTracksForStation(station, &n, RADIO_TRACK_DJ_BANTER, settings))
                     return;
-                QueueUpTracksForStation(station, &n, 1, list);
+                QueueUpTracksForStation(station, &n, RADIO_TRACK_ADVERT, settings);
                 return;
             }
         }
         if (RandomBool(0.5f))
-            QueueUpTracksForStation(station, &n, 0, list);
+            QueueUpTracksForStation(station, &n, RADIO_TRACK_IDENT, settings);
     }
-    QueueUpTracksForStation(station, &n, 3, list);
+    QueueUpTracksForStation(station, &n, RADIO_TRACK_INTRO, settings);
 }
 
 // 0x4f6c60
-void CAERadioTrackManager::StartRadio(char station, char a1, float a2, int a3) {
-    char* d = (char*)this;
+void CAERadioTrackManager::StartRadio(char station, char bassSetting, float bassGain, int skipTrack) {
     if (station >= 0xe)
         station = 0xd;
     if (gUserPause || gCodePause) {
-        d[3] = 1;
-        if ((*(int*)(d + 0x68) != 7 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70)) && station == d[0xe9]) {
-            *(int*)(d + 0x10c + station * 0x2c) = gTime2;
+        m_EnabledInPauseMode = 1;
+        if ((m_Mode != RADIO_STOPPED || m_IsInitialised || m_StationsListed || m_StationsListDown) && station == m_ActiveSettings.StationID) {
+            m_RadioStates[station].TimeInPauseModeInMs = gPauseModeTimeMs;
             return;
         }
     }
@@ -1327,64 +1296,62 @@ void CAERadioTrackManager::StartRadio(char station, char a1, float a2, int a3) {
         }
         gAudio.StopAmbienceTrack(0);
     }
-    *(float*)(d + 0xb0) = a2;
-    d[0xad] = station;
-    d[0xae] = a1;
+    m_RequestedSettings.BassGain = bassGain;
+    m_RequestedSettings.StationID = station;
+    m_RequestedSettings.BassSetting = bassSetting;
     if (station == 0xd) {
         for (int i = 0; i < 5; i++) {
-            *(int*)(d + 0x88 + i * 4) = -1;
-            d[0xb4 + i] = 6;
-            d[0xbb + i] = -1;
+            m_RequestedSettings.TrackQueue[i] = -1;
+            m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
+            m_RequestedSettings.TrackIndices[i] = -1;
         }
-    } else if (*(int*)(d + 0x110 + station * 0x2c) < 0 || !TrackRadioStation(station, a3)) {
-        ChooseTracksForStation(d[0xad]);
-        *(int*)(d + 0xa4) = RandomTrackIndex(0, 300000);
+    } else if (m_RadioStates[station].TimeInMs < 0 || !TrackRadioStation(station, skipTrack)) {
+        ChooseTracksForStation(m_RequestedSettings.StationID);
+        m_RequestedSettings.PlayTime = RandomTrackIndex(0, 300000);
     }
-    int st = *(int*)(d + 0x68);
-    d[0] = 1;
+    int st = m_Mode;
+    m_IsInitialised = 1;
     if (st == 0 || st == 1 || st == 2)
-        *(int*)(d + 0x68) = 3;
-    *(int*)(d + 0x10c + d[0xad] * 0x2c) = -1;
+        m_Mode = RADIO_STOPPING;
+    m_RadioStates[m_RequestedSettings.StationID].TimeInPauseModeInMs = -1;
 }
 
 // applies a retune request: state 3 tunes its station; state 0 does too, unless the station the
 // player last left (+0x74) is recent enough (within 60 s and less than 6 game hours) to go back to
 // 0x4f6df0
-void CAERadioTrackManager::StartRadioWithSettings(char* req) {
-    if (g_abaa48 == 1)
+void CAERadioTrackManager::StartRadioWithSettings(tVehicleAudioSettings* vehicleSettings) {
+    if (gReplayMode == 1)
         return;
-    char* d = (char*)this;
-    if (req[0x1b] == 3) {
-        StartRadio(0, req[6], *(float*)(req + 8), 0);
+    if (vehicleSettings->RadioType == 3) {
+        StartRadio(0, vehicleSettings->BassSetting, vehicleSettings->BassFactor, 0);
         return;
     }
-    if (req[0x1b] != 0)
+    if (vehicleSettings->RadioType != 0)
         return;
-    int last = *(int*)(d + 0x74);
-    if (d[7] && last >= 0 && last != req[0x1a] && last != 0xd && last != 0 &&
-        gTimeInMs_4f6 <= *(unsigned*)(d + 0x58) + 60000 && d[0x17] >= 0 && d[0x16] >= 0) {
-        int days = gClockDay - d[0x16];
+    int last = m_SavedRadioStationId;
+    if (m_RadioAutoSelect && last >= 0 && last != vehicleSettings->RadioStation && last != 0xd && last != 0 &&
+        gAudioTimeMs <= m_SavedTimeMs + 60000 && (char)m_SavedGameClockHours >= 0 && (char)m_SavedGameClockDays >= 0) {
+        int days = gClockDay - (char)m_SavedGameClockDays;
         if (days < 0) {
             char m = gClockMonth - 1;
             if (m < 0)
                 m = gClockMonth + 11;
-            days += gDaysInMonth_93f66c[m];
+            days += gDaysInMonth[m];
         }
-        if (days * 24 - d[0x17] + gClockHours < 6) {
+        if (days * 24 - (char)m_SavedGameClockHours + gClockHours < 6) {
             gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
-            StartRadio(d[0x74], req[6], *(float*)(req + 8), 0);
+            StartRadio((char)m_SavedRadioStationId, vehicleSettings->BassSetting, vehicleSettings->BassFactor, 0);
             return;
         }
     }
-    StartRadio(req[0x1a], req[6], *(float*)(req + 8), 0);
+    StartRadio(vehicleSettings->RadioStation, vehicleSettings->BassSetting, vehicleSettings->BassFactor, 0);
 }
 
-extern CUserTracks gUserTracks_4f7;         // 0xbfaf34
 char* GetPad(int i);                        // 0x550530
-extern int g_93bd4c;                            // 0x93bd4c (the stream state of the last call)
+extern int gRadioPreviousStreamState;                            // 0x93bd4c (the stream state of the last call)
 // plays the station track at `kind` (0..2 by AddIdentIndexToHistory/4df0/4e40, 3..5 / 7 by AddMusicTrackIndexToHistory)
-static void PlayedKind_4f7(CAERadioTrackManager* r, char kind, int track, char extra) {
-    char st = ((char*)r)[0xe9];
+static void RecordPlayedTrack(CAERadioTrackManager* r, char kind, int track, char extra) {
+    char st = r->m_ActiveSettings.StationID;
     if (kind == 3 || kind == 4 || kind == 5 || kind == 7)
         r->AddMusicTrackIndexToHistory(st, extra);
     else if (kind == 0)
@@ -1394,101 +1361,98 @@ static void PlayedKind_4f7(CAERadioTrackManager* r, char kind, int track, char e
     else if (kind == 2)
         r->AddDJBanterIndexToHistory(st, track);
 }
-extern unsigned short gUserTrackCount_bfaf4e; // 0xbfaf4e (user tracks found; placeholder)
-extern float g_bfc56c;            // 0xbfc56c
+extern float gCameraAverageSpeed;            // 0xbfc56c
 // the station-change input: a scripted station (+0x7c) or the pad's next / previous buttons step
 // the offset +0x6c (+0x70 the last one); after a short pause the station that far from the current
 // one (+0xad, 1..13 wrapping) is tuned, 13 (off) and 12 (user tracks, none found) at once
 // 0x4f6f30
-void CAERadioTrackManager::CheckForMissionStatsChanges() {
-    char* d = (char*)this;
-    if (!d[0xe9])
+void CAERadioTrackManager::CheckForStationRetune() {
+    if (!m_ActiveSettings.StationID)
         return;
-    int st = *(int*)(d + 0x68);
-    d[6] = 0;
-    if (st == 0 || st == 1 || st == 2 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70) || d[0xe9] == 0xd) {
-        char* r;
-        if (!AudioEngine.GetCutsceneTrackStatus() && (r = (char*)StaticGetPlayerVehicleAudioSettingsForRadio()) != 0 && (r[0x1b] == 0 || r[0x1b] == 3 || r[0x1b] == 2) &&
-            g_abaa48 != 1) {
-            if (((char*)StaticGetPlayerVehicleAudioSettingsForRadio())[0x1b] != 0)
+    int st = m_Mode;
+    m_RetuneJustStarted = 0;
+    if (st == 0 || st == 1 || st == 2 || m_IsInitialised || m_StationsListed || m_StationsListDown || m_ActiveSettings.StationID == 0xd) {
+        tVehicleAudioSettings* vehicleSettings;
+        if (!AudioEngine.GetCutsceneTrackStatus() && (vehicleSettings = StaticGetPlayerVehicleAudioSettingsForRadio()) != 0 && (vehicleSettings->RadioType == 0 || vehicleSettings->RadioType == 3 || vehicleSettings->RadioType == 2) &&
+            gReplayMode != 1) {
+            if ((StaticGetPlayerVehicleAudioSettingsForRadio())->RadioType != 0)
                 return;
-            if (*(int*)(d + 0x7c) >= 0) {
-                *(int*)(d + 0x70) = *(int*)(d + 0x6c);
-                *(int*)(d + 0x6c) = *(int*)(d + 0x7c) - d[0xad];
-                *(int*)(d + 0x7c) = -1;
-                *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
+            if (m_RadioStationScriptRequest >= 0) {
+                m_StationsListDown = m_StationsListed;
+                m_StationsListed = m_RadioStationScriptRequest - m_RequestedSettings.StationID;
+                m_RadioStationScriptRequest = -1;
+                m_TimeRadioStationRetuned = gAudioTimeMs;
             } else if (((CPad*)GetPad(0))->NextStationJustUp()) {
-                *(int*)(d + 0x70) = *(int*)(d + 0x6c);
-                *(int*)(d + 0x6c) += 1;
-                *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
+                m_StationsListDown = m_StationsListed;
+                m_StationsListed += 1;
+                m_TimeRadioStationRetuned = gAudioTimeMs;
             } else if (((CPad*)GetPad(0))->LastStationJustUp()) {
-                *(int*)(d + 0x70) = *(int*)(d + 0x6c);
-                *(int*)(d + 0x6c) -= 1;
-                *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
+                m_StationsListDown = m_StationsListed;
+                m_StationsListed -= 1;
+                m_TimeRadioStationRetuned = gAudioTimeMs;
             } else
                 goto change;
-            d[1] = 1;
-            d[6] = 1;
+            m_DisplayStationName = 1;
+            m_RetuneJustStarted = 1;
         }
     }
 change:
-    if (!*(int*)(d + 0x6c) && !*(int*)(d + 0x70))
+    if (!m_StationsListed && !m_StationsListDown)
         return;
-    char s = d[0xad] + d[0x6c];
+    char s = m_RequestedSettings.StationID + (char)m_StationsListed;
     if (s < 1)
         s += 0xd;
     else if (s > 0xd)
         s -= 0xd;
-    if (s == 0xd || (s == 0xc && gUserTrackCount_bfaf4e < 2)) {
+    if (s == 0xd || (s == 0xc && gUserTrackCount < 2)) {
         StopRadio(0, 0);
         gAudio.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);
         gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-        StartRadio(s, d[0xea], *(float*)(d + 0xec), 0);
-        *(int*)(d + 0x70) = 0;
-        *(int*)(d + 0x6c) = 0;
+        StartRadio(s, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
+        m_StationsListDown = 0;
+        m_StationsListed = 0;
         return;
     }
-    if (d[0xe9] == 0xd) {
+    if (m_ActiveSettings.StationID == 0xd) {
         gAudio.ReportFrontendAudioEvent(0x25, 0.0f, 1.0f);
-        d[0xe9] = -1;
+        m_ActiveSettings.StationID = -1;
     } else {
         StopRadio(0, 0);
     }
     gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
-    unsigned wait = g_bfc56c > 0.9f ? 4000 : 2000;
-    if (*(unsigned*)(d + 0x50) + 1500 < gTimeInMs_4f6 && *(unsigned*)(d + 0x60) + wait < gTimeInMs_4f6) {
-        StartRadio(s, d[0xea], *(float*)(d + 0xec), 0);
-        *(int*)(d + 0x70) = 0;
-        *(int*)(d + 0x6c) = 0;
+    unsigned wait = gCameraAverageSpeed > 0.9f ? 4000 : 2000;
+    if (m_TimeRadioStationRetuned + 1500 < gAudioTimeMs && m_PlayBeginTime + wait < gAudioTimeMs) {
+        StartRadio(s, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
+        m_StationsListDown = 0;
+        m_StationsListed = 0;
     }
 }
 
 // the radio while paused: a pending station change (+0x78) is applied (13 = switch off) once 700 ms
 // have passed since it was asked (+0x5c), with the front-end beeps
 // 0x4f71b0
-void CAERadioTrackManager::CheckForStationRetune() {
-    char* d = (char*)this;
-    if (!d[0xe9] && !(*(int*)(d + 0x68) == 7 && !d[0] && !*(int*)(d + 0x6c) && !*(int*)(d + 0x70)))
+void CAERadioTrackManager::CheckForStationRetuneDuringPause() {
+    if (!m_ActiveSettings.StationID && !(m_Mode == RADIO_STOPPED && !m_IsInitialised && !m_StationsListed && !m_StationsListDown))
         return;
-    if (*(int*)(d + 0x78) == 0xd) {
+    if (m_RadioStationMenuRequest == 0xd) {
         gAudio.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);
         gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-        StartRadio(0xd, d[0xea], *(float*)(d + 0xec), 0);
-        *(int*)(d + 0x78) = -1;
+        StartRadio(0xd, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
+        m_RadioStationMenuRequest = -1;
         return;
     }
-    if (*(int*)(d + 0x78) < 0)
+    if (m_RadioStationMenuRequest < 0)
         return;
-    if (d[0xe9] == 0xd) {
+    if (m_ActiveSettings.StationID == 0xd) {
         gAudio.ReportFrontendAudioEvent(0x25, 0.0f, 1.0f);
-        d[0xe9] = -1;
+        m_ActiveSettings.StationID = -1;
     } else {
         gAudio.StopRadio(0, 1);
     }
     gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
-    if (*(unsigned*)(d + 0x5c) + 700 < (unsigned)gTime2) {
-        StartRadio(d[0x78], d[0xea], *(float*)(d + 0xec), 0);
-        *(int*)(d + 0x78) = -1;
+    if (m_RetuneStartedTime + 700 < (unsigned)gPauseModeTimeMs) {
+        StartRadio((char)m_RadioStationMenuRequest, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
+        m_RadioStationMenuRequest = -1;
     }
 }
 
@@ -1498,104 +1462,101 @@ void CAERadioTrackManager::CheckForStationRetune() {
 // on; 3/5 stop, 4 -> 5, 6 wait for the stop, 7 stopped)
 // 0x4f72e0
 void CAERadioTrackManager::Service(int streamState) {
-    char* d = (char*)this;
-    g_93bd4c = *(int*)(d + 0xe0);
-    *(int*)(d + 0xe0) = streamState;
-    *(int*)(d + 0xe4) = g_bd6f60.GetTrackLengthMs();
-    *(int*)(d + 0xd8) = g_bd6f60.GetPlayingTrackID();
+    gRadioPreviousStreamState = m_ActiveSettings.PlayTime;
+    m_ActiveSettings.PlayTime = streamState;
+    m_ActiveSettings.TrackLengthMs = AEAudioHardware.GetTrackLengthMs();
+    m_ActiveSettings.CurrTrackID = AEAudioHardware.GetPlayingTrackID();
     if (!gUserPause && !gCodePause) {
-        Func_4f38f0();
         CheckForMissionStatsChanges();
-    } else {
         CheckForStationRetune();
+    } else {
+        CheckForStationRetuneDuringPause();
     }
-    if (d[0] && *(int*)(d + 0x68) == 7) {
-        if (d[0xad] == 0xd) {
-            for (int i = 0; i < 0xf; i++)
-                *(int*)(d + 0xc4 + i * 4) = *(int*)(d + 0x88 + i * 4);
-            char* r = (char*)StaticGetPlayerVehicleAudioSettingsForRadio();
-            if (r && (r[0x1b] == 0 || r[0x1b] == 3 || r[0x1b] == 2)) {
-                d[1] = 1;
+    if (m_IsInitialised && m_Mode == RADIO_STOPPED) {
+        if (m_RequestedSettings.StationID == 0xd) {
+            memcpy(&m_ActiveSettings, &m_RequestedSettings, sizeof(m_ActiveSettings));
+            tVehicleAudioSettings* vehicleSettings = StaticGetPlayerVehicleAudioSettingsForRadio();
+            if (vehicleSettings && (vehicleSettings->RadioType == 0 || vehicleSettings->RadioType == 3 || vehicleSettings->RadioType == 2)) {
+                m_DisplayStationName = 1;
                 goto service;
             }
         } else {
             if (gAudio.IsAmbienceTrackActive())
                 goto service;
-            for (int i = 0; i < 0xf; i++)
-                *(int*)(d + 0xc4 + i * 4) = *(int*)(d + 0x88 + i * 4);
-            *(int*)(d + 0x68) = 0;
-            if (::IsVehicleRadioActive()) {
-                d[1] = 1;
+            memcpy(&m_ActiveSettings, &m_RequestedSettings, sizeof(m_ActiveSettings));
+            m_Mode = RADIO_STARTING;
+            if (IsVehicleRadioActive()) {
+                m_DisplayStationName = 1;
                 goto service;
             }
         }
-        d[0] = 0;
+        m_IsInitialised = 0;
     }
 service:
-    switch (*(int*)(d + 0x68)) {
-    case 0:
-        if (*(int*)(d + 0xe0) < 0)
-            *(int*)(d + 0xe0) = 0;
-        AEAudioHardware.SetBassSetting(d[4] ? d[0xea] : 0, *(float*)(d + 0xec));
-        g_bd6f60.PlayTrack(*(int*)(d + 0xc4), *(int*)(d + 0xc8), *(int*)(d + 0xe0), d[0xe8], d[0xf0] == 7, d[0xf1] == 7);
-        *(int*)(d + 0x68) = 1;
+    switch (m_Mode) {
+    case RADIO_STARTING:
+        if (m_ActiveSettings.PlayTime < 0)
+            m_ActiveSettings.PlayTime = 0;
+        AEAudioHardware.SetBassSetting(m_BassEnhance ? m_ActiveSettings.BassSetting : 0, m_ActiveSettings.BassGain);
+        AEAudioHardware.PlayTrack(m_ActiveSettings.TrackQueue[0], m_ActiveSettings.TrackQueue[1], m_ActiveSettings.PlayTime, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
+        m_Mode = RADIO_WAITING_TO_PLAY;
         return;
-    case 1:
-        if (*(int*)(d + 0xe0) == -2) {
+    case RADIO_WAITING_TO_PLAY:
+        if (m_ActiveSettings.PlayTime == -2) {
             gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-            StartTrackPlayback_4f5d70();
-            *(unsigned*)(d + 0x60) = gTimeInMs_4f6;
-            *(int*)(d + 0x10c + d[0xe9] * 0x2c) = gTime2;
-            *(int*)(d + 0x68) = 2;
+            StartTrackPlayback();
+            m_PlayBeginTime = gAudioTimeMs;
+            m_RadioStates[m_ActiveSettings.StationID].TimeInPauseModeInMs = gPauseModeTimeMs;
+            m_Mode = RADIO_PLAYING;
             return;
         }
-        if (*(int*)(d + 0xe0) == -8 &&
-            (*(int*)(d + 0xd8) == *(int*)(d + 0xc8) || (*(int*)(d + 0xd8) == *(int*)(d + 0xc4) && *(int*)(d + 0xc8) == -1))) {
-            *(int*)(d + 0xc4) = ChooseAdvertIndex(0xc);
-            d[0xf0] = 1;
-            *(int*)(d + 0xc8) = gUserTracks_4f7.SelectTrackIndex();
-            d[0xf1] = 7;
-            d[0xf8] = d[0xc8];
-            *(int*)(d + 0x68) = 0;
+        if (m_ActiveSettings.PlayTime == -8 &&
+            (m_ActiveSettings.CurrTrackID == m_ActiveSettings.TrackQueue[1] || (m_ActiveSettings.CurrTrackID == m_ActiveSettings.TrackQueue[0] && m_ActiveSettings.TrackQueue[1] == -1))) {
+            m_ActiveSettings.TrackQueue[0] = ChooseAdvertIndex(0xc);
+            m_ActiveSettings.TrackTypes[0] = RADIO_TRACK_ADVERT;
+            m_ActiveSettings.TrackQueue[1] = AEUserTracks.SelectTrackIndex();
+            m_ActiveSettings.TrackTypes[1] = RADIO_TRACK_USER;
+            m_ActiveSettings.TrackIndices[1] = (char)m_ActiveSettings.TrackQueue[1];
+            m_Mode = RADIO_STARTING;
             return;
         }
         return;
-    case 2:
-        if (d[0xe9] == 0xc && *(int*)(d + 0xe0) == -6) {
-            if (g_bd6f60.GetActiveTrackID() == *(int*)(d + 0xc4) && *(int*)(d + 0xc8) != -1) {
-                *(int*)(d + 0xc4) = *(int*)(d + 0xc8);
-                d[0xf7] = d[0xf8];
-                d[0xf0] = d[0xf1];
-                *(int*)(d + 0xc8) = gUserTracks_4f7.SelectTrackIndex();
-                d[0xf1] = 7;
-                d[0xf8] = d[0xc8];
+    case RADIO_PLAYING:
+        if (m_ActiveSettings.StationID == 0xc && m_ActiveSettings.PlayTime == -6) {
+            if (AEAudioHardware.GetActiveTrackID() == m_ActiveSettings.TrackQueue[0] && m_ActiveSettings.TrackQueue[1] != -1) {
+                m_ActiveSettings.TrackQueue[0] = m_ActiveSettings.TrackQueue[1];
+                m_ActiveSettings.TrackIndices[0] = m_ActiveSettings.TrackIndices[1];
+                m_ActiveSettings.TrackTypes[0] = m_ActiveSettings.TrackTypes[1];
+                m_ActiveSettings.TrackQueue[1] = AEUserTracks.SelectTrackIndex();
+                m_ActiveSettings.TrackTypes[1] = RADIO_TRACK_USER;
+                m_ActiveSettings.TrackIndices[1] = (char)m_ActiveSettings.TrackQueue[1];
             } else {
-                *(int*)(d + 0xc4) = gUserTracks_4f7.SelectTrackIndex();
-                d[0xf0] = 7;
-                d[0xf7] = d[0xc4];
-                *(int*)(d + 0xc8) = gUserTracks_4f7.SelectTrackIndex();
-                d[0xf1] = 7;
-                d[0xf8] = d[0xc8];
+                m_ActiveSettings.TrackQueue[0] = AEUserTracks.SelectTrackIndex();
+                m_ActiveSettings.TrackTypes[0] = RADIO_TRACK_USER;
+                m_ActiveSettings.TrackIndices[0] = (char)m_ActiveSettings.TrackQueue[0];
+                m_ActiveSettings.TrackQueue[1] = AEUserTracks.SelectTrackIndex();
+                m_ActiveSettings.TrackTypes[1] = RADIO_TRACK_USER;
+                m_ActiveSettings.TrackIndices[1] = (char)m_ActiveSettings.TrackQueue[1];
             }
-            *(int*)(d + 0x68) = 0;
+            m_Mode = RADIO_STARTING;
         }
-        if (*(int*)(d + 0xc4) == *(int*)(d + 0xd8)) {
-            PlayedKind_4f7(this, d[0xf0], *(int*)(d + 0xc4), d[0xf7]);
-            d[0xf5] = d[0xf0];
-            d[0xfc] = d[0xf7];
-        } else if (*(int*)(d + 0xdc) == *(int*)(d + 0xd8)) {
-            PlayedKind_4f7(this, d[0xf6], *(int*)(d + 0xdc), d[0xfd]);
-            d[0xf5] = d[0xf6];
-            d[0xfc] = d[0xfd];
+        if (m_ActiveSettings.TrackQueue[0] == m_ActiveSettings.CurrTrackID) {
+            RecordPlayedTrack(this, m_ActiveSettings.TrackTypes[0], m_ActiveSettings.TrackQueue[0], m_ActiveSettings.TrackIndices[0]);
+            m_ActiveSettings.CurrTrackType = m_ActiveSettings.TrackTypes[0];
+            m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.TrackIndices[0];
+        } else if (m_ActiveSettings.PrevTrackID == m_ActiveSettings.CurrTrackID) {
+            RecordPlayedTrack(this, m_ActiveSettings.PrevTrackType, m_ActiveSettings.PrevTrackID, m_ActiveSettings.PrevTrackIdx);
+            m_ActiveSettings.CurrTrackType = m_ActiveSettings.PrevTrackType;
+            m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
         }
-        if (d[0xe9] == 0xc && (d[0xf0] == 7 || !CUserTracks::GetPlayMode())) {
-            if (((CAERadioTrackManager*)GetPad(0))->Func_4f3260()) {
+        if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !CUserTracks::GetPlayMode())) {
+            if (((CPad*)GetPad(0))->IsRadioTrackSkipPressed()) {
                 StopRadio(0, 1);
                 while (IsRadioOn()) {
-                    Service(g_bd6f60.GetTrackPlayTime());
-                    g_bd6f60.Service();
+                    Service(AEAudioHardware.GetTrackPlayTime());
+                    AEAudioHardware.Service();
                 }
-                StartRadio(d[0xe9], d[0xea], *(float*)(d + 0xec), 1);
+                StartRadio(m_ActiveSettings.StationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 1);
             }
         }
         CheckForPause();
@@ -1603,27 +1564,29 @@ service:
         CheckForTrackConcatenation();
         gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         return;
-    case 3:
-    case 5:
-        g_bd6f60.StopTrack();
-        *(int*)(d + 0x68) = 6;
+    case RADIO_STOPPING:
+    case RADIO_STOPPING_CHANNELS_STOPPED:
+        AEAudioHardware.StopTrack();
+        m_Mode = RADIO_WAITING_TO_STOP;
         return;
-    case 4:
-        *(int*)(d + 0x68) = 5;
+    case RADIO_STOPPING_SILENCED:
+        m_Mode = RADIO_STOPPING_CHANNELS_STOPPED;
         return;
-    case 6: {
-        int s = *(int*)(d + 0xe0);
+    case RADIO_WAITING_TO_STOP: {
+        int s = m_ActiveSettings.PlayTime;
         if (s == -6 || s == -8)
-            *(int*)(d + 0x68) = 7;
+            m_Mode = RADIO_STOPPED;
         else if (s == -7 || s == -2)
-            g_bd6f60.StopTrack();
+            AEAudioHardware.StopTrack();
         return;
     }
     }
 }
 
+// Inferred inline CAESound emission: the halfword store agrees with its m_PlayTime layout.
+// No direct callers survive; the owner/name remain provisional.
 // 0x4f7890
-void CAERadioTrackManager::Func_4f7890(short a0) { field_5c = a0; }
+void CAESound::SetPlayTime(short value) { m_PlayTime = value; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

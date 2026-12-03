@@ -287,7 +287,7 @@ void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
 
 // 0x703200
 void CQuadBike::Fix() {
-    CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)m_damageManager;
+    CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)&m_damageManager;
     dmg->Reset_6f53d0();
     dmg->SetDoorStatus_6f54c0(2, 4);
     dmg->SetDoorStatus_6f54c0(3, 4);

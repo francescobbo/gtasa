@@ -1,3 +1,4 @@
+#include "AEVehicleAudioState.h"
 #include "AEUserTracks.h"
 #include "AEPedSpeechSlot.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
@@ -59,23 +60,18 @@ int CAEAudioHardware::AllocateChannels(unsigned short n) {
     return -1;
 }
 
-extern int g_bf2138[14][5];  // 0xbf2138
-extern int g_bf1f78[14][8];  // 0xbf1f78
-extern int g_bf16b8[14][40]; // 0xbf16b8
-extern int g_bf1370[14][15]; // 0xbf1370
-extern unsigned char g_bf2250[0x1c]; // 0xbf2250
 // 0x5d40f0
-bool CAERadioTrackManager::Initialise_5d40f0(int channel) {
+bool CAERadioTrackManager::Initialise(int channel) {
     m_HwClientHandle = channel;
     m_Mode = 7;
     m_IsInitialised = 0;
     m_DisplayStationName = 0;
     memcpy(m_ListenTimes, (void*)GetFullFavoriteRadioStationList(), 0x38);
     for (int k = 0; k < 14; k++) {
-        for (int j = 0; j < 5; j++) g_bf2138[k][j] = -1;
-        for (int j = 0; j < 8; j++) g_bf1f78[k][j] = -1;
-        for (int j = 0; j < 40; j++) g_bf16b8[k][j] = -1;
-        for (int j = 0; j < 15; j++) g_bf1370[k][j] = -1;
+        memset(gRadioMusicTrackHistory[k], -1, sizeof(gRadioMusicTrackHistory[k]));
+        for (int j = 0; j < 8; j++) gRadioIdentTrackHistory[k][j] = -1;
+        for (int j = 0; j < 40; j++) gRadioAdvertTrackHistory[k][j] = -1;
+        for (int j = 0; j < 15; j++) gRadioDJBanterTrackHistory[k][j] = -1;
         tRadioState& state = m_RadioStates[k];
         state.TimeInPauseModeInMs = -1;
         state.TimeInMs = -1;
@@ -122,17 +118,17 @@ bool CAERadioTrackManager::Initialise_5d40f0(int channel) {
     m_SavedRadioStationId = -1;
     m_RadioStationMenuRequest = -1;
     m_RadioStationScriptRequest = -1;
-    g_bf2250[0x1a] = 0xff;
-    g_bf2250[0x1b] = 3;
+    gRadioStatistics.SpecialDJBanterIndex = 0xff;
+    gRadioStatistics.SpecialDJBanterPending = 3;
     m_PauseMode = 0;
     m_RetuneJustStarted = 0;
     m_RadioDuckedVolume = 0.0f;
     m_RadioDuckFadeRate = 0.0f;
-    g_bf2250[2] = 0xff;
-    g_bf2250[1] = 0xff;
+    gRadioStatistics.LastGameClockDays = 0xff;
+    gRadioStatistics.LastGameClockHours = 0xff;
     for (int j = 3; j <= 0x19; j++)
-        g_bf2250[j] = 0;
-    g_bf2250[0] = 0xff;
+        gRadioStatistics.MissionStats[j - 3] = 0;
+    gRadioStatistics.TimeoutHours = 0xff;
     m_UserTrackPlayMode = CUserTracks::GetPlayMode();
     return true;
 }
@@ -238,7 +234,7 @@ extern char g_bf0a17; // 0xbf0a17
 extern short g_bf0a1c; // 0xbf0a1c
 extern char g_bf0a16; // 0xbf0a16
 extern char g_bf0a13; // 0xbf0a13
-extern char g_bf0a12; // 0xbf0a12
+extern char gPedSpeechPlaying; // 0xbf0a12
 extern int g_bf0a20; // 0xbf0a20
 extern short g_bf0a18; // 0xbf0a18
 extern short g_bf0a14; // 0xbf0a14
@@ -278,33 +274,27 @@ void InitialisePedSpeechState() {
     g_bf0a1c = -1;
     g_bf0a16 = 0;
     g_bf0a13 = 0;
-    g_bf0a12 = 0;
+    gPedSpeechPlaying = 0;
     g_bf0a20 = 0;
     g_bf0a18 = -1;
     g_bf0a14 = -1;
     g_bf0a10 = -1;
 }
 
-extern short gVehBankSlots[10][2];       // 0xbfaf64
-extern int g_bfaf60; // 0xbfaf60
-extern int g_bfaf50; // 0xbfaf50
-extern int gPlayerPedAudio; // 0xbfaf54
-extern short gVehBankNext_bfaf5c; // 0xbfaf5c
-extern char g_bfaf58; // 0xbfaf58
 // 0x5d4840
 void InitialiseVehicleAudioState() {
     for (int i = 0; i < 10; i++) {
-        gVehBankSlots[i][0] = -1;
-        gVehBankSlots[i][1] = 0;
+        gVehicleAudioBankSlots[i].BankID = -1;
+        gVehicleAudioBankSlots[i].RefCount = 0;
     }
     gAudioHardware.LoadSoundBank(0x8a, 0x13);
     gAudioHardware.LoadSoundBank(0xd, 0x12);
     gAudioHardware.LoadSoundBank(0x4a, 0x11);
-    g_bfaf60 = 0;
-    g_bfaf50 = 0;
-    gPlayerPedAudio = 0;
-    gVehBankNext_bfaf5c = 0;
-    g_bfaf58 = 0;
+    gVehicleAudioSettingsForRadio = 0;
+    gVehicleAudioRadioDriver = 0;
+    gVehicleAudioPlayerDriver = 0;
+    gNextVehicleAudioBankSlot = 0;
+    gVehicleAudioHelicoptersDisabled = 0;
 }
 
 // 0x5d4900
@@ -372,7 +362,7 @@ bool CAudioEngine::Initialise() {
     if (!gAudioHardware.Initialise())
         return false;
     m_nAudioHardwareHandle = (short)gAudioHardware.AllocateChannels(1);
-    if (!gAERadio.Initialise_5d40f0(m_nAudioHardwareHandle))
+    if (!gAERadio.Initialise(m_nAudioHardwareHandle))
         return false;
     AECutsceneTrackManager.m_nAudioChannel = m_nAudioHardwareHandle;
     AECutsceneTrackManager.m_nStatus = 8;

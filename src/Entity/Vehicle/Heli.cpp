@@ -432,7 +432,7 @@ char* Func_560ee0(int idx); // 0x560ee0
 static inline void Func_6290b0() { DRAFT_NO_THIS(0x6290b0); } // stub (0x6290b0): the draft passes fewer arguments than the callee takes
 float Func_CIsqrt(float x); // __CIsqrt (CRT, x87 in/out)
 void Func_77d9e0(void* obj); // 0x77d9e0
-void Func_501ec0(int ev, float a); // 0x501ec0
+void AddAudioEvent(int ev, float a); // 0x501ec0
 static inline void Func_712740(int a, int b, int c, int d, int e) { DRAFT_NO_THIS(0x712740); } // stub (0x712740): the draft passes fewer arguments than the callee takes
 static inline void Func_71d3a0(int a, int b, int c, int d, int e, float f, float g) { DRAFT_LOST_ARG(0x71d3a0); } // stub (0x71d3a0): the draft passes fewer arguments than the callee takes
 void Func_75ef10(int a, int b, int c, int d, float f); // 0x75ef10
@@ -690,7 +690,7 @@ LAB_6f9b1d:
             local_34 = local_1c * local_14;
             local_14 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
             if (gFlt_8a2258 < local_14) {
-                Func_501ec0(0x5e, 0.0f);
+                AddAudioEvent(0x5e, 0.0f);
                 *(unsigned int*)(self + 0x958) = *(unsigned int*)(self + 0x82c);
             }
             Func_5b1130();

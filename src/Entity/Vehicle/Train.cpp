@@ -1346,7 +1346,7 @@ void CTrain::ProcessControl() {
     char* train = (char*)this;
     train[0x429] &= ~0x20;
     CAEVehicleAudioEntity* audio = (CAEVehicleAudioEntity*)(train + 0x138);
-    audio->Func_50de40();
+    audio->Service();
     if (g_c33928)
         return;
     CVector previousPosition = *GetPosition();
@@ -1396,7 +1396,7 @@ void CTrain::ProcessControl() {
             break;
         int next = distance < start ? nodeIndex - 1 : nodeIndex + 1;
         nodeIndex = (unsigned short)(next % count);
-        audio->Func_501ec0(100, 0.0f);
+        audio->AddAudioEvent(100, 0.0f);
     }
 
     float t;

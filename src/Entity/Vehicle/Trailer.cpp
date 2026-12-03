@@ -29,7 +29,7 @@ extern int gModelInfoPtrs[];                // 0xb12818 (model infos, indexed by
 extern double gTypedDraft_8a1dc0;           // 0x8a1dc0
 extern double gTypedDraft_8a1dd0;           // 0x8a1dd0
 extern float gTypedDraft_8a2478;            // 0x8a2478
-struct CVehAudio_704090 { void Func_501ec0(int ev, float a); }; // 0x501ec0
+struct CVehAudio_704090 { void AddAudioEvent(int ev, float a); }; // 0x501ec0
 
 // 0x703f50
 void CTrailer::Vfunc67() {
@@ -65,7 +65,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
 bool CTrailer::Func_704090() {
     int* slot = (int*)((char*)this + 0x4c4);
     if (*slot != 0) {
-        ((CVehAudio_704090*)(*slot + 0x138))->Func_501ec0(0x72, 0.0f);
+        ((CVehAudio_704090*)(*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
     }
     if (*slot != 0) {
         if (*(int*)(*slot + 0x4c8) != 0) {
@@ -449,7 +449,7 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
         *(int*)((char*)this + 0x4c) = *(int*)((char*)other + 0x4c);
         ((CThisCall_6ddb50*)this)->Call();
     }
-    ((CVehAudio_704090*)((char*)other + 0x138))->Func_501ec0(0x71, 0.0f);
+    ((CVehAudio_704090*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
     return true;
 }
 

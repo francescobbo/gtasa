@@ -112,6 +112,12 @@ def undecorate_c(name):
     return re.sub(r"@\d+$", "", name[1:] if name[:1] in "_@" else name)
 
 
+# MSVC operator codes -> source spelling; both sides key them as `operator_<code>`, plus `_<Class>` when
+# they return a class by value (tells `CMatrix operator*` from `CVector operator*`)
+OPERATORS = {"X": "*=", "Y": "+=", "Z": "-=", "8": "==", "9": "!=", "4": "=", "D": "*", "H": "+", "G": "-"}
+OPERATOR_RE = re.compile(r"(?:\b(\w+)\s+)?\boperator\s*(%s)\s*\(" % "|".join(re.escape(o) for o in OPERATORS.values()))
+
+
 def name_key(sym):
     """Mangled/decorated symbol -> (scopes outer->inner, name) for matching decl comments."""
     m = re.match(r"\?\?([01])(\w+)@((?:\w+@)*)@", sym)
@@ -122,6 +128,11 @@ def name_key(sym):
     if m:
         op = {"2": "new", "3": "delete", "_U": "new_arr", "_V": "delete_arr"}[m.group(1)]
         return tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else (), op
+    m = re.match(r"\?\?([%s])((?:\w+@)*)@" % "".join(OPERATORS), sym)
+    if m:
+        r = re.match(r"\?\?.(?:\w+@)*@[A-Z]{2,3}\?A[UV](\w+)@@", sym)
+        return (tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else (),
+                "operator_" + m.group(1) + ("_" + r.group(1) if r else ""))
     m = re.match(r"\?(\w+)@((?:\w+@)*)@", sym)
     if m:
         return (tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else ()), m.group(1)
@@ -147,6 +158,10 @@ def decl_addresses(lo, hi):
 def _scan(path, out, lo, hi):
     lines = open(path, errors="replace").read().splitlines()
     stack, depth, pending = [], 0, None  # stack of (class, depth at its '{')
+    codes = {v: k for k, v in OPERATORS.items()}
+    by_value = lambda r: "_" + r if r and r not in ("const", "inline", "static", "extern", "return") else ""
+    lines = [OPERATOR_RE.sub(lambda m: "%s operator_%s%s(" % (m.group(1) or "", codes[m.group(2)], by_value(m.group(1))), l)
+             for l in lines]
     for i, line in enumerate(lines):
         code = re.sub(r"//.*", "", line)
         m = re.match(r"\s*(?:template\s*<.*>\s*)?(?:class|struct|union)\s+(\w+)[^;]*$", code)

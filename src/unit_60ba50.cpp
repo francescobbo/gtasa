@@ -465,7 +465,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 d.y = pp->y - vp->y;
                 d.z = pp->z - vp->z;
                 if (Func_54d7b0_60c())
-                    veh->GetVehicleAudio().Func_501ec0(0x7a, 0.0f);
+                    veh->GetVehicleAudio().AddAudioEvent(0x7a, 0.0f);
                 sound = false;
             }
         }
@@ -476,7 +476,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 quadrant = 2;
         }
         if (sound && Func_54d7b0_60c())
-            veh->GetVehicleAudio().Func_501ec0(0x77, 0.0f);
+            veh->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
         if (veh->m_driver)
             ReportCrime_60c(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
@@ -588,7 +588,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         }
         ms.z = 0.0f;
         if (Func_54d7b0_60c())
-            veh->GetVehicleAudio().Func_501ec0(0x79, 0.0f);
+            veh->GetVehicleAudio().AddAudioEvent(0x79, 0.0f);
         Say(0x159, 0, 1.0f, 0, 0, 0);
     }
     // knock the vehicle back: across its up axis (at), at a point a quarter of the way to the ped
