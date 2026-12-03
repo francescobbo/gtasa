@@ -432,7 +432,7 @@ bool CBike::ProcessAI(int* flags) {
             BIKE_AT(float, 0x750 + i * 4) += rotation * step;
         }
         if (BIKE_AT(unsigned char, 0x3db) & 3)
-            vehicle->Vfunc54();
+            vehicle->PlayCarHorn();
         if (hazardTimer)
             --hazardTimer;
         BIKE_AT(unsigned char, 0x42b) &= 0xde;
@@ -444,7 +444,7 @@ bool CBike::ProcessAI(int* flags) {
         UpdateSimpleBikeAI(vehicle);
         DriveBikeAI(vehicle);
         if (BIKE_AT(unsigned char, 0x3db) & 3)
-            vehicle->Vfunc54();
+            vehicle->PlayCarHorn();
         *flags += 2;
         bikeFlags &= 0x7f;
         if (!(BIKE_AT(unsigned char, 0x42a) & 8)) {
@@ -521,7 +521,7 @@ extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
-void CBike::Vfunc24(int a0) {
+void CBike::ProcessControlInputs(int a0) {
     char* bike = (char*)this;
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = BIKE_AT(CVector, 0x44);
@@ -745,7 +745,7 @@ struct CBikeCalls_6eb {
 };
 
 // 0x6ed600
-void CBike::Vfunc41(int a0, int a1) {
+void CBike::BlowUpCar(int a0, int a1) {
     char* b = (char*)this;
     if ((At_6eb<unsigned char>(b, 0x42a) & 0x20) == 0) return;
     At_6eb<unsigned>(b, 0x40) |= 0x20000000;
@@ -769,7 +769,7 @@ void CBike::Vfunc41(int a0, int a1) {
 // 0x6ed710
 // shortcut: the original's EH frame and its two local event objects (local_a0, local_64) are not modelled,
 // and the speed test before the wheel impulse (__CIsqrt, 0x94a55c / 0x94a560) is not written yet
-bool CBike::Vfunc44(int a0, int a1) {
+bool CBike::BurstTyre(int a0, int a1) {
     char* b = (char*)this;
     if ((At_6eb<unsigned char>(b, 0x42b) & 0x80) != 0 || (At_6eb<unsigned>(b, 0x40) & 0x20000000) != 0) return false;
     unsigned wheel = (unsigned char)a0;
@@ -834,7 +834,7 @@ void CBike::PreRender() {
     Func_7104f0();
     char* info = *(char**)(GetColModel() + 0x2c);
     if ((At_6eb<unsigned char>(b, 0x42b) & 1) != 0) {
-        Vfunc52();
+        DoBurstAndSoftGroundRatios();
         float a = 1.0f - At_6eb<float>(b, 0x770) / At_6eb<float>(b, 0x780);
         float lo = At_6eb<float>(b, 0x710) <= At_6eb<float>(b, 0x714) ? At_6eb<float>(b, 0x710) : At_6eb<float>(b, 0x714);
         a = (lo - a) / (1.0f - a);

@@ -440,7 +440,7 @@ void Func_660030(void* assoc, void* data) {
         return;
     int anim = gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)].Func_71e250(0x182);
     float one = 1.0f;
-    veh->Vfunc28(*(int*)((char*)veh + 0x460), 10, anim, 0x182, *(int*)&one);
+    veh->ProcessOpenDoor(*(int*)((char*)veh + 0x460), 10, anim, 0x182, *(int*)&one);
 }
 
 // 0x660110

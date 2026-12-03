@@ -8,8 +8,8 @@
 class CBoat : public CVehicle { // vtable 0x8bcab4
 public:
     CBoat(int model, int createdBy);
-    bool Vfunc26(int a0);
-    void Vfunc28(int a0, int a1, int a2, int a3, int a4);
+    bool IsComponentPresent(int a0);
+    void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
 };
 
 class CUnk_6f0fc0 { // placeholder: class unknown (row 0x6f0fc0)
@@ -25,70 +25,70 @@ public:
 };
 
 // 0x6f1060
-void CVehicle::Vfunc23(int a0) {}
+void CVehicle::ProcessControlCollisionCheck(int a0) {}
 
 // 0x6f1070
-bool CVehicle::Vfunc32(int a0) { return false; }
+bool CVehicle::IsDoorReady(int a0) { return false; }
 
 // 0x6f1080
-bool CVehicle::Vfunc34(int a0) { return false; }
+bool CVehicle::IsDoorFullyOpen(int a0) { return false; }
 
 // 0x6f1090
-bool CVehicle::Vfunc36(int a0) { return false; }
+bool CVehicle::IsDoorClosed(int a0) { return false; }
 
 // 0x6f10a0
-bool CVehicle::Vfunc38(int a0) { return false; }
+bool CVehicle::IsDoorMissing(int a0) { return false; }
 
 // 0x6f10b0
-bool CVehicle::Vfunc31(int a0) { return false; }
+bool CVehicle::IsDoorReadyU32(int a0) { return false; }
 
 // 0x6f10c0
-bool CVehicle::Vfunc33(int a0) { return false; }
+bool CVehicle::IsDoorFullyOpenU32(int a0) { return false; }
 
 // 0x6f10d0
-bool CVehicle::Vfunc35(int a0) { return false; }
+bool CVehicle::IsDoorClosedU32(int a0) { return false; }
 
 // 0x6f10e0
-bool CVehicle::Vfunc37(int a0) { return false; }
+bool CVehicle::IsDoorMissingU32(int a0) { return false; }
 
 // 0x6f10f0
-void CVehicle::Vfunc40(int a0) {}
+void CVehicle::RemoveRefsToVehicle(int a0) {}
 
 // 0x6f1100
-bool CVehicle::Vfunc43(int a0) { return false; }
+bool CVehicle::SetUpWheelColModel(int a0) { return false; }
 
 // 0x6f1110
-bool CVehicle::Vfunc44(int a0, int a1) { return false; }
+bool CVehicle::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6f1120
-bool CVehicle::Vfunc45(int a0, int a1) { return false; }
+bool CVehicle::IsRoomForPedToLeaveCar(int a0, int a1) { return false; }
 
 // 0x6f1130
-void CVehicle::Vfunc48() {}
+void CVehicle::SetupSuspensionLines() {}
 
 // 0x6f1140
-void CVehicle::Vfunc50() {}
+void CVehicle::Fix() {}
 
 // 0x6f1150
-void CVehicle::Vfunc51() {}
+void CVehicle::SetupDamageAfterLoad() {}
 
 // 0x6f1160
-void CVehicle::Vfunc52() {}
+void CVehicle::DoBurstAndSoftGroundRatios() {}
 
 // 0x6f1170
-void CVehicle::Vfunc54() {}
+void CVehicle::PlayCarHorn() {}
 
 // 0x6f1180
-int CVehicle::Vfunc55() { return 4; }
+int CVehicle::GetNumContactWheels() { return 4; }
 
 // 0x6f1190
-void CVehicle::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {}
+void CVehicle::VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5) {}
 
 // 0x6f11a0
-void CBoat::Vfunc28(int a0, int a1, int a2, int a3, int a4) {}
+void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
 
 // 0x6f1220
-bool CBoat::Vfunc26(int a0) { return true; }
+bool CBoat::IsComponentPresent(int a0) { return true; }
 
 extern CPlaceable gCamera;          // 0xbfc448
 extern float gCamFront_bfcdcc;        // 0xbfcdcc

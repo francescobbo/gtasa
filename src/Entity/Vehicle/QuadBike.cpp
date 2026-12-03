@@ -87,16 +87,16 @@ public:
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); } // vehicle pool, including deleting dtor
     CQuadBike(int model, int createdBy); // 0x7032e0
     ~CQuadBike();                        // 0x702b60
-    void* Vfunc47();
+    void* GetRideAnimData();
     void Vfunc67();
     void Vfunc70();
     void Func_6d44d0(); // 0x6d44d0
-    void Vfunc48();
+    void SetupSuspensionLines();
     void Func_6df8c0(int, int); // 0x6df8c0
     void Func_6dfb70(int, int); // 0x6dfb70
-    void Vfunc50();
-    void Vfunc51();
-    void Vfunc46(int, int);
+    void Fix();
+    void SetupDamageAfterLoad();
+    void ProcessDrivingAnims(int, int);
     void Func_702bf0();                  // 0x702bf0
     void Func_702f70(unsigned param_2);  // 0x702f70
     unsigned Func_703420(float param_2); // 0x703420
@@ -118,10 +118,10 @@ public:
 CQuadBike::~CQuadBike() {}
 
 // 0x702bc0
-void* CQuadBike::Vfunc47() { return &field_98c; }
+void* CQuadBike::GetRideAnimData() { return &field_98c; }
 
 // 0x702bd0
-void CQuadBike::Vfunc48() { field_9a8 = 1.0f; Func_6d44d0(); }
+void CQuadBike::SetupSuspensionLines() { field_9a8 = 1.0f; Func_6d44d0(); }
 
 // 0x702be0
 void CQuadBike::Vfunc67() { CAutomobile::Vfunc67(); }
@@ -217,7 +217,7 @@ void CQuadBike::Func_702f70(unsigned param_2) {
     double fVar5;
     float local_8;
 
-    Vfunc24((int)param_2); // 0x6dbd20
+    ProcessControlInputs((int)param_2); // 0x6dbd20
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = g_c0fd50;
         Func_550530(param_2 & 0xff);
@@ -278,7 +278,7 @@ LAB_0070314a:
 void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 
 // 0x7031d0
-void CQuadBike::Vfunc46(int a0, int a1) {
+void CQuadBike::ProcessDrivingAnims(int a0, int a1) {
     if (!(m_flags & 0x20000)) {
         Func_6e5ab0(a0, this, (int*)&field_98c, field_988, 0);
         return;
@@ -286,7 +286,7 @@ void CQuadBike::Vfunc46(int a0, int a1) {
 }
 
 // 0x703200
-void CQuadBike::Vfunc50() {
+void CQuadBike::Fix() {
     CDamageMgr_6cfae0* dmg = (CDamageMgr_6cfae0*)field_5a0;
     dmg->Reset_6f53d0();
     dmg->SetDoorStatus_6f54c0(2, 4);
@@ -302,7 +302,7 @@ void CQuadBike::Vfunc50() {
 }
 
 // 0x7032b0
-void CQuadBike::Vfunc51() {
+void CQuadBike::SetupDamageAfterLoad() {
     if (field_678) {
         Func_6df8c0(5, 0);
     }

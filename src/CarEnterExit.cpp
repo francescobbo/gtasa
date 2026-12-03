@@ -221,7 +221,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         out.z = seat.z - off.z;
         int sub = *(int*)(veh + 0x594);
         if (sub == 1 || ((*(unsigned char*)(*(char**)(veh + 0x384) + 0xcc) & 8) && sub != 4))
-            out.z = (float)(0.95 - ((CVehicle*)veh)->Vfunc53());
+            out.z = (float)(0.95 - ((CVehicle*)veh)->GetHeightAboveRoad());
         CVector r;
         out = *Func_5b3260(&r, *(CMatrix**)(veh + 0x14), &out);
         CVector pos = *PosOf_6749(veh);
@@ -303,16 +303,16 @@ bool Func_6753b0(CVehicle* veh, int doorA, int doorB) {
 
 // vehicle slot 31 or 33 says yes for the door
 // 0x6754b0
-bool Func_6754b0(CVehicle* veh, int door) { return veh->Vfunc31(door) || veh->Vfunc33(door); }
+bool Func_6754b0(CVehicle* veh, int door) { return veh->IsDoorReadyU32(door) || veh->IsDoorFullyOpenU32(door); }
 
 // neither slot 37 nor 33
 // 0x6754f0
-bool Func_6754f0(CVehicle* veh, int door) { return !veh->Vfunc37(door) && !veh->Vfunc33(door); }
+bool Func_6754f0(CVehicle* veh, int door) { return !veh->IsDoorMissingU32(door) && !veh->IsDoorFullyOpenU32(door); }
 
 // the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
 // 0x675530
 bool Func_675530(CVehicle* veh, int door) {
-    if (veh->Vfunc37(door) || veh->Vfunc35(door))
+    if (veh->IsDoorMissingU32(door) || veh->IsDoorClosedU32(door))
         return false;
     return true;
 }
@@ -323,7 +323,7 @@ char Func_675570(CUnk_70a21d* p0, int a1, int a2) { return p0->Func_70bec0(a2) !
 // none of slots 37, 33, 35
 // 0x675590
 bool Func_675590(CVehicle* veh, int door) {
-    return !veh->Vfunc37(door) && !veh->Vfunc33(door) && !veh->Vfunc35(door);
+    return !veh->IsDoorMissingU32(door) && !veh->IsDoorFullyOpenU32(door) && !veh->IsDoorClosedU32(door);
 }
 
 // 0x6755e0
@@ -612,8 +612,8 @@ void Func_675e30(CPed* ped) {
 void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
     char* v = (char*)veh;
     if (inside) {
-        if (veh->Vfunc47()) {
-            Func_4de870(ped->m_rwObject, *(int*)veh->Vfunc47(), 0xc2, g_8a2444);
+        if (veh->GetRideAnimData()) {
+            Func_4de870(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
         } else if (*(int*)(v + 0x590) == 5) {
             if (*(unsigned*)(*(char**)(v + 0x384) + 0xcc) & 0x400)
                 Func_4de870(ped->m_rwObject, 0, 0x3c, g_8a2444);
@@ -625,8 +625,8 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
             Func_4de870(ped->m_rwObject, 0, 0x3c, g_8a2444);
         }
     } else {
-        if (veh->Vfunc47())
-            Func_4de870(ped->m_rwObject, *(int*)veh->Vfunc47(), 0xc2, g_8a2444);
+        if (veh->GetRideAnimData())
+            Func_4de870(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
         else if (v[0x429] & 8)
             Func_4de870(ped->m_rwObject, 0, 0x41, g_8a2444);
         else
@@ -1275,7 +1275,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         float dx = target.x - vp->x, dy = target.y - vp->y, dz = target.z - vp->z;
         CVector r = ((CPlaceable*)veh)->GetRight();
         float side = r.y * dy + dx * r.x + r.z * dz;
-        double base = (double)PosOf_6749(veh)->z - vehicle->Vfunc53();
+        double base = (double)PosOf_6749(veh)->z - vehicle->GetHeightAboveRoad();
         float limit = (float)(((CPlaceable*)veh)->GetRight().z * side + base + 1.0);
         float saved = target.z;
         Func_624a40(&target);
@@ -1312,7 +1312,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         } else
             blend = 0.0f;
         double vz = PosOf_6749(veh)->z;
-        float ground = (float)(vz - vehicle->Vfunc53() + 1.0);
+        float ground = (float)(vz - vehicle->GetHeightAboveRoad() + 1.0);
         pos.z = (ground - baseZ) * blend + baseZ;
     } else
         pos.z = (pos.z - baseZ) * blend + baseZ;

@@ -489,7 +489,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
         veh->GetBoundCentre(&centre); // sic: overwritten by the position
         centre = *PosOf_562(v);
         double z = centre.z;
-        centre.z = (float)(z - ((CVehicle*)veh)->Vfunc53() + 1.0);
+        centre.z = (float)(z - ((CVehicle*)veh)->GetHeightAboveRoad() + 1.0);
         CVector* pp = ped->GetPosition();
         CVector d;
         d.x = pp->x - centre.x;

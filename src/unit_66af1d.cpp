@@ -31,5 +31,5 @@ void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0(void* assoc, void* d
     CVehicle* veh = (CVehicle*)task->field_10;
     int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(anim);
     float one = 1.0f;
-    veh->Vfunc28(0, task->field_14, group, anim, *(int*)&one);
+    veh->ProcessOpenDoor(0, task->field_14, group, anim, *(int*)&one);
 }

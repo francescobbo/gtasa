@@ -17,35 +17,35 @@ public:
     virtual void PreRender(); // 0x6ebbd0 (name from behaviour)
     virtual void Render(); // 0x6eca70 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
-    virtual void Vfunc23(int a0); // 0x6e4d40
-    virtual void Vfunc24(int a0); // 0x6ecef0
-    virtual void Vfunc25(int a0, int a1); // 0x6e40f0
-    virtual bool Vfunc26(int a0); // 0x6e4140
-    virtual void Vfunc28(int a0, int a1, int a2, int a3, int a4); // 0x6e4010
-    virtual bool Vfunc31(int a0); // 0x6e4060
-    virtual bool Vfunc32(int a0); // 0x6e4020
-    virtual bool Vfunc33(int a0); // 0x6e4070
-    virtual bool Vfunc34(int a0); // 0x6e4030
-    virtual bool Vfunc35(int a0); // 0x6e4080
-    virtual bool Vfunc36(int a0); // 0x6e4040
-    virtual bool Vfunc37(int a0); // 0x6e4090
-    virtual bool Vfunc38(int a0); // 0x6e4050
-    virtual void Vfunc40(int a0); // 0x6e4ec0
-    virtual void Vfunc41(int a0, int a1); // 0x6ed600
-    virtual bool Vfunc43(int a0); // 0x6e4f10
-    virtual bool Vfunc44(int a0, int a1); // 0x6ed710
-    virtual bool Vfunc45(int a0, int a1); // 0x6e5aa0
-    virtual void Vfunc46(int a0, int a1); // 0x6ee060
-    virtual void* Vfunc47(); // 0x6e4000
-    virtual void Vfunc48(); // 0x6e7210
-    virtual void Vfunc50(); // 0x6e5810
-    virtual void Vfunc51(); // 0x6e5830
-    virtual void Vfunc52(); // 0x6e5090
-    virtual float Vfunc53(); // 0x6e3ff0
-    virtual void Vfunc54(); // 0x6e5840
-    virtual int Vfunc55(); // 0x6e3fe0
-    virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
-    virtual float Vfunc63(int a0); // 0x6e7100
+    virtual void ProcessControlCollisionCheck(int a0); // 0x6e4d40
+    virtual void ProcessControlInputs(int a0); // 0x6ecef0
+    virtual void GetComponentWorldPosition(int a0, int a1); // 0x6e40f0
+    virtual bool IsComponentPresent(int a0); // 0x6e4140
+    virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4); // 0x6e4010
+    virtual bool IsDoorReadyU32(int a0); // 0x6e4060
+    virtual bool IsDoorReady(int a0); // 0x6e4020
+    virtual bool IsDoorFullyOpenU32(int a0); // 0x6e4070
+    virtual bool IsDoorFullyOpen(int a0); // 0x6e4030
+    virtual bool IsDoorClosedU32(int a0); // 0x6e4080
+    virtual bool IsDoorClosed(int a0); // 0x6e4040
+    virtual bool IsDoorMissingU32(int a0); // 0x6e4090
+    virtual bool IsDoorMissing(int a0); // 0x6e4050
+    virtual void RemoveRefsToVehicle(int a0); // 0x6e4ec0
+    virtual void BlowUpCar(int a0, int a1); // 0x6ed600
+    virtual bool SetUpWheelColModel(int a0); // 0x6e4f10
+    virtual bool BurstTyre(int a0, int a1); // 0x6ed710
+    virtual bool IsRoomForPedToLeaveCar(int a0, int a1); // 0x6e5aa0
+    virtual void ProcessDrivingAnims(int a0, int a1); // 0x6ee060
+    virtual void* GetRideAnimData(); // 0x6e4000
+    virtual void SetupSuspensionLines(); // 0x6e7210
+    virtual void Fix(); // 0x6e5810
+    virtual void SetupDamageAfterLoad(); // 0x6e5830
+    virtual void DoBurstAndSoftGroundRatios(); // 0x6e5090
+    virtual float GetHeightAboveRoad(); // 0x6e3ff0
+    virtual void PlayCarHorn(); // 0x6e5840
+    virtual int GetNumContactWheels(); // 0x6e3fe0
+    virtual void VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
+    virtual float FindWheelWidth(int a0); // 0x6e7100
     virtual bool ProcessAI(int* flags); // 0x6eb3b0 name: gta-reversed (the one virtual CBike adds)
     void PlayHornIfNecessary(); // 0x6e5900 PlayCarHorn (slot 54) when +0x3db & 3 (carCtrlFlags bHonkAtCar|bHonkAtPed); name: gta-reversed CBike::PlayHornIfNecessary (same body)
     void CalculateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed

@@ -3694,7 +3694,7 @@ int CAEVehicleAudioEntity::Func_503630(short idx, float speed, float vol) {
 // 0x505350
 CVector* CAEVehicleAudioEntity::GetAircraftNearPosition(CVector* out) {
     if (VA(char, 0x80) == 4) {
-        ((CVehicle*)m_Entity)->Vfunc25(g_93c0b8, (int)out); // slot 25: a component's position
+        ((CVehicle*)m_Entity)->GetComponentWorldPosition(g_93c0b8, (int)out); // slot 25: a component's position
         return out;
     }
     *out = *VehPos_504(VEH);

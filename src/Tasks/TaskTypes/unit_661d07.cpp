@@ -85,7 +85,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
         field_28 = 0;
         ((CVehicle*)field_c)->Func_70d1d0(field_44);
         field_44 = 0;
-        if (((CVehicle*)field_c)->Vfunc37(field_14) || *(int*)((char*)field_c + 0x590) != 0)
+        if (((CVehicle*)field_c)->IsDoorMissingU32(field_14) || *(int*)((char*)field_c + 0x590) != 0)
             break;
         CDoors_661* doors = (CDoors_661*)((char*)field_c + 0x5a0);
         int state = doors->Func_6f5550(field_14);

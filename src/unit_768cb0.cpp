@@ -1819,9 +1819,9 @@ void CVehicleDriveBy_775::Func_775260() {
         fire = true;
     int group = 0;
     int leftAnim, rightAnim, backAnim;
-    if (vehicle->Vfunc47()) {
+    if (vehicle->GetRideAnimData()) {
         ownAnims = true;
-        group = *(int*)vehicle->Vfunc47();
+        group = *(int*)vehicle->GetRideAnimData();
         leftAnim = 0xca;
         rightAnim = 0xcb;
         backAnim = 0xcc;

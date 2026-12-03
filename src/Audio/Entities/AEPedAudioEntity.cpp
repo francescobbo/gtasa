@@ -705,7 +705,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->field_58c) {
         int type = *(int*)((char*)ped->field_58c + 0x590);
-        if (type == 9 || type == 0 && ((CVehicle*)ped->field_58c)->Vfunc39()) {
+        if (type == 9 || type == 0 && ((CVehicle*)ped->field_58c)->IsOpenTopCar()) {
             char* veh = (char*)PED->field_58c;
             float* v = (float*)(veh + 0x44);
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);

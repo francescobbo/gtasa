@@ -11,11 +11,11 @@ public:
     ~CBmx();
     void ProcessControl();
     void PreRender(); // 0x6ef610
-    void Vfunc41(int a0, int a1);
-    bool Vfunc43(int a0);
-    bool Vfunc44(int a0, int a1);
-    void Vfunc46(int a0, int a1); // 0x6ee880
-    float Vfunc63(int a0);
+    void BlowUpCar(int a0, int a1);
+    bool SetUpWheelColModel(int a0);
+    bool BurstTyre(int a0, int a1);
+    void ProcessDrivingAnims(int a0, int a1); // 0x6ee880
+    float FindWheelWidth(int a0);
     bool ProcessAI(int* flags);
     void Func_6ef240(float* a0, float* a1); // 0x6ef240
     void Func_6ef340(); // 0x6ef340
@@ -33,16 +33,16 @@ CBmx::~CBmx() {
 // 0x6ef2d0 target: ??_GCBmx@@UAEPAXI@Z
 
 // 0x6ee6b0
-bool CBmx::Vfunc43(int a0) { return false; }
+bool CBmx::SetUpWheelColModel(int a0) { return false; }
 
 // 0x6ee6c0
-bool CBmx::Vfunc44(int a0, int a1) { return false; }
+bool CBmx::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6ef2b0
-float CBmx::Vfunc63(int a0) { return 0.07000000029802322f; }
+float CBmx::FindWheelWidth(int a0) { return 0.07000000029802322f; }
 
 // 0x6ef2c0
-void CBmx::Vfunc41(int a0, int a1) {}
+void CBmx::BlowUpCar(int a0, int a1) {}
 
 // 0x6ef240
 void CBmx::Func_6ef240(float* a0, float* a1) {
@@ -153,7 +153,7 @@ static float BmxAnimPhase_6ee(CUnk_4d8050* anim) {
 // the rider's pedalling (0xcf), sprint (0xd0), lean / jump (0xc4 / 0xc5 / 0xc7) and get-off
 // (0xca..0xcc) anims drive the pedal crank angle (+0x820, the pedals +0x824 / +0x828)
 // 0x6ee880
-void CBmx::Vfunc46(int a0, int a1) {
+void CBmx::ProcessDrivingAnims(int a0, int a1) {
     char* bike = (char*)this;
     CPed* ped = (CPed*)a0;
     if ((m_flags & 0x20000) && (!ped || !ped->IsPlayer()))
@@ -464,7 +464,7 @@ void CBmx::PreRender() {
     float* lineLength = &BMX_FIELD(float, 0x780);
 
     if (BMX_FIELD(unsigned char, 0x42b) & 1) {
-        Vfunc52();
+        DoBurstAndSoftGroundRatios();
         const float* lines = *(const float**)(colData + 0x10);
         for (int wheel = 0; wheel < 2; ++wheel) {
             int i = wheel * 2;
@@ -663,7 +663,7 @@ bool CBmx::ProcessAI(int* flags) {
         if (!driver || !driver->IsPlayer())
             break;
         {
-            Vfunc24(*(unsigned char*)((char*)driver + 0x598));
+            ProcessControlInputs(*(unsigned char*)((char*)driver + 0x598));
             BmxPlayer_6f0* player = (BmxPlayer_6f0*)BMX_FIELD(CPed*, 0x460);
             CPad* pad = player->GetPad();
             float lean = BMX_FIELD(float, 0x650);

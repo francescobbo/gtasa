@@ -25,7 +25,7 @@ void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task) {
     if (t->field_10) {
         int group;
         t->GetAnimIds_66b420(&group, (int*)&task); // sic: the anim id lands in the task parameter's slot, as in the original
-        ((CVehicle*)t->field_10)->Vfunc28(0, t->field_14, group, (int)task, 0x3f800000);
+        ((CVehicle*)t->field_10)->ProcessOpenDoor(0, t->field_14, group, (int)task, 0x3f800000);
     }
     if (t->field_c) {
         *(float*)(t->field_c + 0x1c) = g_8a2478;

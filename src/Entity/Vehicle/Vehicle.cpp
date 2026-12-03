@@ -180,7 +180,7 @@ float CVehicle_70bb::Func_70b200(int type, CVector* a, CVector* b, float c) {
     return -d / c;
 }
 
-struct CVehicle_70b3 { void ProcessDelayedExplosion(); void Func_70c310(); void Func_70dcb0(); };
+struct CVehicle_70b3 { void ProcessDelayedExplosion(); void ProcessCarAlarm(); void Func_70dcb0(); };
 // counts the +0x4de timer down by the frame time (ms); at 0 calls vtable +0xa4 (+0x4e0, 0)
 // 0x70b320
 void CVehicle_70b3::ProcessDelayedExplosion() {
@@ -527,7 +527,7 @@ bool CVehicle_70bec::Func_70bec0(CPed* ped) {
 // models 427 430 432 433 490 523 528 596-599 601 (0x70c4c0's jump table)
 // counts the +0x45c timer (0xffff: none) down by the frame time; at 0 also clears +0x514
 // 0x70c310
-void CVehicle_70b3::Func_70c310() {
+void CVehicle_70b3::ProcessCarAlarm() {
     char* v = (char*)this;
     unsigned short t = *(unsigned short*)(v + 0x45c);
     if (t == 0 || t == 0xffff)
@@ -636,7 +636,7 @@ void SetAtomicAlpha(char* atomic, int alpha) {
 
 int GetClumpPluginInt(void* clump);           // 0x767220
 void SetClumpPluginInt(void* clump, int a);    // 0x767200
-struct CVehicle_70cb { void Func_70cb20(); void Func_70cb80(); char* Func_70cbb0(); void Func_70cc20(); };
+struct CVehicle_70cb { void UpdateClumpAlpha(); void Func_70cb80(); char* Func_70cbb0(); void Func_70cc20(); };
 extern char* gModelInfos_70f[]; // 0xb12818
 struct CVehicleOverheatFx_70c {
     void SetVelocity(CVector* velocity); // 0x4b1dc0
@@ -676,7 +676,7 @@ void CVehicle_70cb::Func_70cc20() {
 }
 // fades the clump out by 8 (flag 4 at +0x42a) or in by 16
 // 0x70cb20
-void CVehicle_70cb::Func_70cb20() {
+void CVehicle_70cb::UpdateClumpAlpha() {
     char* v = (char*)this;
     int a = GetClumpPluginInt(*(void**)(v + 0x18));
     if (v[0x42a] & 4) {
@@ -729,7 +729,7 @@ void* RwFrameForAllObjects(void* frame, void* (*cb)(void*, void*), void* data); 
 void* Func_4d1e90(void* obj, void* data);                            // 0x4d1e90
 
 // 0x70bff0
-bool CVehicle::Vfunc57(int ignoreMoveSpeed) {
+bool CVehicle::CanPedStepOutCar(int ignoreMoveSpeed) {
     const float* move = m_moveSpeed;
     const float* turn = (const float*)((char*)this + 0x50);
     const CVector at = m_matrix->at;
@@ -761,7 +761,7 @@ extern unsigned gTimeMs_70c; // 0xc0fd74
 // true while the vehicle moves too fast (2d speed) to be got into / out of by ped (a bike, type 9:
 // only its passenger or nobody, from 0.07); slow, overturned (or type 3 / 4) ones are braked to a stop
 // 0x70c130
-bool CVehicle::Vfunc58(int a0) {
+bool CVehicle::CanPedJumpOutCar(int a0) {
     char* v = (char*)this;
     float* move = m_moveSpeed;
     int type = *(int*)(v + 0x590);
@@ -783,7 +783,7 @@ bool CVehicle::Vfunc58(int a0) {
         return !(speedSquared < (double)0.1f) && !(speedSquared > 0.5f);
     if (!(speedSquared < (double)0.1f))
         return true;
-    if (Vfunc57(0))
+    if (CanPedStepOutCar(0))
         return false;
     m_turnSpeed[0] = (float)(m_turnSpeed[0] * (double)0.9f);
     m_turnSpeed[1] = (float)(m_turnSpeed[1] * (double)0.9f);
@@ -1227,7 +1227,7 @@ void CVehicle::Func_719c90(int model, int node) {
 // the point 1 m beyond the col box's max y (front; 0x719e60: 1 m before min y, the rear) on the
 // centre line, in the world, into the CVector at a0; only with a1 set
 // 0x719df0
-bool CVehicle::Vfunc59(int a0, int a1, int a2) {
+bool CVehicle::GetTowHitchPos(int a0, int a1, int a2) {
     if ((char)a1) {
         CVector r;
         CVector* out = (CVector*)a0;
@@ -1241,7 +1241,7 @@ bool CVehicle::Vfunc59(int a0, int a1, int a2) {
 }
 
 // 0x719e60
-bool CVehicle::Vfunc60(int a0, int a1, int a2) {
+bool CVehicle::GetTowBarPos(int a0, int a1, int a2) {
     if ((char)a1) {
         CVector r;
         CVector* out = (CVector*)a0;
@@ -1358,7 +1358,7 @@ void CVehicleOccupants_70e::PreRenderOccupants() {
 
 extern float gQuarter_8a1f3c; // 0x8a1f3c (0.25)
 // 0x70dfb0
-float CVehicle::Vfunc63(int) { return gQuarter_8a1f3c; }
+float CVehicle::FindWheelWidth(int) { return gQuarter_8a1f3c; }
 
 struct CVehicle_70df { char pad[0x460]; CPed* m_driver; CPed* m_passengers[8]; void Func_70dfc0(); };
 
@@ -1434,7 +1434,7 @@ bool CVehicle_70f7::Func_70f710() {
 }
 
 // 0x70f9f0
-float CVehicle::Vfunc30(int a0) { return 0.0f; }
+float CVehicle::GetDooorAngleOpenRatio(int a0) { return 0.0f; }
 
 
 // 0x98-byte vehicle sub-object (from its ctor; placeholder, layout by offset)
@@ -1477,7 +1477,7 @@ bool CVehicle_70f7::Func_70f900() {
 extern char gVehicleAnimGroups[]; // 0xcb9468, 0x94 bytes per handling animation group
 
 // 0x70fa00
-void CVehicle::Vfunc28(int ped, int component, int group, int animation, int progressBits) {
+void CVehicle::ProcessOpenDoor(int ped, int component, int group, int animation, int progressBits) {
     int door = ped;
     switch (component) {
     case 8: door = 3; break;
@@ -1485,7 +1485,7 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
     case 10: door = 2; break;
     case 11: door = 4; break;
     }
-    if (Vfunc38(door))
+    if (IsDoorMissing(door))
         return;
 
     const float progress = *(float*)&progressBits;
@@ -1525,11 +1525,11 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
             const float duration = end - begin;
             if (closing) {
                 amount = 1.0f - (progress - begin) / duration;
-                if (timingIndex == 1 && !(amount < Vfunc30(door)))
+                if (timingIndex == 1 && !(amount < GetDooorAngleOpenRatio(door)))
                     return;
             } else {
                 amount = (progress - begin) / duration;
-                if (!(amount > Vfunc30(door)))
+                if (!(amount > GetDooorAngleOpenRatio(door)))
                     return;
             }
         } else if (progress > end) {
@@ -1580,12 +1580,12 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
             if (begin < progress && progress < closeBegin) {
                 const float duration = end - begin;
                 amount = (progress - begin) / duration;
-                if (!(amount > Vfunc30(door)))
+                if (!(amount > GetDooorAngleOpenRatio(door)))
                     return;
             } else if (closeBegin < progress && progress < closeEnd) {
                 const float duration = closeEnd - closeBegin;
                 amount = 1.0f - (progress - closeBegin) / duration;
-                if (!(amount < Vfunc30(door)))
+                if (!(amount < GetDooorAngleOpenRatio(door)))
                     return;
             } else if (progress > closeEnd) {
                 amount = 0.0f;
@@ -1595,7 +1595,7 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
         } else if (begin < progress && progress < end) {
             const float duration = end - begin;
             amount = (progress - begin) / duration;
-            if (!(amount > Vfunc30(door)))
+            if (!(amount > GetDooorAngleOpenRatio(door)))
                 return;
         } else if (progress > end) {
             amount = 1.0f;
@@ -1607,7 +1607,7 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
     } else {
         return;
     }
-    Vfunc27(ped, component, door, amount, sound);
+    OpenDoor(ped, component, door, amount, sound);
 }
 
 
@@ -2810,7 +2810,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
     CVector skid = *position;
     if (vehicle->m_modelIndex == 0x1d7)
         skid = skid + (wheel < 2 ? 0.15f : -0.15f) * vehicle->m_matrix->right;
-    float size = vehicle->Vfunc63(wheel & 1);
+    float size = vehicle->FindWheelWidth(wheel & 1);
     RegisterWheelSkidmark_718(bytes + wheel, &skid, vehicle->m_matrix->up.x, vehicle->m_matrix->up.y, state, flags, size);
     return 0;
 }
@@ -2824,7 +2824,7 @@ extern char g_cb9470[][0x94]; // 0xcb9470 (+0 flags; indexed by handling +0xde)
 extern unsigned char gActiveCam;    // 0xbfc4a1
 extern char gCams_bfc5bc[][0x238];         // 0xbfc5bc (+0xc mode, +0x28 int)
 // 0x719710
-void CVehicle::Vfunc46(int a0, int a1) {
+void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     char* v = (char*)this;
     char* ped = (char*)a0;
     if (*(unsigned*)(v + 0x1c) & 0x20000)
@@ -5415,7 +5415,7 @@ bool CDraft_70ad60::Func_70d3a0(unsigned int param_2, int param_3) {
     if (((param_1[0xe3] & 0x20000U) != 0) && (-1 < *(char *)((int)param_1 + 0x48b))) {
       (&gDraft_70ad60_DAT_00cb92d8)[*(char *)((int)param_1 + 0x48b)] = 0;
       *(unsigned char *)((int)param_1 + 0x48b) = 0xff;
-      ((CVehicle*)this)->Vfunc48(); // slot 0xc0
+      ((CVehicle*)this)->SetupSuspensionLines(); // slot 0xc0
       *(unsigned char *)(param_1 + 0x2e) = 0;
       *(float*)&param_1[0x13] = *(float*)&gDraft_70ad60__DAT_008a5624;
     }

@@ -33,8 +33,8 @@ public:
     bool Func_70f710();                 // 0x70f710
     bool Func_70be30();                 // 0x70be30
     void Func_70bf30();                 // 0x70bf30
-    void Func_70c310();                 // 0x70c310
-    void Func_70cb20();                 // 0x70cb20
+    void ProcessCarAlarm();                 // 0x70c310
+    void UpdateClumpAlpha();                 // 0x70cb20
     void Func_70cb80();                 // 0x70cb80
     bool UsesSiren();                 // 0x7124a0
     bool Func_70be70();                 // 0x70be70
@@ -52,49 +52,51 @@ public:
     virtual bool SetupLighting(); // 0x56a020 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x569410 (name from behaviour)
     virtual void MarkForRemoval(); // 0x6d4190 (name from behaviour)
-    virtual void Vfunc23(int a0); // 0x6f1060
-    virtual void Vfunc24(int a0); // 0x705740
-    virtual void Vfunc25(int a0, int a1); // 0x705750
-    virtual bool Vfunc26(int a0); // 0x705760
-    virtual void Vfunc27(int a0, int a1, int a2, float a3, int a4); // 0x6e3f60
-    virtual void Vfunc28(int a0, int a1, int a2, int a3, int a4); // 0x70fa00
-    virtual float Vfunc29(int a0); // 0x6e3f70
-    virtual float Vfunc30(int a0); // 0x70f9f0
-    virtual bool Vfunc31(int a0); // 0x6f10b0
-    virtual bool Vfunc32(int a0); // 0x6f1070
-    virtual bool Vfunc33(int a0); // 0x6f10c0
-    virtual bool Vfunc34(int a0); // 0x6f1080
-    virtual bool Vfunc35(int a0); // 0x6f10d0
-    virtual bool Vfunc36(int a0); // 0x6f1090
-    virtual bool Vfunc37(int a0); // 0x6f10e0
-    virtual bool Vfunc38(int a0); // 0x6f10a0
-    virtual bool Vfunc39(); // 0x6e3f80
-    virtual void Vfunc40(int a0); // 0x6f10f0
-    virtual void Vfunc41(int a0, int a1); // 0x705770
-    virtual void Vfunc42(int a0, int a1, int a2, int a3); // 0x6e3f90
-    virtual bool Vfunc43(int a0); // 0x6f1100
-    virtual bool Vfunc44(int a0, int a1); // 0x6f1110
-    virtual bool Vfunc45(int a0, int a1); // 0x6f1120
-    virtual void Vfunc46(int a0, int a1); // 0x719710
-    virtual void* Vfunc47(); // 0x6d4180
-    virtual void Vfunc48(); // 0x6f1130
-    virtual CVector* Vfunc49(int a0, int a1); // 0x6e3fa0
-    virtual void Vfunc50(); // 0x6f1140
-    virtual void Vfunc51(); // 0x6f1150
-    virtual void Vfunc52(); // 0x6f1160
-    virtual float Vfunc53(); // 0x6f21c0
-    virtual void Vfunc54(); // 0x6f1170
-    virtual int Vfunc55(); // 0x6f1180
-    virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
-    virtual bool Vfunc57(int a0); // 0x70bff0 (returns al)
-    virtual bool Vfunc58(int a0); // 0x70c130 (returns al)
-    virtual bool Vfunc59(int a0, int a1, int a2); // 0x719df0 (returns al)
-    virtual bool Vfunc60(int a0, int a1, int a2); // 0x719e60 (returns al)
-    virtual bool Vfunc61(int a0, int a1); // 0x6e3fc0
-    virtual bool Vfunc62(); // 0x6e3fd0
-    virtual float Vfunc63(int a0); // 0x70dfb0
-    virtual bool Vfunc64(); // 0x5f0470 save
-    virtual bool Vfunc65(); // 0x5ee3e0 load
+    virtual void ProcessControlCollisionCheck(int a0); // 0x6f1060
+    virtual void ProcessControlInputs(int a0); // 0x705740
+    // Slots 23..65: names from gta-reversed, paired by vtable slot (its CVehicle declares the same 43 virtuals in this
+    // order; checked against the slots we had named from behaviour and the constant-returning bodies). Types are ours.
+    virtual void GetComponentWorldPosition(int a0, int a1); // 0x705750
+    virtual bool IsComponentPresent(int a0); // 0x705760
+    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6e3f60
+    virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4); // 0x70fa00
+    virtual float GetDooorAngleOpenRatioU32(int a0); // 0x6e3f70
+    virtual float GetDooorAngleOpenRatio(int a0); // 0x70f9f0
+    virtual bool IsDoorReadyU32(int a0); // 0x6f10b0
+    virtual bool IsDoorReady(int a0); // 0x6f1070
+    virtual bool IsDoorFullyOpenU32(int a0); // 0x6f10c0
+    virtual bool IsDoorFullyOpen(int a0); // 0x6f1080
+    virtual bool IsDoorClosedU32(int a0); // 0x6f10d0
+    virtual bool IsDoorClosed(int a0); // 0x6f1090
+    virtual bool IsDoorMissingU32(int a0); // 0x6f10e0
+    virtual bool IsDoorMissing(int a0); // 0x6f10a0
+    virtual bool IsOpenTopCar(); // 0x6e3f80
+    virtual void RemoveRefsToVehicle(int a0); // 0x6f10f0
+    virtual void BlowUpCar(int a0, int a1); // 0x705770
+    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3); // 0x6e3f90
+    virtual bool SetUpWheelColModel(int a0); // 0x6f1100
+    virtual bool BurstTyre(int a0, int a1); // 0x6f1110
+    virtual bool IsRoomForPedToLeaveCar(int a0, int a1); // 0x6f1120
+    virtual void ProcessDrivingAnims(int a0, int a1); // 0x719710
+    virtual void* GetRideAnimData(); // 0x6d4180
+    virtual void SetupSuspensionLines(); // 0x6f1130
+    virtual CVector* AddMovingCollisionSpeed(int a0, int a1); // 0x6e3fa0
+    virtual void Fix(); // 0x6f1140
+    virtual void SetupDamageAfterLoad(); // 0x6f1150
+    virtual void DoBurstAndSoftGroundRatios(); // 0x6f1160
+    virtual float GetHeightAboveRoad(); // 0x6f21c0
+    virtual void PlayCarHorn(); // 0x6f1170
+    virtual int GetNumContactWheels(); // 0x6f1180
+    virtual void VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
+    virtual bool CanPedStepOutCar(int a0); // 0x70bff0 (returns al)
+    virtual bool CanPedJumpOutCar(int a0); // 0x70c130 (returns al)
+    virtual bool GetTowHitchPos(int a0, int a1, int a2); // 0x719df0 (returns al)
+    virtual bool GetTowBarPos(int a0, int a1, int a2); // 0x719e60 (returns al)
+    virtual bool SetTowLink(int a0, int a1); // 0x6e3fc0
+    virtual bool BreakTowLink(); // 0x6e3fd0
+    virtual float FindWheelWidth(int a0); // 0x70dfb0
+    virtual bool Save(); // 0x5f0470 save
+    virtual bool Load(); // 0x5ee3e0 load
     void RemovePassenger(char* ped);   // 0x70b630  (from TheScripts.cpp)
     void Func_70b9a0(int a);           // 0x70b9a0  (from TheScripts.cpp)
     void Func_70c480(int a);           // 0x70c480  (from TheScripts.cpp)

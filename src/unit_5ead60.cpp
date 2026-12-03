@@ -1160,7 +1160,7 @@ CUnk_5edef0::CUnk_5edef0() {}
 CUnk_5eddd0::~CUnk_5eddd0() {}
 
 // 0x5ee3e0
-bool CVehicle::Vfunc65() {
+bool CVehicle::Load() {
     CUnk_5eddd0 s;
     int size;
     Func_5ecd30(&size, 4);
@@ -1170,7 +1170,7 @@ bool CVehicle::Vfunc65() {
 }
 
 // 0x5ee450
-bool CAutomobile::Vfunc65() {
+bool CAutomobile::Load() {
     CUnk_5eddd0 s;
     int size;
     Func_5ecd30(&size, 4);
@@ -1270,7 +1270,7 @@ bool Func_5ee570() {
             v = m ? (CVehicle*)((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
             break;
         }
-        v->Vfunc65();
+        v->Load();
         gCarCounts[0]--;
         UpdateCarCount(v, 0);
         WorldAdd(v);
@@ -1985,7 +1985,7 @@ bool CPlayerPed::Vfunc25() {
 }
 
 // 0x5f0470
-bool CVehicle::Vfunc64() {
+bool CVehicle::Save() {
     CUnk_5eddd0 s;
     int size = sizeof(s);
     s.Func_5eddd0(this);
@@ -1995,7 +1995,7 @@ bool CVehicle::Vfunc64() {
 }
 
 // 0x5f04e0
-bool CAutomobile::Vfunc64() {
+bool CAutomobile::Save() {
     {
         CUnk_5eddd0 s;
         int size = sizeof(s);
@@ -2052,7 +2052,7 @@ bool Func_5f0570() {
                 int model = v->m_modelIndex;
                 Func_5eccb0(&handle, 4);
                 Func_5eccb0(&model, 4);
-                v->Vfunc64();
+                v->Save();
             }
         }
     }

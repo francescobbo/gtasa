@@ -15,9 +15,9 @@ public:
     ~CPlane(); // 0x6fde50
     void Func_6fdf40(); // 0x6fdf40
     void Func_6fe1c0(); // 0x6fe1c0
-    bool Vfunc43(int a0);
-    bool Vfunc44(int a0, int a1);
-    void Vfunc51();
+    bool SetUpWheelColModel(int a0);
+    bool BurstTyre(int a0, int a1);
+    void SetupDamageAfterLoad();
     void Func_701bb0(int param_2, int); // 0x701bb0
     void Func_70ad10(); // 0x70ad10
     void Render();
@@ -230,10 +230,10 @@ LAB_6fdd77:
 }
 
 // 0x6fde30
-bool CPlane::Vfunc43(int a0) { return false; }
+bool CPlane::SetUpWheelColModel(int a0) { return false; }
 
 // 0x6fde40
-bool CPlane::Vfunc44(int a0, int a1) { return false; }
+bool CPlane::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6fde50
 CPlane::~CPlane() {
@@ -405,7 +405,7 @@ void CPlane::Render() { *(int*)((char*)this + 0x4d0) = gTimeMs + 3000; // the de
 void CUnk_6fdb00::Func_6ff930() { field_9c0 = gTimeMs + -20000; }
 
 // 0x6ff9c0
-void CPlane::Vfunc51() { field_42a &= 0xfe; }
+void CPlane::SetupDamageAfterLoad() { field_42a &= 0xfe; }
 
 // 0x6ff9d0
 void CUnk_6fdb00::Func_6ff9d0() {

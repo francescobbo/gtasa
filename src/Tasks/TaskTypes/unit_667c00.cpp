@@ -588,12 +588,12 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), 0x182);
                 float one = 1.0f;
-                ((CVehicle*)ped->field_58c)->Vfunc28((int)ped, 10, a, 0x182, *(int*)&one);
+                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((int)ped, 10, a, 0x182, *(int*)&one);
             }
         } else if (*(int*)(pv + 0x590) != 0 || ((CVehDamage_669*)(pv + 0x5a0))->Func_6f5530(2) != 1) {
-            ((CVehicle*)*veh)->Vfunc46((int)ped, audio);
+            ((CVehicle*)*veh)->ProcessDrivingAnims((int)ped, audio);
             Func_6675d0(ped, true);
-        } else if (!((CVehicle*)ped->field_58c)->Vfunc38(2)) {
+        } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
             char* anim = (char*)Func_4e07c0_669(ped->m_rwObject, 0x182);
             char* cv = (char*)ped->field_58c;
             bool doorAnim = (*(unsigned char*)(cv + 0x487) & 1) || (*(unsigned char*)(cv + 0x486) & 1);
@@ -607,17 +607,17 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             } else if (anim) {
                 int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), *(short*)(anim + 0x2c));
                 float blend = *(float*)(anim + 0x20);
-                ((CVehicle*)ped->field_58c)->Vfunc28((int)ped, 10, a, 0x182, *(int*)&blend);
+                ((CVehicle*)ped->field_58c)->ProcessOpenDoor((int)ped, 10, a, 0x182, *(int*)&blend);
             }
             Func_6675d0(ped, false);
         }
     } else if (*(CPed**)((char*)*veh + 0x460) == ped) {
-        ((CVehicle*)*veh)->Vfunc46((int)ped, audio);
+        ((CVehicle*)*veh)->ProcessDrivingAnims((int)ped, audio);
         Func_6675d0(ped, true);
     } else if (((CVehicle*)*veh)->Func_70bc60(ped)) {
         if (!(field_5c & 0x18)) {
-            if (((CVehicle*)*veh)->Vfunc47()) {
-                int* g = (int*)((CVehicle*)*veh)->Vfunc47();
+            if (((CVehicle*)*veh)->GetRideAnimData()) {
+                int* g = (int*)((CVehicle*)*veh)->GetRideAnimData();
                 Func_4de870_669(ped->m_rwObject, *g, 0xcd, 8.0f);
             }
             field_5c |= 0x10;

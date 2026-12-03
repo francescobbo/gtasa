@@ -28,8 +28,8 @@ static inline float Func_6ce0b0(int front) { DRAFT_NO_THIS(0x6ce0b0); } // stub 
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
-    bool Vfunc43(int a0);
-    bool Vfunc44(int a0, int a1);
+    bool SetUpWheelColModel(int a0);
+    bool BurstTyre(int a0, int a1);
     void Func_6d06e0(); // 0x6d06e0
     void Vfunc67();
     void Func_6d05d0(int a0); // 0x6d05d0
@@ -83,10 +83,10 @@ public:
 };
 
 // 0x6fc670
-bool CMonsterTruck::Vfunc43(int a0) { return false; }
+bool CMonsterTruck::SetUpWheelColModel(int a0) { return false; }
 
 // 0x6fc680
-bool CMonsterTruck::Vfunc44(int a0, int a1) { return false; }
+bool CMonsterTruck::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6fc690
 void CMonsterTruck::Vfunc67() {

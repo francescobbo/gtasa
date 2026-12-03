@@ -256,7 +256,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
     case 0x32a:
         return Func_665650(0x329, ped);
     case 0x329: {
-        if (!((CVehicle*)field_c)->Vfunc57(0)) {
+        if (!((CVehicle*)field_c)->CanPedStepOutCar(0)) {
             Func_65f210(ped);
             ped->SetPedState(0);
             return new CTaskSimpleCarJumpOut(field_c, field_10, (int)field_1c);

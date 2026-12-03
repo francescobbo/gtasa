@@ -12,10 +12,10 @@
 #include <stdio.h>
 
 // 0x6e3ff0
-float CBike::Vfunc53() { return *(float*)((char*)this + 0x790); }
+float CBike::GetHeightAboveRoad() { return *(float*)((char*)this + 0x790); }
 
 // 0x6e4000
-void* CBike::Vfunc47() { return (char*)this + 0x640; }
+void* CBike::GetRideAnimData() { return (char*)this + 0x640; }
 
 class CUnk_6e3ee0 { // placeholder: class unknown (row 0x6e3ee0)
 public:
@@ -39,13 +39,13 @@ CBike::~CBike() {
 // 0x6e7110 target: ??_GCBike@@UAEPAXI@Z
 
 // 0x6e3f60
-void CVehicle::Vfunc27(int a0, int a1, int a2, float a3, int a4) {}
+void CVehicle::OpenDoor(int a0, int a1, int a2, float a3, int a4) {}
 
 // 0x6e3f70
-float CVehicle::Vfunc29(int a0) { return 0.0f; }
+float CVehicle::GetDooorAngleOpenRatioU32(int a0) { return 0.0f; }
 
 // 0x6e3fa0
-CVector* CVehicle::Vfunc49(int a0, int a1) {
+CVector* CVehicle::AddMovingCollisionSpeed(int a0, int a1) {
     CVector* out = (CVector*)a0;
     out->x = 0.0f;
     out->y = 0.0f;
@@ -54,46 +54,46 @@ CVector* CVehicle::Vfunc49(int a0, int a1) {
 }
 
 // 0x6e3fe0
-int CBike::Vfunc55() { return *((unsigned char*)this + 0x804); }
+int CBike::GetNumContactWheels() { return *((unsigned char*)this + 0x804); }
 
 // 0x6e3f80
-bool CVehicle::Vfunc39() { return false; }
+bool CVehicle::IsOpenTopCar() { return false; }
 
 // 0x6e3f90
-void CVehicle::Vfunc42(int a0, int a1, int a2, int a3) {}
+void CVehicle::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {}
 
 // 0x6e3fc0
-bool CVehicle::Vfunc61(int a0, int a1) { return false; }
+bool CVehicle::SetTowLink(int a0, int a1) { return false; }
 
 // 0x6e3fd0
-bool CVehicle::Vfunc62() { return false; }
+bool CVehicle::BreakTowLink() { return false; }
 
 // 0x6e4010
-void CBike::Vfunc28(int a0, int a1, int a2, int a3, int a4) {}
+void CBike::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
 
 // 0x6e4020
-bool CBike::Vfunc32(int a0) { return true; }
+bool CBike::IsDoorReady(int a0) { return true; }
 
 // 0x6e4030
-bool CBike::Vfunc34(int a0) { return false; }
+bool CBike::IsDoorFullyOpen(int a0) { return false; }
 
 // 0x6e4040
-bool CBike::Vfunc36(int a0) { return false; }
+bool CBike::IsDoorClosed(int a0) { return false; }
 
 // 0x6e4050
-bool CBike::Vfunc38(int a0) { return true; }
+bool CBike::IsDoorMissing(int a0) { return true; }
 
 // 0x6e4060
-bool CBike::Vfunc31(int a0) { return true; }
+bool CBike::IsDoorReadyU32(int a0) { return true; }
 
 // 0x6e4070
-bool CBike::Vfunc33(int a0) { return false; }
+bool CBike::IsDoorFullyOpenU32(int a0) { return false; }
 
 // 0x6e4080
-bool CBike::Vfunc35(int a0) { return false; }
+bool CBike::IsDoorClosedU32(int a0) { return false; }
 
 // 0x6e4090
-bool CBike::Vfunc37(int a0) { return true; }
+bool CBike::IsDoorMissingU32(int a0) { return true; }
 
 // 0x6e46c0
 int CUnk_6e3ee0::Func_6e46c0(int a0, int a1, int a2, int a3) { return a2; }
@@ -175,7 +175,7 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
 }
 
 // 0x6e4d40
-void CBike::Vfunc23(int applyVelocity) {
+void CBike::ProcessControlCollisionCheck(int applyVelocity) {
     CMatrix saved;
     saved.Func_5b2440(m_matrix);
     m_flags &= ~0x10;
@@ -205,7 +205,7 @@ void CBike::Vfunc23(int applyVelocity) {
 }
 
 // 0x6e4ec0
-void CBike::Vfunc40(int contact) {
+void CBike::RemoveRefsToVehicle(int contact) {
     int* contacts = (int*)((char*)this + 0x7c0);
     if (contacts[0] == contact)
         contacts[0] = 0;
@@ -220,7 +220,7 @@ void CBike::Vfunc40(int contact) {
 float* RwFrameGetLTM(void* frame); // 0x8251a0
 // the world position of bike node a0 (frames at +0x5a0) into the CVector at a1; a missing node is reported
 // 0x6e40f0
-void CBike::Vfunc25(int a0, int a1) {
+void CBike::GetComponentWorldPosition(int a0, int a1) {
     void* frame = *(void**)((char*)this + 0x5a0 + a0 * 4);
     if (frame) {
         float* ltm = RwFrameGetLTM(frame);
@@ -233,10 +233,10 @@ void CBike::Vfunc25(int a0, int a1) {
 }
 
 // 0x6e4140
-bool CBike::Vfunc26(int a0) { return *(void**)((char*)this + 0x5a0 + a0 * 4) != 0; }
+bool CBike::IsComponentPresent(int a0) { return *(void**)((char*)this + 0x5a0 + a0 * 4) != 0; }
 
 // 0x6e5810
-void CBike::Vfunc50() {
+void CBike::Fix() {
     char* b = (char*)this;
     b[0x42a] &= ~1;
     b[0x614] &= ~0x40;
@@ -244,13 +244,13 @@ void CBike::Vfunc50() {
 }
 
 // 0x6e5830
-void CBike::Vfunc51() {}
+void CBike::SetupDamageAfterLoad() {}
 
 // the driver's random remark (speech 0x16) every 45 frames or so, when the bike isn't horn-silenced
 // (+0x45c 0 / 0xffff or status 5) and +0x514 is clear: +0x519 counts down, then a new rand() & 0x7f - 0x6a;
 // its low 3 bits 2..3 speak only with +0x3db bit 0, 4..7 always
 // 0x6e5840
-void CBike::Vfunc54() {
+void CBike::PlayCarHorn() {
     char* b = (char*)this;
     unsigned short h = *(unsigned short*)(b + 0x45c);
     if (h && h != 0xffff && (b[0x36] & 0xf8) != 0x28)
@@ -283,7 +283,7 @@ void CBike::Vfunc54() {
 // 0x6e5900
 void CBike::PlayHornIfNecessary() {
     if (*((unsigned char*)this + 0x3db) & 3)
-        Vfunc54();
+        PlayCarHorn();
 }
 
 struct CBikeSh_758 { void UpdateLeanMatrix(); };
@@ -314,10 +314,10 @@ void CBikeSh_758::UpdateLeanMatrix() {
 }
 
 // 0x6e5aa0
-bool CBike::Vfunc45(int a0, int a1) { return true; }
+bool CBike::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
 // 0x6e7100
-float CBike::Vfunc63(int a0) { return 0.15000000596046448f; }
+float CBike::FindWheelWidth(int a0) { return 0.15000000596046448f; }
 
 #include "ColModel_41a.h"
 #include <string.h>
@@ -344,7 +344,7 @@ struct BikeSuspensionLine_6e72 {
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
 
 // 0x6e7210
-void CBike::Vfunc48() {
+void CBike::SetupSuspensionLines() {
     char* bike = (char*)this;
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     CColModel_41a* col = *(CColModel_41a**)(model + 0x14);
@@ -561,7 +561,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 }
 
 // 0x6e7780
-void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
+void CBike::VehicleDamage(int impulseBits, int, int, int, int, int) {
     float impulse = *(float*)&impulseBits;
     char* bike = (char*)this;
     if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(bike[0x42a] & 0x20))
@@ -648,7 +648,7 @@ extern float gRiderBrakePitch; // 0x8bc720
 extern float gRiderSteerLimit; // 0x8bc730
 
 // 0x6e5090
-void CBike::Vfunc52() {
+void CBike::DoBurstAndSoftGroundRatios() {
     char* bike = (char*)this;
     const char* model = gBikeModelInfos_b12818[m_modelIndex];
     const CVector& forward = m_matrix->up;
@@ -874,9 +874,9 @@ void CBike::ProcessControl() {
     m_bikeFlags &= 0xdf;
     if (g_abaa48 == 1)
         return;
-    Func_70c310();
+    ProcessCarAlarm();
     ((BikeControlDriver_6e*)this)->UpdatePreviousDriver();
-    Func_70cb20();
+    UpdateClumpAlpha();
     // matching only: a first reference up here gives each of these an early symbol key, which decides operand
     // order where they are used (restWeight 0x6e85c3, wheel 0x6e8b19; axisp keeps 0x6e7fea after the shift).
     float restWeight; restWeight = 0.0f;
@@ -1060,7 +1060,7 @@ void CBike::ProcessControl() {
     {
     // MSVC counts both steering exits when packing flags, then merges their tests.
     if (!(field_428b[3] & 1)) {
-        Vfunc23(1);
+        ProcessControlCollisionCheck(1);
         if (flags & 2)
             goto steeringDone;
     } else if (flags & 2) {
@@ -1083,8 +1083,8 @@ steeringDone:
         const char* animation = FindPedBikeAnim_6e(rw, 0xc7);
         if (animation && IdBike(*(const float*)(animation + 0x18)) > 0.5f) {
             if (IdBike(*(const float*)(animation + 0x20)) > (double)0.06f && IdBike(*(const float*)(animation + 0x20)) < 0.14f) {
-                bool Func_7608f0(); // 0x7608f0
-                if (Func_7608f0())
+                bool DoExtraAirResistanceForPlayer(); // 0x7608f0
+                if (DoExtraAirResistanceForPlayer())
                     m_airResistance = (float)(m_airResistance * (double)0.85f);
                 else
                     m_airResistance = (float)(m_airResistance * (double)0.6f);
@@ -1654,7 +1654,7 @@ commonTail:
         unsigned elapsed = (unsigned)(gTimeStep / 50.0 * 1000.0);
         m_fireTimer += (float)elapsed;
         if (m_fireTimer > 5000.0f)
-            Vfunc41(reinterpret_cast<int>(m_fireDamageEntity), 0);
+            BlowUpCar(reinterpret_cast<int>(m_fireDamageEntity), 0);
     } else {
         m_fireTimer = 0.0f;
         if (field_57c) {

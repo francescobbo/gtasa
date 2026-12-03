@@ -1035,7 +1035,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
         int group, anim;
         Func_66c770(&group, &anim);
         float at = field_c->field_20;
-        ((CVehicle*)field_10)->Vfunc28((int)ped, field_18, group, anim, *(int*)&at);
+        ((CVehicle*)field_10)->ProcessOpenDoor((int)ped, field_18, group, anim, *(int*)&at);
     }
     return false;
 }
@@ -1137,7 +1137,7 @@ void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
     int group = AnimGroup_66e((char*)field_18, anim);
     if (group == 0x6b && field_1c == 10) {
         CVehicle* v = (CVehicle*)field_18;
-        if (v->Vfunc37(10) || !((CVehicle*)field_18)->Vfunc35(field_1c))
+        if (v->IsDoorMissingU32(10) || !((CVehicle*)field_18)->IsDoorClosedU32(field_1c))
             group = 0x58;
     }
     CAnimAssoc_66e* a = BlendAnimation_66e(*(void**)((char*)ped + 0x18), group, anim, 4.0f);
@@ -1271,7 +1271,7 @@ static inline CVehicleAnimGroup* VehAnimGroup_66c(void* veh) {
 }
 // the vehicle's door anim (slot 28): ped, door, group, anim, progress
 static inline void DoorAnim_66c(void* veh, void* ped, int door, int group, int anim, float t) {
-    ((CVehicle*)veh)->Vfunc28((int)ped, door, group, anim, *(int*)&t);
+    ((CVehicle*)veh)->ProcessOpenDoor((int)ped, door, group, anim, *(int*)&t);
 }
 // an automobile's door one state further when closed (0) or shut (2)
 static inline void NextDoorState_66c(void* veh, int door) {
@@ -2164,7 +2164,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
                         Func_66e960(ped, (CVehicle*)field_14, 0);
                 }
             }
-            CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, *(int*)((CVehicle*)field_14)->Vfunc47(), 0xc9, g_8a251c_673);
+            CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, *(int*)((CVehicle*)field_14)->GetRideAnimData(), 0xc9, g_8a251c_673);
             field_c = (CUnk_4d8050*)anim;
             anim->Func_4d8e10((int)Func_66def0, (int)this);
             ped->m_audio.Func_4ed9e0(0x48, 0.0f, 1.0f, 0, 0, 0, 0);

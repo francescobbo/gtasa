@@ -18,10 +18,10 @@ extern char gTrain; // 0xcb91b9
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
     ~CTrain(); // 0x7056e0
-    float Vfunc29(int a0); // 0x705bb0
+    float GetDooorAngleOpenRatioU32(int a0); // 0x705bb0
     void ProcessControl();
     void Render();
-    bool Vfunc45(int a0, int a1);
+    bool IsRoomForPedToLeaveCar(int a0, int a1);
     void Func_7104f0(); // 0x7104f0
     void Func_708510(); // 0x708510
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
@@ -40,16 +40,16 @@ public:
 };
 
 // 0x705740
-void CVehicle::Vfunc24(int a0) {}
+void CVehicle::ProcessControlInputs(int a0) {}
 
 // 0x705750
-void CVehicle::Vfunc25(int a0, int a1) {}
+void CVehicle::GetComponentWorldPosition(int a0, int a1) {}
 
 // 0x705760
-bool CVehicle::Vfunc26(int a0) { return false; }
+bool CVehicle::IsComponentPresent(int a0) { return false; }
 
 // 0x705770
-void CVehicle::Vfunc41(int a0, int a1) {}
+void CVehicle::BlowUpCar(int a0, int a1) {}
 
 // 0x7057e0
 void CTrain::PreRender() {
@@ -74,13 +74,13 @@ void CTrain::PreRender() {
 void CTrain::Render() { CVehicle::Render(); }
 
 // 0x705bb0
-float CTrain::Vfunc29(int a0) {
+float CTrain::GetDooorAngleOpenRatioU32(int a0) {
     float r = 0.0;
     switch (a0) {
-    case 10: r = Vfunc30(2); break;
-    case 8: r = Vfunc30(3); break;
-    case 11: r = Vfunc30(4); break;
-    case 9: r = Vfunc30(5); break;
+    case 10: r = GetDooorAngleOpenRatio(2); break;
+    case 8: r = GetDooorAngleOpenRatio(3); break;
+    case 11: r = GetDooorAngleOpenRatio(4); break;
+    case 9: r = GetDooorAngleOpenRatio(5); break;
     case 18: r = 0.0f; break;
     }
     return r;
@@ -222,7 +222,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
 void Func_706120(char* train, float v) { train[0x3d0] = (char)(int)v; }
 
 // 0x7061c0
-bool CTrain::Vfunc45(int a0, int a1) { return true; }
+bool CTrain::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                              bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0

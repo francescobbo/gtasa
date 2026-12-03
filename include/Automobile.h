@@ -19,44 +19,44 @@ public:
     virtual void PreRender(); // 0x6d8e40 (name from behaviour)
     virtual void Render(); // 0x6d0760 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
-    virtual void Vfunc23(int a0); // 0x6d05d0
-    virtual void Vfunc24(int a0); // 0x6dbd20
-    virtual void Vfunc25(int a0, int a1); // 0x6cfe00
-    virtual bool Vfunc26(int a0); // 0x6cfe40
-    virtual void Vfunc27(int a0, int a1, int a2, float a3, int a4); // 0x6d4a20
-    virtual float Vfunc29(int a0); // 0x6d41c0
-    virtual float Vfunc30(int a0); // 0x6cfe60
-    virtual bool Vfunc31(int a0); // 0x6d4270
-    virtual bool Vfunc32(int a0); // 0x6cfe80
-    virtual bool Vfunc33(int a0); // 0x6d4300
-    virtual bool Vfunc34(int a0); // 0x6cfec0
-    virtual bool Vfunc35(int a0); // 0x6d4390
-    virtual bool Vfunc36(int a0); // 0x6cff00
-    virtual bool Vfunc37(int a0); // 0x6d4420
-    virtual bool Vfunc38(int a0); // 0x6cff20
-    virtual bool Vfunc39(); // 0x6cff40
-    virtual void Vfunc40(int a0); // 0x6d0c80
-    virtual void Vfunc41(int a0, int a1); // 0x6e1e50
-    virtual void Vfunc42(int a0, int a1, int a2, int a3); // 0x6e22a0
-    virtual bool Vfunc43(int a0); // 0x6d0cd0
-    virtual bool Vfunc44(int a0, int a1); // 0x6d0f80
-    virtual bool Vfunc45(int a0, int a1); // 0x6d15d0
-    virtual void Vfunc48(); // 0x6d44d0
-    virtual CVector* Vfunc49(int a0, int a1); // 0x6cfae0
-    virtual void Vfunc50(); // 0x6d1140
-    virtual void Vfunc51(); // 0x6e2570
-    virtual void Vfunc52(); // 0x6d2550
-    virtual float Vfunc53(); // 0x6d41b0
-    virtual void Vfunc54(); // 0x6d14e0
-    virtual int Vfunc55(); // 0x6d41a0
-    virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6d5600
-    virtual bool Vfunc59(int a0, int a1, int a2); // 0x6dd8f0
-    virtual bool Vfunc60(int a0, int a1, int a2); // 0x6dd960
-    virtual bool Vfunc61(int a0, int a1); // 0x6e2a70
-    virtual bool Vfunc62(); // 0x6d2150
-    virtual float Vfunc63(int a0); // 0x6d3f50
-    virtual bool Vfunc64(); // 0x5f04e0 save
-    virtual bool Vfunc65(); // 0x5ee450 load
+    virtual void ProcessControlCollisionCheck(int a0); // 0x6d05d0
+    virtual void ProcessControlInputs(int a0); // 0x6dbd20
+    virtual void GetComponentWorldPosition(int a0, int a1); // 0x6cfe00
+    virtual bool IsComponentPresent(int a0); // 0x6cfe40
+    virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6d4a20
+    virtual float GetDooorAngleOpenRatioU32(int a0); // 0x6d41c0
+    virtual float GetDooorAngleOpenRatio(int a0); // 0x6cfe60
+    virtual bool IsDoorReadyU32(int a0); // 0x6d4270
+    virtual bool IsDoorReady(int a0); // 0x6cfe80
+    virtual bool IsDoorFullyOpenU32(int a0); // 0x6d4300
+    virtual bool IsDoorFullyOpen(int a0); // 0x6cfec0
+    virtual bool IsDoorClosedU32(int a0); // 0x6d4390
+    virtual bool IsDoorClosed(int a0); // 0x6cff00
+    virtual bool IsDoorMissingU32(int a0); // 0x6d4420
+    virtual bool IsDoorMissing(int a0); // 0x6cff20
+    virtual bool IsOpenTopCar(); // 0x6cff40
+    virtual void RemoveRefsToVehicle(int a0); // 0x6d0c80
+    virtual void BlowUpCar(int a0, int a1); // 0x6e1e50
+    virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3); // 0x6e22a0
+    virtual bool SetUpWheelColModel(int a0); // 0x6d0cd0
+    virtual bool BurstTyre(int a0, int a1); // 0x6d0f80
+    virtual bool IsRoomForPedToLeaveCar(int a0, int a1); // 0x6d15d0
+    virtual void SetupSuspensionLines(); // 0x6d44d0
+    virtual CVector* AddMovingCollisionSpeed(int a0, int a1); // 0x6cfae0
+    virtual void Fix(); // 0x6d1140
+    virtual void SetupDamageAfterLoad(); // 0x6e2570
+    virtual void DoBurstAndSoftGroundRatios(); // 0x6d2550
+    virtual float GetHeightAboveRoad(); // 0x6d41b0
+    virtual void PlayCarHorn(); // 0x6d14e0
+    virtual int GetNumContactWheels(); // 0x6d41a0
+    virtual void VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6d5600
+    virtual bool GetTowHitchPos(int a0, int a1, int a2); // 0x6dd8f0
+    virtual bool GetTowBarPos(int a0, int a1, int a2); // 0x6dd960
+    virtual bool SetTowLink(int a0, int a1); // 0x6e2a70
+    virtual bool BreakTowLink(); // 0x6d2150
+    virtual float FindWheelWidth(int a0); // 0x6d3f50
+    virtual bool Save(); // 0x5f04e0 save
+    virtual bool Load(); // 0x5ee450 load
     virtual bool Vfunc66(int* flags); // 0x6e2e00 (ProcessControl returns when it does)
     virtual void Vfunc67(); // 0x6d06e0
     virtual void Vfunc68(); // 0x6d65d0

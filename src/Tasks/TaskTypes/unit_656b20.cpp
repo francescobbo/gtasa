@@ -1121,7 +1121,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
     CVehicle* veh = (CVehicle*)ped->field_58c;
     int vtype = *(int*)((char*)veh + 0x594); // the vehicle type
     if (!(ped->field_478 & 0x80) && field_c != 0x33 && vtype != 4 && vtype != 3) {
-        if (veh->Vfunc57(0))
+        if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie((int)ped->field_58c, 0, 0);
         if (((CVehicle*)ped->field_58c)->Func_70b040() != 1 || ((CVehicle*)ped->field_58c)->m_driver != ped)
             return Func_651fd0(0xd6, ped);
@@ -1147,7 +1147,7 @@ void* CTaskComplexDieInCar::ControlSubTask(void* p) {
             field_19 = 0;
         }
         if ((unsigned)(field_14 + field_10) <= (unsigned)gTimeMs) {
-            if (ped->m_createdBy != 2 && !((CVehicle*)ped->field_58c)->Vfunc57(0))
+            if (ped->m_createdBy != 2 && !((CVehicle*)ped->field_58c)->CanPedStepOutCar(0))
                 return Func_651fd0(0xd6, ped);
             return new CTaskComplexLeaveCarAndDie((int)ped->field_58c, 0, 0);
         }

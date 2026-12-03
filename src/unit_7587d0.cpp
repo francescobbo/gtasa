@@ -2411,7 +2411,7 @@ bool WheelEffectsInterior() { return gCullBitsB_760.b3; }
 // 0x7608e0
 bool PlayerNoRain() { return gCullBitsA_760.b3; }
 // 0x7608f0
-bool Func_7608f0() { return gCullBitsA_760.b14; }
+bool DoExtraAirResistanceForPlayer() { return gCullBitsA_760.b14; }
 // 0x760900
 bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8,
                  float p9, float p10) {

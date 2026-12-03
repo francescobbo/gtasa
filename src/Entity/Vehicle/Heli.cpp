@@ -25,19 +25,19 @@ extern char g_94b360; // 0x94b360
 
 class CHeli : public CAutomobile { // vtable 0x8bcdc4
 public:
-    bool Vfunc43(int a0);
-    bool Vfunc44(int a0, int a1);
-    void Vfunc51();
+    bool SetUpWheelColModel(int a0);
+    bool BurstTyre(int a0, int a1);
+    void SetupDamageAfterLoad();
     ~CHeli(); // 0x6f8bf0
     char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
 };
 
 // 0x6f8bd0
-bool CHeli::Vfunc43(int a0) { return false; }
+bool CHeli::SetUpWheelColModel(int a0) { return false; }
 
 // 0x6f8be0
-bool CHeli::Vfunc44(int a0, int a1) { return false; }
+bool CHeli::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6f8bf0 target: ??1CHeli@@UAE@XZ
 // Fx systems in the array at +0xa0c (killed, destroyed through the effects manager), then the array
@@ -97,7 +97,7 @@ void Func_6f8cb0(char* self) {
 }
 
 // 0x6f8e00
-void CHeli::Vfunc51() { field_42a &= 0xfe; }
+void CHeli::SetupDamageAfterLoad() { field_42a &= 0xfe; }
 
 // 0x6f8e10
 int Func_6f8e10() {

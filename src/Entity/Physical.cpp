@@ -1125,7 +1125,7 @@ void CPhysical::Add() {
     }
 }
 
-bool Func_7608f0(); // 0x7608f0
+bool DoExtraAirResistanceForPlayer(); // 0x7608f0
 extern float g_94b9e8_555; // 0x94b9e8
 // air resistance on the move (+0x44) and turn (+0x50) speeds with the coefficient +0x98: above
 // 0.1 (and not a vehicle) a plain decay, else by the speed (2.5x for some vehicles while 0x7608f0)
@@ -1145,7 +1145,7 @@ void CPhysical::ApplyAirResistance() {
     }
     float s = sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
     s *= m_airResistance;
-    if (Func_7608f0() && m_type == 2) {
+    if (DoExtraAirResistanceForPlayer() && m_type == 2) {
         int t = *(int*)((char*)this + 0x594);
         if (t == 0 || t == 9)
             s = g_94b9e8_555 * s;
@@ -3547,7 +3547,7 @@ void CPhysical::ProcessCollision() {
         CVector up = { 0.0f, 0.0f, 1.0f };
         m_matrix->Func_5b1ab0(up);
         CMatrix* m = m_matrix;
-        m->pos.z = ((CVehicle*)this)->Vfunc53() + Func_423730(this);
+        m->pos.z = ((CVehicle*)this)->GetHeightAboveRoad() + Func_423730(this);
         ApplySpeed();
         m_matrix->Func_5b1920();
         UpdateSectorEntries();

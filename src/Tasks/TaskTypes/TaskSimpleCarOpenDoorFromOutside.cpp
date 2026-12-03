@@ -67,7 +67,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         return true;
     }
     if (!field_c) {
-        field_20 = veh->Vfunc29(field_14);
+        field_20 = veh->GetDooorAngleOpenRatioU32(field_14);
         StartAnim_6704b0(ped);
         if (field_10 && ((CVehicle*)field_10)->m_driver && ((CVehicle*)field_10)->m_driver->IsPlayer() && field_18 && ped
             && ped->m_pedType == 6) {
@@ -88,7 +88,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         case 11: arg = 4; break;
         default: arg = *(int*)&cur; break; // sic: the original passes an uninitialised slot (cur's bits)
         }
-        veh->Vfunc27((int)ped, field_14, arg, (1.0f - cur / limit) * field_20, 0);
+        veh->OpenDoor((int)ped, field_14, arg, (1.0f - cur / limit) * field_20, 0);
         return false;
     }
     int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(a->field_2c);

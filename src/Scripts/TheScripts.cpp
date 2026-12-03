@@ -266,7 +266,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         CollectParameters(4);
         char* v = gVehPoolN_47a->AtHandle(gScriptParams[0]);
         v[0x42a] |= 0x20;
-        ((CVehicle*)v)->Vfunc42(gScriptParams[1] == 0, gScriptParams[2] == 0, 0, gScriptParams[3] != 0);
+        ((CVehicle*)v)->BlowUpCarCutSceneNoExtras(gScriptParams[1] == 0, gScriptParams[2] == 0, 0, gScriptParams[3] != 0);
         return 0;
     }
     case 0x8e3: // 0x48db10 (command)
@@ -513,14 +513,14 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
         int door = gScriptParams[1];
         int node = Func_6f5a40_8a6(door);
-        if (!v->Vfunc38(door) && *(int*)((char*)v + node * 4 + 0x648))
-            v->Vfunc27(0, node, door, *(float*)&gScriptParams[2], 1);
+        if (!v->IsDoorMissing(door) && *(int*)((char*)v + node * 4 + 0x648))
+            v->OpenDoor(0, node, door, *(float*)&gScriptParams[2], 1);
         return 0;
     }
     case 0x8a7: { // condition: vehicle (handle) vfunc 33 (door node of param 1)
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
-        UpdateCompareFlag(v->Vfunc33(Func_6f5a40_8a6(gScriptParams[1])));
+        UpdateCompareFlag(v->IsDoorFullyOpenU32(Func_6f5a40_8a6(gScriptParams[1])));
         return 0;
     }
     case 0x8a8: // 0x74ec70 (param != 0)
@@ -6298,7 +6298,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             break;
         }
         float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
-        float h = ((CVehicle*)v)->Vfunc53();
+        float h = ((CVehicle*)v)->GetHeightAboveRoad();
         CVector pos;
         pos.x = x;
         pos.y = y;
