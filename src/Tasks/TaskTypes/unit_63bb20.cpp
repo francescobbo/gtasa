@@ -6,6 +6,7 @@
 #include "EventEditableResponse.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
+#include "Ped.h"
 
 // 0x63bb50 target: ??0CEventVehicleDamageWeapon@@QAE@XZ
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon() : CEventVehicleDamage() {}
@@ -385,13 +386,13 @@ unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, c
 void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     int param_1 = (intptr_t)this;
     int param_2 = (intptr_t)arg2;
-    int iVar5 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x29);
-    int iVar6 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2a);
-    int local_8 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2b);
-    int iVar7 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2c);
+    int iVar5 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x29);
+    int iVar6 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2a);
+    int local_8 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2b);
+    int iVar7 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2c);
     if ((this->field_26 != 0 || this->field_24 != 0) &&
         gDraft_8a1d10 <= Func_CIsqrt()) {
-        int iVar1 = *(int *)(param_2 + 0x480);
+        int iVar1 = (*(int*)&arg2->m_playerData);
         float a10 = *(float *)(iVar1 + 0x10), a0c = *(float *)(iVar1 + 0xc);
         float fVar2 = (a10 < 0 ? -a10 : a10) + (a0c < 0 ? -a0c : a0c);
         float fVar3 = *(float *)(iVar1 + 0xc) / fVar2;
@@ -399,23 +400,23 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         if (fVar3 <= 0.0f) {
             if (fVar3 < 0.0f) {
                 if (iVar7 != 0) *(int *)(iVar7 + 0x18) = 0;
-                if (iVar6 == 0) iVar6 = Func_4ddc10(*(int *)(param_2 + 0x18), 0, 0x2a);
+                if (iVar6 == 0) iVar6 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2a);
                 *(float *)(iVar6 + 0x18) = -fVar3;
             }
         } else {
             if (iVar6 != 0) *(int *)(iVar6 + 0x18) = 0;
-            if (iVar7 == 0) iVar7 = Func_4ddc10(*(int *)(param_2 + 0x18), 0, 0x2c);
+            if (iVar7 == 0) iVar7 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2c);
             *(float *)(iVar7 + 0x18) = fVar3;
         }
         if (fVar2 >= 0.0f) {
             if (fVar2 > 0.0f) {
                 if (iVar5 != 0) *(int *)(iVar5 + 0x18) = 0;
-                if (local_8 == 0) local_8 = Func_4ddc10(*(int *)(param_2 + 0x18), 0, 0x2b);
+                if (local_8 == 0) local_8 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x2b);
                 *(float *)(local_8 + 0x18) = fVar2;
             }
         } else {
             if (local_8 != 0) *(int *)(local_8 + 0x18) = 0;
-            if (iVar5 == 0) iVar5 = Func_4ddc10(*(int *)(param_2 + 0x18), 0, 0x29);
+            if (iVar5 == 0) iVar5 = Func_4ddc10((*(int*)&arg2->m_rwObject), 0, 0x29);
             *(float *)(iVar5 + 0x18) = -fVar2;
         }
         (*(unsigned char*)&this->field_24) = 1;
@@ -461,18 +462,18 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)(0);
         }
     }
-    Func_7771e0(*(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c), 1);
+    Func_7771e0(*(unsigned int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->field_24 - 4;
     Func_63bfa0((void *)param_2);
     unsigned int uVar6 = Func_853e30();
     (*(unsigned char*)&this->field_14) = 0xff;
-    int iVar7 = (*(int *)(param_2 + 0x14) == 0) ? param_2 + 4 : *(int *)(param_2 + 0x14) + 0x30;
+    int iVar7 = ((*(int*)&arg2->m_matrix) == 0) ? param_2 + 4 : (*(int*)&arg2->m_matrix) + 0x30;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
-    unsigned int slot = *(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c);
+    unsigned int slot = *(unsigned int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
     char cVar2 = Func_76d6f0(param_3, param_2, slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (*(int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c) == 9) Func_4f1c70(0x9b);
+    if (*(int *)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
@@ -525,7 +526,7 @@ skip_final:
     if (Func_853e30() < limit) {
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         float local_28, local_24, local_20;
-        int ent = *(int *)(param_3 + 0x14);
+        int ent = (*(int*)&arg3->m_matrix);
         float *pfVar9 = (ent == 0) ? (float *)(param_3 + 4) : (float *)(ent + 0x30);
         int ent2 = *(int *)(saved + 0x14);
         float *pfVar11 = (ent2 == 0) ? (float *)(saved + 4) : (float *)(ent2 + 0x30);
@@ -549,7 +550,7 @@ skip_final:
                 local_20 *= f;
             }
         }
-        Func_4a50a0(local_34, &local_28, uVar6, *(unsigned int *)(param_3 + 300));
+        Func_4a50a0(local_34, &local_28, uVar6, (*(unsigned int*)&arg3->m_fContactSurfaceBrightness));
     }
     if (local_4c[0] != 0) Func_568cf0(local_4c);
     Func_4b3c80();
@@ -573,9 +574,9 @@ static inline void Func_4a5cc0(void* a, void* b, int c) { DRAFT_NO_THIS(0x4a5cc0
 void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     float before = *(float*)((char*)veh + 0x4c0);
     Func_63bfa0(ped);
-    int slot = *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c);
+    int slot = *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
     if (slot == 9) {
-        int ev = Func_761890(*(int*)((char*)ped + 0x18));
+        int ev = Func_761890((*(int*)&ped->m_rwObject));
         int idx = Func_7f99a0(ev, 0x18) * 0x40;
         int base = Func_7f9920(ev);
         (void)base; (void)idx;
@@ -603,7 +604,7 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         *(CPed**)((char*)veh + 0x50c) = ped;
         Func_568e60((char*)veh + 0x50c);
     }
-    if (*(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c) == 9) Func_4f1c70(0x9b);
+    if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) Func_4f1c70(0x9b);
     Func_4ed9e0(0, 0, 0x3f800000, (intptr_t)pos, 0, 0, 0);
     Func_4a5cc0(pos, normal, 4);
 }

@@ -132,7 +132,7 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
         char task[0x24];
-        ((CTaskGoToVehicleAndLean*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
+        ((CTaskGoToVehicleAndLean*)task)->Func_6896d0((void*)((CEventLeanOnVehicle*)e)->field_c, ((CEventLeanOnVehicle*)e)->field_10);
         {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
             g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
@@ -479,8 +479,8 @@ void CPedGroupMembership::PromoteFollower() {
 // a respect/like event (0x26/0x27): about a ped outside the player's group and this one
 // 0x616ee0
 class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
-    int task = *(short*)((char*)e + 0xe);
-    CPed* o = *(CPed**)((char*)e + 0x14);
+    int task = ((CEventAcquaintancePed*)e)->field_e;
+    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->field_14;
     if (!o)
         return 0;
     if (g == PlayerGroup_617())
@@ -502,8 +502,8 @@ class CTaskAllocator* Func_616ee0(CEvent* e, CPedGroup* g, CPed* p) {
 // and the ped is not in it
 // 0x616fb0
 class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p) {
-    int task = *(short*)((char*)e + 0xe);
-    CPed* o = *(CPed**)((char*)e + 0x14);
+    int task = ((CEventSexyPed*)e)->field_e;
+    CPed* o = (CPed*)((CEventSexyPed*)e)->field_14;
     if (!o || InGroup_617(g, o))
         return 0;
     if (g == PlayerGroup_617())
@@ -640,10 +640,10 @@ void CPedGroupMembership::Process() {
 // a hate/dislike event (0x24/0x25): about a ped outside the group
 // 0x6177b0
 class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = *(CPed**)((char*)e + 0x14);
+    CPed* o = (CPed*)((CEventAcquaintancePed*)e)->field_14;
     if (!o || InGroup_617(g, o))
         return 0;
-    switch (*(short*)((char*)e + 0xe)) {
+    switch (((CEventAcquaintancePed*)e)->field_e) {
     case 0x5de: return Func_6171a0(g, o, p, 0);
     case 0x5e0: return Func_615940(g, o, p, 99999999, 0);
     case 0x5e1: return Func_615e70(g, o, p, 0);
@@ -658,8 +658,8 @@ class CTaskAllocator* Func_6177b0(CEvent* e, CPedGroup* g, CPed* p) {
 // event 0x48
 // 0x6178d0
 class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* o = *(CPed**)((char*)e + 0x14);
-    switch (*(short*)((char*)e + 0xe)) {
+    CPed* o = (CPed*)((CEventSeenCop*)e)->field_14;
+    switch (((CEventSeenCop*)e)->field_e) {
     case 0x5de: return Func_6171a0(g, o, p, 0);
     case 0x5e1: return Func_615e70(g, o, p, 0);
     case 0x5eb: return Func_616500(g, o, p);
@@ -691,7 +691,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
 // the event's ped (+0x14): 0x5de attack, 0x5e1 flee, 0x5e6 each alone
 // 0x617a20
 CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
-    CEntity* src = *(CEntity**)((char*)e + 0x14);
+    CEntity* src = (CEntity*)((CEventGunShot*)e)->field_14;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -706,7 +706,7 @@ CTaskAllocator* Func_617a20(CEvent* e, CPedGroup* g, CPed* p) {
 // attack (+0x2d0); 0x5e7 leaves the vehicles (0x614eb0)
 // 0x617aa0
 CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* src = *(CPed**)((char*)e + 0x14);
+    CPed* src = (CPed*)((CEventDraggedOutCar*)e)->field_14;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -726,7 +726,7 @@ CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
 // 0x617ba0
 CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
     int resp = ((CEventEditableResponse*)e)->field_e;
-    CPed* src = *(CPed**)((char*)e + 0x14);
+    CPed* src = (CPed*)((CEventDamage*)e)->field_14;
     CTaskAllocator* r = 0;
     if (!src || (src->m_type & 7) != 3)
         return r;
@@ -747,7 +747,7 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
 // the ped at +0x18: 0x5de attack, 0x5df kill on foot, 0x5e1 flee, 0x5e6 each alone, 0x5ec drive-by
 // 0x617cd0
 CTaskAllocator* Func_617cd0(CEvent* e, CPedGroup* g, CPed* p) {
-    CPed* src = *(CPed**)((char*)e + 0x18);
+    CPed* src = (CPed*)((CEventVehicleDamage*)e)->field_18;
     if (!src || (src->m_type & 7) != 3)
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -1486,28 +1486,25 @@ struct CTaskV_616 {
 struct CAllocatorV_616 {
     virtual void AllocateDefaultTasks(void* group, void* ped);
 };
-struct CPedGroupIntel_616 {
-    void SetDefaultTaskAllocator(CAllocatorV_616* a);
-    void SetDefaultTaskAllocatorType(int t);
-};
 // the default task allocator: old default tasks deleted, new ones allocated
 // 0x616e80
-void CPedGroupIntel_616::SetDefaultTaskAllocator(CAllocatorV_616* a) {
+void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a_) {
+    CAllocatorV_616* a = (CAllocatorV_616*)a_;
     char* b = (char*)this;
-    *(CAllocatorV_616**)(b + 0x28c) = a;
+    (*(CAllocatorV_616 **)&this->defaultAllocator) = a;
     CTaskV_616** t = (CTaskV_616**)(b + 0x1f0);
     for (int i = 0; i < 8; i++, t = (CTaskV_616**)((char*)t + 0x14)) {
         if (*t)
             (*t)->DeletingDtor(1);
         *t = 0;
     }
-    (*(CAllocatorV_616**)(b + 0x28c))->AllocateDefaultTasks(*(void**)b, 0);
+    ((*(CAllocatorV_616 **)&this->defaultAllocator))->AllocateDefaultTasks(*(void**)b, 0);
 }
 
 extern CAllocatorV_616 gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type)
 // default allocator by type 0..5 (0 for another)
 // 0x617720
-void CPedGroupIntel_616::SetDefaultTaskAllocatorType(int t) {
+void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
     CAllocatorV_616* a = 0;
     switch (t) {
     case 0: a = &gDefaultAllocators_94564c[0]; break;
@@ -1517,7 +1514,7 @@ void CPedGroupIntel_616::SetDefaultTaskAllocatorType(int t) {
     case 5: a = &gDefaultAllocators_94564c[4]; break;
     case 4: a = &gDefaultAllocators_94564c[5]; break;
     }
-    SetDefaultTaskAllocator(a);
+    SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)a);
 }
 
 extern float gPedGroupFollowRange_8b7340; // 0x8b7340 (60.0)
@@ -1543,8 +1540,8 @@ CPedGroup::~CPedGroup() {
 // the group's task allocator for a group event (+0xc the ped, +0x10 the event)
 // 0x617e50
 class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
-    CPed* p = *(CPed**)((char*)ge + 0xc);
-    CEvent* e = *(CEvent**)((char*)ge + 0x10);
+    CPed* p = (CPed*)((CEventGroupEvent*)ge)->field_c;
+    CEvent* e = (CEvent*)((CEventGroupEvent*)ge)->field_10;
     switch (e->GetEventType()) {
     case 0x07: return Func_617aa0(e, g, p);
     case 0x09: return Func_617ba0(e, g, p);

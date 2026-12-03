@@ -18,6 +18,7 @@
 #include "Unk_unit_57c2e0.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
+#include "tasks/TaskComplexClasses.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
 class CUnk_56061a;
@@ -372,11 +373,11 @@ void Func_57da00() {
         i--;
         if (pool->flags[i] & 0x80)
             continue;
-        CEntity* e = (CEntity*)(pool->objects + i * 0xa18);
-        if (!e || !*(int*)((char*)e + 0xfc))
+        CPhysical* e = (CPhysical*)(pool->objects + i * 0xa18);
+        if (!e || !e->m_attachedTo)
             continue;
-        *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
-        ((CPhysical*)e)->UpdateAttachedPosition();
+        e->m_ignoredCollisionEntity = e->m_attachedTo;
+        e->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
     pool = gObjectPool;
@@ -384,8 +385,8 @@ void Func_57da00() {
         i--;
         if (pool->flags[i] & 0x80)
             continue;
-        CEntity* e = (CEntity*)(pool->objects + i * 0x19c);
-        if (!e || !*(int*)((char*)e + 0xfc))
+        CPhysical* e = (CPhysical*)(pool->objects + i * 0x19c);
+        if (!e || !e->m_attachedTo)
             continue;
         e->Remove();
         unsigned char t = e->m_typeStatus & 7;
@@ -760,7 +761,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
             continue;
         if (checkTime && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = g_93eb11 < 10;
-            switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
+            switch ((*(unsigned char**)&((CObject*)e)->m_objectData)[0x1e]) {
             case 1:
                 if (!lowHour)
                     continue;
@@ -789,7 +790,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
             found = e;
             break;
         }
-        int vt = *(int*)((char*)e + 0x590);
+        int vt = ((CVehicle*)e)->m_nVehicleType;
         if ((e->m_typeStatus & 7) == 2 && vt == 0 && vt == 4 // sic: never true
             && dist < *(float*)((char*)((CEntityCol_57c*)e)->GetColModel() + 0xc) + radius) {
             found = e;
@@ -2209,7 +2210,7 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
             continue;
         CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(1000);
-        CEntity* target1 = t ? *(CEntity**)((char*)t + 0x10) : 0;
+        CEntity* target1 = t ? (CEntity*)((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
         t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x3eb);
         CEntity* target2 = t ? *(CEntity**)((char*)t + 0x10) : 0;
         if (target1 != FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle_560da0(-1, 0)))

@@ -91,6 +91,10 @@ public:
     int field_1b8; // +0x1b8
     char pad_1bc[0xcc];
     int field_288[1]; // +0x288
+    int field_28c; // +0x28c zeroed by the ctor 0x6236b0
+    int field_290; // +0x290 zeroed by the ctor
+    char* Construct(void* ped); // 0x6236b0
+    void Destruct(); // 0x6238f0
     CUnk_6ac4b8_2* GetTaskManager() { return (CUnk_6ac4b8_2*)&field_4; } // the task manager at +0x4
     class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); } // the event group at +0x68 (inside pad_50)
     struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
@@ -98,3 +102,4 @@ public:
     float Func_4b35f0(); // 0x4b35f0 the larger of +0xbc and +0xc0
     float Func_621a80(class CEntity* e, int b); // 0x621a80 (> 0: e can be seen / heard)
 };
+typedef char CUnk_61bb76_size_check[sizeof(CUnk_61bb76) == 0x294 ? 1 : -1];

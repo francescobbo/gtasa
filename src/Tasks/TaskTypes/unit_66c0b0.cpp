@@ -148,7 +148,7 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
         Func_624a40(&pos);
         gIgnoredEntity = 0;
         float k = g_8a1f78_66c;
-        if (*(int*)((char*)field_10 + 0x590) == 9 || *(int*)((char*)field_10 + 0x594) == 2)
+        if (*(int*)((char*)field_10 + 0x590) == 9 || ((CVehicle*)field_10)->m_nVehicleSubType == 2)
             k = g_8b9f20_66c;
         CUnk_4d8050* a = field_c;
         if (a && (a->field_2c == 0x180 || a->field_2c == 0x181)) {
@@ -176,7 +176,7 @@ void CTaskSimpleCarJumpOut::Func_66c770(int* group, int* anim) {
         *anim = 0x180;
         break;
     }
-    unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
+    unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     *group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(*anim);
 }
 
@@ -331,7 +331,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
         Func_66ca90(ped, 0, field_c);
     Func_675dc0(ped);
     ((CPed*)ped)->Func_5fadf0();
-    if (!field_13 && !field_12 && *(int*)((char*)field_8 + 0x594) != 5) {
+    if (!field_13 && !field_12 && ((CVehicle*)field_8)->m_nVehicleSubType != 5) {
         ped->m_moveSpeed[0] = 0.0f;
         ped->m_moveSpeed[1] = 0.0f;
         ped->m_moveSpeed[2] = 0.0f;
@@ -376,7 +376,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     ((CPed*)ped)->RestoreSavedWeapon();
     ped->field_474 |= 8;
     ped->m_pedState = 1;
-    if (field_8 && (*(unsigned*)((char*)field_8 + 0x40) & 0x8000000))
+    if (field_8 && (((CVehicle*)field_8)->m_physicalFlags & 0x8000000))
         *(unsigned*)((char*)ped + 0x40) |= 0x8000000;
     return true;
 }
@@ -757,8 +757,8 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
-    if (*(short*)((char*)field_10 + 0x45c) == -1)
-        *(short*)((char*)field_10 + 0x45c) = 15000;
+    if (((CVehicle*)field_10)->m_nAlarmState == -1)
+        ((CVehicle*)field_10)->m_nAlarmState = 15000;
     ped->SetPedState(50);
     if (field_1d)
         ((CVehicle*)field_10)->Func_70d1d0(field_1d);
@@ -787,15 +787,15 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
         (*veh)->CleanUpOldReference((void**)veh);
     *veh = (CEntity*)field_10;
     ((CEntity*)field_10)->RegisterReference((void**)veh);
-    CPed* driver = *(CPed**)((char*)field_10 + 0x460);
+    CPed* driver = ((CVehicle*)field_10)->m_driver;
     if (driver != ped && driver
         && !((CTaskManager*)((char*)driver->m_intelligence + 4))->FindActiveTaskByType(704)
-        && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->FindActiveTaskByType(824)
-        && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->FindActiveTaskByType(705)
-        && !((CTaskManager*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->FindActiveTaskByType(826)) {
-        CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, *(CPed**)((char*)field_10 + 0x460)), true);
+        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(824)
+        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(705)
+        && !((CTaskManager*)((char*)(((CVehicle*)field_10)->m_driver)->m_intelligence + 4))->FindActiveTaskByType(826)) {
+        CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, ((CVehicle*)field_10)->m_driver), true);
         out.field_11 = 1;
-        out.ProcessPed(*(CPed**)((char*)field_10 + 0x460));
+        out.ProcessPed(((CVehicle*)field_10)->m_driver);
     }
     float h = ped->field_558;
     ped->field_55c = h;
@@ -837,8 +837,8 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
-    if (*(short*)((char*)field_10 + 0x45c) == -1)
-        *(short*)((char*)field_10 + 0x45c) = 15000;
+    if (((CVehicle*)field_10)->m_nAlarmState == -1)
+        ((CVehicle*)field_10)->m_nAlarmState = 15000;
     v = (char*)field_10;
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;
@@ -849,7 +849,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     if (ped->IsPlayer()) {
         ve->m_status = 0;
     } else if ((ve->m_typeStatus & 0xf8) != 0x10 || ped->m_createdBy == 2) {
-        if (*(int*)((char*)ve + 0x594) == 6)
+        if (((CVehicle*)ve)->m_nVehicleSubType == 6)
             ve->m_status = 7;
         else
             ve->m_status = 3;
@@ -917,7 +917,7 @@ void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
         anim = (intptr_t)p; // sic: uninitialised in the original (its argument slot is read)
         break;
     }
-    unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
+    unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     int group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(anim);
     field_c = Func_4de870(ped->m_rwObject, group, anim, 8.0f);
     field_c->Func_4d8e10((intptr_t)Func_66c7e0, (intptr_t)this);
@@ -1923,7 +1923,7 @@ extern float g_8a2444_66c;                  // 0x8a2444 the blend delta (float)
 void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
     Func_675dc0(ped);
     int anim = (field_14 == 10 || field_14 == 11) ? 0x183 : 0x184;
-    unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
+    unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     int group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(anim);
     field_c = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_66c);
     ((CAnimAssoc_66e*)field_c)->SetFinishCallback((AnimCb_66e)FallOutAnimFinished_66e0b0, this);

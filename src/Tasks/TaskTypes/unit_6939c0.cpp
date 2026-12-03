@@ -1628,12 +1628,12 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
 // 0x699480
 CTaskComplexWander::CTaskComplexWander(int moveState, char dir, char b, float r) {
     char* p = (char*)this;
-    *(float*)(p + 0x14) = r;
-    *(int*)(p + 0xc) = moveState;
+    this->field_14 = r;
+    this->field_c = moveState;
     p[0x10] = dir;
-    *(unsigned short*)(p + 0x18) = 0xffff;
-    *(unsigned short*)(p + 0x1c) = 0xffff;
-    *(int*)(p + 0x20) = 0;
+    (*(unsigned short*)&this->lastNode) = 0xffff;
+    (*(unsigned short*)&this->node) = 0xffff;
+    this->field_20 = 0;
     p[0x24] = (p[0x24] & 0xf0) | (b & 1);
 }
 
@@ -2540,7 +2540,7 @@ void* CTaskComplexWander::CreateFirstSubTask(void* p) {
     CVector tmp;
     CVector pt = *gPaths.Func_454540(&tmp, *(int*)(b + 0x1c), ped->m_randomSeed);
     pt.z = pt.z + 1.0;
-    return new CTaskSimpleGoToPoint(*(int*)(b + 0xc), &pt, *(float*)(b + 0x14), 0, 0);
+    return new CTaskSimpleGoToPoint(this->field_c, &pt, this->field_14, 0, 0);
 }
 
 // 0x69f210
@@ -3007,7 +3007,7 @@ bool CTaskComplexFollowPointRoute::MakeAbortable(void* ped, int priority, void* 
         if ((task == 900 || task == 0x39e) && obstacle) {
             CVector speed = *(CVector*)((char*)obstacle + 0x44);
             CVector* target = (CVector*)((char*)m_pSubTask + 0xc);
-            float& r = *(float*)((char*)m_pSubTask + 0x18);
+            float& r = ((CTaskSimpleGoTo*)m_pSubTask)->field_18;
             if (speed.MagnitudeSqr() < 0.015625f && Func_60f820(obstacle, target, r)) {
                 CVector from = RoutePedPosition_692((CPed*)ped);
                 CVector to = obstacle->m_matrix ? obstacle->m_matrix->pos : *(CVector*)&obstacle->m_placement;
@@ -3390,12 +3390,10 @@ struct CSeekEntity_69fc30 { CSeekEntity_69fc30(CEntity* e, int a, int b, float c
 extern float g_8a1e20_699; // 0x8a1e20
 extern float g_8a1f38;     // 0x8a1f38 2.0
 
-// placeholder owner of 0x69fc30 (its class is not known yet)
-struct CUnk_69fc30 { void* Func_69fc30(void* arg); };
 // 0x69fc30
-void* CUnk_69fc30::Func_69fc30(void* arg) {
+void* CTaskComplexInvestigateDisturbance::CreateNextSubTask(void* arg) {
     char* s = (char*)this;
-    void* src = *(void**)(s + 0x8);
+    void* src = (*(void **)&this->m_pSubTask);
     int t = ((int(__thiscall*)(void*))(*(void***)src)[4])(src); // src->Vfunc4() (task type)
     void* m;
     if (t == 0x190) {
@@ -3413,7 +3411,7 @@ void* CUnk_69fc30::Func_69fc30(void* arg) {
         return m;
     }
     if (t == 0x398) {
-        if (*(void**)(s + 0x18) == 0) {
+        if ((*(void **)&this->field_18) == 0) {
             m = CTask::operator new(0x28);
             if (!m) return 0;
             new (m) CGoToStandInit_692(4, (CVector*)(s + 0xc), g_8a1e20_699, g_8a1f38, 0, 0);
@@ -3421,11 +3419,11 @@ void* CUnk_69fc30::Func_69fc30(void* arg) {
         }
         m = CTask::operator new(0x58);
         if (!m) return 0; // sic: the asm writes the three fields through the null pointer here
-        new (m) CSeekEntity_69fc30(*(CEntity**)(s + 0x18), 0xc350, 0x3e8, g_8a1e20_699, g_8a1f38, g_8a1f38, true, true);
+        new (m) CSeekEntity_69fc30((*(CEntity **)&this->field_18), 0xc350, 0x3e8, g_8a1e20_699, g_8a1f38, g_8a1f38, true, true);
         char* o = (char*)m;
-        *(int*)(o + 0x44) = *(int*)(s + 0xc);
-        *(int*)(o + 0x48) = *(int*)(s + 0x10);
-        *(int*)(o + 0x4c) = *(int*)(s + 0x14);
+        *(int*)(o + 0x44) = (*(int*)&this->pad_c[0]);
+        *(int*)(o + 0x48) = (*(int*)&this->pad_c[4]);
+        *(int*)(o + 0x4c) = (*(int*)&this->pad_c[8]);
         return o;
     }
     return 0;
@@ -4036,16 +4034,17 @@ template <> void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::Cont
     CTask* result = m_pSubTask;
     CEntity* e = entity;
     if (e && e->m_type == 3 && PedsInSameGroup(ped, (CPed*)e)) {
+        CPed* ep = (CPed*)e; // type 3 = ped
         CEntity* veh = 0;
-        if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
-            CEntity* v = *(CEntity**)((char*)e + 0x568);
+        if (!(ep->m_physicalFlags & 0x100)) {
+            CEntity* v = (CEntity*)ep->field_568;
             if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
-                if (*(int*)((char*)v + 0x590) == 5)
+                if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = *(CEntity**)((char*)e + 0x584);
+                v = (CEntity*)ep->field_584;
                 if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
-                    && *(int*)((char*)v + 0x590) == 5)
+                    && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }

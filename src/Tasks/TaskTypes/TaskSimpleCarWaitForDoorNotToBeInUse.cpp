@@ -61,21 +61,15 @@ void CEhBulkView_66bc00::Func_66bc90() {
 
 bool LayoutBulkCall_6753b0(void *, int, int); // 0x6753b0
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_66bc00 {
-public:
-    bool Func_66bd20(int unused0);
-};
-
 // 0x66bd20
-bool CLayoutBulkView_66bc00::Func_66bd20(int unused0) {
+bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 
-    if (*(void **)(param_1 + 8) == (void *)0x0) {
+    if ((*(void **)&this->field_8) == (void *)0x0) {
       return true;
     }
-    bVar1 = LayoutBulkCall_6753b0((void *)(*(void **)(param_1 + 8)), (int)(*(int *)(param_1 + 0xc)), (int)(*(int *)(param_1 + 0x10)));
+    bVar1 = LayoutBulkCall_6753b0((void *)((*(void **)&this->field_8)), (int)(this->field_c), (int)(this->field_10));
     return !bVar1;
 }
 

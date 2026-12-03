@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "Ped.h"
+#include "Weapon.h"
+#include "Vehicle.h"
 #include "Pool.h"
 #include "StaticObjects.h"
 #include "PedGroup.h"
@@ -562,7 +564,8 @@ CEntity* Func_624b60(CPed* ped) {
     CEntity* e = Func_5831a0(*p, g_8a1f3c, 0, false, true, false, false, false, false);
     if (!e)
         return 0;
-    if (*(int*)((char*)e + 0x594) == 0 && !(*((unsigned char*)e + 0x429) & 4))
+    CVehicle* veh = (CVehicle*)e; // Func_5831a0 finds vehicles here (comment above)
+    if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
         return e;
     return ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14), e->m_matrix,
                                 *(void**)(gModelInfos[e->m_modelIndex] + 0x14), g_c97ff0_624, 0, 0, false)
@@ -989,13 +992,6 @@ CStatic_624cb0::~CStatic_624cb0() {}
 
 extern unsigned int gDraft_c98f84; // 0xc98f84
 
-// Field offsets follow the original object layout.
-class CBulkView_623985 {
-public:
-    long double Func_625970(char param_2);
-    long double Func_6259a0(char param_2);
-};
-
 // 0x625200
 int Func_625200(unsigned char *param_1) {
     unsigned char bVar1;
@@ -1054,21 +1050,21 @@ int Func_6252e0(int param_1) {
 }
 
 // 0x625970
-long double CBulkView_623985::Func_625970(char param_2) {
+float CWeaponInfo::Func_625970(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-      return (long double)*(float *)(param_1 + 0x4c);
+      return (long double)(*(float*)&this->pad_22[42]);
     }
-    return (long double)*(float *)(param_1 + 0x40);
+    return (long double)(*(float*)&this->pad_22[30]);
 }
 
 // 0x6259a0
-long double CBulkView_623985::Func_6259a0(char param_2) {
+float CWeaponInfo::Func_6259a0(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-      return (long double)*(float *)(param_1 + 0x50);
+      return (long double)(*(float*)&this->pad_22[46]);
     }
-    return (long double)*(float *)(param_1 + 0x44);
+    return (long double)(*(float*)&this->pad_22[34]);
 }
 
 int BulkCall_6250f0(unsigned char *); // 0x6250f0

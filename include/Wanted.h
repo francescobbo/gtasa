@@ -10,6 +10,7 @@ public:
     int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10  (from CarCtrl.cpp)
     int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20  (from CarCtrl.cpp)
     void Func_57b6c0(); // 0x57b6c0  (from unit_44a000.cpp)
+    void Func_57be60(); // 0x57be60 drops cops from the pursuit list (+0x1f4, 10 entries) while +0x19 < +0x18 (called on the player's wanted record by unit_6b8810.cpp)
     void Func_57b690(int level); // 0x57b690 at least this wanted level  (from unit_4c12b0.cpp)
     void Func_57b660(int level); // 0x57b660 (ret 4) sets the level, then 0x57b580 and 0x57adf0 (from PlayerPed.cpp)
     void Func_57b140(); // 0x57b140  (from unit_5c04d8.cpp)

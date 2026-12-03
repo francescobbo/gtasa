@@ -40,7 +40,6 @@ public:
     __declspec(noinline) void Func_4ceb90();
     __declspec(noinline) void Func_4ceba0();
     void Func_4ceb80(); // 0x4ceb80
-    void Func_4d1510(); // 0x4d1510
     void Func_4d0db0();
     int Func_4ce460(float a0);
     int field_0; // +0x0
@@ -81,6 +80,7 @@ public:
     void Func_4cefb0(int); // 0x4cefb0
     void Func_4cf4c0(int); // 0x4cf4c0
     void Func_4d1040(int); // 0x4d1040
+    void Func_4d1510(); // 0x4d1510 (include/PedModelInfo.h; callers use a CPedModelInfo*)
     char* Func_4d11f0(void* clump);
     int Func_4d13b0(int clump); // 0x4d13b0
     void SetClump(int);
@@ -506,7 +506,7 @@ void Fn_lit_4cf2e0(); // 0x4cf2e0
 void Fn_lit_767db0(); // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
-void CUnk_4ce300::Func_4d1510() {
+void CPedModelInfo::Func_4d1510() {
     short& cur = *(short*)((char*)this + 0x42);
     short lo = *(short*)((char*)this + 0x3e);
     if (lo >= 0) {

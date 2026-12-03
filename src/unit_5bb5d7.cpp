@@ -1626,21 +1626,15 @@ void* Func_5bf730(void* clump, void* txd, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, i
 
 
 
-// Field offsets follow the original object layout.
-class CBulkView_5bb5d7 {
-public:
-    bool Func_5bb710();
-};
-
 // 0x5bb710
-bool CBulkView_5bb5d7::Func_5bb710() {
+bool CClothes::Func_5bb710() {
     int param_1 = (intptr_t)this;
-    if (((((*(int *)(param_1 + 0x38) == 0) && (*(int *)(param_1 + 0x3c) == 0)) &&
-         (*(int *)(param_1 + 0x40) == 0)) &&
-        ((*(int *)(param_1 + 0x44) == 0 && (*(int *)(param_1 + 0x48) == 0)))) &&
-       ((*(int *)(param_1 + 0x4c) == 0 &&
-        ((*(int *)(param_1 + 0x50) == 0 && (*(int *)(param_1 + 0x54) == 0)))))) {
-      return *(int *)(param_1 + 0x58) != 0;
+    if (((((this->field_0[14] == 0) && (this->field_0[15] == 0)) &&
+         (this->field_0[16] == 0)) &&
+        ((this->field_0[17] == 0 && (this->field_0[18] == 0)))) &&
+       ((this->field_0[19] == 0 &&
+        ((this->field_0[20] == 0 && (this->field_0[21] == 0)))))) {
+      return this->field_0[22] != 0;
     }
     return true;
 }

@@ -54,11 +54,12 @@ struct CUseMobilePhoneRaw_656 {
 // 0x656d50
 CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
     char* q = (char*)this;
+    CTaskComplexUseMobilePhone* t = (CTaskComplexUseMobilePhone*)this;
     ((CTaskComplexCtor_656*)q)->Ctor_639a30();
-    *(int*)(q + 0xc) = time;
+    t->field_c = time;
     *(char**)q = gVtbl_CTaskComplexUseMobilePhone_656;
-    *(int*)(q + 0x10) = 0;
-    *(int*)(q + 0x14) = 0;
+    t->field_10 = 0;
+    t->field_14 = 0;
     *(short*)(q + 0x18) = 0;
     *(short*)(q + 0x1c) = 0;
     return this;
@@ -357,11 +358,12 @@ struct CIKLookAtRaw_65c { void* DeletingDtor_65c670(unsigned flags); };
 // 0x65c670
 void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
     char* b = (char*)this;
+    CTaskSimpleIKChain* t = (CTaskSimpleIKChain*)this;
     *(char**)b = gVtbl_CTaskSimpleIKChain_65c;
-    if (*(void**)(b + 0x10))
-        gIkMgr.Func_635ed0(*(void**)(b + 0x10));
-    if (*(CReferenced**)(b + 0x28))
-        (*(CReferenced**)(b + 0x28))->RemoveReference((CReferenced**)(b + 0x28));
+    if (t->field_10)
+        gIkMgr.Func_635ed0((void*)t->field_10);
+    if (t->field_28)
+        t->field_28->RemoveReference(&t->field_28);
     ((CTaskSimpleDtor_65c*)b)->Destruct();
     if (flags & 1)
         CTask::operator delete(this);

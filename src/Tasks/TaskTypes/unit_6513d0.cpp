@@ -53,13 +53,14 @@ struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a
 // 0x651550
 char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
     char* b = (char*)this;
+    CTaskSimpleStandStill* t = (CTaskSimpleStandStill*)this;
     ((CTaskSimple_651*)b)->Construct();
-    *(int*)(b + 8) = time;
+    t->field_8 = time;
     *(char**)b = gTaskSimpleStandStillVtbl;
-    *(int*)(b + 0xc) = 0;
-    *(int*)(b + 0x10) = 0;
-    *(short*)(b + 0x14) = 0;
-    *(float*)(b + 0x1c) = blend;
+    t->field_c = 0;
+    t->field_10 = 0;
+    *(short*)(b + 0x14) = 0; // one short store over field_14 / field_15
+    t->field_1c = blend;
     b[0x18] = looped;
     b[0x19] = a2;
     return b;
@@ -181,18 +182,13 @@ int CTaskSimpleDrown::GetTaskType() { return 213; }
 
 
 
-// Field offsets follow the original object layout.
-class CBulkView_6513d0 {
-public:
-    unsigned int Func_651810(int param_2);
-};
-
 // 0x651810
-unsigned int CBulkView_6513d0::Func_651810(int param_2) {
+bool CTaskSimpleSetStayInSamePlace::ProcessPed(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     *(unsigned int *)(param_2 + 0x46c) =
          *(unsigned int *)(param_2 + 0x46c) ^
-         ((unsigned int)*(unsigned char *)(param_1 + 8) << 0x15 ^ *(unsigned int *)(param_2 + 0x46c)) & 0x200000;
+         ((unsigned int)(*(unsigned char*)&this->field_8) << 0x15 ^ *(unsigned int *)(param_2 + 0x46c)) & 0x200000;
     return 1;
 }
 

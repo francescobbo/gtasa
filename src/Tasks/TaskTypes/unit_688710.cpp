@@ -11,6 +11,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include <new>
 #include <math.h>
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
@@ -936,7 +937,7 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
         reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((intptr_t)p);
         reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90(
             (*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
-        *(float*)((char*)m_pSubTask + 0x20) = this->field_3c;
+        ((CTaskSimpleGoToPointFine*)m_pSubTask)->field_20 = this->field_3c;
     }
     return m_pSubTask;
 }
@@ -1217,7 +1218,7 @@ void* CTaskGoToVehicleAndLean::CreateNextSubTask(void* p) {
     }
     int id = SlotCall4_688(m_pSubTask);
     if (id == 0x387) {
-        float* d = *(float**)((char*)field_c + 0x14);
+        float* d = (float*)((CEntity*)field_c)->m_matrix;
         float x = d[0], y = d[1];
         if (field_15 == 0) {
             x = -x;
@@ -1557,15 +1558,16 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
     CEntity* e = entity;
     if (e && e->m_type == 3 && PedsInSameGroup_68e(ped, (CPed*)e)) {
         CEntity* veh = 0;
-        if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
-            CEntity* v = *(CEntity**)((char*)e + 0x568);
+        CPed* eped = (CPed*)e; // m_type 3 is a ped
+        if (!(eped->m_physicalFlags & 0x100)) {
+            CEntity* v = *(CEntity**)&eped->field_568;
             if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
-                if (*(int*)((char*)v + 0x590) == 5)
+                if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = *(CEntity**)((char*)e + 0x584);
+                v = *(CEntity**)&eped->field_584;
                 if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
-                    && *(int*)((char*)v + 0x590) == 5)
+                    && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }
@@ -1752,53 +1754,47 @@ extern double gIndexedDraft_8a1dd0; // 0x8a1dd0
 extern double gIndexedDraft_8a1dd8; // 0x8a1dd8
 extern unsigned int gIndexedDraft_b12818; // 0xb12818
 
-// Field offsets follow the original object layout.
-class CBulkIndexedView_688710 {
-public:
-    void Func_68cdc0();
-};
-
 // 0x68cdc0
-void CBulkIndexedView_688710::Func_68cdc0() {
+void CTaskGangHassleVehicle::Func_68cdc0() {
     int param_1 = (intptr_t)this;
     float *pfVar1;
     float fVar2;
     float fVar3;
     int iVar4;
 
-    *(unsigned int *)(param_1 + 0x2c) = 0;
-    *(unsigned int *)(param_1 + 0x28) = 0;
-    *(unsigned int *)(param_1 + 0x24) = 0;
-    pfVar1 = *(float **)((&gIndexedDraft_b12818)[*(short *)(*(int *)(param_1 + 0x10) + 0x22)] + 0x14);
+    (*(unsigned int*)&this->field_24.z) = 0;
+    (*(unsigned int*)&this->field_24.y) = 0;
+    (*(unsigned int*)&this->field_24.x) = 0;
+    pfVar1 = *(float **)((&gIndexedDraft_b12818)[*(short *)((*(int*)&this->field_10) + 0x22)] + 0x14);
     fVar2 = pfVar1[1];
     fVar3 = pfVar1[4];
-    iVar4 = *(int *)(param_1 + 0x14);
+    iVar4 = this->field_14;
     if (iVar4 == 0) {
-      *(float *)(param_1 + 0x24) = (*pfVar1 - *(float *)(param_1 + 0x20)) + 0.0;
-      *(float *)(param_1 + 0x28) = fVar3 * (float)0.5 + 0.0;
+      this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
+      this->field_24.y = fVar3 * (float)0.5 + 0.0;
       return;
     }
     if (iVar4 == 1) {
-      *(float *)(param_1 + 0x24) = *(float *)(param_1 + 0x20) + pfVar1[3] + 0.0;
-      *(float *)(param_1 + 0x28) = fVar3 * (float)0.5 + 0.0;
+      this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
+      this->field_24.y = fVar3 * (float)0.5 + 0.0;
       return;
     }
     if (iVar4 == 2) {
-      *(float *)(param_1 + 0x24) = (*pfVar1 - *(float *)(param_1 + 0x20)) + 0.0;
-      *(float *)(param_1 + 0x28) = fVar2 * (float)0.5 + 0.0;
+      this->field_24.x = (*pfVar1 - this->field_20) + 0.0;
+      this->field_24.y = fVar2 * (float)0.5 + 0.0;
       return;
     }
     if (iVar4 == 3) {
-      *(float *)(param_1 + 0x24) = *(float *)(param_1 + 0x20) + pfVar1[3] + 0.0;
-      *(float *)(param_1 + 0x28) = fVar2 * (float)0.5 + 0.0;
+      this->field_24.x = this->field_20 + pfVar1[3] + 0.0;
+      this->field_24.y = fVar2 * (float)0.5 + 0.0;
       return;
     }
     if (iVar4 == 4) {
-      *(float *)(param_1 + 0x28) = (fVar2 - *(float *)(param_1 + 0x20)) + (float)0.0;
+      this->field_24.y = (fVar2 - this->field_20) + (float)0.0;
       return;
     }
     if (iVar4 == 5) {
-      *(float *)(param_1 + 0x28) = *(float *)(param_1 + 0x20) + fVar3 + (float)0.0;
+      this->field_24.y = this->field_20 + fVar3 + (float)0.0;
     }
     return;
 }
@@ -1906,14 +1902,9 @@ void NextBulkCall_408b00(int, int); // 0x408b00
 void NextBulkCall_4de140(int); // 0x4de140
 void NextBulkCall_4de160(int); // 0x4de160
 
-// Field offsets follow the original object layout.
-class CNextBulkView_688710 {
-public:
-    unsigned int Func_68a220(int param_2);
-};
-
 // 0x68a220
-unsigned int CNextBulkView_688710::Func_68a220(int param_2) {
+void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     bool bVar1;
     void *pvVar2;
@@ -1943,17 +1934,17 @@ unsigned int CNextBulkView_688710::Func_68a220(int param_2) {
     fVar6 = (long double)NextBulkCall_54cae0((float)(local_10), (float)(local_c), (float)(0), (float)(0));
     fVar6 = (long double)NextBulkCall_54ca40((float)((float)fVar6));
     *(float *)(param_2 + 0x55c) = (float)fVar6;
-    if (*(char *)(param_1 + 0xd) == '\0') {
+    if (this->field_d == '\0') {
       bVar1 = NextBulkCall_686ed0();
       if (bVar1) {
         iVar4 = NextBulkCall_4ddac0((void *)("gangs"));
         if ((&gNextDraft_bd4ba0)[iVar4 * 0x20] != '\x01') {
           NextBulkCall_408b00((int)(iVar4 + 0x63e7), (int)(8));
-          return *(unsigned int *)(param_1 + 8);
+          return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
         }
         NextBulkCall_4de140((int)(iVar4));
-        *(unsigned char *)(param_1 + 0xd) = 1;
-        return *(unsigned int *)(param_1 + 8);
+        (*(unsigned char*)&this->field_d) = 1;
+        return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
       }
     }
     else {
@@ -1961,10 +1952,10 @@ unsigned int CNextBulkView_688710::Func_68a220(int param_2) {
       if (!bVar1) {
         iVar4 = NextBulkCall_4ddac0((void *)("gangs"));
         NextBulkCall_4de160((int)(iVar4));
-        *(unsigned char *)(param_1 + 0xd) = 0;
+        (*(unsigned char*)&this->field_d) = 0;
       }
     }
-    return *(unsigned int *)(param_1 + 8);
+    return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
 }
 
 class CLayoutBulkCall_4d8df0 {
@@ -1973,26 +1964,21 @@ public:
 };
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_688710 {
-public:
-    unsigned int Func_6899b0(int param_2, int param_3, int unused0);
-};
-
 // 0x6899b0
-unsigned int CLayoutBulkView_688710::Func_6899b0(int param_2, int param_3, int unused0) {
+bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unused0) {
+    int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     if (param_3 == 2) {
-      if (*(int *)(param_1 + 0x14) != 0) {
-        *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -1e+03f;
-        ((CLayoutBulkCall_4d8df0*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
-        *(unsigned int *)(param_1 + 0x14) = 0;
+      if ((*(int*)&this->field_14) != 0) {
+        *(unsigned int *)((*(int*)&this->field_14) + 0x1c) = -1e+03f;
+        ((CLayoutBulkCall_4d8df0*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+        (*(unsigned int*)&this->field_14) = 0;
       }
-      *(unsigned char *)(param_1 + 0x2a) = 1;
+      (*(unsigned char*)&this->field_2a) = 1;
       *(unsigned int *)(param_2 + 0x128) = 0;
       return 1;
     }
-    *(unsigned char *)(param_1 + 0x29) = 1;
+    (*(unsigned char*)&this->field_29) = 1;
     return 0;
 }
 

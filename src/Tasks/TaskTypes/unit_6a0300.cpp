@@ -445,30 +445,25 @@ void* CTaskInteriorShopKeeper::CreateFirstSubTask(void* p) {
 
 extern float gDraft_8a2478; // 0x8a2478
 
-// Field offsets follow the original object layout.
-class CBulkView_6a0300 {
-public:
-    unsigned int Func_6a0fd0(int param_2);
-};
-
 // 0x6a07b0
 unsigned int Func_6a07b0() {
     return 5;
 }
 
 // 0x6a0fd0
-unsigned int CBulkView_6a0300::Func_6a0fd0(int param_2) {
+void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
+    int param_2 = (int)p;
     int param_1 = (intptr_t)this;
     int iVar1;
 
-    if (*(int *)(param_1 + 0xc) == 0) {
+    if (this->field_c == 0) {
       return 0;
     }
-    iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 0x1c);
+    iVar1 = *(int *)(this->field_c + 0x1c);
     if (iVar1 != 0) {
       *(int *)(param_2 + 0x128) = iVar1;
     }
-    return *(unsigned int *)(param_1 + 8);
+    return (*(void **)&this->m_pSubTask);
 }
 
 // 0x6a11e0

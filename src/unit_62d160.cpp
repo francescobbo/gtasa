@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include "Pool.h"
 #include "GangFollowerOffsets.h"
+#include "tasks/TaskSimpleClasses.h"
 extern int gPedModelSlots[8];                  // 0x95c7e8 eight ped model slots
 extern unsigned char gPedGroupChances[];      // 0xc98fe8 (0x12 per row)
 extern int g_c98fdc, g_c98fe0, g_c98fe4; // 0xc98fdc 0xc98fe0 0xc98fe4 (population table indices)
@@ -1018,7 +1019,7 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 bool Func_62fde0(CEntity* obj) {
     CVector c;
     CVector tmp;
-    c = *((CEntity*)*(char**)((char*)obj + 0x170))->GetBoundCentre(&tmp);
+    c = *((CObject*)obj)->field_170->GetBoundCentre(&tmp);
     short n;
     FindObjectsInRange(&c, *(float*)(*(char**)(gModelInfos_62f[obj->m_modelIndex] + 0x14) + 0x24), false, &n, 2, 0,
                     false, true, true, false, false);
@@ -2021,7 +2022,7 @@ void WorldAdd_632(CEntity* e);                          // 0x57c410
 // (flag 0x80 at +0x1c cleared again unless 0x46f6c0 or the model's +0x12 bits 0x7800 are 0x2800)
 // 0x632470
 void Func_632470(CEntity* obj) {
-    char* dummy = *(char**)((char*)obj + 0x170);
+    char* dummy = (char*)((CObject*)obj)->field_170;
     if (dummy) {
         if (!Func_62fde0(obj))
             return;
@@ -2538,7 +2539,7 @@ void Func_633c40(CEntity* e, CVector* player) {
     float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
     unsigned mi = (unsigned)e->m_modelIndex;
     if (b[0x13c] != 3) {
-        CEntity* dummy = *(CEntity**)(b + 0x170);
+        CEntity* dummy = ((CObject*)b)->field_170;
         float dd;
         if (dummy) {
             CVector* q = dummy->m_matrix ? &dummy->m_matrix->pos : (CVector*)&dummy->m_placement;
@@ -2570,9 +2571,9 @@ void Func_633c40(CEntity* e, CVector* player) {
         }
     } else if (!(dist > 54.5)) {
         if (!(dist > 25.0) || e->IsOnScreen()) {
-            if (!(gTimeMs > *(unsigned*)(b + 0x150))) {
+            if (!(gTimeMs > ((CObject*)b)->m_removalTime)) {
                 char* rw = (char*)e->m_rwObject;
-                if (!rw || *rw != 2 || !(*(unsigned*)(b + 0x140) & 0x400000))
+                if (!rw || *rw != 2 || !(((CObject*)b)->m_objectFlags & 0x400000))
                     return;
                 if (GetClumpPluginInt(rw) && e->IsVisibleOnScreen())
                     return;
@@ -2609,7 +2610,7 @@ void CreatePopulationAround() {
     CEntity* held = 0;
     CTask* t = (*(CIntel**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
     if (t && t->GetTaskType() == 0x133) {
-        CEntity* e = *(CEntity**)((char*)t + 8);
+        CEntity* e = ((CTaskSimpleHoldEntity*)t)->field_8;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
             held = e;
     }

@@ -520,7 +520,7 @@ void* CTaskComplexFollowPedFootsteps::ControlSubTask(void* p) {
                     float total = d4.MagnitudeSqr() + len;
                     field_1c = total <= 12.25f ? 4 : 6;
                     if (m_pSubTask->GetTaskType() == 900)
-                        *(int*)((char*)m_pSubTask + 8) = field_1c; // the follow-route's move state
+                        ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = field_1c; // the follow-route's move state
                     return sub;
                 }
             }

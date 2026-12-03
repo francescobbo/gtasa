@@ -21,5 +21,10 @@ public:
     float m_MaxFlatVelocity; // +0x5c
     float m_MaxReverseVelocity; // +0x60
     float m_Velocity; // +0x64
+    void InitGears(); // 0x70a230
+    void CalcGear(float speed, unsigned char& gear); // 0x70a320
+    float CalcDriveAcceleration(float* gas, unsigned char* gear, float* gearTimer, float* speed,
+                                float* shiftProgress, float* shiftDamping, unsigned char driveWheels,
+                                unsigned char driveMode); // 0x70a3d0
 };
 typedef char CTransmission_size_check[sizeof(CTransmission) == 0x68 || sizeof(void*) != 4 ? 1 : -1];

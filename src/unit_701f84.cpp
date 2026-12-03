@@ -6,6 +6,7 @@
 #include <math.h>
 #include "Vector.h"
 #include "Ped.h"
+#include "Vehicle.h"
 
 extern unsigned gFrameCounter; // 0xc0fd40
 extern unsigned gTimeMs;       // 0xc0fd74
@@ -276,10 +277,10 @@ void PlaneGeneration() {
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle_560da0(-1, false)) {
-        int t = *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594);
-        if ((t == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594) == 3) &&
-            *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x241 &&
-            *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x250 &&
+        int t = ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType;
+        if ((t == 4 || ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType == 3) &&
+            ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x241 &&
+            ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x250 &&
             gTimeMs > gLastPlaneTime + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {

@@ -38,12 +38,6 @@ struct CUnk458_Weapon {
     char Func_76dcb0(); // 0x76dcb0
 };
 
-struct CUnk458_Ped {
-    void DropWeapons_45d9e0(); // 0x45d9e0
-    void ClearWeapons_602710(); // 0x602710
-    void Func_45d980(float* outX, float* outY, float* outZ); // 0x45d980
-};
-
 struct CUnk458_Vehicle {
     void* Ctor_Automobile(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
     void* Ctor_Bike(int model, int createdBy); // 0x6fdb00

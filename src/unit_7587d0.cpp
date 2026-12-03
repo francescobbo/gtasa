@@ -760,15 +760,16 @@ bool UpdateStencilShadows(CVector* p) {
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // Owner unknown: a table whose count (short at +4) indexes two 12-byte entry arrays and a dirty byte at +0x30c.
-struct CSndTable_75b { void Func_75af80(); void Func_75b030(const int* a, const int* b); };
+struct CSndTable_75b { void Func_75af80(); void Func_75b030(const int* a, const int* b); char pad_0[0x3cc]; }; // record: stride of gScriptSounds_d0c498
+typedef char CSndTable_75b_size_check[sizeof(CSndTable_75b) == 0x3cc ? 1 : -1];
 // 0x75af80
 // the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
 // sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this
 void CSndTable_75b::Func_75af80() {
     char* self = (char*)this;
     *(int*)self = 0;
-    *(short*)(self + 4) = 0;
-    *(int*)(self + 8) = g_c0fd74_75b;
+    (*(short*)&this->pad_0[4]) = 0;
+    (*(int*)&this->pad_0[8]) = g_c0fd74_75b;
     int* z = (int*)(self + 0x30c);
     z[0] = 0;
     z[1] = 0;
@@ -793,7 +794,7 @@ void CSndTable_75b::Func_75af80() {
 // 0x75b030
 void CSndTable_75b::Func_75b030(const int* a, const int* b) {
     char* self = (char*)this;
-    short n = *(short*)(self + 4);
+    short n = (*(short*)&this->pad_0[4]);
     int* p = (int*)(self + (n * 3 + 3) * 4);
     p[0] = a[0];
     p[1] = a[1];
@@ -855,7 +856,7 @@ void Func_75b160(int id, const int* a, const int* b) {
             r->Func_75af80();
             *(int*)r = id;
             char* c = (char*)r;
-            short n = *(short*)(c + 4);
+            short n = (*(short*)&r->pad_0[4]);
             int* p = (int*)(c + (n * 3 + 3) * 4);
             p[0] = a[0];
             p[1] = a[1];
@@ -864,7 +865,7 @@ void Func_75b160(int id, const int* a, const int* b) {
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            c[*(short*)(c + 4) + 0x30c] = 1;
+            c[(*(short*)&r->pad_0[4]) + 0x30c] = 1;
             return;
         }
         i = i + 1;
@@ -976,13 +977,13 @@ void CAutomobile::Func_75bf90(void* fire) {
         float a = Func_8547ea();
         float b = ref == 0 ? this->m_placement.heading : Func_8547ea();
         a = WrapAngleNear(a, b) - b;
-        a = WrapAngleNear(a, *(float*)(self + 0x94c));
-        float d = a - *(float*)(self + 0x94c);
+        a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
+        float d = a - this->m_fDoomVerticalRotation;
         float step = gTimeStep * c_8a1ef0;
         if (step <= fabsf(d))
-            a = d <= 0.0f ? *(float*)(self + 0x94c) - step : *(float*)(self + 0x94c) + step;
-        *(float*)(self + 0x94c) = a;
-        *(float*)(self + 0x950) = Func_854480() * c_8a4058 + c_8a1dd8;
+            a = d <= 0.0f ? this->m_fDoomVerticalRotation - step : this->m_fDoomVerticalRotation + step;
+        this->m_fDoomVerticalRotation = a;
+        (*(float*)&this->pad_950[0]) = Func_854480() * c_8a4058 + c_8a1dd8;
     } else {
         unsigned idx = g_bfc4a1;
         float* fb = &g_bfc74c[idx * 0x8e];
@@ -992,38 +993,38 @@ void CAutomobile::Func_75bf90(void* fire) {
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
             v = *pr;
-            float cur = WrapAngleNear(Func_8547ea(), *(float*)(self + 0x94c));
-            float f4 = cur - *(float*)(self + 0x94c);
+            float cur = WrapAngleNear(Func_8547ea(), this->m_fDoomVerticalRotation);
+            float f4 = cur - this->m_fDoomVerticalRotation;
             float f5 = c_8a1e28 * gTimeStep;
             float nv = cur;
             if (f4 <= f5) {
                 if (f4 < gTimeStep * c_8a62b0)
-                    nv = *(float*)(self + 0x94c) - f5;
+                    nv = this->m_fDoomVerticalRotation - f5;
             } else {
-                nv = f5 + *(float*)(self + 0x94c);
+                nv = f5 + this->m_fDoomVerticalRotation;
             }
-            *(float*)(self + 0x94c) = nv;
+            this->m_fDoomVerticalRotation = nv;
             float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + Func_8547ea();
-            float df = tgt - *(float*)(self + 0x950);
+            float df = tgt - (*(float*)&this->pad_950[0]);
             float f6 = c_8a2490 * gTimeStep;
             if (df <= f6) {
                 if (gTimeStep * c_8ade08 <= df)
-                    *(float*)(self + 0x950) = tgt;
+                    (*(float*)&this->pad_950[0]) = tgt;
                 else
-                    *(float*)(self + 0x950) = *(float*)(self + 0x950) - f6;
+                    (*(float*)&this->pad_950[0]) = (*(float*)&this->pad_950[0]) - f6;
             } else {
-                *(float*)(self + 0x950) = f6 + *(float*)(self + 0x950);
+                (*(float*)&this->pad_950[0]) = f6 + (*(float*)&this->pad_950[0]);
             }
         } else {
             float ts = gTimeStep;
-            *(float*)(self + 0x94c) = *(float*)(self + 0x94c) -
+            this->m_fDoomVerticalRotation = this->m_fDoomVerticalRotation -
                 ts * c_8a1e28 * (float)GetPad(0)->Func_550610() * c_8a1db0;
             ts = gTimeStep;
-            *(float*)(self + 0x950) = ts * c_8a2490 * (float)GetPad(0)->Func_5505d0() * c_8a1db0 +
-                *(float*)(self + 0x950);
+            (*(float*)&this->pad_950[0]) = ts * c_8a2490 * (float)GetPad(0)->Func_5505d0() * c_8a1db0 +
+                (*(float*)&this->pad_950[0]);
             fpi = c_8a1fa8;
         }
-        float& s94 = *(float*)(self + 0x94c);
+        float& s94 = this->m_fDoomVerticalRotation;
         if (c_8a1fb8 <= s94) {
             if (fpi < s94)
                 s94 = s94 - c_8a1fb0;
@@ -1035,7 +1036,7 @@ void CAutomobile::Func_75bf90(void* fire) {
             lo = c_8be238;
             hi = c_8be234;
         }
-        float& s95 = *(float*)(self + 0x950);
+        float& s95 = (*(float*)&this->pad_950[0]);
         if (lo <= s95) {
             if (hi < s95)
                 s95 = hi;
@@ -1047,13 +1048,13 @@ void CAutomobile::Func_75bf90(void* fire) {
     }
     // LAB_0075c49f: the placement / velocity part, for both branches
     CVector pos;
-    if (*(int*)(self + 0x698) == 0) {
+    if ((*(int*)&this->m_aCarNodes[20]) == 0) {
         CVector a = {0.0f, c_8a2000, c_8ad738};
         CVector b = {0.0f, c_8a2000, c_8ad738};
         CVector* r = MulMatVec_75(&a, (void*)(size_t)(*(int*)&this->m_matrix), &b);
         pos = *r;
     } else {
-        char* m = (char*)RwFrameGetLTM((void*)(size_t)*(int*)(self + 0x698));
+        char* m = (char*)RwFrameGetLTM((void*)(size_t)(*(int*)&this->m_aCarNodes[20]));
         pos.x = *(float*)(m + 0x30);
         pos.y = *(float*)(m + 0x34);
         pos.z = *(float*)(m + 0x38);
@@ -1068,7 +1069,7 @@ void CAutomobile::Func_75bf90(void* fire) {
     CVector rot;
     CVector* pr = Multiply3x3_MV(&rot, (CMatrix*)(size_t)(*(int*)&this->m_matrix), &dir);
     CVector r = *pr;
-    if (*(int*)(self + 0x698) != 0) {
+    if ((*(int*)&this->m_aCarNodes[20]) != 0) {
         float f = this->m_modelIndex == 0x259 ? (float)c_8a1f70 : (float)c_8a1f50;
         pos.x = r.x * f + pos.x;
         pos.y = pos.y + r.y * f;

@@ -351,7 +351,6 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-struct CPedAim_6290 { void Func_6290b0(); };
 struct CPedGroupRef_6290 { bool Func_612120(void* ped); };           // 0x612120 (ecx = 0xc96788)
 struct CGroupTask_6290 { void* Func_61d280(int type); };             // 0x61d280 (group)
 struct CEventView_6290 { void* Func_4b2d70(int type); };             // 0x4b2d70 (group + 0x68)
@@ -359,9 +358,9 @@ void* Func_639c00_6290(int size);                                    // 0x639c00
 void __fastcall Func_4b82d0_6290(void* e, int, int a, int b, int c);                 // 0x4b82d0 (sic: argument meaning unknown)
 
 // 0x6290b0
-void CPedAim_6290::Func_6290b0() {
+void CPed::Func_6290b0() {
     char* self = (char*)this;
-    char* group = *(char**)(self + 0x47c);
+    char* group = (*(char **)&this->m_intelligence);
     for (int i = 0; i < 16; i++) {
         char* ped = *(char**)(group + 0x130 + i * 4);
         if (!ped || *(unsigned char*)(ped + 0x484) != 1) continue;
@@ -493,7 +492,6 @@ void CPlayerPed::Func_6298c0(bool on) {
         *(unsigned*)(p->m_playerData + 0x34) &= ~0x400u;
 }
 
-struct CPedPick_629d70 { int Func_629540(); };       // 0x629540 (the ped to command; 0 when none)
 struct CObjFlags_629d70 { bool Func_5b6200(); };     // 0x5b6200 m_objectFlags bit 9
 bool Func_4a3130(void* e);                           // 0x4a3130
 extern char g_bfc063;                                // 0xbfc063
@@ -518,7 +516,7 @@ void CPed::Func_629d70() {
                 reinterpret_cast<CObjFlags_629d70*>(t)->Func_5b6200())
                 return;
         }
-        target = reinterpret_cast<CPedPick_629d70*>(this)->Func_629540();
+        target = Func_629540();
     }
     if (target != 0)
         gPedGroups[*(int*)(m_playerData + 0x38)].Func_613820(this, (CPed*)target);
@@ -1164,10 +1162,9 @@ char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */);               
 static inline char Func_612120_629(void* ped) { DRAFT_NO_THIS(0x612120); } // stub (0x612120): the draft passes fewer arguments than the callee takes
 float Func_415cd0_629(float* a, float* b, float* c); // 0x415cd0
 // 0x629540
-// target: ?Func_629540@CPedPick_629d70@@QAEHXZ
-int CPedPick_629d70::Func_629540() {
+int CPed::Func_629540() {
     int self = (intptr_t)this;
-    char* pd = *(char**)(self + 0x480);
+    char* pd = this->m_playerData;
     float origin[3];
     FindPlayerCoors_560ce0(origin, -1);
     float probe[3] = { origin[0] + gProbeDX_bfcdcc * (float)gProbeScale_8a2228,
@@ -1252,13 +1249,13 @@ static inline void Func_4b8320_629() { DRAFT_NO_THIS(0x4b8320); } // stub (0x4b8
 void CPlayerPed::Func_629930(CEntity* e) {
     char* ent = (char*)e;
     char* pd = this->m_playerData;
-    if (*(unsigned*)(ent + 0x478) & 0x400) {
+    if (((CPed*)ent)->field_478 & 0x400) {
         Func_60bd00_629(0x52, 0, 1.0f, 0, 0, 0);
         return;
     }
     if (Func_6ad8f0_629(1000) != 0)
         return;
-    if (*(int*)(ent + 0x598) != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0)
+    if (((CPed*)ent)->m_pedType != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0)
         return;
     if (Func_612120_629(ent))
         return;
@@ -1297,7 +1294,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     void* ev2 = ev != 0 ? Func_625a00_629(e) : 0;
     Func_4b5800_629(this, ev2);
     Func_612ef0_629(0);
-    *(unsigned*)(ent + 0x470) &= 0xffefffffu;
+    ((CPed*)ent)->field_470 &= 0xffefffffu;
     Func_572cd0_629(0xee, 1.0f);
     Func_572370_629(1, 0x150, 1.0f);
     int idx = (int)(ent - gPedPool->objects) / 0x7c4;
@@ -1306,7 +1303,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     Func_5a0ea0_629(snd, 2);
     Func_5a0c80_629(snd, rgb);
     Func_5a10a0_629(snd, 1);
-    *(unsigned*)(ent + 0x474) |= 0x2000;
+    ((CPed*)ent)->field_474 |= 0x2000;
     *(int*)((char*)gPedGroups_c96780 + 0x2c + *(int*)(pd + 0x38) * 0x2d4) = gGroupStat_8b7344;
     Func_60bd00_629(0x7e, 0x9c4, 1.0f, 1, 0, 0);
     Func_4b58a0_629();
@@ -1326,20 +1323,18 @@ float Func_54cbd0_629(float x, float y);          // 0x54cbd0 (atan2-like)
 static inline char Func_628f80_629(void* other, void* w) { DRAFT_NO_THIS(0x628f80); } // stub (0x628f80): the draft passes fewer arguments than the callee takes
 bool Func_6283b0(int param_1, int param_2);       // 0x6283b0
 
-struct CPedAim_62a120 { void Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle); void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); }; // 0x62a120, 0x62a330
 // 0x62a120
-// target: ?Func_62a120@CPedAim_62a120@@QAEXHPAHPAMMM@Z
-void CPedAim_62a120::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle) {
+void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle) {
     int self = (intptr_t)this;
     float dx0 = 0.0f, dy0 = 0.0f;
-    float* ps = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
+    float* ps = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     dx0 = po[0] - ps[0];
     dy0 = po[1] - ps[1];
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0);
     if (dist > maxDist)
         return;
-    if (Func_628f80_629((void*)other, (void*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c)))
+    if (Func_628f80_629((void*)other, (void*)(self + 0x5a0 + (*(unsigned char*)&this->m_currentWeaponSlot) * 0x1c)))
         return;
     float heading = Func_54cbd0_629(dx0, dy0);
     float d = heading - angle;
@@ -1419,9 +1414,9 @@ extern double gAngCone_8b7f20;                      // 0x8b7f20 (|heading| limit
 extern float gAngNone_8b7f58;                       // 0x8b7f58 (score when the side is wrong)
 
 // 0x62a330
-void CPedAim_62a120::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
+void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     int self = (intptr_t)this;
-    float* ps = *(int*)(self + 0x14) == 0 ? (float*)(self + 4) : (float*)(*(int*)(self + 0x14) + 0x30);
+    float* ps = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
     float* pc = gCamMatrix == 0 ? (float*)&gCamPos : (float*)(gCamMatrix + 0x30);
     float dx0 = po[0] - ps[0];
@@ -1430,7 +1425,7 @@ void CPedAim_62a120::Func_62a330(int other, int* outIdx, float* outBest, float m
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
     if (dist > maxDist)
         return;
-    if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c)))
+    if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)(self + 0x5a0 + (*(unsigned char*)&this->m_currentWeaponSlot) * 0x1c)))
         return;
     float d = Func_54cbd0_629(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > gAngLo_8a1fa8)

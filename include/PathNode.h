@@ -7,4 +7,10 @@ class CPathNode {
 public:
     void Func_690970(CVector* out); // 0x690970  (from unit_6939c0.cpp)
     CVector GetPos(); // 0x421b80  (from CarCtrl.cpp)
+    char pad_0[0x8]; // +0x0 next / prev (gta-reversed CPathNode)
+    short field_8;   // +0x8 x, 1/8 units (gta-reversed m_vPos: CompressedLargeVector)
+    short field_a;   // +0xa y
+    short field_c;   // +0xc z
+    char pad_e[0xe];
 };
+typedef char CPathNode_size_check[sizeof(CPathNode) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

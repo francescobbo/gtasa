@@ -275,7 +275,7 @@ void RenderEntityWithCoronaState(CEntity* entity) {
 // (type 2) set-up around it
 // 0x569290
 void RenderOneEntity_569290(CEntity* e) {
-    if (e->m_type == 3 && *(int*)((char*)e + 0x530) == 0x32)
+    if (e->m_type == 3 && ((CPed*)e)->m_pedState == 0x32)
         return;
     bool r = e->SetupLighting();
     if (e->m_type == 2) {
@@ -344,7 +344,14 @@ void CCutsceneObjectView_569::Func_569430(int a0) {
 struct CModelInfoT_56b {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual unsigned char* GetTimeInfo(); // +0x14
+    // view of CBaseModelInfo (0x20 bytes); the fields are those this unit reads (names: gta-reversed, paired by offset and use)
+    char pad_4[0xe];
+    unsigned short m_nFlags12;  // +0x12 flag word (bit 8 / bit 0 tested)
+    char* m_pColModel;          // +0x14 (its +0x24 is the bounding radius)
+    float m_fDrawDistance;      // +0x18
+    void* m_pRwObject;          // +0x1c (non-NULL once loaded)
 };
+typedef char CModelInfoT_56b_size_check[sizeof(CModelInfoT_56b) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 extern CModelInfoT_56b* gModelInfos_56b[]; // 0xb12818
 extern unsigned gCurrArea;             // 0xbffbe4
 extern float g_bfc538;        // 0xbfc538
@@ -459,7 +466,7 @@ float Func_569450(const float* from, const float* to) {
 // (not flag bit 20) go to list A, the rest to list B
 // 0x5694f0
 void Func_5694f0(CEntity* e, float a) {
-    *(unsigned short*)((char*)gModelInfos_56b[e->m_modelIndex] + 0x12) &= 0xfffe;
+    gModelInfos_56b[e->m_modelIndex]->m_nFlags12 &= 0xfffe;
     if (e->m_flags & 0x8000) {
         if (AddToRenderList(e, a))
             return;
@@ -646,7 +653,7 @@ void Func_569a80() {
     Func_762be0();
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
-        if (e->m_type == 1 && (*(unsigned short*)((char*)gModelInfos_56b[e->m_modelIndex] + 0x12) & 0x100)) {
+        if (e->m_type == 1 && (gModelInfos_56b[e->m_modelIndex]->m_nFlags12 & 0x100)) {
             if (PickupSpecialCoronaZone()) {
                 Func_742710();
                 e->Render();
@@ -682,11 +689,11 @@ void Func_569b30() {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
         CModelInfoT_56b* mi56 = gModelInfos_56b[e->m_modelIndex];
-        if (!(t == 1 && (*(unsigned short*)((char*)mi56 + 0x12) & 0x100))) {
+        if (!(t == 1 && (mi56->m_nFlags12 & 0x100))) {
         if (t == 2 || (t == 3 && GetClumpPluginInt(e->m_rwObject) != 0xff)) {
             bool byAlpha = true;
             if ((e->m_typeStatus & 7) == 2) {
-                if (*(int*)((char*)e + 0x590) == 5) {
+                if (((CVehicle*)e)->m_nVehicleType == 5) {
                     short mode = *(short*)(gCams_569b + gActiveCam_569b * 0x238);
                     int k;
                     if (!(mode == 0xe || (mode == 0x10 && (k = gCamera_569b.Func_5175b0()) != 3 && gCamera_569b.Func_5175b0() != 0))
@@ -750,8 +757,8 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = *(float*)(*(char**)((char*)gModelInfos_56b[*(short*)(e + 0x22)] + 0x14) + 0x24);
-    if (d <= r + range && d < *(float*)((char*)mi + 0x18) * g_bfc538)
+    float r = *(float*)(gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel + 0x24);
+    if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
 }
@@ -927,9 +934,9 @@ int Func_56a350(CEntity* e, float* dist) {
                         return 2;
                     bool skip = false;
                     if (mode == 0) {
-                        if (*(unsigned*)(*(char**)((char*)e + 0x384) + 0xcc) & 0x4000)
+                        if (*(unsigned*)((char*)((CVehicle*)e)->m_pHandlingData + 0xcc) & 0x4000)
                             return 2;
-                        if (*(int*)((char*)e + 0x590) == 5 && m != 0x1c5 && m != 0x1c6 && m != 0x1ae && m != 0x1cc)
+                        if (((CVehicle*)e)->m_nVehicleType == 5 && m != 0x1c5 && m != 0x1c6 && m != 0x1ae && m != 0x1cc)
                             skip = true;
                     }
                     if (!skip) {
@@ -956,12 +963,12 @@ int Func_56a350(CEntity* e, float* dist) {
         unsigned char* t = MiTime_56a(mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
-            if (other == -1 || *(void**)((char*)gModelInfos_56b[other] + 0x1c)) {
+            if (other == -1 || gModelInfos_56b[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
-        } else if (other != -1 && *(void**)((char*)gModelInfos_56b[other] + 0x1c))
+        } else if (other != -1 && gModelInfos_56b[other]->m_pRwObject)
             mi[0xc] = (char)0xff;
     } else if (e->m_flags & 0x80000) {
         if (!e->m_rwObject)
@@ -1004,12 +1011,12 @@ int Func_56a7b0(CEntity* e, float* dist) {
         unsigned char* t = MiTime_56a(mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
-            if (other == -1 || *(void**)((char*)gModelInfos_56b[other] + 0x1c)) {
+            if (other == -1 || gModelInfos_56b[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
-        } else if (other != -1 && *(void**)((char*)gModelInfos_56b[other] + 0x1c))
+        } else if (other != -1 && gModelInfos_56b[other]->m_pRwObject)
             mi[0xc] = (char)0xff;
     } else if (MiType_56a(mi) == 6) {
         if (!e->IsVisibleOnScreen())
@@ -1275,8 +1282,8 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = *(float*)(*(char**)((char*)gModelInfos_56b[e->m_modelIndex] + 0x14) + 0x24);
-        if (d <= r + range && d < *(float*)((char*)mi + 0x18) * g_bfc538)
+        float r = *(float*)(gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x24);
+        if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
     }
 }
@@ -1730,7 +1737,7 @@ static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matri
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
 // 0x56c910
 float ColTop_56d(CEntity* e) {
-    return *(float*)(*(char**)((char*)gModelInfos_56b[e->m_modelIndex] + 0x14) + 0x14);
+    return *(float*)(gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x14);
 }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
@@ -2663,7 +2670,7 @@ void Func_572980() {
         float dx = p->x - pl->x, dy = p->y - pl->y;
         float s = dx * dx + dy * dy;
         if ((float)sqrt((double)s) < 35.0f) {
-            float h = *(float*)((char*)gLastVehicle_c0c744 + 0x4c0);
+            float h = ((CVehicle*)gLastVehicle_c0c744)->m_fHealth;
             float x = h + h - 1000.0;
             veh = x > 1000.0 ? 1000.0f : x;
             if (veh < 0.0)
@@ -4285,11 +4292,11 @@ void Func_568dc0() {
     CEntity* ped = FindPlayerPed_568d(-1);
     if (ped) {
         FindPlayerPed_568d(-1)->ResolveReferences();
-        int idx = *(int*)(*(char**)((char*)FindPlayerPed_568d(-1) + 0x480) + 0x38);
+        int idx = *(int*)(((CPed*)FindPlayerPed_568d(-1))->m_playerData + 0x38);
         CUnkPedView_568ca0* p1 = (CUnkPedView_568ca0*)(gPedGroups_c96780[0] + idx * 0x2d4 + 8);
         CEntity* p2 = FindPlayerPed_568d(-1);
         p1->Func_617570(p2);
-        idx = *(int*)(*(char**)((char*)FindPlayerPed_568d(-1) + 0x480) + 0x38);
+        idx = *(int*)(((CPed*)FindPlayerPed_568d(-1))->m_playerData + 0x38);
         ((CUnkPedView_568ca0*)(gPedGroups_c96780[idx]))->Func_618480();
     }
 }
@@ -4571,7 +4578,7 @@ void CChain_c09ae0::Func_56cc70(CEntity* entity) {
     }
     held = entity;
     entity->RegisterReference((void**)&held);
-    CVector local = {0.0f, 0.0f, *(float*)(*(char**)((char*)gModelInfos_56b[entity->m_modelIndex] + 0x14) + 0x14)};
+    CVector local = {0.0f, 0.0f, *(float*)(gModelInfos_56b[entity->m_modelIndex]->m_pColModel + 0x14)};
     CVector worldPos;
     MulMatrixVec_568d(&worldPos, held->m_matrix, &local);
     if (object->m_matrix)

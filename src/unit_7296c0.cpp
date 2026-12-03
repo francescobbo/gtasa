@@ -2517,11 +2517,10 @@ void RenderSunReflection() {
     gNumTempVerts = 0;
 }
 
-struct CEntityLights_731 { void Func_731390(); };
 // the entity's light 2d effects: coronas (with flashing patterns, day/night flags), point lights and
 // static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
 // 0x731390
-void CEntityLights_731::Func_731390() {
+void CEntity::Func_731390() {
     CEntity* e = (CEntity*)this;
     char* eb = (char*)this;
     float night = Func_72f4d0();
@@ -2535,11 +2534,11 @@ void CEntityLights_731::Func_731390() {
         return;
     if (et == 2 && (*(unsigned*)(eb + 0x40) & 0x20000000))
         return;
-    CModelInfo2d_731* mi = gModelInfos[*(short*)(eb + 0x22)];
+    CModelInfo2d_731* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
         CLightFx_731* fx = mi->Get2dEffect(u);
         float intensity = 1.0f;
-        unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ *(unsigned short*)(eb + 0x20));
+        unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ (*(unsigned short*)&this->m_randomSeed));
         CVector pos;
         if (fx->type != 0) {
             if (fx->type == 4 && gSunGlare >= 0.0f) {
@@ -2731,7 +2730,7 @@ void CEntityLights_731::Func_731390() {
                 }
             }
             float sizeMul = 1.0f;
-            if (*(short*)(eb + 0x22) == 0x1d0) {
+            if (this->m_modelIndex == 0x1d0) {
                 intensity = (float)(intensity * 1.9);
                 sizeMul = 2.0f;
             }

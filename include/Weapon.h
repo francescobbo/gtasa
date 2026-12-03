@@ -16,6 +16,7 @@ struct CWeaponInfo {
     unsigned flags; // +0x18
     int animGroup;  // +0x1c
     float Func_625970(bool duck); // 0x625970 duck ? +0x4c : +0x40
+    float Func_6259a0(bool duck); // 0x6259a0 duck ? +0x50 : +0x44 (CWeaponInfoView_625970 in unit_640540.cpp calls it on a weapon info)
     int Func_6b2350(); // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)

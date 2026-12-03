@@ -1,5 +1,6 @@
 #include "EventEditableResponse.h"
 #include "EventHandler.h"
+#include "events/EventClasses.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 class CEventGroup {
 public:
@@ -45,7 +46,7 @@ void CEventGroup::Flush(bool keep) {
         for (int i = 0; i < field_8; i++) {
             CEventV_4b2* e = (CEventV_4b2*)field_c[i];
             if (e->GetEventType() == 0x20) {
-                CTaskV_4b2* t = *(CTaskV_4b2**)((char*)e + 0x10);
+                CTaskV_4b2* t = (CTaskV_4b2*)((CEventScriptCommand*)e)->field_10; // type 0x20 is CEventScriptCommand
                 if (t && t->GetTaskType() == 0xf3) {
                     kept = (CEventV_4b2*)field_c[i];
                     field_c[i] = 0;

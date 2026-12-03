@@ -7,6 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 
@@ -61,7 +62,7 @@ extern float gEnterCarCamPitch_9475fc;   // 0x9475fc (-0.1745 = -10 degrees)
 // 0x65dbc0
 void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
     char* this_ = (char*)this;
-    if (!field_c || *(int*)((char*)field_c + 0x594) == 3)
+    if (!field_c || ((CVehicle*)field_c)->m_nVehicleSubType == 3)
         return;
     CPad* pad = GetPad(0);
     if (ped->m_pedType == 1)

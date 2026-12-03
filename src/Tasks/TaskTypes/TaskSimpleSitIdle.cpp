@@ -17,22 +17,21 @@ extern CIkMgr gIkMgr; // 0xca21e0
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 struct CTaskSimpleSitIdleRaw_653 {
     char* Ctor_653210(int time, bool flag);           // 0x653210
-    bool Vfunc6_653290(void* ped, int prio, void* e); // 0x653290
     void* DeletingDtor_65a750(unsigned flags);        // 0x65a750
-    bool Vfunc7_65a780(void* ped);                    // 0x65a780
     bool flag() { return ((char*)this)[8] != 0; }
 };
 // 0x653210
 char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
     char* b = (char*)this;
+    CTaskSimpleSitIdle* t = (CTaskSimpleSitIdle*)this;
     ((CTaskSimpleRaw_653*)b)->Construct();
-    b[8] = flag;
-    *(int*)(b + 0x10) = 0;
+    t->field_8 = flag;
+    t->field_10 = 0;
     *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
-    *(int*)(b + 0xc) = time;
-    *(int*)(b + 0x14) = 0;
-    *(int*)(b + 0x18) = 0;
-    *(short*)(b + 0x1c) = 0;
+    t->field_c = time;
+    t->field_14 = 0;
+    t->field_18 = 0;
+    t->field_1c = 0;
     return b;
 }
 
@@ -57,23 +56,23 @@ void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = gTimeMs; field_
 // urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
 // else the timer made endless and restarted, false
 // 0x653290
-bool CTaskSimpleSitIdleRaw_653::Vfunc6_653290(void* ped, int prio, void* e) {
-    char* b = (char*)this;
+bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
+    CTaskSimpleSitIdle* t = this;
     if (prio == 2) {
-        CUnk_4d8050* anim = *(CUnk_4d8050**)(b + 0x10);
+        CUnk_4d8050* anim = (CUnk_4d8050*)t->field_10;
         if (anim) {
             anim->field_1c = -1000.0f;
-            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            *(int*)(b + 0x10) = 0;
+            ((CUnk_4d8050*)t->field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            t->field_10 = 0;
         }
         if (gIkMgr.Func_635f30((CPed *)(ped)))
             gIkMgr.Func_636020((CPed *)(ped), 0x2ee);
         return true;
     }
-    *(int*)(b + 0xc) = -1;
-    *(int*)(b + 0x18) = -1;
-    *(int*)(b + 0x14) = gTimeMs;
-    b[0x1c] = 1;
+    t->field_c = -1;
+    t->field_18 = -1;
+    t->field_14 = gTimeMs;
+    ((char*)t)[0x1c] = 1; // a byte store (the header has a short at +0x1c)
     return false;
 }
 
@@ -96,10 +95,10 @@ int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 struct CPedScan_65a { int Func_61c160(); };                        // 0x61c160 the closest ped
 struct CTaskSimpleSitIdleStart_65a { void Func_653310(void* ped); }; // 0x653310
 // 0x65a780
-bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
+bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     char* b = (char*)this;
     CPed* ped = (CPed*)p;
-    if (!*(int*)(b + 0x10))
+    if (!this->field_10)
         ((CTaskSimpleSitIdleStart_65a*)b)->Func_653310(ped);
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
@@ -143,10 +142,10 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
     }
     if (b[0x1c]) {
         if (b[0x1d]) {
-            *(int*)(b + 0x14) = gTimeMs;
+            this->field_14 = gTimeMs;
             b[0x1d] = 0;
         }
-        if ((unsigned)(*(int*)(b + 0x18) + *(int*)(b + 0x14)) <= (unsigned)gTimeMs) {
+        if ((unsigned)(this->field_18 + this->field_14) <= (unsigned)gTimeMs) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.Func_636020(ped, 0x2ee);
             return true;

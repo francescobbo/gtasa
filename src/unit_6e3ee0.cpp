@@ -285,15 +285,14 @@ void CBike::PlayHornIfNecessary() {
         PlayCarHorn();
 }
 
-struct CBikeSh_758 { void UpdateLeanMatrix(); };
 
 // 0x6e5920
-void CBikeSh_758::UpdateLeanMatrix() {
+void CBike::CalculateLeanMatrix() {
     char* bike = (char*)this;
     if (bike[0x5c8])
         return;
     CBike* vehicle = (CBike*)this;
-    float lean = *(float*)(bike + 0x648);
+    float lean = this->m_leanAngle;
     CMatrix rotation;
     rotation.m_attached = 0;
     rotation.m_ownsAttached = 0;
@@ -2238,26 +2237,22 @@ public:
 void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
 
 // Field offsets follow the original object layout.
-class CTypedBulkView_6e3ee0 {
-public:
-    void Func_6e71a0(unsigned int param_2);
-};
 
 // 0x6e71a0
-void CTypedBulkView_6e3ee0::Func_6e71a0(unsigned int param_2) {
+void CBike::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
     ((CTypedBulkCall_710b50*)(param_1))->Call((int)(param_2));
-    *(unsigned int *)(param_1 + 0x5a0) = 0;
-    *(unsigned int *)(param_1 + 0x5a4) = 0;
-    *(unsigned int *)(param_1 + 0x5a8) = 0;
-    *(unsigned int *)(param_1 + 0x5ac) = 0;
-    *(unsigned int *)(param_1 + 0x5b0) = 0;
-    *(unsigned int *)(param_1 + 0x5b4) = 0;
-    *(unsigned int *)(param_1 + 0x5b8) = 0;
-    *(unsigned int *)(param_1 + 0x5bc) = 0;
-    *(unsigned int *)(param_1 + 0x5c0) = 0;
-    *(unsigned int *)(param_1 + 0x5c4) = 0;
-    TypedBulkCall_4cf4a0((int)(*(int *)(param_1 + 0x18)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
+    (*(unsigned int*)&this->m_aBikeNodes[0]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[1]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[2]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[3]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[4]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[5]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[6]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[7]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[8]) = 0;
+    (*(unsigned int*)&this->m_aBikeNodes[9]) = 0;
+    TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
     return;
 }
 
@@ -2274,13 +2269,10 @@ extern unsigned int gMoreDraft_b12818; // 0xb12818
 unsigned int * MoreBulkCall_826dc0(unsigned int *, unsigned int *, int); // 0x826dc0
 
 // Field offsets follow the original object layout.
-class CMoreBulkView_6e3ee0 {
-public:
-    unsigned int Func_6e4f10(unsigned int *param_2);
-};
 
 // 0x6e4f10
-unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
+bool CBike::SetUpWheelColModel(int a0) {
+    unsigned int *param_2 = (unsigned int *)a0;
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -2300,9 +2292,9 @@ unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
     unsigned short *local_c;
     int local_8;
 
-    local_8 = *(int *)(param_1 + 0x5a4);
+    local_8 = (*(int*)&this->m_aBikeNodes[1]);
     local_c = (unsigned short *)param_2[0xb];
-    iVar1 = (&gMoreDraft_b12818)[*(short *)(param_1 + 0x22)];
+    iVar1 = (&gMoreDraft_b12818)[this->m_modelIndex];
     puVar4 = (unsigned int *)((CMoreBulkCall_545010*)(param_1))->Call();
     param_2[6] = puVar4[6];
     param_2[7] = puVar4[7];
@@ -2314,7 +2306,7 @@ unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
     param_2[3] = puVar4[3];
     param_2[4] = puVar4[4];
     param_2[5] = puVar4[5];
-    iVar2 = *(int *)(param_1 + 0x5b0);
+    iVar2 = (*(int*)&this->m_aBikeNodes[4]);
     puVar6 = (unsigned int *)(iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
@@ -2333,7 +2325,7 @@ unsigned int CMoreBulkView_6e3ee0::Func_6e4f10(unsigned int *param_2) {
     local_10 = *(float *)(iVar1 + 0x40) * (float)gMoreDraft_8a1dd0;
     local_14 = local_24;
     ((CMoreBulkCall_41aa80*)(*(unsigned int **)(local_c + 4)))->Call(local_10, (unsigned int *)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
-    iVar2 = *(int *)(param_1 + 0x5b4);
+    iVar2 = (*(int*)&this->m_aBikeNodes[5]);
     puVar6 = (unsigned int *)(iVar2 + 0x10);
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {

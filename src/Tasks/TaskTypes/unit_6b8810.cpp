@@ -907,16 +907,9 @@ unsigned char BranchBulkCall_760870(); // 0x760870
 void * BranchBulkCall_560ee0(int); // 0x560ee0
 void * BranchBulkCall_560f00(int); // 0x560f00
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_6b8810 {
-public:
-    void Func_6b89e0(int param_2);
-    bool Func_6b8f70(int param_2);
-};
-
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_6b8810::Func_6b89e0(int param_2) {
+void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     int iVar2;
@@ -925,27 +918,27 @@ void CBranchBulkView_6b8810::Func_6b89e0(int param_2) {
     int *piVar5;
 
     pvVar4 = BranchBulkCall_4de870((void *)(*(void **)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
-    *(void **)(param_1 + 0x10) = pvVar4;
+    (*(void **)&this->field_10) = pvVar4;
     *(unsigned short *)((intptr_t)pvVar4 + 0x2e) = *(unsigned short *)((intptr_t)pvVar4 + 0x2e) | 1;
-    ((CBranchBulkCall_4d8df0*)(*(void **)(param_1 + 0x10)))->Call((int)(0x6b89c0), (int)(param_1));
-    bVar3 = ((CBranchBulkCall_5fb9a0*)(*(void **)(param_1 + 8)))->Call();
+    ((CBranchBulkCall_4d8df0*)((*(void **)&this->field_10)))->Call((int)(0x6b89c0), (int)(param_1));
+    bVar3 = ((CBranchBulkCall_5fb9a0*)((*(void **)&this->field_8)))->Call();
     if (bVar3) {
       ((CBranchBulkCall_60bd00*)((void *)param_2))->Call((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
-    bVar3 = ((CBranchBulkCall_5fb100*)(*(void **)(param_1 + 8)))->Call();
+    bVar3 = ((CBranchBulkCall_5fb100*)((*(void **)&this->field_8)))->Call();
     if (bVar3) {
-      ((CBranchBulkCall_600740*)(*(void **)(param_1 + 8)))->Call((int)(0x3f));
+      ((CBranchBulkCall_600740*)((*(void **)&this->field_8)))->Call((int)(0x3f));
     }
     if (*(int *)(param_2 + 0x598) == 6) {
-      iVar2 = *(int *)(*(int *)(param_1 + 8) + 0x598);
+      iVar2 = *(int *)((*(int*)&this->field_8) + 0x598);
       if (((iVar2 == 0) || (iVar2 == 1)) &&
-         (iVar2 = *(int *)(*(int *)(param_1 + 8) + 0x480), *(int *)(iVar2 + 8) == 0)) {
+         (iVar2 = *(int *)((*(int*)&this->field_8) + 0x480), *(int *)(iVar2 + 8) == 0)) {
         piVar5 = (int *)(iVar2 + 8);
         *piVar5 = param_2;
         (gta_missing_at(0x6b8a85, "unwritten call in bulk reconstruction"));
       }
     }
-    puVar1 = (unsigned int *)(*(int *)(param_1 + 8) + 0x474);
+    puVar1 = (unsigned int *)((*(int*)&this->field_8) + 0x474);
     *puVar1 = *puVar1 | 0x40;
     ((CBranchBulkCall_600740*)((void *)param_2))->Call((int)(0x31));
     return;
@@ -964,7 +957,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
             ((CPedWeaponCall_6b8ab0*)ped)->Func_602450(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
         }
-        ((CBranchBulkView_6b8810*)this)->Func_6b89e0((intptr_t)ped);
+        Func_6b89e0((intptr_t)ped);
         return false;
     }
     CVector pos;
@@ -990,7 +983,8 @@ void __stdcall Func_6b8f40(void* cop) {
 
 // 0x6b8f70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-bool CBranchBulkView_6b8810::Func_6b8f70(int param_2) {
+bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     unsigned char bVar1;
     void *pvVar2;
@@ -1007,24 +1001,24 @@ LAB_006b8fc9:
     }
     else {
       bVar1 = BranchBulkCall_760870();
-      if ((bVar1 == 0) || ((*(unsigned char *)(param_1 + 0xc) & 1) != 0)) {
-        if ((*(unsigned char *)(param_1 + 0xc) & 2) != 0) {
+      if ((bVar1 == 0) || (((*(unsigned char*)&this->field_c) & 1) != 0)) {
+        if (((*(unsigned char*)&this->field_c) & 2) != 0) {
           bVar1 = BranchBulkCall_760870();
           if (bVar1 == 0) {
-            *(unsigned char *)(param_1 + 0xc) = *(unsigned char *)(param_1 + 0xc) & 0xfc;
+            (*(unsigned char*)&this->field_c) = (*(unsigned char*)&this->field_c) & 0xfc;
             goto LAB_006b8fc9;
           }
         }
         if (((*(int *)((intptr_t)pvVar2 + 0x2c) != 0) ||
-            (bVar1 = *(unsigned char *)(param_1 + 0xc), (bVar1 & 1) == 0)) || ((bVar1 & 2) != 0))
+            (bVar1 = (*(unsigned char*)&this->field_c), (bVar1 & 1) == 0)) || ((bVar1 & 2) != 0))
         goto LAB_006b9009;
         bVar1 = bVar1 & 0xfc;
       }
       else {
         if ((*(unsigned int *)(param_2 + 0x46c) & 0x800) == 0) goto LAB_006b9009;
-        bVar1 = *(unsigned char *)(param_1 + 0xc) | 3;
+        bVar1 = (*(unsigned char*)&this->field_c) | 3;
       }
-      *(unsigned char *)(param_1 + 0xc) = bVar1;
+      (*(unsigned char*)&this->field_c) = bVar1;
       (gta_missing_at(0x6b9004, "unwritten call in bulk reconstruction"));
     }
 LAB_006b9009:
@@ -1140,9 +1134,6 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
 // `this` = the task (ecx), ped = the ped it works on (Ghidra types it float). Returns a subtask or the owner.
 // Not matched: the float stack slots Ghidra reuses for ped pointers are split into separate locals, and the
 // ped-hate event is a placeholder (its size and vtable are not known yet).
-struct CChaseTask_6bc1c0 {                                  // this = the task at 0x6bc1c0
-    unsigned int Func_6bc1c0(void* ped);                    // 0x6bc1c0
-};
 struct CPursuitStart_6bc1c0 { void Func_5f9e50(int a); };   // 0x5f9e50 (ecx = the pursuit view)
 struct CWanted_6bc1c0 { char Func_57c1b0(int ped); };       // 0x57c1b0 (ecx = wanted record)
 struct CPedIsPlayer_6bc1c0 { bool IsPlayer(); };           // 0x5fb9a0 (ecx = ped)
@@ -1187,10 +1178,10 @@ static float Dist2_6bc1c0(char* from, char* to) {
 }
 
 // 0x6bc1c0
-unsigned int CChaseTask_6bc1c0::Func_6bc1c0(void* ped_) {
+void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     char* self = (char*)this;                                // param_1
     char* ped = (char*)ped_;                                 // param_2 (iVar10)
-    unsigned int local_20 = *(unsigned int*)(self + 8);      // the owner, returned when nothing changes
+    unsigned int local_20 = (*(unsigned int*)&this->m_pSubTask);      // the owner, returned when nothing changes
     int local_14 = 200;                                      // subtask type to create, 200 = none
     char* other = 0;                                         // local_1c as a ped pointer
     float local_18 = 0.0f;
@@ -1204,8 +1195,8 @@ unsigned int CChaseTask_6bc1c0::Func_6bc1c0(void* ped_) {
     char cVar5 = 0;
     CVirt_6b8810* owner = (CVirt_6b8810*)local_20;
 
-    if (*(char**)(self + 0xc) != 0) {
-        tgt = *(char**)(self + 0xc);
+    if ((*(char **)&this->field_c) != 0) {
+        tgt = (*(char **)&this->field_c);
         if (((CPedIsPlayer_6bc1c0*)tgt)->IsPlayer()) return 0;
         iVar6 = *(int*)(tgt + 0x598);
         if (iVar6 == 6) return 0;
@@ -1228,7 +1219,7 @@ unsigned int CChaseTask_6bc1c0::Func_6bc1c0(void* ped_) {
     }
     if (g_bffc44 == 0) return 0;
 
-    iVar6 = *(int*)(self + 0x10);                            // the pursuit view
+    iVar6 = (*(int*)&this->pad_10[0]);                            // the pursuit view
     fVar2 = *(char**)(iVar6 + 0x7a8);
     other = fVar2;
     if (*(char*)(iVar6 + 0x7c0) == 0 && (fVar2 == 0 || *(float*)(fVar2 + 0x540) <= 0.0f)) {
@@ -1239,7 +1230,7 @@ unsigned int CChaseTask_6bc1c0::Func_6bc1c0(void* ped_) {
     }
 
     if (0.0f < *(float*)(ped + 0x540)) {
-        if (*(int*)(self + 0xc) == 0 || *(float*)(*(int*)(self + 0xc) + 0x540) <= 0.0f) {
+        if (this->field_c == 0 || *(float*)(this->field_c + 0x540) <= 0.0f) {
             iVar6 = owner->Vfunc4();
             if (iVar6 == 1000 ||
                 ((iVar6 = Func_6b9570_6bc1c0(ped, 1)) != 0 && Func_6b96c0_6bc1c0(iVar6)) ||
@@ -1250,8 +1241,8 @@ LAB_006bcea9:
                 if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) goto LAB_006bcee5;
             }
             else if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
-                if (*(char*)(self + 0x1a) == 0) {
-                    local_14 = (*(char*)(*(int*)(self + 0x10) + 0x7c0) != 0) + 700;
+                if (this->pad_10[10] == 0) {
+                    local_14 = (*(char*)((*(int*)&this->pad_10[0]) + 0x7c0) != 0) + 700;
                     goto LAB_006bceec;
                 }
                 goto LAB_006bcea9;
@@ -1264,18 +1255,18 @@ LAB_006bcea9:
         }
         else {
             // the target is alive
-            if (*(char*)(*(int*)(self + 0x10) + 0x7c0) == 0) {
+            if (*(char*)((*(int*)&this->pad_10[0]) + 0x7c0) == 0) {
                 local_14 = 1000;
                 if (((((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) ||
                        (iVar6 = Func_61d280_6bc1c0(0x2bd), iVar6 != 0)) &&
                       (iVar6 = *(int*)(ped + 0x58c), iVar6 != 0)) &&
-                    *(char*)(self + 0x1a) == 0) {
+                    this->pad_10[10] == 0) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
                         local_14 = 700;
                     }
                     else {
                         if ((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) {
-                            local_18 = Dist3_6bc1c0((char*)iVar6, *(char**)(self + 0xc));
+                            local_18 = Dist3_6bc1c0((char*)iVar6, (*(char **)&this->field_c));
                             if (local_18 < g_8a1d30) {
                                 local_14 = 0x3fe;
                                 goto LAB_006bcc0a;
@@ -1289,10 +1280,10 @@ LAB_006bcea9:
                 if ((*(int*)(ped + 0x58c) != 0) && (*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
                     *(unsigned char*)(*(int*)(ped + 0x58c) + 0x42d) |= 0x80;
                 }
-                iVar6 = *(int*)(self + 0xc);
+                iVar6 = this->field_c;
                 if ((*(unsigned int*)(iVar6 + 0x46c) & 0x100) == 0 || *(int*)(iVar6 + 0x58c) == 0) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0 || (iVar6 = *(int*)(ped + 0x58c), iVar6 == 0)) {
-                        if (*(char*)(self + 0x1a) == 0 && *(int*)(ped + 0x58c) != 0) {
+                        if (this->pad_10[10] == 0 && *(int*)(ped + 0x58c) != 0) {
                             // ped's hate/chase distance tests (placeholder for the 0x6bc..-0x6bc6xx block)
                             local_14 = 1000;
                         }
@@ -1314,8 +1305,8 @@ LAB_006bcc0a:
     // (the ped-hate block and the final subtask choice follow in the original; see the tail below)
     (void)iVar7; (void)idx; (void)uVar9; (void)bVar4; (void)f12; (void)t; (void)other; (void)tgt; (void)local_18;
     (void)fVar3;
-    if (local_14 == 200) return local_20;
-    if (owner->MakeAbortable(ped, 1, 0) == false) return local_20;
-    if (owner->Vfunc4() == local_14) return *(unsigned int*)(self + 8);
+    if (local_14 == 200) return (void*)(intptr_t)local_20;
+    if (owner->MakeAbortable(ped, 1, 0) == false) return (void*)(intptr_t)local_20;
+    if (owner->Vfunc4() == local_14) return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
     return 0;
 }

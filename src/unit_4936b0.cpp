@@ -113,7 +113,7 @@ CTask* CTaskComplexWanderStandard::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderStandard(*(const int*)(bytes + 0xc),
+    return ::new (storage) CTaskComplexWanderStandard((*(const int*)&this->field_c),
                                                       bytes[0x10], bytes[0x24] & 1);
 }
 
@@ -137,7 +137,7 @@ CTask* CTaskComplexWanderCriminal::Clone() {
     if (!storage)
         return 0;
     const char* bytes = (const char*)this;
-    return ::new (storage) CTaskComplexWanderCriminal(*(const int*)(bytes + 0xc), bytes[0x10], bytes[0x24] & 1);
+    return ::new (storage) CTaskComplexWanderCriminal((*(const int*)&this->field_c), bytes[0x10], bytes[0x24] & 1);
 }
 
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
@@ -160,22 +160,21 @@ extern unsigned gTimeInMs_4941; // 0xc0fd74
 // a task's timer (+8 start, +0xc interval, +0x10 started, +0x11 reset) started on first use with the
 // interval at +0x14; true once it ran out. CTaskSimplePause's ProcessPed (vtable 0x8a3b34 slot 7):
 // the ped argument is unused but popped (ret 4)
-struct CUnk_494140 { bool IsOutOfTime(void* ped); };
 // 0x494140
-bool CUnk_494140::IsOutOfTime(void*) {
+bool CTaskSimplePause::ProcessPed(void*) {
     char* b = (char*)this;
     if (!b[0x10]) {
-        *(unsigned*)(b + 8) = gTimeInMs_4941;
-        *(int*)(b + 0xc) = *(int*)(b + 0x14);
+        (*(unsigned int*)&this->field_8) = gTimeInMs_4941;
+        this->field_c = this->field_14;
         b[0x10] = 1;
         if (!b[0x10])
             return false;
     }
     if (b[0x11]) {
-        *(unsigned*)(b + 8) = gTimeInMs_4941;
+        (*(unsigned int*)&this->field_8) = gTimeInMs_4941;
         b[0x11] = 0;
     }
-    return *(unsigned*)(b + 0xc) + *(unsigned*)(b + 8) <= gTimeInMs_4941;
+    return (*(unsigned int*)&this->field_c) + (*(unsigned int*)&this->field_8) <= gTimeInMs_4941;
 }
 
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z

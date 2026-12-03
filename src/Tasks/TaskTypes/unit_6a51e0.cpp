@@ -1533,45 +1533,45 @@ struct CUnk_5faca0_6a99 { void Func_5faca0(int a); }; // 0x5faca0 (thiscall on t
 extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
-void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
+void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
     void* clump = *(void**)(p + 0x18);
     void* anim;
     switch (self[0xd]) {
     case 1:
-        if (*(int*)(self + 0x2c) == 0) {
+        if ((*(int*)&this->pad_28[4]) == 0) {
             anim = Func_4de870(clump, 0, 0x80, g_8a251c);
             self[0xe] = 1;
-            *(short*)(self + 9) = 0;
+            (*(short*)&this->pad_8[1]) = 0;
         } else {
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
             self[0xe] = 1;
-            *(short*)(self + 9) = 0;
+            (*(short*)&this->pad_8[1]) = 0;
         }
-        *(void**)(self + 0x2c) = anim;
+        (*(void **)&this->pad_28[4]) = anim;
         break;
     case 2:
         if (self[0xe] == 0) {
-            *(unsigned short*)(self + 0xd) = 0x303;
-            *(void**)(self + 0x2c) = Func_4de870(clump, 0, 0x83, g_8a24b8);
-            *(unsigned short*)((char*)*(void**)(self + 0x2c) + 0x2e) &= 0xfffe;
-            *(short*)(self + 9) = 0;
+            (*(unsigned short*)&this->field_d) = 0x303;
+            (*(void **)&this->pad_28[4]) = Func_4de870(clump, 0, 0x83, g_8a24b8);
+            *(unsigned short*)((char*)(*(void **)&this->pad_28[4]) + 0x2e) &= 0xfffe;
+            (*(short*)&this->pad_8[1]) = 0;
         } else {
-            if (*(int*)(self + 0x2c) != 0)
-                ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            *(void**)(self + 0x2c) = Func_4de870(clump, 0, 0x82, g_8a2444);
+            if ((*(int*)&this->pad_28[4]) != 0)
+                ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            (*(void **)&this->pad_28[4]) = Func_4de870(clump, 0, 0x82, g_8a2444);
             self[0xe] = 2;
-            *(short*)(self + 9) = 0;
+            (*(short*)&this->pad_8[1]) = 0;
         }
         break;
     case 3:
-        if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if ((*(int*)&this->pad_28[4]) != 0)
+            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x83, g_8a2444);
-        *(short*)(self + 9) = 0x100;
-        *(void**)(self + 0x2c) = anim;
+        (*(short*)&this->pad_8[1]) = 0x100;
+        (*(void **)&this->pad_28[4]) = anim;
         break;
     case 4:
     case 6:
@@ -1580,27 +1580,27 @@ void CTaskSimpleClimb_6ac::Func_6a99f0(void* ped) {
         ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
         if (*(int*)(p + 0x480) != 0)
             *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
-        if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if ((*(int*)&this->pad_28[4]) != 0)
+            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
-        *(short*)(self + 9) = 0x100;
-        *(void**)(self + 0x2c) = anim;
+        (*(short*)&this->pad_8[1]) = 0x100;
+        (*(void **)&this->pad_28[4]) = anim;
         break;
     case 5:
-        if (*(int*)(self + 0x2c) != 0)
-            ((CUnk_4d8050*)*(void**)(self + 0x2c))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if ((*(int*)&this->pad_28[4]) != 0)
+            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x85,
-                           (*(int*)(self + 0x2c) == 0 || *(short*)(*(char**)(self + 0x2c) + 0x2c) != 0x83)
+                           ((*(int*)&this->pad_28[4]) == 0 || *(short*)((*(char **)&this->pad_28[4]) + 0x2c) != 0x83)
                                ? g_8a2444 : g_8a1f5c);
-        *(short*)(self + 9) = 0x100;
-        *(void**)(self + 0x2c) = anim;
+        (*(short*)&this->pad_8[1]) = 0x100;
+        (*(void **)&this->pad_28[4]) = anim;
         break;
     default:
         break;
     }
     // trailer: the anim the task is now playing
-    if (*(int*)(self + 0x2c) != 0) {
-        CUnk_4d8050* a = (CUnk_4d8050*)*(void**)(self + 0x2c);
+    if ((*(int*)&this->pad_28[4]) != 0) {
+        CUnk_4d8050* a = (CUnk_4d8050*)(*(void **)&this->pad_28[4]);
         a->Func_4d8df0((intptr_t)Func_6a5a90, (intptr_t)this);
         if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->field_2e) & 1) != 0) {
             short id = a->field_2c;
@@ -1761,14 +1761,9 @@ CColModel_41a gColModel_ca6cd0; // 0xca6cd0
 
 extern float gIndexedDraft_8a2590; // 0x8a2590
 
-// Field offsets follow the original object layout.
-class CBulkIndexedView_6a51e0 {
-public:
-    bool Func_6a5290(unsigned int param_2, int param_3, int unused0);
-};
-
 // 0x6a5290
-bool CBulkIndexedView_6a51e0::Func_6a5290(unsigned int param_2, int param_3, int unused0) {
+bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0) {
+    unsigned int param_2 = (unsigned int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     unsigned int uVar2;

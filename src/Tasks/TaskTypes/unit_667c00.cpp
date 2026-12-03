@@ -225,11 +225,11 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     }
     if (ped->field_46c & 0x100)
         return CreateSubTask((char*)ped->field_58c == (char*)field_c ? 0x2cf : 0x2c0, ped);
-    if (*(int*)((char*)field_c + 0x590) == 5)
+    if (((CVehicle*)field_c)->m_nVehicleType == 5)
         return CreateSubTask(0x2cb, ped);
     char* st = (char*)CreateSubTask(0x320, ped);
     if (st && (*(unsigned*)((char*)ped + 0x40) & 0x100) && !(ped->field_46c & 1)) {
-        short model = *(short*)((char*)field_c + 0x22);
+        short model = ((CEntity*)field_c)->m_modelIndex;
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
             && Func_678d90(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
             *(int*)(st + 0x34) = field_14;
@@ -444,7 +444,7 @@ void* CTaskComplexStealCar::CreateFirstSubTask(void* p) {
         (*slot)->RemoveReference(slot);
     CReferenced* ref = 0;
     if (field_c) {
-        ref = *(CReferenced**)((char*)field_c + 0x460);
+        ref = (CReferenced*)((CVehicle*)field_c)->m_driver;
         if (ref) {
             *slot = ref;
             ref->AddReference(slot);
@@ -500,7 +500,7 @@ void* CTaskComplexScreamInCarThenLeave::ControlSubTask(void* p) {
         expired = field_14.start + field_14.length <= gTimeMs_6683;
     }
     if (expired && m_pSubTask->GetTaskType() == 0x2c5 && field_c) {
-        if (*(int*)((char*)field_c + 0x460) == 0)
+        if ((int)((CVehicle*)field_c)->m_driver == 0)
             return CreateSubTask(0x2c2, (CPed*)p);
         if (((VCallIntChar_669)(*(void***)field_c)[57])(field_c, 0))
             return CreateSubTask(0x2c2, (CPed*)p);
@@ -524,7 +524,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CReferenced** veh = &field_8;
     char audio = 0;
-    if (*veh && !*(int*)((char*)*veh + 0x594))
+    if (*veh && !((CVehicle*)*veh)->m_nVehicleSubType)
         audio = AudioEngine.HasRadioRetuneJustStarted();
     if ((field_5c & 4) && (ped->field_46c & 0x100) && ped->field_58c && (CReferenced*)ped->field_58c != *veh) {
         if (*veh)
@@ -571,7 +571,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     v = (char*)*veh;
     if (*(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2 || *(short*)(v + 0x22) == 0x213)
         ped->field_478 |= 0x100000;
-    if (ped->IsPlayer() && *(CPed**)((char*)*veh + 0x460) == ped) {
+    if (ped->IsPlayer() && ((CVehicle*)*veh)->m_driver == ped) {
         char* pad = (char *)(((CPlayerPed*)ped)->GetPad());
         if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0
             && ((CVehicle*)*veh)->Func_70ff60(ped)) {
@@ -586,7 +586,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         char* pv = (char*)ped->field_58c;
         if (*(short*)(pv + 0x22) != 0x23a && *(int*)(pv + 0x590) == 6 && !((CVehSub608_669*)(pv + 0x608))->Func_6f6300()) {
             if (PadIdle_669(pad)) {
-                int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), 0x182);
+                int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
@@ -605,13 +605,13 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
                     return false;
                 }
             } else if (anim) {
-                int a = Func_65d7f0_669(*(unsigned char*)(*(char**)((char*)*veh + 0x384) + 0xde), *(short*)(anim + 0x2c));
+                int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), *(short*)(anim + 0x2c));
                 float blend = *(float*)(anim + 0x20);
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
             }
             Func_6675d0(ped, false);
         }
-    } else if (*(CPed**)((char*)*veh + 0x460) == ped) {
+    } else if (((CVehicle*)*veh)->m_driver == ped) {
         ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
         Func_6675d0(ped, true);
     } else if (((CVehicle*)*veh)->Func_70bc60(ped)) {
@@ -625,7 +625,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         Func_6675d0(ped, true);
         if (ped->IsPlayer() && Func_444000() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0
             && ((CVehicle*)*veh)->Func_70ff60(ped) && *(short*)(gCams + gActiveCam * 0x238) == 0x31) {
-            bool notRear = *(CPed**)((char*)*veh + 0x468) != ped;
+            bool notRear = ((CVehicle*)*veh)->m_passengers[1] != ped;
             void* m = CTask::operator new(0x44);
             CTask* t = 0;
             if (m) {
@@ -670,7 +670,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             *(char*)&field_1c = 0;
     }
     if (!(((unsigned short)ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
-        CPed* drv = *(CPed**)((char*)*veh + 0x460);
+        CPed* drv = ((CVehicle*)*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
             CVector* speed = (CVector*)((char*)*veh + 0x44);
             if (speed->Magnitude2D() > g_8b965c_669)
@@ -759,7 +759,7 @@ void* CTaskComplexCarDrive::CreateFirstSubTask(void* p) {
         CEntity* in = (CEntity*)ped->field_58c;
         if (in && (ped->field_46c & 0x100))
             return Func_667710(in == *veh ? 0x2c5 : 0x2ca, ped);
-        if (*(int*)((char*)*veh + 0x590) == 9)
+        if (((CVehicle*)*veh)->m_nVehicleType == 9)
             return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
         CUpsideDownCheck_669 chk;
         if (!chk.Func_468750(*veh))

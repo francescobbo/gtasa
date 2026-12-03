@@ -1,3 +1,4 @@
+#include "Object.h"
 #include "Weapon.h"
 #include "DraftArg.h"
 #include "Ped.h"
@@ -595,10 +596,10 @@ have:
             e->m_placement.UpdateRwMatrix(rw);
     }
     (*obj)->UpdateRwFrame();
-    *(unsigned*)((char*)*obj + 0x40) &= ~2u;
-    *(unsigned*)((char*)*obj + 0x40) |= 0x800000;
+    ((CObject*)*obj)->m_physicalFlags &= ~2u;
+    ((CObject*)*obj)->m_physicalFlags |= 0x800000;
     (*obj)->m_flags &= ~1u;
-    *(unsigned*)((char*)*obj + 0x140) |= 1;
+    ((CObject*)*obj)->m_objectFlags |= 1;
     ((CObjBits_45a*)*obj)->b1 = flags >> 1;
     (*obj)->m_flags |= 0x200000;
     ((CObjBits_45a*)*obj)->b25 = IsHidden();
@@ -612,11 +613,11 @@ have:
         ((char*)*obj)[0x13d] = 0;
     switch (type) {
     case 7:
-        *(unsigned*)((char*)*obj + 0x140) |= 8;
-        *(unsigned*)((char*)*obj + 0x40) |= 0x20000000;
+        ((CObject*)*obj)->m_objectFlags |= 8;
+        ((CObject*)*obj)->m_physicalFlags |= 0x20000000;
         break;
     case 0x12:
-        *(unsigned*)((char*)*obj + 0x140) |= 4;
+        ((CObject*)*obj)->m_objectFlags |= 4;
         *(short*)((char*)*obj + 0x13e) = (short)(ammo / 5);
         break;
     }
@@ -1772,43 +1773,36 @@ bool BulkCall_54d7d0(); // 0x54d7d0
 void BulkCall_45d0c0(CVector pos, int money); // 0x45d0c0
 void BulkCall_45d1e0(float, float, float, float *, float *, float *); // 0x45d1e0
 
-// Field offsets follow the original object layout.
-class CBulkCallView_458e20 {
-public:
-    void Func_45d980(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-    void Func_45d8f0();
-};
-
 // 0x45d8f0
-void CBulkCallView_458e20::Func_45d8f0() {
+void CPed::Func_45d8f0() {
     char *p = (char *)this;
     if (!BulkCall_54d7d0())
         return;
-    int v = *(int *)(p + 0x598);
+    int v = this->m_pedType;
     if (v == 6 || v == 0x12 || v == 0x13)
         return;
-    if (*(char *)(p + 0x484) == 2 && (*(unsigned int *)(p + 0x470) & 0x20000) == 0)
+    if (this->m_createdBy == 2 && (this->field_470 & 0x20000) == 0)
         return;
-    if (*(unsigned int *)(p + 0x46c) & 0x100)
+    if (this->field_46c & 0x100)
         return;
-    unsigned int n = *(unsigned short *)(p + 0x756);
+    unsigned int n = (*(unsigned short*)&this->field_756);
     if (n < 10)
         return;
-    char *m = *(char **)(p + 0x14);
+    char *m = (*(char **)&this->m_matrix);
     CVector *pos = m ? (CVector *)(m + 0x30) : (CVector *)(p + 4);
     BulkCall_45d0c0(*pos, n);
-    *(unsigned short *)(p + 0x756) = 0;
+    (*(unsigned short*)&this->field_756) = 0;
 }
 
 // 0x45d980
-void CBulkCallView_458e20::Func_45d980(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+void CPed::Func_45d980(float* param_2, float* param_3, float* param_4) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
     unsigned int *puVar4;
 
-    iVar3 = *(int *)(param_1 + 0x14);
+    iVar3 = (*(int*)&this->m_matrix);
     iVar1 = iVar3 + 0x30;
     if (iVar3 == 0) {
       iVar1 = param_1 + 4;
@@ -2688,9 +2682,9 @@ void BulkCall_45d1e0(float x, float y, float z, float* outX, float* outY, float*
 }
 
 // 0x45d9e0
-void CUnk458_Ped::DropWeapons_45d9e0() {
+void CPed::DropWeapons_45d9e0() {
     char* ped = (char*)this;
-    if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0 || (*(unsigned int*)(ped + 0x474) & 0x200) != 0)
+    if ((this->field_46c & 0x100) != 0 || (this->field_474 & 0x200) != 0)
         return;
     int* slot = (int*)(ped + 0x5a0);
     for (int i = 0; i < 13; i++, slot += 7) {
@@ -2702,14 +2696,14 @@ void CUnk458_Ped::DropWeapons_45d9e0() {
             int maxAmmo = (int)(gDefaultAmmo_914878[wt] >> 1);
             int ammo = slot[3] < maxAmmo ? slot[3] : maxAmmo;
             if (!Func_4599e0(x, y, z, wt, 4, ammo, 0)) {
-                unsigned char pType = (*(unsigned int*)(ped + 0x478) & 0x80000) ? 0x16 : 4;
+                unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
                 int model = *(int*)(GetWeaponInfo_45b(wt, 1) + 0xc);
                 CVector pos = {x, y, z};
                 GenerateNewPickup(pos, (short)model, pType, ammo, 0, false, 0);
             }
         }
     }
-    ClearWeapons_602710();
+    RemoveAllWeapons();
 }
 
 // 0x45de00

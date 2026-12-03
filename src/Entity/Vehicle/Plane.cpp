@@ -21,6 +21,8 @@ public:
     void Func_701bb0(int param_2, int); // 0x701bb0
     void Func_70ad10(); // 0x70ad10
     void Render();
+    void Fix(); // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
+    void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)
     char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
     char pad_42b[0xa5];
@@ -1258,11 +1260,10 @@ void TypedBulkCall_71d2e0(int); // 0x71d2e0
 class CTypedBulkView_6fdb00 {
 public:
     unsigned int Func_6ffb50(unsigned char param_2);
-    void Func_6ff950();
 };
 
 // 0x6ff950
-void CTypedBulkView_6fdb00::Func_6ff950() {
+void CPlane::Fix() {
     int param_1 = (intptr_t)this;
     ((CTypedBulkCall_6f53d0*)(param_1 + 0x5a0))->Call();
     if ((*(unsigned int *)(*(int *)(param_1 + 900) + 0xcc) & 0x100) != 0) {
@@ -1271,7 +1272,7 @@ void CTypedBulkView_6fdb00::Func_6ff950() {
       ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));
       ((CTypedBulkCall_6f54c0*)(param_1 + 0x5a0))->Call((unsigned int)(5), (unsigned char)(4));
     }
-    *(unsigned char *)(param_1 + 0x42a) = *(unsigned char *)(param_1 + 0x42a) & 0xfe;
+    this->m_vehicleFlagBytes[2] = this->m_vehicleFlagBytes[2] & 0xfe;
     return;
 }
 
@@ -1309,13 +1310,9 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern unsigned char gEhDraft_cb9194; // 0xcb9194
 
 // Field offsets follow the original object layout.
-class CEhBulkView_6fdb00 {
-public:
-    void Func_6ffa40(unsigned int param_2, int param_3, int param_4, unsigned int param_5, unsigned int param_6);
-};
 
 // 0x6ffa40
-void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int param_4, unsigned int param_5, unsigned int param_6) {
+void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int param_6) {
     int param_1 = (intptr_t)this;
     try {
         unsigned int local_64 [12];
@@ -1327,7 +1324,7 @@ void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int para
         unsigned int local_14;
 
         ((CEhBulkCall_6d4a20*)(param_1))->Call((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
-        if ((*(short *)(param_1 + 0x22) == 0x201) && (gEhDraft_cb9194 != '\0')) {
+        if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
           ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int *)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
           local_1c = local_34;
           local_14 = local_2c;

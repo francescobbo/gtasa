@@ -29,6 +29,7 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 #include "Event.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
+#include "events/EventClasses.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1);  // 0x639f60 finish callback: the task is done
 // 0x639da0
@@ -61,7 +62,7 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
             return false;
     }
     CTask* t;
-    if (ev && ev->GetEventType() == 0x20 && (t = *(CTask**)((char*)ev + 0x10)) != 0 && t->GetTaskType() == 0x191) {
+    if (ev && ev->GetEventType() == 0x20 && (t = (CTask*)((CEventScriptCommand*)ev)->field_10) != 0 && t->GetTaskType() == 0x191) {
         if (field_8)
             ((CUnk_4d8050*)field_8)->field_2e |= 4;
     } else if (field_8) {

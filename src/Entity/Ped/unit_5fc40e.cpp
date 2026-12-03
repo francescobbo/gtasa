@@ -9,6 +9,7 @@
 #include "Task.h"
 #include "PlayerPed.h"
 #include "PedIntelligence.h"
+#include "Vehicle.h"
 
 extern char g_abaa48;        // 0xabaa48
 extern float gTimeStep;      // 0xc0fd50
@@ -70,7 +71,7 @@ void CPed::UpdateMoveSpeed() {
         }
     } else {
         CVector s;
-        if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || *(int*)((char*)on + 0x590) != 5) {
+        if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || ((CVehicle*)on)->m_nVehicleType != 5) {
             CVector out;
             s = *on->GetSpeedAtPoint(&out, (*(CVector*)&this->field_56c));
         } else {
@@ -108,7 +109,7 @@ void CPed::UpdateMoveSpeed() {
             if (m_pedState == 0x36)
                 lim = (float)(gTimeStep * 0.002);
             else {
-                int vt = *(int*)((char*)on + 0x590);
+                int vt = ((CVehicle*)on)->m_nVehicleType;
                 lim = mag;
                 if (vt == 9 && 0.04f < ((CVector*)on->m_moveSpeed)->MagnitudeSqr())
                     lim = (float)(gTimeStep * 0.0002);
@@ -163,7 +164,7 @@ void CPed::ProcessBuoyancy() {
     }
     if ((field_46c & 1) && field_584) {
         CPhysical* v = (CPhysical*)field_584;
-        if ((v->m_typeStatus & 7) == 2 && *(int*)((char*)v + 0x590) == 5 && !(v->m_physicalFlags & 0x20000000)) {
+        if ((v->m_typeStatus & 7) == 2 && ((CVehicle*)v)->m_nVehicleType == 5 && !(v->m_physicalFlags & 0x20000000)) {
             m_physicalFlags &= ~0x100u;
             if (Intel_5fd(this)->GetTaskSwim()) {
                 float ts = gTimeStep;
@@ -178,7 +179,7 @@ void CPed::ProcessBuoyancy() {
         char colPoint[0x2c];
         CEntity* hit;
         if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false)
-            && (hit->m_typeStatus & 7) == 2 && *(int*)((char*)hit + 0x590) == 5
+            && (hit->m_typeStatus & 7) == 2 && ((CVehicle*)hit)->m_nVehicleType == 5
             && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
             m_physicalFlags &= ~0x100u;
             return;
@@ -385,14 +386,14 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     (*(int*)&this->m_moveSpeed[2]) = 0;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
-    if (!Func_70be70() || *(int*)((char*)veh + 0x590) == 9) {
+    if (!Func_70be70() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (param2 != 0.0f) {
             pf = Func_674f20(&tmp, veh, param2);
             cur.x = pf[0];
             cur.y = pf[1];
             cur.z = pf[2];
             ok = ClearAt_5fc40e(&vehPos, cur);
-            if (!ok && *(int*)((char*)veh + 0x590) == 9 && (door == 10 || door == 11)) {
+            if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
                 pf = Func_674f20(&tmp, veh, door == 11 ? 9.0f : 8.0f);
                 cur.x = pf[0];
                 cur.y = pf[1];
@@ -457,7 +458,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             cur.z = vehPos.z - dist * m[2] + vi[4] * m[6];
             ok = ClearAt_5fc40e(&vehPos, cur);
         }
-        if (!ok && *(int*)((char*)veh + 0x590) == 0) {
+        if (!ok && ((CVehicle*)veh)->m_nVehicleType == 0) {
             lift = vi[5];
             cur.x = vehPos.x + lift * m[8];
             cur.y = vehPos.y + lift * m[9];
@@ -485,14 +486,14 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     (*(int*)&this->m_turnSpeed[0]) = 0;
     (*(int*)&this->m_turnSpeed[1]) = 0;
     (*(int*)&this->m_turnSpeed[2]) = 0;
-    if (*(int*)((char*)veh + 0x590) != 9 || b) {
-        *(int*)((char*)veh + 0x44) = 0;
-        *(int*)((char*)veh + 0x48) = 0;
-        *(int*)((char*)veh + 0x4c) = 0;
-        *(int*)((char*)veh + 0x50) = 0;
-        *(int*)((char*)veh + 0x54) = 0;
-        *(int*)((char*)veh + 0x58) = 0;
-        *(float*)((char*)veh + 0x4c) = 0.0f - (float)gDelta_8a1e28;
+    if (((CVehicle*)veh)->m_nVehicleType != 9 || b) {
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[0] = 0;
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[1] = 0;
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[2] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
+        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)gDelta_8a1e28;
     }
     return true;
 }

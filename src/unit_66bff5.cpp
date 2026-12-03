@@ -1,17 +1,15 @@
 // Unit 0x66bff5–0x66c0b0: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "Task.h"
+#include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
 
 extern double gDraft_8a1f70; // 0x8a1f70
 float * BulkCall_674f20(float *, int *, int); // 0x674f20
 
-// Field offsets follow the original object layout.
-class CBulkCallView_66bff5 {
-public:
-    void Func_66c000(float *param_2);
-};
-
 // 0x66c000
-void CBulkCallView_66bff5::Func_66c000(float *param_2) {
+void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Func_66c000(CVector* p_param_2) {
+    float *param_2 = (float*)p_param_2;
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -23,8 +21,8 @@ void CBulkCallView_66bff5::Func_66c000(float *param_2) {
     float local_24;
     float local_20;
 
-    BulkCall_674f20((float *)(&local_28), (int *)(*(unsigned int *)(*(int *)(param_1 + 0xc) + 8)), (int)(*(unsigned int *)(*(int *)(param_1 + 0xc) + 0xc)));
-    iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 8);
+    BulkCall_674f20((float *)(&local_28), (int *)(*(unsigned int *)((*(int*)&this->field_c) + 8)), (int)(*(unsigned int *)((*(int*)&this->field_c) + 0xc)));
+    iVar1 = *(int *)((*(int*)&this->field_c) + 8);
     iVar2 = *(int *)(iVar1 + 0x14);
     if (iVar2 == 0) {
       pfVar6 = (float *)(iVar1 + 4);

@@ -12,4 +12,8 @@ public:
     int  RegisterScript(const char* name); // 0x475eb0  (from unit_4756df.cpp)
     int  FindByName(const char* name); // 0x475ef0  (from unit_4756df.cpp)
     short Find(short id); // 0x476010  (from TheScripts.cpp)
+    char pad_0[0xa44];            // +0x0 82 entries of 0x20 (name +8), +0xa40 largest (unit_4756df.cpp)
+    unsigned short m_count;       // +0xa44 number of registered scripts
+    char pad_a46[2];
 };
+typedef char CStreamedScripts_size_check[sizeof(CStreamedScripts) == 0xa48 ? 1 : -1];

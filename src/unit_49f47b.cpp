@@ -1611,10 +1611,11 @@ static inline CVector V_4a4(float x, float y, float z) {
 // 0x4a4050
 void Func_4a4050(CPlaceable* e) {
     unsigned char markerBase = 1;
+    CEntity* ent = (CEntity*)e; // the traffic light object
     CMatrix* m = GetMatrix_4a3(e);
-    if (m->at.z < 0.96 || (*(unsigned*)((char*)e + 0x1c) & 0x200))
+    if (m->at.z < 0.96 || (ent->m_flags & 0x200))
         return;
-    int model = *(short*)((char*)e + 0x22);
+    int model = ent->m_modelIndex;
     if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
         markerBase = 13;
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();

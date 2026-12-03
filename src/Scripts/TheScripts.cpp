@@ -160,7 +160,7 @@ void* TaskNew_a1d(unsigned size);                      // 0x639c00
 void Func_59f0e0_9db(unsigned char a, unsigned char b, unsigned short c); // 0x59f0e0
 int  GetScriptThingIndex_92b(int handle, unsigned char type); // 0x488d00
 extern char gPedGroups_c96788[][0x2d4];            // 0xc96788 (group + 8)
-struct CPoolRaw_92b { char* objects; signed char* flags; };
+struct CPoolRaw_92b { char* objects; signed char* flags; int size; /* +0x8 the slot count (gta-reversed CPool::m_nSize) */ };
 extern CPoolRaw_92b* gPedPoolRaw_92b;                     // 0xc018a8
 extern CPoolRaw_92b* gVehPoolRaw_a33;                     // 0xc018ac
 CVector* FindPlayerCoors_560f20(int player);                 // 0x560f20
@@ -2410,7 +2410,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
         float minX = cx - rx, minY = cy - ry, minZ = cz - rz;
         float maxX = cx + rx, maxY = cy + ry, maxZ = cz + rz;
         int found = -1;
-        for (int i = *(int*)((char*)gPedPoolRaw_92b + 8); i > 0;) {
+        for (int i = gPedPoolRaw_92b->size; i > 0;) {
             i--;
             if (gPedPoolRaw_92b->flags[i] & 0x80)
                 continue;
@@ -7082,7 +7082,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         return;
     for (unsigned short i = 0; i < n; i++) {
         CEntity* o = found[i];
-        if (o != e && (o->m_typeStatus & 7) == 3 && (*(unsigned*)((char*)o + 0x46c) & 0x100))
+        if (o != e && (o->m_typeStatus & 7) == 3 && (((CPed*)o)->field_46c & 0x100))
             found[i] = 0;
     }
     CVector old = *PosOf_48b(e);

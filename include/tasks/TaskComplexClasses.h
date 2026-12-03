@@ -905,14 +905,23 @@ public:
     void* CreateNextSubTask(void*);    // 0x6858a0
     void* CreateFirstSubTask(void*);    // 0x685b20
     void* ControlSubTask(void*);   // 0x685cb0
+    void* Func_685610(int type, void* ped); // 0x685610 sub-task factory
+    unsigned char field_40; // +0x40 (ctor arg a)
+    char pad_41[3];
+    int field_44; // +0x44
+    int field_48; // +0x48
+    float field_4c; // +0x4c
+    int field_50; // +0x50 (zeroed by the ctor)
 public:
     void* Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
 };
+typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans) == 0x54 || sizeof(void*) != 4 ? 1 : -1]; // Clone (0x685020) allocates 0x54
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
 public:
     void* ControlSubTask(void* p); // 0x6837b0
     void* CreateFirstSubTask(void* p); // 0x6836a0
+    CTask* Func_6835f0(int taskType); // 0x6835f0 sub-task factory
     CTask* Clone(); // 0x684d70
     ~CTaskComplexFleeEntity();
     int GetTaskType();
@@ -940,6 +949,9 @@ public:
     void* CreateNextSubTask(void*);                  // 0x6851f0
     void* CreateFirstSubTask(void*);                  // 0x685110
     void* ControlSubTask(void*);                 // 0x683220
+    void* Func_683010(int taskType);             // 0x683010 sub-task factory
+    void Func_683380(const float* v, float t, unsigned char b); // 0x683380 set flee-from position
+    void Func_683400(char* arg);                 // 0x683400 pick flee-to position
     float field_c[3]; // +0xc m_fleeFromPos (gta-reversed)
     float field_18[3]; // +0x18 m_fleeToPos
     int field_24; // +0x24 m_durationMs
@@ -2300,6 +2312,7 @@ public:
     void* CreateFirstSubTask(void* p);  // 0x683dd0
     void* ControlSubTask(void* p); // 0x683f20
     void Func_683a00(void* ped); // 0x683a00
+    CTask* Func_683a90(int type, void* ped); // 0x683a90 sub-task factory
     unsigned char Func_683a40(void* p); // 0x683a40 heading from the point to p's position (p+0x14 node, else p+4)
     void Func_684240(CVector* pos, float a1, bool a2); // 0x684240
     CVector field_c;      // +0xc the ped's position at the start

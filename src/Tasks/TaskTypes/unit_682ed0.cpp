@@ -71,8 +71,7 @@ CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
     }
 }
 
-// Owner unknown: placeholder. The factory reads an int at +0x1c, a position at +0x10, a float at +0x2c and a flag byte at +0x30.
-struct CObj_6835f0_682 { CTask* Func_6835f0(int taskType); };
+// 0x6835f0 is a CTaskComplexFleeEntity member (fields +0x10 pos, +0x1c, +0x2c, +0x30; between its dtor and CreateNextSubTask).
 // CTaskComplexFleePoint built by a new-expression: CTask::operator new (0x639c00) and the ctor at 0x682f40 (returns this).
 struct CTaskFleePointNew_682 {
     static void* operator new(size_t size); // 0x639c00
@@ -80,11 +79,11 @@ struct CTaskFleePointNew_682 {
 };
 
 // 0x6835f0
-CTask* CObj_6835f0_682::Func_6835f0(int taskType) {
+CTask* CTaskComplexFleeEntity::Func_6835f0(int taskType) {
     char* self = (char*)this;
     CTask* r = 0;
     if (taskType == 0x38c)
-        r = (CTask*)new CTaskFleePointNew_682((CVector*)(self + 0x10), *(unsigned char*)(self + 0x30), *(float*)(self + 0x2c), *(int*)(self + 0x1c));
+        r = (CTask*)new CTaskFleePointNew_682((CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
     else if (taskType == 0x516)
         r = 0;
     return r;
@@ -101,29 +100,26 @@ void* CTaskComplexFleeEntity::CreateNextSubTask(void* p0) {
 // Owner class unknown: placeholder. Reads a pointer at +0xc (an entity whose flags sit at +0x36 and whose position is at +0x4 or +0x30 of its +0x14 target).
 void* Func_639c00(unsigned size);  // 0x639c00 operator new
 static inline void* Func_682f40_6836a0(void* self, CVector* pos, unsigned char a, float r, int b) { DRAFT_NO_THIS(0x682f40); } // stub (0x682f40): the draft passes fewer arguments than the callee takes
-struct CFleeEntity_6836a0_682 {
-    unsigned Func_6836a0(void* ped);  // 0x6836a0 (ecx = this)
-};
 
 // 0x6836a0
-unsigned CFleeEntity_6836a0_682::Func_6836a0(void* ped) {
+void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     char* self = (char*)this;
     g_c97e88.Func_61e970(0xd, ped);
     if (!gIkMgr.Func_635f30(ped)) {
-        int prio = (*(unsigned char*)(*(char**)(self + 0xc) + 0x36) & 7) == 3 ? 5 : -1;
-        gIkMgr.Func_636750("TaskFleeEntity", ped, *(int*)(self + 0xc), 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
+        int prio = (*(unsigned char*)((*(char **)&this->field_c) + 0x36) & 7) == 3 ? 5 : -1;
+        gIkMgr.Func_636750("TaskFleeEntity", ped, this->field_c, 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
     }
-    *(unsigned*)(self + 0x20) = gTimeMs;
-    *(unsigned*)(self + 0x24) = *(unsigned*)(self + 0x34);
-    *(unsigned char*)(self + 0x28) = 1;
-    int target = *(int*)(*(char**)(self + 0xc) + 0x14);
-    unsigned* src = target == 0 ? (unsigned*)(*(char**)(self + 0xc) + 4) : (unsigned*)(target + 0x30);
-    *(unsigned*)(self + 0x10) = src[0];
-    *(unsigned*)(self + 0x14) = src[1];
-    *(unsigned*)(self + 0x18) = src[2];
+    (*(unsigned int*)&this->field_20) = gTimeMs;
+    (*(unsigned int*)&this->field_24) = (*(unsigned int*)&this->field_34);
+    this->field_28 = 1;
+    int target = *(int*)((*(char **)&this->field_c) + 0x14);
+    unsigned* src = target == 0 ? (unsigned*)((*(char **)&this->field_c) + 4) : (unsigned*)(target + 0x30);
+    (*(unsigned int*)&this->field_10[0]) = src[0];
+    (*(unsigned int*)&this->field_10[1]) = src[1];
+    (*(unsigned int*)&this->field_10[2]) = src[2];
     void* m = Func_639c00(0x3c);
     if (m)
-        return (uintptr_t)Func_682f40_6836a0(m, (CVector*)(self + 0x10), *(unsigned char*)(self + 0x30), *(float*)(self + 0x2c), *(int*)(self + 0x1c));
+        return (void*)(uintptr_t)Func_682f40_6836a0(m, (CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
     return 0;
 }
 
@@ -213,24 +209,21 @@ bool CTaskComplexSmartFleePoint::MakeAbortable(void* ped, int priority, void* ev
     return m_pSubTask->MakeAbortable(ped, priority, ev);
 }
 
-// 0x683a90 target: ?Func_683a90@CObj_683a90_682@@QAEPAVCTask@@HPAX@Z
+// 0x683a90 target: ?Func_683a90@CTaskComplexSmartFleePoint@@QAEPAVCTask@@HPAX@Z
 // Child task factory of CTaskComplexSmartFleePoint, called from Vfunc8 with 0xf4 (the 0xcb event).
 // 0x390: WanderFlee, 0x2ca: LeaveAnyCar, 0xcb: StandStill, 0xf4 (field 0x30 == 6): sequence. Others: NULL.
 // Member-like callee: ecx is the CTaskComplexSmartFleePoint (no declaration in the header), ret 8.
-struct CObj_683a90_682 {
-    CTask* Func_683a90(int type, void* ped); // 0x683a90
-};
-CTask* CObj_683a90_682::Func_683a90(int type, void* ped) {
+CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, void* ped) {
     char* s = (char*)this;
     if (type == 0x390)
-        return new CTaskComplexWanderFlee(*(int*)(s + 0x30), *(unsigned char*)(s + 0x40));
+        return new CTaskComplexWanderFlee(this->field_30, this->field_40);
     if (type == 0x2ca)
         return new CTaskComplexLeaveAnyCar(0, false, true);
     if (type == 0xcb) {
         ((CTaskComplexSmartFleePoint*)this)->Func_683a00(ped);
         return NewStandStill_682(0);
     }
-    if (type == 0xf4 && *(int*)(s + 0x30) == 6) {
+    if (type == 0xf4 && this->field_30 == 6) {
         void* mem = CTask::operator new(0x40);
         void* seq = mem ? Func_654f40_682(mem, 0) : 0;
         Func_6550a0_682(seq, 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
@@ -245,7 +238,7 @@ void* CTaskComplexSmartFleePoint::CreateNextSubTask(void* p) {
     char* s = (char*)this;
     int type = m_pSubTask->GetTaskType();
     if (type == 0xcb)
-        return ((CObj_683a90_682*)this)->Func_683a90(0xf4, p);
+        return this->Func_683a90(0xf4, p);
     if (type == 0x2ca) {
         char* q = (char*)p;
         int node = *(int*)(q + 0x14);
@@ -596,11 +589,11 @@ void* CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int
     (*(short*)&this->field_3c) = 0;
     CReferenced** slot = (CReferenced**)(t + 0xc);
     if (*slot) (*slot)->AddReference(slot);
-    *(float*)(t + 0x4c) = h;
+    this->field_4c = h;
     t[0x40] = a;
-    *(int*)(t + 0x44) = d;
-    *(int*)(t + 0x48) = g;
-    *(int*)(t + 0x50) = 0;
+    this->field_44 = d;
+    this->field_48 = g;
+    this->field_50 = 0;
     *(void**)t = vt_8ba93c_682;
     if (*slot) (*slot)->AddReference(slot);
     return this;
@@ -674,13 +667,9 @@ void __fastcall Func_639a30(void* self, int);                                   
 static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 void Func_853e0c();                                                     // 0x853e0c
 static inline int Func_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-struct CFlee_683010_682 {
-    void* Func_683010(int taskType);  // 0x683010 (ecx = this)
-    int* Func_683220(void* ped);      // 0x683220
-};
 
 // 0x683010
-void* CFlee_683010_682::Func_683010(int taskType) {
+void* CTaskComplexFleePoint::Func_683010(int taskType) {
     char* self = (char*)this;
     if (taskType < 0x385) {
         if (taskType == 900) {
@@ -698,7 +687,7 @@ void* CFlee_683010_682::Func_683010(int taskType) {
             if (taskType == 0x2ca) {
                 void* p = Func_639c00(0x14);
                 if (p) {
-                    Func_639a30(p, 0);
+                    ::Func_639a30(p, 0);
                     *(void**)p = (void*)0x8a21e4;  // CTaskComplexLeaveAnyCar vtable
                     *(int*)((char*)p + 0xc) = 0;
                     *(unsigned short*)((char*)p + 0x10) = 1;
@@ -714,34 +703,34 @@ void* CFlee_683010_682::Func_683010(int taskType) {
 }
 
 // 0x683220
-int* CFlee_683010_682::Func_683220(void* ped) {
+void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
     char* self = (char*)this;
-    void* sub = *(void**)(self + 8);
+    void* sub = (*(void **)&this->m_pSubTask);
     int t = ((int (__thiscall*)(void*))(*(void***)sub)[4])(sub);
     if (t != 900 && ((int (__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0x387) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.Func_636020(ped, 0xfa);
-        return *(int**)(self + 8);
+        return (*(void **)&this->m_pSubTask);
     }
-    int* r = 0;
-    if (*(unsigned char*)(self + 0x38))
+    void* r = 0;
+    if (this->field_38)
         Func_60bd00(0x15b, 0, g_8a2564_i, 0, 0, 0);
-    if (*(unsigned char*)(self + 0x39) == 0) {
-        if (*(unsigned char*)(self + 0x30)) {
+    if (this->field_39 == 0) {
+        if (this->field_30) {
             if (*(unsigned char*)(self + 0x31)) {
-                *(unsigned*)(self + 0x28) = gTimeMs;
+                (*(unsigned int*)&this->field_28) = gTimeMs;
                 *(unsigned char*)(self + 0x31) = 0;
             }
-            if ((unsigned)(*(int*)(self + 0x2c) + *(int*)(self + 0x28)) <= gTimeMs)
-                r = (int*)((CFlee_683010_682*)this)->Func_683010(0xf4);
+            if ((unsigned)(this->field_2c + this->field_28) <= gTimeMs)
+                r = this->Func_683010(0xf4);
         }
     } else {
-        *(unsigned char*)(self + 0x39) = 0;
-        *(unsigned*)(self + 0x28) = gTimeMs;
-        *(int*)(self + 0x2c) = *(int*)(self + 0x24);
-        *(unsigned char*)(self + 0x30) = 1;
+        this->field_39 = 0;
+        (*(unsigned int*)&this->field_28) = gTimeMs;
+        this->field_2c = this->field_24;
+        this->field_30 = 1;
         void* (__thiscall* vf)(void*, void*) = (void* (__thiscall*)(void*, void*))(*(void***)this)[9];
-        r = (int*)vf(this, ped);
+        r = vf(this, ped);
     }
     if (!gIkMgr.Func_635f30(ped)) {
         Func_853e0c();
@@ -752,23 +741,22 @@ int* CFlee_683010_682::Func_683220(void* ped) {
 }
 
 // Owner unknown: an object with a float vector at +0xc, float at +0x34, flag bytes at +0x38/+0x39.
-struct CObj_683380_682 { void Func_683380(const float* v, float t, unsigned char b); };
 
 // 0x683380
-void CObj_683380_682::Func_683380(const float* v, float t, unsigned char b) {
+void CTaskComplexFleePoint::Func_683380(const float* v, float t, unsigned char b) {
     char* self = (char*)this;
-    if (v[0] == *(float*)(self + 0xc) && v[1] == *(float*)(self + 0x10) &&
-        v[2] == *(float*)(self + 0x14) && t == *(float*)(self + 0x34)) {
-        *(unsigned char*)(self + 0x38) = b;
+    if (v[0] == this->field_c[0] && v[1] == this->field_c[1] &&
+        v[2] == this->field_c[2] && t == this->field_34) {
+        this->field_38 = b;
         return;
     }
-    *(float*)(self + 0xc) = v[0];
-    *(float*)(self + 0x10) = v[1];
+    this->field_c[0] = v[0];
+    this->field_c[1] = v[1];
     float z = v[2];
-    *(float*)(self + 0x34) = t;
-    *(float*)(self + 0x14) = z;
-    *(unsigned char*)(self + 0x39) = 1;
-    *(unsigned char*)(self + 0x38) = b;
+    this->field_34 = t;
+    this->field_c[2] = z;
+    this->field_39 = 1;
+    this->field_38 = b;
 }
 
 // Owner unknown: placeholder. Reads a vector at +0xc/+0x10 of this; arg has a pointer at +0x14 (to an object with a vector at +0x30) or else a vector at +4. Writes a vector at +0x18/+0x1c/+0x20.
@@ -779,15 +767,14 @@ extern double g_8a2220; // 0x8a2220 (3.0)
 extern double g_8a1dd8; // 0x8a1dd8 (0.0)
 static inline double Ext_854350(double x) { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 double Ext_854480(double x); // 0x854480 sin
-struct CObj_683400_682 { void Func_683400(char* arg); };
 
 // 0x683400
-void CObj_683400_682::Func_683400(char* arg) {
+void CTaskComplexFleePoint::Func_683400(char* arg) {
     char* self = (char*)this;
     float* pf = *(int*)(arg + 0x14) ? (float*)(*(int*)(arg + 0x14) + 0x30) : (float*)(arg + 4);
     CVector v;
-    v.x = pf[0] - *(float*)(self + 0xc);
-    v.y = pf[1] - *(float*)(self + 0x10);
+    v.x = pf[0] - this->field_c[0];
+    v.y = pf[1] - this->field_c[1];
     v.z = 0.0f;
     v.Normalise();
     float r1 = (float)((double)rand() / g_8a1f20);
@@ -800,9 +787,9 @@ void CObj_683400_682::Func_683400(char* arg) {
     float t2 = (float)((v.x * cs - v.y * sn) * s5);
     float px = pf[0] + t1;
     float py = pf[1] + t2;
-    *(float*)(self + 0x18) = px;
-    *(float*)(self + 0x1c) = py;
-    *(float*)(self + 0x20) = (float)(pf[2] + g_8a1dd8);
+    this->field_18[0] = px;
+    this->field_18[1] = py;
+    this->field_18[2] = (float)(pf[2] + g_8a1dd8);
 }
 
 extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844
@@ -896,19 +883,20 @@ CTask* CTaskComplexFleeEntity::Clone() {
     float f38 = this->field_38;
     int i34 = this->field_34;
     char* u = (char*)t;
+    CTaskComplexFleeEntity* fe = (CTaskComplexFleeEntity*)t;
     ((CTaskComplexCtorBase_682*)t)->Func_639a30();
-    *(void**)(u + 0xc) = e;
-    *(int*)(u + 0x1c) = c1c;
+    *(void**)&fe->field_c = e;
+    fe->field_1c = c1c;
     *(void**)u = vt_8ba844_682;
-    *(int*)(u + 0x20) = 0;
-    *(int*)(u + 0x24) = 0;
+    fe->field_20 = 0;
+    fe->field_24 = 0;
     *(short*)(u + 0x28) = 0;
-    u[0x30] = a30;
-    *(float*)(u + 0x2c) = f2c;
+    fe->field_30 = a30;
+    fe->field_2c = f2c;
     CReferenced** slot = (CReferenced**)(u + 0xc);
     if (*slot) (*slot)->AddReference(slot);
-    *(float*)(u + 0x38) = f38;
-    *(int*)(u + 0x34) = i34;
+    fe->field_38 = f38;
+    fe->field_34 = i34;
     return t;
 }
 
@@ -971,8 +959,8 @@ struct CTaskComplexFleeAnyMeansNew_682 {
 };
 CTask* CTaskComplexFleeAnyMeans::Clone() {
     return (CTask*)new CTaskComplexFleeAnyMeansNew_682(field_c, *((char*)this + 0x40), this->field_20,
-                                                       field_1c, *(int*)((char*)this + 0x44),
-                                                       *(int*)((char*)this + 0x48), *(float*)((char*)this + 0x4c),
+                                                       field_1c, this->field_44,
+                                                       this->field_48, this->field_4c,
                                                        field_28, field_2c);
 }
 
@@ -988,7 +976,7 @@ void* CTaskComplexFleePoint::CreateFirstSubTask(void* p0) {
     CPed* ped = (CPed*)p0;
     if ((ped->field_46c & 0x100) && ped->field_58c)
         return new CTaskComplexLeaveAnyCar(0, false, true);
-    ((CObj_683400_682*)this)->Func_683400((char*)p0); // 0x683400 (same unit, above)
+    this->Func_683400((char*)p0); // 0x683400 (same unit, above)
     return (CTask*)new CTaskSimpleGoToPointNew_682(7, (CVector*)((char*)this + 0x18), g_8badf0, false, false);
 }
 
@@ -1001,10 +989,10 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
     if (t > 900) {
         if (t != 0x387)
             return 0;
-        return ((CFlee_683010_682*)this)->Func_683010(0xf4);
+        return this->Func_683010(0xf4);
     }
     if (t == 900) {
-        ((CObj_683400_682*)this)->Func_683400((char*)p0);
+        this->Func_683400((char*)p0);
         float dx = this->field_18[0] - this->field_c[0];
         float dy = this->field_18[1] - this->field_c[1];
         float dz = this->field_18[2] - this->field_c[2];
@@ -1018,18 +1006,15 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
     } else if (t != 0xf4) {
         if (t != 0x2ca)
             return 0;
-        ((CObj_683400_682*)this)->Func_683400((char*)p0);
+        this->Func_683400((char*)p0);
         if (Func_639c00(0x30))
             return Func_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
     }
     return 0;
 }
 
-// 0x685610 target: ?Func_685610@CObj_685610_682@@QAEPAXHPAX@Z
+// 0x685610 target: ?Func_685610@CTaskComplexFleeAnyMeans@@QAEPAXHPAX@Z
 // Draft: the owner class is not named yet (thiscall with type and ped). Callees are placeholders.
-struct CObj_685610_682 {
-    void* Func_685610(int type, void* ped);
-};
 extern double g_8a1cf8; // 0x8a1cf8
 extern double g_8a24b0; // 0x8a24b0
 extern double g_8a1e18; // 0x8a1e18
@@ -1042,7 +1027,7 @@ static inline void Func_699480_682(void* self, int moveState, int a, float r) { 
 static inline void* Func_65efe0_682(void* veh) { DRAFT_NO_THIS(0x65efe0); } // stub (0x65efe0): the draft passes fewer arguments than the callee takes
 static inline void* Func_6604a0_682(void* target, int a, int b, int c, float r) { DRAFT_NO_THIS(0x6604a0); } // stub (0x6604a0): the draft passes fewer arguments than the callee takes
 static inline void* Func_6924a0_682(int a, int pos, void* target, int b, int c, int d, float r, float s) { DRAFT_NO_THIS(0x6924a0); } // stub (0x6924a0): the draft passes fewer arguments than the callee takes
-void* CObj_685610_682::Func_685610(int type, void* ped) {
+void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
     char* self = (char*)this;
     if (type < 0x391) {
         if (type == 0x390) {
@@ -1055,26 +1040,26 @@ void* CObj_685610_682::Func_685610(int type, void* ped) {
             }
         } else if (type == 0x2be) {
             if (Func_639c00(0x20))
-                return Func_65efe0_682(*(void**)(self + 0x50));
+                return Func_65efe0_682((*(void **)&this->field_50));
         } else if (type == 0x2d4) {
             if (Func_639c00(0x2c))
                 return Func_6604a0_682(*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
             if (Func_639c00(0x38)) {
-                char* v = *(char**)(self + 0x50);
+                char* v = (*(char **)&this->field_50);
                 int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
                 char* tbl = (char*)g_b12818[*(short*)(v + 0x22)];
                 float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
-                return Func_6924a0_682(6, pos, *(void**)(self + 0x50), 0, 0, 0, r, g_8bae0c);
+                return Func_6924a0_682(6, pos, (*(void **)&this->field_50), 0, 0, 0, r, g_8bae0c);
             }
         }
     } else if (type == 0x3a0) {
         void* mem = Func_639c00(0x54);
         if (mem) {
             return ((CTaskComplexFleeShootingCtor_682*)mem)->Construct(
-                *(void**)(self + 0xc), *(unsigned char*)(self + 0x24), *(float*)(self + 0x20),
-                *(int*)(self + 0x1c), *(int*)(self + 0x44), *(int*)(self + 0x48),
-                *(float*)(self + 0x28), *(float*)(self + 0x2c));
+                (*(void **)&this->field_c), (*(unsigned char*)&this->field_24), this->field_20,
+                this->field_1c, this->field_44, this->field_48,
+                (*(float*)&this->field_28), this->field_2c);
         }
     }
     return 0;
@@ -1112,16 +1097,16 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
         if ((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)) {
             void* m = Func_639c00(0x2c);
             if (!m) {
-                *(void**)(self + 0x50) = 0;
+                (*(void **)&this->field_50) = 0;
                 return 0;
             }
             void* r = Func_6604a0_682(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
-            *(void**)(self + 0x50) = 0;
+            (*(void **)&this->field_50) = 0;
             return r;
         }
         {
             void* r = ((void* (__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
-            *(void**)(self + 0x50) = 0;
+            (*(void **)&this->field_50) = 0;
             return r;
         }
     case 0x2d4:
@@ -1131,12 +1116,12 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
             return Func_6604a0_682(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
         return 0;
     case 0x385:
-        if (*(void**)(self + 0x50) == 0) {
-            *(void**)(self + 0x50) = 0;
+        if ((*(void **)&this->field_50) == 0) {
+            (*(void **)&this->field_50) = 0;
             return ((void* (__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
         }
         if (Func_639c00(0x20))
-            return Func_65efe0_682(*(void**)(self + 0x50));
+            return Func_65efe0_682((*(void **)&this->field_50));
         return 0;
     case 0x390:
     case 0x3a0:
@@ -1160,7 +1145,7 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
             return 0;
         return ((CTaskComplexFleeShootingCtor_682*)m)->Construct(
             (*(void **)&this->field_c), (*(unsigned char*)&this->field_24), this->field_20,
-            this->field_1c, *(int*)(self + 0x44), *(int*)(self + 0x48),
+            this->field_1c, this->field_44, this->field_48,
             this->field_28, this->field_2c);
     }
     return ((void* (__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
@@ -1189,7 +1174,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     float* a = PosOf_685cb0_682((char*)(*(void **)&this->field_c));
     float* b = PosOf_685cb0_682(p);
     float d[3] = { a[0] - b[0], a[1] - b[1], a[2] - b[2] };
-    float k = *(float*)(self + 0x4c);
+    float k = this->field_4c;
     float dist = d[0] * k * d[0] + d[1] * d[1] + d[2] * d[2];
     if (dist <= g_8a1d68)
         return (*(void **)&this->m_pSubTask);
@@ -1207,7 +1192,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     Func_568e60_682(tgt, 0, slot);
 
     int evType;
-    if (*(unsigned char*)(self + 0x40)) {
+    if (this->field_40) {
         evType = 0x385;
         char* t = (char*)*slot;
         void* sub2 = *(void**)(t + 0x460);
@@ -1242,5 +1227,5 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     void* sub3 = (*(void **)&this->m_pSubTask);
     if (!((int (__thiscall*)(void*, void*, int, int))(*(void***)sub3)[6])(sub3, ped, 0, 0))
         return (*(void **)&this->m_pSubTask);
-    return ((CObj_685610_682*)self)->Func_685610(evType, ped);
+    return this->Func_685610(evType, ped);
 }

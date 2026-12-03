@@ -536,12 +536,12 @@ void GenerateRoadBlocks_467280() {
                 continue;
             CPathNode* node = (CPathNode*)(base + (addr >> 16) * 0x1c);
             CVector t;
-            float nx = (float)(*(short*)((char*)node + 8) * 0.125);
+            float nx = (float)(node->field_8 * 0.125);
             float dx = FindPlayerCoors_560ce0(&t, -1)->x - nx;
             float ny, dy;
             if (dx <= -90.0f || !(dx < 90.0f))
                 goto far;
-            ny = (float)(*(short*)((char*)node + 10) * 0.125);
+            ny = (float)(node->field_a * 0.125);
             dy = FindPlayerCoors_560ce0(&t, -1)->y - ny;
             if (dy <= -90.0f || 90.0f <= dy)
                 goto far;

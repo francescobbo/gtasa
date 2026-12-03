@@ -6,7 +6,6 @@ public:
     void Func_460650(int* param_2, float param_3);
     void Func_4606d0(int* param_2, int param_3);
     void Func_460730(int* param_2, float param_3);
-    void Func_461410(int param_2, float param_3);
 };
 
 struct CMatrix_45f {

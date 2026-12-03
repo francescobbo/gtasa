@@ -676,7 +676,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     CPed* partner = (CPed*)field_38;
     CTask* t;
     if (!partner || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34))
-        || *(CPed**)((char*)t + 0x38) != ped)
+        || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped)
         return 0;
     char st = q[0x59];
     if (st == 6) {
@@ -797,7 +797,7 @@ void* CTaskComplexPartner::ControlSubTask(void* p) {
         CTask* t;
         if (!partner
             || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34))
-            || *(CPed**)((char*)t + 0x38) != ped || q[0x5c]) {
+            || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }

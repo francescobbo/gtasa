@@ -5,6 +5,7 @@
 #include "TaskInit.h"
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
+#include "DriveTarget.h"
 #include "Ped.h"
 
 // 0x664260
@@ -318,7 +319,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         return m2 ? ((CTaskInit*)m2)->Func_66c800((void*)field_c, field_10) : 0;
     }
     case 0x32d: {
-        *(int*)((char*)field_1c + 0x14) = 2;
+        ((CDriveTarget*)field_1c)->field_14 = 2;
         if (!(field_19 && *(int*)((char*)field_c + 0x4f8) == 1) && Func_675530((CVehicle*)field_c, field_10)) {
             void* m = CTask::operator new(0x1c);
             return m ? ((CTaskInit*)m)->Func_66b500((void*)field_c, field_10, field_1c) : 0;

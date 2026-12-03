@@ -15,6 +15,7 @@
 #include "Camera.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Object.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -265,6 +266,7 @@ struct CGarage_44b {
     bool Func_44da00();                                       // 0x44da00
     bool Func_44daf0();                                       // 0x44daf0
     bool Func_44dd90();                                       // 0x44dd90
+    void Func_44d0a0(int param_2);                            // 0x44d0a0 (reads the bounds +0x28..+0x34)
     float f[0x36];
 };
 static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -580,7 +582,32 @@ float CGarage_44b::CalcDistToGarageRectangleSquared(float x, float y) {
     return dx * dx + dy * dy;
 }
 
-struct CStoredCar_44b { char* RestoreCar(); void StoreCar(char* v); }; // 0x44ad30, 0x44c810
+// 0x44ad30, 0x44c810. The 0x40-byte record layout is proven by the two methods below and agrees with
+// gta-reversed's CStoredCar (names paired by offset).
+struct CStoredCar_44b {
+    char* RestoreCar();
+    void StoreCar(char* v);
+    CVector m_vPosn;                // +0x0
+    unsigned m_nHandlingFlags;      // +0xc
+    unsigned char m_nStoredCarFlags; // +0x10
+    unsigned char pad_11;
+    unsigned short m_wModelIndex;   // +0x12
+    short m_awCarMods[15];          // +0x14
+    unsigned char m_nPrimaryColor;  // +0x32
+    unsigned char m_nSecondaryColor; // +0x33
+    unsigned char m_nTertiaryColor; // +0x34
+    unsigned char m_nQuaternaryColor; // +0x35
+    unsigned char m_nRadioStation;  // +0x36
+    unsigned char m_anCompsToUse[2]; // +0x37
+    unsigned char m_nBombType;      // +0x39
+    unsigned char m_nPaintJob;      // +0x3a
+    unsigned char m_nNitroBoosts;   // +0x3b
+    unsigned char m_nPackedForwardX; // +0x3c
+    unsigned char m_nPackedForwardY; // +0x3d
+    unsigned char m_nPackedForwardZ; // +0x3e
+    unsigned char pad_3f;
+};
+typedef char CStoredCar_44b_size_check[sizeof(CStoredCar_44b) == 0x40 ? 1 : -1];
 void WorldAdd(void* e);                    // 0x57c410
 void  RequestModel_44ad(int id, int flags);    // 0x408b00
 void  RequestVehicleUpgrade(int id, int flags); // 0x409010
@@ -595,13 +622,13 @@ void* VehicleNew(unsigned size);          // 0x71d270
 // 0x44ad30
 char* CStoredCar_44b::RestoreCar() {
     char* r = (char*)this;
-    RequestModel_44ad(*(unsigned short*)(r + 0x12), 8);
+    RequestModel_44ad(this->m_wModelIndex, 8);
     for (int i = 0; i < 15; i++) {
         short u = *(short*)(r + 0x14 + i * 2);
         if ((unsigned short)u != 0xffff)
             RequestVehicleUpgrade(u, 0);
     }
-    if (gStreamingInfo[*(unsigned short*)(r + 0x12)][0x10] != 1)
+    if (gStreamingInfo[this->m_wModelIndex][0x10] != 1)
         return 0;
     for (int i = 0; i < 15; i++) {
         short u = *(short*)(r + 0x14 + i * 2);
@@ -610,7 +637,7 @@ char* CStoredCar_44b::RestoreCar() {
     }
     g_916449 = r[0x38];
     g_916448 = r[0x37];
-    int model = *(unsigned short*)(r + 0x12);
+    int model = this->m_wModelIndex;
     void* m;
     char* v;
     switch (*(int*)(gModelInfos_44ad[model] + 0x3c)) {
@@ -653,7 +680,7 @@ char* CStoredCar_44b::RestoreCar() {
         v = m ? ((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
         break;
     }
-    float px = *(float*)r, py = *(float*)(r + 4), pz = *(float*)(r + 8);
+    float px = *(float*)r, py = this->m_vPosn.y, pz = this->m_vPosn.z;
     float* mat = *(float**)(v + 0x14);
     if (mat) {
         mat[12] = px;
@@ -680,7 +707,7 @@ char* CStoredCar_44b::RestoreCar() {
     v[0x1d2] = r[0x36];
     v[0x428] &= 0x7f;
     v[0x42a] |= 2;
-    *(int*)(v + 0x38c) = *(int*)(r + 0xc);
+    *(int*)(v + 0x38c) = (*(int*)&this->m_nHandlingFlags);
     *(int*)(v + 0x4f8) = 1;
     if (*(int*)(v + 0x590) == 0)
         v[0x4a8] ^= (r[0x39] ^ v[0x4a8]) & 7;
@@ -1214,13 +1241,13 @@ bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
 // 0x44c810
 void CStoredCar_44b::StoreCar(char* v) {
     char* r = (char*)this;
-    *(short*)(r + 0x12) = *(short*)(v + 0x22);
+    (*(short*)&this->m_wModelIndex) = *(short*)(v + 0x22);
     CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
     *(float*)r = p->x;
     p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
-    *(float*)(r + 4) = p->y;
+    this->m_vPosn.y = p->y;
     p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
-    *(float*)(r + 8) = p->z;
+    this->m_vPosn.z = p->z;
     r[0x3c] = (char)(int)(((float*)*(char**)(v + 0x14))[4] * 100.0);
     r[0x3d] = (char)(int)(((float*)*(char**)(v + 0x14))[5] * 100.0);
     r[0x3e] = (char)(int)(((float*)*(char**)(v + 0x14))[6] * 100.0);
@@ -1229,10 +1256,10 @@ void CStoredCar_44b::StoreCar(char* v) {
     r[0x34] = v[0x436];
     r[0x35] = v[0x437];
     r[0x36] = v[0x1d2];
-    *(int*)(r + 0xc) = *(int*)(v + 0x38c);
+    (*(int*)&this->m_nHandlingFlags) = *(int*)(v + 0x38c);
     r[0x37] = v[0x438];
     r[0x38] = v[0x439];
-    unsigned short& fl = *(unsigned short*)(r + 0x10);
+    unsigned short& fl = (*(unsigned short*)&this->m_nStoredCarFlags);
     fl = 0;
     if (*(unsigned*)(v + 0x40) & 0x40000)
         fl = 1;
@@ -1495,24 +1522,23 @@ int FindGarageForObject_44d5a0(char* obj) {
 
 extern char* gModelInfos_44d8[]; // 0xb12818
 int FindGarageForObject_44d8(char* obj); // 0x44d5a0 (alias against same-unit inlining)
-struct CGarageDoor_44d { void Update(); }; // 0x44d860
 // a garage door object follows its garage's door position (+0x38): raised by the door height, slid sideways
 // (type 0x2d), or tilted (flag 8; 0x10 the other way); +0x147 caches the garage, +0x170 the closed door
 // 0x44d860
-void CGarageDoor_44d::Update() {
+void CObject::Func_44d860() {
     char* obj = (char*)this;
     if (obj[0x147] < 0)
         obj[0x147] = (char)FindGarageForObject_44d8(obj);
     signed char idx = obj[0x147];
     if (idx < 0)
         return;
-    char* base = *(char**)(obj + 0x170);
+    char* base = (*(char **)&this->field_170);
     CVector bpv = *(*(char**)(base + 0x14) ? (CVector*)(*(char**)(base + 0x14) + 0x30) : (CVector*)(base + 4));
     char* g = (char*)&gGarages_44d[idx];
-    char* bbox = *(char**)(gModelInfos_44d8[*(short*)(obj + 0x22)] + 0x14);
+    char* bbox = *(char**)(gModelInfos_44d8[this->m_modelIndex] + 0x14);
     float h = (float)((*(float*)(bbox + 0x14) - *(float*)(bbox + 8)) - 0.10000000149011612);
     if (!(g[0x4e] & 8)) {
-        float* m = *(float**)(obj + 0x14);
+        float* m = (*(float **)&this->m_matrix);
         float door = *(float*)(g + 0x38);
         if ((unsigned char)g[0x4c] == 0x2c)
             m[14] = bpv.z - door * h;
@@ -1521,7 +1547,7 @@ void CGarageDoor_44d::Update() {
         else
             m[14] = (float)(door * h / 1.100000023841858 + bpv.z);
     } else {
-        float* m = *(float**)(obj + 0x14);
+        float* m = (*(float **)&this->m_matrix);
         float door = *(float*)(g + 0x38);
         m[14] = (float)(door * h * 0.47999998927116394 + bpv.z);
         float a = (&gGarages_44d[obj[0x147]])->f[14];
@@ -1530,11 +1556,11 @@ void CGarageDoor_44d::Update() {
         TiltDoor_44a8e0((CPlaceable*)obj, a);
     }
     *(unsigned*)(obj + 0x1c) ^= ((unsigned)((unsigned char)((char*)&gGarages_44d[obj[0x147]])[0x4e] >> 6) ^ *(unsigned*)(obj + 0x1c)) & 1;
-    char* rw = *(char**)(obj + 0x18);
+    char* rw = (*(char **)&this->m_rwObject);
     if (rw) {
         float* frame = (float*)(*(char**)(rw + 4) + 0x10);
-        if (*(char**)(obj + 0x14))
-            ((CMatrix*)*(char**)(obj + 0x14))->UpdateRwMatrix(frame);
+        if ((*(char **)&this->m_matrix))
+            ((CMatrix*)(*(char **)&this->m_matrix))->UpdateRwMatrix(frame);
         else
             ((CPlaceable*)obj)->m_placement.UpdateRwMatrix(frame);
     }
@@ -1746,9 +1772,9 @@ void CGarage_44b::Update(int index) {
     if (g[0x4c] != 0xd && state < 6 && FindPlayerPed_44b(-1) && !(flags & 0x20)) {
         char* veh = FindPlayerVehicle_560da0(-1, false);
         char* e = (char*)FindPlayerPed_44b(-1);
-        if ((*(unsigned*)((char*)FindPlayerPed_44b(-1) + 0x46c) & 0x100) && *(char**)((char*)FindPlayerPed_44b(-1) + 0x58c)
-            && *(short*)(*(char**)((char*)FindPlayerPed_44b(-1) + 0x58c) + 0x22) == 0x23b)
-            e = *(char**)((char*)FindPlayerPed_44b(-1) + 0x58c);
+        if ((((CPed*)FindPlayerPed_44b(-1))->field_46c & 0x100) && *(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c
+            && *(short*)(*(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c + 0x22) == 0x23b)
+            e = *(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c;
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
             gGarageInside_bfcc64 = g;
@@ -2501,7 +2527,38 @@ extern char  gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's var
 extern CFrontEndAudio gAudio_4504; // 0x93c998
 // an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
 // paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
-struct COnscreenTimer_450 { void Process(); };
+// Layouts proven by the two Process functions here; names from gta-reversed (COnscreenTimer 0x154, entries 0x40 / 0x44), paired by offset.
+struct COnscreenTimerEntry_450 {
+    void Process(); // 0x450280
+    unsigned m_nVarId;                // +0x0 script variable offset
+    char m_szDescriptionTextKey[10];  // +0x4
+    char m_szDisplayedText[42];       // +0xe
+    unsigned char m_bEnabled;         // +0x38
+    unsigned char m_nTimerDirection;  // +0x39 0 counts up, else down
+    char pad_3a[2];
+    unsigned m_nClockBeepCountdownSecs; // +0x3c
+};
+typedef char COnscreenTimerEntry_450_size_check[sizeof(COnscreenTimerEntry_450) == 0x40 ? 1 : -1];
+struct COnscreenCounterEntry_450 {
+    unsigned m_nVarId;                // +0x0
+    unsigned m_nMaxVarValue;          // +0x4
+    char m_szDescriptionTextKey[10];  // +0x8
+    unsigned short m_nType;           // +0x12
+    char m_szDisplayedText[42];       // +0x14
+    unsigned char m_bEnabled;         // +0x3e
+    unsigned char m_bFlashWhenFirstDisplayed; // +0x3f
+    int m_nColourId;                  // +0x40
+};
+typedef char COnscreenCounterEntry_450_size_check[sizeof(COnscreenCounterEntry_450) == 0x44 ? 1 : -1];
+struct COnscreenTimer_450 {
+    void Process();
+    COnscreenTimerEntry_450 m_Clock;        // +0x0
+    COnscreenCounterEntry_450 m_aCounters[4]; // +0x40
+    unsigned char m_bDisplay;               // +0x150
+    unsigned char m_bPaused;                // +0x151
+    char pad_152[2];
+};
+typedef char COnscreenTimer_450_size_check[sizeof(COnscreenTimer_450) == 0x154 ? 1 : -1];
 extern char gHudOn;        // 0xc3552a
 extern char gScriptSpace_4503[];  // 0xac12d0
 // the on-screen timer / counters (0xc0fd80): the timer's text ("mm:ss" of its script variable +0, text +0xe,
@@ -2571,7 +2628,7 @@ void COnscreenTimer_450::Process() {
         b[0x38] = 0;
         return;
     }
-    if (secs < *(unsigned*)(b + 0x3c) && !g_bfc485)
+    if (secs < this->m_Clock.m_nClockBeepCountdownSecs && !g_bfc485)
         gAudio_4504.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
 }
 
@@ -5180,7 +5237,7 @@ unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
 }
 
 // 0x44d0a0
-void CUnk_unit_44a000::Func_44d0a0(int param_2) {
+void CGarage_44b::Func_44d0a0(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
@@ -5202,7 +5259,7 @@ void CUnk_unit_44a000::Func_44d0a0(int param_2) {
     cVar3 = FuncD44a_44c1b0(uVar4);
     if (cVar3 == '\0') {
         uVar4 = FuncD44a_560ee0(0xffffffff);
-        cVar3 = (char)Func_44c480((int)uVar4);
+        cVar3 = (char)((CUnk_unit_44a000*)this)->Func_44c480((int)uVar4);
         if (cVar3 == '\0') {
             iVar1 = *(int*)(param_2 + 0x14);
             puVar6 = (unsigned int*)(iVar1 + 0x30);
@@ -5212,8 +5269,8 @@ void CUnk_unit_44a000::Func_44d0a0(int param_2) {
             local_28[0] = *puVar6;
             local_28[1] = puVar6[1];
             local_28[2] = puVar6[2];
-            local_10 = (*(float*)(param_1 + 0x2c) + *(float*)(param_1 + 0x28)) * (float)gD44a_8a1dd0;
-            local_c = (*(float*)(param_1 + 0x34) + *(float*)(param_1 + 0x30)) * (float)gD44a_8a1dd0;
+            local_10 = (this->f[11] + this->f[10]) * (float)gD44a_8a1dd0;
+            local_c = (this->f[13] + this->f[12]) * (float)gD44a_8a1dd0;
             iVar7 = iVar1 + 0x30;
             if (iVar1 == 0) {
                 iVar7 = param_2 + 4;
@@ -5333,7 +5390,7 @@ struct CAudio_44a { void ReportFrontendAudioEvent(int ev, float a, float b); }; 
 extern CAudio_44a gAudio_44a; // 0x93c998
 
 // 0x450280
-void CUnk_unit_44a000::Func_450280() {
+void COnscreenTimerEntry_450::Process() {
     int* param_1 = (int*)this;
     int iVar1 = *param_1;
     if (iVar1 != 0) {
@@ -5347,7 +5404,7 @@ void CUnk_unit_44a000::Func_450280() {
                 *(unsigned int*)(gD44a_ac12d0 + *param_1) = 0;
                 *param_1 = 0;
                 *(unsigned char*)(param_1 + 1) = 0;
-                *(unsigned char*)(param_1 + 0xe) = 0;
+                (*(unsigned char*)&this->m_szDisplayedText[0]) = 0;
                 return;
             }
             if (((unsigned int)(iVar2 / 1000) < (unsigned int)param_1[0xf]) && (gD44a_bfc485 == '\0')) {

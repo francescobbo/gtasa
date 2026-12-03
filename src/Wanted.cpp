@@ -1,6 +1,7 @@
 #include "Vector.h"
 #include <windows.h>
 #include "Ped.h"
+#include "Wanted.h"
 #include "Vehicle.h"
 #include "Pool.h"
 #include <stdio.h>
@@ -558,7 +559,6 @@ void BulkCall_57b400(int, int, char *); // 0x57b400
 // Field offsets follow the original object layout.
 class CBulkCallView_57abf0 {
 public:
-    void Func_57be60();
     void Func_57b6c0();
 };
 
@@ -580,13 +580,13 @@ void CBulkCallView_57abf0::Func_57b6c0() {
 }
 
 // 0x57be60
-void CBulkCallView_57abf0::Func_57be60() {
+void CWanted::Func_57be60() {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
     int iVar3;
 
-    if (*(unsigned char *)(param_1 + 0x19) < *(unsigned char *)(param_1 + 0x18)) {
+    if ((*(unsigned char*)&this->pad_19[0]) < this->field_18) {
       iVar1 = param_1 + 500;
       do {
         iVar2 = BulkCall_57bce0((int)(0), (int)(iVar1));
@@ -594,12 +594,12 @@ void CBulkCallView_57abf0::Func_57be60() {
         do {
           if (*(int *)(iVar1 + iVar3 * 4) == iVar2) {
             *(unsigned int *)(iVar1 + iVar3 * 4) = 0;
-            *(char *)(param_1 + 0x18) = *(char *)(param_1 + 0x18) + -1;
+            (*(char*)&this->field_18) = (*(char*)&this->field_18) + -1;
             break;
           }
           iVar3 = iVar3 + 1;
         } while (iVar3 < 10);
-      } while (*(unsigned char *)(param_1 + 0x19) < *(unsigned char *)(param_1 + 0x18));
+      } while ((*(unsigned char*)&this->pad_19[0]) < this->field_18);
     }
     return;
 }

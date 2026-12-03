@@ -1,19 +1,14 @@
 // Unit 0x625f30–0x627771: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "PlayerPed.h"
 
 extern float gNextDraft_8a2478; // 0x8a2478
 unsigned int * NextBulkCall_4e07c0(void *, int); // 0x4e07c0
 void * NextBulkCall_4ddbd0(int, int); // 0x4ddbd0
 void * NextBulkCall_4ddc10(void *, int, int); // 0x4ddc10
 
-// Field offsets follow the original object layout.
-class CNextBulkView_625f30 {
-public:
-    void Func_6261d0();
-};
-
 // 0x6261d0
-void CNextBulkView_625f30::Func_6261d0() {
+void CPlayerPed::Func_6261d0() {
     int param_1 = (intptr_t)this;
     int iVar1;
     void *pvVar2;
@@ -28,11 +23,11 @@ void CNextBulkView_625f30::Func_6261d0() {
     local_1c[5] = 0;
     do {
       iVar1 = local_1c[local_1c[5]];
-      pvVar2 = NextBulkCall_4e07c0((void *)(*(void **)(param_1 + 0x18)), (int)(iVar1));
+      pvVar2 = NextBulkCall_4e07c0((void *)(this->m_rwObject), (int)(iVar1));
       if (pvVar2 != (void *)0x0) {
-        pvVar3 = NextBulkCall_4ddbd0((int)(*(int *)(param_1 + 0x4d4)), (int)(iVar1));
+        pvVar3 = NextBulkCall_4ddbd0((int)(this->m_animGroup), (int)(iVar1));
         if (**(int **)((intptr_t)pvVar2 + 0x14) != **(int **)((intptr_t)pvVar3 + 0x10)) {
-          pvVar3 = NextBulkCall_4ddc10((void *)(*(void **)(param_1 + 0x18)), (int)(*(int *)(param_1 + 0x4d4)), (int)(iVar1));
+          pvVar3 = NextBulkCall_4ddc10((void *)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
           *(unsigned int *)((intptr_t)pvVar3 + 0x1c) = *(unsigned int *)((intptr_t)pvVar2 + 0x1c);
           *(unsigned int *)((intptr_t)pvVar3 + 0x18) = *(unsigned int *)((intptr_t)pvVar2 + 0x18);
           *(unsigned short *)((intptr_t)pvVar2 + 0x2e) = *(unsigned short *)((intptr_t)pvVar2 + 0x2e) | 4;
@@ -56,15 +51,14 @@ public:
 // Field offsets follow the original object layout.
 class CLayoutBulkView_625f30 {
 public:
-    void Func_626b30(int param_2);
     void Func_626b60(int param_2);
 };
 
 // 0x626b30
-void CLayoutBulkView_625f30::Func_626b30(int param_2) {
+void CPed::SetWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
-    if (*(unsigned int **)(param_1 + 0x480) != (unsigned int *)0x0) {
-      ((CLayoutBulkCall_57b580*)((unsigned int *)**(unsigned int **)(param_1 + 0x480)))->Call((int)(param_2));
+    if ((*(unsigned int **)&this->m_playerData) != (unsigned int *)0x0) {
+      ((CLayoutBulkCall_57b580*)((unsigned int *)*(*(unsigned int **)&this->m_playerData)))->Call((int)(param_2));
       return;
     }
     ((CLayoutBulkCall_57b580*)((unsigned int *)0x0))->Call((int)(param_2));
@@ -89,15 +83,11 @@ extern unsigned char gBranchDraft_9e0c96; // 0x9e0c96
 float BranchBulkCall_570260(int); // 0x570260
 unsigned char BranchBulkCall_76d6f0(int, int, int, int, unsigned int, unsigned int); // 0x76d6f0
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_625f30 {
-public:
-    void Func_627620(char param_2, float param_3);
-};
 
 // 0x627620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_625f30::Func_627620(char param_2, float param_3) {
+void CPlayerPed::Func_627620(int p_param_2, float param_3) {
+    char param_2 = (char)p_param_2;
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;
     float fVar2;
@@ -107,27 +97,27 @@ void CBranchBulkView_625f30::Func_627620(char param_2, float param_3) {
     unsigned int uVar6;
 
     if ((param_2 == '\0') || (gBranchDraft_9e0c96 != '\0')) {
-      fVar2 = *(float *)(*(int *)(param_1 + 0x480) + 0x44);
+      fVar2 = *(float *)((*(int*)&this->m_playerData) + 0x44);
       fVar4 = (long double)BranchBulkCall_570260((int)(8));
       if ((long double)fVar2 < fVar4) {
-        *(float *)(*(int *)(param_1 + 0x480) + 0x44) =
-             (param_3 + param_3) * gBranchDraft_c0fd50 + *(float *)(*(int *)(param_1 + 0x480) + 0x44);
+        *(float *)((*(int*)&this->m_playerData) + 0x44) =
+             (param_3 + param_3) * gBranchDraft_c0fd50 + *(float *)((*(int*)&this->m_playerData) + 0x44);
       }
-      puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
+      puVar1 = (unsigned int *)((*(int*)&this->m_playerData) + 0x34);
       *puVar1 = *puVar1 & 0xffffff7f;
       return;
     }
-    iVar3 = *(int *)(param_1 + 0x480);
-    if ((0.0 < *(float *)(iVar3 + 0x44)) && ((*(unsigned int *)(param_1 + 0x470) & 0x100000) != 0)) {
+    iVar3 = (*(int*)&this->m_playerData);
+    if ((0.0 < *(float *)(iVar3 + 0x44)) && ((this->field_470 & 0x100000) != 0)) {
       fVar2 = *(float *)(iVar3 + 0x44) - gBranchDraft_c0fd50 * param_3;
       if (fVar2 < (float)gBranchDraft_8a1dd8) {
         *(unsigned int *)(iVar3 + 0x44) = 0;
-        puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
+        puVar1 = (unsigned int *)((*(int*)&this->m_playerData) + 0x34);
         *puVar1 = *puVar1 & 0xffffff7f;
         return;
       }
       *(float *)(iVar3 + 0x44) = fVar2;
-      puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
+      puVar1 = (unsigned int *)((*(int*)&this->m_playerData) + 0x34);
       *puVar1 = *puVar1 & 0xffffff7f;
       return;
     }
@@ -135,7 +125,7 @@ void CBranchBulkView_625f30::Func_627620(char param_2, float param_3) {
     uVar5 = 3;
     iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
     BranchBulkCall_76d6f0((int)(param_1), (int)(param_1), (int)(0x35), (int)(iVar3), (unsigned int)(uVar5), (unsigned int)(uVar6));
-    puVar1 = (unsigned int *)(*(int *)(param_1 + 0x480) + 0x34);
+    puVar1 = (unsigned int *)((*(int*)&this->m_playerData) + 0x34);
     *puVar1 = *puVar1 & 0xffffff7f;
     return;
 }
@@ -152,14 +142,9 @@ extern float gCastDraft_945c50; // 0x945c50
 extern float gCastDraft_945c54; // 0x945c54
 unsigned int * CastBulkCall_7771e0(int, char); // 0x7771e0
 
-// Field offsets follow the original object layout.
-class CCastBulkView_625f30 {
-public:
-    long double Func_6268d0();
-};
 
 // 0x6268d0
-long double CCastBulkView_625f30::Func_6268d0() {
+float CPed::GetCrosshairScale() {
     void *param_1 = (void *)this;
     int iVar1;
     float fVar2;

@@ -94,7 +94,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     } else if (!(m_flags & 1) && !(m_physicalFlags & 0x10000))
         return 0;
     unsigned char et = e->m_typeStatus & 7;
-    if (et == 2 && *(int*)((char*)e + 0x590) == 5)
+    if (et == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
         boat = 1;
     float minZ;
     if (!(m_physicalFlags & 0x19000) && !m_attachedTo && et != 3) {
@@ -180,7 +180,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 field_584 = (intptr_t)e;
                 (*(CVector*)&this->field_56c) = off;
                 e->RegisterReference((void**)&field_584);
-                if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x590) == 5)
+                if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
                     field_470 |= 2;
                 else
                     field_470 &= ~2u;
@@ -328,7 +328,7 @@ points:
                 ((CColPoint*)(cps + j * 0x2c))->Assign(cps + (j + 1) * 0x2c);
             i--;
             n--;
-        } else if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x594) == 6 && (e->m_physicalFlags & 4)
+        } else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 && (e->m_physicalFlags & 4)
                    && *(float*)(cp + 0x18) < 0.0f) {
             *(float*)(cp + 0x18) = 0.0f;
             ((CVector*)(cp + 0x10))->Normalise();
@@ -2904,19 +2904,13 @@ extern unsigned char gTypedDraft_9e0ca5; // 0x9e0ca5
 extern unsigned char gTypedDraft_9e0ca6; // 0x9e0ca6
 unsigned int * TypedBulkCall_7771e0(int, char); // 0x7771e0
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_5fe210 {
-public:
-    void Func_605100();
-};
-
 // 0x605100
-void CTypedBulkView_5fe210::Func_605100() {
+void CPed::Func_605100() {
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
-    if ((*(int *)(param_1 + 0x5a0 + *(char *)(param_1 + 0x718) * 0x1c) == 0) &&
-       (*(int *)(param_1 + 0x710) == 0x37)) {
+    if ((*(int *)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0) &&
+       (this->field_710 == 0x37)) {
       if (gTypedDraft_9e0ca5 != '\0') {
         ((CTypedBulkCall_604eb0*)(param_1))->Call((unsigned int)(0x1e), (unsigned int)(200));
         puVar1 = TypedBulkCall_7771e0((short)(0x1e), (char)('\x01'));

@@ -1,5 +1,8 @@
 // Unit 0x65682d–0x656900: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "Task.h"
+#include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
 
 class CBranchBulkCall_568cf0 {
 public:
@@ -23,46 +26,40 @@ public:
 };
 extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_65682d {
-public:
-    void Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9);
-};
-
 // 0x656830
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_65682d::Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9) {
+void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9) {
     int param_1 = (intptr_t)this;
     int *piVar1;
     int iVar2;
 
     piVar1 = (int *)(param_1 + 0x28);
-    if (*(void **)(param_1 + 0x28) != (void *)0x0) {
-      ((CBranchBulkCall_568cf0*)(*(void **)(param_1 + 0x28)))->Call((void *)(piVar1));
+    if ((*(void **)&this->field_28) != (void *)0x0) {
+      ((CBranchBulkCall_568cf0*)((*(void **)&this->field_28)))->Call((void *)(piVar1));
     }
     *piVar1 = param_3;
     if (param_3 == 0) {
-      *(unsigned char *)(param_1 + 0x40) = 0;
+      (*(unsigned char*)&this->field_40) = 0;
     }
     else {
       ((CBranchBulkCall_568e60*)param_3)->Call((void *)(piVar1));
-      *(unsigned char *)(param_1 + 0x40) = 1;
+      (*(unsigned char*)&this->field_40) = 1;
     }
-    *(unsigned int *)(param_1 + 0x3c) = *(unsigned int*)&param_8;
-    *(unsigned int *)(param_1 + 0x30) = param_5;
-    *(unsigned int *)(param_1 + 0x2c) = param_4;
-    *(unsigned int *)(param_1 + 0x34) = param_6;
-    *(unsigned int *)(param_1 + 0x38) = param_7;
-    *(int *)(param_1 + 0xc) = param_9;
+    (*(unsigned int*)&this->field_3c) = *(unsigned int*)&param_8;
+    (*(unsigned int*)&this->field_30.x) = param_5;
+    (*(unsigned int*)&this->field_2c) = param_4;
+    (*(unsigned int*)&this->field_30.y) = param_6;
+    (*(unsigned int*)&this->field_30.z) = param_7;
+    this->field_c = param_9;
     iVar2 = gBranchDraft_c0fd74;
-    *(unsigned int *)(param_1 + 0x4c) = 0x3f800000;
-    *(int *)(param_1 + 0x48) = iVar2 + 999999;
-    *(int *)(param_1 + 0x50) = iVar2 + param_9;
-    *(unsigned int *)(param_1 + 0x54) = 0;
-    if (*(int *)(param_1 + 0x10) != 0) {
-      ((CBranchBulkCall_635b80*)(*(int *)(param_1 + 0x10)))->Call((int)(*piVar1));
-      ((CBranchBulkCall_635ba0*)(*(void **)(param_1 + 0x10)))->Call(*(unsigned int *)(param_1 + 0x2c), *(unsigned int *)(param_1 + 0x30), *(unsigned int *)(param_1 + 0x34), *(unsigned int *)(param_1 + 0x38));
-      ((CBranchBulkCall_635bc0*)(*(void **)(param_1 + 0x10)))->Call((char)('\x01'));
+    (*(unsigned int*)&this->field_4c) = 0x3f800000;
+    this->field_48 = iVar2 + 999999;
+    this->field_50 = iVar2 + param_9;
+    (*(unsigned int*)&this->field_54) = 0;
+    if (this->field_10 != 0) {
+      ((CBranchBulkCall_635b80*)(this->field_10))->Call((int)(*piVar1));
+      ((CBranchBulkCall_635ba0*)((*(void **)&this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
+      ((CBranchBulkCall_635bc0*)((*(void **)&this->field_10)))->Call((char)('\x01'));
     }
     return;
 }

@@ -407,7 +407,7 @@ void CUnk_4756df_5::Func_475e90() {
 // 0x475eb0
 int CStreamedScripts::RegisterScript(const char* name) {
     char* p = (char*)this;
-    unsigned short& n = *(unsigned short*)(p + 0xa44);
+    unsigned short& n = this->m_count;
     char* d = p + n * 0x20 + 8;
     strcpy(d, name);
     n++;
@@ -418,7 +418,7 @@ int CStreamedScripts::RegisterScript(const char* name) {
 // 0x475ef0
 int CStreamedScripts::FindByName(const char* name) {
     char* p = (char*)this;
-    for (int i = 0; i < *(unsigned short*)(p + 0xa44); i++)
+    for (int i = 0; i < this->m_count; i++)
         if (!_stricmp(p + 8 + i * 0x20, name))
             return i;
     return -1;

@@ -7,7 +7,7 @@
 // ours is emitted)
 struct CTaskSimpleRaw_655 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
 extern char gTaskSimpleIKManagerVtbl_8b92dc[];    // 0x8b92dc
-struct CTaskSimpleIKManagerRaw_655 {
+struct CTaskSimpleIKManagerRaw_655 : CTaskSimpleIKManager { // same layout as the real class (raw ctor view)
     char* Ctor_655c20(); // 0x655c20
     void Dtor_655c60();  // 0x655c60
 };
@@ -17,10 +17,10 @@ char* CTaskSimpleIKManagerRaw_655::Ctor_655c20() {
     char* b = (char*)this;
     ((CTaskSimpleRaw_655*)b)->Construct();
     *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
-    *(int*)(b + 0x8) = 0;
-    *(int*)(b + 0xc) = 0;
-    *(int*)(b + 0x10) = 0;
-    *(int*)(b + 0x14) = 0;
+    (*(int*)&this->field_8[0]) = 0;
+    (*(int*)&this->field_8[1]) = 0;
+    (*(int*)&this->field_8[2]) = 0;
+    (*(int*)&this->field_8[3]) = 0;
     b[0x18] = 0;
     return b;
 }

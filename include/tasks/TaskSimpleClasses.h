@@ -169,6 +169,7 @@ class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
 public:
     bool ProcessPed(void* ped); // 0x6b8ab0
     CTaskSimpleArrestPed(CPed* ped); // 0x6b8810
+    void Func_6b89e0(int ped); // 0x6b89e0 (called from ProcessPed with this = the task; sets +0x10, the arrest anim)
     CTask* Clone(); // 0x6b9d60
     ~CTaskSimpleArrestPed(); // 0x6b8880
     bool MakeAbortable(void* a, int b, void* c); // 0x6b8930
@@ -267,7 +268,10 @@ public:
     CTaskSimpleCarAlign* field_c; // +0xc
     char pad_10[0xc];
     float field_1c; // +0x1c
+    int field_20; // +0x20 the door (ctor argument 3)
+    void* field_24; // +0x24 the line-up helper (CLineUp*, 0x677940; ctor argument 4)
 };
+typedef char CTaskSimpleCarAlign_size_check[sizeof(CTaskSimpleCarAlign) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleCarCloseDoorFromInside : public CTaskSimple { // vtable 0x8b9d6c
 public:
@@ -729,6 +733,7 @@ public:
     CTaskSimpleClimb(int, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
     ~CTaskSimpleClimb(); // 0x6a58f0
     void Func_6a5a30(void* ped); // 0x6a5a30
+    void Func_6a99f0(void* ped); // 0x6a99f0 (receiver: CTaskSimpleClimb::ProcessPed in unit_6ac4b8.cpp)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a59a0
@@ -1379,6 +1384,7 @@ public:
     int GetTaskType();
     CTask* Clone(); // 0x656710
     bool CreateIKChain(void* ped); // 0x6567b0
+    void Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
 };
 
 class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704
@@ -1706,6 +1712,7 @@ public:
     bool ProcessPed(void* ped); // 0x65a780
     int GetTaskType();
     CTask* Clone(); // 0x658870
+    void Func_653310(char* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
     char field_8;  // +0x8
     char pad_9[3];
     int field_c;   // +0xc time

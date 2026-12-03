@@ -28,6 +28,7 @@ void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
 #include "Vehicle.h"
 #include "Vector.h"
 #include "events/EventClasses.h"
+#include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 
@@ -347,12 +348,14 @@ int Func_6bd510(CUnk_6bd391_tc* t, int P) {
 // 0x6bda60
 // Draft: the EH state writes are not reproduced. `piVar6` is the subtask (+0x8) unless a branch
 // replaces it; the virtual calls take the vtable slots of the original (+0x10, +0x18, +0x20).
-int* Func_6bda60(CUnk_6bd391_tc* t, int P) {
+void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
+    int P = (int)(intptr_t)p_P;
+    CUnk_6bd391_tc* t = (CUnk_6bd391_tc*)this;
     int* T = (int*)t;
     unsigned char* TB = (unsigned char*)t;
     int* piVar6 = (int*)T[2];
     if (T[5] == 0 || *(int*)(T[5] + 0x530) == 0x37)
-        return VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6;
+        return (void*)(VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6);
     int iVar5 = T[3];
     if (iVar5 != 0 && *(int*)(iVar5 + 0x460) == 0 && *(char*)(iVar5 + 0x3ba) != 0)
         *(char*)(iVar5 + 0x3ba) = 0;
@@ -362,30 +365,30 @@ int* Func_6bda60(CUnk_6bd391_tc* t, int P) {
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
             if (!t->Func_422000())
-                return piVar6;
+                return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
-                return piVar6;
+                return (void*)(piVar6);
             void* n = Func_639c00(0x18);
             if (n)
-                return (int*)((CUnk_6bd391_tc*)n)->Func_6b8c90();
-            return piVar6;
+                return (void*)((int*)((CUnk_6bd391_tc*)n)->Func_6b8c90());
+            return (void*)(piVar6);
         }
         if (iVar5 == 0x2c5) {
             unsigned char bVar1 = TB[0x30];
             if ((bVar1 & 2) == 0)
-                return piVar6;
+                return (void*)(piVar6);
             if ((bVar1 & 1) == 0) {
                 if (!VCall3(piVar6, 6, P, 1, 0))
-                    return piVar6;
+                    return (void*)(piVar6);
                 TB[0x30] &= 0xfd;
-                return (int*)VCall1((void*)t, 8, P);
+                return (void*)((int*)VCall1((void*)t, 8, P));
             }
             if (*(char*)(T + 8) == 0) {
                 int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
                 T[7] = wait;
                 T[6] = g_c0fd74;
                 *(char*)(T + 8) = 1;
-                return piVar6;
+                return (void*)(piVar6);
             }
             int veh = (*(int*)(T[5] + 0x46c) & 0x100) != 0 ? *(int*)(T[5] + 0x58c) : 0;
             if (veh != 0 && veh != T[3]) {
@@ -399,59 +402,59 @@ int* Func_6bda60(CUnk_6bd391_tc* t, int P) {
                     TB[0x30] &= 0xf9;
                     *(char*)(T + 8) = 0;
                     TB[0x30] = (unsigned char)(((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
-                    return (int*)t->Func_6b99d0(0x2d4, P);
+                    return (void*)((int*)t->Func_6b99d0(0x2d4, P));
                 }
             }
             if (!t->Func_422000())
-                return piVar6;
+                return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
-                return piVar6;
+                return (void*)(piVar6);
             TB[0x30] &= 0xfd;
             *(char*)(T + 8) = 0;
-            return (int*)VCall1((void*)t, 8, P);
+            return (void*)((int*)VCall1((void*)t, 8, P));
         }
         if (iVar5 != 0x2d4)
-            return piVar6;
+            return (void*)(piVar6);
         if ((((*(unsigned*)(T[5] + 0x46c) >> 5) ^ TB[0x30]) & 8) != 0 && VCall3(piVar6, 6, P, 1, 0)) {
             TB[0x30] = (unsigned char)(TB[0x30] ^ (((((*(unsigned*)(T[5] + 0x46c) >> 8) & 0xff) << 3) ^ TB[0x30]) & 8));
-            return (int*)t->Func_6b99d0(0x2d4, P);
+            return (void*)((int*)t->Func_6b99d0(0x2d4, P));
         }
         if ((TB[0x30] & 2) == 0)
-            return piVar6;
+            return (void*)(piVar6);
         if (!VCall3(piVar6, 6, P, 1, 0))
-            return piVar6;
+            return (void*)(piVar6);
         void* n = Func_639c00(0x60);
         if (n)
-            return (int*)((CUnk_6bd391_tc*)n)->Func_65fb50(T[3], 0, 0);
-        return piVar6;
+            return (void*)((int*)((CUnk_6bd391_tc*)n)->Func_65fb50(T[3], 0, 0));
+        return (void*)(piVar6);
     }
     if (iVar5 != 0x44f)
-        return piVar6;
+        return (void*)(piVar6);
     if ((*(unsigned*)(T[5] + 0x46c) & 0x100) == 0)
-        return piVar6;
+        return (void*)(piVar6);
     iVar5 = *(int*)(T[5] + 0x58c);
     if (iVar5 == 0 || iVar5 == T[3] || T[3] == 0)
-        return piVar6;
+        return (void*)(piVar6);
     if ((TB[0x30] & 1) == 0)
-        return piVar6;
+        return (void*)(piVar6);
     if (*(float*)(T[3] + 0x4c0) <= 0.0f || *(int*)(T[3] + 0x490) != 0)
-        return piVar6;
+        return (void*)(piVar6);
     if (t->Func_70be30() || t->Func_70be70())
-        return piVar6;
+        return (void*)(piVar6);
     float f7 = t->Func_406f30();
     float f8 = t->Func_406f30();
     float f9 = t->Func_406f30();
     if (f9 * g_c0fd50 * g_8a1d38 <= 1.0f && f8 <= g_8a2228)
-        return piVar6;
+        return (void*)(piVar6);
     if (g_8a1f5c <= f7)
-        return piVar6;
+        return (void*)(piVar6);
     if (!VCall3(piVar6, 6, P, 1, 0))
-        return piVar6;
+        return (void*)(piVar6);
     ((CUnk_6bd391_tc*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
     void* n = Func_639c00(0x50);
     if (n)
-        return (int*)((CUnk_6bd391_tc*)n)->Func_664120(T[3]);
-    return piVar6;
+        return (void*)((int*)((CUnk_6bd391_tc*)n)->Func_664120(T[3]));
+    return (void*)(piVar6);
 }
 
 // Draft: the EH state writes are not reproduced. `Near_6be` is the distance test of the original

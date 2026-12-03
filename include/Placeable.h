@@ -18,6 +18,7 @@ struct CSimpleTransform { // 0x10
     void UpdateMatrix(CMatrix* m);  // 0x5600f0 translation, then rotation about z
     void UpdateRwMatrix(float* rw); // 0x560070 the same into a RenderWare matrix
     void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
+    CVector* GetRight(CVector* out); // 0x41db10 (cos, sin, 0) of the heading
     float x, y, z; // +0x0
     float heading; // +0xc
 };

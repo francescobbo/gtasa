@@ -199,27 +199,22 @@ public:
 extern float gLayoutDraft_8a2590; // 0x8a2590
 
 // Field offsets follow the original object layout.
-class CLayoutBulkView_63fa60 {
-public:
-    unsigned int Func_63fb10(unsigned int param_2, int param_3, int unused0);
-};
-
 // 0x63fb10
-unsigned int CLayoutBulkView_63fa60::Func_63fb10(unsigned int param_2, int param_3, int unused0) {
+bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void* unused0) {
     int param_1 = (intptr_t)this;
     unsigned short *puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (*(int *)(param_1 + 0x14) != 0) {
-        puVar1 = (unsigned short *)(*(int *)(param_1 + 0x14) + 0x2e);
+      if (this->field_14 != 0) {
+        puVar1 = (unsigned short *)(this->field_14 + 0x2e);
         *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -4.0f;
+        *(unsigned int *)(this->field_14 + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if (*(void **)(param_1 + 0x14) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
-      *(unsigned int *)(param_1 + 0x14) = 0;
+    if ((*(void **)&this->field_14) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+      (*(unsigned int*)&this->field_14) = 0;
     }
     return 1;
 }

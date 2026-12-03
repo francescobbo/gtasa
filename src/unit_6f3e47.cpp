@@ -1,5 +1,6 @@
 #include "unk/CUnk_6f53d0.h"
 #include "DraftArg.h"
+#include "Panel.h"
 #include <string.h>
 #include "VehCtor.h"
 #include "HandlingMgr.h"
@@ -103,6 +104,7 @@ public:
     void Add(int id, const char* name);
     Entry entries[15]; // +0x0
     int count;         // +0xf0
+    void Func_6f4040(int param_2); // 0x6f4040: remove entry param_2 (last entry moves into its slot)
 };
 
 // the name stored for `id` copied to `out` ("" if none); its index or -1
@@ -1162,26 +1164,20 @@ CStatic_d5b1130 g_cac944; // 0xcac944
 // Field offsets follow the original object layout.
 class CBulkView_6f3e47 {
 public:
-    unsigned int Func_6f5600(char param_2);
-    void Func_6f53f0(char param_2, int param_3);
-    void Func_6f5440(char param_2, int param_3);
-    void Func_6f55d0(char param_2, int param_3);
-    void Func_6f4040(int param_2);
-    void Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4);
 };
 
 // 0x6f4040
-void CBulkView_6f3e47::Func_6f4040(int param_2) {
+void CIdNameList_6f3::Func_6f4040(int param_2) {
     int param_1 = (int)this;
     int iVar1;
     int iVar2;
     unsigned int *puVar3;
 
-    if ((-1 < param_2) && (*(int *)(param_1 + 0xf0) != 0)) {
+    if ((-1 < param_2) && (this->count != 0)) {
       puVar3 = (unsigned int *)(param_2 * 0x10 + param_1);
       *puVar3 = 0xffffffff;
       *(unsigned char *)(puVar3 + 1) = 0;
-      iVar2 = *(int *)(param_1 + 0xf0);
+      iVar2 = this->count;
       if (param_2 < iVar2 + -1) {
         iVar1 = param_1 + -0x10 + iVar2 * 0x10;
         *puVar3 = *(unsigned int *)(param_1 + -0x10 + iVar2 * 0x10);
@@ -1189,57 +1185,57 @@ void CBulkView_6f3e47::Func_6f4040(int param_2) {
         puVar3[2] = *(unsigned int *)(iVar1 + 8);
         puVar3[3] = *(unsigned int *)(iVar1 + 0xc);
       }
-      *(int *)(param_1 + 0xf0) = *(int *)(param_1 + 0xf0) + -1;
+      this->count = this->count + -1;
     }
     return;
 }
 
 // 0x6f53f0
-void CBulkView_6f3e47::Func_6f53f0(char param_2, int param_3) {
+void CDamageManager::Func_6f53f0(char param_2, int param_3) {
     int param_1 = (int)this;
-    *(unsigned int *)(param_1 + 0x10) =
-         ~(3 << (param_2 * '\x02' & 0x1fU)) & *(unsigned int *)(param_1 + 0x10) |
+    this->m_nLightsStatus =
+         ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
          param_3 << (param_2 * '\x02' & 0x1fU);
     return;
 }
 
 // 0x6f5440
-void CBulkView_6f3e47::Func_6f5440(char param_2, int param_3) {
+void CDamageManager::Func_6f5440(char param_2, int param_3) {
     int param_1 = (int)this;
-    *(unsigned int *)(param_1 + 0x14) =
-         ~(0xf << (param_2 * '\x04' & 0x1fU)) & *(unsigned int *)(param_1 + 0x14) |
+    this->m_nPanelsStatus =
+         ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
          param_3 << (param_2 * '\x04' & 0x1fU);
     return;
 }
 
 // 0x6f55d0
-void CBulkView_6f3e47::Func_6f55d0(char param_2, int param_3) {
+void CDamageManager::Func_6f55d0(char param_2, int param_3) {
     int param_1 = (int)this;
     unsigned char bVar1;
 
     bVar1 = (param_2 + -0xc) * '\x02';
-    *(unsigned int *)(param_1 + 0x14) =
-         ~(3 << (bVar1 & 0x1f)) & *(unsigned int *)(param_1 + 0x14) | param_3 << (bVar1 & 0x1f);
+    this->m_nPanelsStatus =
+         ~(3 << (bVar1 & 0x1f)) & this->m_nPanelsStatus | param_3 << (bVar1 & 0x1f);
     return;
 }
 
 // 0x6f5600
-unsigned int CBulkView_6f3e47::Func_6f5600(char param_2) {
+unsigned int CDamageManager::Func_6f5600(char param_2) {
     int param_1 = (int)this;
-    return *(unsigned int *)(param_1 + 0x14) >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
+    return this->m_nPanelsStatus >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
 }
 
 // 0x6f6470
-void CBulkView_6f3e47::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
+void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
     unsigned short *param_1 = (unsigned short *)this;
-    *(unsigned int *)(param_1 + 2) = *(unsigned int *)&param_4;
+    (*(unsigned int*)&this->field_2) = *(unsigned int *)&param_4;
     *param_1 = param_2;
     param_1[1] = param_3;
-    *(unsigned int *)(param_1 + 4) = 0;
+    (*(unsigned int*)&this->field_4) = 0;
     *(unsigned int *)(param_1 + 6) = 0;
     *(unsigned int *)(param_1 + 10) = 0;
-    *(unsigned int *)(param_1 + 8) = 0;
-    *(unsigned int *)(param_1 + 0xc) = 0;
+    (*(unsigned int*)&this->field_8) = 0;
+    (*(unsigned int*)&this->field_c) = 0;
     *(unsigned int *)(param_1 + 0xe) = 0;
     return;
 }
@@ -2127,16 +2123,6 @@ extern unsigned int g_cac928; // 0xcac928
 
 static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); }
 
-class CUnk_6f64d0 { // placeholder: class unknown (row 0x6f3e47)
-public:
-    void Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float vx, float vy, float vz, float a8, float a9); // 0x6f64d0
-    short field_0;   // +0x0
-    short field_2;   // +0x2 mode: which rows of the frame matrix take the angles below (0, 1, 2)
-    float field_4;   // +0x4
-    float field_8;   // +0x8 angles, integrated from +0x14..+0x1c
-    float field_c;   // +0xc
-    float field_10;  // +0x10
-};
 
 class CUnk_6f6de0 { // placeholder: class unknown (row 0x6f3e47), state block
 public:
@@ -2150,7 +2136,7 @@ public:
 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
-void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float vx, float vy, float vz, float a8, float a9) {
+void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float vx, float vy, float vz, float a8, float a9) {
     char* self = (char*)this;
     char* p2 = (char*)a2;
     float vin[3] = {vx, vy, vz};
@@ -2179,14 +2165,14 @@ void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, 
     short mode = this->field_2;
     float k = g_94a6c0;
     if (mode == 0) {
-        *(float*)(self + 0x18) += this->field_4 * clamp_6f64d0(r[2], k);
-        *(float*)(self + 0x1c) += this->field_4 * clamp_6f64d0(r[1], k);
+        (*(float*)&this->pad_14[4]) += this->field_4 * clamp_6f64d0(r[2], k);
+        (*(float*)&this->pad_14[8]) += this->field_4 * clamp_6f64d0(r[1], k);
     } else if (mode == 1) {
-        *(float*)(self + 0x14) += clamp_6f64d0(r[2], k) * this->field_4;
-        *(float*)(self + 0x1c) += clamp_6f64d0(r[1], k) * this->field_4;
+        (*(float*)&this->pad_14[0]) += clamp_6f64d0(r[2], k) * this->field_4;
+        (*(float*)&this->pad_14[8]) += clamp_6f64d0(r[1], k) * this->field_4;
     } else if (mode == 2) {
-        *(float*)(self + 0x14) += clamp_6f64d0(r[1], k) * this->field_4;
-        *(float*)(self + 0x18) += clamp_6f64d0(r[0], k) * this->field_4;
+        (*(float*)&this->pad_14[0]) += clamp_6f64d0(r[1], k) * this->field_4;
+        (*(float*)&this->pad_14[4]) += clamp_6f64d0(r[0], k) * this->field_4;
     }
 
     float s8 = a8;
@@ -2195,27 +2181,27 @@ void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, 
         float kk = (mode == 2) ? g_94a6c8 : g_94a6bc;
         float t = this->field_c * kk * gTimeStep;
         s8 = gTimeStep * kk * this->field_10;
-        *(float*)(self + 0x14) -= gTimeStep * kk * this->field_8;
-        *(float*)(self + 0x18) -= t;
-        *(float*)(self + 0x1c) -= s8;
+        (*(float*)&this->pad_14[0]) -= gTimeStep * kk * this->field_8;
+        (*(float*)&this->pad_14[4]) -= t;
+        (*(float*)&this->pad_14[8]) -= s8;
         f = (float)Func_854b20();
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
         s8 = gTimeStep * s8 * this->field_10;
-        *(float*)(self + 0x14) -= gTimeStep * t1;
-        *(float*)(self + 0x18) -= t2;
-        *(float*)(self + 0x1c) -= s8;
+        (*(float*)&this->pad_14[0]) -= gTimeStep * t1;
+        (*(float*)&this->pad_14[4]) -= t2;
+        (*(float*)&this->pad_14[8]) -= s8;
         f = (float)Func_854b20();
     }
     (void)s9;
 
-    *(float*)(self + 0x14) = f * *(float*)(self + 0x14);
-    *(float*)(self + 0x18) = *(float*)(self + 0x18) * f;
-    *(float*)(self + 0x1c) = f * *(float*)(self + 0x1c);
-    float t3 = *(float*)(self + 0x18) * gTimeStep;
-    float t4 = gTimeStep * *(float*)(self + 0x1c);
-    this->field_8 += gTimeStep * *(float*)(self + 0x14);
+    (*(float*)&this->pad_14[0]) = f * (*(float*)&this->pad_14[0]);
+    (*(float*)&this->pad_14[4]) = (*(float*)&this->pad_14[4]) * f;
+    (*(float*)&this->pad_14[8]) = f * (*(float*)&this->pad_14[8]);
+    float t3 = (*(float*)&this->pad_14[4]) * gTimeStep;
+    float t4 = gTimeStep * (*(float*)&this->pad_14[8]);
+    this->field_8 += gTimeStep * (*(float*)&this->pad_14[0]);
     this->field_c += t3;
     this->field_10 += t4;
     // the angles into the frame's matrix rows, by mode; written back to its RwMatrix (~m runs at the end)

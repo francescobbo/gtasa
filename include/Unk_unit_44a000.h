@@ -3,9 +3,7 @@
 class CUnk_unit_44a000 {
 public:
     unsigned int Func_44c480(int param_2);
-    void Func_44d0a0(int param_2);
     void Func_450200(unsigned int param_2);
-    void Func_450280();
     void Func_451c30(int param_2);
     void Func_4520f0(char param_2);
     unsigned int Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7);

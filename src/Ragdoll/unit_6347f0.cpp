@@ -418,7 +418,6 @@ extern unsigned char gLayoutDraft_946360; // 0x946360
 class CLayoutBulkView_6347f0 {
 public:
     void Func_635030();
-    void Func_635130(char param_2, char param_3, char param_4);
 };
 
 // 0x635030
@@ -429,7 +428,7 @@ void CLayoutBulkView_6347f0::Func_635030() {
 }
 
 // 0x635130
-void CLayoutBulkView_6347f0::Func_635130(char param_2, char param_3, char param_4) {
+void CEntry_6347f0::Func_635130(bool param_2, bool param_3, bool param_4) {
     int param_1 = (intptr_t)this;
     short *psVar1;
     int iVar2;
@@ -442,7 +441,7 @@ void CLayoutBulkView_6347f0::Func_635130(char param_2, char param_3, char param_
       iVar2 = 0;
       psVar1 = &gLayoutDraft_945e60;
       do {
-        if (*(int *)(param_1 + 8) == (int)*psVar1) goto LAB_00635165;
+        if (this->field_0.field_8 == (int)*psVar1) goto LAB_00635165;
         psVar1 = psVar1 + 0x14;
         iVar2 = iVar2 + 1;
       } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutAddress_946360));
@@ -456,16 +455,16 @@ LAB_00635165:
         puVar5 = puVar5 + 1;
       }
       if (param_2 != '\0') {
-        *(unsigned int *)(param_1 + 0x88) = local_2c[1];
-        *(unsigned int *)(param_1 + 0x7c) = local_2c[1];
+        (*(unsigned int*)&this->pad_3c[76]) = local_2c[1];
+        (*(unsigned int*)&this->pad_3c[64]) = local_2c[1];
       }
       if (param_3 != '\0') {
-        *(unsigned int *)(param_1 + 0x8c) = local_2c[2];
-        *(unsigned int *)(param_1 + 0x80) = local_2c[2];
+        (*(unsigned int*)&this->pad_3c[80]) = local_2c[2];
+        (*(unsigned int*)&this->pad_3c[68]) = local_2c[2];
       }
       if (param_4 != '\0') {
-        *(unsigned int *)(param_1 + 0x90) = local_2c[3];
-        *(unsigned int *)(param_1 + 0x84) = local_2c[3];
+        (*(unsigned int*)&this->pad_3c[84]) = local_2c[3];
+        (*(unsigned int*)&this->pad_3c[72]) = local_2c[3];
       }
     }
     return;

@@ -6,6 +6,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "tasks/TaskSimpleClasses.h"
 #include "Entity.h"
 #include "DraftArg.h"
+#include "Ped.h"
 extern float g_c0fd50; // 0xc0fd50
 
 // IK manager at 0xca21e0 (its methods as this unit calls them; 0x636060, 0x6360a0 are not in IkMgr.h yet)
@@ -109,7 +110,7 @@ void CTaskSimpleUseGun::Func_63dad0(CPed* ped) {
             gIk_63d997.Func_636020(ped, 250);
         field_3a = 0;
     }
-    *(unsigned int*)((char*)ped + 0x528) &= ~0x10u;
+    ped->m_member50c.m_flags &= ~0x10u;
 }
 
 // 0x63dbc0
@@ -305,7 +306,7 @@ static float* DraftEntityPoint(char* e) {
 // 0x63dd30
 bool Func_63dd30(CPed* ped, CEntity* target) {
     char* p = (char*)ped;
-    void* intel = *(void**)(p + 0x47c);
+    void* intel = ped->m_intelligence;
     int slot = 0;
     char* cand = 0;
     if (target && (*((unsigned char*)target + 0x36) & 7) == 3) {
@@ -332,7 +333,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             int r = ((int (__thiscall*)(void*))vt[4])(a);
             if (r != 0xcd) continue;
         }
-        float* esi = *(float**)(p + 0x14);
+        float* esi = (*(float **)&ped->m_matrix);
         float* ep = DraftEntityPoint(c);
         float* r0 = Func_404b30(p, 0);
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
@@ -357,14 +358,14 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
 void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
-    void* clump = *(void**)(p + 0x18);
+    void* clump = ped->m_rwObject;
     char* h31 = (char*)LayoutBulkCall_4e07c0(clump, 0x31);
     char* h32 = (char*)LayoutBulkCall_4e07c0(clump, 0x32);
     char* h33 = (char*)LayoutBulkCall_4e07c0(clump, 0x33);
     char* h34 = (char*)LayoutBulkCall_4e07c0(clump, 0x34);
     char* h35 = (char*)LayoutBulkCall_4e07c0(clump, 0x35);
-    if (*(unsigned int*)(p + 0x46c) & 0x4000000) {
-        char* intel = (char*)Func_61d440(*(void**)(p + 0x47c), 0, 1);
+    if (ped->field_46c & 0x4000000) {
+        char* intel = (char*)Func_61d440(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
         if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel, 0);
         field_14 = 0.0f;
@@ -407,7 +408,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                         *(float*)(h35 + 0x18) = 0.0f;
                         *(float*)(h35 + 0x1c) = 0.0f;
                     }
-                    if (!h33) h33 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x33);
+                    if (!h33) h33 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x33);
                     *(float*)(h33 + 0x18) = -fx;
                     *(int*)(h33 + 0x1c) = 0;
                     *(unsigned short*)(h33 + 0x2e) |= 1;
@@ -418,7 +419,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h33 + 0x18) = 0.0f;
                     *(int*)(h33 + 0x1c) = 0;
                 }
-                if (!h35) h35 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x35);
+                if (!h35) h35 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x35);
                 *(float*)(h35 + 0x18) = fx;
                 *(int*)(h35 + 0x1c) = 0;
                 *(unsigned short*)(h35 + 0x2e) |= 1;
@@ -430,7 +431,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                         *(float*)(h32 + 0x18) = 0.0f;
                         *(int*)(h32 + 0x1c) = 0;
                     }
-                    if (!h34) h34 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x34);
+                    if (!h34) h34 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x34);
                     *(float*)(h34 + 0x18) = fy;
                     *(int*)(h34 + 0x1c) = 0;
                     *(float*)(h34 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
@@ -441,7 +442,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h34 + 0x18) = 0.0f;
                     *(int*)(h34 + 0x1c) = 0;
                 }
-                if (!h32) h32 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x32);
+                if (!h32) h32 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x32);
                 *(float*)(h32 + 0x18) = -fy;
                 *(int*)(h32 + 0x1c) = 0;
                 *(float*)(h32 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
@@ -467,9 +468,9 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
             r = LayoutBulkCall_4de870(clump, 0, 0x31, (float)gLayoutDraft_8a251c);
         } else {
             Func_5faca0(p, 0, 1);
-            int n598 = *(int*)(p + 0x598);
+            int n598 = ped->m_pedType;
             if (((n598 < 7) || (n598 > 0xf)) && n598 != 6)
-                r = LayoutBulkCall_4de870(clump, *(int*)(p + 0x4d4), 3, (float)gLayoutDraft_8a251c);
+                r = LayoutBulkCall_4de870(clump, ped->m_animGroup, 3, (float)gLayoutDraft_8a251c);
             else
                 r = LayoutBulkCall_4de870(clump, 0, 0xbe, (float)g_8a24b8);
         }
@@ -691,20 +692,20 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         this->field_3b = 0;
     }
     float dflt_f = *(float*)&dflt;
-    if (!(*(unsigned int*)(p + 0x46c) & 0x4000000) &&
+    if (!(ped->field_46c & 0x4000000) &&
         ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1) & 1)) {
-        *(unsigned int*)(p + 0x528) |= 4;
-        *(unsigned int*)(p + 0x528) &= 0xffffffef;
+        ped->m_member50c.m_flags |= 4;
+        ped->m_member50c.m_flags &= 0xffffffef;
     } else {
-        if (!((*(unsigned int*)(p + 0x528) >> 4) & 1)) Func_63dad0(ped);
-        *(unsigned int*)(p + 0x528) &= 0xfffffffb;
-        *(unsigned int*)(p + 0x528) |= 0x10;
+        if (!((ped->m_member50c.m_flags >> 4) & 1)) Func_63dad0(ped);
+        ped->m_member50c.m_flags &= 0xfffffffb;
+        ped->m_member50c.m_flags |= 0x10;
     }
     char* tgt = (char*)field_1c;
     float v[3];
     if (tgt) {
         if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
-            char* p480 = *(char**)(p + 0x480);
+            char* p480 = ped->m_playerData;
             if (!p480) {
                 Func_600510(p, 0, v, 3, 0);
             } else {
@@ -720,13 +721,13 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[2] = pf[2];
         }
         if (!Func_5fb9a0(p, 0)) Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
-        if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
+        if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
             Func_619de0(p + 0x50c, v, *(int*)((*(char **)&this->field_2c) + 0x18));
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
-                    who = Func_5fb9a0(p, 0) ? *(unsigned int*)(*(char**)(p + 0x480) + 0x70) : 3;
+                    who = Func_5fb9a0(p, 0) ? *(unsigned int*)(ped->m_playerData + 0x70) : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
                     Func_636750("TaskUseGun", p, tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -735,7 +736,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                 if (this->field_39 == 0) {
                     Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
-                        !(*(unsigned int*)(p + 0x474) & 0x20000))
+                        !(ped->field_474 & 0x20000))
                         Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     this->field_39 = 1;
                 }
@@ -745,12 +746,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         DraftUseGunTail(self, p);
         return;
     }
-    if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
+    if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
             if (!Func_5fb9a0(p, 0))
                 Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)((*(char **)&this->field_2c) + 0x18));
             else
-                Func_619b30((void*)*(int*)(p + 0x558), *(int*)(*(char**)(p + 0x480) + 0x54), 0,
+                Func_619b30((void*)(*(int*)&ped->field_558), *(int*)(ped->m_playerData + 0x54), 0,
                             *(int*)((*(char **)&this->field_2c) + 0x18));
         } else {
             Func_619de0(p + 0x50c, self + 0x20, *(int*)((*(char **)&this->field_2c) + 0x18));
@@ -758,10 +759,10 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         DraftUseGunTail(self, p);
         return;
     }
-    if (*(char**)(p + 0x480) != 0 && (*(unsigned char*)(*(char**)(p + 0x480) + 0x34) & 8) &&
+    if (ped->m_playerData != 0 && (*(unsigned char*)(ped->m_playerData + 0x34) & 8) &&
         this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
         (g_bfc5c8 == 0x35 || g_bfc5c8 == 0x41)) {
-        float* pf = (*(int*)(p + 0x14) == 0) ? (float*)(p + 4) : (float*)(*(char**)(p + 0x14) + 0x30);
+        float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)(p + 4) : (float*)((*(char **)&ped->m_matrix) + 0x30);
         float lv[3];
         lv[0] = pf[0] + 0.0f;
         lv[1] = pf[1] + 0.0f;
@@ -774,7 +775,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         }
         Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
-            !(*(unsigned int*)(p + 0x474) & 0x20000))
+            !(ped->field_474 & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
         Func_619f90(p + 0x50c, 0, lv);
@@ -794,14 +795,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         }
         Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
-            !(*(unsigned int*)(p + 0x474) & 0x20000))
+            !(ped->field_474 & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
         if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18))
             Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
         Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
-            !(*(unsigned int*)(p + 0x474) & 0x20000))
+            !(ped->field_474 & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;

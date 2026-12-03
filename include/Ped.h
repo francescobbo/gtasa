@@ -168,6 +168,14 @@ public:
     float GetWalkAnimationSpeed(); // 0x5fc1e0  (from unit_62d160.cpp) (name from behaviour)
     bool IsPlayingHandSignalAnim(); // 0x5fc190  (from unit_688710.cpp) (name from behaviour)
     void Func_629d70(); // 0x629d70  (from unit_627771.cpp)
+    void Func_45d8f0(); // 0x45d8f0
+    void Func_45d980(float* outX, float* outY, float* outZ); // 0x45d980
+    void DropWeapons_45d9e0(); // 0x45d9e0
+    void Func_6290b0(); // 0x6290b0 group-member loop (draft)
+    int Func_629540(); // 0x629540 the ped to command; 0 when none
+    void Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle); // 0x62a120
+    void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
+    void Func_605100(); // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void Func_6016a0(); // 0x6016a0 (defined on a placeholder in Ped.cpp)  (from unit_656b20.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138

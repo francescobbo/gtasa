@@ -59,14 +59,9 @@ unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
 unsigned int MoreBulkCall_7f9920(int); // 0x7f9920
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_63f830 {
-public:
-    void Func_63f950(int param_2);
-};
-
 // 0x63f950
-void CMoreBulkView_63f830::Func_63f950(int param_2) {
+void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
+    int param_2 = (int)param_2_;
     int param_1 = (intptr_t)this;
     unsigned short *puVar1;
     unsigned char bVar2;
@@ -81,16 +76,16 @@ void CMoreBulkView_63f830::Func_63f950(int param_2) {
 
     bVar2 = MoreBulkCall_54d790();
     if (bVar2 == 0) {
-      *(unsigned char *)(param_1 + 8) = 1;
+      (*(unsigned char*)&this->field_8) = 1;
       return;
     }
     puVar3 = MoreBulkCall_4e09a0((int)(*(int *)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = MoreBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int *)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
-    *(int **)(param_1 + 0xc) = piVar4;
+    (*(int **)&this->field_c) = piVar4;
     ((CMoreBulkCall_4d8c70*)((intptr_t)piVar4))->Call((float)(0.0));
-    puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
+    puVar1 = (unsigned short *)(this->field_c + 0x2e);
     *puVar1 = *puVar1 | 1;
-    puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
+    puVar1 = (unsigned short *)(this->field_c + 0x2e);
     *puVar1 = *puVar1 & 0xfff7;
     bVar2 = MoreBulkCall_54d790();
     if (bVar2 != 0) {
@@ -102,7 +97,7 @@ void CMoreBulkView_63f830::Func_63f950(int param_2) {
       iVar7 = MoreBulkCall_7f9920((int)(uVar5));
       MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
-    ((CMoreBulkCall_4d8e10*)(*(int *)(param_1 + 0xc)))->Call((unsigned int)(0x63f930), (unsigned int)(param_1));
+    ((CMoreBulkCall_4d8e10*)(this->field_c))->Call((unsigned int)(0x63f930), (unsigned int)(param_1));
     return;
 }
 
@@ -112,28 +107,22 @@ public:
 };
 extern float gLayoutDraft_8a2590; // 0x8a2590
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_63f830 {
-public:
-    unsigned int Func_63f8d0(unsigned int param_2, int param_3, int unused0);
-};
-
 // 0x63f8d0
-unsigned int CLayoutBulkView_63f830::Func_63f8d0(unsigned int param_2, int param_3, int unused0) {
+bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void* unused0) {
     int param_1 = (intptr_t)this;
     unsigned short *puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (*(int *)(param_1 + 0xc) != 0) {
-        puVar1 = (unsigned short *)(*(int *)(param_1 + 0xc) + 0x2e);
+      if (this->field_c != 0) {
+        puVar1 = (unsigned short *)(this->field_c + 0x2e);
         *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(*(int *)(param_1 + 0xc) + 0x1c) = -4.0f;
+        *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if (*(void **)(param_1 + 0xc) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)(*(void **)(param_1 + 0xc)))->Call((int)(0x4db9e0), (int)(0));
-      *(unsigned int *)(param_1 + 0xc) = 0;
+    if ((*(void **)&this->field_c) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+      (*(unsigned int*)&this->field_c) = 0;
     }
     return 1;
 }

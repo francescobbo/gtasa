@@ -62,13 +62,55 @@ void Func_45f6b0() { g_914ac4 = 0; }
 // 0x45f6c0
 void Func_45f6c0() { g_914ac4 = 1; }
 
+// A vehicle replay record (0x34 bytes; type byte 0 = 1 automobile, 0x10 heli, 0x11 plane, 0x12 train). Layout proven by
+// StoreVehicle below; names from gta-reversed's tReplayVehicleBlock, paired by offset. The heli / plane / train
+// records extend it (tReplayHeliBlock / tReplayPlaneBlock / tReplayTrainBlock).
 struct CReplayRec_462 {
     void StoreVehicle(char* v, int index);    // 0x45fdc0
     void StoreAutomobile(char* v, int index); // 0x4605c0
-    void Func_4607b0(char* v, int index); // 0x4607b0
-    void Func_460810(char* v, int index); // 0x460810
-    void StoreTrain(char* v, int index);      // 0x461360
+    unsigned char type;               // +0x0
+    unsigned char poolRef;            // +0x1
+    unsigned char health;             // +0x2
+    unsigned char gasPedal;           // +0x3
+    char matrix[0x14];                // +0x4 compressed matrix
+    unsigned char angleDoorLF;        // +0x18
+    unsigned char angleDoorRF;        // +0x19
+    unsigned short modelId;           // +0x1a
+    unsigned panels;                  // +0x1c
+    signed char vecMoveSpeed[3];      // +0x20
+    signed char steerAngle;           // +0x23
+    signed char wheelsSuspensionCompression[4]; // +0x24
+    signed char wheelRotation[4];     // +0x28
+    unsigned char doorStatus;         // +0x2c
+    unsigned char primaryColor;       // +0x2d
+    unsigned char secondaryColor;     // +0x2e
+    unsigned char physicalFlags;      // +0x2f
+    unsigned char vehicleSubType;     // +0x30
+    unsigned char vehicleType;        // +0x31
+    char pad_32[2];
 };
+typedef char CReplayRec_462_size_check[sizeof(CReplayRec_462) == 0x34 ? 1 : -1];
+struct CReplayHeliRec_462 : CReplayRec_462 {
+    void Func_460810(char* v, int index); // 0x460810 (heli)
+    float rotorSpeed;                 // +0x34
+};
+struct CReplayPlaneRec_462 : CReplayRec_462 {
+    void Func_4607b0(char* v, int index); // 0x4607b0 (plane)
+    float propSpeed;                  // +0x34
+    float field_38;                   // +0x38
+};
+struct CReplayTrainRec_462 : CReplayRec_462 {
+    void StoreTrain(char* v, int index);      // 0x461360
+    void Func_461410(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle)
+    float trainSpeed;                 // +0x34
+    float currentRailDistance;        // +0x38
+    float length;                     // +0x3c
+    unsigned prevCarriageRef;         // +0x40
+    unsigned nextCarriageRef;         // +0x44
+    unsigned char trackId;            // +0x48
+    char pad_49[3];
+};
+typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c ? 1 : -1];
 struct CCompressedMatrix_45f { void CompressFromFullMatrix(const void* m); }; // 0x5b1d30
 extern char g_bfc060; // 0xbfc060
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
@@ -138,11 +180,11 @@ void CReplayRec_462::StoreVehicle(char* v, int index) {
         h = 1000.0f;
     b[2] = (unsigned char)(h * 0.25);
     b[3] = (unsigned char)(*(float*)(v + 0x49c) * 100.0);
-    *(int*)(b + 0x1c) = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
+    (*(int*)&this->panels) = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
     b[0x20] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x44)) * 8000.0);
     b[0x21] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x48)) * 8000.0);
     b[0x22] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x4c)) * 8000.0);
-    *(short*)(b + 0x1a) = *(short*)(v + 0x22);
+    (*(short*)&this->modelId) = *(short*)(v + 0x22);
     b[0x2d] = v[0x434];
     b[0x2e] = v[0x435];
     unsigned f = *(unsigned*)(v + 0x1c);
@@ -202,19 +244,19 @@ extern CText_460 gText; // 0x949960
 void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_9c8 = field_38; p0->field_9c4 = field_34; }
 
 // 0x4607b0
-void CReplayRec_462::Func_4607b0(char* v, int index) {
+void CReplayPlaneRec_462::Func_4607b0(char* v, int index) {
     ((char*)this)[0] = 0x11;
     StoreVehicle(v, index);
-    *(float*)((char*)this + 0x38) = *(float*)(v + 0x9c8);
-    *(float*)((char*)this + 0x34) = *(float*)(v + 0x9c4);
+    this->field_38 = *(float*)(v + 0x9c8);
+    this->propSpeed = *(float*)(v + 0x9c4);
 }
 
 
 // 0x460810
-void CReplayRec_462::Func_460810(char* v, int index) {
+void CReplayHeliRec_462::Func_460810(char* v, int index) {
     ((char*)this)[0] = 0x10;
     StoreVehicle(v, index);
-    *(float*)((char*)this + 0x34) = *(float*)(v + 0x84c);
+    this->rotorSpeed = *(float*)(v + 0x84c);
 }
 
 
@@ -329,20 +371,20 @@ if (p == FindPlayerPed(-1) && g_bfc060)
 // a train's replay record: the vehicle record (type 0x12), its +0x5a4..+0x5ac floats, +0x5c0 byte, and
 // the pool index + 1 (0 = none) of the carriages at +0x5d0 / +0x5d4 (0xa18 per vehicle)
 // 0x461360
-void CReplayRec_462::StoreTrain(char* v, int index) {
+void CReplayTrainRec_462::StoreTrain(char* v, int index) {
     char* rec = (char*)this;
     rec[0] = 0x12;
     StoreVehicle(v, index);
-    *(float*)(rec + 0x34) = *(float*)(v + 0x5a4);
-    *(float*)(rec + 0x38) = *(float*)(v + 0x5a8);
-    *(float*)(rec + 0x3c) = *(float*)(v + 0x5ac);
+    this->trainSpeed = *(float*)(v + 0x5a4);
+    this->currentRailDistance = *(float*)(v + 0x5a8);
+    this->length = *(float*)(v + 0x5ac);
     rec[0x48] = v[0x5c0];
-    *(int*)(rec + 0x40) = 0;
-    *(int*)(rec + 0x44) = 0;
+    (*(int*)&this->prevCarriageRef) = 0;
+    (*(int*)&this->nextCarriageRef) = 0;
     if (*(char**)(v + 0x5d0))
-        *(int*)(rec + 0x40) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool->objects) / 0xa18 + 1;
+        (*(int*)&this->prevCarriageRef) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool->objects) / 0xa18 + 1;
     if (*(char**)(v + 0x5d4))
-        *(int*)(rec + 0x44) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool->objects) / 0xa18 + 1;
+        (*(int*)&this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool->objects) / 0xa18 + 1;
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
@@ -541,18 +583,18 @@ void RecordThisFrame_462de0() {
         case 3:
             b[0] = 0x10;
             rec->StoreVehicle(v, i);
-            *(float*)(b + 0x34) = *(float*)(v + 0x84c);
+            ((CReplayHeliRec_462*)rec)->rotorSpeed = *(float*)(v + 0x84c);
             g_9f7534_462 += 0x38;
             break;
         case 4:
             b[0] = 0x11;
             rec->StoreVehicle(v, i);
-            *(float*)(b + 0x38) = *(float*)(v + 0x9c8);
-            *(float*)(b + 0x34) = *(float*)(v + 0x9c4);
+            ((CReplayPlaneRec_462*)rec)->field_38 = *(float*)(v + 0x9c8);
+            ((CReplayPlaneRec_462*)rec)->propSpeed = *(float*)(v + 0x9c4);
             g_9f7534_462 += 0x3c;
             break;
         case 6:
-            rec->StoreTrain(v, i);
+            ((CReplayTrainRec_462*)rec)->StoreTrain(v, i);
             g_9f7534_462 += 0x4c;
             break;
         case 9:
@@ -1421,29 +1463,29 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 }
 
 // 0x461410
-void CReplayRec_462_Ext::Func_461410(int param_2, float param_3) {
+void CReplayTrainRec_462::Func_461410(int param_2, float param_3) {
     char* rec = (char*)this;
     char* v = (char*)param_2;
     ((CUnk_45f3e0*)this)->Func_460120((CUnk_45f3e0*)param_2, param_3);
-    *(unsigned int*)(v + 0x5a4) = *(unsigned int*)(rec + 0x34);
-    *(unsigned int*)(v + 0x5a8) = *(unsigned int*)(rec + 0x38);
-    *(unsigned int*)(v + 0x5ac) = *(unsigned int*)(rec + 0x3c);
+    *(unsigned int*)(v + 0x5a4) = (*(unsigned int*)&this->trainSpeed);
+    *(unsigned int*)(v + 0x5a8) = (*(unsigned int*)&this->currentRailDistance);
+    *(unsigned int*)(v + 0x5ac) = (*(unsigned int*)&this->length);
     v[0x5c0] = rec[0x48];
-    if (*(int*)(rec + 0x40) != 0) {
+    if ((*(int*)&this->prevCarriageRef) != 0) {
         int* ref = (int*)(v + 0x5d0);
         if (*ref != 0)
             ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
-        int slot = g_9f7054_45f[*(int*)(rec + 0x40)];
+        int slot = g_9f7054_45f[(*(int*)&this->prevCarriageRef)];
         int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
             ((CEntityRef_45f*)veh)->RegisterReference(ref);
     }
-    if (*(int*)(rec + 0x44) != 0) {
+    if ((*(int*)&this->nextCarriageRef) != 0) {
         int* ref = (int*)(v + 0x5d4);
         if (*ref != 0)
             ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
-        int slot = g_9f7054_45f[*(int*)(rec + 0x44)];
+        int slot = g_9f7054_45f[(*(int*)&this->nextCarriageRef)];
         int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
@@ -2353,7 +2395,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             slot = g_9f7058[(unsigned char)rec[1]];
             if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
                 char* v = gVehiclePool->objects + slot * 0xa18;
-                ((CReplayRec_462_Ext*)rec)->Func_461410((intptr_t)v, param_2);
+                ((CReplayTrainRec_462*)rec)->Func_461410((intptr_t)v, param_2);
             }
             param_1[0] += 0x4c;
             break;
