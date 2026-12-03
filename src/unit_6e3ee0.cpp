@@ -12,7 +12,7 @@
 #include <stdio.h>
 
 // 0x6e3ff0
-float CBike::GetHeightAboveRoad() { return *(float*)((char*)this + 0x790); }
+float CBike::GetHeightAboveRoad() { return (*(float*)&this->pad_790); }
 
 // 0x6e4000
 void* CBike::GetRideAnimData() { return (char*)this + 0x640; }
@@ -239,7 +239,7 @@ void CBike::Fix() {
     char* b = (char*)this;
     b[0x42a] &= ~1;
     b[0x614] &= ~0x40;
-    *(short*)(b + 0x65c) = 0;
+    (*(short*)&this->m_wheelStatus) = 0;
 }
 
 // 0x6e5830
@@ -251,10 +251,10 @@ void CBike::SetupDamageAfterLoad() {}
 // 0x6e5840
 void CBike::PlayCarHorn() {
     char* b = (char*)this;
-    unsigned short h = *(unsigned short*)(b + 0x45c);
+    unsigned short h = (*(unsigned short*)&this->m_nAlarmState);
     if (h && h != 0xffff && (b[0x36] & 0xf8) != 0x28)
         return;
-    if (*(int*)(b + 0x514))
+    if (this->m_hornTimer)
         return;
     if (b[0x519]) {
         b[0x519]--;
@@ -263,11 +263,11 @@ void CBike::PlayCarHorn() {
     unsigned char r = (unsigned char)((rand() & 0x7f) - 0x6a);
     b[0x519] = r;
     unsigned low = r & 7;
-    CPed* driver = *(CPed**)(b + 0x460);
+    CPed* driver = this->m_driver;
     if (low < 2) {
     } else if (low < 4) {
         if (!driver || !(b[0x3db] & 1)) {
-            *(int*)(b + 0x514) = 0x2d;
+            this->m_hornTimer = 0x2d;
             return;
         }
         driver->Say(0x16, 0, 1.0f, 0, 0, 0);
@@ -276,7 +276,7 @@ void CBike::PlayCarHorn() {
             driver->Say(0x16, 0, 1.0f, 0, 0, 0);
         return;
     }
-    *(int*)(b + 0x514) = 0x2d;
+    this->m_hornTimer = 0x2d;
 }
 
 // 0x6e5900
@@ -360,7 +360,7 @@ void CBike::SetupSuspensionLines() {
             if (!(i & 1))
                 BIKE_AT(float, 0x768 + wheel * 4) = point.z;
             if (i == 2) {
-                char* swingArm = BIKE_AT(char*, 0x5ac);
+                char* swingArm = (*(char **)&this->pad_5a0[12]);
                 float length = 0.0f;
                 if (swingArm) {
                     CVector pivot = GetBikeFramePosition(swingArm, root);
@@ -368,7 +368,7 @@ void CBike::SetupSuspensionLines() {
                     float z = point.z - pivot.z;
                     length = sqrtf(z * z + y * y);
                 }
-                BIKE_AT(float, 0x798) = length;
+                (*(float*)&this->pad_798[0]) = length;
             }
             point.y += wheelSize * (i & 1 ? -0.25f : 0.25f);
         } else {
@@ -385,13 +385,13 @@ void CBike::SetupSuspensionLines() {
         BIKE_AT(float, 0x780 + i * 4) = lines[i].top.z - lines[i].bottom.z;
     }
     if (buildLines) {
-        CVector fork = GetBikeFramePosition(BIKE_AT(char*, 0x5a8), BIKE_AT(char*, 0x5a8));
-        BIKE_AT(float, 0x79c) = fork.y;
-        BIKE_AT(float, 0x7a0) = fork.z;
+        CVector fork = GetBikeFramePosition((*(char **)&this->pad_5a0[8]), (*(char **)&this->pad_5a0[8]));
+        (*(float*)&this->pad_798[4]) = fork.y;
+        (*(float*)&this->pad_798[8]) = fork.z;
     }
     float height = (float)(*(float*)(model + 0x40) * 0.5 +
-                           (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * BIKE_AT(float, 0x770) - lines[0].top.z);
-    BIKE_AT(float, 0x790) = height;
+                           (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * this->m_springLength[0] - lines[0].top.z);
+    (*(float*)&this->pad_790) = height;
     for (int i = 0; i < 2; ++i)
         BIKE_AT(float, 0x760 + i * 4) = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
     if (lines[0].bottom.z < col->boxMin[2])
@@ -456,7 +456,7 @@ extern float gBikeKnockOffMission_8bc6a8; // 0x8bc6a8
 bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* source,
                          CVector* point, CVector* direction) {
     char* b = (char*)bike;
-    CBikeRider_6e4* driver = *(CBikeRider_6e4**)(b + 0x460);
+    CBikeRider_6e4* driver = (*(CBikeRider_6e4 **)&bike->m_driver);
     float damage = (float)(impulse * 800.0 / bike->m_mass);
     if (!(bike->m_typeStatus & 0xf8)) {
         damage = (float)(damage * 0.75);
@@ -464,14 +464,14 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
             damage = (float)((1.0 - driver->Func_5fb600() * 0.5) * damage);
     } else if (driver && (driver->field_474 & 0x18000000) != 0x10000000)
         damage = (float)((1.0 - driver->Func_5fb600() * (double)0.6f) * damage);
-    driver = *(CBikeRider_6e4**)(b + 0x460);
-    if (!driver || *(int*)((char*)driver + 0x530) != 0x32)
+    driver = (*(CBikeRider_6e4 **)&bike->m_driver);
+    if (!driver || driver->m_pedState != 0x32)
         return false;
     if (!(1e+01f < damage))
         return false;
     CBikeTaskManager_6e4* tasks = (CBikeTaskManager_6e4*)((char*)driver->m_intelligence + 4);
     if (tasks->GetActiveTask() && tasks->GetActiveTask()->GetTaskType() == 0x3fe &&
-        *(int*)((char*)driver + 0x598) != 6)
+        driver->m_pedType != 6)
         return false;
 
     CMatrixLink* m = bike->m_matrix;
@@ -495,16 +495,16 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     if (m->at.z < 0.0f)
         k = 5.0f;
     float front = 0.05f;
-    if (bike->m_modelIndex == 468 || *(int*)(b + 0x594) == 2) {
+    if (bike->m_modelIndex == 468 || bike->m_nVehicleSubType == 2) {
         if (bike->m_modelIndex != 468)
             back = 3.0f;
         k = (float)(k * (double)0.65f);
         front = 0.0375f;
     }
-    if (*(CPed**)(b + 0x460)) {
+    if (bike->m_driver) {
         float up = m->up.y * dir.y + m->up.x * dir.x + m->up.z * dir.z;
         if (up > 0.0f)
-            k = (float)((1.0 - (*(CBikeRider_6e4**)(b + 0x460))->Func_5fb600() * (double)0.6f) * k);
+            k = (float)((1.0 - ((*(CBikeRider_6e4 **)&bike->m_driver))->Func_5fb600() * (double)0.6f) * k);
     }
     m = bike->m_matrix;
     float along = m->at.y * dir.y + dir.x * m->at.x + m->at.z * dir.z;
@@ -513,7 +513,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     float behind = along > 0.0f ? 0.0f : along;
     float upAbs = fabsf(m->up.y * dir.y + dir.x * m->up.x + m->up.z * dir.z);
     float rightAbs = fabsf(m->right.y * dir.y + m->right.x * dir.x + m->right.z * dir.z);
-    driver = *(CBikeRider_6e4**)(b + 0x460);
+    driver = (*(CBikeRider_6e4 **)&bike->m_driver);
     damage = (float)((rightAbs * (double)0.45f + upAbs * k + ahead * front - behind * back) * damage);
     bool knocked;
     if (driver->IsPlayer() && Func_760850() && Func_760500()) {
@@ -527,10 +527,10 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
         if (!(2e+01f < damage))
             return false;
     }
-    driver = *(CBikeRider_6e4**)(b + 0x460);
+    driver = (*(CBikeRider_6e4 **)&bike->m_driver);
     if (driver && (driver->field_474 & 0x18000000) == 0x8000000)
         return false;
-    CPed* passenger = *(CPed**)(b + 0x464);
+    CPed* passenger = bike->m_passengers[0];
     if (passenger && (passenger->field_474 & 0x18000000) == 0x8000000)
         return false;
     float flat[2] = {(float)(dir.x * -1.0), (float)(dir.y * -1.0)};
@@ -540,17 +540,17 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
         CEventKnockOff_6e4 ev;
         ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
                        quadrant, 0, 0, 1, 0);
-        ((CEventGroup*)((char*)(*(CPed**)(b + 0x460))->m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
+        ((CEventGroup*)((char*)(bike->m_driver)->m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
         ev.Dtor_4b7760();
     }
-    passenger = *(CPed**)(b + 0x464);
+    passenger = bike->m_passengers[0];
     if (passenger) {
         if (quadrant == -10)
             quadrant = passenger->GetDirectionQuadrant(flat);
         CEventKnockOff_6e4 ev;
         ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
                        quadrant, 0, 0, 0, 0);
-        ((CEventGroup*)((char*)(*(CPed**)(b + 0x464))->m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
+        ((CEventGroup*)((char*)(bike->m_passengers[0])->m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
         ev.Dtor_4b7760();
     }
     return true;
@@ -566,7 +566,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     impulse = m_collisionImpulse;
     if (status == 0 && Func_56f8c0() >= 100.0f)
         impulse *= 0.5f;
-    unsigned char& bikeFlags = *(unsigned char*)(bike + 0x614);
+    unsigned char& bikeFlags = this->m_bikeFlags;
     if (impulse > 20.0f)
         bikeFlags &= ~0x10;
     CEntity* hit = (CEntity*)m_collisionEntity;
@@ -575,14 +575,14 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     hit = (CEntity*)m_collisionEntity;
     if (hit && (hit->m_typeStatus & 7) == 2) {
         bike[0x508] = 0x31;
-        *(CEntity**)(bike + 0x50c) = hit;
+        (*(CEntity **)&this->pad_4e4[40]) = hit;
         hit->RegisterReference((void**)(bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||
         (hit && (hit->m_typeStatus & 7) == 1 && DotProduct(*(CVector*)(bike + 0xe0), m_matrix->at) > 0.6f))
         return;
 
-    float& health = *(float*)(bike + 0x4c0);
+    float& health = this->m_fHealth;
     if (impulse > 25.0f && status != 5) {
         CVehicle* playerVehicle = FindPlayerVehicle_560da0(-1, false);
         if ((bike[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
@@ -592,7 +592,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
 
         float damage = (impulse - 25.0f) * *(float*)(*(char**)(bike + 0x384) + 0xc8);
         if (damage > 0.0f) {
-            CPed* driver = *(CPed**)(bike + 0x460);
+            CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
                 (playerVehicle != this || ((char*)hit)[0x4a4] != 2) && *(CPed**)((char*)hit + 0x460))
                 driver->Say(0x42, 0, 1.0f, 0, 0, 0);
@@ -611,9 +611,9 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
         }
     }
     if (health < 250.0f && !(bikeFlags & 0x40)) {
-        *(int*)(bike + 0x7bc) = 0;
+        (*(int*)&this->m_fireTimer) = 0;
         bikeFlags |= 0x40;
-        *(CEntity**)(bike + 0x800) = hit;
+        this->m_fireDamageEntity = hit;
         if (hit)
             hit->RegisterReference((void**)(bike + 0x800));
     }
@@ -702,7 +702,7 @@ void CBike::DoBurstAndSoftGroundRatios() {
             gSurfaceInfos.GetAdhesionGroup(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
             continue;
         float compressionRate = gRiderWheeliePitch;
-        unsigned handling = *(unsigned*)(bike + 0x38c);
+        unsigned handling = this->m_nHandlingFlags;
         if (handling & 0x200000)
             compressionRate = gRiderBrakePitch;
         else if (handling & 0x100000)
@@ -1820,7 +1820,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
         float along = at.y * moveSpeed.y + moveSpeed.x * at.x + at.z * moveSpeed.z;
         CVector part = {at.x * along, at.y * along, along * at.z};
         CVector drag = {moveSpeed.x - part.x, moveSpeed.y - part.y, moveSpeed.z - part.z};
-        if (gRiderSteerLimit < *(float*)(bike + 0x49c)) {
+        if (gRiderSteerLimit < this->m_gasPedal) {
             if (drag.y * drag.y + drag.x * drag.x + drag.z * drag.z < 0.09f)
                 *flags += 4;
             CVector& up = m_matrix->up;
@@ -1909,10 +1909,10 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     CVehicle* bmx = 0;
     CVehicle* car = 0;
     int wheelsOnGround = 0;
-    if (*(int*)(v + 0x590) == 9) {
+    if (vehicle->m_nVehicleType == 9) {
         wheelsOnGround = *(unsigned char*)(v + 0x804);
         bmx = vehicle;
-    } else if (*(int*)(v + 0x590) == 0) {
+    } else if (vehicle->m_nVehicleType == 0) {
         wheelsOnGround = *(unsigned char*)(v + 0x960);
         car = vehicle;
     }
@@ -1937,7 +1937,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     CMatrixLink* m = vehicle->m_matrix;
     float forward = speed.y * m->up.y + speed.x * m->up.x + speed.z * m->up.z;
-    if (*(int*)(v + 0x594) == 10 && (reverse || getOff))
+    if (vehicle->m_nVehicleSubType == 10 && (reverse || getOff))
         v[0x7b5] = 0;
 
     float spinLimit = (float)((((CBikeRider_6e4*)ped)->Func_5fb600() + 1.0) * (double)0.3f);
@@ -1945,7 +1945,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     float spin = turn[1] * turn[1] + turn[0] * turn[0] + turn[2] * turn[2];
     if (spin > spinLimit * spinLimit) {
         FallOffBike_6e5(ped, vehicle, true);
-        CPed* passenger = *(CPed**)(v + 0x464);
+        CPed* passenger = vehicle->m_passengers[0];
         if (passenger && passenger != ped)
             FallOffBike_6e5(passenger, vehicle, false);
     }
@@ -1957,7 +1957,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         bool fade = true;
         if (forward < 0.0f) {
             float limit = (float)((((CBikeRider_6e4*)ped)->Func_5fb600() + 1.0) * 3.5);
-            if (*(int*)(v + 0x594) == 2)
+            if (vehicle->m_nVehicleSubType == 2)
                 limit = limit + limit;
             char* handling = *(char**)(v + 0x384);
             float mass = *(float*)(handling + 0x8c);
@@ -1965,11 +1965,11 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
                 ((short)wheelsOnGround > 0 ||
                  (vehicle->m_matrix->at.z < -0.5f && gTimeMs_6e5 - (unsigned)vehicle->m_lastCollisionTime < 100))) {
                 FallOffBike_6e5(ped, vehicle, true);
-                CPed* passenger = *(CPed**)(v + 0x464);
+                CPed* passenger = vehicle->m_passengers[0];
                 if (passenger && passenger != ped)
                     FallOffBike_6e5(passenger, vehicle, false);
                 fade = false;
-            } else if (*(float*)(v + 0x49c) < 0.0f && mass * 1.5 < forward) {
+            } else if (vehicle->m_gasPedal < 0.0f && mass * 1.5 < forward) {
                 if (AnimNeedsBlendIn_6e5(reverse))
                     reverse = BlendAnimation(ped->m_rwObject, anims->group, 0xc8, 4.0f);
                 fade = false;
@@ -2015,7 +2015,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
     float keep = (float)pow(0.8600000143051147, (double)gTimeStep);
     anims->lean = steer * (1.0f - keep) + anims->lean * keep;
 
-    if (!player || *(CPed**)(v + 0x464)) {
+    if (!player || vehicle->m_passengers[0]) {
         pitchTarget = 0.0f;
         if (bmx)
             v[0x614] &= 0x7f;
@@ -2050,10 +2050,10 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         if (wheelie && pitchError < 0.15f) {
             if (!(0.25f < pitchTarget))
                 pitchTarget = 0.25f;
-        } else if (0.5f < *(float*)(v + 0x4a0) && 0.01f < forward) {
+        } else if (0.5f < vehicle->m_brakePedal && 0.01f < forward) {
             if (!(pitchTarget > (double)0.1f))
                 pitchTarget = 0.1f;
-        } else if (0.5f < *(float*)(v + 0x49c) && pitchTarget <= 0.0f &&
+        } else if (0.5f < vehicle->m_gasPedal && pitchTarget <= 0.0f &&
                    forward < *(float*)(*(char**)(v + 0x384) + 0x88) * (double)0.3f &&
                    !(-0.3f > pitchTarget))
             pitchTarget = -0.3f;
@@ -2127,14 +2127,14 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
 
     if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
-        void* frame = *(void**)(*(char**)((char*)ped + 0x490) + 0x10);
+        void* frame = *(void**)((*(char **)&ped->field_488[8]) + 0x10);
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;
         RwFrameRotate_81ffd0(frame, &gAxisX, (float)(range * random + low), 2);
         random = (float)(rand() / 32767.0);
         RwFrameRotate_81ffd0(frame, &g_9456e8, (float)(random * range + low), 2);
-        *(unsigned*)((char*)ped + 0x470) |= 0x4000;
+        ped->field_470 |= 0x4000;
     }
 }
 

@@ -448,7 +448,7 @@ struct CPedLevels_61c {
 void CPedLevels_61c::Func_61cbc0(CPed* ped) {
     health = (unsigned char)(int)ped->field_540;
     if (ped->field_46c & 0x100) {
-        if (CEntity* veh = *(CEntity**)((char*)ped + 0x58c))
+        if (CEntity* veh = (*(CEntity **)&ped->field_58c))
             vehHealth = (unsigned char)(int)*(float*)((char*)veh + 0x4c0);
     }
     if (!(ped->field_46c & 0x100)) {
@@ -711,7 +711,7 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
         if ((ped->field_46c & 0x100) && ped->field_58c) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
-                if ((*(CTask**)((char*)this + 0x14))->GetTaskType() == 0x2c5) {
+                if ((this->field_14)->GetTaskType() == 0x2c5) {
                     void* m = CTask::operator new(0x70);
                     t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)field_0)->field_58c, 0) : 0;
                 } else {
@@ -757,7 +757,7 @@ CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 void CUnk_61bb76::Func_61da30(bool setDefault) {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
     CTask* group = 0;
-    CTask* t = *(CTask**)((char*)this + 0x10);
+    CTask* t = (*(CTask **)&this->pad_9[7]);
     if (t && t->GetTaskType() == 0xf3)
         group = t->Clone();
     CTask* attack = 0;
@@ -955,7 +955,7 @@ void CUnk_61bb76::Func_61e440(int a, int b) {
     char* q = (char*)this;
     if (a == 0x20)
         return;
-    if (a && b <= *(unsigned char*)(q + 0xd2))
+    if (a && b <= (*(unsigned char*)&this->pad_cc[6]))
         return;
     q[0xd1] = (char)a;
     q[0xd2] = (char)b;
@@ -1767,7 +1767,7 @@ void CDecisionMakers_5dcab0::Remove(int i) {
                 if (!ped)
                     continue;
                 CUnk_61bb76* intel = *(CUnk_61bb76**)(ped + 0x47c);
-                if (*(int*)((char*)intel + 0xb4) == i)
+                if (intel->field_b4 == i)
                     intel->Func_61ce70(*(signed char*)(*(char**)(ped + 0x59c) + 0x32));
             }
             g_c97e64[i] = 0;
@@ -1886,7 +1886,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         if (0.0025f < vm2) {
             float imp = d8;
             if (ped->field_46c & 1) {
-                float dot = *(float*)(pp + 0x554) * normal->y + *(float*)(pp + 0x550) * normal->x;
+                float dot = (*(float*)&ped->field_554) * normal->y + (*(float*)&ped->field_550) * normal->x;
                 if (dot < 0.0f) {
                     float v = dot * *(float*)(pp + 0x8c) + imp;
                     imp = 0.0f > v ? 0.0f : v;
@@ -2034,14 +2034,14 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         bool moving = ped->field_46c & 1;
         float imp = d8;
         if (moving && !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
-            float dot = *(float*)(pp + 0x554) * normal->y + normal->x * *(float*)(pp + 0x550);
+            float dot = (*(float*)&ped->field_554) * normal->y + normal->x * (*(float*)&ped->field_550);
             if (dot < 0.0f) {
                 float v = dot * *(float*)(pp + 0x8c) + imp;
                 imp = v < 0.0 ? 0.0f : v;
             }
         }
         float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-        if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != *(CEntity**)(pp + 0x584)
+        if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (*(CEntity **)&ped->field_584)
             && !(*(CEntity**)((char*)e + 0xfc) && e == *(CEntity**)((char*)e + 0xfc))) {
             imp = g_9459bc / limit * imp;
             float dir[2];
@@ -2181,9 +2181,9 @@ float CIntelLight_621::Func_621a80(CPed* other, int a) {
 // 0x621bd0
 void CUnk_61bb76::Func_621bd0() {
     char* q = (char*)this;
-    int& stuck = *(int*)(q + 0x274);
-    unsigned& since = *(unsigned*)(q + 0x278);
-    CVector& last = *(CVector*)(q + 0x27c);
+    int& stuck = (*(int*)&this->pad_1bc[184]);
+    unsigned& since = (*(unsigned int*)&this->pad_1bc[188]);
+    CVector& last = (*(CVector*)&this->pad_1bc[192]);
     CTask* t = ((CUnk_6ac4b8_2*)&field_4)->Func_6adb90();
     if (t && Func_6399d0(t)) {
         t = ((CUnk_6ac4b8_2*)((char*)((CPed*)field_0)->m_intelligence + 4))->Func_6adb90();
@@ -2854,7 +2854,7 @@ bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
         if (pedPos->z <= bonePos.z) {
             if (flag != 0)
                 return true;
-            if (*(int*)((char*)ped + 0x534) < 6) {
+            if (ped->field_534 < 6) {
                 CPed* me = *(CPed**)this;
                 CVector* mePos = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
                 CVector delta;
@@ -2881,7 +2881,7 @@ bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
                     }
                     CPedGroup* grp = FindPedGroupOf(ped);
                     if (grp) {
-                        CEvent* grpEv = *(CEvent**)((char*)grp + 0x34);
+                        CEvent* grpEv = grp->intel.field_4;
                         if (grpEv) {
                             CPed* src = (*(CPed* (__thiscall**)(CEvent*))(*(char**)grpEv + 0x28))(grpEv);
                             if (src == me) {
@@ -2948,11 +2948,11 @@ bool CIntelView_61bb76::Func_61e750() {
     if (t) {
         if (t->GetTaskType() == 800)
             return true;
-        t = *(CTask**)((char*)t + 4);
+        t = t->m_Parent;
         if (t) {
             if (t->GetTaskType() == 800)
                 return true;
-            t = *(CTask**)((char*)t + 4);
+            t = t->m_Parent;
             if (t && t->GetTaskType() == 800)
                 return true;
         }
@@ -3132,7 +3132,7 @@ void CRemarkMgrView_61bb76::Func_621ff0() {
         ClearScanCodes();
         gScanCode = 1;
     }
-    *(unsigned short*)((char*)pl + 0x2c) = gScanCode;
+    pl->m_ScanCode = gScanCode;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             int idx = (x & 0xf) + (y & 0xf) * 16;
@@ -3142,7 +3142,7 @@ void CRemarkMgrView_61bb76::Func_621ff0() {
                 if (*code == gScanCode)
                     continue;
                 *code = gScanCode;
-                if (*(int*)((char*)ped + 0x530) == 0x37)
+                if (ped->m_pedState == 0x37)
                     continue;
                 CPed* target = ped;
                 if ((ped->field_46c & 0x100) && ped->field_58c)

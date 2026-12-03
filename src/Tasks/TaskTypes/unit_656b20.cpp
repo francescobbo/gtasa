@@ -1119,7 +1119,7 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
         }
     }
     CVehicle* veh = (CVehicle*)ped->field_58c;
-    int vtype = *(int*)((char*)veh + 0x594); // the vehicle type
+    int vtype = veh->m_nVehicleSubType; // the vehicle type
     if (!(ped->field_478 & 0x80) && field_c != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie((int)ped->field_58c, 0, 0);

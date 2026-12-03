@@ -32,7 +32,7 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
         return;
     }
     if (a && !*(self + 0xa)) {
-        *(int*)(self + 0x20) = DAT_00c0fd74 - *(int*)(self + 0x20);
+        this->field_20 = DAT_00c0fd74 - this->field_20;
         *(self + 0xa) = 1;
     }
     if (b) {
@@ -47,8 +47,8 @@ void CTaskSimpleThrowProjectile::Func_63f430(char a, int b, int c) {
     }
     if (c) {
         int* v = (int*)c;
-        *(int*)(self + 0x14) = v[0];
-        *(int*)(self + 0x18) = v[1];
-        *(int*)(self + 0x1c) = v[2];
+        (*(int*)&this->field_14.x) = v[0];
+        (*(int*)&this->field_14.y) = v[1];
+        (*(int*)&this->field_14.z) = v[2];
     }
 }

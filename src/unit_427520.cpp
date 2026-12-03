@@ -1004,15 +1004,15 @@ void Func_431b80(CVehicle* vehicle) {
     FindNearbyDirectedRoadLink_42dbc0(vehicle, &from, &to);
     if ((unsigned short)from == 0xffff)
         return;
-    unsigned& current = *(unsigned*)(v + 0x390);
-    unsigned& next = *(unsigned*)(v + 0x394);
-    unsigned previous = *(unsigned*)(v + 0x398);
+    unsigned& current = (*(unsigned int*)&vehicle->pad_390[0]);
+    unsigned& next = (*(unsigned int*)&vehicle->pad_390[4]);
+    unsigned previous = (*(unsigned int*)&vehicle->pad_390[8]);
     // sic-free: the original's chain of IsEqual tests reduces to these three (its 0x421a90 calls)
     if (from == current || to == current || to == previous) {
         v[0x3c5] = 0;
         return;
     }
-    unsigned char& misses = *(unsigned char*)(v + 0x3c5);
+    unsigned char& misses = (*(unsigned char*)&vehicle->pad_3c0[5]);
     if (++misses < 5)
         return;
 
@@ -1021,9 +1021,9 @@ void Func_431b80(CVehicle* vehicle) {
         CVector playerPosition;
         destination = *FindPlayerCoors_560ce0(&playerPosition, -1);
     } else if (mission == 8) {
-        destination = *(CVector*)(v + 0x3ec);
+        destination = (*(CVector*)&vehicle->pad_3cc[32]);
     } else {
-        destination = *Pos_42f(*(char**)(v + 0x41c));
+        destination = *Pos_42f((*(char **)&vehicle->pad_3cc[80]));
     }
     short count;
     float distance;
@@ -2701,8 +2701,8 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         forwardY /= forwardMagnitude;
     }
 
-    unsigned short& currentLink = *(unsigned short*)(v + 0x3a4);
-    unsigned short& nextLink = *(unsigned short*)(v + 0x3a6);
+    unsigned short& currentLink = (*(unsigned short*)&vehicle->pad_390[20]);
+    unsigned short& nextLink = (*(unsigned short*)&vehicle->pad_390[22]);
     if (!gPathNodes_42f[currentLink >> 10] || !gPathNodes_42f[nextLink >> 10]) {
         *brake = 1.0f;
         *gas = *steer = 0.0f;
@@ -2715,7 +2715,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     CVector nextDirection = RouteLinkDirection_436(next, v[0x3b6]);
     float laneOffset = RouteLaneOffset_436(current, v[0x3b7]);
     float nextOffset = RouteLaneOffset_436(next, v[0x3b8]);
-    if (*(int*)(v + 0x594) == 10) {
+    if (vehicle->m_nVehicleSubType == 10) {
         laneOffset = (float)(laneOffset + 1.4580000638961792);
         nextOffset = (float)(nextOffset + 1.4580000638961792);
     }
@@ -2741,15 +2741,15 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
                 break;
             case 8: case 0xc:
                 ++v[0x3ba];
-                destination = *(CVector*)(v + 0x3ec);
+                destination = (*(CVector*)&vehicle->pad_3cc[32]);
                 break;
             case 0xf: case 0x11:
                 ++v[0x3ba];
-                destination = *Pos_42f(*(char**)(v + 0x41c));
+                destination = *Pos_42f((*(char **)&vehicle->pad_3cc[80]));
                 break;
             case 0x41: case 0x42: case 0x43: case 0x44:
                 v[0x3ba] -= 0x24;
-                destination = *Pos_42f(*(char**)(v + 0x41c));
+                destination = *Pos_42f((*(char **)&vehicle->pad_3cc[80]));
                 break;
             default:
                 direct = false;
@@ -2838,7 +2838,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     } else {
         float force = (float)(speedError * (2.0f <= speed ? 0.125 : 0.25));
         *gas = force < 1.0f ? force : 1.0f;
-        if (*(int*)(v + 0x594) == 10 && 3.0f < speedError && *(float*)(v + 0x818) <= 0.0f)
+        if (vehicle->m_nVehicleSubType == 10 && 3.0f < speedError && *(float*)(v + 0x818) <= 0.0f)
             *(float*)(v + 0x818) = 10.0f;
     }
     *steer = steering;
@@ -2850,7 +2850,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         float remaining = difference.Magnitude();
         if (remaining < 8.0f && fabsf(DotProduct_42f(position, &matrix->up)) / remaining < 0.20000000298023224) {
             v[0x3bb] = 3;
-            *(unsigned*)(v + 0x3bc) = gTimeInMs_42f + 2000;
+            (*(unsigned int*)&vehicle->m_nTempActionTime) = gTimeInMs_42f + 2000;
         }
     }
 }

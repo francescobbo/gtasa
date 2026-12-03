@@ -437,7 +437,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
     *(unsigned*)d = sz;
     if ((unsigned)nb < (unsigned)(end - 0x10)) {
         d[4] = 1;
-        *(short*)(d + 6) = *(short*)((char*)this + 0x44);
+        dst->field_6 = (*(short*)&this->field_44);
         h[0x10] += (int)sz + 0x10;
         *(unsigned*)nb = (unsigned)(end - nb - 0x10);
         *(char**)(nb + 0xc) = d;
@@ -472,7 +472,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
             base->next = f;
             return;
         }
-        CNode_762* p = *(CNode_762**)((char*)this + 0x18);
+        CNode_762* p = (*(CNode_762 **)&this->pad_0[24]);
         if (p->size < f->size) {
             do
                 p = p->next;
@@ -488,7 +488,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
     *(unsigned*)d = (unsigned)(end - d - 0x10);
     *(char**)(end + 0xc) = d;
     d[4] = 1;
-    *(short*)(d + 6) = *(short*)((char*)this + 0x44);
+    dst->field_6 = (*(short*)&this->field_44);
     h[0x10] += *(int*)d + 0x10;
 }
 
@@ -797,7 +797,7 @@ void* CHeap_7637e0::Find_7632e0(void* p) {
         esi += *(unsigned*)q + 0x10;
     if (esi == a)
         return 0;
-    char* node = *(char**)((char*)this + 0x18);
+    char* node = (*(char **)&this->pad_0[24]);
     while (*(unsigned*)node < a)
         node = *(char**)(node + 0x10);
     unsigned size = *(unsigned*)node;

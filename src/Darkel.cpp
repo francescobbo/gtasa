@@ -466,7 +466,7 @@ extern char g_c96788_43f[]; // 0xc96788
 void Func_43fa80(CPed* ped) {
     CPed* player = FindPlayerPed(-1);
     if (ped != player) {
-        char* playerData = *(char**)((char*)FindPlayerPed(-1) + 0x480);
+        char* playerData = (FindPlayerPed(-1))->m_playerData;
         int unitIdx = *(int*)(playerData + 0x38);
         CUnk_43f700_612120* unit = (CUnk_43f700_612120*)(g_c96788_43f + unitIdx * 0x2d4);
         if (unit->Call(ped)) {
@@ -476,7 +476,7 @@ void Func_43fa80(CPed* ped) {
         }
     }
     IncrementStat(0x78, 1.0f);
-    switch (*(int*)((char*)ped + 0x598)) {
+    switch (ped->m_pedType) {
     case 7:
     case 9:
     case 10:
@@ -525,7 +525,7 @@ void Func_43fc30(int weaponType, int timeLimit, unsigned short killsNeeded, int 
     gDuration = timeLimit;
     if (actualWeapon < 0x2f) {
         CPed* player = FindPlayerPed(-1);
-        gBranchDraft_9e21cc = *(unsigned int*)((char*)player + 0x5a0 + *(char*)((char*)player + 0x718) * 0x1c);
+        gBranchDraft_9e21cc = *(unsigned int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c);
         ((CUnk_43f700_60bf60*)FindPlayerPed(-1))->Call((int)gBranchDraft_9e21cc, gBranchDraft_8a2478);
 
         unsigned int* wInfo = BranchBulkCall_7771e0(actualWeapon, 1);
@@ -554,24 +554,24 @@ void Func_43fc30(int weaponType, int timeLimit, unsigned short killsNeeded, int 
 
         if (BranchBulkCall_560da0(-1, false) != 0) {
             player = FindPlayerPed(-1);
-            int savedSlot = (int)*(char*)(*(int*)((char*)player + 0x480) + 0x20);
+            int savedSlot = (int)*(char*)((*(int*)&player->m_playerData) + 0x20);
             ((CBranchBulkCall_6025c0*)FindPlayerPed(-1))->Call(savedSlot);
 
             player = FindPlayerPed(-1);
-            char activeSlot = *(char*)((char*)player + 0x718);
+            char activeSlot = player->m_currentWeaponSlot;
             CPed* p2 = FindPlayerPed(-1);
-            wInfo = BranchBulkCall_7771e0(*(int*)((char*)p2 + 0x5a0 + *(char*)((char*)p2 + 0x718) * 0x1c), 1);
+            wInfo = BranchBulkCall_7771e0(*(int*)((char*)p2 + 0x5a0 + p2->m_currentWeaponSlot * 0x1c), 1);
             int clipAmmo;
             if (*(int*)((char*)player + activeSlot * 0x1c + 0x5ac) < (int)*(short*)((char*)wInfo + 0x20)) {
                 player = FindPlayerPed(-1);
-                clipAmmo = *(int*)((char*)player + 0x5ac + *(char*)((char*)player + 0x718) * 0x1c);
+                clipAmmo = *(int*)((char*)player + 0x5ac + player->m_currentWeaponSlot * 0x1c);
             } else {
                 player = FindPlayerPed(-1);
-                wInfo = BranchBulkCall_7771e0(*(int*)((char*)player + 0x5a0 + *(char*)((char*)player + 0x718) * 0x1c), 1);
+                wInfo = BranchBulkCall_7771e0(*(int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c), 1);
                 clipAmmo = (int)*(short*)((char*)wInfo + 0x20);
             }
             p2 = FindPlayerPed(-1);
-            *(int*)((char*)p2 + 0x5a8 + *(char*)((char*)p2 + 0x718) * 0x1c) = clipAmmo;
+            *(int*)((char*)p2 + 0x5a8 + p2->m_currentWeaponSlot * 0x1c) = clipAmmo;
             FindPlayerPed(-1)->ClearWeaponTarget();
         }
     }
@@ -742,7 +742,7 @@ bool Func_4402a0(int weaponType, int rampageWeapon) {
 
 // 0x4405a0
 void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
-    switch (*(int*)((char*)ped + 0x598)) {
+    switch (ped->m_pedType) {
     case 6:
     case 0x11:
         IncrementStat(0x44, g_8a2000);
@@ -762,7 +762,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
     case 8:
         DecrementStat_43f(0x44, g_8a2240);
         IncrementStat(0xf0, 1.0f);
-        char* playerData = *(char**)((char*)FindPlayerPed(-1) + 0x480);
+        char* playerData = (FindPlayerPed(-1))->m_playerData;
         int unitIdx = *(int*)(playerData + 0x38);
         CUnk_43f700_612120* unit = (CUnk_43f700_612120*)(g_c96788_43f + unitIdx * 0x2d4);
         if (unit->Call(ped)) {
@@ -818,15 +818,15 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
                 gRampageKills -= 1;
                 gAudio.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
             }
-            unsigned short statId = (*(int*)((char*)ped + 0x598) == 6) ? 0xce : 0xcd;
+            unsigned short statId = (ped->m_pedType == 6) ? 0xce : 0xcd;
             IncrementStat(statId, 1.0f);
         }
     }
 
     g_9e1540[playerIndex + *(short*)((char*)ped + 0x22) * 2] += 1;
     IncrementStat(0x79, 1.0f);
-    if ((*(unsigned int*)((char*)ped + 0x470) & 0x400) == 0) {
-        g_c0c0b8[*(int*)((char*)ped + 0x598)] += 1;
+    if ((ped->field_470 & 0x400) == 0) {
+        g_c0c0b8[ped->m_pedType] += 1;
     } else {
         g_c0c108 += 1;
     }
@@ -835,9 +835,9 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
     }
     IncrementStat(0xb0, 1.0f);
     if (playerIndex == 0 && (*(unsigned int*)(g_c100d0 + 0x46c) & 0x100) == 0) {
-        Func_4467b0_43f(*(int*)((char*)ped + 0x598));
+        Func_4467b0_43f(ped->m_pedType);
     }
-    if (*(int*)((char*)ped + 0x598) > 0x10) {
+    if (ped->m_pedType > 0x10) {
         Func_62de70_43f();
     }
 }

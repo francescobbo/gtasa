@@ -365,13 +365,13 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     CTaskSimpleClimb_6ac* climb = (CTaskSimpleClimb_6ac*)this;
 
     if (self[8] != 0) {
-        if (*(void**)(pedBytes + 0x128) == *(void**)(self + 0x24)) {
+        if (*(void**)(pedBytes + 0x128) == (*(void **)&this->field_24)) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
     }
 
-    CEntity* target = *(CEntity**)(self + 0x24);
+    CEntity* target = (*(CEntity **)&this->field_24);
     unsigned char targetType = 0;
     if (!target ||
         ((targetType = target->m_type & 7) == 4 &&
@@ -391,19 +391,19 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         *(CEntity**)(pedBytes + 0x128) = target;
     }
 
-    CUnk_4d8050*& anim = *(CUnk_4d8050**)(self + 0x2c);
+    CUnk_4d8050*& anim = (*(CUnk_4d8050 **)&this->pad_28[4]);
     if (!anim || self[9] != 0) {
         climb->Func_6a99f0(p);
         climb->Func_6a5a30(p);
     }
 
-    float heading = *(float*)(self + 0x14);
+    float heading = this->field_14;
     CVector climbPos;
-    climbPos.x = *(float*)(self + 0x18);
-    climbPos.y = *(float*)(self + 0x1c);
-    climbPos.z = *(float*)(self + 0x20);
+    climbPos.x = (*(float*)&this->field_18);
+    climbPos.y = (*(float*)&this->pad_1c[0]);
+    climbPos.z = (*(float*)&this->pad_1c[4]);
 
-    target = *(CEntity**)(self + 0x24);
+    target = (*(CEntity **)&this->field_24);
     unsigned char t = target->m_type & 7;
     if (t > 1 && t < 5) {
         if (!target->m_matrix) {
@@ -412,7 +412,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         }
         CVector tmp;
         climbPos = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &climbPos);
-        target = *(CEntity**)(self + 0x24);
+        target = (*(CEntity **)&this->field_24);
         float h = target->m_matrix ? (float)atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
                                    : target->m_placement.heading;
         heading += h;
@@ -425,7 +425,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         self[0xe] = self[0xd];
     }
 
-    signed char state = *(signed char*)(self + 0xe);
+    signed char state = (*(signed char*)&this->pad_e);
     if (state >= 1) {
         float offHoriz = 0.0f;
         float offZ = 0.0f;
@@ -503,7 +503,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->moveSpeed.z += targetVel.z;
 
             if ((anim->field_2e & 1) == 0 || anim->field_2c == 0x81) {
-                short& timer = *(short*)(self + 0x28);
+                short& timer = (*(short*)&this->pad_28[0]);
                 timer = (short)(timer + (short)DrivingStatFrameTime());
                 if (timer > 1000 || (anim->field_2c == 0x81 && timer > 500)) {
                     self[0xc] = 1;
@@ -559,7 +559,7 @@ check_finish:
         if (anim) {
             anim->field_1c = g_8a3ed4_6ac;
         }
-        if (*(void**)(pedBytes + 0x128) == *(void**)(self + 0x24)) {
+        if (*(void**)(pedBytes + 0x128) == (*(void **)&this->field_24)) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
@@ -574,7 +574,7 @@ check_finish:
         bool advance = false;
         switch (anim->field_2c) {
         case 0x80: {
-            float tNext = *(float*)((char*)anim + 0x28) + anim->field_20;
+            float tNext = anim->field_28 + anim->field_20;
             float dur = anim->field_14->field_10;
             if (dur <= tNext) {
                 if (!self[0xb] && (!pad || !pad->Func_551180())) {
@@ -597,7 +597,7 @@ check_finish:
                 advance = true;
             break;
         case 0x85: {
-            float tNext = *(float*)((char*)anim + 0x28) + anim->field_20;
+            float tNext = anim->field_28 + anim->field_20;
             float dur = anim->field_14->field_10;
             if (dur <= tNext)
                 advance = true;
@@ -619,7 +619,7 @@ check_finish:
     if (pad && pad->Func_550ae0()) {
         MakeAbortable(p, 1, 0);
     } else {
-        signed char curState = *(signed char*)(self + 0xe);
+        signed char curState = (*(signed char*)&this->pad_e);
         if ((curState == 3 || curState == 5) && anim && (anim->field_2e & 1)) {
             if (!Func_6ac6c0(p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);

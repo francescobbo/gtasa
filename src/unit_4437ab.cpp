@@ -179,7 +179,7 @@ void UpdateEntryExits_443960() {
     bool inside = false;
     for (CPtrList_443::Node* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;
-        if (!e->IsInArea(&pos) || !(*(unsigned short*)((char*)e + 0x30) & 0x4000))
+        if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->field_30) & 0x4000))
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(player)) {

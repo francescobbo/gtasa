@@ -154,7 +154,7 @@ CNode_5ae1b0* CUnk_5ae470::Func_5ae1b0(int id) {
 // 0x5ae1f0
 bool CUnk_5ae470::Func_5ae1f0(int id) {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next)
-        if (*(signed char*)((char*)n + 0xe) == id)
+        if ((*(signed char*)&n->pad_e[0]) == id)
             return true;
     return false;
 }
@@ -162,7 +162,7 @@ bool CUnk_5ae470::Func_5ae1f0(int id) {
 // 0x5ae220
 bool CUnk_5ae470::Func_5ae220(void* p) {
     int* ids = (int*)((char*)this + 0x42a8);
-    int n = *(int*)((char*)this + 0x42a4);
+    int n = (*(int*)&this->pad_42a4[0]);
     int id = *(int*)((char*)p + 8);
     unsigned i = 0;
     if (n > 0) {
@@ -3225,7 +3225,7 @@ void CUnk_5a74b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6) 
     }
     unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(
         p1, p2, (unsigned int)-1,
-        *(unsigned char *)(*(int *)(param_1 + 0x14) + 0x1f));
+        *(unsigned char *)((*(int*)&this->pad_14[0]) + 0x1f));
     float scale = (float)(p6 * g_8a30e8);
     float arg1 = (float)(gTypedDraft_8a1dd0 + fA);
     float arg2 = (float)(fB + gTypedDraft_8a1dd0);
@@ -3327,10 +3327,10 @@ void CNode_5ae1b0::Func_5aae60() {
         iVar3 = iVar3 + 1;
         piVar2 = piVar2 + 1;
     } while (iVar3 < 0x10);
-    *(char *)(param_1 + 0x36) = 0;
-    ((CPathsCall_5aae60*)gPaths_9e6a90)->Func_451c30(*(char *)(param_1 + 0xc));
+    this->numIds = 0;
+    ((CPathsCall_5aae60*)gPaths_9e6a90)->Func_451c30(this->pad_c);
     if (*(char *)(param_1 + 0xba) != 0) {
-        char cVar1 = *(char *)(param_1 + 0xe);
+        char cVar1 = this->pad_e[0];
         int iVar4;
         if (cVar1 == 0) {
             iVar4 = GetAnimBlockIndex("int_house");
@@ -3358,7 +3358,7 @@ void CUnk_5a74b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
     }
     unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(
         2, 8, (unsigned int)-1,
-        *(unsigned char *)(*(int *)((char *)this + 0x14) + 0x1f));
+        *(unsigned char *)((*(int*)&this->pad_14[0]) + 0x1f));
     float scale = (float)(i * g_8a30e8);
     float arg1 = (float)(gTypedDraft_8a1dd0 + fB);
     float arg2 = (float)(fC + gTypedDraft_8a1dd0);
@@ -3718,7 +3718,7 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
         }
         Func_853dfa(local_18);
     }
-    *(unsigned short *)((char *)this + 0x40c) = 0;
+    (*(unsigned short*)&this->pad_3f2[26]) = 0;
     unsigned char k = *cfg;
     if (k == 0) Func_5b0ad0(0);
     else if (k == 1) Func_5afdb0(0, 0);
@@ -3727,7 +3727,7 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
     else if (k == 4) Func_5aceb0(0);
     Func_5a7a40((int)this, 0);
     if (Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
-        gDraft_c40a30[gDraft_c40a2c] = *(int *)((char *)this + 8);
+        gDraft_c40a30[gDraft_c40a2c] = this->m_pair.field_8;
         gDraft_c40a2c++;
     }
     if (*(unsigned char *)field_14 == 2 || *(unsigned char *)field_14 == 3) Func_5a74b0((int)this);

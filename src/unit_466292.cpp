@@ -345,15 +345,15 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         }
                     }
 
-                    *(int*)((char*)veh + 0x4f8) = 1;
+                    (*(int*)&veh->pad_4e4[20]) = 1;
                     Func_4314d0(veh);
-                    *(unsigned char*)((char*)veh + 0x42c) |= 0x40;
-                    *(int*)((char*)veh + 0x3c8) = 0;
-                    *(unsigned char*)((char*)veh + 0x428) &= 0xe7;
+                    (*(unsigned char*)&veh->m_nVehicleLowerFlags) |= 0x40;
+                    (*(int*)&veh->m_fAutoPilotCurrentSpeed) = 0;
+                    (*(unsigned char*)&veh->m_nVehicleUpperFlags) &= 0xe7;
                     bool onFire = false;
-                    *(unsigned short*)((char*)veh + 0x3ba) = 0;
-                    *(unsigned short*)((char*)veh + 0x3b7) = 0;
-                    *(unsigned char*)((char*)veh + 0x3d0) = 0;
+                    (*(unsigned short*)&veh->m_nCarMission) = 0;
+                    (*(unsigned short*)&veh->pad_390[39]) = 0;
+                    (*(unsigned char*)&veh->pad_3cc[4]) = 0;
 
                     if (!flag) {
                         if (((CVehicle*)veh)->UsesSiren() && (rand() & 1)) {
@@ -366,7 +366,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         } else {
                             typedef void (__thiscall *VfuncA8Fn)(void*, int, int, int, int);
                             ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
-                            *(int*)((char*)veh + 0x4d8) += 1000000;
+                            (*(int*)&veh->pad_4d4[4]) += 1000000;
                             onFire = true;
                         }
                     }
@@ -379,8 +379,8 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         Func_767200(*(void**)((char*)veh + 0x18), 0);
                         WorldAdd((CEntity*)veh);
                         *(unsigned char*)((char*)veh + 0x42a) |= 0x10;
-                        *(unsigned int*)((char*)veh + 0x4d0) = gTimeMs_c0fd74 + 7000;
-                        *(unsigned char*)((char*)veh + 0x4ae) = (numVehs < 4) ? 2 : 1;
+                        (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs_c0fd74 + 7000;
+                        (*(unsigned char*)&veh->pad_4a9[5]) = (numVehs < 4) ? 2 : 1;
 
                         if (!orientedPerp[i]) {
                             CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
@@ -389,15 +389,15 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             float sideDot = vMat->right.x * (vPos->x - pp->x)
                                           + vMat->right.y * (vPos->y - pp->y)
                                           + vMat->right.z * (vPos->z - pp->z);
-                            *(unsigned char*)((char*)veh + 0x4ad) = (sideDot >= 0.0f) ? 1 : 0;
+                            (*(unsigned char*)&veh->pad_4a9[4]) = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
-                            *(unsigned char*)((char*)veh + 0x4ad) = 2;
+                            (*(unsigned char*)&veh->pad_4a9[4]) = 2;
                             typedef void (__thiscall *OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
-                            if (*(unsigned char*)((char*)veh + 0x4ae) > 1) {
+                            if ((*(unsigned char*)&veh->pad_4a9[5]) > 1) {
                                 int node3 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(3);
                                 if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
@@ -407,7 +407,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                         if (onFire) {
                             gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
-                            char* fire = *(char**)((char*)veh + 0x490);
+                            char* fire = (*(char **)&veh->pad_48c[4]);
                             if (fire) {
                                 *(unsigned char*)(fire + 0x21) = 0x5c;
                             }
@@ -427,11 +427,11 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     typedef void (__thiscall *Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
                     ++gNumTempObjects_c41b10;
-                    *(unsigned char*)((char*)obj + 0x13c) = 3;
-                    *(unsigned int*)((char*)obj + 0x150) = gTimeMs_c0fd74 + 600000;
+                    obj->m_objectType = 3;
+                    (*(unsigned int*)&obj->m_removalTime) = gTimeMs_c0fd74 + 600000;
                     WorldAdd((CEntity*)obj);
                     gFireMgr_bc9770.StartFire((char*)obj, 0, g_8a35f8, 1, 60000, 2);
-                    char* fire = *(char**)((char*)obj + 0x164);
+                    char* fire = (*(char **)&obj->m_fire);
                     if (fire) {
                         *(unsigned char*)(fire + 0x21) = 0x5c;
                     }
@@ -510,8 +510,8 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         oMat->pos = mat.pos;
                     }
                     ++gNumTempObjects_c41b10;
-                    *(unsigned char*)((char*)obj + 0x13c) = 3;
-                    *(unsigned int*)((char*)obj + 0x150) = gTimeMs_c0fd74 + 600000;
+                    obj->m_objectType = 3;
+                    (*(unsigned int*)&obj->m_removalTime) = gTimeMs_c0fd74 + 600000;
                     WorldAdd((CEntity*)obj);
                 }
             }

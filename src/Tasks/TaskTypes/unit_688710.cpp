@@ -607,7 +607,7 @@ void* CTaskComplexPassObject::ControlSubTask(void* p) {
         if (!field_10 && field_2c) {
             CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)((CTaskMgr*)((char*)((CPed*)field_c)->m_intelligence + 4))->FindTaskByType(0x133);
             if (h) {
-                CEntity* e = *(CEntity**)((char*)h + 8);
+                CEntity* e = h->field_8;
                 h->Func_6c16e0((CPed*)field_c, false);
                 CVector zero;
                 zero.x = 0.0f;
@@ -673,12 +673,12 @@ void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
 // 0x68a340
 CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
     // +0x1c..+0x2c are in pad_10 of the header; offsets written as in the asm
-    *(int*)((char*)this + 0x1c) = 0;
-    *(int*)((char*)this + 0x20) = 0;
-    *(int*)((char*)this + 0x24) = 0;
-    *(unsigned short*)((char*)this + 0x28) = 0x352;
-    *(unsigned short*)((char*)this + 0x2a) = 0;
-    *(unsigned short*)((char*)this + 0x2c) = (*(unsigned short*)((char*)this + 0x2c) & 0xe2c0) | 0x2c0;
+    (*(int*)&this->pad_10[12]) = 0;
+    (*(int*)&this->pad_10[16]) = 0;
+    (*(int*)&this->pad_10[20]) = 0;
+    (*(unsigned short*)&this->pad_10[24]) = 0x352;
+    (*(unsigned short*)&this->pad_10[26]) = 0;
+    (*(unsigned short*)&this->pad_10[28]) = ((*(unsigned short*)&this->pad_10[28]) & 0xe2c0) | 0x2c0;
     field_c = a;
     reinterpret_cast<CReferenced*>(a)->AddReference(reinterpret_cast<CReferenced**>(&field_c));
 }
@@ -700,19 +700,19 @@ extern double g_8a2228_688;                                         // 0x8a2228
 bool Func_68a4a0(CPed* ped, CPed* other) {
     char* p = (char*)ped;
     char* b = (char*)other;
-    if (Func_560ee0_68a(-1) != b || b == 0 || !(*(unsigned*)(b + 0x46c) & 0x100) ||
-        *(char**)(b + 0x58c) == 0 || (*(unsigned char*)(b + 0x474) & 0x40))
+    if (Func_560ee0_68a(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
+        (*(char **)&other->field_58c) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
         return false;
-    char* t = *(char**)(*(char**)(b + 0x480) + 0xa4);
+    char* t = *(char**)(other->m_playerData + 0xa4);
     if (t != 0 && t != p) return false;
     if (Func_70b040_688() != 1) return false;
-    char* c = *(char**)(b + 0x58c);
+    char* c = (*(char **)&other->field_58c);
     if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be30()) return false;
     if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be70()) return false;
-    int* ev = reinterpret_cast<CUnk_6adb_688*>(*(char**)(b + 0x47c) + 4)->Func_6adb90();
+    int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char **)&other->m_intelligence) + 4)->Func_6adb90();
     if (reinterpret_cast<CTask*>(ev)->GetTaskType() != 0x2c5) return false; // slot 4 of the event
     if (*(char**)(c + 0x460) != b) return false;
-    char* pt = *(char**)(p + 0x58c);
+    char* pt = (*(char **)&ped->field_58c);
     if (pt == 0) {
         if (c[0x484] != 0) return false;
     } else {
@@ -916,7 +916,7 @@ struct CBulkView_688710 { void Func_687a90(float a, float b, float c); };       
 // 0x68c200
 void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
     unsigned char& b39 = ((unsigned char*)this)[0x39]; // high byte of field_38
-    float& f50 = *(float*)((char*)this + 0x50);
+    float& f50 = (*(float*)&this->field_40[16]);
     bool idle = field_c == 0;
     if (!idle && (unsigned char)field_38 != 0) {
         if (b39 != 0) { field_30 = gTimeMs_68a; b39 = 0; }
@@ -935,8 +935,8 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
         if (field_24 * field_24 <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
         reinterpret_cast<CTrackBulk_688710*>(this)->Func_688140((int)p);
         reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90(
-            *(float*)((char*)this + 0x44), *(float*)((char*)this + 0x48), *(float*)((char*)this + 0x4c));
-        *(float*)((char*)m_pSubTask + 0x20) = *(float*)((char*)this + 0x3c);
+            (*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
+        *(float*)((char*)m_pSubTask + 0x20) = this->field_3c;
     }
     return m_pSubTask;
 }
@@ -1139,7 +1139,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             field_30 = 1;
         }
     }
-    short model = *(short*)((char*)held + 0x22);
+    short model = held->m_modelIndex;
     if (model == (short)gModelId_93ffb0)
         ped->Say(0x17, 0, 0.2f, 0, 0, 0);
     else if (model == (short)gModelId)
@@ -1158,7 +1158,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         return m_pSubTask;
     CPed* partner = Func_687150(ped, field_c);
     if (!partner || ((CPed*)partner)->GetHeldEntity()
-        || *(int*)((char*)partner + 0x5a0 + *(char*)((char*)partner + 0x718) * 0x1c))
+        || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
         return m_pSubTask;
     if (model == (short)gModelId_93ffb0)
         partner->Say(0x18, 0, 1.0f, 0, 0, 0);
@@ -1562,12 +1562,12 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
         CEntity* veh = 0;
         if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
             CEntity* v = *(CEntity**)((char*)e + 0x568);
-            if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)) {
+            if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
                 if (*(int*)((char*)v + 0x590) == 5)
                     veh = v;
             } else {
                 v = *(CEntity**)((char*)e + 0x584);
-                if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)
+                if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
                     && *(int*)((char*)v + 0x590) == 5)
                     veh = v;
             }
@@ -2037,7 +2037,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
             void* mem = CTask::operator new(0x58);
             CTaskComplexSeekEntityXY_68a* seek =
                 mem ? ::new (mem) CTaskComplexSeekEntityXY_68a((CEntity*)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
-            *(CVector*)((char*)seek + 0x44) = pos; // sic: unchecked when the allocation failed
+            seek->calc.offset = pos; // sic: unchecked when the allocation failed
             Func_5b1130_68f();
             iVar1 = reinterpret_cast<int>(seek);
         } else if (param_2 == 0x398) {
@@ -2412,11 +2412,11 @@ void __stdcall Func_689b40(void* p) {
 
 // 0x68a470
 bool CTaskComplexProstituteSolicit::MakeAbortable(void* a, int b, void* c) {
-    void* obj = *(void**)((char*)this + 8);
+    void* obj = (*(void **)&this->m_pSubTask);
     void** vt = *(void***)obj;
     typedef char(__thiscall * Fn)(void*, void*, int, void*);
     char r = ((Fn)vt[6])(obj, a, b, c);
-    if (r) *(unsigned short*)((char*)this + 0x2c) &= 0xfeff;
+    if (r) (*(unsigned short*)&this->pad_10[28]) &= 0xfeff;
     return r;
 }
 
@@ -2427,7 +2427,7 @@ void* CUnk_68a8e0::Func_68a8e0(void* a, int b) {
     char* self = (char*)this;
     void* sub = self + 0x40;
     typedef void(__thiscall * Fn)(void*, void*, void*, void*);
-    ((Fn)(*(void***)sub)[0])(sub, (void*)b, *(void**)(self + 0xc), a);
+    ((Fn)(*(void***)sub)[0])(sub, (void*)b, (*(void **)&this->data[12]), a);
     return a;
 }
 

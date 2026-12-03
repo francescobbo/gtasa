@@ -156,7 +156,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
     char* intel = (char*)ped->m_intelligence;
     for (int i = 0; i < 0x10; i++) {
         CPed* o = ((CPed**)(intel + 0x130))[i];
-        if (!o || o->m_createdBy != 1 || *(int*)((char*)ped + 0x598) != *(int*)((char*)o + 0x598))
+        if (!o || o->m_createdBy != 1 || ped->m_pedType != o->m_pedType)
             continue;
         CPedGroup* og = FindPedGroupOf(o);
         if (og == field_c || (o->field_46c & 0x100))

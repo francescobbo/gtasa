@@ -1068,10 +1068,10 @@ void Func_56a9b0(int x, int y) {
         for (CPtrNode_56b* n = *l; n;) {
             CEntity* e = n->item;
             n = n->next;
-            if (*(unsigned short*)((char*)e + 0x2c) == gScanCode)
+            if (e->m_ScanCode == gScanCode)
                 continue;
             e->m_flags &= ~0x20000u;
-            *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+            e->m_ScanCode = gScanCode;
             float d;
             switch (Func_56a350(e, &d)) {
             case 0:
@@ -1139,9 +1139,9 @@ void Func_56acc0(int x, int y) {
     }
     for (; n; n = n->next) {
         CEntity* e = n->item;
-        if (*(unsigned short*)((char*)e + 0x2c) == gScanCode)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+        e->m_ScanCode = gScanCode;
         float d;
         int r = Func_56a7b0(e, &d);
         switch (r) {
@@ -1255,9 +1255,9 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
     for (CPtrNode_56b* n = *list; n; ) {
         CEntity* e = n->item;
         n = n->next;
-        if (*(unsigned short*)((char*)e + 0x2c) == gScanCode)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+        e->m_ScanCode = gScanCode;
         float range = gStreamRange;
         unsigned char area = ((unsigned char*)e)[0x2f];
         if (area != gCurrArea && area != 0xd)
@@ -1816,14 +1816,14 @@ void CUnk_56061a_2::Func_56da80() {
         } else if (controlled) {
             if (gChainUp) {
                 float ts = gTimeStep;
-                float d = *(short*)((char*)GetPad_56d(0) + 0x1c) * ts * 0.00001f;
+                float d = (*(short*)&(GetPad_56d(0))->pad_18[4]) * ts * 0.00001f;
                 if (d > 0 && c->field_31c + d < 0.9f)
                     gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = d + c->field_31c;
             }
             if (gChainDown) {
                 float ts = gTimeStep;
-                float d = *(short*)((char*)GetPad_56d(0) + 0x20) * ts * 0.00001f;
+                float d = (*(short*)&(GetPad_56d(0))->pad_18[8]) * ts * 0.00001f;
                 if (d > 0 && c->field_31c - d > 0.01f)
                     gAudio_56d.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = c->field_31c - d;
@@ -2817,7 +2817,7 @@ extern float gTimeStep;            // 0xc0fd50
 // 0x573390
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     char* v = (char*)vehicle;
-    float pedal = fabsf(*(float*)(v + 0x49c));
+    float pedal = fabsf(vehicle->m_gasPedal);
     bool exercise = true;
     float rate;
     if (pedal > 0.0f)
@@ -2878,7 +2878,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
 
     char* v = (char*)vehicle;
     float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
-    if ((double)0.8f < speed || (*(int*)(v + 0x590) == 0 && v[0x960] == 0)) {
+    if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && v[0x960] == 0)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
         gDrivingStatTime_c0c714 = (unsigned)(elapsed + ms * 1.5);
     } else if ((double)0.2f < speed) {
@@ -2889,7 +2889,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
 // 0x573960
 void UpdateFlyingStat_562(CVehicle* vehicle) {
     char* v = (char*)vehicle;
-    if (*(int*)(v + 0x590) != 0)
+    if (vehicle->m_nVehicleType != 0)
         return;
     unsigned elapsed = gFlyingStatTime_c0c718;
     if (gFlyingStatInterval_c0c1d0 * 1000.0 < elapsed) {
@@ -4258,8 +4258,8 @@ void Func_569620(int x, int y) {
             while (n) {
                 CEntity* e = n->item;
                 CPtrNode_56b* next = n->next;
-                if (*(unsigned short*)((char*)e + 0x2c) != gScanCode) {
-                    *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+                if (e->m_ScanCode != gScanCode) {
+                    e->m_ScanCode = gScanCode;
                     if (e->m_areaCode == gCurrArea || e->m_areaCode == 0xd)
                         *out++ = e;
                 }
@@ -4284,8 +4284,8 @@ void Func_5696b0(int x, int y) {
             while (n) {
                 CEntity* e = n->item;
                 n = n->next;
-                if (*(unsigned short*)((char*)e + 0x2c) != gScanCode) {
-                    *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+                if (e->m_ScanCode != gScanCode) {
+                    e->m_ScanCode = gScanCode;
                     if ((e->m_areaCode == gCurrArea || e->m_areaCode == 0xd) && ((CUnkEntView_568ca0*)e)->Func_546c10()) {
                         CEntity** o = gEntityOut_c09aa4;
                         *o = e;

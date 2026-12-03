@@ -42,9 +42,9 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, entity))
             Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, vol, speed, 0, 2.5f);
-        *(float*)(d + 0x84) = (float)gFrontendVolumes[id] + vol;
-        *(float*)(d + 0x88) = speed;
-        *(unsigned*)(d + 0x80) = gAudioTimeMs;
+        (*(float*)&this->field_84) = (float)gFrontendVolumes[id] + vol;
+        this->field_88 = speed;
+        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     }
     switch (id) {
@@ -109,7 +109,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
                 AESoundManager.CancelSoundsInBankSlot(0x28, 0);
             AEAudioHardware.LoadSoundBank(0x2c, 0x28);
         }
-        *(void**)(d + 0x110) = entity;
+        (*(void **)&this->field_110) = entity;
         d[0x7d] = 1;
         return;
     case 0x3fc:
@@ -131,7 +131,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         AESoundManager.CancelSoundsInBankSlot(0x28, 1);
         Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-        *(void**)(d + 0x110) = 0;
+        (*(void **)&this->field_110) = 0;
         d[0x7d] = 0;
         return;
     case 0x401:
@@ -199,7 +199,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x412:
     case 0x48f:
         Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-        *(unsigned*)(d + 0x80) = gAudioTimeMs;
+        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x413:
         check = 1; slot = 3;
@@ -330,7 +330,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     case 0x43e:
         Func_4f80c0(ev, pos, (int)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-        *(unsigned*)(d + 0x80) = gAudioTimeMs;
+        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         d[0x7c] = 0;
         return;
     case 0x440:
@@ -387,15 +387,15 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         goto play1;
     case 0x459:
         Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, -18.0f, 2.0f, 1.0f);
-        *(float*)(d + 0x8c) = 1.0f;
+        (*(float*)&this->field_8c) = 1.0f;
         return;
     case 0x45a:
     case 0x45f:
-        *(float*)(d + 0x8c) = 2.0f;
+        (*(float*)&this->field_8c) = 2.0f;
         return;
     case 0x45e:
         Func_4f80c0(ev, pos, (int)entity, 1, 3, 1, -18.0f, 2.0f, 1.0f);
-        *(float*)(d + 0x8c) = 1.0f;
+        (*(float*)&this->field_8c) = 1.0f;
         return;
     case 0x462:
         Func_4f80c0(ev, pos, (int)entity, 2, 3, 1, 0.0f, 2.0f, 1.0f);
@@ -488,7 +488,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
             return;
         Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-        *(unsigned*)(d + 0x80) = gAudioTimeMs;
+        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x47e:
         gAudio.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
@@ -574,7 +574,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         break;
     case 0x499:
         Func_4f80c0(ev, pos, (int)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-        *(unsigned*)(d + 0x80) = gAudioTimeMs;
+        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x49c:
         vol2 = 0.0f; check = 0; slot = 3; sfx = 7; a8 = 1.0f;
@@ -699,9 +699,9 @@ void CAEScriptAudioEntity::Reset() {
         *(int*)(s + 0x9c) = 0;
         *(float*)(s + 0x98) = -1000.0f;
     }
-    *(int*)(d + 0x110) = 0;
-    *(float*)(d + 0x8c) = 2.0f;
-    *(short*)(d + 0x7c) = 0;
+    this->field_110 = 0;
+    (*(float*)&this->field_8c) = 2.0f;
+    this->field_7c = 0;
 }
 
 // keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
@@ -842,7 +842,7 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
         s->SetFlags(0x80, 1);
         s->RegisterWithPhysicalEntity(entity);
     }
-    *(int*)(d + 0x14) = event;
+    this->m_Sound.m_Event = event;
     AESoundManager.RequestNewSound(s);
 }
 
@@ -915,14 +915,14 @@ play:
         s->SetFlags(0x80, 1);
         s->RegisterWithPhysicalEntity((void*)a2);
     }
-    *(int*)(d + 0x14) = id;
+    this->m_Sound.m_Event = id;
     AESoundManager.RequestNewSound(s);
 }
 
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
-    void* e = *(void**)((char*)this + 0x110);
+    void* e = (*(void **)&this->field_110);
     if (e && (short)gSoundManager_4f7.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, e, 0.0f, 1.0f, 0, 2.5f);
 }
@@ -955,18 +955,18 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
         float* sv = (float*)((char*)s + 0x14);
         float* ss = (float*)((char*)s + 0x1c);
         unsigned now = gTimeInMs_4f8;
-        unsigned& start = *(unsigned*)(d + 0x80);
+        unsigned& start = (*(unsigned int*)&this->field_80);
         int ev = s->m_Event;
         switch (ev) {
         case 0x68:
             if (now > start + 300) {
                 s->StopSoundAndForget();
                 start = 0;
-                Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), *(void**)((char*)s + 8), -12.0f, 1.0f, 0,
+                Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), (*(void **)&s->m_PhysicalEntity), -12.0f, 1.0f, 0,
                             2.5f);
             } else {
-                *sv = *(float*)(d + 0x84);
-                *ss = *(float*)(d + 0x88);
+                *sv = (*(float*)&this->field_84);
+                *ss = this->field_88;
             }
             break;
         case 0x43e:
@@ -990,7 +990,7 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
         case 0x459:
         case 0x45e: {
             float target = (float)gFrontendVolumes[ev];
-            float mode = *(float*)(d + 0x8c);
+            float mode = (*(float*)&this->field_8c);
             if (mode == 1.0f) {
                 if (target > *sv) {
                     float n = (float)(*sv + 0.1);

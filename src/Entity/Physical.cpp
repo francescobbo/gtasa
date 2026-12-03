@@ -1572,7 +1572,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             bool solid = (e->m_typeStatus & 7) == 1 || ((e->m_typeStatus & 7) == 4 && (er[0x40] & 4))
                 || ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000))
                     && !(er[0x140] & 0x40));
-            if (e == this || *(unsigned short*)(er + 0x2c) == gScanCode || !e->m_flagBits.bit0
+            if (e == this || e->m_ScanCode == gScanCode || !e->m_flagBits.bit0
                 || ((bool)((m_flags >> 12) & 1) && !solid) || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             if ((e->m_typeStatus & 7) == 1) {
@@ -1583,7 +1583,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 else if (m_attachedTo && (((CEntity*)m_attachedTo)->m_typeStatus & 7) > 1
                          && (((CEntity*)m_attachedTo)->m_typeStatus & 7) < 5 && (((char*)m_attachedTo)[0x40] & 4))
                     skip = 1;
-                else if (*(CEntity**)((char*)this + 0x128) == e)
+                else if ((*(CEntity **)&this->m_ignoredCollisionEntity) == e)
                     skip = 1;
                 else if ((char)fl < 0 && !(fl & 2))
                     skip = 1;
@@ -1595,7 +1595,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 m_physicalFlags |= 0x1000;
             if (skipCol || skip)
                 continue;
-            *(unsigned short*)(er + 0x2c) = gScanCode;
+            e->m_ScanCode = gScanCode;
             int num = ProcessEntityCollision((int)e, (int)cps);
             for (int i = 0; i < num; i++) {
                 CVector& nrm = cps[i].normal;

@@ -170,7 +170,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
             d.y = target->y - q->y;
             d.z = target->z - q->z;
             float dot = DotProduct(d, ped->m_matrix->up);
-            float speed = *(float*)((char*)ped + 0x4dc);
+            float speed = ped->field_4dc;
             float t;
             if (0.01f > speed) {
                 t = 8.0f;

@@ -441,12 +441,12 @@ void Func_442a00(void* arg) {
 // 0x442b40
 bool CEntryExit::TransitionStarted(char* ped) {
     char* self = (char*)this;
-    if ((*(unsigned short*)(self + 0x30) & 0x4000) == 0 || g_9e22a4 != 0 ||
-        Func_53aff0(*(unsigned char*)(self + 0x34), *(unsigned char*)(self + 0x35)) == 0) {
+    if (((*(unsigned short*)&this->field_30) & 0x4000) == 0 || g_9e22a4 != 0 ||
+        Func_53aff0((*(unsigned char*)&this->pad_33[1]), (*(unsigned char*)&this->pad_33[2])) == 0) {
         return false;
     }
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
-        if ((*(unsigned short*)(self + 0x30) & 0x800) != 0) {
+        if (((*(unsigned short*)&this->field_30) & 0x800) != 0) {
             return false;
         }
     } else {
@@ -458,14 +458,14 @@ bool CEntryExit::TransitionStarted(char* ped) {
         if ((*(unsigned char*)(*(int*)(veh + 900) + 0xcc) & 8) != 0) {
             return false;
         }
-        if ((*(unsigned short*)(self + 0x30) & 0x20) == 0 && vehType == 0) {
+        if (((*(unsigned short*)&this->field_30) & 0x20) == 0 && vehType == 0) {
             return false;
         }
-        if ((*(unsigned short*)(self + 0x30) & 0x40) == 0 && vehType == 9) {
+        if (((*(unsigned short*)&this->field_30) & 0x40) == 0 && vehType == 9) {
             return false;
         }
     }
-    g_9e229c = *(char**)(self + 0x38);
+    g_9e229c = (*(char **)&this->m_link);
     char* target = self;
     if (g_9e229c != 0) {
         *(char**)(g_9e229c + 0x38) = self;
@@ -473,9 +473,9 @@ bool CEntryExit::TransitionStarted(char* ped) {
     }
     g_9e229c = target;
     float center[3];
-    center[0] = (*(float*)(self + 0x10) + *(float*)(self + 0x08)) * g_8a1dd0;
-    center[1] = (*(float*)(self + 0x14) + *(float*)(self + 0x0c)) * g_8a1dd0;
-    center[2] = *(float*)(self + 0x18);
+    center[0] = ((*(float*)&this->pad_0[16]) + (*(float*)&this->pad_0[8])) * g_8a1dd0;
+    center[1] = ((*(float*)&this->pad_0[20]) + (*(float*)&this->pad_0[12])) * g_8a1dd0;
+    center[2] = (*(float*)&this->pad_0[24]);
     float diff[3];
     diff[0] = *(float*)(g_9e229c + 0x20) - center[0];
     diff[1] = *(float*)(g_9e229c + 0x24) - center[1];
@@ -483,10 +483,10 @@ bool CEntryExit::TransitionStarted(char* ped) {
     if (Func_626110() == 0) {
         return false;
     }
-    *(unsigned short*)(self + 0x30) |= 0x2000;
+    (*(unsigned short*)&this->field_30) |= 0x2000;
     g_9e2298 = 0;
     *(unsigned int*)(ped + 0x474) &= 0xfbffffffu;
-    if ((*(unsigned short*)(self + 0x30) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+    if (((*(unsigned short*)&this->field_30) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         g_9e2211 = (g_8a1f80 < ((CVector_441*)diff)->Func_408600()) ? 1 : 0;
         ((CVector_441*)diff)->Func_5b3380();
         int ent = Func_442170(self, g_8a1f80);
@@ -503,7 +503,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             ((CVector_441*)diff)->Func_5b3380();
         } else {
             if (g_9e2211 != 0) {
-                *(unsigned short*)(self + 0x30) |= 2;
+                (*(unsigned short*)&this->field_30) |= 2;
                 return true;
             }
             void* taskMem = Func_639c00(0x38);
@@ -561,7 +561,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)(g_9e229c + 0x32);
     }
     char* textKey = self;
-    if ((*(unsigned short*)(self + 0x30) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
+    if (((*(unsigned short*)&this->field_30) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_41b0f0(destPos);
         Func_4045f0(destPos);
         if (g_9e2211 != 0) {
@@ -656,7 +656,7 @@ finish_transition:
     int playerInfo = Func_550530(0);
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
     Func_5bc2b0(ped);
-    if ((*(unsigned short*)(self + 0x30) & 0x200) != 0) {
+    if (((*(unsigned short*)&this->field_30) & 0x200) != 0) {
         *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
         return true;
     }
@@ -722,8 +722,8 @@ finish_transition:
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x10) == 0) {
         if ((*(unsigned short*)(g_9e229c + 0x30) & 8) != 0) {
             Func_4a1b80(self);
-            if (*(int*)(self + 0x38) != 0) {
-                *(unsigned short*)(self + 0x30) |= 0x10;
+            if ((*(int*)&this->m_link) != 0) {
+                (*(unsigned short*)&this->field_30) |= 0x10;
             }
         }
     } else {

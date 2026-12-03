@@ -137,7 +137,7 @@ void* CTaskComplexFacial::CreateNextSubTask(void* p) {
     if (field_18 != -1) {
         int type = field_18;
         field_18 = -1;
-        return new CTaskSimpleFacial(type, *(int*)((char*)this + 0x1c));
+        return new CTaskSimpleFacial(type, (*(int*)&this->pad_1c[0]));
     }
     if (m_pSubTask->GetTaskType() == 0x12f)
         return new CTaskSimplePause(5000);
@@ -370,7 +370,7 @@ void Func_6bf930(CUnk_4d8050* assoc, void* data) {
         t->field_38 = 0;
         return;
     }
-    if (t->GetTaskType() == 0x134 && 0.0f < *(float*)((char*)assoc + 0x18)) {
+    if (t->GetTaskType() == 0x134 && 0.0f < assoc->field_18) {
         if (t->field_8) {
             t->field_8->CleanUpOldReference((void**)&t->field_8);
             t->field_8 = 0;
@@ -1196,7 +1196,7 @@ void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
             state = 0x52;
         }
     }
-    *(int*)(self + 0x24) = state;
+    this->field_24 = state;
     void** vt = *(void***)self;
     int r = ((GetTypeFn)vt[4])(self);
     if (r == 0x135) {
@@ -1282,7 +1282,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
     if (field_20 != 0xbf || field_30) {
         if (!field_38)
             Func_6c15d0(ped);
-        else if (*(float*)((char*)field_38 + 0x1c) < 0.0f && !field_36)
+        else if (field_38->field_1c < 0.0f && !field_36)
             Func_6c16e0(ped, true);
     }
     if (!field_8)
@@ -1300,7 +1300,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
         return false;
     }
     case 0x134: {
-        if (field_38 && !(*(float*)((char*)this + 0x3c) > *(float*)((char*)field_38 + 0x20)))
+        if (field_38 && !(*(float*)((char*)this + 0x3c) > field_38->field_20))
             return false;
         CVector* off = (CVector*)((char*)this + 0x40);
         if (0.0f == off->x && 0.0f == off->y)
@@ -1349,10 +1349,10 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
     float f3c = *(float*)((char*)this + 0x3c);
     if (GetTaskType() == 0x134) {
-        if (!field_38 || !(f3c <= *(float*)((char*)field_38 + 0x20)))
+        if (!field_38 || !(f3c <= field_38->field_20))
             return false;
     } else if (GetTaskType() == 0x135 && !field_35) {
-        if (!field_38 || f3c < *(float*)((char*)field_38 + 0x20)) {
+        if (!field_38 || f3c < field_38->field_20) {
             if (field_8)
                 Func_6c16e0(ped, false);
             return false;
@@ -1547,9 +1547,9 @@ unsigned int CTypedBulkView_6bed10::Func_6c1bc0(unsigned char param_2) {
 void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     char* self = (char*)this;
     char* ped = (char*)p;
-    char* e = *(char**)(self + 0xc);
+    char* e = (*(char **)&this->field_c);
     if (e == 0) return 0;
-    *(int*)(self + 0x28) = gTimeMs;
+    this->field_28 = gTimeMs;
     char* ec = *(char**)(e + 0x14);
     float* pe = ec ? (float*)(ec + 0x30) : (float*)(e + 4);
     char* pm = *(char**)(ped + 0x14);
@@ -1557,9 +1557,9 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     float d[3] = { pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2] };
     int* tbl = (int*)0x00b12818;
     float* q = *(float**)(tbl[*(short*)(e + 0x22)] + 0x14);
-    *(float*)(self + 0x10) = *(float*)0x8bbd74;
-    *(float*)(self + 0x14) = -q[1] - (float)*(double*)0x8a1fc0;
-    *(float*)(self + 0x18) = -q[2];
+    this->field_10.x = *(float*)0x8bbd74;
+    this->field_10.y = -q[1] - (float)*(double*)0x8a1fc0;
+    this->field_10.z = -q[2];
     float local18 = d[2];
     double fv8 = 0.0;
     bool storeHeading = true;
@@ -1587,34 +1587,34 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         if (ec == 0) *(float*)(e + 0x10) = (float)fv8;
         else Func_5b1f00(ec, 0, (float)fv8);
     }
-    e = *(char**)(self + 0xc);
+    e = (*(char **)&this->field_c);
     if ((*(unsigned char*)(e + 0x36) & 7) == 4) {
         int* z = (int*)(e + 0x44);
         z[0] = 0; z[2] = 0; z[4] = 0; z[1] = 0; z[3] = 0; z[5] = 0;
         void** vt = *(void***)e;
         ((void (__thiscall*)(void*, int))vt[4])(e, 1);
     }
-    char* t = *(char**)(*(char**)(self + 0xc) + 0x18);
+    char* t = *(char**)((*(char **)&this->field_c) + 0x18);
     if (t != 0) {
         char* rw = *(char**)(t + 4) + 0x10;
-        e = *(char**)(self + 0xc);
+        e = (*(char **)&this->field_c);
         if (*(char**)(e + 0x14) == 0) Func_560070(e, 0, (float*)rw);
         else Func_5b11d0(e, 0, (float*)rw);
     }
-    e = *(char**)(self + 0xc);
+    e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
         Func_560570(e);
         Func_5600f0(e);
     }
-    float* pf4 = *(float**)(*(char**)(self + 0xc) + 0x14);
+    float* pf4 = *(float**)((*(char **)&this->field_c) + 0x14);
     local18 = pf4[2] * d[2] + d[0] * pf4[0] + pf4[1] * d[1];
-    e = *(char**)(self + 0xc);
+    e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
         Func_560570(e);
         Func_5600f0(e);
     }
     float f3 = 0.0f;
-    float* mm = *(float**)(*(char**)(self + 0xc) + 0x14);
+    float* mm = *(float**)((*(char **)&this->field_c) + 0x14);
     float fv1 = mm[6] * d[2] + mm[4] * d[0] + mm[5] * d[1];
     float fv2 = fv1 < 0.0f ? -fv1 : fv1;
     float* pf1c = (float*)(self + 0x1c);
@@ -1629,9 +1629,9 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     } else {
         *pf1c = q[3] + (float)*(double*)0x8a2238;
     }
-    *(float*)(self + 0x20) = f3;
-    *(float*)(self + 0x24) = q[2] + (float)*(double*)0x8a1dc0;
-    e = *(char**)(self + 0xc);
+    this->field_1c.y = f3;
+    this->field_1c.z = q[2] + (float)*(double*)0x8a1dc0;
+    e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
         Func_560570(e);
         Func_5600f0(e);
@@ -1658,48 +1658,48 @@ unsigned int CTypedBulkView_6bed10::Func_6c1fb0(unsigned char param_2) {
 void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     char* self = (char*)this;
     char* pd = (char*)ped;
-    if (*(float*)(self + 0x1c) != 0.0f) {
-        char* e = *(char**)(self + 0x14);
+    if (this->field_1c != 0.0f) {
+        char* e = (*(char **)&this->field_14);
         if (e != 0) {
             short kind = *(short*)(e + 0x2c);
             if (kind != 0x38 && kind != 0x3a) return;
             Func_4d8e10_draft((void*)AssocDeleteCB, 0);
         }
         void* clump = *(void**)(pd + 0x18);
-        int id = (*(float*)(self + 0x1c) <= 0.0f) ? 0x39 : 0x3b;
-        *(void**)(self + 0x14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
+        int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
+        (*(void **)&this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
         Func_4d8df0_draft((int)Func_6c0880, (int)self);
         return;
     }
-    float v20 = *(float*)(self + 0x20);
+    float v20 = this->field_20;
     float fv1;
     if (v20 <= 0.0f) {
         if (0.0f <= v20) {
-            char* e = *(char**)(self + 0x14);
+            char* e = (*(char **)&this->field_14);
             if (e != 0 && (*(short*)(e + 0x2c) == 0x38 || *(short*)(e + 0x2c) == 0x3a)) {
                 *(unsigned short*)(e + 0x2e) = *(unsigned short*)(e + 0x2e) & 0xfffe;
-                *(float*)(*(char**)(self + 0x14) + 0x1c) = *(float*)0x8a2590;
+                *(float*)((*(char **)&this->field_14) + 0x1c) = *(float*)0x8a2590;
             }
             return;
         }
-        char* e = *(char**)(self + 0x14);
+        char* e = (*(char **)&this->field_14);
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            *(void**)(self + 0x14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x38, (float)*(double*)0x8a251c);
+            (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x38, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((int)Func_6c0880, (int)self);
         }
         fv1 = -v20;
     } else {
-        char* e = *(char**)(self + 0x14);
+        char* e = (*(char **)&this->field_14);
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            *(void**)(self + 0x14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x3a, (float)*(double*)0x8a251c);
+            (*(void **)&this->field_14) = Func_4de870_draft(*(void**)(pd + 0x18), 0, 0x3a, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((int)Func_6c0880, (int)self);
         }
         fv1 = v20;
     }
     if (fv1 < (float)*(double*)0x8a23c8) fv1 = gTaskDraftHold_8bbd68;
-    *(float*)(*(char**)(self + 0x14) + 0x24) = fv1;
+    *(float*)((*(char **)&this->field_14) + 0x24) = fv1;
 }
 
 // 0x6c2ce0

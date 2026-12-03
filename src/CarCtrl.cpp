@@ -951,7 +951,7 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
     char* v = (char*)vehicle;
     if (!(vehicle->m_physicalFlags & 0x4000) || v[0x4a4] != 2)
         return;
-    int subtype = *(int*)(v + 0x594);
+    int subtype = vehicle->m_nVehicleSubType;
     if (subtype == 3 || subtype == 4 || subtype == 5)
         return;
     unsigned status = vehicle->m_typeStatus >> 3;
@@ -970,7 +970,7 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
     } else if (HasCollisionLoaded(&position->x, 0)) {
         vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x18;
         CVehicle* road = (CVehicle*)vehicle;
-        int type = *(int*)(v + 0x590);
+        int type = vehicle->m_nVehicleType;
         if (type == 0)
             road->AutomobileSetup();
         else if (type == 9)

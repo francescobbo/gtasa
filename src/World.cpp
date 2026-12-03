@@ -104,7 +104,7 @@ extern CEntity* gIgnoredEntity_57c;  // 0xc100b0 (skipped by the line tests)
 extern int gLineTests;           // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;              // 0x9dd148 (placeholder meaning)
 class CColModel_57c;
-inline unsigned short& ScanCode_57c(CEntity* e) { return *(unsigned short*)((char*)e + 0x2c); } // CEntity +0x2c as a short
+inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
 struct CEntityCol_57c { CColModel_57c* GetColModel(); }; // 0x545010 (returns the model info's +0x14, or a vehicle's own at 0xcb9338)
 bool ProcessLineOfSightColModel(void* line, CMatrix* m, CColModel_57c* col, void* colPoint, float* dist, bool a5, bool a6, int* stored); // 0x4162c0 (arg 8: the stored-triangle pointer)
 // line test against the entities of one sector list (new scan code, flag bit 0, not the ignored one):
@@ -1236,7 +1236,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 CVector dirVec;
                 dirVec.x = dirX; dirVec.y = dirY; dirVec.z = dirZ;
                 CEventKnockOffBike ev((CReferenced*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
-                char* intel = *(char**)((char*)driver + 0x47c);
+                char* intel = (*(char **)&driver->m_intelligence);
                 ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = { dirX, dirY };
                 int quad = driver->GetDirectionQuadrant(dir2d);
@@ -2163,7 +2163,7 @@ void Func_57cc50(CPtrNode_57c** list, float x1, float y1, float x2, float y2, fl
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
         ((char*)v)[0x3bb] = 1;
-        *(unsigned*)((char*)v + 0x3bc) = gTimeInMs_57c + 2000;
+        (*(unsigned int*)&v->m_nTempActionTime) = gTimeInMs_57c + 2000;
         bool touches = false;
         char* col = *(char**)(v->GetColModel() + 0x2c); // the col data: +0 sphere count, +8 spheres (0x14 each)
         for (int i = 0; i < *(short*)col; i++) {
@@ -2500,7 +2500,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
         if (pool->flags[i] & 0x80)
             continue;
         CVehicle* v = (CVehicle*)(pool->objects + i * 0xa18);
-        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || *(int*)((char*)v + 0x490) || (v->m_physicalFlags & 0x80000))
+        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || (*(int*)&v->pad_48c[4]) || (v->m_physicalFlags & 0x80000))
             continue;
         // |d| as a branch (the original has no fabs), NaN fails every test
         if (!((Pos_57e(v)->z - z < 0.0 ? -(Pos_57e(v)->z - z) : Pos_57e(v)->z - z) < 5.0))
@@ -2705,7 +2705,7 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
         if (pool->flags[i] & 0x80)
             continue;
         CVehicle* v = (CVehicle*)(gVehiclePool->objects + i * 0xa18);
-        if (!v || *(int*)((char*)v + 0x594) || ((char*)v)[0x4a4] != 1)
+        if (!v || v->m_nVehicleSubType || ((char*)v)[0x4a4] != 1)
             continue;
         unsigned char st = v->m_typeStatus >> 3;
         if (st != 2 && st != 3)

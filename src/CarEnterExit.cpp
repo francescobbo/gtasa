@@ -123,7 +123,7 @@ void CUnk_6749a5_1::Func_674d20(char a0) { field_1c = a0; }
 // is a bike (+0x590 == 9) or its handling (+0x384) has +0xcc bit 9, else 4 / 8 / 1 / 2 / 1; 0 otherwise
 // 0x674d30
 int Func_674d30(CVehicle* veh, int door, bool b) {
-    if (b && (*(int*)((char*)veh + 0x590) == 9 || (*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9 & 1))) {
+    if (b && (veh->m_nVehicleType == 9 || (*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9 & 1))) {
         switch (door) {
         case 8: case 10: case 18: return 5;
         case 9: case 11: return 10;
@@ -172,7 +172,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
     char* mi = gModelInfos[*(short*)(veh + 0x22)];
     char* handling = *(char**)(veh + 0x384);
     CVector seat, off, out;
-    if (*(int*)(veh + 0x590) != 9 && !((*(unsigned*)(handling + 0xcc) >> 9) & 1)) {
+    if (vehicle->m_nVehicleType != 9 && !((*(unsigned*)(handling + 0xcc) >> 9) & 1)) {
         float add = handling[0xde] == 0x65 && (door == 0xb || door == 9) ? 0.0f : *(float*)(handling + 0xd4);
         int index;
         if (door == 10 || door == 8)
@@ -219,7 +219,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         out.x = seat.x - off.x;
         out.y = seat.y - off.y;
         out.z = seat.z - off.z;
-        int sub = *(int*)(veh + 0x594);
+        int sub = vehicle->m_nVehicleSubType;
         if (sub == 1 || ((*(unsigned char*)(*(char**)(veh + 0x384) + 0xcc) & 8) && sub != 4))
             out.z = (float)(0.95 - ((CVehicle*)veh)->GetHeightAboveRoad());
         CVector r;
@@ -254,7 +254,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
                 seats += 0x30;
             seat = *(CVector*)seats;
         }
-        if (*(int*)(veh + 0x590) == 9) {
+        if (vehicle->m_nVehicleType == 9) {
             if (door == 9 || door == 8)
                 off.x = (float)(e.x * -1.0);
             return ((CBike*)veh)->GetCorrectedWorldDoorPosition(off, seat);
@@ -346,9 +346,9 @@ static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
 // door 10: slot 37 (+0x94) clear, slot 35 (+0x8c), then 0x70bec0(ped)
 // 0x675620
 bool Func_675620(CVehicle* veh, int door, CPed* ped) {
-    if (door == 10 && *(int*)((char*)veh + 0x590) == 0 && !VehSlot_6754(veh, 0x94, 10)
+    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10)
         && VehSlot_6754(veh, 0x8c, 10) && ((CVehicle*)veh)->Func_70bec0(ped))
-        (void)*(int*)((char*)veh + 0x460);
+        (void)(*(int*)&veh->m_driver);
     return false;
 }
 
@@ -358,24 +358,24 @@ bool Func_675620(CVehicle* veh, int door, CPed* ped) {
 bool Func_675680(CVehicle* veh, int door) {
     char* v = (char*)veh;
     char* h = *(char**)(v + 0x384);
-    if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(h + 0xcc) >> 9) & 1)) {
+    if (veh->m_nVehicleType == 9 || ((*(unsigned*)(h + 0xcc) >> 9) & 1)) {
         switch (door) {
-        case 8: case 10: case 18: return *(int*)(v + 0x460) != 0;
-        case 9: case 11: return *(int*)(v + 0x464) != 0;
+        case 8: case 10: case 18: return (*(int*)&veh->m_driver) != 0;
+        case 9: case 11: return (*(int*)&veh->m_passengers[0]) != 0;
         }
         return false;
     }
     unsigned char g = (unsigned char)h[0xde];
     if (g + 0x58 == 0x67 || g + 0x58 == 0x68) {
         if (door == 10)
-            return *(int*)(v + 0x460) != 0;
+            return (*(int*)&veh->m_driver) != 0;
         return false;
     }
     switch (door) {
-    case 8: return *(int*)(v + 0x464) != 0;
-    case 9: return *(int*)(v + 0x46c) != 0;
-    case 10: return *(int*)(v + 0x460) != 0;
-    case 11: return *(int*)(v + 0x468) != 0;
+    case 8: return (*(int*)&veh->m_passengers[0]) != 0;
+    case 9: return (*(int*)&veh->m_passengers[2]) != 0;
+    case 10: return (*(int*)&veh->m_driver) != 0;
+    case 11: return (*(int*)&veh->m_passengers[1]) != 0;
     }
     return false;
 }
@@ -393,18 +393,18 @@ void Func_675750(CUnk_6749a5* p0, int a1) {
 // 0x675780
 CPed* Func_675780(CVehicle* veh, int door) {
     char* v = (char*)veh;
-    if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
+    if (veh->m_nVehicleType == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
         switch (door) {
-        case 8: case 10: case 18: return *(CPed**)(v + 0x460);
-        case 9: case 11: return *(CPed**)(v + 0x464);
+        case 8: case 10: case 18: return veh->m_driver;
+        case 9: case 11: return veh->m_passengers[0];
         }
         return 0;
     }
     switch (door) {
-    case 8: return *(CPed**)(v + 0x464);
-    case 9: return *(CPed**)(v + 0x46c);
-    case 10: return *(CPed**)(v + 0x460);
-    case 11: return *(CPed**)(v + 0x468);
+    case 8: return veh->m_passengers[0];
+    case 9: return veh->m_passengers[2];
+    case 10: return veh->m_driver;
+    case 11: return veh->m_passengers[1];
     }
     return 0;
 }
@@ -438,20 +438,20 @@ static void AnimDelta_675(int group, int id, float* out) {
 // 0x675820
 int Func_675820(CVehicle* veh, CPed* ped) {
     char* v = (char*)veh;
-    if (*(CPed**)(v + 0x460) == ped)
+    if (veh->m_driver == ped)
         return 10;
     char* h = *(char**)(v + 0x384);
     int k = *(unsigned char*)(h + 0xde) + 0x58;
     if (k == 0x67 || k == 0x68)
         return 8;
-    if (*(CPed**)(v + 0x464) == ped) {
-        if (*(int*)(v + 0x590) == 9 || (*(unsigned*)(h + 0xcc) >> 9 & 1))
+    if (veh->m_passengers[0] == ped) {
+        if (veh->m_nVehicleType == 9 || (*(unsigned*)(h + 0xcc) >> 9 & 1))
             return 11;
         return 8;
     }
-    if (*(CPed**)(v + 0x468) == ped)
+    if (veh->m_passengers[1] == ped)
         return 11;
-    if (*(CPed**)(v + 0x46c) == ped)
+    if (veh->m_passengers[2] == ped)
         return 9;
     return -1;
 }
@@ -466,7 +466,7 @@ int Func_6758b0(CVehicle* veh, int i) {
     } else {
         switch (i) {
         case 0:
-            if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1))
+            if (veh->m_nVehicleType == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1))
                 r = 11;
             else
                 r = 8;
@@ -485,7 +485,7 @@ int Func_6758b0(CVehicle* veh, int i) {
 // 0x675900
 int Func_675900(CVehicle* veh, int door) {
     char* v = (char*)veh;
-    if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
+    if (veh->m_nVehicleType == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
         switch (door) {
         case 9:
         case 11:
@@ -513,7 +513,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     char* v = (char*)vehicle;
     CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
-    float heading = *(float*)((char*)ped + 0x558);
+    float heading = ped->field_558;
     bool instant = false;
     if (sub) {
         int type = sub->GetTaskType();
@@ -552,9 +552,9 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
                 heading = (float)(heading + 6.2831854820251465);
         }
     }
-    if (*(int*)(v + 0x490))
+    if ((*(int*)&vehicle->pad_48c[4]))
         return true;
-    if (*(short*)((char*)pad + 0x10e))
+    if (pad->field_10e)
         return false;
     if (instant) {
         if (pad->Func_550db0(false))
@@ -581,7 +581,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     char* v = (char*)veh;
     for (int i = 0; i < (unsigned char)v[0x488]; i++) {
         CPed* p = ((CPed**)(v + 0x464))[i];
-        if (p && p != ped && !(*(unsigned*)((char*)p + 0x470) & 0x800000)) {
+        if (p && p != ped && !(p->field_470 & 0x800000)) {
             CEventPedEnteredMyVehicle ev((CReferenced*)entering, (CReferenced*)veh, Func_675820(veh, p));
             ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, 0);
         }
@@ -614,7 +614,7 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
     if (inside) {
         if (veh->GetRideAnimData()) {
             Func_4de870(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
-        } else if (*(int*)(v + 0x590) == 5) {
+        } else if (veh->m_nVehicleType == 5) {
             if (*(unsigned*)(*(char**)(v + 0x384) + 0xcc) & 0x400)
                 Func_4de870(ped->m_rwObject, 0, 0x3c, g_8a2444);
             else
@@ -791,7 +791,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         out.y = seat.y - e.y;
         out.z = seat.z - e.z;
     }
-    if (*(int*)(veh + 0x590) == 9 && door != 0x12) {
+    if (vehicle->m_nVehicleType == 9 && door != 0x12) {
         out = ((CBike*)veh)->GetCorrectedWorldDoorPosition(e, seat);
         CVector* vp = PosOf_6749(veh);
         out.x -= vp->x;
@@ -826,7 +826,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
     if (*count != 0) {
         (*count)--;
     }
-    if (*(int*)((char*)veh + 0x590) != 9 && !(*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9 & 1)) {
+    if (veh->m_nVehicleType != 9 && !(*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9 & 1)) {
         int n;
         switch (type) {
         case 8:  n = 4; break;
@@ -862,7 +862,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         t.field_18 = 1;
         t.ProcessPed(ped);
         void* m = CTask::operator new(0x24);
-        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)*(unsigned char*)(v + 0x3d0)) : 0;
+        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)(*(unsigned char*)&veh->pad_3cc[4])) : 0;
         ((char*)d)[0x1c] = 1;
         tm->SetTask(d, 3, 0);
         return true;
@@ -871,18 +871,18 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     CTaskSimpleCarSetPedInAsPassenger t((CReferenced*)veh, door, 0);
     t.field_1c = 1;
     t.ProcessPed(ped);
-    if (*(int*)(v + 0x590) == 9) {
+    if (veh->m_nVehicleType == 9) {
         void* m = CTask::operator new(0x24);
         CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_6601d0(veh) : 0;
         ((char*)d)[0x1c] = 0;
         tm->SetTask(d, 3, 0);
     }
-    CPed* drv = *(CPed**)(v + 0x460);
+    CPed* drv = veh->m_driver;
     if (drv && ped->m_createdBy != 2)
         ped->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit(drv->m_pedType));
-    drv = *(CPed**)(v + 0x460);
+    drv = veh->m_driver;
     if (drv && drv->m_createdBy != 2)
-        (*(CPed**)(v + 0x460))->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit(ped->m_pedType));
+        (veh->m_driver)->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit(ped->m_pedType));
     CPed** pp = (CPed**)(v + 0x464);
     for (int i = n; i > 0; i--, pp++) { // sic: as many passenger slots as the seat index
         CPed* o = *pp;
@@ -916,7 +916,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     char* seats = *(char**)(mi + 0x5c);
     char* seatsFront = *(int*)(mi + 0x3c) == 5 ? seats : seats + 0x30;
     CVector seat;
-    if (*(int*)(v + 0x590) != 9 && !((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
+    if (veh->m_nVehicleType != 9 && !((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
         switch (door) {
         case 8: seat = *(CVector*)seatsFront; break;
         case 9: seat = *(CVector*)(seats + 0x3c); break;
@@ -949,7 +949,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     float dx = doorPos.x - seatWorld.x;
     float dy = doorPos.y - seatWorld.y;
     CVector target;
-    if (*(int*)(v + 0x590) == 9) {
+    if (veh->m_nVehicleType == 9) {
         doorPos.z = (float)(doorPos.z + 0.2);
         target = doorPos;
         doorPos.z = (float)(doorPos.z + 0.35);
@@ -962,9 +962,9 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     }
     if (!IsLineOfSightClear(&seatWorld, &target, true, false, false, true, false, false, false))
         return false;
-    bool notTrain = *(int*)(v + 0x590) != 6;
+    bool notTrain = veh->m_nVehicleType != 6;
     CEntity* e = Func_5831a0(doorPos, 0.35f, (CEntity*)veh, notTrain, true, false, true, false, false);
-    if (e && !(*(short*)((char*)e + 0x22) == 0x260 && *(short*)(v + 0x22) == 0x241) && e != *(CEntity**)(v + 0xfc))
+    if (e && !(e->m_modelIndex == 0x260 && *(short*)(v + 0x22) == 0x241) && e != *(CEntity**)(v + 0xfc))
         return false;
     bool r = ProcessVerticalLine(&doorPos, 1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
     float up = ((float*)colPoint)[2]; // ground above (colPoint.z, 0 when nothing was hit)
@@ -972,7 +972,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
         return false;
     float down;
     short model = *(short*)(v + 0x22);
-    if (*(int*)(v + 0x590) == 5 || model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
+    if (veh->m_nVehicleType == 5 || model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
         down = (float)(up - 1.0);
     else {
         bool r2 = ProcessVerticalLine(&doorPos, -1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
@@ -1025,10 +1025,10 @@ CVector CLineUp_6749::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
 // 0x6776b0
 bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char* v = (char*)veh;
-    int t = *(int*)(v + 0x594);
+    int t = veh->m_nVehicleSubType;
     if (t == 4 || t == 3)
         return false;
-    int k = *(int*)(v + 0x590);
+    int k = veh->m_nVehicleType;
     if (k != 0 && k != 9)
         return false;
     char st = v[0x4a4];
@@ -1037,17 +1037,17 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     CUnk_468750 tmp;
     if (tmp.Func_468750(veh) || !veh->Func_70f710() || veh->Func_70c4c0())
         return false;
-    CPed* drv = *(CPed**)(v + 0x460);
+    CPed* drv = veh->m_driver;
     if (drv) {
         if (drv->m_createdBy == 2 || drv->IsPlayer()
-            || ((CPedIntelligence_677*)ped->m_intelligence)->Func_61dfb0(*(CPed**)(v + 0x460))
-            || PedsInSameGroup(ped, *(CPed**)(v + 0x460)))
+            || ((CPedIntelligence_677*)ped->m_intelligence)->Func_61dfb0(veh->m_driver)
+            || PedsInSameGroup(ped, veh->m_driver))
             return false;
     }
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->Func_613910(veh))
         return false;
-    if (*(int*)(v + 0x490) == 0 && *(float*)(v + 0x4c0) > 6e+02f && !veh->Func_70be30()
+    if ((*(int*)&veh->pad_48c[4]) == 0 && veh->m_fHealth > 6e+02f && !veh->Func_70be30()
         && !veh->Func_70be70() && Func_677030(veh))
         return true;
     return false;
@@ -1058,7 +1058,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
 // 0x6777f0
 bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
     char* e = (char*)entity;
-    if (*(short*)(e + 0x22) == 0x241)
+    if (entity->m_modelIndex == 0x241)
         return false;
     char* data = *(char**)(entity->GetColModel() + 0x2c);
     CMatrix inv;
@@ -1188,12 +1188,12 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         vh = vm ? atan2f(-vm->up.x, vm->up.y) : *(float*)(veh + 0x10);
         if (door == 8 || door == 9)
             vh = (float)(vh - 3.1415927410125732);
-        *(float*)(p + 0x55c) = vh;
+        ped->field_55c = vh;
     } else if (door == 0x12) {
         vh = vm ? atan2f(-vm->up.x, vm->up.y) : *(float*)(veh + 0x10);
-        *(float*)(p + 0x55c) = (float)(vh + 3.1415927410125732);
+        ped->field_55c = (float)(vh + 3.1415927410125732);
     } else if (mode != 2) {
-        *(float*)(p + 0x55c) = vm ? atan2f(-vm->up.x, vm->up.y) : *(float*)(veh + 0x10);
+        ped->field_55c = vm ? atan2f(-vm->up.x, vm->up.y) : *(float*)(veh + 0x10);
     }
 
     float progress = 0.0f, blend = 0.0f;
@@ -1268,7 +1268,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
     else
         pos = Func_677100(vehicle, progress, assoc);
     target = pos;
-    if (*(int*)(veh + 0x590) != 9 && mode != 2)
+    if (vehicle->m_nVehicleType != 9 && mode != 2)
         target = Func_677100(vehicle, 1.0f, assoc);
     if (!(*(unsigned*)(veh + 0x40) & 0x100)) {
         CVector* vp = PosOf_6749(veh);
@@ -1281,7 +1281,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         Func_624a40(&target);
         if (!(limit - 0.5 <= target.z))
             target.z = saved;
-    } else if (*(int*)(veh + 0x590) == 5 && vehicle->Func_70be30())
+    } else if (vehicle->m_nVehicleType == 5 && vehicle->Func_70be30())
         target.z = (float)(target.z + 1.0);
     baseZ = target.z;
     if (mode == 1 || mode == 2) {
@@ -1302,7 +1302,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
     if (!(pos.z < baseZ)) {
         if (mode == 0)
             pos.z = (pos.z - baseZ) * blend + baseZ;
-    } else if (*(int*)(veh + 0x590) == 9 && assoc && *(short*)(assoc + 0x2c) != 0x16b) {
+    } else if (vehicle->m_nVehicleType == 9 && assoc && *(short*)(assoc + 0x2c) != 0x16b) {
         short id = *(short*)(assoc + 0x2c);
         if (id >= 0x175 && id <= 0x178)
             blend = 1.0f - progress;
@@ -1318,8 +1318,8 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         pos.z = (pos.z - baseZ) * blend + baseZ;
 
     if (gTimeMs_6749 < until) {
-        float h = LimitAngle(*(float*)(p + 0x55c));
-        float cur = *(float*)(p + 0x558);
+        float h = LimitAngle(ped->field_55c);
+        float cur = ped->field_558;
         float f = (float)(double)(unsigned)(until - gTimeMs_6749);
         f = (float)(f / 600.0);
         if (f <= 0.0f) {
@@ -1335,9 +1335,9 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             h = (float)(h - 6.2831854820251465);
         else if (h < cur - 3.1415927410125732)
             h = (float)(h + 6.2831854820251465);
-        *(float*)(p + 0x558) = cur - (cur - h) * (1.0f - f);
+        ped->field_558 = cur - (cur - h) * (1.0f - f);
     } else
-        *(float*)(p + 0x558) = *(float*)(p + 0x55c);
+        ped->field_558 = ped->field_55c;
 
     if (assoc) {
         short id = *(short*)(assoc + 0x2c);
@@ -1381,7 +1381,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             RtQuatConvertFromMatrix(&qv, rw1);
             CMatrix pmat;
             pmat.Func_5b2440(*(CMatrix**)(p + 0x14));
-            pmat.SetRotateZOnly(*(float*)(p + 0x558));
+            pmat.SetRotateZOnly(ped->field_558);
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
@@ -1394,9 +1394,9 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
             return;
         }
     }
-    if (progress > 0.2 || upsideDown || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2) {
+    if (progress > 0.2 || upsideDown || vehicle->m_nVehicleType == 9 || vehicle->m_nVehicleSubType == 2) {
         ((CPlaceable*)ped)->SetPosnV(&pos);
-        ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, *(float*)(p + 0x558));
+        ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->field_558);
     } else {
         CMatrix m;
         m.Func_5b2440(*(CMatrix**)(veh + 0x14));
@@ -1419,14 +1419,14 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     char* veh = (char*)vehicle;
     char* p = (char*)ped;
-    CVector* passengerSeat = *(int*)(veh + 0x464) ? (CVector*)gSitOffset_ca6424 : 0;
-    CVector* driverSeat = *(int*)(veh + 0x460) ? (CVector*)gSitOffset_ca6424 : 0;
+    CVector* passengerSeat = (*(int*)&vehicle->m_passengers[0]) ? (CVector*)gSitOffset_ca6424 : 0;
+    CVector* driverSeat = (*(int*)&vehicle->m_driver) ? (CVector*)gSitOffset_ca6424 : 0;
     CVector p10 = Func_674f20(vehicle, 10);
     CVector p8 = Func_674f20(vehicle, 8);
-    if ((*(int*)(veh + 0x590) == 9 && *(int*)(veh + 0x594) != 10) || *(int*)(veh + 0x594) == 2) {
+    if ((vehicle->m_nVehicleType == 9 && vehicle->m_nVehicleSubType != 10) || vehicle->m_nVehicleSubType == 2) {
         driverSeat = 0;
         passengerSeat = 0;
-        CTask* active = (CTask*)((CUnk_6ac4b8_2*)(*(char**)(p + 0x47c) + 4))->Func_6ad8d0();
+        CTask* active = (CTask*)((CUnk_6ac4b8_2*)((*(char **)&ped->m_intelligence) + 4))->Func_6ad8d0();
         if (active->GetTaskType() != 0x2bc && fabsf((*(CMatrix**)(veh + 0x14))->right.z) < 0.1) {
             CVector* vp = PosOf_6749(veh);
             CVector* pp = PosOf_6749(p);
@@ -1442,10 +1442,10 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 d = (float)(d + 6.2831854820251465);
             if (fabsf(d) < 0.52359879f) {
                 bool rear = false;
-                if (ped->IsPlayer() && 1.5f < *(float*)(*(char**)(p + 0x480) + 0x14) && *outDoor == 0)
+                if (ped->IsPlayer() && 1.5f < *(float*)(ped->m_playerData + 0x14) && *outDoor == 0)
                     rear = true;
-                else if (!ped->IsPlayer() && *(int*)(p + 0x598) != 6 && *(int*)(p + 0x534) == 6
-                         && *(signed char*)(*(char**)(p + 0x59c) + 0x25) > 0x41 && *outDoor == 0)
+                else if (!ped->IsPlayer() && ped->m_pedType != 6 && ped->field_534 == 6
+                         && *(signed char*)(ped->m_pedStats + 0x25) > 0x41 && *outDoor == 0)
                     rear = true;
                 else if (*outDoor == 0x12)
                     rear = true;
@@ -1464,7 +1464,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     CVector* pp = PosOf_6749(p);
     float d10x = p10.x - pp->x, d10y = p10.y - pp->y;
     float d8x = p8.x - pp->x, d8y = p8.y - pp->y;
-    CEntity* blocker = *(CEntity**)(veh + 0x4c8);
+    CEntity* blocker = (*(CEntity **)&vehicle->m_pVehicleBeingTowed);
     if (blocker) {
         float s10 = d10x * d10x + d10y * d10y;
         float s8 = d8x * d8x + d8y * d8y;
@@ -1475,7 +1475,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
             d8x = d8y = 999.9f;
     }
     char* handling = *(char**)(veh + 0x384);
-    if ((*(unsigned*)(handling + 0xcc) & 0x8000) && *(int*)(veh + 0x590) == 0
+    if ((*(unsigned*)(handling + 0xcc) & 0x8000) && vehicle->m_nVehicleType == 0
         && !(*(int*)(veh + 0x670) && *(int*)(veh + 0x668))) {
         // one side only
         if (*(int*)(veh + 0x670) && Func_676ba0(vehicle, 10, driverSeat))
@@ -1498,9 +1498,9 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
             return false;
         }
     }
-    char* driver = *(char**)(veh + 0x460);
+    char* driver = (*(char **)&vehicle->m_driver);
     if (driver) {
-        if (PedsInSameGroup_6749(driver, ped) || (*(unsigned*)(*(char**)(veh + 0x460) + 0x46c) & 0x20000000))
+        if (PedsInSameGroup_6749(driver, ped) || (*(unsigned*)((*(char **)&vehicle->m_driver) + 0x46c) & 0x20000000))
             return false;
     }
     if (!(*(unsigned char*)(veh + 0x429) & 2)) {
@@ -1508,15 +1508,15 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         float s8 = d8x * d8x + d8y * d8y;
         if (s8 <= s10) {
             if (Func_676ba0(vehicle, 8, passengerSeat)) {
-                char* passenger = *(char**)(veh + 0x464);
-                if (passenger && *(int*)(veh + 0x590) != 9
+                char* passenger = (*(char **)&vehicle->m_passengers[0]);
+                if (passenger && vehicle->m_nVehicleType != 9
                     && !((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1)
                     && (PedsInSameGroup_6749(passenger, ped)
-                        || (*(unsigned*)(*(char**)(veh + 0x464) + 0x46c) & 0x20000000)
-                        || *(unsigned char*)(veh + 0x4a4) == 2)
+                        || (*(unsigned*)((*(char **)&vehicle->m_passengers[0]) + 0x46c) & 0x20000000)
+                        || vehicle->m_nCreatedBy == 2)
                     && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-                if ((*(unsigned char*)(veh + 0x486) & 4) && Func_676ba0(vehicle, 10, driverSeat))
+                if (((*(unsigned char*)&vehicle->pad_486[0]) & 4) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
                 return Door_6749(vehicle, 8, &p8, outPos, outDoor);
             }

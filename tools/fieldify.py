@@ -592,6 +592,16 @@ def sources():
     return sorted(out)
 
 
+def progress(what, i, n, _t0=[None]):
+    import time
+    _t0[0] = _t0[0] or time.time()
+    if i % 10 == 0 or i == n:
+        el = time.time() - _t0[0]
+        print(f"[{what}] {i}/{n} {el:.0f}s, eta {el / i * (n - i):.0f}s", file=sys.stderr, flush=True)
+        if i == n:
+            _t0[0] = None
+
+
 def main():
     argv = sys.argv[1:]
     apply = "--apply" in argv
@@ -599,7 +609,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     allsites = {}
     with ProcessPoolExecutor(os.cpu_count()) as ex:
-        for res in ex.map(scan_unit, files, chunksize=1):
+        for i, res in enumerate(ex.map(scan_unit, files, chunksize=1), 1):
+            progress("scan", i, len(files))
             for s in res:
                 allsites[(s["file"], s.get("start"), s.get("end"))] = s
     sites = list(allsites.values())
@@ -624,7 +635,8 @@ def main():
             byfile[s["file"]].append(s)
     total, failed = 0, 0
     with ProcessPoolExecutor(os.cpu_count()) as ex:
-        for path, n, bad in ex.map(apply_file, sorted(byfile.items()), chunksize=1):
+        for i, (path, n, bad) in enumerate(ex.map(apply_file, sorted(byfile.items()), chunksize=1), 1):
+            progress("apply", i, len(byfile))
             total += n
             failed += len(bad)
             if bad:

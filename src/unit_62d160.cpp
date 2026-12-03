@@ -945,7 +945,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         float dy = p->y - centre->y;
         float d2 = dx * dx + dy * dy;
         float d = sqrtf(d2);
-        d = d * *(float*)(b + 0x790);
+        d = d * ped->field_790;
         int t = ped->m_pedType;
         if (t >= 7 && t <= 16)
             d = (float)(d - 30.0);
@@ -997,7 +997,7 @@ extern CPedPool_630* gPedPool_630;            // 0xc018a8
 extern unsigned gVtbl_CEventAcquaintancePedHate;                 // 0x8a2194 the CEventAcquaintancePedHate vtable
 static void GiveWeapon_630(CPed* ped, int w) {
     ((CPed*)ped)->SetPendingWeapon(w, 25001);
-    ((CPed*)ped)->SetCurrentWeaponSlot(*(int*)((char*)GetWeaponInfo_7771e0_630(w, 1) + 0x14));
+    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo_7771e0_630(w, 1))->slot);
 }
 // ---- 0x62fe50
 extern char* gModelInfos_62f[];      // 0xb12818
@@ -1048,11 +1048,11 @@ bool Func_62fe50(CEntity* e) {
             for (void** node = (void**)gRepeatSectors[(x & 0xf) + (y & 0xf) * 16][0]; node; ) {
                 CEntity* o = (CEntity*)node[0];
                 node = (void**)node[1];
-                if (*(unsigned short*)((char*)o + 0x2c) == gScanCode)
+                if (o->m_ScanCode == gScanCode)
                     continue;
                 if (!o->IsPointInBoundSphere(&centre, radius))
                     continue;
-                *(unsigned short*)((char*)o + 0x2c) = gScanCode;
+                o->m_ScanCode = gScanCode;
                 if (!o->m_matrix) {
                     o->AllocateMatrix();
                     o->m_placement.UpdateMatrix(o->m_matrix);
@@ -1669,7 +1669,7 @@ create:
     Func_676970(ped, veh, door, driver);
     if (mission) {
         PedStatsInit((char*)ped, 1);
-        *(int*)((char*)ped + 0x598) = 0x14;
+        ped->m_pedType = 0x14;
         PedStatsInit((char*)ped, 0);
     }
     return ped;
@@ -1809,18 +1809,18 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     if (!ped)
         return false;
     ped->SetCharCreatedBy(1);
-    CIntel_631* intel = *(CIntel_631**)((char*)ped + 0x47c);
+    CIntel_631* intel = (*(CIntel_631 **)&ped->m_intelligence);
     intel->Func_61ce70(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
-    ((CTaskMgr*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(wander, 4, 0);
+    ((CTaskMgr*)((*(char **)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
-    *(unsigned*)((char*)ped + 0x474) |= 0x200000;
+    ped->field_474 |= 0x200000;
     char ev[0x20];
     ((CEventAttractorRaw_631*)ev)->Func_4b6bc0(fx, e, 1);
     *(short*)(ev + 0xe) = 0xe9;
-    ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add((CEvent*)ev, 0);
-    (*(CIntel_631**)((char*)ped + 0x47c))->Func_61dfa0();
-    (*(CIntel_631**)((char*)ped + 0x47c))->Func_624900();
+    ((CEventGroup*)((*(char **)&ped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
+    ((*(CIntel_631 **)&ped->m_intelligence))->Func_61dfa0();
+    ((*(CIntel_631 **)&ped->m_intelligence))->Func_624900();
     ((CEventAttractorRaw_631*)ev)->Func_4b6c70();
     return true;
 }
@@ -2748,7 +2748,7 @@ void Func_6343d0(int count, float x, float y, float z) {
                 else idx++;
             } while (idx < g_bc6120_643);
         }
-        if (*(int*)((char*)ped + 0x4d4) == idx) {
+        if (ped->m_animGroup == idx) {
             idx = 0;
             hit = false;
             if (g_bc6120_643 > 0) {
@@ -2758,7 +2758,7 @@ void Func_6343d0(int count, float x, float y, float z) {
                     if (_stricmp("man", nm) == 0) hit = true;
                     else idx++;
                 } while (idx < g_bc6120_643);
-                if (hit) *(int*)((char*)ped + 0x4d4) = idx;
+                if (hit) ped->m_animGroup = idx;
             }
         }
     }

@@ -360,9 +360,9 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
     }
     case 0x8f4: { // player's record +0x43 = param; then followers of the player's group beyond (count - record +0x43) removed
         CollectParameters(1);
-        *(char*)(*(char**)((char*)FindPlayerPed_9d9(-1) + 0x480) + 0x43) = (char)gScriptParams[0];
-        int idx = *(int*)(*(char**)((char*)FindPlayerPed_9d9(-1) + 0x480) + 0x38);
-        char* rec = *(char**)((char*)FindPlayerPed_9d9(-1) + 0x480);
+        *(char*)((FindPlayerPed_9d9(-1))->m_playerData + 0x43) = (char)gScriptParams[0];
+        int idx = *(int*)((FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        char* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_8f4* g = (CGroupMembers_8f4*)((char*)gPedGroups_c96788 + idx * 0x2d4);
         int n = g->Func_6121a0() - (unsigned char)rec[0x43];
         if (n > 0)
@@ -470,7 +470,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             AddToList(&gIdleScripts_8a0);
             Shutdown();
             CEventAttractor ev((char*)fx, (CReferenced*)ent, true);
-            *(short*)((char*)&ev + 0xe) = 0xe9;
+            (&ev)->field_e = 0xe9;
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, true);
             *(void**)(*(char**)(ped + 0x47c) + 0x1b8) = fx; // 0x61dcc0
             return 1;
@@ -2888,8 +2888,8 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         return 0;
     case 0x9dd: { // remove followers of the player's group beyond (count - record +0x43 - param) (original: when > 0)
         CollectParameters(1);
-        int idx = *(int*)(*(char**)((char*)FindPlayerPed_9d9(-1) + 0x480) + 0x38);
-        char* rec = *(char**)((char*)FindPlayerPed_9d9(-1) + 0x480);
+        int idx = *(int*)((FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        char* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_9dd* g = (CGroupMembers_9dd*)((char*)gPedGroups_c96788 + idx * 0x2d4);
         int n = g->Func_6121a0() - (unsigned char)rec[0x43] - gScriptParams[0];
         if (n > 0)
@@ -3847,7 +3847,7 @@ void Func_6cbe50_b3(const char* text, int n1, unsigned short time, int flag, int
 // the current weapon of a ped set to slot (players: their chosen weapon)
 static void SetCurrentWeapon_b3(CPed* ped, int slot) {
     if (ped->IsPlayer())
-        *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
+        *(char*)(ped->m_playerData + 0x20) = (char)slot;
     else
         ped->SetCurrentWeaponSlot(slot);
 }
@@ -3938,13 +3938,13 @@ char CRunningScript::ProcessCommands400To499(int command) {
         CPed* ped = (CPed*)gPedPool_b3->AtHandle(gScriptParams[0]);
         int slot = ped->GiveWeapon(gScriptParams[1], gScriptParams[2], 1);
         if (ped->IsPlayer()) {
-            *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
+            *(char*)(ped->m_playerData + 0x20) = (char)slot;
             return 0;
         }
         ped->SetCurrentWeaponSlot(slot);
         char* p = (char*)ped;
-        if ((*(unsigned*)(p + 0x46c) & 0x100) && *(int*)(p + 0x58c)) {
-            char* wi = GetWeaponInfo_b3(*(int*)(p + 0x5a0 + *(char*)(p + 0x718) * 0x1c), 1);
+        if ((ped->field_46c & 0x100) && ped->field_58c) {
+            char* wi = GetWeaponInfo_b3(*(int*)(p + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
             ped->RemoveWeaponModel(*(int*)(wi + 0xc));
         }
         return 0;
@@ -4305,7 +4305,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             z = FindGroundZFor2DCoord(x, y);
         CVector pos = {x, y, z};
         unsigned id = (unsigned)(((double)x - g_8a32a8_500) + (double)(unsigned)(((double)y - g_8a32a8_500) * g_8a38c8_500));
-        RegisterCorona(id + *(int*)((char*)this + 0x14) + (unsigned)this, 0, (unsigned char)gScriptParams[6],
+        RegisterCorona(id + (*(int*)&this->ip) + (unsigned)this, 0, (unsigned char)gScriptParams[6],
                        (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8], 0xff, &pos,
                        *(float*)&gScriptParams[3], g_8a38d0_500, (unsigned char)gScriptParams[4],
                        (unsigned char)gScriptParams[5], 1, 0, 0, 0.0f, 0, g_8a2000_500, 0, g_8a250c_500, 0, 0);
@@ -5441,7 +5441,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 continue;
             if (veh->Func_70b040() != 1 && veh->Func_70b040() != 2)
                 continue;
-            if (*(unsigned char*)((char*)veh + 0x428) & 1)
+            if ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1)
                 continue;
             int model = *(short*)((char*)veh + 0x22);
             if (model != gScriptParams[4] && gScriptParams[4] >= 0)
@@ -7159,7 +7159,7 @@ void CRunningScript::LocateCharCommand(int command) {
     // inline CPool::AtHandle on gPedPoolN_47a (objects at +0, flag bytes at +4, stride 0x7c4)
     int handle = gScriptParams[0];
     char* pool = (char*)gPedPoolN_47a;
-    char* flags = *(char**)(pool + 4);
+    char* flags = (*(char **)&gPedPoolN_47a->flags);
     char* ped = (flags[handle >> 8] == (char)handle) ? *(char**)pool + (handle >> 8) * 0x7c4 : 0;
     CVector* p;
     char* v;
@@ -8854,7 +8854,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
         CVector pos = {x, y, z};
-        RegisterCorona((unsigned)this + *(int*)((char*)this + 0x14), 0, (unsigned char)gScriptParams[6],
+        RegisterCorona((unsigned)this + (*(int*)&this->ip), 0, (unsigned char)gScriptParams[6],
                        (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8], 0xff, &pos,
                        *(float*)&gScriptParams[3], 150.0f, (unsigned char)gScriptParams[4],
                        (unsigned char)gScriptParams[5], 1, 0, 0, 0.0f, 0, 0.2f, 0, 15.0f, 0, 0);
@@ -9563,7 +9563,7 @@ float Func_493630(float a0) { return acos(a0); }
 
 // 0x4936a0
 int CTaskSimpleRunAnim::GetTaskType() {
-    return *reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + 0x1c);
+    return (*(const unsigned short*)&this->pad_10[12]);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -10105,7 +10105,7 @@ void CRunningScript_47a::Func_48e400(int command) {
     // inline CPool::AtHandle on gPedPoolN_47a (objects at +0, flag bytes at +4, stride 0x7c4)
     int handle = gScriptParams[0];
     char* pool = (char*)gPedPoolN_47a;
-    char* flags = *(char**)(pool + 4);
+    char* flags = (*(char **)&gPedPoolN_47a->flags);
     char* ped = (flags[handle >> 8] == (char)handle) ? *(char**)pool + (handle >> 8) * 0x7c4 : 0;
     bool inCar = (*(unsigned*)(ped + 0x46c) & 0x100) != 0;
     char* e = ped;

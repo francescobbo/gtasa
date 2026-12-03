@@ -18,11 +18,11 @@ void CAEFrontendAudioEntity::UpdateParameters(int soundAddress, int playPosition
         return;
     float x, t;
     unsigned end;
-    switch (*(int*)((char*)sound + 0xc)) {
+    switch (sound->m_Event) {
     case 0x10:
         if ((short)pos < 1)
             break;
-        end = *(unsigned*)(self + 0x90) + 0x76c;
+        end = this->m_LastTimeCarRespray + 0x76c;
         goto timed;
     case 0x1b:
         if (pos > 0x15e)
@@ -59,14 +59,14 @@ void CAEFrontendAudioEntity::UpdateParameters(int soundAddress, int playPosition
     case 0x21:
         if ((short)pos < 1)
             break;
-        end = *(unsigned*)(self + 0x94) + 100;
+        end = this->m_LastTimeTimerCount + 100;
     timed:
         if (end < gTimeMs)
             sound->StopSoundAndForget();
         break;
     }
-    if (sound == *(CAESound**)(self + 0x98) && pos == 0xffff) {
-        *(void**)(self + 0x98) = 0;
+    if (sound == this->m_AmplifierWakeUpSound && pos == 0xffff) {
+        (*(void **)&this->m_AmplifierWakeUpSound) = 0;
         self[0x7c] = 0;
     }
 }
@@ -154,15 +154,15 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         SND(1, 8, front, 1.0f, 1.0f, 1.0f); REQS(0x11b);
         break;
     case 6: case 0x12: case 0x13: case 0x14: case 0x28:
-        if (hw.IsSoundBankLoaded(0x3b, 0) && FE_I(0x84) + 5 <= gFrameCounter) {
-            FE_I(0x84) = gFrameCounter;
+        if (hw.IsSoundBankLoaded(0x3b, 0) && this->m_LastFrameGeneral + 5 <= gFrameCounter) {
+            this->m_LastFrameGeneral = gFrameCounter;
             SND(0, 0x1b, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
             SND(0, 0x1c, right, 1.0f, 1.0f, 1.0f); REQS(0x111b);
         }
         break;
     case 7: case 8: case 9: case 10:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < FE_I(0x84) + 5) break;
-        FE_I(0x84) = gFrameCounter;
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < this->m_LastFrameGeneral + 5) break;
+        this->m_LastFrameGeneral = gFrameCounter;
         SND(0, 0x10, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
         SND(0, 0x11, right, 1.0f, 1.0f, 1.0f); REQS(0x111b);
         break;
@@ -172,14 +172,14 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         SND(0, 0xf, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         break;
     case 0xc: case 0xd: case 0x2b:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < FE_I(0x88) + 5) break;
-        FE_I(0x88) = gFrameCounter;
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < this->m_LastFrameMissionComplete + 5) break;
+        this->m_LastFrameMissionComplete = gFrameCounter;
         SND(0, 0x12, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         SND(0, 0x13, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         break;
     case 0xe: case 0xf: case 0x11:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < FE_I(0x84) + 5) break;
-        FE_I(0x84) = gFrameCounter;
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || gFrameCounter < this->m_LastFrameGeneral + 5) break;
+        this->m_LastFrameGeneral = gFrameCounter;
         SND(0, 0x1b, left, 1.0f, 0.841f, 1.0f); REQ(0x111b);
         SND(0, 0x1c, right, 1.0f, 0.841f, 1.0f); REQ(0x111b);
         break;
@@ -195,32 +195,32 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             }
             SND(5, 0x1c, left, 1.0f, a, 1.0f); s.m_Event = 0x10; REQ(0x110f);
             SND(5, 0x1c, right, 1.0f, b, 1.0f); s.m_Event = 0x10; REQ(0x110f);
-            FE_I(0x90) = gTimeMs;
+            this->m_LastTimeCarRespray = gTimeMs;
         }
         break;
     case 0x1b: case 0x1c: case 0x1d: case 0x1e:
-        if (!hw.IsSoundBankLoaded(FE_S(0x82), 0x2a) || gFrameCounter < FE_I(0x8c) + 5) break;
-        if (FE_S(0x80) <= 10) {
-            FE_I(0x8c) = gFrameCounter;
+        if (!hw.IsSoundBankLoaded(this->m_BulletPassBank, 0x2a) || gFrameCounter < this->m_LastFrameBulletPass + 5) break;
+        if (this->m_BulletPassCount <= 10) {
+            this->m_LastFrameBulletPass = gFrameCounter;
             CVector p = ev == 0x1b ? r1 : ev == 0x1c ? r2 : ev == 0x1d ? r3 : r4;
             s.Initialise(0x2a, RandomTrackIndex(0, 2), this, p, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             s.m_Event = ev;
             s.m_SpeedVariance = 0.03125f;
             REQ(7);
-            FE_S(0x80)++;
+            this->m_BulletPassCount++;
         } else if (!sm.AreSoundsPlayingInBankSlot(0x2a)) {
-            if (++FE_S(0x82) > 0x1f)
-                FE_S(0x82) = 0x1c;
-            hw.LoadSoundBank(FE_S(0x82), 0x2a);
-            FE_S(0x80) = 0;
+            if (++this->m_BulletPassBank > 0x1f)
+                this->m_BulletPassBank = 0x1c;
+            hw.LoadSoundBank(this->m_BulletPassBank, 0x2a);
+            this->m_BulletPassCount = 0;
         }
         break;
     case 0x1f:
-        if (!FE_B(0x7c) && hw.IsSoundBankLoaded(0x3b, 0)) {
+        if (!this->m_IsAmplifierWakeUpPlaying && hw.IsSoundBankLoaded(0x3b, 0)) {
             SND(0, 8, front, 1.0f, 1.0f, 1.0f);
             void* r = REQS(0x11f);
-            FE_I(0x98) = (unsigned)r;
-            FE_B(0x7c) = r != 0;
+            (*(unsigned int*)&this->m_AmplifierWakeUpSound) = (unsigned)r;
+            this->m_IsAmplifierWakeUpPlaying = r != 0;
         }
         break;
     case 0x21:
@@ -229,16 +229,16 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             SND(0, 4, left, 1.0f, 1.0f, 1.0f); s.m_Event = 0x21; REQS(0x110f);
             SND(0, 5, right, 1.0f, 1.0f, 1.0f); s.m_Event = 0x21; REQS(0x110f);
         }
-        FE_I(0x94) = gTimeMs;
+        this->m_LastTimeTimerCount = gTimeMs;
         break;
     case 0x22:
         if (hw.IsSoundBankLoaded(0x3b, 0)) {
             if (!gUserPause && !gCodePause) {
-                if (!FE_S(0x124)) {
+                if (!this->m_twinLoop1.m_IsInUse) {
                     ((CAETwinLoopSoundEntity*)(d + 0x9c))->Initialise(0, 2, 1, (CAEAudioEntity*)this, 200, 0x28a, -1, -1);
                     ((CAETwinLoopSoundEntity*)(d + 0x9c))->PlayTwinLoopSound(front, v, 1.0f, 1.0f, 1.0f, 0x14b);
                 }
-            } else if (!FE_S(0x1cc)) {
+            } else if (!this->m_twinLoop2.m_IsInUse) {
                 ((CAETwinLoopSoundEntity*)(d + 0x144))->Initialise(0, 2, 1, (CAEAudioEntity*)this, 200, 0x28a, -1, -1);
                 ((CAETwinLoopSoundEntity*)(d + 0x144))->PlayTwinLoopSound(front, v, 1.0f, 1.0f, 1.0f, 0x15b);
             }
@@ -246,13 +246,13 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         break;
     case 0x23:
         if (!gUserPause && !gCodePause) {
-            if (FE_S(0x124))
+            if (this->m_twinLoop1.m_IsInUse)
                 ((CAETwinLoopSoundEntity*)(d + 0x9c))->StopSoundAndForget();
             break;
         }
         // falls through (as the original)
     case 0x24:
-        if (FE_S(0x1cc))
+        if (this->m_twinLoop2.m_IsInUse)
             ((CAETwinLoopSoundEntity*)(d + 0x144))->StopSoundAndForget();
         break;
     case 0x25: case 0x26:

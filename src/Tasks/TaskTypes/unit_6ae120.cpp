@@ -85,8 +85,8 @@ struct CStandStillInit_6ae { CStandStillInit_6ae(int time, char a, char b, float
 void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    if (q[0x58] && *(int*)(q + 0x34) == 0x4b4 && q[0x74]) {
-        bool r = Func_4f00a0(ped, *(CPed**)(q + 0x38));
+    if (q[0x58] && this->field_34 == 0x4b4 && q[0x74]) {
+        bool r = Func_4f00a0(ped, (*(CPed **)&this->field_38));
         if (r)
             q[0x76] = 1;
         else if (q[0x75] == r)
@@ -107,7 +107,7 @@ struct CTaskMgr_6b0 { CTask* FindTaskByType(int type); }; // 0x6ad8f0
 void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
     char* q = (char*)this;
     CVector pp = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-    CPed* partner = *(CPed**)(q + 0x38);
+    CPed* partner = (*(CPed **)&this->field_38);
     CVector qp = *(partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement);
     CVector dir;
     dir.x = qp.x - pp.x;
@@ -730,8 +730,8 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         }
         CMatrix* mat = ped->m_matrix;
         CVector right = mat->right, fwd = mat->up;
-        *(float*)((char*)ped + 0x4d8) = d.x * right.x + d.y * right.y;
-        *(float*)((char*)ped + 0x4dc) = d.x * fwd.x + d.y * fwd.y;
+        ped->field_4d8 = d.x * right.x + d.y * right.y;
+        ped->field_4dc = d.x * fwd.x + d.y * fwd.y;
         return StandStill_6b0();
     }
     if (st == 4) {
@@ -749,7 +749,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 0;
-            *(CVector*)(pt + 0x40) = *(CVector*)(q + 0x4c);
+            *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
         }
         return StandStill_6b0();
     }
@@ -779,7 +779,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         if (q[0x58]) {
             Func_6ae300(ped, &field_40, (CVector*)(q + 0x4c));
             char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
-            *(CVector*)(pt + 0x40) = *(CVector*)(q + 0x4c);
+            *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
         }
         q[0x59] = 2;
         return StandStill_6b0();
@@ -792,18 +792,18 @@ extern CIkMgr gIkMgr_6b0; // 0xca21e0
 void* CTaskComplexPartner::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    CPed* partner = *(CPed**)(q + 0x38);
+    CPed* partner = (*(CPed **)&this->field_38);
     if (q[0x59] > 1 || !partner || q[0x5c]) {
         CTask* t;
         if (!partner
-            || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(*(int*)(q + 0x34)))
+            || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34))
             || *(CPed**)((char*)t + 0x38) != ped || q[0x5c]) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }
     }
     if (m_pSubTask->GetTaskType() == 0x387) {
-        if (++*(short*)(q + 0x70) > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
+        if (++this->field_70 > 150 && m_pSubTask->MakeAbortable(ped, 1, 0))
             return 0;
     }
     ((CPed*)ped)->ReleaseHeldEntity(1);

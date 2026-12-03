@@ -232,7 +232,7 @@ public:
 bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) {
     char* q = (char*)this;
     CEvent* ev = (CEvent*)e;
-    if (ev && *(int*)(q + 0x38) + 1 != **(int**)(q + 0x30)) {
+    if (ev && (*(int*)&this->pad_34[4]) + 1 != *(*(int **)&this->field_30)) {
         int t = ev->GetEventType();
         CEntity* other = (t == 1 || t == 0x38) ? *(CEntity**)((char*)ev + 0x14) : 0;
         int st = m_pSubTask->GetTaskType();
@@ -273,9 +273,9 @@ int Func_692ee0(int i, bool looped, int* count) {
 // 0x692f20
 CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
     char* q = (char*)this;
-    CVector* pts = (CVector*)(*(char**)(q + 0x30) + 4);
-    int idx = *(int*)(q + 0x38);
-    int ms = *(int*)(q + 0x18);
+    CVector* pts = (CVector*)((*(char **)&this->field_30) + 4);
+    int idx = (*(int*)&this->pad_34[4]);
+    int ms = (*(int*)&this->pad_c[12]);
     switch (type) {
     case 0x384:
         return new CTaskSimpleGoToPoint(ms, &pts[idx], 0.5f, 0, 0);
@@ -292,7 +292,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
     }
     case 0x387: {
         void* m = CTask::operator new(0x28);
-        return m ? (CTask*)new (m) CGoToStandInit_692(ms, &pts[idx], *(float*)(q + 0x1c), *(float*)(q + 0x20), 0, 0) : 0;
+        return m ? (CTask*)new (m) CGoToStandInit_692(ms, &pts[idx], (*(float*)&this->pad_c[16]), (*(float*)&this->pad_c[20]), 0, 0) : 0;
     }
     case 0x39e: {
         void* m = CTask::operator new(0x24);
@@ -313,12 +313,12 @@ static inline bool AddPoint_699(int* pts, CVector* v) {
 }
 // 0x693180
 CVector* CTaskComplexFollowNodeRoute::Func_693180(CVector* out, void* p) {
-    int* pts = *(int**)((char*)this + 0x30);
+    int* pts = (*(int **)&this->field_30);
     if (pts[0] == 1) {
         *out = *(CVector*)(pts + 1);
         return out;
     }
-    int idx = *(int*)((char*)this + 0x38);
+    int idx = (*(int*)&this->pad_34[4]);
     CEntity* e = (CEntity*)p;
     CVector* src = idx ? (CVector*)(pts + 1) + (idx - 1) : (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
     *out = *src;
@@ -327,13 +327,13 @@ CVector* CTaskComplexFollowNodeRoute::Func_693180(CVector* out, void* p) {
 
 // 0x6931e0
 CVector* CTaskComplexFollowNodeRoute::Func_6931e0(CVector* out, void* p) {
-    int* pts = *(int**)((char*)this + 0x30);
+    int* pts = (*(int **)&this->field_30);
     int n = pts[0];
     if (n == 1) {
         *out = *(CVector*)(pts + 1);
         return out;
     }
-    int idx = *(int*)((char*)this + 0x38);
+    int idx = (*(int*)&this->pad_34[4]);
     CVector* src = idx + 1 < n ? (CVector*)(pts + 1) + (idx + 1) : (CVector*)(pts + 1) + (idx - 1);
     *out = *src;
     return out;
@@ -342,10 +342,10 @@ CVector* CTaskComplexFollowNodeRoute::Func_6931e0(CVector* out, void* p) {
 // 0x693240
 void CTaskComplexFollowNodeRoute::Func_693240() {
     char* q = (char*)this;
-    (*(int**)(q + 0x30))[0] = 0;
-    int n = (*(int**)(q + 0x2c))[0];
+    ((*(int **)&this->field_30))[0] = 0;
+    int n = ((*(int **)&this->field_2c))[0];
     for (int i = 0; i < n; i++) {
-        int a = (*(int**)(q + 0x2c))[1 + i];
+        int a = ((*(int **)&this->field_2c))[1 + i];
         char* area = gPathNodes[a & 0xffff]; // sic: no 0xffff check
         if (!area)
             continue;
@@ -354,10 +354,10 @@ void CTaskComplexFollowNodeRoute::Func_693240() {
         v.x = (float)(c[0] * 0.125);
         v.y = (float)(c[1] * 0.125);
         v.z = (float)(c[2] * 0.125);
-        AddPoint_699(*(int**)(q + 0x30), &v);
+        AddPoint_699((*(int **)&this->field_30), &v);
     }
-    bool ok = AddPoint_699(*(int**)(q + 0x30), (CVector*)(q + 0xc));
-    *(unsigned*)(q + 0x4c) = (*(unsigned*)(q + 0x4c) & ~2u) | (ok ? 2 : 0);
+    bool ok = AddPoint_699((*(int **)&this->field_30), (CVector*)(q + 0xc));
+    (*(unsigned int*)&this->pad_4a[2]) = ((*(unsigned int*)&this->pad_4a[2]) & ~2u) | (ok ? 2 : 0);
 }
 
 // 0x6939c0
@@ -893,9 +893,9 @@ void CSetupTask_695ca0::Func_695ca0(CPed* ped) {
 inline CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(int) : CTaskSimpleAnim(0) {}
 // 0x695d40 target: ??0CTaskSimpleSlideToCoord@@QAE@PAUCVector@@MM@Z
 CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(CVector* src, float heading, float speed) : CTaskSimpleRunNamedAnim(0) {
-    *(int*)((char*)this + 0x44) = 0; // sic: raw RunNamedAnim pad bytes
-    *(int*)((char*)this + 0x48) = 0;
-    *(short*)((char*)this + 0x4c) = 0;
+    (*(int*)&this->pad_10[52]) = 0; // sic: raw RunNamedAnim pad bytes
+    (*(int*)&this->pad_10[56]) = 0;
+    (*(short*)&this->pad_10[60]) = 0;
     field_64 = *src;
     field_70 = heading;
     field_74 = speed;
@@ -1128,10 +1128,10 @@ CTask* CTaskSimpleSlideToCoord::Clone() {
         return new CTaskSimpleSlideToCoord(&field_64, field_70, field_74);
     // the anim, block, flags, blend, time and bit 4 of +0xc come from this task
     return new CTaskSimpleSlideToCoord(&field_64, field_70, field_74, (const char*)this + 0x10,
-                                       (const char*)this + 0x28, *(int*)((char*)this + 0x5c),
-                                       *(float*)((char*)this + 0x38),
+                                       (const char*)this + 0x28, (*(int*)&this->pad_10[76]),
+                                       (*(float*)&this->pad_10[40]),
                                        (*((unsigned char*)this + 0xc) & 0x10) != 0,
-                                       *(int*)((char*)this + 0x40));
+                                       (*(int*)&this->pad_10[48]));
 }
 
 // 0x696f80
@@ -1153,7 +1153,7 @@ __declspec(noinline) CPatrolRoute::CPatrolRoute() {
 // 0x6972c0
 bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    *(unsigned*)((char*)ped + 0x528) |= 8;
+    ped->m_member50c.m_flags |= 8;
     if (HasCircledTarget(ped) && !bit4) {
         bit2 = 1;
         if ((field_1c & 0x10) && gIkMgr.Func_635f30(ped))
@@ -1363,40 +1363,40 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(int moveState, const 
 // 0x698990
 CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b) {
     char* q = (char*)this;
-    *(CVector*)(q + 0xc) = *target;
-    *(float*)(q + 0x1c) = r1;
-    *(float*)(q + 0x20) = r2;
-    *(int*)(q + 0x18) = moveState;
-    *(float*)(q + 0x24) = r3;
-    *(unsigned short*)(q + 0x28) = 0xffff;
-    *(unsigned short*)(q + 0x34) = 0xffff;
-    *(int*)(q + 0x3c) = time;
-    *(int*)(q + 0x38) = 0;
-    *(int*)(q + 0x40) = 0;
-    *(int*)(q + 0x44) = 0;
-    *(short*)(q + 0x48) = 0;
-    unsigned fl = (*(unsigned*)(q + 0x4c) & ~9u) | ((b & 1) << 3) | (a & 1);
-    *(unsigned*)(q + 0x4c) = fl;
+    (*(CVector*)&this->pad_c[0]) = *target;
+    (*(float*)&this->pad_c[16]) = r1;
+    (*(float*)&this->pad_c[20]) = r2;
+    (*(int*)&this->pad_c[12]) = moveState;
+    (*(float*)&this->pad_c[24]) = r3;
+    (*(unsigned short*)&this->pad_c[28]) = 0xffff;
+    (*(unsigned short*)&this->pad_34[0]) = 0xffff;
+    (*(int*)&this->pad_34[8]) = time;
+    (*(int*)&this->pad_34[4]) = 0;
+    (*(int*)&this->timerStart) = 0;
+    (*(int*)&this->timerLength) = 0;
+    (*(short*)&this->timerSet) = 0;
+    unsigned fl = ((*(unsigned int*)&this->pad_4a[2]) & ~9u) | ((b & 1) << 3) | (a & 1);
+    (*(unsigned int*)&this->pad_4a[2]) = fl;
     if (fl & 8) {
-        *(unsigned*)(q + 0x4c) = fl & ~0x60u;
-        *(float*)(q + 0x50) = 0.0f;
-        *(float*)(q + 0x54) = 0.0f;
-        *(float*)(q + 0x58) = 0.0f;
-        *(float*)(q + 0x5c) = 0.0f;
+        (*(unsigned int*)&this->pad_4a[2]) = fl & ~0x60u;
+        (*(float*)&this->pad_4a[6]) = 0.0f;
+        (*(float*)&this->pad_4a[10]) = 0.0f;
+        (*(float*)&this->pad_4a[14]) = 0.0f;
+        (*(float*)&this->pad_4a[18]) = 0.0f;
     }
     int* pr = (int*)g_c018c8->Func_467f30();
     if (pr)
         *pr = 0;
-    *(int**)(q + 0x30) = pr;
+    (*(int **)&this->field_30) = pr;
     int* nr = (int*)g_c018d0->Func_468050();
     if (nr) {
         nr[0] = 0;
         for (int i = 0; i < 8; i++)
             *(unsigned short*)(nr + 1 + i) = 0xffff;
     }
-    *(int**)(q + 0x2c) = nr;
-    *(unsigned short*)(q + 0x34) = 0xffff;
-    *(int*)(q + 0x28) = gForbiddenNode;
+    (*(int **)&this->field_2c) = nr;
+    (*(unsigned short*)&this->pad_34[0]) = 0xffff;
+    (*(int*)&this->pad_c[28]) = gForbiddenNode;
 }
 
 // 0x698ad0
@@ -1423,11 +1423,11 @@ int CTaskComplexFollowNodeRoute::Func_698b60(void* p, int type) {
     char* q = (char*)this;
     if (type != 0x384)
         return type;
-    *(unsigned*)(q + 0x4c) &= ~0x10u;
-    *(float*)(q + 0x5c) = *(float*)(q + 0x58);
-    if (*(int*)(q + 0x18) > 4) {
-        int* pts = *(int**)(q + 0x30);
-        int idx = *(int*)(q + 0x38);
+    (*(unsigned int*)&this->pad_4a[2]) &= ~0x10u;
+    (*(float*)&this->pad_4a[18]) = (*(float*)&this->pad_4a[14]);
+    if ((*(int*)&this->pad_c[12]) > 4) {
+        int* pts = (*(int **)&this->field_30);
+        int idx = (*(int*)&this->pad_34[4]);
         if (idx >= pts[0])
             idx = pts[0] - 1;
         if (idx < 0)
@@ -1440,7 +1440,7 @@ int CTaskComplexFollowNodeRoute::Func_698b60(void* p, int type) {
         a.y = cur->y - prev->y;
         a.z = 0.0f;
         a.Normalise();
-        cur = (CVector*)(*(int**)(q + 0x30) + 1) + idx;
+        cur = (CVector*)((*(int **)&this->field_30) + 1) + idx;
         CVector* next = Func_6931e0(&tmp, p);
         CVector b;
         b.x = next->x - cur->x;
@@ -1454,27 +1454,27 @@ int CTaskComplexFollowNodeRoute::Func_698b60(void* p, int type) {
                 f = 0.0f;
             else if (1.0f < f)
                 f = 1.0f;
-            if (*(int*)(q + 0x18) == 7) {
-                *(float*)(q + 0x58) = (float)(f * 3.0);
-                *(unsigned*)(q + 0x4c) |= 0x10;
-                *(float*)(q + 0x50) = 5.0f;
-                *(float*)(q + 0x54) = 5.0f;
+            if ((*(int*)&this->pad_c[12]) == 7) {
+                (*(float*)&this->pad_4a[14]) = (float)(f * 3.0);
+                (*(unsigned int*)&this->pad_4a[2]) |= 0x10;
+                (*(float*)&this->pad_4a[6]) = 5.0f;
+                (*(float*)&this->pad_4a[10]) = 5.0f;
             } else {
-                *(float*)(q + 0x58) = (float)(f * 1.5);
-                *(unsigned*)(q + 0x4c) |= 0x10;
-                *(float*)(q + 0x50) = 4.0f;
-                *(float*)(q + 0x54) = 4.0f;
+                (*(float*)&this->pad_4a[14]) = (float)(f * 1.5);
+                (*(unsigned int*)&this->pad_4a[2]) |= 0x10;
+                (*(float*)&this->pad_4a[6]) = 4.0f;
+                (*(float*)&this->pad_4a[10]) = 4.0f;
             }
         } else {
-            *(unsigned*)(q + 0x4c) &= ~0x10u;
+            (*(unsigned int*)&this->pad_4a[2]) &= ~0x10u;
         }
     }
-    unsigned fl = *(unsigned*)(q + 0x4c);
+    unsigned fl = (*(unsigned int*)&this->pad_4a[2]);
     if (fl & 0x20) {
-        *(unsigned*)(q + 0x4c) = (fl & ~0x20u) | 0x40;
+        (*(unsigned int*)&this->pad_4a[2]) = (fl & ~0x20u) | 0x40;
         return 0x39e;
     }
-    *(unsigned*)(q + 0x4c) = fl & ~0x60u;
+    (*(unsigned int*)&this->pad_4a[2]) = fl & ~0x60u;
     return type;
 }
 
@@ -1487,13 +1487,13 @@ float CTaskComplexFollowNodeRoute::Func_698d20(void* p, bool toNext) {
     float d2, r;
     if (toNext) {
         CVector* pp = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        CVector* pt = (CVector*)(*(int**)(q + 0x30) + 1) + *(int*)(q + 0x38);
+        CVector* pt = (CVector*)((*(int **)&this->field_30) + 1) + (*(int*)&this->pad_34[4]);
         CVector d;
         d.x = pt->x - pp->x;
         d.y = pt->y - pp->y;
         d.z = pt->z - pp->z;
         d2 = d.y * d.y + d.x * d.x + d.z * d.z;
-        r = *(float*)(q + 0x50);
+        r = (*(float*)&this->pad_4a[6]);
     } else {
         CVector* pp = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         CVector tmp;
@@ -1503,7 +1503,7 @@ float CTaskComplexFollowNodeRoute::Func_698d20(void* p, bool toNext) {
         d.y = pp->y - pr->y;
         d.z = pp->z - pr->z;
         d2 = d.y * d.y + d.x * d.x + d.z * d.z;
-        r = *(float*)(q + 0x54);
+        r = (*(float*)&this->pad_4a[10]);
     }
     float r2 = r * r;
     if (!(r2 > d2))
@@ -1516,8 +1516,8 @@ float CTaskComplexFollowNodeRoute::Func_698d20(void* p, bool toNext) {
     t = (float)(t * 3.1415927410125732);
     float c = cosf(t);
     c = (float)(c * 0.5 + 0.5);
-    float slow = (toNext ? *(float*)(q + 0x58) : *(float*)(q + 0x5c)) * c;
-    float m = Func_687620(*(int*)(q + 0x18));
+    float slow = (toNext ? (*(float*)&this->pad_4a[14]) : (*(float*)&this->pad_4a[18])) * c;
+    float m = Func_687620((*(int*)&this->pad_c[12]));
     float walk = (float)(Func_687620(4) + 0.75);
     float v = m - slow;
     return v < walk ? walk : v;
@@ -1534,7 +1534,7 @@ bool CTaskComplexFollowNodeRoute::Func_698ed0(void* p, CVector* a, CVector* b, f
         return false;
     if (((CPed*)p)->field_478 & 0x8000)
         return true;
-    return Func_60edf0(a, b, *(float*)((char*)this + 0x24), 4) == 4;
+    return Func_60edf0(a, b, (*(float*)&this->pad_c[24]), 4) == 4;
 }
 
 // the node route from the ped to the target (+0xc): the target put on the ground, the path
@@ -1545,7 +1545,7 @@ bool CTaskComplexFollowNodeRoute::Func_698ed0(void* p, CVector* a, CVector* b, f
 void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
     char* q = (char*)this;
     CPed* ped = (CPed*)p;
-    int* route = *(int**)(q + 0x2c);
+    int* route = (*(int **)&this->field_2c);
     CVector* target = (CVector*)(q + 0xc);
     route[0] = 0;
     bool found = false;
@@ -1555,13 +1555,13 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (!Func_698ed0(ped, pp, target, *(float*)((char*)ped->m_intelligence + 0xcc))) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        gPaths.Func_4564e0(1, pp, target, (int*)(q + 0x28), *(int**)(q + 0x2c));
-        *(int*)(q + 0x28) = gForbiddenNode;
+        gPaths.Func_4564e0(1, pp, target, (int*)(q + 0x28), (*(int **)&this->field_2c));
+        (*(int*)&this->pad_c[28]) = gForbiddenNode;
     }
-    route = *(int**)(q + 0x2c);
+    route = (*(int **)&this->field_2c);
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dz = fabsf(pp->z - target->z);
-    double slack = *(float*)(q + 0x24) > dz ? 3.0 : 50.0;
+    double slack = (*(float*)&this->pad_c[24]) > dz ? 3.0 : 50.0;
     if (route[0] > 0 && !(q[0x4c] & 1) && (unsigned short)route[1] != 0xffff && gPathNodes[route[1] & 0xffff]) {
         CVector np;
         NodeOf_699(route[1])->Func_690970(&np);
@@ -1576,12 +1576,12 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
         b.z = 0.0f;
         float la = a.Magnitude();
         if (la > b.Magnitude() + slack)
-            (*(int**)(q + 0x2c))[0] = 0;
+            ((*(int **)&this->field_2c))[0] = 0;
     }
     if (!gInteriorMgr.Func_5ae1b0(ped)) {
         CVector np;
-        for (int i = 0; i < (*(int**)(q + 0x2c))[0]; ) {
-            int n = (*(int**)(q + 0x2c))[1 + i];
+        for (int i = 0; i < ((*(int **)&this->field_2c))[0]; ) {
+            int n = ((*(int **)&this->field_2c))[1 + i];
             if ((unsigned short)n != 0xffff && gPathNodes[n & 0xffff]) {
                 short* c = (short*)((char*)NodeOf_699(n) + 8);
                 np.x = (float)(c[0] * 0.125);
@@ -1593,12 +1593,12 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
             i++;
             if (ok) {
                 if (i <= 8)
-                    (*(int**)(q + 0x2c))[0] = i;
+                    ((*(int **)&this->field_2c))[0] = i;
                 break;
             }
         }
     } else {
-        int* r = *(int**)(q + 0x2c);
+        int* r = (*(int **)&this->field_2c);
         if (r[0] && (unsigned short)r[1] != 0xffff && gPathNodes[(unsigned short)r[1]]) {
             char* mine = gInteriorMgr.Func_5ae5d0(ped);
             CVector np;
@@ -1607,32 +1607,32 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
             char* there = gInteriorMgr.Func_5ae380(&np);
             if (mine) {
                 if (mine != there && !gPaths.Func_450b10(r[1], *(int*)(mine + 0x3f0))) {
-                    (*(int**)(q + 0x2c))[0] = 0;
+                    ((*(int **)&this->field_2c))[0] = 0;
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                    gPaths.Func_4564e0(1, pp, target, (int*)(mine + 0x3f0), *(int**)(q + 0x2c));
+                    gPaths.Func_4564e0(1, pp, target, (int*)(mine + 0x3f0), (*(int **)&this->field_2c));
                 }
             } else if (there && !gPaths.Func_450b10(r[1], *(int*)(there + 0x3f0))) {
-                (*(int**)(q + 0x2c))[0] = 0;
+                ((*(int **)&this->field_2c))[0] = 0;
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                gPaths.Func_4564e0(1, target, pp, (int*)(there + 0x3f0), *(int**)(q + 0x2c));
-                ((CNodeRoute_699*)*(int**)(q + 0x2c))->Func_690fa0();
+                gPaths.Func_4564e0(1, target, pp, (int*)(there + 0x3f0), (*(int **)&this->field_2c));
+                ((CNodeRoute_699*)(*(int **)&this->field_2c))->Func_690fa0();
             }
         }
     }
-    int* r = *(int**)(q + 0x2c);
-    *(int*)(q + 0x38) = 0;
+    int* r = (*(int **)&this->field_2c);
+    (*(int*)&this->pad_34[4]) = 0;
     int cnt = r[0];
-    if (*(unsigned short*)(q + 0x34) != 0xffff) {
+    if ((*(unsigned short*)&this->pad_34[0]) != 0xffff) {
         for (int i = 0; i < cnt; i++) {
             short* nd = (short*)&r[1 + i];
-            if (*(short*)(q + 0x34) == nd[0] && *(short*)(q + 0x36) == nd[1]) {
-                *(int*)(q + 0x38) = i;
+            if ((*(short*)&this->pad_34[0]) == nd[0] && (*(short*)&this->pad_34[2]) == nd[1]) {
+                (*(int*)&this->pad_34[4]) = i;
                 break;
             }
         }
     }
     if (r[0] > 0)
-        *(int*)(q + 0x34) = r[1 + *(int*)(q + 0x38)];
+        (*(int*)&this->pad_34[0]) = r[1 + (*(int*)&this->pad_34[4])];
 }
 
 // 0x699480
@@ -1985,9 +1985,9 @@ int CTaskComplexFollowPatrolRoute::GetTaskType() { return 931; }
 CTask* CTaskComplexFollowNodeRoute::Clone() {
     char* s = (char*)this;
     CTaskComplexFollowNodeRoute* t = new CTaskComplexFollowNodeRoute(
-        *(int*)(s + 0x18), (CVector*)(s + 0xc), *(float*)(s + 0x1c), *(float*)(s + 0x20), *(float*)(s + 0x24),
-        *(char*)(s + 0x4c) & 1, *(int*)(s + 0x3c), (*(unsigned*)(s + 0x4c) >> 3) & 1);
-    *(int*)((char*)t + 0x28) = *(int*)(s + 0x28); // sic: written even when new failed (null)
+        (*(int*)&this->pad_c[12]), (CVector*)(s + 0xc), (*(float*)&this->pad_c[16]), (*(float*)&this->pad_c[20]), (*(float*)&this->pad_c[24]),
+        this->pad_4a[2] & 1, (*(int*)&this->pad_34[8]), ((*(unsigned int*)&this->pad_4a[2]) >> 3) & 1);
+    (*(int*)&t->pad_c[28]) = (*(int*)&this->pad_c[28]); // sic: written even when new failed (null)
     return t;
 }
 
@@ -2011,59 +2011,59 @@ void CTaskComplexFollowNodeRoute::Func_69bf60(void* ped, CVector* target, float 
     char* q = (char*)this;
     CVector* pos = (CVector*)(q + 0xc);
     if (!force && target->x == pos->x && target->y == pos->y && target->z == pos->z
-        && r1 == *(float*)(q + 0x1c) && r2 == *(float*)(q + 0x20) && r3 == *(float*)(q + 0x24))
+        && r1 == (*(float*)&this->pad_c[16]) && r2 == (*(float*)&this->pad_c[20]) && r3 == (*(float*)&this->pad_c[24]))
         return;
     *pos = *target;
-    *(float*)(q + 0x1c) = r1;
-    *(float*)(q + 0x20) = r2;
-    *(float*)(q + 0x24) = r3;
-    unsigned fl = *(unsigned*)(q + 0x4c);
+    (*(float*)&this->pad_c[16]) = r1;
+    (*(float*)&this->pad_c[20]) = r2;
+    (*(float*)&this->pad_c[24]) = r3;
+    unsigned fl = (*(unsigned int*)&this->pad_4a[2]);
     if (fl & 8) {
-        *(float*)(q + 0x50) = 0.0f;
-        *(float*)(q + 0x54) = 0.0f;
-        *(float*)(q + 0x58) = 0.0f;
-        *(float*)(q + 0x5c) = 0.0f;
-        *(unsigned*)(q + 0x4c) = (fl & ~0x20u) | 0x40;
+        (*(float*)&this->pad_4a[6]) = 0.0f;
+        (*(float*)&this->pad_4a[10]) = 0.0f;
+        (*(float*)&this->pad_4a[14]) = 0.0f;
+        (*(float*)&this->pad_4a[18]) = 0.0f;
+        (*(unsigned int*)&this->pad_4a[2]) = (fl & ~0x20u) | 0x40;
     }
     Func_698f80(ped);
     Func_693240();
-    *(unsigned*)(q + 0x4c) |= 4;
+    (*(unsigned int*)&this->pad_4a[2]) |= 4;
 }
 
 // 0x69c030
 void* CTaskComplexFollowNodeRoute::CreateFirstSubTask(void* p) {
     char* q = (char*)this;
     CPed* ped = (CPed*)p;
-    int time = *(int*)(q + 0x3c);
+    int time = (*(int*)&this->pad_34[8]);
     if (time >= 0) {
-        *(unsigned*)(q + 0x40) = gTimeMs_699;
-        *(int*)(q + 0x44) = time;
+        this->timerStart = gTimeMs_699;
+        (*(int*)&this->timerLength) = time;
         q[0x48] = 1;
     }
-    unsigned fl = *(unsigned*)(q + 0x4c);
+    unsigned fl = (*(unsigned int*)&this->pad_4a[2]);
     if ((fl >> 3) & 1) {
-        *(float*)(q + 0x50) = 0.0f;
-        *(float*)(q + 0x54) = 0.0f;
-        *(float*)(q + 0x58) = 0.0f;
-        *(float*)(q + 0x5c) = 0.0f;
+        (*(float*)&this->pad_4a[6]) = 0.0f;
+        (*(float*)&this->pad_4a[10]) = 0.0f;
+        (*(float*)&this->pad_4a[14]) = 0.0f;
+        (*(float*)&this->pad_4a[18]) = 0.0f;
     }
     if (ped->field_46c & 0x100) {
         void* m = CTask::operator new(0x34);
         return m ? (CTask*)new (m) CLeaveCarInit_692((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
     }
     if ((fl >> 3) & 1) {
-        *(float*)(q + 0x50) = 0.0f;
-        *(float*)(q + 0x54) = 0.0f;
-        *(float*)(q + 0x58) = 0.0f;
-        *(float*)(q + 0x5c) = 0.0f;
-        *(unsigned*)(q + 0x4c) = (fl & ~0x20u) | 0x40;
+        (*(float*)&this->pad_4a[6]) = 0.0f;
+        (*(float*)&this->pad_4a[10]) = 0.0f;
+        (*(float*)&this->pad_4a[14]) = 0.0f;
+        (*(float*)&this->pad_4a[18]) = 0.0f;
+        (*(unsigned int*)&this->pad_4a[2]) = (fl & ~0x20u) | 0x40;
     }
     Func_698f80(ped);
     Func_693240();
-    *(unsigned*)(q + 0x4c) &= ~4u;
-    fl = *(unsigned*)(q + 0x4c);
-    int count = **(int**)(q + 0x30);
-    int idx = *(int*)(q + 0x38);
+    (*(unsigned int*)&this->pad_4a[2]) &= ~4u;
+    fl = (*(unsigned int*)&this->pad_4a[2]);
+    int count = *(*(int **)&this->field_30);
+    int idx = (*(int*)&this->pad_34[4]);
     int type;
     if ((fl >> 1) & 1) {
         if (idx == count)
@@ -2086,10 +2086,10 @@ void* CTaskComplexFollowNodeRoute::CreateNextSubTask(void* p) {
     char* q = (char*)this;
     if (q[0x48]) {
         if (q[0x49]) {
-            *(unsigned*)(q + 0x40) = gTimeMs_699;
+            this->timerStart = gTimeMs_699;
             q[0x49] = 0;
         }
-        if (*(unsigned*)(q + 0x44) + *(unsigned*)(q + 0x40) <= gTimeMs_699 && m_pSubTask->GetTaskType() == 0xcb) {
+        if (this->timerLength + this->timerStart <= gTimeMs_699 && m_pSubTask->GetTaskType() == 0xcb) {
             float* pos = (float*)(q + 0xc);
             ped->Teleport(pos[0], pos[1], pos[2], 0); // slot 14: put at the target
             return 0;
@@ -2100,35 +2100,35 @@ void* CTaskComplexFollowNodeRoute::CreateNextSubTask(void* p) {
             return 0;
         return CreateFirstSubTask(ped);
     }
-    unsigned fl = *(unsigned*)(q + 0x4c);
+    unsigned fl = (*(unsigned int*)&this->pad_4a[2]);
     int type;
     if ((fl >> 1) & 1) {
         switch (m_pSubTask->GetTaskType()) {
         case 0x387:
-            ++*(int*)(q + 0x38);
+            ++(*(int*)&this->pad_34[4]);
             break;
         case 0x384:
         case 0x39e: {
-            int i = ++*(int*)(q + 0x38);
-            int* nodes = *(int**)(q + 0x2c);
+            int i = ++(*(int*)&this->pad_34[4]);
+            int* nodes = (*(int **)&this->field_2c);
             if (i < *nodes)
-                *(int*)(q + 0x34) = nodes[i + 1];
+                (*(int*)&this->pad_34[0]) = nodes[i + 1];
             break;
         }
         default:
             return 0;
         }
-        type = Func_692ee0(*(int*)(q + 0x38), (*(unsigned*)(q + 0x4c) >> 1) & 1, *(int**)(q + 0x30));
-        fl = *(unsigned*)(q + 0x4c);
+        type = Func_692ee0((*(int*)&this->pad_34[4]), ((*(unsigned int*)&this->pad_4a[2]) >> 1) & 1, (*(int **)&this->field_30));
+        fl = (*(unsigned int*)&this->pad_4a[2]);
     } else {
-        int i = *(int*)(q + 0x38) + 1;
-        int* route = *(int**)(q + 0x30);
+        int i = (*(int*)&this->pad_34[4]) + 1;
+        int* route = (*(int **)&this->field_30);
         if (i == *route) {
-            Func_69bf60(ped, (CVector*)(q + 0xc), *(float*)(q + 0x1c), *(float*)(q + 0x20), *(float*)(q + 0x24), true);
+            Func_69bf60(ped, (CVector*)(q + 0xc), (*(float*)&this->pad_c[16]), (*(float*)&this->pad_c[20]), (*(float*)&this->pad_c[24]), true);
             return CreateFirstSubTask(ped);
         }
-        *(int*)(q + 0x38) = i;
-        *(int*)(q + 0x34) = (*(int**)(q + 0x2c))[i + 1];
+        (*(int*)&this->pad_34[4]) = i;
+        (*(int*)&this->pad_34[0]) = ((*(int **)&this->field_2c))[i + 1];
         type = Func_692ee0(i, (fl >> 1) & 1, route);
     }
     if (fl & 8)
@@ -2140,14 +2140,14 @@ void* CTaskComplexFollowNodeRoute::CreateNextSubTask(void* p) {
 void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
     char* q = (char*)this;
     CPed* ped = (CPed*)p;
-    if ((*(unsigned*)(q + 0x4c) & 4) && m_pSubTask->GetTaskType() != 0x2c0)
+    if (((*(unsigned int*)&this->pad_4a[2]) & 4) && m_pSubTask->GetTaskType() != 0x2c0)
         return CreateFirstSubTask(p);
     if (q[0x48]) {
         if (q[0x49]) {
-            *(unsigned*)(q + 0x40) = gTimeMs_699;
+            this->timerStart = gTimeMs_699;
             q[0x49] = 0;
         }
-        if (*(unsigned*)(q + 0x40) + *(unsigned*)(q + 0x44) <= gTimeMs_699 && m_pSubTask->GetTaskType() != 0xcb) {
+        if (this->timerStart + this->timerLength <= gTimeMs_699 && m_pSubTask->GetTaskType() != 0xcb) {
             if (!m_pSubTask->MakeAbortable(p, 1, 0))
                 return m_pSubTask;
             void* m = CTask::operator new(0x20);
@@ -2157,30 +2157,30 @@ void* CTaskComplexFollowNodeRoute::ControlSubTask(void* p) {
             return t;
         }
     }
-    unsigned fl = *(unsigned*)(q + 0x4c);
+    unsigned fl = (*(unsigned int*)&this->pad_4a[2]);
     if (!(fl & 8))
         return m_pSubTask;
     if ((fl & 0x20) && m_pSubTask->GetTaskType() == 0x39e) {
         float f = Func_698d20(p, 1);
         if (0.0f > f)
-            f = Func_687620(*(int*)(q + 0x18));
+            f = Func_687620((*(int*)&this->pad_c[12]));
         ((CGoToRatio_699*)m_pSubTask)->Func_687b10(f);
     } else if ((fl & 0x40) && m_pSubTask->GetTaskType() == 0x39e) {
         float f = Func_698d20(p, 0);
         if (f < 0.0f) {
-            *(unsigned*)(q + 0x4c) &= ~0x40u;
-            ((CGoToRatio_699*)m_pSubTask)->Func_687b10(Func_687620(*(int*)(q + 0x18)));
-            CVector* pt = (CVector*)(*(int**)(q + 0x30) + 1) + *(int*)(q + 0x38);
-            return new CTaskSimpleGoToPoint(*(int*)(q + 0x18), pt, 0.5f, 0, 0);
+            (*(unsigned int*)&this->pad_4a[2]) &= ~0x40u;
+            ((CGoToRatio_699*)m_pSubTask)->Func_687b10(Func_687620((*(int*)&this->pad_c[12])));
+            CVector* pt = (CVector*)((*(int **)&this->field_30) + 1) + (*(int*)&this->pad_34[4]);
+            return new CTaskSimpleGoToPoint((*(int*)&this->pad_c[12]), pt, 0.5f, 0, 0);
         }
         ((CGoToRatio_699*)m_pSubTask)->Func_687b10(f);
     }
-    fl = *(unsigned*)(q + 0x4c);
+    fl = (*(unsigned int*)&this->pad_4a[2]);
     if ((fl & 0x10) && !(fl & 0x20) && m_pSubTask->GetTaskType() != 0x387) {
         float f = Func_698d20(p, 1);
         if (!(0.0f <= f))
             return m_pSubTask;
-        *(unsigned*)(q + 0x4c) = (*(unsigned*)(q + 0x4c) & ~0x50u) | 0x20;
+        (*(unsigned int*)&this->pad_4a[2]) = ((*(unsigned int*)&this->pad_4a[2]) & ~0x50u) | 0x20;
         if (m_pSubTask->GetTaskType() == 0x39e) {
             ((CGoToRatio_699*)m_pSubTask)->Func_687b10(f);
             return m_pSubTask;
@@ -4049,12 +4049,12 @@ template <> void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::Cont
         CEntity* veh = 0;
         if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
             CEntity* v = *(CEntity**)((char*)e + 0x568);
-            if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)) {
+            if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
                 if (*(int*)((char*)v + 0x590) == 5)
                     veh = v;
             } else {
                 v = *(CEntity**)((char*)e + 0x584);
-                if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)
+                if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
                     && *(int*)((char*)v + 0x590) == 5)
                     veh = v;
             }
@@ -4255,7 +4255,7 @@ void Func_69db60(CTaskComplexFollowNodeRoute* self, CPed* ped) {
                     *(char*)(b + 0x6d) = 0;
                 }
                 if ((unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64)) <= (unsigned)g_c0fd74) {
-                    int who = *(int*)((char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c);
+                    int who = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
                     unsigned int* r = CastBulkCall_7771e0(who, (char)Func_602970_699());
                     if (((r[6] >> 1) & 1) != 0) {
                         *(int*)(b + 0x64) = g_c0fd74;

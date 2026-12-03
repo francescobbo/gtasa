@@ -68,7 +68,7 @@ int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 void CUnk_687414::Func_6875e0(CPed* ped) {
     ped->Func_5faca0(1);
     ped->Vfunc23();
-    ped->Func_5faca0(*(int*)((char*)this + 8));
+    ped->Func_5faca0((*(int*)&this->pad_0[8]));
     ped->Vfunc23();
 }
 

@@ -29,7 +29,7 @@ bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
     if (priority == 2) {
         if (field_8) {
             field_8->field_1c = -1000.0f;
-            *(unsigned short*)((char*)field_8 + 0x2e) |= 4;
+            field_8->field_2e |= 4;
             field_8->Func_4d8e10((int)AssocDeleteCB, 0);
             field_8->Func_4d8df0((int)AssocDeleteCB, 0);
             field_8 = 0;

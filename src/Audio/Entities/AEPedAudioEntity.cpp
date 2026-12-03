@@ -243,10 +243,10 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     TEMPSOUND->Initialise(5, sfx, this, *pos, vol, 1.0f, pitch, 1.0f, false, 0x80, 0.04f, 0);
     TEMPSOUND->RegisterWithPhysicalEntity(PED);
     if (b) {
-        *(float*)((char*)this + 0x28) = 0.0f;
-        *(float*)((char*)this + 0x24) = 0.0f;
-        *(float*)((char*)this + 0x18) = (float)(unsigned)(gTimeMs + b);
-        *(int*)((char*)this + 0x14) = ev;
+        this->m_Sound.m_SpeedVariance = 0.0f;
+        (*(float*)&this->m_Sound) = 0.0f;
+        this->m_Sound.m_ClientVariable = (float)(unsigned)(gTimeMs + b);
+        this->m_Sound.m_Event = ev;
         TEMPSOUND->SetFlags(4, 1);
     }
     AESoundManager.RequestNewSound(TEMPSOUND);
@@ -307,8 +307,8 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
             TEMPSOUND->Initialise(5, (short)sfx, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
                                   0.0f, 0);
             TEMPSOUND->RegisterWithPhysicalEntity(PED);
-            *(int*)((char*)this + 0x14) = ev;
-            *(float*)((char*)this + 0x18) = (float)t;
+            this->m_Sound.m_Event = ev;
+            this->m_Sound.m_ClientVariable = (float)t;
             AESoundManager.RequestNewSound(TEMPSOUND);
         }
     }
@@ -319,8 +319,8 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
     CVector* pos = PedPos_4ec(PED);
     TEMPSOUND->Initialise(0x29, 0, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
     TEMPSOUND->RegisterWithPhysicalEntity(PED);
-    *(int*)((char*)this + 0x14) = ev;
-    *(float*)((char*)this + 0x18) = (float)t3;
+    this->m_Sound.m_Event = ev;
+    this->m_Sound.m_ClientVariable = (float)t3;
     AESoundManager.RequestNewSound(TEMPSOUND);
 }
 
@@ -332,14 +332,14 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
-    short& n = *(short*)((char*)this + 0x7e);
+    short& n = (*(short*)&this->pad_7d[1]);
     short sfx = (short)(unsigned short)(n + 1);
     if (sfx > 4)
         sfx = 0;
     n = sfx;
     CVector* pos = PED->m_matrix ? &PED->m_matrix->pos : (CVector*)&PED->m_placement;
     TEMPSOUND->Initialise(0x20, sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-    *(float*)((char*)this + 0x28) = 0.0588f;
+    this->m_Sound.m_SpeedVariance = 0.0588f;
     TEMPSOUND->SetFlags(0x80, 1);
     TEMPSOUND->RegisterWithPhysicalEntity(PED);
     AESoundManager.RequestNewSound(TEMPSOUND);
@@ -357,13 +357,13 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
         float vol = (float)((float)gFrontendVolumes[ev] - 20.0);
         CVector* pos = PedPos_4ec(PED);
         TEMPSOUND->Initialise(2, 3, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-        *(float*)((char*)this + 0x24) = 0.75f;
-        *(short*)((char*)this + 0x5e) = 0x84;
-        *(int*)((char*)this + 0x14) = ev;
+        (*(float*)&this->m_Sound) = 0.75f;
+        (*(short*)&this->m_Sound) = 0x84;
+        this->m_Sound.m_Event = ev;
         TEMPSOUND->RegisterWithPhysicalEntity(PED);
         AESoundManager.RequestNewSound(TEMPSOUND);
     }
-    *(unsigned*)((char*)this + 0x80) = gTimeMs;
+    this->field_80 = gTimeMs;
 }
 
 // a melee hit by the ped (events 0x3d..0x44): the weapon's swing sound (bank 0x8f slot 5) and, on a ped,
@@ -634,8 +634,8 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         sound.Initialise(2, 0x1d, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         *(float*)((char*)&sound + 0x1c) = b;
-        *(float*)((char*)&sound + 0x20) = 0.06000000238418579f; // original float bits: 0x3d75c290
-        *(float*)((char*)&sound + 0x18) = 1.5f;
+        (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+        (&sound)->m_RollOffFactor = 1.5f;
         sound.m_Event = 0x77;
         AESoundManager.RequestNewSound(&sound);
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x79, this))
@@ -644,8 +644,8 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
         pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         sound.Initialise(2, sfx, this, *pos, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         *(float*)((char*)&sound + 0x1c) = b;
-        *(float*)((char*)&sound + 0x20) = 0.06000000238418579f; // original float bits: 0x3d75c290
-        *(float*)((char*)&sound + 0x18) = 1.5f;
+        (&sound)->m_SpeedVariance = 0.06000000238418579f; // original float bits: 0x3d75c290
+        (&sound)->m_RollOffFactor = 1.5f;
         sound.m_Event = 0x79;
         AESoundManager.RequestNewSound(&sound);
         break;
@@ -831,9 +831,9 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
     field_84 = -100.0f;
     field_88 = -100.0f;
     field_94 = (int)ped;
-    *(float*)((char*)this + 0x154) = -100.0f;
-    *(float*)((char*)this + 0x158) = -100.0f;
-    *(short*)((char*)this + 0x7e) = 0;
+    (*(float*)&this->pad_154[0]) = -100.0f;
+    (*(float*)&this->pad_154[4]) = -100.0f;
+    (*(short*)&this->pad_7d[1]) = 0;
     field_80 = 0;
     field_98 = 0;
     field_9c = 0;

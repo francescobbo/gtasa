@@ -1018,7 +1018,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                             touch = false;
                         else if (!GetPad_45b(0)->Func_5510a0() && g_914870_458 && !(flags & 4)) {
                             const char* key = 0;
-                            switch (*(unsigned short*)((char*)GetPad_45b(0) + 0x10a)) {
+                            switch ((*(unsigned short*)&(GetPad_45b(0))->field_10a)) {
                             case 0:
                             case 1: key = "PU_CF1"; break;
                             case 2: key = "PU_CF3"; break;

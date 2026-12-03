@@ -159,12 +159,12 @@ template <class T> void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
         CEntity* veh = 0;
         if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
             CEntity* v = *(CEntity**)((char*)e + 0x568);
-            if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)) {
+            if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
                 if (*(int*)((char*)v + 0x590) == 5)
                     veh = v;
             } else {
                 v = *(CEntity**)((char*)e + 0x584);
-                if (v && v->m_type == 2 && (*(CEntity**)((char*)ped + 0x568) == v || *(CEntity**)((char*)ped + 0x584) == v)
+                if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
                     && *(int*)((char*)v + 0x590) == 5)
                     veh = v;
             }

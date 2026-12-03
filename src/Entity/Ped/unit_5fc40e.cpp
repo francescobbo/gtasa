@@ -72,7 +72,7 @@ void CPed::UpdateMoveSpeed() {
         CVector s;
         if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || *(int*)((char*)on + 0x590) != 5) {
             CVector out;
-            s = *on->GetSpeedAtPoint(&out, *(CVector*)(self + 0x56c));
+            s = *on->GetSpeedAtPoint(&out, (*(CVector*)&this->field_56c));
         } else {
             CVector* p = PosOf_5fd(this);
             CVector* q = PosOf_5fd(on);
@@ -366,11 +366,11 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     int k;
 
     if (!veh) {
-        veh = *(CEntity**)(self + 0x58c);
+        veh = (*(CEntity **)&this->field_58c);
         if (!veh)
             return false;
     }
-    if (*(unsigned char*)(self + 0x474) & 1)
+    if ((*(unsigned char*)&this->field_474) & 1)
         return true;
 
     vi = Func_545010();
@@ -478,7 +478,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             return false;
         gta_missing_at(0x5fce2b, "PlaceClearOfVehicle: fallback search (0x453020) not written");
     }
-    *(unsigned int*)(self + 0x474) |= 1;
+    this->field_474 |= 1;
     *(int*)(self + 0x44) = 0;
     *(int*)(self + 0x48) = 0;
     *(int*)(self + 0x4c) = 0;

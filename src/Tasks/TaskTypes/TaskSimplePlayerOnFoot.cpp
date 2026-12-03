@@ -707,7 +707,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     if (!block->loaded)
         return;
     for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
-        int i = (*(char**)((char*)a + 0x14) - gAnimations[0]) / 0x18;
+        int i = ((*(char **)&a->field_14) - gAnimations[0]) / 0x18;
         if (i >= block->first && i < block->count + block->first)
             return;
     }
@@ -958,7 +958,7 @@ weapon:
     }
 idle:
     Func_6b3ee0(ped);
-    *(unsigned*)((char*)ped + 0x528) |= 8;
+    ped->m_member50c.m_flags |= 8;
 }
 
 // 0x6b5570

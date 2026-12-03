@@ -30,10 +30,10 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
     if (!*slot) {
         CAESound* tmp = (CAESound*)((char*)this + 8);
         tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-        *(float*)((char*)this + 0x20) = a8;
-        *(short*)((char*)this + 0x5e) = 4;
-        *(float*)((char*)this + 0x1c) = volume;
-        *(float*)((char*)this + 0x24) = speed;
+        this->m_Sound.m_RollOffFactor = a8;
+        (*(short*)&this->m_Sound) = 4;
+        (*(float*)&this->m_Sound) = volume;
+        (*(float*)&this->m_Sound) = speed;
         *slot = AESoundManager.RequestNewSound(tmp);
         return;
     }
@@ -47,7 +47,7 @@ extern float gWaterCannon_93c5cc[9]; // 0x93c5cc (speed / volume / max distance 
 // it fires, the hit sounds at +0x80 while +0x7d
 // 0x50e5f0
 void CAEWaterCannonAudioEntity::Service() {
-    char* wc = *(char**)((char*)this + 4);
+    char* wc = (*(char **)&this->m_Entity);
     char on = 0;
     if (!*((char*)this + 0x7c))
         return;
@@ -72,12 +72,12 @@ void CAEWaterCannonAudioEntity::Service() {
 // 0x50e570
 void CAEWaterCannonAudioEntity::Initialise(void* owner) {
     char* b = (char*)this;
-    *(void**)(b + 4) = owner;
-    *(int*)(b + 0x80) = 0;
-    *(int*)(b + 0x8c) = 0;
-    *(int*)(b + 0x84) = 0;
-    *(int*)(b + 0x88) = 0;
-    *(short*)(b + 0x7c) = 1;
+    this->m_Entity = owner;
+    (*(int*)&this->m_SplashPosition.x) = 0;
+    (*(int*)&this->m_SplashMagnitude) = 0;
+    (*(int*)&this->m_SplashPosition.y) = 0;
+    (*(int*)&this->m_SplashPosition.z) = 0;
+    (*(short*)&this->m_bInitialised) = 1;
 }
 
 // 0x50e5c0

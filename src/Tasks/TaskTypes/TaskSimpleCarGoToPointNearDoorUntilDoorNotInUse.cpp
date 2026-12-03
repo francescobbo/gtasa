@@ -58,7 +58,7 @@ struct CTaskCtor_66be { void* Func_66be00(int a, int b, void* c, int d); }; // 0
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
-        return (CTask*)((CTaskCtor_66be*)t)->Func_66be00(*(int*)((char*)field_c + 8), *(int*)((char*)field_c + 0xc),
+        return (CTask*)((CTaskCtor_66be*)t)->Func_66be00((*(int*)&field_c->field_8), field_c->field_c,
                                                  (char*)field_8 + 0xc, *(int*)((char*)field_8 + 8));
     }
     return 0;

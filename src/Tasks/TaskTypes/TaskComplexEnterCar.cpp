@@ -35,7 +35,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, boo
 CVector CTaskComplexEnterCar::Func_65db50() {
     CVector r;
     if (field_14)
-        r = *(CVector*)((char*)this + 0x2c);
+        r = (*(CVector*)&this->pad_2a[2]);
     else if (m_pSubTask && m_pSubTask->GetTaskType() == 0x320)
         r = *(CVector*)((char*)m_pSubTask + 0x38);
     else {
@@ -64,7 +64,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     if (!field_c || *(int*)((char*)field_c + 0x594) == 3)
         return;
     CPad* pad = GetPad(0);
-    if (*(int*)((char*)ped + 0x598) == 1)
+    if (ped->m_pedType == 1)
         pad = GetPad(1);
     if (!GetSubTask())
         return;
@@ -223,6 +223,6 @@ void* CTaskComplexEnterCar::ControlSubTask(void* p) {
         }
     }
     if (m_pSubTask->GetTaskType() == 0x320 && *(int*)((char*)m_pSubTask + 0x34))
-        *(CVector*)((char*)this + 0x2c) = *(CVector*)((char*)m_pSubTask + 0x38);
+        (*(CVector*)&this->pad_2a[2]) = *(CVector*)((char*)m_pSubTask + 0x38);
     return result;
 }

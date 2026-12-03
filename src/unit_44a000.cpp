@@ -1524,7 +1524,7 @@ void CGarageDoor_44d::Update() {
         float* m = *(float**)(obj + 0x14);
         float door = *(float*)(g + 0x38);
         m[14] = (float)(door * h * 0.47999998927116394 + bpv.z);
-        float a = *(float*)((char*)&gGarages_44d[obj[0x147]] + 0x38);
+        float a = (&gGarages_44d[obj[0x147]])->f[14];
         if (((char*)&gGarages_44d[obj[0x147]])[0x4e] & 0x10)
             a = -a;
         TiltDoor_44a8e0((CPlaceable*)obj, a);
@@ -1553,12 +1553,12 @@ bool CGarage_44b::Func_44da00() {
         step = step * 0.0010999999940395355;
     else
         step = step * 0.010999999940395355;
-    *(float*)(g + 0x38) = step + *(float*)(g + 0x38);
+    this->f[14] = step + this->f[14];
     char* d1 = 0;
     char* d2 = 0;
-    bool done = !(1.0f > *(float*)(g + 0x38));
+    bool done = !(1.0f > this->f[14]);
     if (done)
-        *(float*)(g + 0x38) = 1.0f;
+        this->f[14] = 1.0f;
     Func_44d210(&d1, &d2);
     if (d1) {
         CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
@@ -1571,18 +1571,18 @@ bool CGarage_44b::Func_44da00() {
 // 0x44daf0
 bool CGarage_44b::Func_44daf0() {
     char* g = (char*)this;
-    double x = *(float*)(g + 0x38);
+    double x = this->f[14];
     double step = gTimeStep;
     if ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d)
         step = step * 0.0013000000035390258;
     else
         step = step * 0.013000000268220901;
-    *(float*)(g + 0x38) = x - step;
+    this->f[14] = x - step;
     char* d1 = 0;
     char* d2 = 0;
-    bool done = !(0.0f < *(float*)(g + 0x38));
+    bool done = !(0.0f < this->f[14]);
     if (done)
-        *(float*)(g + 0x38) = 0.0f;
+        this->f[14] = 0.0f;
     Func_44d210(&d1, &d2);
     if (d1) {
         CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
@@ -1739,8 +1739,8 @@ void CGarage_44b::Update(int index) {
     char* g = (char*)this;
     unsigned char& state = *(unsigned char*)(g + 0x4d);
     unsigned char& flags = *(unsigned char*)(g + 0x4e);
-    char*& target = *(char**)(g + 0x40);
-    unsigned& timer = *(unsigned*)(g + 0x3c);
+    char*& target = (*(char **)&this->f[16]);
+    unsigned& timer = (*(unsigned int*)&this->f[15]);
     CVector tmp;
     char c;
     if (g[0x4c] != 0xd && state < 6 && FindPlayerPed_44b(-1) && !(flags & 0x20)) {
@@ -2442,11 +2442,11 @@ void UpdateGarages_450010() {
     if (!gb[0x4c])
         return;
     CVector* cam = gCamMatrix ? (CVector*)(gCamMatrix + 0x30) : &gCamPos;
-    float dx = cam->x - *(float*)(gb + 0x28);
+    float dx = cam->x - g->f[10];
     if (!(0.0f <= dx))
         dx = -dx;
     if (!(40.0 < dx)) {
-        float dy = cam->y - *(float*)(gb + 0x30);
+        float dy = cam->y - g->f[12];
         if (!(0.0f <= dy))
             dy = -dy;
         if (!(dy > 40.0)) {
@@ -2966,16 +2966,16 @@ bool CVehicle::Func_450e40() {
     if (m_status != 2 && m_status != 3)
         return false;
 
-    unsigned current = *(unsigned*)((char*)this + 0x390);
+    unsigned current = (*(unsigned int*)&this->pad_390[0]);
     if (!gPathNodes[current & 0xffff])
         return false;
-    unsigned short next = *(unsigned short*)((char*)this + 0x394);
+    unsigned short next = (*(unsigned short*)&this->pad_390[4]);
     if (!gPathNodes[next])
         return false;
     if (HasTrafficLightOnPathLink_450(current, next))
         return true;
 
-    unsigned short previous = *(unsigned short*)((char*)this + 0x398);
+    unsigned short previous = (*(unsigned short*)&this->pad_390[8]);
     unsigned area = previous;
     return area != 0xffff && gPathNodes[area]
         && HasTrafficLightOnPathLink_450(previous, current);

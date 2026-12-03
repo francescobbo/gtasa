@@ -41,8 +41,8 @@ public:
 // 0x63d9a0
 CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c) {
     field_f = a;
-    *(int*)((char*)this + 0x8) = 0x100;
-    *(short*)((char*)this + 0xc) = 0;
+    (*(int*)&this->field_8) = 0x100;
+    (*(short*)&this->field_c) = 0;
     field_e = 0;
     field_10 = -1;
     field_14 = 0.0f;
@@ -57,7 +57,7 @@ CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b
     field_30 = 0;
     field_34 = b;
     field_3a = 0;
-    *(int*)((char*)this + 0x36) = 0xff0000;
+    (*(int*)&this->field_36) = 0xff0000;
 }
 
 // 0x63da50
@@ -365,7 +365,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     char* h35 = (char*)LayoutBulkCall_4e07c0(clump, 0x35);
     if (*(unsigned int*)(p + 0x46c) & 0x4000000) {
         char* intel = (char*)Func_61d440(*(void**)(p + 0x47c), 0, 1);
-        char kind = *(char*)(self + 0x10);
+        char kind = this->field_10;
         if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel, 0);
         field_14 = 0.0f;
         field_18 = 0.0f;
@@ -373,8 +373,8 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         return;
     }
     float local_18, local_14 = 1.0f, local_c;
-    if (*(char*)(self + 0xa) == 0 ||
-        (*(char*)(self + 0x10) == 2 && (*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 5 & 1) == 0)) {
+    if (this->field_a == 0 ||
+        (this->field_10 == 2 && (*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 5 & 1) == 0)) {
         local_18 = 0.0f;
         local_c = 0.0f;
     } else {
@@ -383,7 +383,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     }
     float fVar3 = local_18;
     if ((float)g_8a1d10 <= local_18) {
-        if ((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 1 & 1) == 0) {
+        if ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1 & 1) == 0) {
             // ground-contact branch: weighted steering of the h31..h35 nodes
             if (h31) {
                 float f1c = *(float*)(h31 + 0x1c);
@@ -411,7 +411,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h33 + 0x18) = -fx;
                     *(int*)(h33 + 0x1c) = 0;
                     *(unsigned short*)(h33 + 0x2e) |= 1;
-                    *(float*)(h33 + 0x24) = *(float*)(*(char**)(self + 0x30) + 0x3c) * local_c;
+                    *(float*)(h33 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
                 }
             } else {
                 if (h33) {
@@ -422,7 +422,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                 *(float*)(h35 + 0x18) = fx;
                 *(int*)(h35 + 0x1c) = 0;
                 *(unsigned short*)(h35 + 0x2e) |= 1;
-                *(float*)(h35 + 0x24) = *(float*)(*(char**)(self + 0x30) + 0x3c) * local_c;
+                *(float*)(h35 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
             }
             if (fy >= 0.0f) {
                 if (fy > 0.0f) {
@@ -433,7 +433,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     if (!h34) h34 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x34);
                     *(float*)(h34 + 0x18) = fy;
                     *(int*)(h34 + 0x1c) = 0;
-                    *(float*)(h34 + 0x24) = *(float*)(*(char**)(self + 0x30) + 0x3c) * local_c;
+                    *(float*)(h34 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
                     *(unsigned short*)(h34 + 0x2e) |= 1;
                 }
             } else {
@@ -444,26 +444,26 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                 if (!h32) h32 = (char*)Func_4ddc10(*(void**)(p + 0x18), 0, 0x32);
                 *(float*)(h32 + 0x18) = -fy;
                 *(int*)(h32 + 0x1c) = 0;
-                *(float*)(h32 + 0x24) = *(float*)(*(char**)(self + 0x30) + 0x3c) * local_c;
+                *(float*)(h32 + 0x24) = *(float*)((*(char **)&this->field_30) + 0x3c) * local_c;
                 *(unsigned short*)(h32 + 0x2e) |= 1;
             }
-            if (*(char*)(self + 0x10) == 1 && *(char**)(self + 0x2c)) {
-                char* n = *(char**)(self + 0x2c);
+            if (this->field_10 == 1 && (*(char **)&this->field_2c)) {
+                char* n = (*(char **)&this->field_2c);
                 if (*(float*)(n + 0x18) > 0.0f && *(float*)(n + 0x1c) > 0.0f &&
-                    (*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 4 & 1) == 0) {
+                    (*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 4 & 1) == 0) {
                     *(unsigned int*)(n + 0x1c) = g_8a2590;
-                    *(char*)(self + 0xa) = 0;
+                    this->field_a = 0;
                     return;
                 }
             }
-            *(char*)(self + 0xa) = 0;
+            this->field_a = 0;
             return;
         }
         // blended branch: the LAB_0063e232 path is not transcribed yet (see ./decomp 0x63df70)
         gta_missing_at(0x63df70, "unwritten blended branch in CTaskSimpleUseGun::Func_63df70");
     } else {
         int* r;
-        if ((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 1 & 1) == 0) {
+        if ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1 & 1) == 0) {
             r = LayoutBulkCall_4de870(clump, 0, 0x31, (float)gLayoutDraft_8a251c);
         } else {
             Func_5faca0(p, 0, 1);
@@ -486,7 +486,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     }
     field_14 = 0.0f;
     field_18 = 0.0f;
-    *(char*)(self + 0xa) = 0;
+    this->field_a = 0;
 }
 // 0x63e4a0
 void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int unused0 = *(int*)&unused0_f;
@@ -685,14 +685,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     char* p = (char*)ped;
     unsigned int dflt = g_946744;   // float 1.0f when the reset flag is set
     unsigned int dflt2 = g_946748;
-    if (*(char*)(self + 0x3b) != 0) {
+    if (this->field_3b != 0) {
         dflt2 = 0;
         dflt = 0x3f800000;
-        *(char*)(self + 0x3b) = 0;
+        this->field_3b = 0;
     }
     float dflt_f = *(float*)&dflt;
     if (!(*(unsigned int*)(p + 0x46c) & 0x4000000) &&
-        ((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 1) & 1)) {
+        ((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 1) & 1)) {
         *(unsigned int*)(p + 0x528) |= 4;
         *(unsigned int*)(p + 0x528) &= 0xffffffef;
     } else {
@@ -721,23 +721,23 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         }
         if (!Func_5fb9a0(p, 0)) Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
         if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
-            Func_619de0(p + 0x50c, v, *(int*)(*(char**)(self + 0x2c) + 0x18));
+            Func_619de0(p + 0x50c, v, *(int*)((*(char **)&this->field_2c) + 0x18));
         } else {
-            if (*(char*)(self + 0x39) == 0 || *(char*)(self + 0x3a) == 0) {
+            if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
                     who = Func_5fb9a0(p, 0) ? *(unsigned int*)(*(char**)(p + 0x480) + 0x70) : 3;
                 }
-                if (*(char*)(self + 0x3a) == 0 && g_8ae878 < *(float*)(*(char**)(self + 0x2c) + 0x18)) {
+                if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
                     Func_636750("TaskUseGun", p, tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
-                    *(char*)(self + 0x3a) = 1;
+                    this->field_3a = 1;
                 }
-                if (*(char*)(self + 0x39) == 0) {
+                if (this->field_39 == 0) {
                     Func_636940("CTaskSimpleUseGun", 0, p, (int)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
-                    if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
+                    if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
                         !(*(unsigned int*)(p + 0x474) & 0x20000))
                         Func_636940("CTaskSimpleUseGun", 1, p, (int)tgt, (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
-                    *(char*)(self + 0x39) = 1;
+                    this->field_39 = 1;
                 }
             }
             Func_619f90(p + 0x50c, 0, DraftEntityPoint(tgt));
@@ -746,20 +746,20 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         return;
     }
     if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
-        if (*(float*)(self + 0x20) == 0.0f || *(float*)(self + 0x24) == 0.0f) {
+        if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
             if (!Func_5fb9a0(p, 0))
-                Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)(*(char**)(self + 0x2c) + 0x18));
+                Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)((*(char **)&this->field_2c) + 0x18));
             else
                 Func_619b30((void*)*(int*)(p + 0x558), *(int*)(*(char**)(p + 0x480) + 0x54), 0,
-                            *(int*)(*(char**)(self + 0x2c) + 0x18));
+                            *(int*)((*(char **)&this->field_2c) + 0x18));
         } else {
-            Func_619de0(p + 0x50c, self + 0x20, *(int*)(*(char**)(self + 0x2c) + 0x18));
+            Func_619de0(p + 0x50c, self + 0x20, *(int*)((*(char **)&this->field_2c) + 0x18));
         }
         DraftUseGunTail(self, p);
         return;
     }
     if (*(char**)(p + 0x480) != 0 && (*(unsigned char*)(*(char**)(p + 0x480) + 0x34) & 8) &&
-        *(float*)(self + 0x20) == 0.0f && *(float*)(self + 0x24) == 0.0f &&
+        this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
         (g_bfc5c8 == 0x35 || g_bfc5c8 == 0x41)) {
         float* pf = (*(int*)(p + 0x14) == 0) ? (float*)(p + 4) : (float*)(*(char**)(p + 0x14) + 0x30);
         float lv[3];
@@ -768,43 +768,43 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         lv[2] = pf[2] + (float)gBranchDraft_8a2270;
         char local24[12];
         Func_521880(g_8a1f7c, lv[0], lv[1], lv[2], local24, lv);
-        if (g_8ae878 < *(float*)(*(char**)(self + 0x2c) + 0x18)) {
+        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
             Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
-            *(char*)(self + 0x3a) = 1;
+            this->field_3a = 1;
         }
         Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(*(unsigned int*)(p + 0x474) & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
-        *(char*)(self + 0x39) = 1;
+        this->field_39 = 1;
         Func_619f90(p + 0x50c, 0, lv);
         DraftUseGunTail(self, p);
         return;
     }
-    if (*(char*)(self + 0x39) != 0 && *(char*)(self + 0x3a) != 0) {
+    if (this->field_39 != 0 && this->field_3a != 0) {
         DraftUseGunTail(self, p);
         return;
     }
     float* vec = (float*)(self + 0x20);
-    if (*(float*)(self + 0x20) == 0.0f || *(float*)(self + 0x24) == 0.0f) {
+    if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, g_8a1f38, 0.0f};
-        if (g_8ae878 < *(float*)(*(char**)(self + 0x2c) + 0x18) && *(char*)(self + 0x3a) == 0) {
+        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18) && this->field_3a == 0) {
             Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
-            *(char*)(self + 0x3a) = 1;
+            this->field_3a = 1;
         }
         Func_636940("CTaskSimpleUseGun", 0, p, (int)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(*(unsigned int*)(p + 0x474) & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, (int)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
-        if (g_8ae878 < *(float*)(*(char**)(self + 0x2c) + 0x18))
+        if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18))
             Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
         Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
-        if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
+        if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(*(unsigned int*)(p + 0x474) & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
     }
-    *(char*)(self + 0x39) = 1;
+    this->field_39 = 1;
     DraftUseGunTail(self, p);
 }
 

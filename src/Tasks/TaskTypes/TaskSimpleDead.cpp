@@ -103,12 +103,12 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             b = -1.0f;
         else if (b > 1.0)
             b = 1.0f;
-        *(float*)((char*)ped + 0x520) = (float)acos(b);
+        ped->m_member50c.field_14 = (float)acos(b);
         if (a < -1.0)
             a = -1.0f;
         else if (a > 1.0)
             a = 1.0f;
-        *(float*)((char*)ped + 0x518) = (float)acos(a);
+        ped->m_member50c.field_c = (float)acos(a);
     }
     ((CPedView_652*)ped)->Func_6e28b0();
     if (BloodOn() && !(field_c & 2)) {
@@ -168,7 +168,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
     if (field_c & 2) {
         ped->field_46c &= ~3u;
     } else {
-        *(unsigned*)((char*)ped + 0x528) |= 8;
+        ped->m_member50c.m_flags |= 8;
         CVector z;
         z.x = 0.0f;
         z.y = 0.0f;

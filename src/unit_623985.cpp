@@ -219,12 +219,12 @@ int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int*
         if (i == prev)
             return -1;
         if (type == -1) {
-            if (i == 2 && *(int*)((char*)other + 0x598) == 6)
+            if (i == 2 && other->m_pedType == 6)
                 goto check;
         } else if (type != i) {
             continue;
         }
-        if (!(((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(*(int*)((char*)other + 0x598)))) {
+        if (!(((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(other->m_pedType))) {
             if (!IsPlayerInSpecialArea() || !Func_620010(ped, other))
                 continue;
         }
@@ -310,7 +310,7 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
         if (!(g_c97e7c_623 < dot) && !(ped->field_46c & 0x100) && !(other->field_46c & 0x100))
             continue;
         bool ok = false;
-        if (type == -1 && *(int*)((char*)other + 0x598) == 6)
+        if (type == -1 && other->m_pedType == 6)
             ok = true;
         for (int i = 4; !ok; i--) {
             if (i < 0) {
@@ -319,10 +319,10 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
                 break;
             }
             if ((type == -1 || type == i)
-                && (((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(*(int*)((char*)other + 0x598))))
+                && (((CUnk_623985*)((char*)ped + 0x4e0))->Func_625320(i) & GetPedTypeBit(other->m_pedType)))
                 ok = true;
         }
-        if (*(int*)((char*)other + 0x598) != 6) {
+        if (other->m_pedType != 6) {
             int kinds[4];
             kinds[0] = 0x24;
             kinds[1] = 0x25;
@@ -403,7 +403,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     if (gTimeMs <= *(unsigned*)self)
         return;
     char* ped = (char*)pped;
-    char* intel = *(char**)(ped + 0x47c);
+    char* intel = (*(char **)&pped->m_intelligence);
     ((CIntelSub_623*)(self + 4))->Func_61fc70(pped, intel + 0xe0, 16);
     char stateless;
     ((CIntelSub_623*)&stateless)->Func_622b40(pped, *(int*)(intel + 0x170));
@@ -424,7 +424,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         if (!cur || ((CEventHandler*)(intel + 0x38))->Func_4c1cf0()->GetEventType() != 0x21)
             *f46c &= ~0x200u;
     }
-    if (*(int*)(ped + 0x730)) {
+    if (pped->field_730) {
         char ev[0x10];
         ((CEvent*)ev)->CEventCtor_4b3720();
         *(void**)ev = gVtblCEventOnFire_8b79c4;
@@ -433,53 +433,53 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             || t->MakeAbortable(pped, 1, ev))
             ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         else
-            GenerateDamageEvent(pped, *(int*)(*(char**)(ped + 0x730) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent(pped, *(int*)((*(char **)&pped->field_730) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         ((CEvent*)ev)->CEventDtor_4b3770();
     }
     ((CIntelSub_623*)(self + 0xbc))->Func_620120(pped, list130, 16);
-    CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)(*(char**)(ped + 0x47c) + 4);
+    CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)((*(char **)&pped->m_intelligence) + 4);
     char* t;
     if ((t = tm->Func_6ad990(4, 1000)) || (t = tm->Func_6ad990(3, 1000)) || (t = tm->Func_6ad990(1, 1000))
         || (t = tm->Func_6ad990(2, 1000))) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
-            char* me = *(char**)(ped + 0x584);
+            char* me = (*(char **)&pped->field_584);
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 char ev[0x18];
                 ((CEvent*)ev)->Ctor_4b9b80(other);
-                ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
+                ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
                 ((CEvent*)ev)->Dtor_4b9c00();
             }
         }
     }
-    char* standing = *(char**)(ped + 0x584);
+    char* standing = (*(char **)&pped->field_584);
     if (standing) {
         int mi = *(short*)(standing + 0x22);
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             char ev[0x10];
             ((CEvent*)ev)->CEventCtor_4b3720();
             *(void**)ev = gVtblCEventEscalator_8b7a0c;
-            ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
+            ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
             ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
-    if ((*f46c & 0x100) && *(char**)(ped + 0x58c) && *(int*)(*(char**)(ped + 0x58c) + 0x590) == 5
+    if ((*f46c & 0x100) && (*(char **)&pped->field_58c) && *(int*)((*(char **)&pped->field_58c) + 0x590) == 5
         && !((CPed*)ped)->IsPlayer()) {
-        char* veh = *(char**)(ped + 0x58c);
+        char* veh = (*(char **)&pped->field_58c);
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
             char ev[0x14];
             ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
             *(short*)(ev + 0xe) = 0x2c2;
-            ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
+            ((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Add(ev, 0);
             ((CEvent*)ev)->Dtor_4b63f0();
         }
     }
-    if (0.0f >= *(float*)(ped + 0x540) && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
+    if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
         ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
-        if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
+        if (!((CEventGroup_623b*)((*(char **)&pped->m_intelligence) + 0x68))->Func_4b2d00(ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }

@@ -1149,7 +1149,7 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     CUnk_4d8050* anim = Func_4de870(ped->m_rwObject, 0, 0x7f, g_8a251c);
     field_10 = (int)anim;
     anim->Func_4d8e10((int)Func_679c20, (int)this);
-    if (field_8 && *(int*)((char*)ped + 0x598) == 6) {
+    if (field_8 && ped->m_pedType == 6) {
         CPed* driver = *(CPed**)((char*)field_8 + 0x460);
         if (driver && driver->IsPlayer()) {
             FindPlayerWanted_67c(-1)->ReportCrime(8, ped->GetPosition(), ped, false);
@@ -2022,7 +2022,7 @@ void* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(void* p) {
         field_14 = ped->m_matrix->up;
     }
     if (ped->m_attachedTo)
-        *(float*)((char*)ped + 0x77c) = 6.2831855f;
+        ped->m_attachHeadingRange = 6.2831855f;
     return CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(p);
 }
 

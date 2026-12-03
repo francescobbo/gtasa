@@ -40,8 +40,8 @@ void CBike::PlaceOnRoadProperly() {
     p.z = pos[2] + 5.0f;
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         fz = *(float*)(col + 8);
-        *(int*)(b + 0x544) = *(unsigned char*)(col + 0x25);
-        *(CEntity**)(b + 0x48c) = hit;
+        (*(int*)&this->pad_519[43]) = *(unsigned char*)(col + 0x25);
+        (*(CEntity **)&this->pad_48c[0]) = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
         *(unsigned*)(b + 0x1c) ^= (*(unsigned*)(b + 0x1c) ^ hf) & 0x40000000;
         *(unsigned*)(b + 0x1c) = (hf ^ *(unsigned*)(b + 0x1c)) & 0x7fffffff ^ hf;
@@ -53,8 +53,8 @@ void CBike::PlaceOnRoadProperly() {
     p.z = pos[2] + 5.0f;
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         rz = *(float*)(col + 8);
-        *(int*)(b + 0x570) = *(unsigned char*)(col + 0x25);
-        *(CEntity**)(b + 0x48c) = hit;
+        (*(int*)&this->pad_519[87]) = *(unsigned char*)(col + 0x25);
+        (*(CEntity **)&this->pad_48c[0]) = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
         *(unsigned*)(b + 0x1c) ^= (*(unsigned*)(b + 0x1c) ^ hf) & 0x40000000;
         *(unsigned*)(b + 0x1c) = (hf ^ *(unsigned*)(b + 0x1c)) & 0x7fffffff ^ hf;
@@ -159,7 +159,7 @@ void CBike::Render() {
     (*(RenderStateGet*)(gRwEngineInstance + 0x24))(0x1e, &previous);
     (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, 1);
     char* bike = (char*)this;
-    *(unsigned*)(bike + 0x4d0) = gBikeRenderTime_6ec + 3000;
+    (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gBikeRenderTime_6ec + 3000;
     CBike* rendering = (CBike*)this;
     rendering->RenderWithDirt();
     if (bike[0x584] & 1) {
@@ -197,7 +197,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
     char* wheelPoints = bike + 0x660;
     int count = ProcessColModels_417140(m_matrix, col, other->m_matrix, otherCol, points,
                                       wheelPoints, ratios, false);
-    CPed* rider = *(CPed**)(bike + 0x460);
+    CPed* rider = this->m_driver;
     if (rider && bike[0x7b6]) {
         char* riderCol = rider->GetColModel();
         gBikeRiderCollisionInit_ca8890 |= 1;
@@ -252,7 +252,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
             }
             bike[0xba] = point[0x23];
             if (otherType == 1) {
-                *(CEntity**)(bike + 0x48c) = other;
+                (*(CEntity **)&this->pad_48c[0]) = other;
                 m_flags = (m_flags & ~0xc0000000) | (other->m_flags & 0xc0000000);
             }
         }
@@ -397,13 +397,13 @@ bool CBike::ProcessAI(int* flags) {
     char* bike = (char*)this;
     CVehicle* vehicle = (CVehicle*)this;
     char* model = gModelInfos[vehicle->m_modelIndex];
-    unsigned char& input = BIKE_AT(unsigned char, 0x428);
-    unsigned char& bikeFlags = BIKE_AT(unsigned char, 0x614);
-    float& gas = BIKE_AT(float, 0x49c);
-    float& brake = BIKE_AT(float, 0x4a0);
-    int& hazardTimer = BIKE_AT(int, 0x514);
-    BIKE_AT(unsigned char, 0x3db) &= 0xfc;
-    int recording = BIKE_AT(signed char, 0x424);
+    unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
+    unsigned char& bikeFlags = this->m_bikeFlags;
+    float& gas = this->m_gasPedal;
+    float& brake = this->m_brakePedal;
+    int& hazardTimer = this->m_hornTimer;
+    (*(unsigned char*)&this->pad_3cc[15]) &= 0xfc;
+    int recording = (*(signed char*)&this->pad_3cc[88]);
     if (recording >= 0 && !g_9f50c0[recording]) {
         *flags += 2;
         return false;
@@ -420,10 +420,10 @@ bool CBike::ProcessAI(int* flags) {
         UpdateSimpleBikeAI(vehicle);
         vehicle->CPhysical::ProcessControl();
         MoveSimpleBike(vehicle);
-        BIKE_AT(char, 0x806) = BIKE_AT(char, 0x805);
-        BIKE_AT(short, 0x804) = 0x202;
+        (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
+        (*(short*)&this->m_nNoOfContactWheels) = 0x202;
         BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BIKE_AT(char*, 0x384) + 0x2c);
-        transmission->CalcGear((float)(BIKE_AT(float, 0x3c8) / 50.0), BIKE_AT(unsigned char, 0x4b4));
+        transmission->CalcGear((float)(this->m_fAutoPilotCurrentSpeed / 50.0), this->m_currentGear);
         for (int i = 0; i < 2; ++i) {
             float step = gTimeStep;
             float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
@@ -431,7 +431,7 @@ bool CBike::ProcessAI(int* flags) {
                 0, &vehicle->m_matrix->up, &BIKE_AT(CVector, 0x44), radius);
             BIKE_AT(float, 0x750 + i * 4) += rotation * step;
         }
-        if (BIKE_AT(unsigned char, 0x3db) & 3)
+        if ((*(unsigned char*)&this->pad_3cc[15]) & 3)
             vehicle->PlayCarHorn();
         if (hazardTimer)
             --hazardTimer;
@@ -443,7 +443,7 @@ bool CBike::ProcessAI(int* flags) {
     case 12:
         UpdateSimpleBikeAI(vehicle);
         DriveBikeAI(vehicle);
-        if (BIKE_AT(unsigned char, 0x3db) & 3)
+        if ((*(unsigned char*)&this->pad_3cc[15]) & 3)
             vehicle->PlayCarHorn();
         *flags += 2;
         bikeFlags &= 0x7f;
@@ -465,10 +465,10 @@ bool CBike::ProcessAI(int* flags) {
         gas = 0.0f;
         hazardTimer = 0;
         bool immobile = (BIKE_AT(unsigned char, 0x42a) & 8) != 0;
-        if ((BIKE_AT(void*, 0x460) || BIKE_AT(void*, 0x464) || immobile) && !(bikeFlags & 0x10))
+        if (((*(void **)&this->m_driver) || (*(void **)&this->m_passengers[0]) || immobile) && !(bikeFlags & 0x10))
             *flags += 2;
         bikeFlags &= 0x7f;
-        BIKE_AT(float, 0x654) = BIKE_AT(float, 0x658) = 0.0f;
+        (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
         if (immobile) {
             input |= 0x20;
             gas = 0.0f;
@@ -481,8 +481,8 @@ bool CBike::ProcessAI(int* flags) {
         bikeFlags &= 0x7f;
         brake = 0.05f;
         hazardTimer = 0;
-        BIKE_AT(float, 0x494) = gas = 0.0f;
-        BIKE_AT(float, 0x654) = BIKE_AT(float, 0x658) = 0.0f;
+        this->m_steerAngle = gas = 0.0f;
+        (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
         break;
     case 9:
         if (BIKE_AT(CVector, 0x44).MagnitudeSqrInline() >= 0.01f) {
@@ -492,7 +492,7 @@ bool CBike::ProcessAI(int* flags) {
             input |= 0x20;
             brake = 1.0f;
         }
-        BIKE_AT(float, 0x494) = gas = 0.0f;
+        this->m_steerAngle = gas = 0.0f;
         hazardTimer = 0;
         *flags += 2;
         bikeFlags &= 0x7f;
@@ -525,11 +525,11 @@ void CBike::ProcessControlInputs(int a0) {
     char* bike = (char*)this;
     unsigned char padIndex = (unsigned char)a0;
     CVector& speed = BIKE_AT(CVector, 0x44);
-    unsigned char& input = BIKE_AT(unsigned char, 0x428);
-    float& steer = BIKE_AT(float, 0x58c);
-    float& lean = BIKE_AT(float, 0x650);
-    float& gas = BIKE_AT(float, 0x49c);
-    float& brake = BIKE_AT(float, 0x4a0);
+    unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
+    float& steer = (*(float*)&this->pad_580[12]);
+    float& lean = (*(float*)&this->pad_650[0]);
+    float& gas = this->m_gasPedal;
+    float& brake = this->m_brakePedal;
     float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;
     if (GetPad(padIndex)->Func_550ae0())
         input |= 0x20;
@@ -584,10 +584,10 @@ clamp:
     float absForward = forward < 0.0f ? -forward : forward;
     if (absForward < 0.01f) {
         if (GetPad(padIndex)->GetAccelerate() > 150.0 && GetPad(padIndex)->GetBrake() > 150.0 &&
-            BIKE_AT(int, 0x594) != 10) {
+            this->m_nVehicleSubType != 10) {
             gas = (float)(GetPad(padIndex)->GetAccelerate() / 255.0);
             brake = (float)(GetPad(padIndex)->GetBrake() / 255.0);
-            BIKE_AT(short, 0x7a8) = 1;
+            this->m_nBrakesOn = 1;
         } else {
             gas = pedal;
             brake = 0.0f;
@@ -601,9 +601,9 @@ clamp:
     }
 
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
-    int recording = BIKE_AT(signed char, 0x424);
+    int recording = (*(signed char*)&this->pad_3cc[88]);
     if (recording < 0 || g_9f50c0[recording])
-        BIKE_AT(float, 0x494) = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
+        this->m_steerAngle = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
                                         180.0 * gBikeSteerSquared_ca8894);
     if (BIKE_AT(unsigned char, 0x429) & 0x10) {
         if ((gTimeInMs_6ec & 0x3c00) < 0x3000)
@@ -612,9 +612,9 @@ clamp:
             brake = 0.0f;
         input &= ~0x20;
         if (gTimeInMs_6ec & 0x800)
-            BIKE_AT(float, 0x494) = (float)(BIKE_AT(float, 0x494) + 0.08f);
+            this->m_steerAngle = (float)(this->m_steerAngle + 0.08f);
         else
-            BIKE_AT(float, 0x494) = (float)(BIKE_AT(float, 0x494) - 0.03f);
+            this->m_steerAngle = (float)(this->m_steerAngle - 0.03f);
     }
     if (PAD_SHORT(GetPad(0), 0x10e) && gGameLogicState != 2) {
         input |= 0x20;

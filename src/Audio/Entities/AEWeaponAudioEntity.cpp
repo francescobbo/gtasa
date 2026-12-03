@@ -49,7 +49,7 @@ bool RandomBool(float chance);             // 0x4e42c0
 // sfx as a stereo pair (-1,0,0) / (1,0,0), 9 dB down, one side a semitone-ish (1.1892) up at random
 // 0x50ea70
 void CAEWeaponAudioEntity::PlayGoggleSound(int a, int ev) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     float vol = (float)gFrontendVolumes[ev];
     float lx = -1.0f, ly = 0.0f, lz = 0.0f;
     float rx = 1.0f, ry = 0.0f, rz = 0.0f;
@@ -87,7 +87,7 @@ void CAEWeaponAudioEntity::Reset() {
 
 // 0x50ebf0
 void CAEWeaponAudioEntity::Func_50ebf0(int weapon, CEntity* e, int ev) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     float add = 0.0f;
     if (!e)
         return;
@@ -139,7 +139,7 @@ void CAEWeaponAudioEntity::Func_50ebf0(int weapon, CEntity* e, int ev) {
 // 0x50ede0
 void CAEWeaponAudioEntity::PlayFlameThrowerIdleGasLoop(CEntity* e) {
     if (!m_FlameThrowerIdleGasLoopSound) {
-        CAESound& s = *(CAESound*)((char*)this + 8);
+        CAESound& s = this->m_Sound;
         CVector* p = EPOS_50F(e);
         s.Initialise(5, 10, this, *p, (float)gFrontendVolumes[0x9e], 0.66f, 1.0f, 1.0f, false, 0x84,
                      0.0f, 0);
@@ -150,7 +150,7 @@ void CAEWeaponAudioEntity::PlayFlameThrowerIdleGasLoop(CEntity* e) {
 
 // 0x50ee90
 void CAEWeaponAudioEntity::ReportChainsawEvent(CEntity* e, int ev) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x24, 0x28)) {
         if (AESoundManager.AreSoundsPlayingInBankSlot(0x28))
             AESoundManager.CancelSoundsInBankSlot(0x28, 0);
@@ -192,7 +192,7 @@ void CAEWeaponAudioEntity::ReportChainsawEvent(CEntity* e, int ev) {
 
 // 0x50f0b0
 void CAEWeaponAudioEntity::ReportStealthKill(int type, CEntity* e, int ev) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     if (type != 4)
         return;
     BANK_OR_LOAD_50F();
@@ -221,7 +221,7 @@ void CAEWeaponAudioEntity::ReportStealthKill(int type, CEntity* e, int ev) {
 // 0x50f280
 void CAEWeaponAudioEntity::PlayGunSounds(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5,
                                        int ev, float vol, float speed, float speed2) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     float k = 1.0f;
     float lx = -1.0f, ly = 0.0f, lz = 0.0f;
     float rx = 1.0f, ry = 0.0f, rz = 0.0f;
@@ -337,7 +337,7 @@ have:
 // sfx1 at the shooter (bank slot 5, 6 dB down), sfx2 from bank 0x8a in slot 0x13 (20 dB down, slower)
 // 0x50fa40
 void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     BANK_OR_LOAD_50F();
     vol = (float)gFrontendVolumes[ev] + vol;
     if (sfx1 != -1) {
@@ -363,7 +363,7 @@ void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CEntity* e, short sfx1, short 
 // sfx at the shooter, its event id a5
 // 0x50fc10
 void CAEWeaponAudioEntity::PlayWeaponLoopSound(CEntity* e, short sfx, int ev, float vol, float speed, int a5) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     BANK_OR_LOAD_50F();
     vol = (float)gFrontendVolumes[ev] + vol;
     CVector* p = EPOS_50F(e);
@@ -376,7 +376,7 @@ void CAEWeaponAudioEntity::PlayWeaponLoopSound(CEntity* e, short sfx, int ev, fl
 // sfx 0x2d at the shooter
 // 0x50fcf0
 void CAEWeaponAudioEntity::PlayCameraSound(CEntity* e, int ev, float vol) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     BANK_OR_LOAD_50F();
     vol = (float)gFrontendVolumes[ev] + vol;
     CVector* p = EPOS_50F(e);
@@ -398,7 +398,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
         d[0x7f] = 1;
     } else if (ev == 0x97) {
         if (!d[0x7c]) {
-            CAESound& s = *(CAESound*)(d + 8);
+            CAESound& s = this->m_Sound;
             BANK_OR_LOAD_50F();
             float vol = (float)gFrontendVolumes[0x97];
             CVector* p = EPOS_50F(e);
@@ -414,7 +414,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
 }
 // 0x50ff80
 void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
-    CAESound& s = *(CAESound*)((char*)this + 8);
+    CAESound& s = this->m_Sound;
     float k = 1.0f;
     float speed = 1.0f;
     if (!e) {
@@ -442,7 +442,7 @@ void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
 void CAEWeaponAudioEntity::Func_5100c0(CEntity* e) {
     if (e && gAudioHardware_bd6f60.IsSoundBankLoaded(0x24, 0x28)) {
         if (m_ChainsawState != 3) {
-            CAESound& s = *(CAESound*)((char*)this + 8);
+            CAESound& s = this->m_Sound;
             CVector* p = EPOS_50F(e);
             s.Initialise(0x28, 2, this, *p, (float)gFrontendVolumes[0x9a], 0.66f, 1.0f, 1.0f, false,
                          0x84, 0.0f, 0);

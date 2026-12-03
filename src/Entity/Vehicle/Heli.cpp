@@ -47,12 +47,12 @@ class CHeliFx_6f8 { public: void Kill(); }; // 0x4b1a10 (the fx system's kill)
 class CFxMan_6f8 { public: void DestroyFxSystem(void* sys); }; // 0x4b0db0
 extern CFxMan_6f8 gFxManager_6f8; // 0xb12650
 CHeli::~CHeli() {
-    if (*(void***)((char*)this + 0xa0c) != 0) {
+    if ((*(void ***)&this->pad_138[132]) != 0) {
         int i = 0;
         int n = Func_70e170();
         if (0 < n) {
             do {
-                void* fx = (*(void***)((char*)this + 0xa0c))[i];
+                void* fx = ((*(void ***)&this->pad_138[132]))[i];
                 if (fx != 0) {
                     ((CHeliFx_6f8*)fx)->Kill();
                     gFxManager_6f8.DestroyFxSystem(fx);
@@ -61,8 +61,8 @@ CHeli::~CHeli() {
                 n = Func_70e170();
             } while (i < n);
         }
-        operator delete[](*(void**)((char*)this + 0xa0c));
-        *(void**)((char*)this + 0xa0c) = 0;
+        operator delete[]((*(void **)&this->pad_138[132]));
+        (*(void **)&this->pad_138[132]) = 0;
     }
     ((CHeliAudio_138*)((char*)this + 0x138))->Func_507550();
 }

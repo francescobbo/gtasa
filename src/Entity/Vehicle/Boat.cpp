@@ -575,31 +575,31 @@ void CUnk_6f0fc0::Func_6f1a00(unsigned char param_2) {
         *(unsigned char*)(self + 0x63d) = 3;
     }
     short sVar4 = GetPad(param_2)->GetBrake();
-    float fVal = (float)(((double)sVar4 / gDf_8a3248 - (double)*(float*)(self + 0x4a0)) * gDf_8a1d10 +
-                         (double)*(float*)(self + 0x4a0));
-    *(float*)(self + 0x4a0) = fVal;
+    float fVal = (float)(((double)sVar4 / gDf_8a3248 - (double)(*(float*)&this->pad_388[280])) * gDf_8a1d10 +
+                         (double)(*(float*)&this->pad_388[280]));
+    (*(float*)&this->pad_388[280]) = fVal;
     if (fVal <= 0.0f) {
         fVal = 0.0f;
     } else if (1.0f <= fVal) {
         fVal = 1.0f;
     }
-    *(float*)(self + 0x4a0) = fVal;
+    (*(float*)&this->pad_388[280]) = fVal;
     float fVar1;
     if ((float)gDf_8a1e28 <= fVal) {
         fVar1 = -fVal * (float)gDf_8a2248;
     } else {
-        *(float*)(self + 0x4a0) = 0.0f;
+        (*(float*)&this->pad_388[280]) = 0.0f;
         sVar4 = GetPad(bVar3)->GetAccelerate();
         fVar1 = (float)sVar4 / (float)gDf_8a3248;
     }
-    *(float*)(self + 0x49c) = fVar1;
+    (*(float*)&this->pad_388[276]) = fVar1;
     float local_8;
     if (gD_00bfc063 == 0 || gD_00cb92d2 == 0) {
         local_8 = gDf_c0fd50;
         sVar4 = GetPad(bVar3)->Func_550550();
     } else {
         if (gDf_c007c4 == 0.0f) {
-            if (0.0f < fabsf(*(float*)(self + 0x58c)) && gD_00cb92d4 == 2) {
+            if (0.0f < fabsf((*(float*)&this->pad_388[516])) && gD_00cb92d4 == 2) {
                 if (GetPad(bVar3)->Func_550550() == 0) {
                     goto LAB_stick_zero;
                 }
@@ -612,35 +612,35 @@ void CUnk_6f0fc0::Func_6f1a00(unsigned char param_2) {
             sVar4 = GetPad(bVar3)->Func_550550();
         } else {
         LAB_stick_zero:
-            if (*(short*)((char*)GetPad(bVar3) + 0x2c) == 0) {
-                *(float*)(self + 0x58c) = *(float*)(self + 0x58c) - gDf_c007c4 * (float)gDf_8bc5f0;
+            if ((*(short*)&(GetPad(bVar3))->pad_2c) == 0) {
+                (*(float*)&this->pad_388[516]) = (*(float*)&this->pad_388[516]) - gDf_c007c4 * (float)gDf_8bc5f0;
             }
             gD_00cb92d4 = 2;
-            if (fabsf(*(float*)(self + 0x58c)) < gDf_8bcaa4 || *(short*)((char*)GetPad(bVar3) + 0x2c) != 0) {
-                *(float*)(self + 0x58c) = (float)Func_854b20() * *(float*)(self + 0x58c);
+            if (fabsf((*(float*)&this->pad_388[516])) < gDf_8bcaa4 || (*(short*)&(GetPad(bVar3))->pad_2c) != 0) {
+                (*(float*)&this->pad_388[516]) = (float)Func_854b20() * (*(float*)&this->pad_388[516]);
             }
             goto LAB_6f1c65;
         }
     }
-    *(float*)(self + 0x58c) =
-        ((float)-(int)sVar4 * (float)gDf_8a1db0 - *(float*)(self + 0x58c)) * (float)gDf_8a1fc0 * local_8 +
-        *(float*)(self + 0x58c);
+    (*(float*)&this->pad_388[516]) =
+        ((float)-(int)sVar4 * (float)gDf_8a1db0 - (*(float*)&this->pad_388[516])) * (float)gDf_8a1fc0 * local_8 +
+        (*(float*)&this->pad_388[516]);
     gD_00cb92d4 = 0;
 LAB_6f1c65:
-    fVal = *(float*)(self + 0x58c);
+    fVal = (*(float*)&this->pad_388[516]);
     if ((float)gDf_8a1dc0 < fVal) {
         fVal = 1.0f;
     }
     if (fVal < (float)gDf_8a1df8) {
         fVal = *(float*)&gD_008a1dc8;
     }
-    *(float*)(self + 0x58c) = fVal;
+    (*(float*)&this->pad_388[516]) = fVal;
     float fAbs = fVal;
     if (fVal < 0.0f) {
         fAbs = -fVal;
     }
-    *(float*)(self + 0x494) =
-        ((*(float*)(*(int*)(self + 0x384) + 0xa0) * (float)gDf_8a1fa8) / (float)gDf_8a2b68) * fAbs * fVal;
+    (*(float*)&this->pad_388[268]) =
+        ((*(float*)((*(int*)&this->field_384) + 0xa0) * (float)gDf_8a1fa8) / (float)gDf_8a2b68) * fAbs * fVal;
 }
 
 // 0x6f1e60
@@ -700,7 +700,7 @@ void Func_6f3810() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
         CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
-        if (v == 0 || *(int*)((char*)v + 0x590) != 5 || *(unsigned short*)((char*)v + 0x644) == 0)
+        if (v == 0 || v->m_nVehicleType != 5 || *(unsigned short*)((char*)v + 0x644) == 0)
             continue;
         float dx = PosOf_6f3(v)->x - camX;
         float dy = PosOf_6f3(v)->y - camY;
@@ -1350,8 +1350,8 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(float*)(p + 0x5a0) = 0.0f;
     *(float*)(p + 0x5a4) = 0.0f;
     *(float*)(p + 0x5a8) = 0.0f;
-    *(int*)(p + 0x594) = 5;
-    *(int*)(p + 0x590) = 5;
+    this->m_nVehicleSubType = 5;
+    this->m_nVehicleType = 5;
     for (int off = 0x610; off <= 0x624; off += 4) *(int*)(p + off) = 0;
     *(unsigned char*)(p + 0x63d) = 0;
     *(int*)(p + 0x600) = g_c0fd74;
@@ -1362,8 +1362,8 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
     *(char**)(p + 0x384) = e;
-    *(int*)(p + 0x38c) = *(int*)(e + 0xd0);
-    *(void**)(p + 0x388) = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
+    (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
+    this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
     *(void**)(p + 0x5f8) = ((CCallee_6f8920*)0xcaca10)->Call(kind);
     ((CCallee_4d2800*)mi)->Call(p + 0x434, p + 0x435, p + 0x436, p + 0x437, 1);
 
@@ -1378,10 +1378,10 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     *(unsigned char*)(p + 0x5ac) |= 7;
     *(unsigned int*)(p + 0x40) |= 0x8000100;
-    *(float*)(p + 0x494) = 0.0f;
-    *(float*)(p + 0x49c) = 0.0f;
-    *(float*)(p + 0x4a0) = 0.0f;
-    *(float*)(p + 0x58c) = 0.0f;
+    this->m_steerAngle = 0.0f;
+    this->m_gasPedal = 0.0f;
+    this->m_brakePedal = 0.0f;
+    (*(float*)&this->pad_580[12]) = 0.0f;
     *(unsigned char*)(p + 0x63c) = 0;
     *(unsigned short*)(p + 0x644) = 0;
     *(float*)(p + 0x640) = g_8a30e4;
@@ -1390,7 +1390,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(float*)(p + 0x5fc) = g_8bc5bc;
     *(float*)(p + 0x608) = 0.0f;
     for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)(p + off) = 0;
-    *(unsigned char*)(p + 0x4ab) = 0x14;
+    (*(unsigned char*)&this->pad_4a9[2]) = 0x14;
     *(unsigned char*)(p + 0x5ea) = 2;
 
     float pending;

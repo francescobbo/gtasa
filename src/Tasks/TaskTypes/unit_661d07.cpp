@@ -278,11 +278,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
         if (!st[0x49])
             return CreateSubTask(0x516, ped);
         field_14 = *(int*)(st + 0x34);
-        *(CVector*)((char*)this + 0x2c) = *(CVector*)(st + 0x38);
+        (*(CVector*)&this->pad_2a[2]) = *(CVector*)(st + 0x38);
         field_18 = Func_65e410();
         if (Func_6753b0(field_c, field_14, field_18)) {
             if (ped->IsPlayer()) {
-                *(float*)(*(char**)((char*)ped + 0x480) + 0x14) = 0.0f;
+                *(float*)(ped->m_playerData + 0x14) = 0.0f;
                 ped->SetMoveState(1);
                 ((CPlayerPed*)ped)->Func_627780();
             } else {
@@ -533,7 +533,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
     CPed* ped = (CPed*)p;
     char* veh;
     CTask* res = 0;
-    CPed*& occupant = *(CPed**)((char*)this + 0x40);
+    CPed*& occupant = (*(CPed **)&this->field_40);
     {
         float* ms = (float*)((char*)field_c + 0x44);
         if ((!ped->IsPlayer() && 0.1f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1]))

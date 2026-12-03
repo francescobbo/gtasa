@@ -87,16 +87,16 @@ void CUnk_56061a::Func_57ac30() {
     char* zone = FindSmallestZone(pos, 0);
     if (!zone) {
         *(char**)b = zone;
-        *(short*)(b + 4) = 0;
+        (*(short*)&this->field_4) = 0;
     }
     char* cur = *(char**)b;
     if ((zone == cur || gCurrArea) && cur
         || zone && cur && *(int*)(zone + 8) == *(int*)(cur + 8) && *(int*)(zone + 0xc) == *(int*)(cur + 0xc)) {
-        if (*(short*)(b + 4))
-            *(short*)(b + 4) -= 1;
+        if ((*(short*)&this->field_4))
+            (*(short*)&this->field_4) -= 1;
     } else {
         *(char**)b = zone;
-        *(short*)(b + 4) = 250;
+        (*(short*)&this->field_4) = 250;
     }
     if (*(char**)b)
         name = ((CUnk_56061a*)*(char**)b)->Func_585a00();
@@ -134,52 +134,52 @@ void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // 0x57adf0
 void CUnk_56061a::Func_57adf0() {
     char* b = (char*)this;
-    int old = *(int*)(b + 0x2c);
+    int old = this->field_2c;
     if (*(int*)b > gMaxChaos)
         *(int*)b = gMaxChaos;
     int chaos = *(int*)b;
     if (chaos >= 4600) {
         IncrementStat(0x83, (float)(6 - old));
-        *(int*)(b + 0x2c) = 6;
+        this->field_2c = 6;
         *(short*)(b + 0x19) = 0x30a;
-        *(short*)(b + 0x1c) = 30;
+        (*(short*)&this->pad_1c) = 30;
     } else if (chaos >= 2400) {
         IncrementStat(0x83, (float)(5 - old));
-        *(int*)(b + 0x2c) = 5;
+        this->field_2c = 5;
         *(short*)(b + 0x19) = 0x308;
-        *(short*)(b + 0x1c) = 24;
+        (*(short*)&this->pad_1c) = 24;
     } else if (chaos >= 1200) {
         IncrementStat(0x83, (float)(4 - old));
-        *(int*)(b + 0x2c) = 4;
+        this->field_2c = 4;
         *(short*)(b + 0x19) = 0x206;
-        *(short*)(b + 0x1c) = 18;
+        (*(short*)&this->pad_1c) = 18;
     } else if (chaos >= 550) {
         IncrementStat(0x83, (float)(3 - old));
-        *(int*)(b + 0x2c) = 3;
+        this->field_2c = 3;
         *(short*)(b + 0x19) = 0x204;
-        *(short*)(b + 0x1c) = 12;
+        (*(short*)&this->pad_1c) = 12;
     } else if (chaos >= 180) {
         IncrementStat(0x83, (float)(2 - old));
-        *(int*)(b + 0x2c) = 2;
+        this->field_2c = 2;
         *(short*)(b + 0x19) = 0x203;
-        *(short*)(b + 0x1c) = 0;
+        (*(short*)&this->pad_1c) = 0;
     } else if (chaos >= 50) {
         IncrementStat(0x83, (float)(1 - old));
-        *(int*)(b + 0x2c) = 1;
+        this->field_2c = 1;
         *(short*)(b + 0x19) = 0x101;
-        *(short*)(b + 0x1c) = 0;
+        (*(short*)&this->pad_1c) = 0;
     } else {
         if (old == 1)
             IncrementStat(0x84, 1.0f);
-        *(int*)(b + 0x2c) = 0;
+        this->field_2c = 0;
         *(short*)(b + 0x19) = 0;
-        *(short*)(b + 0x1c) = 0;
+        (*(short*)&this->pad_1c) = 0;
     }
-    if (old != *(int*)(b + 0x2c))
-        *(int*)(b + 0xc) = gTimeMs;
+    if (old != this->field_2c)
+        (*(int*)&this->pad_c) = gTimeMs;
     if (b[0x1e] & 7) {
         *(short*)(b + 0x19) = 0;
-        *(short*)(b + 0x1c) = 0;
+        (*(short*)&this->pad_1c) = 0;
     }
 }
 
@@ -224,7 +224,7 @@ int CUnk_56061a::Func_57b100() {
     char* b = (char*)this;
     if (b[0x1e] & 7)
         return 0;
-    int lvl = *(int*)(b + 0x2c);
+    int lvl = this->field_2c;
     if (lvl != 3)
         return (unsigned)(lvl - 4) <= 2 ? 2 : 0;
     return 1;
@@ -265,15 +265,15 @@ void Func_57b460() {
 void CUnk_56061a::Func_57b490() {
     char* b = (char*)this;
     b[0x1e] &= 0xc0;
-    *(float*)(b + 0x14) = 1.0f;
+    (*(float*)&this->field_14) = 1.0f;
     for (int o = 0; o <= 0x10; o += 4)
         *(int*)(b + o) = 0;
-    *(short*)(b + 0x18) = 0;
+    this->field_18 = 0;
     b[0x28] = 0;
     b[0x298] = 0;
-    *(int*)(b + 0x2c) = 0;
-    *(int*)(b + 0x30) = 0;
-    *(int*)(b + 0x1a) = 0;
+    this->field_2c = 0;
+    (*(int*)&this->field_30) = 0;
+    (*(int*)&this->field_1a) = 0;
     for (int o = 0x1f4; o <= 0x218; o += 4)
         *(int*)(b + o) = 0;
     for (int i = 0; i < 16; i++)
@@ -438,37 +438,37 @@ void Func_572f40(unsigned short stat, float v); // 0x572f40
 // 0x57beb0
 void CUnk_56061a::Func_57beb0() {
     char* b = (char*)this;
-    if (*(int*)(b + 0x2c) >= 5) {
+    if (this->field_2c >= 5) {
         if (!b[0x28]) {
-            *(unsigned*)(b + 0x20) = 0;
+            (*(unsigned int*)&this->pad_1f[1]) = 0;
             b[0x28] = 1;
-            *(unsigned*)(b + 0x24) = gTimeMs;
+            (*(unsigned int*)&this->pad_1f[5]) = gTimeMs;
         }
-        if (b[0x28] && gTimeMs - *(unsigned*)(b + 0x24) > 1000) {
-            *(unsigned*)(b + 0x20) += 1;
-            *(unsigned*)(b + 0x24) = gTimeMs;
+        if (b[0x28] && gTimeMs - (*(unsigned int*)&this->pad_1f[5]) > 1000) {
+            (*(unsigned int*)&this->pad_1f[1]) += 1;
+            (*(unsigned int*)&this->pad_1f[5]) = gTimeMs;
         }
     } else if (b[0x28]) {
-        Func_572f40(0x33, (float)*(unsigned*)(b + 0x20));
-        SetStatValue(0x34, (float)*(unsigned*)(b + 0x20));
+        Func_572f40(0x33, (float)(*(unsigned int*)&this->pad_1f[1]));
+        SetStatValue(0x34, (float)(*(unsigned int*)&this->pad_1f[1]));
         b[0x28] = 0;
     }
-    if (gTimeMs > *(unsigned*)(b + 0x10) + 20000) {
-        *(int*)(b + 4) = 0;
-        *(int*)(b + 0x30) = 0;
+    if (gTimeMs > (*(unsigned int*)&this->field_10) + 20000) {
+        (*(int*)&this->field_4) = 0;
+        (*(int*)&this->field_30) = 0;
     }
-    if (gTimeMs - *(unsigned*)(b + 8) > 1000) {
+    if (gTimeMs - (*(unsigned int*)&this->field_8) > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
-        if (*(int*)(b + 0x2c) <= 1 || calm && !gCurrArea) {
+        if (this->field_2c <= 1 || calm && !gCurrArea) {
             if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0()
                     || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4
                     || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
-                *(unsigned*)(b + 8) = gTimeMs;
+                (*(unsigned int*)&this->field_8) = gTimeMs;
             } else {
                 float tmp[3];
                 float* p = FindPlayerCoors_560ce0(tmp, -1);
                 if (!Func_57b710(p[0], p[1], p[2], 18.0f)) {
-                    *(unsigned*)(b + 8) = gTimeMs;
+                    (*(unsigned int*)&this->field_8) = gTimeMs;
                     if (calm)
                         *(int*)b -= 2;
                     else
@@ -479,7 +479,7 @@ void CUnk_56061a::Func_57beb0() {
                 }
             }
         } else {
-            *(unsigned*)(b + 8) = gTimeMs;
+            (*(unsigned int*)&this->field_8) = gTimeMs;
         }
         Func_57b8c0();
         unsigned char count = 0;

@@ -33,7 +33,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     int iVar8;
     float fVar1, fVar2;
 
-    if ((*(unsigned int*)(self + 0x46c) & 0x100) != 0) return 0;
+    if ((ped->field_46c & 0x100) != 0) return 0;
     if ((*(unsigned int*)(self + 0x40) & 0x100) != 0) return 0;
 
     pfVar7 = *(float**)(self + 0x14);

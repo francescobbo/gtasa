@@ -155,7 +155,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
     }
     b[0x42c] |= 0x40;
     b[0x429] |= 4;
-    *(short*)(b + 0x4a6) = 0xff;
+    this->m_nExtendedRemovalRange = 0xff;
 
     int uVar1 = 0;
     if (model == 0x208 || model == 0x1dc || model == 0x200) {
@@ -238,7 +238,7 @@ bool CPlane::BurstTyre(int a0, int a1) { return false; }
 // 0x6fde50
 CPlane::~CPlane() {
     // +0x9d4: fx systems, one per slot counted by Func_70e170; +0x9e8: four; +0x9f8: one
-    CFxSystem** fx = *(CFxSystem***)((char*)this + 0x9d4);
+    CFxSystem** fx = (*(CFxSystem ***)&this->pad_138[76]);
     if (fx != 0) {
         for (int i = 0; i < Func_70e170(); i++) {
             if (fx[i] != 0) {
@@ -247,7 +247,7 @@ CPlane::~CPlane() {
             }
         }
         delete[] fx;
-        *(CFxSystem***)((char*)this + 0x9d4) = 0;
+        (*(CFxSystem ***)&this->pad_138[76]) = 0;
     }
     CFxSystem** slots = (CFxSystem**)((char*)this + 0x9e8);
     for (int i = 0; i < 4; i++) {
@@ -256,10 +256,10 @@ CPlane::~CPlane() {
             slots[i] = 0;
         }
     }
-    CFxSystem* one = *(CFxSystem**)((char*)this + 0x9f8);
+    CFxSystem* one = (*(CFxSystem **)&this->pad_138[112]);
     if (one != 0) {
         one->Kill();
-        *(CFxSystem**)((char*)this + 0x9f8) = 0;
+        (*(CFxSystem **)&this->pad_138[112]) = 0;
     }
     GetVehicleAudio().Terminate();
 }
@@ -398,7 +398,7 @@ void CPlane::Func_6fe1c0() {
 }
 
 // 0x6ff910
-void CPlane::Render() { *(int*)((char*)this + 0x4d0) = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
+void CPlane::Render() { this->m_nTimeTillWeNeedThisCar = gTimeMs + 3000; // the declared field_4d0 sits at +0xd20 here (CAutomobile is larger than the pads assume)
     Func_70ad10(); }
 
 // 0x6ff930

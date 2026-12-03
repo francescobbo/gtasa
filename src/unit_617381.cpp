@@ -225,9 +225,9 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
-    if (!leader || *(int*)((char*)leader + 0x534) != 1)
+    if (!leader || leader->field_534 != 1)
         return 0;
-    int type = *(int*)((char*)o + 0x598);
+    int type = o->m_pedType;
     if (!type || type == 1)
         return 0;
     CPed* best = 0;
@@ -278,9 +278,9 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x390))
         return 0;
     CPed* leader = g->membership.leader;
-    if (!leader || *(int*)((char*)leader + 0x534) != 1)
+    if (!leader || leader->field_534 != 1)
         return 0;
-    int type = *(int*)((char*)o + 0x598);
+    int type = o->m_pedType;
     if (!type || type == 1)
         return 0;
     CPed* best = 0;

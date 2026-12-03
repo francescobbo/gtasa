@@ -916,7 +916,7 @@ void Func_5a3cd0() {
             DrawRadarTile_5a3570(x + dx, y + dy);
     DrawRadarTerritories_5a3a80(0);
     CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
-    if (vehicle && *(int*)((char*)vehicle + 0x594) == 4 && vehicle->m_modelIndex != 0x21b)
+    if (vehicle && vehicle->m_nVehicleSubType == 4 && vehicle->m_modelIndex != 0x21b)
         gta_missing_at(0x5a3e95, "draw the aircraft radar horizon");
     RadarRenderState(6, 0);
 }
@@ -1574,7 +1574,7 @@ extern unsigned gFrameCounter; // 0xc0fd40
 // 0x5a55a0
 void Func_5a55a0() {
     CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
-    if (!vehicle || *(int*)((char*)vehicle + 0x594) != 4 || vehicle->m_modelIndex == 0x21b) {
+    if (!vehicle || vehicle->m_nVehicleSubType != 4 || vehicle->m_modelIndex == 0x21b) {
         if (g_c36484_5a5) {
             Func_5a5520(g_c36484_5a5);
             g_c36484_5a5 = 0;

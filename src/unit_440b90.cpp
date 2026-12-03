@@ -165,7 +165,7 @@ void CEntryExit::Func_441440(CVector* pos) {
     v.x = (float)((f[4] + f[2]) * 0.5);
     v.y = (float)((f[5] + f[3]) * 0.5);
     v.z = f[6];
-    float* e = *(float**)(f + 14) ? *(float**)(f + 14) : f;
+    float* e = (*(float **)&this->pad_0[14]) ? (*(float **)&this->pad_0[14]) : f;
     if (((char*)e)[0x32]) {
         float x = pos->x + v.x;
         pos->x = x;

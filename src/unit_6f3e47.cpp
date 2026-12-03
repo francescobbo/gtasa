@@ -773,7 +773,7 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
         CrossProduct_5b3220(&torque, &localDelta, &direction);
         impulse = torque.z;
     }
-    int vehicleType = *(int*)(vehicle + 0x590);
+    int vehicleType = automobile->m_nVehicleType;
     if (!(flags & 0x40)) {
         if (fabsf(impulse) > 0.001f || fabsf(speed) > 0.001f)
             speed += impulse;
@@ -2024,9 +2024,9 @@ extern double g_8a53c0_6f3; // 0x8a53c0
 // 0x6f40c0
 void CUnk_6f3e47::Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13) {
     char* o = (char*)this;
-    *(short*)(o + 0x4) = (short)(int)(a0 * g_8a24b0_6f3);
-    *(short*)(o + 0x6) = (short)(int)(a1 * g_8a24b0_6f3);
-    *(short*)(o + 0x8) = (short)(int)(a2 * g_8a24b0_6f3);
+    (*(short*)&this->field_4) = (short)(int)(a0 * g_8a24b0_6f3);
+    this->field_6 = (short)(int)(a1 * g_8a24b0_6f3);
+    this->field_8 = (short)(int)(a2 * g_8a24b0_6f3);
     float f = (float)(a3 * g_8adc20_6f3);
     o[0xa] = (char)(int)(f * g_8b8248_6f3);
     *(short*)o = a4;
@@ -2034,13 +2034,13 @@ void CUnk_6f3e47::Func_6f40c0(float a0, float a1, float a2, float a3, short a4, 
     o[0x3] = (unsigned short)a6 == 0xffff ? (char)0xff : (char)a6;
     o[0xb] = (char)a8;
     o[0xc] = (char)a9;
-    *(unsigned short*)(o + 0xe) = a10;
-    *(unsigned short*)(o + 0x10) = a11;
+    (*(unsigned short*)&this->pad_b[3]) = a10;
+    (*(unsigned short*)&this->pad_b[5]) = a11;
     // flag bits: bit4 from a13, bit1 from a7, the rest kept (bit0 always cleared)
     o[0xd] = (char)((((a13 & 1) << 4) | ((a7 & 1) << 1) | (o[0xd] & 0xe4)));
-    *(int*)(o + 0x14) = gTimeMs_6f4 + 1;
-    *(short*)(o + 0x18) = -1;
-    *(short*)(o + 0x1a) = 0;
+    (*(int*)&this->pad_b[9]) = gTimeMs_6f4 + 1;
+    (*(short*)&this->pad_b[13]) = -1;
+    this->field_1a = 0;
     o[0x1c] = (char)a12;
     o[0x1d] = 1;
 }

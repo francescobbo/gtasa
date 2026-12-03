@@ -526,24 +526,24 @@ void CMonsterTruck::Func_6fc8a0() {
     int param_1 = (int)this;
     float v[3];
 
-    if (*(float *)(param_1 + 0x878) < *(float *)(param_1 + 0x838))
-        *(float *)(param_1 + 0x838) = *(float *)(param_1 + 0x878);
-    if (*(float *)(param_1 + 0x87c) < *(float *)(param_1 + 0x83c))
-        *(float *)(param_1 + 0x83c) = *(float *)(param_1 + 0x87c);
-    if (*(float *)(param_1 + 0x880) < *(float *)(param_1 + 0x840))
-        *(float *)(param_1 + 0x840) = *(float *)(param_1 + 0x880);
-    if (*(float *)(param_1 + 0x884) < *(float *)(param_1 + 0x844))
-        *(float *)(param_1 + 0x844) = *(float *)(param_1 + 0x884);
+    if (this->m_aSuspensionSpringLength[0] < this->m_wheelPosition[0])
+        this->m_wheelPosition[0] = this->m_aSuspensionSpringLength[0];
+    if (this->m_aSuspensionSpringLength[1] < this->m_wheelPosition[1])
+        this->m_wheelPosition[1] = this->m_aSuspensionSpringLength[1];
+    if (this->m_aSuspensionSpringLength[2] < this->m_wheelPosition[2])
+        this->m_wheelPosition[2] = this->m_aSuspensionSpringLength[2];
+    if (this->m_aSuspensionSpringLength[3] < this->m_wheelPosition[3])
+        this->m_wheelPosition[3] = this->m_aSuspensionSpringLength[3];
     Func_6d8e40();
     Func_4d2040(0, v, false);
-    Func_715cf0(*(void **)(param_1 + 0x694), *(float *)(param_1 + 0x838), *(float *)(param_1 + 0x840),
+    Func_715cf0(this->m_aCarNodes[19], this->m_wheelPosition[0], this->m_wheelPosition[2],
                  v[0], v[1], v[2], true);
     Func_4d2040(1, v, false);
-    Func_715cf0(*(void **)(param_1 + 0x698), *(float *)(param_1 + 0x83c), *(float *)(param_1 + 0x844),
+    Func_715cf0(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
                  v[0], v[1], v[2], false);
-    if (*(short *)(param_1 + 0x22) == 0x196 && *(int *)(param_1 + 0x6a0) != 0) {
-        float angle = (float)*(unsigned short *)(param_1 + 0x86c) * g_94b3a4;
-        Func_715b80(*(void **)(param_1 + 0x6a0), 0, angle, true);
+    if (*(short *)(param_1 + 0x22) == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
+        float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
+        Func_715b80(this->m_aCarNodes[22], 0, angle, true);
     }
     // shortcut: trailing call to 0x5b1130 (dtor of an unidentified local with an EH frame) omitted
 }
@@ -561,7 +561,7 @@ void CMonsterTruck::Func_6fca90() {
     float *w;
     char *x;
 
-    *(float *)(param_1 + 0x998) = *(float *)(mi + 0x40) * (float)g_8a1dd0;
+    (*(float*)&this->pad_138[16]) = *(float *)(mi + 0x40) * (float)g_8a1dd0;
     if (*(int *)(d + 0x10) == 0) {
         d[7] |= 1;
         d[6] = 4;
@@ -580,8 +580,8 @@ void CMonsterTruck::Func_6fca90() {
         Func_4d2040(c, v, false);
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
-        Func_41aac0(*(float *)(param_1 + 0x998), v, &col,
-                    *(float *)(param_1 + 0x998) * (float)g_8a23c8, 0x3c, 0xd, 0xff);
+        Func_41aac0((*(float*)&this->pad_138[16]), v, &col,
+                    (*(float*)&this->pad_138[16]) * (float)g_8a23c8, 0x3c, 0xd, 0xff);
         if (c == 1)
             *(unsigned char *)(*(char **)(d + 0x10) + 0x11 + off) = 0xf;
         else if (c == 2)
@@ -595,17 +595,17 @@ void CMonsterTruck::Func_6fca90() {
     }
 
     fVar1 = (1.0f - 1.0f / (*(float *)(x + 0xac) * (float)g_8a1de8))
-                * (*(float *)(param_1 + 0x878) - *(float *)(param_1 + 0x888))
-            - *(float *)(param_1 + 0x878) + *(float *)(param_1 + 0x998);
-    *(float *)(param_1 + 0x898) = fVar1;
-    *(float *)(param_1 + 0x89c) = fVar1;
+                * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0])
+            - this->m_aSuspensionSpringLength[0] + (*(float*)&this->pad_138[16]);
+    this->m_fFrontHeightAboveRoad = fVar1;
+    this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
         float f7 = Func_6ce0b0(1);
-        *(float *)(param_1 + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - *(float *)(param_1 + 0x898);
+        *(float *)(param_1 + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
         *(float *)(param_1 + 0x7d4 + 4 * k) = 1.0f;
     }
 
-    fVar1 = *(float *)(param_1 + 0x898) - *(float *)(param_1 + 0x998);
+    fVar1 = this->m_fFrontHeightAboveRoad - (*(float*)&this->pad_138[16]);
     if (fVar1 < ext[2]) ext[2] = fVar1;
     l0 = sqrtf(ext[2] * ext[2] + ext[0] * ext[0] + ext[1] * ext[1]);
     l1 = sqrtf(ext[3] * ext[3] + ext[4] * ext[4] + ext[5] * ext[5]);
@@ -708,25 +708,25 @@ void CMonsterTruck::Func_6fcf60(int a1) {
     ((CUnk_6fc670 *)this)->Func_6fc6f0();
     Func_6d05d0(a1);
     fVar1 = 1.0f;
-    if (1.0f <= *(float *)(param_1 + 0x7d4))
-        *(float *)(param_1 + 0x7d4) = 1.0f;
+    if (1.0f <= this->m_fWheelsSuspensionCompression[0])
+        this->m_fWheelsSuspensionCompression[0] = 1.0f;
     else
-        *(float *)(param_1 + 0x7d4) = (*(float *)(param_1 + 0x878) - *(float *)(param_1 + 0x838)) /
-                                      (*(float *)(param_1 + 0x878) - *(float *)(param_1 + 0x888));
-    if (1.0f <= *(float *)(param_1 + 0x7d8))
-        *(float *)(param_1 + 0x7d8) = 1.0f;
+        this->m_fWheelsSuspensionCompression[0] = (this->m_aSuspensionSpringLength[0] - this->m_wheelPosition[0]) /
+                                      (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
+    if (1.0f <= this->m_fWheelsSuspensionCompression[1])
+        this->m_fWheelsSuspensionCompression[1] = 1.0f;
     else
-        *(float *)(param_1 + 0x7d8) = (*(float *)(param_1 + 0x87c) - *(float *)(param_1 + 0x83c)) /
-                                      (*(float *)(param_1 + 0x87c) - *(float *)(param_1 + 0x88c));
-    if (1.0f <= *(float *)(param_1 + 0x7dc))
-        *(float *)(param_1 + 0x7dc) = 1.0f;
+        this->m_fWheelsSuspensionCompression[1] = (this->m_aSuspensionSpringLength[1] - this->m_wheelPosition[1]) /
+                                      (this->m_aSuspensionSpringLength[1] - this->m_aSuspensionLineLength[1]);
+    if (1.0f <= this->m_fWheelsSuspensionCompression[2])
+        this->m_fWheelsSuspensionCompression[2] = 1.0f;
     else
-        *(float *)(param_1 + 0x7dc) = (*(float *)(param_1 + 0x880) - *(float *)(param_1 + 0x840)) /
-                                      (*(float *)(param_1 + 0x880) - *(float *)(param_1 + 0x890));
-    if (*(float *)(param_1 + 0x7e0) < 1.0f)
-        fVar1 = (*(float *)(param_1 + 0x884) - *(float *)(param_1 + 0x844)) /
-                (*(float *)(param_1 + 0x884) - *(float *)(param_1 + 0x894));
-    *(float *)(param_1 + 0x7e0) = fVar1;
+        this->m_fWheelsSuspensionCompression[2] = (this->m_aSuspensionSpringLength[2] - this->m_wheelPosition[2]) /
+                                      (this->m_aSuspensionSpringLength[2] - this->m_aSuspensionLineLength[2]);
+    if (this->m_fWheelsSuspensionCompression[3] < 1.0f)
+        fVar1 = (this->m_aSuspensionSpringLength[3] - this->m_wheelPosition[3]) /
+                (this->m_aSuspensionSpringLength[3] - this->m_aSuspensionLineLength[3]);
+    this->m_fWheelsSuspensionCompression[3] = fVar1;
 }
 
 class CVtBulkCall_6d40e0 {

@@ -487,7 +487,7 @@ static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
 }
 static int PedHandle_46e2(char* ped) {
     int i = (ped - *(char**)gPedPool_46e2) / 0x7c4;
-    return (i << 8) + (*(unsigned char**)((char*)gPedPool_46e2 + 4))[i];
+    return (i << 8) + (gPedPool_46e2->flags)[i];
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
 char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0

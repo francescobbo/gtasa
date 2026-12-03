@@ -146,7 +146,7 @@ void Func_4f21f0() {
         s.Initialise(i + 0x21, ((short*)g_bf131c)[k * 2 + 1], 0, 0.0f, 1.0f, 0.0f, vol, 1.0f, 1.0f, 1.0f, false, 0,
                      0.0f, 0);
         s.m_Event = 0xa4;
-        *(float*)((char*)&s + 0x10) = (float)k;
+        (&s)->m_ClientVariable = (float)k;
         s.m_Flags = 0x107;
         g_bf130c = (CAESound_4f21*)AESoundManager.RequestNewSound(&s);
         if (g_bf130c) {
@@ -329,7 +329,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
         if (GetPlayerInfo_560f00(p) + 0x21c == (char*)this)
             ped = (CPed*)FindPlayerPed(p);
     if (ped) {
-        if (!(*(unsigned*)((char*)ped + 0x46c) & 0x100)) {
+        if (!(ped->field_46c & 0x100)) {
             CIntelView* in = (CIntelView*)ped->m_intelligence;
             if (in->GetTaskSwim()) {
                 b[4][0] = 0x96; b[4][1] = 2;
@@ -340,7 +340,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
             }
             b[0][0] = 0x96; b[0][1] = 7;
         } else {
-            CVehicle* v = *(CVehicle**)((char*)ped + 0x58c);
+            CVehicle* v = (*(CVehicle **)&ped->field_58c);
             unsigned k;
             if (v && (k = (unsigned)*((char*)v + 0x1d4)) < 0x2e && gScannerVehSfx_938c40[k] >= 0) {
                 b[0][0] = 0x96; b[0][1] = 7;

@@ -370,7 +370,7 @@ extern int gComponentIds_917760[];                // 0x917760 frame ids by compo
 // local) the full transform up the frame hierarchy
 // 0x4d2040
 void CVehicleModelInfo::Func_4d2040(int i, CVector* out, bool local) {
-    char* frame = (char*)GetFrameById(*(void**)((char*)this + 0x1c), gComponentIds_917760[i]);
+    char* frame = (char*)GetFrameById((*(void **)&this->pad_4[24]), gComponentIds_917760[i]);
     if (field_3c == 4 && !local) {
         char* m = (char*)RwMatrixCreate();
         memcpy(m, frame + 0x10, 0x40);
@@ -472,13 +472,13 @@ int CVehicleModelInfo::Func_4d2360() {
         g_916448 = -2;
         return r;
     }
-    unsigned rules = *(unsigned*)((char*)this + 0x54);
+    unsigned rules = (*(unsigned int*)&this->pad_4a[10]);
     if (RuleApplies_4d2(rules >> 12 & 0xf))
         return Func_4d22d0(rules >> 12 & 0xf, rules & 0xfff);
     float f = (float)((rand() & 0xffff) * 3.0517578125e-05);
     if ((int)(f * 3.0) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)(*(char**)((char*)this + 0x5c) + 0x30c), list);
+        int n = Func_4d2170(rules, *(char*)((*(char **)&this->pad_5c[0]) + 0x30c), list);
         if (n)
             r = list[RandomRange(0, n)];
     }
@@ -494,12 +494,12 @@ int CVehicleModelInfo::Func_4d2440() {
         g_916449 = -2;
         return r;
     }
-    unsigned rules = *(unsigned*)((char*)this + 0x54);
+    unsigned rules = (*(unsigned int*)&this->pad_4a[10]);
     if (RuleApplies_4d2(rules >> 28))
         return Func_4d22d0(rules >> 28, rules >> 16 & 0xfff);
     if (RuleApplies_4d2(rules >> 12 & 0xf) && RandomRange(0, 3) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)(*(char**)((char*)this + 0x5c) + 0x30c), list);
+        int n = Func_4d2170(rules, *(char*)((*(char **)&this->pad_5c[0]) + 0x30c), list);
         if (n)
             r = list[RandomRange(0, n)];
     }
@@ -771,7 +771,7 @@ void* RwFrameGetLTM(void* f);                            // 0x8251a0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
-    SetVehicleAtomicRender(*(void**)((char*)this + 0x1c));
+    SetVehicleAtomicRender((*(void **)&this->pad_4[24]));
     if (g_bc5df4)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};
@@ -865,7 +865,7 @@ void  RpClumpForAllAtomics_4d2(void* c, void* (*cb)(char*, void*), void* data); 
 // 0x4d2ed0
 void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     char* self = (char*)this;
-    void* clump = *(void**)(self + 0x1c);
+    void* clump = (*(void **)&this->pad_4[24]);
     Func_7786f0();
     Func_7786d0();
     CMaterialList_4d2 list;
@@ -874,7 +874,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     list.num = 0;
     TimerRead();
     RpClumpForAllAtomics_4d2(clump, CollectMaterialsCB_4d2e50, &list);
-    CVehicleStructure_4d3* vs = *(CVehicleStructure_4d3**)(self + 0x5c);
+    CVehicleStructure_4d3* vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
     for (int i = 0; i < vs->numExtras; i++) {
         char* a = (char*)vs->extras[i];
         char* geo = *(char**)(a + 0x18);
@@ -884,7 +884,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
             for (int k = 0; k < *(unsigned short*)(*(char**)(geo + 0x54) + 4); k++, m += 3)
                 RpMaterialListAppendMaterial_4d2(&list, *m);
         }
-        vs = *(CVehicleStructure_4d3**)(self + 0x5c);
+        vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
     }
     TimerRead();
     TimerFreq();
@@ -978,8 +978,8 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
     char* self = (char*)this;
     unsigned hflags = *(unsigned*)(gHandling_caca24[(unsigned char)self[0x4a]] + 0xcc);
     CFrameEntry_4d3* t = (CFrameEntry_4d3*)gVehicleFrameIds_917730[field_3c];
-    CVehicleStructure_4d3* vs = *(CVehicleStructure_4d3**)(self + 0x5c);
-    char* clump = *(char**)(self + 0x1c);
+    CVehicleStructure_4d3* vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
+    char* clump = (*(char **)&this->pad_4[24]);
     void* clumpFrame = *(void**)(clump + 4);
     self[0x4c] = 0;
     void* wheel = 0;
@@ -1178,24 +1178,24 @@ void CVehicleModelInfo::SetClump(int clump) {
     CVehicleStructure_4d3* vs = (CVehicleStructure_4d3*)gVehicleStructPool->New();
     if (vs)
         vs->CVehicleStructure_4d3::CVehicleStructure_4d3();
-    *(CVehicleStructure_4d3**)(self + 0x5c) = vs;
+    (*(CVehicleStructure_4d3 **)&this->pad_5c[0]) = vs;
     CClumpModelInfo::SetClump(clump);
     ((CUnk_4d1810*)this)->Func_4d1e10();
     ((CClumpFrameIds_4d3*)this)->SetFrameIds(gVehicleFrameIds_917730[field_3c]);
     SetupPipelinesAndMirror();
     SetupComponents_4d31e0();
     SetupMaterials_4d2ed0();
-    *(int*)(self + 0x2d2) = -1;
-    *(int*)(self + 0x24) = 0;
+    (*(int*)&this->pad_5c[630]) = -1;
+    (*(int*)&this->pad_4[32]) = 0;
     self[0x28] = 0;
     self[0x31] = (char)0xff;
     char plate[9];
     strcpy(plate, "DEFAULT");
     plate[8] = 0;
     GeneratePlateText(plate, 8);
-    void* m = SetupClumpPlates(*(void**)(self + 0x1c), plate, (unsigned char)self[0x31]);
+    void* m = SetupClumpPlates((*(void **)&this->pad_4[24]), plate, (unsigned char)self[0x31]);
     if (m)
-        *(void**)(self + 0x24) = m;
+        (*(void **)&this->pad_4[32]) = m;
     ((CModelInfoRefs*)this)->RemoveRef();
 }
 
@@ -1212,7 +1212,7 @@ extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 // 0x4d39f0
 char* CVehicleModelInfo::CreateInstance() {
     char* clump = CClumpModelInfo::CreateInstance();
-    char* st = *(char**)((char*)this + 0x5c);
+    char* st = (*(char **)&this->pad_5c[0]);
     if (!st[0x30c]) {
         gChosenExtras[0] = 0xff;
         gChosenExtras[1] = 0xff;
@@ -1279,7 +1279,7 @@ void* SetAtomicRenderByFlags_4d1a10(char* atomic, unsigned mask) {
 // the modelling position of the clump's frame with this id
 // 0x4d20f0
 bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
-    char* f = (char*)GetFrameById(*(void**)((char*)this + 0x1c), id);
+    char* f = (char*)GetFrameById((*(void **)&this->pad_4[24]), id);
     if (f) {
         out->x = *(float*)(f + 0x40);
         out->y = *(float*)(f + 0x44);
@@ -1341,16 +1341,16 @@ void* CVehicleModelInfo::DeletingDtor_4d3170(unsigned char flags) {
 // 0x4d37b0
 void CVehicleModelInfo::SetupPlate_4d37b0() {
     char* self = (char*)this;
-    *(int*)(self + 0x24) = 0;
+    (*(int*)&this->pad_4[32]) = 0;
     self[0x28] = 0;
     self[0x31] = (char)0xff;
     char plate[9];
     strcpy(plate, "DEFAULT");
     plate[8] = 0;
     GeneratePlateText(plate, 8);
-    void* m = SetupClumpPlates(*(void**)(self + 0x1c), plate, (unsigned char)self[0x31]);
+    void* m = SetupClumpPlates((*(void **)&this->pad_4[24]), plate, (unsigned char)self[0x31]);
     if (m)
-        *(void**)(self + 0x24) = m;
+        (*(void **)&this->pad_4[32]) = m;
 }
 
 // 0x4d3870

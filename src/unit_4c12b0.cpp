@@ -1278,9 +1278,9 @@ void CEventHandler_4cd::Response_4c4440(CEvent* ev, CTask* active, CTask* simple
     if (!veh)
         return;
     CPed* me = (CPed*)ped;
-    if (((veh->m_typeStatus & 0xf8) == 0x28 || !(0.0f < *(float*)((char*)veh + 0x4c0))) // wrecked or no health
+    if (((veh->m_typeStatus & 0xf8) == 0x28 || !(0.0f < veh->m_fHealth)) // wrecked or no health
         && (me->field_46c & 0x100) && (CVehicle*)me->field_58c == veh) {
-        if (veh && (*(int*)((char*)veh + 0x590) == 9 || *(int*)((char*)veh + 0x594) == 2)) {
+        if (veh && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) {
             Response_4c3110(ev, active, simplest);
             return;
         }

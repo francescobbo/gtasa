@@ -108,13 +108,13 @@ void CPlayerInfo_562::Func_561310() {
     static unsigned char lastHour = gClockHours; // 0xc017fe
     char* b = (char*)this;
     b[0x146] = 0;
-    if (*(short*)((char*)GetPad(0) + 0x10e) || g_c3647b || g_bfc485 || g_bd6f3d || Func_444000()
+    if ((GetPad(0))->field_10e || g_c3647b || g_bfc485 || g_bd6f3d || Func_444000()
         || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
         return;
-    short& n = *(short*)(b + 0x144);
+    short& n = (*(short*)&this->d[81]);
     if (gClockHours != lastHour) {
         if (n == 0)
             g_c017fd = 0;
@@ -243,7 +243,7 @@ int DestroyPlayerSkinTexture(void* texture); // 0x828060
 
 // 0x561830
 void CPlayerInfo_562::DestroyTexture() {
-    void*& texture = *(void**)((char*)this + 0x184);
+    void*& texture = (*(void **)&this->d[97]);
     if (texture) {
         DestroyPlayerSkinTexture(texture);
         texture = 0;
@@ -513,7 +513,7 @@ void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, floa
                 continue;
             double cz = centre.z;
             if (!(ped->GetPosition()->z > cz && ped->GetPosition()->z - 4.0 < cz)) {
-                if (type != 5 || *(char**)((char*)ped + 0x584) != v)
+                if (type != 5 || (*(char **)&ped->field_584) != v)
                     continue;
             }
         }
@@ -546,7 +546,7 @@ void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo_562::LoadPlayerSkin() {
-    void*& t = *(void**)((char*)this + 0x184);
+    void*& t = (*(void **)&this->d[97]);
     if (t) {
         RwTextureDestroy_562(t);
         t = 0;
@@ -626,7 +626,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
             return;
         }
         CVehicle* car = (CVehicle*)((CPed*)d[0])->field_58c;
-        if (*(int*)((char*)car + 0x590) == 5) {
+        if (car->m_nVehicleType == 5) {
             CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->field_58c, 0, 0, 1, 0);
             TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
             ((CPed*)d[0])->field_470 |= 0x80;
@@ -689,17 +689,17 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
                         &bestScore, &veh);
     if (!veh)
         return;
-    if (*(int*)((char*)veh + 0x594) == 0xb && *(CVehicle**)((char*)veh + 0x4c4))
-        veh = *(CVehicle**)((char*)veh + 0x4c4);
+    if (veh->m_nVehicleSubType == 0xb && veh->m_pTowingVehicle)
+        veh = veh->m_pTowingVehicle;
     if (!veh || !veh->Func_70f710())
         return;
     if (Intel_562((CPed*)d[0])->GetTaskJetPack())
         ((CJetPack_562*)Intel_562((CPed*)d[0])->GetTaskJetPack())->Func_6a6f00((CPed*)d[0]);
 
     CTask* t;
-    if (*(int*)((char*)veh + 0x590) == 5) {
+    if (veh->m_nVehicleType == 5) {
         // 0x56399d: boats, only without a driver
-        if (*(int*)((char*)veh + 0x460))
+        if ((*(int*)&veh->m_driver))
             return;
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)d[0], 1, 0))
@@ -949,7 +949,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         if (currentVehicle && (((CPed*)d[0])->field_46c & 0x100) &&
             currentVehicle->m_matrix->at.z < 0.0f &&
             ((CVector*)currentVehicle->m_moveSpeed)->Magnitude() < (double)0.05f &&
-            (*(int*)(currentCarData + 0x590) == 0 || *(int*)(currentCarData + 0x590) == 5) &&
+            (currentVehicle->m_nVehicleType == 0 || currentVehicle->m_nVehicleType == 5) &&
             !(currentVehicle->m_physicalFlags & 0x100)) {
             d[0x3c] += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
@@ -959,7 +959,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     }
     if (currentVehicle) {
         float distance = currentVehicle->m_movedDistance;
-        int subtype = *(int*)(currentCarData + 0x594);
+        int subtype = currentVehicle->m_nVehicleSubType;
         int kind = 0;
         if (currentVehicle->m_modelIndex == 0x1c9)
             IncrementStat(7, distance);

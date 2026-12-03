@@ -814,12 +814,12 @@ static CAnimBlock_4dd* GetBlock_4de(const char* name, int count) {
     if (!b) {
         b = &gAnimBlocks_bd4b90[g_bc6128++];
         strncpy(b->name, name, 0x10);
-        *(int*)((char*)b + 0x18) = count;
-        *(int*)((char*)b + 0x14) = gNumAnimations;
-        *(int*)((char*)b + 0x1c) = FindAnimGroup_4ddaf0(b->name);
-    } else if (!*(int*)((char*)b + 0x18)) {
-        *(int*)((char*)b + 0x18) = count;
-        *(int*)((char*)b + 0x14) = gNumAnimations;
+        b->refs = count;
+        b->pad_10[1] = gNumAnimations;
+        b->group = FindAnimGroup_4ddaf0(b->name);
+    } else if (!b->refs) {
+        b->refs = count;
+        b->pad_10[1] = gNumAnimations;
     }
     return b;
 }
@@ -837,7 +837,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         RwStreamRead(st, name, 0x18);
         RwStreamRead(st, &count, 4);
         CAnimBlock_4dd* b = GetBlock_4de(name, count);
-        next = *(int*)((char*)b + 0x14);
+        next = b->pad_10[1];
         *((char*)b + 0x10) = 1;
         int blockIdx = (int)(b - gAnimBlocks_bd4b90);
         for (int a = 0; a < count; a++) {
@@ -897,10 +897,10 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         ReadChunk_4de(st, hdr, &size); // INFO
         RwStreamRead(st, buf, size);
         CAnimBlock_4dd* b = GetBlock_4de(buf + 4, *(int*)buf);
-        next = *(int*)((char*)b + 0x14);
+        next = b->pad_10[1];
         *((char*)b + 0x10) = 1;
         int blockIdx = (int)(b - gAnimBlocks_bd4b90);
-        int count = *(int*)((char*)b + 0x18);
+        int count = b->refs;
         for (int a = 0; a < count; a++) {
             ReadChunk_4de(st, hdr, &size); // NAME
             RwStreamRead(st, buf, size);
@@ -1089,8 +1089,8 @@ const char* GetBoneName_4df7a0(int id) {
 // 0x4de4f0
 CAnimHier_4de* GetAnimationInBlock_4de4f0(const char* name, CAnimBlock_4dd* b) {
     unsigned h = HashKeyUpper(name);
-    CAnimHier_4de* a = &gAnimations[*(int*)((char*)b + 0x14)];
-    for (int i = 0; i < *(int*)((char*)b + 0x18); i++, a++)
+    CAnimHier_4de* a = &gAnimations[b->pad_10[1]];
+    for (int i = 0; i < b->refs; i++, a++)
         if (a->hash == h)
             return a;
     return 0;
@@ -1443,8 +1443,8 @@ void LoadAnimFiles() {
 // the anim of a block by name hash
 // 0x4ddb30
 CAnimHier_4de* GetAnimationByHash(unsigned hash, CAnimBlock_4dd* b) {
-    CAnimHier_4de* a = &gAnimations[*(int*)((char*)b + 0x14)];
-    for (int i = 0; i < *(int*)((char*)b + 0x18); i++, a++)
+    CAnimHier_4de* a = &gAnimations[b->pad_10[1]];
+    for (int i = 0; i < b->refs; i++, a++)
         if (a->hash == hash)
             return a;
     return 0;
@@ -1798,9 +1798,9 @@ void CUnk_4d9422::Func_4d9db0() {
 // 0x4de060
 void Func_4de060() {
     g_bc6128--;
-    gNumAnimations = *(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x14);
-    for (int i = 0; i < *(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x18); i++)
-        ((CUnk_4d9422*)&gAnimations[*(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x14) + i])->Func_4d9e50();
+    gNumAnimations = (&gAnimBlocks_bd4b90[g_bc6128])->pad_10[1];
+    for (int i = 0; i < (&gAnimBlocks_bd4b90[g_bc6128])->refs; i++)
+        ((CUnk_4d9422*)&gAnimations[(&gAnimBlocks_bd4b90[g_bc6128])->pad_10[1] + i])->Func_4d9e50();
     *((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x10) = 0;
 }
 

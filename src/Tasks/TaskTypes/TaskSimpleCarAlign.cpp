@@ -12,9 +12,9 @@
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int door, int a) {
     char* t = (char*)this;
     t[8] = 0;
-    *(int*)(t + 0xc) = 0;
-    *(CReferenced**)(t + 0x10) = veh;
-    *(CVector*)(t + 0x14) = *doorPos;
+    (*(int*)&this->field_c) = 0;
+    (*(CReferenced **)&this->pad_10[0]) = veh;
+    (*(CVector*)&this->pad_10[4]) = *doorPos;
     *(int*)(t + 0x20) = door;
     *(int*)(t + 0x24) = a;
     if (veh)
@@ -30,11 +30,11 @@ int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     char* t = (char*)this;
-    CReferenced*& veh = *(CReferenced**)(t + 0x10);
+    CReferenced*& veh = (*(CReferenced **)&this->pad_10[0]);
     if (veh)
         veh->RemoveReference(&veh);
-    if (*(void**)(t + 0xc))
-        (*(CAnimAssoc_66a**)(t + 0xc))->SetFinishCallback(AssocDeleteCB, 0);
+    if ((*(void **)&this->field_c))
+        ((*(CAnimAssoc_66a **)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66abc0
@@ -53,8 +53,8 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     char* t = (char*)this;
-    Func_674f20(*(CVehicle**)(t + 0x10), *(int*)(t + 0x20));
-    (*(CLineUp**)(t + 0x24))->Func_677940((CPed*)p, *(CReferenced**)(t + 0x10), *(void**)(t + 0xc));
+    Func_674f20((*(CVehicle **)&this->pad_10[0]), *(int*)(t + 0x20));
+    (*(CLineUp**)(t + 0x24))->Func_677940((CPed*)p, (*(CReferenced **)&this->pad_10[0]), (*(void **)&this->field_c));
     return true;
 }
 
@@ -66,7 +66,7 @@ float LimitAngle(float a); // 0x54ca40
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     char* t = (char*)this;
-    char* veh = *(char**)(t + 0x10);
+    char* veh = (*(char **)&this->pad_10[0]);
     if (!veh || *(int*)(veh + 0x590) != 0)
         return;
     int door = *(int*)(t + 0x20);
@@ -91,8 +91,8 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     fw = ((CPlaceable*)ped)->GetForward(&g);
     float nx = fw->x - v.x, ny = fw->y - v.y;
     float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(nx - v.x, ny - v.y, 0.0f, 0.0f));
-    *(float*)((char*)ped + 0x55c) = a;
-    *(float*)((char*)ped + 0x558) = a;
+    ped->field_55c = a;
+    ped->field_558 = a;
 }
 
 // emitted with the vtable (outside the row)

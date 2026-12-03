@@ -94,7 +94,7 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
         *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         return;
     }
-    short& state = *(short*)(t + 0x0a);
+    short& state = this->field_a;
     if (state < 2) {
         if (Func_5511a0()) {
             state = 5;
@@ -103,8 +103,8 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
             *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         }
     }
-    if (state == 3 && *(float*)(t + 0x34) > 0.0f)
-        *(float*)(t + 0x34) = 0.0f;
+    if (state == 3 && (*(float*)&this->pad_24[16]) > 0.0f)
+        (*(float*)&this->pad_24[16]) = 0.0f;
     // Draft: states 0-2, 4 and 5 are not transcribed yet.
 }
 
@@ -118,21 +118,21 @@ extern double g_8a22b0;        // 0x8a22b0
 void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    *(short*)(t + 0x0a) = 0;
-    char* ent = *(char**)(t + 0x20);
+    this->field_a = 0;
+    char* ent = (*(char **)&this->field_20);
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
     float* entPos = *(char**)(ent + 0x14) ? (float*)(*(char**)(ent + 0x14) + 0x30) : (float*)(ent + 4);
-    if (*(float*)(t + 0x50) == 0.0f)
-        *(float*)(t + 0x50) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
-    float f = *(float*)(t + 0x50);
-    *(float*)(t + 0x14) = entPos[0] - f * (entPos[0] - pedPos[0]);
-    *(float*)(t + 0x18) = entPos[1] - f * (entPos[1] - pedPos[1]);
-    *(float*)(t + 0x1c) = entPos[2] - f * (entPos[2] - pedPos[2]);
+    if ((*(float*)&this->pad_4d[3]) == 0.0f)
+        (*(float*)&this->pad_4d[3]) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
+    float f = (*(float*)&this->pad_4d[3]);
+    (*(float*)&this->field_14) = entPos[0] - f * (entPos[0] - pedPos[0]);
+    (*(float*)&this->pad_18[0]) = entPos[1] - f * (entPos[1] - pedPos[1]);
+    (*(float*)&this->pad_18[4]) = entPos[2] - f * (entPos[2] - pedPos[2]);
     // Draft: the distance tests that pick states 1, 2 and 5 are not transcribed yet.
-    *(float*)(t + 0x30) = 0.0f;
-    *(float*)(t + 0x2c) = 0.0f;
+    (*(float*)&this->pad_24[12]) = 0.0f;
+    (*(float*)&this->pad_24[8]) = 0.0f;
 }
 
 // 0x6b6900
@@ -225,7 +225,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
     char* p = (char*)ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
-    switch (*(short*)(t + 0x0a)) {
+    switch (this->field_a) {
     case 0:
     case 1:
     case 2: {
@@ -305,40 +305,40 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                                pos[2], &surface, true, 0) != 0;
     if (inWater) {
         float fVar7 = 0.0f;
-        if (*(short*)(t + 0x0a) == 4 && 0.0f <= *(float*)(t + 0x34)) {
-            if ((pos[2] + (float)g_8add88 <= surface) || (*(float*)(t + 0x24) <= (float)g_8a32e8)) {
-                if (0.0f <= *(float*)(t + 0x24)) {
+        if (this->field_a == 4 && 0.0f <= (*(float*)&this->pad_24[16])) {
+            if ((pos[2] + (float)g_8add88 <= surface) || ((*(float*)&this->pad_24[0]) <= (float)g_8a32e8)) {
+                if (0.0f <= (*(float*)&this->pad_24[0])) {
                     if (pos[2] + (float)g_8add88 <= surface) {
-                        if ((float)g_8bbb70 < *(float*)(t + 0x34))
-                            fVar7 = *(float*)(t + 0x34) * (float)g_8a2258;
-                        *(float*)(t + 0x34) = fVar7;
+                        if ((float)g_8bbb70 < (*(float*)&this->pad_24[16]))
+                            fVar7 = (*(float*)&this->pad_24[16]) * (float)g_8a2258;
+                        (*(float*)&this->pad_24[16]) = fVar7;
                     } else {
                         fVar7 = (float)g_8b7f88;
-                        if (fVar7 < *(float*)(t + 0x34))
-                            *(float*)(t + 0x34) = *(float*)(t + 0x34) * (float)g_8a2258;
-                        if (*(float*)(t + 0x34) < fVar7)
-                            *(float*)(t + 0x34) = Func_404350((float)g_8a3954,
-                                                              gTimeStep * (float)g_8a2300 + *(float*)(t + 0x34));
-                        fVar7 = *(float*)(t + 0x34) * gTimeStep + *(float*)(t + 0x24);
-                        *(float*)(t + 0x24) = fVar7;
+                        if (fVar7 < (*(float*)&this->pad_24[16]))
+                            (*(float*)&this->pad_24[16]) = (*(float*)&this->pad_24[16]) * (float)g_8a2258;
+                        if ((*(float*)&this->pad_24[16]) < fVar7)
+                            (*(float*)&this->pad_24[16]) = Func_404350((float)g_8a3954,
+                                                              gTimeStep * (float)g_8a2300 + (*(float*)&this->pad_24[16]));
+                        fVar7 = (*(float*)&this->pad_24[16]) * gTimeStep + (*(float*)&this->pad_24[0]);
+                        (*(float*)&this->pad_24[0]) = fVar7;
                         k = (fVar7 / (float)g_8a32e8) * (float)g_8a30c0 * (float)g_8bbc30 + (float)g_8a1fc0;
                     }
                 } else {
                     float sn = Func_854480();
                     if ((pos[2] - sn) + (float)g_8add88 <= surface) {
-                        fVar7 = (*(float*)(t + 0x34) <= (float)g_8bbb70) ? 0.0f : *(float*)(t + 0x34) * (float)g_8a2258;
-                        *(float*)(t + 0x34) = fVar7;
+                        fVar7 = ((*(float*)&this->pad_24[16]) <= (float)g_8bbb70) ? 0.0f : (*(float*)&this->pad_24[16]) * (float)g_8a2258;
+                        (*(float*)&this->pad_24[16]) = fVar7;
                     } else {
-                        float v = gTimeStep * (float)g_8a2300 + *(float*)(t + 0x34);
-                        *(float*)(t + 0x34) = v;
+                        float v = gTimeStep * (float)g_8a2300 + (*(float*)&this->pad_24[16]);
+                        (*(float*)&this->pad_24[16]) = v;
                         if ((float)g_8a1e28 < v)
-                            *(float*)(t + 0x34) = (float)g_8bbba0;
+                            (*(float*)&this->pad_24[16]) = (float)g_8bbba0;
                     }
-                    *(float*)(t + 0x24) = *(float*)(t + 0x34) * gTimeStep + *(float*)(t + 0x24);
+                    (*(float*)&this->pad_24[0]) = (*(float*)&this->pad_24[16]) * gTimeStep + (*(float*)&this->pad_24[0]);
                 }
             } else {
-                *(int*)(t + 0x34) = 0;
-                *(short*)(t + 0x0a) = 0;
+                (*(int*)&this->pad_24[16]) = 0;
+                this->field_a = 0;
             }
         }
         if (0.0f < k) {
@@ -371,15 +371,15 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    unsigned ang[2] = {*(unsigned*)(t + 0x30), *(unsigned*)(t + 0x2c)};
-    Func_619d50(*(void**)(p + 0x48c), ang, 0);
+    unsigned ang[2] = {(*(unsigned int*)&this->pad_24[12]), (*(unsigned int*)&this->pad_24[8])};
+    Func_619d50((*(void **)&ped->field_488[4]), ang, 0);
     char* root = *(char**)(p + 0x18);
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
     Func_5b2770(frame, 0);
     unsigned char buf0[72], buf1[72], buf2[64];
     Func_5b1390(0.0f, 0.0f, 0.0f);
-    Func_5b14e0(*(float*)(t + 0x28));
-    Func_5b13f0(*(float*)(t + 0x24));
+    Func_5b14e0((*(float*)&this->pad_24[4]));
+    Func_5b13f0((*(float*)&this->pad_24[0]));
     void* m = Func_5b2590(buf0, buf1, buf2);
     Func_5b1e10(m);
     Func_5b1130();
@@ -417,33 +417,33 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     else
         local_2c = *(float*)(*(char**)(p + 0x480) + 0x90);
     local_14 = local_30;
-    if (*(short*)(t + 0x0a) == 0) {
+    if (this->field_a == 0) {
         void* fx = Func_827290();
         *(float*)((char*)fx + 0x30) = local_34;
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
         Func_8260c0(fx);
-        if (*(void**)(t + 0x5c) == 0) {
+        if ((*(void **)&this->field_5c) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CUnk_4b155f* ripple = gFxMgr_6b7a70.Func_4b1200("water_ripples", zero, (float*)fx, false);
-            *(CUnk_4b155f**)(t + 0x5c) = ripple;
+            this->field_5c = ripple;
             if (ripple) {
                 ripple->Func_4b1f40();
                 ripple->Func_4b1910();
             }
         }
-        if (*(void**)(t + 0x5c) != 0) {
+        if ((*(void **)&this->field_5c) != 0) {
             Func_4b1c70(fx);
             Func_4b1fc0(1);
         }
         Func_827260(fx);
-    } else if (*(void**)(t + 0x5c) != 0) {
-        (*(CUnk_4b155f**)(t + 0x5c))->Kill();
-        *(void**)(t + 0x5c) = 0;
+    } else if ((*(void **)&this->field_5c) != 0) {
+        (this->field_5c)->Kill();
+        (*(void **)&this->field_5c) = 0;
     }
-    short state = *(short*)(t + 0x0a);
+    short state = this->field_a;
     if (state != 3)
-        *(char*)(t + 0x60) = 0;
+        this->pad_60[0] = 0;
     unsigned ev = 0;
     if (state == 1 || state == 2) {
         char* m = *(char**)(p + 0x14);
@@ -507,11 +507,11 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             Func_4b1a90(bone, v40, 0, g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, 0);
             return;
         }
-        if (*(char*)(t + 0x60) != 0)
+        if (this->pad_60[0] != 0)
             return;
         float sp[3] = {local_34, local_30, local_2c};
         Func_4a7890(sp);
-        *(char*)(t + 0x60) = 1;
+        this->pad_60[0] = 1;
         ev = 0x4b;
     }
     Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);

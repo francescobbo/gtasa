@@ -219,7 +219,7 @@ struct CListClear_6355d0 { void Func_4b03c0(); };
 // 0x635e30
 void CClass_ca21e0::Func_635e30() {
     char* self = (char*)this;
-    for (char* c = *(char**)(self + 0xb00); c; c = *(char**)(c + 4)) {
+    for (char* c = (*(char **)&this->list_b00.head); c; c = *(char**)(c + 4)) {
         for (int i = 0; i < *(int*)(c + 0xc); i++)
             gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
         operator delete[](*(void**)(c + 0x10));
@@ -358,7 +358,7 @@ void CClass_ca21e0::Func_636020(CPed* ped, int t) {
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
 // 0x636060
 bool CClass_ca21e0::Func_636060(int chain, CPed* ped) {
-    CIKTask_636* t = (CIKTask_636*)((CIKTaskMgr_636*)(*(char**)((char*)ped + 0x47c) + 4))->GetTaskSecondary(5);
+    CIKTask_636* t = (CIKTask_636*)((CIKTaskMgr_636*)((*(char **)&ped->m_intelligence) + 4))->GetTaskSecondary(5);
     if (!t)
         return false;
     return t->Func_655df0(chain + 1) != 0;
@@ -374,7 +374,7 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     *(CPed**)(q + 8) = ped;
     void* clump = *(void**)((char*)ped + 0x18);
     char* skin = *(char**)(*(char**)(gPluginAnim + (char*)clump) + 0x10);
-    if ((*skin & 0x20) || !(*skin & 0x80) || !(*(unsigned*)((char*)ped + 0x474) & 0x20000000))
+    if ((*skin & 0x20) || !(*skin & 0x80) || !(ped->field_474 & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(clump);
     int k = RpHAnimIDGetIndex(h, a4);
@@ -443,11 +443,11 @@ void CClass_ca21e0::Func_636460(float t) {
             code = 1;
         }
         gScanCode = code;
-        for (char* n = *(char**)(self + 0xb00); n; n = *(char**)(n + 4)) {
+        for (char* n = (*(char **)&this->list_b00.head); n; n = *(char**)(n + 4)) {
             if (pass != (unsigned char)n[0x55])
                 continue;
             CEntity* e = *(CEntity**)(n + 8);
-            if (e && *(unsigned short*)((char*)e + 0x2c) != code) {
+            if (e && e->m_ScanCode != code) {
                 e->UpdateRpHAnim();
                 *(unsigned short*)(*(char**)(n + 8) + 0x2c) = gScanCode;
             }
@@ -501,7 +501,7 @@ bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
 bool CClass_ca21e0::Func_636670(CPed* ped) {
     if (!Func_636590(ped, 20.0f))
         return false;
-    if (*(unsigned*)((char*)ped + 0x474) & 0x400000) {
+    if (ped->field_474 & 0x400000) {
         CIKTaskMgr_636* tm = (CIKTaskMgr_636*)((char*)ped->m_intelligence + 4);
         CIKTask_636* t = (CIKTask_636*)tm->GetTaskSecondary(5);
         if (t && t->Func_655df0(0)) {
@@ -511,7 +511,7 @@ bool CClass_ca21e0::Func_636670(CPed* ped) {
         }
         return false;
     }
-    if ((*(unsigned*)((char*)ped + 0x528) >> 4) & 1)
+    if ((ped->m_member50c.m_flags >> 4) & 1)
         return false;
     void* clump = *(void**)((char*)ped + 0x18);
     if (GetAssociation_636(clump, 0x12b) || GetAssociation_636(clump, 0x12c) || GetAssociation_636(clump, 0x12d))

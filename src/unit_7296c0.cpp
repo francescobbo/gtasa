@@ -718,8 +718,8 @@ void RenderBirds() {
             continue;
         CBirdMatrix_72a m;
         m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
-        unsigned period = *(unsigned*)((char*)b + 0x2c);
-        float size = *(float*)((char*)b + 0x30);
+        unsigned period = (*(unsigned int*)&b->wingPeriod);
+        float size = b->size;
         if (b->flag == 1 || b->flag == 2) {
             float ph = (float)(6.28 / (float)period) * (float)((gTimeMs_72a + toff) % period);
             m.pos.z = sinf(ph) * 0.1f + m.pos.z;

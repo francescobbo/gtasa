@@ -104,7 +104,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = (CEntity*)((CPedScan_65a*)(*(char**)((char*)ped + 0x47c) + 0x124))->Func_61c160();
+            CEntity* other = (CEntity*)((CPedScan_65a*)((*(char **)&ped->m_intelligence) + 0x124))->Func_61c160();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;

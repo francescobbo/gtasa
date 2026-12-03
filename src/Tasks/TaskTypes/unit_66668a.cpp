@@ -185,7 +185,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     CUnk_4d8050* assoc = Func_4e07c0(ped->m_rwObject, anim);
     if (!a) {
         if (assoc)
-            *(float*)((char*)assoc + 0x1c) = -4.0f;
+            assoc->field_1c = -4.0f;
         field_5c &= ~2;
         return;
     }
@@ -244,7 +244,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         ped->field_470 |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {
-        *(float*)((char*)assoc + 0x1c) = -4.0f;
+        assoc->field_1c = -4.0f;
         field_5c &= ~2;
     }
 }
@@ -342,18 +342,18 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
         return false;
     float myR = *(float*)(*(char**)(gModelInfos_667a[veh->m_modelIndex] + 0x14) + 0x24);
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-    float x = vp->x - *(float*)(q + 0x24);
-    float y = vp->y - *(float*)(q + 0x28);
-    float z = vp->z - *(float*)(q + 0x2c);
+    float x = vp->x - this->field_24.x;
+    float y = vp->y - this->field_24.y;
+    float z = vp->z - this->field_24.z;
     float myD2 = y * y + x * x + z * z;
     for (int i = 0; i < count; i++) {
         CEntity* e = list[i];
         if (!e || e == veh)
             continue;
         CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        float ex = ep->x - *(float*)(q + 0x24);
-        float ey = ep->y - *(float*)(q + 0x28);
-        float ez = ep->z - *(float*)(q + 0x2c);
+        float ex = ep->x - this->field_24.x;
+        float ey = ep->y - this->field_24.y;
+        float ez = ep->z - this->field_24.z;
         float r = *(float*)(*(char**)(gModelInfos_667a[e->m_modelIndex] + 0x14) + 0x24);
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
@@ -396,7 +396,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
     if (type == 0xc8 || type == 0x2c0) {
         CPed* ped = (CPed*)p;
         CUnk_61bb76* intel = ped->GetIntelligence();
-        CTask* t = *(CTask**)((char*)intel + 0x14); // the task manager's primary task 4
+        CTask* t = intel->field_14; // the task manager's primary task 4
         if (!t || t->GetTaskType() != 0x390) {
             intel = ped->GetIntelligence();
             intel->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);

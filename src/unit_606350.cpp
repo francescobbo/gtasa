@@ -742,11 +742,11 @@ void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
     CVector wpos;
     wpos.Func_5b3160(&m, &fx->pos);
     CVector v, tmp;
-    v = *(CVector*)((char*)fx + 0x1c);
+    v = (*(CVector*)&fx->pad_c[16]);
     CVector queue = *Func_5b3260_607(&tmp, &m, &v);
     v = fx->dir;
     CVector use = *Func_5b3260_607(&tmp, &m, &v);
-    CVector fwd = *(CVector*)((char*)fx + 0x10);
+    CVector fwd = (*(CVector*)&fx->pad_c[4]);
     CVector out;
     Func_5b3260_607(&out, &m, &fwd);
     CVector o;
@@ -1103,7 +1103,7 @@ bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* 
     if (!n || !a->field_1c[n - 1])
         return true;
     CPed* last = a->field_1c[n - 1];
-    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)*(void**)((char*)last + 0x47c) + 4);
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)last->m_intelligence + 4);
     if (last == a->field_1c[0])
         return tm->FindTaskByType(0xeb) != 0;
     CTask* t = tm->FindTaskByType(0xea);

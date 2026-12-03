@@ -1292,7 +1292,7 @@ bool CEventKnockOffBike::AffectsPed(void* p) {
     if (!bike)
         return false;
 
-    CPed* driver = *(CPed**)((char*)bike + 0x460);
+    CPed* driver = bike->m_driver;
     CPed** passengers = (CPed**)((char*)bike + 0x464);
     if (driver != ped && passengers[0] != ped && passengers[1] != ped && passengers[2] != ped)
         return false;

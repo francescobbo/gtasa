@@ -2902,7 +2902,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         float lodRange = *(float*)(model + 0x18) * g_bfc538;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
-        CEntity* lod = *(CEntity**)((char*)entity + 0x30);
+        CEntity* lod = entity->m_lod;
         CVector* position = lod ? PosOf_40f8(lod) : PosOf_40f8(entity);
         CVector* cam = CamPos_40f8();
         CVector delta;
@@ -2918,7 +2918,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         CStreamingInfo_407& info = gStreamingInfo_408[id];
         if (info.next == -1 || (info.flags & flags))
             continue;
-        if (player && !(player->field_46c & 0x100) && *(CEntity**)((char*)player + 0x584) == entity)
+        if (player && !(player->field_46c & 0x100) && (*(CEntity **)&player->field_584) == entity)
             continue;
         entity->DeleteRwObject();
         if (!StreamedModelReferences_40e(id)) {

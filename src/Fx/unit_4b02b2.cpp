@@ -293,7 +293,7 @@ extern CList_4b0300 gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freePart
 // 0x4b0db0
 void CFxManager::DestroyFxSystem(CFxSystem* sys) {
     for (int i = 0; i < sys->m_bp->m_numPrims; i++) {
-        CFxParticle* p = (CFxParticle*)*(CListNode_4b0300**)((char*)sys->m_bp->m_prims[i] + 0x20);
+        CFxParticle* p = (CFxParticle*)sys->m_bp->m_prims[i]->m_particles.head;
         while (p) {
             CFxParticle* next = (CFxParticle*)p->next;
             if (p->m_system == sys) {

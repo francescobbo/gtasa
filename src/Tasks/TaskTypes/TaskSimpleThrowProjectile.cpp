@@ -54,7 +54,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_c) {
             field_c->Func_4d8e10((int)AssocDeleteCB, 0);
-            *(float*)((char*)field_c + 0x1c) = g_8a2478;
+            field_c->field_1c = g_8a2478;
             field_c = 0;
         }
         return true;
@@ -65,7 +65,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
         if (r == 9 && ((o[0x40] && o[0xc]) || (o[0x25] & 2))) {
             if (field_c) {
                 field_c->Func_4d8e10((int)AssocDeleteCB, 0);
-                *(float*)((char*)field_c + 0x1c) = g_8a2590;
+                field_c->field_1c = g_8a2590;
                 field_c = 0;
             }
             field_8 = 1;
@@ -87,9 +87,9 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     int id = field_c->field_2c;
     if (id != 0xe5 && id != 0xe6)
         return false;
-    float release = *(float*)((char*)wi + 0x48);
+    float release = (*(float*)&wi->pad_22[38]);
     if (id == 0xe6)
-        release = *(float*)((char*)wi + 0x54);
+        release = (*(float*)&wi->pad_22[50]);
     // the release point lies in the frame this step covers
     if (!(release < field_c->field_20) || !(field_c->field_20 - field_c->field_28 <= release))
         return false;
@@ -105,11 +105,11 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     if (field_10)
         field_14 = *EntityPos(field_10);
     CVector v;
-    v.x = *(float*)((char*)wi + 0x24);
-    v.y = *(float*)((char*)wi + 0x28);
-    v.z = *(float*)((char*)wi + 0x2c);
+    v.x = (*(float*)&wi->pad_22[2]);
+    v.y = (*(float*)&wi->pad_22[6]);
+    v.z = (*(float*)&wi->pad_22[10]);
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex(hier, *(int*)(*(char**)((char*)ped + 0x4a0) + 0x14));
+    int bone = RpHAnimIDGetIndex(hier, *(int*)((*(char **)&ped->field_488[24]) + 0x14));
     RwV3dTransformPoints(&v, &v, 1, (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
     CVector zero = {0.0f, 0.0f, 0.0f};
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];

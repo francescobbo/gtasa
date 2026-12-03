@@ -289,18 +289,18 @@ __declspec(noinline) void MoveRec_759870(CListRec_759** from, CListRec_759** to,
     if (prev == 0) {
         *from = rec->next;
         if (rec->next)
-            *(CListRec_759**)((char*)rec->next + 0x18) = 0;
+            rec->next->prev = 0;
     } else if (rec->next == 0) {
         prev->next = 0;
     } else {
-        *(CListRec_759**)((char*)rec->next + 0x18) = prev;
+        rec->next->prev = prev;
         (*prevOf)->next = rec->next;
     }
     rec->next = *to;
     *prevOf = 0;
     *to = rec;
     if (rec->next)
-        *(CListRec_759**)((char*)rec->next + 0x18) = rec;
+        rec->next->prev = rec;
 }
 extern char* gRwEngineInstance; // 0xd23664
 

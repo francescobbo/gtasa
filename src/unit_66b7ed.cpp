@@ -33,6 +33,6 @@ void GetInAnimFinished(void* assoc, void* data) {
     CUnk_66b7ed* task = (CUnk_66b7ed*)data;
     task->field_8 = 1;
     if (task->field_c)
-        *(float*)((char*)task->field_c + 0x1c) = g_8a2478;
+        (*(float*)&task->field_c->pad_18[4]) = g_8a2478;
     task->field_c = 0;
 }

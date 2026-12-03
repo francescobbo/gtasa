@@ -221,7 +221,7 @@ bool AddBullet_768d80(char* owner, int weapon, CVector pos, CVector speed) {
     }
     gBullets_d14260[i].owner = owner;
     gBullets_d14260[i].weapon = weapon;
-    short damage = *(short*)((char*)GetWeaponInfo_7771e0(weapon, 1) + 0x22);
+    short damage = (*(short*)&(GetWeaponInfo_7771e0(weapon, 1))->pad_22[0]);
     gBullets_d14260[i].pos.x = pos.x;
     gBullets_d14260[i].speed.x = speed.x;
     gBullets_d14260[i].damage = damage;
@@ -1065,7 +1065,7 @@ void Func_76d130() {
         if (!r->active)
             continue;
         CWeaponInfo* info = GetWeaponInfo_76d(r->type, 1);
-        unsigned flags = *(unsigned*)((char*)info + 0x18);
+        unsigned flags = info->flags;
         if (r->endTime < (float)gTimeMs_76d)
             r->active = 0;
         float ts = gTimeStep;
@@ -1111,7 +1111,7 @@ void Func_76d130() {
                         dir.x = o->x - a->x;
                         dir.y = o->y - a->y;
                         int side = ((CPed*)p)->GetDirectionQuadrant((float *)(&dir));
-                        Func_76d6f0_76d(p, r->owner, r->type, *(short*)((char*)info + 0x22), 3, side);
+                        Func_76d6f0_76d(p, r->owner, r->type, (*(short*)&info->pad_22[0]), 3, side);
                         r->flag = 1;
                     }
                 } else
@@ -1704,11 +1704,11 @@ void CWeapon::Update(CPed* ped) {
     switch (state) {
     case 1:
         if (owner && (type == 0x1b || type == 0x19)) {
-            unsigned char b = (*(unsigned*)(owner + 0x46c) >> 26) & 1;
+            unsigned char b = (ped->field_46c >> 26) & 1;
             unsigned short t = info->Func_76d590(b);
             if (t)
                 ReloadSound_770(owner, t + field_10, 0x92);
-            t = info->Func_76d5c0((*(unsigned*)(owner + 0x46c) >> 26) & 1);
+            t = info->Func_76d5c0((ped->field_46c >> 26) & 1);
             if (t)
                 ReloadSound_770(owner, field_10 + t, 0x93);
         }
@@ -1722,19 +1722,19 @@ void CWeapon::Update(CPed* ped) {
     case 2:
         if (owner && type < 0x2f) {
             bool viaAnim = false;
-            if ((*(unsigned*)((char*)info + 0x18) >> 12) & 1) {
+            if ((info->flags >> 12) & 1) {
                 if (!(gPlayers[gPlayerIndex][0x14d] && ((CPed*)owner)->IsPlayer())) {
                     viaAnim = true;
-                    int id = ((*(unsigned*)((char*)info + 0x18) >> 12) & 1) ? 0xe2 : 0;
+                    int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
                     char* anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), id);
                     if (!anim)
                         anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), info->Func_6b2350());
-                    bool busy = ((CPedIntel*)*(char**)(owner + 0x47c))->Func_61d310() != 0;
+                    bool busy = ((CPedIntel*)(*(char **)&ped->m_intelligence))->Func_61d310() != 0;
                     if (anim) {
-                        float t = (float)(info->Func_76d590((*(unsigned*)(owner + 0x46c) >> 26) & 1) * 0.001f);
+                        float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
                             ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x92);
-                        t = (float)(info->Func_76d5c0((*(unsigned*)(owner + 0x46c) >> 26) & 1) * 0.001f);
+                        t = (float)(info->Func_76d5c0((ped->field_46c >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
                             ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x93);
                         if (gTimeMs_770 > (unsigned)field_10 &&
@@ -1749,10 +1749,10 @@ void CWeapon::Update(CPed* ped) {
             }
             if (!viaAnim) {
                 unsigned d = field_10 - info->Func_777310();
-                unsigned short t = info->Func_76d590((*(unsigned*)(owner + 0x46c) >> 26) & 1);
+                unsigned short t = info->Func_76d590((ped->field_46c >> 26) & 1);
                 if (t)
                     ReloadSound_770(owner, d + t, 0x92);
-                t = info->Func_76d5c0((*(unsigned*)(owner + 0x46c) >> 26) & 1);
+                t = info->Func_76d5c0((ped->field_46c >> 26) & 1);
                 if (t)
                     ReloadSound_770(owner, t + d, 0x93);
             }
@@ -1800,7 +1800,7 @@ void CVehicleDriveBy_775::Func_775260() {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
     bool left = false, right = false, ownAnims = false, fire = false;
-    CPlayerPed_775* ped = *(CPlayerPed_775**)(v + 0x460);
+    CPlayerPed_775* ped = (*(CPlayerPed_775 **)&vehicle->m_driver);
     if (!ped)
         return;
     char* info = ped->Func_626c50();
@@ -1809,10 +1809,10 @@ void CVehicleDriveBy_775::Func_775260() {
     CPad* pad = ped->GetPad();
     if (!pad)
         return;
-    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + *(signed char*)((char*)ped + 0x718);
+    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + (*(signed char*)&ped->m_currentWeaponSlot);
     if (GetWeaponInfo_775(weapon->type, 1)->slot != 4)
         return;
-    if (*(int*)(v + 0x594) == 10) {
+    if (vehicle->m_nVehicleSubType == 10) {
         if (pad->Func_5509a0() == 1)
             fire = true;
     } else if (pad->Func_5509a0())

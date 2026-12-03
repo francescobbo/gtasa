@@ -389,7 +389,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     int iVar6 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2a);
     int local_8 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2b);
     int iVar7 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2c);
-    if ((*(char *)(param_1 + 0x26) != 0 || *(char *)(param_1 + 0x24) != 0) &&
+    if ((this->field_26 != 0 || this->field_24 != 0) &&
         gDraft_8a1d10 <= Func_CIsqrt()) {
         int iVar1 = *(int *)(param_2 + 0x480);
         float a10 = *(float *)(iVar1 + 0x10), a0c = *(float *)(iVar1 + 0xc);
@@ -418,9 +418,9 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
             if (iVar5 == 0) iVar5 = Func_4ddc10(*(int *)(param_2 + 0x18), 0, 0x29);
             *(float *)(iVar5 + 0x18) = -fVar2;
         }
-        *(unsigned char *)(param_1 + 0x24) = 1;
-        *(unsigned char *)(param_1 + 0x27) = *(unsigned char *)(param_1 + 0x26);
-        *(unsigned char *)(param_1 + 0x26) = 0;
+        (*(unsigned char*)&this->field_24) = 1;
+        (*(unsigned char*)&this->field_27) = (*(unsigned char*)&this->field_26);
+        (*(unsigned char*)&this->field_26) = 0;
         return;
     }
     unsigned int uVar4 = gDraft_8a3ed4;
@@ -428,8 +428,8 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     if (iVar6 != 0) *(unsigned int *)(iVar6 + 0x1c) = uVar4;
     if (local_8 != 0) *(unsigned int *)(local_8 + 0x1c) = uVar4;
     if (iVar7 != 0) *(unsigned int *)(iVar7 + 0x1c) = uVar4;
-    *(unsigned char *)(param_1 + 0x24) = 0;
-    *(unsigned short *)(param_1 + 0x26) = 0;
+    (*(unsigned char*)&this->field_24) = 0;
+    (*(unsigned short*)&this->field_26) = 0;
 }
 // 0x63c450
 // Partial draft. The SEH frame (ExceptionList, cleanup funclets) and the stack CEventSoundQuiet
@@ -448,24 +448,24 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         if (r == 0xcd) return 0;
     }
     if (Func_61d2d0() != 0) {
-        unsigned int uVar10 = *(unsigned char *)(param_1 + 0x25);
-        unsigned int uVar5 = *(unsigned char *)(param_1 + 0x24);
+        unsigned int uVar10 = (*(unsigned char*)&this->field_25);
+        unsigned int uVar5 = (*(unsigned char*)&this->field_24);
         Func_61d2d0(param_3, param_2, uVar5, uVar10);
         if (Func_63be90(param_3, param_2, uVar5, uVar10, 0)) {
-            int idx = *(char *)(param_1 + 0x24) - 4;
-            Func_4ed9e0(gDraft_ca4978[idx * 0x22 + *(char *)(param_1 + 0x25)], gDraft_8a8e58, 0x3f800000, param_3, 0, 0, 0);
-            if (*(char *)(param_1 + 0x24) != 5) return 0;
-            char cv = *(char *)(param_1 + 0x25);
+            int idx = this->field_24 - 4;
+            Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 0x3f800000, param_3, 0, 0, 0);
+            if (this->field_24 != 5) return 0;
+            char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
             Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 0x3f800000, param_3, 0, 0, gDraft_946710[cv]);
             return (CPed*)(0);
         }
     }
     Func_7771e0(*(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c), 1);
-    int iVar4 = *(char *)(param_1 + 0x24) - 4;
+    int iVar4 = this->field_24 - 4;
     Func_63bfa0((void *)param_2);
     unsigned int uVar6 = Func_853e30();
-    *(unsigned char *)(param_1 + 0x14) = 0xff;
+    (*(unsigned char*)&this->field_14) = 0xff;
     int iVar7 = (*(int *)(param_2 + 0x14) == 0) ? param_2 + 4 : *(int *)(param_2 + 0x14) + 0x30;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
@@ -475,14 +475,14 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     if (*(int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c) == 9) Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
-        cVar2 = *(char *)(param_1 + 0x25);
-        if (*(char *)(param_1 + 0x24) == 5 && cVar2 >= 0 && cVar2 < 3) {
+        cVar2 = this->field_25;
+        if (this->field_24 == 5 && cVar2 >= 0 && cVar2 < 3) {
             Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0, 0x3f800000, param_3, 0, 0, 0);
-            uVar6 = gDraft_946710[*(char *)(param_1 + 0x25)];
-            uVar8 = gDraft_ca4964[iVar4 * 0x22 + *(char *)(param_1 + 0x25)];
-        } else if (*(char *)(param_1 + 0x24) == 7 && *(char *)(param_1 + 0x25) == 1) {
+            uVar6 = gDraft_946710[this->field_25];
+            uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
+        } else if (this->field_24 == 7 && this->field_25 == 1) {
             Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0, 0x3f800000, param_3, 0, 0, gDraft_946714);
-            int i7 = *(char *)(param_1 + 0x25);
+            int i7 = this->field_25;
             float fVar1 = (float)(int)gDraft_946710[i7];
             if ((int)gDraft_946710[i7] < 0) fVar1 = fVar1 + gDraft_8a1ef8;
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + i7];
@@ -490,13 +490,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
             uVar6 = (unsigned int)local_18;
         } else {
-            uVar8 = gDraft_ca4964[iVar4 * 0x22 + *(char *)(param_1 + 0x25)];
+            uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
             uVar6 = 0;
         }
     } else {
-        Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + *(char *)(param_1 + 0x25)], 0, 0x3f800000, param_3, 0, 0, 0);
-        cVar2 = *(char *)(param_1 + 0x25);
-        if (*(char *)(param_1 + 0x24) != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
+        Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0, 0x3f800000, param_3, 0, 0, 0);
+        cVar2 = this->field_25;
+        if (this->field_24 != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = gDraft_946710[cVar2];
         uVar8 = gDraft_ca4978[iVar4 * 0x22 + cVar2];
     }
@@ -512,11 +512,11 @@ skip_final:
     uVar6 = 0;
     Func_4b31c0(local_60, 0);
     Func_4b2b30(local_60, uVar6);
-    cVar2 = *(char *)(param_1 + 0x24);
+    cVar2 = this->field_24;
     int limit;
     if (cVar2 >= 8 && cVar2 <= 12) {
         limit = 100;
-    } else if (cVar2 == 4 && *(char *)(param_1 + 0x25) == 4) {
+    } else if (cVar2 == 4 && this->field_25 == 4) {
         limit = -1;
     } else {
         limit = Func_853e30();
@@ -538,7 +538,7 @@ skip_final:
             local_24 = 0.0f;
             local_20 = gDraft_8a1f38;
         }
-        cVar2 = *(char *)(param_1 + 0x24);
+        cVar2 = this->field_24;
         uVar6 = 8;
         if (cVar2 >= 8 && cVar2 <= 12) {
             uVar6 = 0x10;

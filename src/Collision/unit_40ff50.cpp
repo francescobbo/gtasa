@@ -884,9 +884,9 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 continue;
             for (; n; n = n->next) {
                 CEntity* e = n->item;
-                if (*(unsigned short*)((char*)e + 0x2c) == gCurrentScanCode_4139)
+                if (e->m_ScanCode == gCurrentScanCode_4139)
                     continue;
-                *(unsigned short*)((char*)e + 0x2c) = gCurrentScanCode_4139;
+                e->m_ScanCode = gCurrentScanCode_4139;
                 if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
                     continue;
                 CVector c;
@@ -2871,9 +2871,9 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
     d2.Normalise();
     for (; n; n = n->next) {
         CEntity* e = n->item;
-        if (*(unsigned short*)((char*)e + 0x2c) == gCurrentScanCode_4139)
+        if (e->m_ScanCode == gCurrentScanCode_4139)
             continue;
-        *(unsigned short*)((char*)e + 0x2c) = gCurrentScanCode_4139;
+        e->m_ScanCode = gCurrentScanCode_4139;
         if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
             continue;
         CVector c;

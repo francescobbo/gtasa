@@ -85,14 +85,14 @@ void* CTaskComplexTrackEntity::CreateNextSubTask(void* p) {
         return 0;
     CTask* sub = m_pSubTask;
     if (sub != 0 && ((int (__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
-        if (*(float*)((char*)this + 0x50) < field_24 * field_24) {
+        if ((*(float*)&this->field_40[16]) < field_24 * field_24) {
             // the target is nearer than the fine radius: a GoToPointFine task
             int* obj = (int*)TaskNew(0x24);
             if (obj == 0)
                 return 0;
-            int vec[3] = { *(int*)((char*)this + 0x44), *(int*)((char*)this + 0x48), *(int*)((char*)this + 0x4c) };
+            int vec[3] = { (*(int*)&this->field_40[4]), (*(int*)&this->field_40[8]), (*(int*)&this->field_40[12]) };
             ((CTaskCtorCallees_687d10*)obj)->Func_691060(4, vec, gTrackEntityF_8a1f3c);
-            *(float*)((char*)obj + 0x20) = *(float*)((char*)this + 0x3c);
+            *(float*)((char*)obj + 0x20) = this->field_3c;
             *obj = 0x8baacc; // vtable of CTaskSimpleGoToPointFine, raw store as in the original
             return obj;
         }

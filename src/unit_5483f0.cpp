@@ -2626,18 +2626,18 @@ void CPad::StartShake(short dur, unsigned char freq, int time) {
     if (!gVibration_c33958_5504 || g_bd6f3d)
         return;
     if (!freq) {
-        *(short*)(p + 0x10c) = 0;
+        (*(short*)&this->pad_10c) = 0;
         p[0x110] = 0;
         return;
     }
-    if (gTimeMs_5504 < *(unsigned*)(p + 0x12c) && freq <= *(unsigned char*)(p + 0x130))
+    if (gTimeMs_5504 < (*(unsigned int*)&this->pad_110[28]) && freq <= (*(unsigned char*)&this->pad_110[32]))
         return;
-    if ((short)dur > *(short*)(p + 0x10c)) {
-        *(short*)(p + 0x10c) = (short)dur;
+    if ((short)dur > (*(short*)&this->pad_10c)) {
+        (*(short*)&this->pad_10c) = (short)dur;
         p[0x110] = freq;
     }
     p[0x130] = freq;
-    *(unsigned*)(p + 0x12c) = gTimeMs_5504 + time;
+    (*(unsigned int*)&this->pad_110[28]) = gTimeMs_5504 + time;
 }
 
 // 0x550510
@@ -2779,7 +2779,7 @@ bool CStruct_c007e8::Func_5508c0() {
 bool CPad::Func_550980() {
     if (field_10e)
         return false;
-    return *(short*)((char*)this + 0x26) ? true : false;
+    return (*(short*)&this->pad_18[14]) ? true : false;
 }
 
 // 0x5509f0
@@ -2987,7 +2987,7 @@ bool CStruct_c007e8::Func_550f60() {
 bool CPad::NextStationJustUp() {
     if (field_10e)
         return false;
-    return !*(short*)((char*)this + 0x10) && *(short*)((char*)this + 0x40);
+    return !this->field_10 && (*(short*)&this->pad_30[16]);
 }
 
 // 0x551010
@@ -3081,14 +3081,14 @@ bool CStruct_c007e8::Func_551220() {
 bool CPad::Func_551280() {
     if (field_10e)
         return false;
-    return *(short*)((char*)this + 0xa) && !*(short*)((char*)this + 0x3a);
+    return (*(short*)&this->pad_4[6]) && !(*(short*)&this->pad_30[10]);
 }
 
 // 0x5512b0
 bool CPad::Func_5512b0() {
     if (field_10e)
         return false;
-    return *(short*)((char*)this + 0xe) && !*(short*)((char*)this + 0x3e);
+    return (*(short*)&this->pad_4[10]) && !(*(short*)&this->pad_30[14]);
 }
 
 // 0x5512e0
@@ -3421,7 +3421,7 @@ bool CPad::Func_551c30() {
     const char* self = (const char*)this;
     if (field_10e)
         return false;
-    return !*(const short*)(self + 0x16) && *(const short*)(self + 0x46);
+    return !(*(const short*)&this->field_16) && (*(const short*)&this->pad_44[2]);
 }
 
 
@@ -3430,7 +3430,7 @@ bool CPad::Func_551c60() {
     const char* self = (const char*)this;
     if (field_10e)
         return false;
-    return !*(const short*)(self + 0x14) && *(const short*)(self + 0x44);
+    return !(*(const short*)&this->field_14) && (*(const short*)&this->pad_44[0]);
 }
 
 

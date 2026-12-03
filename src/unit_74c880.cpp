@@ -1745,10 +1745,10 @@ extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
 void C3dMarker_751::Render() {
     char* mk = (char*)this;
     typedef void (*RS)(int, int);
-    char* atomic = *(char**)(mk + 0x48);
+    char* atomic = this->atomic;
     if (!atomic)
         return;
-    short type = *(short*)(mk + 0x50);
+    short type = (*(short*)&this->type);
     (*(RS*)(gRwEngine_750 + 0x20))(0x14, type == 1 ? 1 : 2);
     CMatrix* own = (CMatrix*)mk;
     own->UpdateRW();
@@ -1756,7 +1756,7 @@ void C3dMarker_751::Render() {
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     m.Attach(own->m_attached, false);
-    if (*(short*)(mk + 0x50) == 4 || *(short*)(mk + 0x50) == 3) {
+    if ((*(short*)&this->type) == 4 || (*(short*)&this->type) == 3) {
         CMatrix rot;
         rot.m_attached = 0;
         rot.m_ownsAttached = 0;
@@ -1781,24 +1781,24 @@ void C3dMarker_751::Render() {
         prod.Func_5b1130();
         rot.Func_5b1130();
     }
-    ((CMatScale_74e*)&m)->Func_45db80(*(float*)(mk + 0x6c));
-    if (*(short*)(mk + 0x50) == 2)
+    ((CMatScale_74e*)&m)->Func_45db80(this->size);
+    if ((*(short*)&this->type) == 2)
         ((CMatScale_74e*)&m)->Func_5ba060(1.0f, 1.0f, 20.0f);
     m.UpdateRW();
     RwFrameUpdateObjects(*(void**)(atomic + 4));
-    type = *(short*)(mk + 0x50);
+    type = (*(short*)&this->type);
     if (type == 0 || type == 5 || type == 6)
         mk[0x5b] = (char)0xff;
     unsigned char al = (unsigned char)mk[0x5b];
     if (al == gLastMarkerAlpha_94d4a4)
         mk[0x5b] = al > 0x7f ? al - 1 : al + 1;
-    *(int*)(*(char**)(mk + 0x4c) + 4) = *(int*)(mk + 0x58);
+    *(int*)((*(char **)&this->material) + 4) = (*(int*)&this->r);
     gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
-    Func_762a80(*(float*)(mk + 0x70));
+    Func_762a80(this->brightness);
     (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
-    if (*(short*)(mk + 0x50) == 3)
+    if ((*(short*)&this->type) == 3)
         (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
-    char* at = *(char**)(mk + 0x48);
+    char* at = this->atomic;
     (*(void* (**)(void*))(at + 0x48))(at);
     (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
     Func_762ae0();

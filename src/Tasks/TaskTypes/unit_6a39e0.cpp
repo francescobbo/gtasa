@@ -51,8 +51,8 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     if (!anim) anim = Func_4e07c0(ped->m_rwObject, 0x7c);
     if (b == 2) {
         CUnk_4d8050* other = Func_4e07c0(ped->m_rwObject, field_c);
-        if (other) DRAFT_AT(float, other, 0x1c) = Data_8a2478;
-        if (anim) DRAFT_AT(float, anim, 0x1c) = Data_8a2478;
+        if (other) other->field_1c = Data_8a2478;
+        if (anim) anim->field_1c = Data_8a2478;
         field_8 = 1;
         field_1c = 0;
         return true;
@@ -64,7 +64,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
         return false;
     float v = Data_8a33e8;
     if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = Data_8a3ed4;
-    if (anim) DRAFT_AT(float, anim, 0x1c) = v;
+    if (anim) anim->field_1c = v;
     if (field_14) {
         DRAFT_AT(float, (CUnk_4d8050*)field_14, 0x1c) = v;
         ((CUnk_4d8050*)field_14)->Func_4d8e10((int)AssocDeleteCB, 0);
@@ -82,21 +82,21 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->field_46c & 1)) {
         CUnk_4d8050* a = Func_4e09a0(rw, 0x10);
         CUnk_4d8050* e = 0;
-        if (a && (DRAFT_AT(short, a, 0x2c) == 0x7c || DRAFT_AT(short, a, 0x2c) == 0x7d)) e = a;
+        if (a && (a->field_2c == 0x7c || a->field_2c == 0x7d)) e = a;
         else e = Func_4e07c0(rw, 0x7c);
         if (!e) e = Func_4e07c0(rw, 0x7d);
         if (e) {
-            if (!(Data_8a1e10 < DRAFT_AT(float, e, 0x18))) return;
-            if (!(DRAFT_AT(float, e, 0x1c) >= 0.0f)) return;
-            if (!(Data_8bb5a8 < DRAFT_AT(float, e, 0x20))) return;
-            if (!((double)(DRAFT_AT(float, e, 0x20) - DRAFT_AT(float, e, 0x28)) < Data_8bb668)) return;
+            if (!(Data_8a1e10 < e->field_18)) return;
+            if (!(e->field_1c >= 0.0f)) return;
+            if (!(Data_8bb5a8 < e->field_20)) return;
+            if (!((double)(e->field_20 - e->field_28) < Data_8bb668)) return;
             e->Func_4d8c70(0.0f);
-            DRAFT_AT(unsigned short, e, 0x2e) |= 1;
+            e->field_2e |= 1;
             return;
         }
         if (!a) return;
-        if (!((double)(*(float*)((char*)DRAFT_AT(void*, a, 0x14) + 0x10)) * Data_8a1f60 < (double)DRAFT_AT(float, a, 0x20))) return;
-        unsigned short fl = DRAFT_AT(unsigned short, a, 0x2e);
+        if (!((double)(*(float*)((char*)(*(void **)&a->field_14) + 0x10)) * Data_8a1f60 < (double)a->field_20)) return;
+        unsigned short fl = a->field_2e;
         if ((fl >> 0xb) & 1) Func_4de870(rw, 0, 0x7d, Data_8a251c);
         else Func_4de870(rw, 0, 0x7c, Data_8a251c);
         return;
@@ -106,11 +106,11 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
         if (!anim) anim = Func_4e07c0(rw, 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
-            DRAFT_AT(float, anim, 0x24) = Data_8a1d44;
+            anim->field_24 = Data_8a1d44;
             return;
         }
         CUnk_4d8050* p = Func_4e09a0(rw, 0x10);
-        if (p && !(DRAFT_AT(unsigned char, p, 0x2e) & 1)) ped->field_470 &= ~0x10u;
+        if (p && !((*(unsigned char*)&p->field_2e) & 1)) ped->field_470 &= ~0x10u;
     }
 }
 

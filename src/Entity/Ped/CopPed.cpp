@@ -25,7 +25,7 @@ int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
 // 0x5f9c50
 CCopPed::CCopPed(int copType) : CPed(6) {
     char* p = (char*)this;
-    *(int*)(p + 0x7a0) = copType;
+    this->field_7a0 = copType;
     float sight;
     switch (copType) {
     case 1:
@@ -40,21 +40,21 @@ CCopPed::CCopPed(int copType) : CPed(6) {
         SetPendingWeapon(0x1c, 1000);
         SetCurrentWeapon(0x1c);
         sight = 50.0f;
-        *(short*)(p + 0x719) = 0x4446;
+        (*(short*)&this->field_719) = 0x4446;
         break;
     case 4:
         CPed::SetModelIndex(0x11e);
         SetPendingWeapon(0x1d, 1000);
         SetCurrentWeapon(0x1d);
         sight = 100.0f;
-        *(short*)(p + 0x719) = 0x4c3c;
+        (*(short*)&this->field_719) = 0x4c3c;
         break;
     case 5:
         CPed::SetModelIndex(0x11f);
         SetPendingWeapon(0x1f, 1000);
         SetCurrentWeapon(0x1f);
         sight = 100.0f;
-        *(short*)(p + 0x719) = 0x5450;
+        (*(short*)&this->field_719) = 0x5450;
         break;
     case 0:
         CPed::SetModelIndex(GetLoadedCopPed());
@@ -66,13 +66,13 @@ CCopPed::CCopPed(int copType) : CPed(6) {
         SetPendingWeapon(0x16, 1000);
         sight = 0.0f;
         p[0x71a] = 0x3c;
-        *(short*)(p + 0x718) = 0x1e00;
+        (*(short*)&this->m_currentWeaponSlot) = 0x1e00;
         break;
     }
     field_548 = sight;
     field_74c = 0;
-    *(short*)(p + 0x79c) = 0;
-    *(int*)(p + 0x7a4) = 0;
+    (*(short*)&this->field_79c) = 0;
+    (*(int*)&this->pad_7a4[0]) = 0;
     CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)
         (*ref)->CleanUpOldReference((void **)(ref));
@@ -128,7 +128,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // frame) when the line from the camera to 0.7 above the cop is blocked
 // 0x5fa110
 void CCopPed::ProcessControl() {
-    if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) && *(int*)((char*)m_intelligence + 0xb4) == 7)
+    if ((FindPlayerWanted(-1))->field_2c && *(int*)((char*)m_intelligence + 0xb4) == 7)
         ((CPedIntel*)m_intelligence)->SetDecisionMaker(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
@@ -162,7 +162,7 @@ void CCopPed::ProcessControl() {
 
 // the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
 // already covers these subclass fields, so they are reached by offset as in the ctor above
-static CCopPed*& Partner_5f9(CCopPed* c) { return *(CCopPed**)((char*)c + 0x7a8); }
+static CCopPed*& Partner_5f9(CCopPed* c) { return (*(CCopPed **)&c->pad_7a4[4]); }
 static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
 
 // 0x5f9e50

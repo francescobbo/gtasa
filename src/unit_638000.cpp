@@ -303,7 +303,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
     case 1: {
         CEntity* e = r->entity;
         if (!e) return false;
-        char* col = *(char**)(gModelInfos[*(short*)((char*)e + 0x22)] + 0x14);
+        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
         float c = *(float*)(col + 0xc);
         float d = *(float*)(col + 0x10);
         float h = (c <= d ? d : c) + (float)g_8a2238;
@@ -320,7 +320,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         CEntity* e = r->entity;
         if (!e) return false;
         Func_6c7e40();
-        char* col = *(char**)(gModelInfos[*(short*)((char*)e + 0x22)] + 0x14);
+        char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
         struct {
             int status;
             float p1[3];
@@ -491,9 +491,9 @@ void Func_6391f0() {
                 if (cy >= 119) cy = 119;
                 for (CPtrNode_638* n = gSectors[cy * 120 + cx][0]; n; n = n->next) {
                     CEntity* e = n->item;
-                    if (*(unsigned short*)((char*)e + 0x2c) == code)
+                    if (e->m_ScanCode == code)
                         continue;
-                    *(unsigned short*)((char*)e + 0x2c) = code;
+                    e->m_ScanCode = code;
                     if (Func_638bc0(e) && !((CPtrListDoubleHead_638*)&gListHead_ca3e04_638)->IsMemberOfList(e)) {
                         Func_638aa0(e);
                         AddToListHead_639(e);

@@ -10,7 +10,7 @@ void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack() { *(short*)this = 1; 
 
 // 0x4e66f0
 void CAECutsceneTrackManager::StopCutsceneTrack() {
-    int& st = *(int*)((char*)this + 8);
+    int& st = this->m_nStatus;
     if (st == 0 || st == 1 || st == 2 || st == 3)
         st = 4;
     *(short*)this = 0;
@@ -63,18 +63,18 @@ void CAECutsceneTrackManager::CheckForPause() {
 // 0x4e6820
 void CAECutsceneTrackManager::Service(int streamState) {
     char* d = (char*)this;
-    int& st = *(int*)(d + 8);
-    g_91e6c0 = *(int*)(d + 0x28);
-    *(int*)(d + 0x28) = streamState;
-    *(int*)(d + 0x2c) = g_bd6f60.GetTrackLengthMs();
-    *(int*)(d + 0x24) = g_bd6f60.GetPlayingTrackID();
+    int& st = this->m_nStatus;
+    g_91e6c0 = this->m_nTrackPlayTime;
+    this->m_nTrackPlayTime = streamState;
+    this->m_nTrackLengthMs = g_bd6f60.GetTrackLengthMs();
+    this->m_nPlayingTrackId = g_bd6f60.GetPlayingTrackID();
     switch (st) {
     case 0:
-        g_bd6f60.PlayTrack(*(int*)(d + 0xc), -1, *(int*)(d + 0x14), d[0x1c], 0, 0);
+        g_bd6f60.PlayTrack(this->m_nTrackId, -1, this->m_nStartPosition, d[0x1c], 0, 0);
         st = 1;
         return;
     case 1:
-        if (*(int*)(d + 0x28) == -2)
+        if (this->m_nTrackPlayTime == -2)
             st = 2;
         return;
     case 2:
@@ -86,7 +86,7 @@ void CAECutsceneTrackManager::Service(int streamState) {
         return;
     case 3:
         CheckForPause();
-        if (*(int*)(d + 0x28) != -6)
+        if (this->m_nTrackPlayTime != -6)
             return;
         break;
     case 4:
@@ -95,11 +95,11 @@ void CAECutsceneTrackManager::Service(int streamState) {
         st = 7;
         return;
     case 5:
-        g_bd6f60.StopSound(*(short*)(d + 4), 0);
+        g_bd6f60.StopSound((*(short*)&this->m_nAudioChannel), 0);
         st = 6;
         return;
     case 7: {
-        int s = *(int*)(d + 0x28);
+        int s = this->m_nTrackPlayTime;
         if (s != -6) {
             if (s == -2 || s == -7)
                 g_bd6f60.StopTrack();
@@ -116,15 +116,15 @@ void CAECutsceneTrackManager::Service(int streamState) {
 // 0x4e6950
 void CAECutsceneTrackManager::PreloadCutsceneTrack(int track, int wait) {
     char* d = (char*)this;
-    *(int*)(d + 0x14) = 0;
-    *(int*)(d + 0xc) = (short)track;
-    *(int*)(d + 8) = 0;
+    this->m_nStartPosition = 0;
+    this->m_nTrackId = (short)track;
+    this->m_nStatus = 0;
     if (!(char)wait)
         return;
     do {
         Service(g_bd6f60.GetTrackPlayTime());
         g_bd6f60.Service();
-    } while (*(int*)(d + 8) != 2);
+    } while (this->m_nStatus != 2);
 }
 
 // 0x4e6af0

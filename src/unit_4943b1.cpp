@@ -1193,7 +1193,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             g_c98580_15[slot].AddEventTask(ped, command, e);
             gPopCount_c9bf7c_15++;
             int i = (int)(ped - *(char**)gPedPool) / 0x7c4;
-            gScriptParams[0] = (i << 8) + (*(unsigned char**)((char*)gPedPool + 4))[i];
+            gScriptParams[0] = (i << 8) + (gPedPool->flags)[i];
             if (missionCleanup)
                 gMissionEntitiesA_lb.Add(gScriptParams[0], 2);
         }

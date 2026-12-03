@@ -36,7 +36,7 @@ void CTrailer::Vfunc67() {
     Func_6d06e0();
     field_9e0 = 1.0f;
     field_9e4 = 1.0f;
-    field_9ec = (*(int*)((char*)this + 0x4c4) && -1000.0 < field_9ec) ? 0.0f : 1.0f;
+    field_9ec = ((*(int*)&this->m_pTowingVehicle) && -1000.0 < field_9ec) ? 0.0f : 1.0f;
 }
 
 // 0x703f90
@@ -52,7 +52,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
         if (flag == 0) return false;
         out->x = 0.0f;
         out->y = *(float*)(*(int*)(info + 0x14) + 0x10) + gTypedDraft_8a1dc0;
-        out->z = gTypedDraft_8a1dd0 - *(float*)((char*)this + 0x898);
+        out->z = gTypedDraft_8a1dd0 - this->m_fFrontHeightAboveRoad;
     }
     CVector* r = MultiplyMatrixWithVector(&tmp, (CMatrix*)m_matrix, out);
     out->x = r->x;
@@ -420,7 +420,7 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
         ((CThisCall_71a2c0*)other)->Call(1, 0);
     } else {
         // the original stores 0.0 here when the sentinel compare says "above -1000.0"
-        if ((double)*(float*)((char*)this + 0x9ec) > gTypedDraft_8a8d20) *(float*)((char*)this + 0x9ec) = 0.0f;
+        if ((double)this->field_9ec > gTypedDraft_8a8d20) this->field_9ec = 0.0f;
         float local_c;
         if (*(int*)((char*)other + 0x14) != 0) {
             local_c = Func_8547ea();
@@ -459,7 +459,7 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
     field_9e4 = 1.0f;
     field_9ec = 1.0f;
     field_9f0 = 1.0f;
-    *(int*)((char*)this + 0x594) = 11;
+    this->m_nVehicleSubType = 11;
     if (m_modelIndex == 0x25e || m_modelIndex == 0x25f) field_9ec = gTypedDraft_8a2478;
     Func_704290();
     m_typeStatus = (m_typeStatus & 7) | 0x20;
@@ -477,7 +477,7 @@ static inline void Func_5543a0(void* obj) { DRAFT_NO_THIS(0x5543a0); } // stub (
 
 // 0x705160
 int CTrailer::Func_705160(CEntity* other, int param3) {
-    if (*(float*)((char*)this + 0x9ec) == (float)gTypedDraft_8a8d20) {
+    if (this->field_9ec == (float)gTypedDraft_8a8d20) {
         return ((CThisCall_6db560*)this)->Call(other, param3);
     }
     if ((m_typeStatus & 0xf8) != 0x10) {
@@ -489,8 +489,8 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     float local_2c[4];
     float local_1c;
     for (int k = 0; k < 4; k++) local_3c[k] = *(float*)((char*)this + 0x7d4 + 4 * k);
-    local_2c[0] = *(float*)((char*)this + 0x9e0);
-    local_2c[1] = *(float*)((char*)this + 0x9e4);
+    local_2c[0] = this->field_9e0;
+    local_2c[1] = this->field_9e4;
     int local_14 = 0;
     unsigned char bVar6 = *((unsigned char*)other + 0x36) & 7;
     if ((*(unsigned int*)((char*)this + 0x40) & 0x9000) != 0 || bVar6 == 3 || bVar6 == 2) {
@@ -498,7 +498,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     }
     short sVar12 = -1;
     short sVar5 = -1;
-    if (*(int*)((char*)this + 0x4c4) == (int)other || *(int*)((char*)this + 0x4c8) == (int)other) {
+    if ((*(int*)&this->m_pTowingVehicle) == (int)other || (*(int*)&this->m_pVehicleBeingTowed) == (int)other) {
         sVar12 = *(short*)(local_8 + 4);
         *(short*)(local_8 + 4) = 0;
         float* o = Func_545010();
@@ -553,7 +553,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
                 }
                 *((unsigned char*)this + 0xba) = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
-                    *(int*)((char*)this + 0x48c) = (int)other;
+                    (*(int*)&this->pad_48c[0]) = (int)other;
                     unsigned int* f1c = (unsigned int*)((char*)this + 0x1c);
                     unsigned int o1c = *(unsigned int*)((char*)other + 0x1c);
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);
@@ -677,7 +677,7 @@ void CTrailer::Func_704290() {
     float l1, l2;
     float local_20, local_30;
 
-    if (gTypedDraft_8a8d20 == *(float*)(param_1 + 0x9ec)) {
+    if (gTypedDraft_8a8d20 == this->field_9ec) {
         Func_6d44d0();
         return;
     }
@@ -728,7 +728,7 @@ void CTrailer::Func_704290() {
         pfVar6[9] = l1;
     }
 
-    iVar11 = *(int*)(param_1 + 0x698);
+    iVar11 = (*(int*)&this->m_aCarNodes[20]);
     if (iVar11 == 0) {
         local_30 = pfVar6[4];
     } else {
@@ -739,7 +739,7 @@ void CTrailer::Func_704290() {
             Func_826dc0(local_74, iVar7 + 0x10, 2);
             iVar7 = *(int*)(iVar7 + 4);
         } while (iVar7 != iVar11);
-        *(unsigned int*)(param_1 + 0x9e8) = local_74[14];
+        (*(unsigned int*)&this->pad_9e8) = local_74[14];
         local_30 = local_18[4];
         pfVar6 = local_18;
     }
@@ -772,11 +772,11 @@ void CTrailer::Func_704290() {
     fVar3 = (ay < 0 ? -ay : ay) /
             ((*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4) < 0 ? -(*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4)) : (*(float*)(iVar11 + 0x24) + *(float*)(iVar11 + 4))) * (float)gTypedDraft_8a1dd0 +
              (ay < 0 ? -ay : ay));
-    fVar4 = (*(float*)(param_1 + 0x878) *
+    fVar4 = (this->m_aSuspensionSpringLength[0] *
              (1.0f - fVar3 / (*(float*)(*(int*)(param_1 + 0x384) + 0xac) * (float)g_8a1de8))
              - fz) + *(float*)(info + 0x40) * (float)gTypedDraft_8a1dd0;
-    *(float*)(param_1 + 0x898) = fVar4;
-    *(float*)(param_1 + 0x89c) = fVar4;
+    this->m_fFrontHeightAboveRoad = fVar4;
+    this->m_fRearHeightAboveRoad = fVar4;
     fVar1 = *(float*)(*(int*)(blk + 0x10) + 0x88);
     local_20 = (fVar4 + fVar1) / (1.0f - (1.0f - fVar3) / (g_94b4e8 + g_94b4e8));
     *(float*)(*(int*)(blk + 0x10) + 0x98) = fVar1 - local_20;
@@ -787,7 +787,7 @@ void CTrailer::Func_704290() {
     do {
         float t2 = Func_6ce0b0(1);
         iVar11 = iVar11 - 1;
-        *pfVar8 = (float)(t2 * (float)gTypedDraft_8a1dd0 - *(float*)(param_1 + 0x898));
+        *pfVar8 = (float)(t2 * (float)gTypedDraft_8a1dd0 - this->m_fFrontHeightAboveRoad);
         pfVar8 = pfVar8 + 1;
     } while (iVar11 != 0);
 }
@@ -796,6 +796,6 @@ void CTrailer::Func_704290() {
 // Partial reconstruction: the entry call and the early-exit test are written; the body is unread and stops at gta_missing_at.
 void CTrailer::Func_704800() {
     ((CDraftCall_6de250*)this)->Call();
-    if (gTypedDraft_8a8d20 == *(float*)((char*)this + 0x9ec)) return;
+    if (gTypedDraft_8a8d20 == this->field_9ec) return;
     gta_missing_at(0x704829, "unwritten 0x704800 body");
 }

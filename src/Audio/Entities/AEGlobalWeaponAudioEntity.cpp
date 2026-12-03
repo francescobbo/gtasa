@@ -173,7 +173,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 for (int i = 0; i < 3; i++) {
                     s.Initialise(2, 3, this, pts[i]->x, pts[i]->y, pts[i]->z, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                     *(float*)((char*)&s + 0x1c) = freq[i];
-                    *(float*)((char*)&s + 0x18) = gPlane_91e78c;
+                    (&s)->m_RollOffFactor = gPlane_91e78c;
                     s.field_56 = 4;
                     gPlaneSounds[i] = AESoundManager.RequestNewSound(&s);
                 }
@@ -184,7 +184,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09c0.x, gPt_bf09c0.y, gPt_bf09c0.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 *(float*)((char*)&s + 0x1c) = gGate_91e7a0;
-                *(float*)((char*)&s + 0x18) = gGate_91e79c;
+                (&s)->m_RollOffFactor = gGate_91e79c;
                 s.field_56 = 4;
                 gGateSound = AESoundManager.RequestNewSound(&s);
                 gLastTime_bf09cc = gTimeMs;
@@ -233,7 +233,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             && !gGateSound) {
             s.Initialise(0x11, 0xd, this, gPt_bf09b4.x, gPt_bf09b4.y, gPt_bf09b4.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             *(float*)((char*)&s + 0x1c) = gGate_91e774;
-            *(float*)((char*)&s + 0x18) = gGate_91e79c;
+            (&s)->m_RollOffFactor = gGate_91e79c;
             s.field_56 = 4;
             gGateSound = AESoundManager.RequestNewSound(&s);
             gLastTime_bf09cc = gTimeMs;

@@ -476,7 +476,7 @@ int CUnk_5bfb00::Func_5bfd30() {
         *slot = -1;
     }
     *((unsigned char*)this + 8) = 0;
-    return *(short*)((char*)this + 0xa); // sic: the original returns whatever eax holds here
+    return (*(short*)&this->pad_8[2]); // sic: the original returns whatever eax holds here
 }
 
 // 0x5bfe60

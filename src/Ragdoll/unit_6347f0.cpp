@@ -129,7 +129,7 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = *(CEntry_6347f0**)((char*)c + 4))
+    for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = (*(CEntry_6347f0 **)&c->field_0.field_4))
         c->Func_634990(q + 0x3c);
 }
 
@@ -153,16 +153,16 @@ float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
 void CEntry_6347f0::Func_634b20(float blend) {
     char* q = (char*)this;
     if (blend >= 1.0f) {
-        **(RtQuat_634**)(q + 0xc) = *(RtQuat_634*)(q + 0x10);
+        *(*(RtQuat_634 **)&this->pad_c[0]) = (*(RtQuat_634*)&this->pad_c[4]);
         return;
     }
     if (0.0f < blend) {
-        RtQuat_634 from = **(RtQuat_634**)(q + 0xc);
-        RtQuat_634 to = *(RtQuat_634*)(q + 0x10);
+        RtQuat_634 from = *(*(RtQuat_634 **)&this->pad_c[0]);
+        RtQuat_634 to = (*(RtQuat_634*)&this->pad_c[4]);
         RtQuatSlerpCache_634 c;
         RtQuatSetupSlerpCache(&from, &to, &c);
         if (1.0f <= blend) {
-            **(RtQuat_634**)(q + 0xc) = to;
+            *(*(RtQuat_634 **)&this->pad_c[0]) = to;
             return;
         }
         float fs = 1.0f - blend, ts = blend;
@@ -170,13 +170,13 @@ void CEntry_6347f0::Func_634b20(float blend) {
             fs = SlerpSin_634(c.omega * fs);
             ts = SlerpSin_634(c.omega * blend);
         }
-        (*(RtQuat_634**)(q + 0xc))->x = c.from.x * fs;
-        (*(RtQuat_634**)(q + 0xc))->y = c.from.y * fs;
-        (*(RtQuat_634**)(q + 0xc))->z = c.from.z * fs;
-        (*(RtQuat_634**)(q + 0xc))->x += c.to.x * ts;
-        (*(RtQuat_634**)(q + 0xc))->y += c.to.y * ts;
-        (*(RtQuat_634**)(q + 0xc))->z += c.to.z * ts;
-        (*(RtQuat_634**)(q + 0xc))->w = c.to.w * ts + c.from.w * fs;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->x = c.from.x * fs;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->y = c.from.y * fs;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->z = c.from.z * fs;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->x += c.to.x * ts;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->y += c.to.y * ts;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->z += c.to.z * ts;
+        ((*(RtQuat_634 **)&this->pad_c[0]))->w = c.to.w * ts + c.from.w * fs;
     }
 }
 
@@ -238,7 +238,7 @@ void CEntry_6347f0::Func_6350a0() {
     int i;
     CBoneRec_635* r = (CBoneRec_635*)g_945e60;
     for (i = 0; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)
-        if (*(int*)((char*)this + 8) == r->id)
+        if (this->field_0.field_8 == r->id)
             break;
     if (r >= (CBoneRec_635*)(g_945e60 + 0x500))
         i = -1;
@@ -263,16 +263,16 @@ void CEntry_6347f0::Func_6351c0(bool x, bool y, bool z) {
     char* q = (char*)this;
     Func_634d80(q + 0x10, &v);
     if (x) {
-        *(float*)(q + 0x88) = v.x;
-        *(float*)(q + 0x7c) = v.x;
+        (*(float*)&this->pad_3c[76]) = v.x;
+        (*(float*)&this->pad_3c[64]) = v.x;
     }
     if (y) {
-        *(float*)(q + 0x8c) = v.y;
-        *(float*)(q + 0x80) = v.y;
+        (*(float*)&this->pad_3c[80]) = v.y;
+        (*(float*)&this->pad_3c[68]) = v.y;
     }
     if (z) {
-        *(float*)(q + 0x90) = v.z;
-        *(float*)(q + 0x84) = v.z;
+        (*(float*)&this->pad_3c[84]) = v.z;
+        (*(float*)&this->pad_3c[72]) = v.z;
     }
 }
 
@@ -303,11 +303,11 @@ struct CListInit_635 { void Func_4b03c0(); }; // 0x4b03c0 clears {head, tail, co
 // 0x6353c0
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
-    *(int*)(q + 8) = id;
-    *(int**)(q + 0xc) = src;
+    this->field_0.field_8 = id;
+    (*(int **)&this->pad_c[0]) = src;
     for (int i = 0; i < 7; i++)
         ((int*)(q + 0x10))[i] = src[i];
-    *(int*)(q + 0x2c) = 0;
+    (*(int*)&this->pad_c[32]) = 0;
     ((CListInit_635*)&field_30)->Func_4b03c0();
     Func_6350a0();
     field_94 = 1.0f;
@@ -328,7 +328,7 @@ void CEntry_6347f0::Func_635420(float unused) {
     if (lo[1] > v.y) v.y = lo[1];
     if (v.y > hi[1]) v.y = hi[1];
     float zlo = lo[2], zhi = hi[2];
-    if (*(int*)(q + 8) == 5) {
+    if (this->field_0.field_8 == 5) {
         int i = 0;
         CBoneRec_635* r;
         for (r = (CBoneRec_635*)g_945e60; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)

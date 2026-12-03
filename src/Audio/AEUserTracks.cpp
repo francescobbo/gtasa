@@ -104,8 +104,8 @@ void ShutDownQuickTime_4ff(); // 0x4f2b10
 // 0x4ff3d0
 void CUserTracks::Shutdown() {
     char* tracks = (char*)this;
-    if (tracks[0x18] && *(void**)(tracks + 0x14))
-        RwFree(*(void**)(tracks + 0x14));
+    if (tracks[0x18] && this->m_pTracks)
+        RwFree(this->m_pTracks);
     ShutDownWma_4ff();
     ShutDownQuickTime_4ff();
 }

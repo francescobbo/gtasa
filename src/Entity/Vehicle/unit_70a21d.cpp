@@ -254,7 +254,7 @@ void CVehicleRendering_70ac::RestoreAfterRender() {
     (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x14, 2);
     CVehicle* vehicle = (CVehicle*)this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
-    if (*(int*)((char*)vehicle + 0x590) == 0)
+    if (vehicle->m_nVehicleType == 0)
         ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(gModelInfos[vehicle->m_modelIndex]);
 }
 
@@ -263,7 +263,7 @@ void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
 // 0x70ad10
 void CVehicleRendering_70ac::RenderWithDirt() {
     CVehicle* vehicle = (CVehicle*)this;
-    int level = (int)*(float*)((char*)vehicle + 0x4b0) & 0xf;
+    int level = (int)(*(float*)&vehicle->pad_4a9[7]) & 0xf;
     SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
     vehicle->CEntity::Render();
 }
@@ -304,26 +304,26 @@ void CBulkCallView_70a21d::Func_70aa10(int param_2) {
 void CVehicle::Func_70aa60(int a) {
     char* self = (char*)this;
     if (a == -1) {
-        short cur = *(short*)(self + 0x598);
+        short cur = (*(short*)&this->pad_598[0]);
         if ((short)-1 == cur)
             return;
-        *(unsigned int*)(self + 0x59c) = 0;
+        (*(unsigned int*)&this->pad_598[4]) = 0;
         BulkCall_766090(cur);
-        *(short*)(self + 0x598) = -1;
-        *(short*)(self + 0x59a) = -1;
+        (*(short*)&this->pad_598[0]) = -1;
+        (*(short*)&this->pad_598[2]) = -1;
         return;
     }
     char* info = gModelInfos[*(short*)(self + 0x22)];
     int want = ((short*)info)[0x17d + (short)a];
-    int cur = *(short*)(self + 0x598);
+    int cur = (*(short*)&this->pad_598[0]);
     if (want == cur)
         return;
     if (want == -1) {
-        *(unsigned int*)(self + 0x59c) = 0;
+        (*(unsigned int*)&this->pad_598[4]) = 0;
         BulkCall_766090(cur);
-        *(short*)(self + 0x598) = (short)(*(short*)(self + 0x22) | want);
+        (*(short*)&this->pad_598[0]) = (short)(*(short*)(self + 0x22) | want);
     }
-    *(short*)(self + 0x59a) = (short)want;
+    (*(short*)&this->pad_598[2]) = (short)want;
 }
 
 extern unsigned int gIndexedDraft_cb9470; // 0xcb9470
@@ -374,7 +374,7 @@ void CEhBulkView_70a21d::Func_70a840() {
 
 // 0x70a8b0
 int CUnk_70a21d::Func_70a8b0() {
-    float v = *(float*)((char*)this + 0x4b0);
+    float v = (*(float*)&this->pad_2fc[436]);
     long long r;
     unsigned int cw2;
     unsigned short cw;

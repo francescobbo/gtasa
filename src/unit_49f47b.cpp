@@ -608,7 +608,7 @@ int Func_4d2a30(int a0, int a1);      // 0x4d2a30
 
 // 0x4a0f90
 bool Func_4a0f90(int model, CEntity* e) {
-    unsigned short flags = *(unsigned short*)((char*)gModelInfos_49f[model] + 0x12);
+    unsigned short flags = (*(unsigned short*)&gModelInfos_49f[model]->pad[18]);
     char* emi = (char*)gModelInfos_49f[e->m_modelIndex];
     if ((flags & 0x100) && (flags & 0x7c00) == 0x800) {
         // the entity's model type (+0x4f) lists the models of this type
@@ -2079,7 +2079,7 @@ public:
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     char* ent = (char*)vehicle;
-    if (*(char**)(ent + 0x460) != FindPlayerPed_49f(0) && *(char**)(ent + 0x460) != FindPlayerPed_49f(1))
+    if ((*(char **)&vehicle->m_driver) != FindPlayerPed_49f(0) && (*(char **)&vehicle->m_driver) != FindPlayerPed_49f(1))
         return;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
@@ -2178,7 +2178,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     }
     if (!emit) return;
 
-    float absZ = fabsf(*(float*)(ent + 0x49c));
+    float absZ = fabsf(vehicle->m_gasPedal);
     float scale = 1.0f;
     if (!slow) {
         float vx = *(float*)(ent + 0x44);

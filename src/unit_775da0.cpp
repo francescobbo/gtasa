@@ -425,7 +425,7 @@ int FindWeaponType(const char* name) {
 extern double g_8a4008; // 0x8a4008
 // 0x7772e0
 float __fastcall Func_7772e0(CWeaponInfo* info) {
-    int n = *(int*)((char*)info + 0x30) + 2;
+    int n = (*(int*)&info->pad_22[14]) + 2;
     double d = n;
     double t = info->range * 0.03999999910593033;
     return (float)(d * t);

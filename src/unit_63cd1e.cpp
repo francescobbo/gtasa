@@ -74,7 +74,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = *(signed char*)((char*)ped + 0x718);
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
-    int sound = *(int*)(0xca4744 + (*(signed char*)((char*)this + 0x25) + *(signed char*)((char*)this + 0x24) * 0x22) * 4);
+    int sound = *(int*)(0xca4744 + ((*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22) * 4);
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
     Func_4a5cc0((void*)0xb125e0, pos, &n, 4);
     (void)a;
@@ -105,10 +105,10 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     char* self = (char*)this;
     char* ped_c = (char*)ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
-    float row = *(float*)(0xca4944 + (*(signed char*)(self + 0x24) - 4) * 0x88);
+    float row = *(float*)(0xca4944 + ((*(signed char*)&this->field_24) - 4) * 0x88);
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024));   // [ebp-0x18]
     float reachHi = (float)((row + g_ca5024) + g_8a2238);   // [ebp-0x10]
-    CReferenced* target = *(CReferenced**)(self + 0x18);
+    CReferenced* target = this->field_18;
 
     if (target) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) {

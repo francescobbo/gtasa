@@ -52,7 +52,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
                                    float impulse, float vol, bool x, bool y) {
     char* d = (char*)this;
     float* n = (float*)normal;
-    if (!gAEHardware_4e6.Func_4e2cd0(0x27, 2) || *(int*)(d + 0x204) == 300 || !(0.0f < vol))
+    if (!gAEHardware_4e6.Func_4e2cd0(0x27, 2) || this->m_NumActiveCollisionSounds == 300 || !(0.0f < vol))
         return;
     for (int i = 0; i < 2; i++) {
         char* e = (char*)(i == 0 ? a : b);
@@ -152,13 +152,13 @@ void CAECollisionAudioEntity::UpdateParameters(int soundAddress, int playPos) {
                 *(unsigned short*)(t + 0x11) = 0xc3c3;
                 *(int*)(t + 8) = 0;
                 t[0x10] = 0;
-                --*(int*)(d + 0x204);
+                --this->m_NumActiveCollisionSounds;
                 return;
             }
         }
         return;
     }
-    if ((short)playPos >= 0 && gTimeMs >= (unsigned)(__int64)*(float*)((char*)s + 0x10))
+    if ((short)playPos >= 0 && gTimeMs >= (unsigned)(__int64)s->m_ClientVariable)
         *(float*)((char*)s + 0x1c) = speed;
 }
 
@@ -264,7 +264,7 @@ void CAECollisionAudioEntity::Func_4e5250(CEntity* a, CEntity* b, unsigned char 
         *(unsigned*)(t + 0xc) = gTimeMs + 100;
     else
         *(unsigned*)(t + 0xc) = 0;
-    ++*(int*)(d + 0x204);
+    ++this->m_NumActiveCollisionSounds;
 }
 
 // a one-shot collision sound for each side of the pair (bank slot 2, or 0x1d for the special classes

@@ -220,8 +220,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             // the per-type table row for 0x5e9 events
             if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && *(int*)(DAT_00ca5118 + fieldWord * 0x40) != 0) {
                 unsigned flag = 0;
-                if (m->CountFollowers() == 1 && *(int*)((char*)src + 0x590) != 9 && *(int*)((char*)src + 0x594) != 2) {
-                    CPed* pc = *(CPed**)((char*)src + 0x464);
+                if (m->CountFollowers() == 1 && src->field_590 != 9 && src->field_594 != 2) {
+                    CPed* pc = (*(CPed **)&src->pad_461[3]);
                     flag = 1;
                     if (pc && pc != t) {
                         bool found = false;
@@ -230,7 +230,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                                 found = true;
                                 break;
                             }
-                        if (found || m->leader == pc || (*(unsigned*)((char*)pc + 0x46c) & 0x20000000))
+                        if (found || m->leader == pc || (pc->field_46c & 0x20000000))
                             flag = 0;
                     }
                 }
@@ -246,8 +246,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 prev = t;
             } else {
                 unsigned flag = 0;
-                if (m->CountFollowers() == 1 && *(int*)((char*)src + 0x590) != 9 && *(int*)((char*)src + 0x594) != 2) {
-                    CPed* pc = *(CPed**)((char*)src + 0x464);
+                if (m->CountFollowers() == 1 && src->field_590 != 9 && src->field_594 != 2) {
+                    CPed* pc = (*(CPed **)&src->pad_461[3]);
                     flag = 1;
                     if (pc && pc != t) {
                         bool found = false;
@@ -256,7 +256,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                                 found = true;
                                 break;
                             }
-                        if (found || m->leader == pc || (*(unsigned*)((char*)pc + 0x46c) & 0x20000000))
+                        if (found || m->leader == pc || (pc->field_46c & 0x20000000))
                             flag = 0;
                     }
                 }
@@ -285,8 +285,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                     }
                 }
                 Func_639a20(&e, 0);
-                if ((*(unsigned*)((char*)t + 0x474) & 0x2000000) == 0) {
-                    *(unsigned*)((char*)t + 0x474) |= 0x2000000;
+                if ((t->field_474 & 0x2000000) == 0) {
+                    t->field_474 |= 0x2000000;
                     char seq2[0x1c];
                     Func_654f40(seq2, 0);
                     void* a3 = Func_639c00(0x60);
@@ -336,8 +336,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     }
 
     // the leader's own response, when the group is not held by the player's command
-    if (!Func_5fb9a0(leader, 0) && (*(unsigned*)((char*)leader + 0x474) & 0x2000000) == 0) {
-        *(unsigned*)((char*)leader + 0x474) |= 0x2000000;
+    if (!Func_5fb9a0(leader, 0) && (leader->field_474 & 0x2000000) == 0) {
+        leader->field_474 |= 0x2000000;
         char seq3[0x1c];
         Func_654f40(seq3, 0);
         void* a4 = Func_639c00(0x60);

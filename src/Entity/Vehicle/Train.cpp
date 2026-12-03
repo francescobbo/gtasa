@@ -1220,7 +1220,7 @@ void CTrain::Func_708510() {
         if ((id == 0x2bd || (id = VCall10_708(ped), id == 0x2bc)) && *(char**)(ped + 0xc) == train)
             return;
     }
-    int mode = (*(unsigned char*)(train + 0x5b8) >> 6) & 1;
+    int mode = ((*(unsigned char*)&this->field_5b8) >> 6) & 1;
     unsigned char b5cb = *(unsigned char*)(train + 0x5cb);
     if ((b5cb & 0xf) == (b5cb >> 4))
         return;
@@ -1361,8 +1361,8 @@ void CTrain::ProcessControl() {
     }
 
     unsigned char flags = (unsigned char)train[0x5b8];
-    float& distance = *(float*)(train + 0x5a8);
-    float& speed = *(float*)(train + 0x5a4);
+    float& distance = (*(float*)&this->pad_5a0[8]);
+    float& speed = (*(float*)&this->pad_5a0[4]);
     if (flags & 8) {
         if ((train[0x36] & 0xf8) == 0) {
             gta_missing_at(0x708b41, "player train controls and derailment");
@@ -1373,7 +1373,7 @@ void CTrain::ProcessControl() {
         char* previous = *(char**)(train + 0x5d0);
         if (previous) {
             speed = *(float*)(previous + 0x5a4);
-            distance = *(float*)(previous + 0x5a8) + *(float*)(train + 0x5ac);
+            distance = *(float*)(previous + 0x5a8) + (*(float*)&this->pad_5a0[12]);
         } else {
             speed *= (float)pow(0.9900000095367432, (double)gTimeStep);
             distance += speed * gTimeStep;
@@ -1388,7 +1388,7 @@ void CTrain::ProcessControl() {
         distance += length;
     while (length <= distance)
         distance -= length;
-    unsigned short& nodeIndex = *(unsigned short*)(train + 0x5a0);
+    unsigned short& nodeIndex = (*(unsigned short*)&this->pad_5a0[0]);
     for (;;) {
         float start = TrainNodeDistance_708(nodes[nodeIndex]);
         float end = nodeIndex + 1 < count ? TrainNodeDistance_708(nodes[nodeIndex + 1]) : length;

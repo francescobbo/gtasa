@@ -505,7 +505,7 @@ CRunningScript* CStreamedScripts_476::StartNewStreamedScript(int index) {
     if (code) {
         s = StartNewScript(code);
         ((char*)s)[199] = 1;
-        *(char**)((char*)s + 0x10) = code;
+        s->base = code;
         e[4]++;
         Func_40a130_476(index + 0x6676);
     }

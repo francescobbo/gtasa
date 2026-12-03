@@ -10,14 +10,14 @@
 // 0x66ade0
 CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced* veh, int door, int a, bool b) {
     char* t = (char*)this;
-    *(float*)(t + 0x20) = 0.0f;
-    *(int*)(t + 0x14) = door;
+    this->field_20 = 0.0f;
+    this->field_14 = door;
     t[8] = 0;
-    *(int*)(t + 0xc) = 0;
-    *(CReferenced**)(t + 0x10) = veh;
+    this->field_c = 0;
+    (*(CReferenced **)&this->field_10) = veh;
     t[0x18] = b;
     t[0x19] = 0;
-    *(int*)(t + 0x1c) = a;
+    (*(int*)&this->field_1c) = a;
     if (veh)
         veh->AddReference((CReferenced**)(t + 0x10));
 }
@@ -35,11 +35,11 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     char* t = (char*)this;
-    CReferenced*& veh = *(CReferenced**)(t + 0x10);
+    CReferenced*& veh = (*(CReferenced **)&this->field_10);
     if (veh)
         veh->RemoveReference(&veh);
-    if (*(void**)(t + 0xc))
-        (*(CAnimAssoc_66b**)(t + 0xc))->SetFinishCallback(AssocDeleteCB, 0);
+    if ((*(void **)&this->field_c))
+        ((*(CAnimAssoc_66b **)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)(FindPlayerPed(-1) + 0x474) |= 0x4000000;

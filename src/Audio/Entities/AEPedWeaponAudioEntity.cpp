@@ -30,7 +30,7 @@ void CAEPedWeaponAudioEntity::Func_4f1c70(int ev) {
 // 0x4f1d20
 void CAEPedWeaponAudioEntity::Initialise(CPed* ped) {
     char* b = (char*)this;
-    *(void**)(b + 0xa4) = ped;
+    (*(void **)&this->m_ped) = ped;
     CAEWeaponAudioEntity::Initialise();
     b[0xa0] = 1;
 }
@@ -41,7 +41,7 @@ void CAEPedWeaponAudioEntity::Terminate() { m_bInitialised = 0; m_ped = 0; CAEWe
 // 0x4f1d60
 void CAEPedWeaponAudioEntity::Service() {
     char* b = (char*)this;
-    char* ped = *(char**)(b + 0xa4);
+    char* ped = (*(char **)&this->m_ped);
     if (ped && !(*(unsigned*)(ped + 0x46c) & 0x100) && !((CIntel*)*(void**)(ped + 0x47c))->GetTaskSwim()) {
         int* w = (int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c);
         if (w && *w == 0x25) {

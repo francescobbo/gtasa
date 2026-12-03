@@ -1435,7 +1435,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             }
             bool lowTarget = false;
             field_e = 0;
-            if ((*(unsigned*)((char*)ped + 0x528) >> 2) & 1) {
+            if ((ped->m_member50c.m_flags >> 2) & 1) {
                 CVector v;
                 if (field_1c) {
                     if ((((CEntity*)field_1c)->m_type & 7) == 3) {
@@ -1674,7 +1674,7 @@ bool CTaskSimpleStealthKill::ProcessPed(void* p) {
         if (!field_18 && field_15)
             return false;
     }
-    *(unsigned*)((char*)ped + 0x528) |= 8;
+    ped->m_member50c.m_flags |= 8;
     CVector* me = EntityPos(ped);
     CVector* him = EntityPos(field_c);
     CVector d;

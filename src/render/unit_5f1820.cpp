@@ -1895,13 +1895,13 @@ int Func_5f6650() { return Func_830d20((int)g_lit_944054, (int)g_lit_944060, 32)
 // the point of triangle (a, b, c) at barycentric (u, v), folded back into the triangle when u + v > 1
 // 0x5f6670
 void CUnk_5cd0de::SetPlantTextureSet(int set) {
-    *(int*)((char*)this + 0xb84) = set;
+    (*(int*)&this->pad_2d8[2220]) = set;
 }
 
 // The adjacent getter supplies the exact boundary of 0x5f6670.
 // 0x5f6680
 int CUnk_5cd0de::GetPlantTextureSet() {
-    return *(int*)((char*)this + 0xb84);
+    return (*(int*)&this->pad_2d8[2220]);
 }
 
 // 0x5f6690
@@ -2064,7 +2064,7 @@ void CUnk_5cd0de::Func_5f6d70() {
     if (field_0 <= 0)
         return;
     int tex;
-    switch (*(int*)((char*)this + 0xb84)) {
+    switch ((*(int*)&this->pad_2d8[2220])) {
     case 0: tex = field_b88[0]; break;
     case 1: tex = (&field_b88[0])[1]; break;
     case 2: tex = (&field_b88[0])[2]; break;
@@ -2087,7 +2087,7 @@ int CUnk_5cd0de::Func_5f6df0(int a0) {
 
 // 0x5f6e20
 void CUnk_5cd0de::FlushForNewTextureSet(int set) {
-    int& activeSet = *(int*)((char*)this + 0xb84);
+    int& activeSet = (*(int*)&this->pad_2d8[2220]);
     if (activeSet != set) {
         Func_5f6d70();
         activeSet = set;
@@ -2096,7 +2096,7 @@ void CUnk_5cd0de::FlushForNewTextureSet(int set) {
 
 // 0x5f6e50
 void CUnk_5cd0de::AdvancePlantCount(int set, int count) {
-    if (*(int*)((char*)this + 0xb84) == set) {
+    if ((*(int*)&this->pad_2d8[2220]) == set) {
         field_0 += count;
         if (field_0 >= 32)
             Func_5f6d70();
@@ -2106,7 +2106,7 @@ void CUnk_5cd0de::AdvancePlantCount(int set, int count) {
 // adds a plant (0x5c bytes) to the batch 0xc8fd38, flushing it on a new texture set and when full
 // 0x5f6e80
 void Func_5f6e80(void* plant, int set) {
-    int& curSet = *(int*)((char*)&g_c8fd38 + 0xb84);
+    int& curSet = (*(int*)&(&g_c8fd38)->pad_2d8[2220]);
     int& count = *(int*)&g_c8fd38;
     if (curSet != set) {
         g_c8fd38.Func_5f6d70();
@@ -2687,9 +2687,9 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 n = n->next;
                 if (e->m_flags & 0x4000000)
                     continue;
-                if (*(unsigned short*)((char*)e + 0x2c) == gScanCode)
+                if (e->m_ScanCode == gScanCode)
                     continue;
-                *(unsigned short*)((char*)e + 0x2c) = gScanCode;
+                e->m_ScanCode = gScanCode;
                 unsigned char area = *(unsigned char*)((char*)e + 0x2f);
                 if (area != gCurrArea && area != 13)
                     continue;
@@ -3380,7 +3380,7 @@ void Func_5f29a0(int param_1, int param_2) {
         }
         e->f8 = o;
         if (o) {
-            *(short *)((char *)o + 0x50) = 0x1102;
+            (*(short*)&o->w50) = 0x1102;
         }
     }
 }

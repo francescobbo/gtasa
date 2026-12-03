@@ -1535,12 +1535,12 @@ void RenderPostEffects() {
         float amount;
         if (gHeatHazeAmount_cdb1f8_pfx == 0.0f) {
             int cls;
-            if (!v || (cls = *(int*)((char*)v + 0x594)) == 4 || cls == 3 || cls == 5 || cls == 6)
+            if (!v || (cls = v->m_nVehicleSubType) == 4 || cls == 3 || cls == 5 || cls == 6)
                 ok = false;
-            else if (cls == 0 && (*(unsigned*)((char*)v + 0x38c) & 0x80000) && *(float*)((char*)v + 0x8a4) < 0.0f) {
+            else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && *(float*)((char*)v + 0x8a4) < 0.0f) {
                 float d = DotProduct_pfx((CVector*)((char*)v + 0x44), (CVector*)((char*)v->m_matrix + 0x10));
                 if (d > 0.2) {
-                    float f = (float)((d + d) * (*(float*)((char*)v + 0x49c) + 1.0));
+                    float f = (float)((d + d) * (v->m_gasPedal + 1.0));
                     Func_73fcc0(f <= 1.0f ? f : 1.0f);
                     amount = gHeatHazeAmount_cdb1f8_pfx;
                     goto haze;
@@ -2003,7 +2003,7 @@ void* CShadowCamera_745::SetFrameFrom(void* obj) {
     char* frame = *(char**)(camera + 4);
     char* src = *(char**)((char*)obj + 4);
     CV3_745* m = (CV3_745*)(frame + 0x10);
-    *(CV3_745*)((char*)m + 0x0) = *(CV3_745*)(src + 0x10);
+    (*(CV3_745*)&m->x) = *(CV3_745*)(src + 0x10);
     *(CV3_745*)((char*)m + 0x10) = *(CV3_745*)(src + 0x20);
     *(CV3_745*)((char*)m + 0x20) = *(CV3_745*)(src + 0x30);
     RwMatrixUpdate_8260c0(m);
@@ -3811,7 +3811,7 @@ void StoreCarLightShadows() {
     CVehicle* v = FindPlayerVehicle_747(-1, false);
     if (!v || v->m_modelIndex == 0x1b9 || v->Func_70b040() == 2)
         return;
-    int sub = *(int*)((char*)v + 0x590);
+    int sub = v->m_nVehicleType;
     if (sub == 9 || sub == 8 || sub == 5)
         return;
     for (int i = 0; i < gNumPointLights; i++) {

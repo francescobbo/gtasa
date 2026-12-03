@@ -80,20 +80,20 @@ void CAutomobile::Func_6ce1a0() {
     CMIWheel_6ce* mi = (CMIWheel_6ce*)gModelInfos[m_modelIndex];
     float wr = *(float*)((char*)mi + 0x40) * 0.5;
     unsigned char st = m_typeStatus >> 3;
-    if (st != 0 && (st != 3 || AF6(char, 0x4a4) != 2 || AF6(signed char, 0x48b) < 0))
+    if (st != 0 && (st != 3 || (*(char*)&this->m_nCreatedBy) != 2 || this->m_vehicleSpecialColIndex < 0))
         return;
-    if (AF6(unsigned, 0x38c) & 0x40000)
+    if (this->m_nHandlingFlags & 0x40000)
         return;
     CPed* ped = 0;
     if (st == 0) {
-        if (AF6(CPed*, 0x460) && AF6(CPed*, 0x460)->IsPlayer())
-            ped = AF6(CPed*, 0x460);
+        if (this->m_driver && this->m_driver->IsPlayer())
+            ped = this->m_driver;
         if (g_9e2307)
             return;
     }
     if (!((CVehHyd_6ce*)this)->Func_719630())
         return;
-    int idx = AF6(signed char, 0x48b);
+    int idx = this->m_vehicleSpecialColIndex;
     char* data = *(char**)((char*)gHydraulicsCol_6ce + idx * 0x30);
     float* H = gHydraulics_6ce[idx];
     CVehAudio_6ce* audio = (CVehAudio_6ce*)((char*)this + 0x138);
@@ -115,13 +115,13 @@ void CAutomobile::Func_6ce1a0() {
         up = *(float*)(hd + 0xb8);
         lo = *(float*)(hd + 0xbc);
         float l = up - lo;
-        if (AF6(unsigned, 0x38c) & 0x10000)
+        if (this->m_nHandlingFlags & 0x10000)
             l = l * 1.5;
         len = l;
         up = len + lo;
         H[0] = up;
         H[1] = lo;
-        double k = (AF6(unsigned, 0x38c) & 0x10000) ? 0.4000000059604645 : 0.20000000298023224;
+        double k = (this->m_nHandlingFlags & 0x10000) ? 0.4000000059604645 : 0.20000000298023224;
         rU = up - k;
         rL = lo - k;
         if (rU < maxD + 0.0)
@@ -148,17 +148,17 @@ void CAutomobile::Func_6ce1a0() {
     }
     // the pump timer (+0x86c): starts with input at +0x8b0, runs down without
     char bounce = 0;
-    unsigned short w = AF6(unsigned short, 0x86c);
-    if (w < 20 && 0.02f < AF6(float, 0x8b0) && AF6(float, 0x49c) != 0.0f) {
+    unsigned short w = this->m_wMiscComponentAngle;
+    if (w < 20 && 0.02f < this->m_PrevSpeed && this->m_gasPedal != 0.0f) {
         if (!w) {
-            AF6(unsigned short, 0x86c) = 20;
+            this->m_wMiscComponentAngle = 20;
             audio->AddAudioEvent(0x6e, 0.0f);
             bounce = 1;
         } else {
-            AF6(unsigned short, 0x86c) = w + 1;
+            this->m_wMiscComponentAngle = w + 1;
         }
-    } else if (w && w < 0x3d && AF6(float, 0x8b0) < 0.01f) {
-        AF6(unsigned short, 0x86c) = w - 1;
+    } else if (w && w < 0x3d && this->m_PrevSpeed < 0.01f) {
+        this->m_wMiscComponentAngle = w - 1;
         if (!(unsigned short)(w - 1))
             audio->AddAudioEvent(0x6f, 0.0f);
     }
@@ -166,11 +166,11 @@ void CAutomobile::Func_6ce1a0() {
     char* lines = *(char**)(data + 0x10);
     if (ped && ((CPad*)((CPlayerPed*)ped)->GetPad())->Func_550910()) {
         // the hop button: all wheels raised (or back to normal)
-        if (AF6(unsigned short, 0x86c) < 500)
-            AF6(unsigned short, 0x86c) = 500;
+        if (this->m_wMiscComponentAngle < 500)
+            this->m_wMiscComponentAngle = 500;
         else
-            AF6(unsigned short, 0x86c) = 60;
-        bool raise = AF6(unsigned short, 0x86c) >= 500;
+            this->m_wMiscComponentAngle = 60;
+        bool raise = this->m_wMiscComponentAngle >= 500;
         double k = raise ? rLen + wr : len + wr;
         float kf = (float)k;
         for (int i = 0; i < 4; i++) {
@@ -222,24 +222,24 @@ void CAutomobile::Func_6ce1a0() {
             }
         }
         float base, dLen, baseUp, dUp;
-        if (AF6(unsigned short, 0x86c) >= 500) {
-            if (AF6(unsigned short, 0x86c) < 504)
-                AF6(unsigned short, 0x86c)++;
+        if (this->m_wMiscComponentAngle >= 500) {
+            if (this->m_wMiscComponentAngle < 504)
+                this->m_wMiscComponentAngle++;
             base = rLen;
             dLen = len - rLen;
             baseUp = rU;
             dUp = up - rU;
         } else {
             if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && p[3] == 0.0f) {
-                if (!AF6(unsigned short, 0x86c)) {
+                if (!this->m_wMiscComponentAngle) {
                     up = H[4];
                     lo = H[5];
                     len = up - lo;
                 }
             } else {
-                if (!AF6(unsigned short, 0x86c))
+                if (!this->m_wMiscComponentAngle)
                     p[0] = p[1] = p[2] = p[3] = 0.0f;
-                AF6(unsigned short, 0x86c) = 60;
+                this->m_wMiscComponentAngle = 60;
             }
             base = len;
             dLen = rLen - len;
@@ -334,40 +334,40 @@ bool CAutomobile::Func_6cef60(float a0) {
     short model = AF6(short, 0x22);
     float local_20 = 0.0f;
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
-        AF6(short, 0x86e) = AF6(short, 0x86c);
+        (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if ((AF6(unsigned char, 0x36) & 0xf8) == 0) {
-        if (AF6(void*, 0x460) == 0)
+        if ((*(void **)&this->m_driver) == 0)
             return false;
         if (!((CVehDraft_6cef*)this)->Func_5fb9a0())
             return false;
         if (g_9e2307 != 0)
             return false;
         local_20 = (float)Func_6260e0();
-    } else if (AF6(signed char, 0x4a4) != 2 || a0 < 0.0f ||
+    } else if ((*(signed char*)&this->m_nCreatedBy) != 2 || a0 < 0.0f ||
                (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
                 model != 0x220 && model != 0x212)) {
         return false;
     }
     model = AF6(short, 0x22);
     if (model == 0x20c || model == 0x220) {
-        AF6(short, 0x86e) = AF6(short, 0x86c);
+        (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
         if (!(a0 != a0) && ((0.0f < a0) != (a0 == 0.0f))) {
-            AF6(short, 0x86c) = (short)RoundDraft_6cef((float)g_94a404 * a0);
+            (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef((float)g_94a404 * a0);
             return false;
         }
         if (local_20 != 0.0f) {
             if ((double)Func_5505d0() < g_8a24c0) {
                 Func_5505d0();
                 short d = Func_853e30();
-                AF6(short, 0x86c) = (short)RoundDraft_6cef(Func_404350((float)g_94a404, (float)(int)((unsigned)(unsigned short)AF6(short, 0x86c) - (unsigned)(unsigned short)d)));
+                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Func_404350((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
                 return false;
             }
-            if (AF6(short, 0x86c) != 0) {
+            if ((*(short*)&this->m_wMiscComponentAngle) != 0) {
                 Func_5505d0();
-                float f = (float)(int)((unsigned)(unsigned short)AF6(short, 0x86c) - (unsigned)(unsigned short)Func_853e30());
+                float f = (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)Func_853e30());
                 if (f < g_8a1dd8)
                     f = 0.0f;
-                AF6(short, 0x86c) = (short)RoundDraft_6cef(f);
+                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(f);
             }
         }
         return false;
@@ -376,7 +376,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     char* cd = *(char**)(colModel + 0x2c);                 // decomp iVar1: vertex and triangle tables
     if (!((CVehHyd_6ce*)this)->Func_719630())
         return false;
-    int slot = AF6(signed char, 0x48b);
+    int slot = this->m_vehicleSpecialColIndex;
     float* hyd = (float*)(gColModelSlots_cb9338 + slot * 0x30);
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
@@ -384,49 +384,49 @@ bool CAutomobile::Func_6cef60(float a0) {
         if (!skip && fabsf((float)(int)Func_5505d0()) <= g_8bc368)
             skip = true;
         if (skip) {
-            AF6(short, 0x86e) = AF6(short, 0x86c);
+            (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
             return false;
         }
     }
-    AF6(short, 0x86e) = AF6(short, 0x86c);
+    (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         if (model == 0x212)
             Func_5505d0();
         Func_5505d0();
         short t = Func_853e30();
-        if ((int)(t + (unsigned short)AF6(short, 0x86c)) < 0) {
-            AF6(short, 0x86c) = 0;
+        if ((int)(t + (unsigned short)(*(short*)&this->m_wMiscComponentAngle)) < 0) {
+            (*(short*)&this->m_wMiscComponentAngle) = 0;
         } else {
             Func_5505d0();
-            AF6(short, 0x86c) = (short)(Func_853e30() + AF6(short, 0x86c));
+            (*(short*)&this->m_wMiscComponentAngle) = (short)(Func_853e30() + (*(short*)&this->m_wMiscComponentAngle));
         }
-        if ((int)g_94a404 < (int)(unsigned short)AF6(short, 0x86c))
-            AF6(short, 0x86c) = g_94a404;
+        if ((int)g_94a404 < (int)(unsigned short)(*(short*)&this->m_wMiscComponentAngle))
+            (*(short*)&this->m_wMiscComponentAngle) = g_94a404;
     } else {
-        AF6(short, 0x86c) = (short)RoundDraft_6cef((float)g_94a404 * a0);
+        (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef((float)g_94a404 * a0);
     }
     // the body matrix (decomp local_d8, filled by the CMatrix setters) and the base position it moves about
     char matBuf[0x48];
     CMatrix* mat = (CMatrix*)matBuf;
     float base[3] = {0.0f, 0.0f, 0.0f};
-    if (model == 0x1e6 && AF6(void*, 0x698) != 0) {
-        mat->SetRotateX((float)(unsigned short)AF6(short, 0x86c) * g_8a4168);
-        char* m = (char*)AF6(void*, 0x698);
+    if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
+        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8a4168);
+        char* m = (char*)this->m_aCarNodes[20];
         base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
-    } else if (model == 0x196 && AF6(int, 0x594) == 1 && AF6(void*, 0x6a0) != 0) {
-        mat->SetRotateX((float)(unsigned short)AF6(short, 0x86c) * g_94b3a4);
-        char* m = (char*)AF6(void*, 0x6a0);
+    } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
+        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3a4);
+        char* m = (char*)this->m_aCarNodes[22];
         base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
-    } else if (model == 0x250 && AF6(void*, 0x6a8) != 0) {
-        mat->SetRotateX((float)(unsigned short)AF6(short, 0x86c) * g_94b3ec);
-        char* m = (char*)AF6(void*, 0x6a8);
+    } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
+        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_94b3ec);
+        char* m = (char*)this->m_aCarNodes[24];
         base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
-    } else if (model != 0x1bb || AF6(void*, 0x698) == 0) {
-        if (model == 0x212 && AF6(void*, 0x698) != 0)
-            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)AF6(short, 0x86c) * g_8bc478);
+    } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
+        if (model == 0x212 && this->m_aCarNodes[20] != 0)
+            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc478);
     } else {
-        mat->SetRotateX((float)(unsigned short)AF6(short, 0x86c) * g_8bc480);
-        char* m = (char*)AF6(void*, 0x698);
+        mat->SetRotateX((float)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) * g_8bc480);
+        char* m = (char*)this->m_aCarNodes[20];
         base[0] = *(float*)(m + 0x40); base[1] = *(float*)(m + 0x44); base[2] = *(float*)(m + 0x48);
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables

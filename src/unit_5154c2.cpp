@@ -175,10 +175,10 @@ void Func_516190(float* a) {
 // 0x516200
 void CUnk_5154c2::Func_516200() {
     char* this_ = (char*)this;
-    if (F(0xbc) > 3.1415927f)
-        F(0xbc) -= 2 * 3.1415927f;
-    else if (F(0xbc) < -3.1415927f)
-        F(0xbc) += 2 * 3.1415927f;
+    if ((*(float*)&this->pad_34[136]) > 3.1415927f)
+        (*(float*)&this->pad_34[136]) -= 2 * 3.1415927f;
+    else if ((*(float*)&this->pad_34[136]) < -3.1415927f)
+        (*(float*)&this->pad_34[136]) += 2 * 3.1415927f;
 }
 
 // up (+0x1b4) = z, front (+0x190) normalised (nudged off the vertical), up re-derived from
@@ -218,8 +218,8 @@ void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float*
         prevTarget = *target;
         prevUp = *up;
     }
-    F(0x124) = pos->x - prevPos.x;
-    F(0x128) = pos->y - prevPos.y;
+    (*(float*)&this->pad_34[240]) = pos->x - prevPos.x;
+    (*(float*)&this->pad_34[244]) = pos->y - prevPos.y;
     F(0x12c) = pos->z - prevPos.z;
     F(0x130) = target->x - prevTarget.x;
     F(0x134) = target->y - prevTarget.y;
@@ -227,10 +227,10 @@ void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float*
     F(0x13c) = up->x - prevUp.x;
     F(0x140) = up->y - prevUp.y;
     F(0x144) = up->z - prevUp.z;
-    F(0x74) = *fov - prevFov;
-    F(0x44) = *heading - prevHeading;
+    (*(float*)&this->pad_34[64]) = *fov - prevFov;
+    (*(float*)&this->pad_34[16]) = *heading - prevHeading;
     Func_516190((float*)(this_ + 0x44));
-    F(0x40) = *elev - prevElev;
+    (*(float*)&this->pad_34[12]) = *elev - prevElev;
     Func_516190((float*)(this_ + 0x40));
     prevPos = *pos;
     prevTarget = *target;
@@ -321,10 +321,10 @@ void CCamera::Func_516990() {
         F(0xcfc + i * 0x10) = 1.0f;
         F(0xd00 + i * 0x10) = 0.0f;
     }
-    D(0xcf4) = 0x1f5;
-    F(0xcf8) = 1.0f;
-    F(0xcfc) = 1.0f;
-    F(0xd00) = 0.17899699509143829f;
+    this->field_cf4[0].field_0 = 0x1f5;
+    this->field_cf4[0].field_4 = 1.0f;
+    this->field_cf4[0].field_8 = 1.0f;
+    this->field_cf4[0].field_c = 0.17899699509143829f;
     B(0xd44) = 1;
 }
 

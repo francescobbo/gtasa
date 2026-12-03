@@ -1217,49 +1217,49 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
 
     CMatrix_45f m1, m2;
     ((CMatrix_45f*)(rec + 4))->InitFromCompressed(&m1);
-    m2.CopyFrom(*(void**)(v + 0x14));
+    m2.CopyFrom((*(void **)&p0->pad_0[20]));
     ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - a1);
     ((CBulkView_45f3e0*)&m1)->Func_45f4a0(a1);
     m2.Add(&m1);
-    m2.CopyToMatrix(*(void**)(v + 0x14));
+    m2.CopyToMatrix((*(void **)&p0->pad_0[20]));
 
-    *(unsigned int*)(v + 0x50) = 0;
-    *(unsigned int*)(v + 0x54) = 0;
-    *(unsigned int*)(v + 0x58) = 0;
-    *(float*)(v + 0x4c0) = (float)((unsigned int)(unsigned char)rec[2] * 4);
-    *(float*)(v + 0x49c) = (float)(unsigned char)rec[3] / 100.0f;
+    (*(unsigned int*)&p0->pad_3c[20]) = 0;
+    (*(unsigned int*)&p0->pad_3c[24]) = 0;
+    (*(unsigned int*)&p0->pad_3c[28]) = 0;
+    (*(float*)&p0->pad_3c[1156]) = (float)((unsigned int)(unsigned char)rec[2] * 4);
+    (*(float*)&p0->pad_3c[1120]) = (float)(unsigned char)rec[3] / 100.0f;
 
-    if (*(int*)(v + 0x590) == 0)
-        Func_5b34c0(*(int*)(rec + 0x1c), (int)v, 1);
+    if ((*(int*)&p0->pad_3c[1364]) == 0)
+        Func_5b34c0((*(int*)&this->pad_0[28]), (int)v, 1);
 
     float moveScale = 1.0f / 8000.0f;
-    *(float*)(v + 0x44) = (float)(int)(signed char)rec[0x20] * moveScale;
-    *(float*)(v + 0x48) = (float)(int)(signed char)rec[0x21] * moveScale;
-    *(float*)(v + 0x4c) = (float)(int)(signed char)rec[0x22] * moveScale;
+    (*(float*)&p0->pad_3c[8]) = (float)(int)(signed char)rec[0x20] * moveScale;
+    (*(float*)&p0->pad_3c[12]) = (float)(int)(signed char)rec[0x21] * moveScale;
+    (*(float*)&p0->pad_3c[16]) = (float)(int)(signed char)rec[0x22] * moveScale;
 
-    unsigned int flags = *(unsigned int*)(v + 0x1c);
+    unsigned int flags = (*(unsigned int*)&p0->pad_0[28]);
     unsigned int b2f = (unsigned char)rec[0x2f];
     flags ^= ((b2f << 6) ^ flags) & 0x80u;
     flags ^= ((b2f << 0x1c) ^ flags) & 0x40000000u;
     flags = ((b2f << 0x1c) ^ flags) & 0x7fffffffu ^ (b2f << 0x1c);
-    *(unsigned int*)(v + 0x1c) = flags;
+    (*(unsigned int*)&p0->pad_0[28]) = flags;
 
     float steer = 0.0f;
-    if (*(short*)(v + 0x22) == 0x1b0)
-        *(float*)(v + 0x94c) = (float)(int)(signed char)rec[0x23] / 40.764328f;
+    if ((*(short*)&p0->pad_0[34]) == 0x1b0)
+        (*(float*)&p0->pad_850[252]) = (float)(int)(signed char)rec[0x23] / 40.764328f;
     else
         steer = (float)(int)(signed char)rec[0x23] / 50.0f;
-    *(float*)(v + 0x494) = steer;
+    (*(float*)&p0->pad_3c[1112]) = steer;
 
-    if (*(int*)(v + 0x590) == 0) {
+    if ((*(int*)&p0->pad_3c[1364]) == 0) {
         for (int k = 0; k < 4; k++) {
             *(float*)(v + 0x7d4 + k * 4) = (float)(int)(signed char)rec[0x24 + k] / 50.0f;
             *(float*)(v + 0x828 + k * 4) = (float)(int)(signed char)rec[0x28 + k] / 40.764328f;
         }
-        *(float*)(v + 0x5f4) = (float)(int)(signed char)rec[0x18] / 20.222929f;
-        *(float*)(v + 0x60c) = (float)(int)(signed char)rec[0x19] / 20.222929f;
-        *(float*)(v + 0x5f8) = *(float*)(v + 0x5f4);
-        *(float*)(v + 0x610) = *(float*)(v + 0x60c);
+        (*(float*)&p0->pad_3c[1464]) = (float)(int)(signed char)rec[0x18] / 20.222929f;
+        (*(float*)&p0->pad_3c[1488]) = (float)(int)(signed char)rec[0x19] / 20.222929f;
+        (*(float*)&p0->pad_3c[1468]) = (*(float*)&p0->pad_3c[1464]);
+        (*(float*)&p0->pad_3c[1492]) = (*(float*)&p0->pad_3c[1488]);
         if (rec[0x18] != 0)
             v[0x5ab] = 1;
         if (rec[0x19] != 0)
@@ -1273,18 +1273,18 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
         }
     }
 
-    if ((*(unsigned char*)(v + 0x42d) & 2) == 0)
-        *(unsigned char*)(v + 0x428) |= 0x10;
+    if (((*(unsigned char*)&p0->pad_3c[1009]) & 2) == 0)
+        (*(unsigned char*)&p0->pad_3c[1004]) |= 0x10;
     else
-        *(unsigned char*)(v + 0x428) &= 0xef;
+        (*(unsigned char*)&p0->pad_3c[1004]) &= 0xef;
 
-    if (*(int*)(v + 0x590) == 0)
+    if ((*(int*)&p0->pad_3c[1364]) == 0)
         v[0x961] = 4;
 
     v[0x2f] = (char)gCurrArea;
     Func_57c480(v);
     Func_57c410(v);
-    *(unsigned int*)(v + 0x40) ^= ((b2f << 0x1d) ^ *(unsigned int*)(v + 0x40)) & 0x20000000u;
+    (*(unsigned int*)&p0->pad_3c[4]) ^= ((b2f << 0x1d) ^ (*(unsigned int*)&p0->pad_3c[4])) & 0x20000000u;
 
 }
 

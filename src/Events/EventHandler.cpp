@@ -870,7 +870,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             return;
         CEvent** historyEvents = (CEvent**)((char*)pedestrian->m_intelligence + 0x3c);
         CEvent* current = historyEvents[1] ? historyEvents[1] : historyEvents[0];
-        if (!*(void**)(vehicleBytes + 0x514) || (current && current->GetEventType() == 12))
+        if (!(*(void **)&vehicle->m_hornTimer) || (current && current->GetEventType() == 12))
             return;
         int random = RandomInt_4ca0(0, 1000);
         if (random < 25 && pedestrian->m_pedType != 6) {
@@ -937,7 +937,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             return;
         }
     } else {
-        if (emptyVehicleChance < random && !*(void**)(vehicleBytes + 0x514)) {
+        if (emptyVehicleChance < random && !(*(void **)&vehicle->m_hornTimer)) {
             field_24 = 0;
             return;
         }
@@ -2223,7 +2223,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             }
             goto toward;
         }
-        if ((*(char*)((char*)e + 0x40) && e->field_c) || p->field_540 < 1.0f
+        if (((*(char*)&e->response[2]) && e->field_c) || p->field_540 < 1.0f
             || (inCar && e->field_25_b1)) {
             if ((p->field_46c & 0x100) && *(char**)(ped + 0x58c)
                 && (*(int*)(*(char**)(ped + 0x58c) + 0x590) == 9 || *(int*)(*(char**)(ped + 0x58c) + 0x594) == 2)) {

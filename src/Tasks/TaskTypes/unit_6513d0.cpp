@@ -417,7 +417,7 @@ CTaskSimpleDie::~CTaskSimpleDie() {
 bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
     CPed* p = (CPed*)ped;
     if (b == 2) {
-        if (field_24) *(float*)((char*)field_24 + 0x1c) = gDieAnimSpeed_8a2478;
+        if (field_24) field_24->field_1c = gDieAnimSpeed_8a2478;
         p->SetPedState(1);
         p->SetMoveState(1);
         void* vt = *(void**)ped;

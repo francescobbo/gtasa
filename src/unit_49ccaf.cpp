@@ -536,7 +536,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         }
         ped->RestoreSavedWeaponSlot_602940();
-        if (*(unsigned*)((char*)ped + 0x46c) & 0x100)
+        if (ped->field_46c & 0x100)
             ped->SelectWeaponForVehicle(0);
         return 0;
     }

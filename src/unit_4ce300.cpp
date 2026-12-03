@@ -602,7 +602,7 @@ CDamageAtomicModelInfoSlot::CDamageAtomicModelInfoSlot() { vtbl = gVtbl_CDamageA
 CDamageAtomicModelInfoSlot::~CDamageAtomicModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
 // 0x4cf650
 CLodAtomicModelInfoSlot::CLodAtomicModelInfoSlot() {
-    SD(0x20) = 0;
+    (*(int*)&this->data_c[20]) = 0;
     vtbl = gVtbl_CLodAtomicModelInfo_8a57fc;
 }
 // 0x4cf690
@@ -610,15 +610,15 @@ CLodAtomicModelInfoSlot::~CLodAtomicModelInfoSlot() { vtbl = gVtbl_CBaseModelInf
 // 0x4cf6b0
 CTimeModelInfoSlot::CTimeModelInfoSlot() {
     vtbl = gVtbl_CTimeModelInfo_8a5844;
-    SW(0x22) = -1;
+    (*(short*)&this->data_c[22]) = -1;
 }
 // 0x4cf6f0
 CTimeModelInfoSlot::~CTimeModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
 // 0x4cf700
 CLodTimeModelInfoSlot::CLodTimeModelInfoSlot() {
-    SD(0x20) = 0;
+    (*(int*)&this->data_c[20]) = 0;
     vtbl = gVtbl_CLodTimeModelInfo_8a588c;
-    SW(0x26) = -1;
+    (*(short*)&this->data_c[26]) = -1;
 }
 // 0x4cf740
 CLodTimeModelInfoSlot::~CLodTimeModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
@@ -633,7 +633,7 @@ CWeaponModelInfoSlot::~CWeaponModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a57
 // 0x4cf800
 CPedModelInfoSlot::CPedModelInfoSlot() {
     vtbl = gVtbl_CPedModelInfo_8a5964;
-    SD(0x34) = 0;
+    (*(int*)&this->data_c[40]) = 0;
 }
 // 0x4cf980
 CVehicleModelInfoSlot::~CVehicleModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
@@ -646,7 +646,7 @@ void ColModelDelete(void* p);              // 0x41a9c0: CColModel operator delet
 // 0x4d0490
 CPedModelInfoSlot::~CPedModelInfoSlot() {
     vtbl = gVtbl_CPedModelInfo_8a5964;
-    CColModel_4d0* c = (CColModel_4d0*)SD(0x34);
+    CColModel_4d0* c = (CColModel_4d0*)(*(int*)&this->data_c[40]);
     if (c) {
         c->~CColModel_4d0();
         ColModelDelete(c);
@@ -656,11 +656,11 @@ CPedModelInfoSlot::~CPedModelInfoSlot() {
 
 // 0x4d1810
 CVehicleModelInfoSlot::CVehicleModelInfoSlot() {
-    SD(0x5c) = 0;
-    SB(0x2d0) = 0;
-    SB(0x4e) = 0;
+    (*(int*)&this->data_c[80]) = 0;
+    (*(unsigned char*)&this->data_c[708]) = 0;
+    (*(unsigned char*)&this->data_c[66]) = 0;
     vtbl = gVtbl_CVehicleModelInfo_8a6174;
-    SD(0x304) = -1;
+    (*(int*)&this->data_c[760]) = -1;
     for (int i = 0; i < 11; i++)
         *(int*)((char*)this + 0x2d6 + i * 4) = -1;
 }
@@ -763,7 +763,7 @@ void Func_4d0a90() {
         g_b12818[374 + i] = (int)m;
         m->SetColModel(&gColModel_9e09d0[i], false);
         m->SetTexDictionary("generic");
-        *(float*)((char*)m + 0x18) = 80.0f;
+        (*(float*)&m->data_c[12]) = 80.0f;
     }
 }
 

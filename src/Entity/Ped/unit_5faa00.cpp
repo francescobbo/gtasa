@@ -135,7 +135,7 @@ void CUnk_5faa00::SetMoveState(int a0) { field_534 = a0; }
 // less 0.4 x the random seed / 32767
 // 0x5facb0
 void CPed::SetMoveAnimSpeed(char* out) {
-    float v = *(float*)((char*)this + 0x518);
+    float v = this->m_member50c.field_c;
     float c = v <= 0.3 ? v : 0.3f;
     if (c >= -0.3)
         c = v <= 0.3 ? v : 0.3f;
@@ -852,10 +852,10 @@ bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
     if (ped->field_4f4[0] == 0 || ped->field_4f4[1] == 0)
         return false;
     if (a1) {
-        *(unsigned short *)((char *)ped + 0x508) = g_944198;
+        (*(unsigned short*)&ped->field_4f4[5]) = g_944198;
         *(unsigned short *)((char *)ped + 0x50a) = (unsigned short)((int)g_944198 / a0);
     } else {
-        *(unsigned short *)((char *)ped + 0x504) = g_944198;
+        (*(unsigned short*)&ped->field_4f4[4]) = g_944198;
         *(unsigned short *)((char *)ped + 0x506) = (unsigned short)((int)g_944198 / a0);
     }
     float t = (float)((int)BranchBulkCall_853e0c() / 32767.0);
@@ -923,7 +923,7 @@ void CPed::PositionOnAttachedEntity() {
     h = Func_8547ea();
     float x = (float)Func_54ca40(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
-    if (*(int*)((char*)this + 0x598) != 0 && *(int*)((char*)this + 0x598) != 1) {
+    if (this->m_pedType != 0 && this->m_pedType != 1) {
         short t = m_attachType;
         float tgt;
         if (t == 1)
