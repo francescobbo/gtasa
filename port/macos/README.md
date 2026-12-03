@@ -42,7 +42,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | # | Phase | State |
 |---|---|---|
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
-| 2 | 64-bit correctness | ~3,150 pointer→`int` casts, 403 `operator new(0x..)` with 32-bit sizes, 222 `long` |
+| 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
 | 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | not started |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | not started |
@@ -56,6 +56,16 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 - Structs read straight from game files (IPL/COL/IFP/DFF streams, save games) must keep their 32-bit
   layout: no pointers in them, or a load step that converts.
 - Pools index objects by fixed strides (`0x7c4` per ped, ...): those become `sizeof(T)`.
+
+### Raw-offset field accesses (`tools/fieldify.py`)
+
+`*(T*)((char*)p + K)` (and the ~100 per-file accessor macros such as `AF(T, off)`) is right for the 32-bit
+layout only. The tool reads clang's 32-bit MSVC layout and rewrites each site to the field at K. Run it on
+the machine with the exe (`./match` decides); see its docstring for the baseline/verify steps.
+Dry run on this tree (29,530 sites): 6,146 rewritable (2,088 exact, 3,683 retype, 375 retype of a pointer
+read from an int field: that field must become a pointer); a trial `--apply` rewrote 6,143 and all 416
+units still passed both gates. Left: 6,598 no-field (header work, `--why`), 10,876 + 3,390 through char*/int
+variables with no class (give them their type first), vtable-slot calls by offset, file buffers (keep).
 
 ### Phase 3 notes
 
