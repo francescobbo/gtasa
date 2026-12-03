@@ -934,11 +934,14 @@ public:
     void* CreateNextSubTask(void*); // 0x684950
     void* CreateFirstSubTask(void*); // 0x684960
     void* ControlSubTask(void*); // 0x684980
-    char pad_40[8];
-    unsigned field_48; // +0x48
-    int field_4c;      // +0x4c
-    char field_50;     // +0x50
+    char pad_40[8];    // gta-reversed: m_shootTime, m_shootRecoverTime (paired by offset)
+    // +0x48..+0x51 is gta-reversed's CTaskTimer m_gunTimer (paired by offset):
+    unsigned field_48; // +0x48 m_nStartTime
+    int field_4c;      // +0x4c m_nInterval
+    char field_50;     // +0x50 m_bStarted
+    char field_51;     // +0x51 m_bStopped
 };
+typedef char CTaskComplexFleeShooting_size_check[sizeof(CTaskComplexFleeShooting) == 0x54 || sizeof(void*) != 4 ? 1 : -1]; // Clone (0x684f90) allocates 0x54
 
 class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex { // vtable 0x8bbfa0
 public:

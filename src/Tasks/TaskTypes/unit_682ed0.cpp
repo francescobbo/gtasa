@@ -437,9 +437,9 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
     if (sec == 0) {
         this->field_30 = 7;
         if (this->field_50) {
-            if (*(char*)(self + 0x51)) {
+            if (this->field_51) {
                 this->field_48 = gTimeMs;
-                *(char*)(self + 0x51) = 0;
+                this->field_51 = 0;
             }
             if ((unsigned)((*(int*)&this->field_48) + this->field_4c) <= gTimeMs) {
                 int wOff = *(signed char*)(ped + 0x718) * 28;
