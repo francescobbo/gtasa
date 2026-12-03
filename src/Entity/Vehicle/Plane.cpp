@@ -242,7 +242,7 @@ CPlane::~CPlane() {
     if (fx != 0) {
         for (int i = 0; i < Func_70e170(); i++) {
             if (fx[i] != 0) {
-                fx[i]->Func_4b1a10();
+                fx[i]->Kill();
                 gFxManager.DestroyFxSystem(fx[i]);
             }
         }
@@ -252,13 +252,13 @@ CPlane::~CPlane() {
     CFxSystem** slots = (CFxSystem**)((char*)this + 0x9e8);
     for (int i = 0; i < 4; i++) {
         if (slots[i] != 0) {
-            slots[i]->Func_4b1a10();
+            slots[i]->Kill();
             slots[i] = 0;
         }
     }
     CFxSystem* one = *(CFxSystem**)((char*)this + 0x9f8);
     if (one != 0) {
-        one->Func_4b1a10();
+        one->Kill();
         *(CFxSystem**)((char*)this + 0x9f8) = 0;
     }
     GetVehicleAudio().Func_507550();
@@ -319,7 +319,7 @@ void CPlane::Func_6fdf40() {
         Func_4b1a90(local_4c, &local_20, 0, local_3c, g_8a1dc8, g_8a2550, g_8a1fc8, 0);
         Func_4b1a90(local_4c, &local_20, g_8a3244, local_3c, g_8a1dc8, g_8a2550, g_8a1fc8, 0);
         if (AtI(b, 0x9fc) < 1 || (AtB(b, 0x42b) & 0x40) != 0) {
-            ((CFxSystem*)AtI(b, 0x9f8))->Func_4b1a10();
+            ((CFxSystem*)AtI(b, 0x9f8))->Kill();
             AtI(b, 0x9f8) = 0;
         }
     }

@@ -281,7 +281,7 @@ void CBike::Vfunc54() {
 }
 
 // 0x6e5900
-void CBike::UpdateHorn() {
+void CBike::PlayHornIfNecessary() {
     if (*((unsigned char*)this + 0x3db) & 3)
         Vfunc54();
 }
@@ -625,7 +625,7 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
 }
 
 extern char g_abaa48; // 0xabaa48
-extern char g_c100b6; // 0xc100b6
+extern char bForceProcessControl; // 0xc100b6
 extern CVector gBikeAngularDamping_94a578; // 0x94a578
 extern float gBikePlayerDamping_8bc6e0; // 0x8bc6e0
 extern float gBikePlayerDampingBase_8bc6e4; // 0x8bc6e4
@@ -704,7 +704,7 @@ void CBike::Vfunc52() {
 
     for (int i = 0; i < 4; ++i) {
         if (!checkSurface[i] || !(ratio[i] < 1.0f) ||
-            gSurfaceInfos.Func_576d40(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
+            gSurfaceInfos.GetAdhesionGroup(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
             continue;
         float compressionRate = gRiderWheeliePitch;
         unsigned handling = *(unsigned*)(bike + 0x38c);
@@ -735,7 +735,7 @@ extern float gBikeSideGrip_8bc6f8; // 0x8bc6f8
 extern float gBikeSideGrip_8bc6fc; // 0x8bc6fc
 static float gBikeWheelDrive_6e; // 0xca830c
 struct CVehicleBikeWheel_711 {
-    void Func_711490(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
+    void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                      float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed,
                      int* state, int wheelMode, short surface); // 0x711490
 };
@@ -743,9 +743,9 @@ extern unsigned gBikeFrameCounter_6e; // 0xc0fd74
 extern float gBikeStoppieDamping_94a5d4; // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8; // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
-struct CBikePad_6e { void Func_550480(int duration, unsigned char frequency, int time); }; // 0x550480
+struct CBikePad_6e { void StartShake(int duration, unsigned char frequency, int time); }; // 0x550480
 CBikePad_6e* GetPad(int pad); // 0x550530
-void Func_42ecb0(char* vehicle); // 0x42ecb0
+void ScanForPedDanger(char* vehicle); // 0x42ecb0
 struct CBikeEventGroup_6e { CEvent* Add(CEvent* event, bool immediate); }; // 0x4b2b30
 CBikeEventGroup_6e* GetEventGlobalGroup(); // 0x4b31c0
 
@@ -1020,7 +1020,7 @@ void CBike::ProcessControl() {
     for (int i = 0; i < 4; ++i) {
         if (m_aGroundPhysicalPtrs[i]) {
             m_hasWheelContactEntity = true;
-            if (g_c100b6 && (bool)((m_aGroundPhysicalPtrs[i]->m_flags >> 5) & 1)) {
+            if (bForceProcessControl && (bool)((m_aGroundPhysicalPtrs[i]->m_flags >> 5) & 1)) {
                 m_flags |= 0x40;
                 return;
             }
@@ -1107,11 +1107,11 @@ steeringDone:
     float* springLength = m_springLength;
     if (!wasFlag && (m_physicalFlags & 0x100)) {
         if (m_driver && m_driver->IsPlayer())
-            ((CPlayerPed*)m_driver)->Func_6275f0();
+            ((CPlayerPed*)m_driver)->ResetPlayerBreath();
         else {
             for (int i = 0; i < field_488; ++i) {
                 if (m_passengers[i] && m_passengers[i]->IsPlayer())
-                    ((CPlayerPed*)m_passengers[i])->Func_6275f0();
+                    ((CPlayerPed*)m_passengers[i])->ResetPlayerBreath();
             }
         }
     }
@@ -1159,7 +1159,7 @@ steeringDone:
                 ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
             const float& kq9 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
             wheel = i >= 2;
-            int surface = gSurfaceInfos.Func_576dd0(m_wheelColPoints[i].surfaceB);
+            int surface = gSurfaceInfos.GetSkidmarkType(m_wheelColPoints[i].surfaceB);
             m_wheelSurface[wheel] = surface;
             if (surface == 2)
                 m_bMoreSkidMarks[wheel] = 1;
@@ -1319,8 +1319,8 @@ steeringDone:
             CColPoint trialPoint;
             trialPoint.surfaceA = 0x3c;
             trialPoint.surfaceB = 1;
-            steeringScale = (float)(m_bikeHandling[0x20 / 4] * 4.0 * grip * gSurfaceInfos.Func_5772f0(&trialPoint));
-            if (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB) == 4)
+            steeringScale = (float)(m_bikeHandling[0x20 / 4] * 4.0 * grip * gSurfaceInfos.GetAdhesiveLimit(&trialPoint));
+            if (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 3 || gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB) == 4)
                 steeringScale *= m_bikeHandling[0x24 / 4];
             // Compare the quotient in x87 precision before rounding the argument to asin.
             float angle = (float)asin(1.0f < steeringScale / (forwardSpeed * forwardSpeed)
@@ -1369,10 +1369,10 @@ steeringDone:
                     right.z = 0.0f;
                 gBikeWheelDrive_6e = 0.0f;
                 m_wheelColPoints[frontLine].surfaceA = 0x3c;
-                wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
+                wheelAdhesion = gSurfaceInfos.GetAdhesiveLimit(&m_wheelColPoints[frontLine]) * grip;
                 float sideGrip = 1.0f;
                 if (m_fBrakingSlide > 0.0f) {
-                    switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
+                    switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[frontLine].surfaceB)) {
                     case 1:
                     case 3:
                         sideGrip = gBikeSideGrip_8bc6fc;
@@ -1383,7 +1383,7 @@ steeringDone:
                     }
                 }
                 if ((m_typeStatus & 0xf8) == 0)
-                    wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
+                    wheelAdhesion *= gSurfaceInfos.GetWetMultiplier(m_wheelColPoints[frontLine].surfaceB);
                 if (m_wheelStatus[0] == 1)
                     wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                 gBikeWheelStates_6e[0] = m_wheelState[0];
@@ -1392,7 +1392,7 @@ steeringDone:
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
-                ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &axles[0], 2,
+                ((CVehicleBikeWheel_711*)this)->ProcessBikeWheel(&forward, &right, &wheelSpeed, &axles[0], 2,
                     gBikeWheelDrive_6e, frontBrake * brake,
                     wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
                     &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
@@ -1446,10 +1446,10 @@ steeringDone:
                 brake = 0.0f;
             gBikeWheelDrive_6e = drive;
             m_wheelColPoints[rearLine].surfaceA = 0x3c;
-            wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[rearLine]) * rearAxleGrip;
+            wheelAdhesion = gSurfaceInfos.GetAdhesiveLimit(&m_wheelColPoints[rearLine]) * rearAxleGrip;
             float sideGrip = 1.0f;
             if (m_fBrakingSlide > 0.0f) {
-                switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[rearLine].surfaceB)) {
+                switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[rearLine].surfaceB)) {
                 case 1:
                 case 3:
                     sideGrip = gBikeSideGrip_8bc6fc;
@@ -1460,7 +1460,7 @@ steeringDone:
                 }
             }
             if ((m_typeStatus & 0xf8) == 0)
-                wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[rearLine].surfaceB);
+                wheelAdhesion *= gSurfaceInfos.GetWetMultiplier(m_wheelColPoints[rearLine].surfaceB);
             if (m_wheelStatus[1] == 1)
                 wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
             gBikeWheelStates_6e[1] = m_wheelState[1];
@@ -1469,7 +1469,7 @@ steeringDone:
             if (contact) {
                 SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
             }
-            ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &right, &wheelSpeed, &axles[1], 2,
+            ((CVehicleBikeWheel_711*)this)->ProcessBikeWheel(&forward, &right, &wheelSpeed, &axles[1], 2,
                 gBikeWheelDrive_6e, rearBrake * rearAxleBrake,
                 wheelAdhesion * rearGrip, sideGrip, 1, &m_wheelSpeed[1],
                 &gBikeWheelStates_6e[1], 1, m_wheelStatus[1]);
@@ -1517,10 +1517,10 @@ steeringDone:
                 frontRight.Normalise();
                 gBikeWheelDrive_6e = 0.0f;
                 m_wheelColPoints[frontLine].surfaceA = 0x3c;
-                wheelAdhesion = gSurfaceInfos.Func_5772f0(&m_wheelColPoints[frontLine]) * grip;
+                wheelAdhesion = gSurfaceInfos.GetAdhesiveLimit(&m_wheelColPoints[frontLine]) * grip;
                 float sideGrip = 1.0f;
                 if (m_fBrakingSlide > 0.0f) {
-                    switch (gSurfaceInfos.Func_576d40(m_wheelColPoints[frontLine].surfaceB)) {
+                    switch (gSurfaceInfos.GetAdhesionGroup(m_wheelColPoints[frontLine].surfaceB)) {
                     case 1:
                     case 3:
                         sideGrip = gBikeSideGrip_8bc6fc;
@@ -1531,7 +1531,7 @@ steeringDone:
                     }
                 }
                 if ((m_typeStatus & 0xf8) == 0)
-                    wheelAdhesion *= gSurfaceInfos.Func_576d90(m_wheelColPoints[frontLine].surfaceB);
+                    wheelAdhesion *= gSurfaceInfos.GetWetMultiplier(m_wheelColPoints[frontLine].surfaceB);
                 if (m_wheelStatus[0] == 1)
                     wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                 gBikeWheelStates_6e[0] = m_wheelState[0];
@@ -1540,7 +1540,7 @@ steeringDone:
                 if (contact) {
                     SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
                 }
-                ((CVehicleBikeWheel_711*)this)->Func_711490(&forward, &frontRight, &wheelSpeed, &axles[0], 2,
+                ((CVehicleBikeWheel_711*)this)->ProcessBikeWheel(&forward, &frontRight, &wheelSpeed, &axles[0], 2,
                     gBikeWheelDrive_6e, frontBrake * brake,
                     wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0],
                     &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
@@ -1629,7 +1629,7 @@ steeringDone:
     if (m_gasPedal < 0.0f && m_wheelState[1] == 1)
         m_wheelState[1] = 0;
     if ((m_typeStatus & 0xf8) == 0)
-        Func_71ab90(1);
+        ProcessSirenAndHorn(1);
     else if (m_hornTimer != 0)
         --m_hornTimer;
     }
@@ -1658,11 +1658,11 @@ commonTail:
     } else {
         m_fireTimer = 0.0f;
         if (field_57c) {
-            field_57c->Func_4b1a10();
+            field_57c->Kill();
             field_57c = 0;
         }
     }
-    Func_70b320();
+    ProcessDelayedExplosion();
 
     float impact = 0.0f;
     float roughness = 0.0f;
@@ -1674,7 +1674,7 @@ commonTail:
             impact = delta;
         if (m_suspensionCompression[i] < 1.0f && (m_typeStatus & 0xf8) == 0) {
             unsigned char surface = m_wheelColPoints[i].surfaceB;
-            float value = (float)(gSurfaceInfos.Func_576fb0(surface) * (double)0.1f);
+            float value = (float)(gSurfaceInfos.GetRoughness(surface) * (double)0.1f);
             if (!(roughness > value))
                 roughness = value;
         }
@@ -1696,21 +1696,21 @@ commonTail:
                     rate = 250.0;
                 unsigned char frequency = (unsigned char)rate;
                 int duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
-                GetPad(0)->Func_550480(duration, frequency, 0);
+                GetPad(0)->StartShake(duration, frequency, 0);
             } else {
                 double rate = roughness * 200.0 * speed * 2000.0 / m_mass + 40.0;
                 if (rate > 150.0)
                     rate = 150.0;
                 unsigned char frequency = (unsigned char)rate;
                 int duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
-                GetPad(0)->Func_550480(duration, frequency, 0);
+                GetPad(0)->StartShake(duration, frequency, 0);
             }
         }
     }
 
     field_428b[3] &= 0xde;
     if (!m_scannedForPeds)
-        Func_42ecb0(reinterpret_cast<char*>(this));
+        ScanForPedDanger(reinterpret_cast<char*>(this));
     if ((m_physicalFlags & 4) && (m_physicalFlags & 8)) {
         *(CVector*)m_moveSpeed = ZeroBikeVector();
         *(CVector*)m_turnSpeed = ZeroBikeVector();
@@ -1818,7 +1818,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
     CVector& moveSpeed = *(CVector*)m_moveSpeed;
     bool loose = false;
     for (int i = 0; i < 4 && !loose; ++i)
-        loose = suspension[i] < 1.0f && gSurfaceInfos.Func_576d40(surface[i * 0x2c]) == 4;
+        loose = suspension[i] < 1.0f && gSurfaceInfos.GetAdhesionGroup(surface[i * 0x2c]) == 4;
     if (loose) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + moveSpeed.x * at.x + at.z * moveSpeed.z;

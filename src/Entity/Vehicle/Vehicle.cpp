@@ -180,10 +180,10 @@ float CVehicle_70bb::Func_70b200(int type, CVector* a, CVector* b, float c) {
     return -d / c;
 }
 
-struct CVehicle_70b3 { void Func_70b320(); void Func_70c310(); void Func_70dcb0(); };
+struct CVehicle_70b3 { void ProcessDelayedExplosion(); void Func_70c310(); void Func_70dcb0(); };
 // counts the +0x4de timer down by the frame time (ms); at 0 calls vtable +0xa4 (+0x4e0, 0)
 // 0x70b320
-void CVehicle_70b3::Func_70b320() {
+void CVehicle_70b3::ProcessDelayedExplosion() {
     char* v = (char*)this;
     unsigned short t = *(unsigned short*)(v + 0x4de);
     if (t == 0)
@@ -651,7 +651,7 @@ void CVehicle_70cb::Func_70cc20() {
     CFxSystem*& effect = *(CFxSystem**)(v + 0x578);
     if (*(float*)(v + 0x4c0) >= 650.0f || *(float*)(v + 0x4c0) < 250.0 || (vehicle->m_physicalFlags & 0x100)) {
         if (effect) {
-            effect->Func_4b1a10();
+            effect->Kill();
             effect = 0;
         }
         return;
@@ -2196,13 +2196,13 @@ extern float gBikeWheelRandMax_711;  // 0x94ba0c
 extern float gBikeWheelTurnScale_711; // 0x94ba10
 
 struct CVehicleBikeWheel_711 {
-    void Func_711490(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
+    void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                      float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed,
                      int* state, int wheelMode, short surface);
 };
 
 // 0x711490
-void CVehicleBikeWheel_711::Func_711490(CVector* fwd, CVector* right, CVector* speed, CVector* point,
+void CVehicleBikeWheel_711::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point,
                                      int numWheels, float thrust, float brake, float adhesion,
                                      float sideGrip, char flag, float*, int* state, int wheelMode, short surface) {
     CVehicle* vehicle = (CVehicle*)this;
@@ -3298,7 +3298,7 @@ static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVect
 }
 
 // 0x71ada0
-bool CBike::Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled) {
+bool CBike::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
     CVector position = LampOffset_71ad(vehicle, index, false);
@@ -3349,7 +3349,7 @@ bool CBike::Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled) {
 }
 
 // 0x71bb90
-bool CBike::Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled,
+bool CBike::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled,
                                          unsigned mode, bool lights) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
@@ -3507,7 +3507,7 @@ static CVector FlatLightAxis_71b(const CVector& axis) {
 }
 
 // 0x71b7b0
-void CBike::Func_71b7b0(CMatrix* matrix, bool right) {
+void CBike::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     if (!right)
@@ -3530,7 +3530,7 @@ void CBike::Func_71b7b0(CMatrix* matrix, bool right) {
 }
 
 // 0x71b9c0
-void CBike::Func_71b9c0(CMatrix* matrix) {
+void CBike::DoHeadLightReflectionTwin(CMatrix* matrix) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     char* posMatrix = *(char**)((char*)this + 0x14); // GetPosition() inlined: matrix ? &matrix->pos : &coords
@@ -3547,24 +3547,24 @@ void CBike::Func_71b9c0(CMatrix* matrix) {
 }
 
 // 0x71bb30
-void CBike::Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right) {
+void CBike::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right) {
     if (mode & 1) {
         if (!left) {
             if (right)
-                Func_71b7b0(matrix, true);
+                DoHeadLightReflectionSingle(matrix, true);
             return;
         }
         if (right)
-            Func_71b9c0(matrix);
+            DoHeadLightReflectionTwin(matrix);
         else
-            Func_71b7b0(matrix, false);
+            DoHeadLightReflectionSingle(matrix, false);
         return;
     }
     if (((CVehicle*)this)->m_modelIndex != 0x214) {
-        Func_71b7b0(matrix, true);
+        DoHeadLightReflectionSingle(matrix, true);
         return;
     }
-    Func_71b9c0(matrix);
+    DoHeadLightReflectionTwin(matrix);
 }
 
 extern char g_cb92e8; // 0xcb92e8
@@ -3578,7 +3578,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
     float distance, float r, float g, float b, char fog, char shadows, void* entity); // 0x73f180
 
 // 0x71be90
-void CBike::Func_71be90(CMatrix* matrix, unsigned mode) {
+void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (g_cb92e8)
         return;
     CVehicle* vehicle = (CVehicle*)this;
@@ -3641,9 +3641,9 @@ void CBike::Func_71be90(CMatrix* matrix, unsigned mode) {
 
     bool lampsOn = (flags & 0x40) || force;
     if (lampsOn || flashOff) {
-        if (Func_71ada0(0, matrix, true, flashOff || !headRight))
+        if (DoHeadLightEffect(0, matrix, true, flashOff || !headRight))
             visible |= 1;
-        if (Func_71ada0(0, matrix, false, flashOff || !headLeft))
+        if (DoHeadLightEffect(0, matrix, false, flashOff || !headLeft))
             visible |= 2;
         for (int side = 0; side != 2; ++side) {
             bool right = side == 0;
@@ -3693,18 +3693,18 @@ void CBike::Func_71be90(CMatrix* matrix, unsigned mode) {
                 size, farClip, 1, 0, 1, 0, 0, angle, 0, 0.5f, 0, 15.0f, 0, 0);
         }
     }
-    if (Func_71bb90(0, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff)) {
+    if (DoTailLightEffect(0, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff)) {
         visible |= 4;
-        Func_71bb90(1, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff);
+        DoTailLightEffect(1, matrix, true, flashOff || !rearRight, mode, lampsOn || flashOff);
     }
-    if (bothSides && Func_71bb90(0, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff)) {
+    if (bothSides && DoTailLightEffect(0, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff)) {
         visible |= 8;
-        Func_71bb90(1, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff);
+        DoTailLightEffect(1, matrix, false, flashOff || !rearLeft, mode, lampsOn || flashOff);
     }
     if (!lampsOn || flashOff)
         return;
     if (type != 6)
-        Func_71bb30(matrix, (unsigned char)mode, headLeft, headRight);
+        DoHeadLightReflection(matrix, (unsigned char)mode, headLeft, headRight);
     const CVector& position = *vehicle->GetPosition();
     const CVector& front = matrix->up;
     if (headLeft || headRight) {
@@ -3720,14 +3720,14 @@ void CBike::Func_71be90(CMatrix* matrix, unsigned mode) {
     }
 }
 
-struct CVehicleHorn_71a { void Func_71ab90(int enabled); };
+struct CVehicleHorn_71a { void ProcessSirenAndHorn(int enabled); };
 struct CVehicleHornPad_71a { bool Func_5508c0(); }; // 0x5508c0
 extern CVehicleHornPad_71a gPad0Stick; // 0xc007e8
 extern unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
 extern unsigned char gSirenInputIndex_71a; // 0xc008fe
 
 // 0x71ab90
-void CVehicleHorn_71a::Func_71ab90(int enabled) {
+void CVehicleHorn_71a::ProcessSirenAndHorn(int enabled) {
     char* vehicle = (char*)this;
     short model = *(short*)(vehicle + 0x22);
     int& horn = *(int*)(vehicle + 0x514);
@@ -7737,7 +7737,7 @@ void CVehFrameRot_715b::DraftFunc_70ad60_715b80(int frame, int axis, float angle
 }
 
 // 0x715e30
-void CDraft_70ad60::Func_715e30(int param_2, float *param_3, unsigned int param_4, char param_5) {
+void CDraft_70ad60::ProcessBoatControl(int param_2, float *param_3, unsigned int param_4, char param_5) {
     int param_1 = (int)this;
     void* ExceptionList = 0;
   unsigned int *puVar1;
@@ -8850,7 +8850,7 @@ void CDraft_70ad60::Func_719ba0(int param_2) {
 }
 
 // 0x719ed0
-void CDraft_70ad60::Func_719ed0(char param_2, char param_3) {
+void CDraft_70ad60::UpdateTrailerLink(char param_2, char param_3) {
     int * param_1 = (int *)this;
   int iVar1;
   int iVar2;
@@ -8997,7 +8997,7 @@ void CDraft_70ad60::Func_719ed0(char param_2, char param_3) {
 }
 
 // 0x71a2c0
-void CDraft_70ad60::Func_71a2c0(char param_2, char param_3) {
+void CDraft_70ad60::UpdateTractorLink(char param_2, char param_3) {
     int * param_1 = (int *)this;
   int iVar1;
   float fVar2;

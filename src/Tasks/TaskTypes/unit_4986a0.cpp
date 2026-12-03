@@ -734,7 +734,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         else if (command == 0x64e)
             fx->Stop();
         else {
-            fx->Func_4b1a10();
+            fx->Kill();
             FreeScriptFx_lb6(h);
             if (missionCleanup)
                 gMissionEntities.Remove(h, 4);

@@ -75,11 +75,11 @@ struct CDraft_70ad60 {
     void Func_711d10(int param_2, int param_3, float param_4, float param_5, float param_6, float param_7); // 0x711d10
     void Func_712740(int param_2, float param_3, float param_4, float param_5, float param_6); // 0x712740
     unsigned int Func_715180(unsigned int *param_2, int param_3, float *param_4, float param_5, float param_6); // 0x715180
-    void Func_715e30(int param_2, float *param_3, unsigned int param_4, char param_5); // 0x715e30
+    void ProcessBoatControl(int param_2, float *param_3, unsigned int param_4, char param_5); // 0x715e30
     void Func_717310(float param_2); // 0x717310
     void Func_719ba0(int param_2); // 0x719ba0
-    void Func_719ed0(char param_2, char param_3); // 0x719ed0
-    void Func_71a2c0(char param_2, char param_3); // 0x71a2c0
+    void UpdateTrailerLink(char param_2, char param_3); // 0x719ed0
+    void UpdateTractorLink(char param_2, char param_3); // 0x71a2c0
     int Func_71a660(unsigned int param_2); // 0x71a660
     void Func_71a820(unsigned int param_2, int param_3, char param_4); // 0x71a820
     void Func_71cd90(char param_2); // 0x71cd90

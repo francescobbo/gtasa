@@ -813,11 +813,11 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
 // 0x6a72e0
 void CUnk_6a51e0::Func_6a72e0() {
     if (field_64) {
-        field_64->Func_4b1a10();
+        field_64->Kill();
         field_64 = 0;
     }
     if (field_68) {
-        field_68->Func_4b1a10();
+        field_68->Kill();
         field_68 = 0;
         return;
     }
@@ -1024,11 +1024,11 @@ bool CTaskSimpleJetPack::ProcessPed(void* p) {
         if (t->field_c && ped->IsPlayer())
             ped->RestoreSavedWeapon();
         if (t->field_64) {
-            t->field_64->Func_4b1a10();
+            t->field_64->Kill();
             t->field_64 = 0;
         }
         if (t->field_68) {
-            t->field_68->Func_4b1a10();
+            t->field_68->Kill();
             t->field_68 = 0;
         }
         return true;
@@ -1614,7 +1614,7 @@ void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x82
 void* RwFrameUpdateObjects(void* f);                // 0x825120
 void* RpClumpRender(void* clump);                   // 0x77e310
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
-struct CFx_6ab { void Func_4b1a10(); };                 // 0x4b1a10 (the fx system's kill)
+struct CFx_6ab { void Kill(); };                 // 0x4b1a10 (the fx system's kill)
 extern CVector g_948e50_6ab;                            // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;                            // 0x948e5c its rotation axis
 extern CVector gAxisX;                            // 0x9456dc an axis
@@ -1669,11 +1669,11 @@ void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
     void* clump = *(void**)(t + 0x40);
     if (!clump || t[8]) {
         if (*(CFx_6ab**)(t + 0x64)) {
-            (*(CFx_6ab**)(t + 0x64))->Func_4b1a10();
+            (*(CFx_6ab**)(t + 0x64))->Kill();
             *(void**)(t + 0x64) = 0;
         }
         if (*(CFx_6ab**)(t + 0x68)) {
-            (*(CFx_6ab**)(t + 0x68))->Func_4b1a10();
+            (*(CFx_6ab**)(t + 0x68))->Kill();
             *(void**)(t + 0x68) = 0;
         }
         *(float*)(t + 0x3c) = ped->field_558;
@@ -1805,11 +1805,11 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         *(void**)((char*)this + 0x40) = 0;
     }
     if (t->field_64) {
-        t->field_64->Func_4b1a10();
+        t->field_64->Kill();
         t->field_64 = 0;
     }
     if (t->field_68) {
-        t->field_68->Func_4b1a10();
+        t->field_68->Kill();
         t->field_68 = 0;
     }
     if (field_60)
@@ -1841,11 +1841,11 @@ bool CTaskSimpleJetPack::MakeAbortable(void* p, int, void* ev) {
     }
     t->field_8 = 1;
     if (t->field_64) {
-        t->field_64->Func_4b1a10();
+        t->field_64->Kill();
         t->field_64 = 0;
     }
     if (t->field_68) {
-        t->field_68->Func_4b1a10();
+        t->field_68->Kill();
         t->field_68 = 0;
     }
     ((CPedAudioMember_6aa4d0*)((char*)ped + 0x138))->TurnOffJetPack();

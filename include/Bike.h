@@ -47,27 +47,27 @@ public:
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
     virtual float Vfunc63(int a0); // 0x6e7100
     virtual bool ProcessAI(int* flags); // 0x6eb3b0 name: gta-reversed (the one virtual CBike adds)
-    void UpdateHorn(); // 0x6e5900 Vfunc54 when +0x3db & 3
+    void PlayHornIfNecessary(); // 0x6e5900 PlayCarHorn (slot 54) when +0x3db & 3 (carCtrlFlags bHonkAtCar|bHonkAtPed); name: gta-reversed CBike::PlayHornIfNecessary (same body)
     void CalculateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed
     void RenderWithDirt(); // 0x70ad10  (from unit_6eb39e.cpp)
     void RenderLights(int mode, CMatrix* matrix, char mask); // 0x71b1b0  (from unit_6eb39e.cpp)
-    void Func_70b320(); // 0x70b320  (from unit_6e3ee0.cpp)
-    void BikeSetup(); // 0x6edb00  (from unit_427520.cpp)
+    void ProcessDelayedExplosion(); // 0x70b320  (from unit_6e3ee0.cpp); CVehicle member: bomb timer +0x4de counts down, 0 -> BlowUpCar (slot 41); name: gta-reversed
+    void PlaceOnRoadProperly(); // 0x6edb00  (from unit_427520.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
     CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed
     char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
-    void UpdateHornTimer(); // 0x6e4720  (from unit_6ee540.cpp)
-    void Func_70d7d0(int a0);         // 0x70d7d0  (from unit_6cfae0.cpp)
-    void Func_715e30(void* flyingHandling, float* a, int b, int c); // 0x715e30  (from unit_6cfae0.cpp)
-    void Func_719ed0(int a0, int a1); // 0x719ed0  (from unit_6cfae0.cpp)
-    void Func_71a2c0(int a0, int a1); // 0x71a2c0  (from unit_6cfae0.cpp)
-    void Func_71ab90(int a0);         // 0x71ab90  (from unit_6cfae0.cpp)
+    void ReduceHornCounter(); // 0x6e4720  (from unit_6ee540.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
+    void RemoveUpgrade(int a0);         // 0x70d7d0  (from unit_6cfae0.cpp); CVehicle::RemoveUpgrade(int upgradeId) in gta-reversed (RpClumpForAllAtomics with a callback), same as CVehicle::RemoveUpgradesAtSlot_70d7d0
+    void ProcessBoatControl(void* flyingHandling, float* a, int b, int c); // 0x715e30  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); our caller passes the Skimmer (model 0x1cc)'s handling and +0x94c
+    void UpdateTrailerLink(int a0, int a1); // 0x719ed0  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side (calls slot 62 BreakTowLink)
+    void UpdateTractorLink(int a0, int a1); // 0x71a2c0  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side
+    void ProcessSirenAndHorn(int a0);         // 0x71ab90  (from unit_6cfae0.cpp); name: gta-reversed CVehicle::ProcessSirenAndHorn(bool updateHornCounter) (same body: siren models, 5-entry horn history, +0x514 horn counter)
     void Func_75bf90(int a0);         // 0x75bf90  (from unit_6cfae0.cpp)
-    bool Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled); // 0x71ada0  (from unit_70ad60.cpp)
-    void Func_71b7b0(CMatrix* matrix, bool right); // 0x71b7b0  (from unit_70ad60.cpp)
-    void Func_71b9c0(CMatrix* matrix); // 0x71b9c0  (from unit_70ad60.cpp)
-    void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp)
-    bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp)
-    void Func_71be90(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp)
+    bool DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled); // 0x71ada0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightEffect(lightId, matrix, isRight, disabledOrAlarm)
+    void DoHeadLightReflectionSingle(CMatrix* matrix, bool right); // 0x71b7b0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflectionSingle(matrix, isRight)
+    void DoHeadLightReflectionTwin(CMatrix* matrix); // 0x71b9c0  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflectionTwin(matrix)
+    void DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoHeadLightReflection(matrix, flags, includeLeft, includeRight): picks Single/Twin
+    bool DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoTailLightEffect(lightId, matrix, isRight, disabledOrAlarm, flags, staticEmission)
+    void DoVehicleLights(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp); name: gta-reversed CVehicle::DoVehicleLights(matrix, flags): calls the head/tail light members above
     char pad_5a0[0x5c8 - 0x5a0]; // gta-reversed: m_aBikeNodes (10 frames)
     unsigned char m_bLeanMatrixCalculated; // +0x5c8 gta-reversed
     char pad_5c9[0x614 - 0x5c9]; // gta-reversed: m_mLeanMatrix at +0x5cc

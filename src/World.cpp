@@ -24,7 +24,7 @@ class CUnk_56061a;
 extern int g_c50f88[]; // 0xc50f88
 extern char g_c100b4; // 0xc100b4
 extern char g_c100b5; // 0xc100b5
-extern char g_c100b6; // 0xc100b6
+extern char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
 extern char g_c100ba; // 0xc100ba
 extern char g_c100bb; // 0xc100bb
 void Func_405f90(); // 0x405f90
@@ -55,7 +55,7 @@ void Func_57c3d0() {
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
-    g_c100b6 = 0;
+    bForceProcessControl = 0;
     g_c100b5 = 0;
     g_c100b4 = 0;
     g_c100b0 = 0;
@@ -1081,7 +1081,7 @@ extern char g_bd6f3d;            // 0xbd6f3d
 extern CEntity* g_c50f88_581[50];    // 0xc50f88 (g_c50f88 above)
 extern char g_c100b4; // 0xc100b4
 extern char g_c100b5; // 0xc100b5
-extern char g_c100b6; // 0xc100b6
+extern char bForceProcessControl; // 0xc100b6
 extern char g_c100ba; // 0xc100ba
 extern char g_abaa48;            // 0xabaa48
 extern float gTimeStep;          // 0xc0fd50
@@ -1451,14 +1451,14 @@ void Func_581770() {
         n = n->next;
         ControlOne_581(e);
     }
-    g_c100b6 = 1;
+    bForceProcessControl = 1;
     for (n = gMovingList_57c; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((bool)((e->m_flags >> 6) & 1))
             ControlOne_581(e);
     }
-    g_c100b6 = 0;
+    bForceProcessControl = 0;
     for (n = gObjectList_581; n;) {
         CObject* o = (CObject*)n->item;
         n = n->next;

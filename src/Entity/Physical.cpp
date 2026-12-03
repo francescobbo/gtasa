@@ -2611,7 +2611,7 @@ static __forceinline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint* 
             self->RecordCollision(*a, e, cp, 1.0f);
             ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
             if (apply) {
-                float f = gSurfaceInfos.Func_5772f0(cp) / n;
+                float f = gSurfaceInfos.GetAdhesiveLimit(cp) / n;
                 if (self->ApplyFrictionBetween(e, f, cp)) {
                     self->m_flags |= 8;
                     e->m_flags |= 8;
@@ -2855,7 +2855,7 @@ static __forceinline void CollideMoving_55c(CPhysical* self, CEntity* e, char* c
                     *maxB = *b;
                 self->RecordCollision(*a, e, cp, 1.0f);
                 ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
-                float f = gSurfaceInfos.Func_5772f0(cp) / n;
+                float f = gSurfaceInfos.GetAdhesiveLimit(cp) / n;
                 if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2
                     && (gF_940058 < ((CVector*)self->m_moveSpeed)->MagnitudeSqr()
                         || gF_94005c < ((CVector*)self->m_turnSpeed)->MagnitudeSqr()))
@@ -3082,7 +3082,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                     hits++;
                                     if (maxA < a)
                                         maxA = a;
-                                    f = gSurfaceInfos.Func_5772f0(cp) / n;
+                                    f = gSurfaceInfos.GetAdhesiveLimit(cp) / n;
                                     if ((m_typeStatus & 7) == 2) {
                                         if (*(int*)((char*)this + 0x590) == 5 && cp[0x23] == 0x2b)
                                             f = 0.0f;
@@ -3093,8 +3093,8 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                         else if (*(int*)((char*)this + 0x590) == 5) {
                                             if (!(0.6f < *(float*)(cp + 0x18)))
                                                 f = 0.0f;
-                                            else if (gSurfaceInfos.Func_576d40((unsigned char)cp[0x23]) == 3
-                                                     || gSurfaceInfos.Func_576d40((unsigned char)cp[0x23]) == 4)
+                                            else if (gSurfaceInfos.GetAdhesionGroup((unsigned char)cp[0x23]) == 3
+                                                     || gSurfaceInfos.GetAdhesionGroup((unsigned char)cp[0x23]) == 4)
                                                 f = f * 3.0f;
                                         } else if (*(int*)((char*)this + 0x594) != 6) {
                                             unsigned char st = m_status;
@@ -3115,7 +3115,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 } else {
                                     if (!ApplySoftCollision(e, cp, &a) || (cp[0x20] == 0x3c && cp[0x23] == 0x3c))
                                         continue;
-                                    f = gSurfaceInfos.Func_5772f0(cp);
+                                    f = gSurfaceInfos.GetAdhesiveLimit(cp);
                                 }
                                 if (ApplyFriction(f, cp))
                                     m_flags |= 8;

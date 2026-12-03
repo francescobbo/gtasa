@@ -1061,7 +1061,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             goto done;
         m = ((CEntity*)object)->m_modelIndex;
         if (m != gPickupModel_93fe70 && m != gPickupModel_93fe74 && type != 0x15 && m != gPickupModel_93fe24)
-            GetPad_45b(0)->Func_550480(0x78, 100, 0);
+            GetPad_45b(0)->StartShake(0x78, 100, 0);
         wt = GetWeaponTypeForModel_458ee0(((CEntity*)object)->m_modelIndex);
         const char* key;
         int a1, a2, a3;

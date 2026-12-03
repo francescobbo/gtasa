@@ -2383,7 +2383,7 @@ void CFx_b125e0::Func_4a7b10(void* entity) {
         next = (CFxEntityNode_49f*)n->next;
         if (n->entity == entity) {
             m_entityFx.Remove((CListNode_4b0300*)n);
-            n->system->Func_4b1a10();
+            n->system->Kill();
             delete n;
         }
     }

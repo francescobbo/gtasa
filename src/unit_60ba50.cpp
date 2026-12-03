@@ -362,7 +362,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             float f = vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 < 250.0
                 ? vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 : 250.0;
             unsigned char freq = (unsigned char)(int)f;
-            GetPad_60c(0)->Func_550480((unsigned short)(40000 / freq), freq, 0);
+            GetPad_60c(0)->StartShake((unsigned short)(40000 / freq), freq, 0);
         }
         field_46c &= ~1u;
         float dir[2];

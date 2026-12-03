@@ -1307,7 +1307,7 @@ void CTaskSimpleKillPedWithCar::RumblePlayerPad() {
     if (frequency > 250.0f)
         frequency = 250.0f;
     unsigned char rate = (unsigned char)(int)frequency;
-    GetPad(0)->Func_550480(40000 / rate, rate, 0);
+    GetPad(0)->StartShake(40000 / rate, rate, 0);
 }
 
 extern double g_8ad5f0; // 0x8ad5f0

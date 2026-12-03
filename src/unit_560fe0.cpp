@@ -126,7 +126,7 @@ void CPlayerInfo_562::Func_561310() {
         if (gClockHours == lastHour)
             return;
         ped->Say(0x151, 0, 1.0f, 0, 0, 0);
-        GetPad(0)->Func_550480(400, 0x6e, 0);
+        GetPad(0)->StartShake(400, 0x6e, 0);
         b[0x146] = 1;
         if (!g_c017fc) {
             SetHelpMessage(gText.Get("NOTEAT"), 1, 0, 1);

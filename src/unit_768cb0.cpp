@@ -491,7 +491,7 @@ void CProjectileRec_76b::Func_76ad90(bool destroy) {
         if (destroy)
             gFxManager_b12650.DestroyFxSystem((CFxSystem*)fx);
         else
-            ((CFxSystem*)fx)->Func_4b1a10();
+            ((CFxSystem*)fx)->Kill();
         fx = 0;
     }
 }
@@ -747,7 +747,7 @@ void UpdateExplosions_76a6d0() {
     }
 }
 
-struct CFxKill_76b { void Func_4b1a10(); };                    // 0x4b1a10 (the fx system's kill)
+struct CFxKill_76b { void Kill(); };                    // 0x4b1a10 (the fx system's kill)
 // the fire-type projectiles (type 0x27) that are still live: an explosion at the object, the fx killed,
 // the record deactivated and the object flagged 0x800
 // 0x76b9f0
@@ -789,7 +789,7 @@ void RemoveProjectile_76ba80(CProjectileRec_76b* r, char* obj) {
         AddExplosion(0, r->owner, r->owner == FindPlayerPed_76b(-1) ? 2 : 3, p->x, p->y, p->z, 0, 1, -1.0f, 0);
     r->active = 0;
     if (r->fx) {
-        ((CFxKill_76b*)r->fx)->Func_4b1a10();
+        ((CFxKill_76b*)r->fx)->Kill();
         r->fx = 0;
     }
     int idx = (char(*)[0x19c])obj - gObjectPool->objects;
@@ -822,7 +822,7 @@ void UpdateProjectiles_76bc90() {
         if (!r->active)
             continue;
         if ((*(unsigned*)(obj + 0x40) & 0x100) && r->fx) {
-            ((CFxKill_76b*)r->fx)->Func_4b1a10();
+            ((CFxKill_76b*)r->fx)->Kill();
             r->fx = 0;
         }
         ForgetDeadOwner_76(r->owner);
@@ -1686,7 +1686,7 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-struct CFx_770 { void Func_4b1a10(); };                                       // 0x4b1a10
+struct CFx_770 { void Kill(); };                                       // 0x4b1a10
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id);               // 0x4e07c0
 extern unsigned gPrevTimeInMs;   // 0xc0fd6c
 extern unsigned gTimeMs_770;       // 0xc0fd74
@@ -1767,7 +1767,7 @@ void CWeapon::Update(CPed* ped) {
         break;
     }
     if (field_18 && type != 0x12) {
-        ((CFx_770*)field_18)->Func_4b1a10();
+        ((CFx_770*)field_18)->Kill();
         field_18 = 0;
     }
 }
@@ -2927,7 +2927,7 @@ char* FindPlayerPed(int player);                       // 0x560ee0
 int rand_750();                                        // 0x853e0c
 int Func_853e30();                                     // 0x853e30
 void Func_550530(int a, unsigned b, float c, int d = 0); // 0x550530
-static inline void Func_550480(unsigned a, float b, unsigned c) { DRAFT_NO_THIS(0x550480); } // stub (0x550480): the draft passes fewer arguments than the callee takes
+static inline void StartShake(unsigned a, float b, unsigned c) { DRAFT_NO_THIS(0x550480); } // stub (0x550480): the draft passes fewer arguments than the callee takes
 void Func_5524d0(unsigned a, unsigned b);              // 0x5524d0
 float Func_408600_768(float* v);                       // 0x408600 (CVector::Magnitude, ecx = v)
 double Func_854480_768(double x);                      // 0x854480 (sin; x87 argument not recovered)
@@ -3028,7 +3028,7 @@ char Func_774e80_768(int* weapon, int owner) {
         float strength;
         memcpy(&strength, &bits, 4); // Ghidra: the byte written as float bits
         Func_550530(*(int*)(owner + 0x598), period, strength, 0);
-        Func_550480(period, strength, 0);
+        StartShake(period, strength, 0);
     }
     return 1;
 }

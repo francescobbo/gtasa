@@ -210,7 +210,7 @@ void CFxSystem::PlayAndKill() {
 }
 
 // 0x4b1a10
-void CFxSystem::Func_4b1a10() {
+void CFxSystem::Kill() {
     m_time = 0.0f;
     m_playStatus = 1;
     for (int i = 0; i < m_bp->m_numPrims; i++)

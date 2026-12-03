@@ -759,8 +759,8 @@ bool CBmx::ProcessAI(int* flags) {
             BMX_FIELD(float, 0x750 + wheel * 4) +=
                 ((CBmxWheels_6f0*)this)->WheelRotation(0, &m_matrix->up, &speed, radius);
         }
-        ((CBike*)this)->UpdateHorn();
-        ((CBike*)this)->UpdateHornTimer();
+        ((CBike*)this)->PlayHornIfNecessary();
+        ((CBike*)this)->ReduceHornCounter();
         BMX_FIELD(unsigned char, 0x42b) &= 0xde;
         sprint = 0.0f;
         bikeFlags &= ~0x80;
@@ -769,7 +769,7 @@ bool CBmx::ProcessAI(int* flags) {
     case 3:
         UpdateSimpleBikeAI(this);
         DriveBikeAI(this);
-        ((CBike*)this)->UpdateHorn();
+        ((CBike*)this)->PlayHornIfNecessary();
         *flags += 2;
         bikeFlags &= ~0x80;
         if (BMX_FIELD(unsigned char, 0x42a) & 8) {

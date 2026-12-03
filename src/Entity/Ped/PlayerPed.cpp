@@ -700,7 +700,7 @@ float GetStatModifier(int); // 0x570260
 class CUnkBulk_625f30 { // placeholder: class unknown (row 0x625f30)
 public:
     void Func_626ca0(char a0);
-    void Func_6275f0();
+    void ResetPlayerBreath();
     char pad_0[0x25];
     char field_25; // +0x25
     char pad_26[0xe];
@@ -731,7 +731,7 @@ void CUnkBulk_625f30::Func_626ca0(char a0) {
 }
 
 // 0x6275f0
-void CUnkBulk_625f30::Func_6275f0() { field_480->field_44 = GetStatModifier(8); field_480->field_34 &= 0xffffff7f; }
+void CUnkBulk_625f30::ResetPlayerBreath() { field_480->field_44 = GetStatModifier(8); field_480->field_34 &= 0xffffff7f; }
 
 
 

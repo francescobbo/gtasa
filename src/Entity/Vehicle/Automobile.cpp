@@ -64,7 +64,7 @@ struct CVehAudio_6df {
     void Func_501ec0(int ev, float a); // 0x501ec0
     void Dtor_507550();          // 0x507550
 };
-struct CFx_6df { void Func_4b1a10(); }; // 0x4b1a10
+struct CFx_6df { void Kill(); }; // 0x4b1a10
 struct CVehView_6ce140 { void Func_6ce140(); }; // 0x6ce140 (unit_6ce0a7.cpp)
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 class CAutomobile_6df {
@@ -117,7 +117,7 @@ public:
 
 class CUnk_4b155f { // placeholder: class unknown
 public:
-    void Func_4b1a10(); // 0x4b1a10
+    void Kill(); // 0x4b1a10
 };
 
 // --- ProcessControl (0x6dfe40) and its callees ---
@@ -126,7 +126,7 @@ extern char gCheat_9e0cb3;           // 0x9e0cb3
 extern char gCheat_9e0c8d;           // 0x9e0c8d
 extern char gCheat;           // 0x9e0c74
 extern char gCheat_9e0c7a;           // 0x9e0c7a
-extern char g_c100b6;                // 0xc100b6
+extern char bForceProcessControl;                // 0xc100b6
 extern unsigned gFrameCounter;   // 0xc0fd40
 extern unsigned gTimeInMs_6df;       // 0xc0fd74
 extern float g_ca8084;               // 0xca8084 (dynamically initialised at the end of this file)
@@ -154,7 +154,7 @@ bool Func_4258f0(float x, float y);   // 0x4258f0
 unsigned DrivingStatFrameTime();               // 0x41cbe0
 void ShowGarageMessage(const char* key, int a, int time, int b); // 0x44aa80
 void Func_41e650(CVehicle* v);        // 0x41e650
-void Func_42ecb0(CVehicle* v);        // 0x42ecb0
+void ScanForPedDanger(CVehicle* v);        // 0x42ecb0
 CVector* Func_5b3260_6df(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 
 
@@ -657,11 +657,11 @@ void CAutomobile::Func_6d17f0() {
 // 0x6d1be0
 void CUnk_6cfae0::Func_6d1be0() {
     if (field_978) {
-        field_978->Func_4b1a10();
+        field_978->Kill();
         field_978 = 0;
     }
     if (field_97c) {
-        field_97c->Func_4b1a10();
+        field_97c->Kill();
         field_97c = 0;
         return;
     }
@@ -699,7 +699,7 @@ void CAutomobile::Func_6d1c20(int a0) {
             AF(float, 0x8a4) = 9.999999974752427e-07f;
             if (!AF(char, 0x48a)) {
                 AF(unsigned, 0x38c) &= 0xfff7ffff;
-                ((CBike*)this)->Func_70d7d0(0xf);
+                ((CBike*)this)->RemoveUpgrade(0xf);
                 AF(float, 0x8a4) = 1.0f;
             }
         }
@@ -722,11 +722,11 @@ void CAutomobile::Func_6d1c20(int a0) {
     }
 killFx:
     if (AF(CFx_6df*, 0x978)) {
-        AF(CFx_6df*, 0x978)->Func_4b1a10();
+        AF(CFx_6df*, 0x978)->Kill();
         AF(CFx_6df*, 0x978) = 0;
     }
     if (AF(CFx_6df*, 0x97c)) {
-        AF(CFx_6df*, 0x97c)->Func_4b1a10();
+        AF(CFx_6df*, 0x97c)->Kill();
         AF(CFx_6df*, 0x97c) = 0;
     }
 }
@@ -832,7 +832,7 @@ void CAutomobile::Vfunc52() {
                 if (*comp > 1.0f)
                     *comp = 1.0f;
             }
-        } else if (*comp < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x747 + 0x2c * i)) == 4
+        } else if (*comp < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x747 + 0x2c * i)) == 4
                    && m_modelIndex != 0x1b0) {
             float k = 0.3f;
             unsigned f = AF(unsigned, 0x38c);
@@ -872,10 +872,10 @@ void CAutomobile::Vfunc52() {
 // 0x6d2890
 void CAutomobile::Func_6d2890(int* flags) {
     // the original unrolls the four wheel checks (surfaces 0x747, 0x773, 0x79f, 0x7cb)
-    bool soft = (AF(float, 0x7d4) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x747)) == 4)
-             || (AF(float, 0x7d8) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x773)) == 4)
-             || (AF(float, 0x7dc) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x79f)) == 4)
-             || (AF(float, 0x7e0) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x7cb)) == 4);
+    bool soft = (AF(float, 0x7d4) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x747)) == 4)
+             || (AF(float, 0x7d8) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x773)) == 4)
+             || (AF(float, 0x7dc) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x79f)) == 4)
+             || (AF(float, 0x7e0) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x7cb)) == 4);
     short m = m_modelIndex;
     if (soft) {
         if (m == 0x1b9 || m == 0x1b0)
@@ -1004,15 +1004,15 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
                 fwd = nf;
             }
             cp->data[0x20] = 0x3c;
-            float adh = gSurfaceInfos.Func_5772f0(cp) * traction;
+            float adh = gSurfaceInfos.GetAdhesiveLimit(cp) * traction;
             if (!(m_typeStatus & 0xf8)) {
                 unsigned char sb = cp->data[0x23];
-                adh = gSurfaceInfos.Func_576d90(sb) * adh;
+                adh = gSurfaceInfos.GetWetMultiplier(sb) * adh;
                 float c = (1.0f - AF(float, 0x7d4 + 4 * w)) * 4.0 * *(float*)(AF(char*, 0x384) + 0xac) * bias;
                 adh = (c <= 2.0f ? c : 2.0f) * adh;
-                if ((AF(unsigned, 0x38c) & 0x200000) && gSurfaceInfos.Func_576d40(sb) > 2)
+                if ((AF(unsigned, 0x38c) & 0x200000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
                     adh = adh * 1.399999976158142;
-                else if ((AF(unsigned, 0x38c) & 0x100000) && gSurfaceInfos.Func_576d40(sb) > 2)
+                else if ((AF(unsigned, 0x38c) & 0x100000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
                     adh = adh * 1.149999976158142;
             }
             int state = AF(int, 0x968 + 4 * w);
@@ -1137,15 +1137,15 @@ bool CAutomobile::Func_6d4060() {
 void CAutomobile_6df::Dtor() {
     *(void***)this = gCAutomobileVtbl_8bc49c;
     if (AF(CFx_6df*, 0x57c)) {
-        AF(CFx_6df*, 0x57c)->Func_4b1a10();
+        AF(CFx_6df*, 0x57c)->Kill();
         AF(CFx_6df*, 0x57c) = 0;
     }
     if (AF(CFx_6df*, 0x978)) {
-        AF(CFx_6df*, 0x978)->Func_4b1a10();
+        AF(CFx_6df*, 0x978)->Kill();
         AF(CFx_6df*, 0x978) = 0;
     }
     if (AF(CFx_6df*, 0x97c)) {
-        AF(CFx_6df*, 0x97c)->Func_4b1a10();
+        AF(CFx_6df*, 0x97c)->Kill();
         AF(CFx_6df*, 0x97c) = 0;
     }
     ((CVehAudio_6df*)((char*)this + 0x138))->Dtor_507550();
@@ -1531,13 +1531,13 @@ void CAutomobile::Func_6d5000(char a0) {
     } else {
         AF(float, 0x8e4) = 0.0f;
         if (AF(CFx_6df*, 0x57c)) {
-            AF(CFx_6df*, 0x57c)->Func_4b1a10();
+            AF(CFx_6df*, 0x57c)->Kill();
             AF(CFx_6df*, 0x57c) = 0;
         }
     }
     if (engine > 0xe1 && AF(float, 0x4c0) > 250.0)
         AF(float, 0x4c0) = AF(float, 0x4c0) - 2.0;
-    ((CBike*)this)->Func_70b320();
+    ((CBike*)this)->ProcessDelayedExplosion();
 }
 
 // 0x6d5600
@@ -1651,7 +1651,7 @@ notBuilding:
             if (250.0 < f)
                 f = 250.0;
             unsigned char freq = (unsigned char)(int)f;
-            GetPad(0)->Func_550480((unsigned short)(40000 / freq), freq, 2000);
+            GetPad(0)->StartShake((unsigned short)(40000 / freq), freq, 2000);
         }
         if (by && (by->m_typeStatus & 7) == 2) {
             AF(char, 0x508) = 0x31;
@@ -2539,7 +2539,7 @@ struct CVehPre_6d8 {                  // CVehicle members called by PreRender
     void Func_7181a0();               // 0x7181a0
     void Func_718490();               // 0x718490
     void Func_70cc20();               // 0x70cc20
-    void Func_71be90(CMatrix* m, unsigned a1); // 0x71be90
+    void DoVehicleLights(CMatrix* m, unsigned a1); // 0x71be90
     void Func_715b80(void* frame, int axis, float angle, bool a3); // 0x715b80 a component's rotation
     CVector GetSpeedAtPoint(CVector offset); // 0x553ca0 the speed at a point (offset from the centre)
 };
@@ -2794,7 +2794,7 @@ void CAutomobile::PreRender() {
     }
     id = m_modelIndex;
     if (id != 0x1b9 && id != 0xfffe && id != 0x1b0 && !(AF(unsigned char, 0x42c) & 0x80) && Func_70b040() != 3)
-        veh->Func_71be90(m_matrix, (m_modelIndex == 0x214 || m_modelIndex == 0x1d7) ? 0 : 3);
+        veh->DoVehicleLights(m_matrix, (m_modelIndex == 0x214 || m_modelIndex == 0x1d7) ? 0 : 3);
     if ((CAutomobile*)FindPlayerVehicle_560da0(-1, false) != this || !((CCamera*)&gCamera)->Func_5175f0())
         UpdateBmxVehicleShadow(this, ((AF(unsigned char, 0x42c) & 0x80) && AF(int, 0x594) != 0) ? 4 : 0);
     CMatrix m;
@@ -3193,7 +3193,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
                 continue;
             if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i))
                 continue;
-            if (gSurfaceInfos.Func_576d40(AF(unsigned char, 0x747 + 0x2c * i)) == 4)
+            if (gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x747 + 0x2c * i)) == 4)
                 continue;
             if (AF(unsigned char, 0x747 + 0x2c * i) == 0xb2)
                 continue;
@@ -3918,7 +3918,7 @@ void CAutomobile::ProcessControl() {
         CEntity* e = AF(CEntity*, 0x8e8 + 4 * i);
         if (e) {
             AF(unsigned char, 0x42c) |= 2;
-            if (!g_c100b6 && (e->m_flags >> 5 & 1)) {
+            if (!bForceProcessControl && (e->m_flags >> 5 & 1)) {
                 m_flags |= 0x40;
                 return;
             }
@@ -3951,11 +3951,11 @@ void CAutomobile::ProcessControl() {
         Func_6d1c20(0);
     } else {
         if (AF(CFx_6df*, 0x978)) {
-            AF(CFx_6df*, 0x978)->Func_4b1a10();
+            AF(CFx_6df*, 0x978)->Kill();
             AF(CFx_6df*, 0x978) = 0;
         }
         if (AF(CFx_6df*, 0x97c)) {
-            AF(CFx_6df*, 0x97c)->Func_4b1a10();
+            AF(CFx_6df*, 0x97c)->Kill();
             AF(CFx_6df*, 0x97c) = 0;
         }
     }
@@ -3987,7 +3987,7 @@ void CAutomobile::ProcessControl() {
         CPhysical::ProcessControl();
         if (m_modelIndex == 0x1cc) {
             void* fh = gHandlingMgr.Func_6f8920(*(short*)(gModelInfos[0x1cc] + 0x4a));
-            ((CBike*)this)->Func_715e30(fh, &AF(float, 0x94c), flag1c, onGround);
+            ((CBike*)this)->ProcessBoatControl(fh, &AF(float, 0x94c), flag1c, onGround);
             if (m_physicalFlags & 0x100)
                 m_physicalFlags |= 0x8000000;
             else
@@ -3998,12 +3998,12 @@ void CAutomobile::ProcessControl() {
         if (!wasCollided && (m_physicalFlags & 0x100)) {
             CPed* driver = AF(CPed*, 0x460);
             if (driver && driver->IsPlayer()) {
-                ((CPlayerPed*)AF(CPed*, 0x460))->Func_6275f0();
+                ((CPlayerPed*)AF(CPed*, 0x460))->ResetPlayerBreath();
             } else {
                 for (int i = 0; i < AF(unsigned char, 0x488); i++) {
                     CPed* p = AF(CPed*, 0x464 + 4 * i);
                     if (p && p->IsPlayer())
-                        ((CPlayerPed*)AF(CPed*, 0x464 + 4 * i))->Func_6275f0();
+                        ((CPlayerPed*)AF(CPed*, 0x464 + 4 * i))->ResetPlayerBreath();
                 }
             }
         }
@@ -4021,7 +4021,7 @@ void CAutomobile::ProcessControl() {
         for (int i = 0; i < 4; i++) {
             if (AF(float, 0x7d4 + 4 * i) < 1.0f) {
                 AF(char, 0x824 + i) = 0;
-                int s = gSurfaceInfos.Func_576dd0(AF(unsigned char, 0x747 + 0x2c * i));
+                int s = gSurfaceInfos.GetSkidmarkType(AF(unsigned char, 0x747 + 0x2c * i));
                 AF(int, 0x810 + 4 * i) = s;
                 if (s == 2)
                     AF(char, 0x824 + i) = 1;
@@ -4152,7 +4152,7 @@ void CAutomobile::ProcessControl() {
                 cp.surfaceA = 0x3c;
                 cp.surfaceB = 1;
                 float sideSpeed = mat->right.y * m_moveSpeed[1] + m_moveSpeed[0] * mat->right.x + mat->right.z * m_moveSpeed[2];
-                float adh = gSurfaceInfos.Func_5772f0(&cp);
+                float adh = gSurfaceInfos.GetAdhesiveLimit(&cp);
                 float q = g_94a540 * 4.0 * traction * adh;
                 q = q / (fwdSpeed * fwdSpeed);
                 if (!(q <= 1.0))
@@ -4187,9 +4187,9 @@ void CAutomobile::ProcessControl() {
         status = m_typeStatus >> 3;
         if (status == 0) {
             if (!(AF(unsigned, 0x38c) & 0x20000) && !gCheat && !(flags & 0x10))
-                ((CBike*)this)->Func_71ab90(1);
+                ((CBike*)this)->ProcessSirenAndHorn(1);
             else
-                ((CBike*)this)->Func_71ab90(0);
+                ((CBike*)this)->ProcessSirenAndHorn(0);
         } else {
             unsigned short w = AF(unsigned short, 0x45c);
             if ((w == 0 || w == 0xffff || status == 5) && AF(int, 0x514))
@@ -4215,7 +4215,7 @@ void CAutomobile::ProcessControl() {
                 maxCompress = d;
         }
         if (ratio[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
-            float s = (float)gSurfaceInfos.Func_576fb0(AF(unsigned char, 0x747 + 0x2c * i)) * 0.1;
+            float s = (float)gSurfaceInfos.GetRoughness(AF(unsigned char, 0x747 + 0x2c * i)) * 0.1;
             if (!(s < maxSkid))
                 maxSkid = s;
         }
@@ -4254,20 +4254,20 @@ void CAutomobile::ProcessControl() {
                     f = 250.0;
                 unsigned char freq = (unsigned char)(int)f;
                 unsigned short time = (unsigned short)(int)(gTimeStep * 20000.0 / (int)freq);
-                GetPad(0)->Func_550480(time, freq, 0);
+                GetPad(0)->StartShake(time, freq, 0);
             } else {
                 float f = maxSkid * 200.0 * s * 2000.0 / m_mass + 40.0;
                 if (150.0 < f)
                     f = 150.0;
                 unsigned char freq = (unsigned char)(int)f;
                 unsigned short time = (unsigned short)(int)(gTimeStep * 5000.0 / (int)freq);
-                GetPad(0)->Func_550480(time, freq, 0);
+                GetPad(0)->StartShake(time, freq, 0);
             }
         }
     }
     AF(unsigned char, 0x42b) &= 0xde;
     if (!(AF(unsigned char, 0x429) & 0x20))
-        Func_42ecb0(this);
+        ScanForPedDanger(this);
 
     // 0x20000 handling flag: self-righting torque when slow (remote / player steering hard)
     if (AF(unsigned, 0x38c) & 0x20000) {
@@ -4327,13 +4327,13 @@ void CAutomobile::ProcessControl() {
             if (tower->m_moveSpeed[0] != 0.0f || tower->m_moveSpeed[1] != 0.0f || tower->m_moveSpeed[2] != 0.0f ||
                 m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2] > 0.01f) {
                 moving = true;
-                ((CBike*)tower)->Func_71a2c0(0, 0);
+                ((CBike*)tower)->UpdateTractorLink(0, 0);
             }
-            ((CBike*)this)->Func_719ed0(0, 0);
+            ((CBike*)this)->UpdateTrailerLink(0, 0);
             if (AF(CPhysical*, 0x4c4) && (m_typeStatus & 0xf8) == 0x50) {
                 if (moving)
-                    ((CBike*)AF(CPhysical*, 0x4c4))->Func_71a2c0(0, 1);
-                ((CBike*)this)->Func_719ed0(0, 1);
+                    ((CBike*)AF(CPhysical*, 0x4c4))->UpdateTractorLink(0, 1);
+                ((CBike*)this)->UpdateTrailerLink(0, 1);
             }
         } else {
             Vfunc62();
@@ -4746,10 +4746,10 @@ flagsDone:
             AF(float, 0x49c) = 0.0f;
             AF(float, 0x4a0) = 1.0f;
         }
-        if ((AF(float, 0x7d4) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x747)) == 4) ||
-            (AF(float, 0x7d8) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x773)) == 4) ||
-            (AF(float, 0x7dc) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x79f)) == 4) ||
-            (AF(float, 0x7e0) < 1.0f && gSurfaceInfos.Func_576d40(AF(unsigned char, 0x7cb)) == 4)) {
+        if ((AF(float, 0x7d4) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x747)) == 4) ||
+            (AF(float, 0x7d8) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x773)) == 4) ||
+            (AF(float, 0x7dc) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x79f)) == 4) ||
+            (AF(float, 0x7e0) < 1.0f && gSurfaceInfos.GetAdhesionGroup(AF(unsigned char, 0x7cb)) == 4)) {
             short m = m_modelIndex;
             if (m == 0x1b9 || m == 0x1ef || m == 0x1a8)
                 return false;

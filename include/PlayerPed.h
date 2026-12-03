@@ -17,7 +17,7 @@ public:
     bool Func_6261a0();
     void RenderAimedAtPedMarker();
     void ClearWeaponTarget();                     // 0x626880
-    void Func_6275f0();                     // 0x6275f0
+    void ResetPlayerBreath();                     // 0x6275f0 name: gta-reversed CPlayerPed::ResetPlayerBreath (player data +0x44 = air-in-lung stat 8, clears flag bit 7 at +0x34)
     void RaiseWantedLevel(int a0);               // 0x626b60
     void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);            // 0x62adb0 weapon switching

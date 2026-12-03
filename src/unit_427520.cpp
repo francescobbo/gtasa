@@ -167,8 +167,9 @@ void SlowCarDownForPeds(void* list, char* veh, float x1, float y1, float x2, flo
                                       float cruise); // 0x426e70
 // the vehicle slows down for peds in the repeat sectors around it (11 m, the player's 44 m); bit 1 of
 // +0x3db is kept
+// name: gta-reversed CCarCtrl::ScanForPedDanger(CVehicle*) (called from the vehicles' ProcessControl, sets m_scannedForPeds)
 // 0x42ecb0
-void Func_42ecb0(char* v) {
+void ScanForPedDanger(char* v) {
     float r = v == FindPlayerVehicle_42e(-1, false) ? 44.0f : 11.0f;
     unsigned char keep = (unsigned char)v[0x3db] >> 1 & 1;
 #define FUNC_42ECB0_POS(v) (*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4))
@@ -1705,7 +1706,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         int t = *(int*)(v + 0x590);
         if (t != 0) {
             if (t == 9)
-                ((CBike*)v)->BikeSetup();
+                ((CBike*)v)->PlaceOnRoadProperly();
         } else
             ((CAutomobile*)v)->AutomobileSetup();
     }
@@ -2063,7 +2064,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
         ((CAutomobile*)veh)->AutomobileSetup();
         break;
     case 9:
-        ((CBike*)veh)->BikeSetup();
+        ((CBike*)veh)->PlaceOnRoadProperly();
         break;
     }
     {

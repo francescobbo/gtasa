@@ -679,7 +679,7 @@ Completed in this pass:
   `CVector axles[2]` puts `_event` (24B) with `axles[2]` and `_springForce` (16B) alone at `-376`,
   matching `-360`/`-376`/`-420` and eliminating the `+36`-byte disp32 drift at `0x6e7f72..0x6e809b`;
   address-taken `float forwardSpeed` (`0x6e9061: lea ecx,[ebp-0x9c]`) creates the 16th 4-byte colour;
-  inlining `Func_5772f0(&trialPoint)` (`0x6e9611..0x6e9643`) drops `_model` to 56 uses and removes
+  inlining `GetAdhesiveLimit(&trialPoint)` (`0x6e9611..0x6e9643`) drops `_model` to 56 uses and removes
   the extra `fst`/`fld` pair: size 14502 -> 14468, slots 71.2% -> 74.8% (167/197), exact 3545 -> 3572.
 - **Slots (per-pass `forward` + scoped `turnCentre` + late `point`, `b2fdd10`):**
   putting `_forward` at `-100` (`[ebp-0x64]`), `_centre` at `-152`, `_point` at `-204`, and

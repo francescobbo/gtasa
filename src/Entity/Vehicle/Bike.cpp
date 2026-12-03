@@ -22,7 +22,7 @@ CVector* CrossProduct_6ed(CVector* out, const CVector* a, const CVector* b); // 
 // +0x1c bits 30 / 31 copied) and heights; the matrix pitched to them, the position halfway plus the
 // vtable's height above road (slot 53)
 // 0x6edb00
-void CBike::BikeSetup() {
+void CBike::PlaceOnRoadProperly() {
     char* b = (char*)this;
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
@@ -865,6 +865,6 @@ void CBike::PreRender() {
     CalculateLeanMatrix();
     Func_70cc20_6eb();
     if (At_6eb<float>(b, 0x794) > 0.0f && g_8bc5d4 > 0.0f) Func_718490_6eb(); // draft: condition not checked
-    Func_71be90((CMatrix*)(b + 0x5cc), 4);
+    DoVehicleLights((CMatrix*)(b + 0x5cc), 4);
     Func_74b5d0(this, 1);
 }

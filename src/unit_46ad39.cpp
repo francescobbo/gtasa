@@ -901,7 +901,7 @@ struct CTaskMgr_46d3 {
 extern CUnk_bff250 gFireManager; // 0xbff250
 extern CPlayerInfo gPlayers_46d3; // 0xc100d0
 struct CFx_46d3 {
-    void Func_4b1a10(); // 0x4b1a10
+    void Kill(); // 0x4b1a10
 };
 struct CSequence_46d3 {
     void Func_654f90(); // 0x654f90
@@ -1207,7 +1207,7 @@ void CMissionCleanup_46d::Process() {
         case 4: // script fx: killed and freed
             i = GetScriptThingIndex(en->handle, 1);
             if (i >= 0 && gScriptFx_abbaa4[i][0]) {
-                ((CFx_46d3*)gScriptFx_abbaa4[i][0])->Func_4b1a10();
+                ((CFx_46d3*)gScriptFx_abbaa4[i][0])->Kill();
                 FreeScriptFx(en->handle);
             }
             break;

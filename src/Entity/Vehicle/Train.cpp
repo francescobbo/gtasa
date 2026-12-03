@@ -25,7 +25,7 @@ public:
     void Func_7104f0(); // 0x7104f0
     void Func_708510(); // 0x708510
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
-    void Func_71be90(CMatrix*, unsigned); // 0x71be90
+    void DoVehicleLights(CMatrix*, unsigned); // 0x71be90
     void PreRender();
     char pad_5a0[0x18]; // CVehicle is 0x5a0 long
     char field_5b8; // +0x5b8
@@ -56,14 +56,14 @@ void CTrain::PreRender() {
     Func_7104f0();
     if ((field_5b8 & 8)) {
         if (m_modelIndex == 449) {
-            Func_71be90(m_matrix, 5);
+            DoVehicleLights(m_matrix, 5);
             return;
         }
-        Func_71be90(m_matrix, 37);
+        DoVehicleLights(m_matrix, 37);
         return;
     } else {
         if ((field_5b8 & 16)) {
-            Func_71be90(m_matrix, 21);
+            DoVehicleLights(m_matrix, 21);
             return;
         }
         return;
@@ -1064,7 +1064,7 @@ void MarkPlaybackArea(CVector pos, float radius, char* vehicle, bool onlyVehicle
 extern float gTimeStep; // 0xc0fd50
 extern char g_c33928; // 0xc33928
 float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
-void Func_42ecb0(char* vehicle); // 0x42ecb0
+void ScanForPedDanger(char* vehicle); // 0x42ecb0
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 struct CTrainDirection_708 { CVector* GetForward(CVector* out); }; // 0x41dbf0
 
@@ -1477,7 +1477,7 @@ void CTrain::ProcessControl() {
         MarkPlaybackArea(probe, 3.0f, train, false);
     }
     if (!(train[0x429] & 0x20))
-        Func_42ecb0(train);
+        ScanForPedDanger(train);
 }
 
 

@@ -2221,7 +2221,7 @@ struct CSurfaceInfos_c0c750 {
     void LoadAdhesionTable();                // 0x573f40
     int  GetSurfaceIdFromName(const char* name); // 0x574070
     float Func_576d60(int surface);
-    float Func_576d90(int surface);
+    float GetWetMultiplier(int surface);
     void LoadSurfaceInfos();                 // 0x577330
     void LoadSurfaceAudioInfos();            // 0x577a90
     void Func_577bb0();                      // 0x577bb0: loads all three
@@ -3329,7 +3329,7 @@ int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
 }
 
 // 0x576d40
-int CUnk_56061a::Func_576d40(int a0) { return field_94[a0 + a0 * 2] & 7; }
+int CUnk_56061a::GetAdhesionGroup(int a0) { return field_94[a0 + a0 * 2] & 7; }
 
 extern float g_d0d058; // 0xd0d058
 
@@ -3339,13 +3339,13 @@ float CSurfaceInfos_c0c750::Func_576d60(int surface) {
 }
 
 // 0x576d90
-float CSurfaceInfos_c0c750::Func_576d90(int surface) {
+float CSurfaceInfos_c0c750::GetWetMultiplier(int surface) {
     float wetGrip = (float)((signed char)entries[surface].wetGrip / 100.0);
     return (float)(wetGrip * g_d0d058 + 1.0);
 }
 
 // 0x576dd0
-int CUnk_56061a::Func_576dd0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 3 & 3; }
+int CUnk_56061a::GetSkidmarkType(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 3 & 3; }
 
 // 0x576df0
 int CUnk_56061a::Func_576df0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 5 & 7; }
@@ -3390,7 +3390,7 @@ int CUnk_56061a::Func_576f70(int a0) { return (unsigned)field_94[a0 + a0 * 2] >>
 int CUnk_56061a::Func_576f90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 22 & 1; }
 
 // 0x576fb0
-int CUnk_56061a::Func_576fb0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 23 & 3; }
+int CUnk_56061a::GetRoughness(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 23 & 3; }
 
 // 0x576fd0
 int CUnk_56061a::Func_576fd0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 25 & 3; }
@@ -3468,7 +3468,7 @@ int CUnk_56061a::IsAudioLongGrass(int a0) { return (unsigned)field_98[a0 + a0 * 
 int CUnk_56061a::IsAudioTile(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 18 & 1; }
 
 // 0x5772f0
-float CUnk_56061a_4::Func_5772f0(CUnk_56061a_4* p0) {
+float CUnk_56061a_4::GetAdhesiveLimit(CUnk_56061a_4* p0) {
     return field_0[(field_94[p0->field_20 + p0->field_20 * 2] & 7) + ((field_94[p0->field_23 + p0->field_23 * 2] & 7) + (field_94[p0->field_23 + p0->field_23 * 2] & 7) * 2) * 2];
 }
 

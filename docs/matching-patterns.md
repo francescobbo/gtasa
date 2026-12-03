@@ -736,7 +736,7 @@ Allocation, found on the way:
   address-taken `float forwardSpeed` passed directly to `CalcDriveAcceleration` (rather than a
   short-lived `transmissionSpeed` copied into `forwardSpeed`). Combined with `CVector axles[2]`
   (so `_event` 24B joins `axles[2]` and `_springForce` 16B sits alone at `-376`, matching `-360`/
-  `-376`/`-420`), inlining `gSurfaceInfos.Func_5772f0(&trialPoint)` into `adhesion` (`0x6e9611..
+  `-376`/`-420`), inlining `gSurfaceInfos.GetAdhesiveLimit(&trialPoint)` into `adhesion` (`0x6e9611..
   0x6e9643`), and scaling burnout `imp` into `CBikeVectorC(imp.x * gTimeStep, ...)`, this reached
   **74.8% slots (`167/197`), `3572` exact, exact `0x198` frame (`33 colours T=413`)**, and
   eliminated the `+36`-byte disp32 drift at `0x6e7f72..0x6e809b` (`d5c73ab`).

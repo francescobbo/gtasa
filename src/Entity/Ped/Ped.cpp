@@ -1474,7 +1474,7 @@ void CPed::ProcessFootsteps() {
         if (fat) {
             float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
             float k;
-            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->Func_576d40(*(unsigned char*)(self + 0xba))) {
+            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->GetAdhesionGroup(*(unsigned char*)(self + 0xba))) {
             case 3:
                 if (rand() & 0x7f) {
                     field_4d8 = (float)(field_4d8 * 0.5);
@@ -2559,7 +2559,7 @@ unsigned DrivingStatFrameTime();                          // 0x41cbe0
 char* FindPlayerPed_605(int player);                     // 0x560ee0
 struct CPedGroupMembership_605 { bool IsMember(CPed* p); }; // 0x612120
 extern char gPedGroups_c96788[];                     // 0xc96788 (group membership, 0x2d4 per group)
-extern char g_c100b6;                                // 0xc100b6
+extern char bForceProcessControl;                                // 0xc100b6
 bool BloodOn();                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,
                      int e, int f, float g, int life, float h); // 0x746680
@@ -2676,7 +2676,7 @@ void CPed::ProcessControl() {
         } else if (pd[0x8c] > 0)
             pd[0x8c]--;
     }
-    if ((field_46c & 1) && !g_c100b6 && field_568) {
+    if ((field_46c & 1) && !bForceProcessControl && field_568) {
         char* on = (char*)field_568;
         if (((*(unsigned*)(on + 0x1c) >> 5) & 1) || ((on[0x36] & 7) == 2 && *(int*)(on + 0x594) == 6)) {
             m_flags |= 0x40;

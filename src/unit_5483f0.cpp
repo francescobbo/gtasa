@@ -646,7 +646,7 @@ CUnk_549a70* CUnk_bff250::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
     return r;
 }
 
-struct CFx_549 { void Func_4b1a10(); };                        // 0x4b1a10 (the fx system's kill)
+struct CFx_549 { void Kill(); };                        // 0x4b1a10 (the fx system's kill)
 struct CRefList_549 { void RemoveReference(void* slot); };    // 0x568cf0 (unlinks slot from the list)
 // 0x549220 target: ?Func_549220@CUnk_549a70@@QAEXXZ
 __declspec(noinline) void CUnk_549a70::Func_549220() {
@@ -655,7 +655,7 @@ __declspec(noinline) void CUnk_549a70::Func_549220() {
     field_18 = 0;
     flags = flags & 0xf6 | 0x10;
     if (field_24) {
-        ((CFx_549*)field_24)->Func_4b1a10();
+        ((CFx_549*)field_24)->Kill();
         field_24 = 0;
     }
     char* e = (char*)field_10;
@@ -2621,7 +2621,7 @@ extern unsigned gTimeMs_5504;       // 0xc0fd74
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
-void CPad::Func_550480(short dur, unsigned char freq, int time) {
+void CPad::StartShake(short dur, unsigned char freq, int time) {
     char* p = (char*)this;
     if (!gVibration_c33958_5504 || g_bd6f3d)
         return;
@@ -4286,7 +4286,7 @@ void DraftCall_541b60(const char* str); // 0x541b60
 void CDraft_5483f0::Draft_5491a0(void* pos, void* mat) {
     char* self = (char*)this;
     if (*(int*)(self + 0x24) != 0) {
-        ((CFxSystem*)(*(int*)(self + 0x24)))->Func_4b1a10();
+        ((CFxSystem*)(*(int*)(self + 0x24)))->Kill();
         *(int*)(self + 0x24) = 0;
     }
     int fx;
@@ -4322,7 +4322,7 @@ void CDraft_5483f0::Draft_549560() {
                 *(int*)(p + 0x18) = 0;
                 *p = (flags & 0xf6) | 0x10;
                 if (*(int*)(p + 0x24) != 0) {
-                    ((CFxSystem*)(*(int*)(p + 0x24)))->Func_4b1a10();
+                    ((CFxSystem*)(*(int*)(p + 0x24)))->Kill();
                     *(int*)(p + 0x24) = 0;
                 }
                 int ent = *(int*)(p + 0x10);
@@ -4381,7 +4381,7 @@ struct CFireFx_5499e0 { // one 0x28 fire record, as the inlined start of Draft_5
 };
 static __forceinline void StartFx_5499e0(CFireFx_5499e0* f, void* pos) {
     if (f->fx != 0) {
-        ((CFxSystem*)f->fx)->Func_4b1a10();
+        ((CFxSystem*)f->fx)->Kill();
         f->fx = 0;
     }
     int fx;
@@ -4421,7 +4421,7 @@ void CDraft_5483f0::Draft_549b00() {
             piVar4[2] = 0;
             *fl = b & 0xf6 | 0x10;
             if (fx != 0) {
-                ((CFx_549*)fx)->Func_4b1a10();
+                ((CFx_549*)fx)->Kill();
                 piVar4[5] = 0;
             }
             int ent = piVar4[0];
@@ -4456,7 +4456,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
                     *(int*)(p + 0x18) = 0;
                     base[i * 0x28] = (base[i * 0x28] & 0xf6) | 0x10;
                     if (*(int*)(p + 0x24) != 0) {
-                        ((CFxSystem*)(*(int*)(p + 0x24)))->Func_4b1a10();
+                        ((CFxSystem*)(*(int*)(p + 0x24)))->Kill();
                         *(int*)(p + 0x24) = 0;
                     }
                     int ent = *(int*)(p + 0x10);

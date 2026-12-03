@@ -1705,7 +1705,7 @@ void UpdateWeather_75df20() {
     }
     if (gThunderTime_d0d014 && gTimeMs_75d > gThunderTime_d0d014) {
         gWeatherAudio_94d6c8.Func_511fc0(0x8d);
-        GetPad(0)->Func_550480(gLightningFlashLength * 40 + 100, (unsigned char)((gLightningFlashLength + 40) * 2), 0);
+        GetPad(0)->StartShake(gLightningFlashLength * 40 + 100, (unsigned char)((gLightningFlashLength + 40) * 2), 0);
         gThunderTime_d0d014 = 0;
     }
 

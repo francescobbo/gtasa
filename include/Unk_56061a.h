@@ -20,11 +20,11 @@ public:
     void Func_5adfe0(char a0);
     void Func_590b30(int a0);
     void Func_568750(); // 0x568750
-    int Func_576d40(int a0);
+    int GetAdhesionGroup(int a0);
     int Func_577070(int a0);
     int Func_577090(int a0);
     bool Func_5770b0(int a0); // 0x5770b0
-    int Func_576dd0(int a0);
+    int GetSkidmarkType(int a0);
     int Func_576df0(int a0);
     int Func_576e10(int a0);
     int Func_576e30(int a0);
@@ -39,7 +39,7 @@ public:
     int Func_576f50(int a0);
     int Func_576f70(int a0);
     int Func_576f90(int a0);
-    int Func_576fb0(int a0);
+    int GetRoughness(int a0);
     int Func_576fd0(int a0);
     int Func_576ff0(int a0);
     int Func_577010(int a0);
@@ -210,7 +210,7 @@ public:
     unsigned char Func_567ce0(int a0);
     unsigned char Func_567d00(int a0);
     unsigned char Func_5682b0(int a0);
-    float Func_5772f0(CUnk_56061a_4* p0);
+    float GetAdhesiveLimit(CUnk_56061a_4* p0);
     void Func_564990(int a0, char a1);
     void Func_564a00(int a0, char a1);
     void Func_564a70(int a0, char a1);

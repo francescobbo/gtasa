@@ -43,7 +43,7 @@ bool CHeli::Vfunc44(int a0, int a1) { return false; }
 // Fx systems in the array at +0xa0c (killed, destroyed through the effects manager), then the array
 // is freed, then the audio object at +0x138 is stopped, then ~CAutomobile runs.
 class CHeliAudio_138 { public: void Func_507550(); }; // 0x507550 (the vehicle audio entity's stop)
-class CHeliFx_6f8 { public: void Func_4b1a10(); }; // 0x4b1a10 (the fx system's kill)
+class CHeliFx_6f8 { public: void Kill(); }; // 0x4b1a10 (the fx system's kill)
 class CFxMan_6f8 { public: void DestroyFxSystem(void* sys); }; // 0x4b0db0
 extern CFxMan_6f8 gFxManager_6f8; // 0xb12650
 CHeli::~CHeli() {
@@ -54,7 +54,7 @@ CHeli::~CHeli() {
             do {
                 void* fx = (*(void***)((char*)this + 0xa0c))[i];
                 if (fx != 0) {
-                    ((CHeliFx_6f8*)fx)->Func_4b1a10();
+                    ((CHeliFx_6f8*)fx)->Kill();
                     gFxManager_6f8.DestroyFxSystem(fx);
                 }
                 i++;
@@ -1121,7 +1121,7 @@ void Func_825a10(void* obj, void* fn, void* out);                   // 0x825a10
 
 struct TC_6f8 {
     void Func_6dfe40();                                             // 0x6dfe40
-    void Func_4b1a10();                                             // 0x4b1a10 (fx kill)
+    void Kill();                                             // 0x4b1a10 (fx kill)
     unsigned char Func_550910();                                    // 0x550910
     void Func_6f5910(int skip);                                     // 0x6f5910 (this = self+0x5a0)
     void Func_6df8c0(int a, int b);                                 // 0x6df8c0
@@ -1226,7 +1226,7 @@ void TC_6f8::Func_6fb920() {
     if (!(self[0x428] & 0x10)) {
         void* fx = *(void**)(self + 0x580);
         if (fx) {
-            TC(fx)->Func_4b1a10();
+            TC(fx)->Kill();
             *(float*)(self + 0x984) = 0.0f;
             *(void**)(self + 0x580) = 0;
         }
