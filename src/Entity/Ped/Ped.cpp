@@ -416,27 +416,27 @@ void CPed::RemoveWeaponModel(int model) {
             w->field_18 = 0;
         }
     }
-    if (field_4f4[0]) {
+    if (field_4f4) {
         if (model != -1) {
             void* want = gModelInfos_b12818_5ff[model];
-            if (GetAtomicHierarchyId((void*)field_4f4[0]) != want)
+            if (GetAtomicHierarchyId((void*)field_4f4) != want)
                 goto done;
         }
-        ((CModelInfoRefs*)GetAtomicHierarchyId((void*)field_4f4[0]))->RemoveRef();
-        void* a = GetFirstAtomic((void*)field_4f4[0]);
+        ((CModelInfoRefs*)GetAtomicHierarchyId((void*)field_4f4))->RemoveRef();
+        void* a = GetFirstAtomic((void*)field_4f4);
         bool skinned = false;
         if (a)
             skinned = RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0;
         if (skinned)
-            RpClumpForAllAtomics_77e360((void*)field_4f4[0], AtomicRemoveAnimFromSkin, 0);
-        RpClumpDestroy((void*)field_4f4[0]);
-        field_4f4[0] = 0;
-        field_4f4[1] = 0;
+            RpClumpForAllAtomics_77e360((void*)field_4f4, AtomicRemoveAnimFromSkin, 0);
+        RpClumpDestroy((void*)field_4f4);
+        field_4f4 = 0;
+        field_4f8 = 0;
     }
 done:
     field_740 = -1;
-    *(short*)&field_4f4[4] = 0;
-    *(short*)&field_4f4[5] = 0;
+    field_504 = 0;
+    field_508 = 0;
 }
 
 int  Func_777250_5ff(int type);  // 0x777250 the stat of the weapon type
@@ -447,11 +447,11 @@ float GetStatValue(unsigned short stat); // 0x56f540 stat value
 void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
     if (model != -1) {
         CBaseModelInfo* info = (CBaseModelInfo*)gModelInfos_b12818_5ff[model];
-        if (field_4f4[2])
+        if (field_4fc)
             RemoveHeadClump();
-        field_4f4[2] = (intptr_t)info->CreateInstance();
+        field_4fc = (void*)info->CreateInstance();
         ((CModelInfoRefs*)info)->AddRef();
-        field_4f4[3] = (intptr_t)visible;
+        field_500 = (char*)visible;
         *visible = 1;
     }
 }
@@ -1021,7 +1021,7 @@ void CPed::SetModelIndex(int id) {
     m_flags |= 0x80;
     CPhysical::SetModelIndex(id);
     InitClumpAnimData(m_rwObject);
-    GetPedNodeFrames(m_rwObject, field_488);
+    GetPedNodeFrames(m_rwObject, (void*)field_488);
     char* mi = gModelInfos_b12818_600[m_modelIndex];
     char* stats = gPedStats_c98f84 + *(int*)(mi + 0x2c) * 0x34;
     m_pedStats = stats;
@@ -1586,13 +1586,13 @@ void CPed::AddWeaponModel(int model) {
     if (model == -1 || *((char*)&m_weapons[m_currentWeaponSlot] + 0x15))
         return;
     CModelInfoVirt_602* mi = (CModelInfoVirt_602*)gModelInfos_b12818_600[model];
-    if (field_4f4[0])
+    if (field_4f4)
         RemoveWeaponModel(-1);
-    field_4f4[0] = (intptr_t)mi->CreateInstance();
-    if (field_4f4[0])
-        field_4f4[1] = (intptr_t)GetFrameFromName((void*)field_4f4[0], "gunflash");
+    field_4f4 = (void*)mi->CreateInstance();
+    if (field_4f4)
+        field_4f8 = (void*)GetFrameFromName((void*)field_4f4, "gunflash");
     else
-        field_4f4[1] = 0;
+        field_4f8 = 0;
     ((CModelInfoRefs*)mi)->AddRef();
     field_740 = model;
     if (m_pedType != 0 && m_pedType != 1)
@@ -1874,7 +1874,7 @@ void CPed::DoPreRender() {
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
-    void* clump4f4 = (*(void **)&this->field_4f4[0]);
+    void* clump4f4 = (*(void **)&this->field_4f4);
     if (!gFlag_c0fd7d && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
         char* f = (char*)GetFrameFromName(clump4f4, "minigun2");
         if (f) {
@@ -2161,13 +2161,13 @@ void CPed::Render() {
         CEntity::Render();
     }
     bool showWeapon = !(m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000));
-    if (field_4f4[0] && showWeapon && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->GetTaskSwim())
+    if (field_4f4 && showWeapon && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->GetTaskSwim())
         && !((CUnk_61bb76*)m_intelligence)->Func_61d390(0)) {
         Func_600940_603(this);
-        if ((*(short*)&this->field_4f4[4]) > 0 || (*(short*)&this->field_4f4[5]) > 0)
+        if ((this->field_504) > 0 || (this->field_508) > 0)
             ((CPedR_603*)this)->Func_5fb5d0();
     }
-    char* att = (*(char **)&this->field_4f4[2]);
+    char* att = (*(char **)&this->field_4fc);
     if (att) {
         void* h = GetAnimHierarchyFromSkinClump_603(this->m_rwObject);
         int i = RpHAnimIDGetIndex_603(h, 5);
@@ -2182,7 +2182,7 @@ void CPed::Render() {
         RwV3dTransformPoints(&v, &v, 1, mats);
         *(CVector*)(frame + 0x40) = v;
         RwFrameUpdateObjects(frame);
-        RpClumpRender((*(void **)&this->field_4f4[2]));
+        RpClumpRender((*(void **)&this->field_4fc));
     }
     if (((CUnk_61bb76*)m_intelligence)->GetTaskJetPack())
         ((CTaskSimpleJetPack*)((CTask*)((CUnk_61bb76*)m_intelligence)->GetTaskJetPack()))->Func_6ab620(this);
@@ -2465,7 +2465,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_54c = 0;
     field_590 = (void*)(intptr_t)(0);
     for (int k = 0; k < 6; k++)
-        field_4f4[k] = 0;
+        ((int*)&field_4f4)[k] = 0; // clears the six dwords (field_4f4..field_508): a 32-bit layout assumption, see notes.md
     field_788 = 0;
     field_78c = (void*)(intptr_t)(0);
     field_798 = -1;
@@ -2575,7 +2575,7 @@ void CPed::ProcessControl() {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
         if (w->type == 0x12) {
             if (!(field_474 & 2) && (m_flags & 0x80) && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->GetTaskSwim())
-                && field_4f4[0]) {
+                && field_4f4) {
                 if (!w->field_18) {
                     void* h = Func_761890_602(m_rwObject);
                     int bone = Func_7f99a0_602(h, 0x18);
@@ -2636,7 +2636,7 @@ void CPed::ProcessControl() {
         if (p->z + 1.5 < field_588)
             field_470 &= ~0x200000u;
     }
-    short t = (*(short*)&this->field_4f4[4]);
+    short t = (this->field_504);
     field_46c &= 0xfffefffd;
     field_588 = 99999.992f;
     m_physicalFlags &= ~0x100u;
@@ -2647,18 +2647,18 @@ void CPed::ProcessControl() {
         unsigned ms = DrivingStatFrameTime();
         short rate = *(short*)(self + 0x506);
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
-            (*(short*)&this->field_4f4[4]) = 0;
+            (this->field_504) = 0;
         else
-            (*(short*)&this->field_4f4[4]) = t - (short)(rate * ms);
+            (this->field_504) = t - (short)(rate * ms);
     }
-    t = (*(short*)&this->field_4f4[5]);
+    t = (this->field_508);
     if (t > 0) {
         unsigned ms = DrivingStatFrameTime();
         short rate = *(short*)(self + 0x50a);
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
-            (*(short*)&this->field_4f4[5]) = 0;
+            (this->field_508) = 0;
         else
-            (*(short*)&this->field_4f4[5]) = t - (short)(rate * ms);
+            (this->field_508) = t - (short)(rate * ms);
     }
     if (!(field_46c & 1))
         field_470 &= ~0x200000u;

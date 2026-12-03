@@ -1206,7 +1206,7 @@ char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
     yaw = LimitAngle(yaw - m_ped->field_558);
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
-    int i = RpHAnimIDGetIndex(h, *(int*)(((char**)m_ped->field_488)[16] + 0x14));
+    int i = RpHAnimIDGetIndex(h, *(int*)(((char*)m_ped->field_488[16]) + 0x14));
     float* m = (float*)RwMatrixCreate_827290();
     float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     for (int k = 0; k < 16; k++)
@@ -1235,7 +1235,7 @@ char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.y = -(float)sin(ang);
         axis.z = (float)cos(ang);
     }
-    void* bone = *(void**)(((char**)m_ped->field_488)[1] + 0x10);
+    void* bone = *(void**)(((char*)m_ped->field_488[1]) + 0x10);
     RwMatrixRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / 3.1415927410125732), 2);
     RwMatrixRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / 3.1415927410125732), 2);
     m_ped->field_470 |= 0x4000;
@@ -1308,10 +1308,10 @@ void CPedMember_50c::Func_619f90(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwMatrixRotate_81ffd0(*(void**)(((char**)p->field_488)[17] + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
+        RwMatrixRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
         a = (float)h;
     }
-    RwMatrixRotate_81ffd0(*(void**)(((char**)m_ped->field_488)[1] + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
+    RwMatrixRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
 }
 
 // 0x61a140

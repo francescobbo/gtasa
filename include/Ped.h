@@ -201,12 +201,19 @@ public:
     CPlayerPedData* m_playerData; // +0x480
     char m_createdBy;       // +0x484 1 random, 2 mission
     char pad_485[3];
-    char field_488[0x4d4 - 0x488]; // +0x488 bone frames (0x4e0c50)
+    void* field_488[19];    // +0x488 bone frames (0x4e0c50), 19 pointers
     int m_animGroup;        // +0x4d4 from the model info (+0x24)
     float field_4d8;        // +0x4d8
     float field_4dc;        // +0x4dc
     CPedAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370)
-    int field_4f4[6];       // +0x4f4..+0x508
+    void* field_4f4;        // +0x4f4
+    void* field_4f8;        // +0x4f8
+    void* field_4fc;        // +0x4fc
+    char* field_500;        // +0x500
+    short field_504;        // +0x504 (the code stores an int-slot-sized 0 there)
+    char pad_506[2];
+    short field_508;        // +0x508
+    char pad_50a[2];
     CPedMember_50c m_member50c; // +0x50c
     int field_52c;          // +0x52c
     int m_pedState;         // +0x530

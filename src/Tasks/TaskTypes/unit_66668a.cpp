@@ -148,7 +148,7 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
     field_3c += x;
     if (64.0f > distSq && 0.0f < field_3c) {
         float ang = field_40 * field_3c;
-        void* frame = *(void**)(*(char**)(ped->field_488 + 8) + 0x10); // +0x490 the head bone
+        void* frame = *(void**)(((char*)ped->field_488[2]) + 0x10); // +0x490 the head bone
         if (field_38 >= 1)
             RwFrameRotate_81ffd0(frame, &g_8b9c0c_667, field_30 ? -ang : ang, 1);
         RwFrameRotate_81ffd0(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, 1);
@@ -239,7 +239,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         float ang = 0.0f;
         if (!(0.75f > field_2c))
             ang = (float)((field_2c - 0.75) * 45.0);
-        char* bone = anim == 0xa2 ? *(char**)(ped->field_488 + 0x14) : *(char**)(ped->field_488 + 0x18); // +0x49c / +0x4a0
+        char* bone = anim == 0xa2 ? ((char*)ped->field_488[5]) : ((char*)ped->field_488[6]); // +0x49c / +0x4a0
         RwFrameRotate_81ffd0(*(void**)(bone + 0x10), &g_8b9c18_667, -ang, 1);
         ped->field_470 |= 0x4000;
     }

@@ -260,18 +260,18 @@ bool CUnk_5faa00::Func_5fb220() {
 
 // 0x5fb240
 void CPed::RemoveHeadClump() {
-    void* clump = (void*)field_4f4[2];
+    void* clump = (void*)field_4fc;
     if (!clump)
         return;
     GetAtomicHierarchyId(clump)->RemoveRef();
-    void* a = GetFirstAtomic((void*)field_4f4[2]);
+    void* a = GetFirstAtomic((void*)field_4fc);
     if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0)
-        RpClumpForAllAtomics_77e360((void*)field_4f4[2], AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy((void*)field_4f4[2]);
-    field_4f4[2] = 0;
-    if (field_4f4[3]) {
-        *(char*)field_4f4[3] = 0;
-        field_4f4[3] = 0;
+        RpClumpForAllAtomics_77e360((void*)field_4fc, AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((void*)field_4fc);
+    field_4fc = 0;
+    if (field_500) {
+        *(char*)field_500 = 0;
+        field_500 = 0;
     }
 }
 
@@ -849,18 +849,18 @@ void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 
 struct CPedBoneRot_5fb420 : CPed { bool Func_5fb420(int a0, char a1); };
 bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
     CPed* ped = (CPed*)this;
-    if (ped->field_4f4[0] == 0 || ped->field_4f4[1] == 0)
+    if (ped->field_4f4 == 0 || ped->field_4f8 == 0)
         return false;
     if (a1) {
-        (*(unsigned short*)&ped->field_4f4[5]) = g_944198;
+        (ped->field_508) = g_944198;
         *(unsigned short *)((char *)ped + 0x50a) = (unsigned short)((int)g_944198 / a0);
     } else {
-        (*(unsigned short*)&ped->field_4f4[4]) = g_944198;
+        (ped->field_504) = g_944198;
         *(unsigned short *)((char *)ped + 0x506) = (unsigned short)((int)g_944198 / a0);
     }
     float t = (float)((int)BranchBulkCall_853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
-    RwMatrixRotate((char *)ped->field_4f4[1] + 0x10, &gAxisX, angle, 1);
+    RwMatrixRotate((char *)ped->field_4f8 + 0x10, &gAxisX, angle, 1);
     return true;
 }
 

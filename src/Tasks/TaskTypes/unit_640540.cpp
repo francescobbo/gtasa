@@ -1549,7 +1549,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             }
             field_28 = 0x48;
         }
-        if (!ped->IsPlayer() && ped->field_4f4[0] == 0)
+        if (!ped->IsPlayer() && ped->field_4f4 == 0)
             ped->AddWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
     }
     if (ped->IsPlayer())

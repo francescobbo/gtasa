@@ -372,7 +372,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
     unsigned ang[2] = {(*(unsigned int*)&this->pad_24[12]), (*(unsigned int*)&this->pad_24[8])};
-    Func_619d50((*(void **)&ped->field_488[4]), ang, 0);
+    Func_619d50((ped->field_488[4]), ang, 0);
     char* root = (*(char **)&ped->m_rwObject);
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
     Func_5b2770(frame, 0);

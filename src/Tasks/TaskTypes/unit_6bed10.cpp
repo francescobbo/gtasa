@@ -1339,7 +1339,7 @@ char* RpHAnimHierarchyGetMatrixArray(void* hier);                              /
 void* RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225a0
 static char* BoneMatrix_6c2(CPed* ped, int bone) {
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int i = RpHAnimIDGetIndex(hier, *(int*)(*(char**)(ped->field_488 + bone * 4) + 0x14));
+    int i = RpHAnimIDGetIndex(hier, *(int*)(((char*)ped->field_488[bone]) + 0x14));
     return RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40;
 }
 // pick up / put down wait for the anim (a put down past it drops the entity); then the entity

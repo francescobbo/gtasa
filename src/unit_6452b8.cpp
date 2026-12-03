@@ -1118,7 +1118,7 @@ extern char g_946bb0[]; // 0x946bb0 the flag object for 0x5fb420
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = *(CVector*)(field_30 + 0x24);
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex(hier, *(int*)((*(char **)&ped->field_488[24]) + 0x14));
+    int bone = RpHAnimIDGetIndex(hier, *(int*)((((char*)ped->field_488[24])) + 0x14));
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
     char* veh = (((char *)ped->field_58c));

@@ -635,7 +635,7 @@ void* CTaskComplexUseGoggles::CreateNextSubTask(void* p) {
 void* CTaskComplexUseGoggles::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     ((char*)ped->m_playerData)[0x85] = 1;
-    if (!ped->field_4f4[2])
+    if (!ped->field_4fc)
         return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x645, "GogglesOn", 0);
     return new CTaskSimpleRunAnim(0x20, 0xe0, 4.0f, 0x646, "GogglesOff", 0);
 }
