@@ -382,7 +382,9 @@ unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, c
 }
 
 // 0x63c220
-void Func_63c220(int param_1, int param_2) {
+void CTaskSimpleFight::Func_63c220(CPed* arg2) {
+    int param_1 = (int)this;
+    int param_2 = (int)arg2;
     int iVar5 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x29);
     int iVar6 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2a);
     int local_8 = Func_4e07c0(*(int *)(param_2 + 0x18), 0x2b);
@@ -432,7 +434,13 @@ void Func_63c220(int param_1, int param_2) {
 // 0x63c450
 // Partial draft. The SEH frame (ExceptionList, cleanup funclets) and the stack CEventSoundQuiet
 // object are not reconstructed; the calls that use them are kept. Args of Func_63be90 not reconciled.
-int Func_63c450(int param_1, int param_2, int param_3, unsigned int *param_4, unsigned int param_5, short param_6) {
+CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
+    int param_1 = (int)this;
+    int param_2 = (int)arg2;
+    int param_3 = (int)arg3;
+    unsigned int * param_4 = (unsigned int *)arg4;
+    unsigned int param_5 = (unsigned int)arg5;
+    short param_6 = (short)arg6;
     int saved = param_2;
     if (Func_5fb9a0()) {
         int *piVar3 = (int *)Func_6ad8d0();
@@ -450,7 +458,7 @@ int Func_63c450(int param_1, int param_2, int param_3, unsigned int *param_4, un
             char cv = *(char *)(param_1 + 0x25);
             if (cv < 0 || cv > 2) return 0;
             Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 0x3f800000, param_3, 0, 0, gDraft_946710[cv]);
-            return 0;
+            return (CPed*)(0);
         }
     }
     Func_7771e0(*(unsigned int *)(param_2 + 0x5a0 + *(char *)(param_2 + 0x718) * 0x1c), 1);
@@ -545,7 +553,7 @@ skip_final:
     }
     if (local_4c[0] != 0) Func_568cf0(local_4c);
     Func_4b3c80();
-    return cStack17 ? param_3 : 0;
+    return (CPed*)(cStack17 ? param_3 : 0);
 }
 
 int Func_761890(int a);      // 0x761890

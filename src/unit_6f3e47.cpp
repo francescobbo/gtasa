@@ -924,7 +924,7 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 struct CMatrixCopy_6f8 { void Copy(void* m); };            // 0x5b1e10
 struct CFloat_6f8 {
     void Func_6f6fe0(char* e, float buoyancy);              // 0x6f6fe0
-    void Func_6f78a0(char* e, CVector p, CVector n, int a); // 0x6f78a0
+    void Func_6f78a0(char* e, CVector p, CVector n, CVector v, int a); // 0x6f78a0 (ret 0x2c: 11 stack dwords)
     void Func_6f7eb0(char* e);                              // 0x6f7eb0
     bool Func_6f6b60(char* e, CVector* force, CVector* torque); // 0x6f6b60
     bool Process(char* e, float buoyancy, CVector* force, CVector* torque);
@@ -998,7 +998,9 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             n.x = -f->x;
             n.y = -f->y;
             n.z = -f->z;
-            Func_6f78a0(e, at, n, 1);
+            CVector lostV; // sic: the original passes a third vector here that the draft lost
+            lostV.x = lostV.y = lostV.z = DRAFT_LOST_ARG(0x6f78a0);
+            Func_6f78a0(e, at, n, lostV, 1);
         }
     } else
         Func_6f7eb0(e);
@@ -1549,8 +1551,10 @@ extern float g_8a2290; // 0x8a2290
 extern float g_8a2238; // 0x8a2238
 extern float g_8a36b8; // 0x8a36b8
 // 0x6f78a0
-void __stdcall Func_6f78a0(void* self, float x0, float y0, float z0, float x1, float y1, float z1,
-                           float v0, float v1, float v2, char flag) {
+void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector argV, int argFlag) {
+    float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
+    float v0 = argV.x, v1 = argV.y, v2 = argV.z;
+    char flag = (char)argFlag;
     char* p = (char*)self;
     float seg[3] = {x1 - x0, y1 - y0, z1 - z0};
     float dir[3] = {*(float*)(p + 0x44), *(float*)(p + 0x48), *(float*)(p + 0x4c)};

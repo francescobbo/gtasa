@@ -1541,7 +1541,10 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
 // 0x64a810
 // Owner class not known yet. The +0x8 flag, +0xc ped, +0x10 group index and +0x18 result are read straight from
 // the object. Draft: the helper calls are free-function placeholders, not the original thiscall members.
-void Func_64a810(int self, int ped) { // thiscall in the original (ecx = self); plain here, MSVC rejects it on free functions
+void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
+    int self = (int)this;
+    int ped = (int)arg2;
+     // thiscall in the original (ecx = self); plain here, MSVC rejects it on free functions
     int idx = *(int*)(self + 0x10);
     int grp = *(int*)(g_bc612c + idx * 0x14);
     if (grp != 0 && *(char*)(grp + 0x10) != 0) {

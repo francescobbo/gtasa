@@ -1119,7 +1119,6 @@ struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task t
     virtual void S3();
     virtual int S4();
 };
-struct CUnk_6a7350_6a75e0 { void* Func_6a7350(void* ped, int a); }; // 0x6a7350 (thiscall on this)
 struct CVtBulkCall_639a30 { void Call(); };                         // 0x639a30 (ctor of the 0x14 object)
 static CTask* StandStillFor_6a75e0(char* p) {
     *(unsigned*)(p + 0x46c) |= 1;
@@ -1154,7 +1153,7 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
         }
     } else if (t == 0xd3) {
         if (w) r = StandStillFor_6a75e0(p);
-        else if (!*(void**)(p + 0x480)) r = (CTask*)((CUnk_6a7350_6a75e0*)this)->Func_6a7350(p, 0x38c);
+        else if (!*(void**)(p + 0x480)) r = Func_6a7350(0x38c, (CPed*)p);
     } else if (t == 0x38c) {
         if (w) r = StandStillFor_6a75e0(p);
     }
