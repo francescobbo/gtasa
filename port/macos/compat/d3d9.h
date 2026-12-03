@@ -125,119 +125,119 @@ typedef struct _D3DCAPS9 {
 struct IDirect3DDevice9;
 struct IDirect3DSurface9;
 struct IDirect3DResource9 : public IUnknown {
-    virtual HRESULT GetDevice(IDirect3DDevice9** dev) = 0;
-    virtual DWORD SetPriority(DWORD p) = 0;
-    virtual DWORD GetPriority() = 0;
-    virtual void PreLoad() = 0;
-    virtual D3DRESOURCETYPE GetType() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice9** dev) = 0;
+    virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD p) = 0;
+    virtual DWORD STDMETHODCALLTYPE GetPriority() = 0;
+    virtual void STDMETHODCALLTYPE PreLoad() = 0;
+    virtual D3DRESOURCETYPE STDMETHODCALLTYPE GetType() = 0;
 };
 struct IDirect3DBaseTexture9 : public IDirect3DResource9 {
-    virtual DWORD SetLOD(DWORD lod) = 0;
-    virtual DWORD GetLOD() = 0;
-    virtual DWORD GetLevelCount() = 0;
-    virtual HRESULT SetAutoGenFilterType(D3DTEXTUREFILTERTYPE t) = 0;
-    virtual D3DTEXTUREFILTERTYPE GetAutoGenFilterType() = 0;
-    virtual void GenerateMipSubLevels() = 0;
+    virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD lod) = 0;
+    virtual DWORD STDMETHODCALLTYPE GetLOD() = 0;
+    virtual DWORD STDMETHODCALLTYPE GetLevelCount() = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetAutoGenFilterType(D3DTEXTUREFILTERTYPE t) = 0;
+    virtual D3DTEXTUREFILTERTYPE STDMETHODCALLTYPE GetAutoGenFilterType() = 0;
+    virtual void STDMETHODCALLTYPE GenerateMipSubLevels() = 0;
 };
 struct IDirect3DTexture9 : public IDirect3DBaseTexture9 {
-    virtual HRESULT GetLevelDesc(UINT level, D3DSURFACE_DESC* desc) = 0;
-    virtual HRESULT GetSurfaceLevel(UINT level, IDirect3DSurface9** surf) = 0;
-    virtual HRESULT LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
-    virtual HRESULT UnlockRect(UINT level) = 0;
-    virtual HRESULT AddDirtyRect(const RECT* rect) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DSURFACE_DESC* desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface9** surf) = 0;
+    virtual HRESULT STDMETHODCALLTYPE LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect(UINT level) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AddDirtyRect(const RECT* rect) = 0;
 };
 struct IDirect3DCubeTexture9 : public IDirect3DBaseTexture9 {
-    virtual HRESULT GetLevelDesc(UINT level, D3DSURFACE_DESC* desc) = 0;
-    virtual HRESULT GetCubeMapSurface(D3DCUBEMAP_FACES face, UINT level, IDirect3DSurface9** surf) = 0;
-    virtual HRESULT LockRect(D3DCUBEMAP_FACES face, UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
-    virtual HRESULT UnlockRect(D3DCUBEMAP_FACES face, UINT level) = 0;
-    virtual HRESULT AddDirtyRect(D3DCUBEMAP_FACES face, const RECT* rect) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DSURFACE_DESC* desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCubeMapSurface(D3DCUBEMAP_FACES face, UINT level, IDirect3DSurface9** surf) = 0;
+    virtual HRESULT STDMETHODCALLTYPE LockRect(D3DCUBEMAP_FACES face, UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect(D3DCUBEMAP_FACES face, UINT level) = 0;
+    virtual HRESULT STDMETHODCALLTYPE AddDirtyRect(D3DCUBEMAP_FACES face, const RECT* rect) = 0;
 };
 struct IDirect3DSurface9 : public IDirect3DResource9 {
-    virtual HRESULT GetContainer(REFIID riid, void** container) = 0;
-    virtual HRESULT GetDesc(D3DSURFACE_DESC* desc) = 0;
-    virtual HRESULT LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
-    virtual HRESULT UnlockRect() = 0;
-    virtual HRESULT GetDC(HDC* dc) = 0;
-    virtual HRESULT ReleaseDC(HDC dc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetContainer(REFIID riid, void** container) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DSURFACE_DESC* desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDC(HDC* dc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE ReleaseDC(HDC dc) = 0;
 };
 struct IDirect3DIndexBuffer9 : public IDirect3DResource9 {
-    virtual HRESULT Lock(UINT offset, UINT size, void** data, DWORD flags) = 0;
-    virtual HRESULT Unlock() = 0;
-    virtual HRESULT GetDesc(D3DINDEXBUFFER_DESC* desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, void** data, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Unlock() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DINDEXBUFFER_DESC* desc) = 0;
 };
 struct IDirect3DVertexBuffer9 : public IDirect3DResource9 {
-    virtual HRESULT Lock(UINT offset, UINT size, void** data, DWORD flags) = 0;
-    virtual HRESULT Unlock() = 0;
-    virtual HRESULT GetDesc(D3DVERTEXBUFFER_DESC* desc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, void** data, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Unlock() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DVERTEXBUFFER_DESC* desc) = 0;
 };
 struct IDirect3DSwapChain9 : public IUnknown {
-    virtual HRESULT Present(const RECT* src, const RECT* dst, HWND wnd, const void* dirty, DWORD flags) = 0;
-    virtual HRESULT GetFrontBufferData(IDirect3DSurface9* dst) = 0;
-    virtual HRESULT GetBackBuffer(UINT i, D3DBACKBUFFER_TYPE type, IDirect3DSurface9** surf) = 0;
-    virtual HRESULT GetDisplayMode(D3DDISPLAYMODE* mode) = 0;
-    virtual HRESULT GetPresentParameters(D3DPRESENT_PARAMETERS* pp) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Present(const RECT* src, const RECT* dst, HWND wnd, const void* dirty, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetFrontBufferData(IDirect3DSurface9* dst) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT i, D3DBACKBUFFER_TYPE type, IDirect3DSurface9** surf) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* mode) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetPresentParameters(D3DPRESENT_PARAMETERS* pp) = 0;
 };
 struct IDirect3DDevice9 : public IUnknown {
-    virtual HRESULT TestCooperativeLevel() = 0;
-    virtual UINT GetAvailableTextureMem() = 0;
-    virtual HRESULT EvictManagedResources() = 0;
-    virtual HRESULT GetDeviceCaps(D3DCAPS9* caps) = 0;
-    virtual HRESULT GetDisplayMode(UINT swapChain, D3DDISPLAYMODE* mode) = 0;
-    virtual HRESULT CreateAdditionalSwapChain(D3DPRESENT_PARAMETERS* pp, IDirect3DSwapChain9** sc) = 0;
-    virtual HRESULT Reset(D3DPRESENT_PARAMETERS* pp) = 0;
-    virtual HRESULT Present(const RECT* src, const RECT* dst, HWND wnd, const void* dirty) = 0;
-    virtual HRESULT GetBackBuffer(UINT sc, UINT i, D3DBACKBUFFER_TYPE type, IDirect3DSurface9** surf) = 0;
-    virtual void SetGammaRamp(UINT sc, DWORD flags, const D3DGAMMARAMP* ramp) = 0;
-    virtual void GetGammaRamp(UINT sc, D3DGAMMARAMP* ramp) = 0;
-    virtual HRESULT CreateTexture(UINT w, UINT h, UINT levels, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
+    virtual HRESULT STDMETHODCALLTYPE TestCooperativeLevel() = 0;
+    virtual UINT STDMETHODCALLTYPE GetAvailableTextureMem() = 0;
+    virtual HRESULT STDMETHODCALLTYPE EvictManagedResources() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(D3DCAPS9* caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(UINT swapChain, D3DDISPLAYMODE* mode) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(D3DPRESENT_PARAMETERS* pp, IDirect3DSwapChain9** sc) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Reset(D3DPRESENT_PARAMETERS* pp) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Present(const RECT* src, const RECT* dst, HWND wnd, const void* dirty) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT sc, UINT i, D3DBACKBUFFER_TYPE type, IDirect3DSurface9** surf) = 0;
+    virtual void STDMETHODCALLTYPE SetGammaRamp(UINT sc, DWORD flags, const D3DGAMMARAMP* ramp) = 0;
+    virtual void STDMETHODCALLTYPE GetGammaRamp(UINT sc, D3DGAMMARAMP* ramp) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateTexture(UINT w, UINT h, UINT levels, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
                                   IDirect3DTexture9** tex, HANDLE* shared) = 0;
-    virtual HRESULT CreateCubeTexture(UINT edge, UINT levels, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
+    virtual HRESULT STDMETHODCALLTYPE CreateCubeTexture(UINT edge, UINT levels, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
                                       IDirect3DCubeTexture9** tex, HANDLE* shared) = 0;
-    virtual HRESULT CreateVertexBuffer(UINT len, DWORD usage, DWORD fvf, D3DPOOL pool,
+    virtual HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT len, DWORD usage, DWORD fvf, D3DPOOL pool,
                                        IDirect3DVertexBuffer9** vb, HANDLE* shared) = 0;
-    virtual HRESULT CreateIndexBuffer(UINT len, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
+    virtual HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT len, DWORD usage, D3DFORMAT fmt, D3DPOOL pool,
                                       IDirect3DIndexBuffer9** ib, HANDLE* shared) = 0;
-    virtual HRESULT CreateRenderTarget(UINT w, UINT h, D3DFORMAT fmt, D3DMULTISAMPLE_TYPE ms, DWORD q, BOOL lockable,
+    virtual HRESULT STDMETHODCALLTYPE CreateRenderTarget(UINT w, UINT h, D3DFORMAT fmt, D3DMULTISAMPLE_TYPE ms, DWORD q, BOOL lockable,
                                        IDirect3DSurface9** surf, HANDLE* shared) = 0;
-    virtual HRESULT CreateDepthStencilSurface(UINT w, UINT h, D3DFORMAT fmt, D3DMULTISAMPLE_TYPE ms, DWORD q,
+    virtual HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT w, UINT h, D3DFORMAT fmt, D3DMULTISAMPLE_TYPE ms, DWORD q,
                                               BOOL discard, IDirect3DSurface9** surf, HANDLE* shared) = 0;
-    virtual HRESULT UpdateSurface(IDirect3DSurface9* src, const RECT* srcRect, IDirect3DSurface9* dst,
+    virtual HRESULT STDMETHODCALLTYPE UpdateSurface(IDirect3DSurface9* src, const RECT* srcRect, IDirect3DSurface9* dst,
                                   const POINT* dstPoint) = 0;
-    virtual HRESULT UpdateTexture(IDirect3DBaseTexture9* src, IDirect3DBaseTexture9* dst) = 0;
-    virtual HRESULT GetRenderTargetData(IDirect3DSurface9* rt, IDirect3DSurface9* dst) = 0;
-    virtual HRESULT StretchRect(IDirect3DSurface9* src, const RECT* srcRect, IDirect3DSurface9* dst,
+    virtual HRESULT STDMETHODCALLTYPE UpdateTexture(IDirect3DBaseTexture9* src, IDirect3DBaseTexture9* dst) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetRenderTargetData(IDirect3DSurface9* rt, IDirect3DSurface9* dst) = 0;
+    virtual HRESULT STDMETHODCALLTYPE StretchRect(IDirect3DSurface9* src, const RECT* srcRect, IDirect3DSurface9* dst,
                                 const RECT* dstRect, D3DTEXTUREFILTERTYPE filter) = 0;
-    virtual HRESULT ColorFill(IDirect3DSurface9* surf, const RECT* rect, D3DCOLOR color) = 0;
-    virtual HRESULT CreateOffscreenPlainSurface(UINT w, UINT h, D3DFORMAT fmt, D3DPOOL pool,
+    virtual HRESULT STDMETHODCALLTYPE ColorFill(IDirect3DSurface9* surf, const RECT* rect, D3DCOLOR color) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateOffscreenPlainSurface(UINT w, UINT h, D3DFORMAT fmt, D3DPOOL pool,
                                                 IDirect3DSurface9** surf, HANDLE* shared) = 0;
-    virtual HRESULT SetRenderTarget(DWORD i, IDirect3DSurface9* rt) = 0;
-    virtual HRESULT GetRenderTarget(DWORD i, IDirect3DSurface9** rt) = 0;
-    virtual HRESULT SetDepthStencilSurface(IDirect3DSurface9* ds) = 0;
-    virtual HRESULT GetDepthStencilSurface(IDirect3DSurface9** ds) = 0;
-    virtual HRESULT BeginScene() = 0;
-    virtual HRESULT EndScene() = 0;
-    virtual HRESULT Clear(DWORD count, const D3DRECT* rects, DWORD flags, D3DCOLOR color, float z, DWORD stencil) = 0;
-    virtual HRESULT SetViewport(const D3DVIEWPORT9* vp) = 0;
-    virtual HRESULT GetViewport(D3DVIEWPORT9* vp) = 0;
-    virtual HRESULT SetRenderState(D3DRENDERSTATETYPE s, DWORD v) = 0;
-    virtual HRESULT GetRenderState(D3DRENDERSTATETYPE s, DWORD* v) = 0;
-    virtual HRESULT SetPaletteEntries(UINT pal, const PALETTEENTRY* entries) = 0;
-    virtual HRESULT SetCurrentTexturePalette(UINT pal) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetRenderTarget(DWORD i, IDirect3DSurface9* rt) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetRenderTarget(DWORD i, IDirect3DSurface9** rt) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetDepthStencilSurface(IDirect3DSurface9* ds) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDepthStencilSurface(IDirect3DSurface9** ds) = 0;
+    virtual HRESULT STDMETHODCALLTYPE BeginScene() = 0;
+    virtual HRESULT STDMETHODCALLTYPE EndScene() = 0;
+    virtual HRESULT STDMETHODCALLTYPE Clear(DWORD count, const D3DRECT* rects, DWORD flags, D3DCOLOR color, float z, DWORD stencil) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* vp) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9* vp) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetRenderState(D3DRENDERSTATETYPE s, DWORD v) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetRenderState(D3DRENDERSTATETYPE s, DWORD* v) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetPaletteEntries(UINT pal, const PALETTEENTRY* entries) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetCurrentTexturePalette(UINT pal) = 0;
 };
 struct IDirect3D9 : public IUnknown {
-    virtual HRESULT RegisterSoftwareDevice(void* init) = 0;
-    virtual UINT GetAdapterCount() = 0;
-    virtual UINT GetAdapterModeCount(UINT adapter, D3DFORMAT fmt) = 0;
-    virtual HRESULT EnumAdapterModes(UINT adapter, D3DFORMAT fmt, UINT mode, D3DDISPLAYMODE* out) = 0;
-    virtual HRESULT GetAdapterDisplayMode(UINT adapter, D3DDISPLAYMODE* mode) = 0;
-    virtual HRESULT CheckDeviceType(UINT adapter, D3DDEVTYPE type, D3DFORMAT display, D3DFORMAT back, BOOL windowed) = 0;
-    virtual HRESULT CheckDeviceFormat(UINT adapter, D3DDEVTYPE type, D3DFORMAT adapterFmt, DWORD usage,
+    virtual HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void* init) = 0;
+    virtual UINT STDMETHODCALLTYPE GetAdapterCount() = 0;
+    virtual UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT adapter, D3DFORMAT fmt) = 0;
+    virtual HRESULT STDMETHODCALLTYPE EnumAdapterModes(UINT adapter, D3DFORMAT fmt, UINT mode, D3DDISPLAYMODE* out) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT adapter, D3DDISPLAYMODE* mode) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceType(UINT adapter, D3DDEVTYPE type, D3DFORMAT display, D3DFORMAT back, BOOL windowed) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceFormat(UINT adapter, D3DDEVTYPE type, D3DFORMAT adapterFmt, DWORD usage,
                                       D3DRESOURCETYPE rtype, D3DFORMAT checkFmt) = 0;
-    virtual HRESULT CheckDepthStencilMatch(UINT adapter, D3DDEVTYPE type, D3DFORMAT adapterFmt, D3DFORMAT rtFmt,
+    virtual HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(UINT adapter, D3DDEVTYPE type, D3DFORMAT adapterFmt, D3DFORMAT rtFmt,
                                            D3DFORMAT dsFmt) = 0;
-    virtual HRESULT GetDeviceCaps(UINT adapter, D3DDEVTYPE type, D3DCAPS9* caps) = 0;
-    virtual HRESULT CreateDevice(UINT adapter, D3DDEVTYPE type, HWND focus, DWORD flags, D3DPRESENT_PARAMETERS* pp,
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT adapter, D3DDEVTYPE type, D3DCAPS9* caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(UINT adapter, D3DDEVTYPE type, HWND focus, DWORD flags, D3DPRESENT_PARAMETERS* pp,
                                  IDirect3DDevice9** dev) = 0;
 };
 typedef IDirect3D9* LPDIRECT3D9;

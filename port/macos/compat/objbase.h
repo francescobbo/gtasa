@@ -12,9 +12,9 @@
 #define DECLARE_INTERFACE_(i, b) struct i : public b
 
 struct IUnknown {
-    virtual HRESULT QueryInterface(REFIID riid, void** ppv) = 0;
-    virtual ULONG AddRef() = 0;
-    virtual ULONG Release() = 0;
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) = 0;
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;
 };
 typedef IUnknown* LPUNKNOWN;
 
@@ -43,29 +43,29 @@ typedef struct tagSTATSTG {
 } STATSTG;
 
 struct ISequentialStream : public IUnknown {
-    virtual HRESULT Read(void* pv, ULONG cb, ULONG* pcbRead) = 0;
-    virtual HRESULT Write(const void* pv, ULONG cb, ULONG* pcbWritten) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Read(void* pv, ULONG cb, ULONG* pcbRead) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Write(const void* pv, ULONG cb, ULONG* pcbWritten) = 0;
 };
 struct IStream : public ISequentialStream {
-    virtual HRESULT Seek(LARGE_INTEGER move, DWORD origin, ULARGE_INTEGER* newPos) = 0;
-    virtual HRESULT SetSize(ULARGE_INTEGER size) = 0;
-    virtual HRESULT CopyTo(IStream* stm, ULARGE_INTEGER cb, ULARGE_INTEGER* read, ULARGE_INTEGER* written) = 0;
-    virtual HRESULT Commit(DWORD flags) = 0;
-    virtual HRESULT Revert() = 0;
-    virtual HRESULT LockRegion(ULARGE_INTEGER off, ULARGE_INTEGER cb, DWORD type) = 0;
-    virtual HRESULT UnlockRegion(ULARGE_INTEGER off, ULARGE_INTEGER cb, DWORD type) = 0;
-    virtual HRESULT Stat(STATSTG* stat, DWORD flags) = 0;
-    virtual HRESULT Clone(IStream** out) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Seek(LARGE_INTEGER move, DWORD origin, ULARGE_INTEGER* newPos) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetSize(ULARGE_INTEGER size) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CopyTo(IStream* stm, ULARGE_INTEGER cb, ULARGE_INTEGER* read, ULARGE_INTEGER* written) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Commit(DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Revert() = 0;
+    virtual HRESULT STDMETHODCALLTYPE LockRegion(ULARGE_INTEGER off, ULARGE_INTEGER cb, DWORD type) = 0;
+    virtual HRESULT STDMETHODCALLTYPE UnlockRegion(ULARGE_INTEGER off, ULARGE_INTEGER cb, DWORD type) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Stat(STATSTG* stat, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Clone(IStream** out) = 0;
 };
 struct IPersist : public IUnknown {
-    virtual HRESULT GetClassID(CLSID* clsid) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetClassID(CLSID* clsid) = 0;
 };
 struct __declspec(uuid("0000010b-0000-0000-C000-000000000046")) IPersistFile : public IPersist {
-    virtual HRESULT IsDirty() = 0;
-    virtual HRESULT Load(LPCWSTR name, DWORD mode) = 0;
-    virtual HRESULT Save(LPCWSTR name, BOOL remember) = 0;
-    virtual HRESULT SaveCompleted(LPCWSTR name) = 0;
-    virtual HRESULT GetCurFile(LPWSTR* name) = 0;
+    virtual HRESULT STDMETHODCALLTYPE IsDirty() = 0;
+    virtual HRESULT STDMETHODCALLTYPE Load(LPCWSTR name, DWORD mode) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Save(LPCWSTR name, BOOL remember) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SaveCompleted(LPCWSTR name) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCurFile(LPWSTR* name) = 0;
 };
 
 extern "C" const IID IID_IUnknown;
