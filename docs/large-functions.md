@@ -174,7 +174,7 @@ The last seven instructions fell in about three hours this way, after a night of
 |---|---|
 | Any phase 0-3 difference | Brain plus compiler trace. Every one had a cause that could be read off. |
 | Five to fifty spellings of one window | Enumerate with `variants.py`, score together. Directed, not random. |
-| Several fixes that each zero their window but lose elsewhere | Compiled combination search over toggles (process pool, about 12 variants in 2 s, about 10k compiles). The one place search was necessary. |
+| Several fixes that each zero their window but lose elsewhere | `togglesearch.py`: compiled combination search over toggles (process pool, about 12 variants in 2 s, about 10k compiles). The one place search was necessary. |
 | Pad counts in inline helpers | Search, once, at the very end of phase 3. |
 | One stubborn site | Never search. 900 spellings of the rest-tilt clamp, 19 of the blend and 16 orientations of the compression tests found nothing. Each cause was a compiler rule (per-symbol constant hoisting; a key threshold; consistency across four tests). |
 | Random permuter | Phase 0 only, with a behaviour audit. |
@@ -224,13 +224,17 @@ forty compiler-flag trials, reverse-engineering the frame sort's tie-breaking.
 c2scope's 16.00 support from this work (the `lift.py` port, `c2force.py`, `x87vals.py`, `regalloc.md` 3.7) is
 uncommitted there and tested on 16.00 only.
 
-Missing from `score.py` and the repo (each cost hours; they exist only as scratch scripts or as a known bug):
+Added after this function, from what had been scratch scripts:
 
-- The classification above ("which phase am I in") as a `score.py` mode.
-- Per-window scoring and the list of non-exact instructions as a `score.py` mode.
-- `score.py` masks relocation placeholders only when they have five or more hex digits, so shorter ones show
-  as false differences.
-- The toggle-search harness, with a count of failed compiles in its report.
+- `score.py <addr> --classify [--list]`: the table under "Which phase am I in", counted, with the phase it
+  suggests. Works per `--try` variant.
+- `score.py <addr> --nonexact [--window LO-HI]...`: the non-exact instructions (original | ours, source line,
+  class). `--window` also limits the exact / gained / lost scoring to those original addresses.
+- `score.py` now masks an operand only when its bytes are really relocated. Before, short relocation
+  placeholders showed as false differences (10 of them at `4b112de`).
+- `togglesearch.py <addr> BASE.cpp SPEC.py`: the compiled combination search. It checks that every edit
+  applies exactly once, replaces a helper's pads instead of adding to them, compiles each alternative alone
+  first, and reports the share of failed compiles.
 
 ## Working habits that paid
 
