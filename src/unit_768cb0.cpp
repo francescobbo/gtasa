@@ -2121,7 +2121,7 @@ void CVehicleDriveBy_775::Func_775260() {
         backAnim = 0xcc;
     } else {
         backAnim = 0xbf;
-        if (*(unsigned char*)(v + 0x429) & 8) {
+        if (vehicle->m_vehicleFlagBytes[1] & 8) {
             leftAnim = 0x4c;
             rightAnim = 0x4d;
         } else {

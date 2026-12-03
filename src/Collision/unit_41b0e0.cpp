@@ -1347,7 +1347,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     veh->m_nCarMission = five ? 4 : 2;
                     veh->m_hornTimer = 0;
-                    B_41E(0x42d) &= 0x7f;
+                    veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                 }
             } else {
                 if (!five && FindPlayerVehicle_41e(-1, false)
@@ -1417,7 +1417,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 char m = (*(char*)&veh->m_nCarMission);
                 veh->m_nCarMission = m == 0x3d ? 0x3c : m + 1;
                 if (m == 0x11 && ((CVehicle*)v)->UsesSiren())
-                    B_41E(0x42d) |= 0x80;
+                    veh->m_vehicleLowerFlagBytes[1] |= 0x80;
             }
             break;
         }
@@ -1448,7 +1448,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (Func_41ce30_41e(v) < Dist2D_41e(Pos_41e(e), Pos_41e(v))) {
                 char m = (*(char*)&veh->m_nCarMission);
                 if (m == 0x12) {
-                    B_41E(0x42d) &= 0x7f;
+                    veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                     veh->m_nCarMission = 0x11;
                     veh->m_hornTimer = 0;
                 } else
@@ -1520,7 +1520,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             d = PlayerDist2D_41e(v);
             if (Func_41ce30_41e(v) < d) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
-                    B_41E(0x42d) &= 0x7f;
+                    veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                     veh->m_nCarMission = 0x2b;
                     veh->m_hornTimer = 0;
                 }
@@ -1618,7 +1618,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
         }
         siren:
             if (((CVehicle*)v)->UsesSiren())
-                B_41E(0x42d) |= 0x80;
+                veh->m_vehicleLowerFlagBytes[1] |= 0x80;
         think:
             Func_41ce70_41e(v);
             break;
@@ -1660,7 +1660,7 @@ common:
                 else
                     (*(unsigned char*)&veh->pad_3c0[4]) = 0;
                 (*(unsigned int*)&veh->pad_3c0[0]) = gTimeInMs_41e;
-                if (m == 1 && (*(char*)&veh->m_nCreatedBy) != 2 && !(B_41E(0x42e) & 8)) {
+                if (m == 1 && (*(char*)&veh->m_nCreatedBy) != 2 && !(veh->m_vehicleLowerFlagBytes[2] & 8)) {
                     (*(unsigned int*)&veh->m_nTempActionTime) = gTimeInMs_41e + 700;
                     veh->m_nTempAction = 3;
                 } else
@@ -1803,7 +1803,7 @@ common:
         }
         }
     }
-    if ((B_41E(0x42d) & 0x80) && (unsigned char)((*(unsigned short*)&veh->m_randomSeed) ^ rand()) == 0xad)
+    if ((veh->m_vehicleLowerFlagBytes[1] & 0x80) && (unsigned char)((*(unsigned short*)&veh->m_randomSeed) ^ rand()) == 0xad)
         veh->m_hornTimer = 0x2d;
     float target = 1.0f;
     if ((*(char*)&veh->m_nCarMission) == 1)

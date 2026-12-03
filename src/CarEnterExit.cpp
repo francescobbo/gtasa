@@ -1456,7 +1456,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 }
             }
         }
-    } else if (*(unsigned char*)(veh + 0x429) & 0xa) {
+    } else if (vehicle->m_vehicleFlagBytes[1] & 0xa) {
         driverSeat = 0;
         passengerSeat = 0;
     }
@@ -1503,7 +1503,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         if (PedsInSameGroup_6749(driver, ped) || (*(unsigned*)((*(char **)&vehicle->m_driver) + 0x46c) & 0x20000000))
             return false;
     }
-    if (!(*(unsigned char*)(veh + 0x429) & 2)) {
+    if (!(vehicle->m_vehicleFlagBytes[1] & 2)) {
         float s10 = d10x * d10x + d10y * d10y;
         float s8 = d8x * d8x + d8y * d8y;
         if (s8 <= s10) {

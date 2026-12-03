@@ -481,7 +481,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
         return ((CThisCall_6db560*)this)->Call(other, param3);
     }
     if ((m_typeStatus & 0xf8) != 0x10) {
-        *(unsigned char*)((char*)this + 0x42b) |= 1;
+        this->m_vehicleFlagBytes[3] |= 1;
     }
     float* local_10 = Func_545010();
     unsigned char* local_8 = *(unsigned char**)((char*)local_10 + 0x2c);

@@ -2176,33 +2176,33 @@ void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, 
     r[1] = pf[1];
     r[2] = pf[2];
 
-    short mode = *(short*)(self + 2);
+    short mode = this->field_2;
     float k = g_94a6c0;
     if (mode == 0) {
-        *(float*)(self + 0x18) += *(float*)(self + 4) * clamp_6f64d0(r[2], k);
-        *(float*)(self + 0x1c) += *(float*)(self + 4) * clamp_6f64d0(r[1], k);
+        *(float*)(self + 0x18) += this->field_4 * clamp_6f64d0(r[2], k);
+        *(float*)(self + 0x1c) += this->field_4 * clamp_6f64d0(r[1], k);
     } else if (mode == 1) {
-        *(float*)(self + 0x14) += clamp_6f64d0(r[2], k) * *(float*)(self + 4);
-        *(float*)(self + 0x1c) += clamp_6f64d0(r[1], k) * *(float*)(self + 4);
+        *(float*)(self + 0x14) += clamp_6f64d0(r[2], k) * this->field_4;
+        *(float*)(self + 0x1c) += clamp_6f64d0(r[1], k) * this->field_4;
     } else if (mode == 2) {
-        *(float*)(self + 0x14) += clamp_6f64d0(r[1], k) * *(float*)(self + 4);
-        *(float*)(self + 0x18) += clamp_6f64d0(r[0], k) * *(float*)(self + 4);
+        *(float*)(self + 0x14) += clamp_6f64d0(r[1], k) * this->field_4;
+        *(float*)(self + 0x18) += clamp_6f64d0(r[0], k) * this->field_4;
     }
 
     float s8 = a8;
     float s9 = a9;
     if (a8 <= gBranchDraft_8a1dc8 || a9 <= gBranchDraft_8a1dc8) {
         float kk = (mode == 2) ? g_94a6c8 : g_94a6bc;
-        float t = *(float*)(self + 0xc) * kk * gTimeStep;
-        s8 = gTimeStep * kk * *(float*)(self + 0x10);
-        *(float*)(self + 0x14) -= gTimeStep * kk * *(float*)(self + 8);
+        float t = this->field_c * kk * gTimeStep;
+        s8 = gTimeStep * kk * this->field_10;
+        *(float*)(self + 0x14) -= gTimeStep * kk * this->field_8;
         *(float*)(self + 0x18) -= t;
         *(float*)(self + 0x1c) -= s8;
         f = (float)Func_854b20();
     } else {
-        float t1 = *(float*)(self + 8) * s8;
-        float t2 = *(float*)(self + 0xc) * s8 * gTimeStep;
-        s8 = gTimeStep * s8 * *(float*)(self + 0x10);
+        float t1 = this->field_8 * s8;
+        float t2 = this->field_c * s8 * gTimeStep;
+        s8 = gTimeStep * s8 * this->field_10;
         *(float*)(self + 0x14) -= gTimeStep * t1;
         *(float*)(self + 0x18) -= t2;
         *(float*)(self + 0x1c) -= s8;
@@ -2215,9 +2215,9 @@ void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, 
     *(float*)(self + 0x1c) = f * *(float*)(self + 0x1c);
     float t3 = *(float*)(self + 0x18) * gTimeStep;
     float t4 = gTimeStep * *(float*)(self + 0x1c);
-    *(float*)(self + 8) += gTimeStep * *(float*)(self + 0x14);
-    *(float*)(self + 0xc) += t3;
-    *(float*)(self + 0x10) += t4;
+    this->field_8 += gTimeStep * *(float*)(self + 0x14);
+    this->field_c += t3;
+    this->field_10 += t4;
     // the angles into the frame's matrix rows, by mode; written back to its RwMatrix (~m runs at the end)
     if (field_2 == 0) {
         m.right.y = field_10;

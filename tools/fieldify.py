@@ -313,19 +313,22 @@ def resolve(rt, k, size, depth=0):
                 r = resolve(bt, k - bo, size, depth + 1)
                 if r[0] is not None:
                     return r
+    fail = None  # union members overlap: a miss in one must not hide a hit in the next
     for name, off, ft, bit in fields_of(rt):
         fs = ft.get_size()
         if not (off <= k < off + max(fs, 1)):
             continue
         if bit:
-            return None, "bitfield"
+            fail = (None, "bitfield")
+            continue
         rel = k - off
         if ft.kind == ci.TypeKind.RECORD and (rel != 0 or fs != size):
             r = resolve(ft, rel, size, depth + 1)
             if r[0] is not None:
                 return ([("." , name)] if name else []) + r[0], r[1]
             if rel != 0:
-                return r
+                fail = r
+                continue
         if ft.kind == ci.TypeKind.CONSTANTARRAY and (rel != 0 or fs != size):
             et = canon(ft.element_type)
             es = et.get_size()
@@ -338,13 +341,17 @@ def resolve(rt, k, size, depth=0):
                     r = resolve(et, rem, size, depth + 1)
                     if r[0] is not None:
                         return step + r[0], r[1]
-                    return r
+                    fail = r
+                    continue
                 if rem == 0:
                     return step, et
-                return None, "inside-field"
+                fail = (None, "inside-field")
+                continue
         if rel == 0:
             return ([("." , name)] if name else []), ft
-        return None, "inside-field"
+        fail = (None, "inside-field")
+    if fail:
+        return fail
     if k < 4 and any(c.kind == K.CXX_METHOD and c.is_virtual_method() for c in decl.get_children()):
         return None, "vptr"
     return None, "no-field"

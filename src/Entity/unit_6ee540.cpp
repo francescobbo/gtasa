@@ -463,7 +463,7 @@ void CBmx::PreRender() {
     float* springLength = &this->m_springLength[0];
     float* lineLength = &this->m_lineLength[0];
 
-    if (BMX_FIELD(unsigned char, 0x42b) & 1) {
+    if (this->m_vehicleFlagBytes[3] & 1) {
         DoBurstAndSoftGroundRatios();
         const float* lines = *(const float**)(colData + 0x10);
         for (int wheel = 0; wheel < 2; ++wheel) {
@@ -655,7 +655,7 @@ bool CBmx::ProcessAI(int* flags) {
     BMX_FIELD(char, 0x834) = 0;
     unsigned status = m_typeStatus >> 3;
     CVector& speed = BMX_FIELD(CVector, 0x44);
-    bool immobile = (BMX_FIELD(unsigned char, 0x42a) & 8) != 0;
+    bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
     switch (status) {
     case 0:
         *flags += 2;
@@ -761,7 +761,7 @@ bool CBmx::ProcessAI(int* flags) {
         }
         ((CBike*)this)->PlayHornIfNecessary();
         ((CBike*)this)->ReduceHornCounter();
-        BMX_FIELD(unsigned char, 0x42b) &= 0xde;
+        this->m_vehicleFlagBytes[3] &= 0xde;
         sprint = 0.0f;
         bikeFlags &= ~0x80;
         break;
@@ -772,14 +772,14 @@ bool CBmx::ProcessAI(int* flags) {
         ((CBike*)this)->PlayHornIfNecessary();
         *flags += 2;
         bikeFlags &= ~0x80;
-        if (BMX_FIELD(unsigned char, 0x42a) & 8) {
+        if (this->m_vehicleFlagBytes[2] & 8) {
             input |= 0x20;
             gas = 0.0f;
             brake = 1.0f;
         } else
             bikeFlags &= ~8;
         if (sprint > 0.0f) {
-            float step = (sprint > 5.0f || (BMX_FIELD(unsigned char, 0x42f) & 2))
+            float step = (sprint > 5.0f || (this->m_vehicleLowerFlagBytes[3] & 2))
                 ? 0.02f : 0.01f;
             sprint -= gTimeStep * step;
             if (sprint < 0.0f)
@@ -858,7 +858,7 @@ bool CBmx::ProcessAI(int* flags) {
             scale = 0.0f;
         if ((m_typeStatus >> 3) == 0)
             scale *= GetStatModifier(5);
-        else if (BMX_FIELD(unsigned char, 0x42f) & 2)
+        else if (this->m_vehicleLowerFlagBytes[3] & 2)
             scale *= 1.25f;
         scale = (float)(scale * 0.30000001192092896 * m_mass * 0.00800000037997961 * gTimeStep);
         CVector impulse = {scale * m_matrix->up.x, scale * m_matrix->up.y, scale * m_matrix->up.z};

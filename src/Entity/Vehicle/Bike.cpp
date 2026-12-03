@@ -441,7 +441,7 @@ bool CBike::ProcessAI(int* flags) {
             vehicle->PlayCarHorn();
         if (hazardTimer)
             --hazardTimer;
-        BIKE_AT(unsigned char, 0x42b) &= 0xde;
+        this->m_vehicleFlagBytes[3] &= 0xde;
         bikeFlags &= 0x7f;
         break;
     }
@@ -453,7 +453,7 @@ bool CBike::ProcessAI(int* flags) {
             vehicle->PlayCarHorn();
         *flags += 2;
         bikeFlags &= 0x7f;
-        if (!(BIKE_AT(unsigned char, 0x42a) & 8)) {
+        if (!(this->m_vehicleFlagBytes[2] & 8)) {
             bikeFlags &= 0xf7;
             break;
         }
@@ -470,7 +470,7 @@ bool CBike::ProcessAI(int* flags) {
             input &= ~0x20;
         gas = 0.0f;
         hazardTimer = 0;
-        bool immobile = (BIKE_AT(unsigned char, 0x42a) & 8) != 0;
+        bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
         if (((*(void **)&this->m_driver) || (*(void **)&this->m_passengers[0]) || immobile) && !(bikeFlags & 0x10))
             *flags += 2;
         bikeFlags &= 0x7f;
@@ -611,7 +611,7 @@ clamp:
     if (recording < 0 || g_9f50c0[recording])
         this->m_steerAngle = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
                                         180.0 * gBikeSteerSquared_ca8894);
-    if (BIKE_AT(unsigned char, 0x429) & 0x10) {
+    if (this->m_vehicleFlagBytes[1] & 0x10) {
         if ((gTimeInMs_6ec & 0x3c00) < 0x3000)
             gas = 1.0f;
         if ((unsigned char)((gTimeInMs_6ec >> 10) + 6 & 0xf) < 0xc)

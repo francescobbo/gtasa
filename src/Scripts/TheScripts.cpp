@@ -7735,10 +7735,10 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned char*)((char*)v + 0x42a) |= 0x20;
+            v->m_vehicleFlagBytes[2] |= 0x20;
         } else {
             v->Func_70c5b0();
-            *(unsigned char*)((char*)v + 0x42a) &= 0xdf;
+            v->m_vehicleFlagBytes[2] &= 0xdf;
         }
         return 0;
     }

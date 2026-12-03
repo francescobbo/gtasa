@@ -2649,7 +2649,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
     for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r;) {
         CPlantRec14_5f9* next = r->m_next;
         if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
-            (*(unsigned char*)((char*)r->m_entity + 0x2f) != gCurrArea && *(unsigned char*)((char*)r->m_entity + 0x2f) != 13))
+            (r->m_entity->m_areaCode != gCurrArea && r->m_entity->m_areaCode != 13))
             r->Func_5f7610();
         r = next;
     }
@@ -2690,7 +2690,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 if (e->m_ScanCode == gScanCode)
                     continue;
                 e->m_ScanCode = gScanCode;
-                unsigned char area = *(unsigned char*)((char*)e + 0x2f);
+                unsigned char area = e->m_areaCode;
                 if (area != gCurrArea && area != 13)
                     continue;
                 CModelInfoVirt_5f8* mi = gModelInfos[e->m_modelIndex];

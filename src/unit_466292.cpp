@@ -357,7 +357,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     if (!flag) {
                         if (((CVehicle*)veh)->UsesSiren() && (rand() & 1)) {
-                            *(unsigned char*)((char*)veh + 0x42d) |= 0x80;
+                            veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                         }
                     } else {
                         int r = (int)((float)(unsigned short)rand() * (float)g_8a1cf8);
@@ -378,7 +378,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     } else {
                         Func_767200(veh->m_rwObject, 0);
                         WorldAdd((CEntity*)veh);
-                        *(unsigned char*)((char*)veh + 0x42a) |= 0x10;
+                        veh->m_vehicleFlagBytes[2] |= 0x10;
                         (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs_c0fd74 + 7000;
                         (*(unsigned char*)&veh->pad_4a9[5]) = (numVehs < 4) ? 2 : 1;
 

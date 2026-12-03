@@ -1705,7 +1705,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     bool b = r < 0.0f;
     v[0x42f] &= 0xf0;
     v[0x42c] = (unsigned char)(b << 3) | (v[0x42c] & 7);
-    *(short*)(v + 0x42d) = 0x6450;
+    (*(short*)&this->m_vehicleLowerFlagBytes[1]) = 0x6450;
     UpdateCarCount(this, 0);
     this->m_fHealth = 1000.0f;
     this->m_nExtendedRemovalRange = 0;
