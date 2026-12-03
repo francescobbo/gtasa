@@ -557,8 +557,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 }
 
 // 0x6e7780
-void CBike::VehicleDamage(int impulseBits, int, int, int, int, int) {
-    float impulse = *(float*)&impulseBits;
+void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     char* bike = (char*)this;
     if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(bike[0x42a] & 0x20))
         return;

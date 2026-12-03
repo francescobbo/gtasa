@@ -3720,14 +3720,14 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
 }
 
-struct CVehicleHorn_71a { void ProcessSirenAndHorn(int enabled); };
+struct CVehicleHorn_71a { void ProcessSirenAndHorn(bool enabled); };
 struct CVehicleHornPad_71a { bool Func_5508c0(); }; // 0x5508c0
 extern CVehicleHornPad_71a gPad0Stick; // 0xc007e8
 extern unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
 extern unsigned char gSirenInputIndex_71a; // 0xc008fe
 
 // 0x71ab90
-void CVehicleHorn_71a::ProcessSirenAndHorn(int enabled) {
+void CVehicleHorn_71a::ProcessSirenAndHorn(bool enabled) {
     char* vehicle = (char*)this;
     short model = *(short*)(vehicle + 0x22);
     int& horn = *(int*)(vehicle + 0x514);
@@ -7737,7 +7737,7 @@ void CVehFrameRot_715b::DraftFunc_70ad60_715b80(int frame, int axis, float angle
 }
 
 // 0x715e30
-void CDraft_70ad60::ProcessBoatControl(int param_2, float *param_3, unsigned int param_4, char param_5) {
+void CDraft_70ad60::ProcessBoatControl(int param_2, float *param_3, bool param_4, bool param_5) {
     int param_1 = (int)this;
     void* ExceptionList = 0;
   unsigned int *puVar1;

@@ -82,7 +82,7 @@ void CVehicle::PlayCarHorn() {}
 int CVehicle::GetNumContactWheels() { return 4; }
 
 // 0x6f1190
-void CVehicle::VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5) {}
+void CVehicle::VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5) {}
 
 // 0x6f11a0
 void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}

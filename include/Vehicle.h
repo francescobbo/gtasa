@@ -90,7 +90,7 @@ public:
     virtual float GetHeightAboveRoad(); // 0x6f21c0
     virtual void PlayCarHorn(); // 0x6f1170
     virtual int GetNumContactWheels(); // 0x6f1180
-    virtual void VehicleDamage(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
+    virtual void VehicleDamage(float impulse, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
     virtual bool CanPedStepOutCar(int a0); // 0x70bff0 (returns al)
     virtual bool CanPedJumpOutCar(int a0); // 0x70c130 (returns al)
     virtual bool GetTowHitchPos(int a0, int a1, int a2); // 0x719df0 (returns al)
@@ -157,7 +157,9 @@ public:
         float* m_handlingData;    // numeric fields used by the suspension and transmission
         tHandlingData* m_pHandling; // the typed view (gta-reversed: tHandlingData* m_pHandlingData)
     };
-    char pad_388[0x3ba - 0x388];
+    void* m_pFlyingHandlingData;    // +0x388 gta-reversed
+    unsigned m_nHandlingFlags;      // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
+    char pad_390[0x3ba - 0x390];
     unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
@@ -173,6 +175,7 @@ public:
     };
     union {
         int m_nVehicleLowerFlags;              // +0x42c
+        unsigned char m_vehicleLowerFlagBytes[4]; // +0x42c as flag bytes (+0x42c bit 5: had a driver last frame, ProcessControl)
         struct {
             unsigned char : 1;
             unsigned char m_hasWheelContactEntity : 1; // +0x42c bit 1, set in the wheel contact loop
@@ -192,25 +195,32 @@ public:
     unsigned char m_nNumGettingIn;    // +0x485 a count of peds using the doors (CTaskComplexLeaveCar)
     char pad_486[2];
     unsigned char m_nMaxPassengers;   // +0x488 the number of passenger seats
-    char pad_489[0x494 - 0x489];
+    char pad_489;
+    unsigned char m_nNitroBoosts;   // +0x48a gta-reversed (ProcessControl sets 0x65)
+    signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
+    char pad_48c[0x494 - 0x48c];
     union { int field_494; float m_steerAngle; }; // +0x494
-    char pad_498[4];
+    float m_f2ndSteerAngle;     // +0x498 gta-reversed
     union { int field_49c; float m_gasPedal; };   // +0x49c
     union { int field_4a0; float m_brakePedal; }; // +0x4a0
     unsigned char m_nCreatedBy;    // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
     short m_nExtendedRemovalRange;            // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
-    char pad_4a8[0x4b4 - 0x4a8];
+    unsigned char m_bombFlags;   // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
+    char pad_4a9[0x4b4 - 0x4a9];
     unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration
     char pad_4b5[3];
     float m_gearChangeTime;      // +0x4b8
-    char pad_4bc[4];
+    float m_fWheelSpinForAudio;  // +0x4bc gta-reversed (eased towards the wheel spin, ProcessControl)
     float m_fHealth;            // +0x4c0 (<= 0: the swat rope task lets go, 0x681b50)
     CVehicle* m_pTowingVehicle;        // +0x4c4 a vehicle linked to this one (0x4b5c60)
     CVehicle* m_pVehicleBeingTowed;        // +0x4c8 likewise
-    char pad_4cc[0x4d0 - 0x4cc];
+    CEntity* m_pWhoInstalledBombOnMe; // +0x4cc gta-reversed (copied to +0x4e0 when the bomb arms)
     int m_nTimeTillWeNeedThisCar;              // +0x4d0 (CPlane 0x6ff9d0)
-    char pad_4d4[0x514 - 0x4d4];
+    char pad_4d4[0x4de - 0x4d4];
+    short m_wBombTimer;          // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
+    CEntity* m_pWhoDetonatedMe;  // +0x4e0 gta-reversed
+    char pad_4e4[0x514 - 0x4e4];
     int m_hornTimer;            // +0x514 counted down by the horn update
     char pad_518[0x57c - 0x518];
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
