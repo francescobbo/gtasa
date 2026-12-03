@@ -176,6 +176,10 @@ public:
     void Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle); // 0x62a120
     void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void Func_605100(); // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
+    void Func_5fc410(); // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32
+    bool Func_5fc460(class CEntity* other, float limit); // 0x5fc460 the bearing to other is out of the window around the heading (+0x558)
+    long double Func_5fd6a0(float a); // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
+    bool CanTalkToPlayer(char checkWanted); // 0x43d1a0 on foot, not talking, no task 0x4b4 / event 0x13, not ped type 5..7 (name from behaviour)
     void Func_6016a0(); // 0x6016a0 (defined on a placeholder in Ped.cpp)  (from unit_656b20.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138

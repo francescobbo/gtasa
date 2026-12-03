@@ -61,7 +61,8 @@ public:
     int CountField2fa_4d2990();             // 0x4d2990
     void* DeletingDtor_4d3170(unsigned char flags); // 0x4d3170 (??_G)
     void SetupPlate_4d37b0();               // 0x4d37b0
-    char pad_4[0x38];
+    void* m_pPlateMaterial; // +0x24 (gta-reversed name, paired by offset: SetClump makes it from the plate, DeleteRwObject clears it)
+    char pad_28[0x3c - 0x28];
     int field_3c; // +0x3c
     char pad_40[0x8];
     short field_48; // +0x48
@@ -70,6 +71,7 @@ public:
     char pad_5c[0x2a8];
     int field_304; // +0x304
 };
+typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (unit_4ce300.cpp)
 
 // vehicle structure (0x314, pool at 0xbc5bbc): 15 dummy positions, 18 upgrade slots (0x20, parent
 // -1 at +0x1c), extra atomics +0x2f4.., counts. Fields by offset.
@@ -370,7 +372,7 @@ extern int gComponentIds_917760[];                // 0x917760 frame ids by compo
 // local) the full transform up the frame hierarchy
 // 0x4d2040
 void CVehicleModelInfo::Func_4d2040(int i, CVector* out, bool local) {
-    char* frame = (char*)GetFrameById((*(void **)&this->pad_4[24]), gComponentIds_917760[i]);
+    char* frame = (char*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (field_3c == 4 && !local) {
         char* m = (char*)RwMatrixCreate();
         memcpy(m, frame + 0x10, 0x40);
@@ -771,7 +773,7 @@ void* RwFrameGetLTM(void* f);                            // 0x8251a0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
-    SetVehicleAtomicRender((*(void **)&this->pad_4[24]));
+    SetVehicleAtomicRender(m_pRwObject);
     if (g_bc5df4)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};
@@ -865,7 +867,7 @@ void  RpClumpForAllAtomics_4d2(void* c, void* (*cb)(char*, void*), void* data); 
 // 0x4d2ed0
 void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     char* self = (char*)this;
-    void* clump = (*(void **)&this->pad_4[24]);
+    void* clump = m_pRwObject;
     Func_7786f0();
     Func_7786d0();
     CMaterialList_4d2 list;
@@ -979,7 +981,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
     unsigned hflags = *(unsigned*)(gHandling_caca24[(unsigned char)self[0x4a]] + 0xcc);
     CFrameEntry_4d3* t = (CFrameEntry_4d3*)gVehicleFrameIds_917730[field_3c];
     CVehicleStructure_4d3* vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
-    char* clump = (*(char **)&this->pad_4[24]);
+    char* clump = m_pRwObject;
     void* clumpFrame = *(void**)(clump + 4);
     self[0x4c] = 0;
     void* wheel = 0;
@@ -1186,16 +1188,16 @@ void CVehicleModelInfo::SetClump(int clump) {
     SetupComponents_4d31e0();
     SetupMaterials_4d2ed0();
     (*(int*)&this->pad_5c[630]) = -1;
-    (*(int*)&this->pad_4[32]) = 0;
+    m_pPlateMaterial = 0;
     self[0x28] = 0;
     self[0x31] = (char)0xff;
     char plate[9];
     strcpy(plate, "DEFAULT");
     plate[8] = 0;
     GeneratePlateText(plate, 8);
-    void* m = SetupClumpPlates((*(void **)&this->pad_4[24]), plate, (unsigned char)self[0x31]);
+    void* m = SetupClumpPlates(m_pRwObject, plate, (unsigned char)self[0x31]);
     if (m)
-        (*(void **)&this->pad_4[32]) = m;
+        m_pPlateMaterial = m;
     ((CModelInfoRefs*)this)->RemoveRef();
 }
 
@@ -1279,7 +1281,7 @@ void* SetAtomicRenderByFlags_4d1a10(char* atomic, unsigned mask) {
 // the modelling position of the clump's frame with this id
 // 0x4d20f0
 bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
-    char* f = (char*)GetFrameById((*(void **)&this->pad_4[24]), id);
+    char* f = (char*)GetFrameById(m_pRwObject, id);
     if (f) {
         out->x = *(float*)(f + 0x40);
         out->y = *(float*)(f + 0x44);
@@ -1341,16 +1343,16 @@ void* CVehicleModelInfo::DeletingDtor_4d3170(unsigned char flags) {
 // 0x4d37b0
 void CVehicleModelInfo::SetupPlate_4d37b0() {
     char* self = (char*)this;
-    (*(int*)&this->pad_4[32]) = 0;
+    m_pPlateMaterial = 0;
     self[0x28] = 0;
     self[0x31] = (char)0xff;
     char plate[9];
     strcpy(plate, "DEFAULT");
     plate[8] = 0;
     GeneratePlateText(plate, 8);
-    void* m = SetupClumpPlates((*(void **)&this->pad_4[24]), plate, (unsigned char)self[0x31]);
+    void* m = SetupClumpPlates(m_pRwObject, plate, (unsigned char)self[0x31]);
     if (m)
-        (*(void **)&this->pad_4[32]) = m;
+        m_pPlateMaterial = m;
 }
 
 // 0x4d3870

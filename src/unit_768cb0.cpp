@@ -292,7 +292,7 @@ void UpdateBullets_768e40() {
                             clump, 0, FirstAssocWithFlag(clump, 0x800) ? 0x27 : 0x24, 8.0f);
                         if (a) {
                             a->SetCurrentTime(0.0f);
-                            *(unsigned short*)((char*)a + 0x2e) = *(unsigned short*)((char*)a + 0x2e) & 0xfff7 | 1;
+                            a->flags = a->flags & 0xfff7 | 1;
                         }
                     }
                     to = cp.pos;
@@ -2072,16 +2072,9 @@ struct CPlayerPed_775 : public CPed {
     void Func_5fb420(int a0, int a1); // 0x5fb420
 };
 struct CVehicleDriveBy_775 { void Func_775260(); }; // this: the vehicle
-struct CUnk_4d8050_775 { // an anim association (as CUnk_4d8050, tasks/TaskPlaceholders.h)
-    char pad_0[0x18];
-    float field_18;          // +0x18 blend amount
-    float field_1c;          // +0x1c blend delta
-    char pad_20[0xe];
-    unsigned short field_2e; // +0x2e flags
-};
 CWeaponInfo* GetWeaponInfo_775(int type, char skill); // 0x7771e0
-CUnk_4d8050_775* GetAnim_775(void* clump, int id); // 0x4e07c0
-CUnk_4d8050_775* BlendAnim_775(void* clump, int group, int id, float delta); // 0x4de870
+CAnimBlendAssociation* GetAnim_775(void* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* BlendAnim_775(void* clump, int group, int id, float delta); // 0x4de870
 extern unsigned char gActiveCam;   // 0xbfc4a1
 extern char gCams[];               // 0xbfc5c8 (0x238 apart: +0 mode word, -4 / -3 look left / right)
 extern char g_bfc477_775;              // 0xbfc477
@@ -2155,10 +2148,10 @@ void CVehicleDriveBy_775::Func_775260() {
         else
             id = -1;
         if (id >= 0) {
-            CUnk_4d8050_775* anim = GetAnim_775(ped->m_rwObject, id);
-            if (!anim || !(0.0f <= anim->field_1c))
+            CAnimBlendAssociation* anim = GetAnim_775(ped->m_rwObject, id);
+            if (!anim || !(0.0f <= anim->blendDelta))
                 anim = BlendAnim_775(ped->m_rwObject, group, id, 16.0f);
-            if (anim && ((anim->field_2e & 1) || !(anim->field_18 > 0.9900000095367432)))
+            if (anim && ((anim->flags & 1) || !(anim->blendAmount > 0.9900000095367432)))
                 return;
         }
         if (!fire || gTimeMs_770 <= (unsigned)weapon->field_10)
@@ -2175,16 +2168,16 @@ void CVehicleDriveBy_775::Func_775260() {
         else
             weapon->inClip = clip;
     }
-    CUnk_4d8050_775* anim = GetAnim_775(ped->m_rwObject, leftAnim);
+    CAnimBlendAssociation* anim = GetAnim_775(ped->m_rwObject, leftAnim);
     if (anim)
-        anim->field_1c = -8.0f;
+        anim->blendDelta = -8.0f;
     anim = GetAnim_775(ped->m_rwObject, rightAnim);
     if (anim)
-        anim->field_1c = -8.0f;
+        anim->blendDelta = -8.0f;
     if (ownAnims)
         anim = GetAnim_775(ped->m_rwObject, backAnim);
     if (anim)
-        anim->field_1c = -8.0f;
+        anim->blendDelta = -8.0f;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
@@ -2345,8 +2338,8 @@ bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int pi
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
-            short s = *(short*)((char*)anim + 0x2e);
-            *(short*)((char*)anim + 0x2e) = (short)((s & 0xfff7) | 1);
+            short s = (*(short*)&anim->flags);
+            (*(short*)&anim->flags) = (short)((s & 0xfff7) | 1);
         }
         goto END;
     }
@@ -2389,7 +2382,7 @@ L832:
     }
     clump = *(char**)(ped + 0x18);
     anim = BlendAnimation_768(clump, evt.f28, type, evt.f30);
-    *(float*)((char*)anim + 0x24) = evt.f34;
+    anim->speed = evt.f34;
     evt.flags25 |= 4;
 
 L98e:

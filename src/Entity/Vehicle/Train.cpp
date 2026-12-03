@@ -29,8 +29,29 @@ public:
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
     void DoVehicleLights(CMatrix*, unsigned); // 0x71be90
     void PreRender();
-    char pad_5a0[0x18]; // CVehicle is 0x5a0 long
-    char field_5b8; // +0x5b8
+    // Fields from the ctor 0x706300 / ProcessControl; names after gta-reversed Train.h (paired by offset). CVehicle is 0x5a0 long.
+    unsigned short m_nNodeIndex; // +0x5a0
+    char pad_5a2[2];
+    float m_fTrainSpeed; // +0x5a4
+    float m_fCurrentRailDistance; // +0x5a8
+    float m_fLength; // +0x5ac
+    float m_fTrainGas; // +0x5b0
+    float m_fTrainBrake; // +0x5b4
+    char field_5b8; // +0x5b8 train flags, low byte
+    char field_5b9; // +0x5b9 train flags, high byte
+    char pad_5ba[2];
+    unsigned m_nTimeWhenStoppedAtStation; // +0x5bc
+    char m_nTrackId; // +0x5c0
+    char pad_5c1[3];
+    unsigned m_nTimeWhenCreated; // +0x5c4
+    short field_5c8; // +0x5c8
+    char m_nPassengersGenerationState; // +0x5ca
+    unsigned char m_nPassengerCounts; // +0x5cb low nibble: to leave, high nibble: to enter
+    int m_pTemporaryPassenger; // +0x5cc
+    CTrain* m_pPrevCarriage; // +0x5d0
+    CTrain* m_pNextCarriage; // +0x5d4
+    CDoor_6cf m_aDoors[6]; // +0x5d8 (memset 0x90 in the ctor)
+    void* m_aTrainNodes[17]; // +0x668 (memset 0x44 in the ctor, cleared in SetModelIndex)
 };
 
 class CUnk_7056e0 { // placeholder: class unknown (row 0x7056e0)
@@ -271,35 +292,35 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     memset(t + 0x668, 0, 0x44);
     BikeClumpNodes(this->m_rwObject, t + 0x668);
-    t[0x612] = 2;
-    *(short*)(t + 0x610) = 0x14;
+    this->m_aDoors[2].field_a = 2;
+    *(short*)&this->m_aDoors[2].field_8 = 0x14;
     if (this->m_modelIndex == 0x23a) {
-        *(float*)(t + 0x608) = 1.25f;
-        *(float*)(t + 0x60c) = 0.25f;
-        *(float*)(t + 0x624) = 1.25f;
+        this->m_aDoors[2].field_0 = 1.25f;
+        this->m_aDoors[2].field_4 = 0.25f;
+        this->m_aDoors[3].field_4 = 1.25f;
     } else {
-        *(float*)(t + 0x608) = -1.2566370964050293f;
-        *(float*)(t + 0x60c) = 0.0f;
-        *(float*)(t + 0x624) = 0.0f;
+        this->m_aDoors[2].field_0 = -1.2566370964050293f;
+        this->m_aDoors[2].field_4 = 0.0f;
+        this->m_aDoors[3].field_4 = 0.0f;
     }
-    *(float*)(t + 0x620) = 1.2566370964050293f;
-    *(short*)(t + 0x628) = 0x14;
-    t[0x62a] = 2;
+    this->m_aDoors[3].field_0 = 1.2566370964050293f;
+    *(short*)&this->m_aDoors[3].field_8 = 0x14;
+    this->m_aDoors[3].field_a = 2;
     t[0x5b8] = t[0x5b8] & 0xd9 | 0x81;
     t[0x5b9] = t[0x5b9] & 0xfa | 2;
     t[0x5ca] = 0;
     t[0x5cb] = (char)(rand() & 3 | t[0x5cb] & 0xf0);
     t[0x5cb] = (char)(((rand() & 3) + 1) << 4 & 0xf0 | t[0x5cb] & 0xf);
-    *(int*)(t + 0x5cc) = 0;
+    this->m_pTemporaryPassenger = 0;
     t[0x488] = 5;
     *(unsigned*)(t + 0x1c) |= 1;
     *(unsigned*)(t + 0x40) |= 0x20000;
-    (*(float*)&this->pad_5a0[8]) = 0.0f;
-    (*(float*)&this->pad_5a0[4]) = 0.0f;
-    *(unsigned*)(t + 0x5c4) = gTimeMs_706;
-    *(short*)(t + 0x5c8) = 0;
+    this->m_fCurrentRailDistance = 0.0f;
+    this->m_fTrainSpeed = 0.0f;
+    this->m_nTimeWhenCreated = gTimeMs_706;
+    this->field_5c8 = 0;
     t[0x5c0] = 0;
-    *(int*)(t + 0x5bc) = 0;
+    (*(int*)&this->m_nTimeWhenStoppedAtStation) = 0;
     ((CModelInfo*)mi)->ChooseVehicleColour(t + 0x434, t + 0x435, t + 0x436, t + 0x437, 1);
     h = *(char**)(t + 0x384);
     this->m_mass = *(float*)(h + 4);
@@ -316,8 +337,8 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(unsigned*)(t + 0x1c) |= 0x80000000;
     this->m_fAutoPilotCurrentSpeed = 0.0f;
     *(unsigned*)(t + 0x40) = *(unsigned*)(t + 0x40) & ~8u | 4;
-    *(int*)(t + 0x5d0) = 0;
-    *(int*)(t + 0x5d4) = 0;
+    (*(int*)&this->m_pPrevCarriage) = 0;
+    (*(int*)&this->m_pNextCarriage) = 0;
     t[0x36] = t[0x36] & 7 | 0x30;
     t[0x3d0] = 0;
     ((CAEVehicleAudio_706*)(t + 0x138))->Initialise(t);
@@ -1204,7 +1225,7 @@ void CTrain::Func_708510() {
             return;
     }
     int mode = ((*(unsigned char*)&this->field_5b8) >> 6) & 1;
-    unsigned char b5cb = *(unsigned char*)(train + 0x5cb);
+    unsigned char b5cb = this->m_nPassengerCounts;
     if ((b5cb & 0xf) == (b5cb >> 4))
         return;
     char** slot = (char**)(train + 0x5cc);
@@ -1318,8 +1339,8 @@ void CTrain::Func_708510() {
     }
     Func_6550a0_708(seq, 0, alt);
     Func_6add10((char*)seq, 3, 0);
-    unsigned char b = *(unsigned char*)(train + 0x5cb);
-    *(unsigned char*)(train + 0x5cb) = (((b + 1) ^ b) & 0xf) ^ b;
+    unsigned char b = this->m_nPassengerCounts;
+    this->m_nPassengerCounts = (((b + 1) ^ b) & 0xf) ^ b;
     *slot = best;
     Func_568e60(slot);
 }
@@ -1344,8 +1365,8 @@ void CTrain::ProcessControl() {
     }
 
     unsigned char flags = (unsigned char)train[0x5b8];
-    float& distance = (*(float*)&this->pad_5a0[8]);
-    float& speed = (*(float*)&this->pad_5a0[4]);
+    float& distance = this->m_fCurrentRailDistance;
+    float& speed = this->m_fTrainSpeed;
     if (flags & 8) {
         if ((train[0x36] & 0xf8) == 0) {
             gta_missing_at(0x708b41, "player train controls and derailment");
@@ -1353,10 +1374,10 @@ void CTrain::ProcessControl() {
         }
         AdvanceTrainEngine_708(train);
     } else {
-        char* previous = *(char**)(train + 0x5d0);
+        char* previous = (*(char **)&this->m_pPrevCarriage);
         if (previous) {
             speed = *(float*)(previous + 0x5a4);
-            distance = *(float*)(previous + 0x5a8) + (*(float*)&this->pad_5a0[12]);
+            distance = *(float*)(previous + 0x5a8) + this->m_fLength;
         } else {
             speed *= (float)pow(0.9900000095367432, (double)gTimeStep);
             distance += speed * gTimeStep;
@@ -1371,7 +1392,7 @@ void CTrain::ProcessControl() {
         distance += length;
     while (length <= distance)
         distance -= length;
-    unsigned short& nodeIndex = (*(unsigned short*)&this->pad_5a0[0]);
+    unsigned short& nodeIndex = this->m_nNodeIndex;
     for (;;) {
         float start = TrainNodeDistance_708(nodes[nodeIndex]);
         float end = nodeIndex + 1 < count ? TrainNodeDistance_708(nodes[nodeIndex + 1]) : length;
@@ -1589,23 +1610,23 @@ public:
 void CTrain::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
     CVehicle::SetModelIndex(param_2);
-    *(unsigned int *)(param_1 + 0x668) = 0;
-    *(unsigned int *)(param_1 + 0x66c) = 0;
-    *(unsigned int *)(param_1 + 0x670) = 0;
-    *(unsigned int *)(param_1 + 0x674) = 0;
-    *(unsigned int *)(param_1 + 0x678) = 0;
-    *(unsigned int *)(param_1 + 0x67c) = 0;
-    *(unsigned int *)(param_1 + 0x680) = 0;
-    *(unsigned int *)(param_1 + 0x684) = 0;
-    *(unsigned int *)(param_1 + 0x688) = 0;
-    *(unsigned int *)(param_1 + 0x68c) = 0;
-    *(unsigned int *)(param_1 + 0x690) = 0;
-    *(unsigned int *)(param_1 + 0x694) = 0;
-    *(unsigned int *)(param_1 + 0x698) = 0;
-    *(unsigned int *)(param_1 + 0x69c) = 0;
-    *(unsigned int *)(param_1 + 0x6a0) = 0;
-    *(unsigned int *)(param_1 + 0x6a4) = 0;
-    *(unsigned int *)(param_1 + 0x6a8) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[0]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[1]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[2]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[3]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[4]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[5]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[6]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[7]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[8]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[9]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[10]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[11]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[12]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[13]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[14]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[15]) = 0;
+    (*(unsigned int*)&this->m_aTrainNodes[16]) = 0;
     TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x668)));
     return;
 }

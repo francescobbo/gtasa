@@ -142,6 +142,10 @@ public:
     void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
     bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from Automobile.cpp)
     void Func_70f7b0(CPed* p);        // 0x70f7b0  (from Automobile.cpp)
+    bool Func_70d3a0(unsigned int param_2, int param_3); // 0x70d3a0 (moved from the CDraft_70ad60 bucket: its caller 0x719ba0 is a CVehicle method, it calls CVehicle::SetupSuspensionLines on this and reads +0x48b)
+    void Func_70dbf0(unsigned int param_2); // 0x70dbf0 (moved from the bucket: the same caller 0x719ba0; reads the clump +0x18 and model +0x22 only)
+    void Func_717310(float param_2); // 0x717310 (moved from the bucket: CBoat's 0x6f3a90 family calls it on this; reads +0x3ba, +0x44..0x4c)
+    int Func_71df20(unsigned char param_2); // 0x71df20 (moved from the bucket: CVehicle vtable slot 0, the scalar deleting destructor; calls ~CVehicle and frees the pool slot)
     void ProcessBoatControl(void* flyingHandling, float* a, bool b, bool c); // 0x715e30 (both flags tested as bytes); name: gta-reversed CVehicle::ProcessBoatControl(tBoatHandlingData*, float* lastWaterImmersionDepth, bool collidedWithWorld, bool postCollision); a CVehicle member (E0: same unit, +0x388/+0x494../+0x460)
     void UpdateTrailerLink(char a0, char a1); // 0x719ed0  name: gta-reversed CVehicle::UpdateTrailerLink(bool applyFullVelocityAtHookUp, bool applyDistToSpeed); the towed vehicle's side
     void UpdateTractorLink(char a0, char a1); // 0x71a2c0  name: gta-reversed CVehicle::UpdateTractorLink(bool, bool); the towing vehicle's side

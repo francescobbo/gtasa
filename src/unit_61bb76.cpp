@@ -1796,18 +1796,17 @@ struct CEventHandler_61e {
 struct CScanner_61e {
     void Clear(); // 0x61bc00
 };
-struct CIntel_61e1a0 { void FlushImmediately(); };
 // CPedIntelligence: tasks, events, scanners and the +0x18c sub-object reset
 // 0x61e1a0
-void CIntel_61e1a0::FlushImmediately() {
+void CUnk_61bb76::FlushImmediately() {
     char* b = (char*)this;
     ((CTaskMgr*)(b + 4))->Flush();
     int zero = 0;
-    *(int*)(b + 0x54) = zero;
-    *(int*)(b + 0x58) = zero;
-    *(int*)(b + 0x5c) = zero;
-    *(int*)(b + 0x60) = zero;
-    *(int*)(b + 0x64) = zero;
+    (*(int*)&this->pad_50[4]) = zero;
+    (*(int*)&this->pad_50[8]) = zero;
+    (*(int*)&this->pad_50[12]) = zero;
+    (*(int*)&this->pad_50[16]) = zero;
+    (*(int*)&this->pad_50[20]) = zero;
     ((CEventHandler_61e*)(b + 0x38))->Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
     ((CScanner_61e*)(b + 0xd4))->Clear();
@@ -1816,7 +1815,6 @@ void CIntel_61e1a0::FlushImmediately() {
 }
 
 extern int g_c0fd74_621;                  // 0xc0fd74: game time (ms)
-struct CUnk_6217d0 { void Construct(); }; // CPedIntelligence +0x18c sub-object
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
 // ---- collision events (0x620a50)
 CVector operator/(const CVector& v, float f); // 0x4102e0
@@ -2123,9 +2121,8 @@ void CUnk_6217d0::Construct() {
 
 // a == 0: the timer at +0x4 restarted (when set) and the attractors of the intelligence's 16
 // scanned objects (+0xe0) looked at (0x61fc70)
-struct CUnk_18c_621 { void Func_6218b0(CPed* ped, int a); }; // the object at CPedIntelligence +0x18c
 // 0x6218b0
-void CUnk_18c_621::Func_6218b0(CPed* ped, int a) {
+void CUnk_6217d0::Func_6218b0(CPed* ped, int a) {
     char* intel = (char*)ped->m_intelligence;
     if (a)
         return;

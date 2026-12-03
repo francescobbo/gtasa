@@ -241,7 +241,16 @@ public:
     virtual void* CreateSubTaskCannotGetInCar(void* ped);  // 0x667990 (0)
     virtual void* Drive(void* ped);  // 0x6602d0 field_8
     CTask* Func_667710(int type, class CPed* ped); // 0x667710 the subtask for a task type
+    CReferenced* field_c; // +0xc the vehicle (gta-reversed m_Veh, paired by offset)
+    float field_10;       // +0x10 speed
+    int field_14;         // +0x14 -1
+    int field_18;         // +0x18
+    char field_1c;        // +0x1c 1
+    unsigned char field_1d, field_1e, field_1f; // +0x1d vehicle bytes +0x3b9, +0x3ba, +0x3d0 (saved)
+    char field_20;        // +0x20 the bytes were saved
+    char pad_21[3];
 };
+typedef char CTaskComplexCarDrive_size_check[sizeof(CTaskComplexCarDrive) == 0x24 || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x661970 allocates 0x24
 
 class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
 public:
@@ -251,16 +260,16 @@ public:
     CTask* Clone(); // 0x661ac0
     int GetTaskType();
     void SetUpCar(); // 0x6605b0
+    int field_24; // +0x24 target
+    int field_28; // +0x28 mission
 };
+typedef char CTaskComplexCarDriveMission_size_check[sizeof(CTaskComplexCarDriveMission) == 0x2c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x661ac0 allocates 0x2c
 
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission { // vtable 0x8a54c0
 public:
     CTaskComplexCarDriveMissionFleeScene(int a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
-    int field_c; // +0xc
-    char pad_10[0x1b];
-    char field_2b; // +0x2b
 };
 
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission { // vtable 0x8a54fc
@@ -268,11 +277,6 @@ public:
     CTaskComplexCarDriveMissionKillPed(int a0, int a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
-    int field_c; // +0xc
-    char pad_10[0x14];
-    int field_24; // +0x24
-    char pad_28[0x3];
-    char field_2b; // +0x2b
 };
 
 class CTaskComplexCarDriveWander : public CTaskComplexCarDrive { // vtable 0x8b9978 (0x24 bytes)
@@ -284,15 +288,8 @@ public:
     int GetTaskType();
     void SetUpCar();             // 0x6603b0
     void* CreateSubTaskCannotGetInCar(void* ped);   // 0x6679d0 the ped type's wander task (0x69ece0)
-    CReferenced* field_c; // +0xc the vehicle
-    float field_10;       // +0x10 speed
-    int field_14;         // +0x14 -1
-    int field_18;         // +0x18
-    char field_1c;        // +0x1c 1
-    unsigned char field_1d, field_1e, field_1f; // +0x1d vehicle bytes +0x3b9, +0x3ba, +0x3d0 (saved)
-    char field_20;        // +0x20 the bytes were saved
-    char pad_21[3];
 };
+typedef char CTaskComplexCarDriveWander_size_check[sizeof(CTaskComplexCarDriveWander) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex { // vtable 0x8b9ffc
 public:
@@ -360,6 +357,7 @@ public:
     void* CreateNextSubTask(void*); // 0x6abbb0
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
+    void* CreateSubTask(int type, void* ped); // 0x6a96e0 (non-virtual; called from CreateNextSubTask)
     int field_c; // +0xc
     char field_10; // +0x10
     char pad_11[0x2];
@@ -569,7 +567,8 @@ public:
     int field_14, field_18, field_1c, field_20; // +0x14..+0x20
     int field_24;           // +0x24 6
     short field_28;         // +0x28
-    char pad_2a[0x38 - 0x2a];
+    char pad_2a[2];
+    CVector field_2c;       // +0x2c door position (copied from a 0x320 subtask's +0x38 in ControlSubTask)
     int field_38;           // +0x38
     char field_3c;          // +0x3c
     char pad_3d[3];
@@ -577,7 +576,9 @@ public:
     char field_44;          // +0x44
     char pad_45[3];
     float field_48;         // +0x48
+    int field_4c;           // +0x4c start time (CreateFirstSubTask stores the clock; ControlSubTask passes it on)
 };
+typedef char CTaskComplexEnterCar_size_check[sizeof(CTaskComplexEnterCar) == 0x50 || sizeof(void*) != 4 ? 1 : -1]; // the subclasses add nothing before +0x50 (AsDriver/AsPassenger: new 0x50)
 
 class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar { // vtable 0x8b9b9c
 public:
@@ -586,7 +587,6 @@ public:
     void* ControlSubTask(void* p); // 0x664390
     CTask* Clone(); // 0x668260
     int GetTaskType();
-    char pad_4c[0x50 - 0x4c];
     CReferenced* field_50; // +0x50 the ped dragged out
 };
 
@@ -638,7 +638,6 @@ public:
     void* Drive(void* ped);  // 0x66a300
     bool Func_667a90(void* ped, CEntity** list, int count); // 0x667a90 an entity of the list near the target, close to the ped's vehicle
     bool Func_66a130(void* ped); // 0x66a130 the ped is within 6 of the target and a scanned ped / vehicle is in the way (0x667a90)
-    char pad_c[0x18]; // +0xc (size 0x3c: Clone 0x661b40)
     CVector field_24; // +0x24 target
     char pad_30[0xc]; // +0x30
 };
@@ -672,7 +671,6 @@ class CTaskComplexEnterCarAsDriver : public CTaskComplexEnterCar { // vtable 0x8
 public:
     CTaskComplexEnterCarAsDriver(CReferenced* veh); // 0x664120
     CTask* Clone(); // 0x668090
-    char pad_4c[0x50 - 0x4c]; // 0x50 bytes (new in 0x668090)
     int GetTaskType();
 };
 
@@ -697,7 +695,6 @@ class CTaskComplexEnterCarAsPassenger : public CTaskComplexEnterCar { // vtable 
 public:
     CTaskComplexEnterCarAsPassenger(CReferenced* veh, int a1, bool a2); // 0x664170 a1 at +0x1c
     CTask* Clone(); // 0x668100
-    char pad_4c[0x50 - 0x4c]; // 0x50 bytes (new in 0x668100)
     int GetTaskType();
 };
 
@@ -1168,9 +1165,12 @@ public:
     bool MakeAbortable(void* a, int b, void* c);
     char field_c; // +0xc
     char field_d; // +0xd
+    char pad_e[2];
+    int field_10; // +0x10 sub-task counter (CreateFirstSubTask zeroes it)
 public:
     void Ctor_689fa0(int a);                                             // 0x689fa0 CTaskComplexGangJoinRespond (0x14)  (from unit_4c12b0.cpp)
 };
+typedef char CTaskComplexGangJoinRespond_size_check[sizeof(CTaskComplexGangJoinRespond) == 0x14 || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x68ac90
 
 class CTaskComplexGangLeader : public CTaskComplex { // vtable 0x8baa58
 public:
@@ -1303,11 +1303,14 @@ public:
     float field_1c; // +0x1c
     float field_20; // +0x20
     int field_24; // +0x24
-    char pad_28[0x1c];
+    char pad_28[0xc];
+    int field_34; // +0x34 a door position was computed (ctor 0x66a6a0 zeroes it; EnterCar::ControlSubTask reads it)
+    CVector field_38; // +0x38 the door position (ctor stores the float on the stack three times)
     int field_44; // +0x44
     char pad_48[0x7];
     char field_4f; // +0x4f
 };
+typedef char CTaskComplexGoToCarDoorAndStandStill_size_check[sizeof(CTaskComplexGoToCarDoorAndStandStill) == 0x50 || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x66ea60
 
 class CTaskComplexGoToPointAiming : public CTaskComplex { // vtable 0x8baf9c
 public:
@@ -2953,7 +2956,10 @@ public:
     void ScanForStuff(void* ped);   // 0x69d0f0
     CTaskComplexWanderStandard(int a, char b, char c); // 0x493dd0
     ~CTaskComplexWanderStandard() {}                   // 0x493ed0 (deleting)
+    CTimer field_28; // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
+    unsigned field_34; // +0x34 min next scan time (m_MinNextScanTimeMs)
 };
+typedef char CTaskComplexWanderStandard_size_check[sizeof(CTaskComplexWanderStandard) == 0x38 || sizeof(void*) != 4 ? 1 : -1]; // Clone allocates 0x38
 
 class CTaskComplexWanderCriminal : public CTaskComplexWander { // vtable 0x8a3af4
 public:
@@ -2962,7 +2968,10 @@ public:
     void ScanForStuff(void* ped);   // 0x69a340
     CTaskComplexWanderCriminal(int a, char b, char c); // 0x493f00
     ~CTaskComplexWanderCriminal() {}                   // 0x494000 (deleting)
+    CTimer field_28; // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
+    unsigned field_34; // +0x34 min next scan time (m_MinNextScanTimeMs)
 };
+typedef char CTaskComplexWanderCriminal_size_check[sizeof(CTaskComplexWanderCriminal) == 0x38 || sizeof(void*) != 4 ? 1 : -1]; // Clone allocates 0x38
 
 class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c
 public:

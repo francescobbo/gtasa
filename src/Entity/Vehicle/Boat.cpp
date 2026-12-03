@@ -650,10 +650,10 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
             break;
         }
         char* b = (char*)iVar1;
-        unsigned short count = *(unsigned short*)(b + 0x644);
+        unsigned short count = ((CBoat*)iVar1)->m_NumWakeCoords;
         for (int local_c = 0; local_c < (int)count; local_c++) {
             float fVar2 = (float)local_c * gDf_94a628 +
-                          (gDf_94a624 - *(float*)(b + 0x748 + local_c * 4)) * gDf_94a62c + param_3;
+                          (gDf_94a624 - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * gDf_94a62c + param_3;
             if (fabsf(*(float*)(b + 0x648 + local_c * 8) - param_1) < fVar2 &&
                 fabsf(*(float*)(b + 0x64c + local_c * 8) - param_2) < fVar2) {
                 param_4[local_5] = (intptr_t)iVar1;
@@ -695,7 +695,7 @@ void Func_6f3810() {
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
         CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
-        if (v == 0 || v->m_nVehicleType != 5 || *(unsigned short*)((char*)v + 0x644) == 0)
+        if (v == 0 || v->m_nVehicleType != 5 || ((CBoat*)v)->m_NumWakeCoords == 0)
             continue;
         float dx = PosOf_6f3(v)->x - camX;
         float dy = PosOf_6f3(v)->y - camY;
@@ -874,18 +874,18 @@ unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
 void CBoat::SetModelIndex(int param_2) {
     int param_1 = (intptr_t)this;
     CVehicle::SetModelIndex(param_2);
-    *(unsigned int *)(param_1 + 0x5b0) = 0;
-    *(unsigned int *)(param_1 + 0x5b4) = 0;
-    *(unsigned int *)(param_1 + 0x5b8) = 0;
-    *(unsigned int *)(param_1 + 0x5bc) = 0;
-    *(unsigned int *)(param_1 + 0x5c0) = 0;
-    *(unsigned int *)(param_1 + 0x5c4) = 0;
-    *(unsigned int *)(param_1 + 0x5c8) = 0;
-    *(unsigned int *)(param_1 + 0x5cc) = 0;
-    *(unsigned int *)(param_1 + 0x5d0) = 0;
-    *(unsigned int *)(param_1 + 0x5d4) = 0;
-    *(unsigned int *)(param_1 + 0x5d8) = 0;
-    *(unsigned int *)(param_1 + 0x5dc) = 0;
+    this->m_BoatNodes[0] = 0;
+    this->m_BoatNodes[1] = 0;
+    this->m_BoatNodes[2] = 0;
+    this->m_BoatNodes[3] = 0;
+    this->m_BoatNodes[4] = 0;
+    this->m_BoatNodes[5] = 0;
+    this->m_BoatNodes[6] = 0;
+    this->m_BoatNodes[7] = 0;
+    this->m_BoatNodes[8] = 0;
+    this->m_BoatNodes[9] = 0;
+    this->m_BoatNodes[10] = 0;
+    this->m_BoatNodes[11] = 0;
     TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5b0)));
     return;
 }
@@ -1340,14 +1340,14 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     char* mi = *(char**)(0xb12818u + (unsigned int)model * 4);
     unsigned char kind = (unsigned char)*(short*)(mi + 0x4a);
-    *(float*)(p + 0x5a0) = 0.0f;
-    *(float*)(p + 0x5a4) = 0.0f;
-    *(float*)(p + 0x5a8) = 0.0f;
+    this->m_Scan = 0.0f;
+    this->m_EngineSpeed = 0.0f;
+    this->m_PropellerAngle = 0.0f;
     this->m_nVehicleSubType = 5;
     this->m_nVehicleType = 5;
     for (int off = 0x610; off <= 0x624; off += 4) *(int*)(p + off) = 0;
-    *(unsigned char*)(p + 0x63d) = 0;
-    *(int*)(p + 0x600) = g_c0fd74;
+    this->m_PadNum = 0;
+    this->m_NextTalkTimer = g_c0fd74;
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)(p + off) = 0;
 
@@ -1357,7 +1357,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     *(char**)(p + 0x384) = e;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
     this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
-    *(void**)(p + 0x5f8) = ((CCallee_6f8920*)0xcaca10)->Call(kind);
+    this->m_BoatHandling = ((CCallee_6f8920*)0xcaca10)->Call(kind);
     ((CCallee_4d2800*)mi)->Call(p + 0x434, p + 0x435, p + 0x436, p + 0x437, 1);
 
     this->m_mass = *(float*)(e + 4);
@@ -1369,36 +1369,36 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     (*(float*)&this->m_buoyancyConstant) = *(float*)(e + 0x24);
     this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
 
-    *(unsigned char*)(p + 0x5ac) |= 7;
+    this->m_nBoatFlags |= 7;
     *(unsigned int*)(p + 0x40) |= 0x8000100;
     this->m_steerAngle = 0.0f;
     this->m_gasPedal = 0.0f;
     this->m_brakePedal = 0.0f;
     (*(float*)&this->pad_580[12]) = 0.0f;
-    *(unsigned char*)(p + 0x63c) = 0;
-    *(unsigned short*)(p + 0x644) = 0;
-    *(float*)(p + 0x640) = g_8a30e4;
-    *(int*)(p + 0x604) = 0;
-    *(int*)(p + 0x60c) = 0;
-    *(float*)(p + 0x5fc) = g_8bc5bc;
-    *(float*)(p + 0x608) = 0.0f;
+    this->m_CurrentField = 0;
+    this->m_NumWakeCoords = 0;
+    this->m_PrevVolume = g_8a30e4;
+    this->m_TimeOfLastParticle = 0;
+    this->field_60c = 0;
+    this->m_LockedHeading = g_8bc5bc;
+    this->m_BlowUpTimer = 0.0f;
     for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)(p + off) = 0;
     (*(unsigned char*)&this->pad_4a9[2]) = 0x14;
-    *(unsigned char*)(p + 0x5ea) = 2;
+    this->m_BoatDoor.field_a = 2;
 
     float pending;
     if ((*(unsigned short*)&this->m_modelIndex) == 0x1e4) {
-        *(float*)(p + 0x5e0) = g_8bc634;
-        *(unsigned short*)(p + 0x5e8) = 4;
+        this->m_BoatDoor.field_0 = g_8bc634;
+        (*(unsigned short*)&this->m_BoatDoor.field_8) = 4;
         pending = g_8bc630;
     } else {
-        *(float*)(p + 0x5e0) = g_8bccdc;
-        *(unsigned short*)(p + 0x5e8) = 3;
+        this->m_BoatDoor.field_0 = g_8bccdc;
+        (*(unsigned short*)&this->m_BoatDoor.field_8) = 3;
         pending = g_8bccd8;
     }
-    *(float*)(p + 0x5e4) = pending;
+    this->m_BoatDoor.field_4 = pending;
 
     ((CCallee_503200*)(p + 0x138))->Call(this);
-    *(int*)(p + 0x62c) = 0;
-    *(int*)(p + 0x628) = 0;
+    this->field_62c = 0;
+    this->field_628 = 0;
 }

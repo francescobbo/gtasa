@@ -341,18 +341,8 @@ void CCutsceneObjectView_569::Func_569430(int a0) {
     Func_762b10();
 }
 
-struct CModelInfoT_56b {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual unsigned char* GetTimeInfo(); // +0x14
-    // view of CBaseModelInfo (0x20 bytes); the fields are those this unit reads (names: gta-reversed, paired by offset and use)
-    char pad_4[0xe];
-    unsigned short m_nFlags12;  // +0x12 flag word (bit 8 / bit 0 tested)
-    char* m_pColModel;          // +0x14 (its +0x24 is the bounding radius)
-    float m_fDrawDistance;      // +0x18
-    void* m_pRwObject;          // +0x1c (non-NULL once loaded)
-};
-typedef char CModelInfoT_56b_size_check[sizeof(CModelInfoT_56b) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
-extern CModelInfoT_56b* gModelInfos_56b[]; // 0xb12818
+#include "BaseModelInfo.h"
+extern CBaseModelInfo* gModelInfos_56b[]; // 0xb12818
 extern unsigned gCurrArea;             // 0xbffbe4
 extern float g_bfc538;        // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
@@ -466,7 +456,7 @@ float Func_569450(const float* from, const float* to) {
 // (not flag bit 20) go to list A, the rest to list B
 // 0x5694f0
 void Func_5694f0(CEntity* e, float a) {
-    gModelInfos_56b[e->m_modelIndex]->m_nFlags12 &= 0xfffe;
+    gModelInfos_56b[e->m_modelIndex]->m_nFlags &= 0xfffe;
     if (e->m_flags & 0x8000) {
         if (AddToRenderList(e, a))
             return;
@@ -653,7 +643,7 @@ void Func_569a80() {
     Func_762be0();
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
-        if (e->m_type == 1 && (gModelInfos_56b[e->m_modelIndex]->m_nFlags12 & 0x100)) {
+        if (e->m_type == 1 && (gModelInfos_56b[e->m_modelIndex]->m_nFlags & 0x100)) {
             if (PickupSpecialCoronaZone()) {
                 Func_742710();
                 e->Render();
@@ -688,8 +678,8 @@ void Func_569b30() {
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
-        CModelInfoT_56b* mi56 = gModelInfos_56b[e->m_modelIndex];
-        if (!(t == 1 && (mi56->m_nFlags12 & 0x100))) {
+        CBaseModelInfo* mi56 = gModelInfos_56b[e->m_modelIndex];
+        if (!(t == 1 && (mi56->m_nFlags & 0x100))) {
         if (t == 2 || (t == 3 && GetClumpPluginInt(e->m_rwObject) != 0xff)) {
             bool byAlpha = true;
             if ((e->m_typeStatus & 7) == 2) {
@@ -744,8 +734,8 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     unsigned char area = e[0x2f];
     if (area != gCurrArea && area != 0xd)
         return false;
-    CModelInfoT_56b* mi = gModelInfos_56b[*(short*)(e + 0x22)];
-    unsigned char* t = mi->GetTimeInfo();
+    CBaseModelInfo* mi = gModelInfos_56b[*(short*)(e + 0x22)];
+    unsigned char* t = (unsigned char*)mi->GetTimeInfo();
     if (t) {
         unsigned b = t[1];
         unsigned a = t[0];
@@ -757,7 +747,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = *(float*)(gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel + 0x24);
+    float r = *(float*)((char*)gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel + 0x24);
     if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
@@ -1269,8 +1259,8 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         unsigned char area = ((unsigned char*)e)[0x2f];
         if (area != gCurrArea && area != 0xd)
             continue;
-        CModelInfoT_56b* mi = gModelInfos_56b[e->m_modelIndex];
-        unsigned char* t = mi->GetTimeInfo();
+        CBaseModelInfo* mi = gModelInfos_56b[e->m_modelIndex];
+        unsigned char* t = (unsigned char*)mi->GetTimeInfo();
         if (t) {
             unsigned b = t[1];
             unsigned a = t[0];
@@ -1282,7 +1272,7 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = *(float*)(gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x24);
+        float r = *(float*)((char*)gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x24);
         if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
     }
@@ -1737,7 +1727,7 @@ static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matri
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
 // 0x56c910
 float ColTop_56d(CEntity* e) {
-    return *(float*)(gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x14);
+    return *(float*)((char*)gModelInfos_56b[e->m_modelIndex]->m_pColModel + 0x14);
 }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
@@ -4578,7 +4568,7 @@ void CChain_c09ae0::Func_56cc70(CEntity* entity) {
     }
     held = entity;
     entity->RegisterReference((void**)&held);
-    CVector local = {0.0f, 0.0f, *(float*)(gModelInfos_56b[entity->m_modelIndex]->m_pColModel + 0x14)};
+    CVector local = {0.0f, 0.0f, *(float*)((char*)gModelInfos_56b[entity->m_modelIndex]->m_pColModel + 0x14)};
     CVector worldPos;
     MulMatrixVec_568d(&worldPos, held->m_matrix, &local);
     if (object->m_matrix)

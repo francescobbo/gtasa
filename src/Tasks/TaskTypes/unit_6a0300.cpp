@@ -368,9 +368,9 @@ void CVtBulkCall_6a03e0::Call(void* ped, void* ppPed) {
 
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
-    unsigned int f8 = *(unsigned int*)((char*)this + 0x8);
-    unsigned int fc = *(unsigned int*)((char*)this + 0xc);
-    unsigned char f10 = *(unsigned char*)((char*)this + 0x10);
+    unsigned int f8 = (*(unsigned int*)&this->field_8);
+    unsigned int fc = (*(unsigned int*)&this->field_c);
+    unsigned char f10 = this->field_10;
     unsigned int* n = (unsigned int*)TaskNew_6a14f0(0x38);
     if (!n)
         return 0;
@@ -667,25 +667,20 @@ public:
 };
 extern float gLayoutDraft_8a2478; // 0x8a2478
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_6a0300 {
-public:
-    unsigned int Func_6a15a0(unsigned int param_2, int param_3, int unused0);
-};
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
 
 // 0x6a15a0
-unsigned int CLayoutBulkView_6a0300::Func_6a15a0(unsigned int param_2, int param_3, int unused0) {
-    int param_1 = (intptr_t)this;
-    if (param_3 == 2) {
-      if (*(int *)(param_1 + 0x14) != 0) {
-        *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x1c) = -1e+03f;
-        ((CLayoutBulkCall_4d8df0*)(*(void **)(param_1 + 0x14)))->Call((int)(0x4db9e0), (int)(0));
-        *(unsigned int *)(param_1 + 0x14) = 0;
-      }
-      return 1;
+bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event) {
+    if (priority == 2) {
+        if (field_14 != 0) {
+            field_14->field_1c = gLayoutDraft_8a2478;
+            field_14->Func_4d8df0((int)(intptr_t)DefaultAnimCB_4db9e0, 0);
+            field_14 = 0;
+        }
+        return true;
     }
-    *(unsigned char *)(param_1 + 0x36) = 1;
-    return 0;
+    field_36 = 1;
+    return false;
 }
 
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)

@@ -338,42 +338,22 @@ void ResumeCounter();  // 0x57a810
 struct CTxdPool_5bc { char* objects; unsigned char* flags; };
 extern CTxdPool_5bc* gTxdPool; // 0xd14018 (0xc-byte slots, dictionary +0)
 void* CreateSkinnedClump_5bc(void* clump, void* txd, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, int a4); // 0x5bf730
-struct CClumpMI_5bc {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void DeleteRwObject(); // slot 8
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void SetClump(void* clump); // slot 16
-    void AddTexDictionaryRef();    // 0x4ceb70
-    void RemoveTexDictionaryRef(); // 0x4ceb80
-};
-extern CClumpMI_5bc* gModelInfos_5bc[]; // 0xb12818
+#include "BaseModelInfo.h"
+extern CClumpModelInfo* gModelInfos_5bc[]; // 0xb12818
 void Func_40fc00(int a0); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
 // 0x5bc0e0
 void Func_5bc0e0(int model, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, int a3) {
     SuspendCounter();
-    CClumpMI_5bc* mi = gModelInfos_5bc[model];
-    short slot = *(short*)((char*)mi + 0xa);
+    CClumpModelInfo* mi = gModelInfos_5bc[model];
+    short slot = mi->m_nTxdIndex;
     void** txd = (gTxdPool->flags[slot] & 0x80) ? 0 : (void**)(gTxdPool->objects + slot * 0xc);
-    void* clump = CreateSkinnedClump_5bc(*(void**)((char*)mi + 0x1c), *txd, desc, old, a3); // sic: no check of txd
+    void* clump = CreateSkinnedClump_5bc(mi->m_pRwObject, *txd, desc, old, a3); // sic: no check of txd
     if (clump) {
         Func_5bc020();
         mi->AddTexDictionaryRef();
         mi->DeleteRwObject();
-        mi->SetClump(clump);
+        mi->SetClump((intptr_t)clump);
         mi->RemoveTexDictionaryRef();
         Func_40fc00(1);
     }
@@ -516,12 +496,12 @@ extern CDirectory_5bc gPlayerImgDir; // 0xc4ed14
 void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
 extern int gPlayerImg; // 0xc49938
 extern int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
-extern char* gModelInfos[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 // requests the clothes model key.DFF of model id from the player image, with its flags 0x200 set
 // 0x5bc920
 void Func_5bc920(int id, unsigned key) {
     int first = id;
-    *(unsigned short*)(gModelInfos[first] + 0x12) |= 0x200;
+    gModelInfos[first]->m_nFlags |= 0x200;
     int offset;
     gPlayerImgDir.FindItem(AppendKey(key, ".DFF"), &offset, &id);
     RequestFile(first, offset, id, gPlayerImg, 0x12);
@@ -773,7 +753,7 @@ void LoadRequestedModels();                     // 0x40f5b0
 void RemoveModel(int id);                       // 0x408cd0
 void* GetFirstTexture(void* txd);               // 0x7617b0
 void* BlendClumpGeometry_5be(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
-extern char* gModelInfosPtr_5be[]; // 0xb12818
+extern CBaseModelInfo* gModelInfosPtr_5be[]; // 0xb12818
 void* RpGeometryLock_780fc0(char* geom, int flags); // 0x780fc0 lock
 void* Func_780ff0_5bd(char* geom);            // 0x780ff0 unlock
 void Func_7814a0_5bd(char* geom);            // 0x7814a0 (an extra reference)
@@ -886,21 +866,21 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
             out[i] = 0;
             continue;
         }
-        *(unsigned short*)(gModelInfosPtr_5be[id] + 0x12) |= 0x200;
+        gModelInfosPtr_5be[id]->m_nFlags |= 0x200;
         int offset, size;
         gPlayerImgDir.FindItem(AppendKey(keys[i], ".DFF"), &offset, &size);
         RequestFile(id, offset, size, gPlayerImg, 0x12);
         LoadAllRequestedModels_5be(true);
         if (id + 1 - 0x180 < 10 && keys[i + 1]) {
-            *(unsigned short*)(gModelInfosPtr_5be[id + 1] + 0x12) |= 0x200;
+            gModelInfosPtr_5be[id + 1]->m_nFlags |= 0x200;
             int offset2, size2;
             gPlayerImgDir.FindItem(AppendKey(keys[i + 1], ".DFF"), &offset2, &size2);
             RequestFile(id + 1, offset2, size2, gPlayerImg, 0x12);
             LoadRequestedModels();
         }
-        char* mi = gModelInfosPtr_5be[id];
-        out[i] = BlendClumpGeometry_5be(*(void**)(mi + 0x1c), "normal", "fat", "ripped", wNormal, wFat, wMuscle);
-        Func_5bd020(*(void**)(mi + 0x1c), i);
+        CBaseModelInfo* mi = gModelInfosPtr_5be[id];
+        out[i] = BlendClumpGeometry_5be(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
+        Func_5bd020(mi->m_pRwObject, i);
         RemoveModel(id);
     }
 }

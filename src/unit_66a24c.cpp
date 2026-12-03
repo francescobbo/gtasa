@@ -77,7 +77,7 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
 void* CTaskComplexDriveToPoint::Drive(void* ped) {
     char* q = (char*)this;
     void* ret = m_pSubTask;
-    char* veh = (*(char **)&this->pad_c[0]);
+    char* veh = ((char*)field_c);
     CVector* vp = *(char**)(veh + 0x14) ? (CVector*)(*(char**)(veh + 0x14) + 0x30) : (CVector*)(veh + 4);
     CVector* target = (CVector*)(q + 0x24);
     float x = target->x - vp->x;
@@ -94,16 +94,16 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
         return 0;
     }
     if (!veh[0x3d0])
-        veh[0x3d0] = (char)(int)(*(float*)&this->pad_c[4]);
+        veh[0x3d0] = (char)(int)field_10;
     if (Func_66a130(ped)) {
         q[0x38] = 1;
         return 0;
     }
     switch ((*(int*)&this->pad_30[0])) {
-    case 0: Func_41dd60(veh, target, (*(int*)&this->pad_c[12]), 0); break;
-    case 1: Func_41df00(veh, target, (*(int*)&this->pad_c[12]), 0); break;
-    case 2: Func_41e040(veh, target, (*(int*)&this->pad_c[12]), 0); break;
-    case 3: Func_41e180(veh, target, (*(int*)&this->pad_c[12]), 0); break;
+    case 0: Func_41dd60(veh, target, field_18, 0); break;
+    case 1: Func_41df00(veh, target, field_18, 0); break;
+    case 2: Func_41e040(veh, target, field_18, 0); break;
+    case 3: Func_41e180(veh, target, field_18, 0); break;
     }
     return ret;
 }

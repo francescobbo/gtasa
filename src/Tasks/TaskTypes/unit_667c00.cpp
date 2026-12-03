@@ -206,7 +206,7 @@ struct CEventGroupEvent_6683 {
 void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* t = (char*)this;
-    *(unsigned*)(t + 0x4c) = gTimeMs_6683;
+    (*(unsigned int*)&this->field_4c) = gTimeMs_6683;
     char* veh = (char*)field_c;
     if (!veh || *(int*)(veh + 0x490) || !Func_6755e0(veh) || !Func_675600(ped)
         || (!flag_10_0 && !veh[0x488]))
@@ -717,7 +717,7 @@ void* CTaskComplexCarDrive::CreateNextSubTask(void* p) {
             (*veh)->RegisterReference((void**)veh);
             return Func_667710(0x2c5, ped);
         }
-        if (*(int*)((char*)this + 0x14) >= 0)
+        if (this->field_14 >= 0)
             return Func_667710(0x340, ped);
         return CreateSubTaskCannotGetInCar(p);
     case 0x340:

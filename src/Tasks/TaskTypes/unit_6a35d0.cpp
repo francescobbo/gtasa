@@ -139,11 +139,11 @@ CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_
 
 // 0x6a5220
 CTaskSimpleJump::~CTaskSimpleJump() {
-    void* assoc = *(void**)((char*)this + 0x28);
+    void* assoc = (*(void **)&this->field_28);
     if (assoc) {
         ((CUnk_4d8050*)assoc)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
-    CReferenced* ref = *(CReferenced**)((char*)this + 0x1c);
+    CReferenced* ref = this->field_1c;
     if (ref) {
         ref->RemoveReference((CReferenced**)((char*)this + 0x1c));
     }

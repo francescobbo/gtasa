@@ -29,8 +29,7 @@ extern char* gModelInfos[]; // 0xb12818
 extern double g_8a1f70; // 0x8a1f70
 extern double g_8a2448; // 0x8a2448
 extern float g_8a269c; // 0x8a269c
-struct CPed_43d;
-CPed_43d* FindPlayerPed(int player); // 0x560ee0
+CPed* FindPlayerPed(int player); // 0x560ee0
 void RequestModel_408b00(int model, int flags); // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void SetModelIsDeletable_40a060(int model); // 0x40a060
@@ -126,13 +125,13 @@ void* SpawnVehicleCheat_43c620(int model) {
         char* p = (char*)FindPlayerPed(-1);
         CVector* pPos = *(char**)(p + 0x14) ? (CVector*)(*(char**)(p + 0x14) + 0x30) : (CVector*)(p + 4);
         CVector pos = *pPos;
-        char* pMat = *(char**)((char*)FindPlayerPed(-1) + 0x14);
+        char* pMat = (*(char **)&(FindPlayerPed(-1))->m_matrix);
         pos.x += *(float*)(pMat + 0x10) * dist;
         pos.y += *(float*)(pMat + 0x14) * dist;
         pos.z += *(float*)(pMat + 0x18) * dist;
 
         ((CVehicleSpawn_43c*)veh)->SetPosn(&pos);
-        float heading = *(float*)((char*)FindPlayerPed(-1) + 0x558) + g_8a2448;
+        float heading = (FindPlayerPed(-1))->field_558 + g_8a2448;
         ((CVehicleSpawn_43c*)veh)->SetOrientation(0.0f, 0.0f, heading);
         *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
         *(int*)((char*)veh + 0x4f8) = 1;
@@ -326,62 +325,49 @@ struct CRecUpdate_43e {
     char b[0x1c];
 };
 extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
-struct CPed_43d;
 struct CPedConv_43d { // 0xca21e0
-    bool Func_635f30(CPed_43d* ped);         // 0x635f30
-    void Func_636020(CPed_43d* ped, int t);  // 0x636020
-    void Func_636750(const char* name, CPed_43d* ped, CPed_43d* other, int a4, int a5, int a6, int a7, float a8,
+    bool Func_635f30(CPed* ped);         // 0x635f30
+    void Func_636020(CPed* ped, int t);  // 0x636020
+    void Func_636750(const char* name, CPed* ped, CPed* other, int a4, int a5, int a6, int a7, float a8,
                      int a9, int a10, char force); // 0x636750
 };
 extern CPedConv_43d gIkMgr; // 0xca21e0
-struct CPed_43d {
-    void EnableSpeech();                      // 0x60bc90
-    bool IsSpeaking();                      // 0x60bc70
-    void DisableSpeech(int a);                 // 0x60bc80
-    int  Say(short id, int a, float vol, char b, char c, char d); // 0x60bd00
-    bool CanTalkToPlayer(char checkWanted);  // 0x43d1a0
-    void RegisterReference(CPed_43d** ref);  // 0x568e60
-    char IsOnScreen();                      // 0x544140
-    int  Func_41cd20();                      // 0x41cd20
-    CVector* GetForward(CVector* out);       // 0x41dbf0
-    CVector* GetPosition();                  // 0x404b30
-};
-CPed_43d* FindPlayerPed(int player);     // 0x560ee0
+CPed* FindPlayerPed(int player);     // 0x560ee0
 // ends a ped-to-player conversation (state 0, the partner and the player released)
 // 0x43d110
 void EndConversation_43d110() {
-    CPed_43d* player = FindPlayerPed(-1);
+    CPed* player = FindPlayerPed(-1);
     g_9e1528_43d = 0;
     ReleasePlayerConversation();
     if (g_9e0cd0_43d)
-        ((CPed_43d*)g_9e0cd0_43d)->EnableSpeech();
+        ((CPed*)g_9e0cd0_43d)->EnableSpeech();
     if (gIkMgr.Func_635f30(player))
         gIkMgr.Func_636020(player, 0xfa);
-    if (g_9e0cd0_43d && gIkMgr.Func_635f30((CPed_43d*)g_9e0cd0_43d))
-        gIkMgr.Func_636020((CPed_43d*)g_9e0cd0_43d, 0xfa);
+    if (g_9e0cd0_43d && gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
+        gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
 }
 
 // the ped is free to talk: on foot, no 0x61d2d0 / task 0x4b4 / event 0x13, not of ped type 5..7 (and,
 // with checkWanted, the player not wanted); ped +0x484 == 2 skips the task / event checks
 // 0x43d1a0
-bool CPed_43d::CanTalkToPlayer(char checkWanted) {
+bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
-    if (*(unsigned*)(p + 0x46c) & 0x100)
+    if (this->field_46c & 0x100)
         return false;
-    if (((CPedIntel*)*(char**)(p + 0x47c))->Func_61d2d0())
+    if (((CPedIntel*)(*(char **)&this->m_intelligence))->Func_61d2d0())
         return false;
     if (checkWanted) {
-        char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
+        char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
         if (*(int*)((d ? *d : 0) + 0x2c))
             return false;
     }
-    int t = *(int*)(p + 0x534);
+    int t = this->field_534;
     if (t == 5 || t == 6 || t == 7)
         return false;
     if (p[0x484] != 2) {
-        if (((CPedIntel*)*(char**)(p + 0x47c))->Func_61d280(0x4b4))
+        if (((CPedIntel*)(*(char **)&this->m_intelligence))->Func_61d280(0x4b4))
             return false;
-        if (((CEventGroup*)(*(char**)(p + 0x47c) + 0x68))->GetEventOfType(0x13))
+        if (((CEventGroup*)((*(char **)&this->m_intelligence) + 0x68))->GetEventOfType(0x13))
             return false;
     }
     return true;
@@ -398,14 +384,14 @@ extern unsigned gTimeInMs_43d;     // 0xc0fd74
 extern float    gWind;      // 0xd0d040 (rain)
 extern unsigned char gClockHours; // 0xbfd4c7
 extern char*    gModelInfos[]; // 0xb12818
-struct CPedPool_43d { CPed_43d* GetAt(int i); char pad[8]; int size; }; // 0x4085d0
+struct CPedPool_43d { CPed* GetAt(int i); char pad[8]; int size; }; // 0x4085d0
 extern CPedPool_43d* gPedPool; // 0xc018a8
 char* FindPlayerVehicle_560da0(int player, bool b);   // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 float DotProduct_43d(const CVector* a, const CVector* b); // 0x410150
 float GetStatValue(unsigned short stat);       // 0x56f540
 int   RandomRange(int lo, int hi);             // 0x407320
-bool  Func_4ee730_43d(CPed_43d* ped);              // 0x4ee730
+bool  Func_4ee730_43d(CPed* ped);              // 0x4ee730
 struct CVec_43d { float x, y, z; float Magnitude(); float Magnitude2D(); }; // 0x408600, 0x406ec0
 struct CVehicleRef_43d { void RegisterReference(char** ref); }; // 0x568e60
 CPad* GetPad(int i);                       // 0x550530
@@ -413,7 +399,7 @@ void* TaskNew(unsigned size);                  // 0x639c00
 struct CTaskInit_43d {
     void* Sequence();                                              // 0x654f40
     void* StandStill(int time, char a, char b, float r);           // 0x651550
-    void* KillPedOnFoot(CPed_43d* e, int time, int a, int b, int c, int d); // 0x640c70
+    void* KillPedOnFoot(CPed* e, int time, int a, int b, int c, int d); // 0x640c70
 };
 struct CPedSpeech_43d { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
                         virtual bool CanSay(short context); };
@@ -424,7 +410,7 @@ static CVector* PosOf_43d(void* e) {
 }
 
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
-static void AttackPlayer_43d(CPed_43d* player) {
+static void AttackPlayer_43d(CPed* player) {
     void* m = TaskNew(0x40);
     CTaskComplexSequence* seq = m ? (CTaskComplexSequence*)((CTaskInit_43d*)m)->Sequence() : 0;
     m = TaskNew(0x20);
@@ -436,15 +422,15 @@ static void AttackPlayer_43d(CPed_43d* player) {
 }
 
 // a ped's opening line (1: a question): the topic's test for the ped
-static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
-    int seed = *(unsigned short*)((char*)ped + 0x20);
+static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
+    int seed = (*(unsigned short*)&ped->m_randomSeed);
     switch (g_9e0ccc_43d) {
     case 0: {
         char* veh = g_9e1534_43d;
         if (!veh)
             return false;
         CVec_43d d;
-        CVector* vp = ((CPed_43d*)veh)->GetPosition();
+        CVector* vp = ((CPed*)veh)->GetPosition();
         CVector* pp = PosOf_43d(ped);
         d.x = vp->x - pp->x;
         d.y = vp->y - pp->y;
@@ -484,7 +470,7 @@ static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
     }
     case 2: {
         int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
-        char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
+        char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
         if (!((CClothes*)d[1])->Func_5bb6b0(0))
             return false;
         if (v > 500) {
@@ -527,7 +513,7 @@ static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
         else if (g_9e0ccc_43d == 5)
             v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
         else {
-            char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
+            char** d = (*(char ***)&(FindPlayerPed(-1))->m_playerData);
             if (!((CClothes*)d[1])->Func_5bb710())
                 return false;
             v = RandomRange(0, 1000);
@@ -571,25 +557,25 @@ static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
 
 // 0x43d720
 void UpdatePedToPlayerConversations_43d720() {
-    CPed_43d* player = FindPlayerPed(-1);
+    CPed* player = FindPlayerPed(-1);
     if (FindPlayerVehicle_560da0(-1, false)) {
         g_9e1534_43d = FindPlayerVehicle_560da0(-1, false);
         ((CVehicleRef_43d*)g_9e1534_43d)->RegisterReference(&g_9e1534_43d);
     }
-    CPed_43d* conv = (CPed_43d*)g_9e0cd0_43d;
+    CPed* conv = (CPed*)g_9e0cd0_43d;
     switch (g_9e1528_43d) {
     case 0: {
         if (gTimeInMs_43d <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle_560da0(-1, false))
             return;
-        if (FindPlayerPed(-1)->Func_41cd20() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
+        if (FindPlayerPed(-1)->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
             return;
         for (int n = 0; n < 8; n++) {
             if (++g_9e1530_43d >= gPedPool->size)
                 g_9e1530_43d = 0;
-            CPed_43d* ped = gPedPool->GetAt(g_9e1530_43d);
+            CPed* ped = gPedPool->GetAt(g_9e1530_43d);
             if (!ped || ((char*)ped)[0x484] != 1)
                 continue;
-            if (!ped->CanTalkToPlayer(1) || (*(unsigned*)((char*)ped + 0x474) & 0x800000) || !ped->IsOnScreen())
+            if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
                 continue;
             CVector f, d;
             CVector* pp = PosOf_43d(ped);
@@ -615,7 +601,7 @@ void UpdatePedToPlayerConversations_43d720() {
             e.z = pp->z - q->z;
             if (!(e.Magnitude() < 7.0))
                 continue;
-            int type = *(int*)((char*)ped + 0x598);
+            int type = ped->m_pedType;
             if (type == 7 || (type >= 9 && type <= 0x10))
                 g_9e0ccc_43d = RandomRange(8, 10);
             else
@@ -627,7 +613,7 @@ void UpdatePedToPlayerConversations_43d720() {
                 ped->Say(line, 0, 1.0f, 1, 0, 0);
                 g_9e1528_43d = 1;
                 g_9e0cd0_43d = (intptr_t)ped;
-                ped->RegisterReference((CPed_43d**)&g_9e0cd0_43d);
+                ped->RegisterReference((void**)((CPed**)&g_9e0cd0_43d));
                 g_9e0cc4_43d = gTimeInMs_43d;
                 g_9e0cc8_43d = gTimeInMs_43d;
                 ped->DisableSpeech(0);
@@ -651,11 +637,11 @@ void UpdatePedToPlayerConversations_43d720() {
             conv->EnableSpeech();
             if (gIkMgr.Func_635f30(player))
                 gIkMgr.Func_636020(player, 0xfa);
-            if (!gIkMgr.Func_635f30((CPed_43d*)g_9e0cd0_43d))
+            if (!gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
                 return;
-            gIkMgr.Func_636020((CPed_43d*)g_9e0cd0_43d, 0xfa);
+            gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
             if (g_9e0cc1_43d)
-                ((CPed_43d*)g_9e0cd0_43d)->Say(0x38, 0, 1.0f, 0, 0, 0);
+                ((CPed*)g_9e0cd0_43d)->Say(0x38, 0, 1.0f, 0, 0, 0);
             return;
         }
         if (GetPad(0)->Func_551c30()) { // the player answers yes
@@ -735,14 +721,14 @@ struct CConversationDraftNode_43d {
 typedef char CConversationDraftNode_43d_size_check[sizeof(CConversationDraftNode_43d) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 extern int gConversationDraftCount_43d; // 0x9e0cd8
-extern CPed_43d* gConversationDraftPed_43d; // 0x9e0cdc
+extern CPed* gConversationDraftPed_43d; // 0x9e0cdc
 extern CConversationDraftNode_43d gConversationDraft_43d[]; // 0x9e0e68
 void StrUpper(char* key); // 0x735d70
 
 // 0x43cde0
 void Func_43cde0_lb8(char* ped) {
-    gConversationDraftPed_43d = (CPed_43d*)ped;
-    ((CPed_43d*)ped)->RegisterReference(&gConversationDraftPed_43d);
+    gConversationDraftPed_43d = (CPed*)ped;
+    ((CPed*)ped)->RegisterReference((void**)(&gConversationDraftPed_43d));
     gConversationDraftCount_43d = 0;
     g_9e0cc2_43c = 1;
 }
@@ -774,9 +760,9 @@ void Func_43ce10_9a4(const char* key, const char* yes, const char* no,
 // yes / no answers +0x10 / +0x14; a negative speech is a mission audio)
 struct CConvNode_43e { char name[8]; short yes, no; int speech, yesSpeech, noSpeech; };
 extern CConvNode_43e gConvNodes_9e1078[]; // 0x9e1078
-static CRecUpdate_43e* FindConversation_43d(CPed_43d* ped) {
+static CRecUpdate_43e* FindConversation_43d(CPed* ped) {
     for (int index = 0; index < 14; ++index) {
-        if (*(CPed_43d**)(gRecs_43e[index].b + 8) == ped)
+        if (*(CPed**)(gRecs_43e[index].b + 8) == ped)
             return &gRecs_43e[index];
     }
     return 0;
@@ -784,14 +770,14 @@ static CRecUpdate_43e* FindConversation_43d(CPed_43d* ped) {
 
 // 0x43d030
 void Func_43d030_89c(char* ped, int enabled) {
-    FindConversation_43d((CPed_43d*)ped)->b[0x18] = (char)enabled; // sic: requires a registered ped
+    FindConversation_43d((CPed*)ped)->b[0x18] = (char)enabled; // sic: requires a registered ped
 }
 
 extern unsigned gTimeInMs_43e; // 0xc0fd74
 
 // 0x43d240
 bool CRecUpdate_43e::CanTalk(int checkGroup) {
-    CPed_43d* partner = *(CPed_43d**)(b + 8);
+    CPed* partner = *(CPed**)(b + 8);
     CPed* partnerPed = (CPed*)partner;
     const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
         : *(CVector*)&partnerPed->m_placement;
@@ -816,15 +802,15 @@ bool CRecUpdate_43e::CanTalk(int checkGroup) {
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if (*(CPed**)((char*)partner + 0x764) == (CPed*)FindPlayerPed(-1)
-        && gTimeInMs_43e < *(unsigned*)((char*)partner + 0x768) + 6000)
+    if ((*(CPed **)&partner->field_764) == (CPed*)FindPlayerPed(-1)
+        && gTimeInMs_43e < (*(unsigned int*)&partner->field_768) + 6000)
         return false;
     if ((char)checkGroup) {
         int group = *(int*)(((CPed*)FindPlayerPed(-1))->m_playerData + 0x38);
         if (gPedGroups[group].membership.CountFollowers() > 0)
             return false;
     }
-    return ((CPed_43d*)FindPlayerPed(-1))->CanTalkToPlayer((char)checkGroup)
+    return ((CPed*)FindPlayerPed(-1))->CanTalkToPlayer((char)checkGroup)
         && partner->CanTalkToPlayer((char)checkGroup);
 }
 
@@ -868,9 +854,9 @@ void Func_43d3e0(int silent) {
     char* record = conversation->b;
     *(int*)(record + 0) = gConversationDraft_43d[0].index;
     *(int*)(record + 4) = gConversationDraft_43d[0].index;
-    CPed_43d*& ped = *(CPed_43d**)(record + 8);
+    CPed*& ped = *(CPed**)(record + 8);
     ped = gConversationDraftPed_43d;
-    ped->RegisterReference(&ped);
+    ped->RegisterReference((void**)(&ped));
     *(unsigned*)(record + 0xc) = gTimeInMs_43e;
     *(int*)(record + 0x10) = 0;
     record[0x18] = 1;
@@ -891,7 +877,7 @@ bool IsConversationAtNode_43d630(char* nodeName, int ped) {
 
 // 0x43d6d0
 char Func_43d6d0_89b(char* ped, int checkGroup) {
-    return FindConversation_43d((CPed_43d*)ped)->CanTalk(checkGroup);
+    return FindConversation_43d((CPed*)ped)->CanTalk(checkGroup);
 }
 
 extern char     g_bfe9b0[];           // 0xbfe9b0
@@ -908,7 +894,7 @@ extern CText_43e gText;               // 0x949960
 void CRecUpdate_43e::Update() {
     char* r = b;
     int& node = *(int*)(r + 4);
-    CPed_43d* ped = *(CPed_43d**)(r + 8);
+    CPed* ped = *(CPed**)(r + 8);
     unsigned& t = *(unsigned*)(r + 0xc);
     unsigned& last = *(unsigned*)(r + 0x10);
     int& status = *(int*)(r + 0x14);
@@ -925,7 +911,7 @@ void CRecUpdate_43e::Update() {
         }
         int sp = gConvNodes_9e1078[node].speech;
         if (sp > 0)
-            (*(CPed_43d**)(r + 8))->Say((short)sp, 0, 1.0f, 0, 0, 0);
+            (*(CPed**)(r + 8))->Say((short)sp, 0, 1.0f, 0, 0, 0);
         if (gConvNodes_9e1078[node].speech < 0)
             Func_43cdb0(-gConvNodes_9e1078[node].speech, *(int*)(r + 8));
         status = 2;

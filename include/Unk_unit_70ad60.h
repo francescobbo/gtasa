@@ -63,13 +63,8 @@ extern double __CIsqrt(...);
 #endif
 
 struct CDraft_70ad60 {
-    bool Func_70d3a0(unsigned int param_2, int param_3); // 0x70d3a0
-    void Func_70dbf0(unsigned int param_2); // 0x70dbf0
-    void Func_70f7b0(unsigned int param_2); // 0x70f7b0
     unsigned int Func_715180(unsigned int *param_2, int param_3, float *param_4, float param_5, float param_6); // 0x715180
-    void Func_717310(float param_2); // 0x717310
     unsigned int Func_71cfb0(int param_2); // 0x71cfb0
-    int Func_71df20(unsigned char param_2); // 0x71df20
 };
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)

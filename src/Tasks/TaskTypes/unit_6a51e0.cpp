@@ -1437,7 +1437,6 @@ void* Func_639c00(int size);         // 0x639c00 operator new
 char Func_613a80(void* ped);         // 0x613a80
 static inline void* Func_679530() { DRAFT_NO_THIS(0x679530); } // stub (0x679530): the draft passes fewer arguments than the callee takes
 static inline void* Func_6a51e0(unsigned char b) { DRAFT_NO_THIS(0x6a51e0); } // stub (0x6a51e0): the draft passes fewer arguments than the callee takes
-struct CUnk_6a96e0 { void* Func_6a96e0(int ev, void* ped); }; // 0x6a96e0 (thiscall, class unknown)
 
 // 0x6a94c0
 bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
@@ -1482,9 +1481,8 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
 }
 
 // 0x6a96e0
-void* CUnk_6a96e0::Func_6a96e0(int ev, void* ped) {
+void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
     char* p = (char*)ped;
-    char* self = (char*)this;
     if (ev >= 0xff) {
         if (ev == 500) {
             if (Func_639c00(0x10)) return Func_679530();
@@ -1494,21 +1492,21 @@ void* CUnk_6a96e0::Func_6a96e0(int ev, void* ped) {
         return nullptr;
     }
     if (ev == 0xd2) {
-        char* obj = Func_639c00(0x2c) ? (char*)Func_6a51e0(*(int*)(self + 0xc) == 1) : nullptr;
+        char* obj = Func_639c00(0x2c) ? (char*)Func_6a51e0(field_c == 1) : nullptr;
         // draft: the original sets obj+0x25 without a null check; guarded here
-        if (obj && (self[0x10] != 0 || Func_613a80(ped))) obj[0x25] = 1;
+        if (obj && (field_10 != 0 || Func_613a80(ped))) obj[0x25] = 1;
         return obj;
     }
     if (ev != 0xfe) {
         if (ev != 0xf0) return nullptr;
         void* m = Func_639c00(0x10);
         char* obj = m ? (char*)::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr;
-        char* sub = *(char**)(self + 8);
+        char* sub = (char*)m_pSubTask;
         if (sub && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xfe && sub[0xc] != 0 && obj)
             obj[0xe] = 1;
         return obj;
     }
-    char* sub = *(char**)(self + 8);
+    char* sub = (char*)m_pSubTask;
     if (!sub || ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0xd2) {
         void* m = Func_639c00(0x10);
         if (!m) return nullptr;
@@ -1517,7 +1515,7 @@ void* CUnk_6a96e0::Func_6a96e0(int ev, void* ped) {
     int how = 1;
     float* pos = *(float**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
     if (*(float*)(sub + 0x10) - pos[2] < g_948e1c) how = 2;
-    int iVar1 = *(int*)(self + 0xc);
+    int iVar1 = field_c;
     void* m = Func_639c00(0x30);
     if (!m) return nullptr;
     return ::new (m) CTaskSimpleClimb(*(int*)(sub + 0x1c), (int*)(sub + 8), *(float*)(sub + 0x14),
@@ -1769,10 +1767,10 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
     unsigned int uVar2;
 
     uVar2 = *(const unsigned int*)&gIndexedDraft_8a2590;
-    if (*(int *)(param_1 + 0x28) != 0) {
-      puVar1 = (unsigned short *)(*(int *)(param_1 + 0x28) + 0x2e);
+    if ((*(int*)&this->field_28) != 0) {
+      puVar1 = (unsigned short *)((*(int*)&this->field_28) + 0x2e);
       *puVar1 = *puVar1 | 4;
-      *(unsigned int *)(*(int *)(param_1 + 0x28) + 0x1c) = uVar2;
+      *(unsigned int *)((*(int*)&this->field_28) + 0x1c) = uVar2;
     }
     return param_3 == 2;
 }
@@ -2215,7 +2213,7 @@ extern unsigned int g_ca6c6c; // 0xca6c6c init flag for Func_6a5ff0
 void* Func_6abbb0_TaskNew(unsigned size);                 // 0x639c00 operator new (TaskNew)
 void __fastcall Func_639a30_ctor(void* self, int);                        // 0x639a30 CTask base ctor
 void* __fastcall Func_679530_ctor(void* self, int);                       // 0x679530 CTaskSimpleHitHead ctor (thiscall, returns this)
-static inline void* Func_6a96e0(int type, void* ped) { DRAFT_NO_THIS(0x6a96e0); } // stub (0x6a96e0): the draft passes fewer arguments than the callee takes
+static inline void* Func_6a96e0(int type, void* ped) { DRAFT_NO_THIS(0x6a96e0); } // stub (0x6a96e0): the draft passes fewer arguments than the callee takes; kept: calling CTaskComplexJump::CreateSubTask here lowers 0x6abbb0
 
 // 0x6abbb0
 // draft: the asm uses the ped in [ebp+8]; the reused stack slot is a separate local here.

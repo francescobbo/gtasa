@@ -280,7 +280,7 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
 
 // 0x667710
 CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
-    CReferenced* veh = *(CReferenced**)((char*)this + 0xc);
+    CReferenced* veh = this->field_c;
     switch (type) {
     case 0x2bc: {
         void* m = CTask::operator new(0x50);
@@ -304,7 +304,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
         void* m = CTask::operator new(0x60);
         if (!m)
             return 0;
-        return ::new (m) CTaskSimpleCarDrive(*(CReferenced**)((char*)this + 0xc), 0, 0);
+        return ::new (m) CTaskSimpleCarDrive(this->field_c, 0, 0);
     }
     case 0x2ca: {
         void* m = CTask::operator new(0x14);
@@ -325,7 +325,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
         if (!m)
             return 0;
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        return (CTask*)((CGoToInit_667*)m)->Func_66e5a0(p, *(int*)((char*)this + 0x14));
+        return (CTask*)((CGoToInit_667*)m)->Func_66e5a0(p, this->field_14);
     }
     case 0x65d:
         return GetWanderTaskByPedType(ped);

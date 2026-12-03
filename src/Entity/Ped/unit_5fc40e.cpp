@@ -260,24 +260,18 @@ public:
     void Call(int); // 0x61ce70
 };
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_5fc40e {
-public:
-    void Func_5fc410();
-};
-
 // 0x5fc410
-void CTypedBulkView_5fc40e::Func_5fc410() {
+void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
-    if ((*(int *)(param_1 + 0x598) != 0) && (*(int *)(param_1 + 0x598) != 1)) {
-      if (*(char *)(param_1 + 0x484) != '\x02') {
-        ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)((int)*(char *)(*(int *)(param_1 + 0x59c) + 0x32)));
+    if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
+      if (this->m_createdBy != '\x02') {
+        ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)((int)*(char *)((*(int*)&this->m_pedStats) + 0x32)));
         return;
       }
-      ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)(-1));
+      ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-1));
       return;
     }
-    ((CTypedBulkCall_61ce70*)(*(int *)(param_1 + 0x47c)))->Call((int)(-2));
+    ((CTypedBulkCall_61ce70*)((*(int*)&this->m_intelligence)))->Call((int)(-2));
     return;
 }
 
@@ -315,22 +309,17 @@ static float Wrap_5fc40e(float v, float pi) {
     return v;
 }
 
-class CHeadingView_5fc40e {
-public:
-    bool Func_5fc460(CEntity* other, float limit);
-};
-
 // 0x5fc460
 // Is the bearing from this ped to `other` out of the window `limit` around the heading (+0x558)?
 // Draft: the x87 compare flags packed into the original's return value are reduced to a bool.
-bool CHeadingView_5fc40e::Func_5fc460(CEntity* other, float limit) {
+bool CPed::Func_5fc460(CEntity* other, float limit) {
     char* self = (char*)this;
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd((CEntity*)self);
     float pi = (float)gPi_8a1fb0;
     float t = (float)(Func_54ced0(a->x, a->y, b->x, b->y) * gAngK_8a1fa8 / gAngD_8a2b68);
     t = Wrap_5fc40e(t, pi);
-    float d = t - Wrap_5fc40e(*(float*)(self + 0x558), pi);
+    float d = t - Wrap_5fc40e(this->field_558, pi);
     if (d < 0.0f)
         d = -d;
     if (limit < d || limit == d) {
@@ -631,13 +620,8 @@ void CSortByDist_5fd::Sort(CEntity** arr, int lo, int hi) {
     }
 }
 
-class CNextBulkView_5fc40e {
-public:
-    long double Func_5fd6a0(float param_2);
-};
-
 // 0x5fd6a0
-long double CNextBulkView_5fc40e::Func_5fd6a0(float param_2) {
+long double CPed::Func_5fd6a0(float param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
@@ -645,8 +629,8 @@ long double CNextBulkView_5fc40e::Func_5fd6a0(float param_2) {
     void *pvVar4;
     long double fVar5;
 
-    if (((*(int *)(param_1 + 0x598) == 0) || (*(int *)(param_1 + 0x598) == 1)) &&
-       (*(int *)(param_1 + 0x480) != 0)) {
+    if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
+       ((*(int*)&this->m_playerData) != 0)) {
       pvVar4 = NextBulkCall_550530((int)(0));
       sVar3 = ((CNextBulkCall_550650*)(pvVar4))->Call();
       fVar2 = (float)(int)sVar3;
@@ -655,19 +639,19 @@ long double CNextBulkView_5fc40e::Func_5fd6a0(float param_2) {
       if ((float)(int)sVar3 == 0.0) {
         if (fVar2 <= 0.0) {
           if (fVar2 < 0.0) {
-            *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x50) = 1.5707964f;
+            *(unsigned int *)((*(int*)&this->m_playerData) + 0x50) = 1.5707964f;
           }
         }
         else {
-          *(unsigned int *)(*(int *)(param_1 + 0x480) + 0x50) = -1.5707964f;
+          *(unsigned int *)((*(int*)&this->m_playerData) + 0x50) = -1.5707964f;
         }
       }
       else {
-        iVar1 = *(int *)(param_1 + 0x480);
+        iVar1 = (*(int*)&this->m_playerData);
         fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
         *(float *)(iVar1 + 0x50) = (float)fVar5;
       }
-      fVar5 = (long double)NextBulkCall_54ca40((float)(*(float *)(*(int *)(param_1 + 0x480) + 0x50) + param_2));
+      fVar5 = (long double)NextBulkCall_54ca40((float)(*(float *)((*(int*)&this->m_playerData) + 0x50) + param_2));
       return fVar5;
     }
     return (long double)0;

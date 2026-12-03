@@ -17,6 +17,7 @@
 #include "Pool.h"
 #include "PtrNode.h"
 #include "StreamingInfo_407.h"
+#include "BaseModelInfo.h"
 void RemoveModel_d10_408cd0(int id); // 0x408cd0
 void ClearModelFlag4_4758_408cd0(int id); // 0x408cd0
 extern char g_c07783; // 0xc07783
@@ -351,11 +352,7 @@ done:
 extern CStreamingInfo_407* gStreamingInfoBase_9dd090; // 0x9dd090
 extern CStreamingInfo_407* gRequestedListHead_407;   // 0x95c840
 extern CStreamingInfo_407* gRequestedListTail_407;   // 0x95c83c
-struct CModelVirt_407 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
-    virtual int GetAnimFileIndex(); };
-extern CModelVirt_407* gModelInfos_407[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_407[20000]; // 0xb12818
 static CStreamingInfo_407* NextInList_407(CStreamingInfo_407* s) {
     return s->next == -1 ? 0 : &gStreamingInfoBase_9dd090[s->next];
 }
@@ -784,13 +781,7 @@ extern CStreamingInfo_407* gLoadedList;     // 0x95c848: head of the loaded list
 extern CStreamingInfo_407* gRequestedList_95c840;  // 0x95c840: head of the requested list
 extern int gNumPriorityRequests;            // 0x95c78c
 extern int gNumRequests;                    // 0x95c89c
-struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
-    virtual int GetAnimFileIndex(); // slots 4 (+0x10) and 14 (+0x38)
-    void Func_4ceba0(); // 0x4ceba0: drops a reference and the txd's
-};
-extern CModelVirt_408* gModelInfos_408[20000];     // 0xb12818
+extern CBaseModelInfo* gModelInfos_408[20000];     // 0xb12818
 extern CPtrNode_408* gSectors_408[120 * 120][2];      // 0xc103f0
 static void Instance_408(CPtrNode_408* n) {
     for (; n; n = n->next) {
@@ -875,8 +866,8 @@ void RequestModel_408b00(int id, int flags) {
         return;
     case 0:
         if (id < 20000) {
-            CModelVirt_408* m = gModelInfos_408[id];
-            RequestTxd_4072a0(*(short*)((char*)m + 0xa), flags);
+            CBaseModelInfo* m = gModelInfos_408[id];
+            RequestTxd_4072a0(m->m_nTxdIndex, flags);
             int anim = m->GetAnimFileIndex();
             if (anim != -1)
                 RequestAnim(anim, 8);
@@ -896,9 +887,6 @@ void RequestModel_408b00(int id, int flags) {
     s.loadState = 2;
 }
 
-struct CModelVirt2_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void DeleteRwObject(); }; // slots 4 (+0x10), 8 (+0x20)
 extern int  gNumPedModels;     // 0x95c79c
 extern int  gPedModelSlots[8]; // 0x95c7e8
 extern int  gMemoryUsed_95c898;       // 0x95c898
@@ -918,7 +906,7 @@ __declspec(noinline) void RemoveModel_408cd0(int id) {
         return;
     if (gStreamingInfo_408[id].loadState == 1) {
         if (id < 20000) {
-            CModelVirt2_408* m = (CModelVirt2_408*)gModelInfos_408[id];
+            CBaseModelInfo* m = gModelInfos_408[id];
             m->DeleteRwObject();
             if (m->GetModelType() == 7)
                 for (int i = 0; i < 8; i++)
@@ -1013,7 +1001,7 @@ void RequestVehicleUpgrade(int id, int flags) {
 bool FinishLoadingLargeFile_409050(char* buf, int id) {
     if (gStreamingInfo_408[id].loadState != 4) {
         if (id < 20000)
-            gModelInfos_408[id]->Func_4ceba0();
+            gModelInfos_408[id]->RemoveRef();
         return false;
     }
     RwMemory_409 mem;
@@ -1023,13 +1011,13 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
     void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
     bool ok;
     if (id < 20000) {
-        CModelVirt_408* m = gModelInfos_408[id];
-        short txd = *(short*)((char*)m + 0xa);
+        CBaseModelInfo* m = gModelInfos_408[id];
+        short txd = m->m_nTxdIndex;
         SetCurrentTxd(txd);
         ok = false;
         if (FinishLoadClumpFile_547500(st, id))
             ok = AddToLoadedVehiclesList_408300(id);
-        m->Func_4ceba0();
+        m->RemoveRef();
         RemoveTxdRef(txd);
         if (m->GetAnimFileIndex() != -1)
             RemoveAnimBlockRef_4de180(m->GetAnimFileIndex());
@@ -1064,7 +1052,7 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
             CStreamingInfo_407* nx = NextInList_407(s);
             if (!onlyPriority || !gNumPriorityRequests || (s->flags & 0x10)) {
                 if (id < 20000) {
-                    int txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
+                    int txd = gModelInfos_408[id]->m_nTxdIndex;
                     unsigned char st = gStreamingInfo_408[txd + 20000].loadState;
                     if (st != 1 && st != 3) {
                         RequestModel_408b00(txd + 20000, gStreamingInfo_408[id].flags);
@@ -1361,7 +1349,7 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
          s = NextInList_407(s)) {
         int id = (int)(s - gStreamingInfoBase_9dd090);
         if (id < 20000) {
-            if (*(short*)((char*)gModelInfos_408[id] + 0xa) == txd)
+            if (gModelInfos_408[id]->m_nTxdIndex == txd)
                 return true;
         } else if (id < 25000) {
             if (GetTxdParent_4086d0(id - 20000) == txd)
@@ -1376,7 +1364,7 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
                 continue;
             int t;
             if (id < 20000)
-                t = *(short*)((char*)gModelInfos_408[id] + 0xa);
+                t = gModelInfos_408[id]->m_nTxdIndex;
             else if (rel > 4999)
                 continue;
             else
@@ -1389,10 +1377,6 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
 }
 
 struct RwChunkHeader_40d { int type, length, version, buildNum, isComplex; };
-struct CModelVirt3_40d { virtual void v0(); virtual char* AsAtomic(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual int GetRwModelType(); virtual void v10(); virtual void v11(); virtual void v12();
-    virtual void v13(); virtual int GetAnimFileIndex(); }; // slots 1, 4, 9 (+0x24), 14 (+0x38)
 int   RwStreamReadChunkHeaderInfo_821da0(void* s, RwChunkHeader_40d* h); // 0x821da0 (RenderWare)
 void* RtDictSchemaStreamReadDict_803a50(void* schema, void* stream);     // 0x803a50 (RenderWare)
 void  RtDictSchemaSetCurrentDict_803700(void* schema, void* dict);       // 0x803700 (RenderWare)
@@ -1429,11 +1413,11 @@ void SetModelIsDeletable_40a060(int id) {
 
 
 
-extern char* gModelInfos_40a[20000]; // 0xb12818
+extern CBaseModelInfo* gModelInfos_40a[20000]; // 0xb12818
 // the same for the model's txd
 // 0x40a0c0
 void SetModelTxdIsDeletable(int id) {
-    int t = *(short*)(gModelInfos_40a[id] + 10) + 20000;
+    int t = gModelInfos_40a[id]->m_nTxdIndex + 20000;
     gStreamingInfo_408[t].flags &= 0xfd;
     unsigned char f = gStreamingInfo_408[t].flags;
     if (f & 4)
@@ -1445,10 +1429,6 @@ void SetModelTxdIsDeletable(int id) {
         RemoveModel_408cd0(t);
 }
 
-struct CModelInfoS_40a {
-    void ClearTexDictionary();               // 0x4ceb60
-    void SetTexDictionary(const char* name); // 0x4ceb30
-};
 struct CObjectV_40a {
     virtual void DeletingDtor(unsigned flags);
 };
@@ -1489,7 +1469,7 @@ void ClearModelFlag4(int id) {
         }
         if (id >= 20000)
             break;
-        id = *(short*)(gModelInfos_40a[id] + 10) + 20000;
+        id = gModelInfos_40a[id]->m_nTxdIndex + 20000;
     }
 }
 
@@ -1497,18 +1477,18 @@ void ClearModelFlag4(int id) {
 // given name: users of the old model removed, the txd of that name (or "generic") used
 // 0x40a1a0
 void RequestSpecialModel(int id, const char* name, int flags) {
-    char* mi = gModelInfos_40a[id];
-    unsigned key = *(unsigned*)(mi + 4);
+    CBaseModelInfo* mi = gModelInfos_40a[id];
+    unsigned key = mi->m_nKey;
     char* si = gStreamingInfo_40a[id];
     if (HashKeyUpper(name) == key && *(int*)(si + 0xc)) {
         RequestModel_408b00(id, flags);
         si[6] |= 0x80;
         return;
     }
-    if (*(short*)(mi + 8) > 0) {
+    if (mi->m_nRefCount > 0) {
         for (int i = gPedPool->size; i;) {
             i--;
-            if (*(short*)(mi + 8) < 1)
+            if (mi->m_nRefCount < 1)
                 break;
             char* p = gPedPool->objects + i * 0x7c4;
             if (!(gPedPool->flags[i] & 0x80) && p && *(short*)(p + 0x22) == id && !((CPed*)p)->IsPlayer()
@@ -1517,7 +1497,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
         }
         for (int i = gObjectPool_40a->size; i;) {
             i--;
-            if (*(short*)(mi + 8) < 1)
+            if (mi->m_nRefCount < 1)
                 break;
             char* o = gObjectPool_40a->objects + i * 0x19c;
             if (!(gObjectPool_40a->flags[i] & 0x80) && o && *(short*)(o + 0x22) == id
@@ -1528,16 +1508,16 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             }
         }
     }
-    unsigned oldKey = *(unsigned*)(mi + 4);
-    *(unsigned*)(mi + 4) = HashKeyUpper(name);
-    char* other = 0;
+    unsigned oldKey = mi->m_nKey;
+    mi->m_nKey = HashKeyUpper(name);
+    CBaseModelInfo* other = 0;
     for (int i = 0; i < 20000; i++) {
-        char* m = gModelInfos_40a[i];
-        if (m && *(unsigned*)(m + 4) == oldKey)
+        CBaseModelInfo* m = gModelInfos_40a[i];
+        if (m && m->m_nKey == oldKey)
             other = m;
     }
     int txd;
-    if (other && (txd = *(short*)(other + 10)) != -1
+    if (other && (txd = other->m_nTxdIndex) != -1
         && *(int*)(!(gTxdPool_40a->flags[txd] & 0x80) ? gTxdPool_40a->objects + txd * 0xc : 0)) {
         AddTxdRef_40a(txd);
         RemoveModel_40a(id);
@@ -1546,8 +1526,8 @@ void RequestSpecialModel(int id, const char* name, int flags) {
         RemoveModel_40a(id);
     unsigned offset, size;
     g_95c4c8->FindItem(name, &offset, &size);
-    ((CModelInfoS_40a*)mi)->ClearTexDictionary();
-    ((CModelInfoS_40a*)mi)->SetTexDictionary(FindTxdSlot(name) == -1 ? "generic" : name);
+    mi->ClearTexDictionary();
+    mi->SetTexDictionary(FindTxdSlot(name) == -1 ? "generic" : name);
     *(unsigned*)(si + 8) = offset & 0xffffff;
     *(unsigned*)(si + 0xc) = size;
     si[7] = (char)(offset >> 24);
@@ -1630,7 +1610,7 @@ void StreamCopModels_40a5e0(int level) {
                 SetModelTxdIsDeletable(gCopPeds[i]);
             }
             SetModelIsDeletable_40a060(gCopCars[i]);
-            IsDeletableInline_40a5e0(*(short*)(gModelInfos_40a[gCopCars[i]] + 10) + 20000);
+            IsDeletableInline_40a5e0(gModelInfos_40a[gCopCars[i]]->m_nTxdIndex + 20000);
             }
         }
     }
@@ -1643,22 +1623,18 @@ struct CEntityV_40d {
     virtual void v5(); virtual void v6();
     virtual void CreateRwObject(); // +0x1c
 };
-struct CModelInfoT_40d {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual unsigned char* GetTimeInfo(); // +0x14
-};
 struct CPtrNode_40d {
     char* item;
     CPtrNode_40d* next;
 };
 extern char gStreamingLoaded_95c8b0[][0x14]; // 0x95c8b0: load state (1 = loaded) per model
-extern CModelInfoT_40d* gModelInfos_40d[];   // 0xb12818
+extern CBaseModelInfo* gModelInfos_40d[];   // 0xb12818
 extern int gCurrArea_40d;                    // 0xbffbe4
 extern float g_bfc538;             // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 void RequestModel_40d(int id, int flags);    // 0x408b00
 // an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
-static __forceinline CModelInfoT_40d* WantedModel_40d(char* e) {
+static __forceinline CBaseModelInfo* WantedModel_40d(char* e) {
     if (*(unsigned short*)(e + 0x2c) == gScanCode_c100c0)
         return 0;
     *(short*)(e + 0x2c) = gScanCode_c100c0;
@@ -1667,14 +1643,14 @@ static __forceinline CModelInfoT_40d* WantedModel_40d(char* e) {
         || ((unsigned char)e[0x2f] != gCurrArea_40d && (unsigned char)e[0x2f] != 0xd) || (f & 0x80000)
         || !((char)f < 0))
         return 0;
-    CModelInfoT_40d* mi = gModelInfos_40d[*(short*)(e + 0x22)];
-    unsigned char* t = mi->GetTimeInfo();
+    CBaseModelInfo* mi = gModelInfos_40d[*(short*)(e + 0x22)];
+    unsigned char* t = (unsigned char*)mi->GetTimeInfo();
     if (t && !GetIsTimeInRange(t[0], t[1]))
         return 0;
     return mi;
 }
-static void RequestEntityModel_40d(char* e, CModelInfoT_40d* mi, int flags) {
-    if (*(int*)((char*)mi + 0x1c) && !*(int*)(e + 0x18))
+static void RequestEntityModel_40d(char* e, CBaseModelInfo* mi, int flags) {
+    if (mi->m_pRwObject && !*(int*)(e + 0x18))
         ((CEntityV_40d*)e)->CreateRwObject();
     RequestModel_40d(*(short*)(e + 0x22), flags);
 }
@@ -1726,7 +1702,7 @@ extern int gNumPedModels;      // 0x95c79c
 extern int g_95c808;     // 0x95c808
 extern int gPedSwapTimer_9dd0a8;    // 0x9dd0a8
 extern int gGangSwapTimer_9dd0ac;   // 0x9dd0ac
-extern char* gModelInfos_40b0[20000]; // 0xb12818 (+8: refs, short)
+extern CBaseModelInfo* gModelInfos_40b0[20000]; // 0xb12818 (+8: refs, short)
 int ChoosePedModel();          // 0x62d9c0
 // population peds: a zone type change replaces the 8 slots (at least 4 new models); else every 300 calls
 // one unused slot gets a new model. Every 551 calls each loaded gang cycles to its next two ped models.
@@ -1764,7 +1740,7 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
         int k, old;
         for (k = 0; k < 8; k++) {
             old = gPedModelSlots[k];
-            if (old == -1 || *(short*)(gModelInfos_40b0[old] + 8) == 0)
+            if (old == -1 || gModelInfos_40b0[old]->m_nRefCount == 0)
                 break;
         }
         if (k != 8) {
@@ -2141,7 +2117,7 @@ void StreamWantedAndZoneModels_40c670() {
 // models with flag bit 0 of +0x4e become deletable with a 50% chance
 // 0x40ca50
 void MaybeSetModelDeletable(int id) {
-    if ((gModelInfos_40a[id][0x4e] & 1) && (rand() & 1))
+    if ((((char*)gModelInfos_40a[id])[0x4e] & 1) && (rand() & 1))
         SetModelIsDeletable_40ca(id);
 }
 
@@ -2169,10 +2145,10 @@ void ProcessEntitiesInSectorList_40d470(CPtrNode_40d** list, float x, float y, f
     for (CPtrNode_40d* n = *list; n;) {
         char* e = n->item;
         n = n->next;
-        CModelInfoT_40d* mi = WantedModel_40d(e);
+        CBaseModelInfo* mi = WantedModel_40d(e);
         if (!mi)
             continue;
-        float lod = *(float*)((char*)mi + 0x18) * g_bfc538;
+        float lod = mi->m_fDrawDistance * g_bfc538;
         float d2max = lod * lod;
         if (r2 < d2max)
             d2max = r2;
@@ -2198,8 +2174,8 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrNode_40d** list, int flags) {
         if ((f & 0x400) || ((unsigned char)e[0x2f] != gCurrArea_40d && (unsigned char)e[0x2f] != 0xd)
             || (f & 0x80000) || !((char)f < 0))
             continue;
-        CModelInfoT_40d* mi = gModelInfos_40d[*(short*)(e + 0x22)];
-        unsigned char* t = mi->GetTimeInfo();
+        CBaseModelInfo* mi = gModelInfos_40d[*(short*)(e + 0x22)];
+        unsigned char* t = (unsigned char*)mi->GetTimeInfo();
         if (t && !GetIsTimeInRange(t[0], t[1]))
             continue;
         RequestEntityModel_40d(e, mi, flags);
@@ -2215,19 +2191,19 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     mem.start = buf;
     mem.length = size;
     void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
-    CModelVirt3_40d* m = 0;
+    CBaseModelInfo* m = 0;
     bool ok;
     if (id < 20000) {
-        m = (CModelVirt3_40d*)gModelInfos_408[id];
+        m = gModelInfos_408[id];
         int anim = m->GetAnimFileIndex();
-        short txd = *(short*)((char*)m + 0xa);
+        short txd = m->m_nTxdIndex;
         CTxdDef_408* d = (gTxdPool_408->flags[txd] & 0x80) ? 0 : &gTxdPool_408->objects[txd];
         if (!d->txd || (anim != -1 && !gAnimBlocks_bd4ba0[anim][0]))
             goto fail_rerequest;
         AddTxdRef(txd);
         if (anim != -1)
             AddAnimBlockRef(anim);
-        SetCurrentTxd(*(short*)((char*)m + 0xa));
+        SetCurrentTxd(m->m_nTxdIndex);
         if (m->GetRwModelType() == 1) {
             void* dict = 0;
             RwChunkHeader_40d h;
@@ -2246,7 +2222,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
             ok = LoadClumpFromStream_547360(st, id);
         }
         if (s.loadState != 4) {
-            RemoveTxdRef(*(short*)((char*)m + 0xa));
+            RemoveTxdRef(m->m_nTxdIndex);
             if (anim != -1)
                 RemoveAnimBlockRef_4de180(anim);
             if (!ok)
@@ -2299,7 +2275,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     if (id < 20000) {
         if (m->GetModelType() == 6 || m->GetModelType() == 7)
             goto done;
-        char* a = m->AsAtomic();
+        char* a = (char*)m->AsAtomicModelInfoPtr();
         if (a)
             a[0xc] = -((s.flags & 0x24) != 0);
     } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)
@@ -2362,12 +2338,12 @@ void RequestModelStream_40dd60(int ch) {
         if (gNumPriorityRequests && !(s.flags & 0x10))
             break;
         if (id < 20000) {
-            CModelVirt_408* m = gModelInfos_408[id];
+            CBaseModelInfo* m = gModelInfos_408[id];
             if (havePed && m->GetModelType() == 7)
                 break;
             if (haveCar && m->GetModelType() == 6)
                 break;
-            unsigned char ts = gStreamingInfo_408[*(short*)((char*)m + 0xa) + 20000].loadState;
+            unsigned char ts = gStreamingInfo_408[m->m_nTxdIndex + 20000].loadState;
             if (ts != 1 && ts != 3)
                 break;
             int anim = m->GetAnimFileIndex();
@@ -2513,7 +2489,7 @@ bool ProcessLoadingChannel_40f330(int ch) {
                 if (id < 20000 && gModelInfos_408[id]->GetModelType() == 6 &&
                     gLoadedVehicles_95c80c.CountMembers() >= g_914078 && !RemoveLoadedVehicle_40d220() &&
                     !(gStreamingInfo_408[id].flags & 6)) {
-                    int txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
+                    int txd = gModelInfos_408[id]->m_nTxdIndex;
                     RemoveModel_408cd0(id);
                     if (!(gStreamingInfo_408[id].flags & 6)) {
                         if (!GetTxdNumRefs_766100(txd))
@@ -2842,7 +2818,7 @@ extern float g_bfc538; // 0xbfc538
 extern float gEvictBigScale; // 0x940134
 
 static short StreamedModelReferences_40e(int id) {
-    return *(short*)((char*)gModelInfos_408[id] + 8);
+    return gModelInfos_408[id]->m_nRefCount;
 }
 
 // 0x40c1c0
@@ -2898,7 +2874,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         if (entity->m_flags & 0x2400)
             continue;
         int id = entity->m_modelIndex;
-        char* model = (char*)gModelInfos_408[id];
+        char* model = (char*)gModelInfos_408[id]; // char*: the typed field read changes the schedule (0x409ba0)
         float lodRange = *(float*)(model + 0x18) * g_bfc538;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
@@ -3127,16 +3103,16 @@ void RequestBigBuildingsAndDummies_409990() {
 // the slot takes the name and the file's position in the image
 // 0x40a450
 unsigned char* RequestSpecialModel_40a450(int id, const char* name, int flags) {
-    char* mi = gModelInfos_40a[id];
-    unsigned key = *(unsigned*)(mi + 4);
+    CBaseModelInfo* mi = gModelInfos_40a[id];
+    unsigned key = mi->m_nKey;
     if (HashKeyUpper(name) == key) {
         RequestModel_408b00(id, flags);
         gStreamingInfo_408[id].flags |= 0x80;
         return &gStreamingInfo_408[id].flags; // sic: the original's other path leaves eax as it is
     }
     RemoveModel_408cd0(id);
-    *(unsigned*)(mi + 4) = HashKeyUpper(name);
-    *(unsigned short*)(mi + 0x12) |= 0x200;
+    mi->m_nKey = HashKeyUpper(name);
+    mi->m_nFlags |= 0x200;
     unsigned pos, size;
     g_95c4c8->FindItem(name, &pos, &size);
     gStreamingInfo_408[id].cdOffset = pos & 0xffffff;
@@ -3157,7 +3133,7 @@ void ReleasePedSlots_40c220() {
             if (*p < 0 || Func_62db30(*p))
                 continue;
             SetModelIsDeletable_40a060(*p);
-            int t = *(short*)(gModelInfos_40a[*p] + 10) + 20000;
+            int t = gModelInfos_40a[*p]->m_nTxdIndex + 20000;
             CStreamingInfo_407& u = gStreamingInfo_408[t];
             u.flags &= 0xfd;
             if (!(u.flags & 4)) {
@@ -3186,7 +3162,7 @@ void ReleasePedSlots_40c220() {
             } else if (!(s.flags & 8))
                 RemoveModel_408cd0(id);
         }
-        int t = *(short*)(gModelInfos_40a[*p] + 10) + 20000;
+        int t = gModelInfos_40a[*p]->m_nTxdIndex + 20000;
         CStreamingInfo_407& u = gStreamingInfo_408[t];
         u.flags &= 0xfd;
         if (!(u.flags & 4)) {
@@ -3257,7 +3233,7 @@ void ReleasePedSlots_40ca80(int n) {
         if (gPedModelSlots[i] < 0)
             continue;
         IsDeletableInline_40ca80(gPedModelSlots[i]);
-        IsDeletableInline_40ca80(*(short*)(gModelInfos_40a[gPedModelSlots[i]] + 10) + 20000);
+        IsDeletableInline_40ca80(gModelInfos_40a[gPedModelSlots[i]]->m_nTxdIndex + 20000);
         gNumPedModels--;
         gPedModelSlots[i] = -1;
     }
@@ -3318,14 +3294,14 @@ void SetPedSlots_40ce10(int* models) {
         if (models[i] < 0) {
             if (models[i] == -2 && id >= 0) {
                 SetModelIsDeletable_40a060(id);
-                IsDeletableInline_40ca80(*(short*)(gModelInfos_40a[id] + 10) + 20000);
+                IsDeletableInline_40ca80(gModelInfos_40a[id]->m_nTxdIndex + 20000);
                 gNumPedModels--;
                 gPedModelSlots[i] = -1;
             }
         } else {
             if (id >= 0) {
                 IsDeletableInline_40ca80(id);
-                IsDeletableInline_40ca80(*(short*)(gModelInfos_40a[id] + 10) + 20000);
+                IsDeletableInline_40ca80(gModelInfos_40a[id]->m_nTxdIndex + 20000);
                 gNumPedModels--;
                 gPedModelSlots[i] = -1;
             }
@@ -3348,7 +3324,7 @@ void ReleaseSomePedSlots_40cfd0() {
         case 0x100:
         case 0x101:
             IsDeletableInlineAdd_40cfd0(id);
-            IsDeletableInlineAdd_40cfd0(*(short*)(gModelInfos_40a[*p] + 10) + 20000);
+            IsDeletableInlineAdd_40cfd0(gModelInfos_40a[*p]->m_nTxdIndex + 20000);
             gNumPedModels--;
             *p = -1;
             break;
@@ -3442,15 +3418,15 @@ void RemoveAllStreamedModels_40f760() {
     g_9dd09c_40f7 = 0;
     for (int id = 0x122; id < 300; id++) {
         RemoveModel_408cd0(id);
-        *(unsigned*)(gModelInfos_40a[id] + 4) = HashKeyUpper("");
+        gModelInfos_40a[id]->m_nKey = HashKeyUpper("");
     }
     for (int id = 0x180; id < 0x18a; id++) {
         RemoveModel_408cd0(id);
-        *(unsigned*)(gModelInfos_40a[id] + 4) = HashKeyUpper("");
+        gModelInfos_40a[id]->m_nKey = HashKeyUpper("");
     }
     for (int id = 300; id < 0x140; id++) {
         RemoveModel_408cd0(id);
-        *(unsigned*)(gModelInfos_40a[id] + 4) = HashKeyUpper("");
+        gModelInfos_40a[id]->m_nKey = HashKeyUpper("");
     }
 }
 
@@ -3458,7 +3434,7 @@ void RemoveAllStreamedModels_40f760() {
 // load, the current level's pair is requested; true when both are loaded
 // SetModelTxdIsDeletable with the txd of model inlined (as the original does in StreamCopModels)
 static void TxdIsDeletableInline_40a780(int model) {
-    int t = *(short*)(gModelInfos_40a[model] + 10) + 20000;
+    int t = gModelInfos_40a[model]->m_nTxdIndex + 20000;
     CStreamingInfo_407& s = gStreamingInfo_408[t];
     s.flags &= 0xfd;
     if (!(s.flags & 4)) {

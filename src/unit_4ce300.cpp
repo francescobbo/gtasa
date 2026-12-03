@@ -62,17 +62,17 @@ public:
     void* CreateInstanceMat(int matrix); // 0x4ce8c0
     char* CreateInstance();           // 0x4ce910
     void DeleteRwObject();             // 0x4ce980
-    char pad_4[0x1c];
-    int field_20; // +0x20
+    char* m_pDamagedAtomic; // +0x20 (gta-reversed name)
 };
+typedef char CDamageAtomicModelInfo_size_check[sizeof(CDamageAtomicModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 class CLodTimeModelInfo : public CLodAtomicModelInfo { // vtable 0x8a588c
 public:
     char GetModelType();
     void* GetTimeInfo();
-    char pad_4[0x20];
-    int field_24; // +0x24
+    int field_24; // +0x24 (the CTimeInfo; ctor 0x4cf700 sets its other-model short -1)
 };
+typedef char CLodTimeModelInfo_size_check[sizeof(CLodTimeModelInfo) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CPedModelInfo : public CClumpModelInfo { // vtable 0x8a5964
 public:
@@ -85,24 +85,29 @@ public:
     int Func_4d13b0(int clump); // 0x4d13b0
     void SetClump(int);
     void DeleteRwObject(); // 0x4d0ef0
-    char pad_4[0x18];
-    int field_1c; // +0x1c
-    char pad_20[0x14];
-    int field_34; // +0x34
+    char pad_24[0x34 - 0x24];
+    CColModel* m_pHitColModel; // +0x34 (DeleteRwObject frees it)
+    char pad_38[0x3e - 0x38];
+    short m_nVoiceMin; // +0x3e (gta-reversed names, paired by offset)
+    short m_nVoiceMax; // +0x40
+    short m_nVoiceId;  // +0x42: stepped through [min, max] by Func_4d1510
 };
+typedef char CPedModelInfo_size_check[sizeof(CPedModelInfo) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTimeModelInfo : public CAtomicModelInfo { // vtable 0x8a5844
 public:
     char GetModelType();
     void* GetTimeInfo();
-    char pad_4[0x1c];
-    int field_20; // +0x20
+    int field_20; // +0x20 (the CTimeInfo: on, off, other model)
 };
+typedef char CTimeModelInfo_size_check[sizeof(CTimeModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 class CWeaponModelInfo : public CClumpModelInfo { // vtable 0x8a591c
 public:
     char GetModelType();
+    int m_weaponInfo; // +0x24 (gta-reversed name)
 };
+typedef char CWeaponModelInfo_size_check[sizeof(CWeaponModelInfo) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CUnk_4ce300_2 { // placeholder: class unknown (row 0x4ce300)
 public:
@@ -128,16 +133,15 @@ void SetupTagAtomic(char* atomic);   // 0x4a3290
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
 void CAtomicModelInfo::SetAtomic(int atomicArg) {
-    char* self = (char*)this;
-    char*& atomic = *(char**)(self + 0x1c);
+    char*& atomic = m_pRwObject;
     if (atomic) {
         int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(atomic + 0x18));
-        self[0xd] -= fx ? (char)*fx : 0;
+        m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     char* a = (char*)atomicArg;
     atomic = a;
     int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(a + 0x18));
-    self[0xd] += fx ? (char)*fx : 0;
+    m_n2dfxCount += fx ? (char)*fx : 0;
     ((CTxdRef_4ce3*)this)->AddTexDictRef();
     if (GetAnimFileIndex() != -1)
         AddAnimBlockRef_4ce3(GetAnimFileIndex());
@@ -145,10 +149,10 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
         SetupBuildingAtomic_4ce(a);
     else if (IsMatFxAtomic_4ce((intptr_t)a))
         SetupMatFxAtomic((intptr_t)a);
-    unsigned short f = *(unsigned short*)(self + 0x12);
+    unsigned short f = m_nFlags;
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
         SetupTagAtomic(a);
-        *(unsigned short*)(self + 0x12) |= 1;
+        m_nFlags |= 1;
     }
 }
 
@@ -180,11 +184,10 @@ void  RpAtomicSetFrame_780710(char* a, char* f);   // 0x780710
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
 void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
-    char* self = (char*)this;
-    if (!*(char**)(self + 0x1c))
+    if (!m_pRwObject)
         return 0;
     ((CRefs_4ce4*)this)->AddRef();
-    char* a = RpAtomicClone(*(char**)(self + 0x1c));
+    char* a = RpAtomicClone(m_pRwObject);
     char* f = RwFrameCreate_824c20();
     memcpy(f + 0x10, (void*)matrix, 0x40);
     RpAtomicSetFrame_780710(a, f);
@@ -194,11 +197,10 @@ void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
 // an instance: the atomic cloned on a new frame
 // 0x4ce4f0
 char* CAtomicModelInfo::CreateInstance() {
-    char* self = (char*)this;
-    if (!*(char**)(self + 0x1c))
+    if (!m_pRwObject)
         return 0;
     ((CRefs_4ce4*)this)->AddRef();
-    char* a = RpAtomicClone(*(char**)(self + 0x1c));
+    char* a = RpAtomicClone(m_pRwObject);
     RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
     ((CRefs_4ce4*)this)->RemoveRef();
     return a;
@@ -225,7 +227,7 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
     int i;
     for (i = 0; i < 20000; i++) {
         CBaseModelInfo* m = (CBaseModelInfo*)g_b12818[i];
-        if (m && (t = (CTimeInfo_4ce*)m->GetTimeInfo()) != 0 && ((unsigned*)m)[1] == key)
+        if (m && (t = (CTimeInfo_4ce*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
             break;
     }
     if (i == 20000)
@@ -235,11 +237,11 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
 }
 
 // 0x4ce850
-void CDamageAtomicModelInfo::Init() { Func_4ceaf0(); field_20 = 0; }
+void CDamageAtomicModelInfo::Init() { Func_4ceaf0(); m_pDamagedAtomic = 0; }
 
 // 0x4ce870
 void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
-    field_20 = (intptr_t)atomic;
+    m_pDamagedAtomic = atomic;
     if (IsBuildingAtomic_4ce(atomic))
         SetupBuildingAtomic_4ce(atomic);
     else if (IsMatFxAtomic_4ce((intptr_t)atomic))
@@ -279,16 +281,15 @@ int CBaseModelInfo::GetAnimFileIndex() { return -1; }
 // CBaseModelInfo init: no txd, col model or 2d effects, lod distance 2000 (fields by offset)
 // 0x4ceaf0 target: ?Init@CBaseModelInfo@@UAEXXZ
 __declspec(noinline) void CBaseModelInfo::Init() { // kept out of line: 0x4ce3d0 / 0x4cee70 call it
-    char* p = (char*)this;
-    *(float*)(p + 0x18) = 2000.0f;
-    *(short*)(p + 0xa) = -1;
-    *(short*)(p + 0x8) = 0;
-    *(int*)(p + 0x14) = 0;
-    *(short*)(p + 0xe) = -1;
-    p[0xd] = 0;
-    *(int*)(p + 0x1c) = 0;
-    *(short*)(p + 0x10) = -1;
-    *(short*)(p + 0x12) = 0xc0;
+    m_fDrawDistance = 2000.0f;
+    m_nTxdIndex = -1;
+    m_nRefCount = 0;
+    m_pColModel = 0;
+    m_n2dEffectIndex = -1;
+    m_n2dfxCount = 0;
+    m_pRwObject = 0;
+    m_nObjectInfoIndex = -1;
+    m_nFlags = 0xc0;
 }
 
 void RemoveTxdRef_766090(int slot); // 0x766090
@@ -322,7 +323,7 @@ void Func_4cee50(int a0) { Func_8559f4(a0); }
 // 0x4cee70
 void CClumpModelInfo::Init() {
     CBaseModelInfo::Init();
-    *(int*)((char*)this + 0x20) = -1;
+    m_nAnimFileIndex = -1;
 }
 
 // 0x4cee90
@@ -346,7 +347,7 @@ struct CModelVirt_4cf1 { virtual void v0(); virtual void v1(); virtual void v2()
 // a new instance of the clump with its frame matrix (+0x10 of the frame) set from m (0 without a clump)
 // 0x4cf160
 void* CClumpModelInfo::CreateInstanceMat(int m) {
-    if (!*(void**)((char*)this + 0x1c))
+    if (!m_pRwObject)
         return 0;
     char* c = ((CModelVirt_4cf1*)this)->CreateInstance();
     memcpy(*(char**)(c + 4) + 0x10, (void*)m, 0x40);
@@ -359,8 +360,8 @@ void CClumpModelInfo::SetAnimFile(int a0) {
     const char* name = (const char*)a0;
     if (!_stricmp(name, "null"))
         return;
-    *(char**)((char*)this + 0x20) = (char*)operator new(strlen(name) + 1);
-    strcpy(*(char**)((char*)this + 0x20), name);
+    m_animFileName = (char*)operator new(strlen(name) + 1);
+    strcpy(m_animFileName, name);
 }
 
 // 0x4cf2e0
@@ -481,12 +482,12 @@ void ColModelDelete(void* p); // 0x41a9c0
 // 0x4d0ef0
 void CPedModelInfo::DeleteRwObject() {
     CClumpModelInfo::DeleteRwObject();
-    CColModel_4d0ef0* c = *(CColModel_4d0ef0**)&field_34;
+    CColModel_4d0ef0* c = (CColModel_4d0ef0*)m_pHitColModel;
     if (c) {
         c->~CColModel_4d0ef0();
         ColModelDelete(c);
     }
-    field_34 = 0;
+    m_pHitColModel = 0;
 }
 
 // 0x4d0f90
@@ -507,10 +508,10 @@ void Fn_lit_767db0(); // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
 void CPedModelInfo::Func_4d1510() {
-    short& cur = *(short*)((char*)this + 0x42);
-    short lo = *(short*)((char*)this + 0x3e);
+    short& cur = m_nVoiceId;
+    short lo = m_nVoiceMin;
     if (lo >= 0) {
-        short hi = *(short*)((char*)this + 0x40);
+        short hi = m_nVoiceMax;
         if (hi >= 0) {
             short i = ++cur;
             if (i > hi || i < lo)
@@ -525,10 +526,10 @@ void CPedModelInfo::Func_4d1510() {
 void CPedModelInfo::SetClump(int a0) {
     Func_4cefb0(a0);
     Func_4cf4c0((intptr_t)g_lit_916250);
-    if (!field_34) {
+    if (!m_pHitColModel) {
         Func_4d1040(a0);
     }
-    Func_77e360(field_1c, (intptr_t)Fn_lit_4cf2e0, (intptr_t)Fn_lit_767db0);
+    Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit_4cf2e0, (intptr_t)Fn_lit_767db0);
     Func_761960(a0);
 }
 
@@ -967,7 +968,7 @@ void CModelInfoSlot_4cea20::DeleteCollision() {
 }
 
 // 0x4cf770
-int CClumpModelInfo::GetBoundingBox() { return *(int*)((char*)this + 0x14); }
+int CClumpModelInfo::GetBoundingBox() { return (*(int*)&this->m_pColModel); }
 
 // anim file index (+0x20)
 // 0x4cf7a0
@@ -984,20 +985,20 @@ extern char* g_cc60d0_4ceea0; // 0xcc60d0: rw plugin offset of the 2d effects in
 // 0x4ceea0
 void CClumpModelInfo::DeleteRwObject() {
     char* self = (char*)this;
-    void*& clump = *(void**)(self + 0x1c);
+    void*& clump = (*(void **)&this->m_pRwObject);
     if (!clump)
         return;
     char* a = (char*)GetFirstAtomic_7616f0(clump);
     if (a) {
         int* fx = *(int**)(g_cc60d0_4ceea0 + *(int*)(a + 0x18));
-        *(unsigned char*)(self + 0xd) -= fx ? *fx : 0;
+        this->m_n2dfxCount -= fx ? *fx : 0;
     }
     RpClumpDestroy(clump);
     clump = 0;
     ((CModelInfo*)this)->Func_4ceb80();
     if (GetAnimFileIndex() != -1)
         RemoveAnimBlockRef(GetAnimFileIndex());
-    if (*(unsigned short*)(self + 0x12) & 0x800)
+    if (this->m_nFlags & 0x800)
         ((CModelInfo*)this)->DeleteCollision();
 }
 
@@ -1029,7 +1030,7 @@ struct CTxdRef_4cef {
 // 0x4cefb0
 void CClumpModelInfo::SetClump(int clumpArg) {
     char* self = (char*)this;
-    void*& clump = *(void**)(self + 0x1c);
+    void*& clump = (*(void **)&this->m_pRwObject);
     char* a;
     if (clump && (a = (char*)GetFirstAtomic_7616f0(clump)) != 0) {
         int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
@@ -1048,7 +1049,7 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     a = (char*)GetFirstAtomic_4cef((void*)clumpArg);
     if (!a || !RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
         return;
-    if (*(unsigned short*)(self + 0x12) & 0x200) {
+    if (this->m_nFlags & 0x200) {
         RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, 0);
         return;
     }
@@ -1163,17 +1164,17 @@ void CPedModelInfo::Func_4d1040(int clump) {
     CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
     col->SetBox(mn, mx);
     col->b[0x28] = 0;
-    field_34 = (intptr_t)col;
+    m_pHitColModel = (CColModel*)col;
 }
 
 // Updates the hit model in clump-local coordinates.
 // 0x4d11f0
 char* CPedModelInfo::Func_4d11f0(void* clump) {
-    if (!field_34) {
+    if (!m_pHitColModel) {
         Func_4d1040(reinterpret_cast<intptr_t>(clump));
-        return reinterpret_cast<char*>(field_34);
+        return (char*)m_pHitColModel;
     }
-    char* col = reinterpret_cast<char*>(field_34);
+    char* col = (char*)m_pHitColModel;
     char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>(col + 0x2c) + 8);
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
     float* inverse = gTmpMatrixA;
@@ -1206,9 +1207,9 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
 // centres from the bones, bound sphere and box around the spine (bone 3)
 // 0x4d13b0
 int CPedModelInfo::Func_4d13b0(int clump) {
-    if (!field_34)
+    if (!m_pHitColModel)
         Func_4d1040(clump);
-    char* data = *(char**)((char*)field_34 + 0x2c);
+    char* data = *(char**)((char*)m_pHitColModel + 0x2c);
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {
         CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
@@ -1220,11 +1221,11 @@ int CPedModelInfo::Func_4d13b0(int clump) {
     CVector c = {0.0f, 0.0f, 0.0f};
     int idx = RpHAnimIDGetIndex(h, 3);
     RwV3dTransformPoints(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
-    ((CColSphere*)((char*)field_34 + 0x18))->Set(1.5f, c);
+    ((CColSphere*)((char*)m_pHitColModel + 0x18))->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
-    ((CColModel_4d1*)field_34)->SetBox(mn, mx);
-    return field_34;
+    ((CColModel_4d1*)m_pHitColModel)->SetBox(mn, mx);
+    return (intptr_t)m_pHitColModel;
 }
 
 // searches the frame tree for the frame with hierarchy id data[0], stored in data[1]
@@ -1252,20 +1253,20 @@ extern char gAnimBlocks[][0x20];                 // 0xbd4b90
 // 0x4cf190
 char* CClumpModelInfo::CreateInstance() {
     char* self = (char*)this;
-    if (!*(void**)(self + 0x1c))
+    if (!(*(void **)&this->m_pRwObject))
         return 0;
     ((CUnk_4ce300*)this)->Func_4ceb90();
-    char* c = (char*)RpClumpClone_4cf1(*(void**)(self + 0x1c));
+    char* c = (char*)RpClumpClone_4cf1((*(void **)&this->m_pRwObject));
     char* a = (char*)GetFirstAtomic_4cef(c);
-    if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)) && !(*(unsigned short*)(self + 0x12) & 0x200)) {
+    if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)) && !(this->m_nFlags & 0x200)) {
         int* h = (int*)GetAnimHierarchyFromClump_4cef(c);
         RpClumpForAllAtomics_4cef(c, SetAtomicHierarchyCB_4cef30, h);
         RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation(h));
         *h = 0x3000;
     }
-    if (*(unsigned short*)(self + 0x12) & 0x100) {
+    if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
-        void* an = GetAnimationByHash(*(unsigned*)(self + 4),
+        void* an = GetAnimationByHash(this->m_nKey,
                                            (CAnimBlock_4cf1*)gAnimBlocks[*(int*)(self + 0x20)]);
         if (an)
             BlendAnimation_4de620(c, an, 2, 1.0f);
@@ -1318,7 +1319,7 @@ int RwFrameDestroy(void* frame); // 0x824db0
 // 0x4ce3e0
 void CAtomicModelInfo::DeleteRwObject() {
     char* self = (char*)this;
-    char*& atomic = *(char**)(self + 0x1c);
+    char*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
     int* effects = *(int**)(g_cc60d0_4ceea0 + *(int*)(atomic + 0x18));
@@ -1341,9 +1342,9 @@ extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 // 0x4ce8c0
 void* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (gCreatingDamaged) {
-        if (!field_20)
+        if (!m_pDamagedAtomic)
             return 0;
-        char* a = RpAtomicClone((char*)field_20);
+        char* a = RpAtomicClone(m_pDamagedAtomic);
         char* f = RwFrameCreate_824c20();
         memcpy(f + 0x10, (void*)matrix, 0x40);
         RpAtomicSetFrame_780710(a, f);
@@ -1356,21 +1357,21 @@ void* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
 char* CDamageAtomicModelInfo::CreateInstance() {
     if (!gCreatingDamaged)
         return CAtomicModelInfo::CreateInstance();
-    if (!field_20)
+    if (!m_pDamagedAtomic)
         return 0;
-    char* a = RpAtomicClone((char*)field_20);
+    char* a = RpAtomicClone(m_pDamagedAtomic);
     RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
     return a;
 }
 
 // 0x4ce980
 void CDamageAtomicModelInfo::DeleteRwObject() {
-    char* a = (char*)field_20;
+    char* a = m_pDamagedAtomic;
     if (a) {
         void* frame = *(void**)(a + 4);
         RpAtomicDestroy(a);
         RwFrameDestroy(frame);
-        field_20 = 0;
+        m_pDamagedAtomic = 0;
     }
     CAtomicModelInfo::DeleteRwObject();
 }
@@ -1467,7 +1468,7 @@ CBaseModelInfo* GetModelInfoByKey_4cfa10(unsigned key, int* id) {
     CBaseModelInfo* m;
     for (i = 0;; i++) {
         m = (CBaseModelInfo*)g_b12818[i];
-        if (m && ((unsigned*)m)[1] == key)
+        if (m && m->m_nKey == key)
             break;
         if (i + 1 >= 20000)
             return 0;

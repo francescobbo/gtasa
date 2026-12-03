@@ -1489,17 +1489,17 @@ bool Func_5ef0a0() {
 
 // 0x5ef120
 bool CPathFind::Func_5ef120() {
-    Func_5eccb0(&field_3568, 4);
-    for (int i = 0; i < field_3568; i++)
-        Func_5eccb0(field_356c[i], 0x1c);
+    Func_5eccb0(&m_nNumNodeSwitches, 4);
+    for (int i = 0; i < m_nNumNodeSwitches; i++)
+        Func_5eccb0(&m_aNodeSwitches[i], 0x1c);
     return true;
 }
 
 // 0x5ef160
 bool CPathFind::Func_5ef160() {
-    Func_5ecd30(&field_3568, 4);
-    for (int i = 0; i < field_3568; i++)
-        Func_5ecd30(field_356c[i], 0x1c);
+    Func_5ecd30(&m_nNumNodeSwitches, 4);
+    for (int i = 0; i < m_nNumNodeSwitches; i++)
+        Func_5ecd30(&m_aNodeSwitches[i], 0x1c);
     return true;
 }
 

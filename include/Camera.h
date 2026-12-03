@@ -157,3 +157,27 @@ public:
     char pad_ca4[0xcf4 - 0xca4];
     CCamElem16_cf4 field_cf4[5];      // +0xcf4 (the object is at least 0xd44 bytes)
 };
+
+// A 0x94-byte entry of the camera shake table at 0xbfc0c0 (5 entries, indexed by CCamera +0xca0).
+// Name from behaviour (no RTTI/string): 0x51a240 integrates three angles with random pushes towards 0
+// and builds a rotation matrix from them; 0x523520 turns the active camera's front/up by it.
+// Layout from 0x51a180, 0x51a240, 0x524370, 0x523520 (SetEntry): +0 angles, +0xc their limits, +0x18 random
+// push range, +0x24 angular speed, +0x30 damping, +0x3c a CMatrix (0x5247a0 clears its +0x40/+0x44),
+// +0x84/+0x88 push scale range, +0x8c kick period, +0x90 kick size.
+struct CCamShakeEntry_94 {
+    float field_0, field_4, field_8;       // +0x0 angles
+    float field_c, field_10, field_14;     // +0xc limits
+    float field_18, field_1c, field_20;    // +0x18 random push range
+    float field_24, field_28, field_2c;    // +0x24 angular speed
+    float field_30, field_34, field_38;    // +0x30 damping
+    char field_3c[0x48];                   // +0x3c CMatrix (kept as bytes)
+    float field_84;                        // +0x84
+    float field_88;                        // +0x88
+    int field_8c;                          // +0x8c
+    float field_90;                        // +0x90
+    CCamShakeEntry_94* Func_5247a0();      // 0x5247a0
+    void Func_524370();                    // 0x524370 sets the defaults
+    __declspec(noinline) void Func_51a180(); // 0x51a180 clears the angles, picks the speed at random
+    void Func_51a240(float t);             // 0x51a240
+};
+typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 ? 1 : -1];

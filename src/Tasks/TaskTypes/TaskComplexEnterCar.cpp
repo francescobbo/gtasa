@@ -36,7 +36,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, boo
 CVector CTaskComplexEnterCar::Func_65db50() {
     CVector r;
     if (field_14)
-        r = (*(CVector*)&this->pad_2a[2]);
+        r = field_2c;
     else if (m_pSubTask && m_pSubTask->GetTaskType() == 0x320)
         r = *(CVector*)((char*)m_pSubTask + 0x38);
     else {
@@ -202,7 +202,7 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 void* CTaskComplexEnterCar::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = m_pSubTask;
-    if (ped->IsPlayer() && !flag_10_2 && field_c && Func_675960(ped, field_c, *(int*)((char*)this + 0x4c), m_pSubTask)) {
+    if (ped->IsPlayer() && !flag_10_2 && field_c && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
         if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && m_pSubTask->GetTaskType() != 0x327)
             TellGroupLeaderQuit_65e(ped);
         CPed* occupant;
@@ -217,13 +217,13 @@ void* CTaskComplexEnterCar::ControlSubTask(void* p) {
     } else if (flag_10_0 || ped->IsPlayer()) {
         int type = m_pSubTask->GetTaskType();
         if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer()
-            && Func_675960(ped, field_c, *(int*)((char*)this + 0x4c), m_pSubTask)) {
+            && Func_675960(ped, field_c, this->field_4c, m_pSubTask)) {
             if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
                 TellGroupLeaderQuit_65e(ped);
             result = 0;
         }
     }
     if (m_pSubTask->GetTaskType() == 0x320 && *(int*)((char*)m_pSubTask + 0x34))
-        (*(CVector*)&this->pad_2a[2]) = *(CVector*)((char*)m_pSubTask + 0x38);
+        field_2c = *(CVector*)((char*)m_pSubTask + 0x38);
     return result;
 }

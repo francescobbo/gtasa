@@ -3,6 +3,8 @@
 
 
 #include "Automobile.h"
+#include "Heli.h"
+#include "Plane.h"
 #include "Fire.h"
 #include "EntityDel.h"
 #include "Bike.h"
@@ -3961,10 +3963,10 @@ public:
 long double CBulkView_70ad60::Func_70e300() {
     int param_1 = (intptr_t)this;
     if (*(int *)(param_1 + 0x594) == 4) {
-      return (long double)((float)*(unsigned char *)(param_1 + 0x9d8) * (float)gDraft_8a32d0);
+      return (long double)((float)*(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier * (float)gDraft_8a32d0);
     }
     if (*(int *)(param_1 + 0x594) == 3) {
-      return (long double)((float)*(unsigned char *)(param_1 + 0xa10) * (float)gDraft_8a32d0);
+      return (long double)((float)*(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier * (float)gDraft_8a32d0);
     }
     return (long double)1;
 }
@@ -4797,45 +4799,45 @@ int CVehicle::Func_71daa0(unsigned char *param_2, unsigned int *param_3) {
       if (sVar4 != 2) {
         uVar9 = ((CNextBulkCall_5510e0*)((intptr_t)pvVar7))->Call();
         if ((char)uVar9 != '\0') {
-          *(unsigned int *)(param_1 + 0x9dc) = uVar8;
-          *(unsigned int *)(param_1 + 0x9e0) = 0;
+          *(unsigned int *)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
+          *(unsigned int *)&((CPlane*)param_1)->m_LastMissileTarget = 0;
           return 0;
         }
         bVar3 = ((CNextBulkCall_5510a0*)(pvVar7))->Call();
         if (bVar3) {
-          if (*(int *)(param_1 + 0x9dc) == 0) {
-            *(unsigned int *)(param_1 + 0x9dc) = uVar8;
+          if (*(int *)&((CPlane*)param_1)->m_FireMissilePressedTime == 0) {
+            *(unsigned int *)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
           }
-          iVar6 = ((CNextBulkCall_71a660*)(param_1))->Call((unsigned int)(*(unsigned int *)(param_1 + 0x9e0)));
-          if ((iVar6 == 0) || (iVar6 != *(int *)(param_1 + 0x9e0))) {
-            *(unsigned int *)(param_1 + 0x9dc) = uVar8;
+          iVar6 = ((CNextBulkCall_71a660*)(param_1))->Call((unsigned int)(*(unsigned int *)&((CPlane*)param_1)->m_LastMissileTarget));
+          if ((iVar6 == 0) || (iVar6 != *(int *)&((CPlane*)param_1)->m_LastMissileTarget)) {
+            *(unsigned int *)&((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
           }
           gNextDraft_d1627c = 0;
-          if (0x5dc < uVar8 - *(int *)(param_1 + 0x9dc)) {
+          if (0x5dc < uVar8 - *(int *)&((CPlane*)param_1)->m_FireMissilePressedTime) {
             gNextDraft_d1628c = 0xff;
             gNextDraft_d1629c = 0x3f800000;
             gNextDraft_d1628e = 0;
-            *(int *)(param_1 + 0x9e0) = iVar6;
+            *(int *)&((CPlane*)param_1)->m_LastMissileTarget = iVar6;
             return 0;
           }
           gNextDraft_d1629c = 0;
           gNextDraft_d1628c = 0xffff;
           gNextDraft_d1628e = 0xff;
-          *(int *)(param_1 + 0x9e0) = iVar6;
+          *(int *)&((CPlane*)param_1)->m_LastMissileTarget = iVar6;
           return 0;
         }
-        *(unsigned int *)(param_1 + 0x9dc) = 0;
-        *(unsigned int *)(param_1 + 0x9e0) = 0;
+        *(unsigned int *)&((CPlane*)param_1)->m_FireMissilePressedTime = 0;
+        *(unsigned int *)&((CPlane*)param_1)->m_LastMissileTarget = 0;
         return 0;
       }
       uVar5 = NextBulkCall_775f00((int)(0));
-      if (((char)uVar5 == '\0') || (*(int *)(param_1 + 0x9dc) == 0)) {
+      if (((char)uVar5 == '\0') || (*(int *)&((CPlane*)param_1)->m_FireMissilePressedTime == 0)) {
         *param_3 = 1;
         return 0;
       }
-      iVar6 = ((CNextBulkCall_71a660*)(param_1))->Call((unsigned int)(*(unsigned int *)(param_1 + 0x9e0)));
-      if (((iVar6 != 0) && (iVar6 == *(int *)(param_1 + 0x9e0))) &&
-         (0x5dc < uVar8 - *(int *)(param_1 + 0x9dc))) {
+      iVar6 = ((CNextBulkCall_71a660*)(param_1))->Call((unsigned int)(*(unsigned int *)&((CPlane*)param_1)->m_LastMissileTarget));
+      if (((iVar6 != 0) && (iVar6 == *(int *)&((CPlane*)param_1)->m_LastMissileTarget)) &&
+         (0x5dc < uVar8 - *(int *)&((CPlane*)param_1)->m_FireMissilePressedTime)) {
         *param_3 = 2;
         gNextDraft_d1629c = 0x3f800000;
         gNextDraft_d1628c = 0xff;
@@ -4864,7 +4866,7 @@ void CVehicle::Func_71dfd0() {
     pvVar3 = (void *)0x0;
     if (((this->m_nVehicleSubType == 4) &&
         (pvVar1 = NextBulkCall_560da0((int)(-1), (bool)(false)), (void *)param_1 == pvVar1)) &&
-       (*(int *)(param_1 + 0x9dc) == 0)) {
+       (*(int *)&((CPlane*)param_1)->m_FireMissilePressedTime == 0)) {
       NextBulkCall_775fd0((int)(0));
     }
     if ((*(unsigned int *)(param_1 + 0x40) & 0x20000000) == 0) {
@@ -4920,13 +4922,13 @@ void CVehicle::Func_71dfd0() {
         }
       }
       if (this->m_nVehicleSubType == 3) {
-        U8.u = *(unsigned int *)(param_1 + 0xa0c);
+        U8.u = *(unsigned int *)&((CHeli*)param_1)->m_ppGunflashFx;
       }
       else {
         if (this->m_nVehicleSubType != 4) {
           return;
         }
-        U8.u = *(unsigned int *)(param_1 + 0x9d4);
+        U8.u = *(unsigned int *)&((CPlane*)param_1)->m_pGunParticles;
       }
       iVar5 = 0;
       if (U8.u != 0) {
@@ -5406,7 +5408,7 @@ void __fastcall DraftFunc_70ad60_70c8b0(int param_1, int /*edx*/, int a, float b
 }
 
 // 0x70d3a0
-bool CDraft_70ad60::Func_70d3a0(unsigned int param_2, int param_3) {
+bool CVehicle::Func_70d3a0(unsigned int param_2, int param_3) {
     int * param_1 = (int *)this;
   
   if (param_3 == 0x10) {
@@ -5414,7 +5416,7 @@ bool CDraft_70ad60::Func_70d3a0(unsigned int param_2, int param_3) {
       (&gDraft_70ad60_DAT_00cb92d8)[*(char *)((intptr_t)param_1 + 0x48b)] = 0;
       *(unsigned char *)((intptr_t)param_1 + 0x48b) = 0xff;
       ((CVehicle*)this)->SetupSuspensionLines(); // slot 0xc0
-      *(unsigned char *)(param_1 + 0x2e) = 0;
+      *(unsigned char *)(param_1 + 0x2e) = 0; // sic: param_1 is an int*, so this is byte +0xb8
       *(float*)&param_1[0x13] = *(float*)&gDraft_70ad60__DAT_008a5624;
     }
     param_1[0xe3] = param_1[0xe3] & 0xfffdffff;
@@ -5443,14 +5445,14 @@ bool CDraft_70ad60::Func_70d3a0(unsigned int param_2, int param_3) {
 }
 
 // 0x70dbf0
-void CDraft_70ad60::Func_70dbf0(unsigned int param_2) {
-  unsigned int uVar1 = (uintptr_t)GetFrameById((void*)(*(unsigned int *)((intptr_t)this + 0x18)), param_2);
+void CVehicle::Func_70dbf0(unsigned int param_2) {
+  unsigned int uVar1 = (uintptr_t)GetFrameById((void*)((*(unsigned int*)&this->m_rwObject)), param_2);
   unsigned int arg = param_2;
   param_2 = 0;
   DraftCall_70ad60_825a10(uVar1, DraftCall_70ad60_70d560, &param_2);
   DraftCall_70ad60_8255d0(uVar1, DraftCall_70ad60_70d5d0, &param_2);
-  unsigned int uVar2 = (uintptr_t)GetFrameById((void*)(*(unsigned int *)((&gDraft_70ad60_DAT_00b12818)[*(short *)((intptr_t)this + 0x22)] + 0x1c)), arg);
-  gDraft_70ad60_DAT_00cb9228 = *(unsigned int *)((intptr_t)this + 0x18);
+  unsigned int uVar2 = (uintptr_t)GetFrameById((void*)(*(unsigned int *)((&gDraft_70ad60_DAT_00b12818)[this->m_modelIndex] + 0x1c)), arg);
+  gDraft_70ad60_DAT_00cb9228 = (*(unsigned int*)&this->m_rwObject);
   DraftCall_70ad60_825a10(uVar2, DraftCall_70ad60_70d600, uVar1);
 }
 
@@ -5508,12 +5510,12 @@ void CVehicle::Func_70e250(float param_2) {
     param_2 = *(float*)&gDraft_70ad60__DAT_008bd804;
   if (this->m_nVehicleSubType == 4) {
     local_8 = (unsigned char)(int)(param_2 * gDraft_70ad60__DAT_008add38);
-    *(unsigned char *)(param_1 + 0x9d8) = local_8;
+    *(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier = local_8;
     return;
   }
   if (this->m_nVehicleSubType == 3) {
     local_8 = (unsigned char)(int)(param_2 * gDraft_70ad60__DAT_008add38);
-    *(unsigned char *)(param_1 + 0xa10) = local_8;
+    *(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier = local_8;
   }
 }
 
@@ -5525,11 +5527,11 @@ unsigned int __fastcall DraftFunc_70ad60_70e360(int param_1) {
   int local_8;
   
   if (*(int *)(param_1 + 0x594) == 4) {
-    uStack_c = (unsigned int)*(unsigned char *)(param_1 + 0x9d8);
+    uStack_c = (unsigned int)*(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_c * gDraft_70ad60__DAT_008a32d0);
   }
   else if (*(int *)(param_1 + 0x594) == 3) {
-    uStack_c = (unsigned int)*(unsigned char *)(param_1 + 0xa10);
+    uStack_c = (unsigned int)*(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_c * gDraft_70ad60__DAT_008a32d0);
   }
   else {
@@ -5570,11 +5572,11 @@ unsigned int CVehicle::Func_70e790(int param_2) {
   unsigned int uStack_8;
   
   if (this->m_nVehicleSubType == 4) {
-    uStack_8 = (unsigned int)*(unsigned char *)(param_1 + 0x9d8);
+    uStack_8 = (unsigned int)*(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_8 * gDraft_70ad60__DAT_008a32d0);
   }
   else if (this->m_nVehicleSubType == 3) {
-    uStack_8 = (unsigned int)*(unsigned char *)(param_1 + 0xa10);
+    uStack_8 = (unsigned int)*(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_8 * gDraft_70ad60__DAT_008a32d0);
   }
   else {
@@ -5614,7 +5616,7 @@ void CVehicle::Func_70ecb0(void* param_2, void* param_3, unsigned int *param_4, 
 
   local_1c.x = local_1c.y = local_1c.z = 0.0f;
   if (this->m_nVehicleSubType == 4) {
-    if (*(int *)(param_1 + 0x9d4) == 0) {
+    if (*(int *)&((CPlane*)param_1)->m_pGunParticles == 0) {
       switch(this->m_modelIndex) {
       case 0x1a9:
       case 0x1bf:
@@ -5634,17 +5636,17 @@ void CVehicle::Func_70ecb0(void* param_2, void* param_3, unsigned int *param_4, 
       case 0x240:
         iVar1 = 2;
       }
-      *(unsigned int **)(param_1 + 0x9d4) = new unsigned int[iVar1];
+      *(unsigned int **)&((CPlane*)param_1)->m_pGunParticles = new unsigned int[iVar1];
       iVar1 = 0;
       if (0 < ((CVehicle*)this)->Func_70e170()) {
         do {
-          (*(unsigned int **)(param_1 + 0x9d4))[iVar1] = 0;
+          (*(unsigned int **)&((CPlane*)param_1)->m_pGunParticles)[iVar1] = 0;
           iVar1++;
         } while (iVar1 < ((CVehicle*)this)->Func_70e170());
       }
     }
-    if (*(int *)(param_1 + 0x9d4) == 0) goto LAB_0070eea4;
-    if (*(int *)(*(int *)(param_1 + 0x9d4) + param_5 * 4) == 0) {
+    if (*(int *)&((CPlane*)param_1)->m_pGunParticles == 0) goto LAB_0070eea4;
+    if (*(int *)(*(int *)&((CPlane*)param_1)->m_pGunParticles + param_5 * 4) == 0) {
       if ((*(int*)&this->m_rwObject) == 0) {
         iVar1 = 0;
       }
@@ -5652,27 +5654,27 @@ void CVehicle::Func_70ecb0(void* param_2, void* param_3, unsigned int *param_4, 
         iVar1 = *(int *)((*(int*)&this->m_rwObject) + 4) + 0x10;
       }
       uVar2 = (uintptr_t)gFxManager_71c.CreateFxSystemByName("gunflash", &local_1c, (RwMatrix_fx*)iVar1, false);
-      *(unsigned int *)(*(int *)(param_1 + 0x9d4) + param_5 * 4) = uVar2;
+      *(unsigned int *)(*(int *)&((CPlane*)param_1)->m_pGunParticles + param_5 * 4) = uVar2;
     }
-    if (*(int *)(*(int *)(param_1 + 0x9d4) + param_5 * 4) == 0) goto LAB_0070eea4;
-    ((CFxSystem_70e*)*(int*)(*(int *)(param_1 + 0x9d4) + param_5 * 4))->SetOffsetPos_4b1ca0((void*)param_3);
+    if (*(int *)(*(int *)&((CPlane*)param_1)->m_pGunParticles + param_5 * 4) == 0) goto LAB_0070eea4;
+    ((CFxSystem_70e*)*(int*)(*(int *)&((CPlane*)param_1)->m_pGunParticles + param_5 * 4))->SetOffsetPos_4b1ca0((void*)param_3);
   }
   else {
     if (this->m_nVehicleSubType != 3) {
       return;
     }
-    if (*(int *)(param_1 + 0xa0c) == 0) {
-      *(unsigned int **)(param_1 + 0xa0c) = new unsigned int[((CVehicle*)this)->Func_70e170()];
+    if (*(int *)&((CHeli*)param_1)->m_ppGunflashFx == 0) {
+      *(unsigned int **)&((CHeli*)param_1)->m_ppGunflashFx = new unsigned int[((CVehicle*)this)->Func_70e170()];
       iVar1 = 0;
       if (0 < ((CVehicle*)this)->Func_70e170()) {
         do {
-          (*(unsigned int **)(param_1 + 0xa0c))[iVar1] = 0;
+          (*(unsigned int **)&((CHeli*)param_1)->m_ppGunflashFx)[iVar1] = 0;
           iVar1++;
         } while (iVar1 < ((CVehicle*)this)->Func_70e170());
       }
     }
-    if (*(int *)(param_1 + 0xa0c) == 0) goto LAB_0070eea4;
-    if (*(int *)(*(int *)(param_1 + 0xa0c) + param_5 * 4) == 0) {
+    if (*(int *)&((CHeli*)param_1)->m_ppGunflashFx == 0) goto LAB_0070eea4;
+    if (*(int *)(*(int *)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4) == 0) {
       if ((*(int*)&this->m_rwObject) == 0) {
         iVar1 = 0;
       }
@@ -5680,12 +5682,12 @@ void CVehicle::Func_70ecb0(void* param_2, void* param_3, unsigned int *param_4, 
         iVar1 = *(int *)((*(int*)&this->m_rwObject) + 4) + 0x10;
       }
       uVar2 = ((CDraftObj_70ad60*)((intptr_t)&gFxManager_71c))->DraftCall_70ad60_4b1200("gunflash", &local_1c, (void *)(iVar1), 0);
-      *(unsigned int *)(*(int *)(param_1 + 0xa0c) + param_5 * 4) = uVar2;
+      *(unsigned int *)(*(int *)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4) = uVar2;
     }
-    if (*(int *)(*(int *)(param_1 + 0xa0c) + param_5 * 4) == 0) goto LAB_0070eea4;
-    ((CFxSystem_70e*)*(int*)(*(int*)(param_1 + 0xa0c) + param_5 * 4))->SetOffsetPos_4b1ca0((void *)(param_3));
+    if (*(int *)(*(int *)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4) == 0) goto LAB_0070eea4;
+    ((CFxSystem_70e*)*(int*)(*(int*)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4))->SetOffsetPos_4b1ca0((void *)(param_3));
   }
-  ((CFxSystem_70e*)*(int*)(*(int*)(param_1 + 0xa0c) + param_5 * 4))->Play_4b1910();
+  ((CFxSystem_70e*)*(int*)(*(int*)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4))->Play_4b1910();
 LAB_0070eea4:
   if (gDraft_70ad60_DAT_00cb92e9 != '\0') {
     local_c = 0;
@@ -5929,7 +5931,8 @@ struct CDraftObj_ca21e0_70f7 {
     void Func_636750(const char* name, void* ped, int a, int time, int b, void* pos, int c, float r, int d, int e, int f); // 0x636750
 };
 // 0x70f7b0
-void CDraft_70ad60::Func_70f7b0(unsigned int param_2) {
+void CVehicle::Func_70f7b0(CPed* p) {
+    unsigned int param_2 = (unsigned int)p; // the draft treats the ped as an integer
     int* self = (int*)this;
     CDraftObj_ca21e0_70f7* obj = (CDraftObj_ca21e0_70f7*)&gDraftObj_ca21e0;
     float f = (float)((DraftCall_70ad60_853e0c() & 0xffff) * gDraft_70ad60__DAT_008a1cf8);
@@ -6513,8 +6516,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     }
     if ((*(int *)(param_1 + 0x590) != 0) ||
        ((((((sVar8 = *(short *)(param_1 + 0x22), sVar8 != 0x21b &&
-            (*(float *)(param_1 + 0x7d4) == 1.0)) && (*(float *)(param_1 + 0x7d8) == 1.0)) &&
-          ((*(float *)(param_1 + 0x7dc) == 1.0 && (*(float *)(param_1 + 0x7e0) == 1.0)))) &&
+            (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[0] == 1.0)) && (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[1] == 1.0)) &&
+          ((*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[2] == 1.0 && (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[3] == 1.0)))) &&
          ((sVar8 != 0x1cc ||
           (((*(unsigned int *)(param_1 + 0x40) & 0x100) == 0 || ((float)gDraft_70ad60__DAT_008a1fc0 < local_2c)))))) ||
         (0.0 < param_6)))) {
@@ -6573,7 +6576,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_24 = *(float *)(iVar15 + 0x14);
     local_20 = *(float *)(iVar15 + 0x18);
     if (sVar8 == 0x208) {
-      local_30 = ((float)*(unsigned short *)(param_1 + 0x86c) * (float)gDraft_70ad60__DAT_008a2448) /
+      local_30 = ((float)*(unsigned short *)&((CAutomobile*)param_1)->m_wMiscComponentAngle * (float)gDraft_70ad60__DAT_008a2448) /
                  (float)(int)gDraft_70ad60_DAT_0094b3f0;
       fVar19 = (double)sin(local_30);
       local_4c = (float)fVar19;
@@ -6714,7 +6717,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
     if ((iVar12 == 4) && (gDraft_70ad60__DAT_008bd72c < (float)fVar19 * fVar16)) {
       iVar13 = DraftCall_70ad60_41cbe0();
-      *(int *)(param_1 + 0x9a0) = *(int *)(param_1 + 0x9a0) + iVar13;
+      *(int *)&((CPlane*)param_1)->m_StallCounter = *(int *)&((CPlane*)param_1)->m_StallCounter + iVar13;
     }
     iVar13 = *(int *)(param_1 + 0x388);
     param_3 = *(float *)(iVar13 + 0x28);
@@ -6723,7 +6726,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         param_3 = (gDraft_70ad60__DAT_0094bbd0 * (float)gDraft_70ad60__DAT_008ae520) / (*(unsigned int*)((char*)&(local_44) + 4));
       }
     }
-    else if ((iVar12 == 4) && (*(float *)(param_1 + 0x9cc) < 1.0)) {
+    else if ((iVar12 == 4) && (*(float *)&((CPlane*)param_1)->m_LandingGearAngle < 1.0)) {
       param_3 = *(float *)(iVar13 + 0x34) * param_3;
     }
     param_6 = gDraft_70ad60__DAT_00c0fd50 *
@@ -6825,21 +6828,21 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         else {
           local_30 = 0.0;
         }
-        fVar1 = *(float *)(param_1 + 0x84c) - gDraft_70ad60__DAT_00c0fd50 * gDraft_70ad60__DAT_0094ba14 * local_30;
-        *(float *)(param_1 + 0x84c) = fVar1;
+        fVar1 = *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] - gDraft_70ad60__DAT_00c0fd50 * gDraft_70ad60__DAT_0094ba14 * local_30;
+        *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
         fVar19 = (double)DraftCall_70ad60_854b20();
         local_44 = (double)CONCAT44((float)fVar19,(float)local_44);
         fVar1 = (float)fVar19 * fVar1;
-        *(float *)(param_1 + 0x84c) = fVar1;
+        *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
         if (fVar1 <= (float)gDraft_70ad60__DAT_008a2238) {
-          if (*(float *)(param_1 + 0x84c) < gDraft_70ad60__DAT_008a4050) {
-            *(float *)(param_1 + 0x84c) = gDraft_70ad60__DAT_008a4050;
+          if (*(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] < gDraft_70ad60__DAT_008a4050) {
+            *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a4050;
           }
         }
         else {
-          *(unsigned int *)(param_1 + 0x84c) = gDraft_70ad60__DAT_008a2290;
+          *(unsigned int *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a2290;
         }
-        param_6 = *(float *)(param_1 + 0x84c);
+        param_6 = *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1];
       }
       fVar1 = param_6 * gDraft_70ad60__DAT_0094ba20 - local_30 * gDraft_70ad60__DAT_0094ba24;
       fVar2 = (float)gDraft_70ad60__DAT_008ae520;
@@ -6859,7 +6862,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_20 = *(float *)(iVar15 + 0x28);
       if ((*(unsigned char *)(param_1 + 0x42b) & 0x10) == 0) {
         if (*(short *)(param_1 + 0x22) == 0x208) {
-          (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)*(unsigned short *)(param_1 + 0x86c);
+          (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)*(unsigned short *)&((CAutomobile*)param_1)->m_wMiscComponentAngle;
           fVar16 = (float)(int)(*(unsigned int*)((char*)&(local_44) + 4));
           local_44 = (double)CONCAT44((int)gDraft_70ad60_DAT_0094b3f0,(float)local_44);
           local_30 = (fVar16 * (float)gDraft_70ad60__DAT_008a2448) / (float)(int)gDraft_70ad60_DAT_0094b3f0;
@@ -7627,10 +7630,10 @@ LAB_00715271:
           local_c0 = 0;
           gFx.AddSparks((CVector*)&local_20, (CVector*)&local_110, local_14, 0x10, DraftVec_70ad60(0, 0, 0), 1, gDraft_70ad60__DAT_008a23c4, 1.0f);
           if (*(int *)(param_1 + 0x590) == 0) {
-            if (*(float *)(param_1 + 0x84c) <= gDraft_70ad60__DAT_008a240c) {
-              if ((gDraft_70ad60__DAT_008a3c44 <= *(float *)(param_1 + 0x84c)) ||
-                 (*(float *)(param_1 + 0x84c) <= 0.0)) goto LAB_00715a8a;
-              fVar13 = *(float *)(param_1 + 0x84c) * (float)gDraft_70ad60__DAT_008a1df8;
+            if (*(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] <= gDraft_70ad60__DAT_008a240c) {
+              if ((gDraft_70ad60__DAT_008a3c44 <= *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1]) ||
+                 (*(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] <= 0.0)) goto LAB_00715a8a;
+              fVar13 = *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] * (float)gDraft_70ad60__DAT_008a1df8;
             }
             else {
               ((CDraftObj_70ad60*)((intptr_t)this))->DraftCall_70ad60_5547c0((void *)(iVar14), &gDraft_70ad60_DAT_00c2e008 + iVar9 * 0xb, &param_2);
@@ -7644,7 +7647,7 @@ LAB_00715271:
               ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_84, local_80, local_7c), DraftVec_70ad60(local_ec, local_e8, local_e4));
               fVar13 = gDraft_70ad60__DAT_008a240c;
             }
-            *(float *)(param_1 + 0x84c) = fVar13;
+            *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar13;
           }
 LAB_00715a8a:
           puVar7 = draft_f2uip(
@@ -8311,7 +8314,7 @@ LAB_007172e2:
 }
 
 // 0x717310
-void CDraft_70ad60::Func_717310(float param_2) {
+void CVehicle::Func_717310(float param_2) {
     int param_1 = (intptr_t)this;
   float fVar1;
   char cVar2;
@@ -8351,21 +8354,21 @@ void CDraft_70ad60::Func_717310(float param_2) {
   float local_c;
   float local_8;
   
-  local_18 = *(float *)(param_1 + 0x4c) * *(float *)(param_1 + 0x4c) +
-             *(float *)(param_1 + 0x44) * *(float *)(param_1 + 0x44) +
-             *(float *)(param_1 + 0x48) * *(float *)(param_1 + 0x48);
-  if (((((gDraft_70ad60__DAT_008a1fd4 < local_18) && (0.0 < *(float *)(*(int *)(param_1 + 0x14) + 0x28))) &&
+  local_18 = this->m_moveSpeed[2] * this->m_moveSpeed[2] +
+             this->m_moveSpeed[0] * this->m_moveSpeed[0] +
+             this->m_moveSpeed[1] * this->m_moveSpeed[1];
+  if (((((gDraft_70ad60__DAT_008a1fd4 < local_18) && (0.0 < *(float *)((*(int*)&this->m_matrix) + 0x28))) &&
        (cVar2 = ((CCamera*)&gWheelEffectsCamera_718)->Func_5175f0(), cVar2 == '\0')) && (cVar2 = ((CEntity*)((intptr_t)this))->IsVisibleOnScreen(), cVar2 != '\0')) &&
-     ((cVar2 = *(char *)(param_1 + 0x3ba), cVar2 != '\x01' || (((unsigned char)gDraft_70ad60_DAT_00c0fd40 & 2) == 0)))) {
+     ((cVar2 = (*(char*)&this->m_nCarMission), cVar2 != '\x01' || (((unsigned char)gDraft_70ad60_DAT_00c0fd40 & 2) == 0)))) {
     pfVar5 = (float *)(gDraft_70ad60_DAT_00bfc45c + 0x30);
     if (gDraft_70ad60_DAT_00bfc45c == 0) {
       pfVar5 = (float *)&gDraft_70ad60_DAT_00bfc44c;
     }
-    if (*(int *)(param_1 + 0x14) == 0) {
+    if ((*(int*)&this->m_matrix) == 0) {
       pfVar3 = (float *)(param_1 + 4);
     }
     else {
-      pfVar3 = (float *)(*(int *)(param_1 + 0x14) + 0x30);
+      pfVar3 = (float *)((*(int*)&this->m_matrix) + 0x30);
     }
     local_50 = *pfVar3 - *pfVar5;
     local_4c = pfVar3[1] - pfVar5[1];
@@ -8375,7 +8378,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
     if (local_1c < gDraft_70ad60__DAT_008a1d40) {
       fVar7 = (double)__CIsqrt();
       param_2 = (float)fVar7 * (float)gDraft_70ad60__DAT_008bc8e8 * param_2;
-      if (*(short *)(param_1 + 0x22) == 0x1cc) {
+      if (this->m_modelIndex == 0x1cc) {
         param_2 = param_2 * (float)gDraft_70ad60__DAT_008a2220;
         fVar1 = gDraft_70ad60__DAT_008a1e20;
       }
@@ -8425,7 +8428,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_4c = *(float *)(iVar4 + 0x10);
         local_48 = *(unsigned int *)(iVar4 + 0x14);
         local_1c = 0.0;
-        if (*(short *)(param_1 + 0x22) == 0x1cc) {
+        if (this->m_modelIndex == 0x1cc) {
           param_2 = gDraft_70ad60__DAT_0094bbd8;
           local_1c = gDraft_70ad60__DAT_0094bbd4;
         }
@@ -8434,17 +8437,17 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_54 = local_8 * local_1c;
         local_1c = local_54;
         local_18 = local_58;
-        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_10), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_5c));
+        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_10), (CMatrix*)((*(unsigned int*)&this->m_matrix)), (CVector*)(&local_5c));
         local_5c = *pfVar5;
         local_58 = pfVar5[1];
         local_54 = pfVar5[2];
-        iVar4 = *(int *)(param_1 + 0x14);
+        iVar4 = (*(int*)&this->m_matrix);
         local_44 = -*(float *)(iVar4 + 0x10);
         local_40 = -*(float *)(iVar4 + 0x14);
         local_3c = -*(float *)(iVar4 + 0x18);
         fVar7 = (double)RandomFloat(gDraft_70ad60__DAT_008a38d4, gDraft_70ad60__DAT_008a2550);
         local_20 = (float)fVar7;
-        pfVar5 = *(float **)(param_1 + 0x14);
+        pfVar5 = (*(float **)&this->m_matrix);
         local_38 = local_20 * local_44;
         local_34 = local_40 * local_20;
         local_30 = local_20 * local_3c;
@@ -8458,7 +8461,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_8 = local_20 * pfVar5[2];
         local_38 = local_38 - local_10;
         local_34 = local_34 - local_c;
-        iVar4 = *(int *)(param_1 + 0x14);
+        iVar4 = (*(int*)&this->m_matrix);
         local_30 = local_30 - local_8;
         fVar7 = (double)RandomFloat(gDraft_70ad60__DAT_008a38d4, gDraft_70ad60__DAT_008a2550);
         local_20 = (float)fVar7;
@@ -8473,17 +8476,17 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_68 = local_50 * param_2;
         local_64 = local_18;
         local_60 = local_1c;
-        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_50), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_68));
+        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_50), (CMatrix*)((*(unsigned int*)&this->m_matrix)), (CVector*)(&local_68));
         local_68 = *pfVar5;
         local_64 = pfVar5[1];
         local_60 = pfVar5[2];
-        iVar4 = *(int *)(param_1 + 0x14);
+        iVar4 = (*(int*)&this->m_matrix);
         local_10 = -*(float *)(iVar4 + 0x10);
         local_c = -*(float *)(iVar4 + 0x14);
         local_8 = -*(float *)(iVar4 + 0x18);
         fVar7 = (double)RandomFloat(gDraft_70ad60__DAT_008a38d4, gDraft_70ad60__DAT_008a2550);
         local_3c = (float)fVar7;
-        pfVar5 = *(float **)(param_1 + 0x14);
+        pfVar5 = (*(float **)&this->m_matrix);
         local_44 = local_3c * local_10;
         local_40 = local_c * local_3c;
         local_3c = local_3c * local_8;
@@ -8492,7 +8495,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_24 = local_3c;
         fVar7 = (double)RandomFloat(gDraft_70ad60__DAT_008a1e10, gDraft_70ad60__DAT_008a1f90);
         local_8 = (float)fVar7;
-        iVar4 = *(int *)(param_1 + 0x14);
+        iVar4 = (*(int*)&this->m_matrix);
         local_10 = local_8 * *pfVar5;
         local_c = pfVar5[1] * local_8;
         local_8 = local_8 * pfVar5[2];
@@ -8810,18 +8813,18 @@ void __fastcall DraftFunc_70ad60_7179b0(int param_1) {
 void CVehicle::Func_719ba0(int param_2) {
     char* self = (char*)this;
     char* rec = (char*)(&gDraft_70ad60_DAT_00b12818)[param_2];
-    char cVar1 = (char)((CDraft_70ad60*)this)->Func_70d3a0(param_2, (*(unsigned short*)(rec + 0x12) >> 10) & 0x1f);
+    char cVar1 = (char)this->Func_70d3a0(param_2, (*(unsigned short*)(rec + 0x12) >> 10) & 0x1f);
     if (cVar1 == 0) {
         int sVar2 = gUpgradeLinks.Func_4d1700(param_2);
         unsigned short uVar3 = *(unsigned short*)(rec + 0x12);
         unsigned int uVar6 = (uVar3 >> 10) & 0x1f;
         if (uVar3 & 0x100) {
-            ((CDraft_70ad60*)this)->Func_70dbf0(uVar6);
+            this->Func_70dbf0(uVar6);
             if (uVar6 == 2) {
                 (*(float*)&this->pad_438[32]) = 1.0f;
-                ((CDraft_70ad60*)this)->Func_70dbf0(5);
-                ((CDraft_70ad60*)this)->Func_70dbf0(4);
-                ((CDraft_70ad60*)this)->Func_70dbf0(7);
+                this->Func_70dbf0(5);
+                this->Func_70dbf0(4);
+                this->Func_70dbf0(7);
             }
         } else {
             RpClumpForAllAtomics_77e360(this->m_rwObject, RemoveUpgradeAtSlot_70d, (void*)uVar6);
@@ -8831,7 +8834,7 @@ void CVehicle::Func_719ba0(int param_2) {
             uVar3 = *(unsigned short*)(rec + 0x12);
             uVar6 = (uVar3 >> 10) & 0x1f;
             if (uVar3 & 0x100) {
-                ((CDraft_70ad60*)this)->Func_70dbf0(uVar6);
+                this->Func_70dbf0(uVar6);
             } else {
                 RpClumpForAllAtomics_77e360(this->m_rwObject, RemoveUpgradeAtSlot_70d, (void*)uVar6);
             }
@@ -8921,7 +8924,7 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
          (fVar8 = (double)DotProduct(*(CVector*)(iVar2 + 0x20), *(CVector*)(iVar3 + 0x20)), (double)gDraft_70ad60_DAT_008a1d68 <= fVar8))
       {
         if (((*(short *)(iVar1 + 0x22) == 0x20d) || (*(short *)(iVar1 + 0x22) == 0x213)) &&
-           ((int)(gDraft_70ad60_DAT_0094a3f4 - 100) < (int)(unsigned int)*(unsigned short *)(iVar1 + 0x86c))) {
+           ((int)(gDraft_70ad60_DAT_0094a3f4 - 100) < (int)(unsigned int)*(unsigned short *)&((CAutomobile*)iVar1)->m_wMiscComponentAngle)) {
           return;
         }
         pfVar7 = (float *)(iVar3 + 0x30);
@@ -9150,7 +9153,7 @@ int CVehicle::Func_71a660(unsigned int param_2) {
                        (char*)param_1,1,(char*)param_2);
   local_8 = 0;
   if (this->m_nVehicleSubType == 4) {
-    uVar5 = (unsigned int)((*(unsigned int *)(param_1 + 0x9e4) & 0x7fffffff) == 0);
+    uVar5 = (unsigned int)((*(unsigned int *)&((CPlane*)param_1)->m_LastHSMissileStruct & 0x7fffffff) == 0);
     local_8 = param_1;
   }
   else {
@@ -9158,7 +9161,7 @@ int CVehicle::Func_71a660(unsigned int param_2) {
   }
   if ((iVar4 == 0) || (gDraft_70ad60_DAT_00c0fd74 - uVar5 < 0x3e9)) {
     if (local_8 != 0) {
-      bVar3 = (unsigned char)((unsigned int)*(unsigned int *)(local_8 + 0x9e4) >> 0x1f);
+      bVar3 = (unsigned char)((unsigned int)*(unsigned int *)&((CPlane*)local_8)->m_LastHSMissileStruct >> 0x1f);
       goto LAB_0071a7a2;
     }
   }
@@ -9183,7 +9186,7 @@ int CVehicle::Func_71a660(unsigned int param_2) {
          *(unsigned int *)(param_1 + 0x1c) ^ ((unsigned int)(bVar2 & 1) ^ *(unsigned int *)(param_1 + 0x1c)) & 1;
     *(unsigned int *)(iVar4 + 0x1c) = *(unsigned int *)(iVar4 + 0x1c) ^ (bVar1 & 1 ^ *(unsigned int *)(iVar4 + 0x1c)) & 1;
     if (local_8 != 0) {
-      *(unsigned int *)(local_8 + 0x9e4) = (unsigned int)(1 < gDraft_70ad60_DAT_00c0fd74) | iVar7 << 0x1f;
+      *(unsigned int *)&((CPlane*)local_8)->m_LastHSMissileStruct = (unsigned int)(1 < gDraft_70ad60_DAT_00c0fd74) | iVar7 << 0x1f;
     }
 LAB_0071a7a2:
     if (bVar3 == 0) {
@@ -9585,7 +9588,7 @@ LAB_0071da79:
 }
 
 // 0x71df20
-int CDraft_70ad60::Func_71df20(unsigned char param_2) {
+int CVehicle::Func_71df20(unsigned char param_2) {
   int param_1 = (intptr_t)this;
   int iVar1;
   int *piVar2;

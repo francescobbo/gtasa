@@ -648,7 +648,7 @@ void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
     if (m_pSubTask->GetTaskType() == 400)
         return 0;
     if (field_d == 0) {
-        int& n = *(int*)((char*)this + 0x10); // +0x10: not declared in the header yet
+        int& n = this->field_10; // +0x10: not declared in the header yet
         if (++n < 11) {
             void* mem = CTask::operator new(0x20);
             if (mem) return new (mem) CStandStillInit_68d(0xfa, 0, 0, g_8a251c);
@@ -665,7 +665,7 @@ void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
 
 // 0x68a190
 void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
-    *(int*)((char*)this + 0x10) = 0; // +0x10: not declared in the header yet
+    this->field_10 = 0; // +0x10: not declared in the header yet
     void* mem = CTask::operator new(0x28);
     return mem ? new (mem) CLookAtInit_68d((CEntity*)Func_560ee0_68e(0), g_8badf4, g_8badf8) : 0;
 }

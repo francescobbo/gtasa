@@ -17,8 +17,17 @@ public:
     CTask* FindTaskByType(int type); // 0x6ad8f0 in the first primary chain, else the secondaries
 };
 
-class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
+// the +0x18c sub-object of CPedIntelligence (ctor 0x6217d0 called by 0x6236b0; gta-reversed has CEventScanner there)
+class CUnk_6217d0 {
 public:
+    void Construct(); // 0x6217d0
+    void Func_6218b0(CPed* ped, int a); // 0x6218b0 a == 0: the timer at +0x4 restarted, the attractors of the 16 scanned objects looked at
+};
+
+// Name: RTTI-less; size 0x294 and ctor 0x6236b0 match gta-reversed's CPedIntelligence (pooled at 0xc018d8).
+class CUnk_61bb76 { // = CPedIntelligence (typedef below; the class keeps its old name because ./match finds functions by mangled name)
+public:
+    void FlushImmediately(); // 0x61e1a0 tasks, events and scanners reset at once
     CTask* Func_468400(int type); // 0x468400
     CTask* FindTaskByType_410760(int type); // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task); // 0x46f350
@@ -95,6 +104,7 @@ public:
     int field_290; // +0x290 zeroed by the ctor
     char* Construct(void* ped); // 0x6236b0
     void Destruct(); // 0x6238f0
+    CUnk_6217d0* GetSub18c() { return (CUnk_6217d0*)((char*)this + 0x18c); } // ctor 0x6236b0 passes +0x18c to 0x6217d0
     CUnk_6ac4b8_2* GetTaskManager() { return (CUnk_6ac4b8_2*)&field_4; } // the task manager at +0x4
     class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); } // the event group at +0x68 (inside pad_50)
     struct CEventHandler_4cd* GetEventHandler() { return (struct CEventHandler_4cd*)((char*)this + 0x34); } // the event handler at +0x34 (events/EventHandler_4cd.h)
@@ -102,4 +112,5 @@ public:
     float Func_4b35f0(); // 0x4b35f0 the larger of +0xbc and +0xc0
     float Func_621a80(class CEntity* e, int b); // 0x621a80 (> 0: e can be seen / heard)
 };
-typedef char CUnk_61bb76_size_check[sizeof(CUnk_61bb76) == 0x294 ? 1 : -1];
+typedef char CPedIntelligence_size_check[sizeof(CUnk_61bb76) == 0x294 ? 1 : -1];
+typedef CUnk_61bb76 CPedIntelligence;

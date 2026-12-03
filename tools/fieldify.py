@@ -278,6 +278,13 @@ def match_deref(u):
         kv, other = int_value(a), b
     if kv is None:
         return None
+    ot = canon(strip(other).type)
+    if ot.kind == ci.TypeKind.POINTER:
+        # pointer arithmetic scales by the element size: `(char*)(ip + 0x2e)` with int* ip is byte 0xb8, not 0x2e
+        ps = canon(ot.get_pointee())
+        sz = 1 if ps.kind == ci.TypeKind.VOID else ps.get_size()
+        if sz > 1:
+            kv *= sz
     if op == ci.BinaryOperator.Sub:
         kv = -kv
     x, rec = base_of(other)

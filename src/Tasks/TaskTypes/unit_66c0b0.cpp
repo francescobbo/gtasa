@@ -1079,8 +1079,8 @@ static inline int AnimGroup_66e(char* veh, int anim) {
 // 0x66eaf0
 CTask* CTaskSimpleCarAlign::Clone() {
     char* t = (char*)this;
-    return new CTaskSimpleCarAlign((*(CReferenced **)&this->pad_10[0]), (CVector*)(t + 0x14), *(int*)(t + 0x20),
-                                   *(int*)(t + 0x24));
+    return new CTaskSimpleCarAlign(field_10, (CVector*)(t + 0x14), this->field_20,
+                                   (*(int*)&this->field_24));
 }
 
 // the align anim: 0x15f / 0x161 at doors 10 / 11, 0x160 / 0x162 at the others, the second when the door
@@ -1088,17 +1088,17 @@ CTask* CTaskSimpleCarAlign::Clone() {
 // 0x670300
 void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
     char* t = (char*)this;
-    char* veh = (*(char **)&this->pad_10[0]);
-    CVector door = Func_674f20((CVehicle*)veh, *(int*)(t + 0x20));
+    char* veh = ((char*)field_10);
+    CVector door = Func_674f20((CVehicle*)veh, this->field_20);
     float dz = door.z - ((CPlaceable*)ped)->GetPosition()->z;
     if (dz < 0.0f)
         dz = 0.0f;
     int anim;
-    if (*(int*)(t + 0x20) == 10 || *(int*)(t + 0x20) == 0xb)
+    if (this->field_20 == 10 || this->field_20 == 0xb)
         anim = dz > 4.4f ? 0x161 : 0x15f;
     else
         anim = dz <= 4.4f ? 0x160 : 0x162;
-    int group = AnimGroup_66e((*(char **)&this->pad_10[0]), anim);
+    int group = AnimGroup_66e(((char*)field_10), anim);
     CAnimAssoc_66e* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
     (*(CAnimAssoc_66e **)&this->field_c) = a;
     a->SetFinishCallback(AlignAnimFinished, this);
@@ -1160,7 +1160,7 @@ CTask* CTaskSimpleCarSetPedInAsDriver::Clone() {
 // 0x673d00
 bool CTaskSimpleCarAlign::ProcessPed(void* p) {
     char* t = (char*)this;
-    if (t[8] || !(*(int*)&this->pad_10[0]))
+    if (t[8] || !((int)(intptr_t)field_10))
         return true;
     if (!(*(int*)&this->field_c)) {
         TurnPed_66ac30((CPed*)p);

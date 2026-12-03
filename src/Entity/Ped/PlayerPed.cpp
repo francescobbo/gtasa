@@ -783,18 +783,17 @@ void TypedBulkCall_600a00(int); // 0x600a00
 class CTypedBulkView_625f30 {
 public:
     unsigned int Func_627750(unsigned char param_2);
-    void Func_626390();
 };
 
 // 0x626390
-void CTypedBulkView_625f30::Func_626390() {
+void CPlayerPed::Func_626390() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = ((CTypedBulkCall_771290*)((unsigned int *)(param_1 + 0x5a0 + *(char *)(*(int *)(param_1 + 0x480) + 0x20) * 0x1c
+    uVar1 = ((CTypedBulkCall_771290*)((unsigned int *)(param_1 + 0x5a0 + *(char *)((*(int*)&this->m_playerData) + 0x20) * 0x1c
                                  )))->Call();
     if ((char)uVar1 == '\0') {
-      *(unsigned char *)(*(int *)(param_1 + 0x480) + 0x20) = 0;
+      *(unsigned char *)((*(int*)&this->m_playerData) + 0x20) = 0;
     }
     return;
 }

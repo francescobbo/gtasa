@@ -229,7 +229,7 @@ void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int 
                                                int a8) {
     ((CTaskSimpleCtor_656*)this)->Construct();
     *(char**)this = gVtbl_CTaskSimpleIKPointArm_655;
-    *(int*)((char*)this + 0x58) = chain;
+    this->field_58 = chain;
     field_c = a8;
     field_10 = 0;
     field_18 = (short)(chain == 0 ? 0x18 : 0x22);
@@ -259,7 +259,7 @@ int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
 CTask* CTaskSimpleIKPointArm::Clone() {
     CIKPointArmCtorRaw_655* n = (CIKPointArmCtorRaw_655*)CTask::operator new(0x5c);
     if (n)
-        n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, *(int*)((char*)this + 0x58),
+        n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, this->field_58,
                                                          (intptr_t)field_28, field_2c, field_30, field_3c, field_c);
     if (field_10 != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
@@ -354,7 +354,7 @@ void CIKChainDtorRaw2_655::Func_6566a0() {
 // 0x6567b0
 bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
     field_16 = 4;
-    int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (*(int*)((char*)this + 0x58) != 0) + 1, (intptr_t)ped, field_18,
+    int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, (intptr_t)ped, field_18,
                                    field_1c, 4, (intptr_t)field_28, field_2c, field_30, field_3c, 3);
     field_10 = chain;
     return chain != 0;

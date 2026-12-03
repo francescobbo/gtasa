@@ -174,15 +174,15 @@ CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend,
                                                  const char* name, char flag)
     : CTaskSimpleAnim(flag) {
     char* q = (char*)this;
-    *(float*)(q + 0x18) = blend;
-    *(float*)(q + 0x1c) = delta;
-    *(int*)(q + 0x10) = group;
-    *(int*)(q + 0x14) = id;
-    *(int*)(q + 0x20) = time;
-    *(int*)(q + 0x24) = 0;
-    *(int*)(q + 0x28) = 0;
-    *(short*)(q + 0x2c) = 0;
-    *(short*)(q + 0x30) = type;
+    this->field_18 = blend;
+    this->field_1c = delta;
+    this->field_10 = group;
+    this->field_14 = id;
+    this->field_20 = time;
+    (*(int*)&this->field_24.start) = 0;
+    (*(int*)&this->field_24.length) = 0;
+    (*(short*)&this->field_24.set) = 0;
+    this->field_30 = type;
 }
 
 struct CHandSignalAnimRaw_63a {
@@ -548,17 +548,17 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
         return true;
     if (q[0x2c]) {
         if (q[0x2d]) {
-            *(unsigned*)(q + 0x24) = gTimeMs;
+            this->field_24.start = gTimeMs;
             q[0x2d] = 0;
         }
-        if (*(unsigned*)(q + 0x28) + *(unsigned*)(q + 0x24) <= gTimeMs)
+        if (this->field_24.length + this->field_24.start <= gTimeMs)
             MakeAbortable(ped, 0, 0);
     }
-    if (!field_8 && !Func_4e07c0(ped->m_rwObject, *(int*)(q + 0x14))) {
-        *(unsigned*)(q + 0x24) = gTimeMs;
-        *(int*)(q + 0x28) = *(int*)(q + 0x20);
+    if (!field_8 && !Func_4e07c0(ped->m_rwObject, this->field_14)) {
+        this->field_24.start = gTimeMs;
+        (*(int*)&this->field_24.length) = this->field_20;
         q[0x2c] = 1;
-        CUnk_4d8050* a = Func_4de870(ped->m_rwObject, *(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18));
+        CUnk_4d8050* a = Func_4de870(ped->m_rwObject, this->field_10, this->field_14, this->field_18);
         field_8 = (intptr_t)a;
         a->Func_4d8df0((intptr_t)Func_639f60, (intptr_t)this);
     }
@@ -851,8 +851,8 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
 // 0x63af90
 CTask* CTaskSimpleRunTimedAnim::Clone() {
     char* q = (char*)this;
-    return new CTaskSimpleRunTimedAnim(*(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18), *(float*)(q + 0x1c),
-                                       *(int*)(q + 0x20), (field_c & 4) >> 2);
+    return new CTaskSimpleRunTimedAnim(this->field_10, this->field_14, this->field_18, this->field_1c,
+                                       this->field_20, (field_c & 4) >> 2);
 }
 
 // 0x63b020

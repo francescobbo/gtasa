@@ -51,7 +51,7 @@ CLookAboutTask_4938* CLookAboutTask_4938::Construct(int time) {
 }
 
 // 0x493920
-int CTaskSimpleRunTimedAnim::GetTaskType() { return *(unsigned short*)((char*)this + 0x30); }
+int CTaskSimpleRunTimedAnim::GetTaskType() { return (*(unsigned short*)&this->field_30); }
 
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(field_20); }
@@ -101,10 +101,10 @@ bool CTaskSimpleSay::MakeAbortable(void* a, int b, void* c) { return true; }
 // 0x493dd0
 CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
     char* p = (char*)this;
-    *(int*)(p + 0x28) = 0;
-    *(int*)(p + 0x2c) = 0;
-    *(short*)(p + 0x30) = 0;
-    *(int*)(p + 0x34) = 0;
+    (*(int*)&this->field_28.start) = 0;
+    (*(int*)&this->field_28.length) = 0;
+    (*(short*)&this->field_28.set) = 0;
+    (*(int*)&this->field_34) = 0;
 }
 
 // 0x493e20
@@ -125,10 +125,10 @@ int CTaskComplexWanderStandard::GetWanderType() { return 0; }
 // 0x493f00
 CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
     char* p = (char*)this;
-    *(int*)(p + 0x28) = 0;
-    *(int*)(p + 0x2c) = 0;
-    *(short*)(p + 0x30) = 0;
-    *(int*)(p + 0x34) = 0;
+    (*(int*)&this->field_28.start) = 0;
+    (*(int*)&this->field_28.length) = 0;
+    (*(short*)&this->field_28.set) = 0;
+    (*(int*)&this->field_34) = 0;
 }
 
 // 0x493f50

@@ -453,10 +453,10 @@ void CTaskSimpleCarDrive::Func_660110() {
 // 0x660150 target: ??0CTaskComplexCarDrive@@QAE@PAVCReferenced@@MHH@Z
 CTaskComplexCarDrive::CTaskComplexCarDrive(CReferenced* veh, float speed, int a, int style) {
     char* q = (char*)this;
-    *(float*)(q + 0x10) = speed;
-    *(CReferenced**)(q + 0xc) = veh;
-    *(int*)(q + 0x14) = a;
-    *(int*)(q + 0x18) = style;
+    this->field_10 = speed;
+    this->field_c = veh;
+    this->field_14 = a;
+    this->field_18 = style;
     q[0x1c] = 1;
     q[0x20] = 0;
     if (veh)
@@ -547,24 +547,24 @@ int CTaskComplexCarDriveMission::GetTaskType() { return 724; }
 // 0x6605b0
 void CTaskComplexCarDriveMission::SetUpCar() {
     char* q = (char*)this;
-    char* v = *(char**)(q + 0xc);
+    char* v = (*(char **)&this->field_c);
     q[0x1d] = v[0x3b9];
     q[0x1e] = v[0x3ba];
     q[0x1f] = v[0x3d0];
     q[0x20] = 1;
     JoinCarWithRoadSystem(v);
-    v = *(char**)(q + 0xc);
+    v = (*(char **)&this->field_c);
     v[0x36] = (v[0x36] & 7) | 0x18;
-    (*(char**)(q + 0xc))[0x3ba] = q[0x28];
-    (*(char**)(q + 0xc))[0x3d0] = (char)(int)*(float*)(q + 0x10);
-    v = *(char**)(q + 0xc);
+    ((*(char **)&this->field_c))[0x3ba] = q[0x28];
+    ((*(char **)&this->field_c))[0x3d0] = (char)(int)this->field_10;
+    v = (*(char **)&this->field_c);
     *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
-    (*(char**)(q + 0xc))[0x3b9] = q[0x18];
-    *(int*)(*(char**)(q + 0xc) + 0x41c) = *(int*)(q + 0x24);
-    *(unsigned*)(*(char**)(q + 0xc) + 0x3ac) = g_c0fd74_660;
-    if (*(int*)(q + 0x24))
-        (*(CEntity**)(q + 0x24))->RegisterReference((void**)(*(char**)(q + 0xc) + 0x41c));
-    v = *(char**)(q + 0xc);
+    ((*(char **)&this->field_c))[0x3b9] = q[0x18];
+    *(int*)((*(char **)&this->field_c) + 0x41c) = this->field_24;
+    *(unsigned*)((*(char **)&this->field_c) + 0x3ac) = g_c0fd74_660;
+    if (this->field_24)
+        ((*(CEntity **)&this->field_24))->RegisterReference((void**)((*(char **)&this->field_c) + 0x41c));
+    v = (*(char **)&this->field_c);
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;
     else
@@ -588,15 +588,15 @@ int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 // 0x6607f0
 void CTaskComplexDriveToPoint::SetUpCar() {
     char* q = (char*)this;
-    char* v = (*(char **)&this->pad_c[0]);
+    char* v = ((char*)field_c);
     q[0x1d] = v[0x3b9];
     q[0x1e] = v[0x3ba];
     q[0x1f] = v[0x3d0];
     q[0x20] = 1;
-    if (0.0f < (*(float*)&this->pad_c[4]))
-        v[0x3d0] = (char)(int)(*(float*)&this->pad_c[4]);
-    ((*(char **)&this->pad_c[0]))[0x3b9] = q[0x18];
-    *(unsigned*)((*(char **)&this->pad_c[0]) + 0x3ac) = g_c0fd74_660;
+    if (0.0f < field_10)
+        v[0x3d0] = (char)(int)field_10;
+    (((char*)field_c))[0x3b9] = q[0x18];
+    *(unsigned*)(((char*)field_c) + 0x3ac) = g_c0fd74_660;
 }
 
 // 0x660870
@@ -641,7 +641,7 @@ CTask* CTaskSimpleCarDrive::Clone() {
 // 0x661970
 CTask* CTaskComplexCarDrive::Clone() {
     char* q = (char*)this;
-    CTaskComplexCarDrive* t = new CTaskComplexCarDrive(*(CReferenced**)(q + 0xc), *(float*)(q + 0x10), *(int*)(q + 0x14), *(int*)(q + 0x18));
+    CTaskComplexCarDrive* t = new CTaskComplexCarDrive(this->field_c, this->field_10, this->field_14, this->field_18);
     ((char*)t)[0x1c] = q[0x1c]; // sic: no null check
     return t;
 }
@@ -652,8 +652,8 @@ CTask* CTaskComplexCarDriveWander::Clone() { return new CTaskComplexCarDriveWand
 // 0x661b40
 CTask* CTaskComplexDriveToPoint::Clone() {
     char* q = (char*)this;
-    return new CTaskComplexDriveToPoint((*(CReferenced **)&this->pad_c[0]), (CVector*)(q + 0x24), (*(float*)&this->pad_c[4]),
-                                        (*(int*)&this->pad_30[0]), (*(int*)&this->pad_c[8]), (*(float*)&this->pad_30[4]), (*(int*)&this->pad_c[12]));
+    return new CTaskComplexDriveToPoint(field_c, (CVector*)(q + 0x24), field_10,
+                                        (*(int*)&this->pad_30[0]), field_14, (*(float*)&this->pad_30[4]), field_18);
 }
 
 // 0x661bc0
@@ -984,8 +984,8 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CReferenced* veh) {
 CTaskComplexCarDriveMission::CTaskComplexCarDriveMission(int veh, int target, int mission, int style, float speed)
     : CTaskComplexCarDrive((CReferenced*)veh, speed, -1, style) {
     char* q = (char*)this;
-    *(int*)(q + 0x24) = target;
-    *(int*)(q + 0x28) = mission;
+    this->field_24 = target;
+    this->field_28 = mission;
     if (target)
         ((CReferenced*)target)->AddReference((CReferenced**)(q + 0x24));
 }
@@ -999,7 +999,7 @@ CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission() {
 
 // 0x660770
 void* CTaskComplexDriveToPoint::CreateSubTaskCannotGetInCar(void* ped) {
-    return new CTaskComplexGoToPointAnyMeans(6, (int*)&field_24, 0.5f, (*(int*)&this->pad_c[8]));
+    return new CTaskComplexGoToPointAnyMeans(6, (int*)&field_24, 0.5f, field_14);
 }
 
 // the next point of the route, 0 at its end
@@ -1227,8 +1227,8 @@ CTask* CTaskComplexScreamInCarThenLeave::Clone() { return new CTaskComplexScream
 // 0x661ac0
 CTask* CTaskComplexCarDriveMission::Clone() {
     char* q = (char*)this;
-    return new CTaskComplexCarDriveMission(*(int*)(q + 0xc), *(int*)(q + 0x24), *(int*)(q + 0x28), *(int*)(q + 0x18),
-                                           *(float*)(q + 0x10));
+    return new CTaskComplexCarDriveMission((*(int*)&this->field_c), this->field_24, this->field_28, this->field_18,
+                                           this->field_10);
 }
 
 // 0x661c10

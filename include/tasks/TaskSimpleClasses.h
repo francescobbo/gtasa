@@ -35,7 +35,27 @@ public:
     void Func_6a2d90(CPed* ped, float blend); // 0x6a2d90 starts a sit anim
     void Func_6a2eb0(CPed* ped); // 0x6a2eb0
     int GetTaskType();
+    bool MakeAbortable(void* ped, int priority, void* event); // 0x6a15a0 (vtable slot; 2 = urgent: drops the anim)
+    // layout from Clone 0x6a14f0 (allocates 0x38, ctor stores) and MakeAbortable
+    int field_8;  // +0x8
+    int field_c;  // +0xc
+    unsigned char field_10; // +0x10
+    char pad_11[3];
+    CUnk_4d8050* field_14; // +0x14 anim
+    int field_18; // +0x18 -1
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+    short field_24; // +0x24
+    char pad_26[2];
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    short field_30; // +0x30
+    char pad_32[2];
+    short field_34; // +0x34
+    char field_36;  // +0x36 abort requested
+    char pad_37;
 };
+typedef char CTaskInteriorSitAtDesk_size_check[sizeof(CTaskInteriorSitAtDesk) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskInteriorSitInChair : public CTaskSimple { // vtable 0x8bb514
 public:
@@ -97,7 +117,17 @@ public:
     CTask* Clone(); // 0x63af90
     int GetTaskType();
     bool ProcessPed(void*);     // 0x63b3d0
+    int field_10;   // +0x10 anim group (names: gta-reversed m_animGrpId, paired by offset)
+    int field_14;   // +0x14 anim id
+    float field_18; // +0x18 blend delta
+    float field_1c; // +0x1c unused1
+    int field_20;   // +0x20 duration ms
+    CTimer field_24; // +0x24 start/length/set/reset (ProcessPed 0x63b3d0)
+    short field_30; // +0x30 task type (GetTaskType)
+    char pad_32;
+    char field_33; // +0x33
 };
+typedef char CTaskSimpleRunTimedAnim_size_check[sizeof(CTaskSimpleRunTimedAnim) == 0x34 || sizeof(void*) != 4 ? 1 : -1]; // Clone allocates 0x34
 
 // a looped anim with a time window (+0x4c/+0x50 scaled by the anim's +0x14 +0x10 into +0x54/+0x58); cleared timer at +0x60
 class CTaskSimpleRunAnimLoopedMiddle : public CTaskSimpleAnim { // vtable 0x8b8390
@@ -265,9 +295,9 @@ public:
     void TurnPed_66ac30(CPed* ped);    // 0x66ac30
     void StartAnim_670300(CPed* ped);  // 0x670300
     char pad_8[0x4];
-    CTaskSimpleCarAlign* field_c; // +0xc
-    char pad_10[0xc];
-    float field_1c; // +0x1c
+    CUnk_4d8050* field_c; // +0xc the align anim (blend +0x1c set to -1000 on abort)
+    CReferenced* field_10; // +0x10 the vehicle (ctor argument 1; referenced)
+    CVector field_14;      // +0x14 the door position (ctor argument 2, copied)
     int field_20; // +0x20 the door (ctor argument 3)
     void* field_24; // +0x24 the line-up helper (CLineUp*, 0x677940; ctor argument 4)
 };
@@ -694,10 +724,6 @@ public:
     CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     virtual bool IsInterruptable(int a0); // 0x611cf0 (false)
-    char pad_10[0x10];
-    int field_20; // +0x20
-    char pad_24[0xf];
-    char field_33; // +0x33
 };
 typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -1197,10 +1223,6 @@ class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
 public:
     CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_10[0x10];
-    int field_20; // +0x20
-    char pad_24[0xf];
-    char field_33; // +0x33
 public:
     void Ctor_494270(int time);                                          // 0x494270  (from EventHandler.cpp)
 };
@@ -1384,8 +1406,10 @@ public:
     int GetTaskType();
     CTask* Clone(); // 0x656710
     bool CreateIKChain(void* ped); // 0x6567b0
+    int field_58; // +0x58 the arm (gta-reversed m_Arm, eIKArm; CreateIKChain passes it != 0, plus 1)
     void Func_656830(unsigned int param_2, int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, float param_8, int param_9); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
 };
+typedef char CTaskSimpleIKPointArm_size_check[sizeof(CTaskSimpleIKPointArm) == 0x5c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x656710
 
 class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704
 public:
@@ -1454,7 +1478,18 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x6a5290
     bool ProcessPed(void* ped);               // 0x6acd70
+    // layout: ctor 0x6a51e0 stores, Clone 0x6a80d0 allocates 0x2c; +0x8..0x1b from gta-reversed (climb position/angle/surface), paired by offset
+    CVector field_8;        // +0x8 climb position
+    float field_14;         // +0x14 climb angle
+    int field_18;           // +0x18 climb surface type
+    CReferenced* field_1c;  // +0x1c climb entity (referenced; the dtor removes it)
+    unsigned char field_20, field_21, field_22, field_23; // +0x20 stored as one dword 0 by the ctor (finished, jump blocked, climb jump, launch anim started)
+    char field_24;          // +0x24 can climb (the ctor's argument)
+    char field_25;          // +0x25 high jump
+    char pad_26[2];
+    CUnk_4d8050* field_28;  // +0x28 the anim (dtor detaches it)
 };
+typedef char CTaskSimpleJump_size_check[sizeof(CTaskSimpleJump) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleKillPedWithCar : public CTaskSimple { // vtable 0x8ba3c4
 public:
@@ -1491,10 +1526,6 @@ public:
     CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     virtual bool IsInterruptable(void* ped); // 0x4939b0
-    char pad_10[0x10];
-    int field_20; // +0x20
-    char pad_24[0xf];
-    char field_33; // +0x33
 };
 
 class CTaskSimplePause : public CTaskSimple { // vtable 0x8a3b34

@@ -86,10 +86,7 @@ public:
     bool Func_519690(void* e); // 0x519690
     void Func_5239e0();
     void Func_522050(int); // 0x522050
-    void Func_524370(); // 0x524370
-    __declspec(noinline) void Func_51a180(); // 0x51a180
     __declspec(noinline) void Func_51aaf0(); // 0x51aaf0
-    CUnk_516ff4* Func_5247a0();
     __declspec(noinline) void Func_5187e0(float); // 0x5187e0
     void Func_521860();
     int Func_517500();
@@ -1350,32 +1347,29 @@ void CCamera::Func_519c90(float t) {
 
 // clears the vector at +0 and picks +0x24..+0x2c at random in [0, +0x18..+0x20]
 // 0x51a180
-void CUnk_516ff4::Func_51a180() {
+void CCamShakeEntry_94::Func_51a180() {
     char* this_ = (char*)this;
     CVector zero = {0.0f, 0.0f, 0.0f};
     *(CVector*)this_ = zero;
-    float hz = (*(float*)&this->pad_1e[2]);
+    float hz = F(0x20);
     float rz = rand() / 32767.0;
-    float hy = (*(float*)&this->pad_c[16]);
+    float hy = F(0x1c);
     float ry = rand() / 32767.0;
-    float hx = (*(float*)&this->pad_c[12]);
+    float hx = F(0x18);
     float rx = rand() / 32767.0;
     CVector out;
     out.x = (hx - 0.0f) * rx + 0.0f;
     out.y = (hy - 0.0f) * ry + 0.0f;
     out.z = (hz - 0.0f) * rz + 0.0f;
-    (*(CVector*)&this->pad_1e[6]) = out;
+    *(CVector*)(this_ + 0x24) = out;
 }
 
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
-// a 0x94-byte entry of the table at 0xbfc0c0 (placeholder: class unknown; defaults 0x524370):
-// +0x0 angles, +0xc their limits, +0x18 random push, +0x24 angular speed, +0x30 damping,
-// +0x3c the rotation matrix, +0x84/+0x88 push scale range, +0x8c 1 in n frames a kick of +0x90
-struct CUnk_51a2 { void Func_51a240(float t); };
+// CCamShakeEntry_94 (include/Camera.h): +0x84/+0x88 push scale range, +0x8c 1 in n frames a kick of +0x90
 // steps the angles (random pushes back towards 0, the occasional kick) and sets +0x3c to their
 // rotation scaled by t
 // 0x51a240
-void CUnk_51a2::Func_51a240(float t) {
+void CCamShakeEntry_94::Func_51a240(float t) {
     char* this_ = (char*)this;
     float s[3];
     for (int i = 0; i < 3; i++)
@@ -1951,8 +1945,7 @@ void CCamera::Func_5234b0() {
 }
 
 extern char g_bfd3c0_5235; // 0xbfd3c0: the table below set up
-extern unsigned char gCamTable_bfc0c0_5235[]; // 0xbfc0c0: five 0x94-byte CUnk_51a2 entries (see 0x51a240)
-struct CUnk_51a2_5235 { void Func_51a240(float t); }; // 0x51a240
+extern unsigned char gCamTable_bfc0c0_5235[]; // 0xbfc0c0: five CCamShakeEntry_94 entries (see 0x51a240)
 CVector* Func_5b32c0_5235(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 static void SetEntry_5235(int i, float c14, int n, float kick) {
     char* this_ = (char*)(gCamTable_bfc0c0_5235 + i * 0x94);
@@ -1985,7 +1978,7 @@ void CCamera::Func_523520(float t) {
         SetEntry_5235(5, 0.01f, 2, 0.003f);
     }
     char* e = (char*)(gCamTable_bfc0c0_5235 + this->field_ca0 * 0x94);
-    ((CUnk_51a2_5235*)e)->Func_51a240((*(float*)&this->pad_c5c[52])); // sic: t is not used
+    ((CCamShakeEntry_94*)e)->Func_51a240((*(float*)&this->pad_c5c[52])); // sic: t is not used
     float roll = *(float*)(e + 0x8) * (*(float*)&this->pad_c5c[52]);
     CVector* front = (CVector*)(cam + 0x190);
     CVector* up = (CVector*)(cam + 0x1b4);
@@ -2174,25 +2167,25 @@ struct V3_524370 {
 };
 
 // 0x524370
-void CUnk_516ff4::Func_524370() {
+void CCamShakeEntry_94::Func_524370() {
     char* this_ = (char*)this;
     this->field_8c = 20;
     V3_524370 v(0.02f, 0.02f, 0.01f);
-    (*(V3_524370*)&this->pad_c[0]) = v;
+    *(V3_524370*)&this->field_c = v;
     v = V3_524370(0.0002f, 0.0002f, 0.0001f);
-    (*(V3_524370*)&this->pad_c[12]) = v;
+    *(V3_524370*)&this->field_18 = v;
     v = V3_524370(1.3f, 1.3f, 1.4f);
-    (*(V3_524370*)&this->pad_2b[5]) = v;
-    (*(float*)&this->field_84) = 0.3f;
-    (*(float*)&this->field_88) = 1.0f;
-    (*(float*)&this->field_90) = 0.001f;
+    *(V3_524370*)&this->field_30 = v;
+    this->field_84 = 0.3f;
+    this->field_88 = 1.0f;
+    this->field_90 = 0.001f;
     Func_51a180();
 }
 
 // 0x524790 target: ??0CCam_51ae10@@QAE@XZ
 
 // 0x5247a0
-CUnk_516ff4* CUnk_516ff4::Func_5247a0() { field_7c = 0; field_80 = 0; Func_524370(); return this; }
+CCamShakeEntry_94* CCamShakeEntry_94::Func_5247a0() { *(int*)(field_3c + 0x40) = 0; *(int*)(field_3c + 0x44) = 0; Func_524370(); return this; }
 
 // 0x5247c0
 CUnk_516ff4* CUnk_516ff4::Func_5247c0() { Func_51b090(); return this; }
@@ -8710,7 +8703,7 @@ double Draft_519e30(int param_1) {
   DraftCall_008229e0(gDraft_DAT_00ca3da8,*(float*)&uVar3); // the draft's raw float bits
   ((CGlobalBulkView_516ff4*)(param_1))->Func_51a0c0();
   gDraft_DAT_0093f218 = gDraft_DAT_00c0fd40;
-  ((CUnk_51a2*)((intptr_t)&gCamTable_bfc0c0_5235))->Func_51a240(*(float*)&param_7);
+  ((CCamShakeEntry_94*)((intptr_t)&gCamTable_bfc0c0_5235))->Func_51a240(*(float*)&param_7);
   Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), (CMatrix*)(&gDraft_DAT_00bfc0fc));
   *pfVar5 = local_28;
   (*(unsigned int*)&this->pad_c4[208]) = local_24;

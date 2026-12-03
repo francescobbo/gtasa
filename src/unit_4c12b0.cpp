@@ -120,13 +120,13 @@ CTask* CTaskComplexUseClosestFreeScriptedAttractorSprint::Clone() { return new C
 int CTaskComplexUseClosestFreeScriptedAttractorSprint::GetTaskType() { return 262; }
 
 // 0x4c1970
-CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCarDriveMissionFleeScene(field_c); }
+CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCarDriveMissionFleeScene((int)(intptr_t)field_c); }
 
 // 0x4c19e0
 int CTaskComplexCarDriveMissionFleeScene::GetTaskType() { return 726; }
 
 // 0x4c1a60
-CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed(field_c, field_24); }
+CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed((int)(intptr_t)field_c, field_24); }
 
 // 0x4c1ad0
 int CTaskComplexCarDriveMissionKillPed::GetTaskType() { return 729; }

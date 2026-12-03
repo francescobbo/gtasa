@@ -13,8 +13,8 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int
     char* t = (char*)this;
     t[8] = 0;
     (*(int*)&this->field_c) = 0;
-    (*(CReferenced **)&this->pad_10[0]) = veh;
-    (*(CVector*)&this->pad_10[4]) = *doorPos;
+    field_10 = veh;
+    field_14 = *doorPos;
     this->field_20 = door;
     (*(int*)&this->field_24) = a;
     if (veh)
@@ -30,7 +30,7 @@ int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     char* t = (char*)this;
-    CReferenced*& veh = (*(CReferenced **)&this->pad_10[0]);
+    CReferenced*& veh = field_10;
     if (veh)
         veh->RemoveReference(&veh);
     if ((*(void **)&this->field_c))
@@ -53,8 +53,8 @@ CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world posit
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     char* t = (char*)this;
-    Func_674f20((*(CVehicle **)&this->pad_10[0]), this->field_20);
-    ((*(CLineUp **)&this->field_24))->Func_677940((CPed*)p, (*(CReferenced **)&this->pad_10[0]), (*(void **)&this->field_c));
+    Func_674f20(((CVehicle*)field_10), this->field_20);
+    ((*(CLineUp **)&this->field_24))->Func_677940((CPed*)p, field_10, (*(void **)&this->field_c));
     return true;
 }
 
@@ -66,7 +66,7 @@ float LimitAngle(float a); // 0x54ca40
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     char* t = (char*)this;
-    char* veh = (*(char **)&this->pad_10[0]);
+    char* veh = ((char*)field_10);
     if (!veh || *(int*)(veh + 0x590) != 0)
         return;
     int door = this->field_20;

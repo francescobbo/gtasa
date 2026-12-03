@@ -1,0 +1,24 @@
+#pragma once
+// CHeli (vtable 0x8bcdc4, RTTI). Was local to Heli.cpp. Fields start at CAutomobile's end (+0x988); only what matched code
+// reads is declared. Names after gta-reversed Heli.h, paired by offset; the search-light history extent comes from the
+// ring shift in 0x6fb920 (six entries per axis, not three). No size check: vehicles live in 0x7e8..-sized pool slots.
+#include "Automobile.h"
+
+class CHeli : public CAutomobile {
+public:
+    bool SetUpWheelColModel(int a0);
+    bool BurstTyre(int a0, int a1);
+    void SetupDamageAfterLoad();
+    ~CHeli(); // 0x6f8bf0
+    virtual void ProcessControl(); // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
+    virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
+    char pad_988[0x9c0 - 0x988];
+    float m_aSearchLightHistoryX[6]; // +0x9c0 (ring shifted once per second in 0x6fb920)
+    float m_aSearchLightHistoryY[6]; // +0x9d8
+    int m_nSearchLightTimer; // +0x9f0
+    float m_vecSearchLightTarget[3]; // +0x9f4 (interpolated from the history, 0x6fb920)
+    float m_fSearchLightIntensity; // +0xa00
+    char pad_a04[0xa0c - 0xa04];
+    void** m_ppGunflashFx; // +0xa0c an fx system per slot (Func_70e170 slots), freed by ~CHeli and 0x70ecb0
+    unsigned char m_nFiringMultiplier; // +0xa10 (0x70e250 writes it for vehicle subtype 3)
+};
