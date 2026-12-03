@@ -223,6 +223,27 @@ public:
     CStatic_756970 sprites[25]; // +0xf4 the front-end sprites (CSprite_757ee0 via SPR)
     char  pad_158[0x1982];
     char  field_1ada; // +0x1ada
+    char  pad_1adb[1];
+    int   field_1adc; // +0x1adc
+    int   field_1ae0; // +0x1ae0
+    unsigned char field_1ae4; // +0x1ae4
+    unsigned char field_1ae5; // +0x1ae5
+    unsigned char field_1ae6; // +0x1ae6
+    unsigned char field_1ae7; // +0x1ae7
+    int   field_1ae8; // +0x1ae8
+    int   field_1aec; // +0x1aec
+    char  pad_1af0[4];
+    int   field_1af4; // +0x1af4
+    int   field_1af8; // +0x1af8
+    int   field_1afc; // +0x1afc
+    int   field_1b00; // +0x1b00
+    unsigned char field_1b04; // +0x1b04 (written together with +0x1b05 as a short)
+    unsigned char field_1b05; // +0x1b05
+    char  pad_1b06[2];
+    int   field_1b08; // +0x1b08
+    char  pad_1b0c[8];
+    int   field_1b14; // +0x1b14
+    int   field_1b18; // +0x1b18
 };
 extern CClass_c33938 gMenu; // 0xc33938
 #define MB(o) (*(unsigned char*)((char*)this + (o)))
@@ -681,7 +702,7 @@ static __forceinline bool PadJust_5874d0(CPad_5874d0* p, int o) { return PADJUST
 void CClass_c33938::Func_587310(int pageArg) {
     signed char to = (signed char)pageArg;
     (*(unsigned char*)&this->pad_158[2]) = (*(unsigned char*)&this->pad_158[1]);
-    MB(0x1ae6) = 0;
+    this->field_1ae6 = 0;
     Func_590b50();
     if ((*(unsigned char*)&this->pad_158[1]) == 4) {
         this->field_c8 = this->field_c4;
@@ -1072,7 +1093,7 @@ void Func_57a900();                    // 0x57a900: pause the timer
 // 0x588190
 void CClass_c33938::Func_588190() {
     (*(unsigned char*)&this->pad_e5[1]) = 0;
-    MD(0x1b18) = 0;
+    this->field_1b18 = 0;
     (*(int*)&this->pad_53[1]) = 0;
     (*(unsigned char*)&this->pad_158[3]) = 0;
     if ((*(unsigned char*)&this->field_1ada)) {
@@ -1100,8 +1121,8 @@ void CClass_c33938::Func_588190() {
     if (!(*(unsigned char*)&this->pad_e8[8])) {
         (*(unsigned char*)&this->pad_158[1]) = 0x2a;
         (*(unsigned char*)&this->pad_53[37]) = 1;
-        MD(0x1af4) = 0;
-        MD(0x1af8) = 0;
+        this->field_1af4 = 0;
+        this->field_1af8 = 0;
         (*(unsigned char*)&this->pad_b3[1]) = 0;
     }
     (*(unsigned char*)&this->field_52) = gAudio_93c998_588.GetCurrentRadioStationID();
@@ -1445,9 +1466,9 @@ do_toggle:
         Func_590490();
         (*(int*)&this->pad_e8[4]) = 0;
         (*(int*)&this->pad_e8[0]) = 0;
-        MB(0x1ae4) = 0;
+        this->field_1ae4 = 0;
         (*(short*)&this->pad_28[10]) = 0;
-        MB(0x1b05) = 0;
+        this->field_1b05 = 0;
         (*(unsigned char*)&this->pad_53[12]) = 0;
         Func_5882f0();
         Func_57a910();
@@ -1900,7 +1921,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
         Font_736d90(10.0f);
     }
     if (page == 0x26) {
-        if (MB(0x1b05))
+        if (this->field_1b05)
             sliderInput = 0;
         Func_591750((int)(0.0 - 8.0));
     }
@@ -2135,9 +2156,9 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
             }
         }
         const char* cur = (const char*)P + (*(int*)&this->pad_53[1]) * 0x12 + 1;
-        if (this->field_d4 == this->field_d0 && !strcmp(cur, "FED_RES") && MD(0x1b14) == 1)
+        if (this->field_d4 == this->field_d0 && !strcmp(cur, "FED_RES") && this->field_1b14 == 1)
             Func_590b50();
-        if (this->field_c8 == this->field_c4 && !strcmp(cur, g_str_8b0190) && MD(0x1b14) == 1)
+        if (this->field_c8 == this->field_c4 && !strcmp(cur, g_str_8b0190) && this->field_1b14 == 1)
             Func_590b50();
         if (this->field_d4 != this->field_d0 && !strcmp(cur, "FED_RES"))
             Func_590b30(1);
@@ -2170,13 +2191,13 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                 float r = (float)sliderX;
                 int ya = (int)Func_587080(y2), yb = (int)Func_587080(h);
                 if (Func_590320_m(0, (int)(r - Func_587040(3.0f)), yb, ya))
-                    MD(0x1afc) = left;
+                    this->field_1afc = left;
                 else {
                     int yc = (int)Func_587080(y2), yd = (int)Func_587080(h);
                     int xw = (int)Func_587040((float)SW);
                     bool keep = false;
                     if (Func_590320_m((int)(Func_587040(3.0f) + r), xw, yd, yc)) {
-                        MD(0x1afc) = right;
+                        this->field_1afc = right;
                         float mx = (float)(*(int*)&this->pad_b3[5]);
                         if (E[0] == 0x3e)
                             keep = !(mx < Func_587040(500.0f));
@@ -2187,7 +2208,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                         }
                     }
                     if (!keep)
-                        MD(0x1afc) = 0x10;
+                        this->field_1afc = 0x10;
                 }
             }
         }
@@ -2250,9 +2271,9 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
     }
     if (enter) {
         if ((*(unsigned char*)&this->pad_158[1]) == 0x26) {
-            MW(0x1b04) = 0x101;
+            (*(short*)&this->field_1b04) = 0x101;
             (*(int*)&this->pad_e8[4]) = (intptr_t)((char*)this + 0x38);
-            MD(0x1afc) = 0x10;
+            this->field_1afc = 0x10;
         }
         Func_58ac40(0, &back, enter);
         if (!back) {
@@ -2268,7 +2289,7 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
         Func_5870c0(lr);
     }
     if (back) {
-        if (MB(0x1ae5)) {
+        if (this->field_1ae5) {
             gAudio_93c998_593.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
             Func_587310(-2);
             return;
@@ -2353,7 +2374,7 @@ void CClass_c33938::Func_58f510() {
         Func_5916e0();
     else
         Func_58d120(true);
-    char err = MB(0x1ae6);
+    char err = this->field_1ae6;
     if (err) {
         if (!(g_c35488 & 1)) {
             g_c35488 |= 1;
@@ -2378,10 +2399,10 @@ void CClass_c33938::Func_58f510() {
              gTime2_c0fd78 - g_c35484 < 1001))
             return;
         g_c35480 = 1;
-        MB(0x1ae6) = 0;
+        this->field_1ae6 = 0;
         return;
     }
-    if (!MB(0x1ae7)) {
+    if (!this->field_1ae7) {
         if (!(*(unsigned char*)&this->pad_b3[1]))
             return;
         RenderFontBuffer();
@@ -2459,7 +2480,7 @@ void CClass_c33938::Func_58f510() {
         }
         ev = 4;
     }
-    MB(0x1ae7) = 0;
+    this->field_1ae7 = 0;
     g_9409c6 = 1;
     Func_590b30(ev);
     Func_5920a0(0);
@@ -2474,9 +2495,9 @@ void CClass_c33938::Func_5900c0() {
     Func_737110();
     Func_7615a0();
     Func_5876e0();
-    MB(0x1ae5) = 1;
+    this->field_1ae5 = 1;
     if (gAudio_93c998_590.IsRadioRetuneInProgress())
-        MB(0x1ae5) = 0;
+        this->field_1ae5 = 0;
     if ((*(unsigned char*)&this->pad_158[1]) == 0x2a)
         (*(unsigned char*)&this->pad_158[1]) = (*(unsigned char*)&this->pad_e5[0]) ? 0x22 : 0x29;
     if (!(*(int*)&this->pad_53[1]) && gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2] == 1)
@@ -2918,7 +2939,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
     int page = (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2;
     switch (gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page]) {
     case 6:
-        MB(0x1ae7) = 1;
+        this->field_1ae7 = 1;
         return true;
     case 7:
         Func_587310((*(unsigned char*)&this->field_cc) == 1 ? 0x28 : 0x27);
@@ -2979,9 +3000,9 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
         }
         return true;
     case 0x2d:
-        MB(0x1b10) = 1;
-        MD(0x1b08) = (*(int*)&this->pad_53[1]);
-        MW(0x1b04) = 0x101;
+        (*(unsigned char*)&this->pad_1b0c[4]) = 1;
+        this->field_1b08 = (*(int*)&this->pad_53[1]);
+        (*(short*)&this->field_1b04) = 0x101;
         (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
         return true;
     case 0x2e:
@@ -3044,8 +3065,8 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
             gControls_592560.Func_541470();
         Func_590490();
         Func_587310(gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 0x2e]);
-        MD(0x1b14) = 2;
-        MD(0x1ae8) = 300;
+        this->field_1b14 = 2;
+        this->field_1ae8 = 300;
         return true;
     }
     case 0x3a:
@@ -3179,7 +3200,7 @@ void CClass_c33938::Func_591750(int y) {
                 x += (int)Func_587040(75.0f);
             }
         }
-        if (action == (*(int*)&this->pad_53[1]) && MB(0x1b05)) {
+        if (action == (*(int*)&this->pad_53[1]) && this->field_1b05) {
             if (gTime2_c0fd78 - gBindingPromptTime_c35490 > 150) {
                 gBindingPromptVisible_c3548d = !gBindingPromptVisible_c3548d;
                 gBindingPromptTime_c35490 = gTime2_c0fd78;
@@ -3192,7 +3213,7 @@ void CClass_c33938::Func_591750(int y) {
         }
         y += spacing;
     }
-    if (MB(0x1ae4)) {
+    if (this->field_1ae4) {
         const char* note = gObj_bfd4e0.BindingNote((*(int*)&this->pad_53[1]));
         if (note) {
             FontSetColor(CRGBA_72f340(200, 50, 50, 255));
@@ -3203,12 +3224,12 @@ void CClass_c33938::Func_591750(int y) {
 
 // 0x591980
 void CClass_c33938::Func_591980(int kind) {
-    int action = MD(0x1b08);
+    int action = this->field_1b08;
     bool cancel = false;
     bool reserved = false;
     int key = 0;
     int slot = kind;
-    MB(0x1ae4) = 0;
+    this->field_1ae4 = 0;
     if (kind == 0) {
         key = *(int*)(*(int*)&this->pad_e8[4]);
         switch (key) {
@@ -3224,18 +3245,18 @@ void CClass_c33938::Func_591980(int kind) {
             slot = existing != 0x420 && existing != key;
         }
     } else if (kind == 2) {
-        key = MD(0x1adc);
+        key = this->field_1adc;
     } else if (kind == 3) {
-        key = MD(0x1ae0);
-        MB(0x1ae4) = gObj_bfd4e0.IsPadBindingReserved(action) != 0;
+        key = this->field_1ae0;
+        this->field_1ae4 = gObj_bfd4e0.IsPadBindingReserved(action) != 0;
     }
     gAudio_93c998_593.ReportFrontendAudioEvent(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
-    if (reserved || MB(0x1ae4))
+    if (reserved || this->field_1ae4)
         return;
-    if (!cancel && MB(0x1b07)) {
+    if (!cancel && (*(unsigned char*)&this->pad_1b06[1])) {
         for (int i = 0; i < 4; ++i)
             gObj_bfd4e0.Func_53e3c0(action, i);
-        MB(0x1b07) = 0;
+        (*(unsigned char*)&this->pad_1b06[1]) = 0;
     }
     if (!cancel) {
         gObj_bfd4e0.Func_53e3c0(action, slot);
@@ -3247,10 +3268,10 @@ void CClass_c33938::Func_591980(int kind) {
         }
         gObj_bfd4e0.Func_53eaf0(action, key, slot);
     }
-    MB(0x1b07) = 0;
+    (*(unsigned char*)&this->pad_1b06[1]) = 0;
     (*(int*)&this->pad_e8[4]) = 0;
     (*(int*)&this->pad_28[16]) = -1;
-    MW(0x1b04) = 0;
+    (*(short*)&this->field_1b04) = 0;
     if (!cancel)
         Func_590490();
 }
@@ -3269,19 +3290,19 @@ void CClass_c33938::Func_5920a0(const char* key) {
 
     float bottomMargin = 10.0f;
     if (!key) {
-        if (MD(0x1b14) != 0 && MD(0x1b14) != 1) {
+        if (this->field_1b14 != 0 && this->field_1b14 != 1) {
             if (gTime2_c0fd78 - gHelpTextFadeTime_c35494 > 10) {
-                MD(0x1ae8) -= 2;
+                this->field_1ae8 -= 2;
                 gHelpTextFadeTime_c35494 = gTime2_c0fd78;
             }
-            if (MD(0x1ae8) < 1) {
-                MD(0x1b14) = 0;
-                MD(0x1ae8) = 300;
+            if (this->field_1ae8 < 1) {
+                this->field_1b14 = 0;
+                this->field_1ae8 = 300;
             }
-            if (MD(0x1ae8) < alpha)
-                alpha = MD(0x1ae8);
+            if (this->field_1ae8 < alpha)
+                alpha = this->field_1ae8;
         }
-        switch (MD(0x1b14)) {
+        switch (this->field_1b14) {
         case 1: key = "FET_APP"; break;
         case 2: key = "FET_HRD"; break;
         case 3: key = "FET_RSO"; break;
@@ -3312,55 +3333,55 @@ void CClass_c33938::Func_5920a0(const char* key) {
 
 // 0x592560
 bool CClass_c33938::Func_592560() {
-    if (MB(0x1b05)) {
-        if (MB(0x1b04))
-            MB(0x1b04) = 0;
+    if (this->field_1b05) {
+        if (this->field_1b04)
+            this->field_1b04 = 0;
         else {
             (*(int*)&this->pad_e8[4]) = (intptr_t)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
-            MD(0x1adc) = 0;
-            MD(0x1ae0) = 0;
+            this->field_1adc = 0;
+            this->field_1ae0 = 0;
             GetPad_592560(0);
             if (gMouseCur[0] && !gMouseOld[0])
-                MD(0x1adc) = 1;
+                this->field_1adc = 1;
             else if (GetPad_592560(0), gMouseCur[1] && !gMouseOld[1])
-                MD(0x1adc) = 3;
+                this->field_1adc = 3;
             else if (GetPad_592560(0), gMouseCur[2] && !gMouseOld[2])
-                MD(0x1adc) = 2;
+                this->field_1adc = 2;
             else if (GetPad_592560(0)->Func_590230())
-                MD(0x1adc) = 4;
+                this->field_1adc = 4;
             else if (GetPad_592560(0)->Func_590250())
-                MD(0x1adc) = 5;
+                this->field_1adc = 5;
             else if (GetPad_592560(0)->Func_590270())
-                MD(0x1adc) = 6;
+                this->field_1adc = 6;
             else if (GetPad_592560(0)->Func_590290())
-                MD(0x1adc) = 7;
+                this->field_1adc = 7;
             int joy = gControls_592560.Func_53b320();
-            MD(0x1ae0) = joy;
+            this->field_1ae0 = joy;
             if (g_bfd70c && joy == 0xc) {
                 (*(int*)&this->pad_e8[4]) = 0;
                 (*(int*)&this->pad_28[16]) = -1;
-                MW(0x1b04) = 0;
+                (*(short*)&this->field_1b04) = 0;
                 return false;
             }
             int kind = 3;
             if (!joy)
                 kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
-            if (MD(0x1adc))
+            if (this->field_1adc)
                 kind = 2;
             if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420)
                 kind = 0;
-            if (!MB(0x1b10)) {
+            if (!(*(unsigned char*)&this->pad_1b0c[4])) {
                 (*(int*)&this->pad_e8[4]) = 0;
                 (*(int*)&this->pad_28[16]) = -1;
-                MW(0x1b04) = 0;
-            } else if (MB(0x1b06)) {
+                (*(short*)&this->field_1b04) = 0;
+            } else if ((*(unsigned char*)&this->pad_1b06[0])) {
                 gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-                MB(0x1b10) = 0;
-                MW(0x1b06) = 0x100;
+                (*(unsigned char*)&this->pad_1b0c[4]) = 0;
+                (*(short*)&this->pad_1b06) = 0x100;
             } else {
-                if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420 || MD(0x1adc) || joy)
+                if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420 || this->field_1adc || joy)
                     Func_591980(kind);
-                MB(0x1b11) = 1;
+                (*(unsigned char*)&this->pad_1b0c[5]) = 1;
             }
         }
     }
@@ -3422,7 +3443,7 @@ void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
             continue;
         }
         int count = 0;
-        if (!selected || !MB(0x1b07)) {
+        if (!selected || !(*(unsigned char*)&this->pad_1b06[1])) {
             for (int rank = 1; rank <= 4; ++rank) {
                 const char* label = gObj_bfd4e0.BindingLabel(action, rank);
                 if (label) {
@@ -3434,19 +3455,19 @@ void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
             }
         }
         if (!count) {
-            MB(0x1ae5) = 0;
-            if ((!selected || !MB(0x1b05)) && !measureOnly) {
+            this->field_1ae5 = 0;
+            if ((!selected || !this->field_1b05) && !measureOnly) {
                 FontSetColor(CRGBA_72f340(200, 50, 50, 255));
                 PrintString((float)x, y, gText_949960.Get("FEC_UNB"));
             }
         }
         if (!selected)
             continue;
-        MD(0x1b08) = action;
-        if (!MB(0x1b05)) {
+        this->field_1b08 = action;
+        if (!this->field_1b05) {
             Func_5920a0("FET_CIG");
-            MB(0x1b10) = 0;
-            MB(0x1b06) = 0;
+            (*(unsigned char*)&this->pad_1b0c[4]) = 0;
+            (*(unsigned char*)&this->pad_1b06[0]) = 0;
             continue;
         }
         if (gTime2_c0fd78 - gControlsBlinkTime_c3549c > 150) {
@@ -3457,8 +3478,8 @@ void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
             FontSetColor(CRGBA_72f340(0, 0, 0, 255));
             PrintString((float)x, y, gText_949960.Get("FEC_QUE"));
         }
-        Func_5920a0(MB(0x1b06) ? "FET_CIG" : "FET_RIG");
-        MB(0x1b10) = 1;
+        Func_5920a0((*(unsigned char*)&this->pad_1b06[0]) ? "FET_CIG" : "FET_RIG");
+        (*(unsigned char*)&this->pad_1b0c[4]) = 1;
     }
 }
 
@@ -3466,7 +3487,7 @@ extern unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 
 // 0x592ff0
 void CClass_c33938::Func_592ff0(char* enter, char* back) {
-    if (MB(0x1b05))
+    if (this->field_1b05)
         return;
     int rows = (*(unsigned char*)&this->pad_b3[0]) ? 25 : (*(unsigned char*)&this->field_cc) ? 16 : 22;
     CPad_5874d0* pad = GetPad_5874d0(0);
@@ -3475,17 +3496,17 @@ void CClass_c33938::Func_592ff0(char* enter, char* back) {
         (*(unsigned char*)&this->pad_b3[1]) = 0;
         *enter = 1;
     }
-    if (KEYJUST(0x254) && !MB(0x1b11)) {
-        MD(0x1afc) = 0x10;
-        MW(0x1b04) = 0x101;
-        MB(0x1b06) = 1;
+    if (KEYJUST(0x254) && !(*(unsigned char*)&this->pad_1b0c[5])) {
+        this->field_1afc = 0x10;
+        (*(short*)&this->field_1b04) = 0x101;
+        (*(unsigned char*)&this->pad_1b06[0]) = 1;
         (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
     } else {
-        MB(0x1b11) = 0;
+        (*(unsigned char*)&this->pad_1b0c[5]) = 0;
     }
     if (gTime2_c0fd78 - gBindingRepeatTime_c354a0 > 200) {
-        MD(0x1aec) = 0;
-        MB(0x1af0) = 0;
+        this->field_1aec = 0;
+        (*(unsigned char*)&this->pad_1af0[0]) = 0;
         gBindingRepeatTime_c354a0 = gTime2_c0fd78;
     }
     bool up = gKeyCur_c00530w[0x226 / 2] || pad->Func_551380() || PADJUST(pad, 0x10);
@@ -3517,21 +3538,21 @@ void CClass_c33938::Func_592ff0(char* enter, char* back) {
         *back = 1;
     }
     if (gMouseCur[0] && !gMouseOld[0]) {
-        if (MD(0x1afc) == 3)
+        if (this->field_1afc == 3)
             *back = 1;
-        else if (MD(0x1afc) == 4) {
+        else if (this->field_1afc == 4) {
             gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-            MD(0x1afc) = 5;
+            this->field_1afc = 5;
         }
     }
     if (*back) {
-        if (!MB(0x1ae5)) {
-            MB(0x1ae6) = 3;
+        if (!this->field_1ae5) {
+            this->field_1ae6 = 3;
         } else {
             (*(unsigned char*)&this->pad_b3[0]) = !(*(unsigned char*)&this->pad_b3[0]);
             Func_592790(69, true);
-            if (!MB(0x1ae5))
-                MB(0x1ae6) = (*(unsigned char*)&this->pad_b3[0]) ? 2 : 1;
+            if (!this->field_1ae5)
+                this->field_1ae6 = (*(unsigned char*)&this->pad_b3[0]) ? 2 : 1;
         }
     }
 }
@@ -3574,21 +3595,21 @@ void CClass_c33938::Func_5933b0() {
     bool clickedBinding = false;
     for (int row = 0; row < rows; ++row) {
         float y = Func_587080((float)(69 + row * spacing));
-        if (!MB(0x1b05) && marginX < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < Func_587040(600.0f)
+        if (!this->field_1b05 && marginX < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < Func_587040(600.0f)
             && y < (*(int*)&this->pad_b3[9]) && (*(int*)&this->pad_b3[9]) < Func_587080((float)(69 + (row + 1) * spacing))) {
-            MD(0x1b00) = row;
-            if (MD(0x1af4) != (*(int*)&this->pad_b3[5]) || MD(0x1af8) != (*(int*)&this->pad_b3[9]))
+            this->field_1b00 = row;
+            if (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9]))
                 (*(int*)&this->pad_8d[3]) = row;
-            if (MD(0x1afc) == 5) {
+            if (this->field_1afc == 5) {
                 clickedBinding = true;
                 if (row == (*(int*)&this->pad_8d[3])) {
-                    MW(0x1b04) = 0x101;
+                    (*(short*)&this->field_1b04) = 0x101;
                     (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
                     clickedBinding = false;
                 }
             }
             if (!clickedBinding)
-                MD(0x1afc) = 0x10;
+                this->field_1afc = 0x10;
         }
         FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 255));
         FontSetScale(Func_587040(0.4f), Func_587080(0.6f));
@@ -3599,18 +3620,18 @@ void CClass_c33938::Func_5933b0() {
 
     Func_592790(69, false);
     const char* back = gText_949960.Get("FEDS_TB");
-    if (!MB(0x1b05)) {
+    if (!this->field_1b05) {
         FontSetScale(Func_587040(0.7f), Func_587080(1.0f));
         float right = Func_587040(Func_737a70(back, true, false)) + Func_587040(35.0f);
         int x = (*(int*)&this->pad_b3[5]), y = (*(int*)&this->pad_b3[9]);
         if (Func_587040(15.0f) < x && x < right
             && height - Func_587080(33.0f) < y && y < height - Func_587080(10.0f))
-            MD(0x1afc) = 3;
+            this->field_1afc = 3;
         else if (marginX < x && x < Func_587040(600.0f)
                  && Func_587080(48.0f) < y && y < height - Func_587080(33.0f))
-            MD(0x1afc) = 4;
+            this->field_1afc = 4;
         else
-            MD(0x1afc) = 0x10;
+            this->field_1afc = 0x10;
     }
     Font_736d30(2);
     FontSetScale(Func_587040(0.7f), Func_587080(1.0f));
@@ -3623,10 +3644,10 @@ void CClass_c33938::Func_5933b0() {
 // menu input: mouse hover over entries, then keys / pad / mouse into the five flags for 0x58f230
 // 0x593ec0
 void CClass_c33938::Func_593ec0() {
-    if (MB(0x1ae7) || MB(0x1ae6))
+    if (this->field_1ae7 || this->field_1ae6)
         return;
     char goBack = 0, enter = 0, up = 0, down = 0;
-    if (!(*(unsigned char*)&this->pad_b3[1]) && MD(0x1af4) && MD(0x1af8) && (MD(0x1af4) != (*(int*)&this->pad_b3[5]) || MD(0x1af8) != (*(int*)&this->pad_b3[9])))
+    if (!(*(unsigned char*)&this->pad_b3[1]) && this->field_1af4 && this->field_1af8 && (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9])))
         (*(unsigned char*)&this->pad_b3[1]) = 1;
     g_9409d1 = (char)(*(int*)&this->pad_53[1]);
     for (signed char i = 0; i < 12; i++) {
@@ -3640,31 +3661,31 @@ void CClass_c33938::Func_593ec0() {
                 g_c354b0 |= 1;
                 g_c354ac = (signed char)(*(unsigned char*)&this->pad_158[1]);
             }
-            g_9409d0 = (char)MD(0x1b00);
-            MD(0x1b00) = i;
-            if (MD(0x1af4) && MD(0x1af8) && (MD(0x1af4) != (*(int*)&this->pad_b3[5]) || MD(0x1af8) != (*(int*)&this->pad_b3[9]))) {
+            g_9409d0 = (char)this->field_1b00;
+            this->field_1b00 = i;
+            if (this->field_1af4 && this->field_1af8 && (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9]))) {
                 (*(int*)&this->pad_53[1]) = i;
                 (*(unsigned char*)&this->pad_b3[1]) = 1;
             }
             unsigned char b = PG(i);
             if (!(b == 0x1b || b == 0x1c || b == 0x1d || b == 0x3d || b == 0x3e))
-                MD(0x1afc) = 2;
+                this->field_1afc = 2;
             break;
         }
         if ((*(unsigned char*)&this->pad_b3[1])) {
-            MD(0x1b00) = g_9409d1;
+            this->field_1b00 = g_9409d1;
             (*(int*)&this->pad_53[1]) = g_9409d1;
         }
     }
     if ((*(unsigned char*)&this->pad_b3[1]) && g_9409d1 != (*(int*)&this->pad_53[1])) {
         if (PG(MD(0x54)) == 1) {
-            MD(0x1b00)++;
+            this->field_1b00++;
             (*(int*)&this->pad_53[1])++;
         }
         gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
     }
-    MD(0x1af8) = (*(int*)&this->pad_b3[9]);
-    MD(0x1af4) = (*(int*)&this->pad_b3[5]);
+    this->field_1af8 = (*(int*)&this->pad_b3[9]);
+    this->field_1af4 = (*(int*)&this->pad_b3[5]);
     (*(int*)&this->pad_b3[5]) = (*(int*)&this->pad_dc[0]);
     (*(int*)&this->pad_b3[9]) = (*(int*)&this->pad_dc[4]);
     if ((*(int*)&this->pad_dc[0]) < 0)
@@ -3677,7 +3698,7 @@ void CClass_c33938::Func_593ec0() {
         (*(int*)&this->pad_b3[9]) = gScreenH;
     char lr = 0;
     if ((*(unsigned char*)&this->pad_158[1]) == 0x26) {
-        if (!MB(0x1ae6))
+        if (!this->field_1ae6)
             Func_592ff0(&enter, &goBack);
     } else {
         if (Func_587ad0() > 1) {
@@ -3701,7 +3722,7 @@ void CClass_c33938::Func_593ec0() {
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         }
         GetPad_593ec0(0);
-        if (!gMouseCur[0] && gMouseOld[0] && MD(0x1afc) == 2) {
+        if (!gMouseCur[0] && gMouseOld[0] && this->field_1afc == 2) {
             if ((*(unsigned char*)&this->pad_158[1]) == 5) {
                 if (Func_587080(g_flt_8b1340) < (double)(*(int*)&this->pad_b3[9]))
                     enter = 1;
@@ -3710,7 +3731,7 @@ void CClass_c33938::Func_593ec0() {
         }
         GetPad_593ec0(0);
         if (gMouseCur[0]) {
-            int t = MD(0x1afc);
+            int t = this->field_1afc;
             if (t == 6 || t == 8 || t == 10 || t == 12 || t == 14)
                 Func_5870c0(1);
             else if (t == 7 || t == 9 || t == 11 || t == 13 || t == 15)
@@ -6334,13 +6355,13 @@ void Func_552d70();                    // 0x552d70
 CClass_c33938::CClass_c33938() {
     (*(unsigned char*)&this->pad_e5[1]) = 0;
     (*(unsigned char*)&this->field_1ada) = 0;
-    MW(0x1b06) = 0;
+    (*(short*)&this->pad_1b06) = 0;
     this->field_d8 = 0;
     Func_587770(0x1b);
     Func_587770(0x24);
     (*(int*)&this->pad_e8[0]) = 0;
     (*(int*)&this->pad_e8[4]) = 0;
-    MB(0x1ae4) = 0;
+    this->field_1ae4 = 0;
     (*(int*)&this->pad_53[41]) = 9;
     this->field_a8 = 0;
     (*(unsigned char*)&this->field_cc) = 0;
@@ -6349,10 +6370,10 @@ CClass_c33938::CClass_c33938() {
     (*(int*)&this->pad_8d[3]) = 0;
     (*(unsigned char*)&this->pad_e5[0]) = 1;
     (*(int*)&this->pad_b3[9]) = (*(int*)&this->pad_dc[4]);
-    MD(0x1af4) = 0;
-    MD(0x1af8) = 0;
+    this->field_1af4 = 0;
+    this->field_1af8 = 0;
     (*(unsigned char*)&this->pad_b3[1]) = 0;
-    MD(0x1afc) = 0x10;
+    this->field_1afc = 0x10;
     (*(int*)&this->pad_28[4]) = 0;
     (*(unsigned char*)&this->pad_28[12]) = 0;
     Func_587770(3);
@@ -7473,8 +7494,8 @@ void CClass_c33938::Func_591c50() {
         fclose(f);
     }
     SetWorkDir("");
-    MD(0x1b14) = 6;
-    MD(0x1ae8) = 300;
+    this->field_1b14 = 6;
+    this->field_1ae8 = 300;
 }
 
 void Func_6cbb40(char* s, const char* sub); // 0x6cbb40 the string inserted into s

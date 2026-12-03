@@ -8,6 +8,7 @@ extern float g_ca6480; // 0xca6480
 extern int g_ca6484; // 0xca6484
 #include <stddef.h> // intptr_t
 #include <math.h>
+#include "tasks/TaskComplexClasses.h"
 
 class CUnk_687f22 { // placeholder: class unknown (row 0x687f22)
 public:
@@ -102,13 +103,8 @@ public:
 extern float gNextDraft_c0fd50; // 0xc0fd50
 
 // Field offsets follow the original object layout.
-class CNextBulkView_687f22 {
-public:
-    void Func_687f50(int param_2);
-};
-
 // 0x687f50
-void CNextBulkView_687f22::Func_687f50(int param_2) {
+void CTaskComplexTrackEntity::Func_687f50(int param_2) {
     int param_1 = (intptr_t)this;
     float fVar1;
     void *pvVar2;
@@ -123,19 +119,19 @@ void CNextBulkView_687f22::Func_687f50(int param_2) {
     float *pfVar11;
     unsigned char bVar12;
 
-    pvVar2 = *(void **)(param_1 + 0xc);
+    pvVar2 = (*(void **)&this->field_c);
     if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
       puVar10 = (unsigned int *)((intptr_t)pvVar2 + 4);
     }
     else {
       puVar10 = (unsigned int *)(*(int *)((intptr_t)pvVar2 + 0x14) + 0x30);
     }
-    *(unsigned int *)(param_1 + 0x44) = *puVar10;
-    *(unsigned int *)(param_1 + 0x48) = puVar10[1];
-    *(unsigned int *)(param_1 + 0x4c) = puVar10[2];
-    if (*(char *)(param_1 + 0x2c) == '\0') {
-      *(float *)(param_1 + 0x44) = *(float *)(param_1 + 0x10) + *(float *)(param_1 + 0x44);
-      *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x14) + *(float *)(param_1 + 0x48);
+    (*(unsigned int*)&this->field_40[4]) = *puVar10;
+    (*(unsigned int*)&this->field_40[8]) = puVar10[1];
+    (*(unsigned int*)&this->field_40[12]) = puVar10[2];
+    if ((*(char*)&this->field_2c) == '\0') {
+      (*(float*)&this->field_40[4]) = (*(float*)&this->field_10) + (*(float*)&this->field_40[4]);
+      (*(float*)&this->field_40[8]) = (*(float*)&this->field_14) + (*(float*)&this->field_40[8]);
     }
     else {
       if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
@@ -144,46 +140,46 @@ void CNextBulkView_687f22::Func_687f50(int param_2) {
       }
       pfVar11 = *(float **)((intptr_t)pvVar2 + 0x14);
       fVar3 = *pfVar11;
-      pvVar2 = *(void **)(param_1 + 0xc);
+      pvVar2 = (*(void **)&this->field_c);
       fVar4 = pfVar11[1];
       fVar5 = pfVar11[2];
       if (*(int *)((intptr_t)pvVar2 + 0x14) == 0) {
         ((CNextBulkCall_560570*)(pvVar2))->Call();
         ((CNextBulkCall_5600f0*)((void *)((intptr_t)pvVar2 + 4)))->Call((void *)(*(void **)((intptr_t)pvVar2 + 0x14)));
       }
-      fVar1 = *(float *)(param_1 + 0x10);
+      fVar1 = (*(float*)&this->field_10);
       iVar6 = *(int *)((intptr_t)pvVar2 + 0x14);
       fVar7 = *(float *)(iVar6 + 0x10);
       fVar8 = *(float *)(iVar6 + 0x14);
       fVar9 = *(float *)(iVar6 + 0x18);
-      *(float *)(param_1 + 0x44) = *(float *)(param_1 + 0x44) + fVar1 * fVar3;
-      *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x48) + fVar4 * fVar1;
-      *(float *)(param_1 + 0x4c) = *(float *)(param_1 + 0x4c) + fVar1 * fVar5;
-      fVar3 = *(float *)(param_1 + 0x14);
-      *(float *)(param_1 + 0x44) = *(float *)(param_1 + 0x44) + fVar3 * fVar7;
-      *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x48) + fVar8 * fVar3;
-      *(float *)(param_1 + 0x4c) = *(float *)(param_1 + 0x4c) + fVar3 * fVar9;
+      (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar1 * fVar3;
+      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4 * fVar1;
+      (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar1 * fVar5;
+      fVar3 = (*(float*)&this->field_14);
+      (*(float*)&this->field_40[4]) = (*(float*)&this->field_40[4]) + fVar3 * fVar7;
+      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar8 * fVar3;
+      (*(float*)&this->field_40[12]) = (*(float*)&this->field_40[12]) + fVar3 * fVar9;
     }
-    iVar6 = *(int *)(param_1 + 0xc);
+    iVar6 = (*(int*)&this->field_c);
     bVar12 = *(unsigned char *)(iVar6 + 0x36) & 7;
     if (bVar12 == 2) {
       fVar4 = *(float *)(iVar6 + 0x48) * gNextDraft_c0fd50;
       fVar3 = gNextDraft_c0fd50 * *(float *)(iVar6 + 0x4c);
-      *(float *)(param_1 + 0x44) =
-           *(float *)(param_1 + 0x44) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
-      *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x48) + fVar4;
-      fVar3 = *(float *)(param_1 + 0x4c) + fVar3;
+      (*(float*)&this->field_40[4]) =
+           (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
+      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
+      fVar3 = (*(float*)&this->field_40[12]) + fVar3;
     }
     else {
       if (bVar12 != 3) goto LAB_006880fd;
       fVar4 = *(float *)(iVar6 + 0x48) * gNextDraft_c0fd50;
       fVar3 = gNextDraft_c0fd50 * *(float *)(iVar6 + 0x4c);
-      *(float *)(param_1 + 0x44) =
-           *(float *)(param_1 + 0x44) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
-      *(float *)(param_1 + 0x48) = *(float *)(param_1 + 0x48) + fVar4;
-      fVar3 = fVar3 + *(float *)(param_1 + 0x4c);
+      (*(float*)&this->field_40[4]) =
+           (*(float*)&this->field_40[4]) + gNextDraft_c0fd50 * *(float *)(iVar6 + 0x44);
+      (*(float*)&this->field_40[8]) = (*(float*)&this->field_40[8]) + fVar4;
+      fVar3 = fVar3 + (*(float*)&this->field_40[12]);
     }
-    *(float *)(param_1 + 0x4c) = fVar3;
+    (*(float*)&this->field_40[12]) = fVar3;
 LAB_006880fd:
     if (*(int *)(param_2 + 0x14) == 0) {
       pfVar11 = (float *)(param_2 + 4);
@@ -191,8 +187,8 @@ LAB_006880fd:
     else {
       pfVar11 = (float *)(*(int *)(param_2 + 0x14) + 0x30);
     }
-    fVar3 = *(float *)(param_1 + 0x44) - *pfVar11;
-    fVar4 = *(float *)(param_1 + 0x48) - pfVar11[1];
-    *(float *)(param_1 + 0x50) = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
+    fVar3 = (*(float*)&this->field_40[4]) - *pfVar11;
+    fVar4 = (*(float*)&this->field_40[8]) - pfVar11[1];
+    (*(float*)&this->field_40[16]) = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
     return;
 }

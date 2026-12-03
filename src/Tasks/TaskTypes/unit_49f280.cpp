@@ -18,7 +18,7 @@ int CTaskComplexBeCop::GetTaskType() { return 1104; }
 
 // 0x49f350
 CTask* CTaskComplexBeCop::Clone() {
-    return new CTaskComplexBeCop(*(int*)pad_c, (unsigned char)pad_c[4], field_28 ? field_28->Clone() : 0);
+    return new CTaskComplexBeCop(field_c, (unsigned char)field_10, field_28 ? field_28->Clone() : 0);
 }
 
 // 0x49f410 target: ??_GCTaskComplexBeCop@@UAEPAXI@Z

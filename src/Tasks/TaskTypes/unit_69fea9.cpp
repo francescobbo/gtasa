@@ -5,23 +5,12 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 
-// CTaskComplexWander fields and slots 11/12 as this slot uses them. Not in the class itself yet:
-// the derived classes in TaskComplexClasses.h redeclare +0xc.. as their own fields.
+// CTaskComplexWander slots 11/12 as this slot uses them (the fields are in the class).
 struct CWanderView_69f : CTaskComplexWander {
     virtual int GetWanderType() = 0;         // CTaskComplexWanderStandard: 0x493ec0 returns 0
     virtual void ScanForStuff(void* ped) = 0; // e.g. 0x69d0f0
     void Func_693780(void* ped, CVector* out, unsigned short* node); // 0x693780
     void Func_69f7d0(void* ped);                            // 0x69f7d0
-    int field_c;         // +0xc
-    char field_10;       // +0x10
-    char pad_11[3];
-    float field_14;      // +0x14
-    unsigned short field_18;// +0x18
-    char pad_1a[2];
-    unsigned short field_1c;// +0x1c
-    char pad_1e[2];
-    int field_20;        // +0x20
-    unsigned char flags; // +0x24
 };
 // the go-to-point subtask (type 900)
 extern float g_8a1e20; // 0x8a1e20
@@ -66,7 +55,6 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
 struct CWanderCopView_6a0 : CTaskComplexWander {
     int Func_694990(CPed* ped);   // 0x694990 the player is wanted and this cop may chase
     void* Func_6a0090(CPed* ped); // 0x6a0090
-    char pad_c[0x1c];
     CTask* field_28;        // +0x28
     char pad_2c[0x18];
     unsigned timerStart;    // +0x44

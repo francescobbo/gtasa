@@ -127,7 +127,19 @@ public:
     virtual void UpdateDir(void* ped);            // 0x6935b0 may turn the wander direction at a node
     virtual void UpdatePathNodes(void* ped, unsigned char dir, int* prevNode, int* curNode, unsigned char* outDir); // 0x6936e0
     void Func_693560(CTaskComplexWander* other); // 0x693560 takes over the other's nodes and direction
+
+    // The unions alias one slot under the names the units use (different access widths, same offsets).
+    int field_c;  // +0xc move state (gta-reversed m_nMoveState)
+    union { unsigned char field_10; unsigned char dir; }; // +0x10 direction (m_nDir)
+    char pad_11[3];
+    float field_14; // +0x14 target radius (m_fTargetRadius)
+    union { int lastNode; unsigned short field_18; }; // +0x18 last node (m_LastNode; two shorts)
+    union { int node; unsigned short field_1c; };     // +0x1c next node (m_NextNode; 0xffff: none)
+    int field_20; // +0x20 last UpdateDir frame (m_nLastUpdateDirFrameCount)
+    union { unsigned char field_24; unsigned char flags; }; // +0x24 bit0 wander sensibly, bit1 new dir, bit2 new nodes, bit3 all nodes blocked
+    char pad_25[3];
 };
+typedef char CTaskComplexWander_size_check[sizeof(CTaskComplexWander) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexWanderCop : public CTaskComplexWander { // vtable 0x8a3584
 public:
@@ -140,7 +152,6 @@ public:
     int GetWanderType(); // 0x465760
     void ScanForStuff(void* ped); // 0x69a2a0
 
-    char pad_c[0x1c]; // +0xc, CTaskComplexWander fields stored by its constructor
     CTask* field_28; // +0x28, owned
     int field_2c;   // +0x2c
     int field_30;   // +0x30
@@ -906,7 +917,16 @@ public:
     ~CTaskComplexFleeEntity();
     int GetTaskType();
     void* CreateNextSubTask(void*);
-    int field_c; // +0xc
+    int field_c; // +0xc entity (gta-reversed m_entity)
+    float field_10[3]; // +0x10 position (m_pos)
+    int field_1c; // +0x1c m_time
+    int field_20; // +0x20 timer start (gta-reversed CTaskTimer)
+    int field_24; // +0x24 timer interval
+    unsigned char field_28; // +0x28 timer running
+    float field_2c; // +0x2c m_safeDistance
+    unsigned char field_30; // +0x30 m_pedScream
+    int field_34; // +0x34 m_posCheckPeriod
+    float field_38; // +0x38 m_posChangeTolerance
 public:
     void Ctor_683500(void* e, bool a, float b, int c, int d, float f);   // 0x683500  (from EventHandler.cpp)
 };
@@ -920,9 +940,21 @@ public:
     void* CreateNextSubTask(void*);                  // 0x6851f0
     void* CreateFirstSubTask(void*);                  // 0x685110
     void* ControlSubTask(void*);                 // 0x683220
+    float field_c[3]; // +0xc m_fleeFromPos (gta-reversed)
+    float field_18[3]; // +0x18 m_fleeToPos
+    int field_24; // +0x24 m_durationMs
+    int field_28; // +0x28 timer start (CTaskTimer)
+    int field_2c; // +0x2c timer interval
+    unsigned char field_30; // +0x30 timer running
+    float field_34; // +0x34 m_safeDist
+    unsigned char field_38; // +0x38 m_bScream
+    unsigned char field_39; // +0x39 m_newFleePosWasSet
 public:
     void* Ctor_682f40(CVector* pos, bool a, float r, int b);              // 0x682f40 CTaskComplexFleePoint (0x3c)  (from unit_4c12b0.cpp)
 };
+
+typedef char CTaskComplexFleeEntity_size_check[sizeof(CTaskComplexFleeEntity) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
+typedef char CTaskComplexFleePoint_size_check[sizeof(CTaskComplexFleePoint) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c
 public:
@@ -2066,7 +2098,14 @@ public:
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
     int field_c; // +0xc
-    char pad_10[0x1f];
+    float field_10[3]; // +0x10 position
+    int field_1c; // +0x1c stamp
+    int field_20; // +0x20 stamp
+    int field_24; // +0x24 stamp
+    unsigned short field_28; // +0x28
+    unsigned short field_2a; // +0x2a timer
+    unsigned short field_2c; // +0x2c flags (bit 2 set, 0x400 tested)
+    char pad_2e;
     char field_2f; // +0x2f
 };
 
@@ -2367,6 +2406,7 @@ public:
     CTaskComplexTrackEntity(CReferenced* e, int a2, int a3, int a4, unsigned char a5, int a6, float a7, float a8, unsigned char a9); // 0x687b20
     ~CTaskComplexTrackEntity();
     int GetTaskType();
+    void Func_687f50(int ped); // 0x687f50
     CReferenced* field_c; // +0xc
     int field_10;
     int field_14;
@@ -2868,10 +2908,6 @@ public:
     void* Func_69feb0(void*); // 0x69feb0
     void* ControlSubTask(void*);
     CTask* Clone();
-    int field_c; // +0xc
-    unsigned char field_10; // +0x10
-    char pad_11[0x16];
-    char field_27; // +0x27
 };
 
 class CTaskComplexWanderMedic : public CTaskComplexWander { // vtable 0x8ba59c
@@ -2881,10 +2917,6 @@ public:
     CTask* Clone();          // 0x67f9e0
     int GetWanderType();           // 0x67fa50
     void ScanForStuff(void* ped); // 0x67fa60
-    int field_c;            // +0xc (CTaskComplexWander's, from the ctor)
-    unsigned char field_10; // +0x10
-    char pad_11[0x13];
-    unsigned char field_24; // +0x24 bit 0
 };
 
 class CTaskComplexWanderGang : public CTaskComplexWander { // vtable 0x8bb2bc
@@ -2893,7 +2925,6 @@ public:
     CTask* Clone();             // 0x69bbf0
     int GetWanderType();              // 0x6996b0
     void ScanForStuff(void* ped);    // 0x6996c0
-    char pad_c[0x28 - 0xc];     // CTaskComplexWander's data (declared by no one yet)
     int field_28;               // +0x28 timer start
     int field_2c;               // +0x2c timer interval
     char field_30;              // +0x30 timer started
@@ -3041,7 +3072,6 @@ public:
     CTask* Clone(); // 0x6a07e0
     int GetWanderType(); // 0x6a07b0
     void ScanForStuff(void* ped); // 0x6a0840 (not written yet)
-    char pad_c[0x1c]; // +0xc CTaskComplexWander's own data (not declared in its header yet)
     int field_28; // +0x28
     int field_2c; // +0x2c
     unsigned char field_30; // +0x30

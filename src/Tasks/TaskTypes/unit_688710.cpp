@@ -672,13 +672,13 @@ void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
 #pragma auto_inline(off) // the original calls it, ours inlined it
 // 0x68a340
 CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
-    // +0x1c..+0x2c are in pad_10 of the header; offsets written as in the asm
-    (*(int*)&this->pad_10[12]) = 0;
-    (*(int*)&this->pad_10[16]) = 0;
-    (*(int*)&this->pad_10[20]) = 0;
-    (*(unsigned short*)&this->pad_10[24]) = 0x352;
-    (*(unsigned short*)&this->pad_10[26]) = 0;
-    (*(unsigned short*)&this->pad_10[28]) = ((*(unsigned short*)&this->pad_10[28]) & 0xe2c0) | 0x2c0;
+    // +0x1c..+0x2c are header fields now; stores in the asm order
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_28 = 0x352;
+    field_2a = 0;
+    field_2c = (field_2c & 0xe2c0) | 0x2c0;
     field_c = a;
     reinterpret_cast<CReferenced*>(a)->AddReference(reinterpret_cast<CReferenced**>(&field_c));
 }
@@ -910,7 +910,7 @@ static CTask* MakeHassleSeek_68d(CReferenced* target, float radius) {
         reinterpret_cast<CPed*>(target), 999999, 1000, radius, 2.0f, 2.0f, 0, 1) : 0;
 }
 
-struct CTrackBulk_688710 { void Func_687f50(int p); void Func_688140(int a); }; // 0x687f50 0x688140 (thiscall on the track task)
+struct CTrackBulk_688710 { void Func_688140(int a); }; // 0x688140 (thiscall on the track task)
 struct CBulkView_688710 { void Func_687a90(float a, float b, float c); };         // 0x687a90 (thiscall on the sub task)
 
 // 0x68c200
@@ -926,7 +926,7 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
         if (m_pSubTask->MakeAbortable(p, 1, 0)) return 0;
         return m_pSubTask;
     }
-    reinterpret_cast<CTrackBulk_688710*>(this)->Func_687f50((intptr_t)p);
+    Func_687f50((intptr_t)p);
     int type = m_pSubTask->GetTaskType();
     if (type == 0x38a) {
         if (field_28 * field_28 < f50) return 0;
@@ -2066,17 +2066,11 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     return 0;
 }
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_688710 {
-public:
-    unsigned int Func_68fb70(int param_2);
-    unsigned int Func_68fc60(int param_2);
-    unsigned int Func_68ff70(int param_2);
-};
 
 // 0x68fb70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned int CBranchBulkView_688710::Func_68fb70(int param_2) {
+void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -2084,12 +2078,12 @@ unsigned int CBranchBulkView_688710::Func_68fb70(int param_2) {
     unsigned int *puVar4;
     void *pvVar5;
 
-    uVar3 = BranchBulkCall_68a4a0((int)(param_2), (int)(*(int *)(param_1 + 0xc)));
+    uVar3 = BranchBulkCall_68a4a0((int)(param_2), (int)(this->field_c));
     if ((char)uVar3 == '\0') {
-      *(unsigned short *)(param_1 + 0x2c) = *(unsigned short *)(param_1 + 0x2c) | 4;
-      return 0;
+      this->field_2c = this->field_2c | 4;
+      return (void*)(intptr_t)(0);
     }
-    iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 0x58c);
+    iVar1 = *(int *)(this->field_c + 0x58c);
     iVar2 = *(int *)(iVar1 + 0x14);
     if (iVar2 == 0) {
       puVar4 = (unsigned int *)(iVar1 + 4);
@@ -2097,86 +2091,87 @@ unsigned int CBranchBulkView_688710::Func_68fb70(int param_2) {
     else {
       puVar4 = (unsigned int *)(iVar2 + 0x30);
     }
-    *(unsigned int *)(param_1 + 0x10) = *puVar4;
-    *(unsigned int *)(param_1 + 0x14) = puVar4[1];
-    *(unsigned int *)(param_1 + 0x18) = puVar4[2];
-    *(int *)(*(int *)(*(int *)(param_1 + 0xc) + 0x480) + 0xa4) = param_2;
+    (*(unsigned int*)&this->field_10[0]) = *puVar4;
+    (*(unsigned int*)&this->field_10[1]) = puVar4[1];
+    (*(unsigned int*)&this->field_10[2]) = puVar4[2];
+    *(int *)(*(int *)(this->field_c + 0x480) + 0xa4) = param_2;
     pvVar5 = BranchBulkCall_560ee0((int)(-1));
     (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
-    iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 0x480);
+    iVar1 = *(int *)(this->field_c + 0x480);
     if (*(int *)(iVar1 + 0xa8) != param_2) {
       if (*(int *)(iVar1 + 0xa8) != 0) {
         ((CBranchBulkCall_568cf0*)(*(void **)(iVar1 + 0xa8)))->Call((void *)((void *)(iVar1 + 0xa8)));
       }
-      *(int *)(*(int *)(*(int *)(param_1 + 0xc) + 0x480) + 0xa8) = param_2;
-      iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 0x480);
+      *(int *)(*(int *)(this->field_c + 0x480) + 0xa8) = param_2;
+      iVar1 = *(int *)(this->field_c + 0x480);
       (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     }
     uVar3 = ((CBranchBulkCall_68f7d0*)(param_1))->Call((int)(0x38b), (int)(param_2));
-    return uVar3;
+    return (void*)(intptr_t)(uVar3);
 }
 
 // 0x68fc60
 // Draft: a dispatch on slot 4 of the sub task (event ids 0x2d5, 0xcb, 700, 0x2c0, 0x38b, 0x398). Callee shapes guessed;
 // the bulk-call `this` for 0x68f7d0 is assumed to be the view itself (Ghidra shows it as an argument).
-unsigned int CBranchBulkView_688710::Func_68fc60(int param_2) {
+void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     char* self = (char*)this;
-    if (*(int*)(self + 0xc) == 0) return 0;
-    if ((char)BranchBulkCall_68a4a0(param_2, *(int*)(self + 0xc)) == 0) *(unsigned short*)(self + 0x2c) |= 4;
-    int id = SlotCall4_688(*(void**)(self + 8));
+    if (this->field_c == 0) return (void*)(intptr_t)(0);
+    if ((char)BranchBulkCall_68a4a0(param_2, this->field_c) == 0) this->field_2c |= 4;
+    int id = SlotCall4_688((*(void **)&this->m_pSubTask));
     if (id < 0x2d6) {
         if (id != 0x2d5) {
             if (id == 0xcb) {
-                if (*(unsigned short*)(self + 0x2c) & 0x400) {
+                if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
                         BranchBulkCall_560ee0(-1);
                         if (*(int*)((char*)Func_626c50_688() + 0xb8) < 0x14) {
                             Func_6cb810_688(0);
                             Func_6ccaa0_688(Func_6cda20_688("PROS_06"), 2000, 1, 1);
                             Func_6ccaa0_688(Func_6cda20_688("PROS_09"), 3000, 1, 1);
-                            return 0;
+                            return (void*)(intptr_t)(0);
                         }
                     }
                     void* mem = CTask::operator new(0x50);
-                    if (!mem) return 0;
-                    return Func_664170_688(*(int*)(*(int*)(self + 0xc) + 0x58c), 8, 0);
+                    if (!mem) return (void*)(intptr_t)(0);
+                    return (void*)(intptr_t)(Func_664170_688(*(int*)(this->field_c + 0x58c), 8, 0));
                 }
             } else {
                 if (id == 700) {
                     Func_60bd00_688(0xc5, 0, 1.0f, 0, 0, 0);
-                    int obj = *(int*)(*(int*)(self + 0xc) + 0x58c);
+                    int obj = *(int*)(this->field_c + 0x58c);
                     int b = *(int*)(obj + 0x14);
                     unsigned int* pu = b == 0 ? (unsigned int*)(obj + 4) : (unsigned int*)(b + 0x30);
-                    *(unsigned int*)(self + 0x10) = pu[0];
-                    *(unsigned int*)(self + 0x14) = pu[1];
-                    *(unsigned int*)(self + 0x18) = pu[2];
-                    return ((CBranchBulkCall_68f7d0*)this)->Call(0x2d5, param_2);
+                    (*(unsigned int*)&this->field_10[0]) = pu[0];
+                    (*(unsigned int*)&this->field_10[1]) = pu[1];
+                    (*(unsigned int*)&this->field_10[2]) = pu[2];
+                    return (void*)(intptr_t)(((CBranchBulkCall_68f7d0*)this)->Call(0x2d5, param_2));
                 }
-                if (id != 0x2c0) return 0;
-                gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)*(int*)(self + 0xc), 2500, -1, 0, 0,
+                if (id != 0x2c0) return (void*)(intptr_t)(0);
+                gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 2500, -1, 0, 0,
                                      g_8a1f3c_688, 500, 3, 0);
             }
-            return 0;
+            return (void*)(intptr_t)(0);
         }
         void* mem = CTask::operator new(0x34);
         if (mem)
-            return reinterpret_cast<uintptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)*(int*)(self + 0xc), 0, 0, 1, 0));
-        return 0;
+            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)this->field_c, 0, 0, 1, 0)));
+        return (void*)(intptr_t)(0);
     }
     if (id == 0x38b) {
-        gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)*(int*)(self + 0xc), 5000, -1, 0, 0,
+        gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 5000, -1, 0, 0,
                              g_8a1f3c_688, 500, 3, 0);
         void* mem = CTask::operator new(0x28);
         if (mem)
-            return reinterpret_cast<uintptr_t>(new (mem) CLookAtInit_68d((CEntity*)*(int*)(self + 0xc), g_8badf4, g_8badf8));
-        return 0;
+            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CLookAtInit_68d((CEntity*)this->field_c, g_8badf4, g_8badf8)));
+        return (void*)(intptr_t)(0);
     }
-    if (id != 0x398) return 0;
+    if (id != 0x398) return (void*)(intptr_t)(0);
     Func_60bd00_688(0xc0, 0, 1.0f, 0, 0, 0);
     Func_6ccaa0_688(Func_6cda20_688("PROS_04"), 5000, 1, 1);
     void* mem = CTask::operator new(0x20);
-    if (mem) return reinterpret_cast<uintptr_t>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c));
-    return 0;
+    if (mem) return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c)));
+    return (void*)(intptr_t)(0);
 }
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
@@ -2207,12 +2202,13 @@ void __fastcall Func_561860_68ff(void* obj, int, int a);                        
 // Draft, partial: the top-level flow (timer, slot dispatch, the 0x2d5 and 0x38b/0x2bc branches) follows the asm.
 // Text keys are passed as their data addresses, not names. Flags at +0x2c, timer at +0x2a, stamps at +0x1c/+0x20/+0x24.
 // The 0x6904d2-0x6906da timer chain is left as gta_missing_at (its x87 and 0x685fd0/0x501ec0 calls are not written yet).
-unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
+void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
+    int param_2 = (int)(intptr_t)p_param_2;
     char* self = (char*)this;
-    unsigned short& F = *(unsigned short*)(self + 0x2c);
-    unsigned short& TM = *(unsigned short*)(self + 0x2a);
-    void* sub = *(void**)(self + 8);
-    int ped = *(int*)(self + 0xc);
+    unsigned short& F = this->field_2c;
+    unsigned short& TM = this->field_2a;
+    void* sub = (*(void **)&this->m_pSubTask);
+    int ped = this->field_c;
 
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
     if (F & 2) F |= 0x100;
@@ -2231,12 +2227,12 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
                 Func_60bd00_688(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
                 TM = 0;
             }
-            return *(unsigned int*)(self + 8);
+            return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
-        if (SlotCall4_688(sub) == 0x2c0) return *(unsigned int*)(self + 8);
+        if (SlotCall4_688(sub) == 0x2c0) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         typedef char(__thiscall * Fn6)(void*, int, int, int);
-        if (!((Fn6)(*(void***)sub)[6])(sub, param_2, 1, 0)) return *(unsigned int*)(self + 8);
-        return ((CBranchBulkCall_68f7d0*)this)->Call(0x2c0, param_2);
+        if (!((Fn6)(*(void***)sub)[6])(sub, param_2, 1, 0)) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
+        return (void*)(intptr_t)(((CBranchBulkCall_68f7d0*)this)->Call(0x2c0, param_2));
     }
 
     typedef unsigned int(__thiscall * Fn8)(void*, int);
@@ -2244,31 +2240,31 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
         if (Func_551c30_68ff(0xc007e8, 0)) {
             F |= 0x400;
             if (ped) Func_60bd00_688(0xc4, 0, 1.0f, 0, 0, 0);
-            return ((Fn8)(*(void***)self)[8])(self, param_2);
+            return (void*)(intptr_t)(((Fn8)(*(void***)self)[8])(self, param_2));
         }
-        if (!Func_551c60_68ff(0xc007e8, 0)) return *(unsigned int*)(self + 8);
+        if (!Func_551c60_68ff(0xc007e8, 0)) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         if (ped) Func_60bd00_688(0xc3, 0, 1.0f, 0, 0, 0);
         F |= 4;
-        return *(unsigned int*)(self + 8);
+        return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
 
     if (SlotCall4_688(sub) == 0x38b || SlotCall4_688(sub) == 0x2bc) {
         int obj = *(int*)(ped + 0x58c);
         int tgt = *(int*)(obj + 0x14);
         float* p = tgt ? (float*)(tgt + 0x30) : (float*)(obj + 4);
-        float dx = p[0] - *(float*)(self + 0x10);
-        float dy = p[1] - *(float*)(self + 0x14);
-        float dz = p[2] - *(float*)(self + 0x18);
+        float dx = p[0] - this->field_10[0];
+        float dy = p[1] - this->field_10[1];
+        float dz = p[2] - this->field_10[2];
         if (dx * dx + dy * dy + dz * dz > g_8a1f5c_68ff) F |= 4;
-        return *(unsigned int*)(self + 8);
+        return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
-    if (SlotCall4_688(sub) != 0x2d5) return *(unsigned int*)(self + 8);
+    if (SlotCall4_688(sub) != 0x2d5) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
 
     if (g_bfc4f8_68ff == 1) {
         F = (F & 0xfeff) | 0x880;
-        *(int*)(self + 0x1c) = now;
+        this->field_1c = now;
         TM = 0x1f40;
-        return *(unsigned int*)(self + 8);
+        return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
 
     // far from the target: clear the 0x80 latch (the original does this on both paths when far)
@@ -2282,13 +2278,13 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
     bool near_ = !far;
     if (far || (F & 0x80)) {
         F &= 0xff7f;
-        *(int*)(self + 0x1c) = now;
+        this->field_1c = now;
     }
 
     char* player = Func_560f00_68ff(-1);
-    if ((unsigned)now > (unsigned)*(int*)(self + 0x20)) {
+    if ((unsigned)now > (unsigned)this->field_20) {
         F &= 0xffc7;
-        *(int*)(self + 0x20) = now + 1000;
+        this->field_20 = now + 1000;
         int** arr = (int**)(*(char**)((char*)param_2 + 0x47c) + 0x130);
         for (int i = 0; i < 16; ++i) {
             int other = reinterpret_cast<intptr_t>(arr[i]);
@@ -2317,21 +2313,21 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
     }
 
     if (F & 1) {
-        if (!near_) return *(unsigned int*)(self + 8);
-        if ((unsigned)(now - *(int*)(self + 0x1c)) <= 0xfa0) return *(unsigned int*)(self + 8);
+        if (!near_) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
+        if ((unsigned)(now - this->field_1c) <= 0xfa0) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         if (F & 8) {
-            if (F & 0x1000) return *(unsigned int*)(self + 8);
+            if (F & 0x1000) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
             Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
             F |= 0x1000;
-            return *(unsigned int*)(self + 8);
+            return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
         F = (F & 0xfffe) | 2;
-        *(int*)(self + 0x24) = now;
+        this->field_24 = now;
         Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd8)), 0x7d0, 1, 1);
-        return *(unsigned int*)(self + 8);
+        return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
 
-    if (!(F & 2)) return *(unsigned int*)(self + 8);
+    if (!(F & 2)) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     if (F & 0x40) {
         F &= 0xffbf;
         TM = 0x3a98;
@@ -2347,28 +2343,28 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
     if (pad || (F & 0x10) || los_hit) {
         // 690802 block
         F = (F & 0xfffd) | 0x801;
-        *(int*)(self + 0x1c) = now;
+        this->field_1c = now;
         if (pad) {
             if (t < 0x1fffffff || (short)TM < 0xbb8) {
                 F |= 4;
                 TM = 0;
                 Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
-                return *(unsigned int*)(self + 8);
+                return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
             }
             TM = 0x1f40;
-            return *(unsigned int*)(self + 8);
+            return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
         if ((short)TM < 0xbb8) {
             F |= 4;
             TM = 0;
-            return *(unsigned int*)(self + 8);
+            return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
         Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
         TM = 0x1f40;
-        return *(unsigned int*)(self + 8);
+        return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
 
-    unsigned short& T28 = *(unsigned short*)(self + 0x28);
+    unsigned short& T28 = this->field_28;
     T28 = (unsigned short)(T28 - dt);
     if ((short)T28 <= 0) gta_missing_at(0x6904d2, "timer chain after 0x28 (x87 and 0x685fd0 calls not written)");
     // 6906da: the stamp and the 0x626c50 counter
@@ -2377,8 +2373,8 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
         F = (F & 0xfffd) | 4;
         TM = 0xbb8;
     }
-    if ((unsigned)(now - *(int*)(self + 0x24)) <= 0x3e8) return *(unsigned int*)(self + 8);
-    *(int*)(self + 0x24) = now;
+    if ((unsigned)(now - this->field_24) <= 0x3e8) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
+    this->field_24 = now;
     char* b = (char*)Func_626c50_688();
     if (g_9e0cb2_688) {
         *(int*)(b + 0xb8) += 2;
@@ -2395,7 +2391,7 @@ unsigned int CBranchBulkView_688710::Func_68ff70(int param_2) {
         Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
     }
     if (!(F & 0x800)) Func_561860_68ff(b, 0, 2);
-    return *(unsigned int*)(self + 8);
+    return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
 }
 
 // Draft (batch 0x689b40/0x68a470/0x68a8e0, first pass).
@@ -2413,7 +2409,7 @@ bool CTaskComplexProstituteSolicit::MakeAbortable(void* a, int b, void* c) {
     void** vt = *(void***)obj;
     typedef char(__thiscall * Fn)(void*, void*, int, void*);
     char r = ((Fn)vt[6])(obj, a, b, c);
-    if (r) (*(unsigned short*)&this->pad_10[28]) &= 0xfeff;
+    if (r) field_2c &= 0xfeff;
     return r;
 }
 

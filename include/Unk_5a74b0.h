@@ -7,6 +7,20 @@
 struct CRec_5a7770 { // 0x794 bytes
     void Func_5a93b0(struct CPoint_5ae9d0* p); // 0x5a93b0
     CRec_5a7770();  // 0x5a7770
+    void Func_5b0410(); // 0x5b0410
+    unsigned int Func_5af580(int, int, int, int, int); // 0x5af580
+    void Func_5a77d0(); // 0x5a77d0
+    void Func_5a7870(int param_2, int param_3, int *param_4, int *param_5, int *param_6, int *param_7, int param_8); // 0x5a7870
+    int Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int *p10, int *p11, int *p12, int *p13, unsigned int *p14, unsigned int *p15); // 0x5a8890
+    int Func_5a8aa0(int p2, int p3, int p4, float p5, int p6, int p7, int p8, int *o1, int *o2, int *o3, unsigned int *o4, unsigned int *o5); // 0x5a8aa0
+    void Func_5ad370(int param_2, int param_3, unsigned int param_4); // 0x5ad370
+    void Func_5ad470(int param_2, int param_3, unsigned int param_4); // 0x5ad470
+    unsigned int Func_5af210(int, int, int, int, int); // 0x5af210
+    void Func_5af740(); // 0x5af740
+    void Func_5afc30(); // 0x5afc30
+    void Func_5afdb0(); // 0x5afdb0
+    unsigned int Func_5afe70(int, int, int, int, int); // 0x5afe70
+    void Func_5a7a40(); // 0x5a7a40
     ~CRec_5a7770(); // 0x5a67e0
     CPair_4b02c0 m_pair;     // +0x0 list node {prev, next}; field_8 a sort key (see 0x5aef60)
     struct CNode_5ae1b0* m_node; // +0xc
@@ -53,6 +67,7 @@ struct CNode_5ae1b0 {
     void Func_5aa1a0(CEntity* e, int id); // 0x5aa1a0
     void Func_5aa200(CRec_5a7770* r);     // 0x5aa200
     void Func_5aae60();                   // 0x5aae60
+    void Func_5aadd0(); // 0x5aadd0
     void Func_5aaf50();                   // 0x5aaf50
     void Func_5ac5b0();                   // 0x5ac5b0
     char pad_0[0x4];
@@ -71,6 +86,12 @@ struct CNode_5ae1b0 {
 class CUnk_5ae470 {
 public:
     CUnk_5ae470(); // 0x5ae470
+    unsigned int Func_5ae380(unsigned int param_2); // 0x5ae380
+    unsigned int Func_5ae5d0(int param_2); // 0x5ae5d0
+    void Func_5ae0e0(int param_2); // 0x5ae0e0
+    int Func_5ae260(int param_2, int param_3, float param_4, float param_5, float param_6); // 0x5ae260
+    int Func_5ae2f0(int param_2); // 0x5ae2f0
+    void Func_5ae330(int param_2, unsigned char param_3); // 0x5ae330
     ~CUnk_5ae470(); // 0x5ae530
     void Func_5adf70(); // 0x5adf70
     CNode_5ae1b0* Func_5ae1b0(int id); // 0x5ae1b0

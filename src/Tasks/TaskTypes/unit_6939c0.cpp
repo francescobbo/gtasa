@@ -121,22 +121,13 @@ struct CLeaveCarInit_697 { CLeaveCarInit_697(CEntity* veh, int a, int b, char c,
 struct CWanderStandardInit_69e { CWanderStandardInit_69e(int moveState, unsigned char dir, bool b); };     // 0x493dd0 CTaskComplexWanderStandard (0x38)
 extern char* gModelInfos[]; // 0xb12818
 extern float g_8a34c8; // 0x8a34c8 9.0
-// CTaskComplexWander's own fields as these functions use them (the derived classes in
-// TaskComplexClasses.h still declare +0xc.. as their own, so they are not in the class)
+// CTaskComplexWander's own fields as these functions use them (now in the class)
 struct CWanderView_694 : CTaskComplexWander {
     __declspec(noinline) bool Func_69c8e0(CPed* ped, int* node);   // 0x69c8e0
     float Func_6995b0(CPed* ped);             // 0x6995b0 the heading to the node
     CTask* Func_69c650(CPed* ped, int type);  // 0x69c650 a sub task of that type
     int Func_699510(CVector* p, CEntity* e);  // 0x699510
     void Func_69f7d0(CPed* ped);              // 0x69f7d0
-    int field_c;         // +0xc move state
-    unsigned char dir;   // +0x10
-    char pad_11[3];
-    float field_14;      // +0x14
-    int lastNode;        // +0x18 (two shorts)
-    int node;            // +0x1c (two shorts; 0xffff: none)
-    int field_20;        // +0x20
-    unsigned char flags; // +0x24
 };
 // CTaskComplexWanderStandard's fields after the wander ones (a timer and a time)
 struct CWanderStandardView_69d : CWanderView_694 {
@@ -148,7 +139,6 @@ struct CWanderStandardView_69d : CWanderView_694 {
     bool Func_6946c0(CPed* a, CPed* b); // 0x6946c0
     void Func_69a340(CPed* ped);  // 0x69a340 CTaskComplexWanderCriminal slot 12
     void Func_694d80(CPed* ped);  // 0x694d80
-    char pad_25[3];
     unsigned timerStart;  // +0x28
     unsigned timerLength; // +0x2c
     bool timerSet;        // +0x30
@@ -1994,8 +1984,8 @@ CTask* CTaskComplexFollowNodeRoute::Clone() {
 // (+0x24 bit 0 is the wander's own flag, passed back as b; the radius is always 0.5)
 // 0x69bbf0
 CTask* CTaskComplexWanderGang::Clone() {
-    return new CTaskComplexWanderGang(*(int*)pad_c, (unsigned char)pad_c[0x10 - 0xc], field_34,
-                                      pad_c[0x24 - 0xc] & 1, 0.5f);
+    return new CTaskComplexWanderGang(field_c, (unsigned char)field_10, field_34,
+                                      field_24 & 1, 0.5f);
 }
 
 // 0x69bc70
