@@ -80,23 +80,23 @@ typedef struct DIDEVICEOBJECTINSTANCEA {
 } DIDEVICEOBJECTINSTANCEA, *LPDIDEVICEOBJECTINSTANCEA;
 typedef DIDEVICEINSTANCEA DIDEVICEINSTANCE;
 typedef DIDEVICEOBJECTINSTANCEA DIDEVICEOBJECTINSTANCE;
-typedef BOOL (*LPDIENUMDEVICESCALLBACKA)(LPCDIDEVICEINSTANCEA, LPVOID);
+typedef BOOL (CALLBACK* LPDIENUMDEVICESCALLBACKA)(LPCDIDEVICEINSTANCEA, LPVOID);
 
 struct IDirectInputDevice8A : public IUnknown {
-    virtual HRESULT GetCapabilities(LPDIDEVCAPS caps) = 0;
-    virtual HRESULT GetProperty(REFGUID prop, LPDIPROPHEADER ph) = 0;
-    virtual HRESULT SetProperty(REFGUID prop, LPCDIPROPHEADER ph) = 0;
-    virtual HRESULT Acquire() = 0;
-    virtual HRESULT Unacquire() = 0;
-    virtual HRESULT GetDeviceState(DWORD size, LPVOID data) = 0;
-    virtual HRESULT SetDataFormat(LPCDIDATAFORMAT fmt) = 0;
-    virtual HRESULT SetCooperativeLevel(HWND wnd, DWORD flags) = 0;
-    virtual HRESULT GetObjectInfo(LPDIDEVICEOBJECTINSTANCEA info, DWORD obj, DWORD how) = 0;
-    virtual HRESULT Poll() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetCapabilities(LPDIDEVCAPS caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetProperty(REFGUID prop, LPDIPROPHEADER ph) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetProperty(REFGUID prop, LPCDIPROPHEADER ph) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Acquire() = 0;
+    virtual HRESULT STDMETHODCALLTYPE Unacquire() = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceState(DWORD size, LPVOID data) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetDataFormat(LPCDIDATAFORMAT fmt) = 0;
+    virtual HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND wnd, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetObjectInfo(LPDIDEVICEOBJECTINSTANCEA info, DWORD obj, DWORD how) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Poll() = 0;
 };
 struct IDirectInput8A : public IUnknown {
-    virtual HRESULT CreateDevice(REFGUID guid, IDirectInputDevice8A** dev, LPUNKNOWN outer) = 0;
-    virtual HRESULT EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACKA cb, LPVOID ref, DWORD flags) = 0;
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(REFGUID guid, IDirectInputDevice8A** dev, LPUNKNOWN outer) = 0;
+    virtual HRESULT STDMETHODCALLTYPE EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACKA cb, LPVOID ref, DWORD flags) = 0;
 };
 typedef IDirectInput8A IDirectInput8;
 typedef IDirectInputDevice8A IDirectInputDevice8;
