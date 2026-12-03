@@ -1521,7 +1521,7 @@ struct CEnt_6f78 { float* GetPosition(); }; // 0x404b30
 struct CVecOp_6f78 { void Func_5b3380(); }; // 0x5b3380 (thiscall on the out vector)
 float* Func_5b3320_6f78(float* out, void* m, float* v); // 0x5b3320
 int Func_853e0c_6f78(); // 0x853e0c random int
-int Func_853e30_6f78(); // 0x853e30 sample count
+static inline int Func_853e30_6f78() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 float Func_54ced0_6f78(float, float, float, float); // 0x54ced0 (atan2-like)
 float Func_54c9d0_6f78(float); // 0x54c9d0
 float Func_854350_6f78(float); // 0x854350 cos

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DraftArg.h"
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -142,7 +143,7 @@ extern float gVec_9465dc[3];        // 0x9465dc (see below)
 char Func_779500();                 // 0x779500
 void Func_8376f0(char* path);       // 0x8376f0
 float* RwFrameGetLTM_8251a0(void* frame); // 0x8251a0
-double Func_854db0();               // 0x854db0
+static inline double Func_854db0() { DRAFT_LOST_ARG(0x854db0); } // stub (0x854db0): the draft passes fewer arguments than the callee takes
 void Func_8221c0(float* out, const float* in); // 0x8221c0
 extern float g_8a1dc8;              // 0x8a1dc8
 extern double g_8a30e8;              // 0x8a30e8

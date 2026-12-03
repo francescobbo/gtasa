@@ -1143,7 +1143,7 @@ void Func_5bc1d0(void* ped, int a1); // 0x5bc1d0
 float* Func_5b3220(void* out, const void* a, const void* b); // 0x5b3220
 void Func_8260c0(void* m); // 0x8260c0
 void Func_825120(int frame); // 0x825120
-void Func_825980(int frame); // 0x825980
+void * Func_825980(int frame); // 0x825980
 char Func_584a90(void* p0, void* p1, void* p2, void* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
 void Func_8229e0(int a0, float a1); // 0x8229e0
 void Func_8534bd(void* p); // 0x8534bd

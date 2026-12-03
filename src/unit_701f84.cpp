@@ -73,8 +73,8 @@ float GetATanOfXY(float x, float y);            // 0x54cbd0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 float Func_854350(float x);                     // 0x854350
 float Func_854480(float x);                     // 0x854480
-unsigned Func_853e30_4(void* a, void* b, void* c, void* d); // 0x853e30
-unsigned Func_853e30_1(unsigned a);             // 0x853e30
+static inline unsigned Func_853e30_4(void* a, void* b, void* c, void* d) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
+static inline unsigned Func_853e30_1(unsigned a) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 static inline char Func_419230(unsigned a) { DRAFT_LOST_ARG(0x419230); } // stub (0x419230): the draft passes fewer arguments than the callee takes
 struct CColSphere_701 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
 

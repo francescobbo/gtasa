@@ -1323,7 +1323,7 @@ void Func_767200_62d(void* rw, int a);                        // 0x767200
 int __fastcall Func_545010_62d(int a, int, int b, void* out, int c, int d, int e); // 0x545010 (draft)
 static inline int Func_417140_62d(int a, int b) { DRAFT_LOST_ARG(0x417140); } // stub (0x417140): the draft passes fewer arguments than the callee takes
 int Func_853e0c_62d();                                        // 0x853e0c
-int Func_853e30_2_62d(unsigned v, int n);                     // 0x853e30 (two-argument draft)
+static inline int Func_853e30_2_62d(unsigned v, int n) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 int Func_407ef0_62d(int a);                                   // 0x407ef0 (draft)
 static inline unsigned Func_4533f0_62d(void* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, void* arr) { DRAFT_NO_THIS(0x4533f0); } // stub (0x4533f0): the draft passes fewer arguments than the callee takes
 float Func_71d270_62d(int a);                                 // 0x71d270 (draft)
@@ -2708,7 +2708,7 @@ extern int g_bc6120_643;                    // 0xbc6120 model-info count (scan l
 void Func_62fd70_643();                     // 0x62fd70
 void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
 void Func_40fc00_643(int a);                // 0x40fc00
-int Func_853e30_643(float v);               // 0x853e30 (float on the FPU stack, returns int)
+static inline int Func_853e30_643(float v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 static inline bool Func_4527c0_643(float x, float y, CVector* out, short* a, short* b, int* c) { DRAFT_NO_THIS(0x4527c0); } // stub (0x4527c0): the draft passes fewer arguments than the callee takes
 static inline void Func_61ce70_643(int a) { DRAFT_NO_THIS(0x61ce70); } // stub (0x61ce70): the draft passes fewer arguments than the callee takes
 const char* Func_4ddb70_643(int i);        // 0x4ddb70 (anim group name)
@@ -2976,7 +2976,7 @@ extern float g_945cb0_62d;   // 0x945cb0
 extern int g_945cbc_62d;     // 0x945cbc
 extern int g_c9bfc4_62d;     // 0xc9bfc4
 extern int g_c9bfc8_62d;     // 0xc9bfc8
-int Func_853e30_62d(float v); // 0x853e30 (original takes the float on the FPU stack; draft ABI)
+static inline int Func_853e30_62d(float v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 bool Func_7608b0_62d();       // 0x7608b0 (no stack arguments in the original)
 void WorldRemove(CEntity* e); // 0x57c480
 

@@ -1146,7 +1146,7 @@ CVector* RotateVec_580(CVector* out, const CMatrix* m, const CVector* v); // 0x5
 bool ProcessSphereBox_580(const float* s, const char* box, char* cp, float* minDistSq); // 0x410a70
 float DotProduct_580(const CVector* a, const CVector* b); // 0x410150
 void ReportCrime_580(int type, CEntity* target, CEntity* creator); // 0x541920
-int Func_853e30_580(int a, int b); // 0x853e30
+static inline int Func_853e30_580(int a, int b) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 static inline void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int dir) { DRAFT_LOST_ARG(0x76d6f0); } // stub (0x76d6f0): the draft passes fewer arguments than the callee takes
 
 // 0x580a90

@@ -175,7 +175,7 @@ void __fastcall Func_4b19f0(void* fx, int); // 0x4b19f0 (ECX = fx)
 static inline void Func_4b1c70(void* m) { DRAFT_NO_THIS(0x4b1c70); } // stub (0x4b1c70): the draft passes fewer arguments than the callee takes
 static inline void Func_4b1fc0(int a) { DRAFT_NO_THIS(0x4b1fc0); } // stub (0x4b1fc0): the draft passes fewer arguments than the callee takes
 void* Func_827290(); // 0x827290 RwMatrixCreate
-void Func_8260c0(void* m); // 0x8260c0 RwMatrixUpdate
+int Func_8260c0(void* m); // 0x8260c0 RwMatrixUpdate
 void Func_827260(void* m); // 0x827260 RwMatrixDestroy
 static inline void Func_4a7890(float* pos) { DRAFT_NO_THIS(0x4a7890); } // stub (0x4a7890): the draft passes fewer arguments than the callee takes
 static inline char Func_5fb9a0() { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes

@@ -230,7 +230,7 @@ struct CEvOnFire_6d5 {                // CEventVehicleOnFire as raw storage
 void* GetEventGlobalGroup();      // 0x4b31c0
 int RandomRange(int lo, int hi);  // 0x407320
 float RandomFloat(float lo, float hi); // 0x41cc40
-void AddExplosion(int victim, int creator, int type, float x, float y, float z, int time, int a, float b, int c); // 0x769940
+unsigned int AddExplosion(int victim, int creator, int type, float x, float y, float z, int time, int a, float b, int c); // 0x769940
 // --- 0x6d2c90: one axle ---
 struct CVehWheel_6d2 { // CVehicle member
     void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int wheelsOnGround, float thrust,

@@ -356,7 +356,7 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 // grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
 // Draft callees (placeholders, arguments not modelled): 0x853e30 is a float/int helper, 0x450bb0..0x450bd0 and
 // 0x450ba0 are CUnk_4437ab members (thiscall on 0x9e6a90 in unit_44a000.cpp). Here they are varargs stand-ins.
-int  Func_853e30_5ce(...);  // 0x853e30
+static inline int Func_853e30_5ce(...) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 static inline void Func_450ba0_5ce(...) { DRAFT_NO_THIS(0x450ba0); } // stub (0x450ba0): the draft passes fewer arguments than the callee takes
 static inline void Func_450bb0_5ce(...) { DRAFT_NO_THIS(0x450bb0); } // stub (0x450bb0): the draft passes fewer arguments than the callee takes
 static inline void Func_450bc0_5ce(...) { DRAFT_NO_THIS(0x450bc0); } // stub (0x450bc0): the draft passes fewer arguments than the callee takes

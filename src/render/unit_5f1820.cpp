@@ -232,7 +232,7 @@ void Fn_lit_5f1ac0(); // 0x5f1ac0
 // 0x5f1b10
 CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, (int)Fn_lit_5f1ac0, a1); return p0; }
 
-void ApplyDirtMaterialTexture_5f1(void* material, void* texture); // 0x7823b0
+void * ApplyDirtMaterialTexture_5f1(void* material, void* texture); // 0x7823b0
 
 // 0x5f1b40
 void SetVehicleDirtLevel_5f1b40(void* model, int level) {
@@ -4302,7 +4302,7 @@ extern int g_c90940_5f[16]; // 0xc90940
 static inline void Func_5f7610_5f() { DRAFT_NO_THIS(0x5f7610); } // stub (0x5f7610): a thiscall member whose object the draft lost
 void Func_780710_5f(int, int); // 0x780710
 void Func_824db0_5f(int); // 0x824db0
-void Func_77e5b0_5f(int); // 0x77e5b0
+int Func_77e5b0_5f(int); // 0x77e5b0
 void Func_828060_5f(int); // 0x828060
 void Func_766310_5f(int); // 0x766310
 

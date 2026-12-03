@@ -383,7 +383,7 @@ static inline void Func_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570)
 static inline void Func_5600f0(int) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
 static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-float Func_854350(); // 0x854350 cos, x87 argument not modelled in this draft
+static inline float Func_854350() { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 char Func_584a90(void* a, void* b, void* c, void* d, int, int, int, int, int, int, int, int); // 0x584a90
 extern double g_8a1d10; // 0x8a1d10
@@ -556,7 +556,7 @@ extern float g_8a1f7c, g_9142c8, g_9142c4, g_9142c0; // 0x8a1f7c 0x9142c8 0x9142
 extern double g_8a2308, g_8a2300, g_8a22f8, g_8a22f0, g_8a22e8, g_8a22d8, g_8a1bd0, g_8a22c8; // 0x8a2308 0x8a2300 0x8a22f8 0x8a22f0 0x8a22e8 0x8a22d8 0x8a1bd0 0x8a22c8
 extern float g_8a2230, g_8a22e0, g_8a22d0, g_8a22c0; // 0x8a2230 0x8a22e0 0x8a22d0 0x8a22c0
 unsigned int Func_853e0c(); // 0x853e0c
-float Func_8545b0(); // 0x8545b0 (x87 result)
+static inline float Func_8545b0() { DRAFT_LOST_ARG(0x8545b0); } // stub (0x8545b0): the draft passes fewer arguments than the callee takes
 float Func_8547ea(); // 0x8547ea (x87 result)
 static inline void Func_6ff9d0() { DRAFT_NO_THIS(0x6ff9d0); } // stub (0x6ff9d0): the draft passes fewer arguments than the callee takes
 

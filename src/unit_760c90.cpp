@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-void Func_7fbd50(int); // 0x7fbd50
+void * Func_7fbd50(int); // 0x7fbd50
 
 // Unit 0x760c90-0x762390 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): RenderWare helpers
 // (first atomic / object / child, anim hierarchy, skin).

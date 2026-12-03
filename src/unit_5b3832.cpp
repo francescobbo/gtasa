@@ -125,7 +125,7 @@ void CUnk_5b3832::Func_5b4c80(CUnk_5b3832* p0, float a1) {
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
 void __fastcall Func_5b4850_t(int self, int); // 0x5b4850 (__thiscall, self in ecx)
 static inline void Func_5b48c0_t(int self, float* p, float* n, float z) { DRAFT_NO_THIS(0x5b48c0); } // stub (0x5b48c0): the draft passes fewer arguments than the callee takes
-long double Func_854db0(); // 0x854db0
+static inline long double Func_854db0() { DRAFT_LOST_ARG(0x854db0); } // stub (0x854db0): the draft passes fewer arguments than the callee takes
 extern double gConst_8ae520; // 0x8ae520
 extern float gFlt_8a1efc; // 0x8a1efc
 extern double gDraft_8a2b68; // 0x8a2b68
@@ -388,7 +388,7 @@ CStatic_5b3c50::~CStatic_5b3c50() {}
 
 // Draft: bounding box of the vertex records, recentred on their middle, then
 // the axis of the shortest extent goes to self+0x58 (0,1,2) with its size at +0x5c.
-void Func_8225d0(float* out, const float* in, void* m); // 0x8225d0
+struct CVector * Func_8225d0(float* out, const float* in, void* m); // 0x8225d0
 extern float gFlt_8b1cd4; // 0x8b1cd4 (box min start)
 extern float gFlt_8b1cd0; // 0x8b1cd0 (box max start)
 extern double gBranchDraft_8a1dd0; // 0x8a1dd0

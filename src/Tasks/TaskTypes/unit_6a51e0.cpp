@@ -78,7 +78,7 @@ extern float g_8bb5c8;  // 0x8bb5c8
 extern float g_8a251c;  // 0x8a251c
 extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
 float Func_854480(float x); // 0x854480 (x87 in/out)
-float Func_854350(float x); // 0x854350 (x87 in/out)
+static inline float Func_854350(float x) { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
 void CTaskSimpleJump_6ac::Func_6a52c0(void* ped) {

@@ -462,7 +462,7 @@ unsigned char Func_729df0(unsigned short id); // 0x729df0
 unsigned short Func_729db0(unsigned short id); // 0x729db0
 unsigned short Func_729d80(unsigned short id); // 0x729d80
 char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-void RwFrameSetIdentity(void* frame); // 0x8258c0
+void * RwFrameSetIdentity(void* frame); // 0x8258c0
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
 void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
 void RwFrameUpdateObjects_543(void* frame); // 0x825120

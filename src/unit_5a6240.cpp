@@ -393,7 +393,7 @@ extern double gMoreDraft_8a1dd0; // 0x8a1dd0
 unsigned int * MoreBulkCall_8260d0(unsigned int *, unsigned int *, unsigned int *); // 0x8260d0
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 unsigned int MoreBulkCall_8267f0(unsigned int, float *, float, unsigned int); // 0x8267f0
-void MoreBulkCall_826c70(float *, float *, int); // 0x826c70
+void * MoreBulkCall_826c70(float *, float *, int); // 0x826c70
 
 // Field offsets follow the original object layout.
 class CMoreBulkView_5a6240 {

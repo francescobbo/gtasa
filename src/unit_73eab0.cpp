@@ -1784,7 +1784,7 @@ void Func_7437b0() {
 }
 
 void* Func_82fb20(void* r, int level, int mode); // 0x82fb20 (RenderWare): raster lock
-void  Func_82f710(void* r);                       // 0x82f710 (RenderWare): raster unlock
+void *  Func_82f710(void* r);                       // 0x82f710 (RenderWare): raster unlock
 extern int gD_cdb1e0; // 0xcdb1e0: 256x256 noise texture
 
 // The quad above, then a 256x256 32-bit texture of grey noise (srand(10), one rand() per pixel).

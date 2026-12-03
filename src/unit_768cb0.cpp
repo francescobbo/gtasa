@@ -77,7 +77,7 @@ typedef char CFxSlot_76cee0_size_check[sizeof(CFxSlot_76cee0) == 0x2c ? 1 : -1];
 extern CFxSlot_76cee0 gFxSlots_d150f8[100]; // 0xd150f8
 extern float gRandTab_d150a0[20];           // 0xd150a0 (random offsets)
 int Func_853e0c_76cee0();                   // 0x853e0c (random)
-int Func_853e30_76cee0();                   // 0x853e30
+static inline int Func_853e30_76cee0() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 char* Func_7771e0_76cee0(int handle, int kind); // 0x7771e0
 
 // 0x76cee0
@@ -2268,7 +2268,7 @@ static inline int Func_5fb010_770(float* dir) { DRAFT_NO_THIS(0x5fb010); } // st
 char* Func_4ddc10_770(char* clump, int a, int b); // 0x4ddc10
 void Func_76d6f0_770(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
 static inline void Func_711d10_770(int, int, float, int, int, int) { DRAFT_NO_THIS(0x711d10); } // stub (0x711d10): the draft passes fewer arguments than the callee takes
-float Func_8545b0_770();        // 0x8545b0
+static inline float Func_8545b0_770() { DRAFT_LOST_ARG(0x8545b0); } // stub (0x8545b0): the draft passes fewer arguments than the callee takes
 static inline void Func_5130c0_770(int ev, int a, char* ent) { DRAFT_NO_THIS(0x5130c0); } // stub (0x5130c0): the draft passes fewer arguments than the callee takes
 extern float gF_8a1d44_770;     // 0x8a1d44
 extern float gF_8a1f3c_770;     // 0x8a1f3c
@@ -2931,7 +2931,7 @@ static inline void Func_550480(unsigned a, float b, unsigned c) { DRAFT_NO_THIS(
 void Func_5524d0(unsigned a, unsigned b);              // 0x5524d0
 float Func_408600_768(float* v);                       // 0x408600 (CVector::Magnitude, ecx = v)
 double Func_854480_768(double x);                      // 0x854480 (sin; x87 argument not recovered)
-double Func_854350_768(double x);                      // 0x854350 (cos; x87 argument not recovered)
+static inline double Func_854350_768(double x) { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 char Func_76f190_768(int owner, float* p);             // 0x76f190
 char Func_772e30_768(int owner, float* a, float* b, int target, float* c, float* d, bool p6, bool p7); // 0x772e30
 char Func_76edb0_768(int owner, int target, float* p); // 0x76edb0

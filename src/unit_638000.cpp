@@ -214,7 +214,7 @@ extern const double g_8a1d60; // 0x8a1d60
 extern const float g_8a1d68; // 0x8a1d68
 static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
 float Func_854350();                 // 0x854350 cos
-float Func_854480();                 // 0x854480 sin
+static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 static inline void Func_568e60(int* slot) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes

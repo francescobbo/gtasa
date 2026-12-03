@@ -3199,7 +3199,7 @@ void* Ext_71d270(unsigned size); // 0x71d270
 unsigned Ext_76aeb0(char* v, int type, float x, float y, float z, float force, float* dir, char* target); // 0x76aeb0
 void Ext_853dfa(unsigned seed); // 0x853dfa
 int Ext_853e0c(); // 0x853e0c
-int Ext_853e30(); // 0x853e30
+static inline int Ext_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 double Ext_854350(double x); // 0x854350
 
 static float* EntityPos_427520(char* e) {

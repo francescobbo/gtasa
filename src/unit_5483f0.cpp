@@ -4276,7 +4276,7 @@ void SyncAllChannels(); // 0x406730
 void DraftCall_764c70(); // 0x764c70
 int DraftCall_637980(int a1); // 0x637980
 int DraftCall_8031a0(int a1, char* a2); // 0x8031a0
-void DraftCall_836f90(int a1); // 0x836f90
+int DraftCall_836f90(int a1); // 0x836f90
 void DraftCall_785710(int scene, int cam); // 0x785710
 float DraftCall_755250(); // 0x755250
 void RenderPlaneTrails_734590(); // 0x734590

@@ -2192,7 +2192,7 @@ extern double g_8b7ac8_68ff; // 0x8b7ac8
 extern double g_8a4060_68ff; // 0x8a4060
 extern float g_8ba998_68ff;  // 0x8ba998
 extern float g_8a1f5c_68ff;  // 0x8a1f5c
-int Func_853e30_68ff(double v);                                   // 0x853e30 (CRT float to int)
+static inline int Func_853e30_68ff(double v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 int Func_853e0c_68ff();                                           // 0x853e0c (time value)
 void Func_4eed60_68ff(int a, int b, int c, int d, int e);         // 0x4eed60
 char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                              // 0x551c30 (pad test, 0xc007e8)

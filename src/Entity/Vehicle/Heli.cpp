@@ -842,7 +842,7 @@ void __fastcall Func_6f9d40(int* param_1) {
 
 void* VehicleOpNew_71d270(unsigned int size);                                                      // 0x71d270
 unsigned int EhBulkCall_853e0c_free();                                                             // 0x853e0c (rand, result unused here)
-float Func_854350_f();                                                                             // 0x854350 (cos, x87 result)
+static inline float Func_854350_f() { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 static inline float Func_854480_f() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 float Func_5829f0(float a, float b);                                                               // 0x5829f0
 static inline void Func_5b1390(float a, float b, float c) { DRAFT_NO_THIS(0x5b1390); } // stub (0x5b1390): the draft passes fewer arguments than the callee takes

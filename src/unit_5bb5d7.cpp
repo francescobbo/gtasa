@@ -9,8 +9,8 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CUnk_5bb5d7;
 int Func_836f30(int, int, int); // 0x836f30
-void Func_836ff0(int); // 0x836ff0
-void Func_838aa0(int, CUnk_5bb5d7*); // 0x838aa0
+void * Func_836ff0(int); // 0x836ff0
+void * Func_838aa0(int, CUnk_5bb5d7*); // 0x838aa0
 void Func_803e10(int, int); // 0x803e10
 int RwImageDestroy(int); // 0x836f90
 int Func_5bbe40(); // 0x5bbe40 the player's body type: 54 normal, 55 fat, 56 muscular

@@ -1622,7 +1622,7 @@ void Call_57c480_d(void*); // 0x57c480
 void Call_5bc1d0_d(void*, int); // 0x5bc1d0
 void Call_57a8b0_d(); // 0x57a8b0
 float Call_57a4c0_d(CVector); // 0x57a4c0
-void Call_822ab0_d(int, float); // 0x822ab0
+void * Call_822ab0_d(int, float); // 0x822ab0
 void Call_40f6e0_d(); // 0x40f6e0
 void Call_409580_d(void*); // 0x409580
 void Call_407d60_d(); // 0x407d60

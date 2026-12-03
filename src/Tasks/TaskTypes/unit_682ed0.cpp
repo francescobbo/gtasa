@@ -671,7 +671,7 @@ static inline void* Func_652fb0(int time) { DRAFT_NO_THIS(0x652fb0); } // stub (
 void Func_639a30(void* self);                                           // 0x639a30 CTaskComplex ctor
 static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 void Func_853e0c();                                                     // 0x853e0c
-int Func_853e30();                                                      // 0x853e30
+static inline int Func_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 struct CFlee_683010_682 {
     void* Func_683010(int taskType);  // 0x683010 (ecx = this)
     int* Func_683220(void* ped);      // 0x683220
@@ -775,7 +775,7 @@ extern double g_8ad730; // 0x8ad730
 extern double g_8a4800; // 0x8a4800
 extern double g_8a2220; // 0x8a2220 (3.0)
 extern double g_8a1dd8; // 0x8a1dd8 (0.0)
-double Ext_854350(double x); // 0x854350 cos (see src/unit_5b0b80.cpp)
+static inline double Ext_854350(double x) { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
 double Ext_854480(double x); // 0x854480 sin
 struct CObj_683400_682 { void Func_683400(char* arg); };
 
