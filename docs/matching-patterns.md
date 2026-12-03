@@ -1034,3 +1034,20 @@ for the second evaluation kept); a two-element copy loop that the compiler did n
 LIFO free lists, so dead-local padding does not cancel the shift). Score a candidate on its own address
 window (non-exact originals plus our extra instructions), keep what zeroes its window, and combine the kept
 candidates by a compiled search (process pool: `score.run` is Python-bound, 12 variants in ~2 s).
+
+## Operand order: parentheses and early keys (CBike::ProcessControl, 2026-12-03)
+
+When two float operands are evaluated in the wrong order, read the sort with c2scope's
+`symkeys.py sites SRC --func F --line L --pass 2` (line = offset from the function's first line). It prints both
+operands with weight `SU / n / hash`; the larger is evaluated first, a tie keeps pass 1's order.
+
+- A memory operand through a compiler temporary (`[$o.. key K+0]`) hashes as `(K & 3) << 14 | 0x25`. Redundant
+  parentheses around a float expression earlier in the function (`float a = (b + c);`) add one to K each and change
+  no code. Parentheses totalling four between two sites leave the later site as it was.
+- A memory operand through a named pointer or reference hashes as `(key & 7) << 13 | disp + 0x25`.
+- A named scalar hashes as `32 * key + 0x1d`; `x + const` adds 0x51; `const - x` doubles x's hash and adds 0x52
+  (mod 0x10000). So `(a + c) * (1.0 - w)` evaluates `a + c` first only when `w`'s key is small (or just past a
+  multiple of 1024).
+- A key is taken at the first reference. `float w; w = 0.0f;` at the top of the function gives `w` an early key;
+  put a dead reference where it used to be declared so the keys after it stay.
+

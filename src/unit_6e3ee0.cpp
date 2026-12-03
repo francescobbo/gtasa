@@ -877,8 +877,11 @@ void CBike::ProcessControl() {
     Func_70c310();
     ((BikeControlDriver_6e*)this)->UpdatePreviousDriver();
     Func_70cb20();
-    float inverseCount;
-    inverseCount = 0.0f; // matching only: first reference here gives inverseCount the key the ground-normal scale needs (0x6e924f..0x6e9267)
+    // matching only: a first reference up here gives each of these an early symbol key, which decides operand
+    // order where they are used (restWeight 0x6e85c3, wheel 0x6e8b19; axisp keeps 0x6e7fea after the shift).
+    float restWeight; restWeight = 0.0f;
+    unsigned wheel; wheel = 0;
+    const CVector* axisp; axisp = 0;
     if (m_driver && (m_driver->IsPlayer() || (m_passengers[0] && m_passengers[0]->IsPlayer()))) {
         if (field_7b6 == 1)
             field_7b6 = 2;
@@ -950,8 +953,8 @@ void CBike::ProcessControl() {
         const CVector& rvec = matrix->right;
         ApplyTurnForce(forwardForce, BikeRotAdd::R(matrix, (CVector*)&m_centreOfMass, rvec));
         matrix = m_matrix;
-        const CVector& axis = matrix->at;
-        CVector rightForce = ScaleBikeVector(ScaleBikeVector(axis, rightDelta), m_turnMass);
+        axisp = &matrix->at;
+        CVector rightForce = ScaleBikeVector(ScaleBikeVector(*axisp, rightDelta), m_turnMass);
         ApplyTurnForce(rightForce, BikeRotAdd::L(matrix, (CVector*)&m_centreOfMass));
         status = m_status;
         if (status != 0) {
@@ -965,10 +968,10 @@ void CBike::ProcessControl() {
         bool forcedRest = false;
         if (!(field_428b[3] & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
-            (1.0f != m_previousCompression[3] ||
-             1.0f != m_previousCompression[3] ||
+            (m_previousCompression[3] != 1.0f ||
              m_previousCompression[3] != 1.0f ||
-             1.0f != m_previousCompression[3]))
+             m_previousCompression[3] != 1.0f ||
+             m_previousCompression[3] != 1.0f))
             forcedRest = true;
         float velocityThreshold = status == 5 ? 0.006f : 0.003f;
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
@@ -976,8 +979,9 @@ void CBike::ProcessControl() {
         // Both divisions reuse the function-scope scratch vectors shared with the stoppie cross product.
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
         {
-            float ax = averagedSpeed.x + m_moveSpeed[0];
-            float ay = averagedSpeed.y + m_moveSpeed[1];
+            // matching only: each redundant float parenthesis shifts the keys of the compiler's later temporaries by one
+            float ax = (averagedSpeed.x + m_moveSpeed[0]);
+            float ay = (averagedSpeed.y + m_moveSpeed[1]);
             float az = averagedSpeed.z + m_moveSpeed[2];
             sharedVecA.x = ax;
             sharedVecA.y = ay;
@@ -1012,7 +1016,7 @@ void CBike::ProcessControl() {
         } else
             m_restFrames = 0;
     }
-    const float& kq6 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
+    float inverseCount; inverseCount = 0.0f; // matching only: first reference here gives inverseCount the key the ground-normal scale needs (0x6e924f..0x6e9267)
     for (int i = 0; i < 4; ++i) {
         if (field_7c0[i]) {
             m_hasWheelContactEntity = true;
@@ -1045,10 +1049,10 @@ void CBike::ProcessControl() {
         if ((tilt & 1) && lean < 0.34906587f)
             lean = (float)(lean + gTimeStep * (double)0.017453292f);
         if (tilt & 1) {
-            float weight = pow(0.97f, gTimeStep);
+            restWeight = pow(0.97f, gTimeStep);
             // max(-1, min(1, z)) with macro-style double evaluation: the original tests the upper bound twice.
             float angle = (float)asin(-1.0 > (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z) ? -1.0f : (kBikeOne < m_matrix->right.z ? kBikeOne : m_matrix->right.z));
-            m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
+            m_leanTarget = (float)(restWeight * m_leanTarget - (angle + (double)0.2617994f) * (1.0 - restWeight));
             m_leanAngle = m_leanTarget;
         }
         goto commonTail;
@@ -1153,7 +1157,8 @@ steeringDone:
                 ApplySpringCollision(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &m_wheelColPoints[i].normal, &springForce[i]);
             else
                 ApplySpringForce(handling[0xac / 4], &axis[i], &points[i], m_suspensionCompression[i], bias, &springForce[i]);
-            unsigned wheel = i >= 2;
+            const float& kq9 = m_turnMass; // matching only: dead reference, keeps the keys after it where they were
+            wheel = i >= 2;
             int surface = gSurfaceInfos.Func_576dd0(m_wheelColPoints[i].surfaceB);
             m_wheelSurface[wheel] = surface;
             if (surface == 2)
@@ -1233,11 +1238,12 @@ steeringDone:
         &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
     drive /= field_94;
     const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
-    float brake = handling[0x94 / 4] * m_brakePedal * gTimeStep;
+    // matching only: redundant parentheses here and in the ground-normal sums below (operand order at 0x6e91e8, 0x6e9261)
+    float brake = (handling[0x94 / 4] * m_brakePedal) * gTimeStep;
     bool plain = (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && (*(unsigned*)((char*)handling + 0xd0) & 8);
-    float frontBrake = plain ? 1.0f : 2.0f * handling[0x98 / 4];
+    float frontBrake = plain ? 1.0f : (2.0f * handling[0x98 / 4]);
     float rearBrake = plain ? 1.0f : 2.0f * (1.0f - handling[0x98 / 4]);
-    float frontGrip = plain ? 1.0f : 2.0f * handling[0xa8 / 4];
+    float frontGrip = plain ? 1.0f : (2.0f * handling[0xa8 / 4]);
     float rearGrip = plain ? 1.0f : 2.0f - frontGrip;
     float* contactTime = m_contactTime;
     m_previousRearWheelContact = m_rearWheelContact;
@@ -1257,8 +1263,8 @@ steeringDone:
         if (field_804 == 1) {
             m_groundNormal = normal;
         } else {
-            m_groundNormal.x += normal.x;
-            m_groundNormal.y += normal.y;
+            m_groundNormal.x = ((m_groundNormal.x + normal.x));
+            m_groundNormal.y = (((m_groundNormal.y + normal.y)));
             m_groundNormal.z += normal.z;
         }
     }

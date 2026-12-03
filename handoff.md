@@ -1,5 +1,31 @@
 # Handoff
 
+## 2026-12-03 (later) CBike::ProcessControl: `4,296/4,297` exact, 99.94% bytes, 1 instruction left
+
+Six of the seven fell to three levers read off `symkeys.py sites --line L --pass 1|2` (it prints both operands'
+weights `SU / n / hash`; the larger weight is evaluated first):
+
+- **Redundant float parentheses shift later optimiser-temp keys.** Each `(a + b)` in a float expression is an
+  OPPAREN tuple; it moves the keys of the `$o` hash temporaries made after it by one, without changing code. A
+  memory operand through such a temp hashes as `(key & 3) << 14 | 0x25`, so one to three parentheses before a site
+  flip it, and parentheses adding up to four leave everything after unchanged. Fixed `0x6e91e8/ea`; also what makes
+  the consistent compare form (`x != 1.0f` four times, `0x6e815a`) free: it shifted those keys by two, two
+  parentheses on the next lines put them back (+1 / -0 instead of -32).
+- **Subtree weights.** `h(a + c) = h(a) + 0x51`, `h(1.0 - w) = 2 * h(w) + 0x52`, leaf `h = 32 * key + 0x1d`. The
+  rest-tilt blend (`0x6e85c3/5`) therefore needs `weight`'s key below ~392 (or in 1024..1416): a first reference
+  at the top of the function (`restWeight`). An inline helper holding the two locals also works (inliner keys start
+  at 5124, masked 1028) but moves whole key blocks.
+- **Early key for a named index.** `field_74e[wheel]` (`0x6e8b19`): `wheel` vs the `this + 0x74e` hash temp needs
+  `wheel`'s key below 86, again a first reference at the top.
+- The two early references shift keys 8..551 by one; only `[axis + 0]` minded (`(key & 7) << 13`, wanted 0 mod 8,
+  `0x6e7fea`). `axisp` declared third at the top takes key 8 and gives it that base again. `inverseCount` moved to
+  the old `kq6` slot (key 778), `kq9` holds `wheel`'s old slot.
+- **Left: `0x6e8f04`**, `mov [ebp-0x18],ecx` (spill store of `compression` in the damping loop's preheader) one
+  instruction early. `schedwant.py`: equal priority, lexical order decides, i.e. where the allocator inserts the
+  store relative to `lea ebx,[springForce]`; `ns:2+1` (one more use of the `lea` result in the region) would give
+  the order. Source-level pointers for `springForce`, loop-header variants and an indexed `ratio[i]` do not.
+- Scratch copies of each step: `build/bike-candidates/unit_4296.cpp` (not in git).
+
 ## 2026-12-03 (03:00) CBike::ProcessControl: still `4,290/4,297` (`b41c492`); what the last 7 need
 
 - **`0x6e815a` needs the four compression tests written consistently** (all `x != 1.0f` or all `1.0f != x`; both
