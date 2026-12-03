@@ -466,7 +466,7 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
         field_34 = 1;
         return t;
     case 0x2c0:
-        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 1);
+        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
     case 0x2cf:
         return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
     case 0x3e9:
@@ -1121,7 +1121,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     int bone = RpHAnimIDGetIndex(hier, *(int*)((*(char **)&ped->field_488[24]) + 0x14));
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
-    char* veh = (*(char **)&ped->field_58c);
+    char* veh = (((char *)ped->field_58c));
     CVector* vehPos = *(void**)(veh + 0x14) == nullptr ? (CVector*)(veh + 4)
                                                        : (CVector*)(*(char**)(veh + 0x14) + 0x30);
     CVector dir;
@@ -1199,7 +1199,7 @@ struct CTaskComplexDestroyCarArmed_649840 : CTaskComplexDestroyCarArmed {
 CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
     switch (type) {
     case 0x2c0:
-        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
     case 0x3ec:
         return new CTaskComplexDestroyCarMelee(field_10);
     case 0x3ed:
@@ -1294,12 +1294,12 @@ CTask* CTaskComplexDestroyCarArmed_649840::Func_649840(int type, void* a) {
     case 0x38b:
         *timeField = -1;
         // shortcut: the sub-task is returned through a cast, the stand-in struct is not a CTask
-        return (CTask*)new CSeek_649840((*(void **)&this->field_10), 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+        return (CTask*)new CSeek_649840((((void *)this->field_10)), 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
     case 0x3fb: {
         *timeField = -1;
         float fa = this->field_14[4];
         float fb = this->field_14[3];
-        return new CTaskSimpleFightingControl((*(CReferenced **)&this->field_10), fa, fb);
+        return new CTaskSimpleFightingControl((this->field_10), fa, fb);
     }
     case 0x516:
         *timeField = -1;
@@ -1455,7 +1455,7 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
             return new CTaskComplexTurnToFaceEntityOrCoord((CReferenced*)target, g_8badf4, g_8badf8);
         if (type < 0x2c1) {
             if (type == 0x2c0)
-                return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
             if (type == 0x12e)
                 return Func_6bed10();
             if (type != 0x2bd)
@@ -1464,7 +1464,7 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
         }
         if (type != 0x38b)
             return 0;
-        if (target->field_58c != 0) {
+        if (((intptr_t)target->field_58c) != 0) {
             CEntity* veh = (CEntity*)target->field_58c;
             char* model = gModelInfos[veh->m_modelIndex];
             float r = *(float*)(*(char**)(model + 0x14) + 0x24);
@@ -1475,7 +1475,7 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
             return Func_640c70(target, -1, 0, 0, 0, 1);
         if (type != 0x3eb)
             return 0;
-        if (target->field_58c != 0)
+        if (((intptr_t)target->field_58c) != 0)
             return new CTaskComplexDestroyCar((CReferenced*)target->field_58c, 0, 0, 0);
     }
     return Func_640c70(target, -1, 0, 0, 0, 1);
@@ -1602,7 +1602,7 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
 // ??_G copies of dtors whose class lives in src/Tasks/TaskTypes/unit_640540.cpp: ctor and dtor are redefined `inline`
 // (COMDAT, no link clash) so this TU emits the vtable and the deleting dtor with the dtor inlined.
 inline CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(int veh, int a, int b, int c) {
-    field_10 = veh;
+    field_10 = (CReferenced*)(intptr_t)(veh);
     for (int i = 0; i < 10; i++)
         field_14[i] = 0.0f;
     field_58 = a;
@@ -1675,7 +1675,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
         if (type > 0x3eb) return 0;
         if (type == 0x2cf) {
             if (!Func_639c00(0x34)) return 0;
-            return Func_65f0d0((*(void **)&ped->field_58c), 0, 0, 1, 1);
+            return Func_65f0d0((((void *)ped->field_58c)), 0, 0, 1, 1);
         }
         if (type != 0x3eb && (unsigned)(type - 0x3e9) > 1) return 0;
         ped->field_474 &= ~0x400000;
@@ -1686,8 +1686,8 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
         if (Func_5fb9a0(ped)) local14 = (CPed*)field_10;
         if (ped->field_46c & 0x100) {
             if (!Func_639c00(0x70)) return 0;
-            Func_65fb50((*(void **)&ped->field_58c), 0, 0);
-            return new CTaskSimpleCarDriveTimed((CReferenced*)(*(void **)&ped->field_58c), 2000);
+            Func_65fb50((((void *)ped->field_58c)), 0, 0);
+            return new CTaskSimpleCarDriveTimed((CReferenced*)(((void *)ped->field_58c)), 2000);
         }
         (void)local14;
         // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)
@@ -1710,7 +1710,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
     if (type != 0x2bf) return 0;
     if (*(unsigned char*)((char*)field_10 + 0x10) & 4) {
         if (!Func_639c00(0x20)) return 0;
-        return Func_641bc0((*(void **)&ped->field_58c), 0, 0, 0);
+        return Func_641bc0((((void *)ped->field_58c)), 0, 0, 0);
     }
     if (Func_76dcb0()) {
         return 0;

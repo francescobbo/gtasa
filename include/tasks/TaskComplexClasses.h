@@ -260,7 +260,7 @@ public:
     CTask* Clone(); // 0x661ac0
     int GetTaskType();
     void SetUpCar(); // 0x6605b0
-    int field_24; // +0x24 target
+    CEntity* field_24; // +0x24 target
     int field_28; // +0x28 mission
 };
 typedef char CTaskComplexCarDriveMission_size_check[sizeof(CTaskComplexCarDriveMission) == 0x2c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x661ac0 allocates 0x2c
@@ -422,6 +422,7 @@ public:
     int field_18; // +0x18
     int field_1c; // +0x1c
 };
+struct CReferenced;
 
 class CTaskComplexDestroyCarArmed : public CTaskComplex { // vtable 0x8b881c
 public:
@@ -436,7 +437,7 @@ public:
     void Func_649b00(void* p); // 0x649b00
     void* Func_649c20(void* p, int a); // 0x649c20
     char pad_c[0x4];
-    int field_10; // +0x10 the vehicle (CReferenced*)
+    CReferenced* field_10; // +0x10 the vehicle (CReferenced*)
     float field_14[10]; // +0x14..+0x38
     int field_3c; // +0x3c
     float field_40; // +0x40
@@ -572,7 +573,7 @@ public:
     int field_38;           // +0x38
     char field_3c;          // +0x3c
     char pad_3d[3];
-    int field_40;           // +0x40
+    CPed* field_40;           // +0x40
     char field_44;          // +0x44
     char pad_45[3];
     float field_48;         // +0x48
@@ -908,7 +909,7 @@ public:
     int field_44; // +0x44
     int field_48; // +0x48
     float field_4c; // +0x4c
-    int field_50; // +0x50 (zeroed by the ctor)
+    void* field_50; // +0x50 (zeroed by the ctor)
 public:
     void* Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
 };
@@ -923,7 +924,7 @@ public:
     ~CTaskComplexFleeEntity();
     int GetTaskType();
     void* CreateNextSubTask(void*);
-    int field_c; // +0xc entity (gta-reversed m_entity)
+    void* field_c; // +0xc entity (gta-reversed m_entity)
     float field_10[3]; // +0x10 position (m_pos)
     int field_1c; // +0x1c m_time
     int field_20; // +0x20 timer start (gta-reversed CTaskTimer)
@@ -1040,8 +1041,8 @@ public:
     CVector* Func_6931e0(CVector* out, void* ped); // 0x6931e0 the next point (else the previous)
     void Func_69bf60(void* ped, CVector* target, float r1, float r2, float r3, bool force); // 0x69bf60 a new target: recompute the route
     char pad_c[0x20];
-    int field_2c; // +0x2c
-    int field_30; // +0x30
+    int* field_2c; // +0x2c
+    void* field_30; // +0x30
     char pad_34[0xc];
     unsigned timerStart;  // +0x40
     unsigned timerLength; // +0x44
@@ -1583,7 +1584,7 @@ public:
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    int field_c; // +0xc
+    char* field_c; // +0xc
     char pad_10[0xf];
     char field_1f; // +0x1f
 };

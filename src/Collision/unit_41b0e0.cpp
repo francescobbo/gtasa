@@ -1346,7 +1346,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (Func_41ce30_41e(v) < d) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     veh->m_autoPilot.m_nCarMission = five ? 4 : 2;
-                    veh->m_hornTimer = 0;
+                    veh->m_hornTimer = (0);
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                 }
             } else {
@@ -1450,7 +1450,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 if (m == 0x12) {
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                     veh->m_autoPilot.m_nCarMission = 0x11;
-                    veh->m_hornTimer = 0;
+                    veh->m_hornTimer = (0);
                 } else
                     veh->m_autoPilot.m_nCarMission = m == 0x3c ? 0x3d : m - 1;
                 JoinCarWithRoadSystem(v);
@@ -1522,7 +1522,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                     veh->m_autoPilot.m_nCarMission = 0x2b;
-                    veh->m_hornTimer = 0;
+                    veh->m_hornTimer = (0);
                 }
             } else {
                 if (FindPlayerVehicle_41e(-1, false) && SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < 0.05)
@@ -1804,7 +1804,7 @@ common:
         }
     }
     if ((veh->m_vehicleLowerFlagBytes[1] & 0x80) && (unsigned char)((*(unsigned short*)&veh->m_randomSeed) ^ rand()) == 0xad)
-        veh->m_hornTimer = 0x2d;
+        veh->m_hornTimer = (0x2d);
     float target = 1.0f;
     if ((*(char*)&veh->m_autoPilot.m_nCarMission) == 1)
         target = GetFactor((*(unsigned char*)&veh->m_autoPilot.field_41));

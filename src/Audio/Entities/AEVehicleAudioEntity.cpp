@@ -1295,7 +1295,7 @@ void CAEVehicleAudioEntity::GetHornState(char* out, tVehicleAudioParams* params)
         if ((unsigned char)v->m_typeStatus & 0xf8) {
             // Matching: the clamp uses an unsigned dword despite the legacy signed timer field.
             if (0x2c < (unsigned&)v->m_hornTimer)
-                v->m_hornTimer = 0x2c;
+                v->m_hornTimer = (0x2c);
             if (params->Vehicle->m_hornTimer == 0x2c)
                 params->Vehicle->m_nHornPattern = (char)RandomTrackIndex(0, 7);
             if (!gHornPatterns_8ad4bc[(unsigned char)params->Vehicle->m_nHornPattern * 0x2c - params->Vehicle->m_hornTimer]) {
@@ -3404,7 +3404,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(tVehicleAudioParams* pa
             GetHornState(&horn, params);
         else {
             if (v->m_hornTimer < gTimeMs)
-                v->m_hornTimer = gTimeMs + 0x2ee;
+                v->m_hornTimer = (gTimeMs + 0x2ee);
             horn = params->Vehicle->m_hornTimer < now + 0x177;
         }
     }

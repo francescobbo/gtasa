@@ -314,7 +314,7 @@ void CAudioEngine::ResumeAllSounds() { AEAudioHardware.ResumeAllSounds(); }
 
 // 0x513710
 CAEScriptAudioEntity::CAEScriptAudioEntity() {
-    field_110 = 0;
+    field_110 = (void*)(intptr_t)(0);
     field_84 = 0;
     field_80 = 0;
     field_88 = 1.0f;

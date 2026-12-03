@@ -303,7 +303,7 @@ int FindPlayerByPedVehicle_57d200(CVehicle* vehicle) {
     int i = 0;
     for (char** r = gPlayerPeds_57d; (intptr_t)r < (intptr_t)(gPlayerPeds_57d + 2 * 100); r += 100, ++i) {
         CPed* ped = (CPed*)*r;
-        if (ped && ped->field_58c == (intptr_t)vehicle)
+        if (ped && ((intptr_t)ped->field_58c) == (intptr_t)vehicle)
             return i;
     }
     return 0;
@@ -376,7 +376,7 @@ void Func_57da00() {
         CPhysical* e = (CPhysical*)(pool->objects + i * 0xa18);
         if (!e || !e->m_attachedTo)
             continue;
-        e->m_ignoredCollisionEntity = e->m_attachedTo;
+        e->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(e->m_attachedTo);
         e->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
@@ -1548,7 +1548,7 @@ void Func_581770() {
             continue;
         ((CPedIntel*)((CPed*)e)->m_intelligence)->Func_61dcd0();
         if (((CPhysical*)e)->m_attachedTo) {
-            ((CPhysical*)e)->m_ignoredCollisionEntity = ((CPhysical*)e)->m_attachedTo;
+            ((CPhysical*)e)->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(((CPhysical*)e)->m_attachedTo);
             ((CPed*)e)->PositionOnAttachedEntity();
             UpdateRW_57d(e);
         }

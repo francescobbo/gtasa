@@ -777,7 +777,7 @@ bool CBmx::ProcessAI(int* flags) {
         else
             input &= ~0x20;
         gas = 0.0f;
-        this->m_hornTimer = 0;
+        this->m_hornTimer = (0);
         if ((driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
             *flags += 2;
         bikeFlags &= ~0x80;
@@ -791,7 +791,7 @@ bool CBmx::ProcessAI(int* flags) {
         input |= 0x20;
         bikeFlags &= ~0x80;
         brake = 0.05f;
-        this->m_hornTimer = 0;
+        this->m_hornTimer = (0);
         this->m_steerAngle = gas = sprint = 0.0f;
         (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
         break;
@@ -804,7 +804,7 @@ bool CBmx::ProcessAI(int* flags) {
             brake = 1.0f;
         }
         this->m_steerAngle = gas = sprint = 0.0f;
-        this->m_hornTimer = 0;
+        this->m_hornTimer = (0);
         *flags += 2;
         bikeFlags &= ~0x80;
         break;

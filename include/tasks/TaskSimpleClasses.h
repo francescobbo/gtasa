@@ -234,7 +234,7 @@ typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || siz
 
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
-    CTaskSimpleBeHitWhileMoving(int a0, int a1) { field_10 = a1; field_8 = 0; field_c = a0; field_14 = 0; } // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleBeHitWhileMoving(int a0, int a1) { field_10 = a1; field_8 = 0; field_c = a0; field_14 = (void*)(intptr_t)(0); } // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     void Func_63fb90(void*); // 0x63fb90
     bool ProcessPed(void*);
@@ -244,7 +244,7 @@ public:
     char pad_9[0x3];
     int field_c; // +0xc
     int field_10; // +0x10
-    int field_14; // +0x14
+    void* field_14; // +0x14
 };
 
 class CTaskSimpleBeKickedOnGround : public CTaskSimple { // vtable 0x8b85fc
@@ -258,7 +258,7 @@ public:
     bool MakeAbortable(void*, int, void*); // 0x63f8d0
     char field_8; // +0x8
     char pad_9[0x3];
-    int field_c; // +0xc
+    void* field_c; // +0xc
 };
 
 class CTaskSimpleBikeJacked : public CTaskSimple { // vtable 0x8ba05c (0x2c)
@@ -509,6 +509,7 @@ public:
     char pad_1e[2];
     int field_20; // +0x20
 };
+struct CReferenced;
 
 class CTaskSimpleCarOpenDoorFromOutside : public CTaskSimple { // vtable 0x8b9cf4
 public:
@@ -524,8 +525,8 @@ public:
     void StartAnim_6704b0(CPed* ped);              // 0x6704b0
     char field_8; // +0x8 anim finished
     char pad_9[3];
-    int field_c; // +0xc anim (CUnk_4d8050)
-    int field_10; // +0x10 vehicle (referenced)
+    void* field_c; // +0xc anim (CUnk_4d8050)
+    CReferenced* field_10; // +0x10 vehicle (referenced)
     int field_14; // +0x14 door
     char field_18; // +0x18
     char field_19; // +0x19 the player's flag 0x4000000 (+0x474) taken
@@ -685,7 +686,7 @@ public:
     char field_8; // +0x8 anim finished
     char pad_9[3];
     int field_c; // +0xc
-    int field_10; // +0x10
+    CReferenced* field_10; // +0x10
     int field_14; // +0x14 door
     CUnk_6749a5* field_18; // +0x18
     char field_1c; // +0x1c
@@ -774,7 +775,7 @@ public:
     float field_14; // +0x14
     int field_18; // +0x18
     char pad_1c[0x8];
-    int field_24; // +0x24
+    CEntity* field_24; // +0x24
     char pad_28[0x7];
     char field_2f; // +0x2f
 public:
@@ -897,7 +898,7 @@ public:
     unsigned short field_c;      // +0xc
     short field_e;               // +0xe
     int field_10;                // +0x10
-    int field_14;                // +0x14
+    void* field_14;                // +0x14
     char field_18[4];            // +0x18 = {0, 0, 1, 1} (dword 0x1010000)
     float field_1c;              // +0x1c
     float field_20;              // +0x20
@@ -1358,7 +1359,7 @@ public:
     bool MakeAbortable(void*, int, void*);
     int field_8; // +0x8 time (ms, -1 forever)
     int field_c; // +0xc blend time (ms)
-    int field_10; // +0x10 the IK chain (0xca21e0's)
+    void* field_10; // +0x10 the IK chain (0xca21e0's)
     char pad_14[0x2];
     short field_16; // +0x16
     short field_18; // +0x18
@@ -1747,7 +1748,7 @@ public:
     char field_8;  // +0x8
     char pad_9[3];
     int field_c;   // +0xc time
-    int field_10;  // +0x10
+    CUnk_4d8050* field_10;  // +0x10
     int field_14;  // +0x14
     int field_18;  // +0x18
     short field_1c; // +0x1c
@@ -1856,7 +1857,7 @@ public:
     int field_10;   // +0x10
     int field_14; // +0x14
     char pad_18[0x8];
-    int field_20; // +0x20
+    char* field_20; // +0x20
     char pad_24[0x14];
     CEntity* field_38; // +0x38 the entity to climb out onto (0x657610)
     CVector field_3c;  // +0x3c climb point

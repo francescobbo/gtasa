@@ -367,13 +367,13 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     CTaskSimpleClimb_6ac* climb = (CTaskSimpleClimb_6ac*)this;
 
     if (self[8] != 0) {
-        if (*(void**)(pedBytes + 0x128) == (*(void **)&this->field_24)) {
+        if (*(void**)(pedBytes + 0x128) == (((void *)this->field_24))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;
     }
 
-    CEntity* target = (*(CEntity **)&this->field_24);
+    CEntity* target = (this->field_24);
     unsigned char targetType = 0;
     if (!target ||
         ((targetType = target->m_type & 7) == 4 &&
@@ -405,7 +405,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     climbPos.y = (*(float*)&this->pad_1c[0]);
     climbPos.z = (*(float*)&this->pad_1c[4]);
 
-    target = (*(CEntity **)&this->field_24);
+    target = (this->field_24);
     unsigned char t = target->m_type & 7;
     if (t > 1 && t < 5) {
         if (!target->m_matrix) {
@@ -414,7 +414,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         }
         CVector tmp;
         climbPos = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &climbPos);
-        target = (*(CEntity **)&this->field_24);
+        target = (this->field_24);
         float h = target->m_matrix ? (float)atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
                                    : target->m_placement.heading;
         heading += h;
@@ -561,7 +561,7 @@ check_finish:
         if (anim) {
             anim->field_1c = g_8a3ed4_6ac;
         }
-        if (*(void**)(pedBytes + 0x128) == (*(void **)&this->field_24)) {
+        if (*(void**)(pedBytes + 0x128) == (((void *)this->field_24))) {
             *(void**)(pedBytes + 0x128) = 0;
         }
         return true;

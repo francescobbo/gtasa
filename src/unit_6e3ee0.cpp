@@ -268,7 +268,7 @@ void CBike::PlayCarHorn() {
     if (low < 2) {
     } else if (low < 4) {
         if (!driver || !(b[0x3db] & 1)) {
-            this->m_hornTimer = 0x2d;
+            this->m_hornTimer = (0x2d);
             return;
         }
         driver->Say(0x16, 0, 1.0f, 0, 0, 0);
@@ -277,7 +277,7 @@ void CBike::PlayCarHorn() {
             driver->Say(0x16, 0, 1.0f, 0, 0, 0);
         return;
     }
-    this->m_hornTimer = 0x2d;
+    this->m_hornTimer = (0x2d);
 }
 
 // 0x6e5900
@@ -1714,7 +1714,7 @@ commonTail:
         m_vecFrictionTurnSpeed = ZeroBikeVector();
     } else if (!rest && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_vecMoveSpeed.x) < 0.005f && fabsf(m_vecMoveSpeed.y) < 0.005f && fabsf(m_vecMoveSpeed.z) < 0.005f &&
-               (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), m_collisionEntity))) {
+               (!(m_collisionImpulse > 0.0f) || NotSameInt(FindPlayerPed(-1), ((intptr_t)m_collisionEntity)))) {
         m_vecMoveSpeed = ZeroBikeVector();
         m_turnSpeed[2] = 0.0f;
     }

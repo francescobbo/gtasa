@@ -51,7 +51,7 @@ struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
 // 0x655ec0
 CTaskSimpleIKChain::~CTaskSimpleIKChain() {
     if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
+        gIkMgr.Func_635ed0(((intptr_t)field_10));
     }
     if (field_28) {
         field_28->RemoveReference(&field_28);
@@ -71,7 +71,7 @@ CTask* CTaskSimpleIKChain::Clone() {
     if (n)
         n = n->Construct_655e00((intptr_t)g_8a1d6c, field_18, field_1c, field_16, field_28, field_2c, field_30, field_3c,
                                 field_8, field_c);
-    if (field_10 != 0) {
+    if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
         n->field_48 = field_48;
         n->field_4c = field_4c;
@@ -117,8 +117,8 @@ bool CTaskSimpleIKChain::ProcessPed(void* ped) {
         }
     } else {
         if (field_8 != -1 && now > field_48) {
-            gIkMgr.Func_635ed0(field_10);
-            field_10 = 0;
+            gIkMgr.Func_635ed0(((intptr_t)field_10));
+            field_10 = (void*)(intptr_t)(0);
             return true;
         }
         if (field_40 && !field_28) {
@@ -166,7 +166,7 @@ CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CReferenced* ent, i
     field_30.y = offset.y;
     field_58 = b;
     *(char**)this = gVtbl_CTaskSimpleIKLookAt_656;
-    field_10 = 0;
+    field_10 = (void*)(intptr_t)(0);
     field_28 = ent;
     field_30.z = offset.z;
     field_59 = c;
@@ -189,7 +189,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
     if (n)
         n = n->Construct_656210((intptr_t)g_8a1d6c, field_28, field_8, field_2c, field_30, field_58, field_3c, field_c,
                                 field_59);
-    if (field_10 != 0) {
+    if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44;
         n->field_48 = field_48;
         n->field_4c = field_4c;
@@ -203,8 +203,8 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(void* ped) {
     field_16 = 4;
-    field_10 = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, field_18, field_1c, 4, (intptr_t)field_28,
-                                    field_2c, field_30, field_3c, field_59);
+    field_10 = (void*)(intptr_t)(gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, (intptr_t)ped, field_18, field_1c, 4, (intptr_t)field_28,
+                                    field_2c, field_30, field_3c, field_59));
     if (!field_10)
         return false;
     ((CIKChain_656*)field_10)->Func_6362c0(5, false, true, false, 1);
@@ -231,7 +231,7 @@ void* CIKPointArmCtorRaw_655::Construct_6565a0(const char* name, int chain, int 
     *(char**)this = gVtbl_CTaskSimpleIKPointArm_655;
     this->field_58 = chain;
     field_c = a8;
-    field_10 = 0;
+    field_10 = (void*)(intptr_t)(0);
     field_18 = (short)(chain == 0 ? 0x18 : 0x22);
     field_1c.x = g_8a3244;
     field_1c.y = 0.0f;
@@ -261,7 +261,7 @@ CTask* CTaskSimpleIKPointArm::Clone() {
     if (n)
         n = (CIKPointArmCtorRaw_655*)n->Construct_6565a0((const char*)g_8a1d6c, this->field_58,
                                                          (intptr_t)field_28, field_2c, field_30, field_3c, field_c);
-    if (field_10 != 0) {
+    if (((intptr_t)field_10) != 0) {
         n->field_44 = field_44; // sic: a failed allocation writes through null here too
         n->field_48 = field_48;
         n->field_4c = field_4c;
@@ -314,7 +314,7 @@ struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
 void CIKChainDtorRaw_655::Func_6562f0() {
     *(char**)this = gVtbl_CTaskSimpleIKChain_655;
     if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
+        gIkMgr.Func_635ed0(((intptr_t)field_10));
     }
     if (field_28) {
         field_28->RemoveReference(&field_28);
@@ -327,7 +327,7 @@ void CIKChainDtorRaw_655::Func_6562f0() {
 bool CTaskSimpleIKChain::CreateIKChain(void* ped) {
     int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, (intptr_t)ped, field_18, field_1c, field_16, (intptr_t)field_28,
                                    field_2c, field_30, field_3c, 3);
-    field_10 = chain;
+    field_10 = (void*)(intptr_t)(chain);
     if (chain)
         return true;
     return false;
@@ -342,7 +342,7 @@ struct CIKChainDtorRaw2_655 : CTaskSimpleIKChain {
 void CIKChainDtorRaw2_655::Func_6566a0() {
     *(char**)this = gVtbl_CTaskSimpleIKChain_655;
     if (field_10) {
-        gIkMgr.Func_635ed0(field_10);
+        gIkMgr.Func_635ed0(((intptr_t)field_10));
     }
     if (field_28) {
         field_28->RemoveReference(&field_28);
@@ -356,6 +356,6 @@ bool CTaskSimpleIKPointArm::CreateIKChain(void* ped) {
     field_16 = 4;
     int chain = gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, (intptr_t)ped, field_18,
                                    field_1c, 4, (intptr_t)field_28, field_2c, field_30, field_3c, 3);
-    field_10 = chain;
+    field_10 = (void*)(intptr_t)(chain);
     return chain != 0;
 }

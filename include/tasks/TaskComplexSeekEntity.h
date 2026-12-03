@@ -123,7 +123,7 @@ template <class T> CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPe
     CTask* t = 0;
     switch (type) {
     case 0x2c0:
-        t = (CTask*)new CLeaveCar_472(ped->field_58c, 0, 0, true, false);
+        t = (CTask*)new CLeaveCar_472(((intptr_t)ped->field_58c), 0, 0, true, false);
         break;
     case 0x38a:
         t = (CTask*)new CFollowNodeRoute_472(moveState, GetSeekPos(ped), radius, radius2, field_24, false, -1, true);

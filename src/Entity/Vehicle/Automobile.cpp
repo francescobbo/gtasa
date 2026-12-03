@@ -545,11 +545,11 @@ void CAutomobile::PlayCarHorn() {
             (*(unsigned char*)&this->pad_519[0]) = r;
             unsigned k = r & 7;
             if (k < 2) {
-                this->m_hornTimer = 0x2d;
+                this->m_hornTimer = (0x2d);
             } else if (k < 4) {
                 if (this->m_driver && (this->m_autoPilot.m_nCarCtrlFlags & 1))
                     this->m_driver->Say(0x16, 0, 1.0f, 0, 0, 0);
-                this->m_hornTimer = 0x2d;
+                this->m_hornTimer = (0x2d);
             } else if (this->m_driver) {
                 this->m_driver->Say(0x16, 0, 1.0f, 0, 0, 0);
             }
@@ -1546,7 +1546,7 @@ void CAutomobile::VehicleDamage(float imp, int a1, int a2, int a3, int a4, int a
         // the collision of this physics step
         imp = this->m_collisionImpulse;
         piece = (*(unsigned short*)&this->m_collisionPiece);
-        by = (*(CEntity **)&this->m_collisionEntity);
+        by = (this->m_collisionEntity);
         scale = 1.0f;
         pos = &(*(CVector*)&this->m_collisionNormal[3]);
         normal = &(*(CVector*)&this->m_collisionNormal[0]);
@@ -1571,7 +1571,7 @@ void CAutomobile::VehicleDamage(float imp, int a1, int a2, int a3, int a4, int a
         if (m_physicalFlags & 0x100000)
             return;
         if (this->m_nVehicleSubType == 2 &&
-            ApplyBikeImpact(this, this->m_collisionImpulse, (*(unsigned short*)&this->m_collisionPiece), (*(CEntity **)&this->m_collisionEntity), pos, normal))
+            ApplyBikeImpact(this, this->m_collisionImpulse, (*(unsigned short*)&this->m_collisionPiece), (this->m_collisionEntity), pos, normal))
             return;
         float d = DotProduct(*normal, m_matrix->up);
         float lim = g_94a4f4;
@@ -1749,11 +1749,11 @@ notBuilding:
         imp = imp * 0.6000000238418579;
         imp = imp * scale;
         short m = m_modelIndex;
-        if (m == 0x1ac && (*(CEntity **)&this->m_collisionEntity) && !((*(CEntity **)&this->m_collisionEntity)->m_typeStatus & 0xf8))
+        if (m == 0x1ac && (this->m_collisionEntity) && !((this->m_collisionEntity)->m_typeStatus & 0xf8))
             imp = imp * 7.0;
         if (m == 0x1d1 || m == 0x1f5 || m == 0x234)
             imp = imp * 30.0;
-        CAutomobile* other = (*(CAutomobile **)&this->m_collisionEntity);
+        CAutomobile* other = (((CAutomobile *)this->m_collisionEntity));
         if (other && other->m_modelIndex == 0x1b0)
             imp = imp * 15.0;
         if (0.0f < imp) {
@@ -1775,7 +1775,7 @@ notBuilding:
                 ((CVehicle*)this)->Func_70f7b0(a->m_driver);
             }
             if (imp > 5.0f) {
-                CEntity* o = (*(CEntity **)&this->m_collisionEntity);
+                CEntity* o = (this->m_collisionEntity);
                 if (this->m_driver && o && (o->m_typeStatus & 7) == 2 &&
                     (FindPlayerVehicle_560da0(-1, 0) != this || ((CVehicle*)o)->m_nCreatedBy != 2) && ((CVehicle*)o)->m_driver) {
                     short s = ((CVehAudio_6df*)((char*)this + 0x138))->Func_5008f0();
@@ -1796,7 +1796,7 @@ notBuilding:
                 else
                     h = h - imp * 0.5;
             } else if (!(this->m_vehicleFlagBytes[1] & 0x80)) {
-                CEntity* o = (*(CEntity **)&this->m_collisionEntity);
+                CEntity* o = (this->m_collisionEntity);
                 if (o && o == FindPlayerVehicle_560da0(-1, 0))
                     h = h - imp / 1.5;
                 else
@@ -1805,14 +1805,14 @@ notBuilding:
                 h = h - imp / 12.0;
             }
             this->m_fHealth = h;
-            CEntity* o = (*(CEntity **)&this->m_collisionEntity);
+            CEntity* o = (this->m_collisionEntity);
             if (gCheat_9e0c8c && o && o == FindPlayerVehicle_560da0(-1, 0)) {
-                BlowUpCar((intptr_t)(*(CEntity **)&this->m_collisionEntity), 0);
+                BlowUpCar((intptr_t)(this->m_collisionEntity), 0);
             } else if (this->m_fHealth <= 0.0f && oldHealth > 0) {
                 this->m_fHealth = 1.0f;
-                o = (*(CEntity **)&this->m_collisionEntity);
+                o = (this->m_collisionEntity);
                 if (o && o->m_modelIndex == 0x1b0 && FindPlayerVehicle_560da0(-1, 0) != this)
-                    BlowUpCar((intptr_t)(*(CEntity **)&this->m_collisionEntity), 0);
+                    BlowUpCar((intptr_t)(this->m_collisionEntity), 0);
             }
         }
         for (int i = 0; i < 4; i++) {
@@ -1828,7 +1828,7 @@ notBuilding:
         if (dm->Func_6f55c0() < 0xe1) {
             dm->Func_6f55a0(0xe1);
             (*(float*)&this->pad_8b4[48]) = 0.0f;
-            CEntity* o = (*(CEntity **)&this->m_collisionEntity);
+            CEntity* o = (this->m_collisionEntity);
             (*(CEntity **)&this->pad_928[0]) = o;
             if (o)
                 o->RegisterReference((void**)((char*)this + 0x928));
@@ -2017,7 +2017,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     CMatrix* partMatrix = component->m_matrix;
     if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
                                 g_c2e008, 0, 0, false) > 0)
-        component->m_ignoredCollisionEntity = (intptr_t)this;
+        component->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)this);
     if (m_physicalFlags & 0x20000000)
         component->m_physicalFlags |= 0x20000000;
     WorldAdd(component);
@@ -4731,7 +4731,7 @@ flagsDone:
         (*(unsigned char*)&this->m_nVehicleUpperFlags) &= 0xdf;
         this->m_gasPedal = 0.0f;
         if (w == 0 || w == 0xffff || (m_typeStatus & 0xf8) == 0x28)
-            this->m_hornTimer = 0;
+            this->m_hornTimer = (0);
         if (this->m_vehicleFlagBytes[2] & 8) {
             this->m_gasPedal = 0.0f;
             (*(unsigned char*)&this->m_nVehicleUpperFlags) |= 0x20;
@@ -4771,7 +4771,7 @@ flagsDone:
         this->m_steerAngle = 0.0f;
         this->m_gasPedal = 0.0f;
         if (!((CVehOther_6e2*)this)->Func_5005e0())
-            this->m_hornTimer = 0;
+            this->m_hornTimer = (0);
         return false;
     case 10:
         (*(unsigned char*)&this->m_nVehicleUpperFlags) &= 0xdf;

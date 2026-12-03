@@ -543,7 +543,7 @@ public:
     float field_88;   // +0x88
     int field_8c;     // +0x8c
     CAEMissionAudioSlot m_aMissionAudioSlots[4]; // +0x90
-    int field_110;    // +0x110
+    void* field_110;    // +0x110
     CAEDoorAudioEntity m_door;           // +0x114
     CAEExplosionAudioEntity m_explosion; // +0x19c
 };

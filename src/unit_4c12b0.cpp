@@ -126,7 +126,7 @@ CTask* CTaskComplexCarDriveMissionFleeScene::Clone() { return new CTaskComplexCa
 int CTaskComplexCarDriveMissionFleeScene::GetTaskType() { return 726; }
 
 // 0x4c1a60
-CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed((int)(intptr_t)field_c, field_24); }
+CTask* CTaskComplexCarDriveMissionKillPed::Clone() { return new CTaskComplexCarDriveMissionKillPed((int)(intptr_t)field_c, ((intptr_t)field_24)); }
 
 // 0x4c1ad0
 int CTaskComplexCarDriveMissionKillPed::GetTaskType() { return 729; }
@@ -1433,7 +1433,7 @@ int RandomInt_4c4(int low, int high); // 0x407320
 // 0x4c4e40
 void CEventHandler_4cd::Response_4c4e40(CEvent* ev, CTask* active, CTask* simplest) {
     CPed* me = (CPed*)ped;
-    if (!(me->field_46c & 0x100) || !me->field_58c || me->field_58c != (int)((CEventCarUpsideDown*)ev)->field_c)
+    if (!(me->field_46c & 0x100) || !me->field_58c || ((intptr_t)me->field_58c) != (int)((CEventCarUpsideDown*)ev)->field_c)
         return;
     CTask* t = (CTask*)CTask::operator new(0x34);
     CTask* r = 0;
@@ -1602,7 +1602,7 @@ void CEventHandler_4cd::Response_4c5470(CEvent* ev, CTask* active, CTask* simple
                 field_24 = 0;
                 return;
             }
-            field_24 = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->field_58c);
+            field_24 = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->field_58c));
             return;
         }
         t = (CTask*)CTask::operator new(0x40);
@@ -1671,7 +1671,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
     case 0x2d6: {
         CPed* me = (CPed*)ped;
         if (me->field_58c && ((CVehicle*)me->field_58c)->Func_70bcd0(me)) {
-            field_24 = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->field_58c);
+            field_24 = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->field_58c));
             return;
         }
         t = (CTask*)CTask::operator new(0x40);
@@ -1693,7 +1693,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
         }
         CPed* me = (CPed*)ped;
         if ((me->field_46c & 0x100) && me->field_58c && ((CVehicle*)me->field_58c)->Func_70bcd0(me)) {
-            field_24 = new CTaskComplexCarDriveMissionFleeScene(((CPed*)ped)->field_58c);
+            field_24 = new CTaskComplexCarDriveMissionFleeScene(((intptr_t)((CPed*)ped)->field_58c));
             return;
         }
         me = (CPed*)ped;

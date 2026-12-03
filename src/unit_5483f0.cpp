@@ -5367,7 +5367,7 @@ int CPad::Func_550b90(CPed* ped_) {
                 if (((int (__thiscall*)(int))vt[4])(task) == 0x3fe)
                     useAlt = true;
             }
-            if (!useAlt && ped_->m_attachedTo != 0)
+            if (!useAlt && ((intptr_t)ped_->m_attachedTo) != 0)
                 useAlt = true;
         }
     }

@@ -109,7 +109,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
                 AESoundManager.CancelSoundsInBankSlot(0x28, 0);
             AEAudioHardware.LoadSoundBank(0x2c, 0x28);
         }
-        (*(void **)&this->field_110) = entity;
+        (this->field_110) = entity;
         d[0x7d] = 1;
         return;
     case 0x3fc:
@@ -131,7 +131,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         AESoundManager.CancelSoundsInBankSlot(0x28, 1);
         Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-        (*(void **)&this->field_110) = 0;
+        (this->field_110) = 0;
         d[0x7d] = 0;
         return;
     case 0x401:
@@ -699,7 +699,7 @@ void CAEScriptAudioEntity::Reset() {
         *(int*)(s + 0x9c) = 0;
         *(float*)(s + 0x98) = -1000.0f;
     }
-    this->field_110 = 0;
+    this->field_110 = (void*)(intptr_t)(0);
     (*(float*)&this->field_8c) = 2.0f;
     this->field_7c = 0;
 }
@@ -922,7 +922,7 @@ play:
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
-    void* e = (*(void **)&this->field_110);
+    void* e = (this->field_110);
     if (e && (short)gSoundManager_4f7.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, e, 0.0f, 1.0f, 0, 2.5f);
 }

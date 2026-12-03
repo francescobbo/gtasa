@@ -447,9 +447,9 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
         *skip = true;
         return;
     }
-    int att = m_attachedTo;
+    int att = ((intptr_t)m_attachedTo);
     int eatt;
-    if ((CPhysical*)att == e || (CObject*)(eatt = e->m_attachedTo) == this || (att && att == eatt)) {
+    if ((CPhysical*)att == e || (CObject*)(eatt = ((intptr_t)e->m_attachedTo)) == this || (att && att == eatt)) {
         *ignore = true;
         goto end;
     }
@@ -488,7 +488,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             *skip = true;
             if ((e->m_typeStatus & 7) != 2)
                 return;
-            m_ignoredCollisionEntity = (intptr_t)e;
+            m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
             goto end;
         }
         unsigned char t = e->m_typeStatus & 7;
@@ -521,12 +521,12 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
-                m_ignoredCollisionEntity = (intptr_t)e;
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
             } else {
                 inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv)); // sic: assigns the inverse to itself
                 if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
-                    m_ignoredCollisionEntity = (intptr_t)e;
+                    m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
                 }
             }
             goto end;

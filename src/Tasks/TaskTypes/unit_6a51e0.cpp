@@ -162,7 +162,7 @@ CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsign
     (*(short*)&this->pad_8[0]) = 0;
     t[0xa] = 0;
     t[0xc] = 0;
-    field_24 = handhold;
+    field_24 = (CEntity*)(intptr_t)(handhold);
     (*(int*)&this->pad_28[4]) = 0;
     if (handhold) ((CEntity*)handhold)->RegisterReference((void**)&field_24);
     field_18 = pos[0];
@@ -263,7 +263,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     }
     CVector V = (*(CVector*)&this->field_18);
     float P = this->field_14;
-    char* b = (*(char **)&this->field_24);
+    char* b = (((char *)this->field_24));
     if ((b[0x36] & 7) > 1 && (b[0x36] & 7) < 5) {
         if (*(void**)(b + 0x14) == 0) {
             ((CUnk_560570_6a5*)b)->Func_560570();
@@ -271,7 +271,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
         }
         CVector out;
         V = *MultiplyMatrixWithVector(&out, *(void**)(b + 0x14), &V);
-        char* c = (*(char **)&this->field_24);
+        char* c = (((char *)this->field_24));
         float q;
         if (*(void**)(c + 0x14) != 0) {
             char* d = *(char**)(c + 0x14);
@@ -1080,7 +1080,7 @@ CTask* CTaskSimpleLand::Clone() { return new CTaskSimpleLand(field_c); }
 CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(field_20, &field_c, field_21_b3, field_21_b4); }
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(field_24, &field_18, field_14, field_f, field_d, field_b); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(((intptr_t)field_24), &field_18, field_14, field_f, field_d, field_b); }
 
 // 0x6a8240
 CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, field_54, field_58, field_60); }
@@ -1180,7 +1180,7 @@ CTask* CTaskSimpleJump::Clone() {
 bool CTaskSimpleGetUp::Func_6a8370(void* p) {
     CPed* ped = (CPed*)p;
     char* veh = (char*)Func_624b60(ped);
-    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == (*(char **)&ped->m_attachedTo)
+    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == (((char *)ped->m_attachedTo))
         || veh == (char*)ped->field_568) {
         char* v = (char*)ped->m_ignoredCollisionEntity;
         if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
@@ -1220,7 +1220,7 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
         return false;
     }
 getup:
-    ped->m_ignoredCollisionEntity = 0;
+    ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     CUnk_4d8050* a;
     if (FirstAssocWithFlag(ped->m_rwObject, 0x800))
         a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444);

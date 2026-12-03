@@ -34,6 +34,7 @@ public:
     unsigned m_flags; // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
 };
 typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+struct CVehicle;
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
     static void* operator new(size_t size, int handle); // 0x6009a0 the ped pool slot of a handle
@@ -221,17 +222,17 @@ public:
     float field_55c;        // +0x55c (heading, likewise)
     float field_560;        // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;        // +0x564 0.1 in the ctor
-    int field_568;          // +0x568
+    void* field_568;          // +0x568
     int field_56c;          // +0x56c
     int field_570;          // +0x570
     int field_574;          // +0x574
     int field_578;          // +0x578
     int field_57c;          // +0x57c
     float field_580;        // +0x580 1 in the ctor
-    int field_584;          // +0x584
+    CEntity* field_584;          // +0x584
     float field_588;        // +0x588 99999.99 in the ctor
-    int field_58c;          // +0x58c (the vehicle while flag 0x100, see 0x481890)
-    int field_590;          // +0x590
+    CVehicle* field_58c;          // +0x58c (the vehicle while flag 0x100, see 0x481890)
+    void* field_590;          // +0x590
     int field_594;          // +0x594
     int m_pedType;          // +0x598 0 and 1: players
     char* m_pedStats;       // +0x59c 0x34-byte record at 0xc98f84
@@ -249,7 +250,7 @@ public:
     char field_72d;         // +0x72d
     char field_72e;         // +0x72e
     char field_72f;         // +0x72f
-    int field_730;          // +0x730
+    void* field_730;          // +0x730
     float field_734;        // +0x734 1 in the ctor
     class CReferenced* field_738; // +0x738
     float field_73c;        // +0x73c
@@ -265,7 +266,7 @@ public:
     char pad_75c[4];
     char field_760;         // +0x760 -1 in the ctor
     char pad_761[3];
-    int field_764;          // +0x764
+    CPed* field_764;          // +0x764
     int field_768;          // +0x768
     CVector m_attachOffset; // +0x76c (0x5fbad0)
     short m_attachType;     // +0x778 1..3: heading offset of 90, 180, -90 degrees
@@ -274,7 +275,7 @@ public:
     char pad_780[4];
     int field_784;          // +0x784
     void* field_788;        // +0x788 (0x638830 on death)
-    int field_78c;          // +0x78c
+    void* field_78c;          // +0x78c
     float field_790;        // +0x790 1 in the ctor
     short field_794;        // +0x794 -1 in the ctor
     char pad_796[2];

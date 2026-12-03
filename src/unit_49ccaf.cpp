@@ -544,8 +544,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         CollectParameters(1);
         CPed* ped = (CPed*)(gPedPool->AtHandle(gScriptParams[0]));
         char* e = (char*)ped;
-        if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c))
-            e = (*(char **)&ped->field_58c);
+        if ((ped->field_46c & 0x100) && (((char *)ped->field_58c)))
+            e = (((char *)ped->field_58c));
         float m = ((CVector*)(e + 0x44))->Magnitude();
         *(float*)&gScriptParams[0] = (float)(m * 50.0);
         StoreParameters(1);

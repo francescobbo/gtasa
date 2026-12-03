@@ -129,7 +129,7 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = (*(CEntry_6347f0 **)&c->field_0.field_4))
+    for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = (((CEntry_6347f0 *)c->field_0.field_4)))
         c->Func_634990(q + 0x3c);
 }
 

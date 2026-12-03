@@ -664,7 +664,7 @@ void CAEPedAudioEntity::Func_4edce0() {
     if (!PED->IsPlayer())
         return;
     CPed* ped = PED;
-    char* fc = (*(char **)&ped->m_attachedTo);
+    char* fc = (((char *)ped->m_attachedTo));
     if (fc && (fc[0x36] & 7) == 2 || ped->field_46c & 0x100)
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->field_58c) {

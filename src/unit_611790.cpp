@@ -352,7 +352,7 @@ bool CPedGroup::Func_613910(CVehicle* v) {
         CPed* m = membership.members[i];
         if (!m)
             continue;
-        if (m->field_58c && (m->field_46c & 0x100) && m->field_58c == (intptr_t)v)
+        if (m->field_58c && (m->field_46c & 0x100) && ((intptr_t)m->field_58c) == (intptr_t)v)
             return true;
         CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
         if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->field_c == v)

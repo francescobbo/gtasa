@@ -287,7 +287,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         ped->field_46c |= 1;
         ped->m_moveSpeed[2] -= 0.1;
         if (!ped->field_568) {
-            ped->field_568 = (intptr_t)veh;
+            ped->field_568 = (void*)(intptr_t)((intptr_t)veh);
             veh->RegisterReference((void**)&ped->field_568);
         }
         return;
@@ -297,12 +297,12 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector q = {p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2)};
     CEntity* e = Func_5831a0(q, 0.4f, veh, true, true, false, false, false, false);
-    if (e && e != (*(CEntity **)&veh->m_attachedTo))
+    if (e && e != (veh->m_attachedTo))
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector r = {p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2)};
     e = Func_5831a0(r, 0.4f, veh, true, true, false, false, false, false);
-    if (e && e != (*(CEntity **)&veh->m_attachedTo))
+    if (e && e != (veh->m_attachedTo))
         blocked = true;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -386,7 +386,7 @@ CTaskSimpleCarSlowDragPedOut::CTaskSimpleCarSlowDragPedOut(CReferenced* veh, int
     this->field_14 = door;
     t[8] = 0;
     this->field_c = 0;
-    (*(CReferenced **)&this->field_10) = veh;
+    (this->field_10) = veh;
     (*(int*)&this->field_18) = a;
     t[0x1c] = b;
     if (veh)
@@ -408,7 +408,7 @@ CTaskSimpleCarSlowDragPedOut::~CTaskSimpleCarSlowDragPedOut() {
 }
 
 // 0x66d1b0
-bool CTaskSimpleCarSlowDragPedOut::SetPedPosition(void* p0) { field_18->Func_677940(p0, field_10, field_c); return true; }
+bool CTaskSimpleCarSlowDragPedOut::SetPedPosition(void* p0) { field_18->Func_677940(p0, ((intptr_t)field_10), field_c); return true; }
 
 // 0x66d380
 int CTaskSimpleCarSlowBeDraggedOut::GetTaskType() { return 821; }
@@ -621,7 +621,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::Clone() { return new CTaskComplexGo
 // Clone reads the object's own fields by offset: the shared header's layout for this class is not the one the copy uses.
 CTask* CTaskSimpleCarOpenDoorFromOutside::Clone() {
     char* t = (char*)this;
-    return new CTaskSimpleCarOpenDoorFromOutside((*(CReferenced **)&this->field_10), this->field_14, (*(int*)&this->field_1c), (*(bool*)&this->field_18));
+    return new CTaskSimpleCarOpenDoorFromOutside((this->field_10), this->field_14, (*(int*)&this->field_1c), (*(bool*)&this->field_18));
 }
 
 // 0x66ec50
@@ -1018,7 +1018,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(void* p) {
         ((int*)ped->m_moveSpeed)[1] = ((int*)v->m_moveSpeed)[1];
         ((int*)ped->m_moveSpeed)[2] = ((int*)v->m_moveSpeed)[2];
         ped->field_470 |= 0x80000000;
-        ped->m_ignoredCollisionEntity = field_10;
+        ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(field_10);
         veh = (char*)field_10;
         if (*(int*)(veh + 0x590) == 0) {
             CDamageManager_674* dm = (CDamageManager_674*)(veh + 0x5a0);
@@ -1546,11 +1546,11 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, 
     case 0x2c0: {
         int g = ((CVehicle*)field_c)->m_pHandlingData[0xde] + 0x58;
         if (g == 0x67)
-            return new CTaskComplexLeaveCar(ped->field_58c, 8, 0, 0, 1);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
         if (g == 0x70)
-            return new CTaskComplexLeaveCar(ped->field_58c, 10, 0, 0, 1);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 10, 0, 0, 1);
         if (field_10 == 8 && g == 0x68)
-            return new CTaskComplexLeaveCar(ped->field_58c, 8, 0, 0, 1);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
         return 0;
     }
     case 0xce:
@@ -2243,7 +2243,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
     }
     int group = AnimGroup_66e((char*)field_10, anim);
     CUnk_4d8050* a = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
-    field_c = (intptr_t)a;
+    field_c = (void*)(intptr_t)((intptr_t)a);
     a->Func_4d8e10((intptr_t)OpenDoorAnimFinished_66afb0, (intptr_t)this);
 }
 

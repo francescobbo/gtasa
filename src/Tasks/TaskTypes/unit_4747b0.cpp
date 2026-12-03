@@ -159,13 +159,13 @@ template <class T> void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     if (e && e->m_type == 3 && PedsInSameGroup_475(ped, (CPed*)e)) {
         CEntity* veh = 0;
         if (!(((CPed*)e)->m_physicalFlags & 0x100)) { // e is a ped (m_type 3)
-            CEntity* v = *(CEntity**)&((CPed*)e)->field_568;
-            if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
+            CEntity* v = ((CEntity *)((CPed*)e)->field_568);
+            if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = *(CEntity**)&((CPed*)e)->field_584;
-                if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
+                v = ((CPed*)e)->field_584;
+                if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)
                     && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }

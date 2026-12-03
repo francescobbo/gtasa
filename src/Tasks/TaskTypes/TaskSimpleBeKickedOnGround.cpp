@@ -12,7 +12,7 @@ public:
 };
 
 // 0x63f830
-CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() { field_8 = 0; field_c = 0; }
+CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() { field_8 = 0; field_c = (void*)(intptr_t)(0); }
 
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
@@ -81,11 +81,11 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     }
     puVar3 = MoreBulkCall_4e09a0((int)(*(int *)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = MoreBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int *)0x0) & 3) + 0x24), (float)(gMoreDraft_8a251c));
-    (*(int **)&this->field_c) = piVar4;
+    this->field_c = (void*)piVar4;
     ((CMoreBulkCall_4d8c70*)((intptr_t)piVar4))->Call((float)(0.0));
-    puVar1 = (unsigned short *)(this->field_c + 0x2e);
+    puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 1;
-    puVar1 = (unsigned short *)(this->field_c + 0x2e);
+    puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 & 0xfff7;
     bVar2 = MoreBulkCall_54d790();
     if (bVar2 != 0) {
@@ -113,16 +113,16 @@ bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void
     unsigned short *puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (this->field_c != 0) {
-        puVar1 = (unsigned short *)(this->field_c + 0x2e);
+      if (((intptr_t)this->field_c) != 0) {
+        puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
         *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
+        *(unsigned int *)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if ((*(void **)&this->field_c) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_c)))->Call((int)(0x4db9e0), (int)(0));
-      (*(unsigned int*)&this->field_c) = 0;
+    if ((this->field_c) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)((this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+      this->field_c = 0;
     }
     return 1;
 }

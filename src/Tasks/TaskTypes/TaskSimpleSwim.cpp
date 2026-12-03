@@ -119,7 +119,7 @@ void CTaskSimpleSwim::Func_6b64c0(void* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
     this->field_a = 0;
-    char* ent = (*(char **)&this->field_20);
+    char* ent = (this->field_20);
     if (!ent)
         return;
     float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
@@ -541,7 +541,7 @@ void CUnk_6b5690::Func_6b7ac0() {
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, field_20); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, ((intptr_t)field_20)); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

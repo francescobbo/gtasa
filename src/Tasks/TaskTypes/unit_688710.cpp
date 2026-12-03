@@ -462,17 +462,17 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
     int veh = (intptr_t)field_8;
     if (!field_8)
         field_2a = 1;
-    ped->m_ignoredCollisionEntity = veh;
+    ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(veh);
     int animId = -1;
     if (field_14)
         animId = field_14->field_2c;
     if (field_2a) {
-        ped->m_ignoredCollisionEntity = 0;
+        ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
         return true;
     }
     ped->SetMoveState(1);
     if (field_28 && !Func_4e07c0(ped->m_rwObject, 0x131)) {
-        ped->m_ignoredCollisionEntity = 0;
+        ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
         return true;
     }
     if (field_29) {
@@ -702,18 +702,18 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     char* p = (char*)ped;
     char* b = (char*)other;
     if (Func_560ee0_68a(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
-        (*(char **)&other->field_58c) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
+        (((char *)other->field_58c)) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
         return false;
     char* t = (*(char **)&other->m_playerData->m_pCurrentProstitutePed);
     if (t != 0 && t != p) return false;
     if (Func_70b040_688() != 1) return false;
-    char* c = (*(char **)&other->field_58c);
+    char* c = (((char *)other->field_58c));
     if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be30()) return false;
     if (reinterpret_cast<CUnk_70be_688*>(c)->Func_70be70()) return false;
     int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char **)&other->m_intelligence) + 4)->Func_6adb90();
     if (reinterpret_cast<CTask*>(ev)->GetTaskType() != 0x2c5) return false; // slot 4 of the event
     if (*(char**)(c + 0x460) != b) return false;
-    char* pt = (*(char **)&ped->field_58c);
+    char* pt = (((char *)ped->field_58c));
     if (pt == 0) {
         if (c[0x484] != 0) return false;
     } else {
@@ -1560,13 +1560,13 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
         CEntity* veh = 0;
         CPed* eped = (CPed*)e; // m_type 3 is a ped
         if (!(eped->m_physicalFlags & 0x100)) {
-            CEntity* v = *(CEntity**)&eped->field_568;
-            if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
+            CEntity* v = ((CEntity *)eped->field_568);
+            if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)) {
                 if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = *(CEntity**)&eped->field_584;
-                if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
+                v = eped->field_584;
+                if (v && v->m_type == 2 && ((((CEntity *)ped->field_568)) == v || (ped->field_584) == v)
                     && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
@@ -1731,7 +1731,7 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
     }
     bool inCar = (ped->field_46c >> 8) & 1;
     void* m;
-    if (inCar && ped->field_58c && ((CPed*)field_10)->field_58c == ped->field_58c) {
+    if (inCar && ped->field_58c && ((intptr_t)((CPed*)field_10)->field_58c) == ((intptr_t)ped->field_58c)) {
         m = CTask::operator new(0x60);
         return m ? (CTask*)new (m) CCarDriveInit_68f((CEntity*)ped->field_58c, 0, 0) : 0;
     }

@@ -331,8 +331,8 @@ int Func_62dcf0() {
     f = (float)(1.0 - f * g_8b7fa0_62d);
     if (Func_469de0()) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
-        if (p && (p->field_46c & 0x100) && (*(char **)&p->field_58c)) {
-            int m = *(short*)((*(char **)&p->field_58c) + 0x22);
+        if (p && (p->field_46c & 0x100) && (((char *)p->field_58c))) {
+            int m = *(short*)((((char *)p->field_58c)) + 0x22);
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
         }
@@ -931,7 +931,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         return;
     if (ped->field_46c & 0x100)
         return;
-    CEntity* gr = (*(CEntity **)&ped->m_attachedTo);
+    CEntity* gr = (ped->m_attachedTo);
     if (gr && gr->m_type == 2)
         return;
     int age = gTimeMs - ped->field_750;
@@ -1381,7 +1381,7 @@ void* Func_630840(float* param_1, void* param_2) {
     Func_4b2b30_62d(evbuf, 0);
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
-    (*(void **)&ped->field_590) = param_2;
+    (ped->field_590) = param_2;
     Func_568e60_62d((char*)ped + 0x590);
 
     void* nearby[3] = {0, 0, 0};

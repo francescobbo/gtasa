@@ -26,7 +26,7 @@ char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
     CTaskSimpleSitIdle* t = (CTaskSimpleSitIdle*)this;
     ((CTaskSimpleRaw_653*)b)->Construct();
     t->field_8 = flag;
-    t->field_10 = 0;
+    t->field_10 = (CUnk_4d8050*)(intptr_t)(0);
     *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
     t->field_c = time;
     t->field_14 = 0;
@@ -63,7 +63,7 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
         if (anim) {
             anim->field_1c = -1000.0f;
             ((CUnk_4d8050*)t->field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            t->field_10 = 0;
+            t->field_10 = (CUnk_4d8050*)(intptr_t)(0);
         }
         if (gIkMgr.Func_635f30((CPed *)(ped)))
             gIkMgr.Func_636020((CPed *)(ped), 0x2ee);

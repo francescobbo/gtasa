@@ -1735,9 +1735,9 @@ void CGarage_44b::Update(int index) {
     if (g[0x4c] != 0xd && state < 6 && FindPlayerPed_44b(-1) && !(flags & 0x20)) {
         CVehicle* veh = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
         char* e = (char*)FindPlayerPed_44b(-1);
-        if ((((CPed*)FindPlayerPed_44b(-1))->field_46c & 0x100) && *(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c
-            && *(short*)(*(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c + 0x22) == 0x23b)
-            e = *(char**)&((CPed*)FindPlayerPed_44b(-1))->field_58c;
+        if ((((CPed*)FindPlayerPed_44b(-1))->field_46c & 0x100) && ((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c)
+            && *(short*)(((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c) + 0x22) == 0x23b)
+            e = ((char *)((CPed*)FindPlayerPed_44b(-1))->field_58c);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
             gGarageInside_bfcc64 = g;

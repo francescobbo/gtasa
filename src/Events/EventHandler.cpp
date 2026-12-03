@@ -872,7 +872,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             return;
         CEvent** historyEvents = (CEvent**)((char*)pedestrian->m_intelligence + 0x3c);
         CEvent* current = historyEvents[1] ? historyEvents[1] : historyEvents[0];
-        if (!(*(void **)&vehicle->m_hornTimer) || (current && current->GetEventType() == 12))
+        if (!(vehicle->m_hornTimer) || (current && current->GetEventType() == 12))
             return;
         int random = RandomInt_4ca0(0, 1000);
         if (random < 25 && pedestrian->m_pedType != 6) {
@@ -939,7 +939,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             return;
         }
     } else {
-        if (emptyVehicleChance < random && !(*(void **)&vehicle->m_hornTimer)) {
+        if (emptyVehicleChance < random && !(vehicle->m_hornTimer)) {
             field_24 = 0;
             return;
         }
@@ -1595,7 +1595,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     CEventVehicleDamage* e = (CEventVehicleDamage*)ev;
     CPed* me = (CPed*)(ped);
     CPed* other = (CPed*)(e->field_18);
-    if (!(*(char **)&me->field_58c) || (*(char **)&me->field_58c) != (char*)e->field_14)
+    if (!(((char *)me->field_58c)) || (((char *)me->field_58c)) != (char*)e->field_14)
         return;
     CTask* t;
     switch (e->field_e) {
@@ -1619,7 +1619,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
         field_24 = t;
         return;
     case 0x2d6:
-        if (((*(CVehicle **)&me->field_58c))->Func_70bcd0((CPed*)me)) {
+        if (((me->field_58c))->Func_70bcd0((CPed*)me)) {
             field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
             return;
         }

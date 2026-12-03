@@ -1726,7 +1726,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->pad_48c[4]) = 0;
     (*(int*)&this->pad_4d4[0]) = 0;
     ((char*)v)[0x4aa] = 0;
-    this->m_hornTimer = 0;
+    this->m_hornTimer = (0);
     (*(short*)&this->m_nHornPattern) = 0;
     ((char*)v)[0x4ec] = 0;
     (*(int*)&this->m_pTowingVehicle) = 0;
@@ -1870,12 +1870,12 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
         *p4 = 1;
         return;
     }
-    if ((*(char **)&this->m_ignoredCollisionEntity) == e || *(char**)(e + 0x128) == (char*)v) {
+    if ((((char *)this->m_ignoredCollisionEntity)) == e || *(char**)(e + 0x128) == (char*)v) {
         *p5 = 1;
         *(unsigned*)((char*)v + 0x40) |= 0x1000;
         return;
     }
-    if ((*(char **)&this->m_attachedTo) == e) {
+    if ((((char *)this->m_attachedTo)) == e) {
         *p5 = 1;
         return;
     }

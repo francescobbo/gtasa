@@ -375,7 +375,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(void* p, int prio, void* ev) {
     if (prio == 2) {
         CPed* ped = (CPed*)p;
         if ((ped->field_46c & 0x100) && ped->field_58c) {
-            CTaskSimpleCarSetPedOut t(field_8, Func_675820(ped->field_58c, (intptr_t)ped), 0);
+            CTaskSimpleCarSetPedOut t(field_8, Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped), 0);
             if (*(int*)((char*)ped->field_58c + 0x590) == 9 && ev)
                 t.field_12 = 1;
             t.ProcessPed(ped);
@@ -560,10 +560,10 @@ void CTaskComplexCarDriveMission::SetUpCar() {
     v = (*(char **)&this->field_c);
     *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
     ((*(char **)&this->field_c))[0x3b9] = q[0x18];
-    *(int*)((*(char **)&this->field_c) + 0x41c) = this->field_24;
+    *(int*)((*(char **)&this->field_c) + 0x41c) = ((intptr_t)this->field_24);
     *(unsigned*)((*(char **)&this->field_c) + 0x3ac) = g_c0fd74_660;
     if (this->field_24)
-        ((*(CEntity **)&this->field_24))->RegisterReference((void**)((*(char **)&this->field_c) + 0x41c));
+        ((this->field_24))->RegisterReference((void**)((*(char **)&this->field_c) + 0x41c));
     v = (*(char **)&this->field_c);
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;
@@ -882,7 +882,7 @@ CTask* CTaskComplexLeaveBoat::CreateSubTask(int type) {
 void* CTaskComplexLeaveAnyCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->field_58c && (ped->field_46c & 0x100))
-        return new CTaskComplexLeaveCar(ped->field_58c, 0, (intptr_t)field_c, field_10, field_11);
+        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, (intptr_t)field_c, field_10, field_11);
     return new CTaskSimpleNone();
 }
 
@@ -984,7 +984,7 @@ CTaskComplexCarDrive::CTaskComplexCarDrive(CReferenced* veh) {
 CTaskComplexCarDriveMission::CTaskComplexCarDriveMission(int veh, int target, int mission, int style, float speed)
     : CTaskComplexCarDrive((CReferenced*)veh, speed, -1, style) {
     char* q = (char*)this;
-    this->field_24 = target;
+    this->field_24 = (CEntity*)(intptr_t)(target);
     this->field_28 = mission;
     if (target)
         ((CReferenced*)target)->AddReference((CReferenced**)(q + 0x24));
@@ -1061,7 +1061,7 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
         veh->RemovePassenger((char*)ped);
         return new CTaskSimpleCarSetPedInAsDriver(field_c, (intptr_t)field_24);
     case 0x330: {
-        int door = Func_675820(ped->field_58c, (intptr_t)ped);
+        int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
         return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
     }
     case 0x516:
@@ -1083,7 +1083,7 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
             return CreateSubTask(0x330, ped);
         case 0x32b:
         case 0x32c: {
-            int door = Func_675820(ped->field_58c, (intptr_t)ped);
+            int door = Func_675820(((intptr_t)ped->field_58c), (intptr_t)ped);
             return new CTaskSimpleCarSetPedOut((CReferenced*)ped->field_58c, door, true);
         }
         case 0xc8:
@@ -1227,7 +1227,7 @@ CTask* CTaskComplexScreamInCarThenLeave::Clone() { return new CTaskComplexScream
 // 0x661ac0
 CTask* CTaskComplexCarDriveMission::Clone() {
     char* q = (char*)this;
-    return new CTaskComplexCarDriveMission((*(int*)&this->field_c), this->field_24, this->field_28, this->field_18,
+    return new CTaskComplexCarDriveMission((*(int*)&this->field_c), ((intptr_t)this->field_24), this->field_28, this->field_18,
                                            this->field_10);
 }
 

@@ -485,7 +485,7 @@ void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
 // 0x64fc10
 void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
     char* ped = (char*)p;
-    char* veh = (char*)(*(void **)&this->field_10);
+    char* veh = (char*)(((void *)this->field_10));
     if (veh == 0) {
         return 0;
     }
@@ -537,7 +537,7 @@ extern float g_8badfc; // 0x8badfc
 void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     char* self = (char*)this;
-    if ((*(void **)&this->field_10) == 0) {
+    if ((((void *)this->field_10)) == 0) {
         return 0;
     }
     self[0xc] = 0;
@@ -550,7 +550,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
             return NewTaskSimple18_64d340();
         }
         if (self[0x50] == 0) {
-            return SpawnVehicleTask_64d340((*(void **)&this->field_10));
+            return SpawnVehicleTask_64d340((((void *)this->field_10)));
         }
         void* obj = Func_639c00(0x28);
         if (obj == 0) {

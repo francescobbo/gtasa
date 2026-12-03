@@ -173,11 +173,11 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 m_fContactSurfaceBrightness = Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
-                field_568 = (intptr_t)e;
+                field_568 = (void*)(intptr_t)((intptr_t)e);
                 e->RegisterReference((void**)&field_568);
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
-                field_584 = (intptr_t)e;
+                field_584 = (CEntity*)(intptr_t)((intptr_t)e);
                 (*(CVector*)&this->field_56c) = off;
                 e->RegisterReference((void**)&field_584);
                 if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
@@ -187,7 +187,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 if ((e->m_typeStatus & 7) == 2)
                     m_fContactSurfaceBrightness = ((CPhysical*)field_568)->m_fContactSurfaceBrightness;
             } else {
-                field_584 = (intptr_t)e;
+                field_584 = (CEntity*)(intptr_t)((intptr_t)e);
                 e->RegisterReference((void**)&field_584);
                 field_470 &= 0xffffff7d;
             }
@@ -246,8 +246,8 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
         float v = 0.0f;
         if (!ducking) {
             v = sqrtf(rel.x * rel.x + rel.y * rel.y);
-            hitHard = !(((v <= thrV || (field_470 & 0x8000000)) && thrZ <= rel.z) || *(CPhysical**)&m_ignoredCollisionEntity == e
-                        || *(CPhysical**)&field_58c == e);
+            hitHard = !(((v <= thrV || (field_470 & 0x8000000)) && thrZ <= rel.z) || ((CPhysical *)m_ignoredCollisionEntity) == e
+                        || ((CPhysical *)field_58c) == e);
         }
         if (hitHard) {
             // run into by a moving entity: a damage event (weapon 0x36, piece 3) scaled by the speeds
@@ -279,7 +279,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 calc.Func_4bdb30(this, ev.d + 0x38, true);
                 ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             }
-        } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && *(CPhysical**)&field_58c != e) {
+        } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && ((CPhysical *)field_58c) != e) {
             // falling onto an entity (fall anim 0x78 playing): a damage event of 15
             CEventDamageRaw_5fe ev;
             ev.Ctor(e, g_c0fd74_5fe, 0x36, 3, 2, false, false);
@@ -514,17 +514,17 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     char* pD = (char*)a2; char* p19 = (char*)a3; char* p2a = (char*)a4; char* pE = (char*)a5;
     char* self = (char*)this;
     unsigned char t = e[0x36] & 7;
-    if (t == 2 && (field_470 & 0x80000000) && (*(char **)&this->field_58c) == e) {
+    if (t == 2 && (field_470 & 0x80000000) && (((char *)this->field_58c)) == e) {
         *pD = 1;
         goto tail;
     }
-    if ((*(char **)&this->m_ignoredCollisionEntity) == e || *(char**)(e + 0x128) == self) {
+    if ((((char *)this->m_ignoredCollisionEntity)) == e || *(char**)(e + 0x128) == self) {
         *p19 = 1;
         if ((field_470 & 0x10) && !(field_470 & 0x80000000))
             goto tail;
         goto orf;
     }
-    if ((*(char **)&this->m_attachedTo) == e || *(char**)(e + 0xfc) == self) {
+    if ((((char *)this->m_attachedTo)) == e || *(char**)(e + 0xfc) == self) {
         *pD = 1;
         goto tail;
     }
@@ -1909,7 +1909,7 @@ void CPed::DoPreRender() {
                 char bl = 1;
                 if (this->field_46c & 0x100) {
                     bl = 0;
-                    char* v = (*(char **)&this->field_58c);
+                    char* v = (((char *)this->field_58c));
                     if (v) {
                         int k = *(int*)(v + 0x594);
                         if (k == 10 || k == 9 || k == 2)
@@ -1959,7 +1959,7 @@ void CPed::DoPreRender() {
             nearBlast = 1;
     }
     if (m_pedState == 0x32) {
-        char* v = (*(char **)&this->field_58c);
+        char* v = (((char *)this->field_58c));
         if (v) {
             typedef char(__thiscall * Slot39)(char*);
             if (*(int*)(v + 0x590) == 9 || (*(int*)(v + 0x590) == 0 && (*(Slot39*)(*(char**)v + 0x9c))(v)))
@@ -1977,7 +1977,7 @@ void CPed::DoPreRender() {
     if (!vest && (nearBlast || onBoat)) {
         float c = 0.0f;
         if (onBoat) {
-            char* v = (*(char **)&this->field_58c);
+            char* v = (((char *)this->field_58c));
             float* m = *(float**)(v + 0x14);
             c = *(float*)(v + 0x48) * m[5] + *(float*)(v + 0x44) * m[4] + *(float*)(v + 0x4c) * m[6];
         }
@@ -2088,8 +2088,8 @@ void CPed::DoPreRender() {
         mult.a = (float)(((char*)m_playerData)[0x8c] / 100.0 * mult.a);
         gFx_b12618->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
-    if ((this->field_46c & 0x100) && (*(char **)&this->field_58c))
-        m_fContactSurfaceBrightness = *(float*)((*(char **)&this->field_58c) + 0x12c);
+    if ((this->field_46c & 0x100) && (((char *)this->field_58c)))
+        m_fContactSurfaceBrightness = *(float*)((((char *)this->field_58c)) + 0x12c);
 }
 
 struct CRwEngine_603 {
@@ -2134,10 +2134,10 @@ void CPed::Render() {
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
     CTaskMgr* tm = (CTaskMgr*)((char*)m_intelligence + 4);
-    if ((field_46c & 0x100) && (*(char **)&this->field_58c) && !tm->FindTaskByType(0x2c0) && !tm->FindTaskByType(0x338)) {
+    if ((field_46c & 0x100) && (((char *)this->field_58c)) && !tm->FindTaskByType(0x2c0) && !tm->FindTaskByType(0x338)) {
         if (!(field_46c & 0x2000))
             return;
-        char* veh = (*(char **)&this->field_58c);
+        char* veh = (((char *)this->field_58c));
         int vt = *(int*)(veh + 0x590);
         if (vt != 9 && *(int*)(veh + 0x594) != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -2266,7 +2266,7 @@ void CPed::MarkForRemoval() {
     field_46c &= ~0x100u;
     if (IsVehiclePointerValid((char*)field_58c) && field_58c)
         ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);
-    field_58c = 0;
+    field_58c = (CVehicle*)(intptr_t)(0);
     if (m_createdBy == 2) {
         if (field_788) {
             ((CThing788_604*)field_788)->Func_638830(this);
@@ -2328,7 +2328,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         return 0;
     if (field_46c & 0x100)
         return 0;
-    m_attachedTo = (intptr_t)entity;
+    m_attachedTo = (CEntity*)(intptr_t)((intptr_t)entity);
     entity->RegisterReference((void**)&m_attachedTo);
     m_attachHeadingRange = angle;
     m_attachOffset = offset;
@@ -2337,7 +2337,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (pedType == 0 || pedType == 1) {
         m_flags &= ~1u;
     } else if ((entity->m_typeStatus & 7) == 2) {
-        (*(CEntity **)&this->m_ignoredCollisionEntity) = entity;
+        (this->m_ignoredCollisionEntity) = entity;
     }
     if (field_70c == 0x37) {
         CWeapon* cur = &m_weapons[(int)m_currentWeaponSlot];
@@ -2393,7 +2393,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     m_physicalFlags |= 0x10000010;
     m_typeStatus = (m_typeStatus & 0xfb) | 3;
     m_createdBy = 1;
-    field_58c = 0;
+    field_58c = (CVehicle*)(intptr_t)(0);
     field_52c = 0;
     field_744 = 0;
     field_74c = 0;
@@ -2402,14 +2402,14 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     *(float*)&field_550 = 0.0f;
     *(float*)&field_554 = 0.0f;
     field_558 = 0.0f;
-    field_568 = 0;
+    field_568 = (void*)(intptr_t)(0);
     field_719 = 0x28;
     field_560 = 15.0f;
     field_594 = 0;
-    m_ignoredCollisionEntity = 0;
+    m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     field_564 = 0.1f;
     field_538 = 0;
-    field_730 = 0;
+    field_730 = (void*)(intptr_t)(0);
     field_71c = 0;
     field_55c = 0;
     field_738 = 0;
@@ -2423,7 +2423,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     m_pedState = 1;
     field_534 = 1;
     m_airResistance = 0.0057142856530845165f;
-    field_584 = 0;
+    field_584 = (CEntity*)(intptr_t)(0);
     field_754 = (char)0xff;
     m_elasticity = 0.05f;
     field_46c = (field_46c & 0xfffe2000) | 0x2000;
@@ -2454,20 +2454,20 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     *(float*)&field_468 = 0.0f;
     field_71a = 0x3c;
     field_760 = (char)0xff;
-    field_764 = 0;
+    field_764 = (CPed*)(intptr_t)(0);
     field_768 = 0;
-    m_attachedTo = 0;
+    m_attachedTo = (CEntity*)(intptr_t)(0);
     field_784 = 0;
     field_460 = 0;
     field_740 = -1;
     field_756 = 0;
     field_72f = 0;
     field_54c = 0;
-    field_590 = 0;
+    field_590 = (void*)(intptr_t)(0);
     for (int k = 0; k < 6; k++)
         field_4f4[k] = 0;
     field_788 = 0;
-    field_78c = 0;
+    field_78c = (void*)(intptr_t)(0);
     field_798 = -1;
     m_intelligence = new CIntelCtor_604(this);
     m_playerData = 0;
@@ -2517,7 +2517,7 @@ CPed::~CPed() {
     ClearConversationsForPed(this);
     if (field_58c)
         ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);
-    field_58c = 0;
+    field_58c = (CVehicle*)(intptr_t)(0);
     if (field_730)
         ((CEntity_549*)field_730)->Func_549220();
     if (field_788) {
@@ -2626,7 +2626,7 @@ void CPed::ProcessControl() {
             int n = ProcessColModels_605(m_matrix, mcol, *(CMatrix**)(veh + 0x14), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
-                m_ignoredCollisionEntity = 0;
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
             }
         } else
             field_470 = f470 & 0x7fffffff;

@@ -54,7 +54,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
         field_c = 5000;
         field_10 = 1;
     }
-    if (ped->field_730 == r)
+    if (((intptr_t)ped->field_730) == r)
         return true;
     bool done = false;
     if (field_10 != r) {

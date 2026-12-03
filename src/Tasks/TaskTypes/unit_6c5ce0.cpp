@@ -202,7 +202,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
             return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
         }
         if (type == 704)
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
     } else if (type == 1020) {
         return new CTaskSimpleGunControl((CEntity*)field_10, 0, 0, 1, 100, 2000);
     }
@@ -324,7 +324,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             if (type == 412)
                 return new CTaskSimpleCower();
         } else if (type == 704) {
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
         }
     } else if (type == 911) {
         return new CTaskComplexSmartFleeEntity(field_c, false, g_9484d0, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -353,7 +353,7 @@ void* CTaskComplexWaitForBackup::CreateNextSubTask(void* p) {
         } else {
             if (type == 202) {
                 if (ped->field_58c && (ped->field_46c & 0x100))
-                    return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+                    return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
                 return CreateSubTask(902, ped);
             }
             if (type == 704)
@@ -446,7 +446,7 @@ void* CTaskComplexReactToGunAimedAt::CreateNextSubTask(void* p) {
         if (type == 202) {
             if (!ped->field_58c || !(ped->field_46c & 0x100))
                 return CreateSubTask(902, ped);
-            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
         }
         if (type != 412) {
             if (type != 413)

@@ -356,7 +356,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     int k;
 
     if (!veh) {
-        veh = (*(CEntity **)&this->field_58c);
+        veh = (((CEntity *)this->field_58c));
         if (!veh)
             return false;
     }

@@ -20,6 +20,6 @@ struct CPair_4b02c0 {
     CPair_4b02c0();  // 0x4b02c0
     ~CPair_4b02c0(); // 0x4b02d0 (empty)
     int field_0; // +0x0
-    int field_4; // +0x4
+    void* field_4; // +0x4
     int field_8; // +0x8
 };

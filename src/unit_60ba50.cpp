@@ -318,7 +318,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         int type = GetIntelligence()->GetTaskManager()->Func_6adb90()->GetTaskType();
         if (type == 0xcf || type == 0xd4) {
             if (!m_ignoredCollisionEntity || !(veh->m_typeStatus & 0xf8))
-                m_ignoredCollisionEntity = (intptr_t)veh;
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             return;
         }
         if (type == 0xda)
@@ -526,7 +526,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!m_ignoredCollisionEntity)
-                m_ignoredCollisionEntity = (intptr_t)veh;
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             if (hitKind == 1) {
                 field_470 |= 0x10;
                 *((char*)m_intelligence + 0x260) = 1;
@@ -564,7 +564,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
             if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)
-                m_ignoredCollisionEntity = (intptr_t)veh;
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             *((char*)m_intelligence + 0x260) = 1;
         }
         field_470 &= ~0x10u;

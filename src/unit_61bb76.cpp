@@ -451,7 +451,7 @@ struct CPedLevels_61c {
 void CPedLevels_61c::Func_61cbc0(CPed* ped) {
     health = (unsigned char)(int)ped->field_540;
     if (ped->field_46c & 0x100) {
-        if (CEntity* veh = (*(CEntity **)&ped->field_58c))
+        if (CEntity* veh = (((CEntity *)ped->field_58c)))
             vehHealth = (unsigned char)(int)((CVehicle*)veh)->m_fHealth;
     }
     if (!(ped->field_46c & 0x100)) {
@@ -1269,7 +1269,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 *(int*)&count = 0;
                 goto done;
             }
-            CEntity* gnd = (*(CEntity **)&ped->m_collisionEntity);
+            CEntity* gnd = (ped->m_collisionEntity);
             if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2]) {
                 ped->field_46c |= 1;
                 *(int*)&count = 0;
@@ -1342,7 +1342,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
                 else if (z2 > Pos_61f(ped)->z - 1.0f && 5001.0f > z2)
                     side_ = 2;
                 if (side_ > 0 && !(ped->field_470 & 0x200000)) {
-                    CEntity* gnd = (*(CEntity **)&ped->m_collisionEntity);
+                    CEntity* gnd = (ped->m_collisionEntity);
                     if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2])) {
                         ((CPhysView_61f*)ped)->Teleport_4259e0((CVector*)(side_ == 2 ? cp2 : cp1));
                         CVector* q = Pos_61f(ped);
@@ -1864,7 +1864,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     float& d8 = ped->m_collisionImpulse;
     CVector* normal = (CVector*)(pp + 0xe0);
     CVector* point = (CVector*)(pp + 0xec);
-    if (!(*(CEntity **)&ped->m_collisionEntity) || d8 == 0.0f) {
+    if (!(ped->m_collisionEntity) || d8 == 0.0f) {
         busy = 0;
         return;
     }
@@ -1873,7 +1873,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6adb90();
         mode = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->field_8 : 1;
     }
-    CEntity* e = (*(CEntity **)&ped->m_collisionEntity);
+    CEntity* e = (ped->m_collisionEntity);
     switch (e->m_type) {
     case 2: { // a vehicle
         if (busy)
@@ -2042,15 +2042,15 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             }
         }
         float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-        if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (*(CEntity **)&ped->field_584)
-            && !(((CPhysical*)e)->m_attachedTo && (int)e == ((CPhysical*)e)->m_attachedTo)) {
+        if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (ped->field_584)
+            && !(((CPhysical*)e)->m_attachedTo && (int)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
             imp = g_9459bc / limit * imp;
             float dir[2];
             dir[0] = -normal->x;
             dir[1] = -normal->y;
             int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
             GenerateDamageEvent(ped, e, 0x36, (int)imp, 3, dirIdx);
-            (*(CEntity **)&ped->m_ignoredCollisionEntity) = e;
+            (ped->m_ignoredCollisionEntity) = e;
             break;
         }
         char ev[0x40];
@@ -2070,9 +2070,9 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     // the player's pad rumble and a quiet sound event for a hard hit
     CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
-        CEntity* dc = (*(CEntity **)&ped->m_collisionEntity);
+        CEntity* dc = (ped->m_collisionEntity);
         if ((dc->m_type == 1 || dc->m_type == 4) && ((*(CPlayerDataView_620 **)&pd->m_pPedClothesDesc))->Func_5bb690()) {
-            dc = (*(CEntity **)&ped->m_collisionEntity);
+            dc = (ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;
             if (t > 1 && t < 5 && (((CPhysical*)dc)->m_physicalFlags & 0x20)) {

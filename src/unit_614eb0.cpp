@@ -86,7 +86,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         if (!m)
             continue;
         if ((m->field_46c & 0x100) && m->field_58c) {
-            CTaskComplexLeaveCar task(m->field_58c, 0, delay, 1, 0);
+            CTaskComplexLeaveCar task(((intptr_t)m->field_58c), 0, delay, 1, 0);
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             continue;
@@ -308,7 +308,7 @@ void CPedGroup::Func_616820(CPed* p) {
     list.Func_6c7cd0();
     list.Func_6c8230(m);
     if (p->GetIntelligence()->Func_61e0c0() && p->field_58c)
-        Func_6c8750(&list, p->field_58c);
+        Func_6c8750(&list, ((intptr_t)p->field_58c));
     else
         Func_6c85e0(&list, p);
     Func_6c8ad0(&list);

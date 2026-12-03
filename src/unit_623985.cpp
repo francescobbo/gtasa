@@ -435,7 +435,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             || t->MakeAbortable(pped, 1, ev))
             ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         else
-            GenerateDamageEvent(pped, *(int*)((*(char **)&pped->field_730) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent(pped, *(int*)((((char *)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         ((CEvent*)ev)->CEventDtor_4b3770();
     }
@@ -447,7 +447,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         char* other = *(char**)(t + 0x10);
         if (other) {
             char* oe = *(char**)(other + 0x584);
-            char* me = (*(char **)&pped->field_584);
+            char* me = (((char *)pped->field_584));
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 char ev[0x18];
                 ((CEvent*)ev)->Ctor_4b9b80(other);
@@ -456,7 +456,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             }
         }
     }
-    char* standing = (*(char **)&pped->field_584);
+    char* standing = (((char *)pped->field_584));
     if (standing) {
         int mi = *(short*)(standing + 0x22);
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
@@ -467,9 +467,9 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
-    if ((*f46c & 0x100) && (*(char **)&pped->field_58c) && *(int*)((*(char **)&pped->field_58c) + 0x590) == 5
+    if ((*f46c & 0x100) && (((char *)pped->field_58c)) && *(int*)((((char *)pped->field_58c)) + 0x590) == 5
         && !((CPed*)ped)->IsPlayer()) {
-        char* veh = (*(char **)&pped->field_58c);
+        char* veh = (((char *)pped->field_58c));
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
             char ev[0x14];
             ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);

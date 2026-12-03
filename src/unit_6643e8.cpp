@@ -189,7 +189,7 @@ void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(void* p) {
 // 0x664fb0
 void* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if (ped->field_584 == (intptr_t)field_c || ped->field_568 == (intptr_t)field_c)
+    if (((intptr_t)ped->field_584) == (intptr_t)field_c || ((intptr_t)ped->field_568) == (intptr_t)field_c)
         return CreateSubTask(0x33e);
     return 0;
 }

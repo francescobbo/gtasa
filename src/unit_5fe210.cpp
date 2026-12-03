@@ -164,10 +164,10 @@ void CPed::DetachFromEntity() {
     float fVar3;
     void *pvVar4;
 
-    pvVar4 = (*(void **)&this->m_attachedTo);
-    (*(unsigned int*)&this->m_attachedTo) = 0;
+    pvVar4 = (((void *)this->m_attachedTo));
+    this->m_attachedTo = 0;
     if (this->m_pedState == 0x36) {
-      (*(void **)&this->m_ignoredCollisionEntity) = pvVar4;
+      this->m_ignoredCollisionEntity = (CEntity*)pvVar4;
       fVar2 = (float)gBranchDraft_8a1de8;
       if (*(int *)((intptr_t)pvVar4 + 0x14) == 0) {
         ((CBranchBulkCall_560570*)(pvVar4))->Call();

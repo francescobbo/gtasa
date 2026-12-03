@@ -56,10 +56,10 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
     this->field_48 = iVar2 + 999999;
     this->field_50 = iVar2 + param_9;
     (*(unsigned int*)&this->field_54) = 0;
-    if (this->field_10 != 0) {
+    if (((intptr_t)this->field_10) != 0) {
       ((CBranchBulkCall_635b80*)(this->field_10))->Call((int)(*piVar1));
-      ((CBranchBulkCall_635ba0*)((*(void **)&this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
-      ((CBranchBulkCall_635bc0*)((*(void **)&this->field_10)))->Call((char)('\x01'));
+      ((CBranchBulkCall_635ba0*)((this->field_10)))->Call((*(unsigned int*)&this->field_2c), (*(unsigned int*)&this->field_30.x), (*(unsigned int*)&this->field_30.y), (*(unsigned int*)&this->field_30.z));
+      ((CBranchBulkCall_635bc0*)((this->field_10)))->Call((char)('\x01'));
     }
     return;
 }

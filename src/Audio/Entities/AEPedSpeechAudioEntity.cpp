@@ -1130,7 +1130,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     this->field_7c[32] = (char)flag;
     (*(float*)&this->field_7c[48]) = (float)vol;
     CPed* ped = (CPed*)((char*)m_Entity);
-    if ((*(CEntity **)&ped->field_58c) && (ped->field_46c & 0x100) && (*(CEntity **)&ped->field_58c) == FindVehicleOfPlayer())
+    if ((((CEntity *)ped->field_58c)) && (ped->field_46c & 0x100) && (((CEntity *)ped->field_58c)) == FindVehicleOfPlayer())
         this->field_7c[31] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
         (*(float*)&this->field_7c[48]) += gSpeech_9382b8;

@@ -323,7 +323,7 @@ CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMo
 CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking(field_8, field_18); }
 
 // 0x643710
-CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(field_10, field_58, field_5c, field_60); }
+CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(((intptr_t)field_10), field_58, field_5c, field_60); }
 
 // 0x643880
 CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }
@@ -894,7 +894,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(void* p, int prio, void* e) {
 
 // 0x641f30
 CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(int veh, int a, int b, int c) {
-    field_10 = veh;
+    field_10 = (CReferenced*)(intptr_t)(veh);
     for (int i = 0; i < 10; i++)
         field_14[i] = 0.0f;
     field_58 = a;

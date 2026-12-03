@@ -534,8 +534,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->Func_5fafd0();
     p->Func_5fd600();
     this->field_46c |= 0x2000;
-    if ((*(void **)&this->field_730))
-        ((*(CUnk730_629e **)&this->field_730))->Func_549220();
+    if ((this->field_730))
+        ((((CUnk730_629e *)this->field_730)))->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
     this->field_46c &= 0xfbffffff;
@@ -554,7 +554,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     (this->m_pedStats)[0x25] = 0x32;
     if (this->m_attachedTo && !(*(unsigned*)((char*)this + 0x1c) & 1))
         *(unsigned*)((char*)this + 0x1c) |= 1;
-    this->m_attachedTo = 0;
+    this->m_attachedTo = (CEntity*)(intptr_t)(0);
     this->field_784 = 0;
     t = TaskNew(0x20);
     t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
@@ -1053,7 +1053,7 @@ void CPlayerPed::ProcessControl() {
         m_playerData->m_nLastTimeFiring = g_c0fd74_62c;
     self->Func_62a550(pad);
     if (field_46c & 0x100)
-        Func_4255a0(field_58c);
+        Func_4255a0(((intptr_t)field_58c));
     if (!(m_flags & 0x80))
         self->Func_542480();
     if (field_46c & 0x100) {

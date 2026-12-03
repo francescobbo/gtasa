@@ -1954,13 +1954,13 @@ void CUnk_5f00b0::Func_5f0190(CPed* ped) {
     ped->m_areaCode = field_182;
     if (field_184 != -1) {
         if (gEntryExits->flags[field_184].free) {
-            ped->field_78c = 0;
+            ped->field_78c = (void*)(intptr_t)(0);
             return;
         }
-        ped->field_78c = (intptr_t)&gEntryExits->objects[field_184];
+        ped->field_78c = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[field_184]);
         return;
     }
-    ped->field_78c = 0;
+    ped->field_78c = (void*)(intptr_t)(0);
 }
 
 // 0x5f0350

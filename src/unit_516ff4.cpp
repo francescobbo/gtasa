@@ -2663,7 +2663,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     if ((*(unsigned char*)&this->b[10]) || g_bfc462_530 || g_bfc463_530) {
         reset = true;
     } else if (!a5) {
-        char* e = (*(char **)&ped->field_568);
+        char* e = (((char *)ped->field_568));
         char* e2;
         if (e && (((e[0x36] & 7) == 2 && *(int*)(e + 0x594) == 6)
                   || ((e2 = *(char**)(e + 0xfc)) != 0 && (e2[0x36] & 7) == 2 && *(int*)(e2 + 0x594) == 6))) {
@@ -2679,7 +2679,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
             (*(float*)&this->b[472]) += ts * d.x;
             (*(float*)&this->b[476]) += ts * d.y;
             (*(float*)&this->b[480]) += ts * d.z;
-            char* e3 = (*(char **)&ped->field_568);
+            char* e3 = (((char *)ped->field_568));
             CVector d2 = { *(float*)(e3 + 0x44) * k, *(float*)(e3 + 0x48) * k, k * *(float*)(e3 + 0x4c) };
             (*(float*)&this->b[484]) += ts * d2.x;
             (*(float*)&this->b[488]) += ts * d2.y;
@@ -2781,7 +2781,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         s = tbl[10] * ts;
         m = tbl[11] * ts;
         if (!g_bfc073_530 && headScale == 0.0f) {
-            char* e = (*(char **)&ped->field_568);
+            char* e = (((char *)ped->field_568));
             float v;
             if (e) {
                 CVector rel = { pspeed->x - *(float*)(e + 0x44), pspeed->y - *(float*)(e + 0x48), pspeed->z - *(float*)(e + 0x4c) };
@@ -3624,7 +3624,7 @@ void CCam::Func_534e40() {
     }
     if (g_d162a0_534 == 1) {
         CPed* p = (CPed*)FindPlayerPed_534(-1);
-        if (!p || !(*(char **)&p->field_58c) || *(short*)((*(char **)&p->field_58c) + 0x22) != 0x208)
+        if (!p || !(((char *)p->field_58c)) || *(short*)((((char *)p->field_58c)) + 0x22) != 0x208)
             Func_775fd0_534(0);
     }
     (*(int*)&this->pad_5[23]) += 1;

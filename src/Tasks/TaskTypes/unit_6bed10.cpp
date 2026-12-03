@@ -609,7 +609,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
         if (field_14) {
             *(float*)((char*)field_14 + 0x1c) = gLayoutDraft_8a2478;
             ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            field_14 = 0;
+            field_14 = (void*)(intptr_t)(0);
         }
         return finish();
     }
@@ -617,7 +617,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
         *(short*)((char*)c + 0xe) == 0x137 && VCall_6bed10(c, 10) != 0)
         return finish();
     short taskType14 = field_14 ? *(short*)((char*)field_14 + 0x2c) : 0;
-    if (field_14 == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
+    if (((intptr_t)field_14) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
         float speed = (b == 1) ? gLayoutDraft_8a3ed4 : gLayoutDraft_8a2590;
         if (field_10) {
             CAnimBlendAssociation* p = (CAnimBlendAssociation*)field_10;
@@ -641,7 +641,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
             }
             if (b == 1) {
                 ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-                field_14 = 0;
+                field_14 = (void*)(intptr_t)(0);
             }
         }
         if (Func_61d310() != 0) {
@@ -723,9 +723,9 @@ bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(void* a, int b, void* c) {
         if (field_10 != 0) {
             ((CUnk_4d8050*)field_10)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_10 = 0;
-            if (field_14 != 0) {
+            if (((intptr_t)field_14) != 0) {
                 ((CUnk_4d8050*)field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-                field_14 = 0;
+                field_14 = (void*)(intptr_t)(0);
             }
             ((CPed*)a)->field_46c &= 0xfbffffff;
             return true;
@@ -816,7 +816,7 @@ CTask* CTaskSimpleDuck::Clone() {
     t->field_c = c;
     t->field_e = e;
     t->field_10 = 0;
-    t->field_14 = 0;
+    t->field_14 = (void*)(intptr_t)(0);
     t->field_1c = 0.0f;
     t->field_20 = 0.0f;
     t->field_24 = a;
@@ -837,7 +837,7 @@ CTask* CTaskSimpleDuckWhileShotsWhizzing::Clone() {
     t->field_c = c;
     t->field_e = -1;
     t->field_10 = 0;
-    t->field_14 = 0;
+    t->field_14 = (void*)(intptr_t)(0);
     t->field_1c = 0.0f;
     t->field_20 = 0.0f;
     t->field_24 = 0;
@@ -1660,7 +1660,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     char* self = (char*)this;
     char* pd = (char*)ped;
     if (this->field_1c != 0.0f) {
-        char* e = (*(char **)&this->field_14);
+        char* e = (((char *)this->field_14));
         if (e != 0) {
             short kind = *(short*)(e + 0x2c);
             if (kind != 0x38 && kind != 0x3a) return;
@@ -1668,7 +1668,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         }
         void* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
-        (*(void **)&this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
+        (this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
         Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         return;
     }
@@ -1676,31 +1676,31 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
     float fv1;
     if (v20 <= 0.0f) {
         if (0.0f <= v20) {
-            char* e = (*(char **)&this->field_14);
+            char* e = (((char *)this->field_14));
             if (e != 0 && (*(short*)(e + 0x2c) == 0x38 || *(short*)(e + 0x2c) == 0x3a)) {
                 *(unsigned short*)(e + 0x2e) = *(unsigned short*)(e + 0x2e) & 0xfffe;
-                *(float*)((*(char **)&this->field_14) + 0x1c) = *(float*)0x8a2590;
+                *(float*)((((char *)this->field_14)) + 0x1c) = *(float*)0x8a2590;
             }
             return;
         }
-        char* e = (*(char **)&this->field_14);
+        char* e = (((char *)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            (*(void **)&this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
+            (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = -v20;
     } else {
-        char* e = (*(char **)&this->field_14);
+        char* e = (((char *)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
-            (*(void **)&this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
+            (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
             Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = v20;
     }
     if (fv1 < (float)*(double*)0x8a23c8) fv1 = gTaskDraftHold_8bbd68;
-    *(float*)((*(char **)&this->field_14) + 0x24) = fv1;
+    *(float*)((((char *)this->field_14)) + 0x24) = fv1;
 }
 
 // 0x6c2ce0

@@ -102,7 +102,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
         sub = new CTaskSimpleNone;
         break;
     case 0x2c0:
-        sub = new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+        sub = new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
         break;
     case 0x2cf:
         sub = new CTaskSimpleCarDriveTimed(field_c, -1);
@@ -533,7 +533,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
     CPed* ped = (CPed*)p;
     char* veh;
     CTask* res = 0;
-    CPed*& occupant = (*(CPed **)&this->field_40);
+    CPed*& occupant = (this->field_40);
     {
         float* ms = (float*)((char*)field_c + 0x44);
         if ((!ped->IsPlayer() && 0.1f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1]))

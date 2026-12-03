@@ -25,7 +25,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, boo
     field_28 = 0;
     field_38 = 0;
     field_3c = 0;
-    field_40 = 0;
+    field_40 = (CPed*)(intptr_t)(0);
     field_44 = 0;
     field_48 = -1.0f;
     if (field_c)

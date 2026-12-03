@@ -117,7 +117,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 
     if (target) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
-            return target == (*(CReferenced **)&ped->field_568);
+            return target == (((CReferenced *)ped->field_568));
         }
         Func_600510(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
@@ -156,7 +156,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         ped->field_55c = bestDist;   // asm 63d47a: store the chosen distance
         return true;
     }
-    char* t2 = (*(char **)&ped->field_568);
+    char* t2 = (((char *)ped->field_568));
     if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }

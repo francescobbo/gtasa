@@ -259,7 +259,7 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
         int* slot = (int*)(t + 0xc);
         if (*slot)
             Func_568cf0(slot);
-        *slot = target->field_58c;
+        *slot = ((intptr_t)target->field_58c);
         Func_568e60(slot);
         int veh = *slot;
         unsigned char* flags = (unsigned char*)(t + 0x10);
@@ -544,7 +544,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CPedGroup* group = FindPedGroupOf(ped);
     if (gScrB.Func_468750((CEntity*)v)) {
         CPed* pl = FindPlayerPed(-1);
-        if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && FindPlayerPed(-1)->field_58c == (intptr_t)*veh)
+        if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && ((intptr_t)FindPlayerPed(-1)->field_58c) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || ((CPedGroupMembership*)((char*)group + 8))->Func_6120d0(ped)) {
             field_4c += DrivingStatFrameTime();

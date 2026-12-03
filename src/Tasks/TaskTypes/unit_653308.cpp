@@ -15,7 +15,7 @@ void CTaskSimpleSitIdle::Func_653310(char* ped) {
     b[0x1c] = 1; // a byte store (the header has a short at +0x1c)
     CUnk_4d8050* anim = field_8 ? Func_4de870(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
                              : Func_4de870(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
-    *(CUnk_4d8050**)&field_10 = anim;
+    field_10 = (CUnk_4d8050*)(anim);
     if (anim)
         anim->field_24 = (float)((float)(rand() / 32767.0) * 0.6000000238418579 + 0.8999999761581421);
 }

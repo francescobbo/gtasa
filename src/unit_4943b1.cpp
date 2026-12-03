@@ -1255,7 +1255,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             return 0;
         char* veh = 0;
         if (leader->field_46c & 0x100)
-            veh = (*(char **)&leader->field_58c);
+            veh = (((char *)leader->field_58c));
         if (!veh) {
             char* tk = (char*)((CPedIntel*)(*(char **)&leader->m_intelligence))->Func_61d280(0x2bd);
             if (!tk)
@@ -1543,8 +1543,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         CollectParameters(1);
         CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         char r = 0;
-        if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c)) {
-            short m = *(short*)((*(char **)&ped->field_58c) + 0x22);
+        if ((ped->field_46c & 0x100) && (((char *)ped->field_58c))) {
+            short m = *(short*)((((char *)ped->field_58c)) + 0x22);
             if (m == 0x1a4 || m == 0x1b6)
                 r = 1;
         }

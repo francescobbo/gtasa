@@ -802,7 +802,7 @@ bool CRecUpdate_43e::CanTalk(int checkGroup) {
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if ((*(CPed **)&partner->field_764) == (CPed*)FindPlayerPed(-1)
+    if ((partner->field_764) == (CPed*)FindPlayerPed(-1)
         && gTimeInMs_43e < (*(unsigned int*)&partner->field_768) + 6000)
         return false;
     if ((char)checkGroup) {

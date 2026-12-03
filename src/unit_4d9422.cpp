@@ -709,7 +709,7 @@ struct CAnimHier_4de {
     char compressed, field_b;
     int block;
     float totalTime;
-    int field_14;
+    void* field_14;
 };
 extern CAnimHier_4de gAnimations[];  // 0xbc6130
 extern int gNumAnimations;           // 0xbc6124
@@ -1736,7 +1736,7 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
             h->CalcTotalTimeCompressed();
         return;
     }
-    CAnimLink_4de* link = *(CAnimLink_4de**)&h->field_14;
+    CAnimLink_4de* link = ((CAnimLink_4de *)h->field_14);
     if (!h->compressed) {
         if (link) {
             Unlink_4de(link);
@@ -1749,7 +1749,7 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
         l->data = h;
         Unlink_4de(l);
         LinkAfter_4de(l, &gAnimCache.usedHead);
-        *(CAnimLink_4de**)&h->field_14 = l;
+        h->field_14 = (void*)(l);
         h->Uncompress();
         return;
     }
@@ -1757,20 +1757,20 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
     lru->data->RemoveUncompressedData();
     Unlink_4de(lru);
     LinkAfter_4de(lru, &gAnimCache.freeHead);
-    *(int*)&lru->data->field_14 = 0;
-    *(CAnimLink_4de**)&h->field_14 = gAnimCache.Insert(&h);
+    lru->data->field_14 = (void*)(intptr_t)(0);
+    h->field_14 = (void*)(gAnimCache.Insert(&h));
     h->Uncompress();
 }
 // the hierarchy out of the cache (its link back to the free list)
 __declspec(noinline) void RemoveFromUncompressedCache_4de4a0(CAnimHier_4de* h); // 0x4de4a0
 // 0x4de4a0
 void RemoveFromUncompressedCache_4de4a0(CAnimHier_4de* h) {
-    CAnimLink_4de* link = *(CAnimLink_4de**)&h->field_14;
+    CAnimLink_4de* link = ((CAnimLink_4de *)h->field_14);
     if (!link)
         return;
     Unlink_4de(link);
     LinkAfter_4de(link, &gAnimCache.freeHead);
-    h->field_14 = 0;
+    h->field_14 = (void*)(intptr_t)(0);
 }
 
 // ~sequences: out of the cache, the sequences freed (and the block of their frames when they share

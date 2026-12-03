@@ -797,7 +797,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
     char* t = in->Func_61d310();
     if (!t)
         return;
-    if (ped->m_attachedTo != 0)
+    if (((intptr_t)ped->m_attachedTo) != 0)
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
@@ -851,7 +851,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4c50(void* p) {
     float sx = g_8a1db0 * (float)pad->Func_550650();
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float speed = sqrtf(sx * sx + sy * sy);
-    if (ped->m_attachedTo == 0) {
+    if (((intptr_t)ped->m_attachedTo) == 0) {
         if (speed > 1.0f)
             speed = 1.0f;
     } else {
@@ -921,7 +921,7 @@ void CTaskSimplePlayerOnFoot::Func_6b50f0(void* p, char noJump) {
     }
 weapon:
     if (!((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
-        int v = ped->field_568;
+        int v = ((intptr_t)ped->field_568);
         if (!v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8)) {
             CPedIntelligenceView_6b3* in = (CPedIntelligenceView_6b3*)ped->m_intelligence;
             if (!in->Func_61d390(0) || !*(int*)((char*)in->Func_61d390(0) + 0x38)) {

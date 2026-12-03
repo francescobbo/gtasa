@@ -13,8 +13,8 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
     this->field_20 = 0.0f;
     this->field_14 = door;
     t[8] = 0;
-    this->field_c = 0;
-    (*(CReferenced **)&this->field_10) = veh;
+    this->field_c = (void*)(intptr_t)(0);
+    (this->field_10) = veh;
     t[0x18] = b;
     t[0x19] = 0;
     (*(int*)&this->field_1c) = a;
@@ -35,11 +35,11 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     char* t = (char*)this;
-    CReferenced*& veh = (*(CReferenced **)&this->field_10);
+    CReferenced*& veh = (this->field_10);
     if (veh)
         veh->RemoveReference(&veh);
-    if ((*(void **)&this->field_c))
-        ((*(CAnimAssoc_66b **)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
+    if ((this->field_c))
+        ((((CAnimAssoc_66b *)this->field_c)))->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)(FindPlayerPed(-1) + 0x474) |= 0x4000000;
@@ -47,7 +47,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
 }
 
 // 0x66af00
-bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) { field_1c->Func_677940(p0, field_10, field_c); return true; }
+bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) { field_1c->Func_677940(p0, ((intptr_t)field_10), ((intptr_t)field_c)); return true; }
 
 // slot 28's last argument is a float; Vehicle.h declares it int
 typedef void (__thiscall *Vfunc28Float_673)(CReferenced*, CPed*, int, int, int, float);

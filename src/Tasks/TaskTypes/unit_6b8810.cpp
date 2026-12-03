@@ -136,7 +136,7 @@ CTask* CTaskComplexArrestPed::Clone() { return new CTaskComplexArrestPed((CPed*)
 CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit(); }
 
 // 0x6b9f00
-CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(field_c, 0); }
+CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(((intptr_t)field_c), 0); }
 
 // 0x6b9f70
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }
@@ -1029,7 +1029,7 @@ LAB_006b9009:
 // 0x6b9020
 CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskComplex() {
     *(float*)&pad_10[4] = 3.0f; // +0x14
-    field_c = ped;
+    field_c = (char*)(intptr_t)(ped);
     *(int*)&pad_10[0] = 0;      // +0x10
     pad_10[8] = (char)flag;     // +0x18
     *(short*)&pad_10[9] = 0;    // +0x19
@@ -1043,7 +1043,7 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
                 return;
             }
         }
-        field_c = 0;
+        field_c = (char*)(intptr_t)(0);
     }
 }
 
@@ -1077,7 +1077,7 @@ bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
         // a3 is a CEvent: GetEventType (slot 1) must be 9
         if (((CEvent*)a3)->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
             *((char*)a3 + 0xc) != 0 && (((CPed*)a1)->field_46c & 0x100) != 0 &&
-            ((CPed*)a1)->field_58c == field_c && field_c != 0 &&
+            ((intptr_t)((CPed*)a1)->field_58c) == field_c && field_c != 0 &&
             ((CVehicle*)field_c)->Func_70bcd0((CPed*)a1)) {
             CVehicle* veh = (CVehicle*)field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
@@ -1115,7 +1115,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
                     unsigned int r = Func_5f9e80(CallSlot0_6b8810(ev, 0x28));
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
-                        if (field_c != 0 && Func_406f30() >= g_8a4000)
+                        if (((intptr_t)field_c) != 0 && Func_406f30() >= g_8a4000)
                             skip = true;
                         if (!skip)
                             ((CKillCall_6b96c0*)this)->Func_6b96c0_k((void*)CallSlot0_6b8810(ev, 0x28));
@@ -1195,8 +1195,8 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     char cVar5 = 0;
     CVirt_6b8810* owner = (CVirt_6b8810*)local_20;
 
-    if ((*(char **)&this->field_c) != 0) {
-        tgt = (*(char **)&this->field_c);
+    if ((this->field_c) != 0) {
+        tgt = (this->field_c);
         if (((CPedIsPlayer_6bc1c0*)tgt)->IsPlayer()) return 0;
         iVar6 = *(int*)(tgt + 0x598);
         if (iVar6 == 6) return 0;
@@ -1230,7 +1230,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
 
     if (0.0f < *(float*)(ped + 0x540)) {
-        if (this->field_c == 0 || *(float*)(this->field_c + 0x540) <= 0.0f) {
+        if (((intptr_t)this->field_c) == 0 || *(float*)(((intptr_t)this->field_c) + 0x540) <= 0.0f) {
             iVar6 = owner->Vfunc4();
             if (iVar6 == 1000 ||
                 ((iVar6 = Func_6b9570_6bc1c0(ped, 1)) != 0 && Func_6b96c0_6bc1c0(iVar6)) ||
@@ -1266,7 +1266,7 @@ LAB_006bcea9:
                     }
                     else {
                         if ((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) {
-                            local_18 = Dist3_6bc1c0((char*)iVar6, (*(char **)&this->field_c));
+                            local_18 = Dist3_6bc1c0((char*)iVar6, (this->field_c));
                             if (local_18 < g_8a1d30) {
                                 local_14 = 0x3fe;
                                 goto LAB_006bcc0a;
@@ -1280,7 +1280,7 @@ LAB_006bcea9:
                 if ((*(int*)(ped + 0x58c) != 0) && (*(unsigned int*)(ped + 0x46c) & 0x100) != 0) {
                     *(unsigned char*)(*(int*)(ped + 0x58c) + 0x42d) |= 0x80;
                 }
-                iVar6 = this->field_c;
+                iVar6 = ((intptr_t)this->field_c);
                 if ((*(unsigned int*)(iVar6 + 0x46c) & 0x100) == 0 || *(int*)(iVar6 + 0x58c) == 0) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0 || (iVar6 = *(int*)(ped + 0x58c), iVar6 == 0)) {
                         if (this->pad_10[10] == 0 && *(int*)(ped + 0x58c) != 0) {

@@ -965,7 +965,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
         return false;
     bool notTrain = veh->m_nVehicleType != 6;
     CEntity* e = Func_5831a0(doorPos, 0.35f, (CEntity*)veh, notTrain, true, false, true, false, false);
-    if (e && !(e->m_modelIndex == 0x260 && veh->m_modelIndex == 0x241) && e != (*(CEntity **)&veh->m_attachedTo))
+    if (e && !(e->m_modelIndex == 0x260 && veh->m_modelIndex == 0x241) && e != (veh->m_attachedTo))
         return false;
     bool r = ProcessVerticalLine(&doorPos, 1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
     float up = ((float*)colPoint)[2]; // ground above (colPoint.z, 0 when nothing was hit)

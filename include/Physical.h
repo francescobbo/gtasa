@@ -4,6 +4,7 @@
 #include "EntryInfoList.h"
 
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
+struct CEntity;
 class CPhysical : public CEntity { // vtable 0x8ae7c4
 public:
     void SetPhysicalFlagBit25_553040(unsigned char value); // 0x553040
@@ -120,20 +121,20 @@ public:
     int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;         // +0xd4 (name from behaviour)
     float m_collisionImpulse;         // +0xd8 (name from behaviour)
-    int m_collisionEntity;           // +0xdc (name from behaviour)
+    CEntity* m_collisionEntity;           // +0xdc (name from behaviour)
     union {
         float m_collisionNormal[6];      // +0xe0..+0xf4 (name from behaviour)
         struct { CVector m_vecLastCollisionImpactVelocity, m_vecLastCollisionPosn; }; // +0xe0, +0xec gta-reversed
     };
     short m_collisionPiece;         // +0xf8 (name from behaviour)
     short field_fa;         // +0xfa
-    int m_attachedTo;           // +0xfc (name from behaviour)
+    CEntity* m_attachedTo;           // +0xfc (name from behaviour)
     int m_attachOffset[6];       // +0x100..+0x114 (name from behaviour)
     float m_attachQuatX;        // +0x118 (name from behaviour)
     float m_attachQuatY;        // +0x11c (name from behaviour)
     float m_attachQuatZ;        // +0x120 (name from behaviour)
     float m_attachQuatW;        // +0x124 (name from behaviour)
-    int m_ignoredCollisionEntity;          // +0x128 (name from behaviour)
+    CEntity* m_ignoredCollisionEntity;          // +0x128 (name from behaviour)
     float m_fContactSurfaceBrightness;        // +0x12c 1.0
     float m_dynamicLighting;        // +0x130 (name from behaviour)
     int m_shadow;          // +0x134 (name from behaviour)

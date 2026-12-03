@@ -1029,7 +1029,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         CollectParameters(1);
         CPed* p = (CPed*)(gPedPoolM_477->AtHandle(gScriptParams[0]));
         CVector pos;
-        char* v = (*(char **)&p->field_58c);
+        char* v = (((char *)p->field_58c));
         if ((p->field_46c & 0x100) && v)
             pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
         else
@@ -1171,7 +1171,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         ((char*)p)[0x2f] = (char)gScriptParams[1];
         if (gScriptParams[1])
             return 0;
-        p->field_78c = 0;
+        p->field_78c = (void*)(intptr_t)(0);
         if (p->IsPlayer()) {
             g_9e22a0 = 0;
             Func_578940(0);
@@ -1988,7 +1988,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CPed* p = (CPed*)(gPedPoolL_478->AtHandle(gScriptParams[0]));
         char* v = 0;
         if (p->field_46c & 0x100) {
-            v = (*(char **)&p->field_58c);
+            v = (((char *)p->field_58c));
         } else {
             CTaskMgrL_478* tm = (CTaskMgrL_478*)((*(char **)&p->m_intelligence) + 4);
             char* t = tm->FindTaskByType(0x2bd);

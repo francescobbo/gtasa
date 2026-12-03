@@ -62,9 +62,9 @@ L_63fbd0:
     if (!(Func_853e0c() & 1)) goto L_63fc3a;
     esi = 0x25;
 L_63fc00:
-    field_14 = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi);
-    if (field_14 != 0 && 0.0f <= *(float*)(field_14 + 0x1c)) goto L_63ff14;
-    field_14 = (intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c);
+    field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
+    if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
+    field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c));
     goto L_63ff14;
 L_63fc3a:
     if (!(Func_853e0c() & 1)) {
@@ -93,7 +93,7 @@ L_63fc7c:
     if (arg == 0xbf) goto L_63fcf7;
     esi = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), arg);
     if (esi == 0) {
-        field_14 = (intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, arg, g_8a251c);
+        field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, arg, g_8a251c));
         goto L_63fd26;
     }
     ((CUnk_4d8c70*)esi)->Func_4d8c70(0.0f);
@@ -144,13 +144,13 @@ L_63feb2:
     case 3: esi = 0x1f; break;
     default: esi = 0x1c; break;
     }
-    field_14 = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi);
-    if (field_14 != 0 && 0.0f <= *(float*)(field_14 + 0x1c)) goto L_63ff14;
-    field_14 = (intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c);
+    field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
+    if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
+    field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c));
 L_63ff14:
     ((CUnk_4d8c70*)field_14)->Func_4d8c70(0.0f);
-    *(unsigned short*)(field_14 + 0x2e) |= 1;
-    *(unsigned short*)(field_14 + 0x2e) |= 8;
+    *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;
+    *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 8;
 L_63ff32:
     ((CUnk_4d8e10*)field_14)->Call(0x63fb70, (intptr_t)this);
 }
@@ -205,16 +205,16 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void
     unsigned short *puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (this->field_14 != 0) {
-        puVar1 = (unsigned short *)(this->field_14 + 0x2e);
+      if (((intptr_t)this->field_14) != 0) {
+        puVar1 = (unsigned short *)(((intptr_t)this->field_14) + 0x2e);
         *puVar1 = *puVar1 | 4;
-        *(unsigned int *)(this->field_14 + 0x1c) = -4.0f;
+        *(unsigned int *)(((intptr_t)this->field_14) + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if ((*(void **)&this->field_14) != (void *)0x0) {
-      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
-      (*(unsigned int*)&this->field_14) = 0;
+    if ((this->field_14) != (void *)0x0) {
+      ((CLayoutBulkCall_4d8e10*)((this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+      this->field_14 = 0;
     }
     return 1;
 }
