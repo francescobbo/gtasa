@@ -67,7 +67,7 @@ bool Func_62eac0(int model, void* pos);       // 0x62eac0
 int RandomRange(int lo, int hi);              // 0x407320 random int in [lo, hi)
 CVector* Func_5b3320_4b3(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 extern const int g_8b764c; // 0x8b764c
-#define INTEL(p) ((CIntel_4b3*)*(char**)((char*)(p) + 0x47c))
+#define INTEL(p) ((CIntel_4b3*)((CPed*)(p))->m_intelligence)
 #define TASKMGR(p) (&INTEL(p)->taskMgr)
 #define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float g_d0d074; // 0xd0d074
@@ -394,7 +394,7 @@ CEventPedCollisionWithPed::CEventPedCollisionWithPed(short a, float b, CReferenc
 bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
     if (!ALIVE(ped) || *(int*)((char*)ped + 0xfc) || !field_14)
         return false;
-    if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) || (*(unsigned*)((char*)field_14 + 0x46c) & 0x100))
+    if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) || (((CPed*)field_14)->field_46c & 0x100))
         return false;
     if (*(int*)((char*)INTEL(field_14) + 0x274) > g_8b764c)
         return false;
@@ -418,10 +418,10 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
             return false;
     }
     if (TASKMGR(ped)->GetActiveTask() && TASKMGR(ped)->GetActiveTask()->GetTaskType() == 0x395
-        && *(void**)((char*)TASKMGR(ped)->GetActiveTask() + 0xc) == field_14)
+        && ((CTaskComplexAvoidOtherPedWhileWandering*)TASKMGR(ped)->GetActiveTask())->field_c == field_14)
         return false;
     CTask* t = TASKMGR(ped)->FindActiveTaskByType(0x3e8);
-    if (t && *(void**)((char*)t + 0x10) == field_14 && TASKMGR(ped)->FindActiveTaskByType(0x3fb))
+    if (t && ((CTaskComplexKillPedOnFoot*)t)->field_10 == field_14 && TASKMGR(ped)->FindActiveTaskByType(0x3fb))
         return false;
     return true;
 }
@@ -503,7 +503,7 @@ bool CEventHighAngerAtPlayer::AffectsPed(void* ped) {
 
 // 0x4b95e0
 void* CEventGotKnockedOverByCar::GetSourceEntity() {
-    return field_14 ? *(void**)((char*)field_14 + 0x460) : 0;
+    return field_14 ? ((CVehicle*)field_14)->m_driver : 0;
 }
 
 // 0x4bf830
@@ -557,7 +557,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
     if (ped->IsPlayer() || !ped->IsAlive() || *(short*)(pad_c + 2) == 1)
         return false;
     if (!(field_18[2] <= g_8b7608) &&
-        !(*(unsigned*)((char*)field_14 + 0x1c) & 0x400000))
+        !(((CEntity*)field_14)->m_flags & 0x400000))
         return false;
     if (*(void**)(bytes + 0xfc))
         return false;
@@ -760,7 +760,7 @@ int CEventPotentialGetRunOver::GetLifeTime() { return 0; }
 
 // 0x4b5a60
 void* CEventPotentialGetRunOver::GetSourceEntity() {
-    return field_14 ? *(void**)((char*)field_14 + 0x460) : 0;
+    return field_14 ? ((CVehicle*)field_14)->m_driver : 0;
 }
 
 // 0x4b5a80
@@ -783,7 +783,7 @@ bool CEventPotentialGetRunOver::AffectsPed(void* ped) {
     if (!field_14)
         return false;
     // The ternary keeps MSVC from clearing ECX before the comparison.
-    return *(int*)((char*)field_14 + 0x590) == 5 ? false : true;
+    return ((CVehicle*)field_14)->m_nVehicleType == 5 ? false : true;
 }
 
 // 0x4b5b50
@@ -871,10 +871,10 @@ bool CEventPotentialWalkIntoPed::AffectsPed(void* ped) {
             return false;
     }
     CTask* t = TASKMGR(ped)->FindActiveTaskByType(0x3a8);
-    if (t && *(CReferenced**)((char*)t + 0xc) == field_20)
+    if (t && (CReferenced*)((CTaskComplexFollowPedFootsteps*)t)->field_c == field_20)
         return false;
     t = INTEL(ped)->Func_61d280(0x3e8);
-    if (t && *(CReferenced**)((char*)t + 0x10) == field_20)
+    if (t && ((CTaskComplexKillPedOnFoot*)t)->field_10 == field_20)
         return false;
     t = TASKMGR(ped)->Func_6adb90();
     if (t && Func_6399d0(t))
@@ -1107,7 +1107,7 @@ CEventAttractor::~CEventAttractor() { if (field_18) field_18->RemoveReference(&f
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
 bool Func_4b6cd0(CReferenced* entity, char* effect) {
-    char* mi = (char*)gModelInfos_4b3[*(short*)((char*)entity + 0x22)];
+    char* mi = (char*)gModelInfos_4b3[((CEntity*)entity)->m_modelIndex];
     for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
         char* e = ((CModelInfo*)mi)->Get2dEffect(i);
         if (effect[0xc] == 3 && effect == e)
@@ -4532,7 +4532,7 @@ bool CEventDanger::Func_4bd100(void* p) {
     CEvent* cur = ((CEventHandler*)((char*)INTEL(field_14) + 0x38))->Func_4c1cf0();
     if (!cur || !cur->GetSourceEntity())
         return false;
-    CMatrix* m1 = *(CMatrix**)((char*)field_14 + 0x14);
+    CMatrix* m1 = *(CMatrix**)&((CEntity*)field_14)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)field_14 + 4);
     CMatrix* m2 = (*(CMatrix **)&ped->m_matrix);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
@@ -4546,7 +4546,7 @@ bool CEventDanger::Func_4bd1e0(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_14 || (intptr_t)field_14 == ped->field_58c)
         return false;
-    CMatrix* m1 = *(CMatrix**)((char*)field_14 + 0x14);
+    CMatrix* m1 = *(CMatrix**)&((CEntity*)field_14)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)field_14 + 4);
     CMatrix* m2 = (*(CMatrix **)&ped->m_matrix);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
@@ -4568,7 +4568,7 @@ bool CEventDanger::Func_4bd280(void* group) {
     void* leader = ((CMembership_4b3*)((char*)group + 8))->Func_6120b0();
     if (!leader)
         return false;
-    CMatrix* m1 = *(CMatrix**)((char*)field_14 + 0x14);
+    CMatrix* m1 = *(CMatrix**)&((CEntity*)field_14)->m_matrix;
     CVector* a = m1 ? &m1->pos : (CVector*)((char*)field_14 + 4);
     CMatrix* m2 = *(CMatrix**)((char*)leader + 0x14);
     CVector* b = m2 ? &m2->pos : (CVector*)((char*)leader + 4);

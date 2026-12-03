@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "Unk_6c7ba2.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "Object.h"
@@ -86,7 +87,7 @@ void Func_6c7c10(CTask* t, bool* a, bool* b) {
     } else {
         if (type != 911)
             return;
-        target = *(CPed**)((char*)t + 0xc);
+        target = (CPed*)((CTaskComplexSmartFleeEntity*)t)->field_c; // 911
         if (!target)
             return;
     }
@@ -601,7 +602,7 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
     for (int i = gVehiclePool->size; i;) {
         i--;
         CPhysical* v = (CPhysical*)gVehiclePool->GetAt(i);
-        if (v && *(int*)((char*)v + 0x590) == 0) { // the vehicle's type (0: automobile)
+        if (v && ((CVehicle*)v)->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
             CColModel_41a* col = *(CColModel_41a**)(gModelInfos[v->m_modelIndex] + 0x14);
             if (speed < 0.005f && col->boxMax[2] < 1.5f) {

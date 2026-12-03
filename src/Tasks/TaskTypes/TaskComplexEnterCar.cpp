@@ -38,7 +38,7 @@ CVector CTaskComplexEnterCar::Func_65db50() {
     if (field_14)
         r = field_2c;
     else if (m_pSubTask && m_pSubTask->GetTaskType() == 0x320)
-        r = *(CVector*)((char*)m_pSubTask + 0x38);
+        r = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_38;
     else {
         r.x = 0.0f;
         r.y = 0.0f;
@@ -223,7 +223,7 @@ void* CTaskComplexEnterCar::ControlSubTask(void* p) {
             result = 0;
         }
     }
-    if (m_pSubTask->GetTaskType() == 0x320 && *(int*)((char*)m_pSubTask + 0x34))
-        field_2c = *(CVector*)((char*)m_pSubTask + 0x38);
+    if (m_pSubTask->GetTaskType() == 0x320 && ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_34)
+        field_2c = ((CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask)->field_38;
     return result;
 }

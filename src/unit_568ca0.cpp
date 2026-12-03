@@ -10,6 +10,7 @@
 #include "Object.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "Bike.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>
@@ -413,8 +414,8 @@ bool Func_569f30(CEntity* e) {
         return false;
     }
     CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
-    *(float*)((char*)e + 0x130) = 0;
-    float l = GenerateLightsAffectingObject_73eb90(&p, (float*)((char*)e + 0x130), e);
+    ((CPhysical*)e)->m_dynamicLighting = 0;
+    float l = GenerateLightsAffectingObject_73eb90(&p, &((CPhysical*)e)->m_dynamicLighting, e);
     float k = ((CPhysView_569*)e)->GetLighting(true) * 0.95f;
     k = k + 0.05f;
     l = k * l;
@@ -1948,7 +1949,7 @@ void CUnk_56061a_2::Func_56da80() {
                 c->field_326 = 60;
             }
             CEntity* hh = c->held;
-            if (hh && hh->m_type == 2 && *(int*)((char*)hh + 0x594) == 9 && *(int*)((char*)hh + 0x460))
+            if (hh && hh->m_type == 2 && ((CVehicle*)hh)->m_nVehicleSubType == 9 && ((CVehicle*)hh)->m_driver)
                 Func_56c140();
             goto done;
         }
@@ -1967,8 +1968,8 @@ void CUnk_56061a_2::Func_56da80() {
                 if (pool->flags[i].free)
                     continue;
                 CEntity* p = (CEntity*)(pool->objects + i * 0x7c4);
-                if (!p || *(int*)((char*)p + 0x530) == 0x37 || ((CPed*)p)->IsPlayer()
-                    || (*(unsigned*)((char*)p + 0x46c) & 0x100))
+                if (!p || ((CPed*)p)->m_pedState == 0x37 || ((CPed*)p)->IsPlayer()
+                    || (((CPed*)p)->field_46c & 0x100))
                     continue;
                 CVector pp = *EntPos_56d(p);
                 CVector d;
@@ -2005,8 +2006,8 @@ void CUnk_56061a_2::Func_56da80() {
                 CEntity* veh = (CEntity*)(pool->objects + i * 0xa18);
                 if (!veh)
                     continue;
-                int kind = *(int*)((char*)veh + 0x594);
-                if (!(kind == 0 || (kind == 9 && *(int*)((char*)veh + 0x460)) || kind == 1
+                int kind = ((CVehicle*)veh)->m_nVehicleSubType; // from gVehiclePool
+                if (!(kind == 0 || (kind == 9 && ((CVehicle*)veh)->m_driver) || kind == 1
                       || veh->m_modelIndex == 0x1d9 || veh->m_modelIndex == 0x21b))
                     continue;
                 if (((CPhysical*)veh)->m_physicalFlags & 0x20000000)
@@ -2055,7 +2056,7 @@ void CUnk_56061a_2::Func_56da80() {
                 if (pool->flags[i].free)
                     continue;
                 CEntity* o = (CEntity*)(pool->objects + i * 0x19c);
-                if (!o || !(*(unsigned*)((char*)o + 0x140) & 0x40000))
+                if (!o || !(((CObject*)o)->m_objectFlags & 0x40000))
                     continue;
                 int m = o->m_modelIndex;
                 bool ok = (wantA && (m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff5c
@@ -2891,7 +2892,7 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     }
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     float scale;
-    if (*(unsigned char*)(v + 0x804) < 2 && speed.MagnitudeSqrInline() > 0.0025f)
+    if (((CBike*)vehicle)->m_nNoOfContactWheels < 2 /* caller: CBmx::ProcessAI */ && speed.MagnitudeSqrInline() > 0.0025f)
         scale = 3.0f;
     else if (speed.MagnitudeSqrInline() > 0.04f)
         scale = sprinting ? 1.5f : 1.0f;

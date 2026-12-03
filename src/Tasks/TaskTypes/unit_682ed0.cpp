@@ -274,7 +274,7 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
     if (field_24)
         ped->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     CTask* wander = m_pSubTask;
-    *(int*)((char*)wander + 0xc) = field_30;
+    ((CTaskComplexWander*)wander)->field_c = field_30; // type 912 checked above
     if (field_41) {
         field_41 = 0;
         if (field_3c) {
@@ -528,23 +528,24 @@ CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int
     CTask* self = (CTask*)this;
     char* t = (char*)self;
     ((CTaskComplexCtorBase_682*)self)->Func_639a30();
-    *(float*)(t + 0x20) = b;
-    *(int*)(t + 0x1c) = c;
-    *(float*)(t + 0x2c) = j;
-    *(void**)(t + 0xc) = e;
+    CTaskComplexFleeShooting* fs = (CTaskComplexFleeShooting*)self; // the vtable stores below are this class's
+    fs->field_20 = b;
+    fs->field_1c = c;
+    fs->field_2c = j;
+    fs->field_c = (CReferenced*)e;
     *(void**)t = vt_8ba8c8_682;
     t[0x24] = a;
-    *(int*)(t + 0x28) = i;
-    *(int*)(t + 0x30) = 7;
-    *(int*)(t + 0x34) = 0;
-    *(int*)(t + 0x38) = 0;
+    fs->field_28 = i;
+    fs->field_30 = 7;
+    fs->field_34 = 0;
+    fs->field_38 = 0;
     *(short*)(t + 0x3c) = 0;
     CReferenced** slot = (CReferenced**)(t + 0xc);
     if (*slot) (*slot)->AddReference(slot);
     *(int*)(t + 0x40) = d;
     *(int*)(t + 0x44) = g;
-    *(int*)(t + 0x48) = 0;
-    *(int*)(t + 0x4c) = 0;
+    fs->field_48 = 0;
+    fs->field_4c = 0;
     *(short*)(t + 0x50) = 0;
     *(void**)t = vt_8ba90c_682;
     if (*slot) (*slot)->AddReference(slot);

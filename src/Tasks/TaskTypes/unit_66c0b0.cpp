@@ -1200,9 +1200,9 @@ bool CTaskSimpleCarGetIn::ProcessPed(void* p) {
     if (field_8) {
         ped->SelectWeaponForVehicle(0);
         if (gCheat_9e0c8c && ped->IsPlayer() && field_18) {
-            *(unsigned*)((char*)field_18 + 0x40) |= 0x800000;
-            *(unsigned*)((char*)field_18 + 0x40) |= 0x40000;
-            *((unsigned char*)field_18 + 0x42a) &= 0xdf;
+            ((CVehicle*)field_18)->m_physicalFlags |= 0x800000; // field_18: the car
+            ((CVehicle*)field_18)->m_physicalFlags |= 0x40000;
+            ((CVehicle*)field_18)->m_vehicleFlagBytes[2] &= 0xdf;
         }
         return true;
     }
@@ -1364,9 +1364,9 @@ bool CTaskSimpleCarGetOut::ProcessPed(void* p) {
         return true;
     if (field_8) {
         if (gCheat_9e0c8c && ped->IsPlayer() && field_14) {
-            *(unsigned*)((char*)field_14 + 0x40) &= ~0x800000u;
-            *(unsigned*)((char*)field_14 + 0x40) &= ~0x40000u;
-            *((unsigned char*)field_14 + 0x42a) |= 0x20;
+            ((CVehicle*)field_14)->m_physicalFlags &= ~0x800000u; // field_14: the vehicle
+            ((CVehicle*)field_14)->m_physicalFlags &= ~0x40000u;
+            ((CVehicle*)field_14)->m_vehicleFlagBytes[2] |= 0x20;
         }
         return true;
     }
@@ -2043,8 +2043,8 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     veh = (CVehicle*)field_8;
     if (veh->m_driver == ped) {
         veh->Func_70b9a0(1);
-        if (*(int*)((char*)field_8 + 0x4f8) == 5)
-            *(int*)((char*)field_8 + 0x4f8) = 1;
+        if (((CVehicle*)field_8)->m_nDoorLock == 5)
+            ((CVehicle*)field_8)->m_nDoorLock = 1;
         if (ped->m_pedType == 6 && ((CVehicle*)field_8)->Func_70c4c0())
             ((CVehicle*)field_8)->Func_70c480(0);
     } else {

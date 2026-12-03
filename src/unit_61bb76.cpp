@@ -768,7 +768,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
     int saved = -1;
     unsigned char flag;
     if (t && t->GetTaskType() == 0x133) {
-        char* target = *(char**)((char*)t + 8);
+        char* target = (char*)((CTaskSimpleHoldEntity*)t)->field_8; // type 0x133
         if (target) {
             if ((*(unsigned char*)(target + 0x36) & 7) == 4) {
                 saved = *(unsigned char*)(target + 0x13c);
@@ -796,7 +796,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
     }
     if (attack) {
         if (saved != -1) {
-            char* target = *(char**)((char*)attack + 8);
+            char* target = (char*)((CTaskSimpleHoldEntity*)attack)->field_8; // type 0x133
             *(unsigned char*)(target + 0x13c) = (unsigned char)saved;
             *(unsigned*)(target + 0x1c) ^= ((unsigned)flag << 7 ^ *(unsigned*)(target + 0x1c)) & 0x80;
         }
@@ -948,7 +948,7 @@ int Func_61e110(CPed* a, CPed* b) {
 int CUnk_61bb76::Func_61e170() {
     CTask* t = ((CUnk_6ac4b8_2*)&field_4)->Func_6adb90();
     if (t && Func_6399d0(t))
-        return *(int*)((char*)t + 8);
+        return ((CTaskSimpleGoTo*)t)->field_8;
     return 1;
 }
 
@@ -1880,7 +1880,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             break;
         CVector* ms = (CVector*)((char*)e + 0x44);
         float vm2 = ms->MagnitudeSqr();
-        if (*(int*)((char*)e + 0x594) == 6 && (*(unsigned char*)((char*)e + 0x40) & 4) && ((ped->m_flags >> 4) & 1)
+        if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1)
             && (ped->field_46c & 1) && !ped->field_568 && vm2 > 0.0001)
             ((CPed*)ped)->HandleHitByVehicle(e, 15.0f, 0);
         CEntity* fc = (CEntity*)ped->m_attachedTo;
@@ -2043,7 +2043,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         }
         float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
         if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != (*(CEntity **)&ped->field_584)
-            && !(*(CEntity**)((char*)e + 0xfc) && e == *(CEntity**)((char*)e + 0xfc))) {
+            && !(((CPhysical*)e)->m_attachedTo && (int)e == ((CPhysical*)e)->m_attachedTo)) {
             imp = g_9459bc / limit * imp;
             float dir[2];
             dir[0] = -normal->x;
@@ -2075,8 +2075,8 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             dc = (*(CEntity **)&ped->m_collisionEntity);
             unsigned char t = dc->m_type;
             float level;
-            if (t > 1 && t < 5 && (*(unsigned char*)((char*)dc + 0x40) & 0x20)) {
-                if (!(g_9459b8 < fabsf(*(float*)((char*)dc + 0x58))) || !(g_c0fd74_620 > g_c97fe4 + 2000))
+            if (t > 1 && t < 5 && (((CPhysical*)dc)->m_physicalFlags & 0x20)) {
+                if (!(g_9459b8 < fabsf(((CPhysical*)dc)->m_turnSpeed[2])) || !(g_c0fd74_620 > g_c97fe4 + 2000))
                     goto out;
                 g_c97fe4 = g_c0fd74_620;
                 level = g_8a1bc4_620;
@@ -2188,7 +2188,7 @@ void CUnk_61bb76::Func_621bd0() {
     if (t && Func_6399d0(t)) {
         t = ((CUnk_6ac4b8_2*)((char*)((CPed*)field_0)->m_intelligence + 4))->Func_6adb90();
         if (t && Func_6399d0(t)) {
-            int mode = *(int*)((char*)t + 8);
+            int mode = ((CTaskSimpleGoTo*)t)->field_8;
             if (mode == 4 || mode == 6 || mode == 7) {
                 CPed* ped = (CPed*)field_0;
                 if (!ped->m_collisionEntity) {
@@ -2830,13 +2830,13 @@ int CUnk_61bb76::Func_61e0c0() {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)&field_4;
     CTask* t = tm->FindTaskByType(0x2bd);
     if (t)
-        return *(int*)((char*)t + 0xc);
+        return (int)((CTaskComplexEnterCar*)t)->field_c; // 0x2bd: as driver
     t = tm->FindTaskByType(700);
     if (t)
-        return *(int*)((char*)t + 0xc);
+        return (int)((CTaskComplexEnterCar*)t)->field_c; // as passenger
     t = tm->FindTaskByType(0x2c5);
     if (t)
-        return *(int*)((char*)t + 8);
+        return (int)((CTaskSimpleCarDrive*)t)->field_8; // car drive
     return 0;
 }
 

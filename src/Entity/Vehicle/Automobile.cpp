@@ -1590,10 +1590,10 @@ void CAutomobile::VehicleDamage(float imp, int a1, int a2, int a3, int a4, int a
         }
         if (!by)
             goto notBuilding;
-        if ((by->m_typeStatus & 7) == 3 && (*(unsigned char*)((char*)by + 0x46c) & 1)) {
+        if ((by->m_typeStatus & 7) == 3 && (((CPed*)by)->field_46c & 1)) {
             // a ped pushing: its own push along its forward axis
             CMatrix* bm = ((CPlaceable*)by)->m_matrix;
-            float k = *(float*)((char*)by + 0x4dc);
+            float k = ((CPed*)by)->field_4dc;
             CVector v;
             v.x = bm->up.x * k;
             v.y = bm->up.y * k;
@@ -1777,7 +1777,7 @@ notBuilding:
             if (imp > 5.0f) {
                 CEntity* o = (*(CEntity **)&this->m_collisionEntity);
                 if (this->m_driver && o && (o->m_typeStatus & 7) == 2 &&
-                    (FindPlayerVehicle_560da0(-1, 0) != this || *((char*)o + 0x4a4) != 2) && *(CPed**)((char*)o + 0x460)) {
+                    (FindPlayerVehicle_560da0(-1, 0) != this || ((CVehicle*)o)->m_nCreatedBy != 2) && ((CVehicle*)o)->m_driver) {
                     short s = ((CVehAudio_6df*)((char*)this + 0x138))->Func_5008f0();
                     this->m_driver->Say(s == 0 ? 0x43 : s == 1 ? 0x42 : 0x44, 0, 0.66f, 0, 0, 0);
                 }

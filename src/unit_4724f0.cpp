@@ -614,7 +614,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         if (h != -1) {
             char* me = gPedPool->AtHandle(h);
             CTask* cur = *(CTask**)(*(char**)(me + 0x47c) + 0x10);
-            if (cur && cur->GetTaskType() == 0x3fe && *(char**)((char*)cur + 0x34) == ped)
+            if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->field_34 == ped)
                 return 0; // already doing it
         }
         void* t = TaskNew(0x44);

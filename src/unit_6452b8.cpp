@@ -1007,7 +1007,7 @@ void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
             field_f = 7;
             return;
         }
-        if (t->m_type == 2 && !(0.0f < *(float*)((char*)t + 0x4c0))) { // the vehicle's health
+        if (t->m_type == 2 && !(0.0f < ((CVehicle*)t)->m_fHealth)) { // the vehicle's health
             field_f = 7;
             return;
         }
@@ -1213,7 +1213,7 @@ CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
 void* CTaskComplexDestroyCar::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     // the vehicle's float at +0x4c0 must be positive
-    if (!field_10 || !(0.0f < *(float*)((char*)field_10 + 0x4c0)))
+    if (!field_10 || !(0.0f < ((CVehicle*)field_10)->m_fHealth)) // DestroyCar: field_10 is the vehicle
         return 0;
     if (*((char*)this + 0xc))
         return CreateFirstSubTask(p);

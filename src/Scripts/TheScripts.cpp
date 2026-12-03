@@ -3066,7 +3066,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         CollectParameters(1);
         CVehicle* v = (CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]);
         if ((v->m_nHandlingFlags & 0x20000) && v->m_nVehicleType == 0)
-            *(short*)((char*)v + 0x86c) = 0;
+            ((CAutomobile*)v)->m_wMiscComponentAngle = 0; // type 0 = automobile
         return 0;
     }
     case 0x9c5: { // condition: the ped attractor manager's 0x607fa0 (ped)
@@ -4977,9 +4977,9 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 continue;
             if (((CScript_469e00*)this)->Func_469e00((char*)ped))
                 continue;
-            if (*(int*)((char*)ped + 0x58c) != 0 || (*(unsigned*)((char*)ped + 0x46c) & 0x100))
+            if (((CPed*)ped)->field_58c != 0 || (((CPed*)ped)->field_46c & 0x100)) // ped pool: stride 0x7c4
                 continue;
-            if (!Func_48edb0(*(int*)((char*)ped + 0x598), gScriptParams[0], gScriptParams[1], gScriptParams[2]))
+            if (!Func_48edb0(((CPed*)ped)->m_pedType, gScriptParams[0], gScriptParams[1], gScriptParams[2]))
                 continue;
             if (FindPedGroupOf_89e((char*)ped))
                 continue;
@@ -5134,8 +5134,8 @@ char CRunningScript::ProcessCommands700To799(int command) {
         if (v) {
             if (*(unsigned*)((char*)v + 0x40) & 0x100)
                 r = 1;
-            else if (v->m_modelIndex == 0x21b && 1.0f > *(float*)((char*)v + 0x7d4) &&
-                     (char)gSurfaceInfos.Func_576ed0(*(unsigned char*)((char*)v + 0x747)))
+            else if (v->m_modelIndex == 0x21b && 1.0f > ((CAutomobile*)v)->m_fWheelsSuspensionCompression[0] && // model 0x21b: a car
+                     (char)gSurfaceInfos.Func_576ed0(((CAutomobile*)v)->m_wheelColPoint[0].surfaceB))
                 r = 1;
         }
         UpdateCompareFlag(r);
@@ -5650,9 +5650,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
         void* t = TaskNew_376(0x20);
         if (t)
             t = ((CTaskSimpleStandStill*)t)->Func_651550(999999, 1, 0, 8.0f);
-        ((CTaskMgr*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(t, 4, 0);
+        ((CTaskMgr*)((char*)((CPed*)ped)->m_intelligence + 4))->SetTask(t, 4, 0);
         ((CPed*)ped)->SetCharCreatedBy(2);
-        *(unsigned*)((char*)ped + 0x46c) &= 0x7fffffff;
+        ((CPed*)ped)->field_46c &= 0x7fffffff;
         CVector pos;
         pos.x = *(float*)&gScriptParams[0];
         pos.y = *(float*)&gScriptParams[1];
@@ -6312,7 +6312,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         if (((char*)v)[0x3ba] != 0x39 && ((char*)v)[0x3ba] != 0x3a)
             ((char*)v)[0x3ba] = 0;
         ((char*)v)[0x428] &= 0xef;
-        *(float*)((char*)v + 0x3c8) = 9.0f;
+        ((CVehicle*)v)->m_fAutoPilotCurrentSpeed = 9.0f;
         ((char*)v)[0x3bb] = 0;
         ((char*)v)[0x3b9] = 0;
         ((char*)v)[0x3d0] = 9;
@@ -7783,7 +7783,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
         float f = *(float*)&gScriptParams[1];
         if (v->m_nVehicleType == 0)
-            *(float*)((char*)v + 0x8a0) = f;
+            ((CAutomobile*)v)->m_fCarTraction = f; // type 0 = automobile
         else
             *(float*)((char*)v + 0x794) = f;
         return 0;
@@ -8756,7 +8756,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         veh->m_moveSpeed[1] = m[5] * f;
         veh->m_moveSpeed[2] = m[6] * f;
         if ((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x2000000) && veh->m_nVehicleType == 0)
-            *(float*)((char*)veh + 0x84c) = 0.22f;
+            ((CAutomobile*)veh)->m_wheelSpeed[1] = 0.22f; // type 0 = automobile
         return 0;
     }
     case 0x4bd: { // vehicle flag +0x42b bit 3 (vehicle, on)

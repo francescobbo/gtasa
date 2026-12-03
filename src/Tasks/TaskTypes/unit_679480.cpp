@@ -2132,7 +2132,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
         CUnk_6ac4b8_2* manager = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
         CTask* task = manager->FindTaskByTypeInSlot(3, 0x2bd);
         if (task)
-            field_54 = *(int*)((char*)task + 0x4c);
+            field_54 = ((CTaskComplexEnterCarAsDriver*)task)->field_4c; // slot 3 task of type 0x2bd
     }
 
     if (!(((unsigned char*)field_1c)[0x429] & 4) && distance > threshold

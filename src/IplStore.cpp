@@ -12,6 +12,7 @@
 #include "Building.h"
 #include "Dummy.h"
 #include "Object.h"
+#include "Vehicle.h"
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
@@ -398,11 +399,11 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (FindPlayerPed(-1) && !noLookAhead) {
         CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
         if (v) {
-            float d = (float)(*(float*)((char*)v + 0x44) * 80.0);
+            float d = (float)(v->m_moveSpeed[0] * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             x = d + x;
-            d = (float)(*(float*)((char*)v + 0x48) * 80.0);
+            d = (float)(v->m_moveSpeed[1] * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             y = d + y;

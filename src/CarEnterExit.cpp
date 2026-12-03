@@ -6,6 +6,7 @@
 #include "Pad.h"
 class CUnk_70a21d;
 #include "Bike.h"
+#include "Automobile.h"
 #include "PlayerPed.h"
 void* FirstAssocWithFlag(void* clump, int flags);          // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);          // 0x4e0a00 next one
@@ -1476,11 +1477,11 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     }
     char* handling = *(char**)(veh + 0x384);
     if ((*(unsigned*)(handling + 0xcc) & 0x8000) && vehicle->m_nVehicleType == 0
-        && !(*(int*)(veh + 0x670) && *(int*)(veh + 0x668))) {
+        && !(((CAutomobile*)vehicle)->m_aCarNodes[10] && ((CAutomobile*)vehicle)->m_aCarNodes[8])) {
         // one side only
-        if (*(int*)(veh + 0x670) && Func_676ba0(vehicle, 10, driverSeat))
+        if (((CAutomobile*)vehicle)->m_aCarNodes[10] && Func_676ba0(vehicle, 10, driverSeat))
             return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-        if (*(int*)(veh + 0x668) && Func_676ba0(vehicle, 8, driverSeat))
+        if (((CAutomobile*)vehicle)->m_aCarNodes[8] && Func_676ba0(vehicle, 8, driverSeat))
             return Door_6749(vehicle, 8, &p10, outPos, outDoor); // sic: the other door's position
         return false;
     }

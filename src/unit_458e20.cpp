@@ -618,7 +618,7 @@ have:
         break;
     case 0x12:
         ((CObject*)*obj)->m_objectFlags |= 4;
-        *(short*)((char*)*obj + 0x13e) = (short)(ammo / 5);
+        ((CObject*)*obj)->field_13e = (short)(ammo / 5);
         break;
     }
 }

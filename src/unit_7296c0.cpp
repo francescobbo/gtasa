@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Object.h"
 #include "Cam.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -2532,7 +2533,7 @@ void CEntity::Func_731390() {
     unsigned char et = eb[0x36] & 7;
     if (et != 2 && e->m_matrix && ((float*)e->m_matrix)[10] < 0.96)
         return;
-    if (et == 2 && (*(unsigned*)(eb + 0x40) & 0x20000000))
+    if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
     CModelInfo2d_731* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
@@ -2637,7 +2638,7 @@ void CEntity::Func_731390() {
                 k = key * 8;
                 goto pattern;
             case 8:
-                if ((eb[0x36] & 7) == 4 && (*(unsigned*)(eb + 0x140) & 0x800)) {
+                if ((eb[0x36] & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x800)) {
                     if (gTimeMs_731 & 0x400)
                         on = true;
                     if (u & 1)

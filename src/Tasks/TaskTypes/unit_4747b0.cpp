@@ -4,6 +4,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "PedGroup.h"
 #include "Matrix.h"
+#include "Vehicle.h"
 
 extern unsigned gTimeMs; // 0xc0fd74
 extern unsigned gFrameCounter; // 0xc0fd40
@@ -157,15 +158,15 @@ template <class T> void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     CEntity* e = entity;
     if (e && e->m_type == 3 && PedsInSameGroup_475(ped, (CPed*)e)) {
         CEntity* veh = 0;
-        if (!(*(unsigned*)((char*)e + 0x40) & 0x100)) {
-            CEntity* v = *(CEntity**)((char*)e + 0x568);
+        if (!(((CPed*)e)->m_physicalFlags & 0x100)) { // e is a ped (m_type 3)
+            CEntity* v = *(CEntity**)&((CPed*)e)->field_568;
             if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)) {
-                if (*(int*)((char*)v + 0x590) == 5)
+                if (((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             } else {
-                v = *(CEntity**)((char*)e + 0x584);
+                v = *(CEntity**)&((CPed*)e)->field_584;
                 if (v && v->m_type == 2 && ((*(CEntity **)&ped->field_568) == v || (*(CEntity **)&ped->field_584) == v)
-                    && *(int*)((char*)v + 0x590) == 5)
+                    && ((CVehicle*)v)->m_nVehicleType == 5)
                     veh = v;
             }
         }

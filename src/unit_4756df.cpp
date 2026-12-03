@@ -1,3 +1,6 @@
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Plane.h"
 #include "Physical.h"
 #include "RunningScript.h"
 #include "VehPool.h"
@@ -766,15 +769,15 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         CollectParameters(2);
         CVehicle* veh = (CVehicle*)(gVehPoolM_477->AtHandle(gScriptParams[0]));
         float s = *(float*)&gScriptParams[1];
-        char* h = *(char**)((char*)veh + 0x384);
+        char* h = (char*)veh->m_pHandlingData;
         if (!h)
             return 0;
         float g = *(float*)(h + 0x10);
         if (gFlt_8a1efc < g)
-            *(float*)((char*)veh + 0x98) = (float)(g * gCastDraft_8a1dd0 / gBranchDraft_8a1ee0);
+            veh->m_airResistance = (float)(g * gCastDraft_8a1dd0 / gBranchDraft_8a1ee0);
         else
-            *(float*)((char*)veh + 0x98) = g;
-        *(float*)((char*)veh + 0x98) = *(float*)((char*)veh + 0x98) * s;
+            veh->m_airResistance = g;
+        veh->m_airResistance = veh->m_airResistance * s;
         return 0;
     }
     case 0x88c: { // vehicle (handle) to (x, y, z) via 0x4367a0
@@ -1511,11 +1514,11 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
     case 0x825: { // vehicle (handle): by its type (+0x594) 3: float +0x84c = 0.22, 4: float +0x9c4 = 0.18
         CollectParameters(1);
         CVehicle* v = (CVehicle*)(gVehPoolL_478->AtHandle(gScriptParams[0]));
-        int type = *(int*)((char*)v + 0x594);
+        int type = v->m_nVehicleSubType;
         if (type == 3)
-            *(float*)((char*)v + 0x84c) = 0.2199999988079071f;
+            ((CAutomobile*)v)->m_wheelSpeed[1] = 0.2199999988079071f; // CHeli rotor speed (gta-reversed m_fHeliRotorSpeed)
         else if (type == 4)
-            *(float*)((char*)v + 0x9c4) = 0.18000000715255737f;
+            ((CPlane*)v)->m_fPropSpeed = 0.18000000715255737f;
         return 0;
     }
     case 0x828: // int 0xbffbb0 = param 0
@@ -1559,11 +1562,11 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVector old = {ts[0], ts[1], ts[2]};
         CVector in = {(float)(PF_s0(1) / 50.0), (float)(PF_s0(2) / 50.0), (float)(PF_s0(3) / 50.0)};
         CVector t;
-        CVector* r = Multiply3x3_MV(&t, *(void**)((char*)v + 0x14), &in);
+        CVector* r = Multiply3x3_MV(&t, (*(void **)&v->m_matrix), &in);
         old.x += r->x;
         old.y += r->y;
         old.z += r->z;
-        if (*(unsigned char*)((char*)v + 0x1c) & 4) {
+        if ((*(unsigned char*)&v->m_flags) & 4) {
             typedef void(__thiscall * Vf)(char*, int);
             (*(Vf*)(*(char**)(char*)v + 0x10))((char*)v, 0);
             ((CPhysical*)v)->AddToMovingList();
@@ -1578,9 +1581,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVehicle* v = (CVehicle*)(gVehPoolL_478->AtHandle(gScriptParams[0]));
         CVector in = {gTimeStep * PF_s0(1), gTimeStep * PF_s0(2), gTimeStep * PF_s0(3)};
         CVector t;
-        CVector* r = Multiply3x3_MV(&t, *(void**)((char*)v + 0x14), &in);
+        CVector* r = Multiply3x3_MV(&t, (*(void **)&v->m_matrix), &in);
         CVector p = *r;
-        if (*(unsigned char*)((char*)v + 0x1c) & 4) {
+        if ((*(unsigned char*)&v->m_flags) & 4) {
             typedef void(__thiscall * Vf)(char*, int);
             (*(Vf*)(*(char**)(char*)v + 0x10))((char*)v, 0);
             ((CPhysical*)v)->AddToMovingList();
@@ -1673,9 +1676,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)(gVehPoolL_478->AtHandle(gScriptParams[0]));
         if (gScriptParams[1])
-            *(unsigned char*)((char*)v + 0x42d) |= 1;
+            v->m_vehicleLowerFlagBytes[1] |= 1;
         else
-            *(unsigned char*)((char*)v + 0x42d) &= 0xfe;
+            v->m_vehicleLowerFlagBytes[1] &= 0xfe;
         return 0;
     }
     case 0x7ef: { // (x, y, z) -> 0x585c80
@@ -1790,18 +1793,18 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVector f = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         CVector off = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
         CVector t;
-        CVector* c = Multiply3x3_MV(&t, *(void**)((char*)v + 0x14), (CVector*)((char*)v + 0xa4));
+        CVector* c = Multiply3x3_MV(&t, (*(void **)&v->m_matrix), (CVector*)((char*)v + 0xa4));
         off.x += c->x;
         off.y = c->y + off.y;
         off.z = c->z + off.z;
         CVector dir = f;
         dir.Normalise();
         CVector t2;
-        c = Multiply3x3_MV(&t2, *(void**)((char*)v + 0x14), (CVector*)((char*)v + 0xa4));
+        c = Multiply3x3_MV(&t2, (*(void **)&v->m_matrix), (CVector*)((char*)v + 0xa4));
         CVector r = {off.x - c->x, off.y - c->y, off.z - c->z};
         CVector cr;
-        float m = CrossProduct_478(&cr, &r, &dir)->MagnitudeSqr() / *(float*)((char*)v + 0x90);
-        float k = 1.0f / (m + 1.0f / *(float*)((char*)v + 0x8c));
+        float m = CrossProduct_478(&cr, &r, &dir)->MagnitudeSqr() / v->m_turnMass;
+        float k = 1.0f / (m + 1.0f / v->m_mass);
         CVector imp = {k * f.x, k * f.y, k * f.z};
         ((CPhysical*)v)->ApplyForce(imp, off, true);
         return 0;
@@ -1966,7 +1969,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
     case 0x803: { // condition: vehicle (handle) kind (+0x594) 0 with handling flag 0x20000 (+0x38c)
         CollectParameters(1);
         CVehicle* v = (CVehicle*)(gVehPoolL_478->AtHandle(gScriptParams[0]));
-        UpdateCompareFlag(*(int*)((char*)v + 0x594) == 0 && (*(unsigned*)((char*)v + 0x38c) & 0x20000));
+        UpdateCompareFlag(v->m_nVehicleSubType == 0 && (v->m_nHandlingFlags & 0x20000));
         return 0;
     }
     case 0x80a: { // object (handle) 2d effect (param 1) position -> x, y, z

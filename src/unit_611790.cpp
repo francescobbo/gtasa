@@ -355,10 +355,10 @@ bool CPedGroup::Func_613910(CVehicle* v) {
         if (m->field_58c && (m->field_46c & 0x100) && m->field_58c == (intptr_t)v)
             return true;
         CTask* t = m->GetIntelligence()->Func_61d280(0x2bd);
-        if (t && *(CVehicle**)((char*)t + 0xc) == v)
+        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->field_c == v)
             return true;
         t = m->GetIntelligence()->Func_61d280(0x2bc);
-        if (t && *(CVehicle**)((char*)t + 0xc) == v)
+        if (t && (CVehicle*)((CTaskComplexEnterCar*)t)->field_c == v)
             return true;
     }
     return false;

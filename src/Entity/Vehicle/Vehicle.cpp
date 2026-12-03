@@ -8292,7 +8292,7 @@ LAB_00716d69:
   if (local_58 == 0) {
     if (this->m_nVehicleType == 0) {
       fVar15 = (double)__CIsqrt();
-      *(float *)(param_1 + 0x950) = (float)fVar15;
+      ((CAutomobile*)this)->m_fDoomHorizontalRotation = (float)fVar15; // m_nVehicleType == 0
     }
     *param_3 = local_68;
     local_58 = iVar12;

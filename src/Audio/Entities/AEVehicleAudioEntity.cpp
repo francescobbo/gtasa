@@ -15,6 +15,8 @@
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Bike.h"
+#include "Plane.h"
+#include "Boat.h"
 #include "Transmission.h"
 
 
@@ -2394,7 +2396,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
     float e = 1.0f - d;
     if (!(1.0f > e))
         e = 1.0f;
-    float sp = (float)(*(float*)((char*)v + 0x5a4) * 3.0);
+    float sp = (float)(((CBoat*)v)->m_EngineSpeed * 3.0);
     float t;
     if (1.0f < sp)
         t = 1.0f;
@@ -3120,7 +3122,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCPlane(tVehicleAudioParams* params) {
             CancelVehicleEngineSound(i);
         return;
     }
-    float rotor = *(float*)(((char*)params->Vehicle) + 0x9c4) / 0.3400000035762787;
+    float rotor = ((CPlane*)params->Vehicle)->m_fPropSpeed / 0.3400000035762787;
     if (gVehicleAudioPlayerDriver && m_IsPlayerDriver)
         GetAccelAndBrake(params);
     else
@@ -3167,7 +3169,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(tVehicleAudioParams* params) {
             CancelVehicleEngineSound(i);
         return;
     }
-    float rotor = *(float*)(((char*)params->Vehicle) + 0x84c) / 0.2199999988079071;
+    float rotor = ((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071;
     if (gVehicleAudioPlayerDriver && m_IsPlayerDriver)
         GetAccelAndBrake(params);
     else
@@ -3784,7 +3786,7 @@ void CAEVehicleAudioEntity::ProcessDummyJet(tVehicleAudioParams* params) {
     float x = (float)(m / 255.0);
     float c = 1.0f < x ? 1.0f : x;
     x = c >= 0.0 ? (1.0f < x ? 1.0f : x) : 0.0f;
-    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(*(float*)((char*)v + 0x9c4) / 0.3400000035762787);
+    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
     if (f > 1.0f)
         f = 1.0f;
     float rev = f >= 0.2000000029802322 ? (float)((f - 0.2000000029802322) / 0.800000011920929) : 0.0f;
@@ -3912,7 +3914,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(tVehicleAudioParams* params) {
     float c = 1.0f < x ? 1.0f : x;
     x = c >= 0.0 ? (1.0f < x ? 1.0f : x) : 0.0f;
     float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071)
-                   : (float)(*(float*)(((char*)params->Vehicle) + 0x9c4) / 0.3400000035762787);
+                   : (float)(((CPlane*)params->Vehicle)->m_fPropSpeed / 0.3400000035762787);
     if (f > 1.0f)
         f = 1.0f;
     float rev = f >= 0.2000000029802322 ? (float)((f - 0.2000000029802322) / 0.800000011920929) : 0.0f;
@@ -3981,7 +3983,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
             CancelVehicleEngineSound(i);
         return;
     }
-    float x = (float)(*(float*)((char*)v + 0x9c4) / 0.3400000035762787);
+    float x = (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
     float c = 1.0f < x ? 1.0f : x;
     x = c >= 0.0 ? (1.0f < x ? 1.0f : x) : 0.0f;
     float rev = GetPiecewiseLinear(x, 3, g_93c16c);
@@ -4142,7 +4144,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
     float x = (float)(m / 255.0);
     float c = 1.0f < x ? 1.0f : x;
     x = 0.0f <= c ? (1.0f < x ? 1.0f : x) : 0.0f;
-    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(*(float*)((char*)v + 0x9c4) / 0.3400000035762787);
+    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
     c = 1.0f < f ? 1.0f : f;
     f = 0.0f <= c ? (1.0f < f ? 1.0f : f) : 0.0f;
     float rev = GetPiecewiseLinear(f, 3, g_93c16c);
@@ -4235,7 +4237,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(tVehicleAudioParams* params) {
     float x = (float)(m / 255.0);
     float c = 1.0f < x ? 1.0f : x;
     x = 0.0f <= c ? (1.0f < x ? 1.0f : x) : 0.0f;
-    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(*(float*)((char*)v + 0x9c4) / 0.3400000035762787);
+    float f = prop ? (float)(x * 0.30000001192092896 + 0.699999988079071) : (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
     c = 1.0f < f ? 1.0f : f;
     f = 0.0f <= c ? (1.0f < f ? 1.0f : f) : 0.0f;
     float rev = GetPiecewiseLinear(f, 3, g_93c16c);
@@ -4274,7 +4276,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28)
         || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float r = (float)(*(float*)(((char*)params->Vehicle) + 0x84c) / 0.2199999988079071);
+    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
     float c = 1.0f < r ? 1.0f : r;
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, g_93c1ac);
@@ -4336,7 +4338,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(tVehicleAudioParams* params) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28)
         || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float r = (float)(*(float*)(((char*)params->Vehicle) + 0x84c) / 0.2199999988079071);
+    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
     float c = 1.0f < r ? 1.0f : r;
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, g_93c1ac);
@@ -4398,7 +4400,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(tVehicleAudioParams* params) {
     if ((m_PlayerEngineBank == 0xc && !gAudioHardware_bd6f60.IsSoundBankLoaded(0xd, 0x12))
         || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float r = (float)(*(float*)(((char*)params->Vehicle) + 0x84c) / 0.2199999988079071);
+    float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
     float c = 1.0f < r ? 1.0f : r;
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, g_93c1ac);

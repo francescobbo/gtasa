@@ -229,7 +229,7 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) 
         if (st == 0x384 || st == 0x39e) {
             char* g = (char*)m_pSubTask;
             if (g && other) {
-                float* v = (float*)((char*)other + 0x44);
+                float* v = ((CPhysical*)other)->m_moveSpeed; // events 1 / 0x38 carry a vehicle
                 float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
                 if (s2 < 0.015625f && Func_60f820(other, (CVector*)(g + 0xc), *(float*)(g + 0x18))) {
                     CEntity* o = other;
@@ -3005,7 +3005,7 @@ bool CTaskComplexFollowPointRoute::MakeAbortable(void* ped, int priority, void* 
         CEntity* obstacle = (type == 1 || type == 0x38) ? *(CEntity**)((char*)event + 0x14) : 0;
         int task = m_pSubTask->GetTaskType();
         if ((task == 900 || task == 0x39e) && obstacle) {
-            CVector speed = *(CVector*)((char*)obstacle + 0x44);
+            CVector speed = ((CPhysical*)obstacle)->m_vecMoveSpeed; // events 1 / 0x38 carry a vehicle
             CVector* target = (CVector*)((char*)m_pSubTask + 0xc);
             float& r = ((CTaskSimpleGoTo*)m_pSubTask)->field_18;
             if (speed.MagnitudeSqr() < 0.015625f && Func_60f820(obstacle, target, r)) {
@@ -4265,7 +4265,7 @@ void Func_69db60(CTaskComplexFollowNodeRoute* self, CPed* ped) {
                 }
                 if ((unsigned)g_c0fd74 < (unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64))) {
                     ((CTaskSimpleUseGun*)self)->Func_63db60(ped, *(CEntity**)(b + 0x60), 3);
-                } else if (*(char*)((char*)t + 0x10) == 3) {
+                } else if (((CTaskSimpleUseGun*)t)->field_10 == 3) {
                     *(int*)(b + 0x64) = g_c0fd74;
                     *(int*)(b + 0x68) = g_948814_699;
                     *(char*)(b + 0x6c) = 1;

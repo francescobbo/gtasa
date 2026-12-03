@@ -40,7 +40,7 @@ bool IsValidPoolObject_5b9e10(CEntity* entity) {
         return false;
     if (entity->m_flags & 0x100)
         return true;
-    return *(void**)((char*)entity + 0xb0) != 0;
+    return ((CObject*)entity)->m_pCollisionList.first != 0; // entity is from the object pool
 }
 
 // 0x5b9e80

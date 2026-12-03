@@ -11,6 +11,7 @@
 #include "PedIntel.h"
 #include "PedPool.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "IkMgr.h"
@@ -320,17 +321,17 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         CollectParameters(2);
         CPed* v = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)v + 0x40) &= ~0x4000u;
+            ((CPed*)v)->m_physicalFlags &= ~0x4000u;
             if (missionCleanup) {
                 WorldRemove((char*)v);
-                *(unsigned*)((char*)v + 0x1c) |= 0x40000;
+                ((CPed*)v)->m_flags |= 0x40000;
                 WorldAdd((char*)v);
             }
         } else {
-            *(unsigned*)((char*)v + 0x40) |= 0x4000;
-            unsigned f = *(unsigned*)((char*)v + 0x1c);
+            ((CPed*)v)->m_physicalFlags |= 0x4000;
+            unsigned f = ((CPed*)v)->m_flags;
             if (f & 0x40000) {
-                *(unsigned*)((char*)v + 0x1c) = f & ~0x40000u;
+                ((CPed*)v)->m_flags = f & ~0x40000u;
                 if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
                     ((CPhysical_lb*)v)->AddToMovingList();
             }
@@ -352,7 +353,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     case 0x594: { // vehicle (handle) clump plugin int = param 1
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
-        SetClumpPluginInt(*(void**)((char*)v + 0x18), gScriptParams[1]);
+        SetClumpPluginInt(((CVehicle*)v)->m_rwObject, gScriptParams[1]);
         return 0;
     }
     case 0x597: { // ped (handle) flag +0x46c bit 26
@@ -548,17 +549,17 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)v + 0x40) &= ~0x4000u;
+            ((CVehicle*)v)->m_physicalFlags &= ~0x4000u;
             if (missionCleanup) {
                 WorldRemove((char*)v);
-                *(unsigned*)((char*)v + 0x1c) |= 0x40000;
+                ((CVehicle*)v)->m_flags |= 0x40000;
                 WorldAdd((char*)v);
             }
         } else {
-            *(unsigned*)((char*)v + 0x40) |= 0x4000;
-            unsigned f = *(unsigned*)((char*)v + 0x1c);
+            ((CVehicle*)v)->m_physicalFlags |= 0x4000;
+            unsigned f = ((CVehicle*)v)->m_flags;
             if (f & 0x40000) {
-                *(unsigned*)((char*)v + 0x1c) = f & ~0x40000u;
+                ((CVehicle*)v)->m_flags = f & ~0x40000u;
                 if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
                     ((CPhysical_lb*)v)->AddToMovingList();
             }
@@ -1000,7 +1001,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         CollectParameters(2);
         CVehicle* a = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
         char* b = gVehiclePool->AtHandle(gScriptParams[1]);
-        *(char**)((char*)a + 0x41c) = b;
+        (*(char **)&a->pad_3cc[80]) = b;
         ((CReferenced*)b)->AddReference((CReferenced**)((char*)a + 0x41c));
         char kind = ((char*)a)[0x3ba];
         if (kind != 0x39 && kind != 0x3a)

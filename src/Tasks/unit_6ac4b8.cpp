@@ -6,6 +6,8 @@
 #include "Referenced.h"
 #include "Matrix.h"
 #include "Entity.h"
+#include "Physical.h"
+#include "Vehicle.h"
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -377,14 +379,14 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         ((targetType = target->m_type & 7) == 4 &&
          (*(unsigned*)((char*)target + 0x1c) & targetType) == 0 &&
          (*(unsigned*)((char*)target + 0x1c) & 0x40000) == 0 &&
-         (*(unsigned char*)((char*)target + 0x40) & targetType) == 0)) {
+         (*(unsigned char*)&((CPhysical*)target)->m_physicalFlags & targetType) == 0)) {
         MakeAbortable(p, 1, 0);
         return true;
     }
 
     if (targetType == 2) {
-        if (*(int*)((char*)target + 0x594) == 6 &&
-            ((CVector*)((char*)target + 0x44))->Magnitude() > g_8a1d10_6ac) {
+        if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
+            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > g_8a1d10_6ac) {
             MakeAbortable(p, 1, 0);
             return true;
         }

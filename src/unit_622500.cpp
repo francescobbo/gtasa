@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Object.h"
 #include "PedGroupIntel.h"
 #include "EventHandler.h"
 #include "TaskManager.h"
@@ -272,7 +273,7 @@ void CIntelSub_622::Func_622e30(CPed* ped) {
     scanner.InitObjectScanner();
     ((CUnk_61bb76*)&scanner)->Func_61c170(ped); // the scan (0x61c170 runs on the scanner)
     CEntity* obj = (CEntity*)scanner.closest;
-    if (obj && !(*(unsigned*)((char*)obj + 0x140) & 0x400) && !(*(unsigned*)((char*)obj + 0x140) & 1) && (obj->m_flags & 1)) {
+    if (obj && !(((CObject*)obj)->m_objectFlags & 0x400) && !(((CObject*)obj)->m_objectFlags & 1) && (obj->m_flags & 1)) {
         CVector* op = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)&obj->m_placement;
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector d;

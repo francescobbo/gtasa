@@ -7,6 +7,9 @@
 #include "PedGroup.h"
 #include "StreamedScripts.h"
 #include "Camera.h"
+#include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
 #include "Physical.h"
 #include "RunningScript.h"
 extern int gScriptParams[32];          // 0xabb610
@@ -895,13 +898,13 @@ void CUpsideDownCarCheck::UpdateTimers() {
             e[0] = 0;
             continue;
         }
-        int type = *(int*)((char*)v + 0x590);
+        int type = v->m_nVehicleType;
         unsigned wheels = 0;
         if (type == 0)
-            wheels = (unsigned char)((char*)v)[0x960];
+            wheels = ((CAutomobile*)v)->m_nNumContactWheels; // type 0: car
         else if (type == 9)
-            wheels = (unsigned char)((char*)v)[0x804];
-        float upZ = *(float*)(*(char**)((char*)v + 0x14) + 0x28);
+            wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
+        float upZ = *(float*)((*(char **)&v->m_matrix) + 0x28);
         if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ)
             || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
             e[0] = 0;
@@ -940,7 +943,7 @@ void CStuckCarCheck_46a::Process() {
         CVehicle* v = (CVehicle*)(GetVehicle_46a(h));
         if (v) {
             CVec_46a* last = (CVec_46a*)(e + 4);
-            if (!*(int*)((char*)v + 0x460)) {
+            if (!v->m_driver) {
                 *last = *EntityPos_46a((char*)v);
                 *(unsigned*)(e + 0x10) = now;
                 continue;
@@ -958,9 +961,9 @@ void CStuckCarCheck_46a::Process() {
             bool warp = e[0x1e] && e[0x1c];
             if (e[0x1f] && gScrB.IsCarUpsideDown((char*)v))
                 warp = true;
-            if (!(e[0x20] && (*(unsigned*)((char*)v + 0x40) & 0x100)) && !warp)
+            if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
-            float r = *(float*)(*(char**)(gModelInfos[*(short*)((char*)v + 0x22)] + 0x14) + 0x24);
+            float r = *(float*)(*(char**)(gModelInfos[v->m_modelIndex] + 0x14) + 0x24);
             CVec_46a c;
             if (gCamera_46a7.IsSphereVisible((CVector *)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
                 continue;
@@ -970,7 +973,7 @@ void CStuckCarCheck_46a::Process() {
                 float heading;
                 bool found;
                 CVec_46a t;
-                pos = *gPaths.NodeCoorsForCar(&t, *(int*)((char*)v + 0x390), *(int*)((char*)v + 0x394), &heading, &found);
+                pos = *gPaths.NodeCoorsForCar(&t, (*(int*)&v->pad_390[0]), (*(int*)&v->pad_390[4]), &heading, &found);
                 if (found)
                     WarpCar((char*)v, &pos, heading);
                 continue;

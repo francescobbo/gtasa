@@ -149,7 +149,10 @@ public:
     CVector m_vWheelCollisionPos[4];     // +0x8f8
     char pad_928[0x94c - 0x928];
     float m_fDoomVerticalRotation;       // +0x94c
-    char pad_950[0x960 - 0x950];
+    union {
+        char pad_950[0x960 - 0x950];
+        float m_fDoomHorizontalRotation;     // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
+    };
     union {
         struct {
             unsigned char m_nNumContactWheels;     // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)

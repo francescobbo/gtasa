@@ -6,6 +6,7 @@
 #include "IkMgr.h"
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 CReferenced* FindPlayerPed(int player); // 0x560ee0
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
@@ -165,7 +166,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                     s = DotProduct(*Pos_687(ped), lm->up) + s;
                     if (0.0f > s) {
                         float rm = rel.MagnitudeSqr();
-                        float r = *(float*)((char*)go + 0x18);
+                        float r = ((CTaskSimpleGoToPoint*)go)->field_18;
                         if (!((r + 1.0f) * (r + 1.0f) < rm)) {
                             target.x = lm->up.x * 2.0 + target.x;
                             target.y = lm->up.y * 2.0 + target.y;

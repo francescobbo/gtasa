@@ -36,11 +36,11 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         CVehicle* v = (CVehicle*)m->field_58c;
         if (!v || !(m->field_46c & 0x100) || v != (CVehicle*)group->membership.leader->field_58c) {
             CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
-            if (!t || !(v = *(CVehicle**)((char*)t + 0xc))) {
+            if (!t || !(v = (CVehicle*)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c) /* 0x2ce */) {
                 t = m->GetIntelligence()->Func_61d280(0x2bc);
                 if (!t)
                     continue;
-                v = *(CVehicle**)((char*)t + 0xc);
+                v = (CVehicle*)((CTaskComplexEnterCar*)t)->field_c; // 0x2bc: as passenger
             }
         }
         if (!v)
@@ -93,9 +93,9 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         }
         CTask* t = m->GetIntelligence()->Func_61d280(0x2ce);
         int v;
-        if (!t || !(v = *(int*)((char*)t + 0xc))) {
+        if (!t || !(v = (int)((CTaskComplexEnterCarAsPassengerWait*)t)->field_c)) {
             t = m->GetIntelligence()->Func_61d280(0x2bc);
-            if (!t || !(v = *(int*)((char*)t + 0xc)))
+            if (!t || !(v = (int)((CTaskComplexEnterCar*)t)->field_c))
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);

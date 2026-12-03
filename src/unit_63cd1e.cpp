@@ -3,6 +3,9 @@
 #include "Vector.h"
 #include "ColSphere.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Object.h"
+#include "Ped.h"
+#include "Vehicle.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
 extern void* g_ca5088;      // 0xca5088 init flag: &g_ca508c once set
@@ -54,9 +57,9 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     CVector n = *normal;
     unsigned char* o = (unsigned char*)obj;
     float scale = (float)(Func_63bfa0(this, ped) * g_8a17c8);
-    if (o[0x144] < 200 && !(o[0x40] & 4) && !(g_8b84c0 <= *(float*)(*(char**)(o + 0x160) + 0x18))) {
+    if (o[0x144] < 200 && !(o[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
         unsigned flags = *(unsigned*)(o + 0x1c);
-        char* ci = *(char**)(o + 0x160);
+        char* ci = (char*)((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)(ci + 0x14))) {
             typedef void (__thiscall *VFn)(void*, int);
             ((VFn)(*(void***)obj)[4])(obj, 0);
@@ -65,16 +68,16 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         flags = *(unsigned*)(o + 0x1c);
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (o[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
-            char* pbp = *(char**)(o + 0x14) ? *(char**)(o + 0x14) + 0x30 : (char*)obj + 4;
+            char* pbp = (*(char **)&obj->m_matrix) ? (*(char **)&obj->m_matrix) + 0x30 : (char*)obj + 4;
             float* pb = (float*)pbp;
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
                         pos->x - pb[0], pos->y - pb[1], pos->z - pb[2], 1);
         }
     }
-    int idx = *(signed char*)((char*)ped + 0x718);
+    int idx = (*(signed char*)&ped->m_currentWeaponSlot);
     int weapon = *(int*)((char*)ped + 0x5a0 + idx * 28);
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
-    idx = *(signed char*)((char*)ped + 0x718);
+    idx = (*(signed char*)&ped->m_currentWeaponSlot);
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
     int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
@@ -113,18 +116,18 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     CReferenced* target = this->field_18;
 
     if (target) {
-        if ((*((unsigned char*)target + 0x36) & 7) != 3) {
-            return target == *(CReferenced**)(ped_c + 0x568);
+        if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
+            return target == (*(CReferenced **)&ped->field_568);
         }
         Func_600510(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
-            char* p = *(char**)(ped_c + 0x14) ? *(char**)(ped_c + 0x14) + 0x30 : ped_c + 0x4;
+            char* p = (*(char **)&ped->m_matrix) ? (*(char **)&ped->m_matrix) + 0x30 : ped_c + 0x4;
             if (((float*)p)[2] - (float)g_8a1fc0 > 0.0f) {          // unsure: sign test on the ped's z
-                if (!(*(unsigned*)((char*)target + 0x46c) & 0x4000000)) return false;
+                if (!(((CPed*)target)->field_46c & 0x4000000)) return false;
                 reachHi = (float)(reachHi - g_8a2238);
             }
         }
-        char* e = (char*)Func_6adb90(*(char**)((char*)target + 0x47c) + 4);
+        char* e = (char*)Func_6adb90((char*)((CPed*)target)->m_intelligence + 4);
         if (e && *(char**)(e + 0x14)) {                              // unsure: vcall slot 4 == 0xcf part omitted
             char* inner = *(char**)(e + 0x14);
             float a = *(float*)(e + 0x20);
@@ -137,7 +140,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     }
 
     // Candidate loop over the 16 entries of ped->0x47c->0x130 (asm 63d2a0..63d46e). Shape only.
-    char* list = *(char**)(ped_c + 0x47c) + 0x130;
+    char* list = (*(char **)&ped->m_intelligence) + 0x130;
     char* best = nullptr;
     float bestDist = reachHi;
     for (int i = 0; i < 16; i++) {
@@ -150,11 +153,11 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
     }
     if (best) {
-        *(float*)(ped_c + 0x55c) = bestDist;   // asm 63d47a: store the chosen distance
+        ped->field_55c = bestDist;   // asm 63d47a: store the chosen distance
         return true;
     }
-    char* t2 = *(char**)(ped_c + 0x568);
-    if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && *(int*)(t2 + 0x590) == 0) return true;
+    char* t2 = (*(char **)&ped->field_568);
+    if (t2 && (*((unsigned char*)t2 + 0x36) & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }
 

@@ -7095,12 +7095,12 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     if (by->m_pedType != 0 && by->m_pedType != 1)
         return;
     if (victim && (((char*)victim)[0x36] & 7) == 3)
-        policeVictim = Func_625400(*(int*)((char*)victim + 0x598));
+        policeVictim = Func_625400(((CPed*)victim)->m_pedType);
     if (type == 2) {
         if ((((char*)victim)[0x36] & 7) == 3 && IsPedPointerValid(victim)) {
             CWanted_541* w = (*(CWanted_541 ***)&by->m_playerData) ? *(*(CWanted_541 ***)&by->m_playerData) : 0;
-            if (w->field_2c == 0 && (*(int*)((char*)victim + 0x46c) & 0x800000)) {
-                int state = *(int*)((char*)victim + 0x530);
+            if (w->field_2c == 0 && (((CPed*)victim)->field_46c & 0x800000)) {
+                int state = ((CPed*)victim)->m_pedState;
                 if (state == 0x36 || state == 0x37)
                     return;
                 PrintBig(gText_53d.Get("GOODBOY"), 5000, 0);

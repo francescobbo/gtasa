@@ -71,7 +71,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
         if (r != 0xcb && r != 0xf4) {
             return 0;
         }
-        if ((*(unsigned*)((char*)field_c + 0x40) & 0x100) == 0) {
+        if ((((CPed*)field_c)->m_physicalFlags & 0x100) == 0) { // the target is a ped (sibling tasks cast field_c to CPed)
             return CreateFirstSubTask(p);
         }
         field_34 = -1;
@@ -145,8 +145,8 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
     CReferenced* target = field_c;
     float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
                                                    : (float*)((*(int*)&ped->m_matrix) + 0x30);
-    float* tf = (*(int*)((char*)target + 0x14) == 0) ? (float*)((char*)target + 4)
-                                                     : (float*)(*(int*)((char*)target + 0x14) + 0x30);
+    float* tf = (*(int*)&((CPed*)target)->m_matrix == 0) ? (float*)((char*)target + 4)
+                                                     : (float*)(*(int*)&((CPed*)target)->m_matrix + 0x30);
     float dz = tf[2] - pf[2];
     float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);
     float dist = sqrtf(dist2); // draft: original uses __CIsqrt

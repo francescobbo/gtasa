@@ -683,7 +683,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             char* p = (char*)g_c10210 + gField_c100bc * 0x190;
             *(int*)p += 10;
             *(float*)(p + 8) = (float)(*(float*)(p + 8) + g_8a1f28);
-            Func_4405a0(victim, c, d, *(int*)((char*)by + 0x598));
+            Func_4405a0(victim, c, d, ((CPed*)by)->m_pedType);
             Func_6139a0();
             return;
         }
@@ -964,7 +964,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
             v.z = (float)(-1.0 * m->right.z);
         }
         CEventKnockOffBike tmp((CReferenced*)me->field_58c, &speed, &v, 50.0f, 0.0f,
-                               *(unsigned char*)((char*)ev + 0x1c), dir, 0, 0, false, false);
+                               (unsigned char)((CEventDamage*)ev)->field_1c, dir, 0, 0, false, false);
         local.Set_4bc6b0(&tmp);
         kob = &local;
     } else if (ev->GetEventType() == 0x23 || ev->GetEventType() == 0x4f) {

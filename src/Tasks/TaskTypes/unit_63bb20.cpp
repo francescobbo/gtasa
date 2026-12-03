@@ -7,6 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 
 // 0x63bb50 target: ??0CEventVehicleDamageWeapon@@QAE@XZ
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon() : CEventVehicleDamage() {}
@@ -572,7 +573,7 @@ static inline void Func_4a5cc0(void* a, void* b, int c) { DRAFT_NO_THIS(0x4a5cc0
 // exact argument packing of the vtable call. Kept as the Ghidra shape.
 // 0x63ca30
 void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
-    float before = *(float*)((char*)veh + 0x4c0);
+    float before = ((CVehicle*)veh)->m_fHealth;
     Func_63bfa0(ped);
     int slot = *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
     if (slot == 9) {
@@ -599,7 +600,7 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
             Func_4b92b0();
         }
     }
-    if (*(float*)((char*)veh + 0x4c0) < before) {
+    if (((CVehicle*)veh)->m_fHealth < before) {
         *((unsigned char*)veh + 0x508) = (unsigned char)slot;
         *(CPed**)((char*)veh + 0x50c) = ped;
         Func_568e60((char*)veh + 0x50c);

@@ -183,7 +183,15 @@ public:
     };
     void* m_pFlyingHandlingData;    // +0x388 gta-reversed
     unsigned m_nHandlingFlags;      // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
-    char pad_390[0x3ba - 0x390];
+    union {
+        char pad_390[0x3ba - 0x390];
+        struct {
+            // gta-reversed CAutoPilot m_currentAddress / m_startingRouteNode (CNodeAddress: u16 area, u16 node; 0xffff area = none), paired by offset; read by 0x423730
+            // (u16 members only: a 4-byte member would pad the union past +0x3ba)
+            unsigned short m_currentAddressArea, m_currentAddressNode;           // +0x390
+            unsigned short m_startingRouteNodeArea, m_startingRouteNodeNode;     // +0x394
+        };
+    };
     unsigned char m_nCarMission;    // +0x3ba (0x3a: the swat rope task lets go, 0x681b50)
     unsigned char m_nTempAction;    // +0x3bb a temp action (0x66a250)
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
@@ -246,7 +254,10 @@ public:
     char pad_4d4[0x4de - 0x4d4];
     short m_wBombTimer;          // +0x4de gta-reversed (1000 / 7000 when armed, ProcessControl)
     CEntity* m_pWhoDetonatedMe;  // +0x4e0 gta-reversed
-    char pad_4e4[0x514 - 0x4e4];
+    union {
+        char pad_4e4[0x514 - 0x4e4];
+        struct { char pad_4e4a[0x4f8 - 0x4e4]; int m_nDoorLock; }; // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
+    };
     int m_hornTimer;            // +0x514 counted down by the horn update
     char m_nHornPattern; // +0x518, horn pattern index
     char pad_519[0x57c - 0x519];

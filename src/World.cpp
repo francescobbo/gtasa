@@ -250,7 +250,7 @@ bool IsObjectIgnored(CEntity* e) {
     if (IsModelGarageDoor(e->m_modelIndex))
         return false;
     bool lt = g_93eb11 < 10;
-    switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
+    switch (((unsigned char*)((CObject*)e)->m_objectData)[0x1e]) {
     case 0: return true;
     case 1: return !lt;
     case 2: return false;
@@ -654,8 +654,8 @@ void Func_57f140() {
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
-        if (b[0x4a4] == 2 && !(*(unsigned*)(b + 0x40) & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0)
-            || *(char**)(b + 0x460) && ((CPed*)*(char**)(b + 0x460))->IsPlayer()) {
+        if (((CVehicle*)e)->m_nCreatedBy == 2 && !(((CVehicle*)e)->m_physicalFlags & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0)
+            || ((CVehicle*)e)->m_driver && ((CVehicle*)e)->m_driver->IsPlayer()) {
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CNodeRef_57f a = gPaths.Func_453020(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
             CVector v;
@@ -965,8 +965,8 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         float d2 = best;
         char* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
-            if ((e->m_flags & 1) || *(int*)((char*)e + 0xfc) || (deadPeds && !((CPed*)e)->IsAlive())
-                || (flaggedPeds && (*(unsigned*)((char*)e + 0x478) & 0x100000)))
+            if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive())
+                || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
                 col = ((CPedModelInfo*)gModelInfos_580[e->m_modelIndex])->Func_4d11f0(e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (char*)((CEntityCol_57c*)e)->GetColModel();
@@ -1167,28 +1167,28 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
         unsigned char type = e->m_typeStatus & 7;
         if (type == 4)
             ((CObject*)e)->Func_5b61b0();
-        if (((*(unsigned int*)((char*)e + 0x40) >> 23) & 1) != 0)
+        if (((((CPhysical*)e)->m_physicalFlags >> 23) & 1) != 0)
             continue;
         type = e->m_typeStatus & 7;
-        if (type == 3 && (*(unsigned int*)((char*)e + 0x46c) & 0x100) != 0)
+        if (type == 3 && (((CPed*)e)->field_46c & 0x100) != 0)
             continue;
 
         if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
             if (type == 4) {
-                if ((*(unsigned int*)((char*)e + 0x40) & 4) == 0) {
-                    char* objInfo = *(char**)((char*)e + 0x160);
+                if ((((CPhysical*)e)->m_physicalFlags & 4) == 0) {
+                    char* objInfo = (char*)((CObject*)e)->m_objectData;
                     int model = e->m_modelIndex;
                     if (*(float*)(objInfo + 0x14) < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
                         if (!IsGlassModel_580(e)) {
                             typedef void(__thiscall * Vfn10)(CEntity*, int);
                             (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
                             ((CPhysical*)e)->AddToMovingList();
-                            if (model == (int)gMI_93fe1c_580 && ((*(unsigned char*)((char*)e + 0x140)) & 0x40) == 0) {
+                            if (model == (int)gMI_93fe1c_580 && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                                 gUnk_4a7570.Func_4a7570(p);
-                                *(unsigned int*)((char*)e + 0x140) |= 0x40;
-                            } else if ((e->m_typeStatus & 7) == 4 && *(char*)(*(char**)((char*)e + 0x160) + 0x1f) == 0) {
-                                *(unsigned int*)((char*)e + 0x140) |= 0x40;
+                                ((CObject*)e)->m_objectFlags |= 0x40;
+                            } else if ((e->m_typeStatus & 7) == 4 && *(char*)((char*)((CObject*)e)->m_objectData + 0x1f) == 0) {
+                                ((CObject*)e)->m_objectFlags |= 0x40;
                             }
                         } else {
                             Func_739e30_580((CObject*)e, *pos);
@@ -1198,7 +1198,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 if (e->m_modelIndex == (int)gMI_93ff98_580 && creator == FindPlayerPed(-1)) {
                     float f = ((radius - dist) * 2.0f) / radius;
                     if (f > 1.0f) f = 1.0f;
-                    *(float*)((char*)e + 0x154) -= (f + f);
+                    ((CObject*)e)->m_health -= (f + f);
                 }
                 if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
                     float scale = ((radius - dist) * 2.0f) / radius;
@@ -1218,7 +1218,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
 
         float scale = ((radius - dist) * 2.0f) / radius;
         if (scale >= 1.0f) scale = 1.0f;
-        float mass = *(float*)((char*)e + 0x8c);
+        float mass = ((CPhysical*)e)->m_mass;
         float impulse = (mass / 0.0f) * scale * force;
         float invDist = dist;
         if (dist < 2.0f)
@@ -1232,8 +1232,8 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
 
         type = e->m_typeStatus & 7;
         if (type == 2) {
-            if (*(int*)((char*)e + 0x594) == 10 && *(CPed**)((char*)e + 0x460) != 0) {
-                CPed* driver = *(CPed**)((char*)e + 0x460);
+            if (((CVehicle*)e)->m_nVehicleSubType == 10 && ((CVehicle*)e)->m_driver != 0) {
+                CPed* driver = ((CVehicle*)e)->m_driver;
                 CVector dirVec;
                 dirVec.x = dirX; dirVec.y = dirY; dirVec.z = dirZ;
                 CEventKnockOffBike ev((CReferenced*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
@@ -1249,8 +1249,8 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
             CVector zero;
             zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
             ((CVehDmg_580*)e)->InflictDamage(creator, 0x33, scale * 0.0f * a7, zero);
-            if (a6 && *(unsigned short*)((char*)e + 0x4de) != 0)
-                *(unsigned short*)((char*)e + 0x4de) = (unsigned short)(*(unsigned short*)((char*)e + 0x4de) / 10 + 1);
+            if (a6 && (unsigned short)((CVehicle*)e)->m_wBombTimer != 0)
+                ((CVehicle*)e)->m_wBombTimer = (unsigned short)((unsigned short)((CVehicle*)e)->m_wBombTimer / 10 + 1);
 
             CVector negD;
             negD.x = -dx; negD.y = -dy; negD.z = -dz;
@@ -1307,10 +1307,10 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 forceVec.x = imp * dirX;
                 forceVec.y = imp * dirY;
                 forceVec.z = imp * dirZ;
-                if ((*(unsigned char*)((char*)e + 0x40) & 4) == 0)
+                if ((*(unsigned char*)&((CPhysical*)e)->m_physicalFlags & 4) == 0)
                     ((CPhysical*)e)->ApplyForce(forceVec, hitOff, true);
             }
-            if (*(int*)((char*)e + 0x594) == 4) {
+            if (((CVehicle*)e)->m_nVehicleSubType == 4) {
                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector worldHit;
                 worldHit.x = hitOff.x + p->x;
@@ -1329,13 +1329,13 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
         if (type == 3) {
             float negDir[2] = { -dirX, -dirY };
             int quad = ((CPed*)e)->GetDirectionQuadrant(negDir);
-            CEntity* attached = *(CEntity**)((char*)e + 0xfc);
+            CEntity* attached = (CEntity*)((CPhysical*)e)->m_attachedTo;
             if (attached != 0 && (attached->m_typeStatus & 7) == 2 && (attached->m_typeStatus & 0xf8) == 0x28) {
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
-                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (*(unsigned int*)((char*)e + 0x46c) >> 8) & 1);
+                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (int*)((char*)&ev + 0x34), true);
-                char* intel = *(char**)((char*)e + 0x47c);
+                char* intel = (char*)((CPed*)e)->m_intelligence;
                 ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
             } else {
                 if (attached == 0) {
@@ -1349,10 +1349,10 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                             impulse = 0.0f;
                     }
                     float lift;
-                    if ((*(unsigned char*)((char*)e + 0x46c) & 1) == 0 || (e->m_flags & 1) == 0) {
+                    if ((*(unsigned char*)&((CPed*)e)->field_46c & 1) == 0 || (e->m_flags & 1) == 0) {
                         lift = mass * -3.689349e+19f * gTimeStep_c0fd50;
                     } else {
-                        *(unsigned int*)((char*)e + 0x46c) &= ~1u;
+                        ((CPed*)e)->field_46c &= ~1u;
                         lift = 0.0f;
                     }
                     CVector moveF;
@@ -1362,20 +1362,20 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                     ((CPhysical*)e)->ApplyMoveForce(moveF);
                 }
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
-                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (*(unsigned int*)((char*)e + 0x46c) >> 8) & 1);
+                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (int*)((char*)&ev + 0x34), true);
-                char* intel = *(char**)((char*)e + 0x47c);
+                char* intel = (char*)((CPed*)e)->m_intelligence;
                 ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
-                if (*(int*)((char*)e + 0x598) == 6)
+                if (((CPed*)e)->m_pedType == 6)
                     ReportCrime_580(5, e, creator);
                 else
                     ReportCrime_580(4, e, creator);
             }
         } else if (type == 4) {
-            if ((*(unsigned char*)((char*)e + 0x40) & 0x84) == 0) {
+            if ((*(unsigned char*)&((CPhysical*)e)->m_physicalFlags & 0x84) == 0) {
                 if (dirZ < -1.0842022e-19f)
                     dirZ = 0.2f;
                 CVector dirVec;
@@ -1391,7 +1391,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 moveF.y = dirY * impulse;
                 moveF.z = dirZ * impulse;
                 ((CPhysical*)e)->ApplyMoveForce(moveF);
-                float turnMass = *(float*)((char*)e + 0x90);
+                float turnMass = ((CPhysical*)e)->m_turnMass;
                 float ratio = turnMass / mass;
                 if (0.0f < ratio)
                     ratio = 1.0f;
@@ -1546,9 +1546,9 @@ void Func_581770() {
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
             continue;
-        (*(CPedIntel**)((char*)e + 0x47c))->Func_61dcd0();
-        if (*(int*)((char*)e + 0xfc)) {
-            *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
+        ((CPedIntel*)((CPed*)e)->m_intelligence)->Func_61dcd0();
+        if (((CPhysical*)e)->m_attachedTo) {
+            ((CPhysical*)e)->m_ignoredCollisionEntity = ((CPhysical*)e)->m_attachedTo;
             ((CPed*)e)->PositionOnAttachedEntity();
             UpdateRW_57d(e);
         }
@@ -1767,7 +1767,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         }
         if (keep)
             continue;
-        if ((char*)v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && v->m_nVehicleType == 5)
+        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->field_584 && v->m_nVehicleType == 5)
             continue;
         CVector p = *EntPos_583((char*)v);
         if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius)
@@ -2212,7 +2212,7 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
         CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(1000);
         CEntity* target1 = t ? (CEntity*)((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
         t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x3eb);
-        CEntity* target2 = t ? *(CEntity**)((char*)t + 0x10) : 0;
+        CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->field_10 : 0;
         if (target1 != FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle_560da0(-1, 0)))
             continue;
         if (!ped->IsAlive())
@@ -2613,7 +2613,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVehicle* v = (CVehicle*)(vehs->objects + i * 0xa18);
         if (!v)
             continue;
-        if ((char*)v == *(char**)((char*)FindPlayerPed(-1) + 0x584) && v->m_nVehicleType == 5)
+        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->field_584 && v->m_nVehicleType == 5)
             continue;
         CVector pos = *EntPos_583((char*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))

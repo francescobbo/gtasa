@@ -426,7 +426,7 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
         return CreateSubTask(0x38e);
     case 0x2c0: {
         CEntity* veh = (CEntity*)ped->field_58c;
-        if (!veh || *(int*)((char*)veh + 0x590) != 5)
+        if (!veh || ((CVehicle*)veh)->m_nVehicleType != 5)
             return CreateSubTask(0x38e);
         CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
         veh = (CEntity*)ped->field_58c;

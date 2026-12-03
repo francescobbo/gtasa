@@ -59,7 +59,7 @@ CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
     void* t = TaskNew(0x10);
     if (t) {
         return (CTask*)((CTaskCtor_66be*)t)->Func_66be00((*(int*)&field_c->field_8), field_c->field_c,
-                                                 (char*)field_8 + 0xc, *(int*)((char*)field_8 + 8));
+                                                 (char*)field_8 + 0xc, ((CTaskSimpleGoTo*)field_8)->field_8 /* the owned go-to-point task's move state */);
     }
     return 0;
 }

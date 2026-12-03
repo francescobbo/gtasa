@@ -2247,14 +2247,14 @@ void* CTaskComplexJump::CreateNextSubTask(void* ped) {
         return t;
     }
     if (type == 0xd2) {
-        if (*((char*)sub + 0x23) != 0) {
-            if (*((char*)sub + 0x21) != 0) {
+        if (((CTaskSimpleJump*)sub)->field_23 != 0) { // type 0xd2: CTaskSimpleJump
+            if (((CTaskSimpleJump*)sub)->field_21 != 0) {
                 *(unsigned int*)(pp + 0x46c) |= 0x400;
                 void* mem = Func_6abbb0_TaskNew(0x10);
                 if (!mem) return 0;
                 return Func_679530_ctor(mem, 0);
             }
-            if (*(int*)((char*)sub + 0x1c) != 0 && field_c != -1) {
+            if (((CTaskSimpleJump*)sub)->field_1c != 0 && field_c != -1) {
                 *(unsigned int*)(pp + 0x46c) |= 0x200;
                 return Func_6a96e0(0xfe, ped);
             }

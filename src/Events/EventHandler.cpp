@@ -8,6 +8,7 @@
 #include "TaskCtors.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskComplexSeekEntity.h"
 #include "events/EventClasses.h"
 #include "TaskMgr.h"
 #include "Matrix.h"
@@ -368,7 +369,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
     if (!active)
         return;
     char* e = (char*)ev;
-    void* building = *(void**)(e + 0x14);
+    void* building = ((CEventBuildingCollision*)ev)->field_14;
     if (!building)
         return;
     CVector* a = (CVector*)(e + 0x18);
@@ -422,7 +423,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
                 return;
             }
         } else if (tB) {
-            void* entB = *(void**)((char*)tB + 0xc);
+            void* entB = ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)tB)->entity;
             if (entB) {
                 zero.x = zero.y = zero.z = 0.0f;
                 TASK_NEW_4C8(0x4c);
@@ -477,7 +478,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
         return;
     }
     if (tB) {
-        ent = *(char**)((char*)tB + 0xc);
+        ent = (char*)((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)tB)->entity;
     } else if (tC) {
         char* x = *(char**)((char*)tC + 0xc);
         if (!x)
@@ -600,7 +601,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         if (!CopFleeCase_4ca(ped, (char*)other)) {
             field_24 = Flee_4ca(other);
             if (ev->GetEventType() == 0x25)
-                *(int*)((char*)field_24 + 0x30) = 4;
+                ((CTaskComplexSmartFleeEntity*)field_24)->field_30 = 4;
             return;
         }
         field_24 = FleeCop_4ca(other);
@@ -611,7 +612,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
     case 0x3a5: { TASK_NEW(0x18); if (t) ((CTaskComplexSeekEntityAiming*)t)->Ctor_6c32b0(other, 10.0f, 5.0f); field_24 = (CTask*)t; return; }
     case 0x3ac:
         field_24 = Flee_4ca(other);
-        *(int*)((char*)field_24 + 0x30) = 4; // sic: no null check
+        ((CTaskComplexSmartFleeEntity*)field_24)->field_30 = 4; // sic: no null check
         return;
     case 1000:
     case 0x3ff:
@@ -741,7 +742,7 @@ void CEventHandler_4cd::Response_4cbd30(CEvent* ev, CTask* active, CTask* simple
                     CVector* b = EntityPos_4cb(leader);
                     CVector d = { b->x - a->x, b->y - a->y, 0.0f };
                     float d2 = d.MagnitudeSqr();
-                    float r = *(float*)((char*)t2 + 0x1c);
+                    float r = ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)t2)->radius2;
                     float r2 = r * r;
                     if (!(r2 <= d2 - r2))
                         moveState = 4;

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "Object.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include <new>
 #include <math.h>
 #include "Pool.h"
@@ -401,7 +402,7 @@ void Func_6391f0() {
             if (PoolIsFree(pool, i))
                 continue;
             CEntity* v = (CEntity*)&pool->objects[i];
-            if (!v || *(int*)((char*)v + 0x590))
+            if (!v || ((CVehicle*)v)->m_nVehicleType) // vehicle pool slot
                 continue;
             float* sp = (float*)((char*)v + 0x44);
             float m = sqrt(sp[0] * sp[0] + sp[1] * sp[1] + sp[2] * sp[2]);

@@ -2,6 +2,7 @@
 // units.txt row 0x511fb8-0x512320: CAEWeatherAudioEntity's thunder.
 #include "AEAudioEntity.h"
 #include "AESound.h"
+#include "Physical.h"
 #include <math.h>
 
 bool PlayerNoRain();                   // 0x7608e0
@@ -234,7 +235,7 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
         if (ped && (*(unsigned*)(ped + 0x46c) & 0x100) && (veh = *(char**)(ped + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
             v1 = *(CVector*)(veh + 0x44);
         if (((CEntity*)hit)->IsPhysical())
-            v2 = *(CVector*)((char*)hit + 0x44);
+            v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
         CVector R;
         gCamera_511.GetForward(&R);
         R.Normalise();

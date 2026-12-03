@@ -1399,7 +1399,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     rel.z = pp->z - vp->z;
     CVector sp;
     CVector* s = veh->GetSpeedAtPoint(&sp, rel);
-    if (*(int*)((char*)field_c + 0x460) || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
+    if (((CVehicle*)field_c)->m_driver || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
             Func_6897c0(ped);
             return 0;

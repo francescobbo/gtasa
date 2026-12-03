@@ -18,6 +18,7 @@
 #include "Camera.h"
 #include "Vector.h"
 #include "Task.h"
+#include "Vehicle.h"
 #include "StaticObjects.h"
 #include "tasks/TaskComplexClasses.h"
 #include <stdio.h>
@@ -532,7 +533,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         ((CVehLa_46c*)v)->Func_41cc90(1);
         unsigned char t = (unsigned char)((char*)v)[0x3d0];
         ((char*)v)[0x3d0] = t > 1 ? t : 1;
-        *(unsigned*)((char*)v + 0x3ac) = gTimeMs_46af;
+        (*(unsigned int*)&v->pad_390[28]) = gTimeMs_46af;
         return 0;
     }
     case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
@@ -544,7 +545,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         ((CVehLa_46c*)v)->Func_41cc90(1);
         unsigned char t = (unsigned char)((char*)v)[0x3d0];
         ((char*)v)[0x3d0] = t > 1 ? t : 1;
-        *(unsigned*)((char*)v + 0x3ac) = gTimeMs_46af;
+        (*(unsigned int*)&v->pad_390[28]) = gTimeMs_46af;
         return 0;
     }
     case 0xad: { // vehicle (handle) +0x3d0 = param 1, then at most (float at +0x384's +0x88) * 60
@@ -552,7 +553,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         CVehicle* v = (CVehicle*)(gVehPool_46c->AtHandle(gScriptParams[0]));
         ((char*)v)[0x3d0] = (char)(int)*(float*)&gScriptParams[1];
         float a = (float)(unsigned char)((char*)v)[0x3d0];
-        double b = *(float*)(*(char**)((char*)v + 0x384) + 0x88) * 60.0;
+        double b = *(float*)((char*)((CVehicle*)v)->m_pHandlingData + 0x88) * 60.0;
         ((char*)v)[0x3d0] = (char)(int)(b <= a ? b : a);
         return 0;
     }
@@ -820,7 +821,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         if (((char*)v)[0x3ba] == 0x39 || ((char*)v)[0x3ba] == 0x3a)
             return 0;
         ((char*)v)[0x3ba] = (char)gScriptParams[1];
-        *(unsigned*)((char*)v + 0x3ac) = gTimeMs_46af;
+        (*(unsigned int*)&v->pad_390[28]) = gTimeMs_46af;
         ((CVehLa_46c*)v)->Func_41cc90(1);
         return 0;
     }

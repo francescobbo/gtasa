@@ -3,6 +3,8 @@
 #include "Matrix.h"
 #include "ColData.h"
 #include "Vehicle.h"
+#include "Automobile.h"
+#include "Bike.h"
 #include "Unk_70a21d.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1537,7 +1539,7 @@ void RenderPostEffects() {
             int cls;
             if (!v || (cls = v->m_nVehicleSubType) == 4 || cls == 3 || cls == 5 || cls == 6)
                 ok = false;
-            else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && *(float*)((char*)v + 0x8a4) < 0.0f) {
+            else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && ((CAutomobile*)v)->m_fTireTemperature < 0.0f) {
                 float d = DotProduct_pfx((CVector*)((char*)v + 0x44), (CVector*)((char*)v->m_matrix + 0x10));
                 if (d > 0.2) {
                     float f = (float)((d + d) * (v->m_gasPedal + 1.0));
@@ -4061,7 +4063,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     float height = 4.5f;
     switch (kind) {
     case 1: {
-        float widen = (float)(fabsf(*(float*)((char*)vehicle + 0x648)) * 5.092957973480225 + 1.0);
+        float widen = (float)(fabsf(((CBike*)vehicle)->m_leanAngle) * 5.092957973480225 + 1.0);
         if ((vehicle->m_typeStatus & 0xf8) == 0x20 && fabsf(matrix.right.z) > 0.6f)
             widen += fabsf(matrix.right.z) * 4.0f;
         width *= widen;

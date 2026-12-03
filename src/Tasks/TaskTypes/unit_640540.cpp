@@ -13,6 +13,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "PlayerPed.h"
 #include "Pad.h"
 #include "Vehicle.h"
+#include "Bike.h"
 #include "Camera.h"
 #include "IntelScan.h"
 #include "AudioEngine.h"
@@ -1526,7 +1527,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             field_28 = 0x4b;
             field_a = 0;
         } else if (veh->m_nVehicleType == 9) {
-            if (*(int*)((char*)veh + 0x640) == 2 && veh->m_driver == ped) {
+            if (((CBike*)veh)->m_rideAnimGroup == 2 && veh->m_driver == ped) { // type 9: a bike
                 field_28 = 0x4a;
                 field_a = 0;
             } else {
@@ -2192,11 +2193,11 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             if (hitLevel[field_25] >= 4)
                 r = (float)(radius[field_25] * 0.5 + r);
             if ((p->m_flags & 1) || !p->IsAlive()
-                || ((p->field_46c & 0x100) && p->field_58c && *(int*)((char*)p->field_58c + 0x590) == 9))
+                || ((p->field_46c & 0x100) && p->field_58c && ((CVehicle*)p->field_58c)->m_nVehicleType == 9))
                 check = true;
         }
         if (!check) {
-            if (veh && *(int*)((char*)veh + 0x590) == 0)
+            if (veh && ((CVehicle*)veh)->m_nVehicleType == 0)
                 check = true;
             else if (obj && (obj->m_flags & 1))
                 check = true;

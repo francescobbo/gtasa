@@ -1271,7 +1271,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
                     e->SetIsStatic(0);
                     ((CPhysical*)field_8)->AddToMovingList();
                 }
-                *(unsigned*)((char*)field_8 + 0x40) |= 0x2000000;
+                ((CPhysical*)field_8)->m_physicalFlags |= 0x2000000;
                 *((char*)field_8 + 0xb8) = 0;
             }
             float h = field_8->GetHeading();

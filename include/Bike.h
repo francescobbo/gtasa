@@ -81,7 +81,10 @@ public:
         float* m_bikeHandling;   // +0x63c
         tBikeHandlingData* m_BikeHandling; // the typed view; name: gta-reversed
     };
-    char pad_640[4];             // +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
+    union {
+        char pad_640[4];         // +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
+        int m_rideAnimGroup;     // +0x640 its AnimGroup (assoc group id)
+    };
     float m_leanInput;           // +0x644
     float m_leanAngle;           // +0x648
     float m_leanTarget;          // +0x64c
