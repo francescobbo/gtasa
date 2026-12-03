@@ -495,7 +495,7 @@ char Func_676ba0(int ped, int a, int b);               // 0x676ba0
 static inline char Func_6a3f10() { DRAFT_NO_THIS(0x6a3f10); } // stub (0x6a3f10): the draft passes fewer arguments than the callee takes
 static inline void Func_6a3ee0(int a) { DRAFT_NO_THIS(0x6a3ee0); } // stub (0x6a3ee0): the draft passes fewer arguments than the callee takes
 char Func_5fb9a0();                                    // 0x5fb9a0
-void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00
+static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 static inline char Func_57b930(void* wanted, int a) { DRAFT_NO_THIS(0x57b930); } // stub (0x57b930): the draft passes fewer arguments than the callee takes
 static inline char Func_70be30() { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): the draft passes fewer arguments than the callee takes
 char Func_70be70();                                    // 0x70be70

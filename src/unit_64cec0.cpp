@@ -60,7 +60,7 @@ static inline float Func_621a80(void* ped, int a) { DRAFT_NO_THIS(0x621a80); } /
 void* Func_639c00(unsigned size);               // 0x639c00 operator new
 static inline void* Func_654f40(void* self) { DRAFT_NO_THIS(0x654f40); } // stub (0x654f40): the draft passes fewer arguments than the callee takes
 void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r); // 0x651550
-void  Func_6550a0(void* self, void* task);      // 0x6550a0
+static inline void Func_6550a0(void* self, void* task) { DRAFT_NO_THIS(0x6550a0); } // stub (0x6550a0): the draft passes fewer arguments than the callee takes
 void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag); // 0x639f80
 void  __fastcall Func_6960b0(void* self, int, void* pos, void* entity); // 0x6960b0
 void  __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00

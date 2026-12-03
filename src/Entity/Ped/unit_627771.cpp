@@ -1458,7 +1458,7 @@ extern float gC_8a3910;                             // 0x8a3910 (initial best sc
 extern double gC_8a1d30;                             // 0x8a1d30 (angle limit for the scan)
 extern double gC_8a2448;                             // 0x8a2448 (offset)
 extern float gC_bfc598;                             // 0xbfc598
-unsigned char Func_602970();                        // 0x602970 (skill)
+static inline unsigned char Func_602970() { DRAFT_NO_THIS(0x602970); } // stub (0x602970): the draft passes fewer arguments than the callee takes
 void   Func_550530(int mode);                       // 0x550530
 static inline short Func_550650() { DRAFT_NO_THIS(0x550650); } // stub (0x550650): the draft passes fewer arguments than the callee takes
 static inline short Func_550700() { DRAFT_NO_THIS(0x550700); } // stub (0x550700): the draft passes fewer arguments than the callee takes
@@ -1518,7 +1518,7 @@ int Func_62b200(int p) {
 // call 0x62a330, and the task-creation branch with its EH frame (0x4b7f60, 0x4b2b30, 0x612ef0, ...).
 extern float gC_bfcdcc;                             // 0xbfcdcc (the no-object fallback offset)
 extern float gC_bfcdd0;                             // 0xbfcdd0
-unsigned char Func_602970();                        // 0x602970 (skill)
+// (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
 int Func_62bc00(int p, int target, int b) {
     char* self = (char*)p;

@@ -1,6 +1,7 @@
 // units.txt row 0x6a4e46-0x6a51e0: unit not yet named (draft, generated from Ghidra output).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
+#include "DraftArg.h"
 
 extern const double g_8a1df8;  // 0x8a1df8
 extern const double g_8a2270;  // 0x8a2270
@@ -10,7 +11,7 @@ extern const float g_948df0;   // 0x948df0
 extern const float g_948df4;   // 0x948df4
 
 unsigned int Func_853e0c(); // 0x853e0c
-float* Func_404b30();       // 0x404b30
+static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
 char Func_583820(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 
 // 0x6a4e50

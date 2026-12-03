@@ -148,7 +148,7 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
 static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); } // 0x4e07c0 (anim by id)
 float Func_854350(); // 0x854350 cos (x87 result)
-float Func_854480(); // 0x854480 sin (x87 result)
+static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 float Func_854b20(); // 0x854b20 (x87 result, blend factor)
 char Func_725b30(float x, float y, float z, float* level, bool waves, int normal); // 0x725b30 water level
 static inline void Func_4b32e0(float x, float y, float z) { DRAFT_NO_THIS(0x4b32e0); } // stub (0x4b32e0): the draft passes fewer arguments than the callee takes

@@ -326,7 +326,7 @@ extern float gDraft_8a1e10; // 0x8a1e10
 extern unsigned int gDraft_8a4850; // 0x8a4850
 static inline int Func_61d2d0(...) { DRAFT_NO_THIS(0x61d2d0); } // stub (0x61d2d0): the draft passes fewer arguments than the callee takes
 static inline int Func_6ad8d0() { DRAFT_NO_THIS(0x6ad8d0); } // stub (0x6ad8d0): the draft passes fewer arguments than the callee takes
-char Func_5fb9a0(); // 0x5fb9a0
+static inline char Func_5fb9a0() { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
 static inline char Func_5fbea0() { DRAFT_NO_THIS(0x5fbea0); } // stub (0x5fbea0): the draft passes fewer arguments than the callee takes
 void Func_5b3380(); // 0x5b3380
 void Func_7771e0(unsigned int v, int a); // 0x7771e0

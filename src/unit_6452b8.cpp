@@ -905,7 +905,7 @@ void* FindAnimBlock(const char* name);      // 0x4dda70
 char* GetAnimBlockName(int group);          // 0x4ddb90
 void AddAnimBlockRef_4ce3(int i);           // 0x4de140
 void RequestModel(int id, int flags);       // 0x408b00
-bool Func_5fb9a0(CPed* p);                  // 0x5fb9a0
+static inline bool Func_5fb9a0(CPed* p) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
 void Func_641ba0(void* assoc, void* task);  // 0x641ba0 anim-finished callback
 
 // 0x648750
@@ -1642,7 +1642,7 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CReferenced* p) { return new C
 
 // draft (not matched yet): the free-function callees are placeholders
 void* Func_639c00(unsigned size);                                 // 0x639c00 operator new (TaskNew)
-bool Func_5fb9a0(CPed* p);                                        // 0x5fb9a0
+// (redeclaration of Func_5fb9a0 dropped: stubbed above)
 unsigned char Func_760870();                                           // 0x760870
 static inline char Func_76dcb0(void) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): the draft passes fewer arguments than the callee takes
 void Func_602450(int a, int b, int c);                            // 0x602450

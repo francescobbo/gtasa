@@ -63,8 +63,8 @@ void Func_5b32c0(float* out, void* v, int m); // 0x5b32c0 (out = transposed rota
 void* Func_5b3260(void* out, void* m, void* v); // 0x5b3260 (rotate)
 double Func_854b20();                   // 0x854b20 (x87 result)
 char* Func_550530(unsigned i);          // 0x550530 (pad/entry lookup, returns entry pointer)
-short Func_550590();                    // 0x550590
-short Func_550550();                    // 0x550550
+static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes
+static inline short Func_550550() { DRAFT_NO_THIS(0x550550); } // stub (0x550550): the draft passes fewer arguments than the callee takes
 short GetAccelerate();                    // 0x550e10
 float Func_410150(void* a, void* b);    // 0x410150 (dot product)
 static inline double Func_408600() { DRAFT_NO_THIS(0x408600); } // stub (0x408600): the draft passes fewer arguments than the callee takes

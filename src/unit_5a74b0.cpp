@@ -825,14 +825,14 @@ unsigned int CTypedBulkView_5a74b0::Func_5ae5d0(int param_2) {
 // ---- drafts 0x5af210, 0x5af3d0, 0x5af580 (draft: callee roles and the float/int split of the
 // stack arguments are guessed from Ghidra; the asm reads most of them as ints, so they go through bit casts) ----
 static inline int Func_5a6de0(int, int, int, int) { DRAFT_NO_THIS(0x5a6de0); } // stub (0x5a6de0): the draft passes fewer arguments than the callee takes
-int Func_5a6670(int, int, int, unsigned char); // 0x5a6670
+static inline int Func_5a6670(int, int, int, unsigned char) { DRAFT_NO_THIS(0x5a6670); } // stub (0x5a6670): the draft passes fewer arguments than the callee takes
 unsigned int Func_5a82c0(int, int, int, float, int, float, float *, float *, char); // 0x5a82c0
-unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
-void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag); // 0x5a6ba0
+static inline unsigned int Func_5a7330(float, float, float, float, float) { DRAFT_NO_THIS(0x5a7330); } // stub (0x5a7330): the draft passes fewer arguments than the callee takes
+static inline void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag) { DRAFT_NO_THIS(0x5a6ba0); } // stub (0x5a6ba0): the draft passes fewer arguments than the callee takes
 int RandomRange(int lo, int hi); // 0x407320
 unsigned short Func_853e0c(); // 0x853e0c
 int Func_853e30(); // 0x853e30
-void Func_5a71b0(int, int, int, int); // 0x5a71b0
+static inline void Func_5a71b0(int, int, int, int) { DRAFT_NO_THIS(0x5a71b0); } // stub (0x5a71b0): the draft passes fewer arguments than the callee takes
 extern double gNextDraft_8a2228; // 0x8a2228
 extern double gDraft_8a1d08; // 0x8a1d08
 extern double gDraft_8a4080; // 0x8a4080
@@ -1536,8 +1536,8 @@ extern float g_8a32e0; // 0x8a32e0
 extern unsigned int gDraft_c98fd8; // 0xc98fd8 (zone-info pointer, nonzero when set)
 extern char gDraft_c40eb4[]; // 0xc40eb4
 unsigned int *Func_5b3320(void *out, unsigned int id, unsigned int *inout); // 0x5b3320
-void Func_560570(); // 0x560570
-void Func_5600f0(int); // 0x5600f0
+static inline void Func_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
+static inline void Func_5600f0(int) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
 static inline void Func_451690(float minX, float maxX, float minY, float maxY) { DRAFT_NO_THIS(0x451690); } // stub (0x451690): the draft passes fewer arguments than the callee takes
 static inline void Func_451930(int) { DRAFT_NO_THIS(0x451930); } // stub (0x451930): the draft passes fewer arguments than the callee takes
 int Func_62d160(); // 0x62d160
@@ -1545,11 +1545,11 @@ int Func_62ef20(int); // 0x62ef20
 int Func_4082b0(float); // 0x4082b0
 int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
 static inline void Func_472630(const char *name, int entity, int type) { DRAFT_NO_THIS(0x472630); } // stub (0x472630): the draft passes fewer arguments than the callee takes
-void Func_600a80(int a0); // 0x600a80
-void Func_61ce70(int a0); // 0x61ce70
+static inline void Func_600a80(int a0) { DRAFT_NO_THIS(0x600a80); } // stub (0x600a80): the draft passes fewer arguments than the callee takes
+static inline void Func_61ce70(int a0) { DRAFT_NO_THIS(0x61ce70); } // stub (0x61ce70): the draft passes fewer arguments than the callee takes
 void *Func_639c00(unsigned int size); // 0x639c00
 static inline unsigned int Func_6a0300(int self) { DRAFT_NO_THIS(0x6a0300); } // stub (0x6a0300): the draft passes fewer arguments than the callee takes
-void Func_6add10(unsigned int task, int slot, int b); // 0x6add10
+static inline void Func_6add10(unsigned int task, int slot, int b) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
 void Func_62e8f0(int ped); // 0x62e8f0
 
 // 0x5aafe0
@@ -1766,14 +1766,14 @@ extern float gD_8b1bbc;      // 0x8b1bbc
 extern float gD_8b1bb8;      // 0x8b1bb8
 extern unsigned int gD_8a3628; // 0x8a3628
 extern unsigned int gD_8b02b8; // 0x8b02b8
-int Func_5a6670(int, int, int, unsigned char); // 0x5a6670
+// (redeclaration of Func_5a6670 dropped: stubbed above)
 unsigned int Func_5a82c0(int, int, int, float, int, float, float *, float *, char); // 0x5a82c0
-void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag); // 0x5a6ba0
-unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
-unsigned int Func_5a8c20(char, int, float, float, float, float); // 0x5a8c20
+// (redeclaration of Func_5a6ba0 dropped: stubbed above)
+// (redeclaration of Func_5a7330 dropped: stubbed above)
+static inline unsigned int Func_5a8c20(char, int, float, float, float, float) { DRAFT_NO_THIS(0x5a8c20); } // stub (0x5a8c20): the draft passes fewer arguments than the callee takes
 static inline int Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int *p10, int *p11, int *p12, int *p13, unsigned int *p14, unsigned int *p15) { DRAFT_NO_THIS(0x5a8890); } // stub (0x5a8890): the draft passes fewer arguments than the callee takes
-void Func_5a71b0(int, int, int, int); // 0x5a71b0
-unsigned int Func_5a66b0(int, int, unsigned int); // 0x5a66b0
+// (redeclaration of Func_5a71b0 dropped: stubbed above)
+static inline unsigned int Func_5a66b0(int, int, unsigned int) { DRAFT_NO_THIS(0x5a66b0); } // stub (0x5a66b0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_5ac600(int param_1);
 void __fastcall Func_5aceb0(int param_1);
 
@@ -2166,7 +2166,7 @@ void CBranchBulkView_5a74b0::Func_5b0ad0(unsigned char param_2) {
     return;
 }
 
-unsigned char Func_5a6d90(int, int); // 0x5a6d90
+static inline unsigned char Func_5a6d90(int, int) { DRAFT_NO_THIS(0x5a6d90); } // stub (0x5a6d90): the draft passes fewer arguments than the callee takes
 
 // Ghidra's ladder `((iVar2 < 0xb) - 1 & 0xfffffffd) + 9` gives 9 below 0xb, 6 below 0x1a.
 static int BranchKind_5b04a0() {
@@ -2439,21 +2439,21 @@ int GetLoadedPedModel_4082b0(int start); // 0x4082b0
 static inline void Func_5a6fc0(unsigned int want, int *outX, int *outY) { DRAFT_NO_THIS(0x5a6fc0); } // stub (0x5a6fc0): the draft passes fewer arguments than the callee takes
 static inline void Func_5a7080(float a, float b, float *out) { DRAFT_NO_THIS(0x5a7080); } // stub (0x5a7080): the draft passes fewer arguments than the callee takes
 int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
-void Func_600a80(int a0);                // 0x600a80
-void Func_61ce70(int a0);                // 0x61ce70
+// (redeclaration of Func_600a80 dropped: stubbed above)
+// (redeclaration of Func_61ce70 dropped: stubbed above)
 void *Func_639c00(unsigned int size);    // 0x639c00 operator new
 unsigned int __fastcall Func_6a09d0(void *mem, int /* unused edx */, int a, int b); // 0x6a09d0 ctor
 unsigned int __fastcall Func_6a0730(void *mem, int, int a);        // 0x6a0730 ctor
 unsigned int __fastcall Func_6a0560(void *mem, int /* unused edx */, int a);        // 0x6a0560 ctor
-void Func_6add10(unsigned int task, int slot, int b); // 0x6add10
+// (redeclaration of Func_6add10 dropped: stubbed above)
 int RandomRange(int lo, int hi);        // 0x407320
 char Func_53aff0(unsigned char a, unsigned char b); // 0x53aff0
 unsigned int *Func_5b3320(void *out, unsigned int id, unsigned int *inout); // 0x5b3320 (params guessed)
 void BulkCall_62e8f0(unsigned int *p); // 0x62e8f0
 
 struct CPedAlive_76 { bool Func_600030(); bool Func_5fbea0(); }; // 0x600030 (a ped's alive test), 0x5fbea0 (IsAlive)
-void Func_560570(); // 0x560570
-void Func_5600f0(int); // 0x5600f0
+// (redeclaration of Func_560570 dropped: stubbed above)
+// (redeclaration of Func_5600f0 dropped: stubbed above)
 
 // 0x5aa840
 void CBranchBulkCall_5aa840::Call() {
@@ -2765,7 +2765,7 @@ void *Func_4040a0(unsigned int size); // 0x4040a0
 void *__fastcall Func_403e00(void *mem, int /* unused edx */); // 0x403e00
 static inline void Func_560620(void *m) { DRAFT_NO_THIS(0x560620); } // stub (0x560620): the draft passes fewer arguments than the callee takes
 void Func_57c410(void *ent); // 0x57c410
-void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag); // 0x5a6ba0
+// (redeclaration of Func_5a6ba0 dropped: stubbed above)
 static inline bool Func_5a6b10(int x, int y, float w, float h, unsigned char skipTab) { DRAFT_NO_THIS(0x5a6b10); } // stub (0x5a6b10): the draft passes fewer arguments than the callee takes
 void __fastcall Func_5b12d0(void *m, int); // 0x5b12d0
 void Func_5b1390(float x, float y, float z); // 0x5b1390
@@ -2890,7 +2890,7 @@ fail:
     return 0;
 }
 
-int Func_5a6670(int, int, int, unsigned char); // 0x5a6670
+// (redeclaration of Func_5a6670 dropped: stubbed above)
 
 // 0x5a8890
 int CTypedBulkView_5a74b0::Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
@@ -3366,9 +3366,9 @@ void CUnk_5a74b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
 }
 
 extern float g_8a3244; // 0x8a3244
-bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
+static inline bool Func_5a70f0(int, int, int *, int *) { DRAFT_NO_THIS(0x5a70f0); } // stub (0x5a70f0): the draft passes fewer arguments than the callee takes
 static inline void Func_5a6c70(int, int, unsigned int, unsigned int) { DRAFT_NO_THIS(0x5a6c70); } // stub (0x5a6c70): the draft passes fewer arguments than the callee takes
-unsigned char Func_5a6d90(int, int); // 0x5a6d90
+// (redeclaration of Func_5a6d90 dropped: stubbed above)
 // 0x5ad620
 // draft: Ghidra's callee arities are kept as drawn; 0x5ad080 takes a 4th stack argument in the original.
 void __fastcall Func_5ad620(int p) {
@@ -3672,7 +3672,7 @@ void CTypedBulkView_5a74b0::Func_5afdb0() {
 // ---- drafts: 0x5a93b0, 0x5a95f0, 0x5a9920 (Ghidra reading; receivers and some callees are placeholders) ----
 extern float g_945314; // 0x945314
 extern float g_8a3244; // 0x8a3244
-bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
+// (redeclaration of Func_5a70f0 dropped: stubbed above)
 extern int gDraft_c40a2c; // 0xc40a2c
 extern int gDraft_c40a30[64]; // 0xc40a30
 extern void* gDraft_c40ec4; // 0xc40ec4
@@ -3685,13 +3685,13 @@ void __fastcall Func_5aceb0(int p); // 0x5aceb0
 void __fastcall Func_5a7a40(int p, int); // 0x5a7a40 (draft: receiver not recovered)
 static inline void Func_5a7870(int, int, int *, int *, int *, int *, int) { DRAFT_NO_THIS(0x5a7870); } // stub (0x5a7870): the draft passes fewer arguments than the callee takes
 void Func_853dfa(int); // 0x853dfa
-void Func_560570(); // 0x560570
-void Func_5600f0(int); // 0x5600f0
+// (redeclaration of Func_560570 dropped: stubbed above)
+// (redeclaration of Func_5600f0 dropped: stubbed above)
 static inline void Func_5b2440(int) { DRAFT_NO_THIS(0x5b2440); } // stub (0x5b2440): the draft passes fewer arguments than the callee takes
-int Func_5a66b0(int, int, int); // 0x5a66b0
-unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
-bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
-unsigned int Func_5a8c20(char, int, float, float, float, float); // 0x5a8c20
+// (redeclaration of Func_5a66b0 dropped: stubbed above)
+// (redeclaration of Func_5a7330 dropped: stubbed above)
+// (redeclaration of Func_5a70f0 dropped: stubbed above)
+// (redeclaration of Func_5a8c20 dropped: stubbed above)
 void Func_5a9920(int p); // 0x5a9920
 bool Func_5ae220(void *p); // 0x5ae220 (already declared above; repeated for clarity)
 

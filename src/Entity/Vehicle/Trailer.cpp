@@ -387,7 +387,7 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param
     return 1;
 }
 
-float* Func_545010(); // 0x545010
+static inline float* Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
 class CThisCall_553850 { public: void Call(); };          // 0x553850
 class CThisCall_5537f0 { public: void Call(); };          // 0x5537f0
@@ -601,9 +601,9 @@ extern double g_8a1df8;      // 0x8a1df8
 extern double g_8a1de8;      // 0x8a1de8
 extern double g_8a1dd0_d;    // 0x8a1dd0 (double view, same address as gTypedDraft_8a1dd0)
 
-float* Func_545010();                                   // 0x545010
+// (redeclaration of Func_545010 dropped: stubbed above)
 static inline void Func_6d44d0() { DRAFT_NO_THIS(0x6d44d0); } // stub (0x6d44d0): the draft passes fewer arguments than the callee takes
-void Func_4d2040(int idx, float* out, int zero);        // 0x4d2040
+static inline void Func_4d2040(int idx, float* out, int zero) { DRAFT_NO_THIS(0x4d2040); } // stub (0x4d2040): the draft passes fewer arguments than the callee takes
 unsigned int Func_778660(int size, int zero);           // 0x778660
 static inline float Func_6ce0b0(int n) { DRAFT_NO_THIS(0x6ce0b0); } // stub (0x6ce0b0): the draft passes fewer arguments than the callee takes
 void Func_826dc0(unsigned int* list, int node, int mode); // 0x826dc0

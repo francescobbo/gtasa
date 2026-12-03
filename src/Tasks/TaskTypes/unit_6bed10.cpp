@@ -441,7 +441,7 @@ extern int gLayoutDraft_949388;    // 0x949388
 char* GetAnimBlockName(int group);                 // 0x4ddb90
 char* FindAnimBlock_4dda70(char* name);            // 0x4dda70
 void RequestModel(int id, int flags);              // 0x408b00
-int Func_6260e0();                                 // 0x6260e0 (GetPad, nonnull = pad present)
+static inline int Func_6260e0() { DRAFT_NO_THIS(0x6260e0); } // stub (0x6260e0): the draft passes fewer arguments than the callee takes
 static inline short Func_550650() { DRAFT_NO_THIS(0x550650); } // stub (0x550650): the draft passes fewer arguments than the callee takes
 static inline short Func_550700() { DRAFT_NO_THIS(0x550700); } // stub (0x550700): the draft passes fewer arguments than the callee takes
 static inline float Func_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): the draft passes fewer arguments than the callee takes
