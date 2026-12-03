@@ -34,9 +34,9 @@ void CAEBankLoader::Destructor() {
     char* loader = (char*)this;
     if (m_IsInitialised) {
         operator delete(*(void**)loader);
-        RwFree((*(void **)&this->pad_15[7]));
-        operator delete((*(void **)&this->pad_0[4]));
-        operator delete((*(void **)&this->pad_15[11]));
+        RwFree(this->field_1c);
+        operator delete(this->field_4);
+        operator delete(this->field_20);
     }
 }
 
@@ -51,17 +51,17 @@ void CAEMP3BankLoader::ResetRequests() {
         *(int*)(e + 0x38) = 0;
     }
     // matching: three short stores (merged late into dword+word) keep the zero out of esi
-    (*(short*)&this->pad_15[1615]) = 0;
-    (*(short*)&this->pad_15[1617]) = 0;
-    (*(short*)&this->pad_15[1619]) = 0;
+    (*(short*)&this->pad_24[1600]) = 0;
+    (*(short*)&this->pad_24[1602]) = 0;
+    (*(short*)&this->pad_24[1604]) = 0;
 }
 
 // bank slot offsets: each slot starts where the previous one ends
 // 0x4ea810
 void CAEBankLoader::CalculateBankSlotsInfosOffsets() {
     int offset = 0;
-    for (int i = 0; i < (*(short*)&this->pad_0[12]); i++) {
-        char* slot = (char*)(*(int*)&this->pad_0[0]) + i * 0x12d4;
+    for (int i = 0; i < (*(short*)&this->pad_c[0]); i++) {
+        char* slot = (char*)this->field_0 + i * 0x12d4;
         *(int*)slot = offset;
         offset += *(int*)(slot + 4);
     }
@@ -78,11 +78,11 @@ bool CAEBankLoader::LoadBankLookupFile() {
         FileClose(f);
         return false;
     }
-    (*(short*)&this->pad_0[14]) = (short)(size / 12);
-    (*(int*)&this->pad_0[4]) = (intptr_t)operator new((*(short*)&this->pad_0[14]) * 12);
-    if (size != FileRead(f, (void*)(*(int*)&this->pad_0[4]), size)) {
-        operator delete((void*)(*(int*)&this->pad_0[4]));
-        (*(int*)&this->pad_0[4]) = 0;
+    (*(short*)&this->pad_c[2]) = (short)(size / 12);
+    this->field_4 = (void*)operator new((*(short*)&this->pad_c[2]) * 12);
+    if (size != FileRead(f, this->field_4, size)) {
+        operator delete(this->field_4);
+        this->field_4 = 0;
         FileClose(f);
         return false;
     }
@@ -101,23 +101,23 @@ bool CAEBankLoader::LoadSFXPakLookupFile() {
         FileClose(f);
         return false;
     }
-    (*(short*)&this->pad_0[16]) = (short)(size / 52);
-    (*(int*)&this->pad_0[8]) = (intptr_t)operator new((*(short*)&this->pad_0[16]) * 52);
-    int got = FileRead(f, (void*)(*(int*)&this->pad_0[8]), size);
+    (*(short*)&this->pad_c[4]) = (short)(size / 52);
+    this->field_8 = (void*)operator new((*(short*)&this->pad_c[4]) * 52);
+    int got = FileRead(f, this->field_8, size);
     FileClose(f);
     if (size != got) {
-        operator delete((void*)(*(int*)&this->pad_0[8]));
-        (*(int*)&this->pad_0[8]) = 0;
+        operator delete(this->field_8);
+        this->field_8 = 0;
         return false;
     }
-    (*(int*)&this->pad_15[11]) = (intptr_t)operator new((*(short*)&this->pad_0[16]) * 4);
-    for (int i = 0; i < (*(short*)&this->pad_0[16]); i++) {
+    this->field_20 = (void*)operator new((*(short*)&this->pad_c[4]) * 4);
+    for (int i = 0; i < (*(short*)&this->pad_c[4]); i++) {
         char path[0x88] = "AUDIO\\SFX\\";
-        strcat(path, (char*)(*(int*)&this->pad_0[8]) + i * 52);
-        ((int*)(*(int*)&this->pad_15[11]))[i] = OpenFileSlot(path, 0);
+        strcat(path, (char*)this->field_8 + i * 52);
+        ((int*)this->field_20)[i] = OpenFileSlot(path, 0);
     }
-    operator delete((void*)(*(int*)&this->pad_0[8]));
-    (*(int*)&this->pad_0[8]) = 0;
+    operator delete(this->field_8);
+    this->field_8 = 0;
     return true;
 }
 
@@ -142,14 +142,14 @@ void CAEMP3BankLoader::Service() {
                 char* buf = (char*)RwMalloc(sectors << 11, 0);
                 *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
                 *(char**)(e + 0x34) = buf;
-                ReadSectors(this->m_StreamingChannel, buf, off >> 11 | ((unsigned*)(*(int*)&this->pad_15[11]))[*(unsigned char*)(e + 0x42)], sectors);
+                ReadSectors(this->m_StreamingChannel, buf, off >> 11 | ((unsigned*)this->field_20)[*(unsigned char*)(e + 0x42)], sectors);
                 state = 2;
             }
         } else if (state == 2) {
             if (!CdStreamGetStatus(this->m_StreamingChannel)) {
-                char* sl = (char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4;
+                char* sl = (char*)this->field_0 + slot * 0x12d4;
                 if (sound == -1) {
-                    memcpy((char*)(*(int*)&this->pad_15[7]) + **(int**)(e + 0x24), *(char**)(e + 0x30) + 0x12c4, *(size_t*)(e + 0x2c));
+                    memcpy((char*)this->field_1c + **(int**)(e + 0x24), *(char**)(e + 0x30) + 0x12c4, *(size_t*)(e + 0x2c));
                     memcpy(sl + 0x14, *(char**)(e + 0x30) + 4, 0x12c0);
                     *(short*)(sl + 0x10) = bank;
                     *(short*)(sl + 0x12) = **(short**)(e + 0x30);
@@ -160,7 +160,7 @@ void CAEMP3BankLoader::Service() {
                     sound = -1;
                     *(int*)(e + 0x30) = 0;
                     state = 0;
-                    (*(short*)&this->pad_15[1617])--;
+                    (*(short*)&this->pad_24[1602])--;
                 } else {
                     memcpy(sl + 0x14, *(char**)(e + 0x30) + 4, 0x12c0);
                     *(short*)(sl + 0x10) = -1;
@@ -168,7 +168,7 @@ void CAEMP3BankLoader::Service() {
                     *(short*)((char*)this + slot * 2 + 0x66c) = -1;
                     short* hdr = *(short**)(e + 0x30);
                     int s = sound;
-                    int end = s < hdr[0] - 1 ? *(int*)(hdr + s * 6 + 8) : *(int*)((char*)(*(int*)&this->pad_0[4]) + 8 + bank * 0xc);
+                    int end = s < hdr[0] - 1 ? *(int*)(hdr + s * 6 + 8) : *(int*)((char*)this->field_4 + 8 + bank * 0xc);
                     unsigned size = end - *(int*)(hdr + s * 6 + 2);
                     int sectors = (size >> 11) + 2;
                     *(unsigned*)(e + 0x2c) = size;
@@ -178,13 +178,13 @@ void CAEMP3BankLoader::Service() {
                     char* buf = (char*)RwMalloc(sectors * 0x800, 0);
                     *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
                     *(char**)(e + 0x34) = buf;
-                    ReadSectors(this->m_StreamingChannel, buf, off >> 11 | ((unsigned*)(*(int*)&this->pad_15[11]))[*(unsigned char*)(e + 0x42)], sectors);
+                    ReadSectors(this->m_StreamingChannel, buf, off >> 11 | ((unsigned*)this->field_20)[*(unsigned char*)(e + 0x42)], sectors);
                     state = 3;
                 }
             }
         } else if (state == 3 && !CdStreamGetStatus(this->m_StreamingChannel) && sound != -1) {
-            char* sl = (char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4;
-            memcpy((char*)(*(int*)&this->pad_15[7]) + **(int**)(e + 0x24), *(void**)(e + 0x30), *(size_t*)(e + 0x2c));
+            char* sl = (char*)this->field_0 + slot * 0x12d4;
+            memcpy((char*)this->field_1c + **(int**)(e + 0x24), *(void**)(e + 0x30), *(size_t*)(e + 0x2c));
             *(short*)(sl + 0x10) = bank;
             *(int*)(sl + sound * 0xc + 0x14) = 0;
             *(int*)(sl + ((sound + 1) % 400) * 0xc + 0x14) = *(int*)(e + 0x2c);
@@ -195,9 +195,9 @@ void CAEMP3BankLoader::Service() {
             sound = -1;
             *(int*)(e + 0x30) = 0;
             state = 0;
-            (*(short*)&this->pad_15[1617])--;
-            if ((*(short*)&this->pad_15[1615]) == i)
-                (*(short*)&this->pad_15[1615]) = (short)(((*(short*)&this->pad_15[1615]) + 1) % 0x32);
+            (*(short*)&this->pad_24[1602])--;
+            if ((*(short*)&this->pad_24[1600]) == i)
+                (*(short*)&this->pad_24[1600]) = (short)(((*(short*)&this->pad_24[1600]) + 1) % 0x32);
         }
     }
 }
@@ -207,7 +207,7 @@ void CAEMP3BankLoader::Service() {
 float CAEMP3BankLoader::GetSoundHeadroom(unsigned short sound, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return 0.0f;
-    return (float)*(short*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + sound * 0xc + 0x1e) / 100.0f;
+    return (float)*(short*)((char*)this->field_0 + slot * 0x12d4 + sound * 0xc + 0x1e) / 100.0f;
 }
 
 // is this bank loaded in this slot (slot +0x10)?
@@ -215,14 +215,14 @@ float CAEMP3BankLoader::GetSoundHeadroom(unsigned short sound, short slot) {
 bool CAEMP3BankLoader::IsSoundBankLoaded(unsigned short bank, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return false;
-    return *(short*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + 0x10) == bank;
+    return *(short*)((char*)this->field_0 + slot * 0x12d4 + 0x10) == bank;
 }
 
 // 0x4eaf00
 bool CAEMP3BankLoader::GetSoundBankLoadingStatus(unsigned short bank, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return false;
-    return *(short*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + 0x10) == bank;
+    return *(short*)((char*)this->field_0 + slot * 0x12d4 + 0x10) == bank;
 }
 
 // the sound's data in the slot (its size in *size, its sample rate in *rate), 0 when not loaded
@@ -230,7 +230,7 @@ bool CAEMP3BankLoader::GetSoundBankLoadingStatus(unsigned short bank, short slot
 void* CAEMP3BankLoader::GetSoundBuffer(unsigned short sound, short slot, int* size, short* rate) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return 0;
-    char* base = (char*)(*(int*)&this->pad_0[0]);
+    char* base = (char*)this->field_0;
     int so = slot * 0x12d4;
     short n;
     if (*(short*)(base + 0x10 + so) == -1)
@@ -245,9 +245,9 @@ void* CAEMP3BankLoader::GetSoundBuffer(unsigned short sound, short slot, int* si
     if ((sound < 400 && n == -1) || (int)sound < n - 1)
         *size = *(int*)(base + ((sound + 1) % 400) * 0xc + 0x14 + so) - *(int*)(eo + 0x14 + base);
     else
-        *size = *(int*)((char*)(*(int*)&this->pad_0[4]) + 8 + *(short*)(base + 0x10 + so) * 0xc) - *(int*)(eo + 0x14 + base);
-    *rate = *(short*)(eo + 0x1c + (*(int*)&this->pad_0[0]));
-    return (char*)(*(int*)(eo + 0x14 + (*(int*)&this->pad_0[0])) + *(int*)((*(int*)&this->pad_0[0]) + so) + (*(int*)&this->pad_15[7]));
+        *size = *(int*)((char*)this->field_4 + 8 + *(short*)(base + 0x10 + so) * 0xc) - *(int*)(eo + 0x14 + base);
+    *rate = *(short*)(eo + 0x1c + (int)(intptr_t)this->field_0);
+    return (char*)(*(int*)(eo + 0x14 + (int)(intptr_t)this->field_0) + *(int*)((int)(intptr_t)this->field_0 + so) + (int)(intptr_t)this->field_1c);
 }
 
 // the sound's loop offset (slot sound entry +8), -1 when none
@@ -255,7 +255,7 @@ void* CAEMP3BankLoader::GetSoundBuffer(unsigned short sound, short slot, int* si
 int CAEMP3BankLoader::GetLoopOffset(unsigned short sound, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return -1;
-    return *(int*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + (sound * 3 + 6) * 4);
+    return *(int*)((char*)this->field_0 + slot * 0x12d4 + (sound * 3 + 6) * 4);
 }
 
 // is this single sound of the bank loaded in this slot (sound per slot at +0x66c)?
@@ -263,7 +263,7 @@ int CAEMP3BankLoader::GetLoopOffset(unsigned short sound, short slot) {
 bool CAEMP3BankLoader::IsSoundLoaded(unsigned short bank, unsigned short sound, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return false;
-    if (*(short*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + 0x10) != bank)
+    if (*(short*)((char*)this->field_0 + slot * 0x12d4 + 0x10) != bank)
         return false;
     return *(short*)((char*)this + 0x66c + slot * 2) == sound;
 }
@@ -272,7 +272,7 @@ bool CAEMP3BankLoader::IsSoundLoaded(unsigned short bank, unsigned short sound, 
 bool CAEMP3BankLoader::GetSoundLoadingStatus(unsigned short bank, unsigned short sound, short slot) {
     if (!(*(unsigned char*)&this->m_IsInitialised))
         return false;
-    if (*(short*)((char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4 + 0x10) != bank)
+    if (*(short*)((char*)this->field_0 + slot * 0x12d4 + 0x10) != bank)
         return false;
     return *(short*)((char*)this + 0x66c + slot * 2) == sound;
 }
@@ -286,7 +286,7 @@ void CAEMP3BankLoader::UpdateVirtualChannels(short* ids, short* lengths, short* 
         short slot = ids[i], sound = ids[i + 300];
         char* sl;
         short n;
-        if (slot < 0 || sound < 0 || *(short*)((sl = (char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4) + 0x10) == -1
+        if (slot < 0 || sound < 0 || *(short*)((sl = (char*)this->field_0 + slot * 0x12d4) + 0x10) == -1
             || ((n = *(short*)(sl + 0x12)) <= sound && n >= 0)) {
             lengths[i] = -1;
             loops[i] = -1;
@@ -294,12 +294,12 @@ void CAEMP3BankLoader::UpdateVirtualChannels(short* ids, short* lengths, short* 
         }
         int size;
         if (sound == n - 1)
-            size = *(int*)((char*)(*(int*)&this->pad_0[4]) + 8 + *(short*)(sl + 0x10) * 0xc) - *(int*)(sl + sound * 0xc + 0x14);
+            size = *(int*)((char*)this->field_4 + 8 + *(short*)(sl + 0x10) * 0xc) - *(int*)(sl + sound * 0xc + 0x14);
         else
             size = *(int*)(sl + sound * 0xc + 0x20) - *(int*)(sl + sound * 0xc + 0x14);
         short len = (short)ConvertFromBytesToMSCopy(size, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
         short loop;
-        sl = (char*)(*(int*)&this->pad_0[0]) + slot * 0x12d4;
+        sl = (char*)this->field_0 + slot * 0x12d4;
         if (*(int*)(sl + (sound * 3 + 6) * 4) == -1)
             loop = -1;
         else
@@ -321,70 +321,70 @@ bool CAEBankLoader::LoadBankSlotFile() {
         return false;
     }
     FileRead(f, (char*)this + 0xc, 2);
-    (*(int*)&this->pad_0[0]) = (intptr_t)operator new((*(short*)&this->pad_0[12]) * 0x12d4);
-    if (!(*(int*)&this->pad_0[0])) {
+    this->field_0 = (void*)operator new((*(short*)&this->pad_c[0]) * 0x12d4);
+    if (!(int)(intptr_t)this->field_0) {
         FileClose(f);
         return false;
     }
-    if (size - 2 != (unsigned)FileRead(f, (void*)(*(int*)&this->pad_0[0]), size - 2)) {
+    if (size - 2 != (unsigned)FileRead(f, this->field_0, size - 2)) {
         FileClose(f);
-        operator delete((void*)(*(int*)&this->pad_0[0]));
-        (*(int*)&this->pad_0[0]) = 0;
+        operator delete(this->field_0);
+        this->field_0 = 0;
         return false;
     }
     FileClose(f);
     CalculateBankSlotsInfosOffsets();
-    char* last = (char*)(*(int*)&this->pad_0[0]) + ((*(short*)&this->pad_0[12]) - 1) * 0x12d4;
+    char* last = (char*)this->field_0 + ((*(short*)&this->pad_c[0]) - 1) * 0x12d4;
     (*(int*)&this->pad_15[3]) = *(int*)last + *(int*)(last + 4);
-    (*(int*)&this->pad_15[7]) = (intptr_t)RwMalloc((*(int*)&this->pad_15[3]), 0);
+    this->field_1c = (void*)RwMalloc((*(int*)&this->pad_15[3]), 0);
     return true;
 }
 
 // queues a bank load into a slot: 50 requests of 0x20 bytes at +0x24 (ring, next at +0x668)
 // 0x4eb3c0
 void CAEMP3BankLoader::LoadSoundBank(unsigned short bank, short slot) {
-    if (!(*(unsigned char*)&this->m_IsInitialised) || bank > (*(short*)&this->pad_0[14]) || slot < 0 || slot > (*(short*)&this->pad_0[12]) || IsSoundBankLoaded(bank, slot))
+    if (!(*(unsigned char*)&this->m_IsInitialised) || bank > (*(short*)&this->pad_c[2]) || slot < 0 || slot > (*(short*)&this->pad_c[0]) || IsSoundBankLoaded(bank, slot))
         return;
     for (int i = 0; i < 50; i++) {
         char* e = (char*)this + i * 0x20;
         if (*(short*)(e + 0x3c) == bank && *(short*)(e + 0x3e) == slot)
             return;
     }
-    char* lk = bank < (*(short*)&this->pad_0[14]) ? (char*)(*(int*)&this->pad_0[4]) + bank * 12 : 0;
-    char* e = (char*)this + (*(short*)&this->pad_15[1619]) * 0x20;
+    char* lk = bank < (*(short*)&this->pad_c[2]) ? (char*)this->field_4 + bank * 12 : 0;
+    char* e = (char*)this + (*(short*)&this->pad_24[1604]) * 0x20;
     *(short*)(e + 0x3c) = bank;
     *(short*)(e + 0x3e) = slot;
     *(short*)(e + 0x40) = -1;
-    *(int*)(e + 0x24) = (*(int*)&this->pad_0[0]) + slot * 0x12d4;
+    *(int*)(e + 0x24) = (int)(intptr_t)this->field_0 + slot * 0x12d4;
     *(unsigned char*)(e + 0x42) = lk[0];
     *(int*)(e + 0x28) = *(int*)(lk + 4);
     *(int*)(e + 0x2c) = *(int*)(lk + 8);
     *(int*)(e + 0x38) = 1;
-    (*(short*)&this->pad_15[1617])++;
-    (*(short*)&this->pad_15[1619]) = (short)(((*(short*)&this->pad_15[1619]) + 1) % 50);
+    (*(short*)&this->pad_24[1602])++;
+    (*(short*)&this->pad_24[1604]) = (short)(((*(short*)&this->pad_24[1604]) + 1) % 50);
 }
 
 // queues one sound (< 400) of a bank into a slot
 // 0x4eb500
 void CAEMP3BankLoader::LoadSound(unsigned short bank, unsigned short sound, short slot) {
-    if (!(*(unsigned char*)&this->m_IsInitialised) || sound >= 400 || bank > (*(short*)&this->pad_0[14]) || slot < 0 || slot > (*(short*)&this->pad_0[12]) || IsSoundLoaded(bank, sound, slot))
+    if (!(*(unsigned char*)&this->m_IsInitialised) || sound >= 400 || bank > (*(short*)&this->pad_c[2]) || slot < 0 || slot > (*(short*)&this->pad_c[0]) || IsSoundLoaded(bank, sound, slot))
         return;
     for (int i = 0; i < 50; i++) {
         char* e = (char*)this + i * 0x20;
         if (*(short*)(e + 0x40) == sound && *(short*)(e + 0x3c) == bank && *(short*)(e + 0x3e) == slot)
             return;
     }
-    char* lk = bank < (*(short*)&this->pad_0[14]) ? (char*)(*(int*)&this->pad_0[4]) + bank * 12 : 0;
-    char* e = (char*)this + (*(short*)&this->pad_15[1619]) * 0x20;
+    char* lk = bank < (*(short*)&this->pad_c[2]) ? (char*)this->field_4 + bank * 12 : 0;
+    char* e = (char*)this + (*(short*)&this->pad_24[1604]) * 0x20;
     *(short*)(e + 0x3c) = bank;
     *(short*)(e + 0x3e) = slot;
     *(short*)(e + 0x40) = sound;
-    *(int*)(e + 0x24) = (*(int*)&this->pad_0[0]) + slot * 0x12d4;
+    *(int*)(e + 0x24) = (int)(intptr_t)this->field_0 + slot * 0x12d4;
     *(unsigned char*)(e + 0x42) = lk[0];
     *(int*)(e + 0x28) = *(int*)(lk + 4);
     *(int*)(e + 0x38) = 1;
-    (*(short*)&this->pad_15[1617])++;
-    (*(short*)&this->pad_15[1619]) = (short)(((*(short*)&this->pad_15[1619]) + 1) % 50);
+    (*(short*)&this->pad_24[1602])++;
+    (*(short*)&this->pad_24[1604]) = (short)(((*(short*)&this->pad_24[1604]) + 1) % 50);
 }
 
 // 0x4eb660
@@ -401,10 +401,10 @@ bool CAEMP3BankLoader::Initialise() {
 // 0x4eaa80
 int CAEMP3BankLoader::GetBankSlotBuffer(unsigned short sound, int* size) {
     if ((*(unsigned char*)&this->m_IsInitialised)) {
-        if ((int)sound < (*(short*)&this->pad_0[12])) {
-            char* e = (char*)(*(int*)&this->pad_0[0]) + sound * 0x12d4;
+        if ((int)sound < (*(short*)&this->pad_c[0])) {
+            char* e = (char*)this->field_0 + sound * 0x12d4;
             *size = *(int*)(e + 4);
-            return *(int*)e + (*(int*)&this->pad_15[7]);
+            return *(int*)e + (int)(intptr_t)this->field_1c;
         }
         *size = 0;
     }
@@ -413,7 +413,7 @@ int CAEMP3BankLoader::GetBankSlotBuffer(unsigned short sound, int* size) {
 
 // 0x4eae60
 void* CAEBankLoader::GetBankLookup(unsigned short sound) {
-    if (!(*(unsigned char*)&this->m_IsInitialised) || (int)sound >= (*(short*)&this->pad_0[14]))
+    if (!(*(unsigned char*)&this->m_IsInitialised) || (int)sound >= (*(short*)&this->pad_c[2]))
         return 0;
-    return (char*)(*(int*)&this->pad_0[4]) + sound * 0xc;
+    return (char*)this->field_4 + sound * 0xc;
 }

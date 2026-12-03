@@ -9,7 +9,9 @@ public:
     char IsStreamingFromDVD() { return m_bStreamingFromDVD; } // 0x4e2720
     unsigned char GetDVDDriveLetter() { return m_pszDvdDrivePath[0]; } // 0x4e2730
     char m_bInitialised; // +0x0
-    char pad_1[0x13];
+    char pad_1[0xb];
+    void* field_c; // +0xc malloc'd table (RwMalloc; 12-byte track entries, +8 = size)
+    void* field_10; // +0x10 malloc'd table (16-byte stream pack names)
     char m_bStreamingFromDVD; // +0x14
     char pad_15[3];
     char* m_pszDvdDrivePath; // +0x18

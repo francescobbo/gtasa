@@ -63,7 +63,9 @@ public:
     virtual bool WillPedChatAboutTopic(int a0); // 0x4f0820
     virtual int GetPedType(); // 0x4eeff0
     virtual bool IsPedFemaleForAudio(); // 0x4ef010
-    char field_7c[0x100 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
+    char field_7c[0xa0 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
+    CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls)
+    char pad_a4[0x100 - 0xa4];
 };
 
 // the engine's speech entity without a ped (the audio engine +0x1e38)
@@ -81,7 +83,8 @@ public:
     int GetPedType();
     bool IsPedFemaleForAudio();
     short GetAllocatedVoice();
-    char pad_100[0x18]; // +0x100; +0x114 cleared by Initialise (0x4efd50)
+    char pad_100[0x14]; // +0x100; +0x114 cleared by Initialise (0x4efd50)
+    CEntity* field_114; // +0x114 entity (CleanUpOldReference)
 };
 typedef char CAEPedlessSpeechAudioEntity_size_check[sizeof(CAEPedlessSpeechAudioEntity) == 0x118 || sizeof(void*) != 4 ? 1 : -1];
 

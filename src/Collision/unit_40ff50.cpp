@@ -1522,20 +1522,20 @@ bool TestLineOfSightColModel(const float* line, const CMatrix* m, const char* cm
     if (!TestLineBox_415((const float*)l, cm))
         return false;
     for (int i = 0; i < *(short*)(char*)data; i++) {
-        char* s = (*(char **)&data->b[8]) + i * 0x14;
+        char* s = data->field_8 + i * 0x14;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)s[0x10]) && TestLineSphere((const float*)l, s))
             return true;
     }
     for (int i = 0; i < (*(short*)&data->b[2]); i++) {
-        char* b = (*(char **)&data->b[12]) + i * 0x1c;
+        char* b = data->field_c + i * 0x1c;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)b[0x18]) && TestLineBox_415((const float*)l, b))
             return true;
     }
     ColDataGetTrianglePlanes_4149b0((CColData_414*)(char*)data);
     for (int i = 0; i < (*(short*)&data->b[4]); i++) {
-        char* tri = (*(char **)&data->b[24]) + i * 8;
+        char* tri = data->field_18 + i * 8;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)tri[6])
-            && TestLineTriangle_412580((const float*)l, (*(char **)&data->b[20]), tri, (*(char **)&data->b[28]) + i * 10))
+            && TestLineTriangle_412580((const float*)l, data->field_14, tri, data->field_1c + i * 10))
             return true;
     }
     return false;
@@ -1553,20 +1553,20 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const char
         return false;
     float t = *minT;
     for (int i = 0; i < *(short*)(char*)data; i++) {
-        char* s = (*(char **)&data->b[8]) + i * 0x14;
+        char* s = data->field_8 + i * 0x14;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)s[0x10]))
             ProcessLineSphere_4150((const float*)l, s, cp, &t);
     }
     for (int i = 0; i < (*(short*)&data->b[2]); i++) {
-        char* b = (*(char **)&data->b[12]) + i * 0x1c;
+        char* b = data->field_c + i * 0x1c;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)b[0x18]))
             ProcessLineBox_411bd0((const float*)l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0((CColData_414*)(char*)data);
     for (int i = 0; i < (*(short*)&data->b[4]); i++) {
-        char* tri = (*(char **)&data->b[24]) + i * 8;
+        char* tri = data->field_18 + i * 8;
         if (!SkipSurface_415(seeThrough, shootThrough, (unsigned char)tri[6])
-            && ProcessLineTriangle_412b10((const float*)l, (*(char **)&data->b[20]), tri, (*(char **)&data->b[28]) + i * 10, cp, &t, 0))
+            && ProcessLineTriangle_412b10((const float*)l, data->field_14, tri, data->field_1c + i * 10, cp, &t, 0))
             gNumLineSphereTests++;
     }
     if (!(t < *minT))
@@ -1603,21 +1603,21 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const char*
         return false;
     float t = *minT;
     for (int i = 0; i < *(short*)(char*)data; i++) {
-        char* s = (*(char **)&data->b[8]) + i * 0x14;
+        char* s = data->field_8 + i * 0x14;
         if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)s[0x10]))
             ProcessLineSphere_4162(l, s, cp, &t);
     }
     for (int i = 0; i < (*(short*)&data->b[2]); i++) {
-        char* b = (*(char **)&data->b[12]) + i * 0x1c;
+        char* b = data->field_c + i * 0x1c;
         if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)b[0x18]))
             ProcessLineBox_411bd0(l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0((CColData_414*)(char*)data);
     gStoredTriSet_9dd588 = 0;
     for (int i = 0; i < (*(short*)&data->b[4]); i++) {
-        char* tri = (*(char **)&data->b[24]) + i * 8;
+        char* tri = data->field_18 + i * 8;
         if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)tri[6]))
-            ProcessLineTriangle_412b10(l, (*(char **)&data->b[20]), tri, (*(char **)&data->b[28]) + i * 10, cp, &t, gStoredTri_9dd564);
+            ProcessLineTriangle_412b10(l, data->field_14, tri, data->field_1c + i * 10, cp, &t, gStoredTri_9dd564);
     }
     if (!(t < *minT))
         return false;
@@ -1944,7 +1944,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         if (TestSphereBox((float*)(gColSpheresA_9dfaa8 + i * 0x14), (float*)cmB))
             gColSphereIdxA_9df8a8[nSphA++] = i;
     for (int i = 0; i < *(short*)(char*)dB; i++)
-        SphereToSpace_417(gColSpheresB_9deea8 + i * 0x14, (*(char **)&dB->b[8]) + i * 0x14, &gColMatBtoA_9e04a8);
+        SphereToSpace_417(gColSpheresB_9deea8 + i * 0x14, dB->field_8 + i * 0x14, &gColMatBtoA_9e04a8);
     int nSphB = 0;
     for (int i = 0; i < *(short*)(char*)dB; i++)
         if (TestSphereBox((float*)(gColSpheresB_9deea8 + i * 0x14), (float*)cmA))
@@ -1955,7 +1955,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     int nDiskB = 0;
     if ((((char*)dB)[7] & 1) && ((char*)dB)[6]) {
         for (int i = 0; i < ((char*)dB)[6]; i++)
-            SphereToSpace_417(gColSpheresB_9deea8 + (*(short*)(char*)dB + i) * 0x14, (*(char **)&dB->b[16]) + i * 0x24, &gColMatBtoA_9e04a8);
+            SphereToSpace_417(gColSpheresB_9deea8 + (*(short*)(char*)dB + i) * 0x14, dB->field_10 + i * 0x24, &gColMatBtoA_9e04a8);
         int* idx = gColSphereIdxB_9deca8; // sic: overwrites the sphere list from its start, disk numbers unshifted
         for (int i = 0; i < ((char*)dB)[6]; i++)
             if (TestSphereBox((float*)(gColSpheresB_9deea8 + (*(short*)(char*)dB + i) * 0x14), (float*)cmA)) {
@@ -1967,23 +1967,23 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     }
     int nBoxB = 0;
     for (int i = 0; i < (*(short*)&dB->b[2]); i++)
-        if (TestSphereBox(sA, (float*)((*(char **)&dB->b[12]) + i * 0x1c))) {
+        if (TestSphereBox(sA, (float*)(dB->field_c + i * 0x1c))) {
             gColBoxIdxB_9deba8[nBoxB++] = i;
             if (nBoxB >= 64)
                 break;
         }
     ColDataGetTrianglePlanes_4149b0((CColData_414*)(char*)dB);
-    char* planesB = (*(char **)&dB->b[28]);
+    char* planesB = dB->field_1c;
     int nTriB = 0;
     if ((*(short*)&dB->b[4])) {
         if (((char*)dB)[7] & 2) {
             // triangle sections (0x1c: box, first +0x18, last +0x1a) stored backwards before the triangles
             for (int s = 0; s < ((CColData_414*)(char*)dB)->Func_410340(); s++) {
-                const char* sec = (*(char **)&dB->b[24]) - 0x20 - s * 0x1c;
+                const char* sec = dB->field_18 - 0x20 - s * 0x1c;
                 if (!TestSphereBox(sA, (const float*)sec))
                     continue;
                 for (int i = *(short*)(sec + 0x18); i <= *(short*)(sec + 0x1a); i++)
-                    if (TestSphereTriangle(sA, (*(char **)&dB->b[20]), (*(char **)&dB->b[24]) + i * 8, (*(char **)&dB->b[28]) + i * 10)) {
+                    if (TestSphereTriangle(sA, dB->field_14, dB->field_18 + i * 8, dB->field_1c + i * 10)) {
                         gColTriIdxB_9de248[nTriB++] = i;
                         if (nTriB >= 0x257)
                             break;
@@ -1991,7 +1991,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             }
         } else {
             for (int i = 0; i < (*(short*)&dB->b[4]); i++)
-                if (TestSphereTriangle(sA, (*(char **)&dB->b[20]), (*(char **)&dB->b[24]) + i * 8, (*(char **)&dB->b[28]) + i * 10)) {
+                if (TestSphereTriangle(sA, dB->field_14, dB->field_18 + i * 8, dB->field_1c + i * 10)) {
                     gColTriIdxB_9de248[nTriB++] = i;
                     if (nTriB >= 0x257)
                         break;
@@ -2013,9 +2013,9 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             int idx = gColSphereIdxB_9deca8[j];
             const char* o;
             if (idx < *(short*)(char*)dB)
-                o = (*(char **)&dB->b[8]) + idx * 0x14;
+                o = dB->field_8 + idx * 0x14;
             else if ((((char*)dB)[7] & 1) && ((char*)dB)[6])
-                o = (*(char **)&dB->b[16]) + (idx - *(short*)(char*)dB) * 0x24;
+                o = dB->field_10 + (idx - *(short*)(char*)dB) * 0x24;
             else
                 continue;
             if (ProcessSphereSphere_414b00(s, (const float*)o, points + n * 0x2c, &minD))
@@ -2023,7 +2023,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         }
         char* cp = points + n * 0x2c;
         for (int j = 0; j < nBoxB; j++)
-            if (ProcessSphereBox_410a70(s, (*(char **)&dB->b[12]) + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
+            if (ProcessSphereBox_410a70(s, dB->field_c + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
                 SetSurfaceA_417(cp, sphA);
                 if (!split || (unsigned char)sphA[0x11] > 2 || n >= 31)
                     hit = true;
@@ -2038,7 +2038,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         cp = points + n * 0x2c;
         for (int j = 0; j < nTriB; j++) {
             int ti = gColTriIdxB_9de248[j];
-            if (ProcessSphereTriangle_415290(s, (*(char **)&dB->b[20]), (*(char **)&dB->b[24]) + ti * 8, (*(char **)&dB->b[28]) + ti * 10, cp, &minD)) {
+            if (ProcessSphereTriangle_415290(s, dB->field_14, dB->field_18 + ti * 8, dB->field_1c + ti * 10, cp, &minD)) {
                 if (!split || (unsigned char)sphA[0x11] > 2 || n >= 31)
                     hit = true;
                 else {
@@ -2076,14 +2076,14 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             char* lp = linePoints + li * 0x2c;
             gColLineHit_9de238[k] = 0;
             for (int j = 0; j < nSphB; j++)
-                if (ProcessLineSphere_411500(l, (const float*)((*(char **)&dB->b[8]) + gColSphereIdxB_9deca8[j] * 0x14), lp, &lineDists[li]))
+                if (ProcessLineSphere_411500(l, (const float*)(dB->field_8 + gColSphereIdxB_9deca8[j] * 0x14), lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nBoxB; j++)
-                if (ProcessLineBox_411bd0(l, (*(char **)&dB->b[12]) + gColBoxIdxB_9deba8[j] * 0x1c, lp, &lineDists[li]))
+                if (ProcessLineBox_411bd0(l, dB->field_c + gColBoxIdxB_9deba8[j] * 0x1c, lp, &lineDists[li]))
                     gColLineHit_9de238[k] = 1;
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
-                if (ProcessLineTriangle_412b10(l, (*(char **)&dB->b[20]), (*(char **)&dB->b[24]) + ti * 8, (*(char **)&dB->b[28]) + ti * 10, lp, &lineDists[li], 0))
+                if (ProcessLineTriangle_412b10(l, dB->field_14, dB->field_18 + ti * 8, dB->field_1c + ti * 10, lp, &lineDists[li], 0))
                     gColLineHit_9de238[k] = 1;
             }
             if (gColLineHit_9de238[k])
@@ -2107,7 +2107,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             float minD = 1e24f, best = 1e24f;
             bool hit = false;
             for (int j = 0; j < nSphB; j++)
-                if (ProcessSphereSphere_414b00(s, (const float*)((*(char **)&dB->b[8]) + gColSphereIdxB_9deca8[j] * 0x14), cp, &minD)) {
+                if (ProcessSphereSphere_414b00(s, (const float*)(dB->field_8 + gColSphereIdxB_9deca8[j] * 0x14), cp, &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
                     CVector unused;
                     Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10)); // result unused in the original
@@ -2122,7 +2122,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                     minD = 1e24f;
                 }
             for (int j = 0; j < nBoxB; j++) {
-                if (ProcessSphereBox_410a70(s, (*(char **)&dB->b[12]) + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
+                if (ProcessSphereBox_410a70(s, dB->field_c + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
                     CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
                     CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10));
                     if (((const float*)disk)[2] <= p.z || nrm.z <= 0.5f) {
@@ -2154,7 +2154,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             for (int j = 0; j < nTriB; j++) {
                 int ti = gColTriIdxB_9de248[j];
                 *(float*)(tcp + 0x28) = -1.0f;
-                if (ProcessSphereTriangle_415290(s, (*(char **)&dB->b[20]), (*(char **)&dB->b[24]) + ti * 8, (*(char **)&dB->b[28]) + ti * 10, tcp, &minD)) {
+                if (ProcessSphereTriangle_415290(s, dB->field_14, dB->field_18 + ti * 8, dB->field_1c + ti * 10, tcp, &minD)) {
                     const short* pl = (const short*)(planesB + ti * 10);
                     float nx = pl[0] * 0.000244140625;
                     float ny = pl[1] * 0.000244140625;
@@ -2232,7 +2232,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         if (nBoxA && nB > 0) {
             for (int k = 0; k < nB; k++) {
                 float minD = 1e24f;
-                const char* sphB = (*(char **)&dB->b[8]) + gColSphereIdxB_9deca8[k] * 0x14;
+                const char* sphB = dB->field_8 + gColSphereIdxB_9deca8[k] * 0x14;
                 const float* s = (const float*)(gColSpheresB_9deea8 + gColSphereIdxB_9deca8[k] * 0x14);
                 char* cp = points + n * 0x2c;
                 for (int j = 0; j < nBoxA; j++) {
@@ -2325,15 +2325,15 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
         return false;
     char* list = gColBufB_9dd144;
     for (int i = *(short*)(char*)data - 1; i >= 0; i--)
-        if (TestSphereSweepSphere_416ad0(&sa.center.x, &sb.center.x, (*(char **)&data->b[8]) + i * 0x14)
+        if (TestSphereSweepSphere_416ad0(&sa.center.x, &sb.center.x, data->field_8 + i * 0x14)
             && !AddSweepHit_4189(list, first, e, 2, 0xa, (short)i))
             return true;
     char backFaces = g_9dd15c_4196;
     if (*(char**)(cm + 0x2c))
         ColDataGetTrianglePlanes_4149b0(*(CColData_414**)(cm + 0x2c));
-    char* verts = (*(char **)&data->b[20]);
-    char* planes = (*(char **)&data->b[28]);
-    char* tris = (*(char **)&data->b[24]);
+    char* verts = data->field_14;
+    char* planes = data->field_1c;
+    char* tris = data->field_18;
     if ((*(short*)&data->b[4])) {
         if (!(((char*)data)[7] & 2)) {
             for (int i = (*(short*)&data->b[4]) - 1; i >= 0; i--) {
@@ -2349,7 +2349,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
             }
         } else {
             for (int k = 0; k < ((CColData_414*)(char*)data)->Func_410340(); k++) {
-                char* sec = (*(char **)&data->b[24]) - k * 0x1c;
+                char* sec = data->field_18 - k * 0x1c;
                 CColLine_410 sb2;
                 sb2.Set(*(CVector*)(sec - 0x20), *(CVector*)(sec - 0x14), 0, 0, 0xff);
                 if (!TestSphereSweepBox_413bf0(&sa.center.x, sb.center, (const float*)&sb2))
@@ -2370,7 +2370,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     }
     for (int i = (*(short*)&data->b[2]) - 1; i >= 0; i--) {
         float bx[7];
-        memcpy(bx, (*(char **)&data->b[12]) + i * 0x1c, sizeof(bx));
+        memcpy(bx, data->field_c + i * 0x1c, sizeof(bx));
         float r = sa.radius;
         bx[0] -= r;
         bx[1] -= r;
@@ -2976,16 +2976,16 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
     if (!(char*)data)
         return false;
     for (int i = *(short*)(char*)data - 1; i >= 0; i--)
-        if (TestSphereSphere_4107d0(s, (const float*)((*(char **)&data->b[8]) + i * 0x14)))
+        if (TestSphereSphere_4107d0(s, (const float*)(data->field_8 + i * 0x14)))
             return true;
     for (int i = (*(short*)&data->b[2]) - 1; i >= 0; i--)
-        if (TestSphereBox(s, (const float*)((*(char **)&data->b[12]) + i * 0x1c)))
+        if (TestSphereBox(s, (const float*)(data->field_c + i * 0x1c)))
             return true;
     if ((char*)data)
         ColDataGetTrianglePlanes_4149b0((CColData_414*)(char*)data);
-    char* verts = (*(char **)&data->b[20]);
-    char* tris = (*(char **)&data->b[24]);
-    char* planes = (*(char **)&data->b[28]);
+    char* verts = data->field_14;
+    char* tris = data->field_18;
+    char* planes = data->field_1c;
     if (!(*(short*)&data->b[4]))
         return false;
     if (!(((char*)data)[7] & 2)) {
@@ -2995,7 +2995,7 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
         return false;
     }
     for (int k = 0; k < ((CColData_414*)(char*)data)->Func_410340(); k++) {
-        char* box = (*(char **)&data->b[24]) - k * 0x1c - 0x20;
+        char* box = data->field_18 - k * 0x1c - 0x20;
         if (!TestSphereBox(s, (const float*)box))
             continue;
         for (int i = *(short*)(box + 0x18); i <= *(short*)(box + 0x1a); i++)

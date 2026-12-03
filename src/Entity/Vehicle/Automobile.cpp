@@ -1431,12 +1431,12 @@ void CAutomobile::Func_6d5000(char a0) {
             float t = (float)DrivingStatFrameTime() + (*(float*)&this->pad_8b4[48]);
             (*(float*)&this->pad_8b4[48]) = t;
             if (t > 5000.0f)
-                BlowUpCar((*(int*)&this->pad_928[0]), 0);
+                BlowUpCar((int)(intptr_t)this->field_928, 0);
         } else {
             if (!(*(char*)&this->m_fireParticleCounter))
                 (*(char*)&this->m_fireParticleCounter) = Func_6d4060() ? 2 : 1;
             if (a0) {
-                BlowUpCar((*(int*)&this->pad_928[0]), 0);
+                BlowUpCar((int)(intptr_t)this->field_928, 0);
             } else {
                 unsigned short m = m_modelIndex;
                 bool small = false;
@@ -1484,13 +1484,13 @@ void CAutomobile::Func_6d5000(char a0) {
                 if (st != 0 && st != 8) {
                     if (!small && RandomRange(0, 250) < 3) {
                         CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                        AddExplosion((intptr_t)this, (*(int*)&this->pad_928[0]), 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
+                        AddExplosion((intptr_t)this, (int)(intptr_t)this->field_928, 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
                     }
                 } else if (!(*(CFx_6df **)&this->m_pFireParticle) && 2500.0f < (*(float*)&this->pad_8b4[48])) {
                     fire = 2;
                 }
                 } else {
-                    BlowUpCar((*(int*)&this->pad_928[0]), 0);
+                    BlowUpCar((int)(intptr_t)this->field_928, 0);
                 }
             }
         }
@@ -1644,7 +1644,7 @@ notBuilding:
         }
         if (by && (by->m_typeStatus & 7) == 2) {
             this->pad_4e4[36] = 0x31;
-            (*(CEntity **)&this->pad_4e4[40]) = by;
+            this->field_50c = by;
             by->RegisterReference((void**)((char*)this + 0x50c));
         }
         CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
@@ -1829,7 +1829,7 @@ notBuilding:
             dm->Func_6f55a0(0xe1);
             (*(float*)&this->pad_8b4[48]) = 0.0f;
             CEntity* o = (this->m_collisionEntity);
-            (*(CEntity **)&this->pad_928[0]) = o;
+            this->field_928 = o;
             if (o)
                 o->RegisterReference((void**)((char*)this + 0x928));
             CPed* p = ((CVehicle*)this)->Func_70cbb0();
@@ -3139,7 +3139,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
                 }
                 (*(char*)&this->m_nContactSurface) = cp->data[0x23];
                 if ((other->m_typeStatus & 7) == 1) {
-                    (*(CEntity **)&this->pad_48c[0]) = other;
+                    this->field_48c = other;
                     m_flags = (m_flags & ~0x40000000) | (other->m_flags & 0x40000000);
                     m_flags = (m_flags & 0x7fffffff) | (other->m_flags & 0x80000000);
                 }
@@ -3285,7 +3285,7 @@ void CAutomobile::AutomobileSetup() {
     bool found = false;
     if (ProcessVerticalLine(&fp, fp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         z = *(float*)(cp + 8);
-        (*(CEntity **)&this->pad_48c[0]) = hit;
+        this->field_48c = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
@@ -3293,7 +3293,7 @@ void CAutomobile::AutomobileSetup() {
     if (ProcessVerticalLine(&fp, fp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         if (!found || fabs(fp.z - *(float*)(cp + 8)) < fabs(fp.z - z)) {
             z = *(float*)(cp + 8);
-            (*(CEntity **)&this->pad_48c[0]) = hit;
+            this->field_48c = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
@@ -3307,7 +3307,7 @@ void CAutomobile::AutomobileSetup() {
     found = false;
     if (ProcessVerticalLine(&rp, rp.z + 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         z = *(float*)(cp + 8);
-        (*(CEntity **)&this->pad_48c[0]) = hit;
+        this->field_48c = hit;
         found = true;
         m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
         m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
@@ -3315,7 +3315,7 @@ void CAutomobile::AutomobileSetup() {
     if (ProcessVerticalLine(&rp, rp.z - 5.0, cp, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         if (!found || fabs(rp.z - *(float*)(cp + 8)) < fabs(rp.z - z)) {
             z = *(float*)(cp + 8);
-            (*(CEntity **)&this->pad_48c[0]) = hit;
+            this->field_48c = hit;
             m_flags ^= (m_flags ^ hit->m_flags) & 0x40000000;
             m_flags = ((hit->m_flags ^ m_flags) & 0x7fffffff) ^ hit->m_flags;
         }
@@ -3683,7 +3683,7 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     (*(float*)&this->pad_8a8[0]) = 0.0f;
     (*(int*)&this->m_nBusDoorTimerStart) = 0;
     this->m_steerAngle = 0.0f;
-    (*(int*)&this->pad_928[0]) = 0;
+    this->field_928 = 0;
     this->m_gasPedal = 0.0f;
     this->m_brakePedal = 0.0f;
     this->m_GasPedalAudioRevs = 0.0f;
@@ -3721,8 +3721,8 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
     (*(float*)&this->pad_950[0]) = 0.05f;
     (*(float*)&this->pad_950[8]) = 0.0f;
     (*(float*)&this->pad_950[4]) = -1.0f;
-    (*(float*)&this->pad_928[32]) = 0.0f;
-    (*(float*)&this->pad_928[28]) = 0.0f;
+    (*(float*)&this->pad_92c[28]) = 0.0f;
+    (*(float*)&this->pad_92c[24]) = 0.0f;
     if ((unsigned short)m == 0xfffe) {
         // the frames at +0x650 / +0x65c: the second hidden, the first moved next to it
         ((char*)GetFirstObject(this->m_aCarNodes[5]))[2] = 0;
@@ -6494,10 +6494,10 @@ void CAutomobile::Func_6de170() {
 // 0x6deb10
 void CAutomobile::Func_6deb10(float param_2, float param_3) {
     if ((this->m_nVehicleSubType != 3 || this->m_wheelSpeed[1] <= (float)d6c_8bc628) && this->m_nVehicleSubType != 4) {
-        if ((*(int*)&this->pad_580[0]) != 0) {
-            (*(CFxSystem_6cfae0 **)&this->pad_580[0])->Kill_4b1a10();
+        if (this->field_580 != 0) {
+            ((CFxSystem_6cfae0*)this->field_580)->Kill_4b1a10();
             (*(int*)&this->pad_982[2]) = 0;
-            (*(int*)&this->pad_580[0]) = 0;
+            this->field_580 = 0;
         }
         return;
     }
@@ -6523,10 +6523,10 @@ void CAutomobile::Func_6deb10(float param_2, float param_3) {
     float dy = pos[1] - camPos[1];
     float dz = pos[2] - camPos[2];
     if (dx * dx + dy * dy + dz * dz >= d6c_8a1fdc || (pos[2] - groundZ) >= maxH) {
-        if ((*(int*)&this->pad_580[0]) != 0) {
-            (*(CFxSystem_6cfae0 **)&this->pad_580[0])->Kill_4b1a10();
+        if (this->field_580 != 0) {
+            ((CFxSystem_6cfae0*)this->field_580)->Kill_4b1a10();
             (*(int*)&this->pad_982[2]) = 0;
-            (*(int*)&this->pad_580[0]) = 0;
+            this->field_580 = 0;
         }
         return;
     }
@@ -6539,17 +6539,17 @@ void CAutomobile::Func_6deb10(float param_2, float param_3) {
             ev.Dtor_4ba0b0();
         }
     }
-    if ((*(int*)&this->pad_580[0]) == 0) {
+    if (this->field_580 == 0) {
         CVector zero;
         zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
         CFxSystem_6cfae0* fx = (CFxSystem_6cfae0*)gFxManager.CreateFx("heli_dust", &zero, 0, 1);
-        (*(CFxSystem_6cfae0 **)&this->pad_580[0]) = fx;
+        this->field_580 = fx;
         if (fx != 0) {
             fx->SetLocalParticles_4b1fc0(1);
             fx->Play_4b1910();
         }
     }
-    CFxSystem_6cfae0* fx = (*(CFxSystem_6cfae0 **)&this->pad_580[0]);
+    CFxSystem_6cfae0* fx = ((CFxSystem_6cfae0*)this->field_580);
     if (fx == 0) return;
     pos = (*(int*)&this->m_matrix) ? (float*)((*(int*)&this->m_matrix) + 0x30) : (float*)((char*)this + 4);
     float intensity = ((maxH - (pos[2] - groundZ)) / maxH) * param_2;

@@ -136,19 +136,19 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* b
     : CTaskSimpleAnim(b2) {
     char* q = (char*)this;
     (*(float*)&this->pad_10[40]) = blend;
-    (*(int*)&this->pad_10[48]) = time;
-    (*(int*)&this->pad_10[52]) = 0;
-    (*(int*)&this->pad_10[56]) = 0;
-    (*(short*)&this->pad_10[60]) = 0;
-    (*(float*)&this->pad_10[64]) = 0.0f;
-    (*(float*)&this->pad_10[68]) = 0.0f;
-    (*(float*)&this->pad_10[72]) = 0.0f;
-    (*(int*)&this->pad_10[76]) = flags;
+    (*(int*)&this->pad_40[0]) = time;
+    (*(int*)&this->pad_40[4]) = 0;
+    (*(int*)&this->pad_40[8]) = 0;
+    (*(short*)&this->pad_40[12]) = 0;
+    (*(float*)&this->pad_40[16]) = 0.0f;
+    (*(float*)&this->pad_40[20]) = 0.0f;
+    (*(float*)&this->pad_40[24]) = 0.0f;
+    (*(int*)&this->pad_40[28]) = flags;
     field_c = (field_c & 0x8d) | (b5 & 1) << 5 | (b4 & 1) << 4 | (b1 & 1) << 1;
     strcpy(q + 0x10, anim);
     strcpy(q + 0x28, block);
     CAnimBlock_639* b = FindAnimBlock(q + 0x28);
-    (*(void **)&this->pad_10[44]) = b ? GetAnimation(q + 0x10, b) : 0;
+    this->field_3c = b ? GetAnimation(q + 0x10, b) : 0;
 }
 
 // 0x63a170
@@ -481,7 +481,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
 // 0x63aed0
 CTask* CTaskSimpleRunNamedAnim::Clone() {
     char* q = (char*)this;
-    return new CTaskSimpleRunNamedAnim(q + 0x10, q + 0x28, (*(int*)&this->pad_10[76]), (*(float*)&this->pad_10[40]), (*(int*)&this->pad_10[48]),
+    return new CTaskSimpleRunNamedAnim(q + 0x10, q + 0x28, (*(int*)&this->pad_40[28]), (*(float*)&this->pad_10[40]), (*(int*)&this->pad_40[0]),
                                        (field_c & 2) >> 1, (field_c & 0x10) >> 4, (field_c & 0x20) >> 5, (field_c & 4) >> 2);
 }
 
@@ -519,23 +519,23 @@ extern unsigned gTimeMs;                                                    // 0
 void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    int t = (*(int*)&this->pad_10[48]);
+    int t = (*(int*)&this->pad_40[0]);
     if (t >= 0) {
-        (*(unsigned int*)&this->pad_10[52]) = gTimeMs;
-        (*(int*)&this->pad_10[56]) = t;
+        (*(unsigned int*)&this->pad_40[4]) = gTimeMs;
+        (*(int*)&this->pad_40[8]) = t;
         q[0x4c] = 1;
     }
-    if (!((*(int*)&this->pad_10[76]) & 8))
-        (*(int*)&this->pad_10[76]) |= 4;
-    CUnk_4d8050* a = BlendAnimation_4de620(ped->m_rwObject, (*(void **)&this->pad_10[44]), (*(int*)&this->pad_10[76]), (*(float*)&this->pad_10[40]));
+    if (!((*(int*)&this->pad_40[28]) & 8))
+        (*(int*)&this->pad_40[28]) |= 4;
+    CUnk_4d8050* a = BlendAnimation_4de620(ped->m_rwObject, this->field_3c, (*(int*)&this->pad_40[28]), (*(float*)&this->pad_10[40]));
     field_8 = (intptr_t)a;
     if (field_c & 0x20)
         a->Func_4d8e10((intptr_t)Func_63a180, (intptr_t)this);
-    else if (((*(int*)&this->pad_10[76]) & 8) || (field_c & 0x10))
+    else if (((*(int*)&this->pad_40[28]) & 8) || (field_c & 0x10))
         a->Func_4d8e10((intptr_t)Func_639f60, (intptr_t)this);
     else
         a->Func_4d8df0((intptr_t)Func_639f60, (intptr_t)this);
-    (*(short*)&this->pad_10[80]) = ((CUnk_4d8050*)field_8)->field_2c;
+    (*(short*)&this->pad_40[32]) = ((CUnk_4d8050*)field_8)->field_2c;
 }
 
 // the anim blended in (with the time at +0x20 started) unless the clump already runs it; the time
@@ -577,7 +577,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     char c = field_c;
     if (c & 1) {
         if (!(c & 0x20)) {
-            CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, (*(void **)&this->pad_10[44]));
+            CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, this->field_3c);
             CVector bone;
             bone.x = bone.y = bone.z = 0.0f;
             ((CPed*)ped)->GetBonePosition_600510(&bone, 3, 0);
@@ -592,15 +592,15 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
         }
         return true;
     }
-    char* hier = (*(char **)&this->pad_10[44]);
+    char* hier = ((char*)this->field_3c);
     if (!hier || !*(int*)(hier + 4))
         return true;
-    if ((c & 2) && (!((*(int*)&this->pad_10[76]) & 8) || ((*(int*)&this->pad_10[76]) & 2))) {
+    if ((c & 2) && (!((*(int*)&this->pad_40[28]) & 8) || ((*(int*)&this->pad_40[28]) & 2))) {
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->RemoveInvalidEvents(true);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Compact();
     }
     if (q[0x4c] && ((CTimer*)(q + 0x44))->IsOutOfTime()) {
-        if (!((*(int*)&this->pad_10[76]) & 8)) {
+        if (!((*(int*)&this->pad_40[28]) & 8)) {
             if (field_8)
                 ((CUnk_4d8050*)field_8)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             field_c |= 1;
@@ -610,7 +610,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
         MakeAbortable(ped, 0, 0);
     }
     if (!field_8) {
-        CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, (*(void **)&this->pad_10[44]));
+        CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, this->field_3c);
         if (a && *(int*)((char*)a + 0x38))
             return true;
         Func_63b300(ped);
@@ -817,7 +817,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
                                                               float blend, float delta, float d, int time, char flag)
     : CTaskSimpleAnim(flag) {
     char* q = (char*)this;
-    (*(float*)&this->pad_18[48]) = blend;
+    (*(float*)&this->pad_48[0]) = blend;
     (*(int*)&this->pad_18[0]) = a0;
     (*(int*)&this->field_60.start) = 0;
     (*(int*)&this->field_60.length) = 0;
@@ -845,7 +845,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     } while (c != 0);
     this->field_10 = 0;
     this->field_14 = 0xbf;
-    (*(void **)&this->pad_18[44]) = GetAnimation(q + 0x1c, FindAnimBlock(q + 0x34));
+    this->field_44 = GetAnimation(q + 0x1c, FindAnimBlock(q + 0x34));
 }
 
 // 0x63af90
@@ -858,11 +858,11 @@ CTask* CTaskSimpleRunTimedAnim::Clone() {
 // 0x63b020
 CTask* CTaskSimpleRunAnimLoopedMiddle::Clone() {
     char* q = (char*)this;
-    if ((*(void **)&this->pad_18[44]))
+    if (this->field_44)
         return new CTaskSimpleRunAnimLoopedMiddle((const char*)(q + 0x1c), (const char*)(q + 0x34), (*(int*)&this->pad_18[0]),
-                                                  (*(float*)&this->pad_18[48]), this->field_4c, this->field_50,
+                                                  (*(float*)&this->pad_48[0]), this->field_4c, this->field_50,
                                                   this->field_5c, (field_c & 4) >> 2);
-    return new CTaskSimpleRunAnimLoopedMiddle(this->field_10, this->field_14, (*(float*)&this->pad_18[48]),
+    return new CTaskSimpleRunAnimLoopedMiddle(this->field_10, this->field_14, (*(float*)&this->pad_48[0]),
                                               this->field_4c, this->field_50, this->field_5c,
                                               (field_c & 4) >> 2);
 }

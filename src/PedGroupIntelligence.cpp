@@ -221,7 +221,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && *(int*)(DAT_00ca5118 + fieldWord * 0x40) != 0) {
                 unsigned flag = 0;
                 if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
-                    CPed* pc = (*(CPed **)&src->pad_461[3]);
+                    CPed* pc = src->field_464;
                     flag = 1;
                     if (pc && pc != t) {
                         bool found = false;
@@ -247,7 +247,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             } else {
                 unsigned flag = 0;
                 if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
-                    CPed* pc = (*(CPed **)&src->pad_461[3]);
+                    CPed* pc = src->field_464;
                     flag = 1;
                     if (pc && pc != t) {
                         bool found = false;

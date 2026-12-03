@@ -139,7 +139,9 @@ public:
     bool ProcessPed(void*); // 0x63b4c0
     int field_10;
     int field_14; // anim id
-    char pad_18[0x34];
+    char pad_18[0x2c];
+    void* field_44; // +0x44 anim hierarchy (GetAnimation)
+    char pad_48[0x4];
     float field_4c;
     float field_50;
     float field_54;
@@ -776,8 +778,8 @@ public:
     int field_18; // +0x18
     char pad_1c[0x8];
     CEntity* field_24; // +0x24
-    char pad_28[0x7];
-    char field_2f; // +0x2f
+    char pad_28[0x4];
+    void* field_2c; // +0x2c anim association (CUnk_4d8050; the ctor stores 0, the dtor calls Func_4d8df0 on it)
 public:
     void Func_6a5aa0(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp)
 };
@@ -1456,14 +1458,18 @@ public:
     bool Func_6a6e50(CPed* ped); // 0x6a6e50
     void Func_6aa5a0(CPed* ped); // 0x6aa5a0
     void Func_6aadd0(CPed* ped); // 0x6aadd0
-    char pad_8[0x40];
+    char pad_8[0x38];
+    void* field_40; // +0x40 (a clump/frame holder: GetFrameFromName(.., "jetball1"))
+    char pad_44[0x4];
     int field_48; // +0x48
     char pad_4c[0x8];
     float field_54; // +0x54
     int field_58; // +0x58
     char pad_5c[0x4];
     int field_60; // +0x60
-    char pad_64[0xb];
+    void* field_64; // +0x64 (fx, Kill)
+    void* field_68; // +0x68 (fx, Kill)
+    char pad_6c[0x3];
     char field_6f; // +0x6f
 public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
@@ -1631,7 +1637,9 @@ public:
     bool ProcessPed(void* ped);        // 0x63b750
     void Func_63a1f0(void* ped);   // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6
     void Func_63b300(void* ped);   // 0x63b300 starts the anim
-    char pad_10[0x54];
+    char pad_10[0x2c];
+    void* field_3c; // +0x3c anim hierarchy
+    char pad_40[0x24];
 };
 typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) == 0x64 || sizeof(void*) != 4 ? 1 : -1];
 

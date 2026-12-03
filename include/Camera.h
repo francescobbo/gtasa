@@ -137,7 +137,10 @@ public:
     unsigned char field_59;           // +0x59 the active sub-camera (0 or 1)
     char pad_5a[0x174 - 0x5a];
     CCam_51ae10 m_cams[3];            // +0x174
-    char pad_81c[0x954 - 0x81c];
+    union {
+        char pad_81c[0x954 - 0x81c];  // other units still index it
+        void* field_81c;              // +0x81c a garage the camera is in (cast to the garage record, 0x536..)
+    };
     void* field_954;                  // +0x954 the RenderWare camera (0x518880)
     char* field_958;                  // +0x958 the followed entity (a registered reference)
     char pad_95c[0x960 - 0x95c];

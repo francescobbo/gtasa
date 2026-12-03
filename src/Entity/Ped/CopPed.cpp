@@ -162,7 +162,7 @@ void CCopPed::ProcessControl() {
 
 // the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
 // already covers these subclass fields, so they are reached by offset as in the ctor above
-static CCopPed*& Partner_5f9(CCopPed* c) { return (*(CCopPed **)&c->pad_7a4[4]); }
+static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->field_7a8; } // a CPed* slot of the base, read as CCopPed*
 static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
 
 // 0x5f9e50

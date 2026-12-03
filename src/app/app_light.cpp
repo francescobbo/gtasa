@@ -258,7 +258,8 @@ struct CNode_762 {
     char field_4;     // +0x4
     char pad_5;       // +0x5
     short field_6;    // +0x6
-    char pad_8[8];    // +0x8
+    char pad_8[4];    // +0x8
+    char* field_c;    // +0xc
     CNode_762* next;  // +0x10
     CNode_762* prev;  // +0x14
     char pad_18[0x14];// +0x18
@@ -324,7 +325,9 @@ void CNode_762::InsertCount_7633c0(CNode_762* n) {
 
 extern unsigned g_d13c68; // 0xd13c68
 struct CHeap_7637e0 {
-    char pad_0[0x44];
+    char pad_0[0x18];
+    CNode_762* field_18; // +0x18
+    char pad_1c[0x28];
     int field_44; // +0x44
     void Func_763400(CNode_762* dst, char* end, unsigned sz); // 0x763400
     void Func_763040(); // 0x763040
@@ -440,7 +443,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
         dst->field_6 = (*(short*)&this->field_44);
         h[0x10] += (int)sz + 0x10;
         *(unsigned*)nb = (unsigned)(end - (char*)nb - 0x10);
-        (*(char **)&nb->pad_8[4]) = d;
+        nb->field_c = d;
         ((char*)nb)[4] = 0;
         *(char**)(end + 0xc) = (char*)nb;
         CNode_762* e = (CNode_762*)nb;
@@ -452,7 +455,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
             nbEnd = (CNode_762*)((char*)nbEnd + nx->size + 0x10);
         }
         char* fb = (char*)nb;
-        char* pv = (*(char **)&nb->pad_8[4]);
+        char* pv = nb->field_c;
         if (pv != 0 && pv[4] == 0) {
             CNode_762* pn = (CNode_762*)pv;
             pn->next->prev = pn->prev;
@@ -461,7 +464,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
         }
         CNode_762* f = (CNode_762*)fb;
         f->size = (unsigned)((char*)nbEnd - fb - 0x10);
-        (*(char **)&nbEnd->pad_8[4]) = fb;
+        nbEnd->field_c = fb;
         if (h[0xe] != 0 && f->size <= 0x400) {
             unsigned idx = f->size >> 4;
             CNode_762* base = (CNode_762*)((char*)h[0xe] + (idx * 15) * 4 - 0x3c);
@@ -472,7 +475,7 @@ void CHeap_7637e0::Func_763400(CNode_762* dst, char* end, unsigned sz) {
             base->next = f;
             return;
         }
-        CNode_762* p = (*(CNode_762 **)&this->pad_0[24]);
+        CNode_762* p = this->field_18;
         if (p->size < f->size) {
             do
                 p = p->next;
@@ -797,7 +800,7 @@ void* CHeap_7637e0::Find_7632e0(void* p) {
         esi += *(unsigned*)q + 0x10;
     if (esi == a)
         return 0;
-    char* node = (*(char **)&this->pad_0[24]);
+    char* node = ((char*)this->field_18);
     while (*(unsigned*)node < a)
         node = *(char**)(node + 0x10);
     unsigned size = *(unsigned*)node;

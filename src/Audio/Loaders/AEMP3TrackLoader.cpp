@@ -22,8 +22,8 @@ CAEMP3TrackLoader* CAEMP3TrackLoader::Constructor() { m_bInitialised = 0; m_pszD
 void CAEMP3TrackLoader::Destructor() {
     char* table = (char*)this;
     if (table[0]) {
-        RwFree((*(void **)&this->pad_1[11]));
-        RwFree((*(void **)&this->pad_1[15]));
+        RwFree(this->field_c);
+        RwFree(this->field_10);
     }
     if ((*(void **)&this->m_pszDvdDrivePath))
         operator delete((*(void **)&this->m_pszDvdDrivePath));
@@ -35,8 +35,8 @@ bool CAEMP3TrackLoader::LoadStreamPackTable() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0);
-    (*(int*)&this->pad_1[15]) = (intptr_t)RwMalloc(n, 0);
-    ReadFile(h, (void*)(*(int*)&this->pad_1[15]), n, &n, 0);
+    this->field_10 = (void*)(intptr_t)RwMalloc(n, 0);
+    ReadFile(h, this->field_10, n, &n, 0);
     CloseHandle(h);
     (*(int*)&this->pad_1[7]) = n >> 4;
     return true;
@@ -49,8 +49,8 @@ bool CAEMP3TrackLoader::LoadTrackLookupTable() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0), got;
-    (*(int*)&this->pad_1[11]) = (intptr_t)RwMalloc(n, 0);
-    ReadFile(h, (void*)(*(int*)&this->pad_1[11]), n, &got, 0);
+    this->field_c = (void*)(intptr_t)RwMalloc(n, 0);
+    ReadFile(h, this->field_c, n, &got, 0);
     (*(int*)&this->pad_1[3]) = n / 12;
     CloseHandle(h);
     return true;
@@ -60,7 +60,7 @@ bool CAEMP3TrackLoader::LoadTrackLookupTable() {
 bool CAEMP3TrackLoader::Func_4eb830(int track) {
     if (track == -1)
         return false;
-    return *(unsigned*)((char*)(*(int*)&this->pad_1[11]) + track * 0xc + 8) >= 5000;
+    return *(unsigned*)((char*)this->field_c + track * 0xc + 8) >= 5000;
 }
 
 // the stream pack (+0x10) on the game CD (its root +0x18): +0x14 set when it opens
@@ -71,7 +71,7 @@ bool CAEMP3TrackLoader::IsCurrentAudioStreamAvailable() {
     if ((*(int*)&this->m_pszDvdDrivePath)) {
         lstrcpyA(path, (char*)(*(int*)&this->m_pszDvdDrivePath));
         lstrcatA(path, "AUDIO\\STREAMS\\");
-        lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
+        lstrcatA(path, (char*)this->field_10);
         FILE* f = FileOpen(path, "rb");
         if ((intptr_t)f > 0) {
             (*(unsigned char*)&this->m_bStreamingFromDVD) = 1;
@@ -89,9 +89,9 @@ bool CAEMP3TrackLoader::Initialise() {
     if (!LoadStreamPackTable() || !LoadTrackLookupTable())
         return false;
     (*(unsigned char*)&this->m_bStreamingFromDVD) = 0;
-    char* path = (char*)operator new(lstrlenA((char*)(*(int*)&this->pad_1[15])) + 0x2f);
+    char* path = (char*)operator new(lstrlenA((char*)this->field_10) + 0x2f);
     lstrcpyA(path, "AUDIO\\STREAMS\\");
-    lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
+    lstrcatA(path, (char*)this->field_10);
     FILE* f = FileOpen(path, "rb");
     if ((intptr_t)f > 0)
         (*(unsigned char*)&this->m_bStreamingFromDVD) = 0;
@@ -104,7 +104,7 @@ bool CAEMP3TrackLoader::Initialise() {
         }
         lstrcpyA(path, cd);
         lstrcatA(path, "AUDIO\\STREAMS\\");
-        lstrcatA(path, (char*)(*(int*)&this->pad_1[15]));
+        lstrcatA(path, (char*)this->field_10);
         f = FileOpen(path, "rb");
         if ((intptr_t)f <= 0) {
             operator delete(path);
@@ -126,11 +126,11 @@ void SetWorkDir(const char* dir); // 0x548760
 CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
     if (track >= (unsigned)(*(int*)&this->pad_1[3]))
         return 0;
-    char* t = (char*)(*(int*)&this->pad_1[11]) + track * 0xc;
+    char* t = (char*)this->field_c + track * 0xc;
     unsigned pak = (unsigned char)t[0];
     if (pak > (unsigned)(*(int*)&this->pad_1[7]))
         return 0;
-    const char* name = (char*)(*(int*)&this->pad_1[15]) + pak * 0x10;
+    const char* name = (char*)this->field_10 + pak * 0x10;
     int len = !(*(unsigned char*)&this->m_bStreamingFromDVD) ? lstrlenA(name) + 0x15 : lstrlenA(name) + 0x15 + lstrlenA((char*)(*(int*)&this->m_pszDvdDrivePath));
     char* path = (char*)operator new(len);
     if (!(*(unsigned char*)&this->m_bStreamingFromDVD))
@@ -139,9 +139,9 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
         lstrcpyA(path, (char*)(*(int*)&this->m_pszDvdDrivePath));
         lstrcatA(path, "AUDIO\\STREAMS\\");
     }
-    lstrcatA(path, (char*)(*(int*)&this->pad_1[15]) + (unsigned char)((char*)(*(int*)&this->pad_1[11]) + track * 0xc)[0] * 0x10);
-    CAEDataStream* s = new CAEDataStream(track, path, *(unsigned*)((char*)(*(int*)&this->pad_1[11]) + 4 + track * 0xc),
-                                         *(unsigned*)((char*)(*(int*)&this->pad_1[11]) + 8 + track * 0xc) + 0x1f84, true);
+    lstrcatA(path, (char*)this->field_10 + (unsigned char)((char*)this->field_c + track * 0xc)[0] * 0x10);
+    CAEDataStream* s = new CAEDataStream(track, path, *(unsigned*)((char*)this->field_c + 4 + track * 0xc),
+                                         *(unsigned*)((char*)this->field_c + 8 + track * 0xc) + 0x1f84, true);
     SetWorkDir("");
     if (!s->Initialise()) {
         if (s)
@@ -151,10 +151,10 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
     void* hdr = operator new(0x1f84);
     s->FillBuffer(hdr, 0x1f84);
     s->m_pTrackHeader = hdr;
-    unsigned start = *(unsigned*)((char*)(*(int*)&this->pad_1[11]) + 4 + track * 0xc) + 0x1f84;
+    unsigned start = *(unsigned*)((char*)this->field_c + 4 + track * 0xc) + 0x1f84;
     s->m_nStartPosition = start;
     s->m_nCurrentPosition = start;
-    unsigned size = *(unsigned*)((char*)(*(int*)&this->pad_1[11]) + 8 + track * 0xc);
+    unsigned size = *(unsigned*)((char*)this->field_c + 8 + track * 0xc);
     s->m_nLength = size;
     if (size < start)
         s->m_nCurrentPosition = size;

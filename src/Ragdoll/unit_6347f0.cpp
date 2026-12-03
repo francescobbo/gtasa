@@ -8,10 +8,12 @@
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
+struct RtQuat_634;
 struct CEntry_6347f0 {
     CEntry_6347f0(); ~CEntry_6347f0();
     CPair_4b02c0 field_0;   // +0x0
-    char pad_c[0x30 - 0xc];
+    RtQuat_634* field_c;    // +0xc points at the quaternion (+0x10) or another one
+    char pad_10[0x30 - 0x10];
     CList_4b0300 field_30;  // +0x30
     char pad_3c[0x94 - 0x3c];
     float field_94;         // +0x94
@@ -129,7 +131,7 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = (((CEntry_6347f0 *)c->field_0.field_4)))
+    for (CEntry_6347f0* c = (CEntry_6347f0*)field_30.head; c; c = (((CEntry_6347f0 *)c->field_0.field_4)))
         c->Func_634990(q + 0x3c);
 }
 
@@ -153,16 +155,16 @@ float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
 void CEntry_6347f0::Func_634b20(float blend) {
     char* q = (char*)this;
     if (blend >= 1.0f) {
-        *(*(RtQuat_634 **)&this->pad_c[0]) = (*(RtQuat_634*)&this->pad_c[4]);
+        *this->field_c = (*(RtQuat_634*)&this->pad_10[0]);
         return;
     }
     if (0.0f < blend) {
-        RtQuat_634 from = *(*(RtQuat_634 **)&this->pad_c[0]);
-        RtQuat_634 to = (*(RtQuat_634*)&this->pad_c[4]);
+        RtQuat_634 from = *this->field_c;
+        RtQuat_634 to = (*(RtQuat_634*)&this->pad_10[0]);
         RtQuatSlerpCache_634 c;
         RtQuatSetupSlerpCache(&from, &to, &c);
         if (1.0f <= blend) {
-            *(*(RtQuat_634 **)&this->pad_c[0]) = to;
+            *this->field_c = to;
             return;
         }
         float fs = 1.0f - blend, ts = blend;
@@ -170,13 +172,13 @@ void CEntry_6347f0::Func_634b20(float blend) {
             fs = SlerpSin_634(c.omega * fs);
             ts = SlerpSin_634(c.omega * blend);
         }
-        ((*(RtQuat_634 **)&this->pad_c[0]))->x = c.from.x * fs;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->y = c.from.y * fs;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->z = c.from.z * fs;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->x += c.to.x * ts;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->y += c.to.y * ts;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->z += c.to.z * ts;
-        ((*(RtQuat_634 **)&this->pad_c[0]))->w = c.to.w * ts + c.from.w * fs;
+        (this->field_c)->x = c.from.x * fs;
+        (this->field_c)->y = c.from.y * fs;
+        (this->field_c)->z = c.from.z * fs;
+        (this->field_c)->x += c.to.x * ts;
+        (this->field_c)->y += c.to.y * ts;
+        (this->field_c)->z += c.to.z * ts;
+        (this->field_c)->w = c.to.w * ts + c.from.w * fs;
     }
 }
 
@@ -304,10 +306,10 @@ struct CListInit_635 { void Func_4b03c0(); }; // 0x4b03c0 clears {head, tail, co
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
     this->field_0.field_8 = id;
-    (*(int **)&this->pad_c[0]) = src;
+    this->field_c = (RtQuat_634*)src;
     for (int i = 0; i < 7; i++)
         ((int*)(q + 0x10))[i] = src[i];
-    (*(int*)&this->pad_c[32]) = 0;
+    (*(int*)&this->pad_10[28]) = 0;
     ((CListInit_635*)&field_30)->Func_4b03c0();
     Func_6350a0();
     field_94 = 1.0f;

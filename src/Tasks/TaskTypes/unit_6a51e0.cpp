@@ -163,7 +163,7 @@ CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsign
     t[0xa] = 0;
     t[0xc] = 0;
     field_24 = (CEntity*)(intptr_t)(handhold);
-    (*(int*)&this->pad_28[4]) = 0;
+    this->field_2c = 0;
     if (handhold) ((CEntity*)handhold)->RegisterReference((void**)&field_24);
     field_18 = pos[0];
     (*(int*)&this->pad_1c[0]) = pos[1];
@@ -230,7 +230,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     char* src = *(char**)(ped + 0x14) ? *(char**)(ped + 0x14) + 0x30 : ped + 4;
     *pos = *(CVector*)src;
     char* self = (char*)this;
-    char* t = (*(char **)&this->pad_28[4]);
+    char* t = ((char*)this->field_2c);
     if (!t) return;
     float x = *(float*)(t + 0x20) / *(float*)(*(char**)(t + 0x14) + 0x10);
     int k = (int)*(short*)(t + 0x2c) - 0x79;
@@ -629,9 +629,9 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     (*(float*)&this->pad_8[40]) = 0.0f;
     (*(float*)&this->pad_8[44]) = 0.0f;
     (*(float*)&this->pad_8[48]) = 0.0f;
-    (*(int*)&this->pad_8[56]) = 0;
+    (*(int*)&this->field_40) = 0;
     (*(float*)&this->pad_8[52]) = 0.0f;
-    (*(int*)&this->pad_8[60]) = 0;
+    (*(int*)&this->pad_44[0]) = 0;
     (*(float*)&this->field_48) = 0.0f;
     (*(float*)&this->pad_4c[0]) = 0.0f;
     (*(float*)&this->pad_4c[4]) = 0.0f;
@@ -654,8 +654,8 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
         (*(int*)&this->pad_4c[0]) = pos[1];
         (*(int*)&this->pad_4c[4]) = pos[2];
     }
-    (*(int*)&this->pad_64[0]) = 0;
-    (*(int*)&this->pad_64[4]) = 0;
+    this->field_64 = 0;
+    this->field_68 = 0;
 }
 
 // 0x6a6e40
@@ -698,12 +698,12 @@ bool CTaskSimpleJetPack::Func_6a6e50(CPed* ped) {
     char* t = (char*)this;
     if (g_95e598 != 1) {
         RequestModel(0x172, 8);
-    } else if (!(*(void **)&this->pad_8[56])) {
+    } else if (!this->field_40) {
         void* obj = g_b12de0;
-        (*(void **)&this->pad_8[56]) = ((void* (__thiscall*)(void*))(*(void***)obj)[11])(obj);
+        this->field_40 = ((void* (__thiscall*)(void*))(*(void***)obj)[11])(obj);
         ((CUnk_b12de0*)obj)->Func_4ceb90(); // 0x4ceb90
     }
-    if (!(*(void **)&this->pad_8[56]))
+    if (!this->field_40)
         return false;
     if (ped->field_46c & 1) {
         if (ped->IsPlayer())
@@ -753,26 +753,26 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
     if ((*(char **)&ped->m_rwObject) != 0) {
         int iVar5 = *(int*)((*(char **)&ped->m_rwObject) + 4) + 0x10;
         if (iVar5 != 0) {
-            if ((*(int*)&this->pad_64[0]) == 0) {
+            if (this->field_64 == 0) {
                 unsigned int init[3] = {0, 0, 0};
                 int r = Func_4b1200("jetpack", init, iVar5, 0);
-                (*(int*)&this->pad_64[0]) = r;
+                this->field_64 = (void*)(intptr_t)r;
                 if (r != 0) {
                     Func_4b1910();
                     Func_4b1fc0(1);
                     Func_4b1f40();
-                    (*(unsigned int*)&this->pad_64[8]) = 0;
+                    (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
             }
-            if ((*(int*)&this->pad_64[4]) == 0) {
+            if (this->field_68 == 0) {
                 unsigned int init[3] = {0, 0, 0};
                 int r = Func_4b1200("jetpack", init, iVar5, 0);
-                (*(int*)&this->pad_64[4]) = r;
+                this->field_68 = (void*)(intptr_t)r;
                 if (r != 0) {
                     Func_4b1910();
                     Func_4b1fc0(1);
                     Func_4b1f40();
-                    (*(unsigned int*)&this->pad_64[8]) = 0;
+                    (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
             }
         }
@@ -783,12 +783,12 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
         g_ca6d04 = 0;
         g_ca6d08 = g_8b58a4;
     }
-    if ((*(int*)&this->pad_64[0]) != 0) {
-        Func_4b1c70(RwFrameGetLTM(GetFrameFromName((*(void **)&this->pad_8[56]), "jetball1")));
+    if (this->field_64 != 0) {
+        Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball1")));
         Func_4b1ca0(&g_ca6d00);
     }
-    if ((*(int*)&this->pad_64[4]) != 0) {
-        Func_4b1c70(RwFrameGetLTM(GetFrameFromName((*(void **)&this->pad_8[56]), "jetball2")));
+    if (this->field_68 != 0) {
+        Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball2")));
         Func_4b1ca0(&g_ca6d00);
     }
     char c = (this->pad_8[6] == 0 && (*(float*)&this->pad_8[8]) == 0.0f) ? 0 : 1;
@@ -806,9 +806,9 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
         if (1.0f < f)
             *lean = 1.0f;
     }
-    if ((*(int*)&this->pad_64[0]) != 0)
+    if (this->field_64 != 0)
         Func_4b1d00(1, *lean);
-    if ((*(int*)&this->pad_64[4]) != 0)
+    if (this->field_68 != 0)
         Func_4b1d00(1, *lean);
 }
 
@@ -1538,38 +1538,38 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
     void* anim;
     switch (self[0xd]) {
     case 1:
-        if ((*(int*)&this->pad_28[4]) == 0) {
+        if (this->field_2c == 0) {
             anim = Func_4de870(clump, 0, 0x80, g_8a251c);
             self[0xe] = 1;
             (*(short*)&this->pad_8[1]) = 0;
         } else {
-            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
             anim = Func_4de870(clump, 0, 0x81, g_8a24b8);
             self[0xe] = 1;
             (*(short*)&this->pad_8[1]) = 0;
         }
-        (*(void **)&this->pad_28[4]) = anim;
+        this->field_2c = anim;
         break;
     case 2:
         if (self[0xe] == 0) {
             (*(unsigned short*)&this->field_d) = 0x303;
-            (*(void **)&this->pad_28[4]) = Func_4de870(clump, 0, 0x83, g_8a24b8);
-            *(unsigned short*)((char*)(*(void **)&this->pad_28[4]) + 0x2e) &= 0xfffe;
+            this->field_2c = Func_4de870(clump, 0, 0x83, g_8a24b8);
+            *(unsigned short*)((char*)this->field_2c + 0x2e) &= 0xfffe;
             (*(short*)&this->pad_8[1]) = 0;
         } else {
-            if ((*(int*)&this->pad_28[4]) != 0)
-                ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            (*(void **)&this->pad_28[4]) = Func_4de870(clump, 0, 0x82, g_8a2444);
+            if (this->field_2c != 0)
+                ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+            this->field_2c = Func_4de870(clump, 0, 0x82, g_8a2444);
             self[0xe] = 2;
             (*(short*)&this->pad_8[1]) = 0;
         }
         break;
     case 3:
-        if ((*(int*)&this->pad_28[4]) != 0)
-            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if (this->field_2c != 0)
+            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x83, g_8a2444);
         (*(short*)&this->pad_8[1]) = 0x100;
-        (*(void **)&this->pad_28[4]) = anim;
+        this->field_2c = anim;
         break;
     case 4:
     case 6:
@@ -1578,27 +1578,27 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
         ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(ped);
         if (*(int*)(p + 0x480) != 0)
             *(int*)(*(char**)(p + 0x480) + 0x14) = 0;
-        if ((*(int*)&this->pad_28[4]) != 0)
-            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if (this->field_2c != 0)
+            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
         (*(short*)&this->pad_8[1]) = 0x100;
-        (*(void **)&this->pad_28[4]) = anim;
+        this->field_2c = anim;
         break;
     case 5:
-        if ((*(int*)&this->pad_28[4]) != 0)
-            ((CUnk_4d8050*)(*(void **)&this->pad_28[4]))->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        if (this->field_2c != 0)
+            ((CUnk_4d8050*)this->field_2c)->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
         anim = Func_4de870(clump, 0, 0x85,
-                           ((*(int*)&this->pad_28[4]) == 0 || *(short*)((*(char **)&this->pad_28[4]) + 0x2c) != 0x83)
+                           (this->field_2c == 0 || *(short*)(((char*)this->field_2c) + 0x2c) != 0x83)
                                ? g_8a2444 : g_8a1f5c);
         (*(short*)&this->pad_8[1]) = 0x100;
-        (*(void **)&this->pad_28[4]) = anim;
+        this->field_2c = anim;
         break;
     default:
         break;
     }
     // trailer: the anim the task is now playing
-    if ((*(int*)&this->pad_28[4]) != 0) {
-        CUnk_4d8050* a = (CUnk_4d8050*)(*(void **)&this->pad_28[4]);
+    if (this->field_2c != 0) {
+        CUnk_4d8050* a = (CUnk_4d8050*)this->field_2c;
         a->Func_4d8df0((intptr_t)Func_6a5a90, (intptr_t)this);
         if (*(int*)(p + 0x480) != 0 && ((*(unsigned char*)&a->field_2e) & 1) != 0) {
             short id = a->field_2c;
@@ -1667,15 +1667,15 @@ static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool
 // 0x6ab620
 void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
     char* t = (char*)this;
-    void* clump = (*(void **)&this->pad_8[56]);
+    void* clump = this->field_40;
     if (!clump || t[8]) {
-        if ((*(CFx_6ab **)&this->pad_64[0])) {
-            ((*(CFx_6ab **)&this->pad_64[0]))->Kill();
-            (*(void **)&this->pad_64[0]) = 0;
+        if (((CFx_6ab*)this->field_64)) {
+            (((CFx_6ab*)this->field_64))->Kill();
+            this->field_64 = 0;
         }
-        if ((*(CFx_6ab **)&this->pad_64[4])) {
-            ((*(CFx_6ab **)&this->pad_64[4]))->Kill();
-            (*(void **)&this->pad_64[4]) = 0;
+        if (((CFx_6ab*)this->field_68)) {
+            (((CFx_6ab*)this->field_68))->Kill();
+            this->field_68 = 0;
         }
         (*(float*)&this->pad_8[52]) = ped->field_558;
         return;
@@ -1700,9 +1700,9 @@ void CTaskSimpleJetPack::Func_6ab620(CPed* ped) {
         d = -lim;
     float lean = (float)(d * 180.0 / 3.1415927410125732 * g_949060_6ab);
     JetBall_6ab(t, clump, g_str_jetball1_8bb860, lean, false);
-    JetBall_6ab(t, (*(void **)&this->pad_8[56]), g_str_jetball2_8bb854, lean, true);
+    JetBall_6ab(t, this->field_40, g_str_jetball2_8bb854, lean, true);
     RwFrameUpdateObjects(frame);
-    RpClumpRender((*(void **)&this->pad_8[56]));
+    RpClumpRender(this->field_40);
     Func_6a70c0(ped);
     (*(float*)&this->pad_8[52]) = ped->field_558;
 }
@@ -1789,16 +1789,16 @@ void* RpSkinGeometryGetSkin(void* geo);         // 0x7fbd60
 // 0x6aa3f0
 CTaskSimpleJetPack::~CTaskSimpleJetPack() {
     CJetPackView_6ac2f0* t = (CJetPackView_6ac2f0*)this;
-    if ((*(void **)&this->pad_8[56])) {
-        ((CModelRef_6aa3f0*)Func_7671c0_6aa3f0((*(void **)&this->pad_8[56])))->RemoveRef();
-        void* atomic = Func_761690_6aa3f0((*(void **)&this->pad_8[56]));
+    if (this->field_40) {
+        ((CModelRef_6aa3f0*)Func_7671c0_6aa3f0(this->field_40))->RemoveRef();
+        void* atomic = Func_761690_6aa3f0(this->field_40);
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
             if (skinned)
-                RpClumpForAllAtomics_77e360((*(void **)&this->pad_8[56]), AtomicRemoveAnimFromSkin, 0);
+                RpClumpForAllAtomics_77e360(this->field_40, AtomicRemoveAnimFromSkin, 0);
         }
-        RpClumpDestroy((*(void **)&this->pad_8[56]));
-        (*(void **)&this->pad_8[56]) = 0;
+        RpClumpDestroy(this->field_40);
+        this->field_40 = 0;
     }
     if (t->field_64) {
         t->field_64->Kill();

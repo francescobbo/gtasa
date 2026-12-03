@@ -9149,7 +9149,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* ped = h != -1 ? gPedPool_482->AtHandle(h) : (char*)command; // sic: the original leaves the parameter slot as is
         char r = 0;
         if (veh) {
-            char* e = (*(char **)&veh->pad_4e4[40]);
+            char* e = (char*)veh->field_50c;
             if (e) {
                 if (h != -1) {
                     if (e == ped)
@@ -9169,7 +9169,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* other = gScriptParams[1] != -1 ? gVehiclePool_f->AtHandle(gScriptParams[1]) : (char*)command;
         char r = 0;
         if (veh) {
-            char* e = (*(char **)&veh->pad_4e4[40]);
+            char* e = (char*)veh->field_50c;
             if (e) {
                 if (gScriptParams[1] != -1) {
                     if (e == other)
@@ -9323,11 +9323,11 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         CPed* ped = (CPed*)*(char**)pl;
         if (!(ped->field_46c & 0x100))
             return 0;
-        char* w = (*(char **)&ped->m_weapons[4].type);
+        int w = ped->m_weapons[4].type; // an int (weapon type), not a pointer
         if (w) {
             if (ped->m_weapons[4].total >= gScriptParams[1])
                 return 0;
-            ((CPed_5fb360*)ped)->Func_5fb360((intptr_t)w, gScriptParams[1]);
+            ((CPed_5fb360*)ped)->Func_5fb360(w, gScriptParams[1]);
             return 0;
         }
         ((CPed*)ped)->GiveWeapon(0x1c, gScriptParams[1], 1);

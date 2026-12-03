@@ -228,7 +228,10 @@ struct CGarage_44b {
     bool Func_44daf0();                                       // 0x44daf0
     bool Func_44dd90();                                       // 0x44dd90
     void Func_44d0a0(int param_2);                            // 0x44d0a0 (reads the bounds +0x28..+0x34)
-    float f[0x36];
+    union {
+        float f[0x36];
+        struct { char pad_0[0x40]; char* field_40; /* the target vehicle */ char pad_44[0x94]; };
+    };
 };
 static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
@@ -1728,7 +1731,7 @@ void CGarage_44b::Update(int index) {
     char* g = (char*)this;
     unsigned char& state = *(unsigned char*)(g + 0x4d);
     unsigned char& flags = *(unsigned char*)(g + 0x4e);
-    char*& target = (*(char **)&this->f[16]);
+    char*& target = this->field_40;
     unsigned& timer = (*(unsigned int*)&this->f[15]);
     CVector tmp;
     char c;

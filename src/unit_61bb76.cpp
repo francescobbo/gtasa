@@ -760,7 +760,7 @@ CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 void CUnk_61bb76::Func_61da30(bool setDefault) {
     CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
     CTask* group = 0;
-    CTask* t = (*(CTask **)&this->pad_9[7]);
+    CTask* t = this->field_10;
     if (t && t->GetTaskType() == 0xf3)
         group = t->Clone();
     CTask* attack = 0;
@@ -1290,7 +1290,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
         if (surf != 1)
             goto done;
         {
-            CEntity* on = (*(CEntity **)&ped->m_collidedEntities[0]);
+            CEntity* on = ((CEntity*)(intptr_t)ped->m_collidedEntities[0]);
             if (!on || on->m_type != 1)
                 goto done;
             float st2 = 0.01 > ts ? 0.01f : ts;

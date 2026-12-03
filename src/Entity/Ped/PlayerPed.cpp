@@ -60,13 +60,18 @@ public:
     void Func_626b90(int level);      // 0x626b90
     void Func_626e40(bool a1, bool a2, bool a3); // 0x626e40
     bool Func_626bd0(float x, float y, float z, int* p, int a5); // 0x626bd0
-    char pad_0[0x1c];
+    char pad_0[4];
+    void* field_4; // +0x4 object pointer (calls)
+    char pad_8[0xc];
+    void* field_14; // +0x14 matrix pointer (reads +0x30..)
+    char pad_18[4];
     float field_1c; // +0x1c
     char pad_20[0x14];
     char field_34; // +0x34
     char pad_35[0x7];
     int field_3c; // +0x3c
-    char pad_40[0x440];
+    char pad_40[0x43c];
+    CIntel* field_47c; // +0x47c
     CUnk_625f30* field_480; // +0x480
     char pad_484[0xac];
     int field_530; // +0x530
@@ -160,7 +165,7 @@ bool CUnk_625f30::Func_626110() {
         return false;
     if (!Func_5ff670() && field_530 != 0x32)
         return false;
-    char* intel = (*(char **)&this->pad_40[1084]);
+    char* intel = ((char*)this->field_47c);
     if (*(int*)(intel + 4) || *(int*)(intel + 0xc))
         return false;
     CTask* t = *(CTask**)(intel + 0x10);
@@ -170,7 +175,7 @@ bool CUnk_625f30::Func_626110() {
         return false;
     if (!IsAlive())
         return false;
-    return ((CEventGroup*)((*(char **)&this->pad_40[1084]) + 0x68))->GetEventOfType(0x20) == 0;
+    return ((CEventGroup*)(((char*)this->field_47c) + 0x68))->GetEventOfType(0x20) == 0;
 }
 
 // 0x6261a0
@@ -206,7 +211,7 @@ char CUnk_625f30::CanPickUpWeapon(int wt, int b) {
         return 1;
     if ((char)b)
         return 0;
-    CIntel* intel = (*(CIntel **)&this->pad_40[1084]);
+    CIntel* intel = this->field_47c;
     if (intel->GetTaskJetPack() && (*(signed char*)&this->pad_59c[380]) == slot) {
         if (((*(int*)&(GetWeaponInfo_7771e0(cur, Func_5ff890(cur)))->flags) >> 1) & 1) {
             if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, Func_5ff890(cur)))->flags) >> 1) & 1))
@@ -248,7 +253,7 @@ void CUnk_625f30::Func_6264a0() {
             }
         }
     }
-    if (((CIntel*)(*(char **)&this->pad_40[1084]))->GetTaskJetPack()) {
+    if (((CIntel*)((char*)this->field_47c))->GetTaskJetPack()) {
         group = 0x46;
         goto set;
     }
@@ -264,7 +269,7 @@ void CUnk_625f30::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if (((CObj5bb_626*)(*(char **)&field_480->pad_0[4]))->Func_5bb690()) {
+    if (((CObj5bb_626*)((char*)field_480->field_4))->Func_5bb690()) {
         group = 0x45;
         goto set;
     }
@@ -402,7 +407,7 @@ bool CUnk_625f30::Func_626bd0(float x, float y, float z, int* p, int a5) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)Func_5ff890(type));
     if (info->flags & 2)
         return true;
-    char* m = (*(char **)&this->pad_0[20]);
+    char* m = ((char*)this->field_14);
     double dz = *(float*)(m + 0x38) - z;
     float dx = x - *(float*)(m + 0x30);
     float dy = y - *(float*)(m + 0x34);

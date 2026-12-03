@@ -956,7 +956,10 @@ public:
     int Func_49be20(char* ped);               // 0x49be20
     int Func_49c220(char* ped);               // 0x49c220
     int Func_49c560(char* ped);               // 0x49c560
-    char pad_0[0x40];
+    char pad_0[8];
+    void* field_8; // +0x08 object pointer (vtable use)
+    void* field_c; // +0x0c object pointer
+    char pad_10[0x30];
     void* field_40; // +0x40 object (vtable slot 0 is the per-type helper)
     void* field_44_pad;
     int field_48;
@@ -979,7 +982,7 @@ void* CUnk_49ba80::Func_49ba80(int type, char* ped) {
         if (mem) t = Func_654f40(mem, 0);
         if (((char*)this)[0x50] & 2) {
             void* m2 = TaskNew(0x28);
-            void* sub = m2 ? Func_695120(m2, 0, (*(void **)&this->pad_0[12]), gDraft_8badf4, gDraft_8badf8) : 0;
+            void* sub = m2 ? Func_695120(m2, 0, ((void*)this->field_c), gDraft_8badf4, gDraft_8badf8) : 0;
             Func_6550a0_seq(t, 0, sub);
         }
         void* m3 = TaskNew(0x20);
@@ -1012,7 +1015,7 @@ void* CUnk_49ba80::Func_49ba80(int type, char* ped) {
         if (mem) {
             char vec[12];
             SlotFn_49be20 fn = (SlotFn_49be20)((*(void ***)&this->field_40))[0];
-            fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+            fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
             return Func_691820(mem, 0, (this->field_4c), vec,
                                (*(float*)&this->pad_0[24]), (*(float*)&this->pad_0[28]), 0, 0);
         }
@@ -1023,7 +1026,7 @@ void* CUnk_49ba80::Func_49ba80(int type, char* ped) {
         if (mem) {
             char vec[12];
             SlotFn_49be20 fn = (SlotFn_49be20)((*(void ***)&this->field_40))[0];
-            fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+            fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
             return Func_698990(mem, 0, (this->field_4c), vec, (*(float*)&this->pad_0[24]),
                                (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
         }
@@ -1039,10 +1042,10 @@ void* CUnk_49ba80::Func_49ba80(int type, char* ped) {
 // 0x2cf task through 0x49ba80, the 0x387/0x38a branch picks a task from the ped's distance to this object.
 // Draft: the object's own vtable (slot 9, slot 4 on the +8 object) and SEH frame are reproduced by cast.
 int CUnk_49ba80::Func_49be20(char* ped) {
-    if ((*(void **)&this->pad_0[12]) == 0)
+    if (((void*)this->field_c) == 0)
         return 0;
     void* self = this;
-    void* sub = (*(void **)&this->pad_0[8]);
+    void* sub = ((void*)this->field_8);
     int type = ((TypeFn_49be20)(*(void***)sub)[4])(sub);
     if (type < 0x2d0) {
         if (type == 0x2cf)
@@ -1070,7 +1073,7 @@ int CUnk_49ba80::Func_49be20(char* ped) {
     if (type == 0x387 || type == 0x38a) {
         char vec[12];
         SlotFn_49be20 fn = (SlotFn_49be20)((*(void ***)&this->field_40))[0];
-        fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+        fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
         float* pos = (*(int*)(ped + 0x14) == 0) ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
         float dx = pos[0] - *(float*)vec;
         float dy = pos[1] - *((float*)vec + 1);
@@ -1084,13 +1087,13 @@ int CUnk_49ba80::Func_49be20(char* ped) {
                 return 0;
             void* mem = TaskNew(0x28);
             if (mem)
-                return (intptr_t)Func_695120(mem, 0, (*(void **)&this->pad_0[12]), gDraft_8badf4, gDraft_8badf8);
+                return (intptr_t)Func_695120(mem, 0, ((void*)this->field_c), gDraft_8badf4, gDraft_8badf8);
             return 0;
         }
         if ((*(float*)&this->pad_0[32]) == 0.0f) {
             void* mem = TaskNew(0x60);
             if (mem) {
-                fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+                fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
                 return (intptr_t)Func_698990(mem, 0, (this->field_4c), vec, r1, r2,
                                         (*(float*)&this->pad_0[36]), 0, -1, 1);
             }
@@ -1100,13 +1103,13 @@ int CUnk_49ba80::Func_49be20(char* ped) {
             void* mem = TaskNew(0x28);
             if (mem == 0)
                 return 0;
-            fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+            fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
             void* t = Func_691820(mem, 0, (this->field_4c), vec, r1, r2, 0, 0);
             return (intptr_t)t;
         }
         void* mem = TaskNew(0x60);
         if (mem) {
-            fn((char*)this + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+            fn((char*)this + 0x40, ped, ((void*)this->field_c), vec);
             return (intptr_t)Func_698990(mem, 0, (this->field_4c), vec, r1, r2,
                                     (*(float*)&this->pad_0[36]), 0, -1, 1);
         }
@@ -1158,7 +1161,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
         (*(int*)&this->pad_0[56]) = (*(int*)&this->pad_0[16]);
         self[0x3c] = 1;
     }
-    if ((*(int*)&this->pad_0[12]) == 0) {
+    if (((intptr_t)this->field_c) == 0) {
         void* mem = TaskNew(0x1c);
         if (mem) return (intptr_t)Func_652fb0(mem, 0, 1000);
         return 0;
@@ -1169,7 +1172,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
         return 0;
     }
     float out[3];
-    CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), out);
+    CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), out);
     float* pos = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
     float dx = pos[0] - out[0];
     float dy = pos[1] - out[1];
@@ -1184,7 +1187,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
         void* mem = TaskNew(0x60);
         if (mem) {
             float vec[3];
-            CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), vec);
+            CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), vec);
             return (intptr_t)Func_698990(mem, 0, (this->field_4c), vec, (*(float*)&this->pad_0[24]),
                                     (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
         }
@@ -1193,7 +1196,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     if (d2 <= r * r) {
         void* mem = TaskNew(0x28);
         if (mem) {
-            CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), out);
+            CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), out);
             void* t = Func_691820(mem, 0, (this->field_4c), out, (*(float*)&this->pad_0[24]),
                                   (*(float*)&this->pad_0[28]), 0, 0);
             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
@@ -1204,7 +1207,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     }
     void* mem = TaskNew(0x60);
     if (mem) {
-        CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), out);
+        CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), out);
         return (intptr_t)Func_698990(mem, 0, (this->field_4c), out, (*(float*)&this->pad_0[24]),
                                 (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
     }
@@ -1216,8 +1219,8 @@ int CUnk_49ba80::Func_49c220(char* ped) {
 // x87 arithmetic, SEH frame and exact argument order are not checked against the asm yet.
 int CUnk_49ba80::Func_49c560(char* ped) {
     char* self = (char*)this;
-    int ret = (*(int*)&this->pad_0[8]);
-    char* target = (*(char **)&this->pad_0[12]);
+    int ret = ((int)(intptr_t)this->field_8);
+    char* target = ((char*)this->field_c);
     char* other = 0;
     if (target != 0 && (target[0x36] & 7) == 3 && Func_613ac0(ped, target)) {
         if ((*(unsigned*)(target + 0x40) & 0x100) == 0) {
@@ -1240,8 +1243,8 @@ int CUnk_49ba80::Func_49c560(char* ped) {
 LAB_c62d:
         if (*(int*)(ped + 0xfc) == 0) {
 LAB_c695:
-            if (other != 0 && SubType_49c((*(char **)&this->pad_0[8])) != 0xcb &&
-                SubCheck_49c((*(char **)&this->pad_0[8]), ped)) {
+            if (other != 0 && SubType_49c(((char*)this->field_8)) != 0xcb &&
+                SubCheck_49c(((char*)this->field_8), ped)) {
                 float* pa = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
                 float* pb = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
                 CVector dir;
@@ -1281,11 +1284,11 @@ LAB_c695:
             goto LAB_c695;
         }
     }
-    if (SubType_49c((*(char **)&this->pad_0[8])) != 0x38a &&
-        SubType_49c((*(char **)&this->pad_0[8])) != 0x387)
+    if (SubType_49c(((char*)this->field_8)) != 0x38a &&
+        SubType_49c(((char*)this->field_8)) != 0x387)
         goto LAB_cc15;
-    if ((*(int*)&this->pad_0[12]) == 0) {
-        if (!SubCheck_49c((*(char **)&this->pad_0[8]), ped)) goto LAB_cc15;
+    if (((intptr_t)this->field_c) == 0) {
+        if (!SubCheck_49c(((char*)this->field_8), ped)) goto LAB_cc15;
         ret = 0;
     } else {
         if (self[0x3c] != 0) {
@@ -1294,7 +1297,7 @@ LAB_c695:
                 self[0x3d] = 0;
             }
             if ((unsigned)((*(int*)&this->pad_0[56]) + (*(int*)&this->pad_0[52])) <= gTimeInMs_4256) {
-                if (!SubCheck_49c((*(char **)&this->pad_0[8]), ped)) goto LAB_cc15;
+                if (!SubCheck_49c(((char*)this->field_8), ped)) goto LAB_cc15;
                 if (self[0x50] & 1) {
                     void* mem = TaskNew(0x1c);
                     ret = mem ? (intptr_t)Func_652fb0(mem, 0, 1000) : 0;
@@ -1313,23 +1316,23 @@ LAB_c695:
                 (*(int*)&this->pad_0[44]) = (*(int*)&this->pad_0[20]);
                 self[0x30] = 1;
                 float out[3];
-                CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), out);
+                CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), out);
                 float* pp = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
                 float d0 = pp[0] - out[0];
                 float d1 = pp[1] - out[1];
                 float d2 = d0 * d0 + d1 * d1 + 0.0f;
-                int st = SubType_49c((*(char **)&this->pad_0[8]));
+                int st = SubType_49c(((char*)this->field_8));
                 float r = (*(float*)&this->pad_0[32]);
                 if (st == 0x38a) {
                     float rr = r - (float)gDraft_8a1dc0;
                     if (r == 0.0f || rr * rr <= d2) {
-                        Func_69bf60(ped, out, (*(void **)&this->pad_0[24]), (*(void **)&this->pad_0[28]),
-                                    (*(void **)&this->pad_0[36]), 0);
-                    } else if (SubCheck_49c((*(char **)&this->pad_0[8]), ped)) {
+                        Func_69bf60(ped, out, ((void*)(intptr_t)*(int*)&this->pad_0[24]), ((void*)(intptr_t)*(int*)&this->pad_0[28]),
+                                    ((void*)(intptr_t)*(int*)&this->pad_0[36]), 0);
+                    } else if (SubCheck_49c(((char*)this->field_8), ped)) {
                         void* mem = TaskNew(0x28);
                         if (mem) {
                             float d[3];
-                            CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), d);
+                            CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), d);
                             void* t = Func_691820(mem, 0, (this->field_4c), d, (*(float*)&this->pad_0[24]),
                                                   (*(float*)&this->pad_0[28]), 0, 0);
                             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
@@ -1338,27 +1341,27 @@ LAB_c695:
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
                         return 0;
                     }
-                } else if ((*(unsigned char*)((*(char **)&this->pad_0[8]) + 9) & 0x10) == 0) {
+                } else if ((*(unsigned char*)(((char*)this->field_8) + 9) & 0x10) == 0) {
                     float rr = r + (float)gDraft_8a1dc0;
                     if (r == 0.0f || d2 <= rr * rr) {
                         Func_46fdd0(out, (*(float*)&this->pad_0[24]), (*(float*)&this->pad_0[28]), 0);
-                    } else if (SubCheck_49c((*(char **)&this->pad_0[8]), ped)) {
+                    } else if (SubCheck_49c(((char*)this->field_8), ped)) {
                         void* mem = TaskNew(0x60);
                         if (mem) {
                             float v2[3];
-                            CallSlot0_49c(self + 0x40, ped, (*(void **)&this->pad_0[12]), v2);
+                            CallSlot0_49c(self + 0x40, ped, ((void*)this->field_c), v2);
                             return (intptr_t)Func_698990(mem, 0, (this->field_4c), v2, (*(float*)&this->pad_0[24]),
                                                     (*(float*)&this->pad_0[28]), (*(float*)&this->pad_0[36]), 0, -1, 1);
                         }
                         return 0;
                     }
                 }
-                ret = (*(int*)&this->pad_0[8]);
+                ret = ((int)(intptr_t)this->field_8);
             }
         }
     }
 LAB_cc15:
-    if ((*(int*)&this->pad_0[12]) != 0 && (((char*)(*(int*)&this->pad_0[12]))[0x36] & 7) == 3 && Func_5fb9a0()) {
+    if (((intptr_t)this->field_c) != 0 && (((char*)((intptr_t)this->field_c))[0x36] & 7) == 3 && Func_5fb9a0()) {
         Func_560ee0(-1);
         if (Func_612120(ped)) {
             int st = *(int*)(ped + 0x534);

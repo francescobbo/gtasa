@@ -69,7 +69,8 @@ public:
     short field_48; // +0x48
     char pad_4a[0xe];
     float field_58; // +0x58
-    char pad_5c[0x2a8];
+    struct CVehicleStructure_4d3* field_5c; // +0x5c the vehicle structure (pool 0xbc5bbc)
+    char pad_60[0x2a8 - 4];
     int field_304; // +0x304
 };
 typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (unit_4ce300.cpp)
@@ -481,7 +482,7 @@ int CVehicleModelInfo::Func_4d2360() {
     float f = (float)((rand() & 0xffff) * 3.0517578125e-05);
     if ((int)(f * 3.0) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)((*(char **)&this->pad_5c[0]) + 0x30c), list);
+        int n = Func_4d2170(rules, *(char*)(((char*)this->field_5c) + 0x30c), list);
         if (n)
             r = list[RandomRange(0, n)];
     }
@@ -502,7 +503,7 @@ int CVehicleModelInfo::Func_4d2440() {
         return Func_4d22d0(rules >> 28, rules >> 16 & 0xfff);
     if (RuleApplies_4d2(rules >> 12 & 0xf) && RandomRange(0, 3) < 2) {
         int list[6];
-        int n = Func_4d2170(rules, *(char*)((*(char **)&this->pad_5c[0]) + 0x30c), list);
+        int n = Func_4d2170(rules, *(char*)(((char*)this->field_5c) + 0x30c), list);
         if (n)
             r = list[RandomRange(0, n)];
     }
@@ -877,7 +878,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     list.num = 0;
     TimerRead();
     RpClumpForAllAtomics_4d2(clump, CollectMaterialsCB_4d2e50, &list);
-    CVehicleStructure_4d3* vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
+    CVehicleStructure_4d3* vs = this->field_5c;
     for (int i = 0; i < vs->numExtras; i++) {
         char* a = (char*)vs->extras[i];
         char* geo = *(char**)(a + 0x18);
@@ -887,7 +888,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
             for (int k = 0; k < *(unsigned short*)(*(char**)(geo + 0x54) + 4); k++, m += 3)
                 RpMaterialListAppendMaterial_4d2(&list, *m);
         }
-        vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
+        vs = this->field_5c;
     }
     TimerRead();
     TimerFreq();
@@ -981,7 +982,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
     char* self = (char*)this;
     unsigned hflags = *(unsigned*)(gHandling_caca24[(unsigned char)self[0x4a]] + 0xcc);
     CFrameEntry_4d3* t = (CFrameEntry_4d3*)gVehicleFrameIds_917730[field_3c];
-    CVehicleStructure_4d3* vs = (*(CVehicleStructure_4d3 **)&this->pad_5c[0]);
+    CVehicleStructure_4d3* vs = this->field_5c;
     char* clump = m_pRwObject;
     void* clumpFrame = *(void**)(clump + 4);
     self[0x4c] = 0;
@@ -1181,14 +1182,14 @@ void CVehicleModelInfo::SetClump(int clump) {
     CVehicleStructure_4d3* vs = (CVehicleStructure_4d3*)gVehicleStructPool->New();
     if (vs)
         vs->CVehicleStructure_4d3::CVehicleStructure_4d3();
-    (*(CVehicleStructure_4d3 **)&this->pad_5c[0]) = vs;
+    this->field_5c = vs;
     CClumpModelInfo::SetClump(clump);
     ((CUnk_4d1810*)this)->Func_4d1e10();
     ((CClumpFrameIds_4d3*)this)->SetFrameIds(gVehicleFrameIds_917730[field_3c]);
     SetupPipelinesAndMirror();
     SetupComponents_4d31e0();
     SetupMaterials_4d2ed0();
-    (*(int*)&this->pad_5c[630]) = -1;
+    (*(int*)&this->pad_60[626]) = -1;
     m_pPlateMaterial = 0;
     self[0x28] = 0;
     self[0x31] = (char)0xff;
@@ -1215,7 +1216,7 @@ extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 // 0x4d39f0
 char* CVehicleModelInfo::CreateInstance() {
     char* clump = CClumpModelInfo::CreateInstance();
-    char* st = (*(char **)&this->pad_5c[0]);
+    char* st = ((char*)this->field_5c);
     if (!st[0x30c]) {
         gChosenExtras[0] = 0xff;
         gChosenExtras[1] = 0xff;
@@ -1254,7 +1255,7 @@ float g_bc5df8 = g_91777c * 10.0; // 0xbc5df8
 
 // 0x4d3c30
 void CVehicleModelInfo::DeleteRwObject() {
-    CVehicleStructure_4d3*& structure = *(CVehicleStructure_4d3**)pad_5c;
+    CVehicleStructure_4d3*& structure = field_5c;
     if (structure) {
         structure->Destroy();
         CVehicleStructPool_4d3* pool = gVehicleStructPool;
@@ -1308,7 +1309,7 @@ bool Func_4d2130(int a) {
 
 // 0x4d2530
 bool CVehicleModelInfo::IsUpgradeAvailable_4d2530(int i) {
-    return (*(CVehicleStructure_4d3**)pad_5c)->upgrades[i].parent >= 0;
+    return field_5c->upgrades[i].parent >= 0;
 }
 
 // the number of the shorts at +0x2fa before the first -1 (at most 4)

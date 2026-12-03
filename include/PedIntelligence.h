@@ -83,7 +83,8 @@ public:
     int field_0; // +0x0
     int field_4; // +0x4
     char field_8; // +0x8
-    char pad_9[0xb];
+    char pad_9[7];
+    CTask* field_10; // +0x10
     CTask* field_14; // +0x14 the task manager's primary slot 4 (0x683a00)
     char pad_18[0x34];
     int field_4c; // +0x4c

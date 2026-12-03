@@ -8,9 +8,15 @@ public:
     bool LoadSFXPakLookupFile();                                 // 0x4ea8f0
     void* GetBankLookup(unsigned short bank);                    // 0x4eae60
     bool LoadBankSlotFile();                                     // 0x4eb2b0
-    char pad_0[0x14];
+    void* field_0;  // +0x0 the bank slot records (0x12d4 each, LoadBankSlotFile)
+    void* field_4;  // +0x4 the bank lookup table (12 bytes each, LoadBankLookupFile)
+    void* field_8;  // +0x8 the pak lookup (52 bytes each, freed after use)
+    char pad_c[0x14 - 0xc];
     char m_IsInitialised; // +0x14
-    char pad_15[0x655];
+    char pad_15[0x1c - 0x15];
+    void* field_1c; // +0x1c the slots' sample memory (RwMalloc, RwFree'd by the destructor)
+    void* field_20; // +0x20 the pak file slots
+    char pad_24[0x66a - 0x24];
     short m_StreamingChannel; // +0x66a
 };
 

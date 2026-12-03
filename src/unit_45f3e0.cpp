@@ -22,7 +22,9 @@ public:
     void Func_460120(CUnk_45f3e0*, float); // 0x460120
     void Func_460840(CUnk_45f3e0* p0, float a1);
     void Func_4607e0(CUnk_45f3e0* p0, float a1);
-    char pad_0[0x34];
+    char pad_0[0x14];
+    void* field_14; // +0x14 a matrix pointer (CopyFrom / CopyToMatrix)
+    char pad_18[0x34 - 0x18];
     float field_34; // +0x34
     float field_38; // +0x38
     char pad_3c[0x810];
@@ -1259,11 +1261,11 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
 
     CMatrix_45f m1, m2;
     ((CMatrix_45f*)(rec + 4))->InitFromCompressed(&m1);
-    m2.CopyFrom((*(void **)&p0->pad_0[20]));
+    m2.CopyFrom(p0->field_14);
     ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - a1);
     ((CBulkView_45f3e0*)&m1)->Func_45f4a0(a1);
     m2.Add(&m1);
-    m2.CopyToMatrix((*(void **)&p0->pad_0[20]));
+    m2.CopyToMatrix(p0->field_14);
 
     (*(unsigned int*)&p0->pad_3c[20]) = 0;
     (*(unsigned int*)&p0->pad_3c[24]) = 0;
@@ -1272,22 +1274,22 @@ void CUnk_45f3e0::Func_460120(CUnk_45f3e0* p0, float a1) {
     (*(float*)&p0->pad_3c[1120]) = (float)(unsigned char)rec[3] / 100.0f;
 
     if ((*(int*)&p0->pad_3c[1364]) == 0)
-        Func_5b34c0((*(int*)&this->pad_0[28]), (intptr_t)v, 1);
+        Func_5b34c0((*(int*)&this->pad_18[4]), (intptr_t)v, 1);
 
     float moveScale = 1.0f / 8000.0f;
     (*(float*)&p0->pad_3c[8]) = (float)(int)(signed char)rec[0x20] * moveScale;
     (*(float*)&p0->pad_3c[12]) = (float)(int)(signed char)rec[0x21] * moveScale;
     (*(float*)&p0->pad_3c[16]) = (float)(int)(signed char)rec[0x22] * moveScale;
 
-    unsigned int flags = (*(unsigned int*)&p0->pad_0[28]);
+    unsigned int flags = (*(unsigned int*)&p0->pad_18[4]);
     unsigned int b2f = (unsigned char)rec[0x2f];
     flags ^= ((b2f << 6) ^ flags) & 0x80u;
     flags ^= ((b2f << 0x1c) ^ flags) & 0x40000000u;
     flags = ((b2f << 0x1c) ^ flags) & 0x7fffffffu ^ (b2f << 0x1c);
-    (*(unsigned int*)&p0->pad_0[28]) = flags;
+    (*(unsigned int*)&p0->pad_18[4]) = flags;
 
     float steer = 0.0f;
-    if ((*(short*)&p0->pad_0[34]) == 0x1b0)
+    if ((*(short*)&p0->pad_18[10]) == 0x1b0)
         (*(float*)&p0->pad_850[252]) = (float)(int)(signed char)rec[0x23] / 40.764328f;
     else
         steer = (float)(int)(signed char)rec[0x23] / 50.0f;

@@ -147,7 +147,8 @@ public:
     char pad_8b4[0x8e8 - 0x8b4];
     CEntity* m_apWheelCollisionEntity[4];       // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
     CVector m_vWheelCollisionPos[4];     // +0x8f8
-    char pad_928[0x94c - 0x928];
+    CEntity* field_928;                  // +0x928 an entity (BlowUpCar/AddExplosion owner)
+    char pad_92c[0x94c - 0x92c];
     float m_fDoomVerticalRotation;       // +0x94c
     union {
         char pad_950[0x960 - 0x950];

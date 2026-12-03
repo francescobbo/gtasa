@@ -1470,11 +1470,11 @@ void* ReadSpecMat_5f5420(void* s, int len, char* mat) {
     float** p = (float**)(gPlugin_944000 + mat);
     struct { float level; char name[24]; } f;
     void* t;
-    float* e;
+    struct SpecEntry { float level; void* texture; } * e; // pool entry: level, texture (+4)
     RwStreamRead(s, &f, len);
-    if (f.level != 0.0f && (t = RwTextureRead_5f54(f.name, 0)) != 0 && (*p = e = (float*)gSpecPool_5f4->New()) != 0) {
-        *(void**)&e[1] = t;
-        *e = f.level;
+    if (f.level != 0.0f && (t = RwTextureRead_5f54(f.name, 0)) != 0 && (*p = (float*)(e = (SpecEntry*)gSpecPool_5f4->New())) != 0) {
+        e->texture = t;
+        e->level = f.level;
     }
     return s;
 }

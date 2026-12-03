@@ -1661,7 +1661,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = Task_640c70_4ca(other, -1);
             return;
         case 2:
-            field_24 = Task_640c70_4ca((*(char **)&other->field_460), -1);
+            field_24 = Task_640c70_4ca(((CVehicle*)other)->m_driver, -1);
             return;
         }
         return;
@@ -1678,7 +1678,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
         case 2:
             t = (CTask*)CTask::operator new(0x10);
             if (t)
-                ((CTaskComplexRoadRage*)t)->Ctor_642070((*(char **)&other->field_460));
+                ((CTaskComplexRoadRage*)t)->Ctor_642070(((CVehicle*)other)->m_driver);
             field_24 = t;
             return;
         }
@@ -1698,13 +1698,13 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = t;
             return;
         case 2:
-            if ((*(char **)&other->field_460) && ((CPed*)(*(char **)&other->field_460))->IsPlayer()) {
+            if (((CVehicle*)other)->m_driver && ((CPed*)((CVehicle*)other)->m_driver)->IsPlayer()) {
                 field_24 = 0;
                 return;
             }
             t = (CTask*)CTask::operator new(0x20);
             if (t)
-                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((*(int*)&other->field_460), 0);
+                ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((int)(intptr_t)((CVehicle*)other)->m_driver, 0);
             field_24 = t;
             return;
         }

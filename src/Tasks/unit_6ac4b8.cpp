@@ -393,7 +393,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         *(CEntity**)(pedBytes + 0x128) = target;
     }
 
-    CUnk_4d8050*& anim = (*(CUnk_4d8050 **)&this->pad_28[4]);
+    CUnk_4d8050*& anim = *(CUnk_4d8050**)&this->field_2c;
     if (!anim || self[9] != 0) {
         climb->Func_6a99f0(p);
         climb->Func_6a5a30(p);

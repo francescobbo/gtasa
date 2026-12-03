@@ -69,7 +69,9 @@ struct CPlayerInfo_562 {
     __declspec(noinline) void Func_5622f0(struct CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
                      float* bestScore, CVehicle** best); // 0x5622f0
     void EnterExitButton_562(CPed* ped, int player);
-    int d[100];
+    int d[97];
+    void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
+    int d_188[2];
 };
 
 // 0x561d40
@@ -243,7 +245,7 @@ int DestroyPlayerSkinTexture(void* texture); // 0x828060
 
 // 0x561830
 void CPlayerInfo_562::DestroyTexture() {
-    void*& texture = (*(void **)&this->d[97]);
+    void*& texture = this->field_184;
     if (texture) {
         DestroyPlayerSkinTexture(texture);
         texture = 0;
@@ -259,18 +261,18 @@ void CPlayerInfo_562::Func_5618d0(int a) {
             if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0
                 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = DrivingStatFrameTime();
-                if (dt < (unsigned)d[99])
-                    d[99] -= dt;
+                if (dt < (unsigned)d_188[1])
+                    d_188[1] -= dt;
                 else {
                     float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
                     double z = pos[2];
                     if (z - gCamera_5618.Func_521af0(0) <= 50.0)
-                        d[99] = 0;
+                        d_188[1] = 0;
                     else
-                        d[99] = 5000;
+                        d_188[1] = 5000;
                 }
             }
-            if (d[99]) {
+            if (d_188[1]) {
                 RequestModel(0x173, 4);
                 *((char*)this + 0x188) = 1;
                 return;
@@ -281,7 +283,7 @@ void CPlayerInfo_562::Func_5618d0(int a) {
     if (*((char*)this + 0x188)) {
         SetModelIsDeletable(0x173);
         *((char*)this + 0x188) = 0;
-        d[99] = 0;
+        d_188[1] = 0;
     }
 }
 
@@ -289,7 +291,7 @@ extern char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
 void CPlayerInfo_562::Func_5619e0() {
-    if ((unsigned)d[99] > 0 && g_95e5ac_561 == 1) {
+    if ((unsigned)d_188[1] > 0 && g_95e5ac_561 == 1) {
         CPed* ped = (CPed*)d[0];
         ped->GiveWeapon(0x2e, 1, 1);
         ((CPed*)d[0])->field_70c = 0x2e;
@@ -438,13 +440,13 @@ void CPlayerInfo_562::Clear() {
     *(short*)((char*)this + 0x156) = 1;
     *(char*)&d[0x55] = 0;
     *(char*)&d[0x56] = 0;
-    d[99] = 0;
+    d_188[1] = 0;
     if (*(char*)&d[0x62]) {
         Func_444000();
         if (*(char*)&d[0x62]) {
             SetModelIsDeletable(0x173);
             *(char*)&d[0x62] = 0;
-            d[99] = 0;
+            d_188[1] = 0;
         }
     }
 }
@@ -546,7 +548,7 @@ void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo_562::LoadPlayerSkin() {
-    void*& t = (*(void **)&this->d[97]);
+    void*& t = this->field_184;
     if (t) {
         RwTextureDestroy_562(t);
         t = 0;

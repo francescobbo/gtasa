@@ -222,7 +222,13 @@ public:
     char pad_489;
     unsigned char m_nNitroBoosts;   // +0x48a gta-reversed (ProcessControl sets 0x65)
     signed char m_vehicleSpecialColIndex; // +0x48b gta-reversed (an index, ProcessControl)
-    char pad_48c[0x494 - 0x48c];
+    union {
+        char pad_48c[0x494 - 0x48c];  // other units still index it
+        struct {
+            CEntity* field_48c;     // +0x48c an entity (set on a collision, Automobile/Bike ProcessEntityCollision)
+            class CFire* field_490; // +0x490 a fire burning the vehicle (Func_549220 on it when the vehicle is removed)
+        };
+    };
     float m_steerAngle;          // +0x494
     float m_f2ndSteerAngle;     // +0x498 gta-reversed
     float m_gasPedal;            // +0x49c
@@ -246,13 +252,25 @@ public:
     CEntity* m_pWhoDetonatedMe;  // +0x4e0 gta-reversed
     union {
         char pad_4e4[0x514 - 0x4e4];
-        struct { char pad_4e4a[0x4f8 - 0x4e4]; int m_nDoorLock; }; // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
+        struct {
+            char pad_4e4a[0x4f8 - 0x4e4];
+            int m_nDoorLock;                 // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
+            char pad_4fc[0x50c - 0x4fc];
+            CEntity* field_50c;              // +0x50c an entity (set from a collision hit, Automobile; compared by the scripts)
+        };
     };
     int m_hornTimer;            // +0x514 counted down by the horn update
     char m_nHornPattern; // +0x518, horn pattern index
     char pad_519[0x57c - 0x519];
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
-    char pad_580[0x590 - 0x580];
+    union {
+        char pad_580[0x590 - 0x580];  // other units still index it
+        struct {
+            void* field_580;     // +0x580 an fx system (CAutomobile Kill_4b1a10)
+            char pad_584[4];     // +0x584 flags byte read as pad_580[4]
+            void* field_588;     // +0x588 a texture (RwTextureDestroy; the plate texture)
+        };
+    };
     int m_nVehicleType;              // +0x590 the vehicle type (9: a bike, 0x4b7850)
     int m_nVehicleSubType;              // +0x594 a vehicle kind (-1, 3, 4, 7, 8 tested; see Plane.cpp)
     char pad_598[0x5a0 - 0x598];

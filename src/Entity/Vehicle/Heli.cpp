@@ -1215,11 +1215,11 @@ void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
     if (!(((char*)self)[0x428] & 0x10)) {
-        void* fx = (*(void **)&this->pad_580[0]);
+        void* fx = this->field_580;
         if (fx) {
             TC(fx)->Kill();
             (*(float*)&this->pad_982[2]) = 0.0f;
-            (*(void **)&this->pad_580[0]) = 0;
+            this->field_580 = 0;
         }
     }
     char* a460 = (*(char **)&this->m_driver);

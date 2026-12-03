@@ -407,7 +407,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                         if (onFire) {
                             gFireMgr_bc9770.StartFire((char*)veh, 0, g_8a35f8, 1, 60000, 2);
-                            char* fire = (*(char **)&veh->pad_48c[4]);
+                            char* fire = (char*)veh->field_490;
                             if (fire) {
                                 *(unsigned char*)(fire + 0x21) = 0x5c;
                             }

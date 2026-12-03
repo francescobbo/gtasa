@@ -23,7 +23,7 @@ public:
     CPed* m_Ped;        // +0x8
     int m_BonesCount;   // +0xc
     void** m_Bones;     // +0x10 (0x98 bone entries)
-    char pad_14[4];     // +0x14 the end bone's matrix
+    void* field_14;     // +0x14 the end bone's matrix
     float m_Blend;      // +0x18
     char pad_1c[0x2c - 0x1c];
     short m_PivotBone;  // +0x2c

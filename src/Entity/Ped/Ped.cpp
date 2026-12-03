@@ -998,9 +998,9 @@ void CPed::SetPedState(int s) {
             field_788 = 0;
         }
         if (field_474 & 0x2000) {
-            CPed* pool = g_c018a8;
-            int i = (int)((char*)this - *(char**)pool) / 0x7c4;
-            ClearBlip(2, (i << 8) + ((*(unsigned char **)&pool->m_placement.x))[i]);
+            ObjectPool<CPed>* pool = (ObjectPool<CPed>*)g_c018a8;
+            int i = (int)((char*)this - (char*)pool->objects) / 0x7c4;
+            ClearBlip(2, (i << 8) + ((unsigned char*)pool->flags)[i]);
         }
     }
     m_pedState = s;

@@ -150,9 +150,9 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     }
     char* s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
     if (*(short*)s == 5) {
-        if ((*(CAESound_4eee **)&this->field_7c[36]))
-            ((*(CAESound_4eee **)&this->field_7c[36]))->Func_4fb700();
-        (*(void **)&this->field_7c[36]) = 0;
+        if (((CAESound_4eee*)this->field_a0))
+            (((CAESound_4eee*)this->field_a0))->Func_4fb700();
+        this->field_a0 = 0;
     }
     s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
     if (!s[0x19]) {
@@ -293,13 +293,13 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, int a1) {
         ClearSlot_4ef(s);
         (*(short*)&this->field_7c[40]) = -1;
         (*(short*)&this->field_7c[42]) = -1;
-        (*(int*)&this->field_7c[36]) = 0;
+        this->field_a0 = 0;
         (*(short*)&this->field_7c[44]) = -1;
         d[0x9c] = 0;
     } else {
         *(short*)s = 5;
         if (!d[0x9b] && sound->m_Event == 0x34) {
-            char* e = (*(char **)&this->pad_100[20]);
+            char* e = ((char*)this->field_114);
             if (e) {
                 CVector p = *EntityPos_4ef(e);
                 sound->SetPosition(p);
@@ -312,8 +312,8 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, int a1) {
 void CAEPedlessSpeechAudioEntity::Initialise() {
     (*(int*)&this->m_Entity) = 0;
     (*(float*)&this->field_7c[48]) = -100.0f;
-    (*(int*)&this->pad_100[20]) = 0;
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_114 = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[52]) = -1;
     for (int o = 0xb4; o <= 0xfc; o += 4)
         ED(o) = 0;
@@ -331,9 +331,9 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeechAndClearSlot() {
     if (!*((char*)this + 0x90) || !*((char*)this + 0x98))
         return;
     if (*(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) == 5) {
-        if ((*(CAESound **)&this->field_7c[36]))
-            ((*(CAESound **)&this->field_7c[36]))->StopSoundAndForget();
-        (*(void **)&this->field_7c[36]) = 0;
+        if (((CAESound*)this->field_a0))
+            (((CAESound*)this->field_a0))->StopSoundAndForget();
+        this->field_a0 = 0;
     }
     ClearSlot_4ef(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c);
     *((char*)this + 0x98) = 0;
@@ -349,7 +349,7 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     (*(short*)&this->field_7c[28]) = 0;
     b[0x9a] = 0;
     (*(int*)&this->m_Entity) = 0;
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[22]) = 0;
     (*(short*)&this->field_7c[40]) = -1;
     (*(short*)&this->field_7c[42]) = -1;
@@ -509,7 +509,7 @@ void CAEPedSpeechAudioEntity::Terminate() {
     d[0x90] = 0;
     (*(short*)&this->field_7c[28]) = 0;
     d[0x9a] = 0;
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[22]) = -1;
     (*(short*)&this->field_7c[24]) = -1;
     (*(short*)&this->field_7c[40]) = -1;
@@ -603,12 +603,12 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     d[0x90] = 0;
     (*(short*)&this->field_7c[28]) = 0;
     d[0x9a] = 0;
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[40]) = -1;
     (*(short*)&this->field_7c[42]) = -1;
-    if ((*(void **)&this->pad_100[20])) {
-        ((*(CEntity **)&this->pad_100[20]))->CleanUpOldReference((void**)(d + 0x114));
-        (*(void **)&this->pad_100[20]) = 0;
+    if (((void*)this->field_114)) {
+        (((CEntity*)this->field_114))->CleanUpOldReference((void**)(d + 0x114));
+        this->field_114 = 0;
     }
 }
 
@@ -621,7 +621,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     front.x = 0.0f;
     front.y = 1.0f;
     front.z = 0.0f;
-    char* e = (*(char **)&this->pad_100[20]);
+    char* e = ((char*)this->field_114);
     if (!e) {
         ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeechAndClearSlot();
         return;
@@ -642,14 +642,14 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     if (d[0x9c])
         (*(float*)&this->m_Sound) = gSpeechVolFrontend_9382bc;
-    if ((*(void **)&this->pad_100[20])) {
-        snd->RegisterWithPhysicalEntity((*(void **)&this->pad_100[20]));
-        ((*(CEntity **)&this->pad_100[20]))->CleanUpOldReference((void**)(d + 0x114));
-        (*(void **)&this->pad_100[20]) = 0;
+    if (((void*)this->field_114)) {
+        snd->RegisterWithPhysicalEntity(((void*)this->field_114));
+        (((CEntity*)this->field_114))->CleanUpOldReference((void**)(d + 0x114));
+        this->field_114 = 0;
     }
-    (*(CAESound **)&this->field_7c[36]) = AESoundManager.RequestNewSound(snd);
-    if ((*(void **)&this->field_7c[36])) {
-        *(void**)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c + 8) = (*(void **)&this->field_7c[36]);
+    this->field_a0 = AESoundManager.RequestNewSound(snd);
+    if (((void*)this->field_a0)) {
+        *(void**)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c + 8) = ((void*)this->field_a0);
         *(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) = 5;
         return;
     }
@@ -805,7 +805,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     if ((*(short*)&this->field_7c[22]) == 2)
         g_bf0a13 = 0;
     ClearSlot_4ef(SLOT_4ps(PS_W(0xa8)));
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[40]) = -1;
     (*(short*)&this->field_7c[42]) = -1;
     if (g_bf0a1a) {
@@ -1385,7 +1385,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     if (this->field_7c[32])
         sound.m_Volume = gSpeech_9382bc;
     CAESound* s = AESoundManager.RequestNewSound(&sound);
-    (*(CAESound **)&this->field_7c[36]) = s;
+    this->field_a0 = s;
     if (!s) {
         ClearSlot_4ef(SLOT_4ps(PS_W(0xa8)));
         this->field_7c[28] = 0;
@@ -1647,7 +1647,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     char* d = (char*)this;
     (*(CPed **)&this->m_Entity) = ped;
     (*(float*)&this->field_7c[48]) = -100.0f;
-    (*(int*)&this->field_7c[36]) = 0;
+    this->field_a0 = 0;
     (*(short*)&this->field_7c[52]) = -1;
     (*(short*)&this->field_7c[26]) = 0;
     for (int o = 0xb4; o <= 0xfc; o += 4)

@@ -883,9 +883,9 @@ void CSetupTask_695ca0::Func_695ca0(CPed* ped) {
 inline CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(int) : CTaskSimpleAnim(0) {}
 // 0x695d40 target: ??0CTaskSimpleSlideToCoord@@QAE@PAUCVector@@MM@Z
 CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(CVector* src, float heading, float speed) : CTaskSimpleRunNamedAnim(0) {
-    (*(int*)&this->pad_10[52]) = 0; // sic: raw RunNamedAnim pad bytes
-    (*(int*)&this->pad_10[56]) = 0;
-    (*(short*)&this->pad_10[60]) = 0;
+    (*(int*)&this->pad_40[4]) = 0; // sic: raw RunNamedAnim pad bytes
+    (*(int*)&this->pad_40[8]) = 0;
+    (*(short*)&this->pad_40[12]) = 0;
     field_64 = *src;
     field_70 = heading;
     field_74 = speed;
@@ -1118,10 +1118,10 @@ CTask* CTaskSimpleSlideToCoord::Clone() {
         return new CTaskSimpleSlideToCoord(&field_64, field_70, field_74);
     // the anim, block, flags, blend, time and bit 4 of +0xc come from this task
     return new CTaskSimpleSlideToCoord(&field_64, field_70, field_74, (const char*)this + 0x10,
-                                       (const char*)this + 0x28, (*(int*)&this->pad_10[76]),
+                                       (const char*)this + 0x28, (*(int*)&this->pad_40[28]),
                                        (*(float*)&this->pad_10[40]),
                                        (*((unsigned char*)this + 0xc) & 0x10) != 0,
-                                       (*(int*)&this->pad_10[48]));
+                                       (*(int*)&this->pad_40[0]));
 }
 
 // 0x696f80

@@ -47,7 +47,7 @@ void CBike::PlaceOnRoadProperly() {
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         fz = *(float*)(col + 8);
         (*(int*)&this->pad_519[43]) = *(unsigned char*)(col + 0x25);
-        (*(CEntity **)&this->pad_48c[0]) = hit;
+        this->field_48c = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
         *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
         *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
@@ -60,7 +60,7 @@ void CBike::PlaceOnRoadProperly() {
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         rz = *(float*)(col + 8);
         (*(int*)&this->pad_519[87]) = *(unsigned char*)(col + 0x25);
-        (*(CEntity **)&this->pad_48c[0]) = hit;
+        this->field_48c = hit;
         unsigned hf = *(unsigned*)((char*)hit + 0x1c);
         *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
         *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
@@ -258,7 +258,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
             }
             bike[0xba] = point[0x23];
             if (otherType == 1) {
-                (*(CEntity **)&this->pad_48c[0]) = other;
+                this->field_48c = other;
                 m_flags = (m_flags & ~0xc0000000) | (other->m_flags & 0xc0000000);
             }
         }
@@ -339,7 +339,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     this->m_elasticity = 0.05f;
     (*(float*)&this->m_buoyancyConstant) = *(float*)(handling + 0x24);
     (*(float*)&this->m_fireDamageEntity) = (*(float*)&this->m_pWhoInstalledBombOnMe) = 0.0f;
-    (*(void **)&this->m_steerAngle) = (*(void **)&this->m_gasPedal) = (*(void **)&this->m_brakePedal) = 0;
+    (*(int*)&this->m_steerAngle) = (*(int*)&this->m_gasPedal) = (*(int*)&this->m_brakePedal) = 0;
     (*(int*)&this->m_GasPedalAudioRevs) = 0;
     this->m_burnout = 1.0f;
     this->m_fBrakingSlide = this->m_PrevSpeed = 0.0f;

@@ -22,7 +22,19 @@ struct CColData_414 {
     void SetLinkPtr(CLinkNode_414* n); // 0x41a440
     void GetVertex(CVector* out, int i);       // 0x41a380
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0
-    char b[0x30];
+    union {
+        char b[0x30];
+        struct { // the pointer slots as real pointers (+0x8.. read as char* by the units); b stays for the other offsets
+            char pad_0[8];
+            char* field_8;
+            char* field_c;
+            char* field_10;
+            char* field_14;
+            char* field_18;
+            char* field_1c; // the triangle planes
+            char pad_20[0x10];
+        };
+    };
 };
 // Collision model (0x30): bounding box +0 (min, max), sphere +0x18 (centre, radius), +0x28 col slot,
 // flags +0x29 (2: data in one block, 4: owns its data), data +0x2c.

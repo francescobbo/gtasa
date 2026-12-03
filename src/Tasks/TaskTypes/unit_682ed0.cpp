@@ -905,7 +905,9 @@ CTask* CTaskComplexFleeEntity::Clone() {
 // CTaskComplexSmartFleeEntity::Clone: new-expression whose constructor copies the fields it is given
 // (CTaskComplex base ctor, then the SmartFleeEntity fields and vtable), then the result gets this's field_30.
 struct CSmartFleeEntityCopyNew_684ec0 {
-    char b[0x40];
+    char b[12];
+    CReferenced* field_c; // +0xc the entity (a registered reference)
+    char pad_10[0x40 - 16];
     static void* operator new(size_t size); // 0x639c00
     CSmartFleeEntityCopyNew_684ec0(CTaskComplexSmartFleeEntity* src) {
         char* t = (char*)this;
@@ -916,17 +918,17 @@ struct CSmartFleeEntityCopyNew_684ec0 {
         int i28 = src->field_28;
         float f2c = src->field_2c;
         ((CTaskComplexCtorBase_682*)t)->Func_639a30();
-        (*(float*)&this->b[32]) = f20;
-        (*(void **)&this->b[12]) = e;
-        (*(int*)&this->b[28]) = c1c;
-        (*(float*)&this->b[44]) = f2c;
+        (*(float*)&this->pad_10[16]) = f20;
+        this->field_c = e;
+        (*(int*)&this->pad_10[12]) = c1c;
+        (*(float*)&this->pad_10[28]) = f2c;
         *(void**)t = vt_8ba8c8_682;
         t[0x24] = a24;
-        (*(int*)&this->b[40]) = i28;
-        (*(int*)&this->b[48]) = 7;
-        (*(int*)&this->b[52]) = 0;
-        (*(int*)&this->b[56]) = 0;
-        (*(short*)&this->b[60]) = 0;
+        (*(int*)&this->pad_10[24]) = i28;
+        (*(int*)&this->pad_10[32]) = 7;
+        (*(int*)&this->pad_10[36]) = 0;
+        (*(int*)&this->pad_10[40]) = 0;
+        (*(short*)&this->pad_10[44]) = 0;
         CReferenced** slot = (CReferenced**)(t + 0xc);
         if (*slot) (*slot)->AddReference(slot);
     }

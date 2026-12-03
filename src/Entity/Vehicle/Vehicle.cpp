@@ -100,19 +100,19 @@ char* CreatePlateTexture(const char* text, char type); // 0x732c10
 // 0x70b0a0
 bool CVehicle::Func_70b0a0(char* mi) {
     char* v = (char*)this;
-    (*(void **)&this->pad_580[8]) = 0;
+    this->field_588 = 0;
     if (*(void**)(mi + 0x24) != 0) {
         char* text = ((CVehicleModelInfo_70b*)mi)->Func_4d2c60();
         if (text) {
             char type = mi[0x31];
-            (*(char **)&this->pad_580[8]) = CreatePlateTexture(text, type);
+            this->field_588 = CreatePlateTexture(text, type);
             ((CVehicleModelInfo_70b*)mi)->Func_4d2c70(0);
             mi[0x31] = (char)0xff;
             return true;
         }
         char* t = **(char***)(mi + 0x24);
         (*(int*)(t + 0x54))++;
-        (*(char **)&this->pad_580[8]) = t;
+        this->field_588 = t;
         return true;
     }
     return false;
@@ -121,7 +121,7 @@ bool CVehicle::Func_70b0a0(char* mi) {
 void RwTextureDestroy(void* texture); // 0x828060
 // 0x70b120
 void CVehicle::ClearVehicleTexture_70b120() {
-    void*& texture = (*(void **)&this->pad_580[8]);
+    void*& texture = this->field_588;
     if (texture) {
         RwTextureDestroy(texture);
         texture = 0;
@@ -1723,7 +1723,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->m_pWhoDetonatedMe) = 0;
     ((char*)v)[0x4ac] = 0;
     (*(int*)&this->pad_4d4[4]) = 0;
-    (*(int*)&this->pad_48c[4]) = 0;
+    this->field_490 = 0;
     (*(int*)&this->pad_4d4[0]) = 0;
     ((char*)v)[0x4aa] = 0;
     this->m_hornTimer = (0);
@@ -1738,7 +1738,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->pad_4e4[28]) = 0;
     (*(int*)&this->pad_4e4[32]) = 0;
     (*(int*)&this->pad_4e4[40]) = 0;
-    (*(int*)&this->pad_48c[0]) = 0;
+    this->field_48c = 0;
     (*(short*)&this->pad_4e4[45]) = 0;
     ((char*)v)[0x51a] = 0;
     ((char*)v)[0x540] = 0;
@@ -1757,8 +1757,8 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     (*(int*)&this->pad_598[4]) = 0;
     (*(int*)&this->pad_519[95]) = 0;
     (*(int*)&this->m_pFireParticle) = 0;
-    (*(int*)&this->pad_580[0]) = 0;
-    (*(int*)&this->pad_580[8]) = 0;
+    this->field_580 = 0;
+    this->field_588 = 0;
     for (int i = 0; i < 15; i++)
         ((short*)((char*)v + 0x43a))[i] = -1;
     ((char*)v)[0x4a8] &= 0x9f;
@@ -3030,9 +3030,9 @@ CVehicle::~CVehicle() {
         if (p)
             (*(VF*)(*(char**)p + 0x54))(p);
     }
-    if ((*(char **)&this->pad_48c[4])) {
-        ((CFire*)(*(char **)&this->pad_48c[4]))->Func_549220();
-        (*(char **)&this->pad_48c[4]) = 0;
+    if (this->field_490) {
+        ((CFire*)this->field_490)->Func_549220();
+        this->field_490 = 0;
     }
     UpdateCarCount(this, 1);
     if (((char*)v)[0x428] & 2) {
@@ -3052,9 +3052,9 @@ CVehicle::~CVehicle() {
             gFxManager_71c.DestroyFxSystem((CFxSystem *)(((void**)((char*)v + 0x578))[k]));
             ((void**)((char*)v + 0x578))[k] = 0;
         }
-    if ((*(void **)&this->pad_580[8])) {
-        RwTextureDestroy((*(void **)&this->pad_580[8]));
-        (*(void **)&this->pad_580[8]) = 0;
+    if (this->field_588) {
+        RwTextureDestroy(this->field_588);
+        this->field_588 = 0;
     }
     int r = FindRecord((intptr_t)(char*)v + 0x1d);
     if (r >= 0)

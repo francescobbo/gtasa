@@ -189,7 +189,8 @@ public:
     CAEPedWeaponAudioEntity m_weaponAudio; // +0x394
     char pad_43c[0x460 - 0x43c];
     char field_460;         // +0x460
-    char pad_461[7];
+    char pad_461[3];
+    CPed* field_464;        // +0x464
     int field_468;          // +0x468
     unsigned field_46c;     // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0)
     unsigned field_470;     // +0x470 flags
@@ -282,7 +283,9 @@ public:
     int field_798;          // +0x798 -1 in the ctor
     int field_79c;          // +0x79c (0 in the CPlayerPed ctor)
     int field_7a0;          // +0x7a0 (0 in the CPlayerPed ctor)
-    char pad_7a4[0x7c4 - 0x7a4];
+    char pad_7a4[4];
+    CPed* field_7a8;        // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
+    char pad_7ac[0x7c4 - 0x7ac];
 };
 // 0x7c4: the ped pool's slot size (0x600870)
 typedef char CPed_size_check[sizeof(CPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];

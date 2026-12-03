@@ -167,7 +167,7 @@ void IKChain_c::Func_635630() {
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
         char* parent = *(char**)(bb + 0x2c);
         RtQuat_636 pq, inv;
-        RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : (*(void **)&this->pad_14));
+        RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : this->field_14);
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
             float r = 1.0f / n;
@@ -183,7 +183,7 @@ void IKChain_c::Func_635630() {
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = *(char**)(bb + 0x2c);
-        b->Func_634990(parent ? parent + 0x3c : (*(void **)&this->pad_14));
+        b->Func_634990(parent ? parent + 0x3c : this->field_14);
     }
 }
 
@@ -233,7 +233,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     this->m_BonesCount = 0;
     void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char **)&this->m_Ped) + 0x18));
     int idx = RpHAnimIDGetIndex(h, endId);
-    (*(char **)&this->pad_14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
+    this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
     this->m_PivotBone = (short)endId;
     CIKBone_636* tmp[33];
     int id = boneId;
@@ -394,8 +394,8 @@ void IKChain_c::Func_636250(float t) {
     char* q = (char*)this;
     void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char **)&this->m_Ped) + 0x18));
     int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
-    (*(char **)&this->pad_14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
-    ((*(CIKBone_636 ***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990((*(void **)&this->pad_14));
+    this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
+    ((*(CIKBone_636 ***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990(this->field_14);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)
         ((*(CIKBone_636 ***)&this->m_Bones))[i]->Func_634b20(this->m_Blend);

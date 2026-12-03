@@ -164,7 +164,9 @@ public:
     int field_88c; // +0x88c
     char pad_890[0x78];
     int field_908; // +0x908
-    char pad_90c[0x324];
+    char pad_90c[76];
+    struct CEntity_518* field_958; // +0x958 the transition target entity
+    char pad_95c[0x324 - 80];
     short field_c30; // +0xc30
     char pad_c32[0x16];
     int field_c48; // +0xc48
@@ -1732,11 +1734,11 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
     char* active = this_ + (*(unsigned char*)&this->pad_56[3]) * 0x238;
     short oldMode = *(short*)(active + 0x180);
     short mode = (short)requestedMode;
-    CEntity_518* target = (*(CEntity_518 **)&this->pad_90c[76]);
+    CEntity_518* target = this->field_958;
     const double halfPi = (double)1.5707963705062866f;
     const double pi = (double)3.1415927410125732f;
-    (*(float*)&this->pad_90c[772]) = 0.25f;
-    (*(float*)&this->pad_90c[776]) = 0.75f;
+    (*(float*)&this->pad_95c[692]) = 0.25f;
+    (*(float*)&this->pad_95c[696]) = 0.75f;
     (*(unsigned char*)&this->pad_39[2]) = 0;
     (*(unsigned char*)&this->pad_32[5]) = 0;
     if (CameraModeUsesTargetHeading_522(oldMode) && (((CEntity*)target)->m_type == 3)) {
@@ -1799,34 +1801,34 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
         this->field_7c = 1800;
     } else if (mode == 0x12 && (oldFast || oldMode == 0x23)) {
         this->field_7c = 750;
-        (*(float*)&this->pad_90c[772]) = 0.1f;
-        (*(float*)&this->pad_90c[776]) = 0.9f;
+        (*(float*)&this->pad_95c[692]) = 0.1f;
+        (*(float*)&this->pad_95c[696]) = 0.9f;
     } else if (oldMode == 0x23) {
-        (*(float*)&this->pad_90c[772]) = gCamTransitionStartFrom23_522;
+        (*(float*)&this->pad_95c[692]) = gCamTransitionStartFrom23_522;
         this->field_7c = gCamTransitionTimeFrom23_522;
-        (*(float*)&this->pad_90c[776]) = gCamTransitionEnd_522;
+        (*(float*)&this->pad_95c[696]) = gCamTransitionEnd_522;
     } else if (oldMode == 0xf) {
-        (*(float*)&this->pad_90c[772]) = 0.05f;
-        (*(float*)&this->pad_90c[776]) = 0.95f;
+        (*(float*)&this->pad_95c[692]) = 0.05f;
+        (*(float*)&this->pad_95c[696]) = 0.95f;
     } else if ((*(unsigned char*)&this->pad_1e[9]) && mode == 4 && oldMode == 0x12) {
         this->field_7c = 800;
-        (*(float*)&this->pad_90c[772]) = 0.02f;
-        (*(float*)&this->pad_90c[776]) = 0.98f;
+        (*(float*)&this->pad_95c[692]) = 0.02f;
+        (*(float*)&this->pad_95c[696]) = 0.98f;
     } else if ((mode == 0x12 || mode == 0x16) &&
                (oldMode == 0x27 || oldMode == 0x28 || oldMode == 0x29 || oldMode == 0x2a ||
                 oldMode == 0x2b || oldMode == 0x2e || oldMode == 0x34)) {
         this->field_7c = 1;
-        (*(float*)&this->pad_90c[772]) = 0.0f;
-        (*(float*)&this->pad_90c[776]) = 1.0f;
+        (*(float*)&this->pad_95c[692]) = 0.0f;
+        (*(float*)&this->pad_95c[696]) = 1.0f;
     } else if (mode == 0x35) {
-        (*(float*)&this->pad_90c[772]) = gCamTransitionStartTo35_522;
+        (*(float*)&this->pad_95c[692]) = gCamTransitionStartTo35_522;
         this->field_7c = gCamTransitionTime_522;
-        (*(float*)&this->pad_90c[776]) = gCamTransitionStart_522;
+        (*(float*)&this->pad_95c[696]) = gCamTransitionStart_522;
         fastBlend = true;
     } else if (oldFast && (mode == 4 || mode == 0x1c || mode == 0xb || mode == 0x23)) {
         this->field_7c = 350;
-        (*(float*)&this->pad_90c[772]) = 0.1f;
-        (*(float*)&this->pad_90c[776]) = 0.9f;
+        (*(float*)&this->pad_95c[692]) = 0.1f;
+        (*(float*)&this->pad_95c[696]) = 0.9f;
         fastBlend = true;
     }
 
@@ -1847,7 +1849,7 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
     active[0x176] = (*(unsigned char*)&this->pad_2b[1]);
     memcpy(active + 0x2c8, this_ + 0x860, 3 * sizeof(CVector));
     *(short*)(active + 0x180) = mode;
-    SetTransitionTarget_522(active, (*(CEntity_518 **)&this->pad_90c[76]));
+    SetTransitionTarget_522(active, this->field_958);
     (*(unsigned char*)&this->pad_56[2]) = 1;
     (*(int*)&this->pad_56[34]) = g_c0fd74;
     (*(unsigned char*)&this->pad_56[1]) = 1;
@@ -1858,19 +1860,19 @@ void CUnk_516ff4::Func_522050(int requestedMode) {
     (*(float*)&this->pad_dc[56]) = *(float*)(active + 0x1e8);
 
     if ((*(unsigned char*)&this->pad_2b[0])) {
-        (*(float*)&this->pad_90c[780]) = 0.0f;
-        (*(float*)&this->pad_90c[784]) = 1.0f;
+        (*(float*)&this->pad_95c[700]) = 0.0f;
+        (*(float*)&this->pad_95c[704]) = 1.0f;
         this->field_80 = fastBlend ? 350 : 600;
         return;
     }
     if ((*(unsigned char*)&this->pad_50) == 1) {
-        (*(float*)&this->pad_90c[772]) = (*(float*)&this->pad_90c[792]);
-        this->field_7c = (*(int*)&this->pad_90c[800]);
-        (*(float*)&this->pad_90c[776]) = (*(float*)&this->pad_90c[796]);
+        (*(float*)&this->pad_95c[692]) = (*(float*)&this->pad_95c[712]);
+        this->field_7c = (*(int*)&this->pad_95c[720]);
+        (*(float*)&this->pad_95c[696]) = (*(float*)&this->pad_95c[716]);
     }
-    (*(float*)&this->pad_90c[780]) = (*(float*)&this->pad_90c[772]);
+    (*(float*)&this->pad_95c[700]) = (*(float*)&this->pad_95c[692]);
     this->field_80 = this->field_7c;
-    (*(float*)&this->pad_90c[784]) = (*(float*)&this->pad_90c[776]);
+    (*(float*)&this->pad_95c[704]) = (*(float*)&this->pad_95c[696]);
 }
 
 // 0x522b20
@@ -2523,7 +2525,9 @@ struct CCam_530 {
     void Func_530790(CVector* target, float a2, float a3, float a4, bool a5);
     void Func_516200(); // 0x516200
     void Func_516290(); // 0x516290
-    char b[0x238];
+    char b[540];
+    struct CPed* field_21c; // +0x21c the followed ped
+    char pad_220[0x238 - 544];
 };
 struct CClass_ca21e0_530 {
     void Func_636750(int a1, char* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8,
@@ -2601,7 +2605,7 @@ static float SlopePitch_530(char* ped) {
 // 0x530790
 void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a5) {
     char* this_ = (char*)this;
-    CPed* ped = (CPed*)(*(char **)&this->b[540]);
+    CPed* ped = this->field_21c;
     if ((((char*)ped)[0x36] & 7) != 3)
         return;
     if (!ped->IsPlayer())
@@ -4121,9 +4125,9 @@ void CCamera::Func_536010() {
                         (*(unsigned char*)&this->pad_2b[35]) = 0;
                         gMode_bfd4b8_536 = 0x12;
                     } else {
-                        if (((!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && ((*(int*)&this->pad_81c[0]) || zone)) {
+                        if (((!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && (this->field_81c || zone)) {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
-                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
+                            CGarage_536* garage = (CGarage_536*)this->field_81c;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, C, W, E, F, G, H, P;
@@ -4193,7 +4197,7 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)(*(int*)&this->pad_81c[0]);
+                            CGarage_536* garage2 = (CGarage_536*)this->field_81c;
                             if (garage2) {
                                 W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
                                 W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
@@ -4270,7 +4274,7 @@ void CCamera::Func_536010() {
                                 (*(unsigned char*)&this->pad_18[14]) = 0;
                             }
                             gMode_bfd4b8_536 = 0x12;
-                        } else if ((*(int*)&this->pad_81c[0]) || zone) {
+                        } else if (this->field_81c || zone) {
                             gMode_bfd4b8_536 = 0xf;
                             (*(unsigned char*)&this->pad_18[14]) = 1;
                         }
@@ -4389,9 +4393,9 @@ void CCamera::Func_536010() {
                 } else {
                     if (!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) {
                         CVector C, P; // shared by both parts
-                        if ((*(int*)&this->pad_81c[0]) || cullZone) {
+                        if (this->field_81c || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
-                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
+                            CGarage_536* garage = (CGarage_536*)this->field_81c;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, W, Dd, H;
@@ -4456,7 +4460,7 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)(*(int*)&this->pad_81c[0]);
+                            CGarage_536* garage2 = (CGarage_536*)this->field_81c;
                             if (garage2) {
                                 W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
                                 W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
@@ -4546,9 +4550,9 @@ void CCamera::Func_536010() {
                             Func_518640(&A.x, &V.x);
                             (*(unsigned char*)&this->pad_2b[35]) = 1;
                         }
-                        if ((*(int*)&this->pad_81c[0])) {
+                        if (this->field_81c) {
                             // the camera between the two garage doors, looking along their axis
-                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
+                            CGarage_536* garage = (CGarage_536*)this->field_81c;
                             CVector P1, P2, G, A3, V, H, A4;
                             P1.x = P1.y = P1.z = 0.0f;
                             P2.x = P2.y = P2.z = 0.0f;
@@ -4603,7 +4607,7 @@ void CCamera::Func_536010() {
                             (*(unsigned char*)&this->pad_18[14]) = 0;
                         }
                         gMode_bfd4b8_536 = 4;
-                    } else if ((*(int*)&this->pad_81c[0]) || cullZone) {
+                    } else if (this->field_81c || cullZone) {
                         gMode_bfd4b8_536 = 0xf;
                         (*(unsigned char*)&this->pad_18[14]) = 1;
                     }
@@ -4981,7 +4985,7 @@ after_37:
                 modeChange = 1;
             char b26 = (*(unsigned char*)&this->pad_18[14]);
             if (b26) {
-                char* g = (*(char **)&this->pad_81c[0]);
+                char* g = (char*)this->field_81c;
                 if (g && (g[0x4c] == 2 || g[0x4c] == 3 || g[0x4c] == 4) && TYPE_536(TGT_536) == 2
                     && *(short*)(TGT_536 + 0x22) == 0x1a7 && gMode_bfd4b8_536 != cm)
                     modeChange = 1;
@@ -9984,7 +9988,7 @@ LAB_0051d3c2:
     fVar12 = (double)DraftCall_00854b20();
     local_18 = (float)fVar12;
     param_2 = _to_fptr(_to_flt(param_2) * (1.0 - local_18) + local_18 * *_to_fptr(param_1 + 0xc0));
-    (*(float **)&this->field_c0) = param_2;
+    (*(unsigned*)&this->field_c0) = (unsigned)(uintptr_t)param_2;
     local_c = *_to_fptr(param_1 + 0xb0) * local_18 + local_c * (1.0 - local_18);
     *_to_fptr(param_1 + 0xb0) = local_c;
     local_14 = local_18;
@@ -14144,7 +14148,7 @@ LAB_00525e2a:
     }
     pfVar10 = _to_fptr(param_1 + 0x19c);
     local_14 = _to_fptr((float)gDraft__DAT_008a1e08 * local_24);
-    (*(float **)&this->pad_c4[8]) = local_14;
+    (*(unsigned*)&this->pad_c4[8]) = (unsigned)(uintptr_t)local_14;
     local_28 = local_24 + (float)gDraft__DAT_008a1f70;
     *_to_fptr(param_1 + 0xd0) = local_28;
     local_24 = *pfVar10 - local_38;
@@ -14202,7 +14206,7 @@ LAB_00525e2a:
     }
     if (gDraft__DAT_008ada98 <= *_to_fptr(param_1 + 0xac)) {
       if (_to_flt(local_14) < *_to_fptr(param_1 + 0xac)) {
-        (*(float **)&this->pad_a0[12]) = local_14;
+        (*(unsigned*)&this->pad_a0[12]) = (unsigned)(uintptr_t)local_14;
       }
     }
     else {
@@ -17742,7 +17746,7 @@ LAB_0052e64a:
   local_18 = pfVar7[2];
   local_20 = fVar3;
   if (sVar2 == 0x12) {
-    local_c = (*(float **)&this->pad_c4[12]);
+    local_c = (float*)(uintptr_t)(*(unsigned*)&this->pad_c4[12]);
   }
   else {
     local_c = _to_fptr(gDraft__DAT_008a34c8);
