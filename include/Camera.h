@@ -11,7 +11,7 @@ struct CCam_51ae10 {
     CCam_51ae10() { Func_51ae10(); } // 0x524790
     ~CCam_51ae10() {}                // 0x515d30
     void Func_51ae10();
-    void Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
+    int Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
     char pad[0x238];
 };
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
@@ -55,6 +55,19 @@ public:
     void Func_517d00();                      // 0x517d00: fade step
     void Func_517e30();                      // 0x517e30: sound fade step
     void RestoreWithJumpCut(int a, int b, int c); // 0x518690  (from unit_443e60.cpp)
+    double Func_517410(); // 0x517410
+    unsigned int Func_52adc0(float a, float b); // 0x52adc0
+    void Func_520e50(float* a, float* b, float* c, float d); // 0x520e50
+    void Func_5d99d0(); // 0x5d99d0 (defined in src/unit_5d7270.cpp under the placeholder CClass_bfc448)
+    void Func_519280(short a); // 0x519280
+    void Func_519960(CVector* end, CVector* start, float dur, bool smooth); // 0x519960
+    void Func_5199e0(CVector* end, CVector* start, float dur, bool smooth); // 0x5199e0
+    void Func_519b80(float t); // 0x519b80
+    void Func_519c90(float t); // 0x519c90
+    void Func_519da0(float t); // 0x519da0
+    void Func_519710(void* ped); // 0x519710
+    void Func_5197b0(void* ped, CVector* a, CVector* b, bool noBlend); // 0x5197b0
+    void Func_523520(float t); // 0x523520
     void Func_5176c0(int a0); // 0x5176c0  (from unit_516ff4.cpp)
     void Func_518000(); // 0x518000  (from unit_516ff4.cpp)
     void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from unit_516ff4.cpp)
@@ -93,7 +106,7 @@ public:
     void Func_5186d0(int a, int b, int c, int d, int e); // 0x5186d0  (from unit_443e60.cpp)
     void SetCameraDirectlyBehindForFollowPed(); // 0x518480  (from TheScripts.cpp)
     void Func_518640(void* pos, void* zero);               // 0x518640  (from unit_49f47b.cpp)
-    void Func_518f70(void* entity, short mode, int a2, int a3); // 0x518f70  (from unit_49f47b.cpp)
+    void Func_518f70(void* entity, short mode, unsigned short a2, int a3); // 0x518f70  (from unit_49f47b.cpp)
     char Get_Just_Switched_Status(); // 0x517520  (from AEAudioHardware.cpp)
     void Func_516990(); // 0x516990  (from unit_5154c2.cpp)
     void Func_516a80(char* veh); // 0x516a80  (from unit_5154c2.cpp)

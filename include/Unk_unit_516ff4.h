@@ -102,57 +102,21 @@ public:
     unsigned int Draft_522d20(int param_1, int param_2, float *param_3, float *param_4); // 0x522d20
     unsigned int Draft_522f90(unsigned int param_1, int param_2, float *param_3, float *param_4); // 0x522f90
     unsigned int Draft_523100(unsigned int param_1, unsigned int param_2, float *param_3, float *param_4); // 0x523100
-    void Draft_517080(float strength, float x, float y, float z); // 0x517080
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_517410(); // 0x517410
-    void Draft_518f70(int param_2, short param_3, unsigned short param_4, int param_5); // 0x518f70
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_519da0(float param_2); // 0x519da0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51a6c0(float *param_2, float *param_3, float param_4, float param_5, float param_6, float param_7); // 0x51a6c0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b130(float param_2, float param_3, float param_4); // 0x51b130
     void Draft_51b4e0(int param_1, unsigned int *param_2); // 0x51b4e0 (thiscall, ecx unused)
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b570(unsigned int param_2, float param_3, float, float); // 0x51b570
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51be80(int, float, float, float); // 0x51be80
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51c3f0(float *param_2, float param_3, float, float); // 0x51c3f0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51d100(float *param_2, float, float, float); // 0x51d100
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51e840(int, float, float, float, char a5); // 0x51e840
-    /* WARNING: Removing unreachable block (ram,0x0051f759) */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_51ee50(int, float, float, float); // 0x51ee50
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51f890(); // 0x51f890
     void Draft_520050(float param_1, float* param_2, float* param_3, float* param_4); // 0x520050
     unsigned int Draft_524430(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5); // 0x524430
     void Draft_540360(int param_1, unsigned int param_2); // 0x540360
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char Draft_51fca0(float param_2, char param_3); // 0x51fca0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_5202c0(); // 0x5202c0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_520960(); // 0x520960
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ int Draft_520c10(float *param_2); // 0x520c10
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_520e50(float *param_2, float *param_3, float *param_4, float param_5); // 0x520e50
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_521880(float param_2, float param_3, float param_4, float param_5, float *param_6, float *param_7); // 0x521880
     void Draft_524170(int *param_2, int *param_3, unsigned int *param_4, unsigned int *param_5, unsigned int *param_6, float *param_7, float *param_8, unsigned int *param_9, float *param_10, unsigned int *param_11, float *param_12, unsigned int *param_13); // 0x524170
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524550(float *param_2, float, float, float); // 0x524550
     unsigned short Draft_5247d0(int param_2); // 0x5247d0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_524aa0(float *param_2, float *param_3); // 0x524aa0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524cf0(float param_2); // 0x524cf0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_525070(unsigned int param_2, float param_3, float param_4, float param_5); // 0x525070
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_525760(); // 0x525760
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_526710(); // 0x526710
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_526c90(); // 0x526c90
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_527df0(int); // 0x527df0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_528820(int); // 0x528820
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_528f70(int); // 0x528f70
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_5298b0(int); // 0x5298b0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned short Draft_529e00(int); // 0x529e00
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned short Draft_52a2b0(int); // 0x52a2b0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned short Draft_52a750(int); // 0x52a750
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_52aa20(); // 0x52aa20
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_52adc0(float param_2, float param_3); // 0x52adc0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_52bac0(unsigned int param_2); // 0x52bac0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_52dde0(); // 0x52dde0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char Draft_52e610(char param_2); // 0x52e610
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_52ed00(float *param_2, float, float, float); // 0x52ed00
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_533d20(); // 0x533d20
-    void Draft_534690(); // 0x534690
-    void Draft_534810(); // 0x534810
-    void Draft_534990(); // 0x534990
-    void Draft_534b20(); // 0x534b20
-    void Draft_534cb0(); // 0x534cb0
     void Draft_540520(int param_2, unsigned int param_3); // 0x540520
     bool Draft_541d20(unsigned int param_2); // 0x541d20
 };
