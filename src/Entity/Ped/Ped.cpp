@@ -880,7 +880,7 @@ void CPed::SetPositionInVehicle() {
         r.Func_5b1130();
     }
     CVector d;
-    CVector add = *Func_5b3260(&d, &m, &off);
+    CVector add = *Multiply3x3_MV(&d, &m, &off);
     m.pos.x = m.pos.x + add.x;
     m.pos.y = m.pos.y + add.y;
     m.pos.z = m.pos.z + add.z;
@@ -933,7 +933,7 @@ void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
         }
     } else if (!(field_474 & 0x400)) {
         CVector t;
-        src = Func_5b3320(&t, m_matrix, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
+        src = MultiplyMatrixWithVector(&t, m_matrix, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
         goto copy;
     }
     {

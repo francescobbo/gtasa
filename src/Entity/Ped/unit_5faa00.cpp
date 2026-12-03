@@ -1007,7 +1007,7 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     } else if (!(field_474 & 0x400)) {
         CVector t;
         CMatrixLink* m = m_matrix;
-        CVector* src = Func_5b3320(&t, m, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
+        CVector* src = MultiplyMatrixWithVector(&t, m, (CVector*)(gBoneOffsets_9441e0 + bone * 12));
         *pos = *src;
         return;
     }

@@ -2507,7 +2507,7 @@ float Func_5f7be0(CEntity* e, CVector* p) {
         CVector local;
         local.x = col[6]; local.y = col[7]; local.z = col[8];
         CVector tmp;
-        c = *Func_5b3320(&tmp, (CMatrix*)e->m_matrix, &local);
+        c = *MultiplyMatrixWithVector(&tmp, (CMatrix*)e->m_matrix, &local);
     } else {
         TransformSimple_55fe30(&c.x, (float*)&e->m_placement, col + 6);
     }

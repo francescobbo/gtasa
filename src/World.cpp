@@ -2169,7 +2169,7 @@ void Func_57cc50(CPtrNode_57c** list, float x1, float y1, float x2, float y2, fl
         for (int i = 0; i < *(short*)col; i++) {
             float* sph = (float*)(*(char**)(col + 8) + i * 0x14);
             CVector c;
-            Func_5b3320(&c, v->m_matrix, (CVector*)sph);
+            MultiplyMatrixWithVector(&c, v->m_matrix, (CVector*)sph);
             float r = sph[3];
             if (x1 < c.x + r && c.x - r < x2 && y1 < c.y + r && c.y - r < y2)
                 touches = true;
@@ -2374,7 +2374,7 @@ void Func_57e4a0(CPtrNode_57c** list, float* box, CMatrix* m, CVector* origin, s
         sph[0] = sph[0] - origin->x;
         sph[1] = sph[1] - origin->y;
         sph[2] = sph[2] - origin->z;
-        CVector* r = Func_5b32c0(&t, (CVector*)sph, m);
+        CVector* r = Multiply3x3_VM(&t, (CVector*)sph, m);
         *(CVector*)sph = *r;
         if (TestSphereBox(sph, box) && *count < max) {
             if (out)
@@ -3037,7 +3037,7 @@ void Func_582bd0(CEntity* e) {
             c.x = ((*(float**)(cd + 6))[3] + (*(float**)(cd + 6))[0]) * 0.5;
             c.y = ((*(float**)(cd + 6))[4] + (*(float**)(cd + 6))[1]) * 0.5;
             c.z = (*(float**)(cd + 6))[2];
-            c = *Func_5b3320(&p, e->GetMatrix(), &c);
+            c = *MultiplyMatrixWithVector(&p, e->GetMatrix(), &c);
         } else if (cd[0] > 0) {
             c.z = 1000.0f;
             for (int i = 0; i < cd[0]; i++) {
@@ -3047,7 +3047,7 @@ void Func_582bd0(CEntity* e) {
                 }
             }
             if (c.z < 1000.0) {
-                    c = *Func_5b3320(&p, e->GetMatrix(), &c);
+                    c = *MultiplyMatrixWithVector(&p, e->GetMatrix(), &c);
             }
         }
         p.x = c.x;

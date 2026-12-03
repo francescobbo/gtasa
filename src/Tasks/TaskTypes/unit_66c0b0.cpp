@@ -1733,7 +1733,7 @@ void CTaskComplexGoToBoatSteeringWheel::Func_66e320() {
         seat = (CVector*)((char*)seat + 0x30);
     CVector v = *seat;
     CVector r;
-    v = *Func_5b3260(&r, ((CEntity*)field_18)->m_matrix, &v);
+    v = *Multiply3x3_MV(&r, ((CEntity*)field_18)->m_matrix, &v);
     CEntity* e = (CEntity*)field_18;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     v.x = v.x + pos->x;
@@ -2084,7 +2084,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     d.y = entry.y - off.y;
     d.z = 0.0f;
     CVector pos;
-    Func_5b3260(&pos, pm, &d);
+    Multiply3x3_MV(&pos, pm, &d);
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     pos.x = pp->x + pos.x;
     pos.y = pp->y + pos.y;

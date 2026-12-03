@@ -356,7 +356,7 @@ float Func_755250() {
     v.y = v.y + gCamFrontY_bfc528 * 3000.0;
     v.z = 0.0f;
     CVector out;
-    CVector t = *Func_5b3320(&out, &gViewMatrix, &v);
+    CVector t = *MultiplyMatrixWithVector(&out, &gViewMatrix, &v);
     float w = 1.0f / t.z;
     return w * gScreenH * t.y;
 }

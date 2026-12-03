@@ -1001,7 +1001,7 @@ CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b) {
 }
 
 // 0x5b3260
-CVector* MulMatVec_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
+CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2) {
     p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x;
     p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y;
     p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z;
@@ -1009,7 +1009,7 @@ CVector* MulMatVec_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
 }
 
 // 0x5b32c0
-CVector* Multiply3x3(CVector* p0, CVector* p1, CMatrix* p2) {
+CVector* Multiply3x3_VM(CVector* p0, CVector* p1, CMatrix* p2) {
     p0->x = p1->y * p2->right.y + p2->right.x * p1->x + p1->z * p2->right.z;
     p0->y = p1->x * p2->up.x + p1->y * p2->up.y + p1->z * p2->up.z;
     p0->z = p1->x * p2->at.x + p1->y * p2->at.y + p1->z * p2->at.z;
@@ -1017,7 +1017,7 @@ CVector* Multiply3x3(CVector* p0, CVector* p1, CMatrix* p2) {
 }
 
 // 0x5b3320
-CVector* MulMatVec(CVector* p0, CMatrix* p1, CVector* p2) {
+CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2) {
     p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x + p1->pos.x;
     p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y + p1->pos.y;
     p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z + p1->pos.z;

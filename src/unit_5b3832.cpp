@@ -900,7 +900,7 @@ void CBreakGroup_5b5::Func_5b4f20(char drawPass) {
     FxRenderEnd();
 }
 
-float* Func_5b3320(float* a, int b, float* c); // 0x5b3320
+float* MultiplyMatrixWithVector(float* a, int b, float* c); // 0x5b3320
 void* Func_8251a0(int a);                      // 0x8251a0
 char Func_5807f0(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
 extern float gFlt_8a2478; // 0x8a2478
@@ -983,7 +983,7 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
         vec[0] = (P[3] - P[0]) * t + P[0];
         vec[1] = (P[4] - P[1]) * t + P[1];
         vec[2] = (float)(P[2] + (P[5] - P[2]) * t + gDraft_8a23f8);
-        float* r = Func_5b3320(P, *(int*)(obj + 0x14), vec);
+        float* r = MultiplyMatrixWithVector(P, *(int*)(obj + 0x14), vec);
         vec[0] = r[0];
         vec[1] = r[1];
         vec[2] = r[2];

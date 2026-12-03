@@ -234,7 +234,7 @@ void CUnk_73b280::Func_73bad0(float a) { field_c = (unsigned char)(int)(a * (dou
 // 0x73bb20
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy) {
     CVector t;
-    *out = *Func_5b3320(&t, &gViewMatrix, in);
+    *out = *MultiplyMatrixWithVector(&t, &gViewMatrix, in);
     if (!(out->z > 1.0f))
         return false;
     float r = 1.0f / out->z;

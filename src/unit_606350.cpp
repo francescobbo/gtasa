@@ -696,7 +696,7 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
     }
     CVector tmp;
     fxPos = fx->dir;
-    CVector dir = *Func_5b3260(&tmp, m, &fxPos);
+    CVector dir = *Multiply3x3_MV(&tmp, m, &fxPos);
     CVector pos;
     pos.Func_5b3160(m, &fx->pos);
     float t = dir.z * pos.z + dir.y * pos.y + dir.x * pos.x;

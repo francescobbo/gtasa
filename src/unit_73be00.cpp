@@ -165,8 +165,8 @@ static bool EdgeEnd_73c(int i, int j, CVector* out) {
         return true;
     }
     CVector t;
-    float zi = Func_5b3320(&t, &gViewMatrix, &gCorners_cd9ea8[i])->z - 1.1;
-    float zj = fabsf(Func_5b3320(&t, &gViewMatrix, &gCorners_cd9ea8[j])->z - 1.1);
+    float zi = MultiplyMatrixWithVector(&t, &gViewMatrix, &gCorners_cd9ea8[i])->z - 1.1;
+    float zj = fabsf(MultiplyMatrixWithVector(&t, &gViewMatrix, &gCorners_cd9ea8[j])->z - 1.1);
     float f = zj / (fabsf(zi) + zj);
     float g = 1.0f - f;
     CVector p;
@@ -279,8 +279,8 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
             u.x = 0.0f; u.y = l * 0.5f; u.z = 0.0f;
             v.x = w * 0.5f; v.y = 0.0f; v.z = 0.0f;
         }
-        a = *Func_5b3320(&t, &m, &u);
-        b = *Func_5b3320(&t, &m, &v);
+        a = *MultiplyMatrixWithVector(&t, &m, &u);
+        b = *MultiplyMatrixWithVector(&t, &m, &v);
         gCorners_cd9ea8[0].x = c.x + a.x + b.x; gCorners_cd9ea8[0].y = c.y + a.y + b.y; gCorners_cd9ea8[0].z = c.z + a.z + b.z;
         gCorners_cd9ea8[1].x = c.x - a.x + b.x; gCorners_cd9ea8[1].y = c.y - a.y + b.y; gCorners_cd9ea8[1].z = c.z - a.z + b.z;
         gCorners_cd9ea8[2].x = c.x - a.x - b.x; gCorners_cd9ea8[2].y = c.y - a.y - b.y; gCorners_cd9ea8[2].z = c.z - a.z - b.z;
@@ -306,9 +306,9 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     u.x = 0.0f; u.y = l * 0.5f; u.z = 0.0f;
     v.x = w * 0.5f; v.y = 0.0f; v.z = 0.0f;
     q.x = 0.0f; q.y = 0.0f; q.z = h * 0.5f;
-    a = *Func_5b3320(&t, &m, &u);
-    b = *Func_5b3320(&t, &m, &v);
-    k = *Func_5b3320(&t, &m, &q);
+    a = *MultiplyMatrixWithVector(&t, &m, &u);
+    b = *MultiplyMatrixWithVector(&t, &m, &v);
+    k = *MultiplyMatrixWithVector(&t, &m, &q);
     CVector side[6];
     side[0] = a;
     side[1].x = -a.x; side[1].y = -a.y; side[1].z = -a.z;
@@ -360,7 +360,7 @@ __declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
 // 0x73bbd0
 bool ToScreen_73bbd0(CVector* in, CVector* out) {
     CVector view;
-    *out = *Func_5b3320(&view, &gViewMatrix, in);
+    *out = *MultiplyMatrixWithVector(&view, &gViewMatrix, in);
     if (!(out->z > 1.0f))
         return false;
     float scale = 1.0f / out->z;
@@ -437,7 +437,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
-        Func_5b3320(&p, matrix, (CVector*)box);
+        MultiplyMatrixWithVector(&p, matrix, (CVector*)box);
         if (!CornerHidden_73d(o, &p))
             vis = true;
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
@@ -445,7 +445,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
-        p = *Func_5b3320(&q, matrix, (CVector*)(box + 3));
+        p = *MultiplyMatrixWithVector(&q, matrix, (CVector*)(box + 3));
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
@@ -454,7 +454,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
-        p = *Func_5b3320(&q, matrix, &k1);
+        p = *MultiplyMatrixWithVector(&q, matrix, &k1);
         if (vis || !CornerHidden_73d(o, &p))
             vis = true;
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
@@ -463,19 +463,19 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
             AllocateMatrix();
             ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
-        p = *Func_5b3320(&q, matrix, &k2);
+        p = *MultiplyMatrixWithVector(&q, matrix, &k2);
         if (vis || !CornerHidden_73d(o, &p))
             continue;
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
         if ((box[3] - box[0] <= 60.0 && box[4] - box[1] <= 60.0) || box[5] - box[2] <= 30.0)
             return true;
         CVector k3; k3.x = box[0]; k3.y = box[1]; k3.z = box[5];
-        p = *Func_5b3320(&q, GetMatrix(), &k3);
+        p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k3);
         if (!CornerHidden_73d(o, &p))
             vis = true;
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
         CVector k4; k4.x = box[3]; k4.y = box[1]; k4.z = box[5];
-        p = *Func_5b3320(&q, GetMatrix(), &k4);
+        p = *MultiplyMatrixWithVector(&q, GetMatrix(), &k4);
         if (!vis && CornerHidden_73d(o, &p))
             return true;
     }

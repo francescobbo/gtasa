@@ -513,7 +513,7 @@ void CBmx::PreRender() {
     float steering = BMX_FIELD(float, 0x494);
     CVector steer = {-sinf(steering), cosf(steering), 0.0f};
     CVector frontDirection;
-    Func_5b3260(&frontDirection, m_matrix, &steer);
+    Multiply3x3_MV(&frontDirection, m_matrix, &steer);
     CVector rearDirection = m_matrix->up;
     for (int wheel = 0; wheel < 2; ++wheel) {
         int i = wheel * 2;

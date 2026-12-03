@@ -135,7 +135,7 @@ bool CEntryExit::IsInArea(const CVector* p) {
     d.z = p->z - 0.0;
     m.SetRotateZ(f[7]);
     CVector t;
-    CVector* r = Func_5b3320(&t, &m, &d);
+    CVector* r = MultiplyMatrixWithVector(&t, &m, &d);
     CVector q;
     q.x = r->x + cx;
     q.y = r->y + cy;

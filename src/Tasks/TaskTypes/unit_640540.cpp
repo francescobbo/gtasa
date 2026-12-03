@@ -1149,7 +1149,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                     unsigned char level = *(unsigned char*)(cb + 0x50 + field_25);
                     if (level != 7) {
                         CVector v;
-                        Func_5b3320(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[level]);
+                        MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[level]);
                         if (field_25 == 4) {
                             v.x = gTimeStep * ped->m_moveSpeed[0] + v.x;
                             v.y = v.y + ped->m_moveSpeed[1] * gTimeStep;
@@ -1297,7 +1297,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                 if (0.9f < an->field_18 && 0.0f <= an->field_1c && *(float*)(cb + 8 + dk * 4) < an->field_20
                     && an->field_20 - an->field_28 < *(float*)(cb + 8 + dk * 4)) {
                     CVector v;
-                    Func_5b3320(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
+                    MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
                     CTaskSimpleFight strike(field_1c, 0xb, 20000);
                     strike.field_24 = 0x10;
                     strike.field_25 = dk;

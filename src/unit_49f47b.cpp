@@ -2268,7 +2268,7 @@ void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, ch
             placeable->UpdateMatrix(m);
         }
         CVector out;
-        CVector* res = Func_5b32c0(&out, &d, *(CMatrix**)(entity + 0x14));
+        CVector* res = Multiply3x3_VM(&out, &d, *(CMatrix**)(entity + 0x14));
         offset = *res;
         if (*(int*)(entity + 0x18) == 0) return;
         parent = (RwMatrix_fx*)(uintptr_t)(*(int*)(*(int*)(entity + 0x18) + 4) + 0x10);

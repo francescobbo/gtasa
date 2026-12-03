@@ -2319,10 +2319,10 @@ static SteeringFootprint_428 BuildSteeringFootprint_428(char* entity, float dx, 
     CVector verticalOrigin = {(float)(minX ? bounds[0] - margin : bounds[3] + margin),
         (float)(bounds[1] - margin), 0.0f};
     CVector verticalAxis = {0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f};
-    Func_5b3320(&footprint.horizontalOrigin, matrix, &horizontalOrigin);
-    Func_5b3260(&footprint.horizontalAxis, matrix, &horizontalAxis);
-    Func_5b3320(&footprint.verticalOrigin, matrix, &verticalOrigin);
-    Func_5b3260(&footprint.verticalAxis, matrix, &verticalAxis);
+    MultiplyMatrixWithVector(&footprint.horizontalOrigin, matrix, &horizontalOrigin);
+    Multiply3x3_MV(&footprint.horizontalAxis, matrix, &horizontalAxis);
+    MultiplyMatrixWithVector(&footprint.verticalOrigin, matrix, &verticalOrigin);
+    Multiply3x3_MV(&footprint.verticalAxis, matrix, &verticalAxis);
     return footprint;
 }
 

@@ -470,7 +470,7 @@ pattern was proven.
   `CEntryInfoList` at +0xb0 (`first = 0` / `Flush()`) made `0x553420` and `??_G` `0x5558a0` match.
 - **`float` param stores to the caller's dead argument slots** then copied to a local vector come from
   separate float temporaries: `float hx = v.x * 0.5, ...; CVector half = { hx, hy, hz };` (`0x555210`).
-- **A result temporary sharing the slot of a later local** (the pointer form `*Func_5b3260(&tmp, ..)` in an
+- **A result temporary sharing the slot of a later local** (the pointer form `*Multiply3x3_MV(&tmp, ..)` in an
   `if` branch): pass that later local itself as the out pointer, through an inline wrapper
   (`com = *RotateVectorTo(&r, *m_matrix, centre)`, Matrix.h); `r` is then overwritten. With
   `unsigned flags = m_physicalFlags; if (flags & 0x10) return;` this matched 0x553a40 / 0x554080

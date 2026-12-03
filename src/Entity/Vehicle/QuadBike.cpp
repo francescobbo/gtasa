@@ -59,8 +59,8 @@ extern float g_8a2000;   // 0x8a2000
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
 static inline unsigned Func_6e2e00(float) { DRAFT_NO_THIS(0x6e2e00); } // stub (0x6e2e00): the draft passes fewer arguments than the callee takes
 static inline unsigned Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
-void Func_5b32c0(float* out, void* v, int m); // 0x5b32c0 (out = transposed rotate)
-void* Func_5b3260(void* out, void* m, void* v); // 0x5b3260 (rotate)
+void Multiply3x3_VM(float* out, void* v, int m); // 0x5b32c0 (out = transposed rotate)
+void* Multiply3x3_MV(void* out, void* m, void* v); // 0x5b3260 (rotate)
 double Func_854b20();                   // 0x854b20 (x87 result)
 char* Func_550530(unsigned i);          // 0x550530 (pad/entry lookup, returns entry pointer)
 static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes
@@ -128,7 +128,7 @@ void CQuadBike::Vfunc67() { CAutomobile::Vfunc67(); }
 
 // 0x702bf0
 void CQuadBike::Func_702bf0() {
-    float local_30[3]; // Func_5b32c0 output: [0] is local_30, [1] is local_2c
+    float local_30[3]; // Multiply3x3_VM output: [0] is local_30, [1] is local_2c
     float local_3c[3];
     float local_24, local_20, local_1c, local_18, local_14, local_10, local_c, local_8, fVar2;
     double fVar5;
@@ -141,7 +141,7 @@ void CQuadBike::Func_702bf0() {
         local_18 = g_94b4c4;
         local_14 = g_94b4c8;
         local_10 = g_94b4cc;
-        Func_5b32c0(local_30, (char*)this + 0x50, At<int>(this, 0x14));
+        Multiply3x3_VM(local_30, (char*)this + 0x50, At<int>(this, 0x14));
         if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7dc) == 1.0f) {
             local_8 = g_8bd27c;
             fVar2 = local_18;
@@ -186,7 +186,7 @@ void CQuadBike::Func_702bf0() {
         local_18 = local_c * local_24;
         local_14 = local_20 * local_c;
         local_10 = local_c * local_1c;
-        pfVar3 = (float*)Func_5b3260(local_3c, pfVar4, (char*)this + 0xa4);
+        pfVar3 = (float*)Multiply3x3_MV(local_3c, pfVar4, (char*)this + 0xa4);
         local_24 = pfVar4[0] + pfVar3[0];
         local_20 = pfVar3[1] + pfVar4[1];
         local_1c = pfVar3[2] + pfVar4[2];
@@ -199,7 +199,7 @@ void CQuadBike::Func_702bf0() {
         local_18 = local_c * local_24;
         local_14 = local_20 * local_c;
         local_10 = local_c * local_1c;
-        pfVar4 = (float*)Func_5b3260(local_3c, (void*)iVar1, (char*)this + 0xa4);
+        pfVar4 = (float*)Multiply3x3_MV(local_3c, (void*)iVar1, (char*)this + 0xa4);
         local_24 = At<float>((void*)iVar1, 0x10) + pfVar4[0];
         local_20 = At<float>((void*)iVar1, 0x14) + pfVar4[1];
         local_1c = At<float>((void*)iVar1, 0x18) + pfVar4[2];

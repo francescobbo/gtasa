@@ -995,7 +995,7 @@ bool CGarage_44b::IsEntityEntirelyInside3D(CEntity* e, float margin) {
     if (data)
         for (short i = 0; i < *(short*)data; i++) {
             CVector t;
-            CVector* p = Func_5b3320(&t, e->GetMatrix(), (CVector*)(*(char**)(data + 8) + i * 0x14));
+            CVector* p = MultiplyMatrixWithVector(&t, e->GetMatrix(), (CVector*)(*(char**)(data + 8) + i * 0x14));
             if (!IsPointInsideGarage(*p, margin - *(float*)(*(char**)(data + 8) + 0xc + i * 0x14)))
                 return false;
         }
@@ -1014,7 +1014,7 @@ bool CGarage_44b::IsEntityEntirelyOutside(CEntity* e, float margin) {
         for (short i = 0; i < *(short*)data; i++) {
             char* s = *(char**)(data + 8);
             CVector t;
-            CVector* p = Func_5b3320(&t, MatrixOf_44a((CPlaceable*)e), (CVector*)(s + i * 0x14));
+            CVector* p = MultiplyMatrixWithVector(&t, MatrixOf_44a((CPlaceable*)e), (CVector*)(s + i * 0x14));
             if (IsPointInsideGarage(*p, *(float*)(*(char**)(data + 8) + 0xc + i * 0x14) + margin))
                 return false;
         }
@@ -1051,7 +1051,7 @@ bool CGarage_44b::Func_44bf80(char* v) {
             e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
         }
         CVector t;
-        CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
+        CVector* c = MultiplyMatrixWithVector(&t, (CMatrix*)e->m_matrix, (CVector*)s);
         if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc)))
             return true;
     }
@@ -1071,7 +1071,7 @@ bool CGarage_44b::IsCarTooBig(char* v, float margin) {
         }
         CVector t;
         CMatrix* m = (CMatrix*)e->m_matrix;
-        CVector* c = Func_5b3320(&t, m, (CVector*)s);
+        CVector* c = MultiplyMatrixWithVector(&t, m, (CVector*)s);
         float r = *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) + margin;
         if (!IsPointInsideGarage(*c, r))
             return true;
@@ -1095,7 +1095,7 @@ bool CGarage_44b::Func_44c1b0(char* except) {
             CVector t;
             CVector* sp = (CVector*)(*(char**)(data + 8) + k * 0x14);
             CMatrix* m = *(CMatrix**)(v + 0x14);
-            CVector* c = Func_5b3320(&t, m, sp);
+            CVector* c = MultiplyMatrixWithVector(&t, m, sp);
             if (IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                 return true;
         }
@@ -1119,7 +1119,7 @@ void CGarage_44b::Func_44c2d0(char* except) {
         char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
-            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
+            CVector* c = MultiplyMatrixWithVector(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
             if (IsPointInsideGarage(*c, 0.0f))
                 continue;
             CVector d;
@@ -1156,7 +1156,7 @@ bool CGarage_44b::Func_44c590() {
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             int off = k * 0x14;
-            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + off));
+            CVector* c = MultiplyMatrixWithVector(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + off));
             if (!IsPointInsideGarage(*c, *(float*)(off + *(char**)(data + 8) + 0xc)))
                 return true;
         }
@@ -1398,7 +1398,7 @@ void CGarage_44b::RemoveWreckedCarsInside() {
             char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
             CVector t;
             for (int k = 0; k < *(short*)data; k++) {
-                CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
+                CVector* c = MultiplyMatrixWithVector(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
                 if (!IsPointInsideGarage(*c, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
                     out = 1;
             }
@@ -1723,7 +1723,7 @@ bool CGarage_44b::Func_44dd90() {
                 e->AllocateMatrix();
                 e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
             }
-            CVector* c = Func_5b3320(&mn, (CMatrix*)e->m_matrix, (CVector*)s);
+            CVector* c = MultiplyMatrixWithVector(&mn, (CMatrix*)e->m_matrix, (CVector*)s);
             if (IsPointInsideGarage(*c, *(float*)(s + 0xc)))
                 return false;
         }

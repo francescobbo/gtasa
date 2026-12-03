@@ -322,7 +322,7 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
                 AllocateMatrix();
                 m_placement.UpdateMatrix(m_matrix);
             }
-            Func_5b3320(out, m_matrix, (CVector*)fx);
+            MultiplyMatrixWithVector(out, m_matrix, (CVector*)fx);
             return out;
         }
     }
@@ -360,7 +360,7 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
 void CEntity::GetOffset_542de0(CVector* out, CVector* v) {
     if (m_matrix) {
         CVector tmp, c = *v;
-        *out = *Func_5b3320(&tmp, m_matrix, &c);
+        *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
         TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
 }
@@ -370,7 +370,7 @@ void CEntity::GetOffset_542de0(CVector* out, CVector* v) {
 CVector* CEntity::GetOffset_542e50(CVector* out, CVector* v) {
     if (m_matrix) {
         CVector tmp, c = *v;
-        *out = *Func_5b3320(&tmp, m_matrix, &c);
+        *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
         TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
     return out;
@@ -838,7 +838,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
     CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
     if (m_matrix) {
         CVector tmp, c = *v;
-        *out = *Func_5b3320(&tmp, m_matrix, &c);
+        *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
         TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
     return out;
@@ -944,7 +944,7 @@ bool CEntity::IsOnScreen() {
     CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
     if (m_matrix) {
         CVector tmp, cc = *v;
-        c = *Func_5b3320(&tmp, m_matrix, &cc);
+        c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
         TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
     float r = *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24);

@@ -270,7 +270,7 @@ extern int gNumIndices_cd20bc;       // 0xcd20bc
 void Func_738840(); // 0x738840
 void Func_7388d0(); // 0x7388d0
 unsigned char Func_738760(const CVector* n); // 0x738760
-CVector* Func_5b3320(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 // the piece's triangle into the first batch (alpha from the view angle, fading in over 500 ms); with
 // +0x6e also into the second batch (alpha falling off from 30 to 40 away), uvs from the shape and size
 // 0x738e50
@@ -309,7 +309,7 @@ void CStatic_738330::Render() {
         c.x = gLightShapes_94d078[shape][k * 2] - gLightCentres_cd20c8[shape * 2];
         c.y = 0.0f;
         c.z = gLightShapes_94d078[shape][k * 2 + 1] - gLightCentres_cd20c8[shape * 2 + 1];
-        corner[k] = *Func_5b3320(&r, &m, &c);
+        corner[k] = *MultiplyMatrixWithVector(&r, &m, &c);
     }
     v = &gTempVerts_738[gNumVerts_cd20c0];
     v[0].pos = corner[0];
@@ -513,7 +513,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
             o->AllocateMatrix();
             o->m_placement.UpdateMatrix(o->m_matrix);
         }
-        Func_5b3320(&p0, o->m_matrix, &l);
+        MultiplyMatrixWithVector(&p0, o->m_matrix, &l);
         l.x = v[farIdx].x;
         l.y = v[farIdx].y;
         l.z = minZ;
@@ -521,7 +521,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
             o->AllocateMatrix();
             o->m_placement.UpdateMatrix(o->m_matrix);
         }
-        Func_5b3320(&p1, o->m_matrix, &l);
+        MultiplyMatrixWithVector(&p1, o->m_matrix, &l);
         CVector edge, up;
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         gAudio.ReportGlassCollisionEvent(0x7e, pos);
@@ -624,7 +624,7 @@ void Func_739f50(CPhysical* veh) {
         n.x = pn[0] * 0.000244140625;
         n.y = pn[1] * 0.000244140625;
         n.z = pn[2] * 0.000244140625;
-        n = *Func_5b3260(&t, veh->m_matrix, &n);
+        n = *Multiply3x3_MV(&t, veh->m_matrix, &n);
         CVector a = *CrossProduct_738(&t, (CVector*)veh->m_matrix, &n);
         a.Normalise();
         CVector b = *CrossProduct_738(&t, &n, &veh->m_matrix->at);
@@ -639,7 +639,7 @@ void Func_739f50(CPhysical* veh) {
             v[k].z = c[2] * 0.0078125;
         }
         for (int k = 0; k < 6; k++)
-            v[k] = *Func_5b3320(&t, veh->m_matrix, &v[k]);
+            v[k] = *MultiplyMatrixWithVector(&t, veh->m_matrix, &v[k]);
         float pa[6], pb[6];
         for (int k = 0; k < 6; k++) {
             pa[k] = a.z * v[k].z + v[k].x * a.x + v[k].y * a.y;
@@ -813,11 +813,11 @@ void Func_73aa80(float x, float y, float z, float r) {
         l.x = v[0].x;
         l.y = v[0].y;
         l.z = minZ;
-        Func_5b3320(&p0, o->m_matrix, &l);
+        MultiplyMatrixWithVector(&p0, o->m_matrix, &l);
         l.x = v[farIdx].x;
         l.y = v[farIdx].y;
         l.z = minZ;
-        Func_5b3320(&p1, o->m_matrix, &l);
+        MultiplyMatrixWithVector(&p1, o->m_matrix, &l);
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         gAudio.ReportGlassCollisionEvent(0x7e, pos);
         CVector up, edge, zero, centre;

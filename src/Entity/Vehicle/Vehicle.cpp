@@ -1234,7 +1234,7 @@ bool CVehicle::GetTowHitchPos(int a0, int a1, int a2) {
         out->x = 0.0f;
         out->y = (float)(*(float*)(*(char**)(gModelInfos_70f[m_modelIndex] + 0x14) + 0x10) + 1.0);
         out->z = 0.0f;
-        *out = *Func_5b3320(&r, (CMatrix*)m_matrix, out);
+        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)m_matrix, out);
         return true;
     }
     return false;
@@ -1248,7 +1248,7 @@ bool CVehicle::GetTowBarPos(int a0, int a1, int a2) {
         out->x = 0.0f;
         out->y = (float)(*(float*)(*(char**)(gModelInfos_70f[m_modelIndex] + 0x14) + 4) - 1.0);
         out->z = 0.0f;
-        *out = *Func_5b3320(&r, (CMatrix*)m_matrix, out);
+        *out = *MultiplyMatrixWithVector(&r, (CMatrix*)m_matrix, out);
         return true;
     }
     return false;
@@ -2576,7 +2576,7 @@ void CVehicleExhaust_718::Func_718490() {
             velocity.y = (float)(moveSpeed.y * 30.0);
         }
         velocity.z = 0.0f;
-        Func_5b3320(&point[0], &exhaustMatrix, &primary);
+        MultiplyMatrixWithVector(&point[0], &exhaustMatrix, &primary);
         bool underwater[2] = {false, false};
         float water;
         if ((vehicle->m_physicalFlags & 0x8000000) &&
@@ -2584,7 +2584,7 @@ void CVehicleExhaust_718::Func_718490() {
             point[0].z <= water)
             underwater[0] = true;
         if (dual) {
-            Func_5b3320(&point[1], &exhaustMatrix, &secondary);
+            MultiplyMatrixWithVector(&point[1], &exhaustMatrix, &secondary);
             if ((vehicle->m_physicalFlags & 0x8000000) &&
                 GetWaterLevel(point[1].x, point[1].y, point[1].z, &water, true, 0) &&
                 point[1].z <= water)
@@ -3289,7 +3289,7 @@ static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
 
 static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
     CVector worldPosition;
-    Func_5b3320(&worldPosition, matrix, offset);
+    MultiplyMatrixWithVector(&worldPosition, matrix, offset);
     const CVector* camera = gLampCamera_71ad.GetPosition();
     direction->x = camera->x - worldPosition.x;
     direction->y = camera->y - worldPosition.y;
@@ -3429,7 +3429,7 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     if (index == 1 && offset.x == 0.0f && offset.y == 0.0f && offset.z == 0.0f)
         return;
     CVector start;
-    Func_5b3320(&start, matrix, &offset);
+    MultiplyMatrixWithVector(&start, matrix, &offset);
     if (!(unsigned char)side) {
         start.x -= (offset.x + offset.x) * matrix->right.x;
         start.y -= (offset.x + offset.x) * matrix->right.y;
@@ -5375,7 +5375,7 @@ void __fastcall DraftFunc_70ad60_70c8b0(int param_1, int /*edx*/, int a, float b
   local_10 = (float)fVar6;
   fVar6 = (double)DraftCall_70ad60_854b20();
   local_c = (float)fVar6;
-  pfVar5 = (float *)Multiply3x3((CVector*)(&local_2c), (CVector*)(pfVar1), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
+  pfVar5 = (float *)Multiply3x3_VM((CVector*)(&local_2c), (CVector*)(pfVar1), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
   *pfVar1 = *pfVar5;
   *(float *)(param_1 + 0x48) = pfVar5[1];
   *(float *)(param_1 + 0x4c) = pfVar5[2];
@@ -5384,7 +5384,7 @@ void __fastcall DraftFunc_70ad60_70c8b0(int param_1, int /*edx*/, int a, float b
   *(float *)(param_1 + 0x48) = fVar3;
   *(float *)(param_1 + 0x4c) = *(float *)(param_1 + 0x4c) * local_c;
   fVar4 = local_10 - (float)gDraft_70ad60__DAT_008a1dc0;
-  pfVar5 = (float *)MulMatVec_5b3260((CVector*)(&local_2c), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(pfVar1));
+  pfVar5 = (float *)Multiply3x3_MV((CVector*)(&local_2c), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(pfVar1));
   *pfVar1 = *pfVar5;
   *(float *)(param_1 + 0x48) = pfVar5[1];
   iVar2 = *(int *)(param_1 + 0x14);
@@ -5479,7 +5479,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
     }
     float tmp[3] = { 0.0f, 0.0f, local_c };
     Triple_70ddb0 out;
-    MulMatVec((CVector*)(&out), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(tmp));
+    MultiplyMatrixWithVector((CVector*)(&out), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(tmp));
     DraftCall_70ad60_56d120(param_1 + 0x1d, *(unsigned char *)(param_1 + 0x4a8) >> 5 & 3, out, 0, uVar3, 1, (CEntity*)param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
   }
   return;
@@ -5790,7 +5790,7 @@ LAB_0070f09f:
   local_38 = gDraft_70ad60__DAT_00c0fd50 * *(float *)(param_1 + 0x44);
   local_34 = *(float *)(param_1 + 0x48) * gDraft_70ad60__DAT_00c0fd50;
   local_30 = gDraft_70ad60__DAT_00c0fd50 * *(float *)(param_1 + 0x4c);
-  pfVar7 = (float *)MulMatVec((CVector*)(&local_44), (CMatrix*)(local_c), (CVector*)(&local_2c));
+  pfVar7 = (float *)MultiplyMatrixWithVector((CVector*)(&local_44), (CMatrix*)(local_c), (CVector*)(&local_2c));
   local_1c = pfVar7[1] + local_34;
   local_18 = pfVar7[2] + local_30;
   local_20 = *pfVar7 + local_38;
@@ -5806,7 +5806,7 @@ LAB_0070f09f:
     local_38 = gDraft_70ad60__DAT_00c0fd50 * *(float *)(param_1 + 0x44);
     local_34 = *(float *)(param_1 + 0x48) * gDraft_70ad60__DAT_00c0fd50;
     local_30 = gDraft_70ad60__DAT_00c0fd50 * *(float *)(param_1 + 0x4c);
-    pfVar7 = (float *)MulMatVec((CVector*)(local_50), (CMatrix*)(local_c), (CVector*)(&local_2c));
+    pfVar7 = (float *)MultiplyMatrixWithVector((CVector*)(local_50), (CMatrix*)(local_c), (CVector*)(&local_2c));
     local_44 = local_38 + *pfVar7;
     local_40 = pfVar7[1] + local_34;
     local_3c = pfVar7[2] + local_30;
@@ -5887,7 +5887,7 @@ void CDraft_70ad60::Func_70f430(int param_2, char param_3) {
             V[0] = A[0] * gTimeStep;
             V[1] = A[1] * gTimeStep;
             V[2] = A[2] * gTimeStep;
-            CVector *p = Func_5b3320(&o, (CMatrix *)m, &v);
+            CVector *p = MultiplyMatrixWithVector(&o, (CMatrix *)m, &v);
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
@@ -5905,7 +5905,7 @@ void CDraft_70ad60::Func_70f430(int param_2, char param_3) {
             V[0] = A[0] * gTimeStep;
             V[1] = A[1] * gTimeStep;
             V[2] = A[2] * gTimeStep;
-            p = Func_5b3320(&o, (CMatrix *)m, &v);
+            p = MultiplyMatrixWithVector(&o, (CMatrix *)m, &v);
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
@@ -6078,7 +6078,7 @@ LAB_00711f18:
     local_2c = *(float *)(iVar6 + 0x68);
     cVar4 = VectorsDiffer((CVector*)(&local_34), (CVector*)(&local_28));
     if (cVar4 != '\0') {
-      pfVar8 = (float *)MulMatVec((CVector*)(local_40), (CMatrix*)(param_1[5]), (CVector*)(&local_34));
+      pfVar8 = (float *)MultiplyMatrixWithVector((CVector*)(local_40), (CMatrix*)(param_1[5]), (CVector*)(&local_34));
       local_34 = param_5 - *pfVar8;
       local_30 = param_6 - pfVar8[1];
       local_2c = param_7 - pfVar8[2];
@@ -6338,7 +6338,7 @@ void CDraft_70ad60::Func_712740(int param_2, float param_3, float param_4, float
   local_74 = (float *)(param_1 + 0x44);
   local_38 = local_38 + *(float *)(param_1 + 0x48);
   local_34 = local_34 + *(float *)(param_1 + 0x4c);
-  MulMatVec_5b3260((CVector*)(&local_70), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(param_1 + 0xa4));
+  Multiply3x3_MV((CVector*)(&local_70), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(param_1 + 0xa4));
   fVar16 = local_2c;
   switch(param_2) {
   case 0:
@@ -7197,7 +7197,7 @@ LAB_00714737:
   fVar19 = (double)DraftCall_70ad60_854b20();
   local_5c = (float)fVar19;
   pfVar11 = (float *)(param_1 + 0x50);
-  Multiply3x3((CVector*)(&local_80), (CVector*)(pfVar11), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
+  Multiply3x3_VM((CVector*)(&local_80), (CVector*)(pfVar11), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
   param_6 = 1.0;
   if (((param_2 == 3) || (param_2 == 4)) || (param_2 == 5)) {
     fVar19 = (double)__CIsqrt();
@@ -7239,7 +7239,7 @@ LAB_00714c95:
     fVar19 = (double)DraftCall_70ad60_854b20();
     local_34 = local_78 * (float)fVar19 - local_78;
   }
-  pfVar14 = (float *)MulMatVec_5b3260((CVector*)(local_98), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_80));
+  pfVar14 = (float *)Multiply3x3_MV((CVector*)(local_98), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_80));
   *pfVar11 = *pfVar14;
   local_3c = param_6 * local_3c;
   *(float *)(param_1 + 0x54) = pfVar14[1];
@@ -7469,14 +7469,14 @@ LAB_00715271:
     local_24 = local_34;
   }
   ExceptionList = &local_10;
-  puVar7 = (unsigned int *)MulMatVec_5b3260((CVector*)(&local_e0), (CMatrix*)(param_4), (CVector*)(&local_58));
+  puVar7 = (unsigned int *)Multiply3x3_MV((CVector*)(&local_e0), (CMatrix*)(param_4), (CVector*)(&local_58));
   local_58 = *puVar7;
   local_54 = puVar7[1];
   local_50 = puVar7[2];
   local_4c = *(float *)(param_3 + 0x18);
   local_48 = *(float *)(param_3 + 0x1c);
   local_44 = *(float *)(param_3 + 0x20);
-  pfVar8 = (float *)MulMatVec((CVector*)(&local_e0), (CMatrix*)(pfVar8), (CVector*)(&local_4c));
+  pfVar8 = (float *)MultiplyMatrixWithVector((CVector*)(&local_e0), (CMatrix*)(pfVar8), (CVector*)(&local_4c));
   local_4c = *pfVar8;
   local_48 = pfVar8[1];
   local_44 = pfVar8[2];
@@ -8012,7 +8012,7 @@ LAB_00716032:
     local_50 = 0.0;
     local_4c = *(float *)(param_2 + 4) * *(float *)(iVar12 + 4);
     local_48 = *(float *)(param_2 + 8) * *(float *)(iVar12 + 8);
-    pfVar13 = (float *)MulMatVec_5b3260((CVector*)(&local_28), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_50));
+    pfVar13 = (float *)Multiply3x3_MV((CVector*)(&local_28), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_50));
     local_50 = *pfVar13;
     local_4c = pfVar13[1];
     local_48 = pfVar13[2];
@@ -8058,7 +8058,7 @@ LAB_00716032:
         local_24 = (float)(*(unsigned int*)((char*)&(local_3c) + 4));
         local_20 = local_7c * (float)gDraft_70ad60__DAT_008a1df8;
         local_28 = local_54;
-        pfVar13 = (float *)MulMatVec_5b3260((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_28));
+        pfVar13 = (float *)Multiply3x3_MV((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_28));
         fVar2 = *(float *)(param_1 + 0x49c);
         fVar16 = (float)gDraft_70ad60__DAT_008a1bc8;
         fVar3 = *(float *)(*(int *)(param_1 + 900) + 0x7c);
@@ -8117,7 +8117,7 @@ LAB_00716032:
           local_24 = *(float *)(iVar12 + 4);
           local_28 = 0.0;
           local_20 = 0.0;
-          MulMatVec_5b3260((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_28));
+          Multiply3x3_MV((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_28));
         }
       }
       if ((param_5 == '\0') && (bVar7)) {
@@ -8150,7 +8150,7 @@ LAB_00716032:
         local_3c = (double)local_28;
         local_24 = local_24 * (float)gDraft_70ad60__DAT_008a1dd8;
         local_20 = local_24;
-        pfVar13 = (float *)MulMatVec_5b3260((CVector*)(local_88), (CMatrix*)(iVar12), (CVector*)(&local_28));
+        pfVar13 = (float *)Multiply3x3_MV((CVector*)(local_88), (CMatrix*)(iVar12), (CVector*)(&local_28));
         local_1c = local_34 * *pfVar13;
         local_18 = pfVar13[1] * local_34;
         local_14 = local_34 * pfVar13[2];
@@ -8223,7 +8223,7 @@ LAB_00716d69:
     fVar15 = (double)DraftCall_70ad60_854b20();
     local_14 = (float)fVar15;
     pfVar13 = (float *)(param_1 + 0x50);
-    pfVar14 = (float *)Multiply3x3((CVector*)(local_88), (CVector*)(pfVar13), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
+    pfVar14 = (float *)Multiply3x3_VM((CVector*)(local_88), (CVector*)(pfVar13), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
     *pfVar13 = *pfVar14;
     *(float *)(param_1 + 0x54) = pfVar14[1];
     *(float *)(param_1 + 0x58) = pfVar14[2];
@@ -8232,7 +8232,7 @@ LAB_00716d69:
     fVar2 = *pfVar13;
     *(float *)(param_1 + 0x54) = local_18 * *(float *)(param_1 + 0x54);
     *(float *)(param_1 + 0x58) = local_14 * *(float *)(param_1 + 0x58);
-    pfVar14 = (float *)MulMatVec_5b3260((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(pfVar13));
+    pfVar14 = (float *)Multiply3x3_MV((CVector*)(local_88), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(pfVar13));
     local_14 = *(float *)(param_1 + 0x90) * (fVar3 - fVar2);
     *pfVar13 = *pfVar14;
     *(float *)(param_1 + 0x54) = pfVar14[1];
@@ -8241,7 +8241,7 @@ LAB_00716d69:
     local_1c = local_14 * *(float *)(iVar12 + 0x20);
     local_18 = *(float *)(iVar12 + 0x24) * local_14;
     local_14 = local_14 * *(float *)(iVar12 + 0x28);
-    pfVar13 = (float *)MulMatVec_5b3260((CVector*)(local_e0), (CMatrix*)(iVar12), (CVector*)(param_1 + 0xa4));
+    pfVar13 = (float *)Multiply3x3_MV((CVector*)(local_e0), (CMatrix*)(iVar12), (CVector*)(param_1 + 0xa4));
     local_28 = *(float *)(iVar12 + 0x10) + *pfVar13;
     local_24 = *(float *)(iVar12 + 0x14) + pfVar13[1];
     local_20 = *(float *)(iVar12 + 0x18) + pfVar13[2];
@@ -8435,7 +8435,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_54 = local_8 * local_1c;
         local_1c = local_54;
         local_18 = local_58;
-        pfVar5 = (float *)MulMatVec((CVector*)(&local_10), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_5c));
+        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_10), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_5c));
         local_5c = *pfVar5;
         local_58 = pfVar5[1];
         local_54 = pfVar5[2];
@@ -8474,7 +8474,7 @@ void CDraft_70ad60::Func_717310(float param_2) {
         local_68 = local_50 * param_2;
         local_64 = local_18;
         local_60 = local_1c;
-        pfVar5 = (float *)MulMatVec((CVector*)(&local_50), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_68));
+        pfVar5 = (float *)MultiplyMatrixWithVector((CVector*)(&local_50), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_68));
         local_68 = *pfVar5;
         local_64 = pfVar5[1];
         local_60 = pfVar5[2];
@@ -8787,7 +8787,7 @@ void __fastcall DraftFunc_70ad60_7179b0(int param_1) {
             local_e4 = local_b0 + local_98;
             local_e0 = local_ac + local_94;
             local_dc = local_90 + local_a8;
-            pfVar13 = (float *)MulMatVec((CVector*)(local_130), (CMatrix*)(*(unsigned int *)(local_b4 + 0x14)), (CVector*)(&local_e4));
+            pfVar13 = (float *)MultiplyMatrixWithVector((CVector*)(local_130), (CMatrix*)(*(unsigned int *)(local_b4 + 0x14)), (CVector*)(&local_e4));
             iVar16 = local_38;
             local_4c = *pfVar13 + local_28;
             local_48 = pfVar13[1] + local_24;
@@ -8971,7 +8971,7 @@ void CDraft_70ad60::UpdateTrailerLink(char param_2, char param_3) {
           local_20 = local_20 - local_38;
           local_1c = local_1c - local_34;
         }
-        MulMatVec_5b3260((CVector*)(&local_78), (CMatrix*)(param_1[5]), (CVector*)(param_1 + 0x29));
+        Multiply3x3_MV((CVector*)(&local_78), (CMatrix*)(param_1[5]), (CVector*)(param_1 + 0x29));
         local_48 = local_24;
         local_44 = local_20;
         local_40 = local_1c;
@@ -9105,7 +9105,7 @@ void CDraft_70ad60::UpdateTractorLink(char param_2, char param_3) {
           local_c = local_c - local_30;
           local_8 = local_8 - local_2c;
         }
-        MulMatVec_5b3260((CVector*)(&local_70), (CMatrix*)(param_1[5]), (CVector*)(param_1 + 0x29));
+        Multiply3x3_MV((CVector*)(&local_70), (CMatrix*)(param_1[5]), (CVector*)(param_1 + 0x29));
         local_38 = local_8;
         local_40 = local_10;
         local_3c = local_c;
@@ -9411,7 +9411,7 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
   uVar1 = param_4;
   gDraft_70ad60__DAT_00cb9430 = &gDraft_70ad60_DAT_00cb9324;
   *(unsigned short *)&gDraft_70ad60_DAT_00cb9428 = 1;
-  MulMatVec((CVector*)(o), (CMatrix*)(param_4), (CVector*)(&param_1));
+  MultiplyMatrixWithVector((CVector*)(o), (CMatrix*)(param_4), (CVector*)(&param_1));
   *((unsigned char *)&param_4 + 3) = 0;
   local_10 = (float)(((o[0] - param_6) / gDraft_70ad60__DAT_008a1d38) + gDraft_70ad60__DAT_008a1d30);
   local_10 = (float)floor((double)local_10);

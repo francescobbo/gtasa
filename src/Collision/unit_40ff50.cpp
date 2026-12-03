@@ -684,8 +684,8 @@ struct CColPoint_41a { CColPoint_41a& operator=(const CColPoint_41a& o); float d
 bool DiskTriangleHit_4123f0(const char* tmp, CMatrix* m, const char* disk, char* cp, char* lineHit, float* lineDist, char* linePoint) {
     const float* d = (const float*)disk;
     CVector t;
-    CVector p = *Func_5b3320(&t, m, (CVector*)tmp);
-    CVector n = *Func_5b3260(&t, m, (CVector*)(tmp + 0x10));
+    CVector p = *MultiplyMatrixWithVector(&t, m, (CVector*)tmp);
+    CVector n = *Multiply3x3_MV(&t, m, (CVector*)(tmp + 0x10));
     if (fabs(d[6] * n.y + d[5] * n.x + d[7] * n.z) < 0.77f) {
         CVector r;
         r.x = p.x - d[0];
@@ -1793,7 +1793,7 @@ bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* mo
             Invert(*transform, inverse);
             CColLineAlias_413 world(start.center, end.center);
             CVector ta, tb;
-            CColLineAlias_413 local(*Func_5b3320(&ta, &inverse, &world.a), *Func_5b3320(&tb, &inverse, &world.b));
+            CColLineAlias_413 local(*MultiplyMatrixWithVector(&ta, &inverse, &world.a), *MultiplyMatrixWithVector(&tb, &inverse, &world.b));
             start.center = local.a;
             end.center = local.b;
             int n = *countOut;
@@ -1881,14 +1881,14 @@ extern int   gColBoxIdxA_9dd598[];   // 0x9dd598 A's boxes touching B's bounding
 static void SphereToSpace_417(char* out, const char* in, CMatrix* m) {
     CVector t;
     *(float*)(out + 0xc) = *(const float*)(in + 0xc);
-    *(CVector*)out = *Func_5b3320(&t, m, (CVector*)in);
+    *(CVector*)out = *MultiplyMatrixWithVector(&t, m, (CVector*)in);
     *(short*)(out + 0x10) = *(const short*)(in + 0x10);
     out[0x12] = in[0x12];
 }
 static void PointToWorld_417(char* cp, CMatrix* m) {
     CVector t;
-    *(CVector*)cp = *Func_5b3320(&t, m, (CVector*)cp);
-    *(CVector*)(cp + 0x10) = *Func_5b3260(&t, m, (CVector*)(cp + 0x10));
+    *(CVector*)cp = *MultiplyMatrixWithVector(&t, m, (CVector*)cp);
+    *(CVector*)(cp + 0x10) = *Multiply3x3_MV(&t, m, (CVector*)(cp + 0x10));
 }
 // the disk's surface height over a hit point p (disk space): the disk sphere's top above p's xy
 static float DiskHeight_417(const char* disk, const CVector& p) {
@@ -1927,7 +1927,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     tmp.Func_5b1130();
     float sA[4]; // A's bounding sphere in B's space
     sA[3] = *(float*)(cmA + 0x24);
-    *(CVector*)sA = *Func_5b3320(&t, &gColMatAtoB_9e04f0, (CVector*)(cmA + 0x18));
+    *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, (CVector*)(cmA + 0x18));
     if (!TestSphereBox(sA, (float*)cmB))
         return 0;
     gColMatBtoA_9e04a8.Func_5b1e10(Func_5b1b70(mA, &gColMatBtoA_9e04a8));
@@ -2059,8 +2059,8 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     if (!(dA[7] & 1)) {
         for (int i = 0; i < dA[6]; i++) {
             const char* l = *(char**)(dA + 0x10) + i * 0x20;
-            *(CVector*)(gColLinesA_9de038 + i * 8) = *Func_5b3320(&t, &gColMatAtoB_9e04f0, (CVector*)l);
-            *(CVector*)(gColLinesA_9de038 + i * 8 + 4) = *Func_5b3320(&t, &gColMatAtoB_9e04f0, (CVector*)(l + 0x10));
+            *(CVector*)(gColLinesA_9de038 + i * 8) = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, (CVector*)l);
+            *(CVector*)(gColLinesA_9de038 + i * 8 + 4) = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, (CVector*)(l + 0x10));
         }
         int nLines = 0;
         for (int i = 0; i < dA[6]; i++) {
@@ -2105,9 +2105,9 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
             bool hit = false;
             for (int j = 0; j < nSphB; j++)
                 if (ProcessSphereSphere_414b00(s, (const float*)(*(char**)(dB + 8) + gColSphereIdxB_9deca8[j] * 0x14), cp, &minD)) {
-                    CVector p = *Func_5b3320(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
+                    CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
                     CVector unused;
-                    Func_5b3260(&unused, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10)); // result unused in the original
+                    Multiply3x3_MV(&unused, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10)); // result unused in the original
                     float h = DiskHeight_417(disk, p);
                     if (*ld <= h) {
                         gColLineHit_9de238[i] = 1;
@@ -2120,8 +2120,8 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                 }
             for (int j = 0; j < nBoxB; j++) {
                 if (ProcessSphereBox_410a70(s, *(char**)(dB + 0xc) + gColBoxIdxB_9deba8[j] * 0x1c, cp, &minD)) {
-                    CVector p = *Func_5b3320(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
-                    CVector nrm = *Func_5b3260(&t, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10));
+                    CVector p = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)cp);
+                    CVector nrm = *Multiply3x3_MV(&t, &gColMatBtoA_9e04a8, (CVector*)(cp + 0x10));
                     if (((const float*)disk)[2] <= p.z || nrm.z <= 0.5f) {
                         if (best > minD) {
                             best = minD;
@@ -2184,7 +2184,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     if (nSphB > 0 && (*(short*)(dA + 4) || *(short*)(dA + 2))) {
         float sB[4]; // B's bounding sphere in A's space
         sB[3] = *(float*)(cmB + 0x24);
-        *(CVector*)sB = *Func_5b3320(&t, &gColMatBtoA_9e04a8, (CVector*)(cmB + 0x18));
+        *(CVector*)sB = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, (CVector*)(cmB + 0x18));
         int nTriA = 0, nBoxA = 0;
         if (*(short*)(dA + 4)) {
             if (*(char**)(cmA + 0x2c))
@@ -2307,8 +2307,8 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     Func_5b1b70(e->GetMatrix(), &inv);
     CColLineAlias_413 world(*(const CVector*)sphere, p);
     CVector t1, t2;
-    CVector* b = Func_5b3320(&t1, &inv, &world.b);
-    CColLineAlias_413 local(*Func_5b3320(&t2, &inv, &world.a), *b);
+    CVector* b = MultiplyMatrixWithVector(&t1, &inv, &world.b);
+    CColLineAlias_413 local(*MultiplyMatrixWithVector(&t2, &inv, &world.a), *b);
     CColSphere_4192 sa, sb;
     sa.Set(sphere[3], local.a, 0, 0, 0xff);
     sb.Set(sphere[3], local.b, 0, 0, 0xff);

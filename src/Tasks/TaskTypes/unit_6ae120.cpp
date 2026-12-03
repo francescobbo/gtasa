@@ -520,7 +520,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
     if (t) {
         CVector off = *(CVector*)(t + 0x14);
         CVector target;
-        Func_5b3320(&target, ped->m_matrix, &off);
+        MultiplyMatrixWithVector(&target, ped->m_matrix, &off);
         CEntity* o = (CEntity*)field_c;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         d.x = target.x - op->x;
@@ -1139,7 +1139,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         CTask* go = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x384);
         if (go && !t38a) {
             CVector target;
-            Func_5b3320(&target, ((CPed*)field_c)->m_matrix, &field_14);
+            MultiplyMatrixWithVector(&target, ((CPed*)field_c)->m_matrix, &field_14);
             pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector t2;
             t2.x = target.x - pp->x;

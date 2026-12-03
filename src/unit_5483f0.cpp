@@ -783,7 +783,7 @@ extern CPoolF_54a* gVehiclePool; // 0xc018ac (0xa18 each)
 extern CPoolF_54a* gObjectPool;  // 0xc018b4 (0x19c each)
 char* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
 char* FindPlayerPed_54a2(int player);             // 0x560ee0
-CVector* MulMatVec(CVector* out, CVector* m, CVector* v); // 0x5b3320
+CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v); // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
 struct CFireMgrF_54a { void StartFire(char* e, void* creator, float size, int a, int time, int gen); }; // 0x549da0
 extern CFireMgrF_54a gFireMgr_54a2;   // 0xbff250
@@ -837,7 +837,7 @@ void CUnk_549a70::Func_54a290() {
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
                 CVector out;
-                pos = *MulMatVec(&out, ((CEntF_54a*)v)->GetMatrix(), &o);
+                pos = *MultiplyMatrixWithVector(&out, ((CEntF_54a*)v)->GetMatrix(), &o);
             }
         }
         if (field_24) {

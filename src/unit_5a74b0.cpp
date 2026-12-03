@@ -208,7 +208,7 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
                 ent->m_placement.UpdateMatrix(ent->m_matrix);
             }
             CVector p;
-            Func_5b3320(&p, ent->m_matrix, &e[i].points[j]->offset);
+            MultiplyMatrixWithVector(&p, ent->m_matrix, &e[i].points[j]->offset);
             CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
             float dx = cam->x - p.x;
             float dy = cam->y - p.y;
@@ -1535,7 +1535,7 @@ extern float g_8a4448; // 0x8a4448
 extern float g_8a32e0; // 0x8a32e0
 extern unsigned int gDraft_c98fd8; // 0xc98fd8 (zone-info pointer, nonzero when set)
 extern char gDraft_c40eb4[]; // 0xc40eb4
-unsigned int *Func_5b3320(void *out, unsigned int id, unsigned int *inout); // 0x5b3320
+unsigned int *MultiplyMatrixWithVector(void *out, unsigned int id, unsigned int *inout); // 0x5b3320
 static inline void Func_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
 static inline void Func_5600f0(int) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
 static inline void Func_451690(float minX, float maxX, float minY, float maxY) { DRAFT_NO_THIS(0x451690); } // stub (0x451690): the draft passes fewer arguments than the callee takes
@@ -1572,7 +1572,7 @@ void __fastcall Func_5aafe0(int param_1) {
             Func_560570();
             Func_5600f0(*(int *)(obj + 0x14));
         }
-        float *moved = (float *)Func_5b3320(out, *(unsigned int *)(obj + 0x14), (unsigned int *)box[i]);
+        float *moved = (float *)MultiplyMatrixWithVector(out, *(unsigned int *)(obj + 0x14), (unsigned int *)box[i]);
         box[i][0] = moved[0];
         box[i][1] = moved[1];
         box[i][2] = moved[2];
@@ -1616,7 +1616,7 @@ void __fastcall Func_5ac290(int param_1) {
         Func_560570();
         Func_5600f0(*(int *)(iVar3 + 0x14));
     }
-    puVar2 = Func_5b3320(&local_30, *(unsigned int *)(iVar3 + 0x14), local_30);
+    puVar2 = MultiplyMatrixWithVector(&local_30, *(unsigned int *)(iVar3 + 0x14), local_30);
     local_30[0] = puVar2[0];
     local_30[1] = puVar2[1];
     local_30[2] = puVar2[2];
@@ -2448,7 +2448,7 @@ unsigned int __fastcall Func_6a0560(void *mem, int /* unused edx */, int a);    
 // (redeclaration of Func_6add10 dropped: stubbed above)
 int RandomRange(int lo, int hi);        // 0x407320
 char Func_53aff0(unsigned char a, unsigned char b); // 0x53aff0
-unsigned int *Func_5b3320(void *out, unsigned int id, unsigned int *inout); // 0x5b3320 (params guessed)
+unsigned int *MultiplyMatrixWithVector(void *out, unsigned int id, unsigned int *inout); // 0x5b3320 (params guessed)
 void BulkCall_62e8f0(unsigned int *p); // 0x62e8f0
 
 struct CPedAlive_76 { bool Func_600030(); bool Func_5fbea0(); }; // 0x600030 (a ped's alive test), 0x5fbea0 (IsAlive)
@@ -2528,7 +2528,7 @@ void CBranchBulkView_5a74b0::Func_5aaab0() {
             Func_560570();
             Func_5600f0(inner[5]);
         }
-        p = Func_5b3320(posBuf, inner[5], posBuf);
+        p = MultiplyMatrixWithVector(posBuf, inner[5], posBuf);
         posBuf[0] = p[0];
         posBuf[1] = p[1];
         posBuf[2] = p[2];
@@ -3570,7 +3570,7 @@ unsigned char Func_5ae680(int param_1, int param_2) {
             Func_5600f0(*(int *)(param_2 + 0x14));
         }
         float tmp[3];
-        float *pf4 = (float *)Func_5b3320(tmp, *(unsigned int *)(param_2 + 0x14), (unsigned int *)pv);
+        float *pf4 = (float *)MultiplyMatrixWithVector(tmp, *(unsigned int *)(param_2 + 0x14), (unsigned int *)pv);
         pv[0] = pf4[0];
         pv[1] = pf4[1];
         pv[2] = pf4[2];

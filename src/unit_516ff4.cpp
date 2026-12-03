@@ -8752,7 +8752,7 @@ double Draft_519e30(int param_1) {
   ((CGlobalBulkView_516ff4*)(param_1))->Func_51a0c0();
   gDraft_DAT_0093f218 = gDraft_DAT_00c0fd40;
   ((CUnk_51a2*)((int)&gCamTable_bfc0c0_5235))->Func_51a240(*(float*)&param_7);
-  Func_5b32c0((CVector*)(&local_28), (CVector*)(pfVar5), (CMatrix*)(&gDraft_DAT_00bfc0fc));
+  Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), (CMatrix*)(&gDraft_DAT_00bfc0fc));
   *pfVar5 = local_28;
   *(unsigned int *)(param_1 + 0x194) = local_24;
   *(unsigned int *)(param_1 + 0x198) = local_20;
@@ -8843,7 +8843,7 @@ double Draft_51abe0(float a, float b, float c) {
   *_to_fptr(param_1 + 0x20) = local_1c;
   ((CDraftObj_516ff4*)((int)&gCamTable_bfc0c0_5235))->DraftCall_0051a240(param_4 * *_to_fptr(param_1 + 0x88));
   param_3 = *(float*)(gCamTable_bfc0c0_5235 + 8) * *_to_fptr(param_1 + 0x88) * param_4;
-  Func_5b32c0((CVector*)(&local_30), (CVector*)(*(int *)(param_1 + 0x98) + 400), (CMatrix*)(&gDraft_DAT_00bfc0fc));
+  Multiply3x3_VM((CVector*)(&local_30), (CVector*)(*(int *)(param_1 + 0x98) + 400), (CMatrix*)(&gDraft_DAT_00bfc0fc));
   iVar1 = *(int *)(param_1 + 0x98);
   *(unsigned int *)(iVar1 + 400) = local_30;
   *(unsigned int *)(iVar1 + 0x194) = local_2c;
@@ -9055,7 +9055,7 @@ void CUnk_unit_516ff4::Draft_51b4e0(int param_1, unsigned int *param_2) {
       ((CPlaceable*)(iVar8))->AllocateMatrix();
       ((CSimpleTransform*)((int)(iVar8) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar8 + 0x14))));
     }
-    pfVar9 = (float *)(int)(Func_5b3320((CVector*)(&local_3c), (CMatrix*)(*(unsigned int *)(iVar8 + 0x14)), (CVector*)(pfVar9)));
+    pfVar9 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(&local_3c), (CMatrix*)(*(unsigned int *)(iVar8 + 0x14)), (CVector*)(pfVar9)));
     local_24 = *pfVar9;
     local_20 = pfVar9[1];
     local_1c = pfVar9[2];
@@ -10780,7 +10780,7 @@ unsigned int CUnk_unit_516ff4::Draft_51ee50(int, float, float, float) {
       ((CPlaceable*)(iVar7))->AllocateMatrix();
       ((CSimpleTransform*)((int)(iVar7) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar7 + 0x14))));
     }
-    pfVar4 = (float *)(int)(Func_5b3260((CVector*)(&local_2c), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_14)));
+    pfVar4 = (float *)(int)(Multiply3x3_MV((CVector*)(&local_2c), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_14)));
     pfVar8 = _to_fptr(param_1 + 0x19c);
     *pfVar8 = *pfVar4;
     *_to_fptr(param_1 + 0x1a0) = pfVar4[1];
@@ -10812,7 +10812,7 @@ unsigned int CUnk_unit_516ff4::Draft_51ee50(int, float, float, float) {
       ((CPlaceable*)(iVar7))->AllocateMatrix();
       ((CSimpleTransform*)((int)(iVar7) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar7 + 0x14))));
     }
-    puVar5 = (unsigned int *)(int)(Func_5b3320((CVector*)(&local_14), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_54)));
+    puVar5 = (unsigned int *)(int)(MultiplyMatrixWithVector((CVector*)(&local_14), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_54)));
     iVar7 = *(int *)(param_1 + 0x21c);
     *(unsigned int *)(param_1 + 0x19c) = *puVar5;
     *(unsigned int *)(param_1 + 0x1a0) = puVar5[1];
@@ -10856,7 +10856,7 @@ unsigned int CUnk_unit_516ff4::Draft_51ee50(int, float, float, float) {
       ((CPlaceable*)((int)local_8))->AllocateMatrix();
       ((CSimpleTransform*)((int)((int)local_8) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)((int)local_8 + 0x14))));
     }
-    pfVar8 = (float *)(int)(Func_5b3320((CVector*)(&local_14), (CMatrix*)(*(unsigned int *)((int)local_8 + 0x14)), (CVector*)(&local_54)));
+    pfVar8 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(&local_14), (CMatrix*)(*(unsigned int *)((int)local_8 + 0x14)), (CVector*)(&local_54)));
     *pfVar4 = *pfVar8;
     *_to_fptr(param_1 + 0x1a0) = pfVar8[1];
     *_to_fptr(param_1 + 0x1a4) = pfVar8[2];
@@ -11104,7 +11104,7 @@ LAB_0051f616:
     DraftCall_00560570();
     ((CDraftObj_516ff4*)(DRAFT_NO_THIS(0x51f8d8)))->DraftCall_005600f0((void*)(*puVar3));
   }
-  puVar3 = (unsigned int *)(int)(Func_5b3260((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd80)));
+  puVar3 = (unsigned int *)(int)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd80)));
   *(unsigned int *)(param_1 + 0x19c) = *puVar3;
   *(unsigned int *)(param_1 + 0x1a0) = puVar3[1];
   *(unsigned int *)(param_1 + 0x1a4) = puVar3[2];
@@ -11137,7 +11137,7 @@ LAB_0051f616:
       DraftCall_00560570();
       ((CDraftObj_516ff4*)(DRAFT_NO_THIS(0x51f976)))->DraftCall_005600f0((void*)(*puVar3));
     }
-    puVar3 = (unsigned int *)(int)(Func_5b3260((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd8c)));
+    puVar3 = (unsigned int *)(int)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd8c)));
     *(unsigned int *)(param_1 + 400) = *puVar3;
     pfVar4 = _to_fptr(param_1 + 400);
     *(unsigned int *)(param_1 + 0x194) = puVar3[1];
@@ -12405,7 +12405,7 @@ LAB_005216c9:
                 ((CPlaceable*)(iVar2))->AllocateMatrix();
                 ((CSimpleTransform*)((int)(iVar2) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar2 + 0x14))));
               }
-              pfVar7 = (float *)(int)(Func_5b3320((CVector*)(local_54), (CMatrix*)(*(unsigned int *)(iVar2 + 0x14)), (CVector*)(&local_18)));
+              pfVar7 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(local_54), (CMatrix*)(*(unsigned int *)(iVar2 + 0x14)), (CVector*)(&local_18)));
               local_18 = *pfVar7;
               local_3c = local_18 - *pfVar4;
               local_14 = pfVar7[1];
@@ -13049,7 +13049,7 @@ LAB_00524ec9:
   local_28 = *_to_fptr(iVar7 + 4) + (float)gDraft__DAT_008a2538;
   local_24 = *_to_fptr(iVar7 + 8) + (float)gDraft__DAT_008adcb8;
   *(unsigned int *)(param_1 + 0xb4) = gDraft__DAT_008a24f0;
-  puVar8 = (unsigned int *)(int)(Func_5b3260((CVector*)(&local_5c), (CMatrix*)(iVar6), (CVector*)(&local_2c)));
+  puVar8 = (unsigned int *)(int)(Multiply3x3_MV((CVector*)(&local_5c), (CMatrix*)(iVar6), (CVector*)(&local_2c)));
   *(unsigned int *)(param_1 + 0x19c) = *puVar8;
   *(unsigned int *)(param_1 + 0x1a0) = puVar8[1];
   *(unsigned int *)(param_1 + 0x1a4) = puVar8[2];
@@ -14835,7 +14835,7 @@ LAB_005287ba:
               local_50 = *_to_fptr(iVar6 + 0x10);
               local_4c = *_to_fptr(iVar6 + 0x14);
               uVar7 = DraftCall_00410120(&local_54);
-              pfVar5 = (float *)(int)(Func_5b3320((CVector*)(local_94), (CMatrix*)(uVar7), (CVector*)(&local_54))); // the third argument was attributed to 0x410120 (GetMatrix) by the draft
+              pfVar5 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(local_94), (CMatrix*)(uVar7), (CVector*)(&local_54))); // the third argument was attributed to 0x410120 (GetMatrix) by the draft
               local_54 = *pfVar5;
               local_50 = pfVar5[1];
               local_4c = pfVar5[2];
@@ -15146,7 +15146,7 @@ LAB_005287ba:
             ((CPlaceable*)(iVar6))->AllocateMatrix();
             ((CSimpleTransform*)((int)(iVar6) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar6 + 0x14))));
           }
-          pfVar3 = (float *)(int)(Func_5b3320((CVector*)(&local_44), (CMatrix*)(*(unsigned int *)(iVar6 + 0x14)), (CVector*)(&local_5c)));
+          pfVar3 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(&local_44), (CMatrix*)(*(unsigned int *)(iVar6 + 0x14)), (CVector*)(&local_5c)));
           local_5c = *pfVar3;
           local_58 = pfVar3[1];
           local_54 = pfVar3[2];
@@ -15189,7 +15189,7 @@ LAB_005287ba:
                     ((CPlaceable*)(iVar6))->AllocateMatrix();
                     ((CSimpleTransform*)((int)(iVar6) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int *)(iVar6 + 0x14))));
                   }
-                  pfVar3 = (float *)(int)(Func_5b3320((CVector*)(local_b8), (CMatrix*)(*(unsigned int *)(iVar6 + 0x14)), (CVector*)(&local_1c)));
+                  pfVar3 = (float *)(int)(MultiplyMatrixWithVector((CVector*)(local_b8), (CMatrix*)(*(unsigned int *)(iVar6 + 0x14)), (CVector*)(&local_1c)));
                   local_1c = *pfVar3;
                   local_18 = pfVar3[1];
                   local_14 = pfVar3[2];
@@ -16445,7 +16445,7 @@ switchD_0052ae58_caseD_9:
       local_6c = gDraft__DAT_008adc74;
       local_68 = gDraft__DAT_008a1e10;
       iVar2 = (int)(FindPlayerVehicle_560da0(0xffffffff, 0));
-      pfVar6 = (float *)(int)(Func_5b3260((CVector*)(local_118), (CMatrix*)(*(unsigned int *)(iVar2 + 0x14)), (CVector*)(&local_70)));
+      pfVar6 = (float *)(int)(Multiply3x3_MV((CVector*)(local_118), (CMatrix*)(*(unsigned int *)(iVar2 + 0x14)), (CVector*)(&local_70)));
       local_40 = *pfVar6;
       (*(unsigned int*)((char*)&(local_3c) + 0)) = pfVar6[1];
       (*(unsigned int*)((char*)&(local_3c) + 4)) = pfVar6[2];
@@ -16842,7 +16842,7 @@ LAB_0052c3b3:
                   local_7c = gDraft__DAT_008add40;
                   local_78 = gDraft__DAT_008adc74;
                   local_74 = gDraft__DAT_008a1e10;
-                  pfVar3 = (float *)(int)(Func_5b3260((CVector*)(local_160), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_7c)));
+                  pfVar3 = (float *)(int)(Multiply3x3_MV((CVector*)(local_160), (CMatrix*)(*(unsigned int *)(iVar7 + 0x14)), (CVector*)(&local_7c)));
                   iVar2 = *(int *)(iVar7 + 0x14);
                   pfVar6 = _to_fptr(iVar2 + 0x30);
                   if (iVar2 == 0) {

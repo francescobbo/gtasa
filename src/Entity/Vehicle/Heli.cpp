@@ -424,7 +424,7 @@ static inline char Func_5507b0() { DRAFT_NO_THIS(0x5507b0); } // stub (0x5507b0)
 static inline char Func_5508c0() { DRAFT_NO_THIS(0x5508c0); } // stub (0x5508c0): the draft passes fewer arguments than the callee takes
 float Func_854b20(); // 0x854b20 (x87 return)
 float* Func_5b3220(void* out, void* a, void* b); // 0x5b3220 (argument order as the callers use it)
-float* Func_5b3260(void* out, void* a, void* b); // 0x5b3260
+float* Multiply3x3_MV(void* out, void* a, void* b); // 0x5b3260
 void Func_5b3380(); // 0x5b3380
 static inline void Func_5b2470(void* p, int flag) { DRAFT_NO_THIS(0x5b2470); } // stub (0x5b2470): the draft passes fewer arguments than the callee takes
 void Func_5b1130(); // 0x5b1130
@@ -677,7 +677,7 @@ LAB_6f9b1d:
             local_28 = 0.0f;
             local_24 = 0.0f;
             local_20 = 0.0f;
-            pf = Func_5b3260(tmp, *(void**)(self + 0x14), &local_28);
+            pf = Multiply3x3_MV(tmp, *(void**)(self + 0x14), &local_28);
             local_28 = pf[0];
             local_24 = pf[1];
             local_20 = pf[2];
@@ -702,7 +702,7 @@ LAB_6f9b1d:
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 void __fastcall Func_7104f0(int* self, int);                                                                       // 0x7104f0
 char Func_53aff0(int a, int b);                                                                    // 0x53aff0
-unsigned int Func_5b3320(char* out, int a, int* b, float* c, float d, int e, char* f, int g, int h); // 0x5b3320
+unsigned int MultiplyMatrixWithVector(char* out, int a, int* b, float* c, float d, int e, char* f, int g, int h); // 0x5b3320
 static inline void Func_6f8e90_1(unsigned int v) { DRAFT_LOST_ARG(0x6f8e90); } // stub (0x6f8e90): the draft passes fewer arguments than the callee takes
 static inline void Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
 static inline void Func_6d84f0(int node, int a1) { DRAFT_NO_THIS(0x6d84f0); } // stub (0x6d84f0): the draft passes fewer arguments than the callee takes
@@ -747,7 +747,7 @@ void __fastcall Func_6f9d40(int* param_1) {
         local_74 = local_78;
         pos[0] = local_80;
         pos[1] = local_7c;
-        unsigned int uVar6 = Func_5b3320(buf98, param_1[5], (int*)&local_8c, &local_80, *(float*)0x8a1f7c,
+        unsigned int uVar6 = MultiplyMatrixWithVector(buf98, param_1[5], (int*)&local_8c, &local_80, *(float*)0x8a1f7c,
                                          param_1[0x280], self + 0xb, 1, 1);
         Func_6f8e90_1(uVar6);
     }
@@ -1069,7 +1069,7 @@ unsigned char __fastcall Func_6fb260(char* self) {
     float buf[3];
     Func_6f9080_v(buf, *(unsigned char*)(self + 0x9b9) - 1);
     float rot[3];
-    float* R = Func_5b3260(rot, mat, buf);
+    float* R = Multiply3x3_MV(rot, mat, buf);
     float P[3];
     P[0] = src[0] + R[0];
     P[1] = src[1] + R[1];

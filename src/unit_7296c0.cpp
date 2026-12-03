@@ -775,14 +775,14 @@ void RenderBirds() {
             }
             o.y = gBirdWingY_94bf50[k];
             CVector w;
-            Func_5b3320(&w, &m, &o);
+            MultiplyMatrixWithVector(&w, &m, &o);
             CIm3DVertex_72b* v = &gTempVerts_72b[gNumTempVerts + k];
             v->color = (((unsigned)r | alpha) << 8 | g) << 8 | bb;
             v->pos = w;
             v->u = gBirdU_94bf30[k];
             v->v = gBirdV_94bf10[k];
             o.x = -o.x;
-            Func_5b3320(&w, &m, &o);
+            MultiplyMatrixWithVector(&w, &m, &o);
             unsigned char r2 = (unsigned char)(int)(r * 0.8f), g2 = (unsigned char)(int)(g * 0.8f),
                           b2 = (unsigned char)(int)(0.8f * bb);
             v = &gTempVerts_72b[gNumTempVerts + 8 + k];
@@ -2703,7 +2703,7 @@ void CEntityLights_731::Func_731390() {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CVector w;
-            Func_5b3260(&w, e->m_matrix, &dl);
+            Multiply3x3_MV(&w, e->m_matrix, &dl);
             CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
             CVector tc;
             tc.x = c->x - pos.x;

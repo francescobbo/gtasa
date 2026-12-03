@@ -2300,8 +2300,8 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
         lockOther = 0;
     }
     CVector comThis, comOther;
-    Func_5b3260(&comThis, m_matrix, (CVector*)&m_centreOfMass);
-    Func_5b3260(&comOther, other->m_matrix, (CVector*)&other->m_centreOfMass);
+    Multiply3x3_MV(&comThis, m_matrix, (CVector*)&m_centreOfMass);
+    Multiply3x3_MV(&comOther, other->m_matrix, (CVector*)&other->m_centreOfMass);
     CVector zero = {0.0f, 0.0f, 0.0f};
     if (m_physicalFlags & 0x40)
         comThis = zero;
@@ -2682,9 +2682,9 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     CVector offsetA = *static_cast<CVector*>(contact) - m_matrix->pos;
     CVector centreA = {0.0f, 0.0f, 0.0f}, centreB = centreA;
     if (!(m_physicalFlags & 0x40))
-        Func_5b3260(&centreA, m_matrix, reinterpret_cast<CVector*>(&m_centreOfMass));
+        Multiply3x3_MV(&centreA, m_matrix, reinterpret_cast<CVector*>(&m_centreOfMass));
     if (!(other->m_physicalFlags & 0x40))
-        Func_5b3260(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->m_centreOfMass));
+        Multiply3x3_MV(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->m_centreOfMass));
     if ((other->m_flags & 0x40004) && !fixedB) {
         if (linearA)
             return ApplySoftCollision(other, contact, a);
@@ -3012,10 +3012,10 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = { dx, dy, dz };
                                 CVector t;
-                                d = *Func_5b3320(&t, e->m_matrix, &d);
+                                d = *MultiplyMatrixWithVector(&t, e->m_matrix, &d);
                                 if (GetPosition()->z <= d.z) {
                                     inv.Func_5b1e10(Func_5b1b70(m_matrix, &inv));
-                                    if (!(0.0f > Func_5b3320(&t, &inv, &d)->z))
+                                    if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush1;
                                 }
                                 ((CObject*)e)->TakeDamage(50.0f, cps, cps + 0x10, this, 0x32);
@@ -3030,11 +3030,11 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = { dx, dy, dz };
                                 CVector t;
-                                d = *Func_5b3320(&t, m_matrix, &d);
+                                d = *MultiplyMatrixWithVector(&t, m_matrix, &d);
                                 CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                                 if (!(pos->z > d.z)) {
                                     inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv));
-                                    if (!(0.0f > Func_5b3320(&t, &inv, &d)->z))
+                                    if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush2;
                                 }
                                 ((CObject*)this)->TakeDamage(50.0f, cps, cps + 0x10, e, 0x32);

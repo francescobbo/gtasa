@@ -166,7 +166,7 @@ void Func_638aa0(CEntity* e) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector tmp;
-        CVector w = *Func_5b3260(&tmp, e->m_matrix, &dir);
+        CVector w = *Multiply3x3_MV(&tmp, e->m_matrix, &dir);
         float ang = atan2(-w.x, w.y);
         unsigned char heading = (unsigned char)(int)(ang * 40.743663787841797);
         if (!e->m_matrix) {
@@ -174,7 +174,7 @@ void Func_638aa0(CEntity* e) {
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector p;
-        Func_5b3320(&p, e->m_matrix, (CVector*)fx);
+        MultiplyMatrixWithVector(&p, e->m_matrix, (CVector*)fx);
         Func_638870(3, e, &p, fx[0x18], heading);
     }
 }

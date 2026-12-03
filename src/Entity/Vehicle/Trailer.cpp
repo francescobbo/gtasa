@@ -54,7 +54,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
         out->y = *(float*)(*(int*)(info + 0x14) + 0x10) + gTypedDraft_8a1dc0;
         out->z = gTypedDraft_8a1dd0 - *(float*)((char*)this + 0x898);
     }
-    CVector* r = Func_5b3320(&tmp, (CMatrix*)m_matrix, out);
+    CVector* r = MultiplyMatrixWithVector(&tmp, (CMatrix*)m_matrix, out);
     out->x = r->x;
     out->y = r->y;
     out->z = r->z;

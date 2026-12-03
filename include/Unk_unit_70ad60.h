@@ -126,9 +126,9 @@ void ClearScanCodes(); // 0x57c660
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 CVector* CrossProduct(CVector*, const CVector*, const CVector*); // 0x5b3220
-CVector* MulMatVec_5b3260(CVector*, CMatrix*, CVector*); // 0x5b3260
-CVector* Multiply3x3(CVector*, CVector*, CMatrix*); // 0x5b32c0
-CVector* MulMatVec(CVector*, CMatrix*, CVector*); // 0x5b3320
+CVector* Multiply3x3_MV(CVector*, CMatrix*, CVector*); // 0x5b3260
+CVector* Multiply3x3_VM(CVector*, CVector*, CMatrix*); // 0x5b32c0
+CVector* MultiplyMatrixWithVector(CVector*, CMatrix*, CVector*); // 0x5b3320
 void Func_5bc1d0(int, char); // 0x5bc1d0
 CPed* AddPed(int, int, CVector*, bool); // 0x6301e0
 int Func_6758b0(CVehicle*, int); // 0x6758b0

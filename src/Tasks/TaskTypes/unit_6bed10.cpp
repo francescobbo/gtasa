@@ -1386,7 +1386,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         off.y = field_10;
         off.z = field_14;
         CVector tmp;
-        CVector v = *Func_5b3260(&tmp, ped->m_matrix, &off);
+        CVector v = *Multiply3x3_MV(&tmp, ped->m_matrix, &off);
         char* bone = BoneMatrix_6c2(ped, (unsigned char)field_18);
         CVector bp = *(CVector*)(bone + 0x30);
         v.x = bp.x + v.x;
@@ -1637,7 +1637,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         Func_5600f0(e);
     }
     CVector tmp;
-    CVector* out = Func_5b3320(&tmp, (CMatrix*)*(char**)(e + 0x14), (CVector*)pf1c);
+    CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)(e + 0x14), (CVector*)pf1c);
     float dir[3] = { out->x, out->y, out->z };
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;

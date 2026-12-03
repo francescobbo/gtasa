@@ -9251,7 +9251,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         m.y = *(float*)(v + 0x48) * gTimeStep;
         m.z = *(float*)(v + 0x4c) * gTimeStep;
         CVector t;
-        CVector* r = Func_5b3320(&t, *(CMatrix**)(v + 0x14), &a);
+        CVector* r = MultiplyMatrixWithVector(&t, *(CMatrix**)(v + 0x14), &a);
         CVector p;
         p.x = m.x + r->x;
         p.y = m.y + r->y;

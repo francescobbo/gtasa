@@ -1290,7 +1290,7 @@ extern char g_94bd45;           // 0x94bd45
 int  Func_43ff90_806(int a);        // 0x43ff90
 extern char g_abbe20;           // 0xabbe20
 int  Func_444000();             // 0x444000
-CVector* MulMatVec_5b3260(CVector* out, void* m, CVector* v);  // 0x5b3260 rotation only
+CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);  // 0x5b3260 rotation only
 CVector* CrossProduct_478(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 CVector operator/(const CVector& v, float f);                // 0x4102e0
 float FindGroundZFor2DCoord(float x, float y);                      // 0x5829f0
@@ -1559,7 +1559,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVector old = {ts[0], ts[1], ts[2]};
         CVector in = {(float)(PF_s0(1) / 50.0), (float)(PF_s0(2) / 50.0), (float)(PF_s0(3) / 50.0)};
         CVector t;
-        CVector* r = MulMatVec_5b3260(&t, *(void**)(v + 0x14), &in);
+        CVector* r = Multiply3x3_MV(&t, *(void**)(v + 0x14), &in);
         old.x += r->x;
         old.y += r->y;
         old.z += r->z;
@@ -1578,7 +1578,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         char* v = gVehPoolL_478->AtHandle(gScriptParams[0]);
         CVector in = {gTimeStep * PF_s0(1), gTimeStep * PF_s0(2), gTimeStep * PF_s0(3)};
         CVector t;
-        CVector* r = MulMatVec_5b3260(&t, *(void**)(v + 0x14), &in);
+        CVector* r = Multiply3x3_MV(&t, *(void**)(v + 0x14), &in);
         CVector p = *r;
         if (*(unsigned char*)(v + 0x1c) & 4) {
             typedef void(__thiscall * Vf)(char*, int);
@@ -1790,14 +1790,14 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CVector f = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         CVector off = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
         CVector t;
-        CVector* c = MulMatVec_5b3260(&t, *(void**)(v + 0x14), (CVector*)(v + 0xa4));
+        CVector* c = Multiply3x3_MV(&t, *(void**)(v + 0x14), (CVector*)(v + 0xa4));
         off.x += c->x;
         off.y = c->y + off.y;
         off.z = c->z + off.z;
         CVector dir = f;
         dir.Normalise();
         CVector t2;
-        c = MulMatVec_5b3260(&t2, *(void**)(v + 0x14), (CVector*)(v + 0xa4));
+        c = Multiply3x3_MV(&t2, *(void**)(v + 0x14), (CVector*)(v + 0xa4));
         CVector r = {off.x - c->x, off.y - c->y, off.z - c->z};
         CVector cr;
         float m = CrossProduct_478(&cr, &r, &dir)->MagnitudeSqr() / *(float*)(v + 0x90);

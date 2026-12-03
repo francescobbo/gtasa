@@ -744,7 +744,7 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
     CMatrix matrix;
     matrix.Func_5b2440(automobile->m_matrix);
     CVector localDelta;
-    Func_5b32c0(&localDelta, &delta, &matrix);
+    Multiply3x3_VM(&localDelta, &delta, &matrix);
 
     CVector direction = {0.0f, 0.0f, 0.0f};
     switch (flags & 0xf) {
@@ -938,7 +938,7 @@ bool CFloat_6f8::Func_6f6b60(char* e, CVector* force, CVector* torque) {
     char* b = (char*)this;
     if (b[0x98]) {
         CVector tmp;
-        CVector* m = Func_5b3260(&tmp, (CMatrix*)(b + 0xc), (CVector*)(b + 0xc0));
+        CVector* m = Multiply3x3_MV(&tmp, (CMatrix*)(b + 0xc), (CVector*)(b + 0xc0));
         *force = *m;
         torque->x = 0;
         torque->y = 0;
@@ -2114,9 +2114,9 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
 static inline void Func_5b2770(void* p, int flag) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
-float* Func_5b3260(void* out, void* m, float* buf); // 0x5b3260
+float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 float* Func_5b3220(void* out, float* v, float* b); // 0x5b3220
-float* Func_5b32c0(void* out, float* v, void* m); // 0x5b32c0
+float* Multiply3x3_VM(void* out, float* v, void* m); // 0x5b32c0
 static inline float* Func_553ca0(float* out, float x, float y, float z) { DRAFT_NO_THIS(0x553ca0); } // stub (0x553ca0): the draft passes fewer arguments than the callee takes
 static inline void Func_553a40(float x, float y, float z, float a, float b, float c) { DRAFT_NO_THIS(0x553a40); } // stub (0x553a40): the draft passes fewer arguments than the callee takes
 double Func_854b20(); // 0x854b20 (x87 result)
@@ -2171,14 +2171,14 @@ void CUnk_6f64d0::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, 
     float f;
 
     Func_5b2770((char*)a3 + 0x10, 0);
-    Func_5b3260(local_2c, *(void**)(p2 + 0x14), (float*)local_5c);
+    Multiply3x3_MV(local_2c, *(void**)(p2 + 0x14), (float*)local_5c);
     Func_553ca0(local_38, local_2c[0], local_2c[1], local_2c[2]);
     pf = Func_5b3220(local_44, vin, local_2c);
     r[0] = local_38[0] - (a4 + pf[0]);
     r[1] = local_38[1] - (pf[1] + a5);
     r[2] = local_38[2] - (pf[2] + a6);
     r[3] = r[2];
-    pf = Func_5b32c0(local_44, r, *(void**)(p2 + 0x14));
+    pf = Multiply3x3_VM(local_44, r, *(void**)(p2 + 0x14));
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];
@@ -2338,7 +2338,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
                 float fl = ((CUnk_6f6de0*)hit)->Func_6f6de0(s48);
                 float fVar3 = *(float*)(self + 0x6c) * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
-                float* pq = Func_5b3260(q, p2 + 0x14, q);
+                float* pq = Multiply3x3_MV(q, p2 + 0x14, q);
                 float rr[3] = {pq[0], pq[1], pq[2]};
                 float* pn = Func_553ca0(rr, rr[0], rr[1], rr[2]);
                 float d = n[1] * pn[1] + n[0] * pn[0] + n[2] * pn[2];
@@ -2348,7 +2348,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
                 a5[2] = fVar2 + a5[2];
                 if (a6 == 0) {
                     float imp[3] = {fVar2 * n[0], fVar2 * n[1], n[2] * fVar2};
-                    float* pw = (float*)Func_5b3260(imp, self + 0xc, s48);
+                    float* pw = (float*)Multiply3x3_MV(imp, self + 0xc, s48);
                     Func_553a40(imp[0], imp[1], imp[2], pw[0], pw[1], pw[2]);
                 }
             }
@@ -2362,7 +2362,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
     } while (outer != 0);
 
     *(float*)(self + 0xbc) = *(float*)(self + 0xbc) * sc;
-    float* pa = Func_5b3260(pos, self + 0xc, (float*)(self + 0xc0));
+    float* pa = Multiply3x3_MV(pos, self + 0xc, (float*)(self + 0xc0));
     ((float*)a4)[0] = pa[0];
     ((float*)a4)[1] = pa[1];
     ((float*)a4)[2] = pa[2];

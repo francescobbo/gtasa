@@ -975,7 +975,7 @@ void CTaskSimpleGangDriveBy::Func_6481d0(CPed* ped) {
             target->m_placement.UpdateMatrix(target->m_matrix);
         }
         CVector p;
-        CVector* tp = Func_5b3320(&p, target->m_matrix, &field_38);
+        CVector* tp = MultiplyMatrixWithVector(&p, target->m_matrix, &field_38);
         d.x = tp->x - mine->x;
         d.y = tp->y - mine->y;
         d.z = tp->z - mine->z;
@@ -1144,7 +1144,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
             target->m_placement.UpdateMatrix(target->m_matrix);
         }
         CVector p;
-        CVector* tp = Func_5b3320(&p, target->m_matrix, &field_38);
+        CVector* tp = MultiplyMatrixWithVector(&p, target->m_matrix, &field_38);
         aim.x = tp->x - muzzle.x;
         aim.y = tp->y - muzzle.y;
         aim.z = tp->z - muzzle.z;
@@ -1177,7 +1177,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
                     t->m_placement.UpdateMatrix(t->m_matrix);
                 }
                 CVector p;
-                CVector* tp = Func_5b3320(&p, t->m_matrix, &field_38);
+                CVector* tp = MultiplyMatrixWithVector(&p, t->m_matrix, &field_38);
                 off = *tp;
             }
         }

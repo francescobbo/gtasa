@@ -133,7 +133,7 @@ CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, in
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
         CVector t;
-        p = *Func_5b3320(&t, e->m_matrix, &p);
+        p = *MultiplyMatrixWithVector(&t, e->m_matrix, &p);
         float h = e->m_matrix ? (float)atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         heading += h;
     }
@@ -411,7 +411,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             target->m_placement.UpdateMatrix(target->m_matrix);
         }
         CVector tmp;
-        climbPos = *Func_5b3320(&tmp, target->m_matrix, &climbPos);
+        climbPos = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &climbPos);
         target = *(CEntity**)(self + 0x24);
         float h = target->m_matrix ? (float)atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
                                    : target->m_placement.heading;

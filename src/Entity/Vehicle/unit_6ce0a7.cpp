@@ -445,7 +445,7 @@ bool CAutomobile::Func_6cef60(float a0) {
                 diff.x = cur.x - base[0];
                 diff.y = cur.y - base[1];
                 diff.z = cur.z - base[2];
-                Func_5b3320(&out, mat, &diff);
+                MultiplyMatrixWithVector(&out, mat, &diff);
                 cur.x = out.x + base[0];
                 cur.y = out.y + base[1];
                 cur.z = out.z + base[2];
@@ -476,7 +476,7 @@ bool CAutomobile::Func_6cef60(float a0) {
             d.x = s[0] - base[0];
             d.y = s[1] - base[1];
             d.z = s[2] - base[2];
-            Func_5b3320(&out, mat, &d);
+            MultiplyMatrixWithVector(&out, mat, &d);
             float* e = (float*)(pts + i * 0x14);
             e[0] = base[0] + out.x;
             e[1] = base[1] + out.y;

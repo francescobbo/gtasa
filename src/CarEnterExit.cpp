@@ -223,12 +223,12 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         if (sub == 1 || ((*(unsigned char*)(*(char**)(veh + 0x384) + 0xcc) & 8) && sub != 4))
             out.z = (float)(0.95 - ((CVehicle*)veh)->GetHeightAboveRoad());
         CVector r;
-        out = *Func_5b3260(&r, *(CMatrix**)(veh + 0x14), &out);
+        out = *Multiply3x3_MV(&r, *(CMatrix**)(veh + 0x14), &out);
         CVector pos = *PosOf_6749(veh);
         out.x += pos.x;
         out.y += pos.y;
         out.z += pos.z;
-        Func_5b3260(&pos, *(CMatrix**)(veh + 0x14), &seat); // sic: result unused
+        Multiply3x3_MV(&pos, *(CMatrix**)(veh + 0x14), &seat); // sic: result unused
         return out;
     }
     if (door == 0x12) {
@@ -270,7 +270,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         out.z = seat.z - off.z;
     }
     CVector r;
-    out = *Func_5b3320(&r, *(CMatrix**)(veh + 0x14), &out);
+    out = *MultiplyMatrixWithVector(&r, *(CMatrix**)(veh + 0x14), &out);
     return out;
 }
 
@@ -1013,7 +1013,7 @@ CVector CLineUp_6749::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
     m.Func_5b2440(*(CMatrix**)(veh + 0x14));
     CVector out = Func_676350(vehicle, scale, assoc);
     CVector r;
-    out = *Func_5b3260(&r, &m, &out);
+    out = *Multiply3x3_MV(&r, &m, &out);
     CVector pos = *PosOf_6749(veh);
     out.x += pos.x;
     out.y += pos.y;
@@ -1402,7 +1402,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         m.Func_5b2440(*(CMatrix**)(veh + 0x14));
         CVector off = Func_676350(vehicle, 0.0f, assoc);
         CVector r;
-        CVector w = *Func_5b3260(&r, &m, &off);
+        CVector w = *Multiply3x3_MV(&r, &m, &off);
         m.pos.x += w.x;
         m.pos.y += w.y;
         m.pos.z += w.z;

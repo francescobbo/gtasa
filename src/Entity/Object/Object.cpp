@@ -370,7 +370,7 @@ void CObject::EmitParticles() {
         r = (float)(rand() / 32767.0);
         pos.z = r * (max.z - min.z) + min.z;
         CMatrix* m = m_matrix;
-        pos = *Func_5b3320(&t, m, &pos);
+        pos = *MultiplyMatrixWithVector(&t, m, &pos);
         CFxPrtMult mult;
         mult = CFxPrtMult(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f);
         CVector vel;
@@ -517,14 +517,14 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             size.x = b[3] - b[0];
             size.y = b[4] - b[1];
             size.z = b[5] - b[2];
-            p = *Func_5b3320(&q, m_matrix, &size);
+            p = *MultiplyMatrixWithVector(&q, m_matrix, &size);
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
                 m_ignoredCollisionEntity = (int)e;
             } else {
                 inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv)); // sic: assigns the inverse to itself
-                if (Func_5b3320(&q, &inv, &p)->z < 0.0f) {
+                if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
                     m_ignoredCollisionEntity = (int)e;
                 }
@@ -577,7 +577,7 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
             steps = (unsigned char)ceil((float)(d / 0.10000000149011612));
     } else if (f & 0x40) {
         CVector r, t;
-        Func_5b3260(&r, m_matrix, (CVector*)GetColModel());
+        Multiply3x3_MV(&r, m_matrix, (CVector*)GetColModel());
         r = *GetSpeedAtPoint(&t, r);
         float d = r.y * r.y + r.x * r.x + r.z * r.z;
         float d2 = d * gTimeStep * gTimeStep;
@@ -595,8 +595,8 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
             bottom = top;
             top.z = *(float*)(col + 0x14);
             bottom.z = *(float*)(col + 8);
-            top = *Func_5b3260(&t, m_matrix, &top);
-            bottom = *Func_5b3260(&t, m_matrix, &bottom);
+            top = *Multiply3x3_MV(&t, m_matrix, &top);
+            bottom = *Multiply3x3_MV(&t, m_matrix, &bottom);
             top = *GetSpeedAtPoint(&t, top);
             bottom = *GetSpeedAtPoint(&t, bottom);
             float m1 = top.MagnitudeSqr();
@@ -737,7 +737,7 @@ void CObject::ProcessSamSite() {
             d.y = 2.0f;
             d.z = 4.0f;
             CVector t;
-            Func_76aeb0(this, 0x14, *Func_5b3320(&t, m_matrix, &d), 0.0f, &dir, target);
+            Func_76aeb0(this, 0x14, *MultiplyMatrixWithVector(&t, m_matrix, &d), 0.0f, &dir, target);
         }
     }
 }
@@ -948,7 +948,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         CMatrix m(*mm);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
-        CVector* rp = Func_5b3260(&t, &m, &off);
+        CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;
         CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         r.x = q->x + r.x;
@@ -1000,7 +1000,7 @@ void CObject::Func_5b8490() {
         CMatrix m(*mm);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
-        CVector* rp = Func_5b3260(&t, &m, &off);
+        CVector* rp = Multiply3x3_MV(&t, &m, &off);
         CVector r = *rp;
         CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         r.x = q->x + r.x;
@@ -1185,7 +1185,7 @@ void CObject::Func_5b8c10(CEntity* e) {
     v.z = top;
     CVector t;
     CMatrix* hm = (*held)->m_matrix;
-    CVector* r = Func_5b3320(&t, hm, &v);
+    CVector* r = MultiplyMatrixWithVector(&t, hm, &v);
     SetPosnInline((CEntity*)gChains_5b9[i].object, r->x, r->y, r->z);
     ((CEntity*)gChains_5b9[i].object)->m_flags &= ~1;
 }
@@ -1518,7 +1518,7 @@ void CObject::ProcessSpecialObject() {
             v = w;
         }
         CVector p;
-        Func_5b3320(&p, m_matrix, &v);
+        MultiplyMatrixWithVector(&p, m_matrix, &v);
         p.z += zoff;
         SetupChain((int)this, type, p, 0, count, 1, this, 20000);
     }

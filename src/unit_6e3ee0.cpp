@@ -829,7 +829,7 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
         struct BikeRotAdd {
             static __forceinline CVector R(CMatrix* m, CVector* a, const CVector& b) {
                 CVector tmp;
-                const CVector& r = *Func_5b3260(&tmp, m, a);
+                const CVector& r = *Multiply3x3_MV(&tmp, m, a);
                 float x = r.x + b.x;
                 float y = r.y + b.y;
                 float z = r.z + b.z;
@@ -839,7 +839,7 @@ static __forceinline bool NotSameInt(CPlayerPed* b, int a) { /* matching only: k
             // gives the original's up + r operand order for y and z (0x6e8054).
             static __forceinline CVector L(CMatrix* m, CVector* a) {
                 CVector tmp;
-                const CVector& r = *Func_5b3260(&tmp, m, a);
+                const CVector& r = *Multiply3x3_MV(&tmp, m, a);
                 const CVector& b = m->up;
                 float x = b.x + r.x;
                 float y = b.y + r.y;
@@ -914,7 +914,7 @@ void CBike::ProcessControl() {
             BikeDampCopy::Go(wheelSpeed, gBikeAngularDamping_94a578);
 #define damping wheelSpeed
             CVector angular;
-            Func_5b32c0(&angular, (CVector*)m_turnSpeed, m_matrix);
+            Multiply3x3_VM(&angular, (CVector*)m_turnSpeed, m_matrix);
             if ((m_typeStatus >> 3) == 0) {
                 float* compression = m_suspensionCompression;
                 if (compression[0] >= 1.0f && compression[1] >= 1.0f) {
@@ -1142,7 +1142,7 @@ steeringDone:
             // Both suspension passes copy from the rotation helper's returned pointer.
             suspMatrix = m_matrix;
             CVector rotatedAxis;
-            axis[i] = *Func_5b3260(&rotatedAxis, suspMatrix, &line);
+            axis[i] = *Multiply3x3_MV(&rotatedAxis, suspMatrix, &line);
             axis[i].Normalise();
         }
     }
@@ -1167,7 +1167,7 @@ steeringDone:
             BikeSuspensionLine_6e72* line = lines + i;
             suspMatrix = m_matrix;
             CVector rotated;
-            points[i] = *Func_5b3260(&rotated, suspMatrix, &line->bottom);
+            points[i] = *Multiply3x3_MV(&rotated, suspMatrix, &line->bottom);
         }
     }
     {
@@ -1293,7 +1293,7 @@ steeringDone:
     CMatrix* matrix = m_matrix;
     {
         CVector rotated;
-        axles[0] = *Func_5b3260(&rotated, matrix, &axles[0]);
+        axles[0] = *Multiply3x3_MV(&rotated, matrix, &axles[0]);
     }
     const unsigned char rearLine = m_suspensionCompression[2] < m_suspensionCompression[3] ? 2 : 3;
     axles[1].x = 0.0f;
@@ -1302,7 +1302,7 @@ steeringDone:
     axles[1].z = (float)(lines[2].top.z - m_suspensionCompression[rearLine] * m_springLength[2] -
                          0.5 * rearWheelDiameter);
     matrix = m_matrix;
-    { CVector tmp; axles[1] = *Func_5b3260(&tmp, matrix, &axles[1]); }
+    { CVector tmp; axles[1] = *Multiply3x3_MV(&tmp, matrix, &axles[1]); }
     float& lean = m_leanInput;
     grip = (float)(m_gripScale * gBikeGripScale * handling[0x28 / 4] * 0.25);
     const float& steer = m_steerAngle;
@@ -1352,7 +1352,7 @@ steeringDone:
                 {
                     CMatrix* matrix = m_matrix;
                     CVector rotated;
-                    forward = *Func_5b3260(&rotated, matrix, &axis);
+                    forward = *Multiply3x3_MV(&rotated, matrix, &axis);
                 }
                 float normalProjection = DotProductInline(m_wheelColPoints[frontLine].normal, forward);
                 CVector& fnormal = m_wheelColPoints[frontLine].normal;
@@ -1732,7 +1732,7 @@ commonTail:
         CVector centre;
         float push;
         push = 0.0f; // matching only: first reference here gives push the higher hash than m_matrix->right (0x6eb083)
-        Func_5b3260(&centre, m_matrix, (CVector*)&m_centreOfMass);
+        Multiply3x3_MV(&centre, m_matrix, (CVector*)&m_centreOfMass);
         // matching only: touching the fields here creates their symbols before the inline additions below, which
         // gives centre the higher hash in all four centre + axis sums (0x6eac61, 0x6eaee1, 0x6eb226).
         float centreX = centre.x; float centreY = centre.y; float centreZ = centre.z;
@@ -2166,7 +2166,7 @@ static void MoveBone_6e6(void* hier, int id, const CVector& delta, float scale) 
 static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int* bones, double upper, double shoulder,
                         int playerBone, bool player) {
     CVector target;
-    target = *Func_5b3320(&target, handlebar, &grip);
+    target = *MultiplyMatrixWithVector(&target, handlebar, &grip);
     float* hand = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + RpHAnimIDGetIndex(hier, bones[0]) * 0x40 + 0x30);
     CVector delta = {target.x - hand[0], target.y - hand[1], target.z - hand[2]};
     MoveBone_6e6(hier, bones[0], delta, 1.0f);
@@ -2212,8 +2212,8 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
             CVector local = gBikeGripBone_94a5b4;
             CMatrix hand((float*)(matrices + bone * 0x40), false);
             CVector out;
-            local = *Func_5b3260(&out, &hand, &local);
-            local = *Func_5b32c0(&out, &local, &handlebar);
+            local = *Multiply3x3_MV(&out, &hand, &local);
+            local = *Multiply3x3_VM(&out, &local, &handlebar);
             grip.x = local.x + grip.x;
             grip.y = local.y + grip.y;
             grip.z = local.z + grip.z;

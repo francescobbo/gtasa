@@ -614,31 +614,31 @@ void Func_74f7e0(int weaponType) {
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
-        Func_5b3320(&a, &m, &l);
+        MultiplyMatrixWithVector(&a, &m, &l);
         l.x = 0.246f;
         l.y = 0.0325f;
         l.z = 0.796f;
-        Func_5b3320(&b, &m, &l);
+        MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 2) {
         m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
-        Func_5b3320(&a, &m, &l);
+        MultiplyMatrixWithVector(&a, &m, &l);
         l.x = -0.054f;
         l.y = 0.0325f;
         l.z = 0.796f;
-        Func_5b3320(&b, &m, &l);
+        MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 8) {
         m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(*(void**)(obj + 4)), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
-        Func_5b3320(&a, &m, &l);
+        MultiplyMatrixWithVector(&a, &m, &l);
         l.x = 0.096f;
         l.y = -0.0175f;
         l.z = 1.096f;
-        Func_5b3320(&b, &m, &l);
+        MultiplyMatrixWithVector(&b, &m, &l);
     } else {
         return;
     }

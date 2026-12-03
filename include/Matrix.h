@@ -65,16 +65,19 @@ public:
 typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 ? 1 : -1];
 
 // out = m * v without / with m's translation (and the transposed rotation), out returned
-CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
-CVector* Func_5b3320(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
+// Names of the next three: gta-reversed (its Multiply3x3 overloads, which it tells apart as _MV / _VM, and
+// MultiplyMatrixWithVector), paired by behaviour and by their order in the binary. Its CMatrix::operator= and
+// ~CMatrix are our Func_5b1e10 and Func_5b1130 above.
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
+CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
 // the same functions as the original declared them, returning by value (callers' result
 // temporaries then share stack slots as in the original), and the inline wrappers the original
 // called them through (they give its argument register order)
-CVector MulRotation_5b3260(const CMatrix& m, const CVector& v); // 0x5b3260 Func_5b3260 by value
-CVector MulPoint_5b3320(const CMatrix& m, const CVector& v);    // 0x5b3320 Func_5b3320 by value
+CVector MulRotation_5b3260(const CMatrix& m, const CVector& v); // 0x5b3260 Multiply3x3_MV by value
+CVector MulPoint_5b3320(const CMatrix& m, const CVector& v);    // 0x5b3320 MultiplyMatrixWithVector by value
 inline CVector RotateVector(const CMatrix& m, const CVector& v) { return MulRotation_5b3260(m, v); }
-inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Func_5b3260(out, (CMatrix*)&m, (CVector*)&v); }
+inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Multiply3x3_MV(out, (CMatrix*)&m, (CVector*)&v); }
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MulPoint_5b3320(m, v); }
 CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }

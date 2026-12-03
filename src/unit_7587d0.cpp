@@ -180,8 +180,8 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     CVector L = gDir;
     CVector l = L;
     CVector t;
-    o = *Func_5b3320(&t, &inv, &o);
-    l = *Func_5b3320(&t, &inv, &l);
+    o = *MultiplyMatrixWithVector(&t, &inv, &o);
+    l = *MultiplyMatrixWithVector(&t, &inv, &l);
     CVector dir;
     dir.x = l.x - o.x;
     dir.y = l.y - o.y;
@@ -941,8 +941,8 @@ char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 CPad* GetPad(int n); // 0x550530
 float* RwFrameGetLTM(void* f); // 0x8251a0
 static inline CVector* Func_553ca0(CVector* out, float x, float y, float z) { DRAFT_NO_THIS(0x553ca0); } // stub (0x553ca0): the draft passes fewer arguments than the callee takes
-CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
-CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
+CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float Func_8547ea(); // 0x8547ea
 float Func_854350(); // 0x854350 (cos, per unit_5b0b80.cpp)
 float Func_854480(); // 0x854480 (sin, per unit_5b0b80.cpp)
@@ -989,7 +989,7 @@ void CVehicle::Func_75bf90(void* fire) {
         if (g_bfc5c8[idx * 0x11c] == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
-            CVector* pr = Func_5b32c0(&tmp, &v, (CMatrix*)(size_t)*(int*)(self + 0x14));
+            CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)*(int*)(self + 0x14));
             v = *pr;
             float cur = WrapAngleNear(Func_8547ea(), *(float*)(self + 0x94c));
             float f4 = cur - *(float*)(self + 0x94c);
@@ -1065,7 +1065,7 @@ void CVehicle::Func_75bf90(void* fire) {
     float z0 = Func_854480();
     CVector dir = {x0, y0, z0};
     CVector rot;
-    CVector* pr = Func_5b3260(&rot, (CMatrix*)(size_t)*(int*)(self + 0x14), &dir);
+    CVector* pr = Multiply3x3_MV(&rot, (CMatrix*)(size_t)*(int*)(self + 0x14), &dir);
     CVector r = *pr;
     if (*(int*)(self + 0x698) != 0) {
         float f = *(short*)(self + 0x22) == 0x259 ? (float)c_8a1f70 : (float)c_8a1f50;

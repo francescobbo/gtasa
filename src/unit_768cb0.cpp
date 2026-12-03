@@ -2722,7 +2722,7 @@ void CPedFire_772::Func_7712e0() {
             v.x = shot == 0 ? gF_8a1f38_770 : gF_8a33e8_770;
             v.y = gF_8a301c_770;
             v.z = 1.0f;
-            CVector* res = Func_5b3320(&r, (CMatrix*)ent, &v);
+            CVector* res = MultiplyMatrixWithVector(&r, (CMatrix*)ent, &v);
             from.x = res->x;
             from.y = res->y;
             from.z = res->z;

@@ -209,7 +209,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
             if (*(int*)(model + 0x3c) != 5)
                 dummy += 4;
             CVector shift;
-            Func_5b3260(&shift, m_matrix, dummy);
+            Multiply3x3_MV(&shift, m_matrix, dummy);
             riderMatrix.pos = riderMatrix.pos + shift;
             if (!other->m_matrix) {
                 other->AllocateMatrix();

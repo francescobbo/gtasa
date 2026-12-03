@@ -222,7 +222,7 @@ extern float g_948e18; // 0x948e18
 extern float g_ca66b0; // 0xca66b0
 extern float g_ca66b4; // 0xca66b4
 float Func_8547ea(float a, float b);                        // 0x8547ea (x87 pair in, float out)
-CVector* Func_5b3320(CVector* out, void* obj, CVector* v); // 0x5b3320
+CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
 void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
     char* src = *(char**)(ped + 0x14) ? *(char**)(ped + 0x14) + 0x30 : ped + 4;
@@ -268,7 +268,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
             ((CUnk_5600f0_6a5*)(b + 4))->Func_5600f0((int)*(void**)(b + 0x14));
         }
         CVector out;
-        V = *Func_5b3320(&out, *(void**)(b + 0x14), &V);
+        V = *MultiplyMatrixWithVector(&out, *(void**)(b + 0x14), &V);
         char* c = *(char**)(self + 0x24);
         float q;
         if (*(void**)(c + 0x14) != 0) {
@@ -1951,7 +1951,7 @@ typedef bool (__thiscall *VFnBool_6a9)(void*, int);        // virtual slot 13 (+
 extern double g_8a23f8; // 0x8a23f8
 extern float g_8a1f3c;  // 0x8a1f3c
 static inline int Func_5831a0(float x, float y, float z, float r) { DRAFT_LOST_ARG(0x5831a0); } // stub (0x5831a0): the draft passes fewer arguments than the callee takes
-CVec3_6a9* Func_5b3320(CVec3_6a9* out, void* s, CVec3_6a9* in); // 0x5b3320
+CVec3_6a9* MultiplyMatrixWithVector(CVec3_6a9* out, void* s, CVec3_6a9* in); // 0x5b3320
 // 0x6a92e0
 void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* p = (char*)ped;
@@ -1968,7 +1968,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     self[0x22] = Func_5831a0(v[0] + sx, v[1] + sy, v[2] + sz, g_8a1f3c) != 0;
     CVec3_6a9 vec = { sx, sy, sz };
     CVec3_6a9 tb = { 0.0f, 0.0f, *(float*)&g_8a22e0 };
-    tb = *Func_5b3320(&vec, s, &tb);
+    tb = *MultiplyMatrixWithVector(&vec, s, &tb);
     ((CUnk_4259e0_6a9*)p)->Func_4259e0(&tb);
     short n = *(short*)tbl;
     for (int i = 0; i < n; i++)
@@ -2056,7 +2056,7 @@ int Func_6a9c80(unsigned int* list, CPed* ped, float* outPos, float* outHeading,
     }
     char* base = wantA ? (char*)&g_ca6c70 : (wantB ? (char*)&g_ca6ca0 : (char*)&g_ca6c40);
     CVec3_6a9 tmp;
-    CVec3_6a9* pf = Func_5b3320(&tmp, *(void**)(p + 0x14), (CVec3_6a9*)(base + 0x18));
+    CVec3_6a9* pf = MultiplyMatrixWithVector(&tmp, *(void**)(p + 0x14), (CVec3_6a9*)(base + 0x18));
     float radius = *(float*)(base + 0x24);
     float tx = pf->x, ty = pf->y, tz = pf->z;
     unsigned int* node = (unsigned int*)list[0];

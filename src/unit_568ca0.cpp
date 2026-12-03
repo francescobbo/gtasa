@@ -1930,7 +1930,7 @@ void CUnk_56061a_2::Func_56da80() {
                 up.y = 0;
                 up.z = ColTop_56d(c->held);
                 CVector p;
-                *EntPos_56d(c->object) = *Func_5b3320(&p, c->held->m_matrix, &up);
+                *EntPos_56d(c->object) = *MultiplyMatrixWithVector(&p, c->held->m_matrix, &up);
             }
         }
     }
@@ -1985,7 +1985,7 @@ void CUnk_56061a_2::Func_56da80() {
                     up.y = 0;
                     up.z = ColTop_56d(p);
                     CVector top;
-                    c->object->SetPosnV(Func_5b3320(&top, c->held->m_matrix, &up));
+                    c->object->SetPosnV(MultiplyMatrixWithVector(&top, c->held->m_matrix, &up));
                     c->object->m_flags &= ~1u;
                     Shorten_56d(c, hook.z - v.z); // sic: v is stale here (the top is not stored into it)
                     break;
@@ -2025,7 +2025,7 @@ void CUnk_56061a_2::Func_56da80() {
                 up.y = 0;
                 up.z = ColTop_56d(veh);
                 CVector tmp;
-                v = *Func_5b3320(&tmp, veh->m_matrix, &up);
+                v = *MultiplyMatrixWithVector(&tmp, veh->m_matrix, &up);
                 CVector d;
                 d.x = v.x - hook.x;
                 d.y = v.y - hook.y;
@@ -2039,7 +2039,7 @@ void CUnk_56061a_2::Func_56da80() {
                     up2.y = 0;
                     up2.z = ColTop_56d(veh);
                     CVector tmp2;
-                    c->object->SetPosnV(Func_5b3320(&tmp2, c->held->m_matrix, &up2));
+                    c->object->SetPosnV(MultiplyMatrixWithVector(&tmp2, c->held->m_matrix, &up2));
                     c->object->m_flags &= ~1u;
                     Shorten_56d(c, hook.z - v.z);
                     break;
@@ -2076,18 +2076,18 @@ void CUnk_56061a_2::Func_56da80() {
                 up.y = 0;
                 up.z = h;
                 CVector tmp;
-                v = *Func_5b3320(&tmp, o->m_matrix, &up);
+                v = *MultiplyMatrixWithVector(&tmp, o->m_matrix, &up);
                 int side = 0;
                 if (IsHookModel_56d(o->m_modelIndex)) {
                     CVector cand, v;
                     v.x = 0; v.y = 0; v.z = -ColTop_56d(o);
-                    Func_5b3320(&cand, o->m_matrix, &v);
+                    MultiplyMatrixWithVector(&cand, o->m_matrix, &v);
                     if (v.z < cand.z) { v = cand; side = 2; }
                     v.x = ColTop_56d(o); v.y = 0; v.z = 0;
-                    cand = *Func_5b3320(&tmp, o->m_matrix, &v);
+                    cand = *MultiplyMatrixWithVector(&tmp, o->m_matrix, &v);
                     if (v.z < cand.z) { v = cand; side = 3; }
                     v.x = -ColTop_56d(o); v.y = 0; v.z = 0;
-                    cand = *Func_5b3320(&tmp, o->m_matrix, &v);
+                    cand = *MultiplyMatrixWithVector(&tmp, o->m_matrix, &v);
                     if (v.z < cand.z) { v = cand; side = 1; }
                 }
                 CVector d;
@@ -2101,7 +2101,7 @@ void CUnk_56061a_2::Func_56da80() {
                     up2.y = 0;
                     up2.z = ColTop_56d(o);
                     CVector tmp2;
-                    c->object->SetPosnV(Func_5b3320(&tmp2, c->held->m_matrix, &up2));
+                    c->object->SetPosnV(MultiplyMatrixWithVector(&tmp2, c->held->m_matrix, &up2));
                     c->object->m_flags &= ~1u;
                     unsigned f = c->held->m_flags;
                     if ((f & 4) || (f & 0x40000)) {
