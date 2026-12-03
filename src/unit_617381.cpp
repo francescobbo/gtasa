@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "DraftArg.h"
 #include "Camera.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
@@ -1568,27 +1569,27 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
 extern float g_8a1d44;   // 0x8a1d44 (float constant, placeholder name)
-extern float g_8a1dc0;   // 0x8a1dc0 (float constant, z offset)
+extern double g_8a1dc0;   // 0x8a1dc0 (float constant, z offset)
 extern float g_8a1dcc;   // 0x8a1dcc (float constant, max height difference)
-extern float g_8a1dd0;   // 0x8a1dd0 (float constant)
-extern float g_8a1dd8;   // 0x8a1dd8 (float constant, z offset)
-extern float g_8a1f20;   // 0x8a1f20 (float constant)
-extern float g_8a1fb0;   // 0x8a1fb0 (float constant)
-extern float g_8a1fc0;   // 0x8a1fc0 (float constant)
-extern float g_8a2238;   // 0x8a2238 (float constant)
-extern float g_8b7508;   // 0x8b7508 (float constant)
+extern double g_8a1dd0;   // 0x8a1dd0 (float constant)
+extern double g_8a1dd8;   // 0x8a1dd8 (float constant, z offset)
+extern double g_8a1f20;   // 0x8a1f20 (float constant)
+extern double g_8a1fb0;   // 0x8a1fb0 (float constant)
+extern double g_8a1fc0;   // 0x8a1fc0 (float constant)
+extern double g_8a2238;   // 0x8a2238 (float constant)
+extern double g_8b7508;   // 0x8b7508 (float constant)
 extern char g_bfce94[];  // 0xbfce94 (area)
 extern char g_bfcedc[];  // 0xbfcedc (area)
 extern char g_bfcdb8;    // 0xbfcdb8 (flag)
 extern char g_ca6da0[];  // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
 extern char g_94564c[];  // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 extern char g_945654[];  // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
-char Func_421df0(float* p, float r, void* area); // 0x421df0 point in area
-char Func_421f00(float* p, float r);             // 0x421f00
-void Func_421d10(float x, float y, float z);     // 0x421d10
+static inline char Func_421df0(float* p, float r, void* area) { DRAFT_NO_THIS(0x421df0); } // stub (0x421df0): the draft passes fewer arguments than the callee takes
+static inline char Func_421f00(float* p, float r) { DRAFT_NO_THIS(0x421f00); } // stub (0x421f00): the draft passes fewer arguments than the callee takes
+static inline void Func_421d10(float x, float y, float z) { DRAFT_NO_THIS(0x421d10); } // stub (0x421d10): the draft passes fewer arguments than the callee takes
 float* Func_404b30();                            // 0x404b30 shortcut: member (ecx = unnamed object), draft calls it bare
-void Func_4259e0(CPed* ped, float* v);           // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
-void Func_6add10(CPed* ped, void* t, int slot, int b); // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
+void __fastcall Func_4259e0(CPed* ped, int, float* v);           // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
+void __fastcall Func_6add10(CPed* ped, int, void* t, int slot, int b); // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
 int Func_853e0c();                               // 0x853e0c random int
 float Func_854350();                             // 0x854350 float
 float Func_854480();                             // 0x854480 float
@@ -1642,7 +1643,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         float ox = *(float*)(g_ca6da0 + 8 * k), oy = *(float*)(g_ca6da0 + 8 * k + 4);
         float* cam = Func_404b30();
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
-        Func_4259e0(np, v);
+        Func_4259e0(np, 0, v);
         float* ep = EntityPos_617((char*)np);
         float ps[3] = {ep[0], ep[1], ep[2]};
         bool onGround = false;
@@ -1677,14 +1678,14 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     CTask* t = 0;
     void* mem = operator new(0x28);
     t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
-    Func_6add10(peds[0], t, 3, 0);
+    Func_6add10(peds[0], 0, t, 3, 0);
     for (int i = 1; i < n; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         mem = operator new(0x28);
         t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
-        Func_6add10(peds[i], t, 3, 0);
+        Func_6add10(peds[i], 0, t, 3, 0);
     }
     return 1;
 }
@@ -1749,14 +1750,14 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     grp->intel.Process();
     void* mem = operator new(0x28);
     CTask* t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
-    Func_6add10(peds[0], t, 3, 0);
+    Func_6add10(peds[0], 0, t, 3, 0);
     for (int i = 1; i < placed; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         mem = operator new(0x28);
         t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
-        Func_6add10(peds[i], t, 3, 0);
+        Func_6add10(peds[i], 0, t, 3, 0);
     }
     return 1;
 }

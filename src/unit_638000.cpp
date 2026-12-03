@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DraftArg.h"
 #include "TaskManager.h"
 #include <string.h>
 #include <stdio.h>
@@ -207,14 +208,14 @@ static void AddToListHead_639(CEntity* e) {
 }
 
 extern const float g_8a2488; // 0x8a2488 (initial best distance)
-extern const float g_8a1dd8; // 0x8a1dd8
-extern const float g_8a1de8; // 0x8a1de8
-extern const float g_8a1d60; // 0x8a1d60
+extern const double g_8a1dd8; // 0x8a1dd8
+extern const double g_8a1de8; // 0x8a1de8
+extern const double g_8a1d60; // 0x8a1d60
 extern const float g_8a1d68; // 0x8a1d68
-float* Func_404b30();                // 0x404b30 (reference point)
+static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
 float Func_854350();                 // 0x854350 cos
 float Func_854480();                 // 0x854480 sin
-void Func_568e60(int* slot);         // 0x568e60
+static inline void Func_568e60(int* slot) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
@@ -287,10 +288,10 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
 
 extern const float g_8a1b10;  // 0x8a1b10
 extern const double g_8a2238; // 0x8a2238
-void Func_6c7e40();           // 0x6c7e40 thiscall on the result block (ecx not modelled)
+static inline void Func_6c7e40() { DRAFT_NO_THIS(0x6c7e40); } // stub (0x6c7e40): the draft passes fewer arguments than the callee takes
 void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
                  float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
-void Func_5b3380();         // 0x5b3380 thiscall on a vector (ecx not modelled)
+static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
 float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 
 // 0x638f60

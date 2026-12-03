@@ -54,6 +54,7 @@ void CVehView_6ce140::Func_6ce140() {
 
 // --- 0x6ce1a0: hydraulics ---
 #include "Automobile.h"
+#include "DraftArg.h"
 #include "PlayerPed.h"
 #include "Pad.h"
 #include <math.h>
@@ -317,13 +318,13 @@ extern float g_8bc480;                // 0x8bc480
 extern float g_94b3ec;                // 0x94b3ec
 extern char gColModelSlots_cb9338[];  // 0xcb9338 (+0x30 per slot)
 struct CVehDraft_6cef { char Func_5fb9a0(); }; // 0x5fb9a0 (ECX = the vehicle, not recovered)
-int Func_6260e0();                    // 0x6260e0 (player value, the asm converts it to float)
-short Func_5505d0();                  // 0x5505d0 (pad axis; ECX not recovered)
+static inline int Func_6260e0() { DRAFT_NO_THIS(0x6260e0); } // stub (0x6260e0): the draft passes fewer arguments than the callee takes
+static inline short Func_5505d0() { DRAFT_NO_THIS(0x5505d0); } // stub (0x5505d0): the draft passes fewer arguments than the callee takes
 short Func_853e30();                  // 0x853e30 (pad value; ECX not recovered)
 float Func_404350(float a, float b);  // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
-void Func_41c350(const char* verts, const char* tri);        // 0x41c350 (ECX not recovered)
+static inline void Func_41c350(const char* verts, const char* tri) { DRAFT_NO_THIS(0x41c350); } // stub (0x41c350): the draft passes fewer arguments than the callee takes
 
 // rounding as the asm does it (round half away from zero; the asm uses the FPU rounding, not matched yet)
 static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }

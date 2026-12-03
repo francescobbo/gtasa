@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "DraftArg.h"
 #include <math.h>
 #include <new>
 #include "unk/CUnk_5b5110.h"
@@ -122,10 +123,10 @@ void CUnk_5b3832::Func_5b4c80(CUnk_5b3832* p0, float a1) {
 // note below), then either rotates it or runs the RW normal update; groups with
 // no life left return to the shared pass (0x5b4850).
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
-void Func_5b4850_t(int self); // 0x5b4850 (__thiscall, self in ecx)
-void Func_5b48c0_t(int self, float* p, float* n, float z); // 0x5b48c0 (__thiscall, self in ecx)
+void __fastcall Func_5b4850_t(int self, int); // 0x5b4850 (__thiscall, self in ecx)
+static inline void Func_5b48c0_t(int self, float* p, float* n, float z) { DRAFT_NO_THIS(0x5b48c0); } // stub (0x5b48c0): the draft passes fewer arguments than the callee takes
 long double Func_854db0(); // 0x854db0
-extern float gConst_8ae520; // 0x8ae520
+extern double gConst_8ae520; // 0x8ae520
 extern float gFlt_8a1efc; // 0x8a1efc
 extern double gDraft_8a2b68; // 0x8a2b68
 extern double gDraft_8a1fa8; // 0x8a1fa8
@@ -201,7 +202,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
             pfVar9 = pfVar10;
         } while (idx < count);
     }
-    if (allDead) Func_5b4850_t(param_1);
+    if (allDead) Func_5b4850_t(param_1, 0);
     *(int*)(param_1 + 0xc) += 1;
 }
 

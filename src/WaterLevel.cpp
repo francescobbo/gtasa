@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "DraftArg.h"
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Vector.h"
@@ -681,10 +682,10 @@ void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, 
 void FlushWater_721cf0();   // 0x721cf0
 unsigned Func_853e0c();     // 0x853e0c
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new
-void* Func_5b8f40(short model, int b); // 0x5b8f40 CObject(model, b)
+static inline void* Func_5b8f40(short model, int b) { DRAFT_NO_THIS(0x5b8f40); } // stub (0x5b8f40): the draft passes fewer arguments than the callee takes
 void Func_4259e0(CVector* p); // 0x4259e0
-void Func_560070(int m); // 0x560070 UpdateRwMatrix
-void Func_5b11d0(int m); // 0x5b11d0
+static inline void Func_560070(int m) { DRAFT_NO_THIS(0x560070); } // stub (0x560070): the draft passes fewer arguments than the callee takes
+static inline void Func_5b11d0(int m) { DRAFT_NO_THIS(0x5b11d0); } // stub (0x5b11d0): the draft passes fewer arguments than the callee takes
 void Func_57c410(void* e); // 0x57c410 WorldAdd
 extern int gWaterLightingIndex_cbbff8; // 0xcbbff8
 

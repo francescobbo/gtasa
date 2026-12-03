@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "DraftArg.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -704,7 +705,7 @@ char* RpClumpCreate();                                // 0x77ea80
 void RpClumpDestroy(void* clump);                     // 0x77eb00
 void RpClumpAddAtomic(void* clump, void* atomic);     // 0x77ec80
 void RwStreamSkip(void* s, int n);                    // 0x821510
-int  Func_760be0(void);                               // 0x760be0
+static inline int Func_760be0(void) { DRAFT_LOST_ARG(0x760be0); } // stub (0x760be0): the draft passes fewer arguments than the callee takes
 int  Func_7fbd60(int skin);                           // 0x7fbd60 (skin of the atomic's geometry)
 int  Func_7fbff0(int skin);                           // 0x7fbff0 (bone count)
 int  Func_7fc020(int skin);                           // 0x7fc020 (bone matrix array)

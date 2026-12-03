@@ -145,10 +145,10 @@ float* RwFrameGetLTM_8251a0(void* frame); // 0x8251a0
 double Func_854db0();               // 0x854db0
 void Func_8221c0(float* out, const float* in); // 0x8221c0
 extern float g_8a1dc8;              // 0x8a1dc8
-extern float g_8a30e8;              // 0x8a30e8
-extern float g_8a2b68;              // 0x8a2b68
-extern float g_8a1fa8;              // 0x8a1fa8
-extern float g_8a1dd8;              // 0x8a1dd8
+extern double g_8a30e8;              // 0x8a30e8
+extern double g_8a2b68;              // 0x8a2b68
+extern double g_8a1fa8;              // 0x8a1fa8
+extern double g_8a1dd8;              // 0x8a1dd8
 extern const char s____views_txt_009465f3[]; // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];     // 0x8a3e08 ("r")
 void* RwMalloc(int size, int hint); // 0x778660

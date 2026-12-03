@@ -1325,25 +1325,25 @@ void CWeapon_76e050::FireAreaEffect_76e050(char* owner, void* origin, float* dir
 
 extern char g_bfc448[];                  // 0xbfc448 (object passed to 0x517000)
 extern float g_8a23c4;                   // 0x8a23c4
-extern float g_8a1bc8;                   // 0x8a1bc8
-extern float g_8add38;                   // 0x8add38
-extern float g_8be478;                   // 0x8be478
-extern float g_8a1dd8;                   // 0x8a1dd8
-extern float g_8be480;                   // 0x8be480
-extern float g_8b8088;                   // 0x8b8088
+extern double g_8a1bc8;                   // 0x8a1bc8
+extern double g_8add38;                   // 0x8add38
+extern double g_8be478;                   // 0x8be478
+extern double g_8a1dd8;                   // 0x8a1dd8
+extern double g_8be480;                   // 0x8be480
+extern double g_8b8088;                   // 0x8b8088
 extern unsigned char gDat_94c71c;        // 0x94c71c (a 0..7 counter)
 char* FindPlayerPed_76edb0(int player);  // 0x560ee0
 void Func_550530_76edb0(int a, int b, int c, unsigned d, unsigned e, unsigned f); // 0x550530 (args not typed yet)
-void Func_552730_76edb0(int a, int b, unsigned c, unsigned d, unsigned e);        // 0x552730
+static inline void Func_552730_76edb0(int a, int b, unsigned c, unsigned d, unsigned e) { DRAFT_NO_THIS(0x552730); } // stub (0x552730): the draft passes fewer arguments than the callee takes
 void Func_517000_76edb0(char* a, float b);                                       // 0x517000
 void Func_541920_76edb0(int a, char* b, char* c);                                // 0x541920
-void Func_4b3e20_76edb0(char* a, float b, float c, float d, float e, float f, float g, int h); // 0x4b3e20
+static inline void Func_4b3e20_76edb0(char* a, float b, float c, float d, float e, float f, float g, int h) { DRAFT_NO_THIS(0x4b3e20); } // stub (0x4b3e20): the draft passes fewer arguments than the callee takes
 void Func_4b31c0_76edb0(char* a, int b);                                         // 0x4b31c0 (ctor-like, ecx = a)
-void Func_4b2b30_76edb0(char* a, int b);                                         // 0x4b2b30
-void Func_4b9910_76edb0(char* a, float* b, float* c, int d);                     // 0x4b9910
-void Func_61e970_76edb0(int a, char* b);                                         // 0x61e970
-void Func_4b9a10_76edb0(char* a);                                                // 0x4b9a10 (dtor, ecx = a)
-void Func_4b3f40_76edb0(char* a);                                                // 0x4b3f40 (dtor, ecx = a)
+static inline void Func_4b2b30_76edb0(char* a, int b) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
+static inline void Func_4b9910_76edb0(char* a, float* b, float* c, int d) { DRAFT_NO_THIS(0x4b9910); } // stub (0x4b9910): the draft passes fewer arguments than the callee takes
+static inline void Func_61e970_76edb0(int a, char* b) { DRAFT_NO_THIS(0x61e970); } // stub (0x61e970): the draft passes fewer arguments than the callee takes
+void __fastcall Func_4b9a10_76edb0(char* a, int);                                                // 0x4b9a10 (dtor, ecx = a)
+void __fastcall Func_4b3f40_76edb0(char* a, int);                                                // 0x4b3f40 (dtor, ecx = a)
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
@@ -1397,28 +1397,28 @@ int CWeapon_76e050::Func_76edb0(char* ped) {
     Func_4b31c0_76edb0(obj_7c, 0);
     Func_4b2b30_76edb0(obj_7c, 0);
     Func_61e970_76edb0(0x16, ped);
-    Func_4b9a10_76edb0(obj_7c);
-    Func_4b3f40_76edb0(obj_b0);
+    Func_4b9a10_76edb0(obj_7c, 0);
+    Func_4b3f40_76edb0(obj_b0, 0);
     return 1;
 }
 
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
-int Func_4b1200_76f190(const char* name, int a, int b, int c);                                 // 0x4b1200
-void Func_4b19f0_76f190();                                                                      // 0x4b19f0
+static inline int Func_4b1200_76f190(const char* name, int a, int b, int c) { DRAFT_NO_THIS(0x4b1200); } // stub (0x4b1200): the draft passes fewer arguments than the callee takes
+static inline void Func_4b19f0_76f190() { DRAFT_NO_THIS(0x4b19f0); } // stub (0x4b19f0): the draft passes fewer arguments than the callee takes
 void Func_45b1b0_76f190();                                                                      // 0x45b1b0
 void Func_572cd0_76f190(int a, float b);                                                        // 0x572cd0
-void Func_600510_76f190(CVector* out, int a, int b);                                            // 0x600510
+static inline void Func_600510_76f190(CVector* out, int a, int b) { DRAFT_NO_THIS(0x600510); } // stub (0x600510): the draft passes fewer arguments than the callee takes
 char Func_7539f0_76f190(CVector* pos, float* sx, float* sy, int* a, int b, int c);              // 0x7539f0
 bool Func_584a90_76f190(CVector* s, CVector* e, void* cp, int* hit, bool a, bool b, bool c, bool d, bool e2,
                         bool f, bool g, bool h);                                                // 0x584a90
-void Func_5b3380_76f190(CVector* v);                                                            // 0x5b3380
+void __fastcall Func_5b3380_76f190(CVector* v, int);                                                            // 0x5b3380
 extern int g_ca3db0_76f190;   // 0xca3db0
 extern int g_ca3db4_76f190;   // 0xca3db4
-extern float g_8a1d10_76f190; // 0x8a1d10
-extern float g_8a1e08_76f190; // 0x8a1e08
-extern float g_8bc5c8_76f190; // 0x8bc5c8
-extern float g_8a1f70_76f190; // 0x8a1f70
-extern float g_8a22b0_76f190; // 0x8a22b0
+extern double g_8a1d10_76f190; // 0x8a1d10
+extern double g_8a1e08_76f190; // 0x8a1e08
+extern double g_8bc5c8_76f190; // 0x8bc5c8
+extern double g_8a1f70_76f190; // 0x8a1f70
+extern double g_8a22b0_76f190; // 0x8a22b0
 extern float g_bfcdcc_76f190; // 0xbfcdcc
 extern float g_bfcdd0_76f190; // 0xbfcdd0
 extern float g_bfcdd4_76f190; // 0xbfcdd4
@@ -1476,7 +1476,7 @@ int Func_76f190(int param_1, char* ent) {
             continue;
         cam = CamPos_76f190();
         CVector dir = {cam->x - ray.x, cam->y - ray.y, cam->z - ray.z};
-        Func_5b3380_76f190(&dir);
+        Func_5b3380_76f190(&dir, 0);
         dir.x *= g_8a22b0_76f190;
         dir.y *= g_8a22b0_76f190;
         dir.z *= g_8a22b0_76f190;
@@ -1527,7 +1527,7 @@ void Func_76fb50(int* param_1, int a2, int a3, int a4, int a5, int a6, int a7, i
 extern float g_8be494_768;   // 0x8be494
 extern float g_8be498_768;   // 0x8be498
 extern float g_8a2014_768;   // 0x8a2014
-bool Func_5fc460_768(char* e, float r);                                                       // 0x5fc460
+static inline bool Func_5fc460_768(char* e, float r) { DRAFT_NO_THIS(0x5fc460); } // stub (0x5fc460): the draft passes fewer arguments than the callee takes
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
 // 0x76fd20
@@ -2264,31 +2264,31 @@ char Func_43fb70_770(char* e);  // 0x43fb70
 char Func_43fbd0_770(char* e);  // 0x43fbd0
 char Func_7539f0_770(float* pos, float* sx, float* sy, unsigned* a, int b, int c); // 0x7539f0 (args not checked)
 int Func_560da0_770(int, int);  // 0x560da0 (args not checked)
-int Func_5fb010_770(float* dir); // 0x5fb010
+static inline int Func_5fb010_770(float* dir) { DRAFT_NO_THIS(0x5fb010); } // stub (0x5fb010): the draft passes fewer arguments than the callee takes
 char* Func_4ddc10_770(char* clump, int a, int b); // 0x4ddc10
 void Func_76d6f0_770(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
-void Func_711d10_770(int, int, float, int, int, int); // 0x711d10 (args not checked)
+static inline void Func_711d10_770(int, int, float, int, int, int) { DRAFT_NO_THIS(0x711d10); } // stub (0x711d10): the draft passes fewer arguments than the callee takes
 float Func_8545b0_770();        // 0x8545b0
-void Func_5130c0_770(int ev, int a, char* ent);  // 0x5130c0
+static inline void Func_5130c0_770(int ev, int a, char* ent) { DRAFT_NO_THIS(0x5130c0); } // stub (0x5130c0): the draft passes fewer arguments than the callee takes
 extern float gF_8a1d44_770;     // 0x8a1d44
 extern float gF_8a1f3c_770;     // 0x8a1f3c
 extern float gF_8a3834_770;     // 0x8a3834
 extern float gF_8a5624_770;     // 0x8a5624
-extern float gF_8a17c8_770;     // 0x8a17c8
+extern double gF_8a17c8_770;     // 0x8a17c8
 extern float gF_8a251c_770;     // 0x8a251c
-extern float gF_8a2b68_770;     // 0x8a2b68
-extern float gF_8a1fa8_770;     // 0x8a1fa8
-extern float gF_8a1d60_770;     // 0x8a1d60
-extern float gF_8a1dd0_770;     // 0x8a1dd0
-extern float gF_8a1d10_770;     // 0x8a1d10
+extern double gF_8a2b68_770;     // 0x8a2b68
+extern double gF_8a1fa8_770;     // 0x8a1fa8
+extern double gF_8a1d60_770;     // 0x8a1d60
+extern double gF_8a1dd0_770;     // 0x8a1dd0
+extern double gF_8a1d10_770;     // 0x8a1d10
 extern float gF_8a2564_770;     // 0x8a2564
-extern float gF_8a1dd8_770;     // 0x8a1dd8
-extern float gF_8a1d30_770;     // 0x8a1d30
+extern double gF_8a1dd8_770;     // 0x8a1dd8
+extern double gF_8a1d30_770;     // 0x8a1d30
 extern float gF_8a1f38_770;     // 0x8a1f38
 extern float gF_8a301c_770;     // 0x8a301c
 extern float gF_8a33e8_770;     // 0x8a33e8
-extern float gF_8a38a0_770;     // 0x8a38a0
-extern float gF_8a2490_770;     // 0x8a2490
+extern double gF_8a38a0_770;     // 0x8a38a0
+extern double gF_8a2490_770;     // 0x8a2490
 extern float gF_ca3db0_770;     // 0xca3db0 (screen width)
 extern float gF_ca3db4_770;     // 0xca3db4 (screen height)
 struct Pool770 { char* objects; unsigned char* flags; int size; }; // flag bit 7 = free
@@ -2395,52 +2395,52 @@ extern char gStrFlamethrower_771[];   // 0x8be4b8
 extern char gStrSpraycan_771[];       // 0x8be4ac
 extern char gStrExtinguisher_771[];   // 0x8be49b
 extern int gB12818_771[];             // 0xb12818 (per-weapon info table, indexed by the ped's weapon slot)
-extern float gF_8a1f20_771;           // 0x8a1f20
-extern float gF_8a2378_771;           // 0x8a2378
-extern float gF_8a2570_771;           // 0x8a2570
+extern double gF_8a1f20_771;           // 0x8a1f20
+extern double gF_8a2378_771;           // 0x8a2378
+extern double gF_8a2570_771;           // 0x8a2570
 extern float gF_8a231c_771;           // 0x8a231c
-extern float gF_8a1dd0_771;           // 0x8a1dd0
-extern float gF_8a1fc0_771;           // 0x8a1fc0
-extern float gF_8b1508_771;           // 0x8b1508
-extern float gF_8a1fe8_771;           // 0x8a1fe8
-extern float gF_8a2238_771;           // 0x8a2238
-extern float gF_8be4d8_771;           // 0x8be4d8
-extern float gF_8b1410_771;           // 0x8b1410
-extern float gF_8a23f8_771;           // 0x8a23f8
-extern float gF_8a1e28_771;           // 0x8a1e28
-extern float gF_8be4e0_771;           // 0x8be4e0
-extern float gF_8a23c8_771;           // 0x8a23c8
-extern float gF_8a3458_771;           // 0x8a3458
-extern float gF_8a1d10_771;           // 0x8a1d10
-extern float gF_8a1ef0_771;           // 0x8a1ef0
-extern float gF_8be4d0_771;           // 0x8be4d0
+extern double gF_8a1dd0_771;           // 0x8a1dd0
+extern double gF_8a1fc0_771;           // 0x8a1fc0
+extern double gF_8b1508_771;           // 0x8b1508
+extern double gF_8a1fe8_771;           // 0x8a1fe8
+extern double gF_8a2238_771;           // 0x8a2238
+extern double gF_8be4d8_771;           // 0x8be4d8
+extern double gF_8b1410_771;           // 0x8b1410
+extern double gF_8a23f8_771;           // 0x8a23f8
+extern double gF_8a1e28_771;           // 0x8a1e28
+extern double gF_8be4e0_771;           // 0x8be4e0
+extern double gF_8a23c8_771;           // 0x8a23c8
+extern double gF_8a3458_771;           // 0x8a3458
+extern double gF_8a1d10_771;           // 0x8a1d10
+extern double gF_8a1ef0_771;           // 0x8a1ef0
+extern double gF_8be4d0_771;           // 0x8be4d0
 extern float gF_c0fd50_771;           // 0xc0fd50
-int   Func_4b1200_771(char* name, V3_771* off, void* m, int a); // 0x4b1200 (fx create; thiscall in the original, draft)
-void  Func_4a4ef0_771(void* m, V3_771* pos, V3_771* dir);   // 0x4a4ef0 (draft)
+static inline int Func_4b1200_771(char* name, V3_771* off, void* m, int a) { DRAFT_NO_THIS(0x4b1200); } // stub (0x4b1200): the draft passes fewer arguments than the callee takes
+static inline void Func_4a4ef0_771(void* m, V3_771* pos, V3_771* dir) { DRAFT_NO_THIS(0x4a4ef0); } // stub (0x4a4ef0): the draft passes fewer arguments than the callee takes
 void  Func_4b1d00(int a, float f);                          // 0x4b1d00
 char* FindPlayerPed(int player);                             // 0x560ee0 (one-arg call site)
-void  Func_4b1f40_771();                                     // 0x4b1f40
-void  Func_4b1910_771();                                     // 0x4b1910
-void  Func_4b2380_771(int a);                                // 0x4b2380
-void  Func_4b1c70_771(int fx, void* m);                      // 0x4b1c70 (thiscall: ecx = fx; draft)
-void  Func_4b1a10_771(int fx);                               // 0x4b1a10 (thiscall: ecx = fx; draft)
+static inline void Func_4b1f40_771() { DRAFT_NO_THIS(0x4b1f40); } // stub (0x4b1f40): the draft passes fewer arguments than the callee takes
+static inline void Func_4b1910_771() { DRAFT_NO_THIS(0x4b1910); } // stub (0x4b1910): the draft passes fewer arguments than the callee takes
+static inline void Func_4b2380_771(int a) { DRAFT_NO_THIS(0x4b2380); } // stub (0x4b2380): the draft passes fewer arguments than the callee takes
+void  __fastcall Func_4b1c70_771(int fx, int, void* m);                      // 0x4b1c70 (thiscall: ecx = fx; draft)
+void  __fastcall Func_4b1a10_771(int fx, int);                               // 0x4b1a10 (thiscall: ecx = fx; draft)
 void* RwMatrixCreate();                                      // 0x827290
 void  RwMatrixDestroy_827260(void* m);                       // 0x827260
 void  Func_54ced0_771(float a, float b, float c, float d);   // 0x54ced0 (result unused here)
 float Func_8547ea_771();                                     // 0x8547ea
-float Func_854480_771();                                     // 0x854480
+static inline float Func_854480_771() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 float Func_854350_771();                                     // 0x854350
 float Func_857060_771();                                     // 0x857060
-void  Func_5b3380_771();                                     // 0x5b3380
-void  Func_600510_771(void* out, int a, int b);              // 0x600510
-char  Func_516ee0_771();                                     // 0x516ee0
-void  Func_521880_771(float r, float x, float y, float z, V3_771* o1, V3_771* o2); // 0x521880
+static inline void Func_5b3380_771() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
+static inline void Func_600510_771(void* out, int a, int b) { DRAFT_NO_THIS(0x600510); } // stub (0x600510): the draft passes fewer arguments than the callee takes
+static inline char Func_516ee0_771() { DRAFT_NO_THIS(0x516ee0); } // stub (0x516ee0): the draft passes fewer arguments than the callee takes
+static inline void Func_521880_771(float r, float x, float y, float z, V3_771* o1, V3_771* o2) { DRAFT_NO_THIS(0x521880); } // stub (0x521880): the draft passes fewer arguments than the callee takes
 char  Func_54a170_771(float x, float y, float z, int a, int b, int c, float s);   // 0x54a170
 void  Func_76cee0_771(char* owner, int type, float x, float y, float z, float ax, float ay, float az); // 0x76cee0
-void  Func_76fb50_771(float a, float b, float c, float d, float e, float f, char* ped, int w); // 0x76fb50
-void  Func_770740_771(int h);                                // 0x770740
+static inline void Func_76fb50_771(float a, float b, float c, float d, float e, float f, char* ped, int w) { DRAFT_LOST_ARG(0x76fb50); } // stub (0x76fb50): the draft passes fewer arguments than the callee takes
+static inline void Func_770740_771(int h) { DRAFT_LOST_ARG(0x770740); } // stub (0x770740): the draft passes fewer arguments than the callee takes
 int   Func_560ee0_771(int a, char* ped, V3_771* from, V3_771* to, int c); // 0x560ee0 (five-arg call site)
-char* Func_545010_771();                                     // 0x545010
+static inline char* Func_545010_771() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
 V3_771* Func_5b3320_771(V3_771* out, void* m, V3_771* v);   // 0x5b3320
 int   Func_761890_771(int a);                                // 0x761890
 int   Func_7f99a0_771(int a, int b);                         // 0x7f99a0
@@ -2462,7 +2462,7 @@ void Func_771a90(int* rec, V3_771 pos, V3_771 dir) {
     } else {
         if (rec[6] == 0 || rec[0] == 0x12)
             return;
-        Func_4b1a10_771(rec[6]);
+        Func_4b1a10_771(rec[6], 0);
         rec[6] = 0;
         return;
     }
@@ -2479,7 +2479,7 @@ void Func_771a90(int* rec, V3_771 pos, V3_771 dir) {
             Func_4b1d00(1, 1.0f);
         }
     } else {
-        Func_4b1c70_771(rec[6], m);
+        Func_4b1c70_771(rec[6], 0, m);
         Func_4b1d00(1, 1.0f);
     }
     RwMatrixDestroy_827260(m);
@@ -2767,13 +2767,13 @@ void CPedFire_772::Func_772770() {
         ped[0x4ab] = 0x14;
 }
 
-void Func_4100f0_768(CVector* a, CVector* b, float* line); // 0x4100f0
+void __fastcall Func_4100f0_768(CVector* a, int, CVector* b, float* line); // 0x4100f0
 void* GetAnimHierarchyFromSkinClump_768(void* clump);     // 0x761890
 int RpHAnimIDGetIndex_768(void* hier, int id);            // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray_768(void* hier);     // 0x7f9920
 void RwV3dTransformPoints_768(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 bool ProcessLineSphere_768(const float* line, const float* sphere, char* cp, float* minT); // 0x411500
-void Func_41aa00_768(void* cp);                           // 0x41aa00 (CColPoint copy)
+static inline void Func_41aa00_768(void* cp) { DRAFT_NO_THIS(0x41aa00); } // stub (0x41aa00): the draft passes fewer arguments than the callee takes
 // 0x7727f0
 // draft: a shot that hit vehicle *hit. When the ray from->to meets the bone sphere of the driver or a passenger
 // (occupant +0x470 bit 26 set), *hit becomes that occupant. The vehicle-body test (vehicle +0x590 == 0) is not
@@ -2784,7 +2784,7 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint_768* cp, int weap
         return;
     Func_41aa00_768(cp);
     float line[8];
-    Func_4100f0_768(from, to, line);
+    Func_4100f0_768(from, 0, to, line);
     float minT = 1.0f;
     bool found = false;
     for (int i = 0; i < 9; i++) {
@@ -2881,7 +2881,7 @@ bool CWeaponFire_772::Func_772d40(char* ped, bool left, bool right) {
 }
 
 // 0x5ff890 is CPed::GetWeaponSkill, declared here for the draft
-unsigned char Func_5ff890_768(int weapon); // 0x5ff890 (CPed::GetWeaponSkill)
+static inline unsigned char Func_5ff890_768(int weapon) { DRAFT_NO_THIS(0x5ff890); } // stub (0x5ff890): the draft passes fewer arguments than the callee takes
 // 0x772e30
 // draft: fires this weapon (its type at +0) by owner along from / to at target. Only the weapon-info lookup is
 // transcribed; the aim, line-test and shot-spawn branches are not and call gta_missing_at.
@@ -2912,7 +2912,7 @@ extern unsigned char g_bfc4a1;                 // 0xbfc4a1 current camera index 
 extern unsigned char g_bfcc78;                 // 0xbfcc78 (weapon/camera type word)
 extern unsigned char g_9e0ca0;                 // 0x9e0ca0
 extern char g_c1021d[];                        // 0xc1021d (400-byte stride by gPlayerIndex)
-extern float k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
+extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
 extern float k_8a1fc8, k_8a1fc0, k_8a23c4, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1e10, k_8a4058, k_8a1b28, k_8a251c, k_8a2228;
 extern unsigned gTimeMs_768;                   // 0xc0fd74 (also used as int)
 extern float gTimeStep;                        // 0xc0fd50
@@ -2927,7 +2927,7 @@ char* FindPlayerPed(int player);                       // 0x560ee0
 int rand_750();                                        // 0x853e0c
 int Func_853e30();                                     // 0x853e30
 void Func_550530(int a, unsigned b, float c, int d = 0); // 0x550530
-void Func_550480(unsigned a, float b, unsigned c);     // 0x550480
+static inline void Func_550480(unsigned a, float b, unsigned c) { DRAFT_NO_THIS(0x550480); } // stub (0x550480): the draft passes fewer arguments than the callee takes
 void Func_5524d0(unsigned a, unsigned b);              // 0x5524d0
 float Func_408600_768(float* v);                       // 0x408600 (CVector::Magnitude, ecx = v)
 double Func_854480_768(double x);                      // 0x854480 (sin; x87 argument not recovered)
@@ -2946,8 +2946,8 @@ void Func_602660_768(int a);                           // 0x602660
 float Func_56f8c0_768();                               // 0x56f8c0
 void Func_572cd0_768(unsigned stat, float v);          // 0x572cd0
 int Func_777310_768();                                 // 0x777310
-void Func_560570_768();                                // 0x560570
-void Func_5600f0_768(int a);                           // 0x5600f0
+static inline void Func_560570_768() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
+static inline void Func_5600f0_768(int a) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
 float* Func_5b3320_768(float* out, int matrix, float* v); // 0x5b3320
 void Func_8547ea_768();                                // 0x8547ea
 

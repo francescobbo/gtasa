@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "DraftArg.h"
 #include <windows.h>
 #include "Entity.h"
 #include "Pool.h"
@@ -823,7 +824,7 @@ unsigned int CTypedBulkView_5a74b0::Func_5ae5d0(int param_2) {
 
 // ---- drafts 0x5af210, 0x5af3d0, 0x5af580 (draft: callee roles and the float/int split of the
 // stack arguments are guessed from Ghidra; the asm reads most of them as ints, so they go through bit casts) ----
-int Func_5a6de0(int, int, int, int); // 0x5a6de0
+static inline int Func_5a6de0(int, int, int, int) { DRAFT_NO_THIS(0x5a6de0); } // stub (0x5a6de0): the draft passes fewer arguments than the callee takes
 int Func_5a6670(int, int, int, unsigned char); // 0x5a6670
 unsigned int Func_5a82c0(int, int, int, float, int, float, float *, float *, char); // 0x5a82c0
 unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
@@ -1537,17 +1538,17 @@ extern char gDraft_c40eb4[]; // 0xc40eb4
 unsigned int *Func_5b3320(void *out, unsigned int id, unsigned int *inout); // 0x5b3320
 void Func_560570(); // 0x560570
 void Func_5600f0(int); // 0x5600f0
-void Func_451690(float minX, float maxX, float minY, float maxY); // 0x451690
-void Func_451930(int); // 0x451930
+static inline void Func_451690(float minX, float maxX, float minY, float maxY) { DRAFT_NO_THIS(0x451690); } // stub (0x451690): the draft passes fewer arguments than the callee takes
+static inline void Func_451930(int) { DRAFT_NO_THIS(0x451930); } // stub (0x451930): the draft passes fewer arguments than the callee takes
 int Func_62d160(); // 0x62d160
 int Func_62ef20(int); // 0x62ef20
 int Func_4082b0(float); // 0x4082b0
 int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
-void Func_472630(const char *name, int entity, int type); // 0x472630
+static inline void Func_472630(const char *name, int entity, int type) { DRAFT_NO_THIS(0x472630); } // stub (0x472630): the draft passes fewer arguments than the callee takes
 void Func_600a80(int a0); // 0x600a80
 void Func_61ce70(int a0); // 0x61ce70
 void *Func_639c00(unsigned int size); // 0x639c00
-unsigned int Func_6a0300(int self); // 0x6a0300
+static inline unsigned int Func_6a0300(int self) { DRAFT_NO_THIS(0x6a0300); } // stub (0x6a0300): the draft passes fewer arguments than the callee takes
 void Func_6add10(unsigned int task, int slot, int b); // 0x6add10
 void Func_62e8f0(int ped); // 0x62e8f0
 
@@ -1758,9 +1759,9 @@ extern double g_8a30e8;      // 0x8a30e8
 extern double gDraft_8a1dd0; // 0x8a1dd0
 extern double gTypedDraft_8a1dc0; // 0x8a1dc0
 extern float gD_8a2000;      // 0x8a2000
-extern float gD_8a1f98;      // 0x8a1f98
+extern double gD_8a1f98;      // 0x8a1f98
 extern float gD_8a1fa0;      // 0x8a1fa0
-extern float gD_8a22b0;      // 0x8a22b0
+extern double gD_8a22b0;      // 0x8a22b0
 extern float gD_8b1bbc;      // 0x8b1bbc
 extern float gD_8b1bb8;      // 0x8b1bb8
 extern unsigned int gD_8a3628; // 0x8a3628
@@ -1770,7 +1771,7 @@ unsigned int Func_5a82c0(int, int, int, float, int, float, float *, float *, cha
 void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag); // 0x5a6ba0
 unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
 unsigned int Func_5a8c20(char, int, float, float, float, float); // 0x5a8c20
-int Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int *p10, int *p11, int *p12, int *p13, unsigned int *p14, unsigned int *p15); // 0x5a8890
+static inline int Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int *p10, int *p11, int *p12, int *p13, unsigned int *p14, unsigned int *p15) { DRAFT_NO_THIS(0x5a8890); } // stub (0x5a8890): the draft passes fewer arguments than the callee takes
 void Func_5a71b0(int, int, int, int); // 0x5a71b0
 unsigned int Func_5a66b0(int, int, unsigned int); // 0x5a66b0
 void __fastcall Func_5ac600(int param_1);
@@ -2435,14 +2436,14 @@ extern double gLift_8a1dc0;             // 0x8a1dc0
 unsigned int BranchBulkCall_853e0c();   // 0x853e0c
 int Func_853e30();                      // 0x853e30
 int GetLoadedPedModel_4082b0(int start); // 0x4082b0
-void Func_5a6fc0(unsigned int want, int *outX, int *outY); // 0x5a6fc0
-void Func_5a7080(float a, float b, float *out); // 0x5a7080
+static inline void Func_5a6fc0(unsigned int want, int *outX, int *outY) { DRAFT_NO_THIS(0x5a6fc0); } // stub (0x5a6fc0): the draft passes fewer arguments than the callee takes
+static inline void Func_5a7080(float a, float b, float *out) { DRAFT_NO_THIS(0x5a7080); } // stub (0x5a7080): the draft passes fewer arguments than the callee takes
 int Func_6301e0(float radius, int model, float *pos, int flag); // 0x6301e0
 void Func_600a80(int a0);                // 0x600a80
 void Func_61ce70(int a0);                // 0x61ce70
 void *Func_639c00(unsigned int size);    // 0x639c00 operator new
 unsigned int __fastcall Func_6a09d0(void *mem, int /* unused edx */, int a, int b); // 0x6a09d0 ctor
-unsigned int Func_6a0730(void *mem, int a);        // 0x6a0730 ctor
+unsigned int __fastcall Func_6a0730(void *mem, int, int a);        // 0x6a0730 ctor
 unsigned int __fastcall Func_6a0560(void *mem, int /* unused edx */, int a);        // 0x6a0560 ctor
 void Func_6add10(unsigned int task, int slot, int b); // 0x6add10
 int RandomRange(int lo, int hi);        // 0x407320
@@ -2498,7 +2499,7 @@ void CBranchBulkCall_5aa840::Call() {
                     task = mem ? Func_6a09d0(mem, 0, (int)this, 0) : 0;
                 } else {
                     mem = Func_639c00(0x34);
-                    task = mem ? Func_6a0730(mem, (int)this) : 0;
+                    task = mem ? Func_6a0730(mem, 0, (int)this) : 0;
                 }
                 Func_6add10(task, 4, 0);
             }
@@ -2757,22 +2758,22 @@ unsigned int CTypedBulkCall_5a8200::Call() {
 
 // 0x5a82c0 (draft: matrix helpers and the object creation are placeholders named after their address;
 // the stack matrices are the decompiler's local_* blocks)
-int Func_4b03d0(); // 0x4b03d0
-int Func_4b0380(); // 0x4b0380
-void Func_4b0300(int entry); // 0x4b0300
+static inline int Func_4b03d0() { DRAFT_NO_THIS(0x4b03d0); } // stub (0x4b03d0): the draft passes fewer arguments than the callee takes
+static inline int Func_4b0380() { DRAFT_NO_THIS(0x4b0380); } // stub (0x4b0380): the draft passes fewer arguments than the callee takes
+static inline void Func_4b0300(int entry) { DRAFT_NO_THIS(0x4b0300); } // stub (0x4b0300): the draft passes fewer arguments than the callee takes
 void *Func_4040a0(unsigned int size); // 0x4040a0
 void *__fastcall Func_403e00(void *mem, int /* unused edx */); // 0x403e00
-void Func_560620(void *m); // 0x560620
+static inline void Func_560620(void *m) { DRAFT_NO_THIS(0x560620); } // stub (0x560620): the draft passes fewer arguments than the callee takes
 void Func_57c410(void *ent); // 0x57c410
 void Func_5a6ba0(int p2, int p3, float x, float y, int kind, int flag); // 0x5a6ba0
-bool Func_5a6b10(int x, int y, float w, float h, unsigned char skipTab); // 0x5a6b10
-void Func_5b12d0(void *m); // 0x5b12d0
+static inline bool Func_5a6b10(int x, int y, float w, float h, unsigned char skipTab) { DRAFT_NO_THIS(0x5a6b10); } // stub (0x5a6b10): the draft passes fewer arguments than the callee takes
+void __fastcall Func_5b12d0(void *m, int); // 0x5b12d0
 void Func_5b1390(float x, float y, float z); // 0x5b1390
-void Func_5b15d0(float angle); // 0x5b15d0
+static inline void Func_5b15d0(float angle) { DRAFT_NO_THIS(0x5b15d0); } // stub (0x5b15d0): the draft passes fewer arguments than the callee takes
 void *Func_5b2590(void *out, void *a, void *b); // 0x5b2590
 void Func_5b1e10(void *m); // 0x5b1e10
 void Func_5b1130(void *m); // 0x5b1130
-void Func_5b2770(void *m, int owns); // 0x5b2770
+static inline void Func_5b2770(void *m, int owns) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
 unsigned short Func_853e0c(); // 0x853e0c
 int Func_853e30(); // 0x853e30 (float to int: the operand is on the FPU stack in the original)
 extern double gDraft_8a1dd0; // 0x8a1dd0
@@ -2810,19 +2811,19 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
 
     fVar3 = (float)gDraft_8a1dd0;
     if (cfg[0x13] == 0) {
-        Func_5b12d0(m1);
+        Func_5b12d0(m1, 0);
     } else {
         fVar7 = fVar3 - local_18 * fVar3;
         local_20 = fVar3 - local_20 * fVar3;
-        Func_5b12d0(m1);
+        Func_5b12d0(m1, 0);
         Func_5b1390(fVar7, local_20, 0.0f);
-        Func_5b12d0(m1);
+        Func_5b12d0(m1, 0);
         b = cfg[0x13];
         local_18 = (float)(b * 2);
         local_14 = (float)Func_853e0c() * (float)g_8a1cf8;
         local_14 = (float)(Func_853e30() - b) * (float)gDraft_8adc20;
         Func_5b15d0(local_14);
-        Func_5b12d0(m1);
+        Func_5b12d0(m1, 0);
         local_14 = -fVar7;
         Func_5b1390(local_14, -local_20, gDraft_8a22bc);
         Func_5b2590(m3, m4, m5);
@@ -2836,7 +2837,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
         fVar7 = local_1c;
     }
     Func_5b2770((unsigned char *)param_1 + 0x18, 0);
-    Func_5b12d0(m7);
+    Func_5b12d0(m7, 0);
     Func_5b15d0((float)param_5 * (float)gDraft_8a1fa8 * (float)gDraft_8a1dd0);
 
     cell_x = 0;
@@ -2948,11 +2949,11 @@ int CTypedBulkView_5a74b0::Func_5a8890(int p2, int p3, int p4, int p5, int p6, i
 // callees of 0x5a8c20 that no other unit in this file declares yet
 extern double gDraft_8a2b68; // 0x8a2b68
 int Func_5b90b0(int); // 0x5b90b0
-unsigned int Func_5b8f40(unsigned short, int); // 0x5b8f40
+static inline unsigned int Func_5b8f40(unsigned short, int) { DRAFT_NO_THIS(0x5b8f40); } // stub (0x5b8f40): the draft passes fewer arguments than the callee takes
 void Func_57c480(void *ent); // 0x57c480
-void Func_4b0340(int entry); // 0x4b0340
+static inline void Func_4b0340(int entry) { DRAFT_NO_THIS(0x4b0340); } // stub (0x4b0340): the draft passes fewer arguments than the callee takes
 bool Func_5ae220(void *p); // 0x5ae220
-int Func_5ae260(int, int, float, float, float); // 0x5ae260 (a member of CBulkView_5a74b0 in this file; the original's receiver not recovered)
+static inline int Func_5ae260(int, int, float, float, float) { DRAFT_NO_THIS(0x5ae260); } // stub (0x5ae260): the draft passes fewer arguments than the callee takes
 
 // 0x5a8aa0
 // draft: argument roles from the stack layout, same shape as 0x5a8890; the random draw for mode -1
@@ -3026,7 +3027,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
         local_30 = 0;
         local_7c = 0;
         local_78 = 0;
-        Func_5b12d0(local_bc);
+        Func_5b12d0(local_bc, 0);
         Func_5b15d0((param_7 * (float)gDraft_8a1fa8) / (float)gDraft_8a2b68);
         local_44 = local_44 + local_20;
         local_40 = local_40 + local_1c;
@@ -3366,7 +3367,7 @@ void CUnk_5a74b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
 
 extern float g_8a3244; // 0x8a3244
 bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
-void Func_5a6c70(int, int, unsigned int, unsigned int); // 0x5a6c70
+static inline void Func_5a6c70(int, int, unsigned int, unsigned int) { DRAFT_NO_THIS(0x5a6c70); } // stub (0x5a6c70): the draft passes fewer arguments than the callee takes
 unsigned char Func_5a6d90(int, int); // 0x5a6d90
 // 0x5ad620
 // draft: Ghidra's callee arities are kept as drawn; 0x5ad080 takes a 4th stack argument in the original.
@@ -3539,7 +3540,7 @@ public:
 
 extern float g_8a24c8; // 0x8a24c8
 extern unsigned char gDraft_bffbe4; // 0xbffbe4
-char *Func_4cec80(int i); // 0x4cec80
+static inline char * Func_4cec80(int i) { DRAFT_NO_THIS(0x4cec80); } // stub (0x4cec80): the draft passes fewer arguments than the callee takes
 void FindObjectsInRange_57dc80(CVector *pos, float radius, bool flat, short *count, short max, CEntity **out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float *Draft_PedBoxPos_5ae680(char *ped) {
     char *m = *(char **)(ped + 0x14);
@@ -3675,18 +3676,18 @@ bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
 extern int gDraft_c40a2c; // 0xc40a2c
 extern int gDraft_c40a30[64]; // 0xc40a30
 extern void* gDraft_c40ec4; // 0xc40ec4
-int Func_5aa800(); // 0x5aa800 (free-call spelling; the member is CUnk_56061a::Func_5aa800)
-void Func_5a6970(int p); // 0x5a6970 (draft: receiver not recovered)
-void Func_5b0ad0(int p); // 0x5b0ad0
-void Func_5afdb0(int p); // 0x5afdb0
+static inline int Func_5aa800() { DRAFT_NO_THIS(0x5aa800); } // stub (0x5aa800): the draft passes fewer arguments than the callee takes
+static inline void Func_5a6970(int p) { DRAFT_NO_THIS(0x5a6970); } // stub (0x5a6970): the draft passes fewer arguments than the callee takes
+static inline void Func_5b0ad0(int p) { DRAFT_NO_THIS(0x5b0ad0); } // stub (0x5b0ad0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_5afdb0(int p, int); // 0x5afdb0
 void __fastcall Func_5ad620(int p); // 0x5ad620
 void __fastcall Func_5aceb0(int p); // 0x5aceb0
-void Func_5a7a40(int p); // 0x5a7a40 (draft: receiver not recovered)
-void Func_5a7870(int, int, int *, int *, int *, int *, int); // 0x5a7870
+void __fastcall Func_5a7a40(int p, int); // 0x5a7a40 (draft: receiver not recovered)
+static inline void Func_5a7870(int, int, int *, int *, int *, int *, int) { DRAFT_NO_THIS(0x5a7870); } // stub (0x5a7870): the draft passes fewer arguments than the callee takes
 void Func_853dfa(int); // 0x853dfa
 void Func_560570(); // 0x560570
 void Func_5600f0(int); // 0x5600f0
-void Func_5b2440(int); // 0x5b2440
+static inline void Func_5b2440(int) { DRAFT_NO_THIS(0x5b2440); } // stub (0x5b2440): the draft passes fewer arguments than the callee takes
 int Func_5a66b0(int, int, int); // 0x5a66b0
 unsigned int Func_5a7330(float, float, float, float, float); // 0x5a7330
 bool Func_5a70f0(int, int, int *, int *); // 0x5a70f0
@@ -3720,11 +3721,11 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
     *(unsigned short *)((char *)this + 0x40c) = 0;
     unsigned char k = *cfg;
     if (k == 0) Func_5b0ad0(0);
-    else if (k == 1) Func_5afdb0(0);
+    else if (k == 1) Func_5afdb0(0, 0);
     else if (k == 2) Func_5ad620(0);
     else if (k == 3) Func_5a9920((int)this);
     else if (k == 4) Func_5aceb0(0);
-    Func_5a7a40((int)this);
+    Func_5a7a40((int)this, 0);
     if (Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
         gDraft_c40a30[gDraft_c40a2c] = *(int *)((char *)this + 8);
         gDraft_c40a2c++;

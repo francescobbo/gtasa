@@ -1,4 +1,5 @@
 #include <string.h>
+#include "DraftArg.h"
 #include "Fx.h"
 #include "Wanted.h"
 #include "PlayerInfo.h"
@@ -293,7 +294,7 @@ extern float g_8a1f7c; // 0x8a1f7c
 extern int g_ca3db4; // 0xca3db4
 extern int g_ca3db0; // 0xca3db0
 void Func_736c00(float a0, float a1); // 0x736c00
-unsigned* Func_72f340(int r, int g, int b, int a); // 0x72f340
+static inline unsigned* Func_72f340(int r, int g, int b, int a) { DRAFT_NO_THIS(0x72f340); } // stub (0x72f340): the draft passes fewer arguments than the callee takes
 void Func_736ca0(unsigned c); // 0x736ca0
 void Func_738180(float x, float y, int text); // 0x738180
 
@@ -340,11 +341,11 @@ void Func_5c07f0(float a0, int* p) {
 extern float g_008a1ef8; // 0x008a1ef8
 extern double g_008a2350; // 0x008a2350
 extern double g_008a2458; // 0x008a2458
-extern float g_008a24c0; // 0x008a24c0
+extern double g_008a24c0; // 0x008a24c0
 extern double g_008a38c0; // 0x008a38c0
-extern float g_008a47f8; // 0x008a47f8
+extern double g_008a47f8; // 0x008a47f8
 extern double g_008adc30; // 0x008adc30
-extern double g_008b2b24; // 0x008b2b24
+extern float g_008b2b24; // 0x008b2b24
 extern double g_008b3388; // 0x008b3388
 extern float g_008b3390; // 0x008b3390
 extern char g_00bfc485; // 0x00bfc485
@@ -353,9 +354,9 @@ extern int g_00ca3db0; // 0x00ca3db0
 extern int g_00ca3db4; // 0x00ca3db4
 extern int g_00cceedc; // 0x00cceedc
 extern char g_00cceee0; // 0x00cceee0
-void Func_00521770(); // 0x521770
-unsigned Func_006cda20(const char* key); // 0x6cda20
-unsigned* Func_0072f340(int r, int g, int b, int a); // 0x72f340
+static inline void Func_00521770() { DRAFT_NO_THIS(0x521770); } // stub (0x521770): the draft passes fewer arguments than the callee takes
+static inline unsigned Func_006cda20(const char* key) { DRAFT_NO_THIS(0x6cda20); } // stub (0x6cda20): the draft passes fewer arguments than the callee takes
+static inline unsigned* Func_0072f340(int r, int g, int b, int a) { DRAFT_NO_THIS(0x72f340); } // stub (0x72f340): the draft passes fewer arguments than the callee takes
 void Func_00736d30(int a); // 0x736d30
 void Func_00736d80(float a); // 0x736d80
 void Func_00736db0(unsigned c); // 0x736db0

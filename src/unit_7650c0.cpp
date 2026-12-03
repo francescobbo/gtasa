@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "DraftArg.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
 extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
@@ -219,7 +220,7 @@ void     Func_77aa40();                                 // 0x77aa40
 void     Func_737110();                                 // 0x737110
 void     Func_7615a0();                                 // 0x7615a0
 void     Func_59c870();                                 // 0x59c870
-unsigned* Func_72f340(int r, int g, int b, int a);      // 0x72f340 (colour object, 4 args)
+static inline unsigned* Func_72f340(int r, int g, int b, int a) { DRAFT_NO_THIS(0x72f340); } // stub (0x72f340): the draft passes fewer arguments than the callee takes
 void     Func_757690(float* f, void* obj);              // 0x757690
 void     Func_736e90(int a, int b);                     // 0x736e90
 void     Func_736e80(int a);                            // 0x736e80

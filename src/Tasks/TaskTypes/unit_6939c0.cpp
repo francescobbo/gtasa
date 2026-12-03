@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "DraftArg.h"
 #include "AnimGroup.h"
 #include "GoToPointView.h"
 #include "IkMgr.h"
@@ -1028,14 +1029,14 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(void* a, int b, void* c) 
 // The probe's type (0x3e or 0x3f) picks a reaction line, then the task turns to the disturbance
 // (entity if set, else the coord) and may warn the ped when it is behind it.
 struct CProbe_6961 { virtual void Func_0(); virtual int GetType(); }; // GetType: slot 1 (+4)
-CProbe_6961* Func_4c1cf0();                                      // 0x4c1cf0
+static inline CProbe_6961* Func_4c1cf0() { DRAFT_NO_THIS(0x4c1cf0); } // stub (0x4c1cf0): the draft passes fewer arguments than the callee takes
 int Func_853e0c();                                               // 0x853e0c
-int Func_60bd00(int, int, float, int, int, int);                 // 0x60bd00
+static inline int Func_60bd00(int, int, float, int, int, int) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
 void Func_5b3380();                                              // 0x5b3380
-void Func_61d5d0(int);                                           // 0x61d5d0
-int Func_636750(const char*, void*, int, int, int, void*, int, float, int, int, int); // 0x636750
-extern float g_8a1fc0_6961; // 0x8a1fc0
-extern float g_8a1f20_6961; // 0x8a1f20
+static inline void Func_61d5d0(int) { DRAFT_NO_THIS(0x61d5d0); } // stub (0x61d5d0): the draft passes fewer arguments than the callee takes
+static inline int Func_636750(const char*, void*, int, int, int, void*, int, float, int, int, int) { DRAFT_NO_THIS(0x636750); } // stub (0x636750): the draft passes fewer arguments than the callee takes
+extern double g_8a1fc0_6961; // 0x8a1fc0
+extern double g_8a1f20_6961; // 0x8a1f20
 extern float g_8a2480_6961; // 0x8a2480
 extern float g_8a1f3c_6961; // 0x8a1f3c
 extern float g_8a1d44_6961; // 0x8a1d44
@@ -4169,12 +4170,12 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::Clone() {
 // ---- 0x69b7e0 .. 0x69eee0 drafts (task factories; init stand-ins are defined above)
 struct CSeekPosCalc_699 { virtual void Func_0(CPed* ped, int a, CVector* out); }; // slot 0 of the object at +0x40
 extern float g_8a1e20_699; // 0x8a1e20
-extern float g_8a1cf8_699; // 0x8a1cf8
-extern float g_8a24b0_699; // 0x8a24b0
+extern double g_8a1cf8_699; // 0x8a1cf8
+extern double g_8a24b0_699; // 0x8a24b0
 extern int g_948810_699;   // 0x948810 the game time for a new sub task
 extern int g_948814_699;   // 0x948814 the game time for a repeated sub task
-CTask* Func_63d9a0_699(CEntity* target, int a, int b, int c, int d, int e, int f); // 0x63d9a0 (7-arg form, placeholder)
-unsigned char Func_602970_699();                  // 0x602970
+static inline CTask* Func_63d9a0_699(CEntity* target, int a, int b, int c, int d, int e, int f) { DRAFT_NO_THIS(0x63d9a0); } // stub (0x63d9a0): the draft passes fewer arguments than the callee takes
+static inline unsigned char Func_602970_699() { DRAFT_NO_THIS(0x602970); } // stub (0x602970): the draft passes fewer arguments than the callee takes
 unsigned int* CastBulkCall_7771e0(int, char);     // 0x7771e0
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
 static void SetFlag8_699(CTask* t, unsigned char flags) {

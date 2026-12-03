@@ -18,7 +18,7 @@ int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 // 0x63fb70
 CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
 
-bool Func_5fb9a0(CPed* p); // 0x5fb9a0
+bool __fastcall Func_5fb9a0(CPed* p, int); // 0x5fb9a0
 unsigned int Func_853e0c(); // 0x853e0c
 class CUnk_4d8c70 {
 public:
@@ -45,7 +45,7 @@ void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
     float v;
 
     if (field_c != 4 && field_c != 2) goto L_63fe94;
-    if (!Func_5fb9a0((CPed*)p0)) {
+    if (!Func_5fb9a0((CPed*)p0, 0)) {
         if (Func_853e0c() & 1) goto L_63fbd0;
     }
     if (Func_853e0c() & 7) goto L_63fe94;
@@ -102,12 +102,12 @@ L_63fc7c:
     *(float*)(esi + 0x1c) = g_8a251c;
     goto L_63fd26;
 L_63fcf7:
-    if (!Func_5fb9a0((CPed*)p0)) goto L_63fd26;
+    if (!Func_5fb9a0((CPed*)p0, 0)) goto L_63fd26;
     esi = (int)Func_4e07c0(*(void**)(pp + 0x18), 0x6e);
     if (esi != 0) goto L_63fd26;
     esi = (int)Func_4e07c0(*(void**)(pp + 0x18), 0x6f);
 L_63fd26:
-    if (!Func_5fb9a0((CPed*)p0)) goto L_63fdf2;
+    if (!Func_5fb9a0((CPed*)p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
     if (*(unsigned short*)(esi + 0x2c) == 0x6e || *(unsigned short*)(esi + 0x2c) == 0x6f) {
         // 63fd9c branch
@@ -132,7 +132,7 @@ L_63fe6a:
     *(int*)((char*)this + 0x744) = (int)(r + g_c0fd74 + 1000);
     goto L_63ff32;
 L_63fe94:
-    if (!Func_5fb9a0((CPed*)p0)) {
+    if (!Func_5fb9a0((CPed*)p0, 0)) {
         if (Func_853e0c() & 1) goto L_63feb2;
         Func_853e0c();
         goto L_63ff32;

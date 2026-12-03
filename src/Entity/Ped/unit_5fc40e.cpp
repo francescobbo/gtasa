@@ -285,7 +285,7 @@ float Func_54ced0(float, float, float, float); // 0x54ced0 (atan2-like)
 extern double gAngK_8a1fa8;   // 0x8a1fa8
 extern double gAngD_8a2b68;   // 0x8a2b68
 extern double gPi_8a1fb0;     // 0x8a1fb0
-extern double gRadius_8a1fc8; // 0x8a1fc8
+extern float gRadius_8a1fc8; // 0x8a1fc8
 extern double gOrigin_8a2570; // 0x8a2570
 extern double gStep_8a1dd0;   // 0x8a1dd0
 extern double gLift_8a1dc0;   // 0x8a1dc0
@@ -293,13 +293,13 @@ extern double gEps_8b6ef8;    // 0x8b6ef8
 extern double gSpan_8a2220;   // 0x8a2220
 extern double gDelta_8a1e28;  // 0x8a1e28
 extern double gDelta_8a2490;  // 0x8a2490
-extern double gRadius_8a23c0; // 0x8a23c0
-float* Func_545010();                // 0x545010 (vehicle geometry: floats at +0x0..+0x14)
-float* Func_404b30();                // 0x404b30 (reference point)
-char Func_70be70();                  // 0x70be70
+extern float gRadius_8a23c0; // 0x8a23c0
+static inline float* Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
+static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
+static inline char Func_70be70() { DRAFT_NO_THIS(0x70be70); } // stub (0x70be70): the draft passes fewer arguments than the callee takes
 float* Func_674f20(CVector* out, CEntity* e, float f); // 0x674f20
-void Func_4259e0(CVector* p);        // 0x4259e0
-char Func_55e750();                  // 0x55e750
+static inline void Func_4259e0(CVector* p) { DRAFT_NO_THIS(0x4259e0); } // stub (0x4259e0): the draft passes fewer arguments than the callee takes
+static inline char Func_55e750() { DRAFT_NO_THIS(0x55e750); } // stub (0x55e750): the draft passes fewer arguments than the callee takes
 char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 char Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0
 void Func_624a40(CVector* p);        // 0x624a40

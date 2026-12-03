@@ -145,8 +145,3 @@ public:
     int field_7c; // +0x7c
     int field_80; // +0x80
 };
-
-struct CClass_93c998_5d4b60 {
-    bool Initialise_5d4b60();
-    void SetEffectsFaderScalingFactor(float v); // 0x512f00
-};

@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "DraftArg.h"
 #include "PedModelInfo.h"
 #include "GroupMembers.h"
 #include "PedIntel.h"
@@ -1146,7 +1147,7 @@ bool ProcessSphereBox_580(const float* s, const char* box, char* cp, float* minD
 float DotProduct_580(const CVector* a, const CVector* b); // 0x410150
 void ReportCrime_580(int type, CEntity* target, CEntity* creator); // 0x541920
 int Func_853e30_580(int a, int b); // 0x853e30
-void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int dir); // 0x76d6f0
+static inline void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int dir) { DRAFT_LOST_ARG(0x76d6f0); } // stub (0x76d6f0): the draft passes fewer arguments than the callee takes
 
 // 0x580a90
 void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,

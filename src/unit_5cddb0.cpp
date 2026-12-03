@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "DraftArg.h"
 #include "AudioZones.h"
 #include "HandlingMgr.h"
 #include "ModelInfoSlot.h"
@@ -356,10 +357,10 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 // Draft callees (placeholders, arguments not modelled): 0x853e30 is a float/int helper, 0x450bb0..0x450bd0 and
 // 0x450ba0 are CUnk_4437ab members (thiscall on 0x9e6a90 in unit_44a000.cpp). Here they are varargs stand-ins.
 int  Func_853e30_5ce(...);  // 0x853e30
-void Func_450ba0_5ce(...);  // 0x450ba0
-void Func_450bb0_5ce(...);  // 0x450bb0
-void Func_450bc0_5ce(...);  // 0x450bc0
-void Func_450bd0_5ce(...);  // 0x450bd0
+static inline void Func_450ba0_5ce(...) { DRAFT_NO_THIS(0x450ba0); } // stub (0x450ba0): the draft passes fewer arguments than the callee takes
+static inline void Func_450bb0_5ce(...) { DRAFT_NO_THIS(0x450bb0); } // stub (0x450bb0): the draft passes fewer arguments than the callee takes
+static inline void Func_450bc0_5ce(...) { DRAFT_NO_THIS(0x450bc0); } // stub (0x450bc0): the draft passes fewer arguments than the callee takes
+static inline void Func_450bd0_5ce(...) { DRAFT_NO_THIS(0x450bd0); } // stub (0x450bd0): the draft passes fewer arguments than the callee takes
 extern double g_8a1d60;     // 0x8a1d60
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)

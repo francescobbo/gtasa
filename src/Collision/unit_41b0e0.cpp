@@ -1,4 +1,5 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "AutoPilot.h"
@@ -779,21 +780,21 @@ static void StopCar_41e(char* v) {
 }
 
 // ---- drafts for 0x41cf20, 0x41d350, 0x41d4b0 (SEH frames and temp-object ctors not reproduced) ----
-char* Func_70bab0_41b(int a, int b, int c);       // 0x70bab0
-char* Func_70bb00_41b(int seat, int a, int b, int c); // 0x70bb00
-void Func_66c9a0_41b(char* v, int a, int b);     // 0x66c9a0 ctor (CTaskCarSetPedOut)
-bool Func_66cdf0_41b(char* t);                   // 0x66cdf0
-void Func_66ca30_41b();                          // 0x66ca30 dtor
-void Func_6040f0_41b(char* p, int a, float b, float c, int d, float e, int f); // 0x6040f0
+static inline char* Func_70bab0_41b(int a, int b, int c) { DRAFT_NO_THIS(0x70bab0); } // stub (0x70bab0): the draft passes fewer arguments than the callee takes
+static inline char* Func_70bb00_41b(int seat, int a, int b, int c) { DRAFT_NO_THIS(0x70bb00); } // stub (0x70bb00): the draft passes fewer arguments than the callee takes
+static inline void Func_66c9a0_41b(char* v, int a, int b) { DRAFT_NO_THIS(0x66c9a0); } // stub (0x66c9a0): the draft passes fewer arguments than the callee takes
+static inline bool Func_66cdf0_41b(char* t) { DRAFT_NO_THIS(0x66cdf0); } // stub (0x66cdf0): the draft passes fewer arguments than the callee takes
+static inline void Func_66ca30_41b() { DRAFT_NO_THIS(0x66ca30); } // stub (0x66ca30): the draft passes fewer arguments than the callee takes
+static inline void Func_6040f0_41b(char* p, int a, float b, float c, int d, float e, int f) { DRAFT_NO_THIS(0x6040f0); } // stub (0x6040f0): the draft passes fewer arguments than the callee takes
 void* Func_639c00(unsigned int size);            // 0x639c00 operator new
-char* Func_642790_41b(char* v);                  // 0x642790
-void Func_6add10(void*, int, int);               // 0x6add10 SetTask
-void Func_604eb0_41b(int, int);                  // 0x604eb0
-void Func_61d810_41b(int, int);                  // 0x61d810
-char* Func_6b97e0_41b(char* v, char* a, char* b, int c); // 0x6b97e0 ctor (CTaskComplexCopInCar)
-char* Func_65fb50_41b(char* v, int a, int b);    // 0x65fb50 ctor (CTaskSimpleCarDrive)
-char* Func_67fe00_41b(char* v, char* a, int b);  // 0x67fe00
-char* Func_680570_41b(char* v, char* a, int b);  // 0x680570
+static inline char* Func_642790_41b(char* v) { DRAFT_NO_THIS(0x642790); } // stub (0x642790): the draft passes fewer arguments than the callee takes
+static inline void Func_6add10(void*, int, int) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
+static inline void Func_604eb0_41b(int, int) { DRAFT_NO_THIS(0x604eb0); } // stub (0x604eb0): the draft passes fewer arguments than the callee takes
+static inline void Func_61d810_41b(int, int) { DRAFT_NO_THIS(0x61d810); } // stub (0x61d810): the draft passes fewer arguments than the callee takes
+static inline char* Func_6b97e0_41b(char* v, char* a, char* b, int c) { DRAFT_NO_THIS(0x6b97e0); } // stub (0x6b97e0): the draft passes fewer arguments than the callee takes
+static inline char* Func_65fb50_41b(char* v, int a, int b) { DRAFT_NO_THIS(0x65fb50); } // stub (0x65fb50): the draft passes fewer arguments than the callee takes
+static inline char* Func_67fe00_41b(char* v, char* a, int b) { DRAFT_NO_THIS(0x67fe00); } // stub (0x67fe00): the draft passes fewer arguments than the callee takes
+static inline char* Func_680570_41b(char* v, char* a, int b) { DRAFT_NO_THIS(0x680570); } // stub (0x680570): the draft passes fewer arguments than the callee takes
 extern float gDat_8a1d44_41b; // 0x8a1d44 (type and value not known yet)
 extern float gDat_8a1f34_41b; // 0x8a1f34
 extern float gDat_8a1f38_41b; // 0x8a1f38

@@ -225,8 +225,8 @@ void* Func_639c00(unsigned int size);                             // 0x639c00 op
 int RandomRange(int lo, int hi);                                  // 0x407320
 extern float g_8a1f5c;  // 0x8a1f5c
 extern float g_8a1dcc;  // 0x8a1dcc
-extern float g_8a1d38;  // 0x8a1d38
-extern float g_8a2228;  // 0x8a2228
+extern double g_8a1d38;  // 0x8a1d38
+extern double g_8a2228;  // 0x8a2228
 extern float g_c0fd50;  // 0xc0fd50
 extern float g_8a37f8;  // 0x8a37f8
 extern float g_8a34c8;  // 0x8a34c8

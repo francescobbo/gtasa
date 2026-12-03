@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "DraftArg.h"
 #include "FrontEndAudio.h"
 #include "VecMag.h"
 #include "TaskManager.h"
@@ -703,13 +704,13 @@ extern signed char g_b0eaa8[25]; // 0xb0eaa8: 25 flags (> 0 = set)
 void Func_40a060(int modelId);                     // 0x40a060
 void Func_40fc00(int a0);                          // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);     // 0x409010
-void Func_71d8c0_49f(char* self);                  // 0x71d8c0 (ecx = vehicle)
-void Func_719ba0_49f(char* self, int a1);          // 0x719ba0 (ecx = vehicle)
-void Func_6df9f0_49f(char* self, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
-void Func_6dfb70_49f(char* self, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
-void Func_6f5490_49f(char* self, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
-void Func_6f5440_49f(char* self, int a0, char a1); // 0x6f5440 (ecx = vehicle + 0x5a0)
-void Func_6f54c0_49f(char* self, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
+static inline void Func_71d8c0_49f(char* self) { DRAFT_LOST_ARG(0x71d8c0); } // stub (0x71d8c0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_719ba0_49f(char* self, int, int a1);          // 0x719ba0 (ecx = vehicle)
+void __fastcall Func_6df9f0_49f(char* self, int, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
+void __fastcall Func_6dfb70_49f(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
+void __fastcall Func_6f5490_49f(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
+static inline void Func_6f5440_49f(char* self, int a0, char a1) { DRAFT_NO_THIS(0x6f5440); } // stub (0x6f5440): the draft passes fewer arguments than the callee takes
+void __fastcall Func_6f54c0_49f(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
 
 // 0x4a1350
 void Func_4a1350_96c() {
@@ -717,7 +718,7 @@ void Func_4a1350_96c() {
     for (int i = 0; i < 15; i++) {
         short* slot = (short*)(v + 0x43a) + i;
         if (*slot != -1)
-            Func_719ba0_49f(v, *slot);
+            Func_719ba0_49f(v, 0, *slot);
         *slot = g_b0eac4[i];
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
@@ -733,14 +734,14 @@ void Func_4a1350_96c() {
             if (c <= 0)
                 continue;
             switch (i - 2) { // the original's jump table; i starts at -2 there
-            case 0:  Func_6f5490_49f(v + 0x5a0, 2, c); break;
-            case 2:  Func_6f5490_49f(v + 0x5a0, 3, c); break;
-            case 3:  Func_6f5490_49f(v + 0x5a0, 0, c); break;
-            case 5:  Func_6f5490_49f(v + 0x5a0, 1, c); break;
-            case 10: Func_6f5440_49f(v + 0x5a0, 5, c); Func_6df9f0_49f(v, 5, 1); break;
-            case 11: Func_6f5440_49f(v + 0x5a0, 6, c); Func_6df9f0_49f(v, 6, 1); break;
-            case 14: Func_6f54c0_49f(v + 0x5a0, 0, c); Func_6dfb70_49f(v, 0, 1); break;
-            case 15: Func_6f54c0_49f(v + 0x5a0, 1, c); Func_6dfb70_49f(v, 1, 1); break;
+            case 0:  Func_6f5490_49f(v + 0x5a0, 0, 2, c); break;
+            case 2:  Func_6f5490_49f(v + 0x5a0, 0, 3, c); break;
+            case 3:  Func_6f5490_49f(v + 0x5a0, 0, 0, c); break;
+            case 5:  Func_6f5490_49f(v + 0x5a0, 0, 1, c); break;
+            case 10: Func_6f5440_49f(v + 0x5a0, 5, c); Func_6df9f0_49f(v, 0, 5, 1); break;
+            case 11: Func_6f5440_49f(v + 0x5a0, 6, c); Func_6df9f0_49f(v, 0, 6, 1); break;
+            case 14: Func_6f54c0_49f(v + 0x5a0, 0, 0, c); Func_6dfb70_49f(v, 0, 0, 1); break;
+            case 15: Func_6f54c0_49f(v + 0x5a0, 0, 1, c); Func_6dfb70_49f(v, 0, 1, 1); break;
             }
         }
     }
@@ -784,13 +785,13 @@ void Func_4a1ef0(int a, int b);           // 0x4a1ef0
 void Func_4a1f60(int a, char b);          // 0x4a1f60
 void Func_4a1850_lb8(const char* name);   // 0x4a1850
 int  Func_853e30();                       // 0x853e30
-void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0
+static inline void Func_5bbec0(int tex, int model, int slot) { DRAFT_NO_THIS(0x5bbec0); } // stub (0x5bbec0): the draft passes fewer arguments than the callee takes
 int  Func_5bbd20(int a);                  // 0x5bbd20
-void Func_57b6c0();                       // 0x57b6c0
-int  Func_602450(int a, int b, int c);    // 0x602450
-void Func_6025c0(int a);                  // 0x6025c0
-int  Func_5fb2d0(int a);                  // 0x5fb2d0
-void Func_4b1a90(CVector* pos, CVector* vel, float time, float a, float b, float c); // 0x4b1a90
+static inline void Func_57b6c0() { DRAFT_NO_THIS(0x57b6c0); } // stub (0x57b6c0): the draft passes fewer arguments than the callee takes
+static inline int Func_602450(int a, int b, int c) { DRAFT_NO_THIS(0x602450); } // stub (0x602450): the draft passes fewer arguments than the callee takes
+static inline void Func_6025c0(int a) { DRAFT_NO_THIS(0x6025c0); } // stub (0x6025c0): the draft passes fewer arguments than the callee takes
+static inline int Func_5fb2d0(int a) { DRAFT_NO_THIS(0x5fb2d0); } // stub (0x5fb2d0): the draft passes fewer arguments than the callee takes
+static inline void Func_4b1a90(CVector* pos, CVector* vel, float time, float a, float b, float c) { DRAFT_NO_THIS(0x4b1a90); } // stub (0x4b1a90): the draft passes fewer arguments than the callee takes
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -1893,8 +1894,8 @@ extern float g_8a4034; // 0x8a4034
 extern double g_8a1e28; // 0x8a1e28
 extern double g_8a1dd8; // 0x8a1dd8
 extern unsigned int g_b12604; // 0xb12604 (object used as ecx by 0x4b1a90)
-void Func_4b2990(void* self, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
-int Func_576e10(int surface); // 0x576e10 (thiscall, ecx = 0xc0c750)
+void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
+static inline int Func_576e10(int surface) { DRAFT_NO_THIS(0x576e10); } // stub (0x576e10): the draft passes fewer arguments than the callee takes
 
 // 0x4a58b0
 // Draft: branch bodies (particle counts, velocities) not decoded term by term yet.
@@ -1905,7 +1906,7 @@ void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
     if (distSq > g_8a4000)
         return;
     unsigned char buf[0x28];
-    Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
+    Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
     for (int i = 0; i < 4; i++) {
         float ox = g_8a1dc8;
         CVector origin = *pos;
@@ -1933,7 +1934,7 @@ void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int
     }
     if (kind == 2 || kind == 4) {
         unsigned char buf[0x28];
-        Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, g_8a2550, 0.0f, light);
+        Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, g_8a2550, 0.0f, light);
         return;
     }
     if (kind == 3) {
@@ -1950,7 +1951,7 @@ void CFx_b125e0::Func_4a5cc0(CVector* pos, int arg2, float arg3) {
     if (distSq > g_8a4000)
         return;
     unsigned char buf[0x28];
-    Func_4b2990(buf, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
+    Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
     CVector origin = *pos;
     CVector vel = {0.0f, 0.0f, 0.0f};
     Func_4b1a90(&origin, &vel, g_8a2550, g_8a1dc8, 0.0f, 0.0f);
@@ -1977,7 +1978,7 @@ extern float g_8a3258; // 0x8a3258
 extern float g_8a1efc; // 0x8a1efc
 extern float g_8a3244; // 0x8a3244
 extern float g_8a23c4; // 0x8a23c4
-void Func_4b1c50(int a, int b); // 0x4b1c50 (thiscall on gFx's first dword)
+static inline void Func_4b1c50(int a, int b) { DRAFT_NO_THIS(0x4b1c50); } // stub (0x4b1c50): the draft passes fewer arguments than the callee takes
 
 // 0x4a5de0
 // Debris burst in the car's colour at `pos`, only when the camera is within 25 units (d^2 <= 625).
@@ -2095,7 +2096,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
     // written per particle, as the original does inside the same object.
     float buf[10];
-    Func_4b2990(buf, p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244);
+    Func_4b2990(buf, 0, p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244);
     CVector* vel = (CVector*)&buf[7];
     for (int i = 0; i < 3; i++) {
         CVector pos = point;
@@ -2189,7 +2190,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
 
     // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
     float buf[10];
-    Func_4b2990(buf, k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
+    Func_4b2990(buf, 0, k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
 
     // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
     int n = Func_853e30();

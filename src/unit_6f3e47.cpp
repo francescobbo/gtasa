@@ -1,4 +1,5 @@
 #include "unk/CUnk_6f53d0.h"
+#include "DraftArg.h"
 #include <string.h>
 #include "VehCtor.h"
 #include "HandlingMgr.h"
@@ -2108,16 +2109,16 @@ void CDamageMgr_6cfae0::FuckCarCompletely_6f5910(bool skip) {
 }
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
-void Func_5b2770(void* p, int flag); // 0x5b2770
+static inline void Func_5b2770(void* p, int flag) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
 float* Func_5b3260(void* out, void* m, float* buf); // 0x5b3260
 float* Func_5b3220(void* out, float* v, float* b); // 0x5b3220
 float* Func_5b32c0(void* out, float* v, void* m); // 0x5b32c0
-float* Func_553ca0(float* out, float x, float y, float z); // 0x553ca0
-void Func_553a40(float x, float y, float z, float a, float b, float c); // 0x553a40
+static inline float* Func_553ca0(float* out, float x, float y, float z) { DRAFT_NO_THIS(0x553ca0); } // stub (0x553ca0): the draft passes fewer arguments than the callee takes
+static inline void Func_553a40(float x, float y, float z, float a, float b, float c) { DRAFT_NO_THIS(0x553a40); } // stub (0x553a40): the draft passes fewer arguments than the callee takes
 double Func_854b20(); // 0x854b20 (x87 result)
 void Func_5b1e00(); // 0x5b1e00
 void Func_5b1130(); // 0x5b1130
-void Func_5b1e10(int obj); // 0x5b1e10
+static inline void Func_5b1e10(int obj) { DRAFT_NO_THIS(0x5b1e10); } // stub (0x5b1e10): the draft passes fewer arguments than the callee takes
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern float g_94a6c0; // 0x94a6c0
 extern float g_94a6bc; // 0x94a6bc

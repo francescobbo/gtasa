@@ -255,43 +255,43 @@ public:
 extern double g_8a22b0; // 0x8a22b0 (double added to a height before the compare)
 extern float g_94673c; // 0x94673c
 extern float g_946740; // 0x946740
-extern float g_8a1d10; // 0x8a1d10
-extern float g_8a24b0; // 0x8a24b0
-extern float g_8a2258; // 0x8a2258
+extern double g_8a1d10; // 0x8a1d10
+extern double g_8a24b0; // 0x8a24b0
+extern double g_8a2258; // 0x8a2258
 extern float g_8a24b8; // 0x8a24b8
 extern unsigned int g_8a2590; // 0x8a2590 (stored as raw bits)
 extern float g_8a1f3c; // 0x8a1f3c
 extern float g_8a24c8; // 0x8a24c8
 extern float g_8a1f7c; // 0x8a1f7c
-extern float g_8ae878; // 0x8ae878
+extern double g_8ae878; // 0x8ae878
 extern unsigned int g_946744; // 0x946744 (raw bits, default 1.0f)
 extern unsigned int g_946748; // 0x946748 (raw bits)
 extern int g_bfc5c8; // 0xbfc5c8
 extern float g_8a22e0; // 0x8a22e0
 extern float g_8a22d0; // 0x8a22d0
 extern float g_8a1f38; // 0x8a1f38
-extern float g_8a1d10; // 0x8a1d10
+extern double g_8a1d10; // 0x8a1d10
 
-void* Func_61d310(void* self); // 0x61d310
-void* Func_61d440(void* self, int a); // 0x61d440
-void Func_6c07e0(void* self); // 0x6c07e0
-void Func_600510(void* self, void* pos, int a, int b); // 0x600510
+void* __fastcall Func_61d310(void* self, int); // 0x61d310
+void* __fastcall Func_61d440(void* self, int, int a); // 0x61d440
+void __fastcall Func_6c07e0(void* self, int); // 0x6c07e0
+void __fastcall Func_600510(void* self, int, void* pos, int a, int b); // 0x600510
 bool __fastcall Func_5fbea0(void* self, int /* unused edx */); // 0x5fbea0
-float* Func_404b30(void* self); // 0x404b30
-void* Func_6adb90(void* self); // 0x6adb90
-char Func_5fb9a0(void* self); // 0x5fb9a0
-void Func_5fbef0(void* self, void* pos, int bone, bool b); // 0x5fbef0
-void Func_5faca0(void* self, int a); // 0x5faca0
-void Func_4d8c70(void* self, float v); // 0x4d8c70
-void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00
-void Func_619de0(void* self, void* pos, int x); // 0x619de0
-void Func_619b30(void* self, int a, int b, int c); // 0x619b30
-void Func_619f90(void* self, void* pos); // 0x619f90
-void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force); // 0x636750
-void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9); // 0x636940
-bool Func_636060(int chain, void* ped); // 0x636060
-void Func_6360a0(int chain, void* ped, int time); // 0x6360a0
-void Func_521880(float r, float px, float py, float pz, void* out1, void* out2); // 0x521880
+float* __fastcall Func_404b30(void* self, int); // 0x404b30
+void* __fastcall Func_6adb90(void* self, int); // 0x6adb90
+char __fastcall Func_5fb9a0(void* self, int); // 0x5fb9a0
+void __fastcall Func_5fbef0(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
+void __fastcall Func_5faca0(void* self, int, int a); // 0x5faca0
+void __fastcall Func_4d8c70(void* self, int, float v); // 0x4d8c70
+static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
+static inline void Func_619de0(void* self, void* pos, int x) { DRAFT_NO_THIS(0x619de0); } // stub (0x619de0): the draft passes fewer arguments than the callee takes
+static inline void Func_619b30(void* self, int a, int b, int c) { DRAFT_NO_THIS(0x619b30); } // stub (0x619b30): the draft passes fewer arguments than the callee takes
+void __fastcall Func_619f90(void* self, int, void* pos); // 0x619f90
+static inline void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force) { DRAFT_NO_THIS(0x636750); } // stub (0x636750): the draft passes fewer arguments than the callee takes
+static inline void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9) { DRAFT_NO_THIS(0x636940); } // stub (0x636940): the draft passes fewer arguments than the callee takes
+static inline bool Func_636060(int chain, void* ped) { DRAFT_NO_THIS(0x636060); } // stub (0x636060): the draft passes fewer arguments than the callee takes
+static inline void Func_6360a0(int chain, void* ped, int time) { DRAFT_NO_THIS(0x6360a0); } // stub (0x6360a0): the draft passes fewer arguments than the callee takes
+static inline void Func_521880(float r, float px, float py, float pz, void* out1, void* out2) { DRAFT_NO_THIS(0x521880); } // stub (0x521880): the draft passes fewer arguments than the callee takes
 float Func_853d40(float x); // 0x853d40 (CRT sqrt-like, x87 in and out)
 void* Func_4ddc10(void* clump, int group, int id); // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target); // 0x63dd30
@@ -312,7 +312,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         slot = 0xf;
         cand = (char*)target;
     }
-    char* t = (char*)Func_61d310(intel);
+    char* t = (char*)Func_61d310(intel, 0);
     if (t && t[0x10] == 5) return false;
     for (; slot < 0x10; ++slot) {
         char* c = cand;
@@ -322,29 +322,29 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (!c) continue;
         }
         float buf[3];
-        Func_600510(c, buf, 5, 0);
+        Func_600510(c, 0, buf, 5, 0);
         if (!Func_5fbea0(c, 0)) continue;
-        float* ref = Func_404b30(p);
+        float* ref = Func_404b30(p, 0);
         if (!(ref[2] < buf[2] && ref[2] + (float)g_8a22b0 > buf[2])) continue;
         if (*(unsigned int*)(c + 0x474) & 0x100000) {
-            void* a = Func_6adb90((char*)intel + 4);
+            void* a = Func_6adb90((char*)intel + 4, 0);
             void** vt = *(void***)a;
             int r = ((int (__thiscall*)(void*))vt[4])(a);
             if (r != 0xcd) continue;
         }
         float* esi = *(float**)(p + 0x14);
         float* ep = DraftEntityPoint(c);
-        float* r0 = Func_404b30(p);
+        float* r0 = Func_404b30(p, 0);
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
         float facing = esi[4] * dx + esi[5] * dy + esi[6] * dz;
         if (!(facing > 0.0f)) continue;
         ep = DraftEntityPoint(c);
-        r0 = Func_404b30(p);
+        r0 = Func_404b30(p, 0);
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
         float len = Func_853d40(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
         ep = DraftEntityPoint(c);
-        r0 = Func_404b30(p);
+        r0 = Func_404b30(p, 0);
         float fx = ep[0] - r0[0], fy = ep[1] - r0[1], fz = ep[2] - r0[2];
         float dot2 = esi[0] * fx + esi[1] * fy + esi[2] * fz;
         float ratio = (dot2 < 0 ? -dot2 : dot2) / facing;
@@ -364,9 +364,9 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     char* h34 = (char*)LayoutBulkCall_4e07c0(clump, 0x34);
     char* h35 = (char*)LayoutBulkCall_4e07c0(clump, 0x35);
     if (*(unsigned int*)(p + 0x46c) & 0x4000000) {
-        char* intel = (char*)Func_61d440(*(void**)(p + 0x47c), 1);
+        char* intel = (char*)Func_61d440(*(void**)(p + 0x47c), 0, 1);
         char kind = *(char*)(self + 0x10);
-        if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel);
+        if (intel && (kind == 2 || kind == 3 || kind == 4)) ::Func_6c07e0(intel, 0);
         field_14 = 0.0f;
         field_18 = 0.0f;
         field_a = 0;
@@ -466,7 +466,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         if ((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 1 & 1) == 0) {
             r = LayoutBulkCall_4de870(clump, 0, 0x31, (float)gLayoutDraft_8a251c);
         } else {
-            Func_5faca0(p, 1);
+            Func_5faca0(p, 0, 1);
             int n598 = *(int*)(p + 0x598);
             if (((n598 < 7) || (n598 > 0xf)) && n598 != 6)
                 r = LayoutBulkCall_4de870(clump, *(int*)(p + 0x4d4), 3, (float)gLayoutDraft_8a251c);
@@ -478,10 +478,10 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         if (h34) *(unsigned short*)(h34 + 0x2e) &= 0xfffe;
         if (h35) *(unsigned short*)(h35 + 0x2e) &= 0xfffe;
         if (r && *(float*)((char*)r + 0x18) > g_8a2258) {
-            if (h32) Func_4d8c70(h32, 0.0f);
-            if (h33) Func_4d8c70(h33, 0.0f);
-            if (h34) Func_4d8c70(h34, 0.0f);
-            if (h35) Func_4d8c70(h35, 0.0f);
+            if (h32) Func_4d8c70(h32, 0, 0.0f);
+            if (h33) Func_4d8c70(h33, 0, 0.0f);
+            if (h34) Func_4d8c70(h34, 0, 0.0f);
+            if (h35) Func_4d8c70(h35, 0, 0.0f);
         }
     }
     field_14 = 0.0f;
@@ -706,12 +706,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
             char* p480 = *(char**)(p + 0x480);
             if (!p480) {
-                Func_600510(p, v, 3, 0);
+                Func_600510(p, 0, v, 3, 0);
             } else {
                 v[0] = *(float*)(p480 + 0x74);
                 v[1] = *(float*)(p480 + 0x78);
                 v[2] = *(float*)(p480 + 0x7c);
-                Func_5fbef0(p480, v, *(int*)(p480 + 0x70), false);
+                Func_5fbef0(p480, 0, v, *(int*)(p480 + 0x70), false);
             }
         } else {
             float* pf = DraftEntityPoint(tgt);
@@ -719,14 +719,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[1] = pf[1];
             v[2] = pf[2];
         }
-        if (!Func_5fb9a0(p)) Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
+        if (!Func_5fb9a0(p, 0)) Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
         if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
             Func_619de0(p + 0x50c, v, *(int*)(*(char**)(self + 0x2c) + 0x18));
         } else {
             if (*(char*)(self + 0x39) == 0 || *(char*)(self + 0x3a) == 0) {
                 unsigned int who = 0xffffffff;
                 if ((*(unsigned char*)(tgt + 0x36) & 7) == 3) {
-                    who = Func_5fb9a0(p) ? *(unsigned int*)(*(char**)(p + 0x480) + 0x70) : 3;
+                    who = Func_5fb9a0(p, 0) ? *(unsigned int*)(*(char**)(p + 0x480) + 0x70) : 3;
                 }
                 if (*(char*)(self + 0x3a) == 0 && g_8ae878 < *(float*)(*(char**)(self + 0x2c) + 0x18)) {
                     Func_636750("TaskUseGun", p, tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -740,14 +740,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     *(char*)(self + 0x39) = 1;
                 }
             }
-            Func_619f90(p + 0x50c, DraftEntityPoint(tgt));
+            Func_619f90(p + 0x50c, 0, DraftEntityPoint(tgt));
         }
         DraftUseGunTail(self, p);
         return;
     }
     if (((*(unsigned int*)(p + 0x528) >> 2) & 1) == 0) {
         if (*(float*)(self + 0x20) == 0.0f || *(float*)(self + 0x24) == 0.0f) {
-            if (!Func_5fb9a0(p))
+            if (!Func_5fb9a0(p, 0))
                 Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)(*(char**)(self + 0x2c) + 0x18));
             else
                 Func_619b30((void*)*(int*)(p + 0x558), *(int*)(*(char**)(p + 0x480) + 0x54), 0,
@@ -777,7 +777,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             !(*(unsigned int*)(p + 0x474) & 0x20000))
             Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         *(char*)(self + 0x39) = 1;
-        Func_619f90(p + 0x50c, lv);
+        Func_619f90(p + 0x50c, 0, lv);
         DraftUseGunTail(self, p);
         return;
     }

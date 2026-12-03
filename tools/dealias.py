@@ -62,7 +62,9 @@ def plan():
         addr_of[n] |= a
     aliases = collections.defaultdict(set)  # addr -> free names that mean only it
     for (sc, n), a in decl.items():
-        if not sc and len(addr_of[n]) == 1:
+        # len > 2: decl_addresses also reads struct members like `float r; // 0x8a24b8 (+0xc)` as
+        # declarations; renaming `r`/`b` as whole words rewrote every `\b` and parameter named b.
+        if not sc and len(n) > 2 and len(addr_of[n]) == 1:
             aliases[next(iter(a))].add(n)
     want = {}
     for a, names in aliases.items():

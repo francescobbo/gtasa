@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "DraftArg.h"
 #include "FxQuality.h"
 #include "AudioEntity.h"
 #include "Cam.h"
@@ -887,17 +888,17 @@ extern float gTimeStep;              // 0xc0fd50
 extern unsigned gFrameCounter_75c;       // 0xc0fd40
 struct CWaterJet_75c { void Func_75ba00(); }; // 0x75ba00
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-extern const float c_8a1fa8; // 0x8a1fa8 (wrap threshold, pi)
-extern const float c_8a1fb0; // 0x8a1fb0 (full turn)
-extern const float c_8a1fb8; // 0x8a1fb8
-extern const float c_8a1ef0; // 0x8a1ef0
-extern const float c_8a4058; // 0x8a4058
-extern const float c_8a1dd8; // 0x8a1dd8
-extern const float c_8a1e28; // 0x8a1e28
-extern const float c_8a62b0; // 0x8a62b0
-extern const float c_8a2490; // 0x8a2490
-extern const float c_8ade08; // 0x8ade08
-extern const float c_8a1db0; // 0x8a1db0
+extern const double c_8a1fa8; // 0x8a1fa8 (wrap threshold, pi)
+extern const double c_8a1fb0; // 0x8a1fb0 (full turn)
+extern const double c_8a1fb8; // 0x8a1fb8
+extern const double c_8a1ef0; // 0x8a1ef0
+extern const double c_8a4058; // 0x8a4058
+extern const double c_8a1dd8; // 0x8a1dd8
+extern const double c_8a1e28; // 0x8a1e28
+extern const double c_8a62b0; // 0x8a62b0
+extern const double c_8a2490; // 0x8a2490
+extern const double c_8ade08; // 0x8ade08
+extern const double c_8a1db0; // 0x8a1db0
 extern const float c_8be22c; // 0x8be22c
 extern const float c_8be228; // 0x8be228
 extern const float c_8be238; // 0x8be238
@@ -906,25 +907,25 @@ extern const float c_8be230; // 0x8be230
 extern const float c_8be23c; // 0x8be23c
 extern const float c_8a2000; // 0x8a2000
 extern const float c_8ad738; // 0x8ad738
-extern const float c_8a2248; // 0x8a2248
-extern const float c_8a1fe8; // 0x8a1fe8
+extern const double c_8a2248; // 0x8a2248
+extern const double c_8a1fe8; // 0x8a1fe8
 extern const double c_8a1f50; // 0x8a1f50 (double)
 extern const double c_8a1f70; // 0x8a1f70 (double)
 extern const float c_8be250; // 0x8be250
 extern const float c_8be254; // 0x8be254
 extern const float c_8be24c; // 0x8be24c
-extern const float c_8a3618; // 0x8a3618
+extern const double c_8a3618; // 0x8a3618
 extern const float c_8a403c; // 0x8a403c
 extern const float c_8a2318; // 0x8a2318
 extern const float c_8affd0; // 0x8affd0
 extern const float c_8a1f3c; // 0x8a1f3c
 extern const float c_8a23c4; // 0x8a23c4
-extern const float c_8a17c8; // 0x8a17c8
-extern const float c_8a2458; // 0x8a2458
-extern const float c_8a1f20; // 0x8a1f20
-extern const float c_8a1bc8; // 0x8a1bc8
-extern const float c_8a1d50; // 0x8a1d50
-extern const float c_8a2308; // 0x8a2308
+extern const double c_8a17c8; // 0x8a17c8
+extern const double c_8a2458; // 0x8a2458
+extern const double c_8a1f20; // 0x8a1f20
+extern const double c_8a1bc8; // 0x8a1bc8
+extern const double c_8a1d50; // 0x8a1d50
+extern const double c_8a2308; // 0x8a2308
 extern const float c_8a1dc8; // 0x8a1dc8
 extern const float c_8a2550; // 0x8a2550
 extern const float c_8a1fc8; // 0x8a1fc8
@@ -939,7 +940,7 @@ extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0; // 0xd0d098 / 0xd0d09c
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 CPad* GetPad(int n); // 0x550530
 float* RwFrameGetLTM(void* f); // 0x8251a0
-CVector* Func_553ca0(CVector* out, float x, float y, float z); // 0x553ca0
+static inline CVector* Func_553ca0(CVector* out, float x, float y, float z) { DRAFT_NO_THIS(0x553ca0); } // stub (0x553ca0): the draft passes fewer arguments than the callee takes
 CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float Func_8547ea(); // 0x8547ea

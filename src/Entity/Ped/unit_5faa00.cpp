@@ -867,8 +867,8 @@ bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
 void* Func_8251a0(void* frame, int zero);            // 0x8251a0 (LTM of the frame)
 void* Func_5b2590(void* out, void* a, void* b);      // 0x5b2590
 void* Func_5b3260(void* out, void* m, void* v);      // 0x5b3260
-void Func_560570(void* self);                        // 0x560570
-void Func_5600f0(void* self, unsigned v);            // 0x5600f0
+void __fastcall Func_560570(void* self, int);                        // 0x560570
+void __fastcall Func_5600f0(void* self, int, unsigned v);            // 0x5600f0
 float Func_8547ea();                                 // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float Func_54ca40(float a);                          // 0x54ca40
 extern double g_8b6ef0;                              // 0x8b6ef0
@@ -901,8 +901,8 @@ void CPed::PositionOnAttachedEntity() {
     if (*(short*)(att + 0x22) != 0x220 || *(int*)(att + 0x69c) == 0 ||
         m_attachOffset.z < g_8b6ef0) {
         if (*(int*)(att + 0x14) == 0) {
-            Func_560570(att);
-            Func_5600f0(att + 4, *(unsigned*)(att + 0x14));
+            Func_560570(att, 0);
+            Func_5600f0(att + 4, 0, *(unsigned*)(att + 0x14));
         }
         ((CMatTmp_5fbad0*)mat)->Func_5b1e10(*(void**)(att + 0x14));
         off[0] = m_attachOffset.x;

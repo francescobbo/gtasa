@@ -1,4 +1,5 @@
 #include "Door.h"
+#include "DraftArg.h"
 #include "Vector.h"
 #include "ModelInfo.h"
 #include "PedIntel.h"
@@ -357,29 +358,29 @@ extern float g_8a2408;                                   // 0x8a2408
 extern double gConst_8a1d50_d;                           // 0x8a1d50
 extern float g_8a24f0;                                   // 0x8a24f0
 extern float g_8a30c8;                                   // 0x8a30c8
-void Func_5b2770(char* m, int owns);                     // 0x5b2770 (CMatrix ctor)
-char Func_6f6300();                                      // 0x6f6300
+static inline void Func_5b2770(char* m, int owns) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
+static inline char Func_6f6300() { DRAFT_NO_THIS(0x6f6300); } // stub (0x6f6300): the draft passes fewer arguments than the callee takes
 void Func_825a10(void* obj, void* fn, void* out);        // 0x825a10
 void* Func_4d1eb0(void* object, void* data);             // 0x4d1eb0
 void* Func_4d1e90(void* obj, void* data);                // 0x4d1e90
-void Func_6f6270(float);                                 // 0x6f6270
-void Func_5fc2f0(void* ent, float vol, int time, void* pos); // 0x5fc2f0
-void Func_5faa00();                                      // 0x5faa00 (matrix dtor)
+static inline void Func_6f6270(float) { DRAFT_NO_THIS(0x6f6270); } // stub (0x6f6270): the draft passes fewer arguments than the callee takes
+static inline void Func_5fc2f0(void* ent, float vol, int time, void* pos) { DRAFT_NO_THIS(0x5fc2f0); } // stub (0x5fc2f0): the draft passes fewer arguments than the callee takes
+static inline void Func_5faa00() { DRAFT_NO_THIS(0x5faa00); } // stub (0x5faa00): the draft passes fewer arguments than the callee takes
 void Func_4b31c0(void* buf, int);                        // 0x4b31c0
-void Func_4b2b30(void* buf, unsigned);                   // 0x4b2b30
+static inline void Func_4b2b30(void* buf, unsigned) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
 void Func_5b1390(float, float, float);                   // 0x5b1390
-void Func_5b20b0(float, float, float);                   // 0x5b20b0
+static inline void Func_5b20b0(float, float, float) { DRAFT_NO_THIS(0x5b20b0); } // stub (0x5b20b0): the draft passes fewer arguments than the callee takes
 void Func_5b1e00();                                      // 0x5b1e00
 void Func_5b1130();                                      // 0x5b1130
 char* FindPlayerPed(int player);                         // 0x560ee0
 int RandomRange(int lo, int hi);                         // 0x407320
 int Call_853e0c_d();                                     // 0x853e0c
 char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e); // 0x631570
-void Func_568cf0(void*);                                 // 0x568cf0
-void Func_568e60(void*);                                 // 0x568e60
+static inline void Func_568cf0(void*) { DRAFT_NO_THIS(0x568cf0); } // stub (0x568cf0): the draft passes fewer arguments than the callee takes
+static inline void Func_568e60(void*) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
 void* TaskNew(unsigned size);                            // 0x639c00
-char* Func_65f5e0_706(char* veh, int door, int a, int b); // 0x65f5e0
-void Func_6add10(char* task, int slot, int b);           // 0x6add10
+static inline char* Func_65f5e0_706(char* veh, int door, int a, int b) { DRAFT_NO_THIS(0x65f5e0); } // stub (0x65f5e0): the draft passes fewer arguments than the callee takes
+static inline void Func_6add10(char* task, int slot, int b) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
 
 // 0x7066c0
 void CTrain::Func_7066c0(void* p2, unsigned unused, int slot, float dt) {
@@ -1192,19 +1193,19 @@ extern int* g_c018a8;     // 0xc018a8 (entity pool table: +0 node base, +4 flags
 extern float g_8a4448;    // 0x8a4448
 extern float g_8bd518;    // 0x8bd518
 extern float g_8bbb18;    // 0x8bbb18
-int Func_61d280_708(void* self, int type);       // 0x61d280
+int __fastcall Func_61d280_708(void* self, int, int type);       // 0x61d280
 int FindPedGroupOf_708(char* ped);               // 0x6139f0
-float* Func_404b30_708(void* self);              // 0x404b30
-float Func_406f30_708(const float* v);           // 0x406f30 (length of v)
+float* __fastcall Func_404b30_708(void* self, int);              // 0x404b30
+float __fastcall Func_406f30_708(const float* v, int);           // 0x406f30 (length of v)
 float DotProduct_708(const float* a, const float* b); // 0x410150
 void Func_678d90_708(char* ped, char* train, float* pos, float* door); // 0x678d90
 void Func_5b1b70_708(float* m, float* out);      // 0x5b1b70
 float* Func_5b3320_708(float* out, float* m, float* v); // 0x5b3320
-void Func_68a6c0_708(void* self, char* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 ctor
-void Func_654f40_708(void* self);                // 0x654f40 ctor
-void Func_6550a0_708(void* self, void* task);    // 0x6550a0
-void Func_664120_708(void* self, char* veh);     // 0x664120 ctor
-void Func_664170_708(void* self, char* veh, int a, int b); // 0x664170 ctor
+void __fastcall Func_68a6c0_708(void* self, int, char* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 ctor
+void __fastcall Func_654f40_708(void* self, int);                // 0x654f40 ctor
+void __fastcall Func_6550a0_708(void* self, int, void* task);    // 0x6550a0
+void __fastcall Func_664120_708(void* self, int, char* veh);     // 0x664120 ctor
+void __fastcall Func_664170_708(void* self, int, char* veh, int a, int b); // 0x664170 ctor
 void RemovePed_62e8f0(char* ped);                // 0x62e8f0
 
 // 0x708510
@@ -1231,7 +1232,7 @@ void CTrain::Func_708510() {
             return;
         if (bit12 != 0 && (*(unsigned*)(cur + 0x46c) & 0x100))
             return;
-        if (Func_61d280_708(*(void**)(cur + 0x47c), 0x2c3) != 0)
+        if (Func_61d280_708(*(void**)(cur + 0x47c), 0, 0x2c3) != 0)
             return;
         if (*slot)
             Func_568cf0(slot);
@@ -1272,13 +1273,13 @@ void CTrain::Func_708510() {
         int type = *(int*)(e + 0x530);
         if (type == 0x36 || type == 0x37 || type == 0x38)
             continue;
-        if (Func_61d280_708(*(void**)(e + 0x47c), 700) != 0)
+        if (Func_61d280_708(*(void**)(e + 0x47c), 0, 700) != 0)
             continue;
         int sub = *(int*)(e + 0x14);
         float* pC = sub ? (float*)(sub + 0x30) : (float*)(e + 4);
-        float* pT = Func_404b30_708(train);
+        float* pT = Func_404b30_708(train, 0);
         float vec[3] = { pC[0] - pT[0], pC[1] - pT[1], pC[2] - pT[2] };
-        float dist = Func_406f30_708(vec);
+        float dist = Func_406f30_708(vec, 0);
         if (dist > g_8bd518)
             continue;
         float s = DotProduct_708(pC, pA) + dotNeg;
@@ -1309,7 +1310,7 @@ void CTrain::Func_708510() {
     void* seekMem = TaskNew(0x58);
     char* seek = 0;
     if (seekMem) {
-        Func_68a6c0_708(seekMem, best, 50000, 1000, 1.0f, g_8bbb18, g_8bbb18, true, true);
+        Func_68a6c0_708(seekMem, 0, best, 50000, 1000, 1.0f, g_8bbb18, g_8bbb18, true, true);
         seek = (char*)seekMem;
         *(float*)(seek + 0x44) = np[0];
         *(float*)(seek + 0x48) = np[1];
@@ -1319,20 +1320,20 @@ void CTrain::Func_708510() {
     void* seq = 0;
     void* seqMem = TaskNew(0x40);
     if (seqMem) {
-        Func_654f40_708(seqMem);
+        Func_654f40_708(seqMem, 0);
         seq = seqMem;
     }
-    Func_6550a0_708(seq, seek);
+    Func_6550a0_708(seq, 0, seek);
     void* altMem = TaskNew(0x50);
     void* alt = 0;
     if (altMem) {
         if (mode == 0)
-            Func_664120_708(altMem, best);
+            Func_664120_708(altMem, 0, best);
         else
-            Func_664170_708(altMem, best, 0, 0);
+            Func_664170_708(altMem, 0, best, 0, 0);
         alt = altMem;
     }
-    Func_6550a0_708(seq, alt);
+    Func_6550a0_708(seq, 0, alt);
     Func_6add10((char*)seq, 3, 0);
     unsigned char b = *(unsigned char*)(train + 0x5cb);
     *(unsigned char*)(train + 0x5cb) = (((b + 1) ^ b) & 0xf) ^ b;

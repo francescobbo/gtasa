@@ -1,4 +1,5 @@
 #include <math.h>
+#include "DraftArg.h"
 #include "PathNode.h"
 #include "VehCtor.h"
 #include "IdList.h"
@@ -240,14 +241,14 @@ extern char* gPathNodes_4234[0x48]; // 0x9e7294
 static CPathNode* Node_4234(unsigned a);
 extern char* gCarPathLinks[];       // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
-float* Func_421b80(CPathNode* node, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
+float* __fastcall Func_421b80(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
 extern double g_8a1ed8; // 0x8a1ed8 (double)
 extern float  g_8a2240; // 0x8a2240
 extern float  g_8a1e20; // 0x8a1e20
-extern float  g_8a1d60; // 0x8a1d60
-extern float  g_8a1f28; // 0x8a1f28 (double in other units; the asm reads DWORD here)
-extern float  g_8a1dd0; // 0x8a1dd0
-extern float  g_8a17c8; // 0x8a17c8
+extern double  g_8a1d60; // 0x8a1d60
+extern double  g_8a1f28; // 0x8a1f28 (double in other units; the asm reads DWORD here)
+extern double  g_8a1dd0; // 0x8a1dd0
+extern double  g_8a17c8; // 0x8a17c8
 // 0x423730
 // draft: the two path-node ids of a vehicle at +0x390/+0x394 (0xffff = none); height-weighted blend of the
 // two nodes by their distance from the vehicle's point (+0x14 entity, else +4); 0 when a node is unloaded
@@ -260,16 +261,16 @@ float Func_423730(CEntity* e) {
     if (gPathNodes_4234[ia & 0xffff] == 0 || gPathNodes_4234[ib & 0xffff] == 0)
         return 0.0f;
     float buf[3];
-    float* pa = Func_421b80(Node_4234(ia), buf);
+    float* pa = Func_421b80(Node_4234(ia), 0, buf);
     float ha = pa[2];
-    float* pb = Func_421b80(Node_4234(ib), buf);
+    float* pb = Func_421b80(Node_4234(ib), 0, buf);
     float hb = pb[2];
     char* q = *(char**)(v + 0x14);
     float* p = q ? (float*)(q + 0x30) : (float*)(v + 4);
-    pa = Func_421b80(Node_4234(ia), buf);
+    pa = Func_421b80(Node_4234(ia), 0, buf);
     float dx = pa[0] - p[0], dy = pa[1] - p[1];
     float d1 = sqrtf(dx * dx + dy * dy);
-    pb = Func_421b80(Node_4234(ib), buf);
+    pb = Func_421b80(Node_4234(ib), 0, buf);
     dx = pb[0] - p[0];
     dy = pb[1] - p[1];
     float d2 = sqrtf(dx * dx + dy * dy);
@@ -297,13 +298,13 @@ void Func_423b60(float a0, float a1, float a2, float a3, float a4, float a5, flo
     p9->field_0 = a1 + a3 * ((float)(a2 * a7 - a3 * a6) != 0.0f ? (float)(a7 * (a4 - a0) - a6 * (a5 - a1)) / (float)(a2 * a7 - a3 * a6) : 0.0f);
 }
 
-extern float g_8a1ef0; // 0x8a1ef0
-extern float g_8a2250; // 0x8a2250
-extern float g_8a2248; // 0x8a2248
-extern float g_8a1ee8; // 0x8a1ee8
-extern float g_8a1fb0; // 0x8a1fb0 (the period of the angle)
-extern float g_8a1fa8; // 0x8a1fa8
-extern float g_8a1fb8; // 0x8a1fb8
+extern double g_8a1ef0; // 0x8a1ef0
+extern double g_8a2250; // 0x8a2250
+extern double g_8a2248; // 0x8a2248
+extern double g_8a1ee8; // 0x8a1ee8
+extern double g_8a1fb0; // 0x8a1fb0 (the period of the angle)
+extern double g_8a1fa8; // 0x8a1fa8
+extern double g_8a1fb8; // 0x8a1fb8
 float NextBulkCall_54cbd0(float, float); // 0x54cbd0
 // 0x423bf0
 // draft: turns the desired angle towards the lane point of a car path link (x, y offset by the link's
@@ -378,12 +379,12 @@ void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, f
 
 float* FindPlayerSpeed(int player); // 0x560d60
 char* Ext_560df0(int player); // 0x560df0
-void Func_560570(); // 0x560570
-void Func_5600f0(int); // 0x5600f0
-void Func_5b3380(); // 0x5b3380 thiscall on a vector, ecx not modelled in this draft
+static inline void Func_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
+static inline void Func_5600f0(int) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
+static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 float Func_854350(); // 0x854350 cos, x87 argument not modelled in this draft
-float Func_854480(); // 0x854480 sin, x87 argument not modelled in this draft
+static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 char Func_584a90(void* a, void* b, void* c, void* d, int, int, int, int, int, int, int, int); // 0x584a90
 extern double g_8a1d10; // 0x8a1d10
 extern double g_8a1dd8; // 0x8a1dd8
@@ -391,7 +392,7 @@ extern double g_8a1df8; // 0x8a1df8
 extern double g_8a1d38; // 0x8a1d38
 extern double g_8a1c20; // 0x8a1c20
 extern float  g_8a1efc; // 0x8a1efc
-extern float  g_8a2258; // 0x8a2258
+extern double  g_8a2258; // 0x8a2258
 extern float  g_8a2260; // 0x8a2260
 extern unsigned g_9142a8[6]; // 0x9142a8
 
@@ -544,15 +545,15 @@ float Func_424450(char* p1) {
 // Constants read by 0x424610 and 0x425080 (types as the asm reads them; float unless noted)
 extern int g_c0fd6c; // 0xc0fd6c
 extern float g_c0fd50; // 0xc0fd50
-extern float g_8a1f70, g_8a2010, g_8a2298, g_8a22a0, g_8a22a8, g_8a22b0, g_8a22b8; // 0x8a1f70 0x8a2010 0x8a2298 0x8a22a0 0x8a22a8 0x8a22b0 0x8a22b8
+extern double g_8a1f70, g_8a2010, g_8a2298, g_8a22a0, g_8a22a8, g_8a22b0, g_8a22b8; // 0x8a1f70 0x8a2010 0x8a2298 0x8a22a0 0x8a22a8 0x8a22b0 0x8a22b8
 extern float g_8a1bf8, g_8a2294, g_9142d0, g_8a1d30, g_8a2290, g_8a2228, g_8a2238, g_8a2288, g_8a2280; // 0x8a1bf8 0x8a2294 0x9142d0 0x8a1d30 0x8a2290 0x8a2228 0x8a2238 0x8a2288 0x8a2280
 extern float g_8a1f3c, g_9142cc, g_8a1dc8, g_8a1dc0, g_8a227c, g_8a1f88, g_8a2278, g_8a2270, g_8a1f90, g_8a2268, g_8a1fcc; // 0x8a1f3c 0x9142cc 0x8a1dc8 0x8a1dc0 0x8a227c 0x8a1f88 0x8a2278 0x8a2270 0x8a1f90 0x8a2268 0x8a1fcc
-extern float g_8a1de8, g_8a1f50, g_8a1dd0, g_8a1e08, g_8a1f7c, g_9142c8, g_9142c4, g_9142c0, g_8a1d48; // 0x8a1de8 0x8a1f50 0x8a1dd0 0x8a1e08 0x8a1f7c 0x9142c8 0x9142c4 0x9142c0 0x8a1d48
+extern double g_8a1de8, g_8a1f50, g_8a1dd0, g_8a1e08, g_8a1f7c, g_9142c8, g_9142c4, g_9142c0, g_8a1d48; // 0x8a1de8 0x8a1f50 0x8a1dd0 0x8a1e08 0x8a1f7c 0x9142c8 0x9142c4 0x9142c0 0x8a1d48
 extern float g_8a2308, g_8a2300, g_8a22f8, g_8a2230, g_8a22f0, g_8a22e8, g_8a22e0, g_8a22d8, g_8a22d0, g_8a1bd0, g_8a22c8, g_8a22c0; // 0x8a2308 0x8a2300 0x8a22f8 0x8a2230 0x8a22f0 0x8a22e8 0x8a22e0 0x8a22d8 0x8a22d0 0x8a1bd0 0x8a22c8 0x8a22c0
 unsigned int Func_853e0c(); // 0x853e0c
 float Func_8545b0(); // 0x8545b0 (x87 result)
 float Func_8547ea(); // 0x8547ea (x87 result)
-void Func_6ff9d0(); // 0x6ff9d0
+static inline void Func_6ff9d0() { DRAFT_NO_THIS(0x6ff9d0); } // stub (0x6ff9d0): the draft passes fewer arguments than the callee takes
 
 // 0x424610
 // draft: transcribed from Ghidra's pseudo-C with its goto labels kept; x87 values are floats here.

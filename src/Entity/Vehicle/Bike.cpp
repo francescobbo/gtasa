@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "DraftArg.h"
 #include "ColPoint.h"
 #include "Bike.h"
 #include "Ped.h"
@@ -712,14 +713,14 @@ extern float g_8a1dc8;             // 0x8a1dc8
 extern float g_94a558;             // 0x94a558
 extern char g_bfc448[];            // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
-void Func_517080(float vol, float x, float y, float z); // 0x517080
+static inline void Func_517080(float vol, float x, float y, float z) { DRAFT_NO_THIS(0x517080); } // stub (0x517080): the draft passes fewer arguments than the callee takes
 void Func_4408d0(void* v, int a);  // 0x4408d0
 void Func_425790(void* v);         // 0x425790
-void Func_501ec0(int ev, float a); // 0x501ec0 (convention unverified)
-void Func_7104f0();                // 0x7104f0 (convention unverified)
-void Func_4b7600(void* a, void* b, void* c, int d, int e, int f, int g, int h, int i, int j, int k); // 0x4b7600 (ctor, unverified)
-void Func_4b2b30(void* obj, int a);  // 0x4b2b30
-void Func_4b7760();                // 0x4b7760 (dtor, unverified)
+static inline void Func_501ec0(int ev, float a) { DRAFT_NO_THIS(0x501ec0); } // stub (0x501ec0): the draft passes fewer arguments than the callee takes
+static inline void Func_7104f0() { DRAFT_NO_THIS(0x7104f0); } // stub (0x7104f0): the draft passes fewer arguments than the callee takes
+static inline void Func_4b7600(void* a, void* b, void* c, int d, int e, int f, int g, int h, int i, int j, int k) { DRAFT_NO_THIS(0x4b7600); } // stub (0x4b7600): the draft passes fewer arguments than the callee takes
+static inline void Func_4b2b30(void* obj, int a) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
+static inline void Func_4b7760() { DRAFT_NO_THIS(0x4b7760); } // stub (0x4b7760): the draft passes fewer arguments than the callee takes
 float Func_854350();               // 0x854350
 float Func_854480();               // 0x854480
 float Func_8545b0();               // 0x8545b0
@@ -814,16 +815,16 @@ bool CBike::Vfunc44(int a0, int a1) {
     return result;
 }
 
-extern float g_8a30c0;   // 0x8a30c0 (lerp factor)
-extern float g_8a1dd0;   // 0x8a1dd0 (half)
+extern double g_8a30c0;   // 0x8a30c0 (lerp factor)
+extern double g_8a1dd0;   // 0x8a1dd0 (half)
 extern float g_c0fd50;   // 0xc0fd50 (time step)
 extern float g_94a574;   // 0x94a574
 extern float g_8bc5d4;   // 0x8bc5d4
-extern float g_8a1f60;   // 0x8a1f60
-extern float g_8a17c8;   // 0x8a17c8
-void Func_718b30(int a, int b, int c, float d, void* e, void* f, float g, int h, int i, void* j, float k); // 0x718b30
+extern double g_8a1f60;   // 0x8a1f60
+extern double g_8a17c8;   // 0x8a17c8
+static inline void Func_718b30(int a, int b, int c, float d, void* e, void* f, float g, int h, int i, void* j, float k) { DRAFT_NO_THIS(0x718b30); } // stub (0x718b30): the draft passes fewer arguments than the callee takes
 void Func_70cc20_6eb(); // 0x70cc20
-void Func_718490_6eb(); // 0x718490
+static inline void Func_718490_6eb() { DRAFT_NO_THIS(0x718490); } // stub (0x718490): the draft passes fewer arguments than the callee takes
 
 // 0x6ebbd0
 // shortcut: draft of the first half of PreRender only. Not written yet: the speed-gated smoke block (0x7310c0 /

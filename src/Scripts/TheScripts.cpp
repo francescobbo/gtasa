@@ -1,4 +1,5 @@
 #include "tasks/TaskComplexClasses.h"
+#include "DraftArg.h"
 #include "AudioZones.h"
 #include "CarGenerator.h"
 #include "VehCtor.h"
@@ -856,7 +857,7 @@ extern char gByte_bfd136_47b;                            // 0xbfd136
 short FindGarageIndex(const char* name);             // 0x44a550
 extern char gGarages_47b[][0xd8];                        // 0x9e3ac0
 extern CAudioEngine gAudio_47b;                            // 0x93c998
-char GetBeatTrackStatus();                                  // 0x513310
+static inline char GetBeatTrackStatus() { DRAFT_NO_THIS(0x513310); } // stub (0x513310): the draft passes fewer arguments than the callee takes
 extern CPedPool* gPedPool_47b;                       // 0xc018a8
 int GetFatAndMuscle();                               // 0x5701b0
 extern unsigned short gPickupModel_93fe60_47b;           // 0x93fe60
