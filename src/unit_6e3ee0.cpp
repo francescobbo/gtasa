@@ -966,7 +966,7 @@ void CBike::ProcessControl() {
     if (!(bool)((m_flags >> 4) & 1) && (status == 4 || status == 5) && !(bikeFlags & 8)) {
         // The original tests the last suspension line four times (sic).
         bool forcedRest = false;
-        if (!(field_428b[3] & 1) && m_moveSpeed[0] == 0.0f &&
+        if (!(m_vehicleFlagBytes[3] & 1) && m_moveSpeed[0] == 0.0f &&
             m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f &&
             (m_previousCompression[3] != 1.0f ||
              m_previousCompression[3] != 1.0f ||
@@ -1044,7 +1044,7 @@ void CBike::ProcessControl() {
     if (rest) {
         SkipPhysics();
         unsigned char tilt = bikeFlags >> 4;
-        field_428b[3] &= 0xde;
+        m_vehicleFlagBytes[3] &= 0xde;
         float& lean = m_leanInput;
         if ((tilt & 1) && lean < 0.34906587f)
             lean = (float)(lean + gTimeStep * (double)0.017453292f);
@@ -1059,7 +1059,7 @@ void CBike::ProcessControl() {
     }
     {
     // MSVC counts both steering exits when packing flags, then merges their tests.
-    if (!(field_428b[3] & 1)) {
+    if (!(m_vehicleFlagBytes[3] & 1)) {
         ProcessControlCollisionCheck(1);
         if (flags & 2)
             goto steeringDone;
@@ -1425,7 +1425,7 @@ steeringDone:
             if (horizontalForce)
                 right.z = 0.0f;
 
-            if (field_428b[0] & 0x20) {
+            if (m_vehicleFlagBytes[0] & 0x20) {
                 rearAxleBrake = 20000.0f;
                 m_burnout = 1.0f;
             } else {
@@ -1477,7 +1477,7 @@ steeringDone:
                 gBikeWheelStates_6e[1] = 0;
         } else {
             float& spin = m_wheelSpeed[1];
-            if (field_428b[0] & 0x20)
+            if (m_vehicleFlagBytes[0] & 0x20)
                 spin = 0.0f;
             else if (drive != 0.0f) {
                 if (drive > 0.0f) {
@@ -1708,7 +1708,7 @@ commonTail:
         }
     }
 
-    field_428b[3] &= 0xde;
+    m_vehicleFlagBytes[3] &= 0xde;
     if (!m_scannedForPeds)
         ScanForPedDanger(reinterpret_cast<char*>(this));
     if ((m_physicalFlags & 4) && (m_physicalFlags & 8)) {

@@ -59,7 +59,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CVehicle* veh = (CVehicle*)field_10;
     if (!veh)
         return true;
-    unsigned char fl = ~(gVehicleAnimGroups[veh->field_384[0xde]].flags >> 6);
+    unsigned char fl = ~(gVehicleAnimGroups[veh->m_pHandlingData[0xde]].flags >> 6);
     if (!(fl & 1)) {
         int group, anim;
         GetAnimIds_66af20(&group, &anim);
@@ -77,7 +77,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     }
     CUnk_4d8050* a = (CUnk_4d8050*)field_c;
     veh = (CVehicle*)field_10;
-    float limit = gVehicleAnimGroups[veh->field_384[0xde]].field_20;
+    float limit = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].field_20;
     float cur = a->field_20;
     if (limit > cur && !veh->m_nVehicleType) {
         int arg;
@@ -91,7 +91,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         veh->OpenDoor((int)ped, field_14, arg, (1.0f - cur / limit) * field_20, 0);
         return false;
     }
-    int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(a->field_2c);
+    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->field_2c);
     ((Vfunc28Float_673)(*(void***)field_10)[28])((CReferenced*)field_10, ped, field_14, group, a->field_2c, a->field_20);
     return false;
 }

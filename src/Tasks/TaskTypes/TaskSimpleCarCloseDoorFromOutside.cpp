@@ -56,7 +56,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
         return true;
     if (!field_10)
         return true;
-    unsigned char f = (unsigned char)gVehicleAnimGroups[((CVehicle*)field_10)->field_384[0xde]].flags;
+    unsigned char f = (unsigned char)gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]].flags;
     unsigned char n = ~f;
     if (!(n & 1))
         return true;

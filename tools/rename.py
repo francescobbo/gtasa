@@ -173,13 +173,18 @@ def find_decl(cls, member):
                 return p, i, w.start()
         for i, l in enumerate(lines):
             if head.match(l) and "{" in "".join(lines[i:i + 3]):
-                depth, w = 0, word(member)
+                depth, w, nested = 0, word(member), None
                 for j in range(i, len(lines)):
-                    if depth == 1 and (m := w.search(lines[j])):
-                        return p, j, m.start()
+                    # code only: a member named in a comment further up is not its declaration
+                    if depth >= 1 and (m := w.search(lines[j].split("//")[0])):
+                        if depth == 1:
+                            return p, j, m.start()
+                        nested = nested or (p, j, m.start())  # inside an anonymous union / struct
                     depth += lines[j].count("{") - lines[j].count("}")
                     if depth <= 0 and j > i and "}" in lines[j]:
                         break
+                if nested:
+                    return nested
     raise LookupError(f"{cls}::{member}: declaration not found")
 
 

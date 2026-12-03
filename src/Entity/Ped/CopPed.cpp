@@ -211,7 +211,7 @@ int CCopPed::Func_5f9e80(CPed* ped) {
         if (ped->field_58c) {
             CVehicle* v = (CVehicle*)ped->field_58c;
             v->m_nExtendedRemovalRange = 0xff;
-            v->field_42c |= 0x40;
+            v->m_nVehicleLowerFlags |= 0x40;
         }
         if (Partner_5f9(this))
             Partner_5f9(this)->Func_5f9e80(ped);

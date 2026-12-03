@@ -1007,8 +1007,8 @@ void CUnk_5eddd0::Func_5eddd0(CVehicle* v) {
     field_54 = v->field_494;
     field_58 = v->field_49c;
     field_5c = v->field_4a0;
-    field_60 = v->field_428;
-    field_64 = v->field_42c;
+    field_60 = v->m_nVehicleUpperFlags;
+    field_64 = v->m_nVehicleLowerFlags;
 }
 
 // 0x5ede60
@@ -1023,8 +1023,8 @@ void CUnk_5eddd0::Func_5ede60(CVehicle* v) {
     v->field_494 = field_54;
     v->field_49c = field_58;
     v->field_4a0 = field_5c;
-    v->field_428 = field_60;
-    v->field_42c = field_64;
+    v->m_nVehicleUpperFlags = field_60;
+    v->m_nVehicleLowerFlags = field_64;
 }
 
 // 0x5edef0

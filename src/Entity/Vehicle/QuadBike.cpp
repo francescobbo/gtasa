@@ -293,7 +293,7 @@ void CQuadBike::Fix() {
     dmg->SetDoorStatus_6f54c0(3, 4);
     dmg->SetDoorStatus_6f54c0(4, 4);
     dmg->SetDoorStatus_6f54c0(5, 4);
-    field_428b[2] &= 0xfe;
+    m_vehicleFlagBytes[2] &= 0xfe;
     RpClumpForAllAtomics_77e360(m_rwObject, Func_4d1a10, 2);
     dmg->SetWheelStatus_6f5490(0, 0);
     dmg->SetWheelStatus_6f5490(1, 0);

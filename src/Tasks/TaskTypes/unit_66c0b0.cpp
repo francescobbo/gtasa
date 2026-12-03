@@ -1267,7 +1267,7 @@ void CloseDoorOutAnimFinished_66b690(void* assoc, void* task);   // 0x66b690
 void ShuffleAnimFinished_66b9d0(void* assoc, void* task);        // 0x66b9d0
 
 static inline CVehicleAnimGroup* VehAnimGroup_66c(void* veh) {
-    return &gVehicleAnimGroups[((CVehicle*)veh)->field_384[0xde]];
+    return &gVehicleAnimGroups[((CVehicle*)veh)->m_pHandlingData[0xde]];
 }
 // the vehicle's door anim (slot 28): ped, door, group, anim, progress
 static inline void DoorAnim_66c(void* veh, void* ped, int door, int group, int anim, float t) {
@@ -1545,7 +1545,7 @@ __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d6d0(CPed* ped
 void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, CPed* ped) {
     switch (type) {
     case 0x2c0: {
-        int g = ((CVehicle*)field_c)->field_384[0xde] + 0x58;
+        int g = ((CVehicle*)field_c)->m_pHandlingData[0xde] + 0x58;
         if (g == 0x67)
             return new CTaskComplexLeaveCar(ped->field_58c, 8, 0, 0, 1);
         if (g == 0x70)
@@ -1603,11 +1603,11 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(void* p) {
         ped->Func_5fba70();
     veh = (CVehicle*)ped->field_58c;
     if (veh) {
-        int g = veh->field_384[0xde] + 0x58;
+        int g = veh->m_pHandlingData[0xde] + 0x58;
         if (g == 0x67 || g == 0x70 || (field_10 == 8 && g == 0x68))
             return CreateSubTask_66d860(0x2c0, ped);
     }
-    switch (veh->field_384[0xde]) {
+    switch (veh->m_pHandlingData[0xde]) {
     case 0: case 13: case 14: case 18: case 19: case 22: case 23: case 28:
         if (field_10 == 10)
             ped->m_audio.Func_4ed9e0(0x45, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -1752,7 +1752,7 @@ CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CReferenced* veh) {
 // the sit-down anim: 0x3c when the handling has +0xcc bit 10, else 0x51 (group 0)
 // 0x66e4d0
 void* CTaskComplexGetOnBoatSeat::CreateFirstSubTask(void* p) {
-    if (*(unsigned*)(((CVehicle*)field_c)->field_384 + 0xcc) & 0x400)
+    if (*(unsigned*)(((CVehicle*)field_c)->m_pHandlingData + 0xcc) & 0x400)
         return new CTaskSimpleRunAnim(0, 0x3c, 1.0f, 0);
     return new CTaskSimpleRunAnim(0, 0x51, 1.0f, 0);
 }
@@ -1849,7 +1849,7 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(void* p) {
         return true;
     if (!field_10)
         return true;
-    int g = ((CVehicle*)field_10)->field_384[0xde] + 0x58; // the vehicle's ped anim group
+    int g = ((CVehicle*)field_10)->m_pHandlingData[0xde] + 0x58; // the vehicle's ped anim group
     if (g == 0x67)
         return true;
     if (g == 0x70)
@@ -2076,9 +2076,9 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     off.z = gSeatOffset_ca6418[2];
     CVector entry;
     if (field_c == 8 || field_c == 9)
-        entry = gVehicleAnimGroups[((CVehicle*)field_8)->field_384[0xde]].GetEntryPoint_71e460(6);
+        entry = gVehicleAnimGroups[((CVehicle*)field_8)->m_pHandlingData[0xde]].GetEntryPoint_71e460(6);
     else
-        entry = gVehicleAnimGroups[((CVehicle*)field_8)->field_384[0xde]].GetEntryPoint_71e460(5);
+        entry = gVehicleAnimGroups[((CVehicle*)field_8)->m_pHandlingData[0xde]].GetEntryPoint_71e460(5);
     CVector d;
     d.x = entry.x - off.x;
     d.y = entry.y - off.y;
@@ -2256,7 +2256,7 @@ extern float gDraft__DAT_008a24b8; // 0x8a24b8
 void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int anim = (field_14 == 10 || field_14 == 11) ? 0x185 : 0x186;
     CVehicle* veh = (CVehicle*)field_10;
-    int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(anim);
+    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
     CUnk_4d8050* assoc = Func_4de870(*(void**)((char*)ped + 0x18), group, anim, gDraft__DAT_008a24b8);
     field_c = (int)assoc;
     assoc->Func_4d8e10((int)OpenLockedDoorAnimFinished_66b190, (int)this);
@@ -2374,7 +2374,7 @@ void Func_66b9d0(void*, void*); // 0x66b9d0 anim finish callback
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     CVehicle* veh = (CVehicle*)field_10;
-    int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(0x174);
+    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(0x174);
     field_c = (int)Func_4de870(ped->m_rwObject, group, 0x174, g_8a2444);
     ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_66b9d0, (int)this);
 }

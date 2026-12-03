@@ -102,8 +102,8 @@ public:
     float m_centreOfMass;         // +0xa4 (name from behaviour)
     float m_centreOfMassY;         // +0xa8
     float m_centreOfMassZ;         // +0xac
-    CEntryInfoList field_b0; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
-    void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
+    CEntryInfoList m_pCollisionList; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
+    void* m_pMovingList;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
     unsigned char m_restFrames; // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
     unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
     short m_nContactSurface;         // +0xba

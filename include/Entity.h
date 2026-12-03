@@ -143,7 +143,7 @@ public:
     union {
         short field_2e;           // +0x2e
         struct {
-            char field_2e_lo;     // +0x2e
+            char m_IplIndex;     // +0x2e
             unsigned char m_areaCode; // +0x2f interior area (IsInCurrentArea 0x4071a0) (name from behaviour)
         };
     };

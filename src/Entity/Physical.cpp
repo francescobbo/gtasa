@@ -37,7 +37,7 @@ CVector* CrossProduct_553(CVector* out, const CVector* a, const CVector* b); // 
 CPhysical::CPhysical() {
     AllocateStaticMatrix();
     m_matrix->SetUnity();
-    m_mass = 1.0f; field_b4 = 0; m_turnMass = 1.0f; m_restFrames = 0; m_numCollidedEntities = 0; m_fVelocityFrequency = 1.0f;
+    m_mass = 1.0f; m_pMovingList = 0; m_turnMass = 1.0f; m_restFrames = 0; m_numCollidedEntities = 0; m_fVelocityFrequency = 1.0f;
     m_airResistance = 0.1f;
     // the speed vectors (move, turn, the two pushes, +0x74, +0x80), each from a zero CVector
     CVector z0 = { 0.0f, 0.0f, 0.0f };
@@ -92,7 +92,7 @@ void CPhysical::Remove() {
         CEntity::Remove();
         return;
     }
-    CEntryInfoNode* e = field_b0.first;
+    CEntryInfoNode* e = m_pCollisionList.first;
     while (e) {
         CPtrListDouble* l = e->list;
         CPtrNodeDouble* n = e->node;
@@ -105,7 +105,7 @@ void CPhysical::Remove() {
         PtrNodeDoubleFree(n);
         CEntryInfoNode* node = e;
         e = e->next;
-        CEntryInfoList* list = &field_b0;
+        CEntryInfoList* list = &m_pCollisionList;
         if (list->first == node)
             list->first = node->next;
         if (node->prev)
@@ -126,7 +126,7 @@ void CPhysical::UpdateSectorEntries() {
         CEntity::Add();
         return;
     }
-    CEntryInfoNode* e = field_b0.first;
+    CEntryInfoNode* e = m_pCollisionList.first;
     CRect r;
     GetBoundRect(&r);
     int x0 = (int)(float)floor((float)(r.left / 50.0 + 60.0));
@@ -162,10 +162,10 @@ void CPhysical::UpdateSectorEntries() {
                 CPtrNodeDouble* n = ((CPtrListDouble*)list)->InsertItem(this);
                 CEntryInfoNode* ne = new CEntryInfoNode((CPtrListDouble*)list, n, sector);
                 ne->prev = 0;
-                ne->next = field_b0.first;
-                if (field_b0.first)
-                    field_b0.first->prev = ne;
-                field_b0.first = ne;
+                ne->next = m_pCollisionList.first;
+                if (m_pCollisionList.first)
+                    m_pCollisionList.first->prev = ne;
+                m_pCollisionList.first = ne;
             }
         }
     }
@@ -179,8 +179,8 @@ void CPhysical::UpdateSectorEntries() {
             n->next->prev = n->prev;
         PtrNodeDoubleFree(n);
         CEntryInfoNode* next = e->next;
-        if (field_b0.first == e)
-            field_b0.first = next;
+        if (m_pCollisionList.first == e)
+            m_pCollisionList.first = next;
         if (e->prev)
             e->prev->next = e->next;
         if (e->next)
@@ -192,14 +192,14 @@ void CPhysical::UpdateSectorEntries() {
 
 // 0x5537f0
 void CPhysical::AddToMovingList() {
-    if (field_b4 || (m_flags & 0x40000))
+    if (m_pMovingList || (m_flags & 0x40000))
         return;
     CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
     if (n)
         n->item = this;
     else
         n = 0;
-    field_b4 = n;
+    m_pMovingList = n;
     n->prev = 0;
     n->next = gMovingList;
     if (gMovingList)
@@ -209,7 +209,7 @@ void CPhysical::AddToMovingList() {
 
 // 0x553850
 void CPhysical::RemoveFromMovingList() {
-    CPtrNodeDouble* n = (CPtrNodeDouble*)field_b4;
+    CPtrNodeDouble* n = (CPtrNodeDouble*)m_pMovingList;
     if (!n)
         return;
     if (gMovingList == n)
@@ -218,8 +218,8 @@ void CPhysical::RemoveFromMovingList() {
         n->prev->next = n->next;
     if (n->next)
         n->next->prev = n->prev;
-    PtrNodeDoubleFree(field_b4);
-    field_b4 = 0;
+    PtrNodeDoubleFree(m_pMovingList);
+    m_pMovingList = 0;
 }
 
 extern unsigned short g_940004; // 0x940004 a model id
@@ -1120,7 +1120,7 @@ void CPhysical::Add() {
             case 3: list = &sector[1]; break;
             case 4: list = &sector[2]; break;
             }
-            field_b0.InsertItem((CPtrListDouble*)list, this, sector);
+            m_pCollisionList.InsertItem((CPtrListDouble*)list, this, sector);
         }
     }
 }
@@ -3376,7 +3376,7 @@ bool CPhysical::ProcessCollisionSectors() {
 bool CPhysical::ProcessCollisionEntrySectors() {
     m_flags &= ~2u;
     NextScanCode_55();
-    CEntryInfoNode* n = field_b0.first;
+    CEntryInfoNode* n = m_pCollisionList.first;
     while (n) {
         void* s = n->sector;
         if (ProcessCollisionRepeatSector(s))

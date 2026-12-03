@@ -654,7 +654,7 @@ void CEntity::CreateRwObject() {
             SetupAtomicPipeline((char*)m_rwObject, 1);
     } else if (type == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100)) {
         if (m_type == 4) {
-            if (!((CPhysical*)this)->field_b4)
+            if (!((CPhysical*)this)->m_pMovingList)
                 ((CPhysical*)this)->AddToMovingList();
             SetIsStatic(false);
         } else {
@@ -705,7 +705,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
     char r = *(char*)m_rwObject;
     if (r != 1 && r == 2 && (*(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x100)) {
         if ((m_typeStatus & 7) == 4) {
-            if (!((CPhysical*)this)->field_b4)
+            if (!((CPhysical*)this)->m_pMovingList)
                 ((CPhysical*)this)->AddToMovingList();
             SetIsStatic(false);
         } else {

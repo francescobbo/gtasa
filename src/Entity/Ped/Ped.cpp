@@ -2809,7 +2809,7 @@ bool IsPedPointerValid(CPed* ped) {
         if (vehicle)
             return IsEntityPointerValid(vehicle);
     }
-    if (ped->field_b0.first == 0) {
+    if (ped->m_pCollisionList.first == 0) {
         if ((char*)ped != FindPlayerPed_604(-1))
             return false;
     }

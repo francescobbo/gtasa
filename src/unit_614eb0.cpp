@@ -45,7 +45,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         }
         if (!v)
             continue;
-        int cls = v->field_384[0xde] + 0x58;
+        int cls = v->m_pHandlingData[0xde] + 0x58;
         if (cls == 0x67 || cls == 0x68) {
             if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
                 CTaskComplexSequence seq;

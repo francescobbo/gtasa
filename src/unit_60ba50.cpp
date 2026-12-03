@@ -391,7 +391,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                     ms.z = (float)(vs.z * 0.9);
                     slide = true;
                 }
-            } else if (r != 0 && (up <= 0.1 || r <= 1) || (veh->field_384[0xcc] & 8)) {
+            } else if (r != 0 && (up <= 0.1 || r <= 1) || (veh->m_pHandlingData[0xcc] & 8)) {
                 ms.x = (float)(vs.x * 0.9);
                 ms.y = (float)(vs.y * 0.9);
                 ms.z = (float)(vs.z * 0.9);

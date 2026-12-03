@@ -150,7 +150,7 @@ public:
     // Field names with an m_n / m_f / m_p prefix below are from gta-reversed's CVehicle, paired by offset (both layouts
     // are 0x5a0 bytes; its offsets were computed from its declarations and agree with every member we had named).
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
-        unsigned char* field_384; // +0x384 handling data (+0xde is the handling class)
+        unsigned char* m_pHandlingData; // +0x384 handling data (+0xde is the handling class)
         float* m_handlingData;    // numeric fields used by the suspension and transmission
     };
     char pad_388[0x3ba - 0x388];
@@ -159,8 +159,8 @@ public:
     int m_nTempActionTime;              // +0x3bc its end time (0x66a250)
     char pad_3c0[0x428 - 0x3c0];
     union {
-        int field_428;              // +0x428
-        unsigned char field_428b[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
+        int m_nVehicleUpperFlags;              // +0x428
+        unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
         struct {
             unsigned char : 8;
             unsigned char : 5;
@@ -168,7 +168,7 @@ public:
         };
     };
     union {
-        int field_42c;              // +0x42c
+        int m_nVehicleLowerFlags;              // +0x42c
         struct {
             unsigned char : 1;
             unsigned char m_hasWheelContactEntity : 1; // +0x42c bit 1, set in the wheel contact loop

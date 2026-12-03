@@ -12,7 +12,7 @@ void CTaskSimpleCarOpenDoorFromOutside::GetAnimIds_66af20(int* group, int* anim)
     case 8: *anim = 0x164; break;
     case 9: *anim = 0x166; break;
     }
-    *group = gVehicleAnimGroups[((CVehicle*)field_10)->field_384[0xde]].Func_71e250(*anim);
+    *group = gVehicleAnimGroups[((CVehicle*)field_10)->m_pHandlingData[0xde]].Func_71e250(*anim);
 }
 
 // the anim finished: the door is opened fully
@@ -29,7 +29,7 @@ void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0(void* assoc, void* d
     case 11: anim = 0x165; break;
     }
     CVehicle* veh = (CVehicle*)task->field_10;
-    int group = gVehicleAnimGroups[veh->field_384[0xde]].Func_71e250(anim);
+    int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
     float one = 1.0f;
     veh->ProcessOpenDoor(0, task->field_14, group, anim, *(int*)&one);
 }
