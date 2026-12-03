@@ -473,6 +473,11 @@ def scan_unit(path):
         d["offset"] = k
         d["ctype"] = canon(cast.type.get_pointee()).spelling
         d["size"] = tsize
+        for par in reversed(parents):  # the enclosing function: placeholder classes bundle methods of different classes
+            if par.kind in (K.FUNCTION_DECL, K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR):
+                owner = par.semantic_parent.spelling if par.semantic_parent is not None and par.semantic_parent.kind in (K.CLASS_DECL, K.STRUCT_DECL) else ""
+                d["func"] = (owner + "::" if owner else "") + par.spelling
+                break
         steps, how = resolve(rec, k, tsize)
         if steps is None:
             # past the end of the class: the pointer's type is wrong (Phase 4), not a missing field
@@ -630,8 +635,8 @@ def main():
         rel = os.path.relpath(s["file"], ROOT)
         status = s.get("reason") or ("exact" if s.get("exact") else "retype-ptr-in-int" if s.get("ptr_in_int") else "retype")
         rows.append(f"{rel}:{s['line']}\t{status}\t{s.get('class', '')}\t"
-                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}\t{s.get('ctype', '')}\t{s.get('size', '')}")
-    open(os.path.join(OUT, "sites.tsv"), "w").write("\n".join(rows) + "\n")
+                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}\t{s.get('ctype', '')}\t{s.get('size', '')}\t{s.get('func', '')}")
+    open(os.path.join(OUT, "sites.tsv" if not [a for a in argv if not a.startswith("-")] else "sites-partial.tsv"), "w").write("\n".join(rows) + "\n")
     c = collections.Counter(r.split("\t")[1] for r in rows)
     print(f"{len(rows)} sites: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
     if "--why" in argv:

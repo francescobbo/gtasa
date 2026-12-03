@@ -4020,29 +4020,12 @@ static float* EntPos_536(char* e) { // the entity's matrix position, else its pl
 #define PLAYERPED_536 (gPlayers_c100d0_536[gCurrentPlayer_c100bc_536].ped)
 #define TYPE_536(e) (*(unsigned char*)((e) + 0x36) & 7)
 
-struct CCamera_536 {
-    void Func_536010();
-    void Func_5180a0();  // 0x5180a0
-    void Func_5188d0();  // 0x5188d0
-    void Func_518230();  // 0x518230
-    void Func_518480();  // 0x518480
-    void Func_5171e0();  // 0x5171e0
-    void Func_522050(int mode); // 0x522050
-    bool Func_517620(int type, int* idx); // 0x517620
-    void Func_518640(float* a, float* b); // 0x518640
-    void Func_534b20();  // 0x534b20
-    void Func_534990();  // 0x534990
-    void Func_534cb0();  // 0x534cb0
-    void Func_534810();  // 0x534810
-    void Func_534690();  // 0x534690
-    __forceinline void ApplyMode_536(char b176);
-};
 
 // switches the active sub-camera to gMode (inlined three times in the original)
-__forceinline void CCamera_536::ApplyMode_536(char b176) {
+__forceinline void CCamera::ApplyMode_536(char b176) {
     char* this_ = (char*)this;
     *(short*)AC_536(0x180) = gMode_bfd4b8_536;
-    B(0x2a) = 1;
+    this->field_2a = 1;
     *AC_536(0x17e) = 1;
     memcpy(AC_536(0x2c8), this_ + 0x860, 12);
     CEnt_536** ref = (CEnt_536**)AC_536(0x390);
@@ -4072,15 +4055,15 @@ static __forceinline void Approach_536(float* cur, const float& target) {
 }
 
 // 0x536010
-void CCamera_536::Func_536010() {
+void CCamera::Func_536010() {
     char* this_ = (char*)this;
     int prevMode = *(short*)AC_536(0x180);
-    W(0x2e) = 0;
-    W(0x36) = 0;
-    B(0x28) = 0;
-    B(0x35) = 0;
-    B(0x22) = 0;
-    B(0x20) = 0;
+    (*(short*)&this->pad_2b[3]) = 0;
+    (*(short*)&this->pad_2b[11]) = 0;
+    (*(unsigned char*)&this->pad_18[16]) = 0;
+    (*(unsigned char*)&this->pad_2b[10]) = 0;
+    (*(unsigned char*)&this->pad_18[10]) = 0;
+    (*(unsigned char*)&this->pad_18[8]) = 0;
     char modeChange = 0;  // ebp-0x1
     char cullZone = 0;    // ebp-0x15 (0x760500 gave a zone)
     char allowSpecial;    // ebp-0x2d
@@ -4090,22 +4073,22 @@ void CCamera_536::Func_536010() {
         TGT_536 = PLAYERPED_536;
         ((CEnt_536*)TGT_536)->RegisterReference((CEnt_536**)(this_ + 0x958));
     }
-    D(0xac)++;
-    if (D(0xac) > D(0xa8))
-        D(0xac) = 1;
-    B(0x1e) = D(0xac) == D(0xa8) ? 1 : 0;
-    if (B(0x1e) == 1)
-        B(0x54) = Func_760840() != 0;
-    if (B(0x2b) == 1) {
+    (*(int*)&this->pad_5a[82])++;
+    if ((*(int*)&this->pad_5a[82]) > (*(int*)&this->pad_5a[78]))
+        (*(int*)&this->pad_5a[82]) = 1;
+    (*(unsigned char*)&this->pad_18[6]) = (*(int*)&this->pad_5a[82]) == (*(int*)&this->pad_5a[78]) ? 1 : 0;
+    if ((*(unsigned char*)&this->pad_18[6]) == 1)
+        (*(unsigned char*)&this->pad_54[0]) = Func_760840() != 0;
+    if ((*(unsigned char*)&this->pad_2b[0]) == 1) {
         (*(unsigned short*)&(GetPad_536(0))->field_10e) &= 0xfffe;
         *(unsigned*)(FindPlayerPed_536(-1) + 0x1c) |= 0x80;
     }
-    if (!gUserPause && !gCodePause && !B(0x21)) {
+    if (!gUserPause && !gCodePause && !(*(unsigned char*)&this->pad_18[9])) {
         float vehTarget = 0.0f; // ebp-0x8
         float pedTarget = 0.0f; // ebp-0x2c
-        if (B(0x34) == 1 && (TYPE_536(TGT_536) != 2 || *(int*)(TGT_536 + 0x590) != 6)) {
+        if ((*(unsigned char*)&this->pad_2b[9]) == 1 && (TYPE_536(TGT_536) != 2 || *(int*)(TGT_536 + 0x590) != 6)) {
             Func_5180a0();
-            W(0x34) = 0x100;
+            (*(short*)&this->pad_2b[9]) = 0x100;
             Func_5188d0();
         }
         char* tgt = TGT_536;
@@ -4120,29 +4103,29 @@ void CCamera_536::Func_536010() {
                 goto after_select;
             }
             if (GetPad_536(0)->Func_550ec0() || GetPad_536(0)->Func_550f20()) {
-                if (g_abaa48 != 1 && !B(0x3d)) {
-                    if (B(0x54))
+                if (g_abaa48 != 1 && !(*(unsigned char*)&this->pad_2b[18])) {
+                    if ((*(unsigned char*)&this->pad_54[0]))
                         goto zoom_check;
-                    if ((B(0x2b) == 1 || D(0xb0) == 2) && !Func_444000()) {
+                    if (((*(unsigned char*)&this->pad_2b[0]) == 1 || (*(int*)&this->pad_5a[86]) == 2) && !Func_444000()) {
                         // cycle the vehicle zoom (+0xb4) 0..5
                         if (GetPad_536(0)->Func_550ec0())
-                            D(0xb4)--;
+                            (*(int*)&this->pad_5a[90])--;
                         else
-                            D(0xb4)++;
-                        if (D(0xb4) > 5)
-                            D(0xb4) = 0;
-                        else if (D(0xb4) < 0)
-                            D(0xb4) = 5;
-                        if (D(0xb4) == 4)
-                            D(0xb4) = (GetPad_536(0)->Func_550ec0() == 0) * 2 + 3;
-                        else if (D(0xb4) == 0 && B(0x45))
-                            D(0xb4) = (GetPad_536(0)->Func_550ec0() != 0) * 4 + 1;
+                            (*(int*)&this->pad_5a[90])++;
+                        if ((*(int*)&this->pad_5a[90]) > 5)
+                            (*(int*)&this->pad_5a[90]) = 0;
+                        else if ((*(int*)&this->pad_5a[90]) < 0)
+                            (*(int*)&this->pad_5a[90]) = 5;
+                        if ((*(int*)&this->pad_5a[90]) == 4)
+                            (*(int*)&this->pad_5a[90]) = (GetPad_536(0)->Func_550ec0() == 0) * 2 + 3;
+                        else if ((*(int*)&this->pad_5a[90]) == 0 && (*(unsigned char*)&this->pad_2b[26]))
+                            (*(int*)&this->pad_5a[90]) = (GetPad_536(0)->Func_550ec0() != 0) * 4 + 1;
                     }
                 }
             }
-            if (B(0x54)) {
+            if ((*(unsigned char*)&this->pad_54[0])) {
             zoom_check:
-                if (D(0xb4) != 4 && D(0xb4) != 0)
+                if ((*(int*)&this->pad_5a[90]) != 4 && (*(int*)&this->pad_5a[90]) != 0)
                     gMode_bfd4b8_536 = 0x12;
             }
             {
@@ -4162,16 +4145,16 @@ void CCamera_536::Func_536010() {
                         cullZone = 1;
                     float* p = EntPos_536(TGT_536);
                     if (!IsPointInsideAnyGarageV_536(*(CVector*)p) && !cullZone) {
-                        if (B(0x26)) {
-                            B(0x28) = 1;
-                            B(0x26) = 0;
+                        if ((*(unsigned char*)&this->pad_18[14])) {
+                            (*(unsigned char*)&this->pad_18[16]) = 1;
+                            (*(unsigned char*)&this->pad_18[14]) = 0;
                         }
-                        B(0x4e) = 0;
+                        (*(unsigned char*)&this->pad_2b[35]) = 0;
                         gMode_bfd4b8_536 = 0x12;
                     } else {
-                        if (((!B(0x4e) && B(0x2b) == 1) || D(0xb0) == 2) && (D(0x81c) || zone)) {
+                        if (((!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && ((*(int*)&this->pad_81c[0]) || zone)) {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
-                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, C, W, E, F, G, H, P;
@@ -4241,7 +4224,7 @@ void CCamera_536::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)D(0x81c);
+                            CGarage_536* garage2 = (CGarage_536*)(*(int*)&this->pad_81c[0]);
                             if (garage2) {
                                 W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
                                 W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
@@ -4310,17 +4293,17 @@ void CCamera_536::Func_536010() {
                             A.z = A.z + g_93f660_536;
                             V.x = V.y = V.z = 0.0f;
                             Func_518640(&A.x, &V.x);
-                            B(0x4e) = 1;
+                            (*(unsigned char*)&this->pad_2b[35]) = 1;
                         }
-                        if ((!Func_44b520() && !cullZone) || B(0x4e) != 1 || (B(0x2b) != 1 && D(0xb0) != 2)) {
-                            if (B(0x26)) {
-                                B(0x28) = 1;
-                                B(0x26) = 0;
+                        if ((!Func_44b520() && !cullZone) || (*(unsigned char*)&this->pad_2b[35]) != 1 || ((*(unsigned char*)&this->pad_2b[0]) != 1 && (*(int*)&this->pad_5a[86]) != 2)) {
+                            if ((*(unsigned char*)&this->pad_18[14])) {
+                                (*(unsigned char*)&this->pad_18[16]) = 1;
+                                (*(unsigned char*)&this->pad_18[14]) = 0;
                             }
                             gMode_bfd4b8_536 = 0x12;
-                        } else if (D(0x81c) || zone) {
+                        } else if ((*(int*)&this->pad_81c[0]) || zone) {
                             gMode_bfd4b8_536 = 0xf;
-                            B(0x26) = 1;
+                            (*(unsigned char*)&this->pad_18[14]) = 1;
                         }
                     }
                 }
@@ -4328,98 +4311,98 @@ void CCamera_536::Func_536010() {
             {
                 int idx = 0;
                 Func_517620(((CVeh*)TGT_536)->Func_70b040(), &idx);
-                int zoom = D(0xb4);
-                if (zoom == 0 && !B(0x26)) {
-                    F(0xb8) = 0.0f;
+                int zoom = (*(int*)&this->pad_5a[90]);
+                if (zoom == 0 && !(*(unsigned char*)&this->pad_18[14])) {
+                    (*(float*)&this->pad_5a[94]) = 0.0f;
                     gMode_bfd4b8_536 = 0x10;
                 } else if (zoom == 1)
-                    F(0xb8) = g_93ea70_536[idx];
+                    (*(float*)&this->pad_5a[94]) = g_93ea70_536[idx];
                 else if (zoom == 2)
-                    F(0xb8) = g_93ea84_536[idx];
+                    (*(float*)&this->pad_5a[94]) = g_93ea84_536[idx];
                 else if (zoom == 3)
-                    F(0xb8) = g_93ea98_536[idx];
-                if (zoom == 4 && !B(0x26))
-                    F(0xb8) = 1.0f;
-                if (F(0xbc) == 0.0f)
-                    F(0xbc) = F(0xb8);
-                if (B(0x39) == 1)
-                    Approach_536(&F(0xc0), F(0xc4));
-                else if (B(0x54)) {
+                    (*(float*)&this->pad_5a[94]) = g_93ea98_536[idx];
+                if (zoom == 4 && !(*(unsigned char*)&this->pad_18[14]))
+                    (*(float*)&this->pad_5a[94]) = 1.0f;
+                if ((*(float*)&this->pad_5a[98]) == 0.0f)
+                    (*(float*)&this->pad_5a[98]) = (*(float*)&this->pad_5a[94]);
+                if ((*(unsigned char*)&this->pad_2b[14]) == 1)
+                    Approach_536(&(*(float*)&this->pad_5a[102]), (*(float*)&this->pad_5a[106]));
+                else if ((*(unsigned char*)&this->pad_54[0])) {
                     vehTarget = 0.65f;
-                    Approach_536(&F(0xc0), -0.65f);
+                    Approach_536(&(*(float*)&this->pad_5a[102]), -0.65f);
                 } else {
-                    Approach_536(&F(0xc0), F(0xb8));
-                    if (zoom == 3 && F(0xb8) == 0.0f)
-                        F(0xc0) = F(0xb8);
+                    Approach_536(&(*(float*)&this->pad_5a[102]), (*(float*)&this->pad_5a[94]));
+                    if (zoom == 3 && (*(float*)&this->pad_5a[94]) == 0.0f)
+                        (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
                 }
                 Func_516050(vehTarget, (float*)AC_536(0x1d8), (float*)AC_536(0x1dc), 0.1f, 0.25f, false);
             }
         } else if (TYPE_536(tgt) == 3) {
             // ---- target is a ped ----
             if (GetPad_536(0)->Func_550ec0() || GetPad_536(0)->Func_550f20()) {
-                if (g_abaa48 != 1 && !B(0x3d) && !B(0x54) && !B(0x1f) && (B(0x2b) == 1 || D(0xb0) == 2)
+                if (g_abaa48 != 1 && !(*(unsigned char*)&this->pad_2b[18]) && !(*(unsigned char*)&this->pad_54[0]) && !(*(unsigned char*)&this->pad_18[7]) && ((*(unsigned char*)&this->pad_2b[0]) == 1 || (*(int*)&this->pad_5a[86]) == 2)
                     && !Func_444000()) {
                     // cycle the ped zoom (+0xc8) 1..3
                     if (GetPad_536(0)->Func_550ec0())
-                        D(0xc8)--;
+                        (*(int*)&this->pad_5a[110])--;
                     else
-                        D(0xc8)++;
-                    if (D(0xc8) > 3)
-                        D(0xc8) = 1;
-                    else if (D(0xc8) < 1)
-                        D(0xc8) = 3;
+                        (*(int*)&this->pad_5a[110])++;
+                    if ((*(int*)&this->pad_5a[110]) > 3)
+                        (*(int*)&this->pad_5a[110]) = 1;
+                    else if ((*(int*)&this->pad_5a[110]) < 1)
+                        (*(int*)&this->pad_5a[110]) = 3;
                 }
             }
             gMode_bfd4b8_536 = 4;
-            if ((B(0x2b) == 1 || B(0x41)) && TYPE_536(TGT_536) == 3 && (!B(0x3d) || B(0x41))
+            if (((*(unsigned char*)&this->pad_2b[0]) == 1 || (*(unsigned char*)&this->pad_2b[22])) && TYPE_536(TGT_536) == 3 && (!(*(unsigned char*)&this->pad_2b[18]) || (*(unsigned char*)&this->pad_2b[22]))
                 && !((CCam*)(this_ + 0x174))->Func_516ee0()) {
                 char* ped = FindPlayerPed_536(-1);
                 if (!((CTaskMgr_536*)(*(char**)(ped + 0x47c) + 4))->GetTaskSecondary(0)
                     && !GetPad_536(0)->Func_5518b0())
                     GetPad_536(0)->Func_5519c0();
-                if (!B(0x1f))
+                if (!(*(unsigned char*)&this->pad_18[7]))
                     goto flag1f_done;
                 if (!GetPad_536(0)->Func_550650() && !GetPad_536(0)->Func_550700()
                     && !(*(short*)&(GetPad_536(0))->pad_18[4]) && !(*(short*)&(GetPad_536(0))->pad_18[6])
                     && !(*(short*)&(GetPad_536(0))->pad_18[8]) && !(*(short*)&(GetPad_536(0))->pad_18[10])
                     && !(*(short*)&(GetPad_536(0))->pad_18[2])
-                    && (float)(unsigned)(gTimeMs_c0fd74_536 - D(0x60)) <= 2850.0f) {
+                    && (float)(unsigned)(gTimeMs_c0fd74_536 - (*(int*)&this->pad_5a[6])) <= 2850.0f) {
                     if (GetPad_536(0)->Func_5510e0())
-                        W(0x1f) = 0x100;
+                        (*(short*)&this->pad_18[7]) = 0x100;
                     goto flag1f_done;
                 }
             }
-            B(0x1f) = 0;
+            (*(unsigned char*)&this->pad_18[7]) = 0;
         flag1f_done:
             if (!((CPed*)FindPlayerPed_536(-1))->Func_5ff670()
                 || 0.0f < *(float*)(*(char**)(FindPlayerPed_536(-1) + 0x480) + 0x14))
-                B(0x1f) = 0;
-            if (B(0x1f)) {
+                (*(unsigned char*)&this->pad_18[7]) = 0;
+            if ((*(unsigned char*)&this->pad_18[7])) {
                 gMode_bfd4b8_536 = 0x10;
                 (*(unsigned short*)&(GetPad_536(0))->field_10e) |= 1;
             }
             {
-                int zoom = D(0xc8);
+                int zoom = (*(int*)&this->pad_5a[110]);
                 char* ac = AC_536(0);
                 switch (zoom) {
                 case 1:
-                    F(0xcc) = *(float*)(ac + 0x250);
+                    (*(float*)&this->pad_5a[114]) = *(float*)(ac + 0x250);
                     break;
                 case 3:
-                    F(0xcc) = *(float*)(ac + 0x258);
+                    (*(float*)&this->pad_5a[114]) = *(float*)(ac + 0x258);
                     break;
                 default:
-                    F(0xcc) = *(float*)(ac + 0x254);
+                    (*(float*)&this->pad_5a[114]) = *(float*)(ac + 0x254);
                 }
-                if (B(0x38) == 1)
-                    Approach_536(&F(0xd4), F(0xd8));
-                else if (B(0x54)) {
+                if ((*(unsigned char*)&this->pad_2b[13]) == 1)
+                    Approach_536(&(*(float*)&this->pad_5a[122]), (*(float*)&this->pad_5a[126]));
+                else if ((*(unsigned char*)&this->pad_54[0])) {
                     pedTarget = 0.7f;
-                    Approach_536(&F(0xd4), g_93f65c_536);
+                    Approach_536(&(*(float*)&this->pad_5a[122]), g_93f65c_536);
                 } else {
-                    Approach_536(&F(0xd4), F(0xcc));
-                    if (zoom == 3 && F(0xcc) == 0.0f)
-                        F(0xd4) = F(0xcc);
+                    Approach_536(&(*(float*)&this->pad_5a[122]), (*(float*)&this->pad_5a[114]));
+                    if (zoom == 3 && (*(float*)&this->pad_5a[114]) == 0.0f)
+                        (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
                 }
                 Func_516050(pedTarget, (float*)AC_536(0x1d0), (float*)AC_536(0x1d4), 0.1f, 0.025f, false);
             }
@@ -4429,17 +4412,17 @@ void CCamera_536::Func_536010() {
                     cullZone = 1;
                 float* p = EntPos_536(TGT_536);
                 if (!IsPointInsideAnyGarageV_536(*(CVector*)p) && !cullZone) {
-                    if (B(0x26)) {
-                        B(0x28) = 1;
-                        B(0x26) = 0;
+                    if ((*(unsigned char*)&this->pad_18[14])) {
+                        (*(unsigned char*)&this->pad_18[16]) = 1;
+                        (*(unsigned char*)&this->pad_18[14]) = 0;
                     }
-                    B(0x4e) = 0;
+                    (*(unsigned char*)&this->pad_2b[35]) = 0;
                 } else {
-                    if (!B(0x4e) && B(0x2b) == 1) {
+                    if (!(*(unsigned char*)&this->pad_2b[35]) && (*(unsigned char*)&this->pad_2b[0]) == 1) {
                         CVector C, P; // shared by both parts
-                        if (D(0x81c) || cullZone) {
+                        if ((*(int*)&this->pad_81c[0]) || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
-                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, W, Dd, H;
@@ -4504,7 +4487,7 @@ void CCamera_536::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)D(0x81c);
+                            CGarage_536* garage2 = (CGarage_536*)(*(int*)&this->pad_81c[0]);
                             if (garage2) {
                                 W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
                                 W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
@@ -4582,7 +4565,7 @@ void CCamera_536::Func_536010() {
                                 A2.z = T.z + V.z;
                             }
                             A = A2;
-                            if (D(0xc8) == 4 && !cullZone) {
+                            if ((*(int*)&this->pad_5a[110]) == 4 && !cullZone) {
                                 A = C;
                                 float* pz = EntPos_536(FindPlayerPed_536(-1));
                                 A.z = (float)(pz[2] + (double)2.1f + C.z);
@@ -4592,11 +4575,11 @@ void CCamera_536::Func_536010() {
                                 A.z = (float)(gz + (double)3.1f);
                             V.x = V.y = V.z = 0.0f;
                             Func_518640(&A.x, &V.x);
-                            B(0x4e) = 1;
+                            (*(unsigned char*)&this->pad_2b[35]) = 1;
                         }
-                        if (D(0x81c)) {
+                        if ((*(int*)&this->pad_81c[0])) {
                             // the camera between the two garage doors, looking along their axis
-                            CGarage_536* garage = (CGarage_536*)D(0x81c);
+                            CGarage_536* garage = (CGarage_536*)(*(int*)&this->pad_81c[0]);
                             CVector P1, P2, G, A3, V, H, A4;
                             P1.x = P1.y = P1.z = 0.0f;
                             P2.x = P2.y = P2.z = 0.0f;
@@ -4642,32 +4625,32 @@ void CCamera_536::Func_536010() {
                             A4.z = A4.z + g_93f654_536;
                             V.x = V.y = V.z = 0.0f;
                             Func_518640(&A4.x, &V.x);
-                            B(0x4e) = 1;
+                            (*(unsigned char*)&this->pad_2b[35]) = 1;
                         }
                     }
-                    if ((!Func_44b520() && !cullZone) || B(0x2b) != 1 || B(0x4e) != 1) {
-                        if (B(0x26)) {
-                            B(0x28) = 1;
-                            B(0x26) = 0;
+                    if ((!Func_44b520() && !cullZone) || (*(unsigned char*)&this->pad_2b[0]) != 1 || (*(unsigned char*)&this->pad_2b[35]) != 1) {
+                        if ((*(unsigned char*)&this->pad_18[14])) {
+                            (*(unsigned char*)&this->pad_18[16]) = 1;
+                            (*(unsigned char*)&this->pad_18[14]) = 0;
                         }
                         gMode_bfd4b8_536 = 4;
-                    } else if (D(0x81c) || cullZone) {
+                    } else if ((*(int*)&this->pad_81c[0]) || cullZone) {
                         gMode_bfd4b8_536 = 0xf;
-                        B(0x26) = 1;
+                        (*(unsigned char*)&this->pad_18[14]) = 1;
                     }
                 }
             }
             {
-                short s = W(0x830);
+                short s = (*(short*)&this->pad_81c[20]);
                 if (!GetPad_536(0)->Func_5510a0() && s && s != 0x2d && s != 0x37 && s != 0x41
                     && (s != 0x2e || !*(int*)(FindPlayerPed_536(-1) + 0xfc)))
                     Func_5171e0();
             }
-            if (W(0x824))
-                gMode_bfd4b8_536 = W(0x824);
+            if ((*(short*)&this->pad_81c[8]))
+                gMode_bfd4b8_536 = (*(short*)&this->pad_81c[8]);
             {
                 short mode = gMode_bfd4b8_536;
-                short req = W(0x830);
+                short req = (*(short*)&this->pad_81c[20]);
                 if (req && !cullZone) {
                     if (req != 7 && req != 8 && req != 0x33 && req != 0x22 && req != 0x2d && req != 0x2e
                         && !((CCam*)AC_536(0x174))->Func_516350()) {
@@ -4675,8 +4658,8 @@ void CCamera_536::Func_536010() {
                             goto after_select;
                         // a scripted mode (+0x830) near the point +0x854
                         float* p = EntPos_536(TGT_536);
-                        float dx = F(0x854) - p[0];
-                        float dy = F(0x858) - p[1];
+                        float dx = (*(float*)&this->pad_81c[56]) - p[0];
+                        float dy = (*(float*)&this->pad_81c[60]) - p[1];
                         float cx = *(float*)AC_536(0x310) - p[0];
                         float cy = *(float*)AC_536(0x314) - p[1];
                         float limit = 0.0f; // ebp-0x44
@@ -4695,12 +4678,12 @@ void CCamera_536::Func_536010() {
                         float heading = GetATanOfXY(cx, cy);
                         GetATanOfXY(dx, dy); // sic: result unused
                         float offset = 0.0f; // ebp-0x90
-                        gMode_bfd4b8_536 = W(0x830);
+                        gMode_bfd4b8_536 = (*(short*)&this->pad_81c[20]);
                         if (gMode_bfd4b8_536 == 0x35) {
                             if (!near71c)
                                 goto clear_b5;
                             if (*(int*)(FindPlayerPed_536(-1) + 0x71c)
-                                && (!B(0x58) || *(short*)AC_536(0x180) == 0x23)) {
+                                && (!this->field_58 || *(short*)AC_536(0x180) == 0x23)) {
                                 if (*(short*)AC_536(0x180) == 0x23
                                     && TYPE_536(*(char**)(FindPlayerPed_536(-1) + 0x71c)) == 3)
                                     limit = g_93f64c_536;
@@ -4749,18 +4732,18 @@ void CCamera_536::Func_536010() {
     }
 after_select:
     // two-player: the shared vehicle or the first player
-    if (B(0x43) && gPlayers_c100d0_536[0].ped && gPlayers_c100d0_536[1].ped) {
+    if ((*(unsigned char*)&this->pad_2b[24]) && gPlayers_c100d0_536[0].ped && gPlayers_c100d0_536[1].ped) {
         char* p0 = gPlayers_c100d0_536[0].ped;
         char* p1 = gPlayers_c100d0_536[1].ped;
         if (!(*(unsigned*)(p0 + 0x46c) & 0x100) || !(*(unsigned*)(p1 + 0x46c) & 0x100) || !*(int*)(p0 + 0x58c)
             || !*(int*)(p1 + 0x58c))
-            gMode_bfd4b8_536 = W(0x4c);
+            gMode_bfd4b8_536 = (*(short*)&this->pad_2b[33]);
         else {
             TGT_536 = *(char**)(p0 + 0x58c);
             if (*(int*)(p0 + 0x58c) == *(int*)(p1 + 0x58c))
-                gMode_bfd4b8_536 = B(0x44) ? W(0x48) : W(0x4a);
+                gMode_bfd4b8_536 = (*(unsigned char*)&this->pad_2b[25]) ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
             else
-                gMode_bfd4b8_536 = W(0x46);
+                gMode_bfd4b8_536 = (*(short*)&this->pad_2b[27]);
         }
     }
     {
@@ -4772,7 +4755,7 @@ after_select:
             wasState3f = 1;
             g_bfd4b4_536 = 0;
         }
-        if (g_bfd4b0_536 != 0x3f && state == 0x3f && (D(0xb4) || TYPE_536(TGT_536) != 2))
+        if (g_bfd4b0_536 != 0x3f && state == 0x3f && ((*(int*)&this->pad_5a[90]) || TYPE_536(TGT_536) != 2))
             enter3f = true;
         g_bfd4b0_536 = state;
         if (enter3f) {
@@ -4783,7 +4766,7 @@ after_select:
             gMode_bfd4b8_536 = (short)g_bfd4ac_536;
     }
     if (*(int*)(PLAYERPED_536 + 0x530) == 0x37) {
-        B(0x2f) = 0;
+        (*(unsigned char*)&this->pad_2b[4]) = 0;
         short cm = *(short*)AC_536(0x180);
         if (cm != 0x1d) {
             if (cm == 0x20) {
@@ -4814,35 +4797,35 @@ after_select:
         gMode_bfd4b8_536 = 0x1d;
     }
 after_37:
-    if (B(0x30) == 1) {
+    if ((*(unsigned char*)&this->pad_2b[5]) == 1) {
         short m = gMode_bfd4b8_536;
         if (m != 4 && m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e && m != 0xb && m != 0x1c && m != 0x23
             && m != 0x12 && m != 3 && !g_bfc063_536)
-            Func_518480();
-        gMode_bfd4b8_536 = W(0xc38);
+            SetCameraDirectlyBehindForFollowPed();
+        gMode_bfd4b8_536 = (*(short*)&this->pad_b24[276]);
         ApplyMode_536(0);
-        B(0x30) = 0;
-        B(0x58) = 0;
-        B(0x4f) = 0;
-        F(0xc0) = F(0xb8);
-        F(0xd4) = F(0xcc);
+        (*(unsigned char*)&this->pad_2b[5]) = 0;
+        this->field_58 = 0;
+        (*(unsigned char*)&this->pad_2b[36]) = 0;
+        (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
+        (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
     }
     if (g_c33928)
         gMode_bfd4b8_536 = 9;
     allowSpecial = 1;
     if (TGT_536) {
         if (TYPE_536(TGT_536) == 2) {
-            if (D(0xb4) == 5 && FindPlayerVehicle_536(-1, false))
-                B(0x2f) = 1;
-        } else if (D(0xc8) == 5)
-            B(0x2e) = 1;
+            if ((*(int*)&this->pad_5a[90]) == 5 && FindPlayerVehicle_536(-1, false))
+                (*(unsigned char*)&this->pad_2b[4]) = 1;
+        } else if ((*(int*)&this->pad_5a[110]) == 5)
+            (*(unsigned char*)&this->pad_2b[3]) = 1;
     }
     if (FindPlayerVehicle_536(-1, false) && *(int*)(FindPlayerVehicle_536(-1, false) + 0x590) == 6)
-        B(0x2f) = 1;
+        (*(unsigned char*)&this->pad_2b[4]) = 1;
     if (TGT_536 && TYPE_536(TGT_536) == 2) {
         char* ped = FindPlayerPed_536(-1);
         if (ped && (*(int*)(ped + 0x530) == 0x3f || *(int*)(ped + 0x530) == 0x37)) {
-            B(0x2e) = 0;
+            (*(unsigned char*)&this->pad_2b[3]) = 0;
             allowSpecial = 0;
             if (*(int*)(ped + 0x530) == 0x3f)
                 gMode_bfd4b8_536 = 0x20;
@@ -4852,19 +4835,19 @@ after_37:
     }
     {
         short m = gMode_bfd4b8_536;
-        if (B(0x34) == 1 || m == 0x1d || m == 0x17 || m == 0x1c || m == 0xb || m == 7 || m == 0x23 || m == 8
+        if ((*(unsigned char*)&this->pad_2b[9]) == 1 || m == 0x1d || m == 0x17 || m == 0x1c || m == 0xb || m == 7 || m == 0x23 || m == 8
             || m == 0x33 || m == 0x20 || m == 0x21 || m == 0x22 || m == 0x24 || m == 0x27 || m == 0x28 || m == 0x34
-            || m == 0x2a || m == 0x2b || m == 0x29 || m == 0x2d || m == 0x2e || D(0xb0) == 1 || B(0x28) || B(0x26)
+            || m == 0x2a || m == 0x2b || m == 0x29 || m == 0x2d || m == 0x2e || (*(int*)&this->pad_5a[86]) == 1 || (*(unsigned char*)&this->pad_18[16]) || (*(unsigned char*)&this->pad_18[14])
             || *(short*)AC_536(0x180) == 0x1d)
             allowSpecial = 0;
     }
-    if (B(0xcf0)) {
-        B(0x2f) = 1;
+    if ((*(unsigned char*)&this->pad_ca4[76])) {
+        (*(unsigned char*)&this->pad_2b[4]) = 1;
         allowSpecial = 1;
     }
-    if (B(0x2e) && allowSpecial == 1) {
+    if ((*(unsigned char*)&this->pad_2b[3]) && allowSpecial == 1) {
         // nothing (ped special camera handled elsewhere)
-    } else if (B(0x2f) && allowSpecial == 1) {
+    } else if ((*(unsigned char*)&this->pad_2b[4]) && allowSpecial == 1) {
         g_94d1bb = 0;
         char* t = TGT_536;
         if (TYPE_536(t) == 2) {
@@ -4881,12 +4864,12 @@ after_37:
                 Func_534690();
         }
     } else {
-        if (B(0x26) && B(0x2f))
+        if ((*(unsigned char*)&this->pad_18[14]) && (*(unsigned char*)&this->pad_2b[4]))
             modeChange = 1;
         allowSpecial = 0;
         g_bfc062_536 = 0;
     }
-    if (B(0x2b) == 1) {
+    if ((*(unsigned char*)&this->pad_2b[0]) == 1) {
     {
             // ---- following the player: decide whether the mode change is a cut (modeChange) ----
             short m = gMode_bfd4b8_536;
@@ -4927,7 +4910,7 @@ after_37:
                         modeChange = 1;
                     else {
                         float* tp = EntPos_536(t);
-                        CVector d = { tp[0] - F(0x9a4), tp[1] - F(0x9a8), tp[2] - F(0x9ac) };
+                        CVector d = { tp[0] - this->field_974.pos.x, tp[1] - this->field_974.pos.y, tp[2] - this->field_974.pos.z };
                         if ((g_bfc51c + 2.0) * 1.5 < d.Magnitude())
                             modeChange = 1;
                     }
@@ -4967,7 +4950,7 @@ after_37:
                 if (special && TYPE_536(TGT_536) == 3)
                     modeChange = 1;
                 else if (m == 0xf) {
-                    if (B(0x26) != 1) {
+                    if ((*(unsigned char*)&this->pad_18[14]) != 1) {
                         if (cm == 0x1d)
                             modeChange = 1;
                     } else if ((cm == 7 || cm == 0x2d || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x25
@@ -4991,21 +4974,21 @@ after_37:
                             turned = true;
                         if (g_bfc063_536) {
                             turned = false;
-                            B(0x28) = 1;
+                            (*(unsigned char*)&this->pad_18[16]) = 1;
                         }
                     }
                     cm = *(short*)AC_536(0x180);
                     if ((cm == 0x10 || cm == 7 || cm == 0x22 || cm == 8 || cm == 0x33 || cm == 0x1d || cm == 0x20
                          || cm == 0x21 || cm == 0x1e || cm == 0x27 || cm == 0x28 || cm == 0x34 || cm == 0x2a || cm == 0x2b
                          || cm == 0x29 || cm == 0x2d || cm == 1 || cm == 0x25 || cm == 0x2e || turned || wasState3f)
-                        && !B(0x28)) {
+                        && !(*(unsigned char*)&this->pad_18[16])) {
                         if (cm == 7 || cm == 8 || cm == 0x33 || cm == 0x22 || cm == 0x10 || cm == 0x27 || cm == 0x28
                             || cm == 0x34 || cm == 0x2a || cm == 0x2b || cm == 0x29 || cm == 0x2d || cm == 0x2e) {
                             float h = (float)(GetATanOfXY(*(float*)AC_536(0x304), *(float*)AC_536(0x308)) - 1.5707963705062866);
                             *(float*)(TGT_536 + 0x558) = h;
                             *(float*)(TGT_536 + 0x55c) = h;
                         }
-                        B(0x37) = 1;
+                        (*(unsigned char*)&this->pad_2b[12]) = 1;
                         modeChange = 1;
                         if (*(short*)AC_536(0x180) == 0x25) {
                             float* pp = EntPos_536(FindPlayerPed_536(-1));
@@ -5027,15 +5010,15 @@ after_37:
             char* camTgt = *(char**)AC_536(0x390);
             if (gMode_bfd4b8_536 != cm && !camTgt)
                 modeChange = 1;
-            char b26 = B(0x26);
+            char b26 = (*(unsigned char*)&this->pad_18[14]);
             if (b26) {
-                char* g = *(char**)(this_ + 0x81c);
+                char* g = (*(char **)&this->pad_81c[0]);
                 if (g && (g[0x4c] == 2 || g[0x4c] == 3 || g[0x4c] == 4) && TYPE_536(TGT_536) == 2
                     && *(short*)(TGT_536 + 0x22) == 0x1a7 && gMode_bfd4b8_536 != cm)
                     modeChange = 1;
                 if (camTgt) {
                     float* cp = EntPos_536(camTgt);
-                    float ax = cp[0] - F(0x86c), ay = cp[1] - F(0x870), az = cp[2] - F(0x874);
+                    float ax = cp[0] - (*(float*)&this->pad_81c[80]), ay = cp[1] - (*(float*)&this->pad_81c[84]), az = cp[2] - (*(float*)&this->pad_81c[88]);
                     float* cp2 = EntPos_536(camTgt);
                     float bx = cp2[0] - *(float*)AC_536(0x310), by = cp2[1] - *(float*)AC_536(0x314),
                           bz = cp2[2] - *(float*)AC_536(0x318);
@@ -5045,9 +5028,9 @@ after_37:
             }
             if (gMode_bfd4b8_536 == cm)
                 goto same_mode;
-            if (!B(0x58)) {
+            if (!this->field_58) {
                 if (modeChange != 1) {
-                    if (!B(0x3a))
+                    if (!(*(unsigned char*)&this->pad_2b[15]))
                         Func_522050((unsigned short)gMode_bfd4b8_536);
                     goto done;
                 }
@@ -5056,39 +5039,39 @@ after_37:
             {
                 // cut to the new mode
                 short m = gMode_bfd4b8_536;
-                if ((!b26 || B(0x28)) && m != 4 && m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e && m != 0xb
+                if ((!b26 || (*(unsigned char*)&this->pad_18[16])) && m != 4 && m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e && m != 0xb
                     && m != 0x10 && m != 0x1c && m != 0x23 && !g_bfc063_536)
-                    Func_518480();
-                ApplyMode_536(B(0x2c));
-                F(0xc0) = F(0xb8);
-                F(0xd4) = F(0xcc);
-                B(0x58) = 0;
-                B(0x4f) = 0;
-                B(0x32) = 0;
+                    SetCameraDirectlyBehindForFollowPed();
+                ApplyMode_536((*(unsigned char*)&this->pad_2b[1]));
+                (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
+                (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
+                this->field_58 = 0;
+                (*(unsigned char*)&this->pad_2b[36]) = 0;
+                (*(unsigned char*)&this->pad_2b[7]) = 0;
                 *AC_536(0x17e) = 1;
                 goto done;
             }
         same_mode:
-            if (B(0x58) && gMode_bfd4b8_536 != cm) {
+            if (this->field_58 && gMode_bfd4b8_536 != cm) {
                 short m = gMode_bfd4b8_536;
-                if (!B(0x3a) && B(0x2b)) {
+                if (!(*(unsigned char*)&this->pad_2b[15]) && (*(unsigned char*)&this->pad_2b[0])) {
                     float* pp = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition();
                     CVector d;
-                    d.x = pp[0] - F(0x9a4);
-                    d.y = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[1] - F(0x9a8);
-                    d.z = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[2] - F(0x9ac);
+                    d.x = pp[0] - this->field_974.pos.x;
+                    d.y = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[1] - this->field_974.pos.y;
+                    d.z = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[2] - this->field_974.pos.z;
                     m = gMode_bfd4b8_536;
                     if (TGT_536 && TYPE_536(TGT_536) == 3 && d.Magnitude() > 17.5f && (m == 0xb || m == 0x1c))
-                        B(0x3a) = 1;
+                        (*(unsigned char*)&this->pad_2b[15]) = 1;
                 }
-                if (B(0x3a) != 1) {
-                    B(0x4f) = 1;
+                if ((*(unsigned char*)&this->pad_2b[15]) != 1) {
+                    (*(unsigned char*)&this->pad_2b[36]) = 1;
                     Func_522050((unsigned short)m);
                 }
             } else {
                 if (gMode_bfd4b8_536 == 0xf && TGT_536 != *(char**)AC_536(0x390) && b26) {
-                    if (B(0x58)) {
-                        B(0x4f) = 1;
+                    if (this->field_58) {
+                        (*(unsigned char*)&this->pad_2b[36]) = 1;
                         Func_522050(0xf);
                     } else
                         Func_522050(0xf);
@@ -5100,64 +5083,64 @@ after_37:
         bool force = false;
         char useReq = 0;
         short m = gMode_bfd4b8_536;
-        if (B(0x41) == 1 || B(0x42) == 1) {
+        if ((*(unsigned char*)&this->pad_2b[22]) == 1 || (*(unsigned char*)&this->pad_2b[23]) == 1) {
             if (m == 0x10) {
                 if (*(short*)AC_536(0x180) != 0x10)
                     force = true;
             } else {
-                short req = W(0x830);
-                if ((req == 7 || req == 0x10 || req == 8 || req == 0x33) && GetPad_536(0)->Func_5510a0() && B(0x42)) {
+                short req = (*(short*)&this->pad_81c[20]);
+                if ((req == 7 || req == 0x10 || req == 8 || req == 0x33) && GetPad_536(0)->Func_5510a0() && (*(unsigned char*)&this->pad_2b[23])) {
                     force = true;
                     useReq = 1;
-                } else if (*(short*)AC_536(0x180) != W(0xc38)) {
-                    B(0x32) = 1;
-                    W(0xc3c) = 2;
+                } else if (*(short*)AC_536(0x180) != (*(short*)&this->pad_b24[276])) {
+                    (*(unsigned char*)&this->pad_2b[7]) = 1;
+                    (*(short*)&this->pad_b24[280]) = 2;
                     (*(unsigned short*)&(GetPad_536(0))->field_10e) &= 0xfffe;
                 }
             }
         }
-        if (!B(0x58)) {
-            if (B(0x32) == 1 && W(0xc3c) == 1) {
-                gMode_bfd4b8_536 = W(0xc38);
+        if (!this->field_58) {
+            if ((*(unsigned char*)&this->pad_2b[7]) == 1 && (*(short*)&this->pad_b24[280]) == 1) {
+                gMode_bfd4b8_536 = (*(short*)&this->pad_b24[276]);
                 Func_522050((unsigned short)gMode_bfd4b8_536);
                 goto done;
             }
-            if (!(B(0x32) == 1 && W(0xc3c) == 2) && !force)
+            if (!((*(unsigned char*)&this->pad_2b[7]) == 1 && (*(short*)&this->pad_b24[280]) == 2) && !force)
                 goto done;
         } else {
-            if (B(0x32) == 1 && W(0xc3c) == 1) {
-                gMode_bfd4b8_536 = W(0xc38);
-                B(0x4f) = 1;
-                Func_522050((unsigned short)W(0xc38));
+            if ((*(unsigned char*)&this->pad_2b[7]) == 1 && (*(short*)&this->pad_b24[280]) == 1) {
+                gMode_bfd4b8_536 = (*(short*)&this->pad_b24[276]);
+                (*(unsigned char*)&this->pad_2b[36]) = 1;
+                Func_522050((unsigned short)(*(short*)&this->pad_b24[276]));
                 goto done;
             }
-            if (!(B(0x32) == 1 && W(0xc3c) == 2) && !force)
+            if (!((*(unsigned char*)&this->pad_2b[7]) == 1 && (*(short*)&this->pad_b24[280]) == 2) && !force)
                 goto done;
         }
-        B(0x58) = 0;
-        B(0x4f) = 0;
+        this->field_58 = 0;
+        (*(unsigned char*)&this->pad_2b[36]) = 0;
         {
             short newMode;
-            if (B(0x41) == 1 && m == 0x10)
+            if ((*(unsigned char*)&this->pad_2b[22]) == 1 && m == 0x10)
                 newMode = 0x10;
             else if (!useReq)
-                newMode = W(0xc38);
+                newMode = (*(short*)&this->pad_b24[276]);
             else
-                newMode = W(0x830);
+                newMode = (*(short*)&this->pad_81c[20]);
             short keep = gMode_bfd4b8_536;
             gMode_bfd4b8_536 = newMode;
-            ApplyMode_536(B(0x2c));
+            ApplyMode_536((*(unsigned char*)&this->pad_2b[1]));
             gMode_bfd4b8_536 = keep; // the original stores the new mode only into the sub-camera
         }
-        B(0x2a) = 1;
-        F(0xc0) = F(0xb8);
-        F(0xd4) = F(0xcc);
+        this->field_2a = 1;
+        (*(float*)&this->pad_5a[102]) = (*(float*)&this->pad_5a[94]);
+        (*(float*)&this->pad_5a[122]) = (*(float*)&this->pad_5a[114]);
         goto done;
         }
 done:
     {
         CEnt_536** ref = (CEnt_536**)AC_536(0x390);
-        B(0x32) = 0;
+        (*(unsigned char*)&this->pad_2b[7]) = 0;
         if (!*ref) {
             *ref = (CEnt_536*)TGT_536;
             (*ref)->RegisterReference(ref);
@@ -5184,15 +5167,15 @@ done:
     }
     {
         bool restarted = false;
-        if (!allowSpecial && D(0xb0) == 2) {
+        if (!allowSpecial && (*(int*)&this->pad_5a[86]) == 2) {
             Func_518230();
             restarted = true;
-            Func_518480();
+            SetCameraDirectlyBehindForFollowPed();
         }
         short cm = *(short*)AC_536(0x180);
         if (prevMode != cm || restarted || cm == 4 || cm == 0x12) {
-            if (GetPad_536(0)->Func_550f60() && g_abaa48 != 1 && (B(0x2b) == 1 || D(0xb0) == 2) && !B(0x3d)
-                && (D(0xb0) != 2 || (g_bfc070_536 == 1 && !(GetPad_536(0))->field_10e)))
+            if (GetPad_536(0)->Func_550f60() && g_abaa48 != 1 && ((*(unsigned char*)&this->pad_2b[0]) == 1 || (*(int*)&this->pad_5a[86]) == 2) && !(*(unsigned char*)&this->pad_2b[18])
+                && ((*(int*)&this->pad_5a[86]) != 2 || (g_bfc070_536 == 1 && !(GetPad_536(0))->field_10e)))
                 gAudio_93c998_536.ReportFrontendAudioEvent(0x20, 0.0f, 1.0f);
         }
     }

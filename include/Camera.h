@@ -66,6 +66,15 @@ public:
     void Func_5234b0(); // 0x5234b0  (from unit_516ff4.cpp)
     void Func_527d90(); // 0x527d90  (from unit_516ff4.cpp)
     void Func_536010(); // 0x536010  (from unit_516ff4.cpp)
+    __forceinline void ApplyMode_536(char b176); // placeholder name (inline helper of Func_536010, unit_516ff4.cpp)
+    // callees of Func_536010, declared by address (defined in unit_516ff4.cpp under other placeholder classes)
+    void Func_522050(int mode); // 0x522050
+    bool Func_517620(int type, int* idx); // 0x517620
+    void Func_534b20(); // 0x534b20
+    void Func_534990(); // 0x534990
+    void Func_534cb0(); // 0x534cb0
+    void Func_534810(); // 0x534810
+    void Func_534690(); // 0x534690
     void Func_5397c0(); // 0x5397c0  (from unit_516ff4.cpp)
     unsigned Func_5174a0();                     // 0x5174a0  (from unit_5c04d8.cpp)
     int Func_517530();  // 0x517530  (from unit_5c04d8.cpp)
