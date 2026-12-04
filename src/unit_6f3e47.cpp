@@ -506,48 +506,49 @@ void CCarGenerator_6f4::Func_6f4810() {
         v[0x428] &= 0xbf;
         ((CVehicle*)v)->Func_70ab00(cp[0x25]);
     }
-    (*(void (__thiscall**)(void*, int))(*(char**)v + 0x10))(v, 0);
-    v[0x428] &= 0xef;
-    float h = ((CVehicle*)v)->Func_546c30();
+    CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
+    (*(void (__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
+    ((char*)vh)[0x428] &= 0xef;
+    float h = (vh)->Func_546c30();
     h = h + z;
-    ((CVehicle*)v)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
-    ((CVehicle*)v)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
-    v[0x36] = (v[0x36] & 7) | 0x20;
-    *(int*)(v + 0x4f8) = 1;
-    v[0x42a] ^= ((flags >> 2) ^ v[0x42a]) & 2;
+    (vh)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
+    (vh)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
+    ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x20;
+    (*(int*)&vh->pad_4e4[20]) = 1;
+    ((char*)vh)[0x42a] ^= ((flags >> 2) ^ ((char*)vh)[0x42a]) & 2;
     int join = -1;
-    if (!night && (*(short*)(v + 0x22) == 0x213 || *(short*)(v + 0x22) == 0x214)) {
-        CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
+        CVector* p = (*(char **)&vh->m_matrix) ? (CVector*)((*(char **)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
         CNodeAddr_6f4 n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
         if (n.area != 0xffff) {
             char* node = gPathNodes[n.area] + n.node * 0x1c;
             if (node[0x18] & 0xf) {
                 CNodeAddr_6f4 link = gPathLinks[n.area][*(short*)(node + 0x10)];
                 if (gPathNodes[link.area]) {
-                    ((CVehicle*)v)->Func_70ffe0(1);
-                    v[0x42c] |= 0x40;
-                    v[0x3d0] = 7;
-                    v[0x3ba] = 1;
-                    v[0x36] = (v[0x36] & 7) | 0x18;
-                    *(CNodeAddr_6f4*)(v + 0x390) = n;
-                    *(CNodeAddr_6f4*)(v + 0x394) = link;
-                    *(short*)(v + 0x4a6) = 0xff;
+                    (vh)->Func_70ffe0(1);
+                    ((char*)vh)[0x42c] |= 0x40;
+                    ((char*)vh)[0x3d0] = 7;
+                    ((char*)vh)[0x3ba] = 1;
+                    ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x18;
+                    (*(CNodeAddr_6f4*)&vh->m_autoPilot.m_currentAddress) = n;
+                    (*(CNodeAddr_6f4*)&vh->m_autoPilot.m_startingRouteNode) = link;
+                    vh->m_nExtendedRemovalRange = 0xff;
                     flags |= 1;
                     join = 4;
                 }
             }
         }
     }
-    WorldAdd(v);
+    WorldAdd(((char*)vh));
     if (join != -1)
-        SetUpCarOccupants(v, join, 0, 0, 0, 99);
+        SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
     if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 == 1) {
-        float* m = *(float**)(v + 0x14);
+        float* m = (*(float **)&vh->m_matrix);
         CVector r;
         r.x = m[0] * 3.0;
         r.y = m[1] * 3.0;
         r.z = 3.0 * m[2];
-        CVector* p = m ? (CVector*)(m + 12) : (CVector*)(v + 4);
+        CVector* p = m ? (CVector*)(m + 12) : (CVector*)(((char*)vh) + 4);
         CVector at;
         at.y = p->y - r.y;
         at.z = p->z - r.z;
@@ -560,23 +561,23 @@ void CCarGenerator_6f4::Func_6f4810() {
                 gStaticOffs_cac8f4.y = 0.0f;
                 gStaticOffs_cac8f4.z = 0.6f;
             }
-            ((CPed*)ped)->Func_6040f0((CEntity*)v, gStaticOffs_cac8f4, 3, 0.0f, 0);
+            ((CPed*)ped)->Func_6040f0((CEntity*)((char*)vh), gStaticOffs_cac8f4, 3, 0.0f, 0);
             gBrains.Func_4756e0(ped, 0, 0);
         }
     }
     if (RandomRange(0, 100) < alarm)
-        *(short*)(v + 0x45c) = -1;
+        vh->m_nAlarmState = -1;
     if (RandomRange(0, 100) < doorLock)
-        *(int*)(v + 0x4f8) = 2;
+        (*(int*)&vh->pad_4e4[20]) = 2;
     if (colour1 != 0xff && colour2 != 0xff) {
-        v[0x434] = colour1;
-        v[0x435] = colour2;
+        ((char*)vh)[0x434] = colour1;
+        ((char*)vh)[0x435] = colour2;
     } else if (model < -1) {
-        colour1 = v[0x434];
-        colour2 = v[0x435];
+        colour1 = ((char*)vh)[0x434];
+        colour2 = ((char*)vh)[0x435];
     }
-    SetClumpPluginInt(*(void**)(v + 0x18), 0);
-    int idx = (char(*)[0xa18])v - gVehiclePool->objects;
+    SetClumpPluginInt(vh->m_rwObject, 0);
+    int idx = (char(*)[0xa18])((char*)vh) - gVehiclePool->objects;
     vehicle = (short)(*(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
     if (count < -1) // sic: count is unsigned, never true
         count--;

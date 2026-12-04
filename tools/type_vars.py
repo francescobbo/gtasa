@@ -245,7 +245,19 @@ def main():
     argv = sys.argv[1:]
     apply = "--apply" in argv
     files = {os.path.realpath(a) for a in argv if not a.startswith("-")}
-    dec = decisions(files or None, "--levers" in argv)
+    if "--decide" in argv:   # --decide FILE: lines `src/x.cpp:LINE<TAB>var<TAB>Class` written by a human/agent who has the evidence
+        dfile = argv[argv.index("--decide") + 1]
+        files = {os.path.realpath(a) for a in argv if not a.startswith("-") and a != dfile}
+        dec = collections.defaultdict(list)
+        for l in open(dfile):
+            f = l.rstrip("\n").split("\t")
+            if len(f) >= 3 and ":" in f[0]:
+                loc, line = f[0].rsplit(":", 1)
+                path = os.path.join(ROOT, loc)
+                if not files or path in files:
+                    dec[path].append((int(line), f[1], f[2]))
+    else:
+        dec = decisions(files or None, "--levers" in argv)
     print(f"{sum(len(v) for v in dec.values())} single-verdict locals in {len(dec)} files")
     total = collections.Counter()
     for path, d in sorted(dec.items(), key=lambda kv: -len(kv[1])):

@@ -217,7 +217,7 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
 // 0x665b20
 void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    char* veh = (char*)field_c;
+    CVehicle* veh = (CVehicle*)field_c;
     switch (m_pSubTask->GetTaskType()) {
     case 0xca:
     case 0xd4:
@@ -264,36 +264,36 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         }
         if (!Func_676ba0((void*)field_c, field_10, 0)) {
             int door = 0;
-            veh = (char*)field_c;
+            veh = (CVehicle*)field_c;
             switch (field_10) {
             case 8:
-                if (*(int*)(veh + 0x460) || (*(unsigned char*)(veh + 0x486) & 1))
+                if ((*(int*)&veh->m_driver) || ((*(unsigned char*)&veh->pad_486[0]) & 1))
                     goto force;
                 door = 10;
                 break;
             case 9:
-                if (*(int*)(veh + 0x468) || (*(unsigned char*)(veh + 0x486) & 2))
+                if ((*(int*)&veh->m_passengers[1]) || ((*(unsigned char*)&veh->pad_486[0]) & 2))
                     goto force;
                 door = 11;
                 break;
             case 10:
-                if (*(int*)(veh + 0x590) != 9 && !((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1)
-                    && (*(int*)(veh + 0x464) || (*(unsigned char*)(veh + 0x486) & 4)))
+                if (veh->m_nVehicleType != 9 && !((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9) & 1)
+                    && ((*(int*)&veh->m_passengers[0]) || ((*(unsigned char*)&veh->pad_486[0]) & 4)))
                     goto force;
                 door = 8;
                 break;
             case 11:
-                if (*(int*)(veh + 0x590) != 9 && !((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) >> 9) & 1)
-                    && (*(int*)(veh + 0x46c) || (*(unsigned char*)(veh + 0x486) & 8)))
+                if (veh->m_nVehicleType != 9 && !((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9) & 1)
+                    && ((*(int*)&veh->m_passengers[2]) || ((*(unsigned char*)&veh->pad_486[0]) & 8)))
                     goto force;
                 door = 9;
                 break;
             }
             if (!Func_676ba0((void*)field_c, door, 0))
                 goto force;
-            veh = (char*)field_c;
-            if ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) & 0x8000) && *(int*)(veh + 0x590) == 0
-                && *(int*)(veh + 0x648 + door * 4) == 0) {
+            veh = (CVehicle*)field_c;
+            if ((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x8000) && veh->m_nVehicleType == 0
+                && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
                 Func_65f210(ped);
                 ped->SetPedState(0);
                 ((CLeaveCarV_665*)this)->Func_65f300(ped);
@@ -339,14 +339,14 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             void* m = CTask::operator new(0x28);
             return m ? ((CTaskInit*)m)->Func_651c20(0, field_24, field_28, field_2c) : 0;
         }
-        veh = (char*)field_c;
-        if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2)
+        veh = (CVehicle*)field_c;
+        if (!veh || veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
             return 0;
         if (field_30)
             return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
         if (ped->field_470 & 0x80000)
             return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
-        ((CVehicle*)veh)->Func_70d1f0(field_20);
+        veh->Func_70d1f0(field_20);
         unsigned char n = field_21;
         field_20 = 0;
         *(unsigned char*)((char*)field_c + 0x485) -= n;
@@ -363,8 +363,8 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         field_28 = 1000.0f;
         field_24 = 0x24;
         field_2c = 0.5f;
-        if (veh && *(int*)(veh + 0x4f8) == 5)
-            *(int*)(veh + 0x4f8) = 1;
+        if (veh && (*(int*)&veh->pad_4e4[20]) == 5)
+            (*(int*)&veh->pad_4e4[20]) = 1;
         return Func_665650(0xd4, ped);
     }
     return 0;

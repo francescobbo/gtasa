@@ -5360,6 +5360,7 @@ void CBranchBulkView_70ad60::Func_7181a0() {
 
 // === Drafted unstarted functions (47) ===
 #include "Unk_unit_70ad60.h"
+#include "Vehicle.h"
 
 // 0x70b260
 bool CVehicle::Func_70b260(CEntity* by, int weapon, char* out) {
@@ -6452,7 +6453,7 @@ void __fastcall DraftFunc_70ad60_712320(int param_1) {
 
 // 0x712740
 void CVehicle::Func_712740(int param_2, float param_3, float param_4, float param_5, float param_6) {
-    int param_1 = (intptr_t)this;
+    CVehicle* param_1 = (CVehicle*)(intptr_t)((intptr_t)this);
   float fVar1;
   float fVar2;
   float fVar3;
@@ -6512,22 +6513,22 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
   float local_c;
   float local_8;
   
-  if (*(int *)(param_1 + 0x388) == 0) {
+  if (*(int *)(((int)(intptr_t)param_1) + 0x388) == 0) {
     return;
   }
   if (gDraft_70ad60__DAT_00c0fd50 <= 0.0) {
     return;
   }
   local_2c = 0.0;
-  if ((((*(unsigned char *)(param_1 + 0x36) & 0xf8) == 0) && (*(int *)(param_1 + 0x460) != 0)) &&
-     (cVar6 = ((CPed*)*(int*)(param_1 + 0x460))->IsPlayer(), cVar6 != '\0')) {
-    *(int*)&local_2c = (intptr_t)((CPed*)*(int*)(param_1 + 0x460))->GetPad();
+  if ((((*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) & 0xf8) == 0) && (*(int *)(((int)(intptr_t)param_1) + 0x460) != 0)) &&
+     (cVar6 = ((CPed*)*(int*)(((int)(intptr_t)param_1) + 0x460))->IsPlayer(), cVar6 != '\0')) {
+    *(int*)&local_2c = (intptr_t)((CPed*)*(int*)(((int)(intptr_t)param_1) + 0x460))->GetPad();
   }
   local_3c = 0.0;
   local_38 = 0.0;
   local_34 = 0.0;
-  if (*(char *)(param_1 + 0x4a4) != '\x02') {
-    local_5c = *(float *)(*(int *)(param_1 + 0x388) + 0x38);
+  if (*(char *)(((int)(intptr_t)param_1) + 0x4a4) != '\x02') {
+    local_5c = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x38);
     local_64 = local_5c * gDraft_70ad60_DAT_00d0d098;
     local_60 = local_5c * gDraft_70ad60_DAT_00d0d09c;
     local_5c = local_5c * gDraft_70ad60_DAT_00d0d0a0;
@@ -6535,15 +6536,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_38 = 0.0 - local_60;
     local_34 = 0.0 - local_5c;
   }
-  local_3c = local_3c + *(float *)(param_1 + 0x44);
-  local_74 = (float *)(param_1 + 0x44);
-  local_38 = local_38 + *(float *)(param_1 + 0x48);
-  local_34 = local_34 + *(float *)(param_1 + 0x4c);
-  Multiply3x3_MV((CVector*)(&local_70), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(param_1 + 0xa4));
+  local_3c = local_3c + *(float *)(((int)(intptr_t)param_1) + 0x44);
+  local_74 = (float *)(((int)(intptr_t)param_1) + 0x44);
+  local_38 = local_38 + *(float *)(((int)(intptr_t)param_1) + 0x48);
+  local_34 = local_34 + *(float *)(((int)(intptr_t)param_1) + 0x4c);
+  Multiply3x3_MV((CVector*)(&local_70), (CMatrix*)(*(unsigned int *)(((int)(intptr_t)param_1) + 0x14)), (CVector*)(((int)(intptr_t)param_1) + 0xa4));
   fVar16 = local_2c;
   switch(param_2) {
   case 0:
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     fVar19 = (double)((CVector*)&local_3c)->Magnitude();
     fVar18 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(pfVar11));
     (*(unsigned int*)((char*)&(local_44) + 0)) = pfVar11[5];
@@ -6556,8 +6557,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     fVar18 = (double)((CVector*)&local_3c)->MagnitudeSqr();
     fVar17 = (double)(fVar2 + fVar3 + fVar1);
     fVar1 = (float)(fVar17 * fVar17 * fVar18);
-    local_20 = (fVar16 * (float)gDraft_70ad60__DAT_008bd948 + *(float *)(param_1 + 0x494) * (float)gDraft_70ad60__DAT_008bd950)
-               * fVar1 * *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+    local_20 = (fVar16 * (float)gDraft_70ad60__DAT_008bd948 + *(float *)(((int)(intptr_t)param_1) + 0x494) * (float)gDraft_70ad60__DAT_008bd950)
+               * fVar1 * *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
     local_28 = local_20 * *pfVar11;
     local_24 = local_20 * pfVar11[1];
     local_20 = local_20 * pfVar11[2];
@@ -6567,51 +6568,51 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     fVar2 = fVar2 * (*(unsigned int*)((char*)&(local_44) + 4));
     local_44 = (double)CONCAT44(fVar2,(float)local_44);
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_28, local_24, local_20), DraftVec_70ad60(local_48, (float)local_44, fVar2));
-    pfVar11 = *(float **)(param_1 + 0x14);
-    local_20 = fVar16 * (float)gDraft_70ad60__DAT_008a1fc0 * fVar1 * *(float *)(param_1 + 0x8c) * gDraft_70ad60__DAT_00c0fd50;
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
+    local_20 = fVar16 * (float)gDraft_70ad60__DAT_008a1fc0 * fVar1 * *(float *)(((int)(intptr_t)param_1) + 0x8c) * gDraft_70ad60__DAT_00c0fd50;
     fVar2 = local_20 * *pfVar11;
     fVar16 = local_20 * pfVar11[1];
     local_20 = local_20 * pfVar11[2];
     local_28 = fVar2;
     local_24 = fVar16;
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(fVar2, fVar16, local_20));
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_5c = (float)gDraft_70ad60__DAT_008a1f70;
     local_64 = *(float *)(iVar15 + 0x20) * local_5c;
     local_60 = *(float *)(iVar15 + 0x24) * local_5c;
     local_5c = local_5c * *(float *)(iVar15 + 0x28);
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(fVar2, fVar16, local_20), DraftVec_70ad60(local_64, local_60, local_5c));
-    fVar18 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int *)(param_1 + 0x14) + 0x20));
+    fVar18 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int *)(((int)(intptr_t)param_1) + 0x14) + 0x20));
     fVar16 = (float)((fVar18 * (double)gDraft_70ad60__DAT_008a1df8) / (double)(float)fVar19);
     param_4 = 0.0;
     if (local_2c != 0.0) {
       sVar8 = DraftCall_70ad60_550590();
       param_4 = (float)(int)sVar8 * (float)gDraft_70ad60__DAT_008a1df8 * (float)gDraft_70ad60__DAT_008a1db0;
     }
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_20 = (fVar16 * (float)gDraft_70ad60__DAT_008a2300 + param_4 * (float)gDraft_70ad60__DAT_008a1fe8) * fVar1 *
-               *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+               *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
     local_28 = local_20 * *(float *)(iVar15 + 0x20);
     local_24 = local_20 * *(float *)(iVar15 + 0x24);
     local_20 = local_20 * *(float *)(iVar15 + 0x28);
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_28, local_24, local_20), DraftVec_70ad60(local_48, (float)local_44, *(float*)((char*)&(local_44) + 4)));
     param_6 = gDraft_70ad60__DAT_00c0fd50 *
               (fVar16 * (float)gDraft_70ad60__DAT_008a2570 + (float)gDraft_70ad60__DAT_008a1dd0) * (float)gDraft_70ad60__DAT_008a25a8 * fVar1
-              * *(float *)(param_1 + 0x8c);
-    if (((*(unsigned char *)(param_1 + 0x36) >> 3 == 0) || (*(unsigned char *)(param_1 + 0x36) >> 3 == 8)) &&
-       (gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008ae520 * *(float *)(param_1 + 0x8c) < param_6)) {
-      if (*(int *)(param_1 + 0x14) == 0) {
-        iVar15 = param_1 + 4;
+              * *(float *)(((int)(intptr_t)param_1) + 0x8c);
+    if (((*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 == 0) || (*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 == 8)) &&
+       (gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008ae520 * *(float *)(((int)(intptr_t)param_1) + 0x8c) < param_6)) {
+      if (*(int *)(((int)(intptr_t)param_1) + 0x14) == 0) {
+        iVar15 = ((int)(intptr_t)param_1) + 4;
       }
       else {
-        iVar15 = *(int *)(param_1 + 0x14) + 0x30;
+        iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14) + 0x30;
       }
       fVar19 = (double)DraftFunc_70ad60_70c760(*(float *)(iVar15 + 8), 0);
       if ((double)gDraft_70ad60_DAT_008a1d68 < fVar19) {
-        param_6 = gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008bd940 * *(float *)(param_1 + 0x8c);
+        param_6 = gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008bd940 * *(float *)(((int)(intptr_t)param_1) + 0x8c);
       }
     }
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     fVar16 = param_6 * *(float *)(iVar15 + 0x20);
     fVar1 = *(float *)(iVar15 + 0x24) * param_6;
     local_5c = param_6 * *(float *)(iVar15 + 0x28);
@@ -6627,7 +6628,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(fVar16, fVar1, local_5c));
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(fVar16, fVar1, local_5c), DraftVec_70ad60(local_28, local_24, local_20));
     fVar19 = (double)DraftCall_70ad60_854b20();
-    *(float *)(param_1 + 0x54) = (float)fVar19 * *(float *)(param_1 + 0x54);
+    *(float *)(((int)(intptr_t)param_1) + 0x54) = (float)fVar19 * *(float *)(((int)(intptr_t)param_1) + 0x54);
     break;
   case 1:
   case 3:
@@ -6682,7 +6683,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       fVar19 = (double)DraftCall_70ad60_854350();
       local_2c = 1.0 / (float)fVar19;
     }
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_28 = *(float *)(iVar15 + 0x10);
     param_3 = local_2c * param_3;
     local_24 = *(float *)(iVar15 + 0x14);
@@ -6699,7 +6700,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_10 = (float)gDraft_70ad60__DAT_008a1dd0 * 0.0;
       local_1c = local_10 * (float)gDraft_70ad60__DAT_008ae520;
       local_18 = (float)gDraft_70ad60__DAT_008ae520 * local_10;
-      local_30 = *(float *)(param_1 + 0x8c);
+      local_30 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
       local_28 = local_30 * local_1c;
       local_24 = local_18 * local_30;
       local_20 = local_30 * (float)gDraft_70ad60__DAT_008a3618;
@@ -6714,15 +6715,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       sVar9 = DraftCall_70ad60_550a90();
       param_6 = (float)((int)sVar8 - (int)sVar9) / (float)gDraft_70ad60__DAT_008a3248;
     }
-    if ((*(int *)(param_1 + 0x590) != 0) ||
-       ((((((sVar8 = *(short *)(param_1 + 0x22), sVar8 != 0x21b &&
-            (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[0] == 1.0)) && (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[1] == 1.0)) &&
-          ((*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[2] == 1.0 && (*(float *)&((CAutomobile*)param_1)->m_fWheelsSuspensionCompression[3] == 1.0)))) &&
+    if ((*(int *)(((int)(intptr_t)param_1) + 0x590) != 0) ||
+       ((((((sVar8 = *(short *)(((int)(intptr_t)param_1) + 0x22), sVar8 != 0x21b &&
+            (*(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[0] == 1.0)) && (*(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[1] == 1.0)) &&
+          ((*(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[2] == 1.0 && (*(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_fWheelsSuspensionCompression[3] == 1.0)))) &&
          ((sVar8 != 0x1cc ||
-          (((*(unsigned int *)(param_1 + 0x40) & 0x100) == 0 || ((float)gDraft_70ad60__DAT_008a1fc0 < local_2c)))))) ||
+          (((*(unsigned int *)(((int)(intptr_t)param_1) + 0x40) & 0x100) == 0 || ((float)gDraft_70ad60__DAT_008a1fc0 < local_2c)))))) ||
         (0.0 < param_6)))) {
-      sVar8 = *(short *)(param_1 + 0x22);
-      iVar15 = *(int *)(param_1 + 0x388);
+      sVar8 = *(short *)(((int)(intptr_t)param_1) + 0x22);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x388);
       if (sVar8 == 0x21b) {
         param_6 = *(float *)(iVar15 + 4) * param_6;
       }
@@ -6753,17 +6754,17 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       }
     }
     else if ((0.0 <= param_6) ||
-            (fVar19 = (double)DotProduct(*(CVector*)(*(int *)(param_1 + 0x14) + 0x10), *(CVector*)(local_74)),
+            (fVar19 = (double)DotProduct(*(CVector*)(*(int *)(((int)(intptr_t)param_1) + 0x14) + 0x10), *(CVector*)(local_74)),
             (double)gDraft_70ad60__DAT_008a5624 <= fVar19)) {
       param_6 = 0.0;
     }
     else {
       param_6 = param_6 - local_2c * (float)gDraft_70ad60__DAT_008bd938;
       if (param_6 <= 0.0) {
-        param_6 = param_6 * *(float *)(*(int *)(param_1 + 0x388) + 4);
+        param_6 = param_6 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 4);
       }
       else {
-        param_6 = *(float *)(*(int *)(param_1 + 0x388) + 4) * 0.0;
+        param_6 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 4) * 0.0;
       }
     }
     dVar4 = gDraft_70ad60__DAT_008a2248;
@@ -6771,12 +6772,12 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       param_6 = param_6 * (float)dVar4;
     }
     fVar16 = param_6;
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_28 = *(float *)(iVar15 + 0x10);
     local_24 = *(float *)(iVar15 + 0x14);
     local_20 = *(float *)(iVar15 + 0x18);
     if (sVar8 == 0x208) {
-      local_30 = ((float)*(unsigned short *)&((CAutomobile*)param_1)->m_wMiscComponentAngle * (float)gDraft_70ad60__DAT_008a2448) /
+      local_30 = ((float)*(unsigned short *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wMiscComponentAngle * (float)gDraft_70ad60__DAT_008a2448) /
                  (float)(int)gDraft_70ad60_DAT_0094b3f0;
       fVar19 = (double)sin(local_30);
       local_4c = (float)fVar19;
@@ -6793,7 +6794,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_20 = local_50 + local_14;
     }
     fVar2 = (float)gDraft_70ad60__DAT_008ae520;
-    local_4c = *(float *)(param_1 + 0x8c);
+    local_4c = *(float *)(((int)(intptr_t)param_1) + 0x8c);
     local_10 = local_4c * param_6 * local_28 * fVar2;
     local_c = local_24 * fVar2 * param_6 * local_4c;
     local_8 = local_4c * param_6 * fVar2 * local_20;
@@ -6801,14 +6802,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_18 = local_c * gDraft_70ad60__DAT_00c0fd50;
     local_14 = gDraft_70ad60__DAT_00c0fd50 * local_8;
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     local_30 = (pfVar11[2] * local_34 + local_3c * *pfVar11 + pfVar11[1] * local_38) *
                (float)gDraft_70ad60__DAT_008a1df8;
-    local_20 = *(float *)(*(int *)(param_1 + 0x388) + 0x14) * local_30 * ABS(local_30);
+    local_20 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x14) * local_30 * ABS(local_30);
     local_28 = local_20 * *pfVar11;
     local_24 = pfVar11[1] * local_20;
     local_20 = local_20 * pfVar11[2];
-    local_4c = *(float *)(param_1 + 0x8c);
+    local_4c = *(float *)(((int)(intptr_t)param_1) + 0x8c);
     local_10 = local_4c * local_28;
     local_c = local_24 * local_4c;
     local_8 = local_4c * local_20;
@@ -6818,14 +6819,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
     fVar3 = local_60;
     fVar2 = local_64;
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     local_28 = *pfVar11;
     local_24 = pfVar11[1];
     local_20 = pfVar11[2];
     uVar10 = ((CDraftObj_70ad60*)((intptr_t)this))->DraftCall_70ad60_553ca0(local_a4, local_64, local_60, local_5c);
     fVar19 = (double)DotProduct(*(CVector*)(uVar10), *(CVector*)(pfVar11));
     local_30 = (float)(fVar19 * (double)gDraft_70ad60__DAT_008a1df8);
-    if (*(short *)(param_1 + 0x22) == 0x21b) {
+    if (*(short *)(((int)(intptr_t)param_1) + 0x22) == 0x21b) {
       if (param_6 < local_2c) {
         param_6 = local_2c;
       }
@@ -6833,14 +6834,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         param_6 = local_2c;
       }
       local_4c = ABS(local_30);
-      fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 0x10) * local_30 * local_4c;
-      param_6 = *(float *)(*(int *)(param_1 + 0x388) + 0xc) * param_3 * param_6;
+      fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x10) * local_30 * local_4c;
+      param_6 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 * param_6;
     }
     else {
-      fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 0x10) * local_30 * ABS(local_30);
-      param_6 = *(float *)(*(int *)(param_1 + 0x388) + 0xc) * param_3 * local_2c;
+      fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x10) * local_30 * ABS(local_30);
+      param_6 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 * local_2c;
     }
-    fVar16 = (param_6 + fVar16) * *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+    fVar16 = (param_6 + fVar16) * *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
     local_28 = fVar16 * local_28;
     local_24 = local_24 * fVar16;
     local_20 = fVar16 * local_20;
@@ -6848,14 +6849,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_c = local_60 + local_6c;
     local_8 = local_5c + local_68;
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_28, local_24, local_20), DraftVec_70ad60(local_10, local_c, local_8));
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     if (gDraft_70ad60__DAT_008bc5bc == param_5) {
-      param_5 = *(float *)(*(int *)(param_1 + 0x388) + 0x18) * param_3;
+      param_5 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x18) * param_3;
     }
     else {
-      param_5 = param_5 * *(float *)(*(int *)(param_1 + 0x388) + 0x18);
+      param_5 = param_5 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x18);
     }
-    local_20 = param_5 * local_2c * *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+    local_20 = param_5 * local_2c * *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
     local_28 = local_20 * *pfVar11;
     local_24 = pfVar11[1] * local_20;
     local_20 = local_20 * pfVar11[2];
@@ -6866,12 +6867,12 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_8c = 0.0;
     local_88 = 0.0;
     local_84 = 1.0;
-    pfVar11 = (float *)CrossProduct((CVector*)(local_b0), (CVector*)(*(int *)(param_1 + 0x14) + 0x10), (CVector*)(&local_8c));
+    pfVar11 = (float *)CrossProduct((CVector*)(local_b0), (CVector*)(*(int *)(((int)(intptr_t)param_1) + 0x14) + 0x10), (CVector*)(&local_8c));
     local_28 = *pfVar11;
     param_6 = 1.0;
     local_24 = pfVar11[1];
     local_20 = pfVar11[2];
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     if (pfVar11[10] <= 0.0) {
       fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
       local_28 = local_28 * fVar16;
@@ -6886,22 +6887,22 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_8 = pfVar11[10] + local_68;
     local_14 = (1.0 - ABS(pfVar11[6])) *
                (1.0 - (pfVar11[2] * local_20 + local_28 * *pfVar11 + pfVar11[1] * local_24)) *
-               param_6 * *(float *)(*(int *)(param_1 + 0x388) + 0x1c) * *(float *)(param_1 + 0x90) *
+               param_6 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x1c) * *(float *)(((int)(intptr_t)param_1) + 0x90) *
                (float)gDraft_70ad60__DAT_008a1dd0 * gDraft_70ad60__DAT_00c0fd50;
     local_1c = local_14 * *pfVar11;
     local_18 = pfVar11[1] * local_14;
     local_14 = local_14 * pfVar11[2];
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_10, local_c, local_8));
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_28 = *(float *)(iVar15 + 0x20);
     local_24 = *(float *)(iVar15 + 0x24);
     iVar12 = iVar15 + 0x20;
     local_20 = *(float *)(iVar15 + 0x28);
     uVar10 = ((CDraftObj_70ad60*)((intptr_t)this))->DraftCall_70ad60_553ca0(local_98, fVar2, fVar3, local_5c);
     fVar19 = (double)DotProduct(*(CVector*)(uVar10), *(CVector*)(iVar12));
-    fVar16 = (*(float *)(*(int *)(param_1 + 0x388) + 0x20) * fVar1 * param_4 * local_2c +
-             *(float *)(*(int *)(param_1 + 0x388) + 0x24) * (float)(fVar19 * (double)gDraft_70ad60__DAT_008a1df8)
-             * ABS((float)(fVar19 * (double)gDraft_70ad60__DAT_008a1df8))) * *(float *)(param_1 + 0x90) *
+    fVar16 = (*(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x20) * fVar1 * param_4 * local_2c +
+             *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x24) * (float)(fVar19 * (double)gDraft_70ad60__DAT_008a1df8)
+             * ABS((float)(fVar19 * (double)gDraft_70ad60__DAT_008a1df8))) * *(float *)(((int)(intptr_t)param_1) + 0x90) *
              gDraft_70ad60__DAT_00c0fd50;
     local_28 = fVar16 * local_28;
     local_24 = local_24 * fVar16;
@@ -6910,51 +6911,51 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     local_c = local_60 + local_6c;
     local_8 = local_5c + local_68;
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_28, local_24, local_20), DraftVec_70ad60(local_10, local_c, local_8));
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     ((CVector*)&local_3c)->Magnitude();
     fVar19 = (double)DraftCall_70ad60_8545b0();
-    iVar12 = *(int *)(param_1 + 0x594);
+    iVar12 = *(int *)(((int)(intptr_t)param_1) + 0x594);
     fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
     if ((iVar12 == 4) && (gDraft_70ad60__DAT_008bd72c < (float)fVar19 * fVar16)) {
       iVar13 = DraftCall_70ad60_41cbe0();
-      *(int *)&((CPlane*)param_1)->m_StallCounter = *(int *)&((CPlane*)param_1)->m_StallCounter + iVar13;
+      *(int *)&((CPlane*)((int)(intptr_t)param_1))->m_StallCounter = *(int *)&((CPlane*)((int)(intptr_t)param_1))->m_StallCounter + iVar13;
     }
-    iVar13 = *(int *)(param_1 + 0x388);
+    iVar13 = *(int *)(((int)(intptr_t)param_1) + 0x388);
     param_3 = *(float *)(iVar13 + 0x28);
     if (param_2 == 1) {
       if (gDraft_70ad60__DAT_0094bbd0 * (float)gDraft_70ad60__DAT_008ae520 < param_3 * (*(unsigned int*)((char*)&(local_44) + 4))) {
         param_3 = (gDraft_70ad60__DAT_0094bbd0 * (float)gDraft_70ad60__DAT_008ae520) / (*(unsigned int*)((char*)&(local_44) + 4));
       }
     }
-    else if ((iVar12 == 4) && (*(float *)&((CPlane*)param_1)->m_LandingGearAngle < 1.0)) {
+    else if ((iVar12 == 4) && (*(float *)&((CPlane*)((int)(intptr_t)param_1))->m_LandingGearAngle < 1.0)) {
       param_3 = *(float *)(iVar13 + 0x34) * param_3;
     }
     param_6 = gDraft_70ad60__DAT_00c0fd50 *
               (*(float *)(iVar13 + 0x2c) * (float)fVar19 * fVar16 + param_3) * (*(unsigned int*)((char*)&(local_44) + 4)) *
-              *(float *)(param_1 + 0x8c);
-    if (gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008ae520 * *(float *)(param_1 + 0x8c) < param_6) {
+              *(float *)(((int)(intptr_t)param_1) + 0x8c);
+    if (gDraft_70ad60__DAT_00c0fd50 * (float)gDraft_70ad60__DAT_008ae520 * *(float *)(((int)(intptr_t)param_1) + 0x8c) < param_6) {
       iVar12 = iVar15 + 0x30;
       if (iVar15 == 0) {
-        iVar12 = param_1 + 4;
+        iVar12 = ((int)(intptr_t)param_1) + 4;
       }
       fVar19 = (double)DraftFunc_70ad60_70c760(*(float *)(iVar12 + 8), param_2);
       if ((double)gDraft_70ad60_DAT_008a1d68 < fVar19) {
         iVar12 = iVar15 + 0x30;
         if (iVar15 == 0) {
-          iVar12 = param_1 + 4;
+          iVar12 = ((int)(intptr_t)param_1) + 4;
         }
         fVar18 = (double)DraftFunc_70ad60_70c760(*(float *)(iVar12 + 8), extraout_EDX);
         fVar19 = (double)0;
         if (fVar19 <= (double)1 - fVar18 / (double)gDraft_70ad60__DAT_008a1d38) {
           iVar12 = iVar15 + 0x30;
           if (iVar15 == 0) {
-            iVar12 = param_1 + 4;
+            iVar12 = ((int)(intptr_t)param_1) + 4;
           }
           fVar19 = (double)DraftFunc_70ad60_70c760(*(float *)(iVar12 + 8), extraout_EDX_00);
           fVar19 = (double)1 - fVar19 / (double)gDraft_70ad60__DAT_008a1d38;
         }
         param_6 = (float)(fVar19 * (double)gDraft_70ad60__DAT_008ae520 * (double)gDraft_70ad60__DAT_00c0fd50 *
-                         (double)*(float *)(param_1 + 0x8c));
+                         (double)*(float *)(((int)(intptr_t)param_1) + 0x8c));
       }
     }
     local_10 = *(float *)(iVar15 + 0x20) * param_6;
@@ -6969,10 +6970,10 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     fVar16 = (float)fVar19;
     local_44 = (double)CONCAT44(fVar16,(float)local_44);
     *local_74 = fVar16 * *local_74;
-    *(float *)(param_1 + 0x48) = fVar16 * *(float *)(param_1 + 0x48);
-    *(float *)(param_1 + 0x4c) = fVar16 * *(float *)(param_1 + 0x4c);
+    *(float *)(((int)(intptr_t)param_1) + 0x48) = fVar16 * *(float *)(((int)(intptr_t)param_1) + 0x48);
+    *(float *)(((int)(intptr_t)param_1) + 0x4c) = fVar16 * *(float *)(((int)(intptr_t)param_1) + 0x4c);
     if (param_2 == 8) {
-      fVar19 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int *)(param_1 + 0x14) + 0x10));
+      fVar19 = (double)DotProduct(*(CVector*)(&local_3c), *(CVector*)(*(int *)(((int)(intptr_t)param_1) + 0x14) + 0x10));
       fVar16 = local_2c;
       local_30 = (float)fVar19;
       if ((gDraft_70ad60__DAT_008bc5bc == param_6) && (param_6 = 0.0, local_2c != 0.0)) {
@@ -6981,11 +6982,11 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         param_6 = (float)((int)sVar8 - (int)sVar9) / (float)gDraft_70ad60__DAT_008a3248;
       }
       if ((0.0 < local_30) || (0.0 < param_6)) {
-        param_6 = (param_6 - local_30 * *(float *)(*(int *)(param_1 + 0x388) + 8)) *
-                  *(float *)(*(int *)(param_1 + 0x388) + 4);
+        param_6 = (param_6 - local_30 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 8)) *
+                  *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 4);
       }
       else {
-        iVar15 = *(int *)(param_1 + 0x388);
+        iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x388);
         param_6 = param_6 - *(float *)(iVar15 + 8) * (float)gDraft_70ad60__DAT_008a24b0 * local_30;
         if (param_6 <= 0.0) {
           param_6 = param_6 * *(float *)(iVar15 + 4);
@@ -6994,8 +6995,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
           param_6 = *(float *)(iVar15 + 4) * 0.0;
         }
       }
-      iVar15 = *(int *)(param_1 + 0x14);
-      local_14 = *(float *)(param_1 + 0x8c);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
+      local_14 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
       local_1c = local_14 * param_6 * *(float *)(iVar15 + 0x10);
       local_18 = local_14 * *(float *)(iVar15 + 0x14) * param_6;
       local_14 = local_14 * param_6 * *(float *)(iVar15 + 0x18);
@@ -7003,7 +7004,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_c = local_18 * gDraft_70ad60__DAT_00c0fd50;
       local_8 = gDraft_70ad60__DAT_00c0fd50 * local_14;
       ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_10, local_c, local_8));
-      iVar15 = *(int *)(param_1 + 0x14);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
       local_10 = gDraft_70ad60__DAT_0094ba28 * *(float *)(iVar15 + 0x10);
       local_c = *(float *)(iVar15 + 0x14) * gDraft_70ad60__DAT_0094ba28;
       local_8 = gDraft_70ad60__DAT_0094ba28 * *(float *)(iVar15 + 0x18);
@@ -7014,7 +7015,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       ((CVector*)&local_64)->Normalise();
       local_30 = local_5c * local_34 + local_60 * local_38 + local_3c * local_64;
       param_6 = gDraft_70ad60__DAT_008a3834;
-      if (*(int *)(param_1 + 0x590) == 0) {
+      if (*(int *)(((int)(intptr_t)param_1) + 0x590) == 0) {
         fVar1 = -gDraft_70ad60__DAT_0094ba18;
         param_6 = local_30;
         if (local_30 < fVar1) {
@@ -7028,25 +7029,25 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         else {
           local_30 = 0.0;
         }
-        fVar1 = *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] - gDraft_70ad60__DAT_00c0fd50 * gDraft_70ad60__DAT_0094ba14 * local_30;
-        *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
+        fVar1 = *(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] - gDraft_70ad60__DAT_00c0fd50 * gDraft_70ad60__DAT_0094ba14 * local_30;
+        *(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = fVar1;
         fVar19 = (double)DraftCall_70ad60_854b20();
         local_44 = (double)CONCAT44((float)fVar19,(float)local_44);
         fVar1 = (float)fVar19 * fVar1;
-        *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = fVar1;
+        *(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = fVar1;
         if (fVar1 <= (float)gDraft_70ad60__DAT_008a2238) {
-          if (*(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] < gDraft_70ad60__DAT_008a4050) {
-            *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a4050;
+          if (*(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] < gDraft_70ad60__DAT_008a4050) {
+            *(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a4050;
           }
         }
         else {
-          *(unsigned int *)&((CAutomobile*)param_1)->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a2290;
+          *(unsigned int *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1] = gDraft_70ad60__DAT_008a2290;
         }
-        param_6 = *(float *)&((CAutomobile*)param_1)->m_wheelSpeed[1];
+        param_6 = *(float *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wheelSpeed[1];
       }
       fVar1 = param_6 * gDraft_70ad60__DAT_0094ba20 - local_30 * gDraft_70ad60__DAT_0094ba24;
       fVar2 = (float)gDraft_70ad60__DAT_008ae520;
-      local_8 = *(float *)(param_1 + 0x8c);
+      local_8 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
       local_10 = local_8 * fVar1 * local_64 * fVar2;
       local_c = fVar1 * local_60 * fVar2 * local_8;
       local_8 = local_8 * fVar1 * fVar2 * local_5c;
@@ -7056,13 +7057,13 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
     }
     else {
-      iVar15 = *(int *)(param_1 + 0x14);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
       local_28 = *(float *)(iVar15 + 0x20);
       local_24 = *(float *)(iVar15 + 0x24);
       local_20 = *(float *)(iVar15 + 0x28);
-      if ((*(unsigned char *)(param_1 + 0x42b) & 0x10) == 0) {
-        if (*(short *)(param_1 + 0x22) == 0x208) {
-          (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)*(unsigned short *)&((CAutomobile*)param_1)->m_wMiscComponentAngle;
+      if ((*(unsigned char *)(((int)(intptr_t)param_1) + 0x42b) & 0x10) == 0) {
+        if (*(short *)(((int)(intptr_t)param_1) + 0x22) == 0x208) {
+          (*(unsigned int*)((char*)&(local_44) + 4)) = (float)(unsigned int)*(unsigned short *)&((CAutomobile*)((int)(intptr_t)param_1))->m_wMiscComponentAngle;
           fVar16 = (float)(int)(*(unsigned int*)((char*)&(local_44) + 4));
           local_44 = (double)CONCAT44((int)gDraft_70ad60_DAT_0094b3f0,(float)local_44);
           local_30 = (fVar16 * (float)gDraft_70ad60__DAT_008a2448) / (float)(int)gDraft_70ad60_DAT_0094b3f0;
@@ -7118,12 +7119,12 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
           param_6 = (float)(int)sVar8 * (float)gDraft_70ad60__DAT_008a1db0;
         }
       }
-      fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 4);
+      fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 4);
       fVar1 = (float)gDraft_70ad60__DAT_008b1420;
-      fVar2 = (float)gDraft_70ad60__DAT_008a1dd0 - *(float *)(param_1 + 0x4c);
+      fVar2 = (float)gDraft_70ad60__DAT_008a1dd0 - *(float *)(((int)(intptr_t)param_1) + 0x4c);
       fVar3 = (float)gDraft_70ad60__DAT_008a1dd8 * fVar2;
       fVar5 = (float)gDraft_70ad60__DAT_008ae520;
-      local_8 = *(float *)(param_1 + 0x8c);
+      local_8 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
       local_44 = (double)CONCAT44(local_8,(float)local_44);
       local_10 = local_8 * fVar3 * fVar5;
       local_c = fVar3 * fVar5 * local_8;
@@ -7132,15 +7133,15 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_18 = local_c * gDraft_70ad60__DAT_00c0fd50;
       local_14 = gDraft_70ad60__DAT_00c0fd50 * local_8;
       ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
-      iVar15 = *(int *)(param_1 + 0x14) + 0x30;
-      param_6 = (fVar16 * param_6 + fVar1) - *(float *)(*(int *)(param_1 + 0x388) + 8) * local_30;
-      if (*(int *)(param_1 + 0x14) == 0) {
-        iVar15 = param_1 + 4;
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14) + 0x30;
+      param_6 = (fVar16 * param_6 + fVar1) - *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 8) * local_30;
+      if (*(int *)(((int)(intptr_t)param_1) + 0x14) == 0) {
+        iVar15 = ((int)(intptr_t)param_1) + 4;
       }
       fVar19 = (double)DraftFunc_70ad60_70c760(*(float *)(iVar15 + 8), param_2);
       if ((double)gDraft_70ad60_DAT_008a1d68 < fVar19) {
         if (extraout_EDX_01 == 0) {
-          iVar15 = param_1 + 4;
+          iVar15 = ((int)(intptr_t)param_1) + 4;
         }
         else {
           iVar15 = extraout_EDX_01 + 0x30;
@@ -7150,7 +7151,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
                          (double)param_6);
       }
       fVar16 = (float)gDraft_70ad60__DAT_008ae520;
-      local_8 = *(float *)(param_1 + 0x8c);
+      local_8 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
       local_10 = local_8 * param_6 * local_28 * fVar16;
       local_c = param_6 * local_24 * fVar16 * local_8;
       local_8 = local_8 * param_6 * fVar16 * local_20;
@@ -7160,30 +7161,30 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
       fVar16 = local_2c;
     }
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     if (pfVar11[10] <= 0.0) {
-      fVar1 = *(float *)(*(int *)(param_1 + 0x388) + 0x28);
+      fVar1 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x28);
       if (0.0 <= pfVar11[2]) {
         fVar1 = -fVar1;
       }
       local_10 = *pfVar11 + local_70;
       local_c = pfVar11[1] + local_6c;
       local_8 = pfVar11[2] + local_68;
-      local_14 = *(float *)(*(int *)(param_1 + 0x388) + 0x2c) * fVar1 * *(float *)(param_1 + 0x90) *
+      local_14 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x2c) * fVar1 * *(float *)(((int)(intptr_t)param_1) + 0x90) *
                  gDraft_70ad60__DAT_00c0fd50;
       local_1c = local_14 * pfVar11[8];
       local_18 = pfVar11[9] * local_14;
       local_14 = local_14 * pfVar11[10];
       ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_10, local_c, local_8));
-      iVar15 = *(int *)(param_1 + 0x14);
-      fVar1 = *(float *)(*(int *)(param_1 + 0x388) + 0x28);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
+      fVar1 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x28);
       if (0.0 <= *(float *)(iVar15 + 0x18)) {
         fVar1 = -fVar1;
       }
       local_10 = *(float *)(iVar15 + 0x10) + local_70;
       local_c = *(float *)(iVar15 + 0x14) + local_6c;
       local_8 = *(float *)(iVar15 + 0x18) + local_68;
-      local_14 = *(float *)(*(int *)(param_1 + 0x388) + 0x2c) * fVar1 * *(float *)(param_1 + 0x90) *
+      local_14 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x2c) * fVar1 * *(float *)(((int)(intptr_t)param_1) + 0x90) *
                  gDraft_70ad60__DAT_00c0fd50;
       local_1c = local_14 * *(float *)(iVar15 + 0x20);
       local_18 = *(float *)(iVar15 + 0x24) * local_14;
@@ -7191,7 +7192,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_10, local_c, local_8));
     }
     else {
-      local_8 = *(float *)(*(int *)(param_1 + 0x388) + 0x38);
+      local_8 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x38);
       local_10 = local_8 * gDraft_70ad60_DAT_00d0d098;
       local_c = local_8 * gDraft_70ad60_DAT_00d0d09c;
       local_8 = local_8 * gDraft_70ad60_DAT_00d0d0a0;
@@ -7199,8 +7200,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_24 = local_c + 0.0;
       local_20 = local_8 + (float)gDraft_70ad60__DAT_008a1dc0;
       ((CVector*)&local_28)->Normalise();
-      iVar15 = *(int *)(param_1 + 0x388);
-      pfVar11 = *(float **)(param_1 + 0x14);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x388);
+      pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
       fVar16 = -*(float *)(iVar15 + 0x28);
       local_44 = (double)fVar16;
       fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
@@ -7227,14 +7228,14 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
       local_10 = *pfVar11 + local_70;
       local_c = pfVar11[1] + local_6c;
       local_8 = pfVar11[2] + local_68;
-      local_14 = -(float)fVar19 * *(float *)(iVar15 + 0x2c) * *(float *)(param_1 + 0x90) *
+      local_14 = -(float)fVar19 * *(float *)(iVar15 + 0x2c) * *(float *)(((int)(intptr_t)param_1) + 0x90) *
                  gDraft_70ad60__DAT_00c0fd50;
       local_1c = local_14 * pfVar11[8];
       local_18 = pfVar11[9] * local_14;
       local_14 = local_14 * pfVar11[10];
       ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_10, local_c, local_8));
-      iVar15 = *(int *)(param_1 + 0x14);
-      fVar16 = -*(float *)(*(int *)(param_1 + 0x388) + 0x28);
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
+      fVar16 = -*(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x28);
       pfVar11 = (float *)(iVar15 + 0x10);
       local_44 = (double)fVar16;
       fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
@@ -7245,7 +7246,7 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         fVar19 = (double)fVar16;
       }
       local_30 = (float)fVar19;
-      if (local_30 <= *(float *)(*(int *)(param_1 + 0x388) + 0x28)) {
+      if (local_30 <= *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x28)) {
         local_44 = (double)fVar16;
         fVar19 = (double)DotProduct(*(CVector*)(pfVar11), *(CVector*)(&local_28));
         if ((double)local_44 <= fVar19) {
@@ -7256,13 +7257,13 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
         }
       }
       else {
-        fVar19 = (double)*(float *)(*(int *)(param_1 + 0x388) + 0x28);
+        fVar19 = (double)*(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x28);
       }
       local_10 = *pfVar11 + local_70;
       local_c = *(float *)(iVar15 + 0x14) + local_6c;
       local_8 = *(float *)(iVar15 + 0x18) + local_68;
-      local_14 = -(float)fVar19 * *(float *)(*(int *)(param_1 + 0x388) + 0x2c) *
-                 *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+      local_14 = -(float)fVar19 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x2c) *
+                 *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
       local_1c = local_14 * *(float *)(iVar15 + 0x20);
       local_18 = *(float *)(iVar15 + 0x24) * local_14;
       local_14 = local_14 * *(float *)(iVar15 + 0x28);
@@ -7311,20 +7312,20 @@ LAB_00714737:
         param_3 = (float)(int)sVar8 * (float)gDraft_70ad60__DAT_008a1db0;
       }
     }
-    if ((*(unsigned char *)(param_1 + 0x42b) & 0x10) != 0) {
-      iVar15 = *(int *)(param_1 + 0x388);
+    if ((*(unsigned char *)(((int)(intptr_t)param_1) + 0x42b) & 0x10) != 0) {
+      iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x388);
       fVar19 = (double)DraftCall_70ad60_8545b0(); // asin(*(float *)(iVar15 + 0x20) / *(float *)(iVar15 + 0x2c)), argument (st0) not recovered
       fVar19 = (double)sin((float)((float)fVar19 * gDraft_70ad60__DAT_008a23f8));
       fVar16 = ((float)fVar19 * *(float *)(iVar15 + 0x2c)) / *(float *)(iVar15 + 0x20);
       param_4 = fVar16 * param_4;
       param_5 = fVar16 * param_5;
     }
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     local_58 = *(float *)(iVar15 + 0x10) + local_70;
     local_54 = *(float *)(iVar15 + 0x14) + local_6c;
     local_50 = *(float *)(iVar15 + 0x18) + local_68;
-    fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 0x20);
-    local_8 = *(float *)(param_1 + 0x90);
+    fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x20);
+    local_8 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_10 = local_8 * fVar16 * param_4 * *(float *)(iVar15 + 0x20);
     local_c = *(float *)(iVar15 + 0x24) * param_4 * fVar16 * local_8;
     local_8 = local_8 * fVar16 * param_4 * *(float *)(iVar15 + 0x28);
@@ -7332,12 +7333,12 @@ LAB_00714737:
     local_18 = local_c * gDraft_70ad60__DAT_00c0fd50;
     local_14 = gDraft_70ad60__DAT_00c0fd50 * local_8;
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_58, local_54, local_50));
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     local_58 = *pfVar11 + local_70;
     local_54 = pfVar11[1] + local_6c;
     local_50 = pfVar11[2] + local_68;
-    fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 0x18);
-    local_8 = *(float *)(param_1 + 0x90);
+    fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x18);
+    local_8 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_10 = local_8 * fVar16 * param_5 * pfVar11[8];
     local_c = local_8 * pfVar11[9] * param_5 * fVar16;
     local_8 = local_8 * fVar16 * param_5 * pfVar11[10];
@@ -7345,14 +7346,14 @@ LAB_00714737:
     local_18 = local_c * gDraft_70ad60__DAT_00c0fd50;
     local_14 = gDraft_70ad60__DAT_00c0fd50 * local_8;
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_1c, local_18, local_14), DraftVec_70ad60(local_58, local_54, local_50));
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     fVar16 = (pfVar11[2] * local_34 + local_3c * *pfVar11 + pfVar11[1] * local_38) *
              (float)gDraft_70ad60__DAT_008a1df8;
-    local_34 = fVar16 * *(float *)(*(int *)(param_1 + 0x388) + 0x14) * ABS(fVar16);
+    local_34 = fVar16 * *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x14) * ABS(fVar16);
     local_3c = local_34 * *pfVar11;
     local_38 = local_34 * pfVar11[1];
     local_34 = local_34 * pfVar11[2];
-    local_8 = *(float *)(param_1 + 0x8c);
+    local_8 = *(float *)(((int)(intptr_t)param_1) + 0x8c);
     local_10 = local_8 * local_3c;
     local_c = local_8 * local_38;
     local_8 = local_8 * local_34;
@@ -7360,10 +7361,10 @@ LAB_00714737:
     local_18 = local_c * gDraft_70ad60__DAT_00c0fd50;
     local_14 = gDraft_70ad60__DAT_00c0fd50 * local_8;
     ((CPhysical*)((intptr_t)this))->ApplyMoveForce(DraftVec_70ad60(local_1c, local_18, local_14));
-    pfVar11 = *(float **)(param_1 + 0x14);
-    local_34 = (*(float *)(*(int *)(param_1 + 0x388) + 0xc) * param_3 +
-               *(float *)(*(int *)(param_1 + 0x388) + 0x10) * fVar16 * ABS(fVar16)) *
-               *(float *)(param_1 + 0x90) * gDraft_70ad60__DAT_00c0fd50;
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
+    local_34 = (*(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0xc) * param_3 +
+               *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0x10) * fVar16 * ABS(fVar16)) *
+               *(float *)(((int)(intptr_t)param_1) + 0x90) * gDraft_70ad60__DAT_00c0fd50;
     local_3c = local_34 * *pfVar11;
     local_38 = local_34 * pfVar11[1];
     local_34 = local_34 * pfVar11[2];
@@ -7374,12 +7375,12 @@ LAB_00714737:
     local_18 = local_c + local_6c;
     local_14 = local_8 + local_68;
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_3c, local_38, local_34), DraftVec_70ad60(local_1c, local_18, local_14));
-    pfVar11 = *(float **)(param_1 + 0x14);
+    pfVar11 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     local_58 = *pfVar11 + local_70;
     local_54 = pfVar11[1] + local_6c;
     local_50 = pfVar11[2] + local_68;
-    fVar16 = *(float *)(*(int *)(param_1 + 0x388) + 0xc);
-    local_8 = *(float *)(param_1 + 0x90);
+    fVar16 = *(float *)(*(int *)(((int)(intptr_t)param_1) + 0x388) + 0xc);
+    local_8 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_10 = local_8 * fVar16 * param_3 * pfVar11[4];
     local_c = pfVar11[5] * param_3 * fVar16 * local_8;
     local_8 = local_8 * fVar16 * param_3 * pfVar11[6];
@@ -7397,8 +7398,8 @@ LAB_00714737:
   local_60 = (float)fVar19;
   fVar19 = (double)DraftCall_70ad60_854b20();
   local_5c = (float)fVar19;
-  pfVar11 = (float *)(param_1 + 0x50);
-  Multiply3x3_VM((CVector*)(&local_80), (CVector*)(pfVar11), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)));
+  pfVar11 = (float *)(((int)(intptr_t)param_1) + 0x50);
+  Multiply3x3_VM((CVector*)(&local_80), (CVector*)(pfVar11), (CMatrix*)(*(unsigned int *)(((int)(intptr_t)param_1) + 0x14)));
   param_6 = 1.0;
   if (((param_2 == 3) || (param_2 == 4)) || (param_2 == 5)) {
     fVar19 = (double)__CIsqrt();
@@ -7415,7 +7416,7 @@ LAB_00714737:
   }
   param_6 = (float)fVar19;
 LAB_00714c95:
-  iVar15 = *(int *)(param_1 + 0x388);
+  iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x388);
   if (*(float *)(iVar15 + 0x4c) <= 0.0) {
     fVar19 = (double)DraftCall_70ad60_854b20();
     local_80 = (float)fVar19 * local_80;
@@ -7440,20 +7441,20 @@ LAB_00714c95:
     fVar19 = (double)DraftCall_70ad60_854b20();
     local_34 = local_78 * (float)fVar19 - local_78;
   }
-  pfVar14 = (float *)Multiply3x3_MV((CVector*)(local_98), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(&local_80));
+  pfVar14 = (float *)Multiply3x3_MV((CVector*)(local_98), (CMatrix*)(*(unsigned int *)(((int)(intptr_t)param_1) + 0x14)), (CVector*)(&local_80));
   *pfVar11 = *pfVar14;
   local_3c = param_6 * local_3c;
-  *(float *)(param_1 + 0x54) = pfVar14[1];
-  *(float *)(param_1 + 0x58) = pfVar14[2];
+  *(float *)(((int)(intptr_t)param_1) + 0x54) = pfVar14[1];
+  *(float *)(((int)(intptr_t)param_1) + 0x58) = pfVar14[2];
   local_38 = local_38 * param_6;
   local_34 = param_6 * local_34;
   if (local_3c != 0.0) {
-    iVar15 = *(int *)(param_1 + 0x14);
+    iVar15 = *(int *)(((int)(intptr_t)param_1) + 0x14);
     fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
     local_1c = local_3c * *(float *)(iVar15 + 0x10) * fVar16;
     local_18 = *(float *)(iVar15 + 0x14) * fVar16 * local_3c;
     local_14 = local_3c * fVar16 * *(float *)(iVar15 + 0x18);
-    local_50 = *(float *)(param_1 + 0x90);
+    local_50 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_58 = local_50 * local_1c;
     local_54 = local_18 * local_50;
     local_50 = local_50 * local_14;
@@ -7463,12 +7464,12 @@ LAB_00714c95:
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_58, local_54, local_50), DraftVec_70ad60(local_10, local_c, local_8));
   }
   if (local_38 != 0.0) {
-    pfVar14 = *(float **)(param_1 + 0x14);
+    pfVar14 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
     local_1c = local_38 * pfVar14[8] * fVar16;
     local_18 = pfVar14[9] * fVar16 * local_38;
     local_14 = local_38 * fVar16 * pfVar14[10];
-    local_50 = *(float *)(param_1 + 0x90);
+    local_50 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_58 = local_50 * local_1c;
     local_54 = local_18 * local_50;
     local_50 = local_50 * local_14;
@@ -7478,12 +7479,12 @@ LAB_00714c95:
     ((CPhysical*)((intptr_t)this))->ApplyTurnForce(DraftVec_70ad60(local_58, local_54, local_50), DraftVec_70ad60(local_10, local_c, local_8));
   }
   if (local_34 != 0.0) {
-    pfVar14 = *(float **)(param_1 + 0x14);
+    pfVar14 = *(float **)(((int)(intptr_t)param_1) + 0x14);
     fVar16 = (float)gDraft_70ad60__DAT_008a1df8;
     local_1c = local_34 * *pfVar14 * fVar16;
     local_18 = pfVar14[1] * fVar16 * local_34;
     local_14 = local_34 * fVar16 * pfVar14[2];
-    local_50 = *(float *)(param_1 + 0x90);
+    local_50 = *(float *)(((int)(intptr_t)param_1) + 0x90);
     local_58 = local_50 * local_1c;
     local_54 = local_18 * local_50;
     local_50 = local_50 * local_14;
@@ -7508,20 +7509,20 @@ LAB_00714c95:
     local_14 = local_14 * local_8;
     pfVar14[2] = local_14;
   }
-  if (*(float *)(param_1 + 0x58) * *(float *)(param_1 + 0x58) +
-      *pfVar11 * *pfVar11 + *(float *)(param_1 + 0x54) * *(float *)(param_1 + 0x54) <= gDraft_70ad60__DAT_008a2004
+  if (*(float *)(((int)(intptr_t)param_1) + 0x58) * *(float *)(((int)(intptr_t)param_1) + 0x58) +
+      *pfVar11 * *pfVar11 + *(float *)(((int)(intptr_t)param_1) + 0x54) * *(float *)(((int)(intptr_t)param_1) + 0x54) <= gDraft_70ad60__DAT_008a2004
      ) {
     return;
   }
   local_84 = (float)gDraft_70ad60__DAT_008a1fc0;
   local_8c = *pfVar11 * local_84;
-  local_88 = *(float *)(param_1 + 0x54) * local_84;
-  local_84 = local_84 * *(float *)(param_1 + 0x58);
+  local_88 = *(float *)(((int)(intptr_t)param_1) + 0x54) * local_84;
+  local_84 = local_84 * *(float *)(((int)(intptr_t)param_1) + 0x58);
   fVar19 = (double)__CIsqrt();
   pfVar14 = (float *)DivideVector((CVector*)(local_98), (CVector*)(&local_8c), (float)fVar19);
   *pfVar11 = *pfVar14;
-  *(float *)(param_1 + 0x54) = pfVar14[1];
-  *(float *)(param_1 + 0x58) = pfVar14[2];
+  *(float *)(((int)(intptr_t)param_1) + 0x54) = pfVar14[1];
+  *(float *)(((int)(intptr_t)param_1) + 0x58) = pfVar14[2];
   return;
 }
 

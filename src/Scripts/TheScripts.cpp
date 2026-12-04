@@ -6796,19 +6796,20 @@ extern float gTimeStep;  // 0xc0fd50
 void* GetAssociation_g1(void* clump, int id); // 0x4e07c0
 // a ped (or the vehicle it is in) standing still
 // 0x48b640
-bool IsPedStopped_48b640(char* ped) {
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-        if (*(float*)(*(char**)(ped + 0x58c) + 0xd4) <= gTimeStep * 0.009999999776482582)
+bool IsPedStopped_48b640(char* ped_) {
+    CPed* ped = (CPed*)ped_;
+    if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c)) {
+        if (*(float*)((*(char **)&ped->field_58c) + 0xd4) <= gTimeStep * 0.009999999776482582)
             return true;
         return false;
     }
-    if (((CPed*)ped)->IsPlayer()) {
-        if (GetAssociation_g1(*(void**)(ped + 0x18), 6) || GetAssociation_g1(*(void**)(ped + 0x18), 7) ||
-            GetAssociation_g1(*(void**)(ped + 0x18), 0x74) || GetAssociation_g1(*(void**)(ped + 0x18), 0x76))
+    if (ped->IsPlayer()) {
+        if (GetAssociation_g1(ped->m_rwObject, 6) || GetAssociation_g1(ped->m_rwObject, 7) ||
+            GetAssociation_g1(ped->m_rwObject, 0x74) || GetAssociation_g1(ped->m_rwObject, 0x76))
             return false;
     }
-    if (*(int*)(ped + 0x534) < 4 && !(*(unsigned*)(ped + 0x46c) & 0x600) && (ped[0x46c] & 1) &&
-        *(float*)(ped + 0x4d8) == 0.0f && *(float*)(ped + 0x4dc) == 0.0f)
+    if (ped->field_534 < 4 && !(ped->field_46c & 0x600) && (((char*)ped)[0x46c] & 1) &&
+        ped->field_4d8 == 0.0f && ped->field_4dc == 0.0f)
         return true;
     return false;
 }
@@ -6876,17 +6877,18 @@ static int TaskType_g1(void* t) { return (*(TaskTypeFn_g1*)(*(char**)t + 0x10))(
 // a script ped (created by 2) handed back to the population: random-created again, its car (if it drives)
 // left to the traffic, out of its group, then a wander task (after leaving the car) unless one is running
 // 0x48b840
-void CleanUpThisPed_48b840(char* ped) {
+void CleanUpThisPed_48b840(char* ped_) {
+    CPed* ped = (CPed*)ped_;
     bool wander = true;
-    if (!ped || ped[0x484] != 2)
+    if (!((char*)ped) || ((char*)ped)[0x484] != 2)
         return;
-    ((CPed*)ped)->SetCharCreatedBy(1);
-    if (ped[0x478] & 0x10) {
+    ped->SetCharCreatedBy(1);
+    if (((char*)ped)[0x478] & 0x10) {
         gNumMissionPeds_c9bf7c--;
         return;
     }
     char* v;
-    if ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && ped == *(char**)(v + 0x460)) {
+    if ((ped->field_46c & 0x100) && (v = (*(char **)&ped->field_58c)) && ((char*)ped) == *(char**)(v + 0x460)) {
         wander = false;
         int st = *(int*)(v + 0x594);
         if (st == 3) {
@@ -6905,23 +6907,23 @@ void CleanUpThisPed_48b840(char* ped) {
             *(float*)(v + 0x9a8) = 1000.0f;
         } else if (*(int*)(v + 0x590) == 0 || *(int*)(v + 0x590) == 9) {
             JoinCarWithRoadSystem(v);
-            v = *(char**)(ped + 0x58c);
+            v = (*(char **)&ped->field_58c);
             if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
                 v[0x3ba] = 1;
         }
     }
-    *(unsigned*)(ped + 0x46c) &= 0xffdfffff;
-    char* g = FindPedGroupOf_g1(ped);
-    if (g && ((CPedGroupMembership_g1*)(g + 8))->IsFollower(ped))
-        ((CPedGroupMembership_g1*)(g + 8))->Func_616d30(ped);
+    ped->field_46c &= 0xffdfffff;
+    char* g = FindPedGroupOf_g1(ped_);
+    if (g && ((CPedGroupMembership_g1*)(g + 8))->IsFollower(ped_))
+        ((CPedGroupMembership_g1*)(g + 8))->Func_616d30(ped_);
     if (wander) {
-        // the ped's intelligence is re-read for each use (the original does not keep it in a register)
-        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-            CEventGroup* events = (CEventGroup*)(*(char**)(ped + 0x47c) + 0x68);
+        // the ((char*)ped)'s intelligence is re-read for each use (the original does not keep it in a register)
+        if ((ped->field_46c & 0x100) && (*(char **)&ped->field_58c)) {
+            CEventGroup* events = (CEventGroup*)((*(char **)&ped->m_intelligence) + 0x68);
             char* e = (char *)(events->GetEventOfType(0x20));
             if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0xf4)
                 goto done;
-            if (*(void**)(*(char**)(ped + 0x47c) + 0x10) && TaskType_g1(*(void**)(*(char**)(ped + 0x47c) + 0x10)) == 0xf4)
+            if (*(void**)((*(char **)&ped->m_intelligence) + 0x10) && TaskType_g1(*(void**)((*(char **)&ped->m_intelligence) + 0x10)) == 0xf4)
                 goto done;
             void* m = TaskNew_g1(0x40);
             CTaskComplexSequence_g1* seq = 0;
@@ -6932,19 +6934,19 @@ void CleanUpThisPed_48b840(char* ped) {
             void* leave = TaskNew_g1(0x14);
             if (leave)
                 ((CTaskComplexLeaveAnyCar_g1*)leave)->Ctor(0, true, false);
-            void* w = GetWanderTaskByPedType(ped);
+            void* w = GetWanderTaskByPedType(ped_);
             seq->AddTask(leave);
             seq->AddTask(w);
             CEventScriptCommand_g1 ev(3, seq, false);
             events->Add((CEvent *)(&ev), false);
         } else {
-            CEventGroup* events = (CEventGroup*)(*(char**)(ped + 0x47c) + 0x68);
+            CEventGroup* events = (CEventGroup*)((*(char **)&ped->m_intelligence) + 0x68);
             char* e = (char *)(events->GetEventOfType(0x20));
             if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0x390)
                 goto done;
-            if (*(void**)(*(char**)(ped + 0x47c) + 0x10) && TaskType_g1(*(void**)(*(char**)(ped + 0x47c) + 0x10)) == 0x390)
+            if (*(void**)((*(char **)&ped->m_intelligence) + 0x10) && TaskType_g1(*(void**)((*(char **)&ped->m_intelligence) + 0x10)) == 0x390)
                 goto done;
-            CEventScriptCommand_g1 ev(3, GetWanderTaskByPedType(ped), false);
+            CEventScriptCommand_g1 ev(3, GetWanderTaskByPedType(ped_), false);
             events->Add((CEvent *)(&ev), false);
         }
     }

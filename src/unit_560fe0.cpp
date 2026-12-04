@@ -776,10 +776,10 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     char* b = (char*)this;
     CPad* pad = GetPad(player);
     CPed* ped = (CPed*)d[0];
-    char* veh;
-    if (b[0xd4] && (ped->field_46c & 0x100) && (veh = (char*)ped->field_58c,
-            *(short*)(veh + 0x22) == 0x1a4 || *(short*)(veh + 0x22) == 0x1b6)
-        && *(CPed**)(veh + 0x460) == ped && *(unsigned char*)(veh + 0x484) > 0) {
+    CVehicle* veh;
+    if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c,
+            veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6)
+        && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
         unsigned dt = gTimeInMs_562 - d[0x33];
         if (dt >= 1000) {
             d[0x2e] += dt / 1000;
@@ -789,22 +789,22 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         d[0x33] = gTimeInMs_562;
 
     ped = (CPed*)d[0];
-    veh = (ped->field_46c & 0x100) ? (char*)ped->field_58c : 0;
-    if (veh && *(int*)(veh + 0x590) == 0) {
-        if ((unsigned char)veh[0x960] < 3)
+    veh = (ped->field_46c & 0x100) ? ped->field_58c : 0;
+    if (veh && veh->m_nVehicleType == 0) {
+        if ((unsigned char)((char*)veh)[0x960] < 3)
             d[0x40] += DrivingStatFrameTime();
         else
             d[0x40] = 0;
-        float* wheels = (float*)(veh + 0x7e4);
+        float* wheels = (float*)((char*)veh + 0x7e4);
         bool firstPairRaised = wheels[0] == 1.0f && wheels[1] == 1.0f;
         bool secondPairRaised = wheels[2] == 1.0f && wheels[3] == 1.0f;
         bool onePairRaised = firstPairRaised || secondPairRaised;
-        bool balancing = *(float*)(veh + 0xd8) == 0.0f &&
+        bool balancing = veh->m_collisionImpulse == 0.0f &&
             ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
              (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
         if (balancing) {
             d[0x3e] += DrivingStatFrameTime();
-            *(float*)&d[0x3f] += *(float*)(veh + 0xd4);
+            *(float*)&d[0x3f] += veh->m_movedDistance;
             float grace = (float)(unsigned)d[0x45] - DrivingStatFrameTime() * 0.5f;
             d[0x45] = grace < 0.0f ? 0 : (unsigned)grace;
         } else if (onePairRaised && d[0x3e] && (unsigned)d[0x45] < 500) {
@@ -821,17 +821,17 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         }
         d[0x41] = d[0x43] = 0;
     } else {
-        if (veh && *(int*)(veh + 0x590) == 9) {
+        if (veh && veh->m_nVehicleType == 9) {
             // a bike: wheels 0/1 (+0x720) both up = wheelie (+0x104 ms, +0x108 distance), wheels 2/3
             // (+0x728) both up = stoppie (+0x10c, +0x110); 500 ms grace (+0x114) before a stunt ends;
             // a wheelie of 5 s+ records stats 0x11/0xa (+0x120/+0x124), a stoppie of 2 s+ 0x12/0xb
-            float* w = (float*)(veh + 0x720);
-            float zero = *(float*)(veh + 0xd8);
+            float* w = (float*)((char*)veh + 0x720);
+            float zero = veh->m_collisionImpulse;
             bool ended = false; // the shared tail at 0x562fd2
             if (w[0] == 1.0f && w[1] == 1.0f && d[0x43] == 0) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
                     d[0x41] += DrivingStatFrameTime();
-                    *(float*)&d[0x42] += *(float*)(veh + 0xd4);
+                    *(float*)&d[0x42] += veh->m_movedDistance;
                     float grace = (float)(unsigned)d[0x45] - (float)DrivingStatFrameTime() * 0.2000000029802322;
                     d[0x3e] = 0;
                     d[0x40] = 0;
@@ -847,7 +847,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
             else if (w[2] == 1.0f && w[3] == 1.0f) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
                     d[0x43] += DrivingStatFrameTime();
-                    *(float*)&d[0x44] += *(float*)(veh + 0xd4);
+                    *(float*)&d[0x44] += veh->m_movedDistance;
                     float grace = (float)(unsigned)d[0x45] - (float)DrivingStatFrameTime() * 0.2000000029802322;
                     d[0x3e] = 0;
                     d[0x40] = 0;
