@@ -37,10 +37,10 @@ typedef char CUserTrackEntryVector_size_check[sizeof(CUserTrackEntryVector) == 0
 
 class CUserTrackPointerAllocator {
 public:
-    void Deallocate(int address, int count); // 0x4ff880
-    int* ConstructElement(int* destination, int* source); // 0x4ff950
-    int* CopyElement(int* destination, int* source); // 0x4ffd40
-    int MoveElements(int* first, int* last, int destination); // 0x4ffdd0
+    void Deallocate(UserTrackEntry** address, int count); // 0x4ff880
+    UserTrackEntry** ConstructElement(UserTrackEntry** destination, UserTrackEntry* const* source); // 0x4ff950
+    UserTrackEntry** CopyElement(UserTrackEntry** destination, UserTrackEntry* const* source); // 0x4ffd40
+    UserTrackEntry** MoveElements(UserTrackEntry** first, UserTrackEntry** last, UserTrackEntry** destination); // 0x4ffdd0
 };
 // 0x4ffc80
 unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
@@ -120,10 +120,11 @@ bool CUserTracks::LoadUserTracks() {
 }
 
 struct UserTrackEntry {
-    long offset;
+    int offset; // 32-bit on-disk offset
     unsigned length;
     int decoder;
 };
+typedef char UserTrackEntry_size_check[sizeof(UserTrackEntry) == 12 ? 1 : -1];
 struct UserTrackExtension {
     char extension[8];
     int decoder;
@@ -229,18 +230,18 @@ void CUserTracks::SetCurrentTrackIndex(int a0) {
 }
 
 // 0x4ff7f0
-int CUserTrackEntryVector::ElementAddress(int a0) { return (intptr_t)first + a0 * 4; }
+UserTrackEntry** CUserTrackEntryVector::ElementAddress(int a0) { return first + a0; }
 
 // 0x4ff800
-int CUserTrackEntryVector::ContainsAddress(int a0) {
-    if ((unsigned)a0 < (uintptr_t)last && (unsigned)(uintptr_t)first <= a0) {
+int CUserTrackEntryVector::ContainsAddress(UserTrackEntry** a0) {
+    if ((uintptr_t)a0 < (uintptr_t)last && (uintptr_t)first <= (uintptr_t)a0) {
         return 1;
     }
     return 0;
 }
 
 // 0x4ff880
-void CUserTrackPointerAllocator::Deallocate(int a0, int a1) { operator delete((void*)a0); }
+void CUserTrackPointerAllocator::Deallocate(UserTrackEntry** a0, int a1) { operator delete(a0); }
 
 // 0x4ff8b0
 int Func_4ff8b0(int a0) { return a0; }
@@ -248,7 +249,7 @@ int Func_4ff8b0(int a0) { return a0; }
 // 0x4ff8c0
 void* Func_4ff8c0(unsigned int count) {
     void* p = 0;
-    if (count != 0 && (count > 0x3fffffff || (p = operator new(count * 4)) == 0))
+    if (count != 0 && (count > (unsigned)-1 / sizeof(UserTrackEntry*) || (p = operator new(count * sizeof(UserTrackEntry*))) == 0))
         throw std::bad_alloc((const char*)0);
     return p;
 }
@@ -266,7 +267,7 @@ std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad
 int Func_4ff940(int a0) { return a0; }
 
 // 0x4ff950
-int* CUserTrackPointerAllocator::ConstructElement(int* p0, int* p1) {
+UserTrackEntry** CUserTrackPointerAllocator::ConstructElement(UserTrackEntry** p0, UserTrackEntry* const* p1) {
     if (p0) {
         *p0 = *p1;
     }
@@ -291,10 +292,10 @@ int* Func_4ff9a0(int* p0, int* p1) {
 }
 
 // 0x4ff9d0
-int Func_4ff9d0(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+UserTrackEntry** Func_4ff9d0(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
 
 // 0x4ffa00
-void CUserTracks::Initialise() {
+bool CUserTracks::Initialise() {
     unsigned char ok = LoadUserTracks();
     field_19 = ok;
     field_18 = ok;
@@ -308,6 +309,7 @@ void CUserTracks::Initialise() {
     if (!m_bQTAvailable) {
         g_93beb4 = 3;
     }
+    return true; // the original returns mov al,1 on both paths
 }
 
 // 0x4ffa40
@@ -358,7 +360,7 @@ void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 __declspec(noinline) void* CUserTrackStorageAllocator::Allocate(unsigned int count) {
     void* p = 0;
     if (count != 0) {
-        if (count > 0x3fffffff || !(p = operator_new_8535ae(count * 4)))
+        if (count > (unsigned)-1 / sizeof(UserTrackEntry*) || !(p = operator_new_8535ae(count * sizeof(UserTrackEntry*))))
             throw std::bad_alloc((const char*)0);
     }
     return p;
@@ -373,7 +375,7 @@ int* Func_4ffd10(int a0, int* p1, int* p2) {
 }
 
 // 0x4ffd40
-int* CUserTrackPointerAllocator::CopyElement(int* p0, int* p1) {
+UserTrackEntry** CUserTrackPointerAllocator::CopyElement(UserTrackEntry** p0, UserTrackEntry* const* p1) {
     if (p0) {
         *p0 = *p1;
     }
@@ -381,7 +383,7 @@ int* CUserTrackPointerAllocator::CopyElement(int* p0, int* p1) {
 }
 
 // 0x4ffd60
-int Func_4ffd60(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+UserTrackEntry** Func_4ffd60(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
 
 // 0x4ffdb0
 int* Func_4ffdb0(int a0, int* p1, int* p2) {
@@ -392,7 +394,7 @@ int* Func_4ffdb0(int a0, int* p1, int* p2) {
 }
 
 // 0x4ffdd0
-int CUserTrackPointerAllocator::MoveElements(int* p0, int* p1, int a2) { int n = p1 - p0; return (intptr_t)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+UserTrackEntry** CUserTrackPointerAllocator::MoveElements(UserTrackEntry** p0, UserTrackEntry** p1, UserTrackEntry** a2) { int n = p1 - p0; return (UserTrackEntry**)memmove(a2, p0, n * sizeof(UserTrackEntry*)) + n; }
 
 // 0x4ffe00
 void CUserTrackEntryVector::ReleaseStorage() {
@@ -408,13 +410,14 @@ __declspec(noreturn) void ThrowLengthError_853034(const char* msg); // 0x853034
 
 // 0x4ffe30
 void CUserTrackEntryVector::Reserve(unsigned int count) {
-    if (count > 0x3fffffff) {
+    if (count > (unsigned)-1 / sizeof(UserTrackEntry*)) {
         ThrowLengthError_853034("vector<T> too long");
     }
     unsigned int cap = (unsigned int)(end - first);
     if (cap < count) {
-        int* dst = (int*)((CUserTrackStorageAllocator*)((char*)this + 0xc))->Allocate(count);
-        memmove(dst, first, (last - first) * sizeof(int));
+        UserTrackEntry** dst = (UserTrackEntry**)((CUserTrackStorageAllocator*)((char*)this + 0xc))->Allocate(count);
+        // sic: the original calls memmove with a null source when the vector is empty.
+        memmove(dst, first, (last - first) * sizeof(UserTrackEntry*));
         int size = last - first;
         if (first) {
             operator delete(first);
@@ -454,7 +457,7 @@ void CUserTrackEntryVector::ReserveForAppend(unsigned int count) {
 }
 
 // 0x4fff40
-void CUserTrackEntryVector::PushBack(const int* value) {
+void CUserTrackEntryVector::PushBack(UserTrackEntry* const* value) {
     if (value < last && first <= value) {
         int idx = (int)(value - first);
         if (last == end) {
@@ -539,7 +542,8 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                     ((UserTrackEntry*)offset)->length = size;
                     ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(target);
                     FileWrite(index, target, size);
-                    entries->PushBack((const int*)&offset);
+                    UserTrackEntry* entry = (UserTrackEntry*)offset;
+                    entries->PushBack(&entry);
                     ++count;
                     *total += size;
                 }
@@ -560,7 +564,8 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(path);
         FileWrite(index, path, size);
         free(path);
-        entries->PushBack((const int*)&offset);
+        UserTrackEntry* entry = (UserTrackEntry*)offset;
+        entries->PushBack(&entry);
         ++count;
         *total += size;
     } while (FindNextFileA(find, &data));
@@ -592,10 +597,10 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     FileClose(paths);
     FILE* index = FileOpen("sa-utrax.dat", "wb");
     if (count == 1)
-        FileWrite(index, (const void*)(intptr_t)*entries.first, sizeof(UserTrackEntry)); // sic: the loop writes it again
+        FileWrite(index, *entries.first, sizeof(UserTrackEntry)); // sic: the loop writes it again
     for (unsigned i = 0; i < (unsigned)(entries.last - entries.first); ++i) {
-        FileWrite(index, (UserTrackEntry*)(intptr_t)entries.first[i], sizeof(UserTrackEntry));
-        operator delete((void*)(intptr_t)entries.first[i]); // re-read after the write, as the original does
+        FileWrite(index, entries.first[i], sizeof(UserTrackEntry));
+        operator delete(entries.first[i]); // re-read after the write, as the original does
     }
     FileClose(index);
     SetWorkDir("");

@@ -24,7 +24,7 @@ class CAESound;
 // +0x158 the wind loop's current volume)
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 
-#define PED ((CPed*)field_94)
+#define PED (field_94)
 #define WINDVOL (this->m_windVolume)
 
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
@@ -809,7 +809,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             sound->m_Speed = 1.0f;
         return;
     }
-    CPlaceable* ped = (CPlaceable*)field_94;
+    CPlaceable* ped = field_94;
     if (!ped)
         return;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -821,7 +821,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
 int CAEPedAudioEntity::Initialise(CPed* ped) {
     field_84 = -100.0f;
     field_88 = -100.0f;
-    field_94 = (intptr_t)ped;
+    field_94 = ped;
     (*(float*)&this->pad_154[0]) = -100.0f;
     (*(float*)&this->pad_154[4]) = -100.0f;
     (*(short*)&this->pad_7d[1]) = 0;

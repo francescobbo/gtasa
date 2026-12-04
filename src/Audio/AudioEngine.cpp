@@ -274,7 +274,8 @@ void CAudioEngine::ReportMissionAudioEventAtPosition(int a, float* b) { m_script
 void CAudioEngine::ReportMissionAudioEventAtObject(int a, void* b) { m_scriptAudio.ReportMissionAudioEvent(a, b, 0.0f, 1.0f); }
 
 // 0x513520
-void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, char* ped) { m_scriptAudio.ReportMissionAudioEvent(sfx, ped, 0.0f, 1.0f); }
+// sfx is pushed as the whole DWORD (the header type is unsigned short; the original reads [ebp+8] as a dword)
+void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, char* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, ped, 0.0f, 1.0f); }
 
 // 0x513550
 void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_scriptAudio.ReportMissionAudioEvent(ev, entity, 0.0f, 1.0f); }

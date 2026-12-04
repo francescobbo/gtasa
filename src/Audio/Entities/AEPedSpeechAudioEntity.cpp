@@ -60,9 +60,14 @@ void CAEPedSpeechAudioEntity::Service() {
 
 // 0x4ee5f0
 void CAEPedSpeechAudioEntity::Reset() {
-    for (int i = 0; i < 0x168; i++)
-        g_bf0ca8[i] = (int&)gAudioTimeMs + RandomTrackIndex(3000, 7000);
-    g_bf0a20 = 0;
+    int* p = g_bf0ca8;
+    int n = 0x168;
+    do {
+        int t = (int&)gAudioTimeMs;
+        *p = t + RandomTrackIndex(3000, 7000);
+        p++;
+    } while (--n);
+    g_bf0a20 = n; // n is 0 here
 }
 
 // speech voice type from its name (-1 if unknown)
@@ -600,7 +605,7 @@ short CAEPedlessSpeechAudioEntity::GetAllocatedVoice() { return -1; }
 bool CAEPedlessSpeechAudioEntity::WillPedChatAboutTopic(int a0) { return false; }
 
 // 0x4f12d0
-int CAEPedlessSpeechAudioEntity::GetPedType() { return -1; }
+short CAEPedlessSpeechAudioEntity::GetPedType() { return -1; }
 
 // 0x4f12e0
 bool CAEPedlessSpeechAudioEntity::IsPedFemaleForAudio() { return false; }
@@ -772,12 +777,11 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
 // 0x4ee6d0
 bool ReservePlayerConversationSpeechSlot() {
     for (short i = 0; i < 5; i++) {
-        if (*(short*)((char*)&gSpeechSlots[i]) == 0) {
+        if (gSpeechSlots[i].Status == 0) {
             if (i != -1) {
-                char* s = ((char*)gSpeechSlots) + i * 0x1c;
                 gConversationSlotFirst_bf0a40 = i;
-                s[0x1a] = 1;
-                *(short*)s = 4;
+                gSpeechSlots[i].ReservedForPlayerConversation = 1;
+                gSpeechSlots[i].Status = 4;
                 return true;
             }
             return false;
@@ -842,7 +846,7 @@ void SetCJMood(short mood, int time, short a, short b, short c) {
 }
 
 // 0x4eeff0
-int CAEPedSpeechAudioEntity::GetPedType() {
+short CAEPedSpeechAudioEntity::GetPedType() {
     if (!this->m_IsInitialized)
         return -1;
     return this->m_PedAudioType;
@@ -861,7 +865,7 @@ bool CAEPedSpeechAudioEntity::Func_4ef0c0(int model) {
     unsigned short type = *(unsigned short*)(mi + 0x3c);
     if (type > 5)
         return false;
-    if (type != 5) {
+    if ((short)type != 5) { // 16-bit compare, as the original (type <= 5 here)
         int pedType = *(int*)(mi + 0x28);
         if (pedType == 5 || pedType == 0x16)
             this->m_IsFemale = 1;
@@ -919,16 +923,14 @@ bool CAEPedSpeechAudioEntity::Func_4ef3b0(short s) {
 // 0x4ef5c0
 short CAEPedSpeechAudioEntity::GetNextMoodToUse(short mood) {
     switch (mood) {
-    case 0: case 7:
-        return 1;
-    case 6:
-        return 0;
-    case 8:
-        return 4;
-    case 9:
-        return 5;
-    default:
-        return 5;
+    // one case per value: MSVC emits a dword jump table (the original's), not a byte-index table
+    case 0: return 1;
+    case 1: case 2: case 3: case 4: case 5: return 5;
+    case 6: return 0;
+    case 7: return 1;
+    case 8: return 4;
+    case 9: return 5;
+    default: return 5;
     }
 }
 

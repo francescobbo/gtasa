@@ -114,15 +114,19 @@ int CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short e
             found = 1;
         }
     }
+    int result = 0; // a separate result var keeps the return-0 path apart (MSVC folds the if/return form into setne)
     if (found)
-        return 1;
-    return 0;
+        result = 1;
+    return result;
 }
 
 // 0x4fb4d0
 short CAESoundManager::GetVirtualChannelForPhysicalChannel(short channel) {
+    // sign test on the 16-bit subtraction (js right after sub ax); the value is recomputed for the index
+    if ((short)(channel - m_nAudioHardwareHandle) < 0)
+        return -1;
     int i = (short)(channel - m_nAudioHardwareHandle);
-    if (i < 0 || i >= m_nNumAllocatedPhysicalChannels)
+    if (i >= m_nNumAllocatedPhysicalChannels)
         return -1;
     return m_pPhysicallyPlayingSoundList[i];
 }

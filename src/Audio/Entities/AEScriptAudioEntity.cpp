@@ -634,14 +634,22 @@ int CAEScriptAudioEntity::SetMissionAudioPosition(unsigned char index, void* pos
 // 0x4f78b0
 char CAEScriptAudioEntity::GetMissionAudioLoadingStatus(int slot) {
     unsigned char i = (unsigned char)slot;
-    if (i >= 4)
-        return 1;
-    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
-    if (t->m_Bank < 0)
-        return 1;
-    if (t->m_SoundId >= 0)
-        return AEAudioHardware.GetSoundLoadingStatus((unsigned short)t->m_Bank, (unsigned short)t->m_SoundId, (unsigned short)(i + 0x1a));
-    return AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)t->m_Bank, (unsigned short)(i + 0x1a));
+    char r = 1;
+    if (i < 4) {
+        char* b = (char*)this + (i << 5); // the original keeps this + i * 0x20 and reads the fields at +0xa8 / +0xac
+        if (*(int*)(b + 0xa8) >= 0) {
+            if (*(int*)(b + 0xac) >= 0) {
+                unsigned short sid = i;
+                sid += 0x1a;
+                r = AEAudioHardware.GetSoundLoadingStatus((unsigned short)*(unsigned short*)(b + 0xa8), (unsigned short)*(unsigned short*)(b + 0xac), sid);
+            } else {
+                unsigned short sid = i;
+                sid += 0x1a;
+                r = AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)*(unsigned short*)(b + 0xa8), sid);
+            }
+        }
+    }
+    return r;
 }
 
 // 0x4f7930 target: ?IsMissionAudioSampleFinished@CAEScriptAudioEntity@@QAE_NH@Z
@@ -649,9 +657,12 @@ __declspec(noinline) bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(int
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return true;
-    if (i >= 2)
-        return AESoundManager.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
-    return m_aMissionAudioSlots[i].m_Sound == 0;
+    if (i >= 2) {
+        bool f = AESoundManager.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
+        return f;
+    }
+    bool e = m_aMissionAudioSlots[i].m_Sound == 0; // separate bool: keeps the zero compare as cmp mem,0
+    return e;
 }
 
 // 0x4f79a0
@@ -660,39 +671,30 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
     if (i >= 4)
         return;
     AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
-    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
     CVector v;
-    v.x = v.y = v.z = g_8a2478;
-    t->m_Position.x = v.x;
-    t->m_Sound = 0;
-    t->m_Position.y = v.y;
-    t->m_Entity = 0;
-    t->m_Position.z = v.z;
+    v.x = g_8a2478;
+    v.y = g_8a2478;
+    v.z = g_8a2478;
+    m_aMissionAudioSlots[i].m_Position = v;
+    m_aMissionAudioSlots[i].m_Sound = 0;
+    m_aMissionAudioSlots[i].m_Entity = 0;
 }
 
 // 0x4f7a60
 void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, void* entity) {
     CVector v;
-    v.x = v.y = v.z = g_8a2478;
-    m_aMissionAudioSlots[slot].m_Position.x = v.x;
+    v.x = g_8a2478;
+    v.y = g_8a2478;
+    v.z = g_8a2478;
+    m_aMissionAudioSlots[slot].m_Position = v;
     m_aMissionAudioSlots[slot].m_Entity = entity;
-    m_aMissionAudioSlots[slot].m_Position.y = v.y;
-    m_aMissionAudioSlots[slot].m_Position.z = v.z;
 }
 
 // resets the 4 sounds (bank slots 0x1a..0x1d) and the entity
 // 0x4f7ab0
 void CAEScriptAudioEntity::Reset() {
-    char* d = (char*)this;
-    for (int i = 0; i < 4; i++) {
-        AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
-        CAEMissionAudioSlot& mission = m_aMissionAudioSlots[i];
-        mission.m_Position.x = -1000.0f;
-        mission.m_Sound = 0;
-        mission.m_Position.y = -1000.0f;
-        mission.m_Entity = 0;
-        mission.m_Position.z = -1000.0f;
-    }
+    for (int i = 0; i < 4; i++)
+        ClearMissionAudio(i); // the original inlines ClearMissionAudio here
     this->field_110 = (void*)(intptr_t)(0);
     (*(float*)&this->field_8c) = 2.0f;
     this->field_7c = 0;

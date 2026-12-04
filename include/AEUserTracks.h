@@ -15,7 +15,7 @@ public:
     int ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth); // 0x4fffb0
     void ResetScanState(); // 0x4e2770 clear completed/failed scan status
     bool LoadUserTracks();                    // 0x4ff3f0
-    void Initialise();                        // 0x4ffa00
+    bool Initialise();                        // 0x4ffa00
     CAEStreamingDecoder* OpenTrack(int track); // 0x4ffa40: decoder for user track `track`
     bool ScanUserTracks();               // 0x500470: scanning user tracks  (from unit_586ad0.cpp)
     int SelectTrackIndex(); // 0x4ff700  (from AERadioTrackManager.cpp)

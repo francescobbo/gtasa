@@ -206,11 +206,7 @@ bool CAEMP3BankLoader::IsSoundBankLoaded(unsigned short bank, short slot) {
 
 // 0x4eaf00
 bool CAEMP3BankLoader::GetSoundBankLoadingStatus(unsigned short bank, short slot) {
-    if (!m_IsInitialised)
-        return false;
-    if (!m_IsInitialised)
-        return false;
-    return m_BankSlots[slot].BankID == bank;
+    return IsSoundBankLoaded(bank, slot);
 }
 
 // the sound's data in the slot (its size in *size, its sample rate in *rate), 0 when not loaded
@@ -394,13 +390,13 @@ bool CAEMP3BankLoader::Initialise() {
 // the bank slot table view: +0 the slots (0x12d4 each: +0 offset, +4 size), +0xc count, +0x14 loaded,
 // +0x1c the data
 // 0x4eaa80
-int CAEMP3BankLoader::GetBankSlotBuffer(unsigned short sound, int* size) {
+char* CAEMP3BankLoader::GetBankSlotBuffer(unsigned short sound, int* size) {
     if (m_IsInitialised) {
         if ((int)sound >= m_NumBankSlots) {
             *size = 0;
         } else {
             *size = m_BankSlots[sound].BufferSize;
-            return (intptr_t)(m_BankBuffer + m_BankSlots[sound].BufferOffset);
+            return m_BankBuffer + m_BankSlots[sound].BufferOffset;
         }
     }
     return 0;

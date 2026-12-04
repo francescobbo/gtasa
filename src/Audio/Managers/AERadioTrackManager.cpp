@@ -125,8 +125,31 @@ void CAERadioTrackManager::ResetStatistics() {
     gRadioStatistics.LastGameClockDays = -1;
     gRadioStatistics.LastGameClockHours = -1;
     gRadioStatistics.TimeoutHours = -1;
-    for (int i = 0x15; i >= 0; i--)
-        gRadioStatistics.MissionStats[i] = 0;
+    // matching-only: the 22 byte stores are unrolled (last index first) and kept as separate
+    // volatile byte writes, or MSVC merges the constant zeros into dword/word stores
+    volatile char* p = gRadioStatistics.MissionStats;
+    p[21] = 0;
+    p[20] = 0;
+    p[19] = 0;
+    p[18] = 0;
+    p[17] = 0;
+    p[16] = 0;
+    p[15] = 0;
+    p[14] = 0;
+    p[13] = 0;
+    p[12] = 0;
+    p[11] = 0;
+    p[10] = 0;
+    p[9] = 0;
+    p[8] = 0;
+    p[7] = 0;
+    p[6] = 0;
+    p[5] = 0;
+    p[4] = 0;
+    p[3] = 0;
+    p[2] = 0;
+    p[1] = 0;
+    p[0] = 0;
 }
 
 // 0x4f3760

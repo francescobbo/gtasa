@@ -61,7 +61,7 @@ public:
     virtual void PlayLoadedSound(); // 0x4f0d20
     virtual short GetAllocatedVoice(); // 0x4eefe0
     virtual bool WillPedChatAboutTopic(int a0); // 0x4f0820
-    virtual int GetPedType(); // 0x4eeff0
+    virtual short GetPedType(); // 0x4eeff0
     virtual bool IsPedFemaleForAudio(); // 0x4ef010
     // fields +0x7c..+0xb3: names from gta-reversed (CAEPedSpeechAudioEntity), paired by offset and by use
     // (ctor 0x4efed0: -1 at +0xa4/+0xa6/+0xa8/+0xb0, -100.0f at +0xac); types are what the matched code stores
@@ -100,7 +100,7 @@ public:
     virtual void PlayLoadedSound(); // 0x4f1570
     void AddScriptSayEvent(int a0, int a1, int a2, int a3, int a4);
     bool WillPedChatAboutTopic(int a0);
-    int GetPedType();
+    short GetPedType();
     bool IsPedFemaleForAudio();
     short GetAllocatedVoice();
     char pad_100[0x14]; // +0x100; +0x114 cleared by Initialise (0x4efd50)
@@ -259,7 +259,7 @@ public:
     float field_88;   // +0x88
     float field_8c;   // +0x8c
     float field_90;   // +0x90
-    int field_94;     // +0x94 the ped (0x4ebb80)
+    CPed* field_94;   // +0x94 the ped (0x4ebb80)
     char field_98;    // +0x98 (0x4ebbe0 runs only when set)
     char pad_99[3];
     CAESound* field_9c; // +0x9c

@@ -204,12 +204,13 @@ void CAEStreamingChannel::Play(int startOffsetMs, int trackFlags, float frequenc
 }
 
 // 0x4fd7e0
-void CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
+bool CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
     if (m_pNextDecoder) {
         delete m_pNextDecoder;
         m_pNextDecoder = 0;
     }
     m_pNextDecoder = next;
+    return 0; // the original returns 0 (xor eax,eax; ret 4)
 }
 
 // decoded data into buf; at the end of the decoder: loops it, chains the next decoder (same sample

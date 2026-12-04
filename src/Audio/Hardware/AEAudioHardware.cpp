@@ -706,12 +706,9 @@ bool CAEAudioHardware::CheckDVD() { return m_pMP3TrackLoader->IsCurrentAudioStre
 // 0x4e3b50
 void CAEAudioHardware::PauseAllSounds() {
     if (m_bInitialised) {
-        int i = 0;
-        CAEAudioChannel** channels = m_aChannels;
-        while (i < (unsigned short)m_nNumChannels) {
+        for (int i = 0; i < (unsigned short)m_nNumChannels; i++) {
+            CAEAudioChannel** channels = m_aChannels + i;
             (*channels)->SetFrequencyScalingFactor(0.0f);
-            ++i;
-            ++channels;
         }
     }
 }
@@ -906,11 +903,12 @@ float RandomFloatInRange(float lo, float hi) {
 
 // 0x4e42c0
 bool RandomBool(float p) {
-    if (p < 1.0) {
-        float r = RandomFloatInRange(0.0f, 1.0f);
-        return p > r;
-    }
-    return true;
+    if (p >= 1.0) return true;
+    int n = rand();
+    float r = (float)((double)n / 32767.0);
+    float lo = 0.0f, hi = 1.0f;
+    r = (hi - lo) * r + lo;
+    return r < p ? true : false;
 }
 
 // a mission audio id: below 1800 none; 1800..1999 the bank by table (no single sound); 0xffff bank 0x123

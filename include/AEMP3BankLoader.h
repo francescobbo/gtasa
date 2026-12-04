@@ -73,7 +73,7 @@ class CAEMP3BankLoader : public CAEBankLoader {
 public:
     CAEMP3BankLoader(); // 0x4ea760
     void ResetRequests();                                        // 0x4ea7c0 (name inferred: inlined into Initialise in v1.0)
-    int GetBankSlotBuffer(unsigned short slot, int* size);       // 0x4eaa80
+    char* GetBankSlotBuffer(unsigned short slot, int* size);       // 0x4eaa80
     void Service();                                              // 0x4eaad0
     float GetSoundHeadroom(unsigned short sound, short slot);    // 0x4eae90
     bool IsSoundBankLoaded(unsigned short bank, short slot);     // 0x4eaed0

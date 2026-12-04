@@ -89,7 +89,7 @@ public:
     int  GetActiveTrackID(); // 0x4fd440
     int  GetPlayingTrackID(); // 0x4fd460
     int  UpdatePlayTime(); // 0x4fd250
-    void SetNextStream(CAEStreamingDecoder* next); // 0x4fd7e0: deletes the previous next decoder
+    bool SetNextStream(CAEStreamingDecoder* next); // 0x4fd7e0: deletes the previous next decoder
     void SetReady(); // 0x4fda20
     void* GetTrackHeader() { return m_pDecoder ? m_pDecoder->GetTrackHeader() : 0; } // 0x4e2740
     void SetBassEQ(char mode, float gain); // 0x4fd960
