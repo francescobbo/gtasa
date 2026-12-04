@@ -94,7 +94,11 @@ class CMatrix;
 class CEntity;
 class CVehicle;
 class CPed;
-class CLayoutBulkView_625f30 { public: void Func_626b60(int); }; // 0x626b60 (unit_625f30.cpp; the player ped)
+class CLayoutBulkView_625f30 { public: void Func_626b60(int);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x480];
+    unsigned int *field_480; // +0x480
+}; // 0x626b60 (unit_625f30.cpp; the player ped)
 class CBox_40ffa0 { public: void Set(const CVector&, const CVector&); }; // 0x40ffa0 (unit_40ff50.cpp)
 class CBranchBulkView_49f47b { public: void Func_4a50a0(float*, float*, int, unsigned int); }; // 0x4a50a0 (unit_49f47b.cpp)
 class CUnk_70a21d { public: bool Func_70a950(); }; // 0x70a950 (unit_70a21d.cpp)

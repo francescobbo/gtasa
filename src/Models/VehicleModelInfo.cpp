@@ -1155,11 +1155,15 @@ CUnk_4d1810* Func_4d3750(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (i
 // 0x4d3780
 CUnk_4d1810* Func_4d3780(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, (intptr_t)Func_4d2b90, a1); return p0; }
 
-struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light); };
+struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x1c];
+    int field_1c;         // +0x1c
+};
 
 // 0x4d3b80
 void CVehicleModelLighting_4d3::UpdatePreRenderLighting(float light) {
-    int clump = *(int*)((char*)this + 0x1c);
+    int clump = this->field_1c;
     if (clump) {
         float scaled = (float)(light * 1000.0);
         float rounded = (float)floor(scaled);

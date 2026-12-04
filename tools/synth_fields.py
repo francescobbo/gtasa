@@ -138,8 +138,8 @@ def main():
         if want and cls not in want:
             continue
         files = find_files(cls)
-        if len(files) != 1:
-            report.append(f"skip {cls} ({len(a)} sites): defined in {len(files)} files")
+        if not files:
+            report.append(f"skip {cls} ({len(a)} sites): no definition")
             skipped_classes += 1
             continue
         slots, skipped = layout(a)
@@ -147,17 +147,15 @@ def main():
             report.append(f"skip {cls} ({len(a)} sites): no declarable slot")
             skipped_classes += 1
             continue
-        path = os.path.join(ROOT, files[0])
-        sp = class_span(path, cls)
-        if sp is None:
-            continue
-        lines, i, j = sp
-        if re.search(r"\bvirtual\b", "\n".join(lines[i:j + 1])):
-            report.append(f"skip {cls}: has virtual methods")
+        # a placeholder defined in several files (a header and per-unit copies): the same fields go into every definition
+        spans = [(f, class_span(os.path.join(ROOT, f), cls)) for f in files]
+        if any(sp is None for _, sp in spans) or any(re.search(r"\bvirtual\b", "\n".join(sp[0][sp[1]:sp[2] + 1])) for _, sp in spans):
+            report.append(f"skip {cls}: a definition has virtual methods or cannot be parsed")
             skipped_classes += 1
             continue
-        report.append(f"{cls}: {len(slots)} slots, {len(skipped)} overlapping accesses left raw ({len(a)} sites) in {files[0]}")
-        plan[path].append((cls, slots, a))
+        report.append(f"{cls}: {len(slots)} slots, {len(skipped)} overlapping accesses left raw ({len(a)} sites) in {', '.join(files)}")
+        for f in files:
+            plan[os.path.join(ROOT, f)].append((cls, slots, a))
     done = 0
     for path, items in plan.items():
         if not apply:

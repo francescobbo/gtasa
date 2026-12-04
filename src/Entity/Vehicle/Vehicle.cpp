@@ -172,6 +172,12 @@ struct CVehicle_70bb {
     bool Func_70be30();
     float Func_70b200(int type, CVector* a, CVector* b, float c);
     void Func_70d210(unsigned char id);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    char *field_14;       // +0x14
+    void *field_18;       // +0x18
+    char pad_1c[0x444];
+    char *field_460;      // +0x460
 };
 // float by type: 1 -> -1.1, 3 -> 0, else -(a . b) / c
 // 0x70b200
@@ -436,12 +442,12 @@ char* Func_631570_70bb(char* veh, int a, int b, int seat, int c, int d); // 0x63
 // 0x70bab0
 char* CVehicle_70bb::Func_70bab0(int a, int b, int c) {
     char* v = (char*)this;
-    if (*(char**)(v + 0x460))
-        return *(char**)(v + 0x460);
+    if (this->field_460)
+        return this->field_460;
     char* r = 0;
     if (v[0x4a4] == 1) {
         Func_631570_70bb(v, 1, a, 0, b, c);
-        r = *(char**)(v + 0x460);
+        r = this->field_460;
     }
     return r;
 }
@@ -524,7 +530,7 @@ bool CVehicle::PassengerMatchesModel_70bc90(int model) {
 bool CVehicle_70bb::Func_70bcd0(char* ped) {
     if (!ped)
         return false;
-    bool r = ped == *(char**)((char*)this + 0x460);
+    bool r = ped == this->field_460;
     return r;
 }
 
@@ -539,7 +545,7 @@ bool CVehicle::DriverMatchesModel_70bcf0(int model) {
 
 // 0x70be30
 bool CVehicle_70bb::Func_70be30() {
-    CVector up = *(CVector*)(*(char**)((char*)this + 0x14) + 0x20);
+    CVector up = *(CVector*)(this->field_14 + 0x20);
     if (up.z <= (double)-0.9f)
         return true;
     return false;
@@ -704,7 +710,19 @@ void SetAtomicAlpha(char* atomic, int alpha) {
 
 int GetClumpPluginInt(void* clump);           // 0x767220
 void SetClumpPluginInt(void* clump, int a);    // 0x767200
-struct CVehicle_70cb { void UpdateClumpAlpha(); void Func_70cb80(); char* Func_70cbb0(); void Func_70cc20(); };
+struct CVehicle_70cb { void UpdateClumpAlpha(); void Func_70cb80(); char* Func_70cbb0(); void Func_70cc20();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    void *field_18;       // +0x18
+    char pad_1c[0x368];
+    char *field_384;      // +0x384
+    char pad_388[0x138];
+    float field_4c0;      // +0x4c0
+    char pad_4c4[0xb4];
+    CFxSystem *field_578; // +0x578
+    char pad_57c[0x18];
+    int field_594;        // +0x594
+};
 extern char* gModelInfos_70f[]; // 0xb12818
 struct CVehicleOverheatFx_70c {
     void SetVelocity(CVector* velocity); // 0x4b1dc0
@@ -714,10 +732,10 @@ struct CVehicleOverheatFx_70c {
 void CVehicle_70cb::Func_70cc20() {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)this;
-    if (*(int*)(v + 0x594) == 4)
+    if (this->field_594 == 4)
         return;
-    CFxSystem*& effect = *(CFxSystem**)(v + 0x578);
-    if (*(float*)(v + 0x4c0) >= 650.0f || *(float*)(v + 0x4c0) < 250.0 || (vehicle->m_physicalFlags & 0x100)) {
+    CFxSystem*& effect = this->field_578;
+    if (this->field_4c0 >= 650.0f || this->field_4c0 < 250.0 || (vehicle->m_physicalFlags & 0x100)) {
         if (effect) {
             effect->Kill();
             effect = 0;
@@ -729,13 +747,13 @@ void CVehicle_70cb::Func_70cc20() {
     if (!effect && parent) {
         const char* modelData = *(char**)(gModelInfos_70f[vehicle->m_modelIndex] + 0x5c);
         CVector offset = *(const CVector*)(modelData + 0x54);
-        const char* name = (*(char**)(v + 0x384))[0x75] == 'E' ? "overheat_car_electric" : "overheat_car";
+        const char* name = (this->field_384)[0x75] == 'E' ? "overheat_car_electric" : "overheat_car";
         effect = gFxManager.CreateFxSystemByName(name, &offset, parent, false);
         if (effect)
             effect->Play();
     }
     if (effect) {
-        float time = (float)(1.0 - (*(float*)(v + 0x4c0) - 250.0) / 400.0);
+        float time = (float)(1.0 - (this->field_4c0 - 250.0) / 400.0);
         effect->SetConstTime(1, time);
         CVector velocity = {vehicle->m_moveSpeed[0] * 50.0f, vehicle->m_moveSpeed[1] * 50.0f,
                             vehicle->m_moveSpeed[2] * 50.0f};
@@ -746,7 +764,7 @@ void CVehicle_70cb::Func_70cc20() {
 // 0x70cb20
 void CVehicle_70cb::UpdateClumpAlpha() {
     char* v = (char*)this;
-    int a = GetClumpPluginInt(*(void**)(v + 0x18));
+    int a = GetClumpPluginInt(this->field_18);
     if (v[0x42a] & 4) {
         a -= 8;
         if (a < 0)
@@ -756,7 +774,7 @@ void CVehicle_70cb::UpdateClumpAlpha() {
         if (a > 255)
             a = 255;
     }
-    SetClumpPluginInt(*(void**)(v + 0x18), a);
+    SetClumpPluginInt(this->field_18, a);
 }
 
 // clears the +0x484 count once all 8 pointers at +0x464 are gone
@@ -895,7 +913,7 @@ void CVehicle::Func_70d1f0(int mask) {
 // the callback 0x4d1e90 (data 0x1000) on the objects of the clump frame with that id
 // 0x70d210
 void CVehicle_70bb::Func_70d210(unsigned char id) {
-    void* f = GetFrameById(*(void**)((char*)this + 0x18), id);
+    void* f = GetFrameById(this->field_18, id);
     if (f)
         RwFrameForAllObjects(f, Func_4d1e90, (void*)0x1000);
 }
@@ -1854,7 +1872,11 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
 }
 
 struct CVehicleLighting_70a { void UpdateFromWheels(); }; // 0x70ab50
-struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light); }; // 0x4d3b80
+struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x1c];
+    int field_1c;         // +0x1c
+}; // 0x4d3b80
 struct CVehicleLights_710 { void Func_731390(); }; // 0x731390
 
 // 0x7104f0
@@ -2307,6 +2329,14 @@ struct CVehicleBikeWheel_711 {
     void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                      float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed,
                      int* state, int wheelMode, short surface);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x384];
+    char *field_384;      // +0x384
+    char pad_388[0x114];
+    float field_49c;      // +0x49c
+    char pad_4a0[0xf0];
+    int field_590;        // +0x590
+    int field_594;        // +0x594
 };
 
 // 0x711490
@@ -2315,7 +2345,7 @@ void CVehicleBikeWheel_711::ProcessBikeWheel(CVector* fwd, CVector* right, CVect
                                      float sideGrip, char flag, float*, int* state, int wheelMode, short surface) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)this;
-    const char* handling = *(char**)(v + 0x384);
+    const char* handling = this->field_384;
     float forwardSpeed = fwd->x * speed->x + fwd->y * speed->y + fwd->z * speed->z;
     if (brake == 0.0f) {
         gBikeWheelBraking_711 = 0;
@@ -2361,12 +2391,12 @@ void CVehicleBikeWheel_711::ProcessBikeWheel(CVector* fwd, CVector* right, CVect
         }
     } else if (forwardSpeed != 0.0f) {
         forward = -forwardSpeed / numWheels;
-        if (!gBikeWheelBraking_711 && fabsf(*(float*)(v + 0x49c)) < 0.01f) {
+        if (!gBikeWheelBraking_711 && fabsf(this->field_49c) < 0.01f) {
             float handlingMass = *(const float*)(handling + 4);
-            if (*(int*)(v + 0x594) == 10) {
+            if (this->field_594 == 10) {
                 if (-0.05000000074505806 < forward && forward < 0.05000000074505806)
                     brake = (float)(gBrakeBase_caca14 * 0.5 / (handlingMass + 200.0));
-            } else if (*(int*)(v + 0x590) == 9) {
+            } else if (this->field_590 == 9) {
                 brake = (float)(gBrakeBase_caca14 * 0.6000000238418579 / (handlingMass + 200.0));
             } else {
                 double brakeScale = gBrakeBase_caca14;
@@ -2592,6 +2622,11 @@ struct CVehicleWheelEffects_718 {
     int AddSurfaceParticles(void* point, int slow, int force, bool wet); // 0x70cf00
     int Update(int surface, int damage, float contact, float speed, void* point, CVector* position,
                float side, int wheel, int state, char* flags, int effects); // 0x718b30
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12c];
+    float field_12c;      // +0x12c
+    char pad_130[0x380];
+    float field_4b0;      // +0x4b0
 };
 
 struct CFxWheelEffects_718 {
@@ -2631,7 +2666,17 @@ extern unsigned gExhaustIdleInit_718; // 0xcb9464
 extern float gExhaustChanceThreshold_718; // 0x94bbe0
 extern float gExhaustThrottleThreshold_718; // 0x94bbdc
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
-struct CVehicleExhaust_718 { void Func_718490(); };
+struct CVehicleExhaust_718 { void Func_718490();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12c];
+    float field_12c;      // +0x12c
+    char pad_130[0x254];
+    char *field_384;      // +0x384
+    char pad_388[0x114];
+    float field_49c;      // +0x49c
+    char pad_4a0[0xf4];
+    int field_594;        // +0x594
+};
 
 // 0x718490
 void CVehicleExhaust_718::Func_718490() {
@@ -2655,9 +2700,9 @@ void CVehicleExhaust_718::Func_718490() {
     CVector secondary = {-primary.x, primary.y, primary.z};
     CMatrix exhaustMatrix;
     exhaustMatrix.Func_5b2440(matrix);
-    const char* handling = *(char**)(data + 0x384);
+    const char* handling = this->field_384;
     bool dual = (*(const unsigned*)(handling + 0xcc) & 0x2000) != 0;
-    if (*(int*)(data + 0x594) == 9) {
+    if (this->field_594 == 9) {
         ((CBike*)this)->CalculateLeanMatrix();
         exhaustMatrix.Func_5b1e10((CMatrix*)(data + 0x5cc));
         unsigned char variant = (unsigned char)data[0x438];
@@ -2708,7 +2753,7 @@ void CVehicleExhaust_718::Func_718490() {
                 point[1].z <= water)
                 underwater[1] = true;
         }
-        float throttle = *(float*)(data + 0x49c);
+        float throttle = this->field_49c;
         float random = (float)(rand() / 32767.0);
         float chance = (float)(random + random + 1.0);
         if (gExhaustChanceThreshold_718 < (throttle + (double)1.1f) * chance) {
@@ -2729,13 +2774,13 @@ void CVehicleExhaust_718::Func_718490() {
                     effect = gUnderwaterExhaustFx_718;
                 }
                 effect->AddParticle(&point[pipe], &velocity, 0.0f, &mult, -1.0f,
-                                    *(float*)(data + 0x12c), 0.6f, false);
+                                    this->field_12c, 0.6f, false);
             };
             for (int i = 0; i < 2; ++i) {
                 emit(0);
                 if (dual)
                     emit(1);
-                if (gExhaustThrottleThreshold_718 < *(float*)(data + 0x49c) && (unsigned char)data[0x4b4] < 3) {
+                if (gExhaustThrottleThreshold_718 < this->field_49c && (unsigned char)data[0x4b4] < 3) {
                     if (rand() & 1)
                         emit(0);
                     else if (dual)
@@ -2750,13 +2795,13 @@ void CVehicleExhaust_718::Func_718490() {
 // 0x70cd90
 void CVehicleWheelEffects_718::UpdateDirt(void* point) {
     char* vehicle = (char*)this;
-    float& dirt = *(float*)(vehicle + 0x4b0);
+    float& dirt = this->field_4b0;
     if ((unsigned char)gSurfaceInfos.Func_576eb0(((unsigned char*)point)[0x23]) || g_d0d074 >= (double)0.2f) {
         if (dirt > 1.0f)
             dirt = (float)(dirt - gTimeStep * (double)0.01f);
         return;
     }
-    CVector& speed = *(CVector*)(vehicle + 0x44);
+    CVector& speed = (*(CVector*)&this->pad_0[68]);
     if ((unsigned char)gSurfaceInfos.Func_577070(((unsigned char*)point)[0x23])) {
         // Magnitude2D inlined in the original (float sum, then sqrt rounded to float)
         float s2 = speed.x * speed.x + speed.y * speed.y;
@@ -2777,7 +2822,7 @@ int CVehicleWheelEffects_718::AddSurfaceParticles(void* point, int slow, int for
     if (!slow && !gSurfaceInfos.Func_576e90(((unsigned char*)point)[0x23]))
         return 0;
     CVector& position = *(CVector*)point;
-    float brightness = *(float*)((char*)this + 0x12c);
+    float brightness = this->field_12c;
     if (wet) {
         gFx.AddWater(vehicle, position, force, true, brightness);
         return 0;

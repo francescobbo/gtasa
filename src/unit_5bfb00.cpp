@@ -386,6 +386,9 @@ extern unsigned int gGlobalDraft_c4ed3c; // 0xc4ed3c
 class CGlobalBulkView_5bfb00 {
 public:
     void Func_5bfdb0();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    char field_8;         // +0x8
 };
 
 // 0x5bfdb0
@@ -400,7 +403,7 @@ void CGlobalBulkView_5bfb00::Func_5bfdb0() {
 
     iVar2 = 0;
     local_8 = 0;
-    if (*(char *)(param_1 + 8) != '\x01') {
+    if (this->field_8 != '\x01') {
       gGlobalDraft_c4ed34 = gGlobalDraft_c4ed34 + 1;
       psVar4 = (short *)(param_1 + 10);
       local_c = 8;

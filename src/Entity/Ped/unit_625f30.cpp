@@ -52,6 +52,9 @@ public:
 class CLayoutBulkView_625f30 {
 public:
     void Func_626b60(int param_2);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x480];
+    unsigned int *field_480; // +0x480
 };
 
 // 0x626b30
@@ -68,8 +71,8 @@ void CPed::SetWantedLevel(int param_2) {
 // 0x626b60
 void CLayoutBulkView_625f30::Func_626b60(int param_2) {
     int param_1 = (intptr_t)this;
-    if (*(unsigned int **)(param_1 + 0x480) != (unsigned int *)0x0) {
-      ((CLayoutBulkCall_57b690*)((void *)**(unsigned int **)(param_1 + 0x480)))->Call((int)(param_2));
+    if (this->field_480 != (unsigned int *)0x0) {
+      ((CLayoutBulkCall_57b690*)((void *)*this->field_480))->Call((int)(param_2));
       return;
     }
     ((CLayoutBulkCall_57b690*)((void *)0x0))->Call((int)(param_2));

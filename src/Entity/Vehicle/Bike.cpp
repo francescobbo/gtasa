@@ -820,10 +820,44 @@ extern double g_8a17c8;   // 0x8a17c8
 struct CVehicleWheelEffects_718 {
     int Update(int surface, int damage, float contact, float speed, void* point, CVector* position, float,
                int wheel, int state, char* flags, int effects); // 0x718b30
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12c];
+    float field_12c;      // +0x12c
+    char pad_130[0x380];
+    float field_4b0;      // +0x4b0
 };
-struct CVehicleExhaust_718 { void Func_718490(); }; // 0x718490
-struct CVehicle_70cb { void Func_70cc20(); };       // 0x70cc20
-struct CVehicle_70bb { float Func_70b200(int type, CVector* a, CVector* b, float c); }; // 0x70b200
+struct CVehicleExhaust_718 { void Func_718490();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x12c];
+    float field_12c;      // +0x12c
+    char pad_130[0x254];
+    char *field_384;      // +0x384
+    char pad_388[0x114];
+    float field_49c;      // +0x49c
+    char pad_4a0[0xf4];
+    int field_594;        // +0x594
+}; // 0x718490
+struct CVehicle_70cb { void Func_70cc20();
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x18];
+    void *field_18;       // +0x18
+    char pad_1c[0x368];
+    char *field_384;      // +0x384
+    char pad_388[0x138];
+    float field_4c0;      // +0x4c0
+    char pad_4c4[0xb4];
+    CFxSystem *field_578; // +0x578
+    char pad_57c[0x18];
+    int field_594;        // +0x594
+};       // 0x70cc20
+struct CVehicle_70bb { float Func_70b200(int type, CVector* a, CVector* b, float c);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    char *field_14;       // +0x14
+    void *field_18;       // +0x18
+    char pad_1c[0x444];
+    char *field_460;      // +0x460
+}; // 0x70b200
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,

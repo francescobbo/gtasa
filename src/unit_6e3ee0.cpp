@@ -737,6 +737,14 @@ struct CVehicleBikeWheel_711 {
     void ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                      float thrust, float brake, float adhesion, float sideGrip, char flag, float* rotationSpeed,
                      int* state, int wheelMode, short surface); // 0x711490
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x384];
+    char *field_384;      // +0x384
+    char pad_388[0x114];
+    float field_49c;      // +0x49c
+    char pad_4a0[0xf0];
+    int field_590;        // +0x590
+    int field_594;        // +0x594
 };
 extern unsigned gBikeFrameCounter_6e; // 0xc0fd74
 extern float gBikeStoppieDamping_94a5d4; // 0x94a5d4

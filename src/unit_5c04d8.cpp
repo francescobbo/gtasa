@@ -233,6 +233,9 @@ public:
 class CGlobalBulkView_5bfb00 {
 public:
     void Func_5bfdb0(); // 0x5bfdb0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x8];
+    char field_8;         // +0x8
 };
 extern CUnk_5bfb00_2* g_c4ed2c; // 0xc4ed2c
 extern char g_c4ed30;           // 0xc4ed30

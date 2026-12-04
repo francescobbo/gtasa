@@ -43,6 +43,9 @@ struct CAircraft_702 {
     void SetMoveSpeed(float x, float y, float z);   // 0x443d90
     void Func_41cc90(int a);                        // 0x41cc90
     void Func_6ff9d0();                             // 0x6ff9d0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    float *field_14;      // +0x14
 };
 void JoinCarWithRoadSystem(char* v);                      // 0x4314d0
 void WorldAdd(char* e);                         // 0x57c410

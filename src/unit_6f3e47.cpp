@@ -2009,11 +2009,15 @@ void __stdcall Func_6f8540(char* o) {
     *(float*)(o + 0xc8) = (*(float*)(o + 0x4) * *(float*)(o + 0xc8)) / (float)g_8adcc0_6f3;
 }
 
-struct CAircraft_702 { void Func_6f8990(float angle); }; // 0x6f8990 owner (layout in unit_701f84.cpp)
+struct CAircraft_702 { void Func_6f8990(float angle);
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    float *field_14;      // +0x14
+}; // 0x6f8990 owner (layout in unit_701f84.cpp)
 
 // 0x6f8990
 void CAircraft_702::Func_6f8990(float angle) {
-    float* m = *(float**)((char*)this + 0x14);
+    float* m = this->field_14;
     m[0] = sinf(angle);
     float c = m[0];
     angle = cosf(angle);

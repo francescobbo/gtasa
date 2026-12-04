@@ -512,6 +512,24 @@ public:
 class CTypedBulkCall_5a6860 {
 public:
     int Call(float *, float, float, float); // 0x5a6860
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    const unsigned char *field_14; // +0x14
+    float field_18;       // +0x18
+    float field_1c;       // +0x1c
+    float field_20;       // +0x20
+    char pad_24[0x4];
+    float field_28;       // +0x28
+    float field_2c;       // +0x2c
+    float field_30;       // +0x30
+    char pad_34[0x4];
+    float field_38;       // +0x38
+    float field_3c;       // +0x3c
+    float field_40;       // +0x40
+    char pad_44[0x4];
+    float field_48;       // +0x48
+    float field_4c;       // +0x4c
+    float field_50;       // +0x50
 };
 class CTypedBulkCall_5a6a60 {
 public:
@@ -520,10 +538,18 @@ public:
 class CTypedBulkCall_5a6ba0 {
 public:
     void Call(int, int, int, int, int, char); // 0x5a6ba0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    unsigned char *field_14; // +0x14
 };
 class CTypedBulkCall_5a7330 {
 public:
     unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    const unsigned char *field_14; // +0x14
+    char pad_18[0x3f5];
+    signed char field_40d; // +0x40d
 };
 class CTypedBulkCall_5a7870 {
 public:

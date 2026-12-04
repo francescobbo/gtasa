@@ -190,6 +190,9 @@ public:
 class CTypedBulkCall_5a6ba0 {
 public:
     void Call(int, int, int, int, int, char); // 0x5a6ba0
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    unsigned char *field_14; // +0x14
 };
 
 // Field offsets follow the original object layout.
@@ -352,7 +355,7 @@ bool CTypedBulkView_5a6240::Func_5a6b10(int x, int y, int w, int h, char skipTab
 
 // 0x5a6ba0
 void CTypedBulkCall_5a6ba0::Call(int x, int y, int w, int h, int v, char flag) {
-    unsigned char* info = *(unsigned char**)((char*)this + 0x14);
+    unsigned char* info = this->field_14;
     if (x < 0 || y < 0 || x + w > (int)info[2] || y + h > (int)info[3]) return;
     char* col = (char*)this + 0x68 + x * 0x1e + y;
     for (int i = 0; i < w; i++, col += 0x1e) {
@@ -415,24 +418,42 @@ void * MoreBulkCall_826c70(float *, float *, int); // 0x826c70
 class CTypedBulkCall_5a6860 {
 public:
     int Call(float *, float, float, float); // 0x5a6860
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    const unsigned char *field_14; // +0x14
+    float field_18;       // +0x18
+    float field_1c;       // +0x1c
+    float field_20;       // +0x20
+    char pad_24[0x4];
+    float field_28;       // +0x28
+    float field_2c;       // +0x2c
+    float field_30;       // +0x30
+    char pad_34[0x4];
+    float field_38;       // +0x38
+    float field_3c;       // +0x3c
+    float field_40;       // +0x40
+    char pad_44[0x4];
+    float field_48;       // +0x48
+    float field_4c;       // +0x4c
+    float field_50;       // +0x50
 };
 // point inside the box at this+0x48 with axes at +0x18/+0x28/+0x38 (+0x1c/+0x2c/+0x3c, +0x20/+0x30/+0x40);
 // each slab half-width is the arg plus info byte +2/+3/+4 times the 1-unit constant; returns 1 when all three pass
 // 0x5a6860
 int CTypedBulkCall_5a6860::Call(float *p, float e0, float e1, float e2) {
     char *self = (char *)this;
-    const unsigned char *info = *(const unsigned char **)(self + 0x14);
-    float dx = p[0] - *(float *)(self + 0x48);
-    float dy = p[1] - *(float *)(self + 0x4c);
-    float dz = p[2] - *(float *)(self + 0x50);
+    const unsigned char *info = this->field_14;
+    float dx = p[0] - this->field_48;
+    float dy = p[1] - this->field_4c;
+    float dz = p[2] - this->field_50;
     float k = (float)gMoreDraft_8a1dd0;
-    float d0 = fabsf(dy * *(float *)(self + 0x1c) + dx * *(float *)(self + 0x18) + dz * *(float *)(self + 0x20));
+    float d0 = fabsf(dy * this->field_1c + dx * this->field_18 + dz * this->field_20);
     e0 = e0 + (float)info[2] * k;
     if (!(d0 > e0)) {
-        float d1 = fabsf(*(float *)(self + 0x30) * dz + *(float *)(self + 0x28) * dx + *(float *)(self + 0x2c) * dy);
+        float d1 = fabsf(this->field_30 * dz + this->field_28 * dx + this->field_2c * dy);
         e1 = e1 + (float)info[3] * k;
         if (e1 >= d1) {
-            float d2 = fabsf(dz * *(float *)(self + 0x40) + *(float *)(self + 0x3c) * dy + *(float *)(self + 0x38) * dx);
+            float d2 = fabsf(dz * this->field_40 + this->field_3c * dy + this->field_38 * dx);
             e2 = e2 + (float)info[4] * k;
             if (d2 <= e2) return 1;
         }
@@ -569,15 +590,20 @@ void RwV3dTransformVectors_5a7330(float *out, const float *in, int n, const void
 class CTypedBulkCall_5a7330 {
 public:
     unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
+    // layout from the accesses of its methods only: the class is not identified, its size is unknown
+    char pad_0[0x14];
+    const unsigned char *field_14; // +0x14
+    char pad_18[0x3f5];
+    signed char field_40d; // +0x40d
 };
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
 unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int dir, unsigned int extra) {
     char *self = (char *)this;
-    signed char n = *(signed char *)(self + 0x40d);
+    signed char n = this->field_40d;
     if (n > 0x0f) return 0;
-    const unsigned char *info = *(const unsigned char **)(self + 0x14);
+    const unsigned char *info = this->field_14;
     float k = (float)gMoreDraft_8a1dd0;
     float pos[3];
     float dirv[3] = {0.0f, 0.0f, 0.0f};
@@ -603,7 +629,7 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
     *(float *)(self + 0x5a4 + off) = dirv[1];
     *(float *)(self + 0x5a8 + off) = dirv[2];
     *(unsigned int *)(self + 0x5ac + off) = extra;
-    *(signed char *)(self + 0x40d) = (signed char)(n + 1);
+    this->field_40d = (signed char)(n + 1);
     return 1;
 }
 
