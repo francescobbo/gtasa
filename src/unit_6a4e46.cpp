@@ -34,7 +34,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     float fVar1, fVar2;
 
     if ((ped->field_46c & 0x100) != 0) return 0;
-    if ((*(unsigned int*)((char*)self + 0x40) & 0x100) != 0) return 0;
+    if ((self->m_physicalFlags & 0x100) != 0) return 0;
 
     pfVar7 = (*(float **)&ped->m_matrix);
 

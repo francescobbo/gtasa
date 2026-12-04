@@ -4209,7 +4209,7 @@ void Func_5cb4b0() {
     char* info = gPlayers[gPlayerIndex];
     char* pd = (*(char **)&ped->m_playerData);
     ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
-    *(unsigned*)(((char*)ped) + 0x1c) &= ~0x80u;
+    ped->m_flags &= ~0x80u;
     ((CPlayerPed*)((char*)ped))->Func_6271c0();
     *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
     ((CPlayerInfo*)info)->Func_561590(1, 10000.0f);

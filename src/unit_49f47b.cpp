@@ -1125,7 +1125,7 @@ void Func_4a2820() {
                 end = true;
             if (!(*(unsigned*)(ped + 0x46c) & 0x100))
                 end = true;
-            if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (*(unsigned*)(((char*)veh) + 0x40) & 0x100))
+            if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (veh->m_physicalFlags & 0x100))
                 end = true;
             if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CEntPos_4a2*)((char*)veh))->GetPosition()))
                 gUSJLanded_b120c1 = 1;
@@ -2049,7 +2049,7 @@ void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool subm
         return;
     }
 near_camera:
-    CVector vel = *(CVector*)((char*)ent + 0x44);
+    CVector vel = (*(CVector*)&ent->m_moveSpeed);
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
     if (!(fabsf(speed) > g_8a1efc || submerged) || force == 0)
         return;

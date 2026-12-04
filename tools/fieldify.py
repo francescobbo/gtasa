@@ -331,7 +331,7 @@ def resolve(rt, k, size, depth=0):
             fail = (None, "bitfield")
             continue
         rel = k - off
-        if ft.kind == ci.TypeKind.RECORD and (rel != 0 or fs != size):
+        if ft.kind == ci.TypeKind.RECORD and (rel != 0 or fs != size or not name):   # an anonymous union/struct has no name to stop at: go in
             r = resolve(ft, rel, size, depth + 1)
             if r[0] is not None:
                 return ([("." , name)] if name else []) + r[0], r[1]

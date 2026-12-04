@@ -323,7 +323,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 if (!flag || (!flipped && ((unsigned char)rand()) > 0x3f)) {
                     void* mem = VehicleOpNew_71d270(0x988);
                     CAutomobile* veh = mem ? (CAutomobile*)((CAutoHelper_466292*)mem)->Ctor_6def80(modelId, 1, true) : 0;
-                    *(unsigned char*)((char*)veh + 0x36) = (*(unsigned char*)((char*)veh + 0x36) & 7) | 0x20;
+                    veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
 
                     typedef float (__thiscall *GetHeightFn)(void*);
                     float heightAboveRoad = ((GetHeightFn)(*(void***)veh)[0xd4 / 4])(veh);

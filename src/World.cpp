@@ -2159,7 +2159,7 @@ void Func_57cc50(CPtrNode_57c** list, float x1, float y1, float x2, float y2, fl
               && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y > by1
               && (v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y < by2))
             continue;
-        if (!(*(unsigned*)((char*)v + 0x428) & 1)) // CVehicle declares no fields this far (CTrain pads from 0x138)
+        if (!((*(unsigned int*)&v->m_nVehicleUpperFlags) & 1)) // CVehicle declares no fields this far (CTrain pads from 0x138)
             continue;
         char m = ((char*)v)[0x3ba];
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)

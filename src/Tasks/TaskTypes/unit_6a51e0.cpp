@@ -1823,7 +1823,7 @@ bool CTaskSimpleJetPack::MakeAbortable(void* p, int, void* ev) {
     if (c) {
         if (c->GetEventType() == 9) {
             if (ped->field_540 > 0.0f ||
-                (!(ped->field_46c & 1) && !(*(unsigned*)((char*)ped + 0x40) & 0x100)))
+                (!(ped->field_46c & 1) && !(ped->m_physicalFlags & 0x100)))
                 return false;
         }
         if (ped->IsPlayer() && c->GetEventType() == 0x3a)

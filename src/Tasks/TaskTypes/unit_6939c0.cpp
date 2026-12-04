@@ -545,7 +545,7 @@ bool CWanderStandardView_69d::Func_6947c0(CPed* ped) {
         i++;
         if (!v || (char*)v == (char*)ped->field_58c)
             continue;
-        if (!(*(unsigned*)(*(char**)((char*)v + 0x384) + 0xd8) > 40000))
+        if (!(*(unsigned*)((*(char **)&v->m_pHandlingData) + 0xd8) > 40000))
             continue;
         if (!(v->m_fHealth > 500.0))
             continue;
@@ -2481,7 +2481,7 @@ void CWanderProstituteView_69d::Func_69d240(CPed* ped) {
             continue;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         CVehicle* veh = (CVehicle*)((char*)p->field_58c);
-        if (!(*(unsigned*)(*(char**)(((char*)veh) + 0x384) + 0xd8) > (unsigned)(int)(r * 50000.0)))
+        if (!(*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xd8) > (unsigned)(int)(r * 50000.0)))
             continue;
         CVector* ms = (CVector*)(((char*)veh) + 0x44);
         float x = ms->x * 50.0;
@@ -2540,7 +2540,7 @@ void* CTaskComplexWander::CreateFirstSubTask(void* p) {
     UpdateDir(ped);
     UpdatePathNodes(ped, ((char*)b)[0x10], (int*)((char*)b + 0x18), (int*)((char*)b + 0x1c), (unsigned char*)((char*)b + 0x10));
     CVector tmp;
-    CVector pt = *gPaths.Func_454540(&tmp, *(int*)((char*)b + 0x1c), ped->m_randomSeed);
+    CVector pt = *gPaths.Func_454540(&tmp, b->node, ped->m_randomSeed);
     pt.z = pt.z + 1.0;
     return new CTaskSimpleGoToPoint(this->field_c, &pt, this->field_14, 0, 0);
 }

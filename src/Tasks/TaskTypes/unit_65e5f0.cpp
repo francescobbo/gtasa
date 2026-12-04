@@ -438,7 +438,7 @@ void Func_660030(void* assoc, void* data) {
     ((CVehicle*)veh)->Func_70d1f0(1);
     if (!(*(int*)&veh->m_driver))
         return;
-    int anim = gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)].Func_71e250(0x182);
+    int anim = gVehicleAnimGroups[*(unsigned char*)((*(char **)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
     float one = 1.0f;
     veh->ProcessOpenDoor((*(int*)&veh->m_driver), 10, anim, 0x182, *(int*)&one);
 }

@@ -115,7 +115,7 @@ void CAutomobile::Func_6ce1a0() {
         CVector wp;
         mi->GetWheelPosn(0, &wp, 0);
         maxD = maxD - wp.z;
-        char* hd = AF6(char*, 0x384);
+        char* hd = (*(char **)&this->m_pHandlingData);
         up = *(float*)(hd + 0xb8);
         lo = *(float*)(hd + 0xbc);
         float l = up - lo;
@@ -339,7 +339,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     float local_20 = 0.0f;
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
-    if ((AF6(unsigned char, 0x36) & 0xf8) == 0) {
+    if ((this->m_typeStatus & 0xf8) == 0) {
         if ((*(void **)&this->m_driver) == 0)
             return false;
         if (!((CVehDraft_6cef*)this)->Func_5fb9a0())

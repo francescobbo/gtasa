@@ -1074,7 +1074,7 @@ extern short g_c41b10;                                   // 0xc41b10
 void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
     if (!field_8)
         return;
-    *(unsigned*)((char*)field_8 + 0x1c) |= 1;
+    field_8->m_flags |= 1;
     char* e = (char*)field_8;
     bool place = false;
     if ((*(unsigned char*)(e + 0x36) & 7) == 4) {
@@ -1099,7 +1099,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
                     ((CEntity*)e)->SetIsStatic(0);
                     ((CPhysical*)e)->AddToMovingList();
                 }
-                *vel = *(CVector*)((char*)ped + 0x44);
+                *vel = (*(CVector*)&ped->m_moveSpeed);
                 CMatrixLink* m = ped->m_matrix;
                 float r = (float)(rand() / 32767.0);
                 r = (float)(r * 0.03 + 0.03);
@@ -1268,11 +1268,11 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
         if (!field_8 || field_34)
             field_34 = 1;
         else {
-            *(unsigned*)((char*)field_8 + 0x1c) &= ~1u;
+            field_8->m_flags &= ~1u;
             CEntity* e = field_8;
             unsigned char type = *((unsigned char*)e + 0x36) & 7;
             if (type == 4) {
-                unsigned f = *(unsigned*)((char*)e + 0x1c);
+                unsigned f = e->m_flags;
                 if ((type & f) || (f & 0x40000)) {
                     e->SetIsStatic(0);
                     ((CPhysical*)field_8)->AddToMovingList();
@@ -1371,7 +1371,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         return false;
     }
     CEntity* e = field_8;
-    *(unsigned*)((char*)e + 0x1c) ^= (*(unsigned*)((char*)ped + 0x1c) ^ *(unsigned*)((char*)e + 0x1c)) & 0x80;
+    e->m_flags ^= (ped->m_flags ^ e->m_flags) & 0x80;
     if (!(ped->field_474 & 0x400)) {
         field_8->SetPosnV(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
     } else if (field_19 & 0x10) {

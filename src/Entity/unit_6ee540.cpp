@@ -110,7 +110,7 @@ void CBmx::ProcessControl() {
     CBike::ProcessControl();
     CBmx* bmx = (CBmx*)((char*)this);
     char* driver = (*(char **)&this->m_driver);
-    if ((*(unsigned*)(((char*)bmx) + 0x1c) & 0x40) || (((char*)bmx)[0x36] & 0xf8) || !driver)
+    if ((bmx->m_flags & 0x40) || (((char*)bmx)[0x36] & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
     char* hop = FindBmxAnimation_6ee(*(void**)(driver + 0x18), 0xd0);
@@ -164,7 +164,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
     } else {
         if (ped->m_playerData)
             ped->SetMoveState(0);
-        CVector& speed = BMX_FIELD(CVector, 0x44);
+        CVector& speed = (*(CVector*)&this->m_moveSpeed);
         float forward = speed.y * m_matrix->up.y + m_matrix->up.x * speed.x + speed.z * m_matrix->up.z;
         CUnk_4d8050* pedal = Func_4e07c0(ped->m_rwObject, 0xcf);
         CUnk_4d8050* sprint = Func_4e07c0(ped->m_rwObject, 0xd0);
@@ -188,7 +188,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                     rate = 0.0f;
                 else
                     rate = (float)(forward * 5.0 /
-                                   (gear * *(float*)(BMX_FIELD(char*, 0x384) + 0x88) - 0.25));
+                                   (gear * *(float*)((*(char **)&this->m_pHandlingData) + 0x88) - 0.25));
                 rateLimit = gBmxBoostLimit_8bc940;
             } else {
                 rate = (float)(forward * 3.0);
@@ -272,7 +272,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                 (*(float*)&this->pad_650[4]) = (float)((*(float*)&this->pad_650[4]) * 0.949999988079071);
                 (*(float*)&this->pad_650[8]) = (float)(0.949999988079071 * (*(float*)&this->pad_650[8]));
             } else
-                Func_6e5ab0(ped, this, &(*(int*)&this->pad_640), BMX_FIELD(void*, 0x63c), 0);
+                Func_6e5ab0(ped, this, &(*(int*)&this->pad_640), (*(void **)&this->m_bikeHandling), 0);
             CUnk_4d8050* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->field_18 > (double)0.1f) {
@@ -295,7 +295,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
             bikeFlags &= 0x7f;
             float* wheelTouch = &this->m_contactTime[0];
             float upZ = m_matrix->up.z;
-            float* bikeHandling = BMX_FIELD(float*, 0x63c);
+            float* bikeHandling = this->m_bikeHandling;
             if (!(0.0f < wheelTouch[0]) && !(0.0f < wheelTouch[1]) && 0.0f < upZ &&
                 (0.0f < wheelTouch[2] || 0.0f < wheelTouch[3])) {
                 if (bikeHandling[11] * 0.5 > (float)(bikeHandling[11] - upZ))
@@ -480,7 +480,7 @@ void CBmx::PreRender() {
     float lean = this->m_leanAngle;
     CBmxWheels_6f0* wheels = (CBmxWheels_6f0*)this;
     if (status <= 3) {
-        CVector& velocity = BMX_FIELD(CVector, 0x44);
+        CVector& velocity = (*(CVector*)&this->m_moveSpeed);
         float speed = sqrtf(velocity.MagnitudeSqrInline());
         for (int wheel = 0; wheel < 2; ++wheel) {
             int ray = wheel == 0 ? 0 : 3;
@@ -652,7 +652,7 @@ bool CBmx::ProcessAI(int* flags) {
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     (*(char*)&this->m_bIsFreewheeling) = 0;
     unsigned status = m_typeStatus >> 3;
-    CVector& speed = BMX_FIELD(CVector, 0x44);
+    CVector& speed = (*(CVector*)&this->m_moveSpeed);
     bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
     switch (status) {
     case 0:
@@ -665,9 +665,9 @@ bool CBmx::ProcessAI(int* flags) {
             BmxPlayer_6f0* player = (BmxPlayer_6f0*)this->m_driver;
             CPad* pad = player->GetPad();
             float lean = (*(float*)&this->pad_650[0]);
-            float* bikeHandling = BMX_FIELD(float*, 0x63c);
-            char* handling = BMX_FIELD(char*, 0x384);
-            CVector& com = BMX_FIELD(CVector, 0xa4);
+            float* bikeHandling = this->m_bikeHandling;
+            char* handling = (*(char **)&this->m_pHandlingData);
+            CVector& com = (*(CVector*)&this->m_centreOfMass);
             if (lean < 0.0f) {
                 com.y = bikeHandling[3] * lean + *(float*)(handling + 0x18);
                 if ((brake == 0.0f && !(input & 0x20)) || !(*(char*)&this->m_nNoOfContactWheels)) {
@@ -749,7 +749,7 @@ bool CBmx::ProcessAI(int* flags) {
         MoveSimpleBike(this);
         (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
         (*(short*)&this->m_nNoOfContactWheels) = 0x202;
-        BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BMX_FIELD(char*, 0x384) + 0x2c);
+        BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)((*(char **)&this->m_pHandlingData) + 0x2c);
         transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
         char* model = gModelInfos[m_modelIndex];
         for (int wheel = 0; wheel < 2; ++wheel) {
@@ -849,7 +849,7 @@ bool CBmx::ProcessAI(int* flags) {
     if (sprint > 5.0f &&
         !(this->m_suspensionCompression[2] >= 1.0f && this->m_suspensionCompression[3] >= 1.0f)) {
         float scale = (float)((2.3999996185302734 -
-            DotProduct(speed, m_matrix->up) / *(float*)(BMX_FIELD(char*, 0x384) + 0x88)) * 1.5);
+            DotProduct(speed, m_matrix->up) / *(float*)((*(char **)&this->m_pHandlingData) + 0x88)) * 1.5);
         if (scale > 2.0f)
             scale = 2.0f;
         else if (scale < 0.0f)

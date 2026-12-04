@@ -1248,7 +1248,7 @@ public:
 void CPlane::Fix() {
     CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
     ((CTypedBulkCall_6f53d0*)((intptr_t)param_1 + 0x5a0))->Call();
-    if ((*(unsigned int *)(*(int *)((intptr_t)param_1 + 900) + 0xcc) & 0x100) != 0) {
+    if ((*(unsigned int *)((*(int*)&param_1->m_pHandlingData) + 0xcc) & 0x100) != 0) {
       ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(2), (unsigned char)(4));
       ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(3), (unsigned char)(4));
       ((CTypedBulkCall_6f54c0*)((intptr_t)param_1 + 0x5a0))->Call((unsigned int)(4), (unsigned char)(4));

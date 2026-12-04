@@ -966,7 +966,7 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     brightAlpha = (unsigned char)a;
     active = 1;
     ((char*)this)[2] = *(char*)((*(char **)&o->m_objectData) + 0x4c);
-    pass = (char)((*(unsigned int*)((char*)o + 0x1c) >> 14) & 1);
+    pass = (char)((o->m_flags >> 14) & 1);
     frames = 0;
 
     // ground point the group rests on: from the matrix, or interpolated from the table entry

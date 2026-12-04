@@ -1435,7 +1435,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
-    *(char**)((char*)p + 0x384) = e;
+    (*(char **)&p->m_pHandlingData) = e;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(e + 0xd0);
     this->m_pFlyingHandlingData = ((CCallee_6f88f0*)0xcaca10)->Call(kind);
     this->m_BoatHandling = ((CCallee_6f8920*)0xcaca10)->Call(kind);
@@ -1451,7 +1451,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_airResistance = *(float*)(e + 0x10); // approximate: the x87 divide branch is not written
 
     this->m_nBoatFlags |= 7;
-    *(unsigned int*)((char*)p + 0x40) |= 0x8000100;
+    p->m_physicalFlags |= 0x8000100;
     this->m_steerAngle = 0.0f;
     this->m_gasPedal = 0.0f;
     this->m_brakePedal = 0.0f;

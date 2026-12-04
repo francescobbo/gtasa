@@ -38,8 +38,8 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
         *slot = AESoundManager.RequestNewSound(tmp);
         return;
     }
-    *(float*)((char*)*slot + 0x14) = volume;
-    *(float*)((char*)*slot + 0x1c) = speed;
+    (*slot)->m_Volume = volume;
+    (*slot)->m_Speed = speed;
     (*slot)->SetPosition(pos);
 }
 

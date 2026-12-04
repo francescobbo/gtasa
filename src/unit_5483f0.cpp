@@ -823,7 +823,7 @@ void CUnk_549a70::Func_54a290() {
                 if (*(short*)(v + 0x22) != 0x197 && !*(int*)(v + 0x590))
                     *(float*)(v + 0x4c0) = 75.0f;
             } else if (!((CPed*)((char*)e))->IsPlayer() && !((CPed*)((char*)e))->IsAlive())
-                *(unsigned*)(((char*)e) + 0x40) |= 0x20000000;
+                e->m_physicalFlags |= 0x20000000;
         } else if (type == 2) {
             if ((*(CUnk_549a70 **)&e->field_488[2]) != this) {
                 Func_549220();
@@ -3848,7 +3848,7 @@ V3_552e00 Func_552e00(const V3_552e00 *a, const V3_552e00 *b) {
 
 // 0x552e40
 int CColData::Func_552e40(int param_2) {
-    return param_2 * 0x20 + *(int *)((char*)this + 0x10);
+    return param_2 * 0x20 + (*(int*)&this->field_10);
 }
 
 // 0x552e50

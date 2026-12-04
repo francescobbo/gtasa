@@ -691,7 +691,7 @@ extern char gAnimBlocks[][0x20];    // 0xbd4b90 anim blocks (name first)
 // 0x61d550
 bool CUnk_61bb76::GetUsingParachute() {
     CPed* p = (CPed*)field_0;
-    if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->field_46c & 1) && !(*(int*)((char*)p + 0x40) & 0x100)) {
+    if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->field_46c & 1) && !((*(int*)&p->m_physicalFlags) & 0x100)) {
         for (char* a = (char*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (char*)GetNextAnim(a)) {
             char* name = gAnimBlocks[*(int*)(*(char**)(a + 0x14) + 0xc)];
             if (!_stricmp(name, "parachute"))
@@ -1429,7 +1429,7 @@ void CUnk_61c1d0::ScanList_61fa00(void** list, CPed* ped) {
         if (type == 4) {
             unsigned f140 = ((CObject*)e)->m_objectFlags;
             flag = (f140 >> 24) & 1;
-            unsigned f1c = *(unsigned*)((char*)e + 0x1c);
+            unsigned f1c = e->m_flags;
             if (!(type & f1c) && !(f1c & 0x40000))
                 continue;
             if (f140 & 0x40)

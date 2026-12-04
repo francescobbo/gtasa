@@ -2027,11 +2027,11 @@ void Func_632470(CEntity* obj) {
     if (((char*)dummy)) {
         if (!Func_62fde0(obj))
             return;
-        *(unsigned*)(((char*)dummy) + 0x1c) |= 0x80;
+        dummy->m_flags |= 0x80;
         ((CDummyObject*)((char*)dummy))->Func_5b5a60(obj);
     }
     if (Func_46f6c0_632(obj) && (*(unsigned short*)(gModelInfos_62d[obj->m_modelIndex] + 0x12) & 0x7800) != 0x2800)
-        *(unsigned*)(((char*)dummy) + 0x1c) &= ~0x80u;
+        dummy->m_flags &= ~0x80u;
     WorldRemove_632(obj);
     delete obj;
     if (((char*)dummy))

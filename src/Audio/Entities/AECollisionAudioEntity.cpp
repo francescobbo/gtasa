@@ -159,7 +159,7 @@ void CAECollisionAudioEntity::UpdateParameters(int soundAddress, int playPos) {
         return;
     }
     if ((short)playPos >= 0 && gTimeMs >= (unsigned)(__int64)s->m_ClientVariable)
-        *(float*)((char*)s + 0x1c) = speed;
+        s->m_Speed = speed;
 }
 
 // the speed of a scrape: vehicle against vehicle (0x3f) the relative movement, one vehicle against

@@ -172,7 +172,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 float freq[3] = {gPlane_91e790, gPlane_91e788 + gPlane_91e790, gPlane_91e790 - gPlane_91e788};
                 for (int i = 0; i < 3; i++) {
                     s.Initialise(2, 3, this, pts[i]->x, pts[i]->y, pts[i]->z, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    *(float*)((char*)&s + 0x1c) = freq[i];
+                    (&s)->m_Speed = freq[i];
                     (&s)->m_RollOffFactor = gPlane_91e78c;
                     s.field_56 = 4;
                     gPlaneSounds[i] = AESoundManager.RequestNewSound(&s);
@@ -183,7 +183,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
                 && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09c0.x, gPt_bf09c0.y, gPt_bf09c0.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                *(float*)((char*)&s + 0x1c) = gGate_91e7a0;
+                (&s)->m_Speed = gGate_91e7a0;
                 (&s)->m_RollOffFactor = gGate_91e79c;
                 s.field_56 = 4;
                 gGateSound = AESoundManager.RequestNewSound(&s);
@@ -232,7 +232,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeMs && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
             && !gGateSound) {
             s.Initialise(0x11, 0xd, this, gPt_bf09b4.x, gPt_bf09b4.y, gPt_bf09b4.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            *(float*)((char*)&s + 0x1c) = gGate_91e774;
+            (&s)->m_Speed = gGate_91e774;
             (&s)->m_RollOffFactor = gGate_91e79c;
             s.field_56 = 4;
             gGateSound = AESoundManager.RequestNewSound(&s);
@@ -249,7 +249,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         }
     fade:
         if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeMs && gGateSound)
-            *(float*)((char*)gGateSound + 0x14) -= gF_91e77c;
+            gGateSound->m_Volume -= gF_91e77c;
         break;
     case 5:
         if (gWeatherRegion == 3 && !(gPlane_91e798 < Dist2_4e9(CamPos_4e9(), &gPt_bf099c)))

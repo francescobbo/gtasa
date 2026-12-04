@@ -1173,7 +1173,7 @@ void UpdateProjectiles_76bc90() {
         if (gTimeMs_76d > r->endTime && r->endTime) {
             if (r->type == 0x27) {
                 CPed* o = (CPed*)(r->owner);
-                if ((*(unsigned char*)(((char*)o) + 0x36) & 7) == 3 && ((CPed*)((char*)o))->IsPlayer()) {
+                if ((o->m_typeStatus & 7) == 3 && ((CPed*)((char*)o))->IsPlayer()) {
                     if (*(int*)(((char*)o) + 0x5a0 + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
                         !*(int*)(((char*)o) + 0x5ac + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c))
                         r->endTime = 0;
@@ -1392,7 +1392,7 @@ void Func_76d130() {
                 d.x = pp->x - r->pos.x;
                 d.y = pp->y - r->pos.y;
                 d.z = pp->z - r->pos.z;
-                if ((*(unsigned*)((char*)p + 0x40) & 0x80000) || !p->Func_5ff670())
+                if ((p->m_physicalFlags & 0x80000) || !p->Func_5ff670())
                     continue;
                 float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
                 if (!(lim > d2))

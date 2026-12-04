@@ -331,7 +331,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
         else
             tooFast = ped->IsPlayer() && 0.2f < ((CVector*)((char*)field_c + 0x44))->Magnitude2D();
         if (tooFast) {
-            *(unsigned*)((char*)ped + 0x1c) |= 1;
+            ped->m_flags |= 1;
             if (!ped->IsPlayer())
                 return CreateSubTask(0xd0, ped);
             return CreateSubTask(0x516, ped);
@@ -538,7 +538,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         float* ms = (float*)((char*)field_c + 0x44);
         if ((!ped->IsPlayer() && 0.1f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1]))
             || (ped->IsPlayer() && 0.2f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1]))) {
-            *(unsigned*)((char*)ped + 0x1c) |= 1;
+            ped->m_flags |= 1;
             res = CreateSubTask(ped->IsPlayer() ? 0x516 : 0xd0, ped);
             goto tail;
         }

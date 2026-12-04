@@ -1331,7 +1331,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(char horn, char siren, char siren2, 
                     hornS->StopSoundAndForget();
                     hornS = 0;
                 } else
-                    *(float*)((char*)hornS + 0x14) = v;
+                    hornS->m_Volume = v;
             }
         } else {
             if (hornS) {

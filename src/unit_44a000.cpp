@@ -678,15 +678,15 @@ CVehicle* CStoredCar_44b::RestoreCar() {
         ((char*)v)[0x4a8] ^= (r[0x39] ^ ((char*)v)[0x4a8]) & 7;
     unsigned char f = r[0x10];
     if (f & 1)
-        *(unsigned*)((char*)v + 0x40) |= 0x40000;
+        v->m_physicalFlags |= 0x40000;
     if (r[0x10] & 2)
-        *(unsigned*)((char*)v + 0x40) |= 0x80000;
+        v->m_physicalFlags |= 0x80000;
     if (r[0x10] & 4)
-        *(unsigned*)((char*)v + 0x40) |= 0x800000;
+        v->m_physicalFlags |= 0x800000;
     if (r[0x10] & 8)
-        *(unsigned*)((char*)v + 0x40) |= 0x100000;
+        v->m_physicalFlags |= 0x100000;
     if (r[0x10] & 0x10)
-        *(unsigned*)((char*)v + 0x40) |= 0x200000;
+        v->m_physicalFlags |= 0x200000;
     if (r[0x10] & 0x20) {
         ((char*)v)[0x42e] |= 0x10;
         ((char*)v)[0x1be] = 1;
@@ -1227,15 +1227,15 @@ void CStoredCar_44b::StoreCar(char* v_) {
     r[0x38] = ((char*)v)[0x439];
     unsigned short& fl = (*(unsigned short*)&this->m_nStoredCarFlags);
     fl = 0;
-    if (*(unsigned*)((char*)v + 0x40) & 0x40000)
+    if (v->m_physicalFlags & 0x40000)
         fl = 1;
-    if (*(unsigned*)((char*)v + 0x40) & 0x80000)
+    if (v->m_physicalFlags & 0x80000)
         fl |= 2;
-    if (*(unsigned*)((char*)v + 0x40) & 0x800000)
+    if (v->m_physicalFlags & 0x800000)
         fl |= 4;
-    if (*(unsigned*)((char*)v + 0x40) & 0x100000)
+    if (v->m_physicalFlags & 0x100000)
         fl |= 8;
-    if (*(unsigned*)((char*)v + 0x40) & 0x200000)
+    if (v->m_physicalFlags & 0x200000)
         fl |= 0x10;
     if (((char*)v)[0x42e] & 0x10)
         fl |= 0x20;
@@ -1521,7 +1521,7 @@ void CObject::Func_44d860() {
             a = -a;
         TiltDoor_44a8e0((CPlaceable*)((char*)obj), a);
     }
-    *(unsigned*)(((char*)obj) + 0x1c) ^= ((unsigned)((unsigned char)((char*)&gGarages_44d[((char*)obj)[0x147]])[0x4e] >> 6) ^ *(unsigned*)(((char*)obj) + 0x1c)) & 1;
+    obj->m_flags ^= ((unsigned)((unsigned char)((char*)&gGarages_44d[((char*)obj)[0x147]])[0x4e] >> 6) ^ obj->m_flags) & 1;
     char* rw = (*(char **)&this->m_rwObject);
     if (rw) {
         float* frame = (float*)(*(char**)(rw + 4) + 0x10);

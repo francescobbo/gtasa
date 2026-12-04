@@ -249,7 +249,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
     char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
-    *(char**)(((char*)t) + 0x384) = h;
+    (*(char **)&t->m_pHandlingData) = h;
     (*(int*)&this->m_nHandlingFlags) = *(int*)(h + 0xd0);
     CVehicle::SetModelIndex(model);
     memset(((char*)t) + 0x668, 0, 0x44);
@@ -275,8 +275,8 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     ((char*)t)[0x5cb] = (char)(((rand() & 3) + 1) << 4 & 0xf0 | ((char*)t)[0x5cb] & 0xf);
     this->m_pTemporaryPassenger = 0;
     ((char*)t)[0x488] = 5;
-    *(unsigned*)(((char*)t) + 0x1c) |= 1;
-    *(unsigned*)(((char*)t) + 0x40) |= 0x20000;
+    t->m_flags |= 1;
+    t->m_physicalFlags |= 0x20000;
     this->m_fCurrentRailDistance = 0.0f;
     this->m_fTrainSpeed = 0.0f;
     this->m_nTimeWhenCreated = gTimeMs_706;
@@ -284,7 +284,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     ((char*)t)[0x5c0] = 0;
     (*(int*)&this->m_nTimeWhenStoppedAtStation) = 0;
     ((CModelInfo*)mi)->ChooseVehicleColour(((char*)t) + 0x434, ((char*)t) + 0x435, ((char*)t) + 0x436, ((char*)t) + 0x437, 1);
-    h = *(char**)(((char*)t) + 0x384);
+    h = (*(char **)&t->m_pHandlingData);
     this->m_mass = *(float*)(h + 4);
     this->m_turnMass = *(float*)(h + 0xc);
     (*(int*)&this->m_centreOfMass) = *(int*)(h + 0x14);
@@ -296,9 +296,9 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     if (0.0099999998f < drag)
         drag = (float)(drag * 0.5 / 1000.0);
     this->m_airResistance = drag;
-    *(unsigned*)(((char*)t) + 0x1c) |= 0x80000000;
+    t->m_flags |= 0x80000000;
     this->m_fAutoPilotCurrentSpeed = 0.0f;
-    *(unsigned*)(((char*)t) + 0x40) = *(unsigned*)(((char*)t) + 0x40) & ~8u | 4;
+    t->m_physicalFlags = t->m_physicalFlags & ~8u | 4;
     (*(int*)&this->m_pPrevCarriage) = 0;
     (*(int*)&this->m_pNextCarriage) = 0;
     ((char*)t)[0x36] = ((char*)t)[0x36] & 7 | 0x30;
@@ -1399,7 +1399,7 @@ void CTrain::ProcessControl() {
     matrix->pos.x = (float)((rear.x + front.x) * 0.5);
     matrix->pos.y = (float)((rear.y + front.y) * 0.5);
     matrix->pos.z = (float)((rear.z + front.z) * 0.5);
-    float height = -*(float*)(collision + 8) + *(float*)(*(char**)(((char*)train) + 0x384) + 0xbc);
+    float height = -*(float*)(collision + 8) + *(float*)((*(char **)&train->m_pHandlingData) + 0xbc);
     matrix->pos.z += height;
     CVector forward = {front.x - rear.x, front.y - rear.y, front.z - rear.z};
     forward.Normalise();
@@ -1420,7 +1420,7 @@ void CTrain::ProcessControl() {
     float light2 = Func_5b5f80(nodes[(frontNode + 1) % count].Func_706260(), 0.5f);
     this->m_fContactSurfaceBrightness = light1 + (light2 - light1) * t;
 
-    CVector& velocity = *(CVector*)(((char*)train) + 0x44);
+    CVector& velocity = (*(CVector*)&train->m_moveSpeed);
     CVector& turn = (*(CVector*)&this->m_turnSpeed[0]);
     float inverseStep = (float)(1.0 / gTimeStep);
     velocity.x = (matrix->pos.x - previousPosition.x) * inverseStep;

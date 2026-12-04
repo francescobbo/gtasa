@@ -875,8 +875,8 @@ void CMissionEntities_4687::Remove(int handle, char type) {
             if (gObjectPool_46a5->flags[k] == (char)handle)
                 ent = (CPhysical*)(gObjectPool_46a5->objects + k * 0x19c);
         }
-        if (type && ent && (*(unsigned*)((char*)ent + 0x1c) & 0x40000)) {
-            *(unsigned*)((char*)ent + 0x1c) &= ~0x40000u;
+        if (type && ent && (ent->m_flags & 0x40000)) {
+            ent->m_flags &= ~0x40000u;
             if (!ent->IsStaticOrWaitingForCollision())
                 ent->AddToMovingList();
         }

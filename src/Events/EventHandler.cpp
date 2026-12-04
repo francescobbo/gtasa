@@ -1631,7 +1631,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 0x2d9: {
         if (!other)
             return;
-        unsigned char type = *(unsigned char*)((char*)other + 0x36) & 7;
+        unsigned char type = other->m_typeStatus & 7;
         if (type != 3 && type != 2)
             return;
         void* src = ev->GetSourceEntity();
@@ -1645,7 +1645,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 1000:
         if (!other)
             return;
-        if ((*(unsigned char*)((char*)other + 0x36) & 7) == 3 && !Func_4c5680(me, other, ev)) {
+        if ((other->m_typeStatus & 7) == 3 && !Func_4c5680(me, other, ev)) {
             if (*(char**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped)) {
                 field_24 = FleeScene_4cca(*(char**)(ped + 0x58c));
                 return;
@@ -1656,7 +1656,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
             field_24 = t;
             return;
         }
-        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
+        switch (other->m_typeStatus & 7) {
         case 3:
             field_24 = Task_640c70_4ca(other, -1);
             return;
@@ -1668,7 +1668,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 0x407:
         if (!other)
             return;
-        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
+        switch (other->m_typeStatus & 7) {
         case 3:
             t = (CTask*)CTask::operator new(0x10);
             if (t)
@@ -1686,7 +1686,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     case 0x451:
         if (!other)
             return;
-        switch (*(unsigned char*)((char*)other + 0x36) & 7) {
+        switch (other->m_typeStatus & 7) {
         case 3:
             if (((CPed*)other)->IsPlayer()) {
                 field_24 = 0;

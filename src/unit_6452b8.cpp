@@ -1169,7 +1169,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
             if (field_38.x != 0.0f || field_38.y != 0.0f || field_38.z != 0.0f)
                 off = field_38;
         } else if (field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f) {
-            if ((*(unsigned char*)((char*)t + 0x36) & 7) == 3) {
+            if ((t->m_typeStatus & 7) == 3) {
                 Func_600510(&off, 3, 0);
             } else {
                 if (!t->m_matrix) {

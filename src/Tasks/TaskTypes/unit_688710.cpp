@@ -721,7 +721,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
         if (pt[0x484] != 1) return false;
     }
     if (c->m_nMaxPassengers == 0) return false;
-    if ((*(unsigned*)(*(char**)(((char*)c) + 0x384) + 0xcc) >> 9) & 1) return false;
+    if ((*(unsigned*)((*(char **)&c->m_pHandlingData) + 0xcc) >> 9) & 1) return false;
     char* pa = (*(char **)&ped->m_matrix);
     char* pp = pa ? pa + 0x30 : p + 4;
     char* ba = (*(char **)&other->m_matrix);

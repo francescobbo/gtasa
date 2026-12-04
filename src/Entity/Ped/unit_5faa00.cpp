@@ -996,7 +996,7 @@ void CPed::PositionOnAttachedEntity() {
     ((CMatTmp_5fbad0*)seg2)->Func_5b1130();
     ((CMatOps_5fbad0*)this)->Func_560620(mat);
     CEntity* a2 = (CEntity*)((((char *)this->m_attachedTo)));
-    unsigned char bVar6 = *(unsigned char*)(((char*)a2) + 0x36) & 7;
+    unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)
         int* src = (int*)(((char*)a2) + 0x44);

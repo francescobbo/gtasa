@@ -369,7 +369,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     pedPos = *pp;
     unsigned char keepBit = (*(unsigned char*)&this->m_flags) & 1;
     (*(unsigned char*)&this->m_flags) &= 0xfe;
-    *(unsigned int*)(((char*)self) + 0x40) |= 0x10000;
+    self->m_physicalFlags |= 0x10000;
     (*(int*)&this->m_moveSpeed[0]) = 0;
     (*(int*)&this->m_moveSpeed[1]) = 0;
     (*(int*)&this->m_moveSpeed[2]) = 0;
@@ -462,7 +462,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
     (*(unsigned char*)&this->m_flags) = ((*(unsigned char*)&this->m_flags) & 0xfe) | keepBit;
-    *(unsigned int*)(((char*)self) + 0x40) &= 0xfffeffff;
+    self->m_physicalFlags &= 0xfffeffff;
     if (!ok) {
         if (!b)
             return false;

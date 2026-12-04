@@ -277,13 +277,13 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 door = 11;
                 break;
             case 10:
-                if (veh->m_nVehicleType != 9 && !((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9) & 1)
+                if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) >> 9) & 1)
                     && ((*(int*)&veh->m_passengers[0]) || ((*(unsigned char*)&veh->pad_486[0]) & 4)))
                     goto force;
                 door = 8;
                 break;
             case 11:
-                if (veh->m_nVehicleType != 9 && !((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9) & 1)
+                if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) >> 9) & 1)
                     && ((*(int*)&veh->m_passengers[2]) || ((*(unsigned char*)&veh->pad_486[0]) & 8)))
                     goto force;
                 door = 9;
@@ -292,7 +292,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             if (!Func_676ba0((void*)field_c, door, 0))
                 goto force;
             veh = (CVehicle*)field_c;
-            if ((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x8000) && veh->m_nVehicleType == 0
+            if ((*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) & 0x8000) && veh->m_nVehicleType == 0
                 && *(int*)((char*)veh + 0x648 + door * 4) == 0) {
                 Func_65f210(ped);
                 ped->SetPedState(0);

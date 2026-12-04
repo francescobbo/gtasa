@@ -1165,7 +1165,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     }
     if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
     if ((((char*)self)[0x36] & 0xf8) == 0) {
-        *(unsigned*)((char*)self + 0x1c) &= 0xffffff7e;
+        self->m_flags &= 0xffffff7e;
         this->m_moveSpeed[2] = 0.0f;
         this->m_moveSpeed[1] = 0.0f;
         this->m_moveSpeed[0] = 0.0f;
@@ -1173,7 +1173,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         this->m_turnSpeed[1] = 0.0f;
         this->m_turnSpeed[0] = 0.0f;
     }
-    *(unsigned*)((char*)self + 0x40) |= 0x20000000;
+    self->m_physicalFlags |= 0x20000000;
     ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
     (*(int*)&this->pad_4d4[4]) = g_c0fd74;
     Func_766980_d((*(int*)&this->m_rwObject), 0x4000);
@@ -1244,7 +1244,7 @@ void CHeli::ProcessControl() {
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
     char* edi = 0;
-    if ((*(unsigned*)((char*)self + 0x40) & 0x20000000) || Func_7608e0_d()) {
+    if ((self->m_physicalFlags & 0x20000000) || Func_7608e0_d()) {
         this->m_fSearchLightIntensity = 0.0f;
     } else {
         // Vehicle choice (asm 0x6fb9b7..0x6fba68).
@@ -1272,7 +1272,7 @@ void CHeli::ProcessControl() {
                 edi = 0; // the original reads an unwritten stack slot here
             }
         }
-        if (*(unsigned*)((char*)self + 0x40) & 0x100) { bl = 0; fl = 0; }
+        if (self->m_physicalFlags & 0x100) { bl = 0; fl = 0; }
         ((char*)self)[0xa11] = (char)bl;
 
         if (bl) {

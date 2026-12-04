@@ -1547,10 +1547,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CObject* o = (CObject*)(gObjectPool_477->AtHandle(gScriptParams[0]));
         bool r = false;
         if ((char*)o) {
-            unsigned f = *(unsigned*)((char*)o + 0x140);
+            unsigned f = o->m_objectFlags;
             if (f & 0x1000) {
                 r = true;
-                *(unsigned*)((char*)o + 0x140) = f & 0xffffefff;
+                o->m_objectFlags = f & 0xffffefff;
             }
         }
         UpdateCompareFlag(r);

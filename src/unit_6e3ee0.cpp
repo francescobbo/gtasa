@@ -594,7 +594,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
             FindPlayerPed(-1)->RaiseWantedLevel(1);
 
-        float damage = (impulse - 25.0f) * *(float*)(*(char**)((char*)bike + 0x384) + 0xc8);
+        float damage = (impulse - 25.0f) * *(float*)((*(char **)&bike->m_pHandlingData) + 0xc8);
         if (damage > 0.0f) {
             CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
@@ -1971,7 +1971,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
             float limit = (float)((((CBikeRider_6e4*)ped)->Func_5fb600() + 1.0) * 3.5);
             if (vehicle->m_nVehicleSubType == 2)
                 limit = limit + limit;
-            char* handling = *(char**)(((char*)v) + 0x384);
+            char* handling = (*(char **)&v->m_pHandlingData);
             float mass = *(float*)(handling + 0x8c);
             if (forward < limit * mass &&
                 ((short)wheelsOnGround > 0 ||
@@ -2066,7 +2066,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
             if (!(pitchTarget > (double)0.1f))
                 pitchTarget = 0.1f;
         } else if (0.5f < vehicle->m_gasPedal && pitchTarget <= 0.0f &&
-                   forward < *(float*)(*(char**)(((char*)v) + 0x384) + 0x88) * (double)0.3f &&
+                   forward < *(float*)((*(char **)&v->m_pHandlingData) + 0x88) * (double)0.3f &&
                    !(-0.3f > pitchTarget))
             pitchTarget = -0.3f;
         float absSteer = fabsf(steer);

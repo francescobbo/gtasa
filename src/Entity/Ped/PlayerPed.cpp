@@ -373,7 +373,7 @@ extern float g_8a38d4; // 0x8a38d4
 float CUnk_625f30::Func_626a10(CPed* p) {
     CPed* e = ((CPed*)((char*)p));
     float r = g_8a2564;
-    switch (*(unsigned char*)((char*)e + 0x36) & 7) {
+    switch (e->m_typeStatus & 7) {
     case 3:
         if ((*(unsigned char*)&p->m_createdBy) == 2)
             r = g_8a1f3c;
@@ -488,7 +488,7 @@ void CUnk_625f30::Func_6270d0() {
         CMembership_626* g = (CMembership_626*)(gPedGroups[(*(int*)&field_480->pad_35[3])] + 8);
         CPed* m = g->GetMember(i);
         if (m && m->m_createdBy != 2) {
-            *(unsigned*)((char*)m + 0x1c) &= ~0x81u;
+            m->m_flags &= ~0x81u;
             g_c98f8c_627[i] = (m->field_474 >> 14) & 1;
             m->field_474 |= 0x4000;
         }
@@ -502,9 +502,9 @@ void CUnk_625f30::Func_627140() {
     for (int i = 0; i < 8; i++) {
         CPed* m = ((CPedGroupMembers*)(gPedGroups[(*(int*)&field_480->pad_35[3])] + 8))->GetMember(i);
         if (m && m->m_createdBy != 2) {
-            *(unsigned*)((char*)m + 0x1c) |= 0x80;
+            m->m_flags |= 0x80;
             if (!(m->field_46c & 0x100))
-                *(unsigned*)((char*)m + 0x1c) |= 1;
+                m->m_flags |= 1;
             m->field_474 ^= ((unsigned)g_c98f8c_627[i] << 14 ^ m->field_474) & 0x4000;
         }
     }

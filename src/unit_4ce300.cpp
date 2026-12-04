@@ -925,7 +925,7 @@ int GetAnimBlockIndex(const char* name); // 0x4ddac0
 // the anim file name (+0x20) becomes the anim block index
 // 0x4cf2b0
 void CClumpModelInfo::ConvertAnimFileIndex() {
-    char*& f = *(char**)((char*)this + 0x20);
+    char*& f = (*(char **)&this->m_nAnimFileIndex);
     if ((intptr_t)f == -1)
         return;
     int i = GetAnimBlockIndex(f);
@@ -976,7 +976,7 @@ int CClumpModelInfo::GetBoundingBox() { return (*(int*)&this->m_pColModel); }
 
 // anim file index (+0x20)
 // 0x4cf7a0
-int CClumpModelInfo::GetAnimFileIndex() { return *(int*)((char*)this + 0x20); }
+int CClumpModelInfo::GetAnimFileIndex() { return this->m_nAnimFileIndex; }
 
 void  RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h);    // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);                  // 0x761900
@@ -1274,7 +1274,7 @@ char* CClumpModelInfo::CreateInstance() {
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
         void* an = GetAnimationByHash(this->m_nKey,
-                                           (CAnimBlock_4cf1*)gAnimBlocks[*(int*)((char*)self + 0x20)]);
+                                           (CAnimBlock_4cf1*)gAnimBlocks[self->m_nAnimFileIndex]);
         if (an)
             BlendAnimation_4de620(c, an, 2, 1.0f);
     }

@@ -228,7 +228,7 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     if (((CVehicle*)field_c)->m_nVehicleType == 5)
         return CreateSubTask(0x2cb, ped);
     char* st = (char*)CreateSubTask(0x320, ped);
-    if (st && (*(unsigned*)((char*)ped + 0x40) & 0x100) && !(ped->field_46c & 1)) {
+    if (st && (ped->m_physicalFlags & 0x100) && !(ped->field_46c & 1)) {
         short model = ((CEntity*)field_c)->m_modelIndex;
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
             && Func_678d90(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {

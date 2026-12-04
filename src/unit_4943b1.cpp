@@ -444,7 +444,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         v.y = (float)(v.y * 0.02);
         v.z = (float)(v.z * 0.02);
         if (!((*(unsigned char*)&o->m_flags) & 4)) {
-            CVector dir = *(CVector*)((char*)o + 0x44);
+            CVector dir = (*(CVector*)&o->m_moveSpeed);
             dir.Normalise();
             CVector dirCopy = dir;
             if (dir.z != 1.0f) {
@@ -454,7 +454,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 right.Normalise();
                 CVector up2 = *CrossProduct_5b3220(&t2, &right, &dirCopy);
                 up2.Normalise();
-                CVector sp = *(CVector*)((char*)o + 0x44);
+                CVector sp = (*(CVector*)&o->m_moveSpeed);
                 float ax = v.x * right.x, ay = v.x * right.y, az = v.x * right.z;
                 sp.x = ax + sp.x;
                 sp.y = sp.y + ay;
@@ -471,7 +471,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                     ((CPhysical_lb*)o)->AddToMovingList();
                 }
-                *(CVector*)((char*)o + 0x44) = sp;
+                (*(CVector*)&o->m_moveSpeed) = sp;
             }
         }
         return 0;
@@ -1392,9 +1392,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         CollectParameters(2);
         CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
-            *(unsigned*)((char*)ped + 0x1c) |= 1;
+            ped->m_flags |= 1;
         else
-            *(unsigned*)((char*)ped + 0x1c) &= ~1u;
+            ped->m_flags &= ~1u;
         return 0;
     }
     case 0x61a: { // ped (handle) named anim total time (ms), 0 when not playing

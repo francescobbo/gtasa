@@ -1332,7 +1332,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
     CVector t;
     float d;
     char* pv;
-    switch (B_41E(0x36) >> 3) {
+    switch (veh->m_typeStatus >> 3) {
     case 2:
     case 3:
     case 12:
@@ -1599,16 +1599,16 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     a = -a;
                 if (a <= 10.0) {
                     if ((*(char*)&veh->m_autoPilot.m_nCarMission) == 1) {
-                        if ((B_41E(0x36) & 0xf8) != 0x60)
-                            B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+                        if ((veh->m_typeStatus & 0xf8) != 0x60)
+                            veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
                         StopCar_41e(v);
                     }
                     break;
                 }
             }
             veh->m_autoPilot.m_nCruiseSpeed = Func_41d940(v);
-            if ((B_41E(0x36) & 0xf8) != 0x60)
-                B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+            if ((veh->m_typeStatus & 0xf8) != 0x60)
+                veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
             unsigned char m;
             if (((CVehicle*)v)->Func_70b040() == 4)
                 m = Func_41d900();
@@ -1693,8 +1693,8 @@ common:
                 (*(unsigned int*)&veh->m_autoPilot.m_nTimeToStartMission) = gTimeInMs_41e;
                 if ((*(char*)&veh->m_nCreatedBy) == 1 && (style == 0 || style == 1 || style == 4 || style == 6))
                     veh->m_autoPilot.m_nCarDrivingStyle = 2;
-                if ((B_41E(0x36) & 0xf8) == 0x10)
-                    B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+                if ((veh->m_typeStatus & 0xf8) == 0x10)
+                    veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
                 ((void (__thiscall*)(char*))(*(void***)v)[0xd8 / 4])(v);
             }
         }
@@ -1848,7 +1848,7 @@ common:
         }
     }
     // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
-    if ((gFrameCounter & 0xf) == 0xe && ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((B_41E(0x36) >> 3) == 2 || (B_41E(0x36) >> 3) == 3)
+    if ((gFrameCounter & 0xf) == 0xe && ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && ((veh->m_typeStatus >> 3) == 2 || (veh->m_typeStatus >> 3) == 3)
         && (*(char*)&veh->m_autoPilot.m_nCarMission) == 1 && veh->m_nVehicleSubType == 0 && g_c98fcc) {
         int n = 0;
         for (int i = gPedPool_41e->size; i;) {

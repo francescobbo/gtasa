@@ -249,7 +249,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     else
         ped->m_placement.heading = h;
     if (veh->m_nVehicleType == 5) {
-        if (*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x400) {
+        if (*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) & 0x400) {
             CVector* at = &veh->m_matrix->at;
             float x = at->x * 0.5, y = at->y * 0.5, z = at->z * 0.5;
             CMatrixLink* m = ped->m_matrix;
@@ -324,7 +324,7 @@ extern double g_8b9f78_66c;                            // 0x8b9f78 0.1
 bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     CPed* ped = (CPed*)pp;
     ped->field_46c &= ~0x100u;
-    *(unsigned*)((char*)ped + 0x1c) |= 1;
+    ped->m_flags |= 1;
     Func_5fbee0();
     if (!field_13)
         Func_66ca90(ped, 0, field_c);
@@ -344,7 +344,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
         if (veh->m_driver == ped) {
             veh->Func_70b9a0(!field_10);
             veh = (CVehicle*)ped->field_58c;
-            *(unsigned char*)((char*)veh + 0x36) = (*(unsigned char*)((char*)veh + 0x36) & 7) | 0x20;
+            veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
             if ((*(int*)&ped->field_58c->pad_4e4[20]) == 5)
                 (*(int*)&ped->field_58c->pad_4e4[20]) = 1;
             if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
@@ -376,7 +376,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     ped->field_474 |= 8;
     ped->m_pedState = 1;
     if (field_8 && (((CVehicle*)field_8)->m_physicalFlags & 0x8000000))
-        *(unsigned*)((char*)ped + 0x40) |= 0x8000000;
+        ped->m_physicalFlags |= 0x8000000;
     return true;
 }
 
@@ -2065,7 +2065,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
         t = GetWanderTaskByPedType(ped);
     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
     ped->Func_5fadf0();
-    *(unsigned*)((char*)ped + 0x1c) |= 1;
+    ped->m_flags |= 1;
     ped->Func_5fbee0();
     ped->RestoreSavedWeapon();
     CMatrix* pm = ped->m_matrix;

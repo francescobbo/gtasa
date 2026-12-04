@@ -167,7 +167,7 @@ CVector* Func_5b3260_639(CVector* out, CMatrix* m, CVector* v);       // 0x5b326
 void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
     CPed* ped = (CPed*)p;
     ((CEntity*)ped)->UpdateRpHAnim();
-    *(unsigned*)((char*)ped + 0x1c) |= 0x800000;
+    ped->m_flags |= 0x800000;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector v;
     CVector* d = Func_5b3260_639(&v, ped->m_matrix, (CVector*)((char*)this + 0x50));

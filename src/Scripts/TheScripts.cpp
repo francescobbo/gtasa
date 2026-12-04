@@ -398,7 +398,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             if (pool->flags[i] & 0x80)
                 continue;
             CEntity* ped = (CEntity*)(pool->objects + i * 0x7c4);
-            if (((char*)ped)[0x484] != 1 || (*(unsigned*)((char*)ped + 0x1c) & 0x800) || (((char*)ped)[0x470] & 8))
+            if (((char*)ped)[0x484] != 1 || (ped->m_flags & 0x800) || (((char*)ped)[0x470] & 8))
                 continue;
             if (((CScript_469e00*)this)->Func_469e00((char*)ped))
                 continue;
@@ -1150,7 +1150,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             o->Func_5b6470();
             return 0;
         }
-        *(unsigned*)((char*)o + 0x40) &= 0xfffffff3;
+        o->m_physicalFlags &= 0xfffffff3;
         o->m_turnSpeed[0] = 0.0f;
         o->m_turnSpeed[1] = 0.0f;
         o->m_turnSpeed[2] = 0.0f;
@@ -2012,7 +2012,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         if (o) {
             if (o->m_rwObject)
                 RpClumpForAllAtomics_77e360(o->m_rwObject, (void*)Fn_lit, (void*)RenderCutsceneAtomic);
-            *(unsigned*)((char*)o + 0x140) |= 0x400000;
+            o->m_objectFlags |= 0x400000;
             if (missionCleanup)
                 gMissionCleanup_9a2.Remove(gScriptParams[0], 3);
         }
@@ -2146,11 +2146,11 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)v + 0x1c) |= 1;
-            *(unsigned*)((char*)v + 0x40) |= 2;
+            v->m_flags |= 1;
+            v->m_physicalFlags |= 2;
         } else {
-            *(unsigned*)((char*)v + 0x1c) &= ~1u;
-            *(unsigned*)((char*)v + 0x40) &= ~2u;
+            v->m_flags &= ~1u;
+            v->m_physicalFlags &= ~2u;
         }
         return 0;
     }
@@ -3910,14 +3910,14 @@ char CRunningScript::ProcessCommands400To499(int command) {
         CVehicle* veh = (CVehicle*)gVehPool_b3->AtHandle(gScriptParams[0]);
         if (!veh)
             return 0;
-        float* src = *(float**)((char*)veh + 0x384);
+        float* src = (*(float **)&veh->m_pHandlingData);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)veh + 0x40) |= 1;
+            veh->m_physicalFlags |= 1;
             veh->m_mass = (float)(src[1] * gDbl_8a2220_47a);
             veh->m_turnMass = (float)(src[3] * gDbl_8a1f28_47a);
             (*(float*)&veh->m_buoyancyConstant) = src[9] + src[9];
         } else {
-            *(unsigned*)((char*)veh + 0x40) &= ~1u;
+            veh->m_physicalFlags &= ~1u;
             veh->m_mass = src[1];
             veh->m_turnMass = src[3];
             (*(float*)&veh->m_buoyancyConstant) = src[9];
@@ -4974,7 +4974,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
             int handle = (i << 8) + pool->flags[i];
             if (handle == g_abf014)
                 continue;
-            if (((char*)ped)[0x484] != 1 || (*(unsigned*)((char*)ped + 0x1c) & 0x800) || (((char*)ped)[0x470] & 8))
+            if (((char*)ped)[0x484] != 1 || (ped->m_flags & 0x800) || (((char*)ped)[0x470] & 8))
                 continue;
             if (((CScript_469e00*)this)->Func_469e00((char*)ped))
                 continue;
@@ -5133,7 +5133,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
         CVehicle* v = (CVehicle*)gVehPool_c7->AtHandle(gScriptParams[0]);
         char r = 0;
         if (v) {
-            if (*(unsigned*)((char*)v + 0x40) & 0x100)
+            if (v->m_physicalFlags & 0x100)
                 r = 1;
             else if (v->m_modelIndex == 0x21b && 1.0f > ((CAutomobile*)v)->m_fWheelsSuspensionCompression[0] && // model 0x21b: a car
                      (char)gSurfaceInfos.Func_576ed0(((CAutomobile*)v)->m_wheelColPoint[0].surfaceB))
@@ -5487,9 +5487,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
         CollectParameters(2);
         CVehicle* veh = (CVehicle*)gVehPool_b3->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
-            *(unsigned*)((char*)veh + 0x1c) |= 0x80;
+            veh->m_flags |= 0x80;
         else
-            *(unsigned*)((char*)veh + 0x1c) &= 0xffffff7f;
+            veh->m_flags &= 0xffffff7f;
         return 0;
     }
     case 0x339: { // condition: any entity in the box (x1, y1, z1, x2, y2, z2, buildings, vehicles, peds, objects, dummies)
@@ -5662,7 +5662,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         ((CPed*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
         ClearSpaceForMissionEntity_b3(&pos, (CEntity*)ped);
         if (missionCleanup)
-            *(unsigned*)((char*)ped + 0x1c) |= 0x40000;
+            ped->m_flags |= 0x40000;
         WorldAdd_b3(ped);
         gPopulationCounts_c7[0]++; // the mission ped count
         int i = (int)((char*)ped - gPedPool_b3->objects) / 0x7c4;
@@ -5833,9 +5833,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
         CollectParameters(2);
         CObject* obj = (CObject*)gObjPool_c7->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
-            *(unsigned*)((char*)obj + 0x1c) |= 1;
+            obj->m_flags |= 1;
         else
-            *(unsigned*)((char*)obj + 0x1c) &= ~1u;
+            obj->m_flags &= ~1u;
         return 0;
     }
     case 0x361: { // garage (name): 0x44ac60
@@ -5892,9 +5892,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
         if (p == (CPed*)(CPed* )FindPlayerPed_la(-1 ))
             g_93ea10 = gScriptParams[1] != 0;
         if (gScriptParams[1])
-            *(unsigned*)((char*)p + 0x1c) |= 0x80;
+            p->m_flags |= 0x80;
         else
-            *(unsigned*)((char*)p + 0x1c) &= ~0x80u;
+            p->m_flags &= ~0x80u;
         return 0;
     }
     }
@@ -8611,7 +8611,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         CollectParameters(1);
         CObject* obj = (CObject*)gObjPoolN_47a->AtHandle(gScriptParams[0]);
         char r = 0;
-        if (obj && (*(unsigned*)((char*)obj + 0x40) & 0x100))
+        if (obj && (obj->m_physicalFlags & 0x100))
             r = 1;
         UpdateCompareFlag(r);
         return 0;
@@ -8758,7 +8758,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         veh->m_moveSpeed[0] = m[4] * f;
         veh->m_moveSpeed[1] = m[5] * f;
         veh->m_moveSpeed[2] = m[6] * f;
-        if ((*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) & 0x2000000) && veh->m_nVehicleType == 0)
+        if ((*(unsigned*)((*(char **)&veh->m_pHandlingData) + 0xcc) & 0x2000000) && veh->m_nVehicleType == 0)
             ((CAutomobile*)veh)->m_wheelSpeed[1] = 0.22f; // type 0 = automobile
         return 0;
     }
@@ -9368,14 +9368,14 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         CollectParameters(2);
         CVehicle* veh = (CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)veh + 0x40) |= 0x2004;
+            veh->m_physicalFlags |= 0x2004;
             if (*((char*)this + 0xc6)) {
                 WorldRemove_d10(veh);
-                *(unsigned*)((char*)veh + 0x1c) |= 0x40000;
+                veh->m_flags |= 0x40000;
                 WorldAdd_d10(veh);
             }
         } else {
-            *(unsigned*)((char*)veh + 0x40) &= ~0x2004u;
+            veh->m_physicalFlags &= ~0x2004u;
             veh[0xb8] = 0;
         }
         return 0;
@@ -9384,14 +9384,14 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         CollectParameters(2);
         CPed* ped = (CPed*)gPedPool_482->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)ped + 0x40) |= 0x2000;
+            ped->m_physicalFlags |= 0x2000;
             if (*((char*)this + 0xc6)) {
                 WorldRemove_d10(ped);
-                *(unsigned*)((char*)ped + 0x1c) |= 0x40000;
+                ped->m_flags |= 0x40000;
                 WorldAdd_d10(ped);
             }
         } else
-            *(unsigned*)((char*)ped + 0x40) &= ~0x2000u;
+            ped->m_physicalFlags &= ~0x2000u;
         return 0;
     }
     case 0x54c: { // load mission text (table name)
@@ -9534,12 +9534,12 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         CollectParameters(2);
         CVehicle* v = (CVehicle*)AtHandle_la(gVehiclePool_la, gScriptParams[0], 0xa18);
         if (gScriptParams[1]) {
-            *(unsigned*)((char*)v + 0x40) |= 0x200c;
+            v->m_physicalFlags |= 0x200c;
             ((CPhysical*)v)->SkipPhysics();
             for (int i = 0; i < 6; i++)
                 *(float*)((char*)v + 0x44 + i * 4) = 0.0f;
         } else {
-            *(unsigned*)((char*)v + 0x40) &= 0xffffdff3;
+            v->m_physicalFlags &= 0xffffdff3;
         }
         return 0;
     }

@@ -377,8 +377,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     unsigned char targetType = 0;
     if (!target ||
         ((targetType = target->m_type & 7) == 4 &&
-         (*(unsigned*)((char*)target + 0x1c) & targetType) == 0 &&
-         (*(unsigned*)((char*)target + 0x1c) & 0x40000) == 0 &&
+         (target->m_flags & targetType) == 0 &&
+         (target->m_flags & 0x40000) == 0 &&
          (*(unsigned char*)&((CPhysical*)target)->m_physicalFlags & targetType) == 0)) {
         MakeAbortable(p, 1, 0);
         return true;
@@ -465,8 +465,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 
         CVector targetVel = { 0.0f, 0.0f, 0.0f };
-        if ((*(unsigned*)((char*)target + 0x1c) & 4) == 0 &&
-            (*(unsigned*)((char*)target + 0x1c) & 0x40000) == 0) {
+        if ((target->m_flags & 4) == 0 &&
+            (target->m_flags & 0x40000) == 0) {
             unsigned char tt = target->m_type & 7;
             if (tt > 1 && tt < 5) {
                 CVector* tPos = target->m_matrix ? &target->m_matrix->pos : (CVector*)((char*)target + 4);

@@ -48,9 +48,9 @@ void CBike::PlaceOnRoadProperly() {
         fz = *(float*)(col + 8);
         (*(int*)&this->pad_519[43]) = *(unsigned char*)(col + 0x25);
         this->field_48c = hit;
-        unsigned hf = *(unsigned*)((char*)hit + 0x1c);
-        *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
-        *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
+        unsigned hf = hit->m_flags;
+        b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
+        b->m_flags = (hf ^ b->m_flags) & 0x7fffffff ^ hf;
     } else {
         fz = pos[2];
     }
@@ -61,9 +61,9 @@ void CBike::PlaceOnRoadProperly() {
         rz = *(float*)(col + 8);
         (*(int*)&this->pad_519[87]) = *(unsigned char*)(col + 0x25);
         this->field_48c = hit;
-        unsigned hf = *(unsigned*)((char*)hit + 0x1c);
-        *(unsigned*)((char*)b + 0x1c) ^= (*(unsigned*)((char*)b + 0x1c) ^ hf) & 0x40000000;
-        *(unsigned*)((char*)b + 0x1c) = (hf ^ *(unsigned*)((char*)b + 0x1c)) & 0x7fffffff ^ hf;
+        unsigned hf = hit->m_flags;
+        b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
+        b->m_flags = (hf ^ b->m_flags) & 0x7fffffff ^ hf;
     } else {
         rz = pos[2];
     }
@@ -319,8 +319,8 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
         BIKE_AT(void*, 0x5a0 + i * 4) = 0;
     BikeClumpNodes(this->m_rwObject, bike + 0x5a0);
     char* handling = gHandling_caca24[handlingId];
-    BIKE_AT(char*, 0x384) = handling;
-    BIKE_AT(char*, 0x63c) = gBikeHandling_cb5964[handlingId];
+    (*(char **)&this->m_pHandlingData) = handling;
+    (*(char **)&this->m_bikeHandling) = gBikeHandling_cb5964[handlingId];
     this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
     this->m_pFlyingHandlingData = gHandlingMgr.FindBikeHandling(handlingId);
     (*(float*)&this->pad_740) = 20.0f;
@@ -374,7 +374,7 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
     (*(unsigned int*)&this->m_autoPilot.m_nTimeToStartMission) = gBikeFrameTime_c0fd74;
-    BIKE_AT(char, 0x36) = (BIKE_AT(char, 0x36) & 7) | 0x10;
+    (*(char*)&this->m_typeStatus) = ((*(char*)&this->m_typeStatus) & 7) | 0x10;
     (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
     ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix **)&this->m_matrix));
     this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;

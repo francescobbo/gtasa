@@ -49,7 +49,7 @@ void Func_660030(void* assoc, void* data);                     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
     CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
-    int group = gVehicleAnimGroups[*(unsigned char*)(*(char**)(((char*)veh) + 0x384) + 0xde)].Func_71e250(0x182);
+    int group = gVehicleAnimGroups[*(unsigned char*)((*(char **)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
     CAnimAssoc_666* a = AddAnim(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
     a->SetFinishCallback(Func_660030, this);

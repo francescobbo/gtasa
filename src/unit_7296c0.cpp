@@ -2525,7 +2525,7 @@ void CEntity::Func_731390() {
     CEntity* e = (CEntity*)this;
     CEntity* eb = (CEntity*)((char*)this);
     float night = Func_72f4d0();
-    unsigned f1c = *(unsigned*)(((char*)eb) + 0x1c);
+    unsigned f1c = eb->m_flags;
     if (f1c & 0x200)
         return;
     if (!(f1c & 0x80))

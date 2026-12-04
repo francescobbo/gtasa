@@ -889,7 +889,7 @@ void Func_5cf8a0(void* extra) {
             char* mi = (char*)gModelInfos_5cf[e->m_modelIndex];
             CModelInfo* lmi = (CModelInfo*)((char*)gModelInfos_5cf[*(short*)(l + 0x22)]);
             if (l[0x34] == 1) {
-                if (*(unsigned*)((char*)e + 0x1c) & 0x100000)
+                if (e->m_flags & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
                 if ((*(void **)&lmi->field_14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
                     ((CModelInfo*)((char*)lmi))->DeleteCollision();

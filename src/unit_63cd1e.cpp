@@ -58,14 +58,14 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     unsigned char* o = (unsigned char*)obj;
     float scale = (float)(Func_63bfa0(this, ped) * g_8a17c8);
     if (o[0x144] < 200 && !(o[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
-        unsigned flags = *(unsigned*)(o + 0x1c);
+        unsigned flags = obj->m_flags;
         char* ci = (char*)((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < *(float*)(ci + 0x14))) {
             typedef void (__thiscall *VFn)(void*, int);
             ((VFn)(*(void***)obj)[4])(obj, 0);
             Func_5537f0(obj);
         }
-        flags = *(unsigned*)(o + 0x1c);
+        flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (o[0x40] & 0x80) ? g_8a2408 : g_8a22c0;
             char* pbp = (*(char **)&obj->m_matrix) ? (*(char **)&obj->m_matrix) + 0x30 : (char*)obj + 4;

@@ -1525,7 +1525,7 @@ void GenerateOneRandomCar_431fb0() {
     DivideVector(&sp, &speed, 60.0f);
     float rvx = sp.x - ps.x, rvy = sp.y - ps.y;
     float rpx = pos.x - pc.x, rpy = pos.y - pc.y;
-    unsigned char& st = *(unsigned char*)((char*)v + 0x36);
+    unsigned char& st = v->m_typeStatus;
     if (type == 0xd)
         st = (st & 7) | (((char*)v)[0x3ba] == 1 ? 0x10 : 0x18);
     else if (type == 0x18 || boat)

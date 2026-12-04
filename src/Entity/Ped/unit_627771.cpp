@@ -343,7 +343,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float range = *(float*)(Func_7771e0_628(other, skill) + 4);
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
-    if (*(int*)other == 0x29 && (*(unsigned char*)((char*)target + 0x36) & 7) == 1 && Func_4a3130(target) &&
+    if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && Func_4a3130(target) &&
         Func_4a3410_628(target) == 0xff)
         return true;
     CVector at = *q;
@@ -530,8 +530,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     CPlayerPed* p = this;
     Func_73b830();
     g_c0fd58 = 1.0f;
-    *(unsigned*)((char*)this + 0x1c) |= 1;
-    *(unsigned*)((char*)this + 0x40) |= 2;
+    this->m_flags |= 1;
+    this->m_physicalFlags |= 2;
     p->Func_5fafd0();
     p->Func_5fd600();
     this->field_46c |= 0x2000;
@@ -553,8 +553,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         data->m_nPlayerFlags &= ~2u;
     ((CPlayerPed*)this)->Func_627780();
     (this->m_pedStats)[0x25] = 0x32;
-    if (this->m_attachedTo && !(*(unsigned*)((char*)this + 0x1c) & 1))
-        *(unsigned*)((char*)this + 0x1c) |= 1;
+    if (this->m_attachedTo && !(this->m_flags & 1))
+        this->m_flags |= 1;
     this->m_attachedTo = (CEntity*)(intptr_t)(0);
     this->field_784 = 0;
     t = TaskNew(0x20);
@@ -1065,7 +1065,7 @@ void CPlayerPed::ProcessControl() {
             ((char*)m_playerData)[0x8d] = 1;
     }
     // how far under water (+0x8e, 0..100)
-    if (*(unsigned*)((char*)this + 0x40) & 0x100) {
+    if (this->m_physicalFlags & 0x100) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         float x = p->x, y = p->y, z = p->z;
         float zz = (float)(z + 1.5);
@@ -1082,7 +1082,7 @@ void CPlayerPed::ProcessControl() {
                 ((char*)m_playerData)[0x8e] = 0x64;
             }
         } else {
-            *(unsigned*)((char*)this + 0x40) &= ~0x100;
+            this->m_physicalFlags &= ~0x100;
         }
     } else {
         ((char*)m_playerData)[0x8e] = 0;
