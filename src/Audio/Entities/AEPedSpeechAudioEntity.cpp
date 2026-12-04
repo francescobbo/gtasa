@@ -301,7 +301,7 @@ static inline CVector* EntityPos_4ef(char* e) {
 // the sound's callback: finished (play position -1) frees the slot and the voice, else the slot is
 // playing (5) and an event-0x34 sound follows the entity unless frontend (+0x9b)
 // 0x4efc30
-void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, int a1) {
+void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, short a1) {
     CMatrix unused; // an unused local (only its destructor runs)
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
@@ -757,7 +757,7 @@ struct CPedModelInfo_4ps { void Func_4d1510(); };          // 0x4d1510
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
 // and the ped's task 3 told
 // 0x4ee340
-void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
+void CAEPedSpeechAudioEntity::UpdateParameters(int s, short playPos) {
     short m1 = -1;
     CMatrix unused; // an unused local (only its destructor runs)
     unused.m_attached = 0;

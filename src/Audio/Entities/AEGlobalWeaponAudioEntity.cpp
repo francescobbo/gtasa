@@ -12,7 +12,7 @@
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
-void CAEGlobalWeaponAudioEntity::UpdateParameters(int soundAddress, int playPosition) {
+void CAEGlobalWeaponAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
     void* sound = (void*)soundAddress;
     short pos = (short)playPosition;
     if (pos != -1)
@@ -77,10 +77,11 @@ static inline float Dist2_4e9(CVector* a, CVector* b) {
 // 0x4e9b60
 void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
     float vol = gFrontendVolumes[ev];
-    if (type >= 0x13 && type <= 0x14) {
+    switch (type) { // a switch gives the original's two separate compares
+    case 0x13:
+    case 0x14: {
         char i = (char)((field_a4 + 1) % 3);
         field_a4 = i;
-        CAESound_4fb* sound = (CAESound_4fb*)((char*)this + 8);
         CPlaceable* e = (CPlaceable*)entity;
         if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
             if (!AudioEngine.IsLoadingTuneActive())
@@ -88,7 +89,8 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
             return;
         }
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        sound->Initialise(5, 0x44, this, p->x, p->y, p->z, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
+        CAESound_4fb* sound = (CAESound_4fb*)((char*)this + 8);
+        sound->Initialise(5, 0x44, this, *p, (float)(vol - 8.0), 3.0f, gSpeeds_91e754[i], 1.0f, false,
                           0x80, 0.02f, 0);
         sound->RegisterWithPhysicalEntity(e);
         AESoundManager.RequestNewSound(sound);
@@ -97,10 +99,11 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
             return;
         }
         p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        sound->Initialise(0x13, 0x1a, this, p->x, p->y, p->z, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
+        sound->Initialise(0x13, 0x1a, this, *p, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
                           1.0f, false, 0x80, 0.02f, 0);
         sound->RegisterWithPhysicalEntity(e);
         AESoundManager.RequestNewSound(sound);
+    }
     }
 }
 
@@ -142,32 +145,39 @@ void CAEGlobalWeaponAudioEntity::Service() {
             ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
             float a = RandomFloat(0.0f, 6.2831854820251465f);
             float r = RandomFloat(40.0f, 80.0f);
-            PlPos_4e9(PLANE)->x = cosf(a) * r + PlPos_4e9(PLANE)->x;
-            PlPos_4e9(PLANE)->y = sinf(a) * r + PlPos_4e9(PLANE)->y;
-            float z = PlPos_4e9(PLANE)->z;
+            CPlaceable* plane = (CPlaceable*)PLANE;
+            PlPos_4e9(plane)->x = cosf(a) * r + PlPos_4e9(plane)->x;
+            PlPos_4e9(plane)->y = sinf(a) * r + PlPos_4e9(plane)->y;
+            float z = PlPos_4e9(plane)->z;
             if (!(z < 20.0f))
                 z = 20.0f;
-            PlPos_4e9(PLANE)->z = z;
+            PlPos_4e9(plane)->z = z;
             gState_bf098c = 1;
             PickAmbientGunFire(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
         } else if (gWeatherRegion == 3) {
             if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && AEAudioHardware.IsSoundBankLoaded(0x27, 2)
                 && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
-                CVector* pts[3] = {&gPt_bf09a8, &gPt_bf099c, &gPt_bf0990};
-                float freq[3] = {gPlane_91e790, gPlane_91e788 + gPlane_91e790, gPlane_91e790 - gPlane_91e788};
-                for (int i = 0; i < 3; i++) {
-                    s.Initialise(2, 3, this, pts[i]->x, pts[i]->y, pts[i]->z, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-                    (&s)->m_Speed = freq[i];
-                    (&s)->m_RollOffFactor = gPlane_91e78c;
-                    s.field_56 = 4;
-                    gPlaneSounds[i] = AESoundManager.RequestNewSound(&s);
-                }
+                s.Initialise(2, 3, this, gPt_bf09a8, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                (&s)->m_Speed = gPlane_91e790;
+                (&s)->m_RollOffFactor = gPlane_91e78c;
+                s.field_56 = 4;
+                gPlaneSounds[0] = AESoundManager.RequestNewSound(&s);
+                s.Initialise(2, 3, this, gPt_bf099c, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                (&s)->m_Speed = gPlane_91e788 + gPlane_91e790;
+                (&s)->m_RollOffFactor = gPlane_91e78c;
+                s.field_56 = 4;
+                gPlaneSounds[1] = AESoundManager.RequestNewSound(&s);
+                s.Initialise(2, 3, this, gPt_bf0990, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                (&s)->m_Speed = gPlane_91e790 - gPlane_91e788;
+                (&s)->m_RollOffFactor = gPlane_91e78c;
+                s.field_56 = 4;
+                gPlaneSounds[2] = AESoundManager.RequestNewSound(&s);
                 gState_bf098c = 5;
             }
         } else if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
             if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && AEAudioHardware.IsSoundBankLoaded(0x3b, 0)
                 && !gGateSound) {
-                s.Initialise(0x11, 0xd, this, gPt_bf09c0.x, gPt_bf09c0.y, gPt_bf09c0.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                s.Initialise(0x11, 0xd, this, gPt_bf09c0, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 (&s)->m_Speed = gGate_91e7a0;
                 (&s)->m_RollOffFactor = gGate_91e79c;
                 s.field_56 = 4;
@@ -216,7 +226,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
     case 3:
         if (gTimes_91e778[0] + gLastTime_bf09cc < gAudioTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0)
             && !gGateSound) {
-            s.Initialise(0x11, 0xd, this, gPt_bf09b4.x, gPt_bf09b4.y, gPt_bf09b4.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.Initialise(0x11, 0xd, this, gPt_bf09b4, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             (&s)->m_Speed = gGate_91e774;
             (&s)->m_RollOffFactor = gGate_91e79c;
             s.field_56 = 4;

@@ -52,6 +52,7 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     if (m_pDirectSound3DBuffer)
         m_pDirectSound3DBuffer->Release();
     m_pSampleData = sampleData;
+    m_nSoundId = soundId;
     m_nBankSlotId = bankSlotId;
     m_pDirectSound3DBuffer = 0;
     m_nLoopStartOffset = 0;
@@ -61,16 +62,14 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     m_bPaused = 0;
     m_nTotalLoops = 0;
     m_nLengthInBytes = dataSize;
-    m_nSoundId = soundId;
     if (loopOffset != -1) {
         m_bLooped = 1;
         m_nLoopStartOffset = ((int)loopOffset << 4) >> 3;
         m_nLoopEndOffset = dataSize;
     }
-    unsigned bufferSize;
+    DSBUFFERDESC bufferDesc;
     if (!m_bLooped || !m_nLoopStartOffset) {
-        bufferSize = dataSize;
-        m_nTotalBufferSize = dataSize;
+        m_nTotalBufferSize = bufferDesc.dwBufferBytes = dataSize;
     } else {
         unsigned targetBufferSize = m_nLoopEndOffset;
         unsigned loopLength = targetBufferSize - m_nLoopStartOffset;
@@ -79,16 +78,13 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
             targetBufferSize = 24000;
         unsigned loopCount = targetBufferSize / loopLength + 1;
         m_nTotalLoops = loopCount;
-        bufferSize = loopCount * loopLength;
-        m_nTotalBufferSize = bufferSize;
+        m_nTotalBufferSize = bufferDesc.dwBufferBytes = loopCount * loopLength;
     }
-    DSBUFFERDESC bufferDesc;
     bufferDesc.dwSize = sizeof(bufferDesc);
     // Matching: select LOCHARDWARE (4) or LOCSOFTWARE (8) arithmetically.
     bufferDesc.dwFlags = (m_bHardwareMixAvailable == 0) * DSBCAPS_LOCHARDWARE
         + (DSBCAPS_LOCHARDWARE | DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRL3D
            | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME);
-    bufferDesc.dwBufferBytes = bufferSize;
     bufferDesc.dwReserved = 0;
     bufferDesc.lpwfxFormat = &m_format;
     bufferDesc.guid3DAlgorithm = gGuidNull;

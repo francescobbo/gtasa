@@ -248,7 +248,7 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
 // thunder age 0xd0d018), 3 the wind on both sides of the camera, 4 / 5 the high-up ambience (height and
 // wind tables), each fading out (and stopping) outside area 0
 // 0x511160
-void CAEWeatherAudioEntity::UpdateParameters(int sound, int playPos) {
+void CAEWeatherAudioEntity::UpdateParameters(int sound, short playPos) {
     CAESound* snd = (CAESound*)((char*)sound);
     short pos = (short)playPos;
     if (pos <= 0)

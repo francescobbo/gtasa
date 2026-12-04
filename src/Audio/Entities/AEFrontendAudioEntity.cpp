@@ -18,7 +18,7 @@
 // over 350 ms, events 0x10 / 0x21 stop after 1900 / 100 ms of their start time (+0x90 / +0x94);
 // the tracked sound (+0x98) is forgotten when it ends
 // 0x4e98a0
-void CAEFrontendAudioEntity::UpdateParameters(int soundAddress, int playPosition) {
+void CAEFrontendAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
     CAESound* sound = (CAESound*)soundAddress;
     char* self = (char*)this;
     if (!sound)
@@ -117,7 +117,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
     float v = (float)gFrontendVolumes[ev] + vol;
     CAESoundManager& sm = AESoundManager;
     CAEAudioHardware& hw = AEAudioHardware;
-#define SND(bank, sfx, pos, a, b, c) s.Initialise(bank, sfx, this, (pos).x, (pos).y, (pos).z, v, a, b, c, 0, 0, 0.0f, 0)
+#define SND(bank, sfx, pos, a, b, c) s.Initialise(bank, sfx, this, pos, v, a, b, c, 0, 0, 0.0f, 0)
 #define REQ(flags) (s.m_Flags = (flags), sm.RequestNewSound(&s))
 #define REQS(flags) (s.m_Speed = speed, s.m_Flags = (flags), sm.RequestNewSound(&s))
     switch (ev) {
@@ -126,13 +126,21 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         SND(0, 0x19, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         SND(0, 0x1a, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         break;
-    case 1: case 2: case 4: {
+    case 1:
         if (!hw.IsSoundBankLoaded(0x3c, 1)) break;
-        int a = ev == 1 ? 6 : ev == 2 ? 0 : 2;
-        SND(1, a, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
-        SND(1, a + 1, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(1, 6, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(1, 7, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
         break;
-    }
+    case 2:
+        if (!hw.IsSoundBankLoaded(0x3c, 1)) break;
+        SND(1, 0, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(1, 1, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    case 4:
+        if (!hw.IsSoundBankLoaded(0x3c, 1)) break;
+        SND(1, 2, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(1, 3, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
     case 3:
         if (!hw.IsSoundBankLoaded(0x3c, 1)) break;
         SND(1, 4, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
@@ -187,23 +195,31 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             this->m_LastTimeCarRespray = gAudioTimeMs;
         }
         break;
-    case 0x1b: case 0x1c: case 0x1d: case 0x1e:
-        if (!hw.IsSoundBankLoaded(this->m_BulletPassBank, 0x2a) || gFrameCounter < this->m_LastFrameBulletPass + 5) break;
-        if (this->m_BulletPassCount <= 10) {
-            this->m_LastFrameBulletPass = gFrameCounter;
-            CVector p = ev == 0x1b ? r1 : ev == 0x1c ? r2 : ev == 0x1d ? r3 : r4;
-            s.Initialise(0x2a, RandomTrackIndex(0, 2), this, p, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
-            s.m_Event = ev;
-            s.m_SpeedVariance = 0.03125f;
-            REQ(7);
-            this->m_BulletPassCount++;
-        } else if (!sm.AreSoundsPlayingInBankSlot(0x2a)) {
-            if (++this->m_BulletPassBank > 0x1f)
-                this->m_BulletPassBank = 0x1c;
-            hw.LoadSoundBank(this->m_BulletPassBank, 0x2a);
-            this->m_BulletPassCount = 0;
-        }
+#define BULLET_PASS(evn, pos) \
+        if (!hw.IsSoundBankLoaded(this->m_BulletPassBank, 0x2a) || gFrameCounter < this->m_LastFrameBulletPass + 5) break; \
+        if (this->m_BulletPassCount <= 10) { \
+            this->m_LastFrameBulletPass = gFrameCounter; \
+            s.Initialise(0x2a, RandomTrackIndex(0, 2), this, pos, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0); \
+            s.m_Event = evn; \
+            s.m_SpeedVariance = 0.03125f; \
+            REQ(7); \
+            this->m_BulletPassCount++; \
+        } else if (!sm.AreSoundsPlayingInBankSlot(0x2a)) { \
+            if (++this->m_BulletPassBank > 0x1f) \
+                this->m_BulletPassBank = 0x1c; \
+            hw.LoadSoundBank(this->m_BulletPassBank, 0x2a); \
+            this->m_BulletPassCount = 0; \
+        } \
         break;
+    case 0x1b:
+        BULLET_PASS(0x1b, r1)
+    case 0x1c:
+        BULLET_PASS(0x1c, r2)
+    case 0x1d:
+        BULLET_PASS(0x1d, r3)
+    case 0x1e:
+        BULLET_PASS(0x1e, r4)
+#undef BULLET_PASS
     case 0x1f:
         if (!this->m_IsAmplifierWakeUpPlaying && hw.IsSoundBankLoaded(0x3b, 0)) {
             SND(0, 8, front, 1.0f, 1.0f, 1.0f);
@@ -244,31 +260,48 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
         if (this->m_twinLoop2.m_IsInUse)
             m_twinLoop2.StopSoundAndForget();
         break;
-    case 0x25: case 0x26:
+    case 0x25:
         if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
-        SND(0, 0x17, front, 1.0f, ev == 0x25 ? 1.0f : 0.8909000158309937f, 1.0f); REQ(0x15b);
+        SND(0, 0x17, front, 1.0f, 1.0f, 1.0f); REQ(0x15b);
         break;
-    case 0x29: case 0x2a:
+    case 0x26:
         if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
-        SND(0, ev == 0x29 ? 10 : 0xb, front, 1.0f, 1.0f, 1.0f); REQS(3);
+        SND(0, 0x17, front, 1.0f, 0.8909000158309937f, 1.0f); REQ(0x15b);
         break;
-    case 0x2c: case 0x2d: {
+    case 0x29:
         if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
-        int a = ev == 0x2c ? 6 : 0xc;
-        SND(0, a, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
-        SND(0, a + 1, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 10, front, 1.0f, 1.0f, 1.0f); REQS(3);
         break;
-    }
+    case 0x2a:
+        if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
+        SND(0, 0xb, front, 1.0f, 1.0f, 1.0f); REQS(3);
+        break;
+    case 0x2c:
+        if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
+        SND(0, 6, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 7, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    case 0x2d:
+        if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
+        SND(0, 0xc, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 0xd, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
     case 0x2e:
         if (!hw.IsSoundBankLoaded(0x3b, 0)) break;
         SND(0, 9, front, 1.0f, 1.0f, 1.0f);
         s.m_SpeedVariance = 0.058800000697374344f;
         REQ(0x11b);
         break;
-    case 0x2f: case 0x31:
-        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(ev, this)) break;
-        SND(0, ev == 0x2f ? 3 : 0x18, front, 1.0f, 1.0f, 1.0f);
-        s.m_Event = ev;
+    case 0x2f:
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(0x2f, this)) break;
+        SND(0, 3, front, 1.0f, 1.0f, 1.0f);
+        s.m_Event = 0x2f;
+        REQS(0x103);
+        break;
+    case 0x31:
+        if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(0x31, this)) break;
+        SND(0, 0x18, front, 1.0f, 1.0f, 1.0f);
+        s.m_Event = 0x31;
         REQS(0x103);
         break;
     case 0x30:

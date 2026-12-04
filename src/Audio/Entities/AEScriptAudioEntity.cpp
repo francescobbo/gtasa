@@ -922,7 +922,7 @@ void CAEScriptAudioEntity::Service() {
 // the sound update callback: a slot's sound follows its entity (playPos -1: the slot's sound has ended);
 // the other script sounds by event (+0x80 their start time, +0x84 / +0x88 volume and speed, +0x8c a mode)
 // 0x4f8340
-void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
+void CAEScriptAudioEntity::UpdateParameters(int sound, short playPos) {
     CAESound* s = (CAESound*)sound;
     char* d = (char*)this;
     float pos[3] = { -1000.0f, -1000.0f, -1000.0f };

@@ -746,7 +746,7 @@ CStatic_4ee150::~CStatic_4ee150() {}
 // +0x150); events 0x3c..0x49 get speed 1 once their start time passed, event 0x4c fades toward its level
 // (down 20 dB and stopped once +0x80 is 100 ms old)
 // 0x4ebea0
-void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
+void CAEPedAudioEntity::UpdateParameters(int s, short playPos) {
     if (s == field_a0) {
         if ((short)playPos == -1) {
             field_a0 = 0;

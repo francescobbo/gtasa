@@ -10,7 +10,7 @@ public:
         field_a4 = 0;
         m_Physical = new CPhysical;
     }
-    virtual void UpdateParameters(int sound, int playPos); // 0x4e9a90
+    virtual void UpdateParameters(int sound, short playPos); // 0x4e9a90
     void PickAmbientGunFire(int* count, int* type, int* delay); // 0x4e9ae0
     void ProjectileFire(int type, int entity, int event); // 0x4e9b60
     void Service();                          // 0x4e9d60

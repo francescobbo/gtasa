@@ -108,7 +108,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
 // (row 0x4e4ae0, CAECollisionAudioEntity's own) events 2, 3 and 0x80 change speed once their start time
 // (+0x10) has passed; any other but 1 frees its slot when it ends
 // 0x4e4ae0
-void CAECollisionAudioEntity::UpdateParameters(int soundAddress, int playPos) {
+void CAECollisionAudioEntity::UpdateParameters(int soundAddress, short playPos) {
     CAESound* s = (CAESound*)soundAddress;
     char* d = (char*)this;
     int ev = s->m_Event;

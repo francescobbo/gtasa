@@ -97,7 +97,7 @@ void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
 // a door sound playing: the opening sounds 0x9f / 0xa1 are followed (once 10 s passed) by their closing
 // sounds 0xa0 / 0xa2 when only the opening one plays; a playing closing sound stops the opening one
 // 0x4e7520
-void CAEDoorAudioEntity::UpdateParameters(int s, int playPos) {
+void CAEDoorAudioEntity::UpdateParameters(int s, short playPos) {
     CAESound* sound = (CAESound*)s;
     unsigned now = gAudioTimeMs;
     if ((short)playPos <= 0)

@@ -70,24 +70,25 @@ inline void CAEStreamThread::CacheStatus() {
 // (the next track and the requested one opened, the channel given them), else the cached status
 // 0x4fe4c0
 __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, as in the original
-    struct { bool v; } zero = {}; // unidiomatic: a zero in a register for the flag compares, as the original's bl (still xor bl,bl here)
-    if (m_bStopRequest != zero.v) {
-        m_bStopRequest = zero.v;
+    struct { int v; } zero = {};
+    if (m_bStopRequest != (unsigned char)zero.v) {
+        *(unsigned char*)&m_bStopRequest = (unsigned char)zero.v;
         m_pStreamingChannel->Stop();
     }
-    if (m_bNeedsService == zero.v) {
-        if (m_bPreparingStream != zero.v)
+    if (m_bNeedsService == (unsigned char)zero.v) {
+        if (m_bPreparingStream != (unsigned char)zero.v)
             return;
         CacheStatus();
         return;
     }
     EnterCriticalSection(&m_criticalSection);
-    unsigned char user = m_bIsUserTrack;
-    int track = m_iTrackId, next = m_iNextTrackId;
-    unsigned char nextUser = m_bNextIsUserTrack;
-    unsigned startMs = m_nStartMs;
+    int track = m_iTrackId;
+    bool user = m_bIsUserTrack;
     unsigned char flag = m_TrackFlags;
-    m_bNeedsService = false;
+    bool nextUser = m_bNextIsUserTrack;
+    unsigned startMs = m_nStartMs;
+    int next = m_iNextTrackId;
+    *(unsigned char*)&m_bNeedsService = (unsigned char)zero.v;
     CAEStreamingDecoder* nextDec = 0;
     if (next != -1) {
         nextDec = OpenTrack(next, nextUser);

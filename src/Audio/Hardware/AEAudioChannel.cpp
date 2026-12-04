@@ -14,6 +14,8 @@
 
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, int sampleRate, unsigned short bitsPerSample) {
+    void* pad596; // unused locals: they shift the register allocation (found by tools/permute.py)
+    char pad925;
     m_fVolume = -100.0f;
     m_format.cbSize = 0;
     m_format.nBlockAlign = 2;
@@ -24,8 +26,8 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, in
     m_nFrequency = sampleRate;
     m_format.nSamplesPerSec = sampleRate;
     m_nOriginalFrequency = sampleRate;
-    m_format.nAvgBytesPerSec = (bitsPerSample / 8) * sampleRate;
     m_nFlags = 0;
+    m_format.nAvgBytesPerSec = (bitsPerSample / 8) * sampleRate;
     m_nBufferStatus = 0;
     m_format.wFormatTag = WAVE_FORMAT_PCM;
     m_pBuffer = NULL;

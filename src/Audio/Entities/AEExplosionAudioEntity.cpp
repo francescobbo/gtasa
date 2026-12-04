@@ -12,7 +12,7 @@
 
 // fades a playing explosion sound out by 1 dB a frame (not below 0)
 // 0x4e7670
-void CAEExplosionAudioEntity::UpdateParameters(int s, int playPos) {
+void CAEExplosionAudioEntity::UpdateParameters(int s, short playPos) {
     CAESound* sound = (CAESound*)s;
     if ((short)playPos <= 0)
         return;
@@ -32,6 +32,7 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
     CVector left = {-1.0f, 0.0f, 0.0f};
     CVector right = {1.0f, 0.0f, 0.0f};
     CAESound sound;
+    float v;
     if (ev != 0x81)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x34, 4)) {
@@ -49,10 +50,8 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
     AESoundManager.RequestNewSound(&sound);
     CVector rel;
     GetPositionRelativeToCamera(&rel, pos);
-    float xy = rel.x * rel.x + rel.y * rel.y;
-    float d = GetDistanceAttenuation(sqrtf(xy + rel.z * rel.z) / 12.0f);
-    float v = d + vv - 3.0;
-    float speedL, speedR;
+    float speedR, speedL;
+    v = GetDistanceAttenuation(sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z) / 12.0f) + vv;
     if (RandomBool(0.5f)) {
         speedL = (float)(gExplosionSpeeds_91e734[i] * SEMITONES_3);
         speedR = gExplosionSpeeds_91e734[i];
@@ -60,6 +59,7 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
         speedL = gExplosionSpeeds_91e734[i];
         speedR = (float)(gExplosionSpeeds_91e734[i] * SEMITONES_3);
     }
+    v = v - 3.0;
     sound.Initialise(4, 1, this, left, v, 12.0f, speedL, 1.0f, false, 0x1405, 0.0f, 0);
     AESoundManager.RequestNewSound(&sound);
     sound.Initialise(4, 1, this, right, v, 12.0f, speedR, 1.0f, false, 0x1405, 0.0f, 0);

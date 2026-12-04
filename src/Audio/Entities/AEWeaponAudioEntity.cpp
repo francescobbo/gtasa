@@ -490,7 +490,7 @@ CAETwinLoopSoundEntity g_93c760; // 0x93c760
 
 // sound: the manager's copy (CAESound*); playPos -1: it finished
 // 0x5101a0
-void CAEWeaponAudioEntity::UpdateParameters(int sound, int playPos) {
+void CAEWeaponAudioEntity::UpdateParameters(int sound, short playPos) {
     CAESound* s = (CAESound*)sound;
     unsigned now = gAudioTimeMs;
     short pos = (short)playPos;

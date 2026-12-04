@@ -36,7 +36,7 @@ class CAEMP3TrackLoader;
 #include "AEMP3BankLoader.h"
 
 // 0x4e2100
-void CAEAudioEntity::UpdateParameters(int sound, int playPosition) {}
+void CAEAudioEntity::UpdateParameters(int sound, short playPosition) {}
 
 // a doppler factor for a source moving from distance d0 to d1 between two times (ms), 1 when off
 // 0x4e2110

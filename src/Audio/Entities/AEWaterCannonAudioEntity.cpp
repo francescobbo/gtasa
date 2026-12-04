@@ -25,9 +25,9 @@ void CAEWaterCannonAudioEntity::SetSplashInfo(CVector position, float magnitude)
 void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx, short bank, short sfx, float speed, float volume, CVector pos,
                               float a8) {
     if (on) {
-    CAESound** slot = (CAESound**)((char*)this + 0x90) + idx;
+    CAESound** slot = field_90 + idx;
     if (!*slot) {
-        CAESound* tmp = (CAESound*)((char*)this + 8);
+        CAESound* tmp = &m_Sound;
         tmp->Initialise(bank, sfx, this, pos, volume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         this->m_Sound.m_RollOffFactor = a8;
         this->m_Sound.m_Flags = 4;
@@ -51,7 +51,7 @@ void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(char on, short idx
 void CAEWaterCannonAudioEntity::Service() {
     char* wc = (*(char **)&this->m_Entity);
     char on = 0;
-    if (!*((char*)this + 0x7c))
+    if (!m_bInitialised)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x3b, 0) || !AEAudioHardware.IsSoundBankLoaded(0x27, 2))
         return;
@@ -87,10 +87,8 @@ void CAEWaterCannonAudioEntity::Func_50e5c0() {
 }
 
 
-#include "AEAudioEntity.h"
-
 // 0x50e3e0
-void CAEWaterCannonAudioEntity::UpdateParameters(int sound, int playPos) {
+void CAEWaterCannonAudioEntity::UpdateParameters(int sound, short playPos) {
     if ((short)playPos == -1) {
         CAESound** p = field_90;
         for (int i = 4; i != 0; i--, p++) {

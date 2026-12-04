@@ -17,23 +17,22 @@ void CAEFireAudioEntity::Initialise(CFxSystem* system) { m_FxSystem = system; m_
 void CAEFireAudioEntity::Terminate() { AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1); m_FxSystem = 0; }
 
 // 0x4e7a90
-void CAEFireAudioEntity::UpdateParameters(int soundAddress, int playPosition) {
+void CAEFireAudioEntity::UpdateParameters(int soundAddress, short playPosition) {
     CAESound* sound = (CAESound*)soundAddress;
     if ((short)playPosition > 0) {
         if (m_FxSystem) {
             RwMatrix_fx m;
             m_FxSystem->GetCompositeMatrix(&m);
-            CVector pos = *(CVector*)&m[12];
-            sound->SetPosition(pos);
+            sound->SetPosition(*(CVector*)&m[12]);
         }
         int ev = sound->m_Event;
         if (ev == 1) {
             float v = sound->m_Volume;
             if (v < sound->m_ClientVariable) {
-                v = v + 2.0;
-                if (!(v < sound->m_ClientVariable))
-                    v = sound->m_ClientVariable;
-                sound->m_Volume = v;
+                double nv = v + 2.0;
+                if (!(nv < sound->m_ClientVariable))
+                    nv = sound->m_ClientVariable;
+                sound->m_Volume = (float)nv;
                 return;
             }
             sound->m_Event = 2;
