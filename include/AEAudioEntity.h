@@ -67,7 +67,8 @@ public:
     CAESound* field_a0; // +0xa0 the speech sound (object pointer: calls)
     char pad_a4[4];
     short m_speechSlot; // +0xa8 index into the speech slots at 0xbf1258 (0x1c bytes each; name from behaviour)
-    char pad_aa[0x100 - 0xaa];
+    char pad_aa[0xb4 - 0xaa];
+    int m_ContextNextPlayTimes[19]; // +0xb4, contexts 0x154..0x166
 };
 
 // the engine's speech entity without a ped (the audio engine +0x1e38)
@@ -204,6 +205,8 @@ public:
     char m_nThunderFrequencyVariationCounter; // +0x7c which of the three thunder speeds (0x93c68c) is next
     static void StaticReset(); // 0x5109c0
 };
+typedef char CAEWaterCannonAudioEntity_size_check[sizeof(CAEWaterCannonAudioEntity) == 0xa0 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAEWeatherAudioEntity_size_check[sizeof(CAEWeatherAudioEntity) == 0x80 || sizeof(void*) != 4 ? 1 : -1];
 
 // the ped's audio entity (CPed +0x138), fields as the CPed ctor and 0x4ebb80 (unit_4e9ad7.cpp) store them
 class CAEPedAudioEntity : public CAEAudioEntity { // vtable 0x8b6e90
@@ -267,6 +270,7 @@ public:
     int GetVehicleSoundCategory();             // 0x5008f0
     bool IsAccInhibitedForLowSpeed(const tVehicleAudioParams* params);        // 0x5009e0
     void* CopyModelAudioSettings(void* out, short model); // 0x5015e0
+    void UpdateGasPedalAudio(CVehicle* vehicle, int type); // 0x501890
     void StopVehicleSoundSlot(short slot);      // 0x501dc0
     static short RequestBankSlot(short bank);   // 0x500610 (one of the 10 vehicle bank slots 7..16, ref counted)
     float GetFlyingMetalVolume(class CPhysical* component);       // 0x501be0
@@ -484,6 +488,7 @@ public:
     void Dtor_4f2090();                          // 0x4f2090 the destructor's body (stops a report it started)
     virtual void UpdateParameters(int sound, int playPos); // 0x4f2820 the report's sounds, one after the other
     void PlayPoliceScannerDialogue(short* a, short* b);        // 0x4f2160 starts a report of the two 5-sound lists
+    void PlayNextDialogueSound();                  // 0x4f21f0
     void AddAudioEvent_4f2460(int ev, int crime, CVector* pos); // 0x4f2460 a crime report (event 0xa4) at pos
     static void EnableScanner();                   // 0x4f2040
     static void StopScanner(int stopNow);          // 0x4f2050
@@ -562,3 +567,6 @@ typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) 
 typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CAEPedAudioEntity_size_check[sizeof(CAEPedAudioEntity) == 0x15c || sizeof(void*) != 4 ? 1 : -1];
+
+// Address alias for legacy destructor bodies; the vtable itself is emitted by CAEAudioEntity.
+extern void* gAudioEntityVtable[]; // 0x8a3170

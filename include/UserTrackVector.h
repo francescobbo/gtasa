@@ -1,9 +1,12 @@
 #pragma once
+#include <new>
 
 struct CUserTrackEntryVector {
     int* first; // +0x0
     int* last;  // +0x4
     int* end;   // +0x8
+
+    ~CUserTrackEntryVector() { if (first) operator delete(first); }
 
     unsigned GrowCapacity(unsigned count); // 0x4ffc80
     int ElementAddress(int index); // 0x4ff7f0

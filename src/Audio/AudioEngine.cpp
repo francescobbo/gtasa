@@ -1,29 +1,25 @@
+#include "AEAudioPlatform.h"
+#include "AEAudioGameState.h"
+#include "AEAudioHardware.h"
+#include "AERadioTrackManager.h"
+#include "AESoundManager.h"
+#include "AEUserTracks.h"
+#include "AudioEngine.h"
 #include "AEVehicleAudioState.h"
 #include <new> // declare array delete separately from scalar delete
 // The audio engine (CAudioEngine, gta-reversed's name), units.txt row 0x512af7-0x514370: the engine's
 // members' inline destructors, its wrappers onto the member entities and the audio managers, the service and
 // start/stop, plus its dynamic initializer (0x89a800).
-#include "AudioEngine.h"
 #include "AEAudioEntity.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
-#include "AERadioTrackManager.h"
-#include "AEAudioHardware.h"
-#include "AESoundManager.h"
-#include "AEUserTracks.h"
 #include "AEAudioChannel.h"
 #include "Physical.h"
 
 // the menu volume settings (0..64) to the hardware's scaling factors
 #define VOLUME_SCALE (1.0 / 64)
 
-extern char gCodePause;  // 0xc0fd39
-extern char gUserPause;  // 0xc0fd3a
-extern char g_bd6f3d;  // 0xbd6f3d
-extern char* gFrontendVolumes; // 0xc5d0fc
-char* FindPlayerPed(int player); // 0x560ee0
-void DestroyAudioEngine();  // 0x89d600
 extern "C" int __cdecl atexit(void (__cdecl*)(void));
 
 // 0x512b00 target: ??1CAEFrontendAudioEntity@@QAE@XZ
@@ -166,28 +162,27 @@ void CAudioEngine::PlayPreloadedCutsceneTrack() { AECutsceneTrackManager.PlayPre
 // the cutscene track stopped; with a, the cutscene manager is serviced until it is done and the radio
 // station saved in +0x2 (or the retune one) restarts
 // 0x513220
-int CAudioEngine::StopCutsceneTrack(int a) {
+void CAudioEngine::StopCutsceneTrack(int a) {
     AECutsceneTrackManager.StopCutsceneTrack();
-    if (!(char)a) {
-        if (m_bPlayingMissionCompleteTrack)
-            *(unsigned short*)&m_bPlayingMissionCompleteTrack = 0x100;
-        return 0;
-    }
-    while (AECutsceneTrackManager.IsCutsceneTrackActive()) {
-        AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-        AEAudioHardware.Service();
-    }
-    if ((signed char)m_nCurrentRadioStationId >= 0) {
+    if ((char)a) {
+        while (AECutsceneTrackManager.IsCutsceneTrackActive()) {
+            AECutsceneTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
+            AEAudioHardware.Service();
+        }
+        if ((signed char)m_nCurrentRadioStationId >= 0) {
+            if (AERadioTrackManager.IsVehicleRadioActive())
+                AERadioTrackManager.StartRadio(m_nCurrentRadioStationId, 0, 0.0f, 0);
+            m_nCurrentRadioStationId = 0xff;
+            m_bPlayingMissionCompleteTrack = 0;
+            return;
+        }
         if (AERadioTrackManager.IsVehicleRadioActive())
-            AERadioTrackManager.StartRadio(m_nCurrentRadioStationId, 0, 0.0f, 0);
-        m_nCurrentRadioStationId = 0xff;
+            AERadioTrackManager.StartRadioWithSettings(StaticGetPlayerVehicleAudioSettingsForRadio());
         m_bPlayingMissionCompleteTrack = 0;
-        return 0;
+        return;
     }
-    if (AERadioTrackManager.IsVehicleRadioActive())
-        AERadioTrackManager.StartRadioWithSettings(StaticGetPlayerVehicleAudioSettingsForRadio());
-    m_bPlayingMissionCompleteTrack = 0;
-    return 0;
+    if (m_bPlayingMissionCompleteTrack)
+        *(unsigned short*)&m_bPlayingMissionCompleteTrack = 0x100;
 }
 
 // 0x5132f0
@@ -206,7 +201,7 @@ void CAudioEngine::PlayPreloadedBeatTrack(char a) {
 }
 
 // 0x513340
-int CAudioEngine::StopBeatTrack() { return StopCutsceneTrack(1); }
+void CAudioEngine::StopBeatTrack() { StopCutsceneTrack(1); }
 
 // 0x513350
 int* CAudioEngine::GetBeatInfo() { AEAudioHardware.GetBeatInfo(&field_8); return &field_8; }
@@ -314,13 +309,13 @@ void CAudioEngine::ResumeAllSounds() { AEAudioHardware.ResumeAllSounds(); }
 
 // 0x513710
 CAEScriptAudioEntity::CAEScriptAudioEntity() {
-    field_110 = (void*)(intptr_t)(0);
-    field_84 = 0;
+    *(float*)&field_84 = 0.0f;
     field_80 = 0;
     field_88 = 1.0f;
     field_7e = 0;
+    field_110 = (void*)(intptr_t)(0);
     field_7c = 0;
-    field_8c = 0;
+    *(float*)&field_8c = 0.0f;
 }
 
 // 0x5137d0 target: ??0CAEGlobalWeaponAudioEntity@@QAE@XZ
@@ -350,15 +345,16 @@ void CAudioEngine::Service() {
     if (FindPlayerPed(0))
         m_globalWeaponAudio->Service();
     m_collisionAudio.Service();
-    float v;
     if (!gUserPause && !gCodePause) {
-        v = g_bd6f3d ? 0.0f : 1.0f;
+        if (g_bd6f3d)
+            AEAudioHardware.SetStreamFaderScalingFactor(0.0f);
+        else
+            AEAudioHardware.SetStreamFaderScalingFactor(1.0f);
     } else {
         AEAudioHardware.SetMusicFaderScalingFactor(1.0f);
         AEAudioHardware.SetEffectsFaderScalingFactor(1.0f);
-        v = 1.0f;
+        AEAudioHardware.SetStreamFaderScalingFactor(1.0f);
     }
-    AEAudioHardware.SetStreamFaderScalingFactor(v);
     m_scriptAudio.Service();
     CAEPedSpeechAudioEntity::Service();
     AESoundManager.Service();
@@ -369,10 +365,9 @@ void CAudioEngine::Service() {
 // 0x513ae0
 void CAudioEngine::ServiceLoadingTune(float v) {
     float cur = AEAudioHardware.GetEffectsFaderScalingFactor();
-    if (cur < v) {
-        float n = (float)(cur + 0.005);
-        if (n < v)
-            v = n;
+    if (v > cur) {
+        double n = cur + 0.005;
+        v = v > n ? n : v;
     }
     AEAudioHardware.SetEffectsFaderScalingFactor(v);
     AESoundManager.Service();
@@ -387,14 +382,13 @@ void CAudioEngine::InitialisePostLoading() {
     m_collisionAudio.InitialisePostLoading();
     m_globalWeaponAudio = new CAEGlobalWeaponAudioEntity;
     m_globalWeaponAudio->Initialise();
-    static const int banks[12][2] = {{0x27, 2}, {0x1b, 3}, {0x8a, 0x13}, {0, 0x29}, {0x3b, 0}, {0x34, 4},
-                                     {0x8f, 5}, {0x33, 0x1f}, {0x69, 6}, {0x4a, 0x11}, {0x80, 0x20}, {0xd, 0x12}};
     for (;;) {
-        int k;
-        for (k = 0; k < 12; k++)
-            if (!AEAudioHardware.IsSoundBankLoaded(banks[k][0], banks[k][1]))
-                break;
-        if (k == 12)
+        if (AEAudioHardware.IsSoundBankLoaded(0x27, 2) && AEAudioHardware.IsSoundBankLoaded(0x1b, 3) &&
+            AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13) && AEAudioHardware.IsSoundBankLoaded(0, 0x29) &&
+            AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && AEAudioHardware.IsSoundBankLoaded(0x34, 4) &&
+            AEAudioHardware.IsSoundBankLoaded(0x8f, 5) && AEAudioHardware.IsSoundBankLoaded(0x33, 0x1f) &&
+            AEAudioHardware.IsSoundBankLoaded(0x69, 6) && AEAudioHardware.IsSoundBankLoaded(0x4a, 0x11) &&
+            AEAudioHardware.IsSoundBankLoaded(0x80, 0x20) && AEAudioHardware.IsSoundBankLoaded(0xd, 0x12))
             return;
         AEAudioHardware.Service();
     }
@@ -437,7 +431,8 @@ void CAudioEngine::GenerateGameFilename() {
     AESoundManager.Service();
     AESoundManager.PauseManually(1);
     m_nCurrentRadioStationId = 0xff;
-    *(unsigned short*)&m_bPlayingMissionCompleteTrack = 0;
+    m_bPlayingMissionCompleteTrack = 0;
+    m_bStoppingMissionCompleteTrack = 0;
 }
 
 // 0x513ea0
@@ -553,17 +548,9 @@ void CAudioEngine::PreloadBeatTrack(int track) {
     AECutsceneTrackManager.PreloadBeatTrack(track, 0);
 }
 
-// The dynamic initializer of AudioEngine (0x93c998). The compiler initialised most of the object statically
-// (its vtables are in the original's data) and only constructs the pedless speech entity and the door entity
-// here, then registers the destructor. Hand-written: defining the global here would let the compiler
-// generate it, but our exe takes the original's data.
-// 0x89a800
-void InitAudioEngine() {
-    AudioEngine.m_pedlessSpeechAudio.CAEPedlessSpeechAudioEntity::CAEPedlessSpeechAudioEntity();
-    AudioEngine.m_doorAudio.CAEDoorAudioEntity::CAEDoorAudioEntity();
-    atexit(DestroyAudioEngine);
-}
+// The compiler partially initialises the audio entity members statically and constructs the rest here.
+// 0x89a800 target: ??__EAudioEngine@@YAXXZ
+// 0x89d600 target: ??__FAudioEngine@@YAXXZ
+CAudioEngine AudioEngine; // 0x93c998
 
-// atexit's function for AudioEngine
-// 0x89d600
-void DestroyAudioEngine() { AudioEngine.~CAudioEngine(); }
+char* gFrontendVolumes; // 0xc5d0fc

@@ -91,25 +91,8 @@ struct CStatic_4ee150 { // 0x1c bytes
 };
 typedef char CStatic_4ee150_size_check[sizeof(CStatic_4ee150) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 
-struct CStaticE_89a170 {
-    ~CStaticE_89a170() {}
-};
-
-struct CStatic_449ec0 { // 0x74 bytes
-    CStatic_449ec0(); // 0x449ec0
-    ~CStatic_449ec0(); // 0x4fb500
-    char pad_0[0x8];
-    int field_8; // +0x8
-    char pad_c[0x68];
-};
-typedef char CStatic_449ec0_size_check[sizeof(CStatic_449ec0) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
-
 struct CStaticE_89a1d0 {
     ~CStaticE_89a1d0() {}
-};
-
-struct CStatic_d4fefa0 {
-    ~CStatic_d4fefa0(); // 0x4fefa0
 };
 
 struct CStatic_d5b1130 {

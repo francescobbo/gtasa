@@ -1,6 +1,5 @@
 #include "Ped.h"
 #include "DraftArg.h"
-#include "PedAudio.h"
 #include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
@@ -1988,7 +1987,7 @@ extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gPlayers[2][0x190]; // 0xc100d0 (+0x14d)
 static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs_770)
-        ((CPedAudio*)(owner + 0x394))->Func_4f1c70(ev);
+        ((CPed*)owner)->m_weaponAudio.Func_4f1c70(ev);
 }
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
@@ -2027,10 +2026,10 @@ void CWeapon::Update(CPed* ped) {
                     if (anim) {
                         float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
-                            ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x92);
+                            ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x92);
                         t = (float)(info->Func_76d5c0((ped->field_46c >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
-                            ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x93);
+                            ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x93);
                         if (gTimeMs_770 > (unsigned)field_10 &&
                             *(float*)(anim + 0x20) / *(float*)(*(char**)(anim + 0x14) + 0x10) < 0.8999999761581421)
                             field_10 = gTimeMs_770;
@@ -3153,7 +3152,7 @@ bool CWeaponFire_772::Func_772d40(char* ped, bool left, bool right) {
     if (!Func_772010(ped, left, right))
         return true;
     if (*(char**)(ped + 0x460))
-        ((CPedAudio*)(*(char**)(ped + 0x460) + 0x394))->Func_4f1c70(0x91);
+        ((CPed*)*(char**)(ped + 0x460))->m_weaponAudio.Func_4f1c70(0x91);
     if (!g_9e0ca0_772) {
         if (w->inClip > 0)
             w->inClip--;

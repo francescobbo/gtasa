@@ -58,6 +58,7 @@ typedef char tRadioState_size_check[sizeof(tRadioState) == 0x2c || sizeof(void*)
 
 class CAERadioTrackManager {
 public:
+    ~CAERadioTrackManager() {} // original atexit destructor is empty (0x89d5a0)
     void StartRadioWithSettings(tVehicleAudioSettings* settings); // 0x4f6df0  (from AudioEngine.cpp)
     bool IsRadioOn();             // 0x4f3830  (from AudioEngine.cpp)
     char GetCurrentRadioStationID();             // 0x4f38d0: current radio station  (from AudioEngine.cpp)
@@ -128,7 +129,8 @@ public:
     tRadioSettings m_ActiveSettings; // +0xc4
     tRadioState m_RadioStates[14]; // +0x100
     unsigned char m_UserTrackPlayMode; // +0x368 (v3.0 getter/store)
-    char pad_369[7];
+    char pad_369[3];
+    int m_PreviousStreamState; // +0x36c, statically initialised to -1
 };
 typedef char CAERadioTrackManager_size_check[sizeof(CAERadioTrackManager) == 0x370 || sizeof(void*) != 4 ? 1 : -1];
 extern CAERadioTrackManager AERadioTrackManager; // 0x93b9e0

@@ -25,9 +25,6 @@ struct CPlayerDataView_6a8 {
     char pad_8[0xc];
     float field_14;           // +0x14
 };
-struct CPedAudioView_6a8 {
-    void Func_4ed9e0(int ev, float a, float b, int c, int d, int e, int f); // 0x4ed9e0
-};
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 struct CSoundQuiet_6a8 {
     CSoundQuiet_6a8(void* entity, float volume, int time, CVector* pos); // 0x5fc2f0
@@ -1310,7 +1307,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
                 t = new CTaskSimpleFall(0x1a, 0, 700);
             else
                 t = new CTaskSimpleLand(0x7b);
-            ((CPedAudioView_6a8*)&ped->m_audio)->Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
+            ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
             CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
             if (pd) {
                 float v = g_8a24f0;
@@ -1338,7 +1335,7 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(void* p) {
             else
                 t = new CTaskSimpleLand(0x7a);
         }
-        ((CPedAudioView_6a8*)&ped->m_audio)->Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
+        ped->m_audio.Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
         CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
         if (pd) {
             float v = g_8a4850;
@@ -1813,7 +1810,6 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         ((CEntity*)field_60)->CleanUpOldReference((void**)&field_60);
 }
 
-struct CPedAudioMember_6aa4d0 { void TurnOffJetPack(); }; // 0x4ed880
 
 // Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
 // 0x6aa4d0
@@ -1845,7 +1841,7 @@ bool CTaskSimpleJetPack::MakeAbortable(void* p, int, void* ev) {
         t->field_68->Kill();
         t->field_68 = 0;
     }
-    ((CPedAudioMember_6aa4d0*)((char*)ped + 0x138))->TurnOffJetPack();
+    ped->m_audio.TurnOffJetPack();
     return true;
 }
 

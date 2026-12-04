@@ -1,5 +1,5 @@
 #include "StaticObjects.h"
-#include "FrontEndAudio.h"
+#include "AudioEngine.h"
 #include "HudColours.h"
 #include <stdio.h>
 #include "Pool.h"
@@ -198,7 +198,6 @@ extern int      g_945cb4;        // 0x945cb4
 extern int      g_c10260_440;        // 0xc10260
 extern char     g_9e1538_440;        // 0x9e1538
 extern unsigned gTimeInMs_440;       // 0xc0fd74
-extern CFrontEndAudio gAudio; // 0x93c998
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 CPed* FindPlayerPed(int player);              // 0x560ee0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
@@ -230,7 +229,7 @@ void UpdateTimer_440380() {
         int secs = remain / 1000;
         if (secs != gSecs_9e21d4_440) {
             if (gSecs_9e21d4_440 < 12) {
-                gAudio.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 st = g_9e21f4;
                 now = gTimeInMs_440;
             }
@@ -816,7 +815,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
         if (weaponMatch) {
             if (Func_43fb70((CUnk_422467*)ped) && (!g_9e1539 || headshot)) {
                 gRampageKills -= 1;
-                gAudio.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
             }
             unsigned short statId = (ped->m_pedType == 6) ? 0xce : 0xcd;
             IncrementStat(statId, 1.0f);
@@ -846,7 +845,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
 void Func_4408d0(void* vehicle, int playerIndex) {
     if (Func_43fbd0((CUnk_422467*)vehicle)) {
         gRampageKills -= 1;
-        gAudio.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
     }
     g_9e1540[playerIndex + *(short*)((char*)vehicle + 0x22) * 2] += 1;
     int vehType = ((CUnk_43f700_70b040*)vehicle)->Call();

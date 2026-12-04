@@ -81,19 +81,19 @@
 004e20f2 004e4ae0     97  wip   Audio/Hardware/AEAudioHardware.cpp  hardware/environment/utility/collision emissions; 79/106 incl 9 outside-range emissions; shared 0x1014 hardware layout, 10 previously unannotated helpers named
 004e4ae0 004e66e0     14  wip   Audio/Entities/AECollisionAudioEntity.cpp  collision callback, collision/scrape reports and sound pool; shared 0x1978 layout; provisional end
 004e66e0 004e6b10     10  wip   Audio/Managers/AECutsceneTrackManager.cpp  cutscene/beat track playback; shared 0x30 layout; provisional boundary
-004e6b10 004e7140     31  done  Audio/Loaders/AEDataStream.cpp  CAEDataStream; all 36 annotated emissions MATCH, including the three stream setters emitted at 0x4eb6a0-0x4eb6c0
+004e6b10 004e7140     31  done  Audio/Loaders/AEDataStream.cpp  CAEDataStream; all 33 annotated emissions MATCH; setter copies at 0x4eb6a0-0x4eb6c0 belong to AEMP3TrackLoader.cpp; relocations audited (2026-12-04; SDK/CRT targets checked separately)
 004e7140 004e7670      5  wip   Audio/Entities/AEDoorAudioEntity.cpp  door events and callback; 0x4e7140 unreferenced lea helper unwritten, owner unresolved
-004e7670 004e7a40      2  wip   Audio/Entities/AEExplosionAudioEntity.cpp  explosion callback and event; provisional boundary
+004e7670 004e7a40      2  wip   Audio/Entities/AEExplosionAudioEntity.cpp  explosion callback and event; exact double pitch multiplier restored; provisional boundary
 004e7a40 004e7fd0      7  wip   Audio/Entities/AEFireAudioEntity.cpp  fire/water sounds; emitted CAESound setter 0x4e7a40 lives in AESound.cpp; provisional start
 004e7fd0 004e9a90      7  wip   Audio/Entities/AEFrontendAudioEntity.cpp  frontend events/state/callback and inline sound/entity helpers; provisional start
 004e9a90 004ea760      5  wip   Audio/Entities/AEGlobalWeaponAudioEntity.cpp  ambient gunfire and global weapon events; RTTI + reference class
-004ea760 004eb6a0     21  wip   Audio/Loaders/AEMP3BankLoader.cpp  bank lookup, slot and loading requests; CAEBankLoader base methods emitted here
-004eb6a0 004ebb80     11  wip   Audio/Loaders/AEMP3TrackLoader.cpp  track lookup and stream construction; 3 CAEDataStream setters at start live in AEDataStream.cpp
+004ea760 004eb6a0     21  wip   Audio/Loaders/AEMP3BankLoader.cpp  typed bank/slot/sample/request records; real lifecycle; 5/21 MATCH; CAEBankLoader base methods emitted here
+004eb6a0 004ebb80     11  wip   Audio/Loaders/AEMP3TrackLoader.cpp  typed track/pack records and stream construction; real lifecycle; 7/11 MATCH incl 3 out-of-line CAEDataStream setters at start
 004ebb80 004ee150     18  wip   Audio/Entities/AEPedAudioEntity.cpp  ped audio, callback, jetpack and loops; provisional end
 004ee150 004f1c70     80  wip   Audio/Entities/AEPedSpeechAudioEntity.cpp  ped/pedless speech and shared CAEPedSpeechSlot emissions; provisional boundaries
 004f1c70 004f1de0      4  wip   Audio/Entities/AEPedWeaponAudioEntity.cpp  ped weapon event dispatcher and lifetime/service methods; provisional boundary
-004f1de0 004f2a20     13  wip   Audio/Entities/AEPoliceScannerAudioEntity.cpp  scanner report loading, dialogue, callback and per-frame service; provisional start
-004f2a20 004f321f     18  done  Audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
+004f1de0 004f2a20     13  wip   Audio/Entities/AEPoliceScannerAudioEntity.cpp  scanner report loading, instance dialogue chaining, callback and static per-frame service; provisional start
+004f2a20 004f321f     18  done  Audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 004f321f 004f78b0     42  wip   Audio/Managers/AERadioTrackManager.cpp  named radio state/settings/history; inline CPad query and inferred CAESound setter emissions; provisional bounds
 004f78b0 004fa550     17  wip   Audio/Entities/AEScriptAudioEntity.cpp  mission slots, event dispatch, callback and service; shared slot layout; provisional start
 004fa550 004fad00     12  wip   Audio/AESmoothFadeThread.cpp  CAESmoothFadeThread (reference name; 9/12 MATCH); provisional object boundaries
@@ -102,19 +102,19 @@
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
 004fd1c0 004fe331     25  wip   Audio/Hardware/AEStreamingChannel.cpp  CAEStreamingChannel (13/25; named decoder/EQ/state fields in AEAudioChannel.h; SDK parametric EQ, PAUSED/READY states)
 004fe331 004fe340      0  ?     unit_4fe331
-004fe340 004fe3e2      3  done  Audio/Loaders/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
+004fe340 004fe3e2      3  done  Audio/Loaders/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 004fe3e2 004fef00     21  wip   Audio/AEStreamThread.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown; bulk: 2 written, compiles
 004fef00 004ff2d9      6  wip   Audio/Entities/AETwinLoopSoundEntity.cpp  CAETwinLoopSoundEntity; bulk: 1 written, compiles
-004ff2d9 005004c0     45  wip   Audio/AEUserTracks.cpp  user-track scan/load/selection and emitted vector/allocator helpers; provisional end
+004ff2d9 005004c0     45  wip   Audio/AEUserTracks.cpp  user-track scan/load/selection and emitted vector/allocator helpers; scan file routing, record writes and ownership restored; provisional end
 005004c0 0050dfa0    107  wip   Audio/Entities/AEVehicleAudioEntity.cpp  named playback/events/service; typed audio/vehicle/transmission/damage views; no access macros; aircraft/train views and config names remain; original object ownership unresolved
 0050dfa0 0050e040      4  wip   Audio/AudioMemoryHooks.cpp  zeroing RenderWare-backed allocation callbacks; host library unidentified
-0050e040 0050e3c5     15  done  Audio/Loaders/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
+0050e040 0050e3c5     15  done  Audio/Loaders/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)
 0050e3e0 0050e7b0      7  wip   Audio/Entities/AEWaterCannonAudioEntity.cpp  water-cannon splash state, service, sound update and callback; shared 0xa0 layout
-0050e7b0 0050e9b7     10  done  Audio/Loaders/AEWaveDecoder.cpp  CAEWaveDecoder  (10/10 matched; file name inferred from class)
+0050e7b0 0050e9b7     10  done  Audio/Loaders/AEWaveDecoder.cpp  CAEWaveDecoder  (10/10 matched; file name inferred from class); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 0050e9b7 005109c0     18  wip   Audio/Entities/AEWeaponAudioEntity.cpp  weapon events and callback, including 0x510610; provisional end
 005109c0 00512320      4  wip   Audio/Entities/AEWeatherAudioEntity.cpp  weather loops, callback and thunder; provisional start
-00512320 00512af7     14  done  Audio/Loaders/AEWMADecoder.cpp  CAEWMADecoder  (14/14 matched)
+00512320 00512af7     14  done  Audio/Loaders/AEWMADecoder.cpp  CAEWMADecoder  (14/14 matched); relocations audited (2026-12-04; SDK/CRT targets checked separately)
 00512af7 00514370    112  wip   Audio/AudioEngine.cpp  CAudioEngine and the out-of-line copies of its member entities' inline destructors (0x512b00..0x512ca0); ambience stop 0x5133b0 reconstructed; menu radio preview and audio engine shutdown
 00514370 00514c50      9  wip   Audio/AudioZones.cpp  CAudioZones (gta-reversed): audio spheres / boxes, Init, Register*, SwitchAudioZone, Update; the Steam-only tAudioZoneBox accessors first
 00514c50 005154c2      8  class CBugstarInterface  CBugstarInterface (from 0x514c50: the bugstar message buffer CUnk_514c50, include/Unk_514c50.h)

@@ -1,23 +1,16 @@
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
 // Provisional source split by class ownership; original object boundaries are not established.
 #include "Entity.h"
-#include "AEAudioUtility.h"
-#include "AEAudioHardware.h"
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
 #include "AESound.h"
-#include "AESoundManager.h"
 #include "Matrix.h"
 
-void GetSoundPositionRelativeToCamera(CVector* out, CVector* pos); // 0x4e2400
-extern char gUserPause; // 0xc0fd3a (game paused / menu)
-extern char gCodePause; // 0xc0fd39
-extern unsigned gAudioTimeMs;          // 0xc0fd74
-extern unsigned gTime2; // 0xc0fd78
-extern char gCams[];                // 0xbfc5c8 (0x238 per camera: +0 mode word)
-extern unsigned char gActiveCam;    // 0xbfc4a1
-extern float gSlowMotionFrequencyScale;                  // 0x93bd68 (0.5: the slow-motion speed factor)
-bool IsSlowMotionActive();                 // 0x57a8e0
-float GetDopplerRelativeFrequency(float d0, float d1, unsigned t0, unsigned t1, float scale); // 0x4e2110
 static inline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
 static inline void FollowSoundEntity(CAESound* s) {
     if ((unsigned char&)s->m_Flags & 0x80) {
@@ -50,7 +43,7 @@ static inline float GetSoundChannelFrequency(CAESound* s) {
 }
 static inline void GetSoundChannelPosition(CAESound* s, CVector* v) {
     if (!((unsigned char&)s->m_Flags & 1))
-        GetSoundPositionRelativeToCamera(v, &s->m_CurrPos);
+        GetPositionRelativeToCamera(v, &s->m_CurrPos);
     else
         *v = s->m_CurrPos;
 }
@@ -63,12 +56,11 @@ CAESoundChannelSlot::~CAESoundChannelSlot() {}
 
 // 0x4fb340
 void CAESoundManager::Reset() {
-    CAESound* s = m_aSounds;
-    for (int n = 300; n; n--, s++) {
-        void** e = (void**)&s->m_PhysicalEntity;
-        if (s->m_IsInUse) {
+    for (int i = 0; i < 300; i++) {
+        void** e = (void**)&m_aSounds[i].m_PhysicalEntity;
+        if (m_aSounds[i].m_IsInUse) {
             void* ent = *e;
-            s->m_HasRequestedStopped = 1;
+            m_aSounds[i].m_HasRequestedStopped = 1;
             if (ent) {
                 ((CEntity*)ent)->CleanUpOldReference(e);
                 *e = 0;
@@ -84,9 +76,8 @@ void CAESoundManager::PauseManually(char a0) { m_bManuallyPaused = a0; }
 short CAESoundManager::AreSoundsPlayingInBankSlot(short slot) {
     bool found = false;
     for (short i = 0; i < 300; i++) {
-        CAESound* s = &m_aSounds[i];
-        if (s->m_IsInUse && s->m_BankSlotId == slot) {
-            if (s->m_IsPhysicallyPlaying)
+        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_BankSlotId == slot) {
+            if (m_aSounds[i].m_IsPhysicallyPlaying)
                 return 2;
             found = true;
         }
@@ -100,9 +91,8 @@ short CAESoundManager::AreSoundsPlayingInBankSlot(short slot) {
 short CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(short event, void* owner) {
     char found = 0;
     for (short i = 0; i < 300; i++) {
-        CAESound* s = &m_aSounds[i];
-        if (s->m_IsInUse && s->m_Event == event && s->m_AudioEntity == owner) {
-            if (s->m_IsPhysicallyPlaying)
+        if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == owner) {
+            if (m_aSounds[i].m_IsPhysicallyPlaying)
                 return 2;
             found = 1;
         }
@@ -139,25 +129,20 @@ short CAESoundManager::GetVirtualChannelForPhysicalChannel(short channel) {
 
 // 0x4fb9b0
 void CAESoundManager::Terminate() {
-    CAESoundChannelSlot*& slots = (CAESoundChannelSlot*&)m_pPhysicallyPlayingSoundList;
-    short*& offsets = m_pChannelPositions;
-    short*& order = m_pPrioritisedSoundList;
-    delete[] slots;
-    operator delete(offsets);
-    operator delete(order);
-    slots = 0;
-    offsets = 0;
-    order = 0;
+    delete[] (CAESoundChannelSlot*)m_pPhysicallyPlayingSoundList;
+    operator delete(m_pChannelPositions);
+    operator delete(m_pPrioritisedSoundList);
+    m_pPhysicallyPlayingSoundList = 0;
+    m_pChannelPositions = 0;
+    m_pPrioritisedSoundList = 0;
 }
 
 // 0x4fba20
 CAESound* CAESoundManager::RequestNewSound(CAESound* sound) {
     short k = 0;
-    do {
+    for (; k < 300; k++)
         if (m_aSounds[k].m_IsInUse == 0)
             break;
-        k++;
-    } while (k < 300);
     if (k >= 300)
         return 0;
     CAESound* slot = &m_aSounds[k];
@@ -180,11 +165,12 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, v
         CAESound& sound = m_aSounds[i];
         void** reference = (void**)&sound.m_PhysicalEntity;
         if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner) {
+            void* phys = *reference;
             (unsigned short&)sound.m_Flags &= 0xfffb;
             sound.m_HasRequestedStopped = 1;
             sound.m_AudioEntity = 0;
-            if (*reference) {
-                ((CEntity*)*reference)->CleanUpOldReference(reference);
+            if (phys) {
+                ((CEntity*)phys)->CleanUpOldReference(reference);
                 *reference = 0;
             }
         }
@@ -196,12 +182,13 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(sho
     for (int i = 0; i < 300; ++i) {
         CAESound& sound = m_aSounds[i];
         void** reference = (void**)&sound.m_PhysicalEntity;
-        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner && entity == *reference) {
+        if (sound.m_IsInUse && sound.m_Event == event && sound.m_AudioEntity == owner && *reference == entity) {
             (unsigned short&)sound.m_Flags &= 0xfffb;
+            void* phys = *reference;
             sound.m_HasRequestedStopped = 1;
             sound.m_AudioEntity = 0;
-            if (*reference) {
-                ((CEntity*)*reference)->CleanUpOldReference(reference);
+            if (phys) {
+                ((CEntity*)phys)->CleanUpOldReference(reference);
                 *reference = 0;
             }
         }
@@ -274,7 +261,7 @@ void CAESoundManager::Service() {
             delta = (unsigned short)((short)t - (short&)m_nTimeLastCalledUnpaused);
         m_bWasGamePausedLastFrame = 0;
     } else {
-        t = gTime2;
+        t = gPauseModeTimeMs;
         if (!m_bWasGamePausedLastFrame) {
             m_nTimeLastCalledUnpaused = m_nTimeLastCalled;
             delta = 0;
@@ -463,3 +450,9 @@ void CAESoundManager::Service() {
             s->m_FrameDelay = w - 1;
     }
 }
+
+// Default constructor emitted for the sound manager's embedded array.
+// 0x449ec0 target: ??0CAESound@@QAE@XZ
+// 0x89a1a0 target: ??__EAESoundManager@@YAXXZ
+// 0x89d5b0 target: ??__FAESoundManager@@YAXXZ
+CAESoundManager AESoundManager; // 0xbf2278

@@ -1,11 +1,18 @@
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEPedSpeechState.h"
+#include "AEAudioGameState.h"
+#include "AEAudioHardware.h"
+#include "AEPedSpeechSlot.h"
+#include "AERadioTrackManager.h"
+#include "AESoundManager.h"
+#include "AudioEngine.h"
+#include "AERadioData.h"
+#include "AEPoliceScannerState.h"
 #include "AEVehicleAudioState.h"
 #include "AEUserTracks.h"
-#include "AEPedSpeechSlot.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
 #include "Placeable.h"
-#include "AEAudioUtility.h"
-#include "AERadioTrackManager.h"
-#include "AEAudioHardware.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -18,27 +25,13 @@
 #include <mmsystem.h>
 #include <dsound.h>
 #include "AEAudioChannel.h"
-#include "AudioEngine.h"
-#include "AESoundManager.h"
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
 
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
-extern float g_bf1304; // 0xbf1304
-extern char g_bf1309; // 0xbf1309
-extern int g_bf131c; // 0xbf131c
-extern int g_bf1354; // 0xbf1354
-extern short g_bf1358; // 0xbf1358
-extern int g_bf135c; // 0xbf135c
-FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-int   FileClose(FILE* f);                             // 0x548970
 
 // Hardware channel allocation and audio subsystem startup.
-extern CAEAudioHardware gAudioHardware;            // 0xbd6f60
-int RandomTrackIndex(int lo, int hi);               // 0x4e4240: random in [lo, hi]
 int GetFullFavoriteRadioStationList();                             // 0x56f620
-extern int gTimeMs;                           // 0xc0fd74
 
 
 // 0x5d4090
@@ -78,9 +71,11 @@ bool CAERadioTrackManager::Initialise(int channel) {
         state.TrackPlayTime = -1;
         state.GameClockDays = -1;
         state.GameClockHours = -1;
+        // Matching: a walking TrackQueue pointer keeps the original's loop (the indexed form is unrolled).
+        int* queue = state.TrackQueue;
         for (int j = 0; j < 3; j++) {
             state.Elapsed[j] = 0;
-            state.TrackQueue[j] = -1;
+            *queue++ = -1;
             state.TrackTypes[j] = 6;
         }
         m_TracksInARow[k] = 0;
@@ -161,13 +156,13 @@ bool CAEAmbienceTrackManager::Initialise(int channel) {
 
 // 0x5d44a0
 bool CAESoundManager::Initialise() {
-    unsigned short channels = (unsigned short)gAudioHardware.GetNumAvailableChannels();
+    unsigned short channels = (unsigned short)AEAudioHardware.GetNumAvailableChannels();
     if (channels <= 10)
         return false;
     if (channels >= 300)
         channels = 300;
     m_nNumAllocatedPhysicalChannels = channels;
-    m_nAudioHardwareHandle = (short)gAudioHardware.AllocateChannels(channels);
+    m_nAudioHardwareHandle = (short)AEAudioHardware.AllocateChannels(channels);
     if (m_nAudioHardwareHandle == -1)
         return false;
     // The target allocates the trivial two-byte slot class; the manager stores its indices.
@@ -180,7 +175,7 @@ bool CAESoundManager::Initialise() {
     }
     for (short i = 0; i < m_nNumAllocatedPhysicalChannels; i++)
         m_pPhysicallyPlayingSoundList[i] = -1;
-    m_nTimeLastCalled = gTimeMs;
+    m_nTimeLastCalled = (int&)gAudioTimeMs;
     m_nTimeLastCalledUnpaused = 0;
     m_bWasGamePausedLastFrame = 0;
     m_bManuallyPaused = 0;
@@ -188,13 +183,6 @@ bool CAESoundManager::Initialise() {
     return true;
 }
 
-extern float g_bd87a8; // 0xbd87a8
-extern float g_bd87ac; // 0xbd87ac
-extern float g_bd87b0; // 0xbd87b0
-extern float g_bd87b4; // 0xbd87b4
-extern float g_bd87b8[48][2];                        // 0xbd87b8
-extern LARGE_INTEGER gAudioPerformanceFrequency;                       // 0xbd8798: performance frequency
-extern unsigned __int64 gAudioStartTimeMs;                    // 0xbd87a0: start time (ms)
 // 0x5d4620
 void InitialiseAudioTimeAndAttenuation() {
     g_bd87a8 = 0.0f;
@@ -215,52 +203,43 @@ void InitialiseAudioTimeAndAttenuation() {
 
 // 0x5d46e0
 void LoadPedAudioBanks() {
-    gAudioHardware.LoadSoundBank(0, 0x29);
-    gAudioHardware.LoadSoundBank(0x80, 0x20);
+    AEAudioHardware.LoadSoundBank(0, 0x29);
+    AEAudioHardware.LoadSoundBank(0x80, 0x20);
 }
 
-extern CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
-extern short g_bf0a50[0x96][2];         // 0xbf0a50
-extern int g_bf0ca8[0x168];             // 0xbf0ca8
-extern short gConversationLines[4][2];            // 0xbf0a28
-extern short g_bf0a4c; // 0xbf0a4c
-extern short gConversationSlotFirst_bf0a40; // 0xbf0a40
-extern void* g_bf0a48; // 0xbf0a48
-extern void* g_bf0a44; // 0xbf0a44
-extern short gConversationSlotSecond_bf0a3c; // 0xbf0a3c
-extern CPed* g_bf0a38; // 0xbf0a38
-extern char g_bf0a1a; // 0xbf0a1a
-extern char g_bf0a17; // 0xbf0a17
-extern short g_bf0a1c; // 0xbf0a1c
-extern char g_bf0a16; // 0xbf0a16
-extern char g_bf0a13; // 0xbf0a13
-extern char gPedSpeechPlaying; // 0xbf0a12
-extern int g_bf0a20; // 0xbf0a20
-extern short g_bf0a18; // 0xbf0a18
-extern short g_bf0a14; // 0xbf0a14
-extern short g_bf0a10; // 0xbf0a10
 // 0x5d4700
 void InitialisePedSpeechState() {
-    for (int i = 0; i < 6; i++) {
-        CAEPedSpeechSlot& slot = gSpeechSlots[i];
-        slot.Status = 0;
-        slot.SoundID = -1;
-        slot.SoundBankID = -1;
-        slot.GlobalContext = -1;
-        slot.AudioEntity = 0;
-        slot.Sound = 0;
-        slot.StartPlaybackTime = 0;
-        slot.PedAudioType = -1;
-        slot.ReservedForPedConversation = 0;
-        slot.ReservedForPlayerConversation = 0;
-        slot.ForceAudible = 0;
-    }
-    for (int i = 0; i < 0x96; i++)
-        g_bf0a50[i][0] = g_bf0a50[i][1] = -1;
+    // Matching: the original keeps these as pointer-walking loops (the indexed forms get unrolled).
+    CAEPedSpeechSlot* slot = gSpeechSlots;
+    int n = 6;
+    do {
+        slot->Status = 0;
+        slot->SoundID = -1;
+        slot->SoundBankID = -1;
+        slot->GlobalContext = -1;
+        slot->AudioEntity = 0;
+        slot->Sound = 0;
+        slot->StartPlaybackTime = 0;
+        slot->PedAudioType = -1;
+        slot->ReservedForPedConversation = 0;
+        slot->ReservedForPlayerConversation = 0;
+        slot->ForceAudible = 0;
+        slot++;
+    } while (--n);
+    short* recent = &gRecentSpeech_bf0a50[0][1];
+    int nRecent = 0x96;
+    do {
+        recent[-1] = -1;
+        *recent = -1;
+        recent += 2;
+    } while (--nRecent);
     g_bf0a4c = 0;
     CAEPedSpeechAudioEntity::Reset();
-    for (int i = 0; i < 0x168; i++)
-        g_bf0ca8[i] = gTimeMs + RandomTrackIndex(3000, 7000);
+    int* timer = g_bf0ca8;
+    int nTimer = 0x168;
+    do {
+        *timer++ = (int&)gAudioTimeMs + RandomTrackIndex(3000, 7000);
+    } while (--nTimer);
     gConversationSlotFirst_bf0a40 = -1;
     g_bf0a48 = 0;
     g_bf0a44 = 0;
@@ -268,8 +247,13 @@ void InitialisePedSpeechState() {
     g_bf0a38 = 0;
     g_bf0a1a = 0;
     g_bf0a17 = 0;
-    for (int i = 0; i < 4; i++)
-        gConversationLines[i][0] = gConversationLines[i][1] = -1;
+    short* line = &gConversationLines[0][1];
+    int nLines = 4;
+    do {
+        line[-1] = -1;
+        *line = -1;
+        line += 2;
+    } while (--nLines);
     g_bf0a4c = 0;
     g_bf0a1c = -1;
     g_bf0a16 = 0;
@@ -283,13 +267,17 @@ void InitialisePedSpeechState() {
 
 // 0x5d4840
 void InitialiseVehicleAudioState() {
-    for (int i = 0; i < 10; i++) {
-        gVehicleAudioBankSlots[i].BankID = -1;
-        gVehicleAudioBankSlots[i].RefCount = 0;
-    }
-    gAudioHardware.LoadSoundBank(0x8a, 0x13);
-    gAudioHardware.LoadSoundBank(0xd, 0x12);
-    gAudioHardware.LoadSoundBank(0x4a, 0x11);
+    // Matching: a walking pointer keeps the original's loop (the indexed form gets unrolled).
+    short* refCount = &gVehicleAudioBankSlots[0].RefCount;
+    int i = 10;
+    do {
+        refCount[-1] = -1;
+        *refCount = 0;
+        refCount += 2;
+    } while (--i);
+    AEAudioHardware.LoadSoundBank(0x8a, 0x13);
+    AEAudioHardware.LoadSoundBank(0xd, 0x12);
+    AEAudioHardware.LoadSoundBank(0x4a, 0x11);
     gVehicleAudioSettingsForRadio = 0;
     gVehicleAudioRadioDriver = 0;
     gVehicleAudioPlayerDriver = 0;
@@ -309,19 +297,21 @@ void CAEFrontendAudioEntity::Initialise() {
     m_LastTimeTimerCount = 0;
     m_IsAmplifierWakeUpPlaying = 0;
     m_AmplifierWakeUpSound = 0;
-    gAudioHardware.LoadSoundBank(0x3c, 1);
-    gAudioHardware.LoadSoundBank(0x3b, 0);
-    gAudioHardware.LoadSoundBank(0x1c, 0x2a);
+    AEAudioHardware.LoadSoundBank(0x3c, 1);
+    AEAudioHardware.LoadSoundBank(0x3b, 0);
+    AEAudioHardware.LoadSoundBank(0x1c, 0x2a);
     m_LoadingTuneSeed = (unsigned char)RandomTrackIndex(0, 3);
-    gAudioHardware.LoadSound(0x52, (unsigned short)((signed char)m_LoadingTuneSeed * 2), 2);
-    gAudioHardware.LoadSound(0x52, (unsigned short)((signed char)m_LoadingTuneSeed * 2 + 1), 5);
+    AEAudioHardware.LoadSound(0x52, (unsigned short)((signed char)m_LoadingTuneSeed * 2), 2);
+    AEAudioHardware.LoadSound(0x52, (unsigned short)((signed char)m_LoadingTuneSeed * 2 + 1), 5);
 }
 
 // 0x5d49b0
 void CAEScriptAudioEntity::InitialiseMissionAudioSlots() {
+    // Matching: the original is the four slots unrolled, with the -1000.0f position copied through stack temporaries.
     for (int i = 0; i < 4; i++) {
         CAEMissionAudioSlot& slot = m_aMissionAudioSlots[i];
-        slot.m_Position.x = slot.m_Position.y = slot.m_Position.z = -1000.0f;
+        CVector pos = {-1000.0f, -1000.0f, -1000.0f};
+        slot.m_Position = pos;
         slot.m_Entity = 0;
         slot.m_Sound = 0;
         slot.m_Event = slot.m_Bank = slot.m_SoundId = -1;
@@ -349,9 +339,7 @@ void CAECollisionAudioEntity::Initialise() {
 }
 
 // 0x5d4b30
-void InitialisePoliceScannerState() { g_bf1304 = 0.0f; g_bf135c = 0; g_bf1309 = 0; g_bf1358 = 0; g_bf1354 = 0; g_bf131c = 0; }
-extern CAERadioTrackManager gAERadio;   // 0x93b9e0
-extern char* gFrontendVolumes;              // 0xc5d0fc: AUDIO\CONFIG\EVENTVOL.DAT contents
+void InitialisePoliceScannerState() { g_bf1304 = 0.0f; g_bf135c = 0; g_bf1309 = 0; g_bf1358 = 0; g_bf1354 = 0; gScannerCurrentReport = 0; }
 
 
 void Func_59cbe0();                 // 0x59cbe0
@@ -359,10 +347,30 @@ void CdStreamRead();                 // 0x59cbf0
 // 0x5d4b60
 bool CAudioEngine::Initialise() {
     Func_59cbe0();
-    if (!gAudioHardware.Initialise())
+    if (!AEAudioHardware.Initialise())
         return false;
-    m_nAudioHardwareHandle = (short)gAudioHardware.AllocateChannels(1);
-    if (!gAERadio.Initialise(m_nAudioHardwareHandle))
+    int slot;
+    if (1 > (unsigned short)AEAudioHardware.m_nNumAvailableChannels) {
+        slot = -1;
+    } else {
+        int i = 0;
+        for (; i < 64;) {
+            int used = AEAudioHardware.m_aNumChannelsInSlot[i];
+            if (used > 0) {
+                i += used;
+                continue;
+            }
+            AEAudioHardware.m_aNumChannelsInSlot[i] = 1;
+            AEAudioHardware.m_nNumAvailableChannels -= 1;
+            break;
+        }
+        if (i >= 64)
+            slot = -1;
+        else
+            slot = (unsigned short)i;
+    }
+    m_nAudioHardwareHandle = (short)slot;
+    if (!AERadioTrackManager.Initialise(m_nAudioHardwareHandle))
         return false;
     AECutsceneTrackManager.m_nAudioChannel = m_nAudioHardwareHandle;
     AECutsceneTrackManager.m_nStatus = 8;
@@ -397,10 +405,10 @@ bool CAudioEngine::Initialise() {
     LoadPedAudioBanks();
     InitialisePedSpeechState();
     InitialiseVehicleAudioState();
-    gAudioHardware.LoadSoundBank(0x34, 4);
-    gAudioHardware.LoadSoundBank(0x69, 6);
-    gAudioHardware.LoadSoundBank(0x33, 0x1f);
-    gAudioHardware.LoadSoundBank(0x34, 4);
+    AEAudioHardware.LoadSoundBank(0x34, 4);
+    AEAudioHardware.LoadSoundBank(0x69, 6);
+    AEAudioHardware.LoadSoundBank(0x33, 0x1f);
+    AEAudioHardware.LoadSoundBank(0x34, 4);
     InitialisePoliceScannerState();
     m_scriptAudio.InitialiseMissionAudioSlots();
     m_pedlessSpeechAudio.Initialise();

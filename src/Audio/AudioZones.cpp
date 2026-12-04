@@ -1,18 +1,9 @@
+#include "AEAudioGameState.h"
 // AudioZones.cpp (gta-reversed's file and class name): 0x514370-0x514c50, after the audio engine's object.
 #include "AudioZones.h"
 #include <math.h>
 #include <string.h>
 
-extern tAudioZoneSphere gAudioSpheres_bfbfe0[]; // 0xbfbfe0 (gta-reversed: CAudioZones::m_aSpheres)
-extern int gNumAudioSpheres;                    // 0xbfb108 (m_NumSpheres)
-extern tAudioZoneBox gAudioBoxes_bfb110[];      // 0xbfb110 (m_aBoxes)
-extern int gNumAudioBoxes;                      // 0xbfb104 (m_NumBoxes)
-extern int gActiveAudioSphereIndices[10];                        // 0xbfb0d4 the active spheres (m_aActiveSpheres)
-extern int gNumActiveAudioSpheres;                            // 0xbfb100 their count (m_NumActiveSpheres)
-extern int gActiveAudioBoxIndices[10];                        // 0xbfb0ac the active boxes (m_aActiveBoxes)
-extern int gNumActiveAudioBoxes;                            // 0xbfb0fc their count (m_NumActiveBoxes)
-extern unsigned gFrameCounter;                  // 0xc0fd40
-extern float gAudioZonePos_bfc034[3];           // 0xbfc034 position of the last update
 
 // 0x514370
 float tAudioZoneBox::GetMinX() { return m_Min[0] * 0.125; }
@@ -43,41 +34,40 @@ void CAudioZones::Init() { gNumAudioSpheres = 0; gNumAudioBoxes = 0; gNumActiveA
 
 // 0x5144e0
 void CAudioZones::RegisterAudioSphere(const char* name, short id, bool on, float x, float y, float z, float r) {
-    tAudioZoneSphere* s = &gAudioSpheres_bfbfe0[gNumAudioSpheres];
-    strcpy(s->m_szName, name);
-    s->m_nAudioZone = id;
-    s->m_Flags = (on & 1) | (s->m_Flags & 0xfffe);
-    s->m_Centre.x = x;
+    strcpy(gAudioSpheres_bfbfe0[gNumAudioSpheres].m_szName, name);
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_nAudioZone = id;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Flags = (on & 1) | (gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Flags & 0xfffe);
+    gAudioSpheres_bfbfe0[gNumAudioSpheres].m_Centre.x = x;
     gNumAudioSpheres++;
-    s->m_Centre.y = y;
-    s->m_Centre.z = z;
-    s->m_fRadius = r;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_Centre.y = y;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_Centre.z = z;
+    gAudioSpheres_bfbfe0[gNumAudioSpheres - 1].m_fRadius = r;
 }
 
 // 0x514570
 void CAudioZones::RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
                              float y2, float z2) {
-    tAudioZoneBox* b = &gAudioBoxes_bfb110[gNumAudioBoxes];
-    strcpy(b->m_szName, name);
-    b->m_nAudioZone = id;
-    b->m_Flags = (on & 1) | (b->m_Flags & 0xfffe);
-    b->m_Min[0] = (short)(x1 * 8.0);
-    b->m_Min[1] = (short)(y1 * 8.0);
-    b->m_Min[2] = (short)(z1 * 8.0);
-    b->m_Max[0] = (short)(x2 * 8.0);
-    b->m_Max[1] = (short)(y2 * 8.0);
-    b->m_Max[2] = (short)(z2 * 8.0);
+    strcpy(gAudioBoxes_bfb110[gNumAudioBoxes].m_szName, name);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_nAudioZone = id;
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Flags = (on & 1) | (gAudioBoxes_bfb110[gNumAudioBoxes].m_Flags & 0xfffe);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[0] = (short)(x1 * 8.0);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[1] = (short)(y1 * 8.0);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Min[2] = (short)(z1 * 8.0);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[0] = (short)(x2 * 8.0);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[1] = (short)(y2 * 8.0);
+    gAudioBoxes_bfb110[gNumAudioBoxes].m_Max[2] = (short)(z2 * 8.0);
     gNumAudioBoxes++;
 }
 
 // the zones named name on (bit 0 of the flags) or off: spheres, then boxes
 // 0x514630
 void CAudioZones::SwitchAudioZone(const char* name, unsigned char on) {
-    int i;
-    for (i = 0; i < gNumAudioSpheres; i++)
-        if (!_stricmp(name, gAudioSpheres_bfbfe0[i].m_szName))
-            gAudioSpheres_bfbfe0[i].m_Flags = (on & 1) | (gAudioSpheres_bfbfe0[i].m_Flags & 0xfffe);
-    for (i = 0; i < gNumAudioBoxes; i++)
+    for (int i = 0; i < gNumAudioSpheres; i++) {
+        tAudioZoneSphere* s = &gAudioSpheres_bfbfe0[i];
+        if (!_stricmp(name, s->m_szName))
+            s->m_Flags = (on & 1) | (s->m_Flags & 0xfffe);
+    }
+    for (int i = 0; i < gNumAudioBoxes; i++)
         if (!_stricmp(name, gAudioBoxes_bfb110[i].m_szName))
             gAudioBoxes_bfb110[i].m_Flags = (on & 1) | (gAudioBoxes_bfb110[i].m_Flags & 0xfffe);
 }
@@ -112,3 +102,13 @@ void CAudioZones::Update(bool force, float x, float y, float z) {
             gActiveAudioBoxIndices[gNumActiveAudioBoxes++] = i;
     }
 }
+
+tAudioZoneSphere gAudioSpheres_bfbfe0[3] = {}; // 0xbfbfe0
+tAudioZoneBox gAudioBoxes_bfb110[158] = {}; // 0xbfb110
+int gNumAudioSpheres = 0; // 0xbfb108
+int gNumAudioBoxes = 0; // 0xbfb104
+int gActiveAudioSphereIndices[10] = {}; // 0xbfb0d4
+int gNumActiveAudioSpheres = 0; // 0xbfb100
+int gActiveAudioBoxIndices[10] = {}; // 0xbfb0ac
+int gNumActiveAudioBoxes = 0; // 0xbfb0fc
+float gAudioZonePos_bfc034[3] = {}; // 0xbfc034

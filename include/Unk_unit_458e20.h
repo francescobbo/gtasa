@@ -2,10 +2,6 @@
 
 // Helper declarations for unit_458e20.cpp (no class/struct definitions in .cpp).
 
-struct CUnk458_Audio {
-    void AddAudioEvent(int id, float volume, float speed); // 0x512f80
-};
-
 struct CUnk458_PedIntel {
     int GetTaskJetPack(); // 0x61d4b0
 };

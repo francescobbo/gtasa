@@ -175,14 +175,3 @@ ULONG CAEDataStream::Release() {
 CAEDataStream::CAEDataStream(int trackId, char* fileName, unsigned startPosition, unsigned length, bool encrypted)
     : m_pFileName(fileName), m_bIsOpen(false), m_nCurrentPosition(0), m_nStartPosition(startPosition), m_nLength(length),
       m_nTrackId(trackId), m_bIsEncrypted(encrypted), m_pTrackHeader(NULL), m_nRefCount(1) {}
-
-
-// 0x4eb6a0
-void CAEDataStream::SetTrackHeader(void* header) { m_pTrackHeader = header; }
-// 0x4eb6b0
-void CAEDataStream::SetStartPosition(unsigned position) { m_nStartPosition = position; m_nCurrentPosition = position; }
-// 0x4eb6c0
-void CAEDataStream::SetLength(unsigned length) {
-    m_nLength = length;
-    if (m_nCurrentPosition > length) m_nCurrentPosition = length;
-}

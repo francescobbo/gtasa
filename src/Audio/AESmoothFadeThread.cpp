@@ -1,6 +1,6 @@
-// Provisional source split by class ownership; original object boundaries are not established.
 #include "AEAudioUtility.h"
 #include "AESmoothFadeThread.h"
+// Provisional source split by class ownership; original object boundaries are not established.
 #include <dsound.h>
 #include <mmsystem.h>
 #include <math.h>
@@ -35,7 +35,6 @@ DWORD CAESmoothFadeThread::WaitForThread() { return WaitForSingleObject(m_hThrea
 
 // a fade of buffer from its volume now to volume (dB) over fadeTimeMs ms (-2 / -1: 20/28 or 20/30 ms by the
 // buffer's caps), stopping the buffer at the end when stopAtEnd; false when none is started
-bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 // 0x4fa620
 bool CAESmoothFadeThread::Fade(void* buffer, float volume, int fadeTimeMs, int stopAtEnd) {
     bool found = false;
@@ -177,15 +176,13 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
     CAESmoothFadeThread* self = (CAESmoothFadeThread*)param;
     while (self->m_bRunning) {
         LONG vol = 0;
-        unsigned now = (unsigned)CAEAudioUtility::GetCurrentTimeInMS();
-        self->m_nTime = now;
+        self->m_nTime = (unsigned)CAEAudioUtility::GetCurrentTimeInMS();
         tVolumeFade* f = self->m_aFades;
         for (int i = 0; i < 0x40; i++, f++) {
             if (f->state == 1 && f->buffer) {
-                now = self->m_nTime;
-                if (now < f->startTime)
+                if (self->m_nTime < f->startTime)
                     continue;
-                unsigned elapsed = now - f->startTime;
+                unsigned elapsed = self->m_nTime - f->startTime;
                 if (elapsed >= f->duration) {
                     f->buffer->GetVolume(&vol);
                     float v = (float)(vol / 100.0);

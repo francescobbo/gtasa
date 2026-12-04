@@ -1,11 +1,11 @@
+#include "AEAudioUtility.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AESoundManager.h"
 // units.txt row 0x4fef00-0x4ff2d9: CAETwinLoopSoundEntity (RTTI) - two looped sounds of one bank slot
 // that alternate at random times. Fields by offset (include/AEAudioEntity.h).
 #include "AEAudioEntity.h"
 #include "AESound.h"
-extern int gTime2;               // 0xc0fd78
-int RandomTrackIndex(int lo, int hi);       // 0x4e4240 (random in [lo, hi])
-extern char gVtblTwinLoop_8a912c[];        // 0x8a912c CAETwinLoopSoundEntity vtable
-extern char gVtbl_CAEAudioEntity[];     // 0x8a3170 CAEAudioEntity vtable
 
 // 0x4fef00
 CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(short bank, short soundA, short soundB, CAEAudioEntity* parent,
@@ -58,13 +58,13 @@ void CAETwinLoopSoundEntity::SwapSounds() {
         m_Sounds[1]->m_Volume = -100.0f;
         m_IsPlayingFirstSound = true;
     }
-    int now = gTime2; // read before the call, as in the original
+    int now = (int&)gPauseModeTimeMs; // read before the call, as in the original
     m_TimeToSwapSoundsMs = RandomTrackIndex(m_SwapTimeMin, m_SwapTimeMax) + now;
 }
 
 // 0x4ff0d0
 char CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame() {
-    return (unsigned)gTime2 > m_TimeToSwapSoundsMs;
+    return (unsigned)(int&)gPauseModeTimeMs > m_TimeToSwapSoundsMs;
 }
 
 // starts both loops (the second silent), the next swap at a random time in [m_SwapTimeMin, m_SwapTimeMax] ms
@@ -90,7 +90,7 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector pos, float volume, float 
     sound.Initialise(m_BankSlot, m_SoundIDs[1], this, pos, -100.0f, a3, a2, a4, 0, flags | 0x24, 0.0f, 0);
     sound.m_PlayTime = r;
     m_Sounds[1] = AESoundManager.RequestNewSound(&sound);
-    int now = gTime2;
+    int now = (int&)gPauseModeTimeMs;
     m_TimeToSwapSoundsMs = RandomTrackIndex(m_SwapTimeMin, m_SwapTimeMax) + now;
     m_IsPlayingFirstSound = true;
 }
@@ -104,6 +104,6 @@ void CAETwinLoopSoundEntity::UpdateParameters(int sound, int playPos) {
         if ((CAESound*)sound == m_Sounds[1])
             m_Sounds[1] = 0;
     }
-    if ((CAESound*)sound == m_Sounds[0] && (unsigned)gTime2 > m_TimeToSwapSoundsMs)
+    if ((CAESound*)sound == m_Sounds[0] && (unsigned)(int&)gPauseModeTimeMs > m_TimeToSwapSoundsMs)
         SwapSounds();
 }

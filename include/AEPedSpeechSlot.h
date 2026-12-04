@@ -30,3 +30,5 @@ struct CAEPedSpeechSlot {
     char pad_1b;
 };
 typedef char CAEPedSpeechSlot_size_check[sizeof(CAEPedSpeechSlot) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
+
+extern CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258

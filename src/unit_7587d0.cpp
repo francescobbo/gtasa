@@ -1,7 +1,8 @@
 #include "Ped.h"
 #include "DraftArg.h"
 #include "FxQuality.h"
-#include "AudioEntity.h"
+#include "AEAudioEntity.h"
+#include <stddef.h>
 #include "Cam.h"
 #include "Bike.h"
 #include "Automobile.h"
@@ -164,11 +165,11 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     CShadowData_758* sd = *(CShadowData_758**)(((CEntity*)(char*)e)->GetColModel() + 0x2c);
     if (!sd || sd->numTris != rec->numTris)
         return false;
-    if ((*(void **)&e->m_matrix)= 0) {
+    if (e->m_matrix == 0) {
         ((CEntity*)(char*)e)->AllocateMatrix();
         ((CTransformSh_758*)((char*)e + 4))->UpdateMatrix((*(void **)&e->m_matrix));
     }
-    CMatrix* mat = (*(CMatrix **)&e->m_matrix);
+    CMatrix* mat = e->m_matrix;
     if (vehicle && (((char*)e)[0x36] & 7) == 2 && e->m_nVehicleType == 9) {
         ((CBike*)(char*)e)->CalculateLeanMatrix();
         mat = (CMatrix*)((char*)e + 0x5cc);
@@ -761,8 +762,14 @@ bool UpdateStencilShadows(CVector* p) {
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // Owner unknown: a table whose count (short at +4) indexes two 12-byte entry arrays and a dirty byte at +0x30c.
-struct CSndTable_75b { void Func_75af80(); void Func_75b030(const int* a, const int* b); char pad_0[0x3cc]; }; // record: stride of gScriptSounds_d0c498
+struct CSndTable_75b {
+    void Func_75af80();
+    void Func_75b030(const int* a, const int* b);
+    char pad_0[0x32c];
+    CAEWaterCannonAudioEntity m_audio; // +0x32c, ends at the original 0x3cc record stride
+};
 typedef char CSndTable_75b_size_check[sizeof(CSndTable_75b) == 0x3cc || sizeof(void*) != 4 ? 1 : -1];
+typedef char CSndTable_75b_audio_offset_check[offsetof(CSndTable_75b, m_audio) == 0x32c || sizeof(void*) != 4 ? 1 : -1];
 // 0x75af80
 // the body of the record's init (what InitScriptSounds does per record, once): zeroes the state,
 // sets the reference +8, the gSoundIdx table, then inits the audio entity at +0x32c with this
@@ -789,7 +796,7 @@ void CSndTable_75b::Func_75af80() {
     gSoundIdx_d0c470[6] = 0x90008;
     gSoundIdx_d0c470[7] = 0x9000a;
     gSoundIdx_d0c470[8] = 0xa000b;
-    ((CAudioEntity*)(self + 0x32c))->Init(this);
+    m_audio.Initialise(this);
 }
 
 // 0x75b030
@@ -825,7 +832,7 @@ void InitScriptSounds() {
         gSoundIdx_d0c470[6] = 0x90008;
         gSoundIdx_d0c470[7] = 0x9000a;
         gSoundIdx_d0c470[8] = 0xa000b;
-        ((CAudioEntity*)(r + 0x32c))->Init(r);
+        ((CSndTable_75b*)r)->m_audio.Initialise(r);
     }
 }
 // 0x75b160
@@ -879,7 +886,7 @@ struct CWaterJet2_75b { void Func_75b290(); }; // 0x75b290
 void Func_75bf50() {
     for (int i = 0; i < 3; i++) {
         char* r = gScriptSounds_d0c498[i];
-        ((CAudioEntity*)(r + 0x32c))->Func_50e410();
+        ((CSndTable_75b*)r)->m_audio.ClearSplashInfo();
         if (*(int*)r)
             ((CWaterJet2_75b*)r)->Func_75b290();
     }
@@ -1132,7 +1139,7 @@ void Func_75c770(char* rec, int frame) {
 void Func_75c8c0() {
     for (int i = 0; i < 3; i++) {
         char* r = gScriptSounds_d0c498[i];
-        ((CAudioEntity*)(r + 0x32c))->Service();
+        ((CSndTable_75b*)r)->m_audio.Service();
         if (*(int*)r == 0)
             continue;
         if ((unsigned)g_c0fd74_75b > *(unsigned*)(r + 8) + 150) {
@@ -1287,7 +1294,7 @@ extern int gUnderWaterFlags_75d;       // 0xd13774 (cull-zone attribute bits, wo
 extern unsigned g_d0d0f4;              // 0xd0d0f4 (static guards)
 extern CVector gStaticA_d0d0e8;        // 0xd0d0e8
 extern CVector gStaticB_d0d0dc;        // 0xd0d0dc
-extern CAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
+extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 CPad* GetPad(int n);           // 0x550530
 char* FindPlayerPed_75d(int n);        // 0x560ee0
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
@@ -2532,7 +2539,7 @@ CAEWaterCannonAudioEntity::~CAEWaterCannonAudioEntity() { Func_50e5c0(); }
 // the water cannon audio entity embedded at +0x32c of a 0x3cc script sound record
 // 0x75af20
 void __fastcall Func_75af20(char* r) {
-    ((CAEWaterCannonAudioEntity*)(r + 0x32c))->~CAEWaterCannonAudioEntity();
+    ((CSndTable_75b*)r)->m_audio.~CAEWaterCannonAudioEntity();
 }
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0

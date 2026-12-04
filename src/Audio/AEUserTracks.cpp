@@ -1,8 +1,14 @@
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AESoundManager.h"
+#include "AEUserTracks.h"
+#include "AudioEngine.h"
+#include "AEVehicleAudioState.h"
 // User-track loading, scanning, decoder selection and emitted container helpers.
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
-#include "AESoundManager.h"
-#include "AudioEngine.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
 #include <shlobj.h>
@@ -11,7 +17,6 @@
 #include <math.h>
 #include <new>
 #include <stdlib.h>
-#include "AEUserTracks.h"
 #include "AEDataStream.h"
 #include "AEQTDecoder.h"
 #include "AEVorbisDecoder.h"
@@ -23,13 +28,7 @@
 #include "UserTrackVector.h"
 
 
-extern int g_c339e0; // 0xc339e0
-extern int g_c0fd74; // 0xc0fd74
-extern char g_c339e4; // 0xc339e4
-extern int g_bfaf60; // 0xbfaf60
-extern char g_bfaf58; // 0xbfaf58
 
-DWORD WINAPI ThreadProc_5002f0(LPVOID param); // 0x5002f0, gets the object as its parameter
 
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
@@ -54,25 +53,17 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 }
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-int   FileRead(FILE* f, void* buf, int size);       // 0x5488f0
-int   FileClose(FILE* f);                           // 0x548970
-int   FileGetSize(FILE* f);                         // 0x548980
-void  SetWorkDir(const char* dir);                  // 0x548760
 void  SetUserFilesWorkDir();                        // 0x548800
 void* RwMalloc(unsigned size, int hint);            // 0x778660
 bool  InitLibrary_512720();                                // 0x512720: WMA decoder library loads
 bool  InitLibrary();                                // 0x4f2fb0: QuickTime starts
-extern int g_93beb4;                                // 0x93beb4
 
 
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
 
-// 0x8ab3a0
-extern char g_vt_bad_alloc_8ab3a0[];
-// 0x85633a
-struct CExceptionCtor_85633a { void Func_85633a(const char* const& message); };
+extern char g_vt_bad_alloc_8ab3a0[]; // 0x8ab3a0, imported std::bad_alloc vtable
+struct CExceptionCtor_85633a { void Func_85633a(const char* const& message); }; // 0x85633a
 
 // 0x4ff2f0 target: ?Func_4ff2f0@@YIPAVbad_alloc@std@@PAV12@HPBD@Z
 std::bad_alloc* __fastcall Func_4ff2f0(std::bad_alloc* self, int /*edx*/, const char* message) {
@@ -97,7 +88,6 @@ int Func_4ff350(int a0, int a1) { return a1; }
 void CUserTracks::SetScanState(int a0) { m_scanState = a0; }
 
 // sa-utrax.dat in the user files folder: 12-byte entries
-void RwFree(void* p); // 0x778680
 void ShutDownWma_4ff(); // 0x5127a0
 void ShutDownQuickTime_4ff(); // 0x4f2b10
 
@@ -138,8 +128,7 @@ struct UserTrackExtension {
     char extension[8];
     int decoder;
 };
-extern const UserTrackExtension gUserTrackExtensions_93bea0[8]; // 0x93bea0
-extern const CLSID gShellLinkClass_8d484c; // 0x8d484c
+extern const UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
 void* Func_852ef2(unsigned int sz); // 0x852ef2
 // 0x4ff520
@@ -193,13 +182,10 @@ int __stdcall Func_4ff62c(const char* name) {
 }
 
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
-int RandomTrackIndex_4ff(int first, int last); // 0x4e4240
-bool IsTrackRemoved(int track); // 0x4f32c0
 
 // 0x4ff470
 char* CUserTracks::LoadTrackFilename(int track) {
-    CUserTracks* tracks = this;
-    if (track >= (unsigned short)tracks->m_nTracks) // sic: a negative track is not rejected
+    if (track >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
@@ -207,7 +193,7 @@ char* CUserTracks::LoadTrackFilename(int track) {
     if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
-    const UserTrackEntry* entry = &((const UserTrackEntry*)tracks->m_pTracks)[track];
+    const UserTrackEntry* entry = &((const UserTrackEntry*)m_pTracks)[track];
     // sic: malloc result, seek and read results are not checked
     char* path = (char*)malloc(entry->length + 1);
     FileSeek(file, entry->offset, SEEK_SET);
@@ -221,39 +207,25 @@ char* CUserTracks::LoadTrackFilename(int track) {
 // every candidate is filtered by the original track-ID check.
 // 0x4ff700
 int CUserTracks::SelectTrackIndex() {
-    CUserTracks* tracks = this;
-    int count = (unsigned short)tracks->m_nTracks;
-    if (!count || g_c339e4 < 0)
+    unsigned short count = m_nTracks;
+    if (!count || gUserTrackRadioMode < 0 || (gUserTrackRadioMode > 1 && gUserTrackRadioMode != 2))
         return -1;
-    if (g_c339e4 > 1) {
-        if (g_c339e4 != 2)
-            return -1;
-        for (int i = 0; i < count; ++i) {
-            g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % (unsigned)tracks->m_nTracks);
-            if (!IsTrackRemoved(g_c339e0))
-                return g_c339e0;
-        }
-        return -1;
+    if (gUserTrackRadioMode > 1) {
+        g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % count);
+        while (IsTrackRemoved(g_c339e0))
+            g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % (unsigned)(unsigned short)m_nTracks);
+        return g_c339e0;
     }
-
-    int eligible = 0;
-    for (int track = 0; track < count; ++track)
-        if (!IsTrackRemoved(track) && (count == 1 || track != g_c339e0))
-            ++eligible;
-    if (!eligible)
-        return -1;
-    int rank = RandomTrackIndex_4ff(0, eligible - 1);
-    for (int track = 0; track < count; ++track) {
-        if (!IsTrackRemoved(track) && (count == 1 || track != g_c339e0) && rank-- == 0) {
-            g_c339e0 = track;
-            return track;
-        }
-    }
-    return -1;
+    int track;
+    do {
+        track = RandomTrackIndex(0, (unsigned short)m_nTracks - 1);
+    } while (track == g_c339e0 || IsTrackRemoved(track));
+    g_c339e0 = track;
+    return track;
 }
 
 // 0x4ff7b0
-char CUserTracks::GetPlayMode() { return g_c339e4; }
+char CUserTracks::GetPlayMode() { return gUserTrackRadioMode; }
 
 // 0x4ff7c0
 void CUserTracks::SetCurrentTrackIndex(int a0) {
@@ -287,8 +259,7 @@ void* Func_4ff8c0(unsigned int count) {
     return p;
 }
 
-// 0x856442
-struct CExceptionCopy_856442 { void Func_856442(const std::bad_alloc* other); };
+struct CExceptionCopy_856442 { void Func_856442(const std::bad_alloc* other); }; // 0x856442
 
 // 0x4ff920
 std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad_alloc* other) {
@@ -313,9 +284,8 @@ int Func_4ff970(int a0) { return a0; }
 
 // 0x4ff980
 unsigned char __fastcall Func_4ff980(unsigned int value) {
-    union { unsigned int u; unsigned char b[4]; } v;
-    v.u = value;
-    return v.b[3];
+    volatile unsigned int v = value;
+    return ((volatile unsigned char*)&v)[3];
 }
 
 // 0x4ff9a0
@@ -510,7 +480,6 @@ void CUserTrackEntryVector::PushBack(const int* value) {
 
 int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
 void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
-extern char gWorkDir[128]; // 0xbfed40
 
 // Write the packed path and index files in the same traversal order.
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
@@ -520,9 +489,9 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
     if (depth >= 15)
         return 0;
     int count = 0;
-    char* search = (char*)malloc(strlen(directory) + 6);
-    strcpy(search, directory);
-    strcat(search, "\\*.*");
+    char* search = (char*)malloc(lstrlenA(directory) + 6);
+    lstrcpyA(search, directory);
+    lstrcatA(search, "\\*.*");
     WIN32_FIND_DATAA data;
     HANDLE find = FindFirstFileA(search, &data);
     free(search);
@@ -533,20 +502,20 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         if (data.cFileName[0] == '.')
             continue;
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-            char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
-            strcpy(path, directory);
-            strcat(path, "\\");
-            strcat(path, data.cFileName);
+            char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+            lstrcpyA(path, directory);
+            lstrcatA(path, "\\");
+            lstrcatA(path, data.cFileName);
             count += ScanUserTrackDirectory(path, entries, index, total, depth + 1);
             free(path);
             continue;
         }
         const char* extension = strrchr(data.cFileName, '.');
         if (!depth && extension && !_stricmp(extension, ".lnk")) {
-            char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
-            strcpy(path, directory);
-            strcat(path, "\\");
-            strcat(path, data.cFileName);
+            char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+            lstrcpyA(path, directory);
+            lstrcatA(path, "\\");
+            lstrcatA(path, data.cFileName);
             offset = (long*)path; // the original reuses the parameter slot for this
             char* target = ResolveUserTrackShortcut(path);
             free(offset);
@@ -566,7 +535,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                 free(target);
                 continue;
             }
-            const unsigned size = (unsigned short)strlen(target);
+            const unsigned size = (unsigned short)lstrlenA(target);
             UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
             entry->offset = *total;
             entry->length = size;
@@ -581,11 +550,11 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         }
         if (!GetUserTrackDecoder(data.cFileName))
             continue;
-        char* path = (char*)malloc(strlen(directory) + strlen(data.cFileName) + 2);
-        strcpy(path, directory);
-        strcat(path, "\\");
-        strcat(path, data.cFileName);
-        const unsigned size = (unsigned short)strlen(path);
+        char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+        lstrcpyA(path, directory);
+        lstrcatA(path, "\\");
+        lstrcatA(path, data.cFileName);
+        const unsigned size = (unsigned short)lstrlenA(path);
         UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
         entry->offset = *total;
         entry->length = size;
@@ -605,29 +574,34 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
 // 0x5002f0
 DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     CUserTracks* scan = (CUserTracks*)param;
-    HRESULT com = CoInitialize(0);
+    CoInitialize(0);
+    long offset = 0;
+    CUserTrackEntryVector entries = {0, 0, 0};
     SetUserFilesWorkDir();
     FILE* paths = FileOpen("sa-ufiles.dat", "wb");
-    FILE* index = paths ? FileOpen("sa-utrax.dat", "wb") : 0;
-    bool ok = false;
-    if (index) {
-        char directory[sizeof(gWorkDir) + sizeof("\\User Tracks\\")];
-        strcpy(directory, gWorkDir);
-        strcat(directory, "\\User Tracks\\");
-        long offset = 0;
-        CUserTrackEntryVector entries = {0, 0, 0};
-        ok = scan->ScanUserTrackDirectory(directory, &entries, index, &offset, 0) >= 0;
-        if (FileClose(index))
-            ok = false;
+    if (!paths) {
+        scan->m_scanState = 3;
+        return 0;
     }
-    if (paths && FileClose(paths))
-        ok = false;
+    char* directory = new char[lstrlenA(gWorkDir) + 15];
+    lstrcpyA(directory, gWorkDir);
+    lstrcatA(directory, "\\User Tracks\\");
+    int count = scan->ScanUserTrackDirectory(directory, &entries, paths, &offset, 0);
+    delete[] directory;
+    FileClose(paths);
+    FILE* index = FileOpen("sa-utrax.dat", "wb");
+    if (count == 1)
+        FileWrite(index, (const void*)(intptr_t)*entries.first, sizeof(UserTrackEntry)); // sic: the loop writes it again
+    for (unsigned i = 0; i < (unsigned)(entries.last - entries.first); ++i) {
+        UserTrackEntry* entry = (UserTrackEntry*)(intptr_t)entries.first[i];
+        FileWrite(index, entry, sizeof(UserTrackEntry));
+        operator delete(entry);
+    }
+    FileClose(index);
     SetWorkDir("");
-    if (SUCCEEDED(com))
-        CoUninitialize();
-    if (ok)
-        g_c339e0 = 0;
-    scan->m_scanState = ok ? 2 : 3;
+    g_c339e0 = 0;
+    scan->m_scanState = 2;
+    CoUninitialize();
     return 0;
 }
 
@@ -675,3 +649,9 @@ void CUserTracks::StopScan_4ff6c0() {
 }
 
 // false while bank slot 0x28 holds the +0xde bank and the vehicle (params) idles in neutral
+
+CUserTracks gUserTracks; // 0xbfaf34
+
+// Shared audio state storage.
+int g_c339e0 = 0; // 0xc339e0
+char gUserTrackRadioMode = 0; // 0xc339e4

@@ -1,3 +1,6 @@
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AESmoothFadeThread.h"
 // AEStaticChannel.cpp (name inferred from class), units.txt row 0x4fcb00-0x4fd1b1: CAEStaticChannel (RTTI).
 #include <dsound.h>
 #include <string.h>
@@ -11,11 +14,6 @@ CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, 
     m_bHardwareMixAvailable = hardwareMixAvailable;
 }
 
-extern int gNumSoundChannelsUsed;          // 0xbd6f58 (DirectSound buffers alive)
-extern unsigned gTimeMs;           // 0xc0fd74
-extern GUID gGuidNull;      // 0x8a29ec
-extern GUID gIID_IDirectSound3DBuffer; // 0x8a27ac
-#include "AESmoothFadeThread.h"
 
 // 0x4fcb40
 CAEStaticChannel::~CAEStaticChannel() {
@@ -43,7 +41,8 @@ void CAEStaticChannel::Play(int startOffsetMs, int flags, float frequencyFactor)
 
 // 0x4fcc40
 bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short soundId, short bankSlotId, short loopOffset, unsigned short sampleRate) {
-    if (!sampleData || !sampleRate)
+    int startOffset = 0;
+    if (!dataSize || !sampleRate)
         return false;
     if (m_pBuffer)
         gNumSoundChannelsUsed--;
@@ -113,7 +112,6 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
         m_pBuffer = 0;
         return false;
     }
-    int startOffset = 0;
     unsigned introLength = m_nLoopStartOffset;
     if (!introLength) {
         memcpy(lockedData, (void*)m_pSampleData, dataSize);
@@ -155,7 +153,7 @@ void CAEStaticChannel::SynchPlayback() {
                 m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
         }
         m_pBuffer->Play(0, 0, m_bLooped != 0);
-        m_nSyncTime = gTimeMs;
+        m_nSyncTime = gAudioTimeMs;
         m_bShouldPlay = 0;
     }
 }
@@ -163,28 +161,27 @@ void CAEStaticChannel::SynchPlayback() {
 // after the intro has played, its part of the buffer becomes loop copies; a finished buffer is freed
 // 0x4fcfe0
 void CAEStaticChannel::Service() {
-    IDirectSoundBuffer* buffer = m_pBuffer;
-    if (!buffer) {
+    if (m_pBuffer) {
+        IDirectSoundBuffer* buffer = m_pBuffer;
+        if (m_bOverwriteIntroWhenWrapped && (unsigned)(gAudioTimeMs - m_nSyncTime) > m_nIntroLengthMs) {
+            void* lockedData;
+            DWORD lockedBytes;
+            buffer->Lock(m_nIntroOverwriteOffset, m_nLoopLengthBytes, &lockedData, &lockedBytes, 0, 0, 0);
+            for (int loopIndex = 0; loopIndex < m_nNumLoopsCoverIntro; loopIndex++)
+                memcpy((char*)lockedData + m_nLoopLengthBytes * loopIndex, (char*)m_pSampleData + m_nLoopStartOffset, m_nLoopLengthBytes);
+            m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
+            m_bOverwriteIntroWhenWrapped = 0;
+        }
+        UpdateStatus();
+        if (!m_bPaused && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
+            if (m_pBuffer)
+                gNumSoundChannelsUsed--;
+            if (m_pBuffer)
+                m_pBuffer->Release();
+            m_pBuffer = 0;
+        }
+    } else
         m_nBufferStatus = 0;
-        return;
-    }
-    if (m_bOverwriteIntroWhenWrapped && m_nIntroLengthMs < (unsigned)(gTimeMs - m_nSyncTime)) {
-        void* lockedData;
-        DWORD lockedBytes;
-        buffer->Lock(m_nIntroOverwriteOffset, m_nLoopLengthBytes, &lockedData, &lockedBytes, 0, 0, 0);
-        for (int loopIndex = 0; loopIndex < m_nNumLoopsCoverIntro; loopIndex++)
-            memcpy((char*)lockedData + m_nLoopLengthBytes * loopIndex, (char*)m_pSampleData + m_nLoopStartOffset, m_nLoopLengthBytes);
-        m_pBuffer->Unlock(lockedData, lockedBytes, 0, 0);
-        m_bOverwriteIntroWhenWrapped = 0;
-    }
-    UpdateStatus();
-    if (!m_bPaused && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
-        if (m_pBuffer)
-            gNumSoundChannelsUsed--;
-        if (m_pBuffer)
-            m_pBuffer->Release();
-        m_pBuffer = 0;
-    }
 }
 
 // playing, or paused / about to start

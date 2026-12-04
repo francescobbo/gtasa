@@ -1,5 +1,173 @@
 # Handoff
 
+## 2026-12-04 Bike suspension frame crash
+
+- Fixed `CBike::SetupSuspensionLines` (0x6e7210): `BIKE_AT` added byte offsets
+  to a `CBike*`, scaling every offset by sizeof(CBike). Replaced all uses with
+  the shared fields: handling +0x384, wheel nodes +0x5b0/+0x5b4, original heights
+  +0x768, spring/line lengths +0x770/+0x780, suspension heights +0x760.
+- Build passed. Standard autokeys runtime passed construction/suspension and
+  rendered 105 frames before a separate null read in `CBike::ProcessControlInputs`
+  at original 0x6ed3fd, called by CBmx::ProcessAI. Logs are
+  `build/audio-ownership-review/bike-{build,runtime,match,relocs,declcheck}.log`.
+- User observed CJ and several objects absent in the rendered frames. Frame
+  presentation is progress only; scene correctness remains unverified.
+- Full match: 8802/14204, no previous matches lost. Declaration audit retains
+  five findings; relocation audit reports the same two unrelated hardware
+  conversion-constant mismatches. The next bike crash has the same `BIKE_AT`
+  typed-pointer arithmetic pattern in `src/Entity/Vehicle/Bike.cpp`.
+
+## 2026-12-04 Stencil-shadow null matrix crash
+
+- Fixed `BuildShadowVolume_758` in `src/unit_7587d0.cpp`: its matrix test was an
+  assignment to zero, clearing existing matrices and skipping allocation before
+  `InvertMatrix`. Both original callers check +0x14 for null and allocate/update
+  the matrix (0x75895f and 0x7590c5). The shared helper now tests `m_matrix == 0`.
+- Executable rebuild passed. Runtime attempt with the standard autokeys stopped
+  earlier in `GetBikeFramePosition` / `CBike::SetupSuspensionLines` on a null frame
+  (read at 0x10), before reaching the shadow path. Runtime confirmation of the
+  shadow fix is therefore blocked by that separate crash. Logs:
+  `build/audio-ownership-review/crash-{build,runtime,match,relocs,declcheck}.log`.
+- Full match: 8800/14204, no previously matching address lost (two hardware
+  functions gained matches from concurrent changes). Declaration audit retains
+  five unrelated findings. Relocations report two unrelated hardware conversion
+  constant mismatches at 0x4e45a0 / 0x4e4670 (double 0.002 versus the original's
+  float-rounded value); no shadow-related finding.
+
+## 2026-12-04 Audio storage, declarations and MP3-loader reconstruction (uncommitted)
+
+- Defined AudioEngine, AESoundManager, the radio manager/history/statistics/tables, scanner
+  state/tables, vehicle configuration/state, zones, the channel-use counter, user tracks,
+  engine-owned volume pointer, and additional speech/global-weapon/weather state. Large
+  data includes stay inside their owner .cpp's original object, rather than new units.
+  445 registered data objects compare byte-for-byte against the initial PE image; the
+  verifier correctly zero-fills PE virtual tails and COFF .bss. No duplicate storage for
+  sound-manager sounds, the radio's previous-stream-state word, or packed vehicle flags.
+- Replaced the overlapping CStatic_449ec0 array with the real manager-owned CAESound array.
+  Real compiler-generated engine/radio/manager initializers and destructors preserve all
+  prior matches; InitAudioEngine at 0x89a800 gains MATCH. Replaced the two placeholder
+  weapon twin-loop globals with their actual class. Corrected biased curve/horn bases
+  without duplicating overlapping data. Definitions, exact extents and recovered initial
+  values are documented in docs/binary-facts.md and build/audio-ownership-review/.
+- Consolidated 379 data declarations at 211 addresses and 126 free-function declarations
+  into shared interfaces. Audio .cpp files went from 882 extern-prefix lines to seven:
+  six genuine declarations (CRT/EAX imports, two compiler vtable aliases, window state,
+  HUD colours) plus an externally linked const table definition. Shared binary-data views
+  whose extents/owners are not yet proved remain declarations in AEAudioData.h and the
+  speech interface; this does not claim that every imported binary table is reconstructed.
+  Preserved signed timer views explicitly. Removed hardware/surface/camera stand-ins in
+  Audio; the weather callback uses CPlaceable's real by-value GetRight interface.
+- Both MP3 loaders now use checked lookup, name, sample, bank-header, bank-slot and request
+  records, named counts/storage fields, real ctors/dtors and new expressions. Removed their
+  QD/QW/QB and all remaining this-offset access macros elsewhere in Audio. Mission slots
+  use their named records; temporary sounds use m_Sound. The untouched SEMITONES_3 and
+  other expression/helper macros are separate from raw this-offset access.
+- Differential 32-bit test compares the actual old/new bank-loader bodies: full-bank load,
+  each of three single-sound loads, busy channel, duplicate requests, byte data, metadata,
+  getters and all 300 virtual-channel timing outputs agree. Original inclusive bounds and
+  other behavior remain, including branches that are already imperfect in the binary.
+- 1024 valid Audio annotations / 658 MATCH, retaining all 657 prior matches. Removed three
+  false function annotations: bad_alloc's vtable and two imported CRT declarations now
+  carry ordinary declaration addresses. Whole-tree match: 8798/14204; no MATCH lost.
+  Fourteen formerly nonmatching bodies change masked code; their scope is in after.json.
+- Audio vtables: 0 differences / 0 fatal. ABI: 0 fatal, 33 warnings. Alias scan: 0 WRITE,
+  9 read views. Global declcheck retains five unrelated dangerous findings. Fresh global
+  relocs retains the three existing CRT consistency conflicts (__CIacos/__CIsin/__CIsqrt),
+  with no per-function operand mismatch. Executable links successfully; no game run.
+  Final data-table split and layout assertions were recompiled and rechecked separately.
+- Scratch/backups, ownership registry, differential harness, compile objects, masked-code
+  snapshots and audit logs: build/audio-ownership-review/. Changes are not committed;
+  earlier Audio work and concurrent edits are preserved. An untracked .clangd appeared
+  outside this pass and was left untouched.
+
+## 2026-12-04 Audio legacy-header consolidation (uncommitted)
+
+- Removed FrontEndAudio.h, PedAudio.h and AudioEntity.h. They were method-only stand-ins,
+  not alternative valid layouts: frontend event reporting belongs to CAudioEngine; ped
+  and ped-weapon calls have distinct embedded receivers; water-cannon and weather calls
+  belong to distinct classes. Migrated every user to AudioEngine.h / AEAudioEntity.h.
+- Removed all eleven unused empty generated audio headers: AudioFront, AudioCollisions,
+  Audio2, AEVehicleAudio, AETwinLoop, AEHw, AEHardware, AEFrontend, AEDoorAudio, VehAudio,
+  PedWeaponAudio. No remaining source/tool references to their headers or class names.
+  Also removed the task unit's two ped-audio stand-ins and CUnk458_Audio from its helper
+  header. The four migrated engine users now use the shared AudioEngine global directly.
+- Ped callers use m_audio / m_weaponAudio. CSndTable_75b now embeds the actual 0xa0
+  CAEWaterCannonAudioEntity at +0x32c; its total stride remains 0x3cc. Weather's global
+  uses CAEWeatherAudioEntity. Added shared engine/water/weather size checks and the
+  enclosing record's offset check. Independent 32-bit layout probes pass, including
+  ped +0x138/+0x394 and engine frontend +0xb4. No new object construction sites.
+- All 804 addressed bodies across eight changed source files retain identical masked
+  bytes; all 411 prior MATCHes retained. Whole-tree match: 8797/14207, identical MATCH set.
+  Final focused relocations: 1577 verified, zero mismatches, 87 unknown (SDK/CRT etc.).
+  Fresh global relocation audit retains the three existing CRT consistency conflicts
+  documented in the behavior pass, with no per-function operand mismatch.
+- Focused vtables: zero fatal. ABI: nine existing fatal findings / 114 warnings; all
+  nine fatal functions retain their exact prior bytes and signatures. Alias scan: six
+  existing WRITE findings (garage globals and 0x4a1b80), also present in the prior global
+  report; none from the audio receiver changes. Global declcheck retains five unrelated
+  dangerous findings. These broad checks are not globally clean.
+- Logs, deleted-header backups, before/after code snapshots and layout probes:
+  build/audio-header-review/. Other uncommitted Audio work, including concurrent pitch
+  constant edits, is preserved. No commit or game run in this pass.
+
+## 2026-12-04 Audio behavior/signature review (uncommitted)
+
+- Restored 0x5002f0's binary sequence: scan paths into sa-ufiles.dat, close it, open
+  sa-utrax.dat, write/free each 12-byte entry, and free the vector storage through its
+  destructor (also on EH unwind). Directory allocation and Win32 string calls now follow
+  the original. Preserved the single-track duplicate write, ignored I/O/COM results,
+  early-open-failure behavior and normal state/COM ordering; see docs/binary-facts.md.
+- 0x4f21f0 is CAEPoliceScannerAudioEntity::PlayNextDialogueSound, passing this to the
+  sound initializer. Its static Service calls through the saved scanner at 0xbf1354;
+  UpdateParameters chains through this. Typed that global consistently in the scanner
+  and initialisation units. Service remains static, as the binary shows.
+- Restored explosion's exact double multiplier (0x8a8d30); verified the emitted constant's
+  eight bytes against the original. Made UpdateGasPedalAudio a vehicle-audio instance
+  method and both engine StopCutsceneTrack/StopBeatTrack returns void. Conversion helper
+  declarations now live in AEAudioUtility.h and agree with their unsigned-short channel
+  definitions, including the two copies; channel and bank-loader callers share the header.
+- Focused baseline/final: 477 annotated bodies / 321 MATCH, no matches lost. Seven already
+  nonmatching bodies change masked code; explosion changes its relocated constant.
+  Whole-tree match: 8797/14207, identical MATCH set. Scan call-target counts agree with the
+  original after resolving array delete to its established CRT address 0x8533b5.
+- Executed 32-bit C++ harnesses using the actual updated function bodies: scan 0/1/3 tracks,
+  file routing/order and record contents, entry/vector cleanup, open failure, ignored
+  COM/write errors, EH vector cleanup; scanner service-owner routing, near-end/end callback
+  chaining and abort fade. Both pass. No game run in this pass.
+- Focused runtime checks: vtables 0 fatal, ABI 0 fatal (13 existing warnings outside changed
+  bodies), aliases 0 WRITE. No class fields/sizes changed; existing compile-time size checks
+  pass. Global declcheck retains 5 unrelated dangerous findings, none at changed addresses.
+  Fresh-directory global relocs processes 8801 functions: 33027 verified, 2127 unknown,
+  zero per-function operand mismatches but 3 global consistency conflicts for __CIacos,
+  __CIsin and __CIsqrt in untouched units. Earlier global runs silently skipped some units
+  with old case variants in object names. Changed audio scope: 321 functions, 922 verified,
+  57 unknown SDK/CRT operands, zero mismatches.
+- Scratch, before/after masked code, harnesses and focused runtime runner:
+  build/audio-behavior-review/. Earlier decoder-review changes remain uncommitted too.
+  Concurrent frontend/weapon SEMITONES_3 edits appeared during this pass; they are outside
+  this change and were left untouched.
+
+## 2026-12-04 Completed decoder relocation review (uncommitted)
+
+- Audited the six done stream/decoder units: AEDataStream, AEQTDecoder, AEStreamingDecoder,
+  AEVorbisDecoder, AEWaveDecoder and AEWMADecoder. All 93 annotated emissions MATCH.
+  Relocations: 214 automatically verified, zero mismatches; 42 UNKNOWN operands checked
+  separately against the established CRT map (40) and full SDK GUID bytes (2).
+  Evidence and exact addresses are recorded in docs/binary-facts.md; units.txt records the audit.
+- Moved the three CAEDataStream setter copies at 0x4eb6a0..0x4eb6c0 into AEMP3TrackLoader.cpp,
+  preserving their class membership, signatures and bytes. AEDataStream now has 33 emissions;
+  the track loader has 11, of which 7 MATCH. The loader remains WIP.
+- Whole-tree before/after: 8797/14207, identical MATCH sets. Focused ABI: 4 nonmatches checked,
+  100 MATCH skipped, no findings. Global relocs: zero mismatches, 1958 unknown (7976 matched
+  functions processed; focused audit uses a fresh object directory to cover all seven sources).
+  Existing case variants in generated object names can make relocs silently skip compilation;
+  fresh focused output is authoritative for these six units, including QT.
+- Broad checks still have unrelated findings: declcheck 5 dangerous, vtcheck 14 fatal,
+  sizecheck 3 TOO SMALL / 5 member / 13 new, aliascheck 9 WRITE; none in these seven sources.
+  Broad ABI scan hit a generated-object file race; the isolated focused ABI scan passes.
+  Logs, original disassembly and rerunnable focused relocation audit:
+  build/audio-decoder-review/. No runtime run, layout changes or commit in this pass.
+
 ## 2026-12-03 Vehicle audio external views / transmission cleanup (uncommitted)
 
 - Named base-vehicle, physical, car and bike fields replace the corresponding byte-offset reads

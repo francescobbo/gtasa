@@ -1,26 +1,23 @@
+#include "AEAudioUtility.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
+#include "AudioEngine.h"
 // Provisional source split by class ownership; original object boundaries are not established.
 #include "Entity.h"
-#include "AEAudioUtility.h"
-#include "AEAudioHardware.h"
 #include <windows.h>
 #include <math.h>
 #include <stddef.h>
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
 #include "AESound.h"
-#include "AudioEngine.h"
 #include "Ped.h"
 #include "Matrix.h"
 #include "AEAmbienceTrackManager.h"
-void GetPositionRelativeToCamera(CVector* out, int* pos); // 0x4e2400
 
-extern unsigned gAudioTimeMs;  // 0xc0fd74
-extern signed char* gFrontendVolumes; // 0xc5d0fc per-event volume offsets
-int RandomTrackIndex(int lo, int hi); // 0x4e4240 (random in [lo, hi])
-void DisableHelicoptors(); // 0x5008d0
-void EnableHelicoptors(); // 0x5008e0
 bool BloodOn();     // 0x54d750
-extern CAudioEngine gAudio; // 0x93c998
+extern float g_8a2478; // 0x8a2478 (-1000.0f)
 
 // the scripted sound events (script commands' audio event ids): mission sounds in bank slots 0x1a.. (0x4f80c0)
 // or as this entity's own sound (0x4f7f30), front-end sounds, door / explosion / ambience sounds; +0x7d the
@@ -32,7 +29,6 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     unsigned id = (unsigned short)ev;
     int sfx, slot, check;
     float vol2, a7, a8;
-    a7 = 2.0f;
     if (id <= 1000) {
         if (id == 1000) {
             DisableHelicoptors();
@@ -228,17 +224,17 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     case 0x41c:
     case 0x41e:
-        gAudio.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x28, 0.0f, 1.0f);
         return;
     case 0x41d:
     case 0x41f:
-        gAudio.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
         return;
     case 0x420:
-        gAudio.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x2c, 0.0f, 1.0f);
         return;
     case 0x421:
-        gAudio.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x2d, 0.0f, 1.0f);
         return;
     case 0x422:
     case 0x472:
@@ -320,13 +316,13 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         Func_4f80c0(ev, pos, (intptr_t)entity, 4, 2, 1, 0.0f, 3.0f, 1.0f);
         return;
     case 0x43b:
-        gAudio.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
         return;
     case 0x43c:
-        gAudio.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
         return;
     case 0x43d:
-        gAudio.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
         return;
     case 0x43e:
         Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
@@ -441,16 +437,16 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     case 0x46c:
         if (entity) {
-            gAudio.ReportWeaponEvent(0x91, 0x2b, (intptr_t)entity);
+            AudioEngine.ReportWeaponEvent(0x91, 0x2b, (intptr_t)entity);
             return;
         }
         a8 = 1.0f; check = 0; a7 = 1.0f; vol2 = 0.0f; entity = 0; sfx = 0x2d;
         goto play5;
     case 0x46d:
-        gAudio.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x2e, 0.0f, 1.0f);
         return;
     case 0x46e:
-        gAudio.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x10, 0.0f, 1.0f);
         return;
     case 0x46f:
         Func_4f7f30(5, 0x8f, 0x22, (unsigned short)ev, pos, entity, 5.0f, 1.0f, 0, 1.0f);
@@ -465,7 +461,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x473:
         a8 = 1.26f;
     frontend2b:
-        gAudio.ReportFrontendAudioEvent(0x2b, 0.0f, a8);
+        AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, a8);
         return;
     case 0x475:
         Func_4f7f30(2, 0x27, RandomTrackIndex(0x14, 0x1c), (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
@@ -476,10 +472,10 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         return;
     case 0x478:
         if (!entity) {
-            gAudio.ReportWaterSplashAtPosition(*(CVector*)pos, -6.0f);
+            AudioEngine.ReportWaterSplashAtPosition(*(CVector*)pos, -6.0f);
             return;
         }
-        gAudio.ReportWaterSplash((CPed*)entity, -6.0f, 0);
+        AudioEngine.ReportWaterSplash((CPed*)entity, -6.0f, 0);
         return;
     case 0x479:
         Func_4f7f30(2, 0x27, 0x13, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0x41, 1.0f);
@@ -491,7 +487,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         (*(unsigned int*)&this->field_80) = gAudioTimeMs;
         return;
     case 0x47e:
-        gAudio.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
         return;
     case 0x483:
         Func_4f80c0(ev, pos, (intptr_t)entity, 0, 2, 0, 0.0f, 2.0f, 1.0f);
@@ -502,7 +498,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
     case 0x485:
         if (!entity)
             return;
-        gAudio.ReportWeaponEvent(0x91, 0x1f, (intptr_t)entity);
+        AudioEngine.ReportWeaponEvent(0x91, 0x1f, (intptr_t)entity);
         return;
     case 0x486:
         Func_4f80c0(ev, pos, (intptr_t)entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);
@@ -619,8 +615,6 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(int ev, void* entity, float a
 }
 
 
-extern unsigned gTimeMs; // 0xc0fd74
-extern unsigned gFrameCounter; // 0xc0fd40
 // 0x4f7980
 int CAEScriptAudioEntity::GetMissionAudioEvent(unsigned char slot) { return m_aMissionAudioSlots[slot].m_Event; }
 // 0x4f7a20
@@ -633,24 +627,21 @@ int CAEScriptAudioEntity::SetMissionAudioPosition(unsigned char index, void* pos
     return (index << 5) + (intptr_t)this; // sic: the original returns this + index*0x20, without +0x90.
 }
 
-extern CAESoundManager gSoundManager_4f7;    // 0xbf2278
-bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int slot); // 0x4e4310 (mission audio id -> bank, sound)
 // an audio entity owning 4 sound slots (0x20 each at +0x90) and an entity at +0x110 (class unknown)
 // (CAEScriptAudioEntity, vtable 0x8ad81c, inside the audio engine at +0x2a0; slot i at +0x90 + i * 0x20:
 // position, +0xc the entity, +0x10 the playing sound, +0x14 the id, +0x18 bank, +0x1c sound; bank slots 0x1a..)
 // the script audio entity: CAEScriptAudioEntity (AEAudioEntity.h)
-#define SLOT_4f7(i) ((char*)this + 0x90 + (i) * 0x20)
 // 0x4f78b0
 char CAEScriptAudioEntity::GetMissionAudioLoadingStatus(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return 1;
-    char* t = SLOT_4f7(i);
-    if (*(int*)(t + 0x18) < 0)
+    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
+    if (t->m_Bank < 0)
         return 1;
-    if (*(int*)(t + 0x1c) >= 0)
-        return AEAudioHardware.GetSoundLoadingStatus(*(unsigned short*)(t + 0x18), *(unsigned short*)(t + 0x1c), (unsigned short)(i + 0x1a));
-    return AEAudioHardware.GetSoundBankLoadingStatus(*(unsigned short*)(t + 0x18), (unsigned short)(i + 0x1a));
+    if (t->m_SoundId >= 0)
+        return AEAudioHardware.GetSoundLoadingStatus((unsigned short)t->m_Bank, (unsigned short)t->m_SoundId, (unsigned short)(i + 0x1a));
+    return AEAudioHardware.GetSoundBankLoadingStatus((unsigned short)t->m_Bank, (unsigned short)(i + 0x1a));
 }
 
 // 0x4f7930 target: ?IsMissionAudioSampleFinished@CAEScriptAudioEntity@@QAE_NH@Z
@@ -659,8 +650,8 @@ __declspec(noinline) bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(int
     if (i >= 4)
         return true;
     if (i >= 2)
-        return gSoundManager_4f7.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
-    return *(int*)(SLOT_4f7(i) + 0x10) == 0;
+        return AESoundManager.AreSoundsPlayingInBankSlot((short)(i + 0x1a)) == 0;
+    return m_aMissionAudioSlots[i].m_Sound == 0;
 }
 
 // 0x4f79a0
@@ -668,22 +659,25 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return;
-    gSoundManager_4f7.CancelSoundsInBankSlot((short)(i + 0x1a), true);
-    char* t = SLOT_4f7(i);
-    *(float*)(t + 0) = -1000.0f;
-    *(int*)(t + 0x10) = 0;
-    *(float*)(t + 4) = -1000.0f;
-    *(int*)(t + 0xc) = 0;
-    *(float*)(t + 8) = -1000.0f;
+    AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
+    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
+    CVector v;
+    v.x = v.y = v.z = g_8a2478;
+    t->m_Position.x = v.x;
+    t->m_Sound = 0;
+    t->m_Position.y = v.y;
+    t->m_Entity = 0;
+    t->m_Position.z = v.z;
 }
 
 // 0x4f7a60
 void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, void* entity) {
-    char* t = SLOT_4f7(slot);
-    *(float*)(t + 0) = -1000.0f;
-    *(void**)(t + 0xc) = entity;
-    *(float*)(t + 4) = -1000.0f;
-    *(float*)(t + 8) = -1000.0f;
+    CVector v;
+    v.x = v.y = v.z = g_8a2478;
+    m_aMissionAudioSlots[slot].m_Position.x = v.x;
+    m_aMissionAudioSlots[slot].m_Entity = entity;
+    m_aMissionAudioSlots[slot].m_Position.y = v.y;
+    m_aMissionAudioSlots[slot].m_Position.z = v.z;
 }
 
 // resets the 4 sounds (bank slots 0x1a..0x1d) and the entity
@@ -691,13 +685,13 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, void
 void CAEScriptAudioEntity::Reset() {
     char* d = (char*)this;
     for (int i = 0; i < 4; i++) {
-        gSoundManager_4f7.CancelSoundsInBankSlot((short)(i + 0x1a), true);
-        char* s = d + i * 0x20;
-        *(float*)(s + 0x90) = -1000.0f;
-        *(int*)(d + (i + 5) * 0x20) = 0;
-        *(float*)(s + 0x94) = -1000.0f;
-        *(int*)(s + 0x9c) = 0;
-        *(float*)(s + 0x98) = -1000.0f;
+        AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
+        CAEMissionAudioSlot& mission = m_aMissionAudioSlots[i];
+        mission.m_Position.x = -1000.0f;
+        mission.m_Sound = 0;
+        mission.m_Position.y = -1000.0f;
+        mission.m_Entity = 0;
+        mission.m_Position.z = -1000.0f;
     }
     this->field_110 = (void*)(intptr_t)(0);
     (*(float*)&this->field_8c) = 2.0f;
@@ -705,25 +699,26 @@ void CAEScriptAudioEntity::Reset() {
 }
 
 // keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
-extern signed char* gFrontendVolumes;      // 0xc5d0fc per-event volume offsets
 bool Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 // 0x4f7b50
 void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4 || !IsMissionAudioSampleFinished(slot))
         return;
-    char* t = SLOT_4f7(i);
-    if (!GetBankAndSoundFromScriptSlotAudioEvent(&id, (int*)(t + 0x18), (int*)(t + 0x1c), i))
+    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
+    if (!GetBankAndSoundFromScriptSlotAudioEvent(&id, &t->m_Bank, &t->m_SoundId, i))
         return;
-    if (*(int*)(t + 0x1c) >= 0)
-        AEAudioHardware.LoadSound(*(unsigned short*)(t + 0x18), *(unsigned short*)(t + 0x1c), (unsigned short)(i + 0x1a));
+    if (t->m_SoundId >= 0)
+        AEAudioHardware.LoadSound((unsigned short)t->m_Bank, (unsigned short)t->m_SoundId, (unsigned short)(i + 0x1a));
     else
-        gAudioHardware_bd6f60.LoadSoundBank(*(unsigned short*)(t + 0x18), (unsigned short)(i + 0x1a));
-    *(int*)(t + 0x14) = id;
-    *(float*)(t + 0) = -1000.0f;
-    *(float*)(t + 4) = -1000.0f;
-    *(int*)(t + 0xc) = 0;
-    *(float*)(t + 8) = -1000.0f;
+        AEAudioHardware.LoadSoundBank((unsigned short)t->m_Bank, (unsigned short)(i + 0x1a));
+    CVector v;
+    v.x = v.y = v.z = g_8a2478;
+    m_aMissionAudioSlots[i].m_Event = id;
+    m_aMissionAudioSlots[i].m_Position.x = v.x;
+    m_aMissionAudioSlots[i].m_Position.y = v.y;
+    m_aMissionAudioSlots[i].m_Entity = 0;
+    m_aMissionAudioSlots[i].m_Position.z = v.z;
 }
 
 // slots 0 / 1 sound in the world (at the entity, else at the position, else front end), 2 / 3 front end
@@ -734,10 +729,10 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
         return;
-    char* t = SLOT_4f7(i);
-    if (*(int*)(t + 0x18) < 0 || *(int*)(t + 0x1c) < 0 || GetMissionAudioLoadingStatus(slot) != 1)
+    CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
+    if (t->m_Bank < 0 || t->m_SoundId < 0 || GetMissionAudioLoadingStatus(slot) != 1)
         return;
-    int id = *(int*)(t + 0x14);
+    int id = t->m_Event;
     float vol;
     if (id == 0xffff)
         vol = -100.0f;
@@ -750,7 +745,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
         }
     }
     float x, y, z;
-    char* e = *(char**)(t + 0xc);
+    char* e = (char*)t->m_Entity;
     if (e) {
         char* m = *(char**)(e + 0x14);
         float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
@@ -761,37 +756,35 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
         CVector unset, zero;
         unset.x = unset.y = unset.z = -1000.0f;
         zero.x = zero.y = zero.z = 0.0f;
-        if (Func_46fd30((CVector*)t, &unset) || Func_46fd30((CVector*)t, &zero)) {
+        if (Func_46fd30(&t->m_Position, &unset) || Func_46fd30(&t->m_Position, &zero)) {
             frontEnd = true;
             x = 0.0f;
             y = 1.0f;
             z = 0.0f;
         } else {
-            x = ((float*)t)[0];
-            y = ((float*)t)[1];
-            z = ((float*)t)[2];
+            x = t->m_Position.x;
+            y = t->m_Position.y;
+            z = t->m_Position.z;
         }
     }
-    snd.Initialise((short)(i + 0x1a), *(short*)(t + 0x1c), this, x, y, z, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    snd.Initialise((short)(i + 0x1a), (short)t->m_SoundId, this, x, y, z, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     snd.m_Flags = 0xe;
     snd.SetFlags(1, frontEnd);
     snd.SetFlags(0x100, world);
     snd.SetFlags(0x200, world);
     snd.SetFlags(0x800, world);
-    *(CAESound**)(t + 0x10) = AESoundManager.RequestNewSound(&snd);
+    t->m_Sound = AESoundManager.RequestNewSound(&snd);
 }
 
 // the slot's position: its entity's, else its own unless unset (-1000) or zero
-extern double g_8a8d20; // 0x8a8d20 -1000.0
 // 0x4f7e70
 void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
-    char* t = SLOT_4f7(slot);
-    char* e = *(char**)(t + 0xc);
+    char* e = (char*)m_aMissionAudioSlots[slot].m_Entity;
     if (e) {
         char* m = *(char**)(e + 0x14);
         return m ? (float*)(m + 0x30) : (float*)(e + 4);
     }
-    float* p = (float*)t;
+    float* p = &m_aMissionAudioSlots[slot].m_Position.x;
     if (p[0] == g_8a8d20 && p[1] == g_8a8d20 && p[2] == g_8a8d20)
         return 0;
     if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f)
@@ -806,7 +799,7 @@ void CAEScriptAudioEntity::Func_4f7f30(int bank, int sfx, int a2, unsigned short
                               float a6, float a7, int a8, float a9) {
     char* d = (char*)this;
     bool frontEnd = false;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(sfx, bank))
+    if (!AEAudioHardware.IsSoundBankLoaded(sfx, bank))
         return;
     float vol = (float)gFrontendVolumes[event] + a6;
     float x, y, z;
@@ -859,7 +852,7 @@ void CAEScriptAudioEntity::Func_4f80c0(int ev, float* pos, int a2, int a3, int a
     if ((char)a5 && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, (CAEAudioEntity*)this))
         return;
     unsigned short bankSlot = (unsigned short)(slot + 0x1a);
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(*(unsigned short*)(SLOT_4f7(slot) + 0x18), bankSlot))
+    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short)m_aMissionAudioSlots[slot].m_Bank, bankSlot))
         return;
     int id = (unsigned short)ev;
     float vol = (float)gFrontendVolumes[id] + a6;
@@ -921,15 +914,13 @@ play:
 
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
-    float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
-    void* e = (this->field_110);
-    if (e && (short)gSoundManager_4f7.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
-        Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, e, 0.0f, 1.0f, 0, 2.5f);
+    float pos[3] = { g_8a2478, g_8a2478, g_8a2478 };
+    if (this->field_110 && (short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
+        Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, this->field_110, 0.0f, 1.0f, 0, 2.5f);
 }
 
 // the sound update callback: a slot's sound follows its entity (playPos -1: the slot's sound has ended);
 // the other script sounds by event (+0x80 their start time, +0x84 / +0x88 volume and speed, +0x8c a mode)
-extern unsigned gTimeInMs_4f8;   // 0xc0fd74
 // 0x4f8340
 void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
     CAESound* s = (CAESound*)sound;
@@ -938,13 +929,13 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
     if (!s)
         return;
     for (int i = 0; i < 4; i++) {
-        char* t = d + 0x9c + i * 0x20;
-        if (*(CAESound**)(t + 4) == s) {
+        CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
+        if (t->m_Sound == s) {
             if ((short)playPos == -1) {
-                *(int*)(d + (i + 5) * 0x20) = 0;
+                t->m_Sound = 0;
                 return;
             }
-            char* e = *(char**)t;
+            char* e = (char*)t->m_Entity;
             if (e) {
                 char* m = *(char**)(e + 0x14);
                 float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
@@ -954,7 +945,7 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
         }
         float* sv = (float*)((char*)s + 0x14);
         float* ss = (float*)((char*)s + 0x1c);
-        unsigned now = gTimeInMs_4f8;
+        unsigned now = gAudioTimeMs;
         unsigned& start = (*(unsigned int*)&this->field_80);
         int ev = s->m_Event;
         switch (ev) {

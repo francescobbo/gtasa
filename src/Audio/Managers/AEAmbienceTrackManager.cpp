@@ -1,7 +1,11 @@
-// Ambient stream selection and playback; names follow the reference project's matching state/layout.
-#include "AEAmbienceTrackManager.h"
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioGameState.h"
 #include "AEAudioHardware.h"
 #include "AudioEngine.h"
+#include "AudioZones.h"
+// Ambient stream selection and playback; names follow the reference project's matching state/layout.
+#include "AEAmbienceTrackManager.h"
 #include "Pad.h"
 #include <math.h>
 // placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
@@ -36,12 +40,6 @@ bool CAEAmbienceTrackManager::HasRadioStation() { return m_AmbienceRadioStation 
 // 0x4e0f30
 void CAEAmbienceTrackManager::PlaySpecialMissionAmbienceTrack(int a0) { m_SpecialMissionAmbienceTrackID = a0; }
 
-extern CAEAudioHardware gAudioHardware; // 0xbd6f60
-extern char gUserPause;   // 0xc0fd3a
-extern char gCodePause;   // 0xc0fd39
-extern char g_c33a1d;   // 0xc33a1d
-extern int  gTimeMs;    // 0xc0fd74
-int RandomTrackIndex(int lo, int hi); // 0x4e4240
 
 // 0x4e0f40
 void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack() {
@@ -59,45 +57,25 @@ void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack() {
 // the track starts sounding: the channel at full speed, its volume, flags 0x21
 // 0x4e0f80
 void CAEAmbienceTrackManager::StartTrackPlayback() {
-    gAudioHardware.DisableBassEq();
-    gAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
-    gAudioHardware.SetChannelFlags((unsigned short&)m_HwClientHandle, 0, 0x21);
-    gAudioHardware.StartTrackPlayback();
+    AEAudioHardware.DisableBassEq();
+    AEAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
+    AEAudioHardware.SetChannelFlags((unsigned short&)m_HwClientHandle, 0, 0x21);
+    AEAudioHardware.StartTrackPlayback();
 }
 
 // the speed (0 while paused / in the menu)
 // 0x4e0fd0
 void CAEAmbienceTrackManager::CheckForPause() {
     float v = (!gUserPause && !gCodePause && !g_c33a1d) ? m_FreqFactor : 0.0f;
-    gAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
-    gAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
+    AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
+    AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
 }
 
-extern CAudioEngine gAudio; // 0x93c998
 // the object at 0x93c998 (CAudioEngine) whose method 0x5132f0 is a thunk that loads its own ecx (0x91e68c)
 class CAudioEngine; // Audio.h
-extern CAudioEngine gAudio_93c998;          // 0x93c998
-bool PlayerNoRain();     // 0x7608e0
-bool WheelEffectsInterior();     // 0x7608d0
-bool IsPlayerInSpecialArea();     // 0x4449a0
 int Func_56f630();     // 0x56f630
-float GetDistanceAttenuation(float x);              // 0x4e2220
-void GetPositionRelativeToCamera(CVector* out, CVector* p); // 0x4e2400
-extern float g_d0d044;  // 0xd0d044
-extern float gUnderWaterness;  // 0xd0d07c
-extern int   gCurrArea;  // 0xbffbe4
-extern int   gNumActiveAudioSpheres;  // 0xbfb100 active audio boxes
-extern int   gActiveAudioSphereIndices[10];  // 0xbfb0d4 the current box
-extern char  gZoneInfoA[];   // 0xbfbfe8 (0x1c each: short id, position +4)
-extern int   gNumActiveAudioBoxes;  // 0xbfb0fc active audio spheres
-extern int   gActiveAudioBoxIndices[10];  // 0xbfb0ac the current sphere
-extern char  gZoneInfoB[]; // 0xbfb118 (0x18 each: short id)
-extern float* gCamMatrix;        // 0xbfc45c
-extern CVector gCamPos;          // 0xbfc44c
-extern float g_bfc52c;  // 0xbfc52c
-extern float gWavyWaterLevel;  // 0xbfc530
 
-static inline float CamZ_4e1() { return gCamMatrix ? gCamMatrix[14] : gCamPos.z; }
+static inline float CamZ_4e1() { return ((float*)gAudioCamera.m_matrix) ? ((float*)gAudioCamera.m_matrix)[14] : gCamPos.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
 // its volume / speed; a zone may want a radio station instead
@@ -105,18 +83,19 @@ static inline float CamZ_4e1() { return gCamMatrix ? gCamMatrix[14] : gCamPos.z;
 void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
     float vol = -6.0f;
     float speed;
+    int special = m_SpecialMissionAmbienceTrackID;
     signed char oldStation = m_AmbienceRadioStation;
     int track = -1;
     bool level = false;
     (char&)m_OverrideRadio = 0;
     m_StartAmbienceAtBeginning = 0;
     m_AmbienceRadioStation = -1;
-    if (m_SpecialMissionAmbienceTrackID >= 0) {
+    if (special >= 0) {
+        track = special;
         m_StartAmbienceAtBeginning = 1;
         (char&)m_OverrideRadio = 1;
-        track = m_SpecialMissionAmbienceTrackID;
     } else if (g_d0d044 > 0.0f) {
-        if (!gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
+        if (!(int&)gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
             track = 0xa7;
             vol = (float)(log10(g_d0d044) * 20.0 - 6.0);
         }
@@ -126,11 +105,11 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
         short id;
         CVector zpos, d;
         if (gNumActiveAudioSpheres > 0) {
-            char* b = gZoneInfoA + gActiveAudioSphereIndices[0] * 0x1c;
-            zpos = *(CVector*)(b + 4);
-            id = *(short*)b;
+            const tAudioZoneSphere& sphere = gAudioSpheres_bfbfe0[gActiveAudioSphereIndices[0]];
+            zpos = sphere.m_Centre;
+            id = sphere.m_nAudioZone;
         } else if (gNumActiveAudioBoxes > 0) {
-            id = *(short*)(gZoneInfoB + gActiveAudioBoxIndices[0] * 0x18);
+            id = gAudioBoxes_bfb110[gActiveAudioBoxIndices[0]].m_nAudioZone;
         } else
             goto chosen;
         if (id >= 0) {
@@ -189,24 +168,24 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
 chosen:
     if (m_AmbienceRadioStation >= 0) {
         if (!AudioEngine.IsRadioOn()) {
-            gAudio.StartRadio_5140c0(m_AmbienceRadioStation, 2);
+            AudioEngine.StartRadio_5140c0(m_AmbienceRadioStation, 2);
             return;
         }
         if (AudioEngine.GetCurrentRadioStationID() == m_AmbienceRadioStation)
             return;
-        gAudio.StopRadio(0, 0);
+        AudioEngine.StopRadio(0, 0);
         return;
     }
     bool radio = AudioEngine.IsRadioOn();
     if (oldStation >= 0) {
         if (radio)
-            gAudio.StopRadio(0, 0);
+            AudioEngine.StopRadio(0, 0);
         return;
     }
     if (radio) {
         if ((char&)m_OverrideRadio) {
-            gAudio.StopRadio(0, 1);
-            gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
+            AudioEngine.StopRadio(0, 1);
+            AudioEngine.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         }
         m_LastAmbienceOverrodeRadio = (char&)m_OverrideRadio;
         return;
@@ -247,7 +226,7 @@ chosen:
         vol = (float)(GetDistanceAttenuation(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
-            if (!IsPlayerInSpecialArea() || gCurrArea) {
+            if (!IsPlayerInSpecialArea() || (int&)gCurrArea) {
                 if (m_AmbienceStatus == 8)
                     return;
                 if (m_RequestedSettings.TrackID == 0xae) {
@@ -263,8 +242,8 @@ chosen:
                     return;
                 }
                 StopAmbienceTrack();
-                if (m_LastAmbienceOverrodeRadio || gAudio.IsVehicleRadioActive())
-                    gAudio.StartRadio_5140c0(AudioEngine.GetCurrentRadioStationID(), 0);
+                if (m_LastAmbienceOverrodeRadio || AudioEngine.IsVehicleRadioActive())
+                    AudioEngine.StartRadio_5140c0(AudioEngine.GetCurrentRadioStationID(), 0);
                 m_FreqFactor = 1.0f;
                 return;
             }
@@ -320,23 +299,22 @@ chosen:
 // stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
 // 0x4e1900
 void CAEAmbienceTrackManager::Service(int streamState) {
-    if (!gAudio_93c998.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !g_c33a1d)
+    if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !g_c33a1d)
         UpdateAmbienceTrackAndVolume();
     switch (m_AmbienceStatus) {
     case 0: {
         int at;
         if (m_StartAmbienceAtBeginning)
             at = 0;
-        else if (m_PrevAmbiencePlayTimeMs < 0)
-            at = RandomTrackIndex(0, 600000);
-        else {
+        else if (m_PrevAmbiencePlayTimeMs >= 0) {
             at = m_PrevAmbiencePlayTimeMs;
             if (m_PrevAmbienceStopTimeMs)
-                at += gTimeMs - m_PrevAmbienceStopTimeMs;
+                at += (int&)gAudioTimeMs - m_PrevAmbienceStopTimeMs;
             if (at <= m_PrevAmbiencePlayTimeMs + 7000)
                 at = m_PrevAmbiencePlayTimeMs + 7000;
-        }
-        gAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, at, m_RequestedSettings.TrackFlags, 0, 0);
+        } else
+            at = RandomTrackIndex(0, 600000);
+        AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, at, m_RequestedSettings.TrackFlags, 0, 0);
         m_AmbienceStatus = 1;
         return;
     }
@@ -350,7 +328,7 @@ void CAEAmbienceTrackManager::Service(int streamState) {
         return;
     case 3:
         CheckForPause();
-        gAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
+        AEAudioHardware.SetChannelVolume((unsigned short&)m_HwClientHandle, 0, m_Volume, 0);
         return;
     case 4:
         if (m_RequestedSettings.TrackID == m_SpecialMissionAmbienceTrackID) {
@@ -358,16 +336,16 @@ void CAEAmbienceTrackManager::Service(int streamState) {
             m_PrevAmbienceStopTimeMs = 0;
         } else {
             m_PrevAmbiencePlayTimeMs = streamState;
-            m_PrevAmbienceStopTimeMs = gTimeMs;
+            m_PrevAmbienceStopTimeMs = (int&)gAudioTimeMs;
         }
         m_Volume = -100.0f;
         // fall through
     case 6:
-        gAudioHardware.StopTrack();
+        AEAudioHardware.StopTrack();
         m_AmbienceStatus = 7;
         return;
     case 5:
-        gAudioHardware.StopSound((unsigned short&)m_HwClientHandle, 0);
+        AEAudioHardware.StopSound((unsigned short&)m_HwClientHandle, 0);
         m_AmbienceStatus = 6;
         return;
     case 7:
@@ -376,7 +354,7 @@ void CAEAmbienceTrackManager::Service(int streamState) {
             return;
         }
         if (streamState == -7 || streamState == -2)
-            gAudioHardware.StopTrack();
+            AEAudioHardware.StopTrack();
         break;
     }
 }

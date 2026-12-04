@@ -170,6 +170,74 @@ Every section group is laid out in object (link) order, each object's part conti
   virtual at `0x4f2a70` forwards it, and audio hardware uses it as beat data. Named
   `m_pTrackHeader` / `GetTrackHeader`; these additions are absent from gta-reversed's v1.0 layout.
 
+- Decoder relocation audit (2026-12-04): AEDataStream, AEQTDecoder, AEStreamingDecoder,
+  AEVorbisDecoder, AEWaveDecoder and AEWMADecoder have 93/93 annotated emissions matching,
+  including the stream transform's two initialisation/termination emissions. Their relocations
+  have 214 automatically verified operands, zero mismatches, and 42 tool-UNKNOWN operands.
+  The latter are 40 CRT references to scalar delete `0x8534bd`, CxxFrameHandler3 `0x8536ff`,
+  ftol2_sse `0x853e30`, and memcpy `0x855f40` (the established CRT map in
+  `tools/exe/build.py`, `tools/objmap.py`, `tools/calldiff.py` and the CRT facts above),
+  plus two SDK GUIDs checked as complete 16-byte values: IID_IUnknown at `0x8d3b0c`
+  is `00000000-0000-0000-c000-000000000046`; IID_IStream at `0x8d36ac` is
+  `0000000c-0000-0000-c000-000000000046`. Tool-UNKNOWN does not mean automatically verified.
+  Logs: `build/audio-decoder-review/`. The three stream setter copies at
+  `0x4eb6a0..0x4eb6c0` belong to the MP3 track-loader unit, where GetDataStream inlines
+  their behaviour; they remain CAEDataStream methods and now live in AEMP3TrackLoader.cpp.
+
+- User-track scan thread `0x5002f0` writes paths to sa-ufiles.dat during recursion, closes
+  that file, then opens sa-utrax.dat and writes each pointed-to 12-byte entry before deleting
+  it. The pointer vector's storage is freed on normal exit and EH unwind. If the recursive
+  scan returns 1, the first entry is also written before the loop (a duplicate, sic).
+  Only failure to open sa-ufiles.dat sets state 3; that early return does not restore the
+  working directory or uninitialise COM. The normal path ignores file write/close results
+  and CoInitialize's HRESULT, restores the working directory, clears the current-track index,
+  sets state 2 and calls CoUninitialize. Preserve these original quirks.
+- Police scanner `0x4f21f0` is an instance method: its incoming ecx is the sound's audio
+  entity argument at `0x4f2355`. Static Service loads the saved scanner pointer from
+  `0xbf1354` into ecx at `0x4f29d5`; UpdateParameters chains using its own this pointer.
+  Passing NULL suppresses the sound's owner callback and breaks dialogue chaining.
+- Legacy audio declaration headers conflated unrelated owners. `0x512f80` belongs to
+  CAudioEngine at `0x93c998`, not a separate CFrontEndAudio object. Ped methods `0x4ed9e0`
+  and `0x4edce0` act on CPed's CAEPedAudioEntity at `+0x138`, while `0x4f1c70` acts on
+  its CAEPedWeaponAudioEntity at `+0x394`. Water-cannon methods `0x50e410`, `0x50e570`
+  and `0x50e5f0` act on the 0xa0 CAEWaterCannonAudioEntity embedded at `+0x32c` in the
+  0x3cc records at `0xd0c498`; weather methods `0x510a00` / `0x511fc0` instead use the
+  CAEWeatherAudioEntity at `0x94d6c8`. Callers now use the shared AudioEngine.h and
+  AEAudioEntity.h definitions; the three conflated headers and eleven unused empty
+  promotion-generated audio headers were removed (2026-12-04).
+
+- Audio-owned storage (2026-12-04): AudioEngine is defined in AudioEngine.cpp; its generated
+  `??__EAudioEngine` at `0x89a800` matches the original, replacing the handwritten partial
+  constructor. AESoundManager owns its 300 CAESound objects at `+4`; the old separate
+  CStatic_449ec0 array was an overlapping view of that member, not another allocation.
+  Its generated initializer/destructor match `0x89a1a0` / `0x89d5b0`, and `0x449ec0` is
+  the emitted CAESound default constructor. The radio manager owns the empty destructor
+  at `0x89d5a0`; its previous stream state is the word at `+0x36c` (`0x93bd4c`).
+- Zone storage fits 158 boxes (`0xbfb110..0xbfbfe0`) and three spheres
+  (`0xbfbfe0..0xbfc034`). The vehicle settings image contains 231 records of 0x24 bytes,
+  including its default/reserved tail; horn patterns are eight rows of 44 bytes starting
+  at `0x8ad490`. The former `0x8ad4bc` view was one row past the actual start, used with
+  a negative timer displacement. The bicycle-tyre and dummy-prop curves likewise start
+  at `0x93c50c` / `0x93c4e4`, eight bytes past the former pseudo-C bases.
+- MP3 loader formats: track lookup entries are 12 bytes and stream-pack names 16 bytes.
+  Bank lookup entries are 12 bytes; sound metadata is 400 twelve-byte records, preceded
+  by four header bytes on disk (0x12c4 total) or 0x14 slot bytes in memory (0x12d4 total).
+  CAEBankLoader occupies 0x24 bytes; its derived loader adds fifty 0x20 requests at +0x24,
+  three request indices/counts at +0x664, channel at +0x66a, and sixty single-sound IDs
+  at +0x66c, ending at 0x6e4. CAETrackLoader is 0x20 and CAEMP3TrackLoader is 0x1fa4.
+  Typed fields preserve the original request transitions and inclusive boundary checks.
+- Shared data declarations retain explicitly signed views of the unsigned game timers.
+  The vehicle configuration at `0x93bfb4` uses one union for the original DWORD read and
+  two byte flags, rather than three overlapping globals. Scanner report lists and status
+  words similarly share one buffer each. Initial bytes of 445 recovered data objects
+  were compared with the executable, including zero-filled PE virtual tails.
+- Explosion `0x4e76c0` multiplies by the double at `0x8a8d30`, bytes
+  `00 00 00 20 01 07 f3 3f` (`1.18921005725860596`), rather than 1.189.
+  Vehicle `0x501890` is an instance call with two stack arguments (ret 8), even though
+  the body does not use this. Engine `0x513220` / `0x513340` return void. Both conversion
+  helpers `0x4e4540` / `0x4e45a0` load their channel count with movzx from a WORD;
+  their shared declarations use unsigned short, as do the copies at `0x4e4610` / `0x4e4670`.
+
 - `0x6690c0` only enters EH state 0, but its original FuncInfo at `0x902650` retains
   four states. The three trailing unwind entries at `0x902638` are all `{-1, NULL}`.
   `relocs.py` accepts that unused no-action tail while still checking the emitted state

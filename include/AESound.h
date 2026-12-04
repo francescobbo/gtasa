@@ -122,14 +122,4 @@ struct CAESound { // gta-reversed name (was CAESound_4fb)
 typedef CAESound CAESound_4fb; // the old placeholder name, still used by src/Audio/unit_4e9ad7.cpp
 typedef char CAESound_4fb_size_check[sizeof(CAESound) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 
-// the sound manager at 0xbf2278 (placeholder name)
-
-// the audio hardware object at 0xbd6f60: sound banks (placeholder name)
-struct CAEAudioHardware_aes {
-    bool IsSoundBankLoaded(int bank, int slot); // 0x4e2cd0 (tail jump to 0x4eaed0, which returns al)
-    void LoadSoundBank(int bank, int slot);         // 0x4e2cb0
-    void Func_4e3b00(float v);                      // 0x4e3b00
-    void Func_4e3b10(float v);                      // 0x4e3b10
-};
-extern CAEAudioHardware_aes gAudioHardware_bd6f60; // 0xbd6f60
 #include "AESoundManager.h" // the sound manager and AESoundManager (CAESoundManager was here as CAESoundManager)

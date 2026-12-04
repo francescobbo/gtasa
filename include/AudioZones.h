@@ -36,3 +36,13 @@ public:
     static void SwitchAudioZone(const char* name, unsigned char on); // 0x514630
     static void Update(bool force, float x, float y, float z);      // 0x5146d0
 };
+
+extern tAudioZoneSphere gAudioSpheres_bfbfe0[3]; // 0xbfbfe0
+extern tAudioZoneBox gAudioBoxes_bfb110[158]; // 0xbfb110
+extern int gNumAudioSpheres; // 0xbfb108
+extern int gNumAudioBoxes; // 0xbfb104
+extern int gActiveAudioSphereIndices[10]; // 0xbfb0d4
+extern int gNumActiveAudioSpheres; // 0xbfb100
+extern int gActiveAudioBoxIndices[10]; // 0xbfb0ac
+extern int gNumActiveAudioBoxes; // 0xbfb0fc
+extern float gAudioZonePos_bfc034[3]; // 0xbfc034

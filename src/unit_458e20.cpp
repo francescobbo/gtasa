@@ -3,11 +3,10 @@
 #include "DraftArg.h"
 #include "Ped.h"
 #include "PlayerPed.h"
-#include "FrontEndAudio.h"
+#include "AudioEngine.h"
 #include "Weapon.h"
 #include "Vehicle.h"
 #include "Text.h"
-#include "AudioEngine.h"
 #include "Pad.h"
 #include <new>
 #include <math.h>
@@ -139,7 +138,6 @@ char Func_76dd30_4590(int a);   // 0x76dd30
 char* FindPlayerPed_4590(int player); // 0x560ee0
 char* GetWeaponInfo_4590(int type, int skill);     // 0x7771e0
 extern unsigned short gDefaultAmmo_914878[];       // 0x914878
-extern CFrontEndAudio gAudio_4590;            // 0x93c998
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
 // the first time, the default ammo) and a sound; the ammo is used up
 // 0x459000
@@ -156,7 +154,7 @@ void CPickup_459::Func_459000(CEntity* ped) {
             goto done;
         ((CPed*)ped)->AddWeaponAmmo(w, gDefaultAmmo_914878[w]);
     }
-    gAudio_4590.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
 done:
     flags |= 2;
     ammo = 0;
@@ -778,7 +776,6 @@ extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CPedIntelligence_45b { int GetTaskJetPack(); }; // 0x61d4b0
 CPad* GetPad_45b(int i);                // 0x550530
 extern CText gText_45b;                 // 0x949960
-extern CAudioEngine gAudio_45b;               // 0x93c998
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 char Func_594c10();                     // 0x594c10
 void InsertNumberInString_45b(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, char* out); // 0x6cb9c0
@@ -961,7 +958,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 if (((CVehicle*)vehicle)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f)) {
                     Remove();
                     collected = true;
-                    gAudio_45b.ReportFrontendAudioEvent(0xc, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(0xc, 0.0f, 1.0f);
                 }
             }
             break;
@@ -1087,9 +1084,9 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     CPlayerPedData* pd = pedp->m_playerData;
                     if (((char*)pd)[0x20] == pedp->GetWeaponSlot(0))
                         ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
-                    gAudio_45b.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                 } else if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
-                    gAudio_45b.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
                     g_9f0038_45b = 1;
                     g_9f0034_45b = FindPlayerVehicle_45b(-1, false);
                     g_9f5064_45b = *PosOf_45b(object);
@@ -1124,7 +1121,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 }
                 if (((CEntity*)object)->m_modelIndex != gPickupModel_93fe6c) {
                     SetHelpMessage(0, 1, 0, 0);
-                    gAudio_45b.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
+                    AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                 }
             }
             collected = true;
@@ -1135,14 +1132,14 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             gPlayerMoney += ammo;
             collected = true;
             Remove();
-            gAudio_45b.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
             pedp->Say(0xac, 0, 1.0f, 0, 0, 0);
             break;
         case 0x10: {
             int& money = *(int*)(gPlayerInfos_45b[player] + 0xb8);
             money = (int)((float)money + revenue);
             revenue = 0.0f;
-            gAudio_45b.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
+            AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
             break;
         }
         case 0x11:
@@ -1180,7 +1177,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         case 0x15:
             if (GetPad_45b(1)->Func_54fcf0() < 500) {
                 gHudOn = 1;
-                gAudio_45b.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
                 collected = true;
                 Remove();
                 SetHelpMessage(0, 1, 0, 0);
@@ -2234,7 +2231,6 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-extern CUnk458_Audio gUnk458_Audio; // 0x93c998
 extern CUnk458_Camera gUnk458_Camera; // 0xbfc448
 extern int gUnk458_PlayerMoney; // 0xc10188
 extern unsigned short gUnk458_Model93ffe0; // 0x93ffe0
@@ -2314,7 +2310,7 @@ void Func_459220(CEntity* entity) {
 
 // 0x4596d0
 void Func_4596d0() {
-    gUnk458_Audio.AddAudioEvent(0xd, 0.0f, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
     Unk458_IncrementStat(0xf3, 1.0f);
     gUnk458_PlayerMoney += 100;
     double cur = Unk458_GetStatValue(0xf3);
@@ -2330,7 +2326,7 @@ void Func_4596d0() {
 
 // 0x4597a0
 void Func_4597a0() {
-    gUnk458_Audio.AddAudioEvent(0xd, 0.0f, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
     Unk458_IncrementStat(0xf1, 1.0f);
     float ratio = 1000.0 / Unk458_GetStatValue(0xf2);
     Unk458_IncrementStat(0xe9, ratio);
@@ -2504,27 +2500,27 @@ char Func_45ac00_45b(short model, int player) {
         pdata->m_nPlayerFlags |= 2;
         (*(int*)&ped->m_playerData->m_nAdrenalineEndTime) = gTimeInMs_45b + 20000;
         ped->Func_6271c0();
-        gUnk458_Audio.AddAudioEvent(9, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(9, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gPickupModel_93fe48) {
         ped->field_548 = (float)gUnk458_PlayerMaxArmour[player * 0x190];
-        gUnk458_Audio.AddAudioEvent(10, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(10, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)g_93fe4c) {
-        gUnk458_Audio.AddAudioEvent(0xb, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gPickupModel_93fe50) {
         unsigned delta = (unsigned)((float)gUnk458_PlayerMaxHealth[player * 0x190] - ped->field_540);
         Unk458_AddHealthStat(delta);
         ped->field_540 = (float)gUnk458_PlayerMaxHealth[player * 0x190];
-        gUnk458_Audio.AddAudioEvent(8, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(8, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gPickupModel_93fe54_459) {
-        gUnk458_Audio.AddAudioEvent(0xb, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gPickupModel_93fe58) {
@@ -2536,11 +2532,11 @@ char Func_45ac00_45b(short model, int player) {
             lvl = ((CPed*)FindPlayerPed_45b(-1))->GetWantedLevel() - 1;
         ((CPed*)FindPlayerPed_45b(0))->SetWantedLevel(lvl);
         Unk458_IncrementStat(0xb6, 1.0f);
-        gUnk458_Audio.AddAudioEvent(0xb, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gPickupModel_93fe5c) {
-        gUnk458_Audio.AddAudioEvent(0xb, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
     if (model == 0x172) {
@@ -2549,7 +2545,7 @@ char Func_45ac00_45b(short model, int player) {
         EventScope_458 ev(3, task, 0);
         CUnk458_EventGroup* evGroup = (CUnk458_EventGroup*)((*(char **)&ped->m_intelligence) + 0x68);
         evGroup->Add(ev.buf, 0);
-        gUnk458_Audio.AddAudioEvent(0xb, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
     if (model == (short)gModel_93ffdc) {
@@ -2594,7 +2590,7 @@ void Func_45b1b0() {
         CPickup_459* p = &gPickups[bestIdx];
         p->Remove();
         gUnk458_PlayerMoney += 100;
-        gUnk458_Audio.AddAudioEvent(0xd, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
         Unk458_IncrementStat(0xe7, 1.0f);
         float cur = Unk458_GetStatValue(0xe7);
         float total = Unk458_GetStatValue(0xe8);

@@ -3,7 +3,7 @@
 #include "PathNode.h"
 #include "PickupPos.h"
 #include "VehCtor.h"
-#include "FrontEndAudio.h"
+#include "AudioEngine.h"
 #include "Fx.h"
 #include "HudColours.h"
 #include "TaskManager.h"
@@ -2490,7 +2490,6 @@ extern char  g_abaa48;      // 0xabaa48
 extern float gTimeStep;     // 0xc0fd50
 extern char  g_bfc485;      // 0xbfc485
 extern char  gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's variable at offset +0)
-extern CFrontEndAudio gAudio_4504; // 0x93c998
 // an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
 // paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
 // Layouts proven by the two Process functions here; names from gta-reversed (COnscreenTimer 0x154, entries 0x40 / 0x44), paired by offset.
@@ -2595,7 +2594,7 @@ void COnscreenTimer_450::Process() {
         return;
     }
     if (secs < this->m_Clock.m_nClockBeepCountdownSecs && !g_bfc485)
-        gAudio_4504.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
 }
 
 // the on-screen timer / counters' script commands (0xc0fd80; layout as for 0x4503a0)

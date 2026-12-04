@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include "FxQuality.h"
 #include "ModelInfoRefs.h"
-#include "PedAudio.h"
 #include "PedModelInfo.h"
 #include "ColPoint.h"
 #include "PedIntel.h"
@@ -1420,7 +1419,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         target = &q;
     }
     gFx_601.Func_4a79b0(target);
-    ((CPedAudio*)&m_audio)->Func_4ed9e0(0x36, 0.0f, 1.0f, 0, 0x27, 0, 0);
+    m_audio.Func_4ed9e0(0x36, 0.0f, 1.0f, 0, 0x27, 0, 0);
 }
 
 void* GetAnimHierarchy(void* clump);                // 0x4dbc50
@@ -1434,7 +1433,7 @@ struct CTaskLand_601 { bool Func_6a4760(); bool Func_6a47a0(); }; // 0x6a4760, 0
 // 0x601ba0
 void CPed::ProcessFootsteps() {
     char* self = (char*)this;
-    CPedAudio* au = (CPedAudio*)&m_audio;
+    CAEPedAudioEntity* au = &m_audio;
     char* a = (char*)GetAnimHierarchy(m_rwObject);
     float sumWalk = 0.0f, sumOther = 0.0f;
     char* walk = 0;
@@ -2570,7 +2569,7 @@ void Func_62ef40_605(CPed* p, int a);                    // 0x62ef40
 // 0x605200
 void CPed::ProcessControl() {
     char* self = (char*)this;
-    ((CPedAudio*)&m_audio)->Func_4edce0();
+    m_audio.Func_4edce0();
     if (m_pedType == 0 || m_pedType == 1) {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
         if (w->type == 0x12) {

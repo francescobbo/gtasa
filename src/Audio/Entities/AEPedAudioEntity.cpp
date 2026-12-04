@@ -1,6 +1,13 @@
-#include "StaticObjects.h"
+#include "AEPedAudioState.h"
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEPedSpeechState.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
+#include "StaticObjects.h"
 #include "SurfaceInfos.h"
 #include <math.h>
 #include "Ped.h"
@@ -15,21 +22,9 @@ class CAESound;
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
 // +0x158 the wind loop's current volume)
-extern signed char* gFrontendVolumes;            // 0xc5d0fc per-event volume offsets (dB)
-int RandomTrackIndex(int lo, int hi);          // 0x4e4240 random in [lo, hi]
-char* FindPlayerPed(int player);            // 0x560ee0 the player's ped (-1: the current player)
-float AudioLog10(float x);               // 0x4e44b0 linear to dB
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
-extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-extern CAESoundManager gSoundManager_4ec; // 0xbf2278
-extern CAudioEngine gAudio; // 0x93c998
-extern unsigned gTimeMs; // 0xc0fd74
-extern float g_bf09fc; // 0xbf09fc
-extern float g_bf0a00; // 0xbf0a00
-extern float g_bf0a0c; // 0xbf0a0c
 
 #define PED ((CPed*)field_94)
-#define TEMPSOUND ((CAESound*)((char*)this + 8))
 #define WINDVOL (this->m_windVolume)
 
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
@@ -55,7 +50,7 @@ void CAEPedAudioEntity::Terminate() {
         ((CAESound*)field_a4)->StopSoundAndForget();
         field_a4 = 0;
     }
-    gSoundManager_4ec.CancelSoundsOwnedByAudioEntity(this, true);
+    AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
     if (m_twinLoop.m_IsInUse)
         m_twinLoop.StopSoundAndForget();
 }
@@ -73,13 +68,13 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
         int hi = 4;
         unsigned char s = *((unsigned char*)PED + 0xba);
         if (gSurfaceInfos.Func_577270(surface) || gSurfaceInfos.Func_577270(s)) {
-            if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x80, 0x20)) {
+            if (AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
                 slot = 0x20;
                 sfx = (short)RandomTrackIndex(0, 4);
                 a12 = 0x32;
                 goto play;
             }
-            gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
+            AEAudioHardware.LoadSoundBank(0x80, 0x20);
             goto generic;
         }
         if (gSurfaceInfos.IsAudioConcrete(s))
@@ -98,23 +93,23 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
             bank = 3;
         else
             goto generic;
-        if (gAudioHardware_bd6f60.IsSoundBankLoaded(bank, 0x1e)) {
+        if (AEAudioHardware.IsSoundBankLoaded(bank, 0x1e)) {
             slot = 0x1e;
             sfx = (short)RandomTrackIndex(0, hi);
             goto play;
         }
-        short st = gSoundManager_4ec.AreSoundsPlayingInBankSlot(0x1e);
+        short st = AESoundManager.AreSoundsPlayingInBankSlot(0x1e);
         if (st == 1 || st == 2)
-            gSoundManager_4ec.CancelSoundsInBankSlot(0x1e, 0);
-        gAudioHardware_bd6f60.LoadSoundBank(bank, 0x1e);
+            AESoundManager.CancelSoundsInBankSlot(0x1e, 0);
+        AEAudioHardware.LoadSoundBank(bank, 0x1e);
     generic:
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
-            gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+        if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
+            AEAudioHardware.LoadSoundBank(0, 0x29);
             return;
         }
     } else {
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
-            gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+        if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
+            AEAudioHardware.LoadSoundBank(0, 0x29);
             return;
         }
         vol = vol - 3.0;
@@ -123,10 +118,10 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
     sfx = (short)RandomTrackIndex(1, 5);
 play:
     CVector* pos = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, speed, 1.0f, false,
+    m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, speed, 1.0f, false,
                           0xa0, 0.0588f, a12);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.RegisterWithPhysicalEntity(PED);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ec590
@@ -135,15 +130,15 @@ void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
         return;
     vol = (float)gFrontendVolumes[ev] + vol;
     vol = (float)RandomTrackIndex(-3, 3) + vol;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
-        gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+    if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
+        AEAudioHardware.LoadSoundBank(0, 0x29);
         return;
     }
     CVector* pos = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(0x29, (short)((ev != 0x38) + 7), this, *pos, vol, 1.0f, speed, 1.0f,
+    m_Sound.Initialise(0x29, (short)((ev != 0x38) + 7), this, *pos, vol, 1.0f, speed, 1.0f,
                           false, 0x80, 0.0588f, 0);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.RegisterWithPhysicalEntity(PED);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ec6a0
@@ -152,59 +147,55 @@ void CAEPedAudioEntity::Func_4ec6a0(int ev) {
     if (PED->field_46c & 0x200)
         return;
     float vol = (float)gFrontendVolumes[ev];
-    short slot, sfx;
-    if (gSurfaceInfos.Func_577270(*((unsigned char*)PED + 0xba))) {
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x80, 0x20)) {
-            gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
+    short sfx, slot;
+    if ((unsigned char)gSurfaceInfos.Func_577270(*((unsigned char*)PED + 0xba))) {
+        if (!AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
+            AEAudioHardware.LoadSoundBank(0x80, 0x20);
             return;
         }
         slot = 0x20;
         sfx = (short)RandomTrackIndex(0, 4);
         a12 = 0x32;
-        if (!(0.0f < vol))
-            vol = 0.0f;
+        vol = vol > 0.0f ? vol : 0.0f;
     } else {
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
-            gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+        if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
+            AEAudioHardware.LoadSoundBank(0, 0x29);
             return;
         }
         slot = 0x29;
-        sfx = ev == 0x3a ? 6 : 0;
+        sfx = (short)(ev == 0x3a ? 6 : 0);
     }
     CVector* pos = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false,
+    m_Sound.Initialise(slot, (unsigned short)sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false,
                           0xa0, 0.0588f, a12);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.RegisterWithPhysicalEntity(PED);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // a weapon handling sound (bank 0x8f in slot 5) by the current weapon's type, or by a (0x40..0x44);
 // b: a delay (ms) before it starts
 // 0x4ec820
 void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
-    float pitch = 1.0f;
     float volOfs = 0.0f;
+    float pitch = 1.0f;
     short sfx = -1;
     int* w = (int*)((char*)PED + 0x5a0 + *((signed char*)PED + 0x718) * 0x1c);
     if (!w)
         return;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (gAudio.IsLoadingTuneActive())
+    if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
+        if (AudioEngine.IsLoadingTuneActive())
             return;
-        gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+        AEAudioHardware.LoadSoundBank(0x8f, 5);
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
     switch (*w) {
-    case 0: case 1: case 9: case 14: case 16: case 17: case 18:
-    case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33:
-    case 34: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
-        sfx = 0x57;
-        pitch = 0.84f;
-        volOfs = -6.0f;
-        break;
     case 2: case 15:
         sfx = 0x2f;
+        break;
+    case 5: case 6:
+        pitch = 0.67f;
+        sfx = 0x56;
         break;
     case 3: case 7:
         sfx = 0x56;
@@ -214,12 +205,15 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
         volOfs = -3.0f;
         sfx = 0x58;
         break;
-    case 5: case 6:
-        pitch = 0.67f;
-        sfx = 0x56;
-        break;
     case 10: case 11: case 12: case 13:
         sfx = 0x56;
+        pitch = 0.84f;
+        volOfs = -6.0f;
+        break;
+    case 0: case 1: case 9: case 14: case 16: case 17: case 18:
+    case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33:
+    case 34: case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45:
+        sfx = 0x57;
         pitch = 0.84f;
         volOfs = -6.0f;
         break;
@@ -241,30 +235,30 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     }
     CVector* pos = PedPos_4ec(PED);
     vol = vol + volOfs;
-    TEMPSOUND->Initialise(5, sfx, this, *pos, vol, 1.0f, pitch, 1.0f, false, 0x80, 0.04f, 0);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
+    m_Sound.Initialise(5, sfx, this, *pos, vol, 1.0f, pitch, 1.0f, false, 0x80, 0.04f, 0);
+    m_Sound.RegisterWithPhysicalEntity(PED);
     if (b) {
         this->m_Sound.m_SpeedVariance = 0.0f;
         this->m_Sound.m_Speed = 0.0f;
-        this->m_Sound.m_ClientVariable = (float)(unsigned)(gTimeMs + b);
+        this->m_Sound.m_ClientVariable = (float)(unsigned)(gAudioTimeMs + b);
         this->m_Sound.m_Event = ev;
-        TEMPSOUND->SetFlags(4, 1);
+        m_Sound.SetFlags(4, 1);
     }
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // a weapon reload (bank 0x8f in slot 5): up to two sounds at a delay by event, then a bank 0 one later
 // 0x4ed120
 void CAEPedAudioEntity::Func_4ed120(int ev) {
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (gAudio.IsLoadingTuneActive())
+    if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
+        if (AudioEngine.IsLoadingTuneActive())
             return;
-        gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+        AEAudioHardware.LoadSoundBank(0x8f, 5);
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
-    unsigned t = gTimeMs;
-    unsigned t3 = gTimeMs;
+    unsigned t = gAudioTimeMs;
+    unsigned t3 = gAudioTimeMs;
     int s1 = -1, s2 = -1;
     bool any = true;
     switch (ev) {
@@ -305,31 +299,31 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
             if (i == 0 ? sfx < 0 : (short)sfx < 0)
                 continue;
             CVector* pos = PedPos_4ec(PED);
-            TEMPSOUND->Initialise(5, (short)sfx, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
+            m_Sound.Initialise(5, (short)sfx, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
                                   0.0f, 0);
-            TEMPSOUND->RegisterWithPhysicalEntity(PED);
+            m_Sound.RegisterWithPhysicalEntity(PED);
             this->m_Sound.m_Event = ev;
             this->m_Sound.m_ClientVariable = (float)t;
-            AESoundManager.RequestNewSound(TEMPSOUND);
+            AESoundManager.RequestNewSound(&m_Sound);
         }
     }
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
-        gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+    if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
+        AEAudioHardware.LoadSoundBank(0, 0x29);
         return;
     }
     CVector* pos = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(0x29, 0, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
+    m_Sound.Initialise(0x29, 0, this, *pos, vol, 2.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    m_Sound.RegisterWithPhysicalEntity(PED);
     this->m_Sound.m_Event = ev;
     this->m_Sound.m_ClientVariable = (float)t3;
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // the next of five sounds in turn (counter at +0x7e)
 // 0x4ed480
 void CAEPedAudioEntity::Func_4ed480(int ev) {
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x80, 0x20)) {
-        gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
+    if (!AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
+        AEAudioHardware.LoadSoundBank(0x80, 0x20);
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
@@ -337,34 +331,35 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
     short sfx = (short)(unsigned short)(n + 1);
     if (sfx > 4)
         sfx = 0;
+    CPed* ped = PED;
     n = sfx;
-    CVector* pos = PED->m_matrix ? &PED->m_matrix->pos : (CVector*)&PED->m_placement;
-    TEMPSOUND->Initialise(0x20, sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    m_Sound.Initialise(0x20, sfx, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     this->m_Sound.m_SpeedVariance = 0.0588f;
-    TEMPSOUND->SetFlags(0x80, 1);
-    TEMPSOUND->RegisterWithPhysicalEntity(PED);
-    AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.SetFlags(0x80, 1);
+    m_Sound.RegisterWithPhysicalEntity(PED);
+    AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ed570
 void CAEPedAudioEntity::Func_4ed570(int ev) {
-    if (!gSoundManager_4ec.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, PED)) {
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)) {
-            if (gAudio.IsLoadingTuneActive())
+    if (!(short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntityAndPhysical((short)ev, this, PED)) {
+        if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
+            if (AudioEngine.IsLoadingTuneActive())
                 return;
-            gAudioHardware_bd6f60.LoadSoundBank(0x27, 2);
+            AEAudioHardware.LoadSoundBank(0x27, 2);
             return;
         }
         float vol = (float)((float)gFrontendVolumes[ev] - 20.0);
         CVector* pos = PedPos_4ec(PED);
-        TEMPSOUND->Initialise(2, 3, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+        m_Sound.Initialise(2, 3, this, *pos, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         this->m_Sound.m_Speed = 0.75f;
         this->m_Sound.m_Flags = 0x84;
         this->m_Sound.m_Event = ev;
-        TEMPSOUND->RegisterWithPhysicalEntity(PED);
-        AESoundManager.RequestNewSound(TEMPSOUND);
+        m_Sound.RegisterWithPhysicalEntity(PED);
+        AESoundManager.RequestNewSound(&m_Sound);
     }
-    this->field_80 = gTimeMs;
+    this->field_80 = gAudioTimeMs;
 }
 
 // a melee hit by the ped (events 0x3d..0x44): the weapon's swing sound (bank 0x8f slot 5) and, on a ped,
@@ -374,14 +369,14 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
     CEntity* other = (CEntity*)e;
     float add1 = 0.0f;
     float add2 = -3.0f;
-    float var1 = 0.0588f;
     short bank2 = 5;
+    float var1 = 0.0588f;
     CWeapon* w = &PED->m_weapons[PED->m_currentWeaponSlot];
     if (!w)
         return;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (!gAudio.IsLoadingTuneActive())
-            gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+    if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
+        if (!AudioEngine.IsLoadingTuneActive())
+            AEAudioHardware.LoadSoundBank(0x8f, 5);
         return;
     }
     int wt = w->type;
@@ -437,15 +432,15 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
         switch (ev) {
         case 0x3d: case 0x3e: case 0x3f:
             add1 = Func_4e4cd0((unsigned char)surf);
-            gAudio.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
             break;
         case 0x40: case 0x44:
-            gAudio.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
             return;
         case 0x41: case 0x42: case 0x43:
             sfx1 = 58;
             add1 = Func_4e4cd0((unsigned char)surf);
-            gAudio.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
+            AudioEngine.ReportCollision((CEntity*)PED, other, 0x3e, (unsigned char)surf, PedPos_4ec(PED), 0, 1.0f, 1.0f, true, false);
             goto play1;
         }
         goto check1;
@@ -466,7 +461,7 @@ void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time
             add1 = -10.0f;
             break;
         case 9:
-            if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x1b, 3))
+            if (!AEAudioHardware.IsSoundBankLoaded(0x1b, 3))
                 return;
             bank2 = 3;
             sfx2 = (short)RandomTrackIndex(7, 9);
@@ -511,60 +506,60 @@ check1:
     if (sfx1 >= 0) {
 play1:
         CVector* p = PedPos_4ec(PED);
-        TEMPSOUND->Initialise(5, sfx1, this, *p, v + add1, 1.0f, 1.0f, 1.0f, false, 0x80, var1, 0);
-        TEMPSOUND->RegisterWithPhysicalEntity(PED);
+        m_Sound.Initialise(5, sfx1, this, *p, v + add1, 1.0f, 1.0f, 1.0f, false, 0x80, var1, 0);
+        m_Sound.RegisterWithPhysicalEntity(PED);
         if (time) {
-            TEMPSOUND->m_SpeedVariance = 0.0f;
-            TEMPSOUND->m_Speed = 0.0f;
-            TEMPSOUND->m_ClientVariable = (float)(gTimeMs + time);
-            TEMPSOUND->m_Event = ev;
-            TEMPSOUND->SetFlags(4, 1);
+            m_Sound.m_SpeedVariance = 0.0f;
+            m_Sound.m_Speed = 0.0f;
+            m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
+            m_Sound.m_Event = ev;
+            m_Sound.SetFlags(4, 1);
         }
-        AESoundManager.RequestNewSound(TEMPSOUND);
+        AESoundManager.RequestNewSound(&m_Sound);
     }
 check2:
     if (sfx2 >= 0) {
 play2:
         CVector* p = PedPos_4ec(PED);
-        TEMPSOUND->Initialise(bank2, sfx2, this, *p, v + add2, 1.0f, 1.0f, 1.0f, false, 0x80, 0.0588f, 0);
-        TEMPSOUND->RegisterWithPhysicalEntity(PED);
+        m_Sound.Initialise(bank2, sfx2, this, *p, v + add2, 1.0f, 1.0f, 1.0f, false, 0x80, 0.0588f, 0);
+        m_Sound.RegisterWithPhysicalEntity(PED);
         if (time) {
-            TEMPSOUND->m_SpeedVariance = 0.0f;
-            TEMPSOUND->m_Speed = 0.0f;
-            TEMPSOUND->m_ClientVariable = (float)(gTimeMs + time);
-            TEMPSOUND->m_Event = ev;
-            TEMPSOUND->SetFlags(4, 1);
+            m_Sound.m_SpeedVariance = 0.0f;
+            m_Sound.m_Speed = 0.0f;
+            m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
+            m_Sound.m_Event = ev;
+            m_Sound.SetFlags(4, 1);
         }
-        AESoundManager.RequestNewSound(TEMPSOUND);
+        AESoundManager.RequestNewSound(&m_Sound);
     }
 }
 
 // the three loops (+0x9c..+0xa4) started at the ped (bank slots 0x13, 5, 0) at their lower limits
 // 0x4ed690
 void CAEPedAudioEntity::Func_4ed690() {
-    extern float g_91e7c0, g_91e7d0, g_91e7e0, g_91e7e8; // 0x91e7c0 0x91e7d0 0x91e7e0 0x91e7e8 (0x4ebbe0's limits)
+    extern float g_91e7c0, g_91e7d0, g_91e7e0, g_91e7c0; // 0x91e7c0 0x91e7d0 0x91e7e0 0x91e7e8 (0x4ebbe0's limits)
     if (!PED || field_98 || field_a0 || field_9c || field_a4)
         return;
     field_98 = 1;
     field_88 = g_91e7c0;
     field_84 = g_91e7d0;
     field_8c = g_91e7e0;
-    field_90 = g_91e7e8;
+    field_90 = g_91e7c0;
     CVector* p = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-    TEMPSOUND->m_Speed = 1.0f;
-    TEMPSOUND->m_Flags = 4;
-    field_9c = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    m_Sound.m_Speed = 1.0f;
+    m_Sound.m_Flags = 4;
+    field_9c = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
     p = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(5, 10, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-    TEMPSOUND->m_Speed = 1.0f;
-    TEMPSOUND->m_Flags = 4;
-    field_a0 = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.Initialise(5, 10, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    m_Sound.m_Speed = 1.0f;
+    m_Sound.m_Flags = 4;
+    field_a0 = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
     p = PedPos_4ec(PED);
-    TEMPSOUND->Initialise(0, 0, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
-    TEMPSOUND->m_Speed = 1.0f;
-    TEMPSOUND->m_Flags = 4;
-    field_a4 = (intptr_t)AESoundManager.RequestNewSound(TEMPSOUND);
+    m_Sound.Initialise(0, 0, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    m_Sound.m_Speed = 1.0f;
+    m_Sound.m_Flags = 4;
+    field_a4 = (intptr_t)AESoundManager.RequestNewSound(&m_Sound);
 }
 
 // 0x4ed880
@@ -587,7 +582,8 @@ void CAEPedAudioEntity::TurnOffJetPack() {
 // 0x4ed8d0
 void CAEPedAudioEntity::PlayShirtFlap(float vol, float speed) {
     CAESound unused; // sic: built and destroyed, never used
-    if (m_twinLoop.m_IsInUse == 0) {
+    unsigned short inUse = m_twinLoop.m_IsInUse;
+    if (inUse == 0) {
         m_twinLoop.Initialise(5, 0x13, 0x14, this, 200, 1000, -1, -1);
         m_twinLoop.PlayTwinLoopSound(*PedPos_4ec(PED), vol, speed, 2.0f, 1.0f, 0);
     } else {
@@ -627,7 +623,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
         break;
     case 119: {
         a = (float)gFrontendVolumes[0x77] + a;
-        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2))
+        if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2))
             break;
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x77, this))
             break;
@@ -730,7 +726,6 @@ void CAEPedAudioEntity::Func_4edce0() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_91e7b8; // 0x91e7b8
 // 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
 float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 
@@ -741,46 +736,42 @@ float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4
 CStatic_4ee150::~CStatic_4ee150() {}
 
 // the base audio entity's destructor body (vtable, then its sound at +0x8); unreferenced copy
-extern void* gVtbl_CAEAudioEntity_8a3170[]; // 0x8a3170
 
 
 // units.txt row 0x4ebea0-0x4ec0a8: CAEPedAudioEntity's sound callback.
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
-extern signed char* gFrontendVolumes; // 0xc5d0fc
-extern unsigned gTimeMs;              // 0xc0fd74
 
 // the ped's sounds: the three loops (+0x9c..+0xa4) follow the ped and are forgotten when they end (as is
 // +0x150); events 0x3c..0x49 get speed 1 once their start time passed, event 0x4c fades toward its level
 // (down 20 dB and stopped once +0x80 is 100 ms old)
 // 0x4ebea0
 void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
-    CAESound* sound = (CAESound*)s;
-    short pos = (short)playPos;
     if (s == field_a0) {
-        if (pos == -1) {
+        if ((short)playPos == -1) {
             field_a0 = 0;
             return;
         }
     } else if (s == field_9c) {
-        if (pos == -1) {
+        if ((short)playPos == -1) {
             field_9c = 0;
             return;
         }
     } else if (s == field_a4) {
-        if (pos == -1) {
+        if ((short)playPos == -1) {
             field_a4 = 0;
             return;
         }
     } else {
         if (s == field_150) {
-            if (pos == -1)
+            if ((short)playPos == -1)
                 field_150 = 0;
             return;
         }
-        if (pos < 0)
+        if ((short)playPos < 0)
             return;
+        CAESound* sound = (CAESound*)s;
         unsigned start;
         switch (sound->m_Event) {
         case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44:
@@ -792,7 +783,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
         case 0x4c: {
             float level = (float)gFrontendVolumes[0x4c];
             float v;
-            if (field_80 + 100 < gTimeMs) {
+            if (field_80 + 100 < gAudioTimeMs) {
                 level = (float)(level - 20.0);
                 if (sound->m_Volume <= level) {
                     sound->StopSoundAndForget();
@@ -815,7 +806,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
         default:
             return;
         }
-        if (gTimeMs >= start)
+        if (gAudioTimeMs >= start)
             sound->m_Speed = 1.0f;
         return;
     }
@@ -823,7 +814,7 @@ void CAEPedAudioEntity::UpdateParameters(int s, int playPos) {
     if (!ped)
         return;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    sound->SetPosition(*p);
+    ((CAESound*)s)->SetPosition(*p);
 }
 
 
@@ -847,27 +838,6 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include <math.h>
-extern float g_91e7c0; // 0x91e7c0 (the ped's three loops: limits and steps)
-extern float g_91e7c4; // 0x91e7c4
-extern float g_91e7c8; // 0x91e7c8
-extern float g_91e7d0; // 0x91e7d0
-extern float g_91e7d4; // 0x91e7d4
-extern float g_91e7d8; // 0x91e7d8
-extern float g_91e7e0; // 0x91e7e0
-extern float g_91e7e4; // 0x91e7e4
-extern float g_91e7e8; // 0x91e7e8
-extern float g_91e7ec; // 0x91e7ec
-extern float g_91e7f0; // 0x91e7f0
-extern float g_91e7f4; // 0x91e7f4
-extern float g_91e7f8; // 0x91e7f8
-extern float g_91e7fc; // 0x91e7fc
-extern float g_91e800; // 0x91e800
-extern float g_91e804; // 0x91e804
-extern float g_91e808; // 0x91e808
-extern float g_91e80c; // 0x91e80c
-extern float g_91e810; // 0x91e810
-extern float g_bf09d8; // 0xbf09d8
-extern float g_bf09f0; // 0xbf09f0
 
 // the three loops (+0x9c, +0xa0, +0xa4) eased toward their upper (a > 0.5) or lower limits; their speeds
 // from |sin(angle)|
@@ -878,29 +848,20 @@ void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
     CAESound_4fb* s0 = (CAESound_4fb*)field_9c;
     if (!s0 || !field_a4)
         return;
-    float v;
     if (a > 0.5f) {
-        v = field_84 + g_91e810;
-        field_84 = g_91e7d4 > v ? v : g_91e7d4;
-        v = field_88 - g_91e804;
-        field_88 = g_91e7c0 < v ? v : g_91e7c0;
-        v = field_8c + g_91e7f8;
-        field_8c = g_91e7e4 > v ? v : g_91e7e4;
-        v = field_90 + g_91e7fc;
-        field_90 = g_91e7ec > v ? v : g_91e7ec;
+        field_84 = g_91e7d4 > field_84 + g_91e810 ? field_84 + g_91e810 : g_91e7d4;
+        field_88 = g_91e7c0 < field_88 - g_91e804 ? field_88 - g_91e804 : g_91e7c0;
+        field_8c = g_91e7e4 > g_91e7f8 + field_8c ? g_91e7f8 + field_8c : g_91e7e4;
+        field_90 = g_91e7ec > field_90 + g_91e7fc ? field_90 + g_91e7fc : g_91e7ec;
     } else {
-        v = field_84 - g_91e80c;
-        field_84 = g_91e7d0 < v ? v : g_91e7d0;
-        v = g_91e808 + field_88;
-        field_88 = g_91e7c4 > v ? v : g_91e7c4;
-        v = field_8c - g_91e7f4;
-        field_8c = g_91e7e0 < v ? v : g_91e7e0;
-        v = field_90 - g_91e800;
-        field_90 = g_91e7e8 < v ? v : g_91e7e8;
+        field_84 = g_91e7d0 < field_84 - g_91e80c ? field_84 - g_91e80c : g_91e7d0;
+        field_88 = g_91e7c4 > field_88 + g_91e808 ? field_88 + g_91e808 : g_91e7c4;
+        field_8c = g_91e7e0 < field_8c - g_91e7f4 ? field_8c - g_91e7f4 : g_91e7e0;
+        field_90 = g_91e7c0 < field_90 - g_91e800 ? field_90 - g_91e800 : g_91e7c0;
     }
     float sn = sinf(angle);
-    float speed = (0.0f > sn ? -sn : sn) * g_bf09f0 + g_91e7d8;
     float abs = 0.0f > sn ? -sn : sn;
+    float speed = abs * g_bf09f0 + g_91e7d8;
     s0->field_14 = field_84 + g_bf09d8;
     ((CAESound_4fb*)field_9c)->field_1c = speed;
     ((CAESound_4fb*)field_a0)->field_14 = g_bf09d8 + field_88;
@@ -924,3 +885,9 @@ void CAEPedAudioEntity::Func_4ebe40() {
         field_a4 = 0;
     }
 }
+
+// dead stub (`ret 8`); signature unknown (two stack args, no `this` use)
+// 0x4ebe90
+void __stdcall Func_4ebe90(int, int) {}
+
+float g_bf09d8 = 0; // 0xbf09d8

@@ -1,26 +1,19 @@
+#include "AEAudioUtility.h"
+#include "AEAudioGameState.h"
+#include "Camera.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
 // Provisional source split by class ownership; original object boundaries are not established.
 #include "Entity.h"
-#include "AEAudioUtility.h"
-#include "AEAudioHardware.h"
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
 #include "AESound.h"
-#include "AESoundManager.h"
 #include "Matrix.h"
 #include <math.h>
 
-void GetPositionRelativeToCamera(CVector* out, int* pos); // 0x4e2400
-void GetSoundPositionRelativeToCamera(CVector* out, CVector* pos); // 0x4e2400
-float RandomFloatInRange(float lo, float hi); // 0x4e4280
-float GetDopplerRelativeFrequency(float a, float b, int t0, int t1, float scale); // 0x4e2110
-float GetDistanceAttenuation(float distance); // 0x4e2220
-float GetDirectionalMikeAttenuation(CVector* direction); // 0x4e2280
-extern unsigned gAudioTimeMs; // 0xc0fd74
 
-extern int gFrameCounter;   // 0xc0fd40
-extern CPlaceable gCamera;  // 0xbfc448 (its position)
 __forceinline float GetSoundDistanceToCamera(float x, float y, float z) {
-    CPlaceable* c = &gCamera;
+    CPlaceable* c = &gAudioCamera;
     CVector* p = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
     CVector d;
     d.x = x - p->x;
@@ -145,19 +138,19 @@ void CAESound::StopSound() {
 }
 
 // 0x4fafd0
-int CAESound::IsUncancellable() { if (m_Flags & 0x2) return 1; return 0; }
+int CAESound::IsUncancellable() { int r = 1; if (!(m_Flags & 0x2)) r = 0; return r; }
 
 // 0x4fafe0
-int CAESound::IsFrontEnd() { if (m_Flags & 0x1) return 1; return 0; }
+int CAESound::IsFrontEnd() { int r = 1; if (!(m_Flags & 0x1)) r = 0; return r; }
 
 // 0x4faff0
-int CAESound::GetRequestUpdates() { if (m_Flags & 0x4) return 1; return 0; }
+int CAESound::GetRequestUpdates() { int r = 1; if (!(m_Flags & 0x4)) r = 0; return r; }
 
 // 0x4fb000
-int CAESound::IsUnpausable() { if (m_Flags & 0x10) return 1; return 0; }
+int CAESound::IsUnpausable() { int r = 1; if (!(m_Flags & 0x10)) r = 0; return r; }
 
 // 0x4fb010
-int CAESound::GetPlayPhysically() { if (m_Flags & 0x8) return 1; return 0; }
+int CAESound::GetPlayPhysically() { int r = 1; if (!(m_Flags & 0x8)) r = 0; return r; }
 
 // 0x4fb020
 int CAESound::GetPlayTimeIsPercentage() { if (m_Flags & 0x20) return 1; return 0; }
@@ -212,7 +205,7 @@ void CAESound::UpdatePlayTime(short length, short loopStart, short frameTime) {
 // 0x4fb190
 void CAESound::GetRelativePosition(CVector* out) {
     if (!(m_Flags & 1)) {
-        GetPositionRelativeToCamera(out, (int*)&m_CurrPos);
+        GetPositionRelativeToCamera(out, &m_CurrPos);
         return;
     }
     *(int*)&out->x = *(int*)&m_CurrPos.x;
@@ -222,7 +215,7 @@ void CAESound::GetRelativePosition(CVector* out) {
 
 // 0x4fb1d0
 void CAESound::UpdateFrequency() {
-    if (m_SpeedVariance > 0.0f && m_Speed > m_SpeedVariance)
+    if (m_SpeedVariance > 0.0f && m_SpeedVariance < m_Speed)
         m_ListenerSpeed = RandomFloatInRange((float)(m_SpeedVariance * -1.0), m_SpeedVariance) + m_Speed;
     else
         m_ListenerSpeed = m_Speed;
@@ -236,12 +229,10 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler() {
     if (m_Flags & 1)
         return m_ListenerSpeed;
     float speed = m_ListenerSpeed;
-    int t0 = m_CurrTimeUpdateMs;
     float c = m_Doppler;
     float b = m_CurrCamDist;
-    int t1 = m_PrevTimeUpdateMs;
     float a = m_PrevCamDist;
-    speed *= GetDopplerRelativeFrequency(a, b, t1, t0, c);
+    speed *= GetDopplerRelativeFrequency(a, b, m_PrevTimeUpdateMs, m_CurrTimeUpdateMs, c);
     return speed;
 }
 
@@ -305,12 +296,12 @@ CAESound& CAESound::operator=(const CAESound& o) {
 
 // 0x4fb640
 void CAESound::NewVPSLEntry() {
-    (unsigned short&)m_IsPhysicallyPlaying = 0;
-    (unsigned short&)m_HasRequestedStopped = 0;
-    (unsigned short&)m_IsInUse = 1;
-    (unsigned short&)m_IsAudioHardwareAware = 0;
+    m_IsPhysicallyPlaying = 0;
+    m_HasRequestedStopped = 0;
+    m_IsInUse = 1;
+    m_IsAudioHardwareAware = 0;
     m_Headroom = AEAudioHardware.GetSoundHeadroom((unsigned short&)m_SoundId, (unsigned short&)m_BankSlotId);
-    if (0.0f < m_SpeedVariance && m_SpeedVariance < m_Speed) {
+    if (m_SpeedVariance > 0.0f && m_SpeedVariance < m_Speed) {
         m_ListenerSpeed = RandomFloatInRange((float)(m_SpeedVariance * -1.0), m_SpeedVariance) + m_Speed;
     } else {
         m_ListenerSpeed = m_Speed;
@@ -352,15 +343,14 @@ void CAESound::SetPosition(CVector v) {
         (int&)m_CurrPos.y = iy;
         (int&)m_PrevPos.z = iz;
         (int&)m_CurrPos.z = iz;
-        v.z = GetSoundDistanceToCamera(v.x, v.y, v.z); // v.z is dead here: the original spills the sum through the v.z slot
-        m_CurrCamDist = v.z;
-        m_PrevCamDist = v.z;
-        m_LastFrameUpdatedAt = gFrameCounter;
+        m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
+        m_PrevCamDist = m_CurrCamDist;
+        m_LastFrameUpdatedAt = (int&)gFrameCounter;
         (unsigned&)m_CurrTimeUpdateMs = gAudioTimeMs;
         (unsigned&)m_PrevTimeUpdateMs = gAudioTimeMs;
         return;
     }
-    if (gFrameCounter != m_LastFrameUpdatedAt) {
+    if ((int&)gFrameCounter != m_LastFrameUpdatedAt) {
         m_PrevCamDist = m_CurrCamDist;
         int ox = (int&)m_CurrPos.x, oy = (int&)m_CurrPos.y, oz = (int&)m_CurrPos.z;
         (int&)m_PrevPos.x = ox;
@@ -371,7 +361,7 @@ void CAESound::SetPosition(CVector v) {
         m_CurrPos.y = v.y;
         m_CurrPos.z = v.z;
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
-        m_LastFrameUpdatedAt = gFrameCounter;
+        m_LastFrameUpdatedAt = (int&)gFrameCounter;
         (unsigned&)m_CurrTimeUpdateMs = gAudioTimeMs;
         return;
     }
@@ -391,7 +381,7 @@ void CAESound::CalculateVolume() {
     }
     float base = m_Volume;
     CVector l;
-    GetSoundPositionRelativeToCamera(&l, &m_CurrPos);
+    GetPositionRelativeToCamera(&l, &m_CurrPos);
     float dist = sqrtf(l.z * l.z + l.x * l.x + l.y * l.y);
     double v = GetDistanceAttenuation(dist / m_RollOffFactor) + base;
     m_ListenerVolume = (float)(GetDirectionalMikeAttenuation(&l) + v);

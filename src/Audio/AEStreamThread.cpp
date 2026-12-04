@@ -1,7 +1,8 @@
+#include "AEAudioUtility.h"
+#include "AEUserTracks.h"
 // Unit row 0x4fe3e2-0x4fef00 (no RTTI; after CAEStreamingDecoder): the streaming thread object and the
 // stream XOR key (CStreamXorTransform).
 #include <windows.h>
-#include "AEAudioUtility.h"
 #include "App.h"
 #include <mmsystem.h>
 #include <dsound.h>
@@ -9,7 +10,6 @@
 #include "AEStreamingDecoder.h"
 #include "AEVorbisDecoder.h"
 #include "StreamXorTransform.h"
-#include "AEUserTracks.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "AEStreamThread.h"
@@ -35,7 +35,6 @@ void CAEStreamThread::Resume() {
 // 0x4fe440
 DWORD CAEStreamThread::WaitForExit() { return WaitForSingleObject(m_nHandle, INFINITE); }
 
-bool IsTrackRemoved(int track); // 0x4f32c0 (a licensed song removed from later releases: not played)
 // queues a play request for the thread (stopping a channel that still reports -2)
 // 0x4fe450
 void CAEStreamThread::PlayTrack(int track, int next, int startMs, char flag, bool user, bool nextUser) {
@@ -71,22 +70,23 @@ inline void CAEStreamThread::CacheStatus() {
 // (the next track and the requested one opened, the channel given them), else the cached status
 // 0x4fe4c0
 __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, as in the original
-    if (m_bStopRequest) {
-        m_bStopRequest = false;
+    struct { bool v; } zero = {}; // unidiomatic: a zero in a register for the flag compares, as the original's bl (still xor bl,bl here)
+    if (m_bStopRequest != zero.v) {
+        m_bStopRequest = zero.v;
         m_pStreamingChannel->Stop();
     }
-    if (!m_bNeedsService) {
-        if (m_bPreparingStream)
+    if (m_bNeedsService == zero.v) {
+        if (m_bPreparingStream != zero.v)
             return;
         CacheStatus();
         return;
     }
     EnterCriticalSection(&m_criticalSection);
     bool user = m_bIsUserTrack;
-    bool nextUser = m_bNextIsUserTrack;
     int track = m_iTrackId, next = m_iNextTrackId;
     unsigned char flag = m_TrackFlags;
     unsigned startMs = m_nStartMs;
+    bool nextUser = m_bNextIsUserTrack;
     m_bNeedsService = false;
     CAEStreamingDecoder* nextDec = 0;
     if (next != -1) {

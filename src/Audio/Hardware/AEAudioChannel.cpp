@@ -1,3 +1,6 @@
+#include "AEAudioData.h"
+#include "AEAudioHardware.h"
+#include "AESmoothFadeThread.h"
 // CAEAudioChannel, 0x4e1ae0-0x4e20f2 (RTTI).
 // DirectSound buffer controls; names follow gta-reversed and the Windows SDK.
 // Steam adds virtual SetVolume before SetFrequencyScalingFactor.
@@ -7,14 +10,10 @@
 #include "AEAudioChannel.h"
 #include <math.h>
 #include "Vector.h"
-#include "AESmoothFadeThread.h"
-#include "AEAudioHardware.h"
-int ConvertFromBytesToMS(int bytes, int rate, int channels); // 0x4e4540
-int ConvertFromMSToBytes(int ms, int rate, int channels);    // 0x4e45a0
+#include "AEAudioUtility.h"
 
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, int sampleRate, unsigned short bitsPerSample) {
-    m_nFlags = 0;
     m_fVolume = -100.0f;
     m_format.cbSize = 0;
     m_format.nBlockAlign = 2;
@@ -26,6 +25,7 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, in
     m_format.nSamplesPerSec = sampleRate;
     m_nOriginalFrequency = sampleRate;
     m_format.nAvgBytesPerSec = (bitsPerSample / 8) * sampleRate;
+    m_nFlags = 0;
     m_nBufferStatus = 0;
     m_format.wFormatTag = WAVE_FORMAT_PCM;
     m_pBuffer = NULL;
@@ -35,7 +35,7 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* directSound, short channelId, in
     m_bShouldStop = 0;
 }
 
-extern int gNumSoundChannelsUsed; // 0xbd6f58
+int gNumSoundChannelsUsed; // 0xbd6f58
 
 // 0x4e1b60
 CAEAudioChannel::~CAEAudioChannel() {
@@ -111,10 +111,6 @@ void CAEAudioChannel::SetOriginalFrequency(unsigned short freq) {
 
 // the EAX environment of the buffer: room (from the table at 0x91c258 by type) and a level * 100, through
 // IKsPropertySet on the 3D buffer; only with EAX (0xbd7d08 == 1)
-extern int gEaxEnvironments[];      // 0x91c258
-extern GUID gIID_IKsPropertySet; // 0x8a27fc
-extern GUID gEaxFxSlot0PropertySet; // 0x8a8b04
-extern GUID gEaxSourcePropertySet; // 0x8a8b44
 // 0x4e1d20
 bool CAEAudioChannel::SetReverbAndDepth(char environment, int depth) {
     int roomLevel = depth * 100;
@@ -139,7 +135,9 @@ void CAEAudioChannel::SetNotInRoom(bool onStreet) {
     if (m_pBuffer && m_pDirectSound3DBuffer && AEAudioHardware.m_n3dEffectsQueryResult == 1) {
         IKsPropertySet* propertySet = 0;
         if (m_pDirectSound3DBuffer->QueryInterface(gIID_IKsPropertySet, (void**)&propertySet) == 0) {
-            int roomLevel = onStreet ? 0 : -10000;
+            int roomLevel = -10000;
+            if (onStreet)
+                roomLevel = 0;
             propertySet->Set(gEaxSourcePropertySet, 7, 0, 0, &roomLevel, 4);
             if (propertySet)
                 propertySet->Release();
@@ -160,17 +158,16 @@ void CAEAudioChannel::UpdateStatus() {
 
 // 0x4e1ee0
 void CAEAudioChannel::SetVolume(float volume) {
-    void* buffer = m_pBuffer;
-    if (!buffer)
+    if (!m_pBuffer)
         return;
     if ((m_nBufferStatus & DSBSTATUS_PLAYING) && fabsf(volume - m_fVolume) > 60.0) {
         if (m_fVolume < volume) {
-            if (!gVolumeFader.Fade(buffer, volume, -2, 0))
-                gVolumeFader.SetVolume(buffer, volume);
-        } else if (!gVolumeFader.Fade(buffer, volume, -1, 0))
+            if (!gVolumeFader.Fade(m_pBuffer, volume, -2, 0))
+                gVolumeFader.SetVolume(m_pBuffer, volume);
+        } else if (!gVolumeFader.Fade(m_pBuffer, volume, -1, 0))
             gVolumeFader.SetVolume(m_pBuffer, volume);
     } else
-        gVolumeFader.SetVolume(buffer, volume);
+        gVolumeFader.SetVolume(m_pBuffer, volume);
     m_fVolume = volume;
 }
 

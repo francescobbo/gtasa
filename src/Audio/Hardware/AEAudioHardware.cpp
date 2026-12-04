@@ -1,12 +1,20 @@
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "Camera.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
+#include "AEUserTracks.h"
+#include "AudioEngine.h"
+#include "AudioZones.h"
 // Audio hardware and emitted audio helpers, 0x4e20f2-0x4e4ae0.
 // Names follow gta-reversed v1.0 where behavior agrees; layouts are Steam v3.0.
 // Includes environment/utility routines, sound setters, loader deleting destructors,
 // and collision-audio methods. Keep these emissions together pending firmer object boundaries.
 #include <windows.h>
-#include "AEAudioUtility.h"
 #include "App.h"
 #include "AECollision.h"
-#include "Camera.h"
 #include <mmsystem.h>
 #include <dsound.h>
 #include <objbase.h>
@@ -20,9 +28,7 @@
 #include "Entity.h"
 #include <string.h>
 #include "AEStreamingDecoder.h"
-#include "AEAudioHardware.h"
 #include "AESound.h"
-#include "AEUserTracks.h"
 #include "AEMP3TrackLoader.h"
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
@@ -33,13 +39,13 @@ class CAEMP3TrackLoader;
 void CAEAudioEntity::UpdateParameters(int sound, int playPosition) {}
 
 // a doppler factor for a source moving from distance d0 to d1 between two times (ms), 1 when off
-extern CCamera gAudioCamera;            // 0xbfc448
 // 0x4e2110
 float GetDopplerRelativeFrequency(float previousDistance, float currentDistance, unsigned previousTime, unsigned currentTime, float dopplerScale) {
-    if (gAudioCamera.Get_Just_Switched_Status() || dopplerScale == 0.0f || currentDistance - previousDistance == 0.0f || currentTime <= previousTime)
+    float distanceDelta = currentDistance - previousDistance;
+    if (gAudioCamera.Get_Just_Switched_Status() || dopplerScale == 0.0f || distanceDelta == 0.0f || currentTime <= previousTime)
         return 1.0f;
-    float relativeSpeed = (currentDistance - previousDistance) * 1000.0f / (float)(currentTime - previousTime) * dopplerScale;
-    if (!(fabsf(relativeSpeed) < 340.0f))
+    float relativeSpeed = distanceDelta * 1000.0f / (float)(currentTime - previousTime) * dopplerScale;
+    if (fabsf(relativeSpeed) >= 340.0f)
         return 1.0f;
     if (relativeSpeed < 0.0f) {
         if (relativeSpeed < -35.0)
@@ -51,43 +57,32 @@ float GetDopplerRelativeFrequency(float previousDistance, float currentDistance,
     return (float)(340.0 / (relativeSpeed + 340.0));
 }
 
-extern float gAudioDistanceAttenuationTable[]; // 0x91c350
 // 0x4e2220
 float GetDistanceAttenuation(float distance) {
-    if (!(distance < 128.0f))
-        return -100.0f;
-    return gAudioDistanceAttenuationTable[(int)floor(distance * 10.0)];
+    float attenuation;
+    if (distance >= 128.0f)
+        attenuation = -100.0f;
+    else {
+        float index = (float)floor((float)(distance * 10.0));
+        attenuation = gAudioDistanceAttenuationTable[(int)index];
+    }
+    return attenuation;
 }
 
 // the attenuation for a direction (normalised): 0 in front, down to 0x91c340 dB behind
-extern float gDirectionalMikeFrontLimit; // 0x91c338
-extern float gDirectionalMikeRearLimit; // 0x91c33c
-extern float gDirectionalMikeMaxAttenuation; // 0x91c340
 // 0x4e2280
 float GetDirectionalMikeAttenuation(CVector* direction) {
     CVector normalisedDirection = *direction;
     normalisedDirection.Normalise();
-    float forwardComponent = normalisedDirection.z * 0.0f + normalisedDirection.y + normalisedDirection.x * 0.0f;
-    if (-1.0f != gDirectionalMikeFrontLimit && forwardComponent < gDirectionalMikeFrontLimit) {
-        if (gDirectionalMikeRearLimit < forwardComponent)
-            return (gDirectionalMikeFrontLimit - forwardComponent) / (gDirectionalMikeFrontLimit - gDirectionalMikeRearLimit) * gDirectionalMikeMaxAttenuation;
-        return gDirectionalMikeMaxAttenuation;
-    }
-    return 0.0f;
+    float forwardComponent = normalisedDirection.x * 0.0f + normalisedDirection.y + normalisedDirection.z * 0.0f;
+    if (gDirectionalMikeFrontLimit == -1.0f || forwardComponent >= gDirectionalMikeFrontLimit)
+        return 0.0f;
+    if (gDirectionalMikeRearLimit < forwardComponent)
+        return (gDirectionalMikeFrontLimit - forwardComponent) / (gDirectionalMikeFrontLimit - gDirectionalMikeRearLimit) * gDirectionalMikeMaxAttenuation;
+    return gDirectionalMikeMaxAttenuation;
 }
 
 // Current reverb environment/depth: 0x17 / -100 while paused, 0x16 / -12 underwater.
-extern char gUserPause; // 0xc0fd3a
-extern char gCodePause; // 0xc0fd39
-extern float gUnderWaterness;        // 0xd0d07c
-extern int gNumActiveAudioSpheres; // 0xbfb100
-extern int gNumActiveAudioBoxes; // 0xbfb0fc
-extern int gActiveAudioBoxIndices[10]; // 0xbfb0ac
-extern int gActiveAudioSphereIndices[10]; // 0xbfb0d4
-extern char gZoneInfoA[];  // 0xbfbfe8 (0x1c per entry, short +0)
-extern char gZoneInfoB[];  // 0xbfb118 (0x18 per entry, short +0)
-extern unsigned gCurrArea;    // 0xbffbe4
-extern char gAudioZoneReverbTable[]; // 0x91d750 (8 per entry: type byte, level int at +4)
 // 0x4e2320
 void GetReverbEnvironmentAndDepth(char* environment, int* depth) {
     short audioZone;
@@ -96,17 +91,17 @@ void GetReverbEnvironmentAndDepth(char* environment, int* depth) {
         *depth = -100;
         return;
     }
-    if (0.5f < gUnderWaterness) {
+    if (gUnderWaterness > 0.5f) {
         *environment = 0x16;
         *depth = -12;
         return;
     }
-    if (gNumActiveAudioSpheres < 1) {
-        if (gNumActiveAudioBoxes < 1)
+    if (gNumActiveAudioSpheres <= 0) {
+        if (gNumActiveAudioBoxes <= 0)
             goto none;
-        audioZone = *(short*)(gZoneInfoB + gActiveAudioBoxIndices[0] * 0x18);
+        audioZone = gAudioBoxes_bfb110[gActiveAudioBoxIndices[0]].m_nAudioZone;
     } else
-        audioZone = *(short*)(gZoneInfoA + gActiveAudioSphereIndices[0] * 0x1c);
+        audioZone = gAudioSpheres_bfbfe0[gActiveAudioSphereIndices[0]].m_nAudioZone;
     if (audioZone != -1)
         goto found;
 none:
@@ -121,13 +116,6 @@ found:
     *depth = *(int*)(gAudioZoneReverbTable + audioZone * 8 + 4);
 }
 
-extern char gCams[];         // 0xbfc5c8 (0x238 per camera: +0 mode word)
-extern unsigned char gActiveCam; // 0xbfc4a1
-extern CMatrix gAudioCameraMatrix; // 0xbfcdbc
-extern float gListenerMaxForwardOffset; // 0x91c344
-extern float gListenerMinPlayerDistance; // 0x91c348
-extern float gListenerRearOffset; // 0x91c34c
-char* FindPlayerPed_4e24(int player); // 0x560ee0
 // the point p in listener space (x right, y forward, z up): the listener sits behind the camera
 // (0x91c34c) in modes 7, 8 and 16, else up to 0.5 m ahead of it towards the player
 // 0x4e2400
@@ -136,11 +124,11 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
     cameraMatrix.m_attached = 0;
     cameraMatrix.m_ownsAttached = 0;
     if (worldPosition) {
-        short cameraMode = *(short*)(gCams + gActiveCam * 0x238);
+        int cameraMode = *(short*)(gCams + gActiveCam * 0x238);
         CPlaceable* camera = &gAudioCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
-            char* player = FindPlayerPed_4e24(-1);
+            char* player = FindPlayerPed(-1);
             float playerDistance = gListenerMinPlayerDistance;
             if (player) {
                 CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
@@ -175,11 +163,12 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
 
 // 0x4e26d0
 void GetEntityPositionRelativeToCamera(CVector* out, CEntity* e) {
-    if (e->m_matrix) {
-        GetPositionRelativeToCamera(out, &e->m_matrix->pos);
+    CMatrix* m = e->m_matrix;
+    if (m) {
+        GetPositionRelativeToCamera(out, &m->pos);
         return;
     }
-    GetPositionRelativeToCamera(out, (CVector*)&e->m_placement);
+    GetPositionRelativeToCamera(out, (CVector*)((char*)e + 4));
 }
 
 // 0x4e2710
@@ -206,11 +195,6 @@ unsigned char CAEAudioHardware::EaxSupportLevel() {
 }
 
 // ---- EAX probe on a small 3D buffer: +0xda8 = 1 when the EAX property sets work, else 2.
-extern const GUID gGuidNull; // 0x8a29ec GUID_NULL, confirmed from all 16 bytes
-extern const GUID gIID_IDirectSound3DBuffer; // 0x8a27ac
-extern const GUID gIID_IKsPropertySet; // 0x8a27fc
-extern const GUID gEaxContextPropertySet; // 0x8a8af4 EAX context, per property usage in gta-reversed
-extern const GUID gEaxFxSlot0PropertySet; // 0x8a8b04 EAX FX slot 0, per property usage in gta-reversed
 // 0x4e27a0
 CAEAudioHardware::CAEAudioHardware() {
     for (int i = 0; i < 64; i++) {
@@ -223,9 +207,9 @@ CAEAudioHardware::CAEAudioHardware() {
         m_aVirtualChannelBankSlots[i] = -1;
         m_aVirtualChannelSoundIds[i] = -1;
     }
+    m_nNumAvailableChannels = 0;
     m_fMusicMasterScalingFactor = 1.0f;
     m_fEffectsMasterScalingFactor = 1.0f;
-    m_nNumAvailableChannels = 0;
     m_fMusicFaderScalingFactor = 1.0f;
     m_fEffectsFaderScalingFactor = 1.0f;
     m_n3dEffectsQueryResult = 0;
@@ -290,9 +274,10 @@ release_buf:
 // Fetch the bank-slot sample, prepare its static channel, and start at a time or percentage offset.
 // 0x4e2a90
 void CAEAudioHardware::PlaySound(short channel, unsigned short channelSlot, int soundId, int bankSlot, short playPosition, unsigned flags, float speed) {
+    int channelInt = channel;
     int bufferSize, bankSlotCopy = bankSlot;
     void* buffer;
-    if (channel < 0 || channelSlot >= m_aNumChannelsInSlot[channel])
+    if (channel < 0 || channelSlot >= m_aNumChannelsInSlot[channelInt])
         return;
     // Matching: retain the original four-byte local; the loader writes its low word.
     int sampleRate = bankSlot;
@@ -326,15 +311,11 @@ short CAEAudioHardware::GetNumAvailableChannels() { return m_nNumAvailableChanne
 
 // 0x4e2c00
 void CAEAudioHardware::GetChannelPlayTimes(short channel, short* playTimes) {
-    unsigned firstChannel = (unsigned)channel;
+    unsigned numChannels = m_aNumChannelsInSlot[channel];
     if (!playTimes)
         return;
-    unsigned endChannel = (m_aNumChannelsInSlot[firstChannel] - 1) + firstChannel;
-    if (firstChannel >= endChannel)
-        return;
-    CAEAudioChannel** audioChannel = m_aChannels + firstChannel;
-    for (unsigned remaining = endChannel - firstChannel; remaining; remaining--, audioChannel++)
-        *playTimes++ = (short)(*audioChannel)->GetPlayTime();
+    for (unsigned i = channel; i < numChannels - 1 + channel; i++)
+        *playTimes++ = (short)m_aChannels[i]->GetPlayTime();
 }
 
 // 0x4e2c50
@@ -364,9 +345,10 @@ bool CAEAudioHardware::GetSoundBankLoadingStatus(int bank, int bankSlot) { retur
 void CAEAudioHardware::StopSound(short channel, unsigned short channelSlot) {
     if (channel < 0 || channelSlot >= m_aNumChannelsInSlot[channel])
         return;
-    CAEAudioChannel* audioChannel = m_aChannels[channelSlot + channel];
-    if (audioChannel)
-        audioChannel->Stop();
+    if (m_aChannels[channelSlot + channel]) {
+        CAEAudioChannel** audioChannel = &m_aChannels[channelSlot + channel];
+        (*audioChannel)->Stop();
+    }
 }
 
 // 0x4e2d30
@@ -386,7 +368,6 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(short channel, unsigned 
         m_aChannelFrequencyScalingFactors[channelSlot + channel] = value;
 }
 
-void GetReverbEnvironmentAndDepth(char* type, int* level); // 0x4e2320
 __declspec(noinline) float AudioLog10(float x); // 0x4e44b0
 // the channel volumes for this frame: per bank class (flag 1) the loudest playing channel sets the
 // headroom (decaying by 1.2 dB, or 0.5 dB after a flag-0x80 peak, per frame), linear gains scaled down
@@ -400,9 +381,8 @@ void CAEAudioHardware::RescaleChannelVolumes() {
     CAEAudioChannel** channels = m_aChannels;
     float maxGlobalVolume = 0.0f, maxSecondaryVolume = 0.0f, duckableGainSum = 0.0f, unduckableGainSum = 0.0f;
     unsigned char globalSlowFadeout = 0, secondarySlowFadeout = 0;
-    int numChannels = m_nNumChannels;
     int i;
-    for (i = 0; i < numChannels; i++) {
+    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
         if (!channels[i] || channels[i]->GetPlayTime() == -1)
             volumes[i] = -100.0f;
         else {
@@ -444,8 +424,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
             }
         }
     }
-    numChannels = m_nNumChannels;
-    for (i = 0; i < numChannels; i++) {
+    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
         float v = 0.0f;
         if (!(flags[i] & 4))
             v = (flags[i] & 1) ? volumes[i] - maxSecondaryVolume : volumes[i] - maxGlobalVolume;
@@ -482,8 +461,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
         duckingScale = (float)((6.400000095367432 - unduckableGainSum * 0.800000011920929) * maxAmplitude) / duckableGainSum;
     if (maxAmplitude < duckingScale)
         duckingScale = 16383.0f;
-    numChannels = m_nNumChannels;
-    for (i = 0; i < numChannels; i++) {
+    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
         float k = (flags[i] & 2) ? maxAmplitude : duckingScale;
         gains[i] = gains[i] * k;
         float masterScale = (flags[i] & 0x10) ? m_fMusicFaderScalingFactor * m_fMusicMasterScalingFactor
@@ -509,15 +487,15 @@ void CAEAudioHardware::UpdateReverbEnvironment() {
     GetReverbEnvironmentAndDepth(&environment, &depth);
     if (environment == m_nReverbEnvironment && depth == m_nReverbDepth)
         return;
-    unsigned short numChannels = m_nNumChannels;
-    if (!numChannels)
-        return;
-    CAEAudioChannel** channel = m_aChannels;
-    for (int channelIndex = 0; !*channel || !(*channel)->SetReverbAndDepth(environment, depth); channel++)
-        if (++channelIndex >= (int)m_nNumChannels)
+    int channelIndex = 0;
+    CAEAudioChannel** channel;
+    for (channel = m_aChannels; channelIndex < (unsigned short)m_nNumChannels; channelIndex++, channel++) {
+        if (*channel && (*channel)->SetReverbAndDepth(environment, depth)) {
+            m_nReverbEnvironment = environment;
+            m_nReverbDepth = depth;
             return;
-    m_nReverbEnvironment = environment;
-    m_nReverbDepth = depth;
+        }
+    }
 }
 
 // 0x4e32a0
@@ -718,9 +696,13 @@ bool CAEAudioHardware::CheckDVD() { return m_pMP3TrackLoader->IsCurrentAudioStre
 // 0x4e3b50
 void CAEAudioHardware::PauseAllSounds() {
     if (m_bInitialised) {
+        int i = 0;
         CAEAudioChannel** channels = m_aChannels;
-        for (int i = 0; i < m_nNumChannels; ++i)
-            channels[i]->SetFrequencyScalingFactor(0.0f);
+        while (i < (unsigned short)m_nNumChannels) {
+            (*channels)->SetFrequencyScalingFactor(0.0f);
+            ++i;
+            ++channels;
+        }
     }
 }
 
@@ -734,10 +716,6 @@ void CAEAudioHardware::ResumeAllSounds() {
 
 // Sound hardware start-up (DirectSound 8 through EAX.DLL).
 extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
-extern CAESmoothFadeThread gVolumeFader;  // 0xbd7f78
-extern int gUserTrackState;               // 0xbfaf44
-extern char gAutoScanUserTracks; // 0xc339f9 menu tracks-auto-scan setting (gta-reversed)
-extern const GUID gIID_IDirectSound3DListener; // 0x8a279c (same bytes as IID_IDirectSound3DListener)
 
 // Only the first field of the platform state is needed here.
 struct tAudioWindowState { HWND window; };
@@ -745,14 +723,13 @@ extern tAudioWindowState* gAudioWindowState; // 0xca3dc0
 
 // 0x4e3bb0
 bool CAEAudioHardware::InitDirectSoundListener(int channels, int rate, int bits) {
-    IDirectSound8* ds = m_pDirectSound;
     IDirectSoundBuffer* primary = 0;
-    if (!ds)
+    if (!m_pDirectSound)
         return false;
     DSBUFFERDESC desc = {0};
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
-    if (FAILED(ds->CreateSoundBuffer(&desc, &primary, 0)))
+    if (FAILED(m_pDirectSound->CreateSoundBuffer(&desc, &primary, 0)))
         return false;
     WAVEFORMATEX wf = {0};
     wf.wFormatTag = WAVE_FORMAT_PCM;
@@ -795,12 +772,14 @@ void CAEAudioHardware::Terminate() {
     gVolumeFader.WaitForThread();
 
     CAEAudioChannel** channels = m_aChannels;
-    for (int i = 0; i < 64; ++i) {
-        if (channels[i]) {
-            delete channels[i];
-            channels[i] = 0;
+    int n = 0x40;
+    do {
+        if (*channels) {
+            delete *channels;
+            *channels = 0;
         }
-    }
+        channels++;
+    } while (--n);
     if (m_pMP3BankLoader) {
         delete m_pMP3BankLoader;
         m_pMP3BankLoader = 0;
@@ -812,11 +791,11 @@ void CAEAudioHardware::Terminate() {
     IDirectSound3DListener*& listener = m_pListener;
     if (listener)
         listener->Release();
+    IDirectSound8* device = m_pDirectSound;
     listener = 0;
-    IDirectSound8*& device = m_pDirectSound;
     if (device)
         device->Release();
-    device = 0;
+    m_pDirectSound = 0;
 }
 
 // 0x4e3e40
@@ -827,15 +806,14 @@ void CAEAudioHardware::Service() {
     RescaleChannelVolumes();
     if (m_n3dEffectsQueryResult)
         UpdateReverbEnvironment();
-    CAEAudioChannel** ch = m_aChannels + 1;
     for (int i = 1; i < (int)m_nNumChannels; i++)
-        ch[i - 1]->SynchPlayback();
+        m_aChannels[i]->SynchPlayback();
     for (int i = 1; i < (int)m_nNumChannels; i++)
-        ch[i - 1]->Service();
+        m_aChannels[i]->Service();
     m_pMP3BankLoader->UpdateVirtualChannels(m_aVirtualChannelBankSlots, m_aVirtualChannelSoundLengths, m_aVirtualChannelLoopTimes);
     m_pMP3BankLoader->Service();
     if (m_bStartTrackPlayback) {
-        m_pStreamingChannel->Play(0, m_nPlayingTrackFlags, 1.0f);
+        m_pStreamingChannel->Play(0, (unsigned char)m_nPlayingTrackFlags, 1.0f);
         m_bStartTrackPlayback = 0;
     }
 }
@@ -843,10 +821,8 @@ void CAEAudioHardware::Service() {
 // 0x4e3f40
 bool CAEAudioHardware::Initialise() {
     m_bStartTrackPlayback = 0;
-    void* p = operator new(0x6e4);
-    m_pMP3BankLoader = p ? ((CAEMP3BankLoader*)p)->Constructor() : 0;
-    p = operator new(0x1fa4);
-    m_pMP3TrackLoader = p ? ((CAEMP3TrackLoader*)p)->Constructor() : 0;
+    m_pMP3BankLoader = new CAEMP3BankLoader;
+    m_pMP3TrackLoader = new CAEMP3TrackLoader;
     if (!m_pMP3BankLoader->Initialise())
         return false;
     if (!(m_pMP3TrackLoader)->Initialise())
@@ -905,28 +881,31 @@ bool CAEAudioHardware::Initialise() {
     return true;
 }
 
+#define RAND_SCALE (1.0f / 32768.0f)
+
 // 0x4e4240
 int RandomTrackIndex(int lo, int hi) {
-    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    float r = (float)((rand() & 0xffff) * RAND_SCALE);
     return (int)(r * (hi - lo + 1)) + lo;
 }
 
-extern LARGE_INTEGER gAudioPerformanceFrequency;        // 0xbd8798: performance frequency
-extern unsigned __int64 gAudioStartTimeMs;     // 0xbd87a0: start time (ms)
 // 0x4e4280
-float RandomFloatInRange(float lo, float hi) { return (hi - lo) * ((float)rand() / 32767.0f) + lo; }
+float RandomFloatInRange(float lo, float hi) {
+    float r = (float)((double)rand() / 32767.0);
+    return (hi - lo) * r + lo;
+}
 
 // 0x4e42c0
 bool RandomBool(float p) {
-    if (!(1.0f > p))
-        return true;
-    float r = (float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f;
-    return p > r;
+    if (p < 1.0) {
+        float r = RandomFloatInRange(0.0f, 1.0f);
+        return p > r;
+    }
+    return true;
 }
 
 // a mission audio id: below 1800 none; 1800..1999 the bank by table (no single sound); 0xffff bank 0x123
 // (sound 0 or 2 by the slot); else bank 0x93 + (id - 2000) / 200, sound (id - 2000) % 200
-extern int gMissionAudioBanks[];   // 0x91bd68 (indexed by the id)
 // 0x4e4310
 bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int slot) {
     if (*id < 1800)
@@ -953,7 +932,7 @@ bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int s
 // piecewise linear lookup of x in n (x, y) pairs
 // 0x4e43e0
 float GetPiecewiseLinear(float x, short n, float* t) {
-    if (t[n * 2 - 2] < x)
+    if (x > t[n * 2 - 2])
         return t[n * 2 - 1];
     if (x <= t[0])
         return t[1];
@@ -961,17 +940,16 @@ float GetPiecewiseLinear(float x, short n, float* t) {
     while (k < n && !(x <= t[k * 2]))
         k++;
     float* p = t + k * 2;
-    return (p[1] - p[-1]) * ((x - t[k * 2 - 2]) / (p[0] - p[-2])) + p[-1];
+    float r = (x - t[k * 2 - 2]) / (p[0] - p[-2]);
+    float v = (p[1] - p[-1]) * r + p[-1];
+    return v;
 }
 
-void* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
-char* FindPlayerPed_4e44(int player);             // 0x560ee0
-extern unsigned char gPlayerIndex;           // 0xc100bc
 // the player's vehicle, else the vehicle the player ped stands on
 // 0x4e4470
 void* FindVehicleOfPlayer() {
     void* v = FindPlayerVehicle_560da0(gPlayerIndex, true);
-    char* p = FindPlayerPed_4e44(-1);
+    char* p = FindPlayerPed(-1);
     char* s;
     if (v || !p || !(s = *(char**)(p + 0xfc)) || (s[0x36] & 7) != 2)
         return v;
@@ -980,9 +958,9 @@ void* FindVehicleOfPlayer() {
 
 // 0x4e44b0
 float AudioLog10(float x) {
-    if (x < 0.00001f)
-        return -5.0f;
-    return log10f(x);
+    if (x >= 0.00001f)
+        return log10f(x);
+    return -5.0f;
 }
 
 // 0x4e44e0
@@ -1005,7 +983,8 @@ int ConvertFromBytesToMS(int bytes, int rate, unsigned short channels) {
 int ConvertFromMSToBytes(int ms, int rate, unsigned short channels) {
     float n = (float)(unsigned)(channels * rate);
     float m = (float)(unsigned)ms;
-    int v = (int)floor(m * n * 0.002f);
+    float p = (float)(n * 0.002 * m);
+    int v = (int)floor(p);
     return v + v % (int)(channels * 2);
 }
 
@@ -1021,7 +1000,8 @@ int ConvertFromBytesToMSCopy(int bytes, int rate, unsigned short channels) {
 int ConvertFromMSToBytesCopy(int ms, int rate, unsigned short channels) {
     float n = (float)(unsigned)(channels * rate);
     float m = (float)(unsigned)ms;
-    int v = (int)floor(m * n * 0.002f);
+    float p = (float)(n * 0.002 * m);
+    int v = (int)floor(p);
     return v + v % (int)(channels * 2);
 }
 
@@ -1068,13 +1048,13 @@ void CAECollisionAudioEntity::InitialisePostLoading() {
 
 // the collision sound slots (300 of 0x14 at +0x208, count at +0x204): finished ones (state 2) past
 // their time are freed (the sound stopped through 0x4fb700)
-extern unsigned gTimeMs;              // 0xc0fd74
 // 0x4e4a20
 void CAECollisionAudioEntity::Service() {
-    unsigned now = gTimeMs;
+    unsigned now = gAudioTimeMs;
     tCollisionSound* entry = m_CollisionSoundList;
-    for (int n = 300; n; n--, entry++) {
-        if (entry->Status == COLLISION_SOUND_LOOPING && entry->LoopStopTimeMs <= now) {
+    int n = 300;
+    do {
+        if (entry->Status == COLLISION_SOUND_LOOPING && now >= entry->LoopStopTimeMs) {
             if (entry->Sound)
                 entry->Sound->StopSoundAndForget();
             entry->EntityA = 0;
@@ -1084,14 +1064,16 @@ void CAECollisionAudioEntity::Service() {
             entry->Status = COLLISION_SOUND_INACTIVE;
             m_NumActiveCollisionSounds--;
         }
-    }
+        entry++;
+    } while (--n);
 }
 
 // every slot in state 2 is freed
 // 0x4e4a90
 void CAECollisionAudioEntity::Reset() {
     tCollisionSound* entry = m_CollisionSoundList;
-    for (int n = 300; n; n--, entry++) {
+    int n = 300;
+    do {
         if (entry->Status == COLLISION_SOUND_LOOPING) {
             if (entry->Sound)
                 entry->Sound->StopSoundAndForget();
@@ -1102,15 +1084,14 @@ void CAECollisionAudioEntity::Reset() {
             entry->Status = COLLISION_SOUND_INACTIVE;
             m_NumActiveCollisionSounds--;
         }
-    }
+        entry++;
+    } while (--n);
 }
 
 // Provisional names: these unused per-unit products are 0.0004f * 10.0.
 // Their original purpose is unknown; keep both pinned constants and initializer emissions.
-extern float gAudioHardwareInitScaleBase; // 0x91c214
 // 0x899dd0 target: ??__EgAudioHardwareInitScale@@YAXXZ
 float gAudioHardwareInitScale = gAudioHardwareInitScaleBase * 10.0; // 0xbd6f54
-extern float gCollisionAudioInitScaleBase; // 0x91d97c
 // 0x899e00 target: ??__EgCollisionAudioInitScale@@YAXXZ
 float gCollisionAudioInitScale = gCollisionAudioInitScaleBase * 10.0; // 0xbd6f5c
 
@@ -1132,10 +1113,6 @@ CAESmoothFadeThread gVolumeFader; // 0xbd7f78
 
 #include "AECollision.h"
 #include "AESound.h"
-#include "AudioEngine.h"
-extern signed char* gFrontendVolumes; // 0xc5d0fc
-extern CAudioEngine gAudio;          // 0x93c998
-int RandomTrackIndex(int lo, int hi); // 0x4e4240 (random in [lo, hi])
 
 // 0x4e47b0
 void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, int time) {
@@ -1169,7 +1146,7 @@ void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, in
                                false, 0, 0.0f, 0);
     if (time) {
         m_Sound.m_Speed = 0.0f;
-        m_Sound.m_ClientVariable = (float)(gTimeMs + time);
+        m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
         m_Sound.m_Event = ev;
         m_Sound.m_Flags = 4;
     }
@@ -1179,7 +1156,7 @@ void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, in
 // 0x4e48e0
 void CAECollisionAudioEntity::ReportWaterSplashAtPosition(CVector pos, float vol) {
     if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
-        if (!gAudio.IsLoadingTuneActive())
+        if (!AudioEngine.IsLoadingTuneActive())
             AEAudioHardware.LoadSoundBank(0x27, 2);
         return;
     }
@@ -1189,6 +1166,6 @@ void CAECollisionAudioEntity::ReportWaterSplashAtPosition(CVector pos, float vol
     AESoundManager.RequestNewSound(&m_Sound);
     m_Sound.Initialise(2, 0x42, this, pos, vol, 2.5f, 0.0f, 1.0f, false, 4, 0.0f, 0);
     m_Sound.m_Event = 2;
-    m_Sound.m_ClientVariable = (float)(gTimeMs + 166);
+    m_Sound.m_ClientVariable = (float)(gAudioTimeMs + 166);
     AESoundManager.RequestNewSound(&m_Sound);
 }

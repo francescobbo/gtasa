@@ -47,12 +47,12 @@ public:
     char GetCurrentRadioStationID();                                // 0x5131c0 (current station)
     bool IsVehicleRadioActive();                                // 0x5131d0
     void PlayPreloadedCutsceneTrack();                              // 0x513210
-    int StopCutsceneTrack(int);                                     // 0x513220
+    void StopCutsceneTrack(int);                                    // 0x513220
     bool IsCutsceneTrackActive();                                   // 0x5132f0 a thunk that loads its own ecx (0x91e68c)
     char GetCutsceneTrackStatus();                              // 0x513300
     char GetBeatTrackStatus();                                     // 0x513310
     void PlayPreloadedBeatTrack(char a);                            // 0x513320
-    int StopBeatTrack();                                            // 0x513340
+    void StopBeatTrack();                                           // 0x513340
     int* GetBeatInfo();                                             // 0x513350
     char IsBeatInfoPresent();                                       // 0x513370
     void PauseBeatTrack(unsigned char a);                           // 0x513390
@@ -115,4 +115,7 @@ public:
     CAEPedlessSpeechAudioEntity m_pedlessSpeechAudio; // +0x1e38
     CAEDoorAudioEntity m_doorAudio;           // +0x1f50
 };
+typedef char CAudioEngine_size_check[sizeof(CAudioEngine) == 0x1fd8 || sizeof(void*) != 4 ? 1 : -1];
 extern CAudioEngine AudioEngine; // 0x93c998
+
+extern char* gFrontendVolumes; // 0xc5d0fc, EVENTVOL.DAT bytes owned by engine Initialise/Shutdown

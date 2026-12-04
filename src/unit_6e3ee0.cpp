@@ -341,17 +341,14 @@ struct BikeSuspensionLine_6e72 {
     unsigned pad2;
 };
 
-#define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
-
 // 0x6e7210
 void CBike::SetupSuspensionLines() {
-    CBike* bike = (CBike*)((char*)this);
     char* model = gBikeModelInfos_b12818[m_modelIndex];
     CColModel_41a* col = *(CColModel_41a**)(model + 0x14);
     char* data = (char*)col->data;
     BikeSuspensionLine_6e72* lines = *(BikeSuspensionLine_6e72**)(data + 0x10);
     char* root = *(char**)((*(char **)&this->m_rwObject) + 4);
-    char* handling = BIKE_AT(char*, 0x384);
+    char* handling = (char*)m_pHandlingData;
     bool firstSetup = lines[1].top.z == 99999.9921875f;
     bool buildLines = lines[0].top.z == 99999.9921875f;
     for (int i = 0; i < 4; ++i) {
@@ -359,10 +356,10 @@ void CBike::SetupSuspensionLines() {
         float wheelSize = *(float*)(model + 0x40 + wheel * 4);
         CVector point;
         if (buildLines) {
-            char* frame = BIKE_AT(char*, 0x5b0 + wheel * 4);
+            char* frame = (char*)m_aBikeNodes[4 + wheel];
             point = GetBikeFramePosition(frame, root);
             if (!(i & 1))
-                BIKE_AT(float, 0x768 + wheel * 4) = point.z;
+                m_aWheelOrigHeights[wheel] = point.z;
             if (i == 2) {
                 char* swingArm = (char*)this->m_aBikeNodes[3];
                 float length = 0.0f;
@@ -378,15 +375,15 @@ void CBike::SetupSuspensionLines() {
         } else {
             point.x = lines[i].top.x;
             point.y = lines[i].top.y;
-            point.z = BIKE_AT(float, 0x768 + wheel * 4);
+            point.z = m_aWheelOrigHeights[wheel];
         }
         float upper = *(float*)(handling + 0xb8);
         point.z += upper;
         lines[i].top = point;
         point.z = (float)((*(float*)(handling + 0xbc) - upper) - wheelSize * 0.5 + point.z);
         lines[i].bottom = point;
-        BIKE_AT(float, 0x770 + i * 4) = upper - *(float*)(handling + 0xbc);
-        BIKE_AT(float, 0x780 + i * 4) = lines[i].top.z - lines[i].bottom.z;
+        m_springLength[i] = upper - *(float*)(handling + 0xbc);
+        m_lineLength[i] = lines[i].top.z - lines[i].bottom.z;
     }
     if (buildLines) {
         CVector fork = GetBikeFramePosition((char*)this->m_aBikeNodes[2], (char*)this->m_aBikeNodes[2]);
@@ -397,7 +394,7 @@ void CBike::SetupSuspensionLines() {
                            (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * this->m_springLength[0] - lines[0].top.z);
     (*(float*)&this->pad_790) = height;
     for (int i = 0; i < 2; ++i)
-        BIKE_AT(float, 0x760 + i * 4) = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
+        m_aWheelSuspensionHeights[i] = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
     if (lines[0].bottom.z < col->boxMin[2])
         col->boxMin[2] = lines[0].bottom.z;
     float minLength = sqrtf(col->boxMin[2] * col->boxMin[2] + col->boxMin[0] * col->boxMin[0] +
@@ -426,7 +423,6 @@ void CBike::SetupSuspensionLines() {
     }
 }
 
-#undef BIKE_AT
 
 float Func_56f8c0(); // 0x56f8c0
 CVehicle* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0

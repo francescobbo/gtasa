@@ -1,4 +1,14 @@
+#include "AEAudioUtility.h"
+#include "AEAudioPlatform.h"
+#include "AEPedSpeechState.h"
+#include "AEAudioGameState.h"
+#include "AEAudioData.h"
+#include "Camera.h"
+#include "AEAudioHardware.h"
 #include "AEPedSpeechSlot.h"
+#include "AESoundManager.h"
+#include "AudioEngine.h"
+#include "AEVehicleAudioState.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include <string.h>
@@ -8,43 +18,31 @@
 #include "Task.h"
 #include "Ped.h"
 #include "AEAudioEntity.h"
-extern char g_bf0a16; // 0xbf0a16
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-int RandomTrackIndex(int lo, int hi); // 0x4e4240: random in [lo, hi]
-extern int g_c0fd74;             // 0xc0fd74
-extern int g_bf0ca8[0x168];      // 0xbf0ca8
-extern int g_bf0a20;             // 0xbf0a20
 
-#define ED(o) (*(int*)((char*)this + (o)))
 
 // 0x4ee2e0 target: ??1CAEPedSpeechAudioEntity@@QAE@XZ
 
 // 0x168 timers, each 3..7 s from now
-struct CHardware_4ee5 { bool IsSoundLoaded(int a0, int a1, int a2); }; // 0x4e3360
-extern CHardware_4ee5 gHardware_4ee5;  // 0xbd6f60
-extern char gSpeechSlots_bf1258[6 * 0x1c]; // 0xbf1258 (state +0, entity +4, sound +0xc, bank +0xe, time +0x10, a flag +0x18)
-extern unsigned gTimeInMs_4ee5;       // 0xc0fd74
-extern char g_bf0a12;                 // 0xbf0a12
 // the 6 speech slots: a requested sound (state 1) waits until its bank slot (0x14 + i) has it loaded,
 // then (state 2) until its time, when its entity (vtable +0xc) plays it; 0xbf0a12 is set while a
 // flagged slot is playing (states 3 / 5)
 // 0x4ee550
 void CAEPedSpeechAudioEntity::Service() {
-    char any = 0;
-    for (short i = 0; i <= 5; i++) {
-        char* s = gSpeechSlots_bf1258 + i * 0x1c;
+    bool any = false;
+    for (int i = 0; i < 6; i++) {
+        char* s = ((char*)gSpeechSlots) + i * 0x1c;
         short& st = *(short*)s;
         if (st == 1) {
-            if (gHardware_4ee5.IsSoundLoaded(*(short*)(s + 0xe), *(short*)(s + 0xc), i + 0x14)) {
-                st = 2;
-                goto due;
-            }
+            unsigned short sound = *(unsigned short*)(s + 0xc);
+            unsigned short bank = *(unsigned short*)(s + 0xe);
+            if (AEAudioHardware.IsSoundLoaded(bank, sound, i + 0x14))
+                *(short*)s = 2;
         }
         if (st == 2) {
-        due:
-            if (gTimeInMs_4ee5 >= *(unsigned*)(s + 0x10)) {
+            if (*(unsigned*)(s + 0x10) <= gAudioTimeMs) {
                 void* e = *(void**)(s + 4);
                 if (e) {
                     ((void(__thiscall*)(void*))(*(void***)e)[3])(e);
@@ -57,50 +55,71 @@ void CAEPedSpeechAudioEntity::Service() {
         if ((st == 5 || st == 3) && s[0x18])
             any = 1;
     }
-    g_bf0a12 = any;
+    gPedSpeechPlaying = any;
 }
 
 // 0x4ee5f0
 void CAEPedSpeechAudioEntity::Reset() {
     for (int i = 0; i < 0x168; i++)
-        g_bf0ca8[i] = g_c0fd74 + RandomTrackIndex(3000, 7000);
+        g_bf0ca8[i] = (int&)gAudioTimeMs + RandomTrackIndex(3000, 7000);
     g_bf0a20 = 0;
 }
 
-extern const char* gPedVoiceTypes_9382d8[6]; // 0x9382d8: PED_TYPE_GEN, _EMG, _PLAYER, _GANG, _GFD, _SPC
 // speech voice type from its name (-1 if unknown)
 // 0x4eeb20
 int FindVoiceType_4eeb20(const char* name) {
-    int i = 0;
-    for (;;) {
+    for (int i = 0; i < 6; i++) {
         if (!strcmp(name, gPedVoiceTypes_9382d8[i]))
             return i;
-        if (++i > 5)
-            return -1;
     }
+    return -1;
 }
 
-extern char gVoicesGen_91e890[][0x14];    // 0x91e890
-extern char gVoicesEmg_92a2e0[][0x14];    // 0x92a2e0
-extern char gVoicesPlayer_92bf80[][0x14]; // 0x92bf80
-extern char gVoicesGang_92e3e8[][0x14];   // 0x92e3e8
-extern char gVoicesGfd_934360[][0x14];    // 0x934360
 // voice index of a name within the voice type's table (-1 if unknown)
 // 0x4eeb80
 int FindVoice_4eeb80(const char* name, short type) {
-    char (*t)[0x14];
-    int n;
     switch (type) {
-    case 0: t = gVoicesGen_91e890; n = (0x91f8e4 - 0x91e890) / 0x14; break;
-    case 1: t = gVoicesEmg_92a2e0; n = (0x92a678 - 0x92a2e0) / 0x14; break;
-    case 2: t = gVoicesPlayer_92bf80; n = (0x92c110 - 0x92bf80) / 0x14; break;
-    case 3: t = gVoicesGang_92e3e8; n = (0x92e7f8 - 0x92e3e8) / 0x14; break;
-    case 4: t = gVoicesGfd_934360; n = (0x9344c8 - 0x934360) / 0x14; break;
-    default: return -1;
+    case 0: {
+        int i = 0;
+        char (*p)[0x14] = gVoicesGen_91e890;
+        for (; (intptr_t)p < (intptr_t)(gVoicesGen_91e890 + 209); i++, p++)
+            if (!strcmp(name, *p))
+                return i;
+        return -1;
     }
-    for (int i = 0; i < n; i++)
-        if (!strcmp(name, t[i]))
-            return i;
+    case 1: {
+        int i = 0;
+        char (*p)[0x14] = gVoicesEmg_92a2e0;
+        for (; (intptr_t)p < (intptr_t)(gVoicesEmg_92a2e0 + 46); i++, p++)
+            if (!strcmp(name, *p))
+                return i;
+        return -1;
+    }
+    case 2: {
+        int i = 0;
+        char (*p)[0x14] = gVoicesPlayer_92bf80;
+        for (; (intptr_t)p < (intptr_t)(gVoicesPlayer_92bf80 + 20); i++, p++)
+            if (!strcmp(name, *p))
+                return i;
+        return -1;
+    }
+    case 3: {
+        int i = 0;
+        char (*p)[0x14] = gVoicesGang_92e3e8;
+        for (; (intptr_t)p < (intptr_t)(gVoicesGang_92e3e8 + 52); i++, p++)
+            if (!strcmp(name, *p))
+                return i;
+        return -1;
+    }
+    case 4: {
+        int i = 0;
+        char (*p)[0x14] = gVoicesGfd_934360;
+        for (; (intptr_t)p < (intptr_t)(gVoicesGfd_934360 + 18); i++, p++)
+            if (!strcmp(name, *p))
+                return i;
+        return -1;
+    }
+    }
     return -1;
 }
 
@@ -134,36 +153,24 @@ void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech() {
 
 struct CSlot_4eee { void Func_4ee170(); };            // 0x4ee170
 struct CAESound_4eee { void Func_4fb700(); };         // 0x4fb700
-extern char g_bf0a13;                                 // 0xbf0a13
 // stops what the ped is saying: its talk task (secondary task 3) ends, a playing slot (state 5)
 // loses its sound, the slot is released (0x4ee170) or reset
 // 0x4eee40
 void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
-    char* d = (char*)this;
     if (!*((char*)this + 0x90) || !*((char*)this + 0x98))
         return;
-    char* ped = (*(char **)&this->m_Entity);
-    if (*(char**)(ped + 0x47c)) {
-        CTaskMgr* tm = (CTaskMgr*)(*(char**)(ped + 0x47c) + 4);
-        if (tm->GetTaskPrimary(3))
+    char* tm = *(char**)(*(char**)&this->m_Entity + 0x47c);
+    if (tm) {
+        if (((CTaskMgr*)(tm + 4))->GetTaskPrimary(3))
             ((CTaskComplexFacial*)((CTask*)((CTaskMgr*)(*(char**)((*(char **)&this->m_Entity) + 0x47c) + 4))->GetTaskPrimary(3)))->StopAll();
     }
-    char* s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
-    if (*(short*)s == 5) {
+    if (*(short*)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c) == 5) {
         if (((CAESound_4eee*)this->field_a0))
             (((CAESound_4eee*)this->field_a0))->Func_4fb700();
         this->field_a0 = 0;
     }
-    s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
-    if (!s[0x19]) {
-        if (!s[0x1a])
-            ((CSlot_4eee*)s)->Func_4ee170();
-        else {
-            ((CSlot_4eee*)s)->Func_4ee170();
-            (gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c)[0x1a] = 1;
-            *(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) = 4;
-        }
-    } else {
+    char* s = ((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c;
+    if (s[0x19]) {
         *(short*)s = 0;
         *(short*)(s + 0xc) = -1;
         *(short*)(s + 0xe) = -1;
@@ -172,9 +179,17 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         *(int*)(s + 4) = 0;
         *(int*)(s + 8) = 0;
         *(int*)(s + 0x10) = 0;
-        *(short*)(s + 0x18) = 0;
-        (gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c)[0x19] = 1;
-        *(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) = 4;
+        *(short*)(s + 0x19) = 0;
+        s[0x18] = 0;
+        (((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c)[0x19] = 1;
+        *(short*)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c) = 4;
+    } else {
+        if (s[0x1a]) {
+            ((CSlot_4eee*)s)->Func_4ee170();
+            (((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c)[0x1a] = 1;
+            *(short*)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c) = 4;
+        } else
+            ((CSlot_4eee*)s)->Func_4ee170();
     }
     *((char*)this + 0x98) = 0;
     if ((*(short*)&this->field_7c[22]) == 2)
@@ -186,9 +201,8 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
 short CAEPedSpeechAudioEntity::GetAllocatedVoice() { return (*(short*)&this->field_7c[24]); }
 
 unsigned HashKeyUpper(const char* s);   // 0x54d090
-extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798 model names with a fixed voice
 struct CSpeechModelVoice_4ef { unsigned short voice, type; unsigned char b; char pad; };
-extern CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d]; // 0x936b28
+CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d] = {{5, 4, 1, 0}, {5, 4, 1, 0}, {5, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {8, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {6, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {0, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {7, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {9, 4, 1, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {23, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 1, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {25, 3, 0, 0}, {26, 3, 0, 0}, {26, 3, 0, 0}, {6, 3, 0, 0}, {40, 3, 0, 0}, {38, 3, 0, 0}, {65535, 65535, 0, 0}, {32, 3, 0, 0}, {65535, 65535, 0, 0}, {65535, 65535, 0, 0}, {11, 3, 0, 0}, {65535, 65535, 0, 0}, {37, 3, 0, 0}, {4, 4, 1, 0}, {5, 3, 0, 0}, {5, 3, 0, 0}, {17, 3, 0, 0}, {39, 3, 0, 0}, {51, 3, 0, 0}}; // 0x936b28
 // the model's fixed voice (by name hash): voice type +0x92, voice +0x94, +0x96
 // 0x4ef030
 bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
@@ -199,33 +213,34 @@ bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
     if (i == 0x2d)
         return false;
     CSpeechModelVoice_4ef& v = gSpeechModelVoices_936b28[i];
-    if (v.voice == 0xffff || v.type == 0xffff)
+    short voice = v.voice;
+    short type = v.type;
+    unsigned char b = gSpeechModelVoices_936b28[i].b;
+    if (voice == -1 || type == -1)
         return false;
-    char* d = (char*)this;
-    (*(unsigned short*)&this->field_7c[22]) = v.type;
-    (*(unsigned short*)&this->field_7c[24]) = v.voice;
-    (*(unsigned short*)&this->field_7c[26]) = v.b;
+    (*(unsigned short*)&this->field_7c[22]) = type;
+    (*(unsigned short*)&this->field_7c[24]) = voice;
+    (*(unsigned short*)&this->field_7c[26]) = b;
     return true;
 }
 
 // records of 8 shorts: the sound (0xffff ends), then its row per voice type
-extern unsigned short gSpeechRows_936c38[][8]; // 0x936c38
 // the sound's row in the voice type's table, -1 for none
 // 0x4ef330
 short __stdcall GetSpecificSpeechContext(unsigned short s, unsigned short type) {
     if (s > 0x167 || type > 5)
         return -1;
     short i = 0;
-    while (gSpeechRows_936c38[i][0] != 0xffff && gSpeechRows_936c38[i][0] != s)
+    while ((short)gSpeechRows_936c38[i][0] != -1 && gSpeechRows_936c38[i][0] != s)
         i++;
-    if (gSpeechRows_936c38[i][0] == 0xffff)
-        return -1;
-    return (short)gSpeechRows_936c38[i][1 + (short)type];
+    if ((short)gSpeechRows_936c38[i][0] != -1)
+        return (short)gSpeechRows_936c38[i][1 + (short)type];
+    return -1;
 }
 
 // 0x4ef3d0
 bool CAEPedSpeechAudioEntity::IsGlobalContextImportantForStreaming(short s) {
-    unsigned short v = (*(unsigned short*)&this->field_7c[22]);
+    short v = (*(short*)&this->field_7c[22]);
     if (v == 4 || v == 2)
         return true;
     switch (s) {
@@ -251,17 +266,19 @@ bool CAEPedSpeechAudioEntity::Func_4ef4c0(short s) {
 // can this voice say sound `s` here (the player voices 2 and 4 always; others only 0xd, 0xf, 0x74)?
 // 0x4ef570
 bool CAEPedSpeechAudioEntity::IsGlobalContextPain(short s) {
-    unsigned short v = (*(unsigned short*)&this->field_7c[22]);
+    short v = (*(short*)&this->field_7c[22]);
     if (v == 4 || v == 2)
         return true;
-    return s == 0xd || s == 0xf || s == 0x74;
+    switch (s) {
+    case 0xd: case 0xf: case 0x74:
+        return true;
+    default:
+        return false;
+    }
 }
 
 
 #include "AESound.h"
-extern float gSpeechVolFrontend_9382bc; // 0x9382bc (3.0)
-extern float gSpeechVolPositioned_938308; // 0x938308 (12.0)
-extern float gSpeech_938304;              // 0x938304 (3.5, the positioned sound's +0x18)
 // the slot's reset (0x4ee170's body, which these inline)
 static inline void ClearSlot_4ef(char* s) {
     *(short*)s = 0;
@@ -285,12 +302,25 @@ static inline CVector* EntityPos_4ef(char* e) {
 // playing (5) and an event-0x34 sound follows the entity unless frontend (+0x9b)
 // 0x4efc30
 void CAEPedlessSpeechAudioEntity::UpdateParameters(int a0, int a1) {
+    CMatrix unused; // an unused local (only its destructor runs)
+    unused.m_attached = 0;
+    unused.m_ownsAttached = 0;
     char* d = (char*)this;
     CAESound* sound = (CAESound*)a0;
-    char* s = gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c;
+    char* s = ((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c;
     if ((short)a1 == -1) {
         d[0x98] = 0;
-        ClearSlot_4ef(s);
+        // ClearSlot_4ef's order differs; this is the original's
+        *(short*)s = 0;
+        *(short*)(s + 0xc) = -1;
+        *(short*)(s + 0xe) = -1;
+        *(int*)(s + 4) = 0;
+        *(int*)(s + 8) = 0;
+        *(int*)(s + 0x10) = 0;
+        *(short*)(s + 0x14) = -1;
+        *(short*)(s + 0x19) = 0;
+        s[0x18] = 0;
+        *(short*)(s + 0x16) = -1;
         (*(short*)&this->field_7c[40]) = -1;
         (*(short*)&this->field_7c[42]) = -1;
         this->field_a0 = 0;
@@ -315,8 +345,8 @@ void CAEPedlessSpeechAudioEntity::Initialise() {
     this->field_114 = 0;
     this->field_a0 = 0;
     (*(short*)&this->field_7c[52]) = -1;
-    for (int o = 0xb4; o <= 0xfc; o += 4)
-        ED(o) = 0;
+    for (int i = 0; i < 19; i++)
+        m_ContextNextPlayTimes[i] = 0;
     (*(int*)&this->field_7c[28]) = 0;
     *((char*)this + 0x9c) = 0;
     (*(short*)&this->field_7c[22]) = 4;
@@ -330,12 +360,12 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeechAndClearSlot() {
     char* d = (char*)this;
     if (!*((char*)this + 0x90) || !*((char*)this + 0x98))
         return;
-    if (*(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) == 5) {
+    if (*(short*)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c) == 5) {
         if (((CAESound*)this->field_a0))
             (((CAESound*)this->field_a0))->StopSoundAndForget();
         this->field_a0 = 0;
     }
-    ClearSlot_4ef(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c);
+    ClearSlot_4ef(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c);
     *((char*)this + 0x98) = 0;
     (*(short*)&this->field_7c[44]) = -1;
 }
@@ -357,27 +387,21 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     (*(short*)&this->field_7c[52]) = -1;
 }
 
-extern char g_bf0a1a;                       // 0xbf0a1a a conversation is on
-extern char g_bf0a17;                       // 0xbf0a17
-extern void* g_bf0a48;                      // 0xbf0a48 the conversation's two peds
-extern void* g_bf0a44;                      // 0xbf0a44
-extern CMatrix* gCamMatrix;         // 0xbfc45c
-extern CVector gCamPos;           // 0xbfc44c
-extern short gConversationSlotSecond_bf0a3c; // 0xbf0a3c
-extern short gConversationSlotFirst_bf0a40; // 0xbf0a40
 
 // 0x4ee630
 bool Func_4ee630() {
     short first = -1;
     for (short i = 0; i < 5; ++i) {
-        char* slot = gSpeechSlots_bf1258 + i * 0x1c;
+        char* slot = ((char*)gSpeechSlots) + i * 0x1c;
         if (*(short*)slot)
             continue;
-        if (first < 0) {
+        if (first == -1) {
             first = i;
             continue;
         }
-        char* firstSlot = gSpeechSlots_bf1258 + first * 0x1c;
+        if (i == -1)
+            return false;
+        char* firstSlot = ((char*)gSpeechSlots) + first * 0x1c;
         firstSlot[0x19] = 1;
         slot[0x19] = 1;
         *(short*)firstSlot = 4;
@@ -389,8 +413,6 @@ bool Func_4ee630() {
     return false;
 }
 
-extern short gConversationExchanges; // 0xbf0a24
-extern short gConversationLines[8]; // 0xbf0a28
 
 static bool UsesAlternateGreeting_4ee880(void* ped) {
     int type = *(int*)((char*)ped + 0x598);
@@ -399,7 +421,7 @@ static bool UsesAlternateGreeting_4ee880(void* ped) {
 
 // 0x4ee880
 void SetUpConversation() {
-    short* lines = gConversationLines;
+    short* lines = ((short*)gConversationLines);
     for (int i = 0; i < 8; ++i)
         lines[i] = 0;
     lines[0] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa5 : 0xa6;
@@ -436,16 +458,6 @@ void SetUpConversation() {
     }
 }
 
-static float CamDistSq_4f0(char* e) {
-    CVector* c = gCamMatrix ? &gCamMatrix->pos : &gCamPos;
-    char* m = *(char**)(e + 0x14);
-    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
-    CVector d;
-    d.x = p->x - c->x;
-    d.y = p->y - c->y;
-    d.z = p->z - c->z;
-    return d.MagnitudeSqr();
-}
 // two peds with different voices, both able and not talking, both within 40 of the camera, start a
 // conversation
 // 0x4f00a0
@@ -463,10 +475,18 @@ bool Func_4f00a0(char* a, char* b) {
         return false;
     if (((CPed*)a)->IsSpeaking() || ((CPed*)b)->IsSpeaking())
         return false;
-    if (CamDistSq_4f0(a) > 1600.0)
-        return false;
-    if (CamDistSq_4f0(b) > 1600.0)
-        return false;
+    {
+        // CamDistSq_4f0 written out (the original inlines it)
+        CVector* c = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : &gCamPos;
+        char* m = *(char**)(a + 0x14);
+        CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(a + 4);
+        CVector d;
+        d.x = p->x - c->x;
+        d.y = p->y - c->y;
+        d.z = p->z - c->z;
+        if (d.MagnitudeSqr() > 1600.0)
+            return false;
+    }
     if (!Func_4ee630())
         return false;
     g_bf0a1a = 1;
@@ -476,21 +496,43 @@ bool Func_4f00a0(char* a, char* b) {
     return true;
 }
 
-static void StopConversationSlot_4f0(short& index) {
-    char* slot = gSpeechSlots_bf1258 + index * 0x1c;
-    short state = *(short*)slot;
-    if (state > 0 && (state <= 3 || state == 5))
-        (*(CAEPedSpeechAudioEntity**)(slot + 4))->StopCurrentSpeech();
-    ClearSlot_4ef(gSpeechSlots_bf1258 + index * 0x1c);
-}
-
 // 0x4f0270
 void Func_4f0270() {
     if (!g_bf0a1a)
         return;
     if (gConversationSlotFirst_bf0a40 >= 0 && gConversationSlotSecond_bf0a3c >= 0) {
-        StopConversationSlot_4f0(gConversationSlotFirst_bf0a40);
-        StopConversationSlot_4f0(gConversationSlotSecond_bf0a3c);
+        // both StopConversationSlot_4f0 calls inlined; the original resets each slot in its own store order
+        char* s = ((char*)gSpeechSlots) + gConversationSlotFirst_bf0a40 * 0x1c;
+        int state = ((short*)gSpeechSlots)[gConversationSlotFirst_bf0a40 * 14];
+        if (state > 0 && (state <= 3 || state == 5))
+            (*(CAEPedSpeechAudioEntity**)(s + 4))->StopCurrentSpeech();
+        s = ((char*)gSpeechSlots) + gConversationSlotFirst_bf0a40 * 0x1c;
+        *(short*)s = 0;
+        *(short*)(s + 0xc) = -1;
+        *(short*)(s + 0xe) = -1;
+        *(short*)(s + 0x14) = -1;
+        *(int*)(s + 4) = 0;
+        *(int*)(s + 8) = 0;
+        *(int*)(s + 0x10) = 0;
+        *(short*)(s + 0x19) = 0;
+        s[0x18] = 0;
+        *(short*)(s + 0x16) = -1;
+
+        s = ((char*)gSpeechSlots) + gConversationSlotSecond_bf0a3c * 0x1c;
+        state = *(short*)s;
+        if (state > 0 && (state <= 3 || state == 5))
+            (*(CAEPedSpeechAudioEntity**)(s + 4))->StopCurrentSpeech();
+        s = ((char*)gSpeechSlots) + gConversationSlotSecond_bf0a3c * 0x1c;
+        *(short*)s = 0;
+        *(short*)(s + 0xc) = -1;
+        *(short*)(s + 0xe) = -1;
+        *(short*)(s + 0x14) = -1;
+        *(int*)(s + 4) = 0;
+        *(int*)(s + 8) = 0;
+        *(int*)(s + 0x10) = 0;
+        *(short*)(s + 0x16) = -1;
+        *(short*)(s + 0x19) = 0;
+        s[0x18] = 0;
         g_bf0a48 = 0;
         g_bf0a44 = 0;
         gConversationSlotFirst_bf0a40 = -1;
@@ -507,9 +549,9 @@ void CAEPedSpeechAudioEntity::Terminate() {
     (*(float*)&this->field_7c[48]) = -100.0f;
     (*(int*)&this->m_Entity) = 0;
     d[0x90] = 0;
-    (*(short*)&this->field_7c[28]) = 0;
     d[0x9a] = 0;
     this->field_a0 = 0;
+    (*(short*)&this->field_7c[28]) = 0;
     (*(short*)&this->field_7c[22]) = -1;
     (*(short*)&this->field_7c[24]) = -1;
     (*(short*)&this->field_7c[40]) = -1;
@@ -545,29 +587,31 @@ void CAEPedSpeechAudioEntity::DisablePedSpeechForScriptSpeech(short a0) {
     }
 }
 
-extern unsigned char g_91fab0[]; // 0x91fab0 voice type 0's sounds (0xd1 voices a row, 2 bytes each)
-extern unsigned short g_92a710[]; // 0x92a710 type 1's (0x2e a row, 4 bytes each)
-extern unsigned short g_92c138[]; // 0x92c138 type 2's (0x14 a row)
-extern unsigned short g_92e860[]; // 0x92e860 type 3's (0x34 a row)
 // 0x4f0750
 bool CAEPedSpeechAudioEntity::CanPedSayGlobalContext(short s) {
-    char* d = (char*)this;
-    if (!d[0x90])
+    if (!*((char*)this + 0x90))
         return false;
     short type = (*(short*)&this->field_7c[22]);
     short row = GetSpecificSpeechContext(s, type);
     if (row < 0)
         return false;
-    int v = (*(short*)&this->field_7c[24]);
     switch (type) {
     case 0:
-        return g_91fab0[(row * 0xd1 + v) * 2] != 0xff;
+        if (((unsigned char*)gGenSfx_91fab0)[(row * 0xd1 + (*(short*)&this->field_7c[24])) * 2] != 0xff)
+            return true;
+        break;
     case 1:
-        return g_92a710[(row * 0x2e + v) * 2] != 0xffff;
+        if (((unsigned short*)gEmgSfx_92a710)[(row * 0x2e + (*(short*)&this->field_7c[24])) * 2] != 0xffff)
+            return true;
+        break;
     case 2:
-        return g_92c138[(row * 0x14 + v) * 2] != 0xffff;
+        if (((unsigned short*)gPlayerSfx_92c138)[(row * 0x14 + (*(short*)&this->field_7c[24])) * 2] != 0xffff)
+            return true;
+        break;
     case 3:
-        return g_92e860[(row * 0x34 + v) * 2] != 0xffff;
+        if (((unsigned short*)gGangSfx_92e860)[(row * 0x34 + (*(short*)&this->field_7c[24])) * 2] != 0xffff)
+            return true;
+        break;
     }
     return false;
 }
@@ -631,7 +675,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     short bank = (*(short*)&this->field_7c[44]) + 0x14;
     short sfx = (*(short*)&this->field_7c[40]);
     if (d[0x9b]) {
-        snd->Initialise(bank, sfx, this, front, gSpeechVolFrontend_9382bc, 1.0f, 1.0f, 1.0f,
+        snd->Initialise(bank, sfx, this, front, gSpeech_9382bc, 1.0f, 1.0f, 1.0f,
                         false, 0, 0.0f, 0);
         snd->m_Flags = 0x387;
     } else {
@@ -641,7 +685,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         snd->m_Flags = 0x86;
     }
     if (d[0x9c])
-        this->m_Sound.m_Volume = gSpeechVolFrontend_9382bc;
+        this->m_Sound.m_Volume = gSpeech_9382bc;
     if (((void*)this->field_114)) {
         snd->RegisterWithPhysicalEntity(((void*)this->field_114));
         (((CEntity*)this->field_114))->CleanUpOldReference((void**)(d + 0x114));
@@ -649,11 +693,11 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
     if (((void*)this->field_a0)) {
-        *(void**)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c + 8) = ((void*)this->field_a0);
-        *(short*)(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c) = 5;
+        *(void**)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c + 8) = ((void*)this->field_a0);
+        *(short*)(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c) = 5;
         return;
     }
-    ClearSlot_4ef(gSpeechSlots_bf1258 + (*(short*)&this->field_7c[44]) * 0x1c);
+    ClearSlot_4ef(((char*)gSpeechSlots) + (*(short*)&this->field_7c[44]) * 0x1c);
     d[0x98] = 0;
     if ((*(short*)&this->field_7c[22]) == 2)
         g_bf0a13 = 0;
@@ -663,53 +707,30 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_91e884; // 0x91e884
 // 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
 float g_bf09e0 = g_91e884 * 10.0; // 0xbf09e0
-extern float g_91e7c4; // 0x91e7c4
-extern float g_91e7c0; // 0x91e7c0
 // 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
 float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
-extern float g_91e7cc; // 0x91e7cc
-extern float g_91e7c8; // 0x91e7c8
 // 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
 float g_bf09e8 = g_91e7cc - g_91e7c8; // 0xbf09e8
-extern float g_91e7d4; // 0x91e7d4
-extern float g_91e7d0; // 0x91e7d0
 // 0x899f90 target: ??__Eg_bf09ec@@YAXXZ
 float g_bf09ec = g_91e7d4 - g_91e7d0; // 0xbf09ec
-extern float g_91e7dc; // 0x91e7dc
-extern float g_91e7d8; // 0x91e7d8
 // 0x899fb0 target: ??__Eg_bf09f0@@YAXXZ
 float g_bf09f0 = g_91e7dc - g_91e7d8; // 0xbf09f0
-extern float g_91e7e4; // 0x91e7e4
-extern float g_91e7e0; // 0x91e7e0
 // 0x899fd0 target: ??__Eg_bf09f4@@YAXXZ
 float g_bf09f4 = g_91e7e4 - g_91e7e0; // 0xbf09f4
-extern float g_91e7ec; // 0x91e7ec
-extern float g_91e7e8; // 0x91e7e8
 // 0x89a000 target: ??__Eg_bf09f8@@YAXXZ
 float g_bf09f8 = g_91e7ec - g_91e7e8; // 0xbf09f8
-extern float g_91e82c; // 0x91e82c
-extern float g_91e828; // 0x91e828
 // 0x89a020 target: ??__Eg_bf09fc@@YAXXZ
 float g_bf09fc = g_91e82c - g_91e828; // 0xbf09fc
-extern float g_91e83c; // 0x91e83c
-extern float g_91e838; // 0x91e838
 // 0x89a040 target: ??__Eg_bf0a00@@YAXXZ
 float g_bf0a00 = g_91e83c - g_91e838; // 0xbf0a00
-extern float g_91e850; // 0x91e850
-extern float g_91e84c; // 0x91e84c
 // 0x89a060 target: ??__Eg_bf0a04@@YAXXZ
 float g_bf0a04 = g_91e850 - g_91e84c; // 0xbf0a04
-extern float g_91e860; // 0x91e860
-extern float g_91e85c; // 0x91e85c
 // 0x89a080 target: ??__Eg_bf0a08@@YAXXZ
 float g_bf0a08 = g_91e860 - g_91e85c; // 0xbf0a08
-extern float g_91e86c; // 0x91e86c
 // 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
 float g_bf0a0c = 1.0f - g_91e86c; // 0xbf0a0c
-extern float g_938318; // 0x938318
 // 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
 float g_bf1254 = g_938318 * 10.0; // 0xbf1254
 
@@ -727,57 +748,11 @@ CStatic_4ee150 g_bf1258[6]; // 0xbf1258
 #include "PedIntelligence.h"
 #include "Weapon.h"
 #include "BaseModelInfo.h"
-#define SLOT_4ps(i) (gSpeechSlots_bf1258 + (i) * 0x1c)
-#define PS_W(o) (*(short*)((char*)this + (o)))
-#define PS_B(o) (*(char*)((char*)this + (o)))
-extern CBaseModelInfo* gModelInfos_b12818[];            // 0xb12818 (CBaseModelInfo*)
-extern char g_bfc485;                         // 0xbfc485
-extern char g_9e2307;                         // 0x9e2307
-extern int g_95c89c;                          // 0x95c89c
-extern int g_bfaf50;                          // 0xbfaf50
-extern short g_bf0a1c;                        // 0xbf0a1c (0x4eed60's overrides until 0xbf0a20)
-extern short g_bf0a18;                        // 0xbf0a18
-extern short g_bf0a14;                        // 0xbf0a14
-extern short g_bf0a10;                        // 0xbf0a10
-extern CPed* g_bf0a38;                        // 0xbf0a38 the ped of the single conversation line
-extern short g_bf0a4c;                        // 0xbf0a4c the next speech slot to try
-extern unsigned g_abf018;                     // 0xabf018
-extern unsigned short gSpeechRepeat_936c38[][8]; // 0x936c38 {sound, .., +0xc delay} until 0xffff
-extern short gRecentSpeech_bf0a50[0x96][2];   // 0xbf0a50 the last 0x96 {sfx, bank} said
-extern short gSpecialBanks_936688[];          // 0x936688
-extern short gSpecialSfx_936690[][3][2];      // 0x936690
-extern short gGenBanks_91f908[];              // 0x91f908
-extern unsigned char gGenSfx_91fab0[][0xd1][2]; // 0x91fab0
-extern short gEmgBanks_92a678[];              // 0x92a678
-extern short gEmgSfx_92a710[][0x2e][2];       // 0x92a710
-extern short gPlayerBanks_92c110[];           // 0x92c110
-extern short gPlayerSfx_92c138[][0x14][2];    // 0x92c138
-extern short gGangBanks_92e7f8[];             // 0x92e7f8
-extern short gGangSfx_92e860[][0x34][2];      // 0x92e860
-extern short gGfdBanks_91f8e4[];              // 0x91f8e4
-extern short gGfdSfx_9344c8[][0x12][2];       // 0x9344c8
-extern float gSpeech_9382b8;                  // 0x9382b8 (the player's extra volume, 3)
-extern float gSpeech_9382bc;                  // 0x9382bc
-extern float gSpeech_9382c0;                  // 0x9382c0
-extern float gSpeech_9382c4;                  // 0x9382c4
-extern float gSpeech_9382c8, gSpeech_9382cc, gSpeech_9382d0, gSpeech_9382d4; // 0x9382c8 0x9382cc 0x9382d0 0x9382d4
-extern float gSpeech_9382f0, gSpeech_9382f4, gSpeech_9382f8, gSpeech_9382fc, gSpeech_938300; // 0x9382f0 0x9382f4 0x9382f8 0x9382fc 0x938300
-extern float g_bf124c, g_bf1250;              // 0xbf124c 0xbf1250
-extern signed char* gFrontendVolumes;         // 0xc5d0fc
-extern unsigned gTimeMs;                      // 0xc0fd74
 CPed* FindPlayerPed_4ps(int player);          // 0x560ee0
-int RandomTrackIndex(int lo, int hi);         // 0x4e4240
-bool RandomBool(float p);                     // 0x4e42c0
-bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int slot); // 0x4e4310 (mission audio id -> bank, sound)
 float GetStatValue_4ps(unsigned short stat);  // 0x56f540
-int IsVeryBusy();                           // 0x4078a0
-void* FindVehicleOfPlayer();                       // 0x4e4470
-int GetCollectableArea_4448b0(float x, float y, float z); // 0x4448b0 (1: gang territory)
+int GetCollectableArea_4448b0(CVector v); // 0x4448b0 (1: gang territory)
 int GetTextureKey_54d090(const char* name);   // 0x54d090 (a texture name's hash)
 struct CPedModelInfo_4ps { void Func_4d1510(); };          // 0x4d1510
-struct CHardware2_4ps { void LoadSound(int bank, int sfx, int slot); }; // 0x4e3340
-extern CHardware2_4ps gHardware2_4ps;         // 0xbd6f60
-extern CPlaceable gCamera_4ps;                // 0xbfc448
 #include "PedGroup.h"
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
@@ -789,38 +764,39 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
     CAESound* sound = (CAESound*)s;
-    if ((short)playPos != -1) {
-        *(short*)SLOT_4ps(this->m_speechSlot) = 5;
-        CPed* ped = (CPed*)((char*)m_Entity);
-        if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
-            sound->StopSound();
-        else if (!this->field_7c[31] && (char*)ped) {
-            CPlaceable* p = (CPlaceable*)ped;
-            CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-            sound->SetPosition(*v);
+    short m1 = -1;
+    if ((short)playPos == m1) {
+        this->field_7c[28] = 0;
+        if ((*(short*)&this->field_7c[22]) == 2)
+            g_bf0a13 = 0;
+        ClearSlot_4ef(((char*)&gSpeechSlots[this->m_speechSlot]));
+        this->field_a0 = 0;
+        (*(short*)&this->field_7c[40]) = m1;
+        (*(short*)&this->field_7c[42]) = m1;
+        if (g_bf0a1a) {
+            if ((char*)this == (char*)g_bf0a48 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotFirst_bf0a40
+                || (char*)this == (char*)g_bf0a44 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotSecond_bf0a3c)
+                *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 4;
+        } else if (g_bf0a17 && (char*)this == (char*)g_bf0a38 + 0x294 && gConversationSlotFirst_bf0a40 == (*(short*)&this->field_7c[44]))
+            *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 4;
+        (*(short*)&this->field_7c[44]) = -1;
+        this->field_7c[32] = 0;
+        CPed* ped = (CPed*)m_Entity;
+        if (ped->m_intelligence) {
+            CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+            if (tm->GetTaskSecondary(3))
+                ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->StopAll();
         }
         return;
     }
-    this->field_7c[28] = 0;
-    if ((*(short*)&this->field_7c[22]) == 2)
-        g_bf0a13 = 0;
-    ClearSlot_4ef(SLOT_4ps(this->m_speechSlot));
-    this->field_a0 = 0;
-    (*(short*)&this->field_7c[40]) = -1;
-    (*(short*)&this->field_7c[42]) = -1;
-    if (g_bf0a1a) {
-        if ((char*)this == (char*)g_bf0a48 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotFirst_bf0a40
-            || (char*)this == (char*)g_bf0a44 + 0x294 && (*(short*)&this->field_7c[44]) == gConversationSlotSecond_bf0a3c)
-            *(short*)SLOT_4ps(this->m_speechSlot) = 4;
-    } else if (g_bf0a17 && (char*)this == (char*)g_bf0a38 + 0x294 && gConversationSlotFirst_bf0a40 == (*(short*)&this->field_7c[44]))
-        *(short*)SLOT_4ps(this->m_speechSlot) = 4;
-    (*(short*)&this->field_7c[44]) = -1;
-    this->field_7c[32] = 0;
-    CPed* ped = (CPed*)m_Entity;
-    if (ped->m_intelligence) {
-        CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
-        if (tm->GetTaskSecondary(3))
-            ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->StopAll();
+    *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
+    CPed* ped = (CPed*)((char*)m_Entity);
+    if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
+        sound->StopSound();
+    else if (!this->field_7c[31] && (char*)ped) {
+        CPlaceable* p = (CPlaceable*)ped;
+        CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+        sound->SetPosition(*v);
     }
 }
 
@@ -828,12 +804,12 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
 // 0x4ee6d0
 bool ReservePlayerConversationSpeechSlot() {
     for (short i = 0; i < 5; i++) {
-        if (*(short*)SLOT_4ps(i) == 0) {
+        if (*(short*)((char*)&gSpeechSlots[i]) == 0) {
             if (i == -1)
                 return false;
             gConversationSlotFirst_bf0a40 = i;
-            SLOT_4ps(i)[0x1a] = 1;
-            *(short*)SLOT_4ps(i) = 4;
+            ((char*)&gSpeechSlots[i])[0x1a] = 1;
+            *(short*)((char*)&gSpeechSlots[i]) = 4;
             return true;
         }
     }
@@ -847,8 +823,11 @@ bool RequestPlayerConversation(CPed* ped) {
         return false;
     if (((char*)ped)[0x32e] || ((char*)ped)[0x32d])
         return false;
-    if (!FindPlayerPed_4ps(-1) || ((char*)FindPlayerPed_4ps(-1))[0x32d] || ((char*)FindPlayerPed_4ps(-1))[0x32e]
-        || g_bf0a1a || g_bf0a17 || ped->IsSpeaking() || !ReservePlayerConversationSpeechSlot())
+    if (!FindPlayerPed_4ps(-1)
+        || ((char*)&FindPlayerPed_4ps(-1)->m_speechAudio)[0x99] || ((char*)&FindPlayerPed_4ps(-1)->m_speechAudio)[0x9a]
+        || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
+        return false;
+    if (!ReservePlayerConversationSpeechSlot())
         return false;
     g_bf0a38 = ped;
     g_bf0a17 = 1;
@@ -865,10 +844,22 @@ void ReleasePlayerConversation() {
         return;
     }
     int i = gConversationSlotFirst_bf0a40;
-    char* s = SLOT_4ps(i);
-    if (*(short*)s == 0 || *(short*)s == 4)
-        ClearSlot_4ef(s);
-    s[0x1a] = 0;
+    int state = gSpeechSlots[i].Status;
+    if (state == 0 || state == 4) {
+        // the slot's reset, stores in the original's order (ClearSlot_4ef's order differs)
+        char* s = (char*)&gSpeechSlots[i];
+        *(short*)s = 0;
+        *(short*)(s + 0xc) = -1;
+        *(short*)(s + 0xe) = -1;
+        *(short*)(s + 0x14) = -1;
+        *(int*)(s + 4) = 0;
+        *(int*)(s + 8) = 0;
+        *(int*)(s + 0x10) = 0;
+        *(short*)(s + 0x16) = -1;
+        *(short*)(s + 0x19) = 0;
+        s[0x18] = 0;
+    }
+    gSpeechSlots[i].ReservedForPlayerConversation = 0;
     g_bf0a17 = 0;
     g_bf0a38 = 0;
     gConversationSlotFirst_bf0a40 = -1;
@@ -877,7 +868,7 @@ void ReleasePlayerConversation() {
 // overrides for the player's mood (0x4f03c0) for `time` ms (-1: not overridden)
 // 0x4eed60
 void SetCJMood(short mood, int time, short a, short b, short c) {
-    g_bf0a20 = gTimeMs + time;
+    g_bf0a20 = gAudioTimeMs + time;
     switch (mood) {
     case 1: case 5: case 7: case 9:
         g_bf0a1c = mood;
@@ -901,12 +892,12 @@ int CAEPedSpeechAudioEntity::GetPedType() {
 bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
     if (!this->field_7c[20])
         return false;
-    return this->field_7c[26] != 0;
+    return *(bool*)&this->field_7c[26];
 }
 
 // 0x4ef0c0
 bool CAEPedSpeechAudioEntity::Func_4ef0c0(int model) {
-    char* mi = (char*)((char*)gModelInfos_b12818[model]);
+    char* mi = (char*)gModelInfos[model];
     unsigned short type = *(unsigned short*)(mi + 0x3c);
     if (type > 5)
         return false;
@@ -932,7 +923,7 @@ bool IsCJDressedInForGangSpeech() {
     int hat = *(int*)(clothes + 0x68);
     int extra = *(int*)(clothes + 0x64);
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-    if (GetCollectableArea_4448b0(pos->x, pos->y, pos->z) != 1)
+    if (GetCollectableArea_4448b0(*pos) != 1)
         return false;
     if (torso == GetTextureKey_54d090("hoodyagreen") || torso == GetTextureKey_54d090("shirtbgang")
         || legs == GetTextureKey_54d090("tracktrgang") || legs == GetTextureKey_54d090("denimsgang")
@@ -960,7 +951,10 @@ bool CAEPedSpeechAudioEntity::GetSoundAndBankIDsForScriptedSpeech(int id) {
 }
 
 // 0x4ef3b0
-bool CAEPedSpeechAudioEntity::Func_4ef3b0(short s) { return (unsigned short)(s - 0x154) <= 0x12; }
+bool CAEPedSpeechAudioEntity::Func_4ef3b0(short s) {
+    unsigned short t = s - 0x154;
+    return t <= 0x12 ? true : false;
+}
 
 // 0x4ef5c0
 short CAEPedSpeechAudioEntity::GetNextMoodToUse(short mood) {
@@ -971,6 +965,8 @@ short CAEPedSpeechAudioEntity::GetNextMoodToUse(short mood) {
         return 0;
     case 8:
         return 4;
+    case 9:
+        return 5;
     default:
         return 5;
     }
@@ -995,32 +991,34 @@ short CAEPedSpeechAudioEntity::GetVoiceForMood(short mood) {
 
 // 0x4ef6b0
 short CAEPedSpeechAudioEntity::Func_4ef6b0(short s) {
-    if ((unsigned short)s > 0x167)
-        return 0;
-    short i = 0;
-    while (gSpeechRepeat_936c38[i][0] != 0xffff && gSpeechRepeat_936c38[i][0] != (unsigned short)s)
-        i++;
-    if (gSpeechRepeat_936c38[i][0] == 0xffff)
-        return 0;
-    return gSpeechRepeat_936c38[i][6];
+    if ((unsigned short)s <= 0x167) {
+        short i = 0;
+        short key = gSpeechRows_936c38[0][0];
+        while (key != -1 && key != s) {
+            i++;
+            key = gSpeechRows_936c38[i][0];
+        }
+        if ((short)gSpeechRows_936c38[i][0] != -1)
+            return gSpeechRows_936c38[i][6];
+    }
+    return 0;
 }
 
 // a speech slot request: the sound (+0xa6 bank, +0xa4 sfx) loaded into bank slot 0x14 + the slot, said
 // `delay` ms from now
 // 0x4ef710
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
-    char* s = SLOT_4ps(this->m_speechSlot);
-    if (*(short*)s != 0 && *(short*)s != 4)
+    if (gSpeechSlots[this->m_speechSlot].Status != 0 && gSpeechSlots[this->m_speechSlot].Status != 4)
         return;
-    gHardware2_4ps.LoadSound((*(short*)&this->field_7c[42]), (*(short*)&this->field_7c[40]), (unsigned short)(*(short*)&this->field_7c[44]) + 0x14);
-    *(short*)SLOT_4ps(this->m_speechSlot) = 1;
-    *(short*)(SLOT_4ps(this->m_speechSlot) + 0xe) = (*(short*)&this->field_7c[42]);
-    *(short*)(SLOT_4ps(this->m_speechSlot) + 0xc) = (*(short*)&this->field_7c[40]);
-    *(void**)(SLOT_4ps(this->m_speechSlot) + 4) = this;
-    *(unsigned*)(SLOT_4ps(this->m_speechSlot) + 0x10) = gTimeMs + delay;
-    *(short*)(SLOT_4ps(this->m_speechSlot) + 0x16) = (*(short*)&this->field_7c[22]);
-    *(short*)(SLOT_4ps(this->m_speechSlot) + 0x14) = (*(short*)&this->field_7c[52]);
-    SLOT_4ps(this->m_speechSlot)[0x18] = this->field_7c[32];
+    AEAudioHardware.LoadSound(*(unsigned short*)&this->field_7c[42], *(unsigned short*)&this->field_7c[40], (unsigned short)(*(short*)&this->field_7c[44]) + 0x14);
+    *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 1;
+    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xe) = (*(short*)&this->field_7c[42]);
+    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xc) = (*(short*)&this->field_7c[40]);
+    *(void**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 4) = this;
+    *(unsigned*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x10) = gAudioTimeMs + delay;
+    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x16) = (*(short*)&this->field_7c[22]);
+    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x14) = (*(short*)&this->field_7c[52]);
+    ((char*)&gSpeechSlots[this->m_speechSlot])[0x18] = this->field_7c[32];
 }
 
 // the next free speech slot after the last one taken (-1 none)
@@ -1029,7 +1027,7 @@ short CanWePlayScriptedSpeech() {
     short i, slot;
     for (i = 0; i < 5; i++) {
         slot = (short)((i + g_bf0a4c) % 5);
-        if (*(short*)SLOT_4ps(slot) == 0)
+        if (*(short*)((char*)&gSpeechSlots[slot]) == 0)
             break;
     }
     if (i == 5)
@@ -1041,8 +1039,9 @@ short CanWePlayScriptedSpeech() {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::Func_4ef8c0(short s) {
     int n = 0;
-    for (int i = 0; i < 5; i++)
-        if (*(short*)SLOT_4ps(i) != 0 && *(short*)(SLOT_4ps(i) + 0x14) == s)
+    char* p = (char*)&gSpeechSlots[0].GlobalContext;
+    for (int i = 5; i != 0; i--, p += 0x1c)
+        if (*(short*)(p - 0x14) != 0 && *(short*)p == s)
             n++;
     return n;
 }
@@ -1050,11 +1049,12 @@ int CAEPedSpeechAudioEntity::Func_4ef8c0(short s) {
 // the time sound s may be said again (per entity for 0x154..0x166)
 // 0x4ef8f0
 unsigned CAEPedSpeechAudioEntity::GetNextPlayTime(short s) {
-    if ((unsigned short)s > 0x167)
-        return 0;
-    if ((unsigned short)(s - 0x154) <= 0x12)
-        return *(unsigned*)((char*)this + 0xb4 + (short)(s - 0x154) * 4);
-    return g_bf0ca8[s];
+    if ((unsigned short)s <= 0x167) {
+        if ((unsigned short)(s - 0x154) <= 0x12)
+            return *(unsigned*)((char*)this + 0xb4 + (short)(s - 0x154) * 4);
+        return g_bf0ca8[s];
+    }
+    return 0;
 }
 
 // the next time sound s may be said: now + its delay + 1..1000 ms
@@ -1063,35 +1063,39 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(short s) {
     if ((unsigned short)s > 0x167)
         return;
     short i = 0;
-    while (gSpeechRepeat_936c38[i][0] != 0xffff && gSpeechRepeat_936c38[i][0] != (unsigned short)s)
-        i++;
-    if (gSpeechRepeat_936c38[i][0] == 0xffff)
+    unsigned short v = gSpeechRows_936c38[0][0];
+    if ((short)v != -1) {
+        do {
+            if ((unsigned)v == (unsigned short)s)
+                break;
+            i++;
+            v = gSpeechRows_936c38[i][0];
+        } while ((short)v != -1);
+    }
+    if ((short)gSpeechRows_936c38[i][0] == -1)
         return;
     short r = (short)RandomTrackIndex(1, 1000);
     if ((unsigned short)(s - 0x154) <= 0x12)
-        *(int*)((char*)this + 0xb4 + (short)(s - 0x154) * 4) = (short)(r + gSpeechRepeat_936c38[i][6]) + gTimeMs;
+        *(int*)((char*)this + 0xb4 + (short)(s - 0x154) * 4) = (short)(r + gSpeechRows_936c38[i][6]) + gAudioTimeMs;
     else
-        g_bf0ca8[s] = (short)(r + gSpeechRepeat_936c38[i][6]) + gTimeMs;
+        g_bf0ca8[s] = (short)(r + gSpeechRows_936c38[i][6]) + gAudioTimeMs;
 }
 
 // (fat - muscle) / 1000 clamped to [-1, 1]
 static inline float FatMinusMuscle_4ef() {
-    float x = (float)((double)GetStatValue_4ps(0x15) - GetStatValue_4ps(0x17)) / 1000.0f;
+    double fat = GetStatValue_4ps(0x15);
+    double x = (fat - GetStatValue_4ps(0x17)) / 1000.0;
     if (x > 1.0)
         return 1.0f;
     if (x < -1.0)
         return -1.0f;
-    return x;
+    return (float)x;
 }
 
 // a sound's speed: 0x162 / 0x163 from the player's build, a few fixed ones
 // 0x4efa00
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(short s) {
     switch (s) {
-    case 0x151:
-        return gSpeech_9382f8;
-    case 0x152:
-        return gSpeech_938300;
     case 0x162: {
         float t = (float)(0.5 + FatMinusMuscle_4ef() * 0.5);
         return (g_bf124c - gSpeech_9382f0) * t + gSpeech_9382f0;
@@ -1100,8 +1104,12 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(short s) {
         float t = (float)(0.5 + FatMinusMuscle_4ef() * 0.5);
         return (g_bf1250 - gSpeech_9382f4) * t + gSpeech_9382f4;
     }
+    case 0x151:
+        return gSpeech_9382f8;
     case 0x165:
         return gSpeech_9382fc;
+    case 0x152:
+        return gSpeech_938300;
     default:
         return 0.0f;
     }
@@ -1110,8 +1118,8 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(short s) {
 // a scripted line (event 0x35) for mission audio id `id`
 // 0x4eff40
 void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int flag, int frontend) {
-    if (!this->field_7c[20] || g_bf0a16 || g_bfc485 || ev != 0x35 || (this->field_7c[29] && !(char)force) || this->field_7c[28]
-        || IsVeryBusy())
+    if (!this->field_7c[20] || g_bf0a16 || gCameraWideScreenOn || ev != 0x35 || (this->field_7c[29] && !(char)force) || this->field_7c[28]
+        || (bool)IsVeryBusy())
         return;
     unsigned short slot;
     if ((*(short*)&this->field_7c[22]) == 2) {
@@ -1146,7 +1154,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
 // followers or colours, build, and the time without a girlfriend; overridden by 0x4eed60
 // 0x4f03c0
 short GetCurrentCJMood() {
-    unsigned now = gTimeMs;
+    unsigned now = gAudioTimeMs;
     CPed* player = FindPlayerPed_4ps(-1);
     if (!player)
         return 5;
@@ -1231,13 +1239,15 @@ bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int n) {
 
 // 0x4f08f0
 bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
-    char* mi = (char*)((char*)gModelInfos_b12818[model]);
+    char* mi = (char*)((char*)gModelInfos[model]);
     short type = *(short*)(mi + 0x3c);
     (*(short*)&this->field_7c[22]) = type;
-    if (type < 0 || type >= 6)
+    if ((*(short*)&this->field_7c[22]) < 0 || (*(short*)&this->field_7c[22]) >= 6)
         return false;
-    if (type == 5)
-        return Func_4ef030(*(int*)(mi + 4));
+    if (type == 5) {
+        int bank = *(int*)(mi + 4);
+        return Func_4ef030(bank);
+    }
     short voice = *(short*)(mi + 0x42);
     (*(short*)&this->field_7c[24]) = voice;
     if (voice < 0)
@@ -1250,7 +1260,7 @@ bool CAEPedSpeechAudioEntity::Func_4f08f0(int model) {
 // from the voice type's table, avoiding the 0x96 most recently said ones where it can
 // 0x4f0950
 short CAEPedSpeechAudioEntity::GetSoundAndBankIDs(short s, char* outPhrase) {
-    if ((unsigned short)s > 0x167 || (*(short*)&this->field_7c[22]) < 0 || (*(short*)&this->field_7c[22]) > 5)
+    if ((unsigned short)s > 0x167 || (*(short*)&this->field_7c[22]) < 0 || (*(short*)&this->field_7c[22]) >= 6)
         return -1;
     short phrase = GetSpecificSpeechContext(s, (*(short*)&this->field_7c[22]));
     if (phrase < 0)
@@ -1376,7 +1386,7 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
         sound.Initialise((*(short*)&this->field_7c[44]) + 0x14, (*(short*)&this->field_7c[40]), this, *pos, (*(float*)&this->field_7c[48]),
                          1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         sound.m_Flags = 6;
-        sound.m_RollOffFactor = g_bfaf50 ? gSpeech_9382c0 : gSpeech_9382c4;
+        sound.m_RollOffFactor = gVehicleAudioRadioDriver ? gSpeech_9382c0 : gSpeech_9382c4;
     } else {
         sound.Initialise((*(short*)&this->field_7c[44]) + 0x14, (*(short*)&this->field_7c[40]), this, 0.0f, 1.0f, 0.0f, gSpeech_9382bc, 1.0f, 1.0f, 1.0f,
                          false, 0, 0.0f, 0);
@@ -1387,14 +1397,14 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
     CAESound* s = AESoundManager.RequestNewSound(&sound);
     this->field_a0 = s;
     if (!s) {
-        ClearSlot_4ef(SLOT_4ps(this->m_speechSlot));
+        ClearSlot_4ef(((char*)&gSpeechSlots[this->m_speechSlot]));
         this->field_7c[28] = 0;
         if ((*(short*)&this->field_7c[22]) == 2)
             g_bf0a13 = 0;
         (*(short*)&this->field_7c[44]) = -1;
     } else {
-        *(CAESound**)(SLOT_4ps(this->m_speechSlot) + 8) = s;
-        *(short*)SLOT_4ps(this->m_speechSlot) = 5;
+        *(CAESound**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 8) = s;
+        *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
         if ((*(short*)&this->field_7c[52]) != 0x152 && (*(short*)&this->field_7c[52]) != 0x151) {
             CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)((CPed*)ped)->m_intelligence + 4);
             ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
@@ -1439,7 +1449,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         short i, k;
         for (i = 0; i < 5; i++) {
             k = (short)((i + g_bf0a4c) % 5);
-            if (*(short*)SLOT_4ps(k) == 0)
+            if (*(short*)((char*)&gSpeechSlots[k]) == 0)
                 break;
         }
         if (i == 5)
@@ -1448,13 +1458,13 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         if ((unsigned short)s < 0x168) {
             unsigned t = (unsigned short)(s - 0x154) <= 0x12 ? *(unsigned*)((char*)this + 0xb4 + (short)(s - 0x154) * 4)
                                                               : (unsigned)g_bf0ca8[s];
-            if (gTimeMs < t)
+            if (gAudioTimeMs < t)
                 return -1;
         }
         return k;
     }
 reserved:
-    if (*(short*)SLOT_4ps(slot) != 4)
+    if (*(short*)((char*)&gSpeechSlots[slot]) != 4)
         return -1;
     return slot;
 }
@@ -1467,7 +1477,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
         return -1;
     if (!e || g_bf0a16 || this->field_7c[30])
         return -1;
-    if (g_bfc485 && !((CAEPedSpeechAudioEntity*)this)->IsGlobalContextPain((short)s))
+    if (gCameraWideScreenOn && !((CAEPedSpeechAudioEntity*)this)->IsGlobalContextPain((short)s))
         return -1;
     if (g_9e2307 == 2 || !RandomBool(probability) || ev != 0x34)
         return -1;
@@ -1477,15 +1487,16 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
     if (!IsGlobalContextImportantForStreaming((short)s) && !flag && !frontend) {
         if (IsVeryBusy())
             return -1;
-    } else if (g_95c89c > 0xf && g_bfaf50)
+    } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     CPlaceable* ent = (CPlaceable*)e;
-    CVector* cam = gCamera_4ps.m_matrix ? &gCamera_4ps.m_matrix->pos : (CVector*)&gCamera_4ps.m_placement;
+    CVector* cam = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : (CVector*)&gAudioCamera.m_placement;
     CVector* p = ent->m_matrix ? &ent->m_matrix->pos : (CVector*)&ent->m_placement;
-    CVector d;
-    d.x = p->x - cam->x;
-    d.y = p->y - cam->y;
-    d.z = p->z - cam->z;
+    CVector t;
+    t.x = p->x - cam->x;
+    t.y = p->y - cam->y;
+    t.z = p->z - cam->z;
+    CVector d = t;
     if (d.MagnitudeSqr() > 3600.0)
         return -1;
     unsigned short slot = (unsigned short)CanWePlayGlobalSpeechContext((short)s);
@@ -1515,35 +1526,12 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
 
 
 #include "Ped.h"
-#include "AudioEngine.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
-extern CBaseModelInfo* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
-extern int g_bf1248;                   // 0xbf1248 added to every delay
-extern unsigned gTimeMs;         // 0xc0fd74
-extern signed char* gFrontendVolumes;  // 0xc5d0fc
-extern char g_bf0a16;              // 0xbf0a16
-extern char g_bfc485;              // 0xbfc485
-extern char g_9e2307;              // 0x9e2307
-extern unsigned gFrameCounter;     // 0xc0fd40
-extern char g_bf0a1a;              // 0xbf0a1a
-extern char g_bf0a17;              // 0xbf0a17
-extern char g_bf0a13;              // 0xbf0a13 the player is talking
-extern float gUnderWaterness;                // 0xd0d07c
-extern int gNumRequests;               // 0x95c89c
-extern int g_bfaf50;               // 0xbfaf50
-extern float g_9382b8;                 // 0x9382b8 the player's extra volume (3.0)
-extern char gSpeechSlots[6 * 0x1c]; // 0xbf1258
-extern CMatrix* gCamMatrix;  // 0xbfc45c
-extern CVector gCamPos;     // 0xbfc44c
-bool RandomBool(float p);             // 0x4e42c0 (random: true with probability p)
-int IsStreamingBusy();                // 0x4078a0
-char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
-void* FindVehicleOfPlayer();               // 0x4e4470 (the player's vehicle)
 static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
     return (unsigned short)(s - 0x154) <= 0x12 || e->Func_4ef4c0(s);
 }
@@ -1561,26 +1549,36 @@ static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
 int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, char a4, char a5, char a6) {
     char* d = (char*)this;
     a2 += g_bf1248;
-    if (!d[0x90] || g_bf0a16 || d[0x9a])
+    if (!d[0x90])
         return -1;
-    if (g_bfc485 && !IsGlobalContextPain(a1))
+    if (g_bf0a16)
+        return -1;
+    if (d[0x9a])
+        return -1;
+    if (gCameraWideScreenOn && !IsGlobalContextPain(a1))
         return -1;
     if (g_9e2307 == 2)
         return -1;
     if (a1 == 0x2d) {
-        if ((gFrameCounter & 0x3f) || g_bf0a1a || g_bf0a17)
+        if ((gFrameCounter & 0x3f))
+            return -1;
+        if (g_bf0a1a)
+            return -1;
+        if (g_bf0a17)
             return -1;
     } else if (a1 == 0x165 && 0.5f > gUnderWaterness)
         return -1;
-    if (!RandomBool(a3) || a0 != 0x34)
+    if (!RandomBool(a3))
+        return -1;
+    if (a0 != 0x34)
         return -1;
     if (d[0x99] && !a4)
         return -1;
-    if (!HighPrio_4f17(this, a1)) {
+    if (!((unsigned short)(a1 - 0x154) <= 0x12 || Func_4ef4c0(a1))) {
         if (d[0x98])
             return -1;
     } else if (d[0x98]) {
-        short cur = *(short*)(gSpeechSlots + (*(short*)&this->field_7c[44]) * 0x1c + 0x14);
+        short cur = gSpeechSlots[m_speechSlot].GlobalContext;
         if (HighPrio_4f17(this, cur) && cur != 0x166)
             return -1;
         StopCurrentSpeech();
@@ -1589,9 +1587,9 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!IsGlobalContextImportantForStreaming(a1) && !a5 && !a6) {
-        if (IsStreamingBusy())
+        if (IsVeryBusy())
             return -1;
-    } else if (gNumRequests > 0xf && g_bfaf50)
+    } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     if ((*(short*)&this->field_7c[22]) == 2) {
         if (g_bf0a13 && !d[0x98] && (*(char **)&this->m_Entity) == FindPlayerPed(0))
@@ -1599,19 +1597,20 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         if ((*(char **)&this->m_Entity) != FindPlayerPed(0))
             return -1;
     }
-    CVector* c = gCamMatrix ? &gCamMatrix->pos : &gCamPos;
+    CVector* c = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : &gCamPos;
     ped = (*(char **)&this->m_Entity);
     char* m = *(char**)(ped + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
-    CVector dv;
-    dv.x = p->x - c->x;
-    dv.y = p->y - c->y;
-    dv.z = p->z - c->z;
+    CVector t;
+    t.x = p->x - c->x;
+    t.y = p->y - c->y;
+    t.z = p->z - c->z;
+    CVector dv = t;
     if (dv.MagnitudeSqr() > 1600.0)
         return -1;
     unsigned short slot;
     if ((*(short*)&this->field_7c[22]) == 2) {
-        if (gTimeMs < GetNextPlayTime(a1))
+        if (gAudioTimeMs < GetNextPlayTime(a1))
             return -1;
         slot = 5;
     } else {
@@ -1631,7 +1630,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         && FindVehicleOfPlayer() == *(void**)((*(char **)&this->m_Entity) + 0x58c) && a1 != 0x151)
         d[0x9b] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
-        (*(float*)&this->field_7c[48]) = (*(float*)&this->field_7c[48]) + g_9382b8;
+        (*(float*)&this->field_7c[48]) = (*(float*)&this->field_7c[48]) + gSpeech_9382b8;
     (*(short*)&this->field_7c[44]) = slot;
     d[0x98] = 1;
     if ((*(short*)&this->field_7c[22]) == 2)
@@ -1739,3 +1738,41 @@ void CAEPedSpeechSlot::SetReservedForPedConversation(char a0) { ReservedForPedCo
 
 // 0x4ee2d0
 void CAEPedSpeechSlot::SetReservedForPlayerConversation(char a0) { ReservedForPlayerConversation = a0; }
+
+CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
+
+// Shared audio state storage.
+short g_bf0a10 = 0; // 0xbf0a10
+char gPedSpeechPlaying = 0; // 0xbf0a12
+char g_bf0a13 = 0; // 0xbf0a13
+short g_bf0a14 = 0; // 0xbf0a14
+char g_bf0a16 = 0; // 0xbf0a16
+char g_bf0a17 = 0; // 0xbf0a17
+short g_bf0a18 = 0; // 0xbf0a18
+char g_bf0a1a = 0; // 0xbf0a1a
+short g_bf0a1c = 0; // 0xbf0a1c
+int g_bf0a20 = 0; // 0xbf0a20
+short gConversationExchanges = 0; // 0xbf0a24
+short gConversationLines[4][2] = {}; // 0xbf0a28
+CPed* g_bf0a38 = 0; // 0xbf0a38
+short gConversationSlotSecond_bf0a3c = 0; // 0xbf0a3c
+short gConversationSlotFirst_bf0a40 = 0; // 0xbf0a40
+short g_bf0a4c = 0; // 0xbf0a4c
+short gRecentSpeech_bf0a50[0x96][2] = {}; // 0xbf0a50
+int g_bf0ca8[0x168] = {}; // 0xbf0ca8
+int g_bf1248 = 0; // 0xbf1248
+
+// Owned settings / state (original initial image).
+void* g_bf0a48 = 0; // 0xbf0a48
+void* g_bf0a44 = 0; // 0xbf0a44
+float gSpeech_9382c8 = 650.0f; // 0x9382c8
+float gSpeech_9382cc = 10000.0f; // 0x9382cc
+float gSpeech_9382d0 = 600.0f; // 0x9382d0
+float gSpeech_9382d4 = 200.0f; // 0x9382d4
+float gSpeech_9382f0 = -18.0f; // 0x9382f0
+float gSpeech_9382f4 = -21.0f; // 0x9382f4
+float gSpeech_9382f8 = -6.0f; // 0x9382f8
+float gSpeech_9382fc = 3.0f; // 0x9382fc
+float gSpeech_938300 = -12.0f; // 0x938300
+float g_bf124c = 0; // 0xbf124c
+float g_bf1250 = 0; // 0xbf1250

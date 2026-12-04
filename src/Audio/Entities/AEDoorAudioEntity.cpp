@@ -1,24 +1,25 @@
-#include "AEAudioEntity.h"
+#include "AEAudioGameState.h"
+#include "AEAudioHardware.h"
 #include "AESoundManager.h"
+#include "AudioEngine.h"
+#include "AEAudioEntity.h"
 // 0x4e7150
 void CAEDoorAudioEntity::Reset() { m_nTime = 0; m_nMovingDoorTime = 0; AESoundManager.CancelSoundsOwnedByAudioEntity(this, 1); }
 
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
-extern signed char* gFrontendVolumes; // 0xc5d0fc
-extern unsigned gTimeMs;              // 0xc0fd74
 
 // a door sound (bank 0x33, slot 0x1f); the position (-1000, -1000, -1000) or 0 makes it a frontend sound
 // 0x4e7170
 void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol, float speed) {
+    bool frontend = false;
     CAESound sound;
-    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x33, 0x1f)) {
-        gAudioHardware_bd6f60.LoadSoundBank(0x33, 0x1f);
+    if (!AEAudioHardware.IsSoundBankLoaded(0x33, 0x1f)) {
+        AEAudioHardware.LoadSoundBank(0x33, 0x1f);
         return;
     }
     vol = gFrontendVolumes[ev] + vol;
-    bool frontend = false;
     float x, y, z;
     if (pos->x == -1000.0 && pos->y == -1000.0 && pos->z == -1000.0
         || pos->x == 0.0f && pos->y == 0.0f && pos->z == 0.0f) {
@@ -41,7 +42,7 @@ void CAEDoorAudioEntity::Func_4e7170(short sfx, int ev, CVector* pos, float vol,
 // (sfx 2, only while the open sound plays)
 // 0x4e7310
 void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, float speed) {
-    unsigned now = gTimeMs;
+    unsigned now = gAudioTimeMs;
     switch (ev) {
     case 0x9f:
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(ev, this))
@@ -80,7 +81,7 @@ void CAEDoorAudioEntity::AddAudioEvent_4e7310(int ev, CVector* pos, float vol, f
 
 // 0x4e74a0
 void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
-    unsigned now = gTimeMs;
+    unsigned now = gAudioTimeMs;
     if (ev == 0xa3 && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0xa3, this) && now > m_nMovingDoorTime + 4000u) {
         CPlaceable* p = (CPlaceable*)e;
         Func_4e7170(1, 0xa3, p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement, 0.0f, 1.0f);
@@ -92,14 +93,13 @@ void CAEDoorAudioEntity::AddAudioEvent(int ev, CEntity* e) {
 // units.txt row 0x4e7520-0x4e7668: CAEDoorAudioEntity's sound callback.
 #include "AEAudioEntity.h"
 #include "AESound.h"
-extern unsigned gTimeMs; // 0xc0fd74
 
 // a door sound playing: the opening sounds 0x9f / 0xa1 are followed (once 10 s passed) by their closing
 // sounds 0xa0 / 0xa2 when only the opening one plays; a playing closing sound stops the opening one
 // 0x4e7520
 void CAEDoorAudioEntity::UpdateParameters(int s, int playPos) {
     CAESound* sound = (CAESound*)s;
-    unsigned now = gTimeMs;
+    unsigned now = gAudioTimeMs;
     if ((short)playPos <= 0)
         return;
     short next;
