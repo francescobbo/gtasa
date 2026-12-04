@@ -14,6 +14,7 @@
 #include <math.h>
 #include "Camera_763d50.h"
 #include "RwGlobals.h"
+#include "RwCamera.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -25,7 +26,7 @@ struct CStruct_ca3dc0 {
 extern const char*     gWindowTitle; // 0xca3dac
 extern CStruct_ca3dc0* gApp;    // 0xca3dc0
 void Func_7437b0();  // (unit_73eab0.cpp)
-extern void* gRwCamera;             // 0xca3da8: main camera
+extern RwCamera* gRwCamera;             // 0xca3da8: main camera
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -91,7 +92,7 @@ int Func_637a10(int msg, int arg);           // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(void* unused) {
-    if (!RwCameraBeginUpdate(gRwCamera)) {
+    if (!RwCameraBeginUpdate(((char*)gRwCamera))) {
         Func_637a10(0x26, 0);
         return 0;
     }
@@ -507,7 +508,7 @@ extern int gScreenH; // 0xca3db4
 void Func_779cc0(void* p) {
     Func_82ce90(p);
     Func_7437b0();
-    CCamera_763d50* cam = (CCamera_763d50*)gRwCamera;
+    CCamera_763d50* cam = (CCamera_763d50*)((char*)gRwCamera);
     gField_ca3db0_779 = cam->frameBuffer->width;
     gScreenH = cam->frameBuffer->height;
 }

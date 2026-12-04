@@ -17,6 +17,7 @@
 #include "Rgba_72f340.h"
 #include "Unk_70a21d.h"
 #include "RwGlobals.h"
+#include "RwCamera.h"
 extern float g_d0bad4; // 0xd0bad4
 extern float g_d0bad8; // 0xd0bad8
 extern float g_d0baf0; // 0xd0baf0
@@ -52,7 +53,7 @@ extern float gSpriteNearZ;          // 0xd0bab8
 extern float gSpriteRecipZ;         // 0xd0babc
 extern int   gField_d0bab0;         // 0xd0bab0
 extern int   gField_d0bab4;         // 0xd0bab4
-extern void* gp_ca3da8;             // 0xca3da8: main camera
+extern RwCamera* gp_ca3da8;             // 0xca3da8: main camera
 
 class CUnk_756aa0 { // placeholder: class unknown (row 0x756aa0)
 public:
@@ -73,7 +74,7 @@ public:
 void Sprite2dInitPerFrame() {
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
-    gSpriteRecipZ = 1.0f / *(float*)((char*)gp_ca3da8 + 0x80);
+    gSpriteRecipZ = 1.0f / *(float*)((char*)((char*)gp_ca3da8) + 0x80);
     gSpriteNearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
 }
 
@@ -492,7 +493,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
 }
 
 extern CFxQuality gFx;    // 0xb125e0
-extern char* gRwCamera_ca3da8_758;           // 0xca3da8
+extern RwCamera* gRwCamera_ca3da8_758;           // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
 void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
@@ -503,7 +504,7 @@ void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)((*(char **)&gRwCamera_ca3da8_758->frameBuffer) + 0x14) < 0x20)
         return false;
     return true;
 }

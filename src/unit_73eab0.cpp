@@ -18,6 +18,7 @@
 #include <time.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwCamera.h"
 extern float g_943ff0; // 0x943ff0
 extern char g_cdb1e8; // 0xcdb1e8
 extern char g_cdb1eb; // 0xcdb1eb
@@ -52,7 +53,7 @@ char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 // ---- Post-effect screen quad set-up (placeholder names). Transcribed with symbolic x87
 // tracking; behaviour, not matched.
-extern int gRwCamera; // 0xca3da8
+extern RwCamera* gRwCamera; // 0xca3da8
 extern int gD_ca3db0; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern float gF_cdb008; // 0xcdb008
@@ -186,12 +187,12 @@ float Func_73fd30(float a0) { return log(a0); }
 // 0x73fdf0
 void Func_73fdf0(float a0) { g_943ff0 = a0; }
 
-extern char* gRwCamera_73f; // 0xca3da8 main camera
+extern RwCamera* gRwCamera_73f; // 0xca3da8 main camera
 void* RwRasterCreate_73f(int w, int h, int depth, int flags); // 0x82fa80
 // a camera raster (type 5) of the frame buffer's depth
 // 0x73fe10
 void* Func_73fe10(int a, int b, int w, int h) {
-    return RwRasterCreate_73f(w, h, *(int*)(*(char**)(gRwCamera_73f + 0x60) + 0x14), 5);
+    return RwRasterCreate_73f(w, h, *(int*)((*(char **)&gRwCamera_73f->frameBuffer) + 0x14), 5);
 }
 
 // 0x740070
@@ -390,11 +391,11 @@ void* RsCameraBeginUpdate(void* cam);      // 0x6372a0
 // copies the camera raster into the post-effect raster at 0xcdb208
 static void GrabScreen_pfx() {
     RS_PFX(2, 3);
-    RwCameraEndUpdate_pfx((void*)gRwCamera);
+    RwCameraEndUpdate_pfx((void*)((char*)gRwCamera));
     RwRasterPushContext_pfx((void*)g_cdb208);
-    RwRasterRenderFast_pfx(*(void**)(gRwCamera + 0x60), 0, 0);
+    RwRasterRenderFast_pfx((*(void **)&gRwCamera->frameBuffer), 0, 0);
     RwRasterPopContext_pfx();
-    RsCameraBeginUpdate((void*)gRwCamera);
+    RsCameraBeginUpdate((void*)((char*)gRwCamera));
 }
 extern unsigned gScanlineCol_94d22c;   // 0x94d22c
 // tv scan lines: the screen copy redrawn in bands of a colour
@@ -723,7 +724,7 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 void* RwCameraClear_740(void* cam, unsigned* col, int mode); // 0x822b50
 struct CFx_740 { void Render(void* camera, bool a); };     // 0x4a4c00
 extern CFx_740 gFx_b125e0_740;          // 0xb125e0
-extern void* gRwCamera_bfcd9c_740;      // 0xbfcd9c
+extern RwCamera* gRwCamera_bfcd9c_740;      // 0xbfcd9c
 extern short gQuadIdx_ced2a8_740[];     // 0xced2a8
 extern int gNumTempIndices;      // 0xced2a0
 static inline int RandRange_740(int lo, int hi) {
@@ -734,10 +735,10 @@ static inline int RandRange_740(int lo, int hi) {
 // is used with it (0xcdb1e9 set elsewhere)
 // 0x740920
 void HeatHaze_740920(float intensity, bool mask) {
-    bool stencil = RD(RD(gRwCamera, 0x60), 0x14) != 0x10;
+    bool stencil = RD(RD(((char*)gRwCamera), 0x60), 0x14) != 0x10;
     if (mask) {
         unsigned col = 0;
-        RwCameraClear_740((void*)gRwCamera, &col, 2);
+        RwCameraClear_740((void*)((char*)gRwCamera), &col, 2);
         SaveRenderStates();
         SetRenderStates();
         RS_PFX(10, 5);
@@ -753,7 +754,7 @@ void HeatHaze_740920(float intensity, bool mask) {
         DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0, 0, 0, 0xff, 0);
         if (stencil)
             RS_PFX(0x1a, 1);
-        gFx_b125e0_740.Render(gRwCamera_bfcd9c_740, true);
+        gFx_b125e0_740.Render(((char*)gRwCamera_bfcd9c_740), true);
         RestoreRenderStates();
     } else
         gAlphaMaskMode_cdb1e9_740 = 0;
@@ -763,11 +764,11 @@ void HeatHaze_740920(float intensity, bool mask) {
         intensity = 1.0f;
     Func_740610();
     RS_PFX(2, 3);
-    RwCameraEndUpdate_pfx((void*)gRwCamera);
+    RwCameraEndUpdate_pfx((void*)((char*)gRwCamera));
     RwRasterPushContext_pfx((void*)g_cdb208);
-    RwRasterRenderFast_pfx((void*)RD(gRwCamera, 0x60), 0, 0);
+    RwRasterRenderFast_pfx((void*)RD(((char*)gRwCamera), 0x60), 0, 0);
     RwRasterPopContext_pfx();
-    RsCameraBeginUpdate((void*)gRwCamera);
+    RsCameraBeginUpdate((void*)((char*)gRwCamera));
     gNumTempVerts = 0;
     gNumTempIndices = 0;
     RS_PFX(0xe, 0);
@@ -817,7 +818,7 @@ void HeatHaze_740920(float intensity, bool mask) {
             }
             int n = gNumTempVerts;
             CIm2DV_741* q = &verts[n];
-            float rhw = 1.0f / RF(gRwCamera, 0x80);
+            float rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
             q[0].u = (float)u / rw; q[0].v = (float)v / rh;
             q[0].x = (float)x; q[0].y = (float)y; q[0].z = z; q[0].rhw = rhw;
             q[1].u = (float)(u + tw) / rw; q[1].v = (float)v / rh;
@@ -844,8 +845,8 @@ void HeatHaze_740920(float intensity, bool mask) {
         CIm2DV_741* q = &verts[n];
         float rw = (float)RD(g_cdb208, 0xc), rh = (float)RD(g_cdb208, 0x10);
         // as the original: v0's and v1's rhw are written twice, v2's and v3's never
-        q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = z; q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
-        q[1].x = rw; q[1].y = 0.0f; q[1].z = z; q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
+        q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = z; q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
+        q[1].x = rw; q[1].y = 0.0f; q[1].z = z; q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
         q[2].x = 0.0f; q[2].y = rh; q[2].z = z;
         q[3].x = rw; q[3].y = rh; q[3].z = z;
         unsigned col = (unsigned)a << 24 | 0xff0000;
@@ -892,7 +893,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     RS_PFX(10, 5);
     RS_PFX(0xb, 6);
     CIm2DV_741* v = gQuadVerts;
-    float rhw = 1.0f / RF(gRwCamera, 0x80);
+    float rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
     v[0].u = 0.0f; v[0].v = 0.0f;
     v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = 0.0f;
     v[0].rhw = rhw;
@@ -912,13 +913,13 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             q[0].u = (float)gRadUOff_94d248_741 / (float)RD(g_cdb208, 0xc);
             q[0].v = (float)gRadVOff_94d24c_741 / (float)RD(g_cdb208, 0x10);
             q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = 0.0f;
-            q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
+            q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
             q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
             q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
             q[1].x = (float)(w2 + 1);
             q[1].y = (float)(h2 + 1);
             q[1].z = 0.0f;
-            q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
+            q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
             q[0].col = 0xffffffff;
             q[1].col = 0xffffffff;
             n += 2;
@@ -932,11 +933,11 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     {
         CIm2DV_741* q = &v[n];
         q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = 0.0f;
-        q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
+        q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
         q[1].x = (float)(w + 1);
         q[1].y = (float)(h + 1);
         q[1].z = 0.0f;
-        q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
+        q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
         unsigned c = ((limit | 0xffff8000) << 8 | limit) << 8 | limit;
         q[0].col = c;
         q[1].col = c;
@@ -953,13 +954,13 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             CIm2DV_741* q = &v[n];
             q[0].u = 0.0f; q[0].v = 0.0f;
             q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = 0.0f;
-            q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
+            q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
             q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
             q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
             q[1].x = (float)gD_ca3db0;
             q[1].y = (float)gScreenH;
             q[1].z = 0.0f;
-            q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
+            q[1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
             unsigned c = !gRadUseScreen_94d235_741 && gRadOpaque_cdb1f7_741 ? 0xffffffff : (unsigned)alpha << 24;
             q[0].col = c;
             q[1].col = c;
@@ -1082,8 +1083,8 @@ void Func_742740() {
 // 0x742c40
 void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed, float freq) {
     unsigned b0 = col & 0xff, b1 = col >> 8 & 0xff, b2 = col >> 16 & 0xff;
-    RwCameraEndUpdate_pfx((void*)gRwCamera);
-    RsCameraBeginUpdate((void*)gRwCamera);
+    RwCameraEndUpdate_pfx((void*)((char*)gRwCamera));
+    RsCameraBeginUpdate((void*)((char*)gRwCamera));
     gNumTempVerts = 0;
     gNumTempIndices = 0;
     SaveRenderStates();
@@ -1106,13 +1107,13 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
         v[n].x = 0.0f;
         v[n].y = (float)y;
         v[n].z = z;
-        v[n].rhw = 1.0f / RF(gRwCamera, 0x80);
+        v[n].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
         v[n + 1].u = ((float)rw + off - amp) / rw;
         v[n + 1].v = (float)y / rh;
         v[n + 1].x = (float)(rw + extra);
         v[n + 1].y = (float)y;
         v[n + 1].z = z;
-        v[n + 1].rhw = 1.0f / RF(gRwCamera, 0x80);
+        v[n + 1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
         v[n].col = c;
         v[n + 1].col = c;
         gNumTempVerts = n + 2;
@@ -1126,13 +1127,13 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     v[n].x = 0.0f;
     v[n].y = (float)y;
     v[n].z = z;
-    v[n].rhw = 1.0f / RF(gRwCamera, 0x80);
+    v[n].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
     v[n + 1].u = ((float)rw + sn - amp) / rw;
     v[n + 1].v = v[n].v;
     v[n + 1].x = (float)(rw + extra);
     v[n + 1].y = (float)y;
     v[n + 1].z = z;
-    v[n + 1].rhw = 1.0f / RF(gRwCamera, 0x80);
+    v[n + 1].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
     v[n].col = c;
     v[n + 1].col = c;
     n += 2;
@@ -1439,7 +1440,7 @@ extern char g_c3396b;     // 0xc3396b
 extern char g_ce94eb;     // 0xce94eb
 extern int g_ce94f0;     // 0xce94f0
 extern char g_bfe9b0[]; // 0xbfe9b0
-extern void* gRwCamera_bfcd9c;     // 0xbfcd9c
+extern RwCamera* gRwCamera_bfcd9c;     // 0xbfcd9c
 char* FindPlayerPed_pfx(int player);              // 0x560ee0
 struct CPedPfx_743 { float GetLighting(int a); }; // 0x5556a0
 CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
@@ -1671,7 +1672,7 @@ ripples:
                 fclose(f);
                 f = fopen(g_bfe9b0, "r");
             }
-            SaveScreenJpeg(gRwCamera_bfcd9c, g_bfe9b0);
+            SaveScreenJpeg(((char*)gRwCamera_bfcd9c), g_bfe9b0);
             SetWorkDir(g_8a1d6c);
         }
         ResumeCounter();
@@ -1692,7 +1693,7 @@ ripples:
 void Func_742fd0() {
     gF_cdb080 = RF(gD_d23664, 0x18);
     gD_cdb088 = g_cdb208;
-    gF_cdb084 = (1.0f / RF(gRwCamera, 0x80));
+    gF_cdb084 = (1.0f / RF(((char*)gRwCamera), 0x80));
     gF_cdb0f8 = 0.0f;
     gF_cdb0fc = 2.0f;
     gF_cdb104 = 2.0f;
@@ -1746,10 +1747,10 @@ void Func_742fd0() {
     g_cdb13c = 0.0f;
     g_cdb154 = 0.0f;
     gF_cdb094 = 0.0f;
-    int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(gRwCamera, 0x60), 0xc)) / log(2.0)) + 1);
+    int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(((char*)gRwCamera), 0x60), 0xc)) / log(2.0)) + 1);
     gF_cdb09c = (float)gD_ca3db0 / (float)pw;
     gF_cdb098 = 0.0f;
-    int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(gRwCamera, 0x60), 0x10)) / log(2.0)) + 1);
+    int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(((char*)gRwCamera), 0x60), 0x10)) / log(2.0)) + 1);
     gF_cdb0a0 = (float)gScreenH / (float)ph;
 }
 
@@ -1758,14 +1759,14 @@ void Func_742fd0() {
 // 0x7437b0
 void Func_7437b0() {
     float lw2 = (float)log(2.0);
-    int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gRwCamera, 0x60), 0xc)) / lw2) + 1);
-    int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gRwCamera, 0x60), 0x10)) / lw2) + 1);
+    int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0xc)) / lw2) + 1);
+    int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0x10)) / lw2) + 1);
     if (g_cdb208 && (w != RD(g_cdb208, 0xc) || h != RD(g_cdb208, 0x10))) {
         RasterDestroy((void*)g_cdb208);
         g_cdb208 = 0;
     }
     if (!g_cdb208) {
-        g_cdb208 = (intptr_t)RwRasterCreate(w, h, RD(RD(gRwCamera, 0x60), 0x14), 5);
+        g_cdb208 = (intptr_t)RwRasterCreate(w, h, RD(RD(((char*)gRwCamera), 0x60), 0x14), 5);
         if (!g_cdb208) {
             printf("Error subrastering\n");
             RasterDestroy((void*)g_cdb208); // sic: NULL
@@ -1773,7 +1774,7 @@ void Func_7437b0() {
         }
     }
     float fw = (float)w, fh = (float)h;
-    float z = RF(gD_d23664, 0x18), rhw = 1.0f / RF(gRwCamera, 0x80);
+    float z = RF(gD_d23664, 0x18), rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
     // four screen vertices (x, y, z, rhw, colour, u, v), 0x1c bytes each, at 0xcdb008
     gF_cdb008 = 0.0f; gF_cdb00c = 0.0f; gF_cdb010 = z; gF_cdb014 = rhw; gF_cdb01c = 0.5f / fw; gF_cdb020 = 0.5f / fh;
     gF_cdb024 = 0.0f; gF_cdb028 = fh; gF_cdb02c = z; gF_cdb030 = rhw; gF_cdb038 = 0.5f / fw; gF_cdb03c = (fh + 0.5f) / fh;

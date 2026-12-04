@@ -339,6 +339,7 @@ struct CTxdPool_5bc { char* objects; unsigned char* flags; };
 extern CTxdPool_5bc* gTxdPool; // 0xd14018 (0xc-byte slots, dictionary +0)
 void* CreateSkinnedClump_5bc(void* clump, void* txd, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, int a4); // 0x5bf730
 #include "BaseModelInfo.h"
+#include "RwCamera.h"
 extern CClumpModelInfo* gModelInfos_5bc[]; // 0xb12818
 void Func_40fc00(int a0); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
@@ -559,7 +560,7 @@ void FlushChannels_40f660(); // 0x40f660
 void Func_8256e0(void* a0, float* a1, int a2); // 0x8256e0
 void* RwCameraBeginUpdate(void* cam); // 0x8229a0
 void* RwCameraEndUpdate_822990(void* cam); // 0x822990
-extern void* g_ca3da8; // 0xca3da8
+extern RwCamera* g_ca3da8; // 0xca3da8
 extern int g_95c88c; // 0x95c88c
 extern unsigned int g_95c890; // 0x95c890
 void* RwStreamOpen(int type, int access, const void* data); // 0x821700
@@ -577,9 +578,9 @@ void* Func_5bcb00(void* clump) {
     FlushChannels_40f660();
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_8256e0(p, vec, 0);
-    RwCameraBeginUpdate(g_ca3da8);
+    RwCameraBeginUpdate(((char*)g_ca3da8));
     RpClumpForAllAtomics_77e360(clump, (char* (*)(char*, void*))Func_5bcae0, 0);
-    RwCameraEndUpdate_822990(g_ca3da8);
+    RwCameraEndUpdate_822990(((char*)g_ca3da8));
     unsigned int mem[2] = {g_95c890, (unsigned int)g_95c88c << 12};
     void* s = RwStreamOpen(3, 3, mem);
     if (s) {

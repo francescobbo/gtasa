@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "RwCamera.h"
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -532,7 +533,7 @@ struct CTimedFlag_750 { char active; char pad[3]; unsigned start; unsigned durat
 extern CTimedFlag_750 gTimedFlags_ce9528[16]; // 0xce9528 (gCheckpoints_ce9528's records)
 extern unsigned gTimeMs_750;                  // 0xc0fd74
 extern CFxQuality gFx_74f;             // 0xb125e0
-extern char* gRwCamera_74f;            // 0xca3da8 main camera
+extern RwCamera* gRwCamera_74f;            // 0xca3da8 main camera
 extern void* gMirrorRaster;          // 0xce94f8
 extern void* gMirrorZRaster;          // 0xce94fc
 void* RwRasterCreate_74f(int w, int h, int depth, int flags); // 0x82fa80
@@ -542,7 +543,7 @@ void RasterDestroy_74f(void* r);  // 0x82f870
 void CreateMirrorRasters_74f480() {
     if (gMirrorRaster)
         return;
-    int depth = *(int*)(*(char**)(gRwCamera_74f + 0x60) + 0x14);
+    int depth = *(int*)((*(char **)&gRwCamera_74f->frameBuffer) + 0x14);
     if (gFx_74f.GetFxQuality() >= 1) {
         gMirrorRaster = RwRasterCreate_74f(0x400, 0x200, depth, 5);
         if (gMirrorRaster) {
@@ -2158,7 +2159,7 @@ extern int gMirrorsOn;          // 0xce9500
 extern void* gMirrorRaster;     // 0xce94f8
 extern void* gMirrorZRaster;    // 0xce94fc
 extern char gRenderingMirror;   // 0xce9504
-extern char* gRwCamera;         // 0xca3da8
+extern RwCamera* gRwCamera;         // 0xca3da8
 struct CCamMirror_753 {
     void Func_527bf0(); // 0x527bf0
     void Func_527c30(); // 0x527c30
@@ -2248,23 +2249,23 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
 void RenderMirror() {
     if (!gMirrorsOn)
         return;
-    void* r = *(void**)(gRwCamera + 0x60);
-    void* z = *(void**)(gRwCamera + 0x64);
-    *(void**)(gRwCamera + 0x60) = gMirrorRaster;
-    *(void**)(gRwCamera + 0x64) = gMirrorZRaster;
+    void* r = (*(void **)&gRwCamera->frameBuffer);
+    void* z = (*(void **)&gRwCamera->zBuffer);
+    (*(void **)&gRwCamera->frameBuffer) = gMirrorRaster;
+    (*(void **)&gRwCamera->zBuffer) = gMirrorZRaster;
     gCameraM_753.Func_527bf0();
     unsigned col = 0xff000000;
-    RwCameraClear(gRwCamera, &col, Func_7587a0() ? 7 : 3);
-    if (RsCameraBeginUpdate(gRwCamera)) {
+    RwCameraClear(((char*)gRwCamera), &col, Func_7587a0() ? 7 : 3);
+    if (RsCameraBeginUpdate(((char*)gRwCamera))) {
         gRenderingMirror = 1;
         Func_7612a0();
         Func_54e2b0_753();
         Func_7676a0_753();
         gList.Func_54ec70();
         gRenderingMirror = 0;
-        RwCameraEndUpdate(gRwCamera);
-        *(void**)(gRwCamera + 0x60) = r;
-        *(void**)(gRwCamera + 0x64) = z;
+        RwCameraEndUpdate(((char*)gRwCamera));
+        (*(void **)&gRwCamera->frameBuffer) = r;
+        (*(void **)&gRwCamera->zBuffer) = z;
         gCameraM_753.Func_527c30();
     }
 }
@@ -2396,8 +2397,8 @@ void DrawMirror() {
 #define RS_752(a, b) (*(RS*)&gRwEngine_753->dOpenDevice.fpRenderStateSet)(a, b)
     if (!gMirrorsOn)
         return;
-    float w = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0xc);
-    float h = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0x10);
+    float w = (float)*(int*)((*(char **)&gRwCamera->frameBuffer) + 0xc);
+    float h = (float)*(int*)((*(char **)&gRwCamera->frameBuffer) + 0x10);
     Func_7612a0();
     RS_752(9, 2);
     RS_752(0xe, 0);
@@ -2410,7 +2411,7 @@ void DrawMirror() {
     if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
         CIm2DVertex* v = gMirrorScreenQuad_ce9390;
         float z = gRwEngine_753->dOpenDevice.zBufferNear;
-        float rhw = 1.0f / *(float*)(gRwCamera + 0x80);
+        float rhw = 1.0f / gRwCamera->nearPlane;
         v[0].x = 0.0f; v[0].y = 0.0f; v[0].u = 1.0f; v[0].v = 0.0f;
         v[1].x = 0.0f; v[1].y = h;    v[1].u = 1.0f; v[1].v = 1.0f;
         v[2].x = w;    v[2].y = h;    v[2].u = 0.0f; v[2].v = 1.0f;

@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "RwCamera.h"
 extern int g_c0fd74; // 0xc0fd74
 extern int g_cbef34; // 0xcbef34
 void Func_7218c0(int, int, float, float, float*); // 0x7218c0
@@ -22,7 +23,7 @@ extern int g_cbef3c; // 0xcbef3c
 extern int g_cbef44; // 0xcbef44
 extern int g_cbef4c; // 0xcbef4c
 void RwTextureDestroy(int); // 0x828060
-extern char* gRwCamera_71f;                 // 0xca3da8 main camera
+extern RwCamera* gRwCamera_71f;                 // 0xca3da8 main camera
 extern double gDbl_8a1d30;                  // 0x8a1d30 (6.0: block grid offset)
 extern double gDbl_8a1d38;                  // 0x8a1d38 (500.0: block size)
 extern double gDbl_8a1d48;                  // 0x8a1d48 (added to z before the vertical line test)
@@ -311,11 +312,11 @@ extern int gNumTempVerts;                  // 0xced22c
 extern int gNumTempIndices;                // 0xced2a0
 // 0x720e30
 bool Func_720e30(CVector* p, float d, bool flag) {
-    float hi = *(float*)(gRwCamera_71f + 0x80);
-    float lo = *(float*)(gRwCamera_71f + 0x84);
+    float hi = gRwCamera_71f->nearPlane;
+    float lo = gRwCamera_71f->farPlane;
     CVector local;
     {
-        CMatrixTmp_71f m((float*)(gRwCamera_71f + 0x20), false);
+        CMatrixTmp_71f m((float*)(((char*)gRwCamera_71f) + 0x20), false);
         CVector tmp;
         local = *Func_5b3320_6c7(&tmp, &m, p);
     }
@@ -440,32 +441,32 @@ void WaterBlockCB_721310(int bx, int by) {
     }
 }
 
-extern char* g_bfcd9c;           // 0xbfcd9c (RwCamera: +0x68 view window, +0x84 far plane)
+extern RwCamera* g_bfcd9c;           // 0xbfcd9c (RwCamera: +0x68 view window, +0x84 far plane)
 void RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225a0
 void ScanPolygon(float* pts, int n, void (*cb)(int, int)); // 0x75f180
 // the view frustum (far corners and the eye) in block coordinates, every covered block to 0x721310
 // 0x721380
 void MarkVisibleWater_721380() {
     gNumEdgeBlocks_cbd81c = 0;
-    char* cam = g_bfcd9c;
-    float f = *(float*)(cam + 0x84);
+    char* cam = ((char*)g_bfcd9c);
+    float f = g_bfcd9c->farPlane;
     CVector p[5];
-    p[0].x = -*(float*)(cam + 0x68) * f;
-    p[0].y = *(float*)(cam + 0x6c) * f;
+    p[0].x = -g_bfcd9c->viewWindow.x * f;
+    p[0].y = g_bfcd9c->viewWindow.y * f;
     p[0].z = f;
-    p[1].x = *(float*)(cam + 0x68) * f;
-    p[1].y = *(float*)(cam + 0x6c) * f;
+    p[1].x = g_bfcd9c->viewWindow.x * f;
+    p[1].y = g_bfcd9c->viewWindow.y * f;
     p[1].z = f;
-    p[2].x = *(float*)(cam + 0x68) * f;
-    p[2].y = -*(float*)(cam + 0x6c) * f;
+    p[2].x = g_bfcd9c->viewWindow.x * f;
+    p[2].y = -g_bfcd9c->viewWindow.y * f;
     p[2].z = f;
-    p[3].x = -*(float*)(cam + 0x68) * f;
-    p[3].y = -*(float*)(cam + 0x6c) * f;
+    p[3].x = -g_bfcd9c->viewWindow.x * f;
+    p[3].y = -g_bfcd9c->viewWindow.y * f;
     p[3].z = f;
     p[4].x = 0.0f;
     p[4].y = 0.0f;
     p[4].z = 0.0f;
-    RwV3dTransformPoints(p, p, 5, *(char**)(cam + 4) + 0x10);
+    RwV3dTransformPoints(p, p, 5, (*(char **)&g_bfcd9c->object.object.parent) + 0x10);
     float b[10];
     for (int i = 0; i < 5; i++) {
         b[i * 2] = p[i].x / 500.0 + 6.0;

@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "RwCamera.h"
 extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
@@ -56,7 +57,7 @@ extern char* gSkinClump_cd9f7c;   // 0xcd9f7c the player skin preview clump
 extern float gSkinAngle_cd9f80;   // 0xcd9f80 degrees
 extern unsigned gSkinTime_cd9f84; // 0xcd9f84
 extern unsigned gTime2_c0fd78;    // 0xc0fd78
-extern char* gRwCamera_73e;       // 0xca3da8 main camera
+extern RwCamera* gRwCamera_73e;       // 0xca3da8 main camera
 void* RwFrameTransform(void* frame, void* m, int combine); // 0x825780
 void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
@@ -82,7 +83,7 @@ void Func_73e870() {
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
         gSkinTime_cd9f84 = gTime2_c0fd78;
     }
-    RwFrameTransform(frame, *(char**)(gRwCamera_73e + 4) + 0x10, 0);
+    RwFrameTransform(frame, (*(char **)&gRwCamera_73e->object.object.parent) + 0x10, 0);
     RwFrameTranslate(frame, offset, 1);
     RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
     RwFrameUpdateObjects(frame);

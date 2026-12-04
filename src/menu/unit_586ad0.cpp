@@ -20,6 +20,7 @@
 #include "Unk_56061a.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
+#include "RwCamera.h"
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -430,7 +431,7 @@ void Func_7615a0();                      // 0x7615a0: default render states
 __declspec(noinline) void Func_59c870(); // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar
 void Func_637290(void* cam);             // 0x637290: show the frame
-extern void* gRwCamera;                  // 0xca3da8: main camera
+extern RwCamera* gRwCamera;                  // 0xca3da8: main camera
 extern RwGlobals* gRwEngineInstance;          // 0xd23664
 extern int   gLoadingScreenIndex;        // 0x940a04
 extern bool  gLoadingFading;             // 0xc3642c
@@ -438,15 +439,15 @@ extern bool  gField_c3642e;              // 0xc3642e
 extern unsigned char gLoadingAlpha;      // 0xc36430
 
 static void RenderLoadingFrame() {
-    if (!RwCameraBeginUpdate(gRwCamera))
+    if (!RwCameraBeginUpdate(((char*)gRwCamera)))
         return;
     Func_7615a0();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
-    RwCameraEndUpdate(gRwCamera);
-    Func_637290(gRwCamera);
+    RwCameraEndUpdate(((char*)gRwCamera));
+    Func_637290(((char*)gRwCamera));
 }
 void* Func_560da0(int i, bool b);  // (unit_56061a.cpp)
 extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
@@ -2385,7 +2386,7 @@ void CClass_c33938::Func_58f510() {
             g_c35484 = gTime2_c0fd78;
             g_c35480 = 0;
         }
-        if (RsCameraBeginUpdate(gRwCamera)) {
+        if (RsCameraBeginUpdate(((char*)gRwCamera))) {
             Func_7569a0();
             Sprite2dInitPerFrame();
             Func_737110();
@@ -2425,7 +2426,7 @@ void CClass_c33938::Func_58f510() {
         g_c35488 |= 2;
         g_c3547c_m = gTime2_c0fd78;
     }
-    if (RsCameraBeginUpdate(gRwCamera)) {
+    if (RsCameraBeginUpdate(((char*)gRwCamera))) {
         Func_7569a0();
         Sprite2dInitPerFrame();
         Func_737110();
@@ -5988,15 +5989,15 @@ void Func_59cae0(const char* text) { strcpy(g_c36378, text); }
 
 // 0x59ce60
 void RenderLoadingScreen_59ce60(int unused) {
-    if (!RwCameraBeginUpdate(gRwCamera))
+    if (!RwCameraBeginUpdate(((char*)gRwCamera)))
         return;
     Func_7615a0();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
-    RwCameraEndUpdate(gRwCamera);
-    Func_637290(gRwCamera);
+    RwCameraEndUpdate(((char*)gRwCamera));
+    Func_637290(((char*)gRwCamera));
 }
 
 // Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
@@ -6421,7 +6422,7 @@ void CClass_c33938::Func_58a600(int page, const char* title, const char* text) {
 // 0x58cfd0
 void CClass_c33938::ShowMessage_58cfd0(const char* key, char black, char inFrame) {
     if (!inFrame) {
-        if (!RsCameraBeginUpdate(gRwCamera))
+        if (!RsCameraBeginUpdate(((char*)gRwCamera)))
             return;
         if (black) {
             CRect r;
@@ -6683,12 +6684,12 @@ void Func_59cdb0() {
     if (gLoadingScreenIndex == 6 || gLoadingFading)
         return;
     gLoadingAlpha = 0xff;
-    if (RwCameraBeginUpdate(gRwCamera)) {
+    if (RwCameraBeginUpdate(((char*)gRwCamera))) {
         Func_7615a0();
         Func_59c870();
         Func_59cc50();
-        RwCameraEndUpdate(gRwCamera);
-        Func_637290(gRwCamera);
+        RwCameraEndUpdate(((char*)gRwCamera));
+        Func_637290(((char*)gRwCamera));
     }
     gLoadingScreenIndex++;
 }

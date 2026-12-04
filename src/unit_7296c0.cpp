@@ -20,6 +20,7 @@
 #include "Sphere.h"
 #include <new>
 #include "RwGlobals.h"
+#include "RwCamera.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -1175,12 +1176,12 @@ void ClearCloud_72b8e0(int i) {
     gCloudFlagsB_cca184[i] = 0;
 }
 
-extern char* gRwCamera_ca3da8_72b;     // 0xca3da8
+extern RwCamera* gRwCamera_ca3da8_72b;     // 0xca3da8
 // the camera's far clip plane, at most 600
 // 0x72b920
 float GetCloudFarClip_72b920() {
     float m = 600.0f;
-    float f = *(float*)(gRwCamera_ca3da8_72b + 0x84);
+    float f = gRwCamera_ca3da8_72b->farPlane;
     if (f < m)
         m = f;
     return m;
@@ -1876,7 +1877,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* cp, void** hit, bool bld, 
 // 0x72f8b0
 void RenderCoronas() {
     typedef void (*RS)(int, int);
-    char* raster = *(char**)(gRwCamera_ca3da8_72b + 0x60);
+    char* raster = (*(char **)&gRwCamera_ca3da8_72b->frameBuffer);
     int W = *(int*)(raster + 0xc), H = *(int*)(raster + 0x10);
     int cx = W / 2, cy = H / 2;
     ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(8, 0);
@@ -1931,7 +1932,7 @@ void RenderCoronas() {
             float z = sc.z < 40.0f ? sc.z : 40.0f;
             float fog = (float)(z * gWeatherA / 40.0 + 1.0);
             if (c->id == 1)
-                sc.z = (float)(*(float*)(gRwCamera_ca3da8_72b + 0x84) * 0.95);
+                sc.z = (float)(gRwCamera_ca3da8_72b->farPlane * 0.95);
             ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(6, 1);
             ((*(RS*)&gRwEngineInstance_72f->dOpenDevice.fpRenderStateSet))(1, *(int*)c->texture);
             CVector p = pos;
@@ -2318,7 +2319,7 @@ bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, fl
                                   float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, void** hit, bool buildings, bool vehicles,
                                     bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-extern char* gRwCamera_ca3da8_730;   // 0xca3da8
+extern RwCamera* gRwCamera_ca3da8_730;   // 0xca3da8
 extern float g_d0d058;   // 0xd0d058
 extern void** gReflTex_ccdfa4;       // 0xccdfa4
 // corona reflections on wet roads: each reflective corona's mirror image below its ground point,
@@ -2396,7 +2397,7 @@ void RenderCoronaReflections() {
         }
         f = g_d0d058 * f;
         int in16 = (short)(int)(f * 230.0 * (20.0 - h) / 20.0);
-        float rhw = 1.0f / *(float*)(gRwCamera_ca3da8_730 + 0x80);
+        float rhw = 1.0f / gRwCamera_ca3da8_730->nearPlane;
         Sprite_755310(sc.x, sc.y, gRwEngineInstance_72b->dOpenDevice.zBufferNear, (float)(c->size * w * 0.75), (c->size + c->size) * hh,
                           (unsigned char)((c->r * in16) >> 8), (unsigned char)((c->g * in16) >> 8),
                           (unsigned char)((c->b * in16) >> 8), 0x80, rhw, 0xff);

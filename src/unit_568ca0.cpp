@@ -345,6 +345,7 @@ void CCutsceneObjectView_569::Func_569430(int a0) {
 }
 
 #include "BaseModelInfo.h"
+#include "RwCamera.h"
 extern CBaseModelInfo* gModelInfos_56b[]; // 0xb12818
 extern unsigned gCurrArea;             // 0xbffbe4
 extern float g_bfc538;        // 0xbfc538
@@ -664,7 +665,7 @@ bool Func_768410(CEntity* e, float d);        // 0x768410
 extern CCamera gCamera_569b;             // 0xbfc448
 extern char gCams_569b[];                     // 0xbfc5c8 (0x238 per camera: +0 mode word)
 extern unsigned char gActiveCam_569b;         // 0xbfc4a1
-extern char* gRwCamera;                   // 0xca3da8 (the RenderWare camera; +0x90 its z shift)
+extern RwCamera* gRwCamera;                   // 0xca3da8 (the RenderWare camera; +0x90 its z shift)
 void RwCameraEndUpdate(void* cam);       // 0x822990
 void RwCameraBeginUpdate(void* cam);     // 0x8229a0
 extern float gF_940158;                       // 0x940158 (-100: z shift for the lod list pass)
@@ -719,15 +720,15 @@ void Func_569b30() {
         RenderOneEntity_569290(e);
         }
     }
-    float z = *(float*)(gRwCamera + 0x90);
-    RwCameraEndUpdate(gRwCamera);
-    *(float*)(gRwCamera + 0x90) = gF_940158 + *(float*)(gRwCamera + 0x90);
-    RwCameraBeginUpdate(gRwCamera);
+    float z = gRwCamera->zShift;
+    RwCameraEndUpdate(((char*)gRwCamera));
+    gRwCamera->zShift = gF_940158 + gRwCamera->zShift;
+    RwCameraBeginUpdate(((char*)gRwCamera));
     for (int i = 0; i < gNumListA; i++)
         RenderOneEntity_569290(gListA[i]);
-    RwCameraEndUpdate(gRwCamera);
-    *(float*)(gRwCamera + 0x90) = z;
-    RwCameraBeginUpdate(gRwCamera);
+    RwCameraEndUpdate(((char*)gRwCamera));
+    gRwCamera->zShift = z;
+    RwCameraBeginUpdate(((char*)gRwCamera));
 }
 
 
@@ -1157,7 +1158,7 @@ void Func_56acc0(int x, int y) {
     }
 }
 
-extern char* g_bfcd9c_56b1;                            // 0xbfcd9c (the RenderWare camera)
+extern RwCamera* g_bfcd9c_56b1;                            // 0xbfcd9c (the RenderWare camera)
 extern CPlaceable gCameraPlaceable_56b1;               // 0xbfc448 (its position)
 static inline CVector* CamPos_56b1() {
     CPlaceable* c = &gCameraPlaceable_56b1;
@@ -1180,9 +1181,9 @@ extern CVector gCamFront_bfcdcc;                        // 0xbfcdcc
 // barely moved or turned since last frame
 // 0x56b1d0
 void Func_56b1d0() {
-    char* cam = g_bfcd9c_56b1;
-    float farDist = *(float*)(cam + 0x84);
-    float wx = *(float*)(cam + 0x68), wy = *(float*)(cam + 0x6c);
+    char* cam = ((char*)g_bfcd9c_56b1);
+    float farDist = g_bfcd9c_56b1->farPlane;
+    float wx = g_bfcd9c_56b1->viewWindow.x, wy = g_bfcd9c_56b1->viewWindow.y;
     float v[13][3];
     v[0][0] = 0.0f;
     v[0][1] = 0.0f;
@@ -1200,7 +1201,7 @@ void Func_56b1d0() {
     v[4][1] = -wy * farDist;
     v[4][2] = farDist;
     memset(v[5], 0, 0x60);
-    char* frame = *(char**)(cam + 4);
+    char* frame = (*(char **)&g_bfcd9c_56b1->object.object.parent);
     g_c07790 = 0;
     Func_768be0();
     if (gScanCode < 0xffff)
@@ -1296,7 +1297,7 @@ extern char g_c07780, g_c07781, g_c09aa0;            // 0xc07780 0xc07781 0xc09a
 extern float gF_940134, gF_940138, gF_94013c, gF_940140, gF_c0f748; // 0x940134 0x940138 0x94013c 0x940140 0xc0f748
 extern int g_c07798, gNumListA, gNumListB;             // 0xc07798 0xc0779c 0xc077a0
 extern float gCamHeading;                              // 0xc077a8 (the camera heading)
-extern char* g_bfcd9c;                               // 0xbfcd9c (+0x84: the stream range)
+extern RwCamera* g_bfcd9c;                               // 0xbfcd9c (+0x84: the stream range)
 extern void* g_c0778c;                               // 0xc0778c
 extern void* g_c07788;                               // 0xc07788
 extern char gArr_d19c40[], gArr_d1bc28[];            // 0xd19c40 0xd1bc28
@@ -1342,7 +1343,7 @@ void Func_56b890() {
     CPlaceable* c = &gCameraPlaceable_56b8;
     float heading = c->m_matrix ? atan2f(-c->m_matrix->up.x, c->m_matrix->up.y) : c->m_placement.heading;
     gCamHeading = heading;
-    gStreamRange = *(float*)(g_bfcd9c + 0x84);
+    gStreamRange = g_bfcd9c->farPlane;
     g_c0778c = gArr_d19c40;
     g_c07788 = gArr_d1bc28;
     Func_56b1d0();
@@ -1367,7 +1368,7 @@ void Func_56bac0_56bb(int x, int y);                                         // 
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
 void Func_56bb20(float* m, int flags) {
-    char* cam = g_bfcd9c_56b1;
+    char* cam = ((char*)g_bfcd9c_56b1);
     float farDist = *(float*)(cam + 0x84);
     float wx = *(float*)(cam + 0x68), wy = *(float*)(cam + 0x6c);
     float v[13][3];
@@ -1390,7 +1391,7 @@ void Func_56bb20(float* m, int flags) {
     else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = g_bfcd9c_56b1;
+        cam = ((char*)g_bfcd9c_56b1);
     }
     if (!m)
         m = (float*)(*(char**)(cam + 4) + 0x10);

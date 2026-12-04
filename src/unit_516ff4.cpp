@@ -2349,6 +2349,7 @@ void CCam::Func_52aac0(CVector* t, float, float, float) {
 }
 
 #include <math.h>
+#include "RwCamera.h"
 extern unsigned char g_93eb11;  // 0x93eb11 (compared with 10 / 4)
 extern float* g_bfc444_52d;         // 0xbfc444: the current 0x18-byte record at 0x93ef60 (0x519420)
 extern char* gp_c100b0_52d;         // 0xc100b0: a vehicle
@@ -5204,7 +5205,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool
                       bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight
 bool Func_725b30_5397(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level
 extern CCamera gCamera_5397; // 0xbfc448
-extern void* gRwCamera_5397; // 0xca3da8
+extern RwCamera* gRwCamera_5397; // 0xca3da8
 extern unsigned gTimeMs_5397; // 0xc0fd74
 extern float g_93f668_5397; // 0x93f668: radius kept around the target while blending
 extern char g_bfd4ba_5397; // 0xbfd4ba
@@ -5293,7 +5294,7 @@ void CCamera::Func_5397c0() {
         Func_517e30();
     if ((*(unsigned char*)&this->pad_2b[18]))
         Func_518000();
-    Func_8229e0_5397(gRwCamera_5397, 0.3f);
+    Func_8229e0_5397(((char*)gRwCamera_5397), 0.3f);
     CCam* c = (CCam*)(this_ + 0x174 + this->field_59 * 0x238);
     float h0 = 0.0f;
     if ((*(float*)&c->pad_c4[204]) != 0.0f || (*(float*)&c->pad_c4[208]) != 0.0f)
@@ -5309,7 +5310,7 @@ void CCamera::Func_5397c0() {
         (*(unsigned char*)&this->pad_2b[15]) = 0;
     }
     if ((*(unsigned char*)&this->pad_2b[6]))
-        Func_8229e0_5397(gRwCamera_5397, (*(float*)&this->pad_5a[222]));
+        Func_8229e0_5397(((char*)gRwCamera_5397), (*(float*)&this->pad_5a[222]));
     float dh = h1 - h0;
     while (dh >= 3.1415927f)
         dh -= 6.2831855f;
@@ -5469,7 +5470,7 @@ void CCamera::Func_5397c0() {
         CVector colPoint[4]; // 0x2c-byte colpoint, position first
         if (ProcessLineOfSight(from, &pos, colPoint, &hit, true, false, false, true, false, true, true, false)) {
             pos = colPoint[0];
-            Func_8229e0_5397(gRwCamera_5397, 0.05f);
+            Func_8229e0_5397(((char*)gRwCamera_5397), 0.05f);
         }
     }
     if (g_cd4240 > 0.0f) {
@@ -5539,7 +5540,7 @@ void CCamera::Func_5397c0() {
     (*(float*)&this->pad_5a[150]) = g_bd6f3d && !g_bd6f3f ? 1.0f : 70.0f / gFov;
     (*(float*)&this->pad_5a[154]) = (*(float*)&this->pad_5a[150]);
     (*(float*)&this->pad_5a[150]) *= g_940130;
-    void* rw = gRwCamera_5397;
+    void* rw = ((char*)gRwCamera_5397);
     float far100 = *(float*)((char*)rw + 0x84) * 100.0f;
     RwCameraSetFarClipPlane(rw, (float)((int)far100 / 100.0)); // far clip rounded to 2 decimals
     gNearClip = *(float*)((*(int*)&this->field_954) + 0x80);

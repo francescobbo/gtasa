@@ -18,6 +18,7 @@
 #include "PtrNode.h"
 #include "StreamingInfo_407.h"
 #include "BaseModelInfo.h"
+#include "RwCamera.h"
 void RemoveModel_d10_408cd0(int id); // 0x408cd0
 void ClearModelFlag4_4758_408cd0(int id); // 0x408cd0
 extern char g_c07783; // 0xc07783
@@ -1143,14 +1144,14 @@ struct CPool_409 {
     int size;
 };
 extern CPool_409* gDummyPool_c018b0;   // 0xc018b0 (0x38 per dummy)
-extern char* g_bfcd9c;           // 0xbfcd9c (+0x84: the streaming area)
+extern RwCamera* g_bfcd9c;           // 0xbfcd9c (+0x84: the streaming area)
 bool IsEntityInRange(char* e, float* pos, float range); // 0x56b070
 void RequestModel_409(int id, int flags);               // 0x408b00
 // requests the models of dummies flagged 0x100 that are in range of pos
 // 0x4097e0
 void RequestDummyModelsNear_4097e0(float* pos) {
     CPool_409* p = gDummyPool_c018b0;
-    float range = *(float*)(g_bfcd9c + 0x84);
+    float range = g_bfcd9c->farPlane;
     for (int i = p->size; i;) {
         i--;
         if (p->flags[i] & 0x80)
@@ -2867,7 +2868,7 @@ bool RemoveLoadedVehicle_40d220() {
 bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char flags) {
     CLinkNode_408* node = gRwObjectList.tail.next;
     CPed* player = FindPlayerPed(-1);
-    float farClip = *(float*)(g_bfcd9c + 0x84);
+    float farClip = g_bfcd9c->farPlane;
     for (; node != &gRwObjectList.head;) {
         CEntity* entity = (CEntity*)node->item;
         node = node->next;
