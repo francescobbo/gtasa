@@ -52,6 +52,7 @@
 #include "RunningScript.h"
 #include "Unk_unit_47a1b1.h"
 #include <math.h>
+#include "ColModel.h"
 class CUnk_6f3e47;
 extern CUnk_6f3e47 gRecs_ca8978; // 0xca8978
 extern int g_c51090; // 0xc51090
@@ -7097,8 +7098,8 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         CEntity* o = found[i];
         if (o == e || !o)
             continue;
-        char* cm = ((CEntity*)e)->GetColModel();
-        char* data = *(char**)(cm + 0x2c);
+        CColModel* cm = (CColModel*)(((CEntity*)e)->GetColModel());
+        char* data = (*(char **)&cm->m_pColData);
         if (!data)
             continue;
         float lines = (float)data[6];
@@ -7106,7 +7107,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             data[6] = 0;
         CMatrix* mo = o->GetMatrix();
         CMatrix* me = e->GetMatrix();
-        int hits = ProcessColModels_417140(me, cm, mo, ((CEntity*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        int hits = ProcessColModels_417140(me, ((char*)cm), mo, ((CEntity*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data[6] = (char)(int)lines;
         if (hits <= 0)

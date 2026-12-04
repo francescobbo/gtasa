@@ -166,7 +166,8 @@ def analyse(path, decs):
 
 
 def apply_records(text, records):
-    return with_includes(_apply(text, records), {r["decl"][4].split("*")[0] for r in records})
+    return with_includes(_apply(text, records), {r["decl"][4].split("*")[0] for r in records},
+                         min(r["decl"][0] for r in records))
 
 
 def _apply(text, records):
@@ -190,7 +191,7 @@ def header_of(cls):
     return os.path.basename(hs[0]) if hs else None
 
 
-def with_includes(text, classes):
+def with_includes(text, classes, before=None):
     """Add `#include "X.h"` after the last include for a class the file does not declare yet (a header is the only fix: no forward decls)."""
     for c in sorted(classes):
         if re.search(rf"^\s*(struct|class)\s+{c}\b[^;]*\{{", text, re.M):
@@ -198,7 +199,7 @@ def with_includes(text, classes):
         h = header_of(c)
         if not h or f'"{h}"' in text:
             continue
-        ms = list(re.finditer(r'^#include .*$', text, re.M))
+        ms = [m for m in re.finditer(r'^#include .*$', text, re.M) if before is None or m.start() < before]
         pos = ms[-1].end() if ms else 0
         text = text[:pos] + f'\n#include "{h}"' + text[pos:]
     return text

@@ -33,6 +33,7 @@ unsigned int Func_6f5a40(unsigned int door); // 0x6f5a40 (cdecl, a free function
 #include "Matrix.h"
 #include "FireMgr.h"
 #include "events/EventClasses.h"
+#include "ColModel.h"
 extern int g_c0fd74; // 0xc0fd74
 extern float g_94b3a4; // 0x94b3a4
 extern float g_94b3ec; // 0x94b3ec
@@ -1210,8 +1211,8 @@ struct CColLine_6d4 { CVector p0; float pad0; CVector p1; float pad1; };
 // 0x6d44d0
 void CAutomobile::SetupSuspensionLines() {
     char* mi = gModelInfos[m_modelIndex];
-    char* col = GetColModel();
-    char* data = *(char**)(col + 0x2c);
+    CColModel* col = (CColModel*)(GetColModel());
+    char* data = (*(char **)&col->m_pColData);
     bool allocated = false;
     if (!*(CColLine_6d4**)(data + 0x10)) {
         data[6] = m_modelIndex == 0x1b0 ? 12 : 4;
@@ -1256,17 +1257,17 @@ void CAutomobile::SetupSuspensionLines() {
         float sc = (i == 0 || i == 2) ? *(float*)(mi + 0x40) : *(float*)(mi + 0x44);
         *(float*)((char*)this + 0x838 + 4 * i) = sc * 0.5 - this->m_fFrontHeightAboveRoad;
     }
-    CVector* mn = (CVector*)col;
-    CVector* mx = (CVector*)(col + 0xc);
+    CVector* mn = (CVector*)((char*)col);
+    CVector* mx = (CVector*)(((char*)col) + 0xc);
     if (mn->z > lines[0].p1.z)
         mn->z = lines[0].p1.z;
     float r1 = sqrtf(mn->x * mn->x + mn->y * mn->y + mn->z * mn->z);
     float r2 = sqrtf(mx->x * mx->x + mx->y * mx->y + mx->z * mx->z);
     float r = r2 < r1 ? r1 : sqrtf(mx->x * mx->x + mx->y * mx->y + mx->z * mx->z);
-    if (r > *(float*)(col + 0x24))
-        *(float*)(col + 0x24) = r;
+    if (r > (*(float*)&col->pad_18[12]))
+        (*(float*)&col->pad_18[12]) = r;
     if (m_modelIndex == 0x1b9) {
-        *(float*)(col + 0x24) = 2.0f;
+        (*(float*)&col->pad_18[12]) = 2.0f;
         for (short i = 0; i < *(short*)data; i++)
             *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) = 0.3f;
     }
@@ -3073,8 +3074,8 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     CColPoint_6db* cps = (CColPoint_6db*)a1;
     if ((m_typeStatus & 0xf8) != 0x10)
         this->m_vehicleFlagBytes[3] |= 1;
-    char* col = GetColModel();
-    char* data = *(char**)(col + 0x2c);
+    CColModel* col = (CColModel*)(GetColModel());
+    char* data = (*(char **)&col->m_pColData);
     signed char numLines = data[6];
     int wheelHits = 0;
     float ratios[4], oldRatios[4];
@@ -3108,7 +3109,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
             other->AllocateMatrix();
             ((CSimpleTransform_6db*)&other->m_placement)->UpdateMatrix(other->m_matrix);
         }
-        n = ProcessColModels_417140(m_matrix, col, other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
+        n = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
     } else {
         n = 0;
     }
@@ -4433,7 +4434,7 @@ short CAutomobile::Func_6e2c30() {
 
 // 0x6e2e00
 bool CAutomobile::Vfunc66(int* flags) {
-    char* col = GetColModel();
+    CColModel* col = (CColModel*)(GetColModel());
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     signed char area = this->m_autoPilot.m_vehicleRecordingId;
     if (area >= 0 && !g_9f50c0[area])
@@ -4472,7 +4473,7 @@ flagsDone:
             if ((m_typeStatus & 0xf8) == 0x18) {
                 unsigned f = this->m_nHandlingFlags;
                 if (f & 0x10000) {
-                    char* data = *(char**)(col + 0x2c);
+                    char* data = (*(char **)&col->m_pColData);
                     if ((*(char*)&this->m_autoPilot.m_nCarMission) && data && (signed char)data[6] > 0) {
                         char* l = *(char**)(data + 0x10);
                         f |= 8;
@@ -4488,7 +4489,7 @@ flagsDone:
                 }
                 if ((*(unsigned char*)&this->m_nHandlingFlags) & 4) {
                     hd = AF(char*, 0x384);
-                    m_centreOfMassZ = (*(float*)(col + 8) - *(float*)(hd + 0x1c)) * 0.4 + *(float*)(hd + 0x1c);
+                    m_centreOfMassZ = (col->m_vecMin.z - *(float*)(hd + 0x1c)) * 0.4 + *(float*)(hd + 0x1c);
                 }
             } else {
                 hd = AF(char*, 0x384);
@@ -4585,10 +4586,10 @@ flagsDone:
                     f = f * -1.0;
                 short sx = pad->Func_550550();
                 hd = AF(char*, 0x384);
-                m_centreOfMassZ = sx * 0.0078125 * (g_94a3f0 * f) * *(float*)(col + 0x14) + *(float*)(hd + 0x1c);
+                m_centreOfMassZ = sx * 0.0078125 * (g_94a3f0 * f) * col->m_vecMax.z + *(float*)(hd + 0x1c);
             } else {
                 hd = AF(char*, 0x384);
-                m_centreOfMassZ = *(float*)(hd + 0x1c) - g_94a3f0 * 0.5 * *(float*)(col + 0x14);
+                m_centreOfMassZ = *(float*)(hd + 0x1c) - g_94a3f0 * 0.5 * col->m_vecMax.z;
             }
         } else {
             m_centreOfMassZ = *(float*)(hd + 0x1c);

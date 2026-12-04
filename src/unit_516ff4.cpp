@@ -2009,13 +2009,13 @@ void CCamera::Func_523520(float t) {
         SetEntry_5235(4, 0.01f, 20, 0.002f);
         SetEntry_5235(5, 0.01f, 2, 0.003f);
     }
-    char* e = (char*)(gCamTable_bfc0c0_5235 + this->field_ca0 * 0x94);
-    ((CCamShakeEntry_94*)e)->Func_51a240((*(float*)&this->pad_c5c[52])); // sic: t is not used
-    float roll = *(float*)(e + 0x8) * (*(float*)&this->pad_c5c[52]);
+    CCamShakeEntry_94* e = (CCamShakeEntry_94*)((char*)(gCamTable_bfc0c0_5235 + this->field_ca0 * 0x94));
+    ((CCamShakeEntry_94*)((char*)e))->Func_51a240((*(float*)&this->pad_c5c[52])); // sic: t is not used
+    float roll = e->field_8 * (*(float*)&this->pad_c5c[52]);
     CVector* front = (CVector*)(cam + 0x190);
     CVector* up = (CVector*)(cam + 0x1b4);
     CVector tmp, side;
-    *front = *Func_5b32c0_5235(&tmp, front, (CMatrix*)(e + 0x3c));
+    *front = *Func_5b32c0_5235(&tmp, front, (CMatrix*)(((char*)e) + 0x3c));
     front->Normalise();
     up->x = (float)sin(roll);
     up->y = 0.0f;

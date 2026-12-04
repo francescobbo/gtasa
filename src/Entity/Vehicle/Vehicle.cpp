@@ -5048,7 +5048,7 @@ int CVehicle::Func_71daa0(unsigned char *param_2, unsigned int *param_3) {
 
 // 0x71dfd0
 void CVehicle::Func_71dfd0() {
-    int param_1 = (intptr_t)this;
+    CHeli* param_1 = (CHeli*)(intptr_t)((intptr_t)this);
     void *pvVar1;
     char cVar2;
     void *pvVar3;
@@ -5059,18 +5059,18 @@ void CVehicle::Func_71dfd0() {
 
     pvVar3 = (void *)0x0;
     if (((this->m_nVehicleSubType == 4) &&
-        (pvVar1 = NextBulkCall_560da0((int)(-1), (bool)(false)), (void *)param_1 == pvVar1)) &&
-       (*(int *)&((CPlane*)param_1)->m_FireMissilePressedTime == 0)) {
+        (pvVar1 = NextBulkCall_560da0((int)(-1), (bool)(false)), (void *)((int)(intptr_t)param_1) == pvVar1)) &&
+       (*(int *)&((CPlane*)((int)(intptr_t)param_1))->m_FireMissilePressedTime == 0)) {
       NextBulkCall_775fd0((int)(0));
     }
-    if ((*(unsigned int *)(param_1 + 0x40) & 0x20000000) == 0) {
+    if ((*(unsigned int *)(((int)(intptr_t)param_1) + 0x40) & 0x20000000) == 0) {
       uVar4 = 0;
       U4.c = 0;
       U8.u = 0;
-      if ((*(unsigned char *)(param_1 + 0x36) >> 3 == 0) || (*(unsigned char *)(param_1 + 0x36) >> 3 == 8)) {
-        pvVar3 = (void *)((CNextBulkCall_71daa0*)(param_1))->Call((unsigned char *)((unsigned char *)&U4.c), (unsigned int *)(&U8.u));
+      if ((*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 == 0) || (*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 == 8)) {
+        pvVar3 = (void *)((CNextBulkCall_71daa0*)(((int)(intptr_t)param_1)))->Call((unsigned char *)((unsigned char *)&U4.c), (unsigned int *)(&U8.u));
         uVar4 = U8.u;
-        ((CNextBulkCall_70eb20*)(param_1))->Call((char)(U4.c), (int)(U8.u));
+        ((CNextBulkCall_70eb20*)(((int)(intptr_t)param_1)))->Call((char)(U4.c), (int)(U8.u));
         cVar2 = U4.c;
       }
       else {
@@ -5086,17 +5086,17 @@ void CVehicle::Func_71dfd0() {
       switch((*(unsigned char*)&this->pad_4e4[47])) {
       case 1:
         if (cVar2 != '\0') {
-          ((CNextBulkCall_70eff0*)(param_1))->Call();
+          ((CNextBulkCall_70eff0*)(((int)(intptr_t)param_1)))->Call();
         }
         break;
       case 2:
         if (uVar4 != 0) {
-          ((CNextBulkCall_71aa30*)(param_1))->Call((int)(uVar4), (char)('\x01'));
+          ((CNextBulkCall_71aa30*)(((int)(intptr_t)param_1)))->Call((int)(uVar4), (char)('\x01'));
         }
         break;
       case 3:
         if (uVar4 != 0) {
-          if ((*(unsigned char *)(param_1 + 0x36) >> 3 != 0) && (*(unsigned char *)(param_1 + 0x36) >> 3 != 8)) {
+          if ((*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 != 0) && (*(unsigned char *)(((int)(intptr_t)param_1) + 0x36) >> 3 != 8)) {
             cVar2 = (*(char*)&this->m_autoPilot.m_nCarMission);
             if ((cVar2 == '#') || ((cVar2 == ';' || (cVar2 == '?')))) {
               pvVar3 = NextBulkCall_560da0((int)(-1), (bool)(false));
@@ -5106,23 +5106,23 @@ void CVehicle::Func_71dfd0() {
             }
           }
           if (pvVar3 != (void *)0x0) {
-            ((CNextBulkCall_71a820*)(param_1))->Call((unsigned int)((uintptr_t)pvVar3), (int)(uVar4), (char)('\x01'));
+            ((CNextBulkCall_71a820*)(((int)(intptr_t)param_1)))->Call((unsigned int)((uintptr_t)pvVar3), (int)(uVar4), (char)('\x01'));
           }
         }
         break;
       case 4:
         if (uVar4 != 0) {
-          ((CNextBulkCall_70f430*)(param_1))->Call((int)(uVar4), (char)('\x01'));
+          ((CNextBulkCall_70f430*)(((int)(intptr_t)param_1)))->Call((int)(uVar4), (char)('\x01'));
         }
       }
       if (this->m_nVehicleSubType == 3) {
-        U8.u = *(unsigned int *)&((CHeli*)param_1)->m_ppGunflashFx;
+        U8.u = *(unsigned int *)&((CHeli*)((int)(intptr_t)param_1))->m_ppGunflashFx;
       }
       else {
         if (this->m_nVehicleSubType != 4) {
           return;
         }
-        U8.u = *(unsigned int *)&((CPlane*)param_1)->m_pGunParticles;
+        U8.u = *(unsigned int *)&((CPlane*)((int)(intptr_t)param_1))->m_pGunParticles;
       }
       iVar5 = 0;
       if (U8.u != 0) {
@@ -5149,7 +5149,7 @@ void CVehicle::Func_71dfd0() {
           do {
             pvVar3 = (void *)U8.p[iVar5];
             if (pvVar3 != (void *)0x0) {
-              pvVar1 = (void *)((CNextBulkCall_46f200*)((void *)param_1))->Call();
+              pvVar1 = (void *)((CNextBulkCall_46f200*)((void *)((int)(intptr_t)param_1)))->Call();
               ((CNextBulkCall_4b1c70*)(pvVar3))->Call((unsigned int *)(pvVar1));
             }
             iVar5 = iVar5 + 1;
