@@ -248,9 +248,9 @@ bool CUnk_5ae470::Func_5aef60() {
         return false;
     int n = 0;
     bool added = false;
-    char* ped = FindPlayerPed(-1);
-    if (ped[0x2f] && field_4751) {
-        CTaskMgr_5aef* tm = (CTaskMgr_5aef*)(*(char**)(ped + 0x47c) + 4);
+    CPed* ped = (CPed*)(FindPlayerPed(-1));
+    if (((char*)ped)[0x2f] && field_4751) {
+        CTaskMgr_5aef* tm = (CTaskMgr_5aef*)(*(char**)(((char*)ped) + 0x47c) + 4);
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
             n = Func_5aedc0(e, 0x20);
     }

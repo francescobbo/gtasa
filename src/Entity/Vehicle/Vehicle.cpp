@@ -2989,15 +2989,15 @@ extern char gCams_bfc5bc[][0x238];         // 0xbfc5bc (+0xc mode, +0x28 int)
 // 0x719710
 void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     CVehicle* v = this;
-    char* ped = (char*)a0;
+    CPed* ped = (CPed*)((char*)a0);
     if (*(unsigned*)((char*)v + 0x1c) & 0x20000)
         return;
-    if (!((CPed*)ped)->IsPlayer())
+    if (!((CPed*)((char*)ped))->IsPlayer())
         return;
-    void* clump = *(void**)(ped + 0x18);
+    void* clump = ped->m_rwObject;
     char* a = GetAssociation(clump, 0xbd);
     if ((char)a1)
-        a = BlendAnimation(*(void**)(ped + 0x18), 0, 0xbd, 4.0f);
+        a = BlendAnimation(ped->m_rwObject, 0, 0xbd, 4.0f);
     if (a)
         return;
     float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
@@ -3020,13 +3020,13 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
         else
             set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[4] : gDriveAnimSets_94ba54[5];
     }
-    char* a0n = GetAssociation(*(void**)(ped + 0x18), set[0]);
-    char* a1n = GetAssociation(*(void**)(ped + 0x18), set[1]);
-    char* a2n = GetAssociation(*(void**)(ped + 0x18), set[2]);
-    char* a3n = GetAssociation(*(void**)(ped + 0x18), set[3]);
+    char* a0n = GetAssociation(ped->m_rwObject, set[0]);
+    char* a1n = GetAssociation(ped->m_rwObject, set[1]);
+    char* a2n = GetAssociation(ped->m_rwObject, set[2]);
+    char* a3n = GetAssociation(ped->m_rwObject, set[3]);
     if (!a0n) {
-        if (GetAssociation(*(void**)(ped + 0x18), 0x3c))
-            BlendAnimation(*(void**)(ped + 0x18), 0, set[0], 4.0f);
+        if (GetAssociation(ped->m_rwObject, 0x3c))
+            BlendAnimation(ped->m_rwObject, 0, set[0], 4.0f);
         return;
     }
     if (1.0f > *(float*)(a0n + 0x18))
@@ -3034,13 +3034,13 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     char* cam = gCams_bfc5bc[gActiveCam];
     if (a3n && *(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
         *(float*)(a3n + 0x1c) = -1000.0f;
-    char* look = GetAssociation(*(void**)(ped + 0x18), 0x4a);
+    char* look = GetAssociation(ped->m_rwObject, 0x4a);
     if (!look) {
-        look = GetAssociation(*(void**)(ped + 0x18), 0x4b);
+        look = GetAssociation(ped->m_rwObject, 0x4b);
         if (!look) {
-            look = GetAssociation(*(void**)(ped + 0x18), 0x4c);
+            look = GetAssociation(ped->m_rwObject, 0x4c);
             if (!look)
-                look = GetAssociation(*(void**)(ped + 0x18), 0x4d);
+                look = GetAssociation(ped->m_rwObject, 0x4d);
         }
     }
     if (!(((char*)v)[0x429] & 8) && 0.0f > this->m_gasPedal && !look &&
@@ -3053,7 +3053,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
             if (0.0f < *(float*)(a3n + 0x1c))
                 return;
         }
-        BlendAnimation(*(void**)(ped + 0x18), 0, set[3], 4.0f);
+        BlendAnimation(ped->m_rwObject, 0, set[3], 4.0f);
         return;
     }
     float s = this->m_steerAngle;
@@ -3080,7 +3080,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
             *(float*)(a1n + 0x18) = t;
             *(float*)(a1n + 0x1c) = 0.0f;
         } else
-            BlendAnimation(*(void**)(ped + 0x18), 0, set[1], 4.0f);
+            BlendAnimation(ped->m_rwObject, 0, set[1], 4.0f);
     } else {
         float t = (float)(s / -0.6100000143051147);
         if (t < 0.0f)
@@ -3095,7 +3095,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
             *(float*)(a2n + 0x18) = t;
             *(float*)(a2n + 0x1c) = 0.0f;
         } else
-            BlendAnimation(*(void**)(ped + 0x18), 0, set[2], 4.0f);
+            BlendAnimation(ped->m_rwObject, 0, set[2], 4.0f);
     }
     if (a3n)
         *(float*)(a3n + 0x1c) = -4.0f;

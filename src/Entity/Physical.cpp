@@ -891,8 +891,8 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     CCamMatrix rot;
     CCamMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
-        char* col = GetColModel();
-        char* data = *(char**)(col + 0x2c);
+        CColModel* col = (CColModel*)(GetColModel());
+        char* data = *(char**)(((char*)col) + 0x2c);
         if (data) {
             int saved = data[6];
             data[6] = 0;
@@ -903,7 +903,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             CMatrix* m2 = to->m_matrix;
             CMatrix* m1 = m_matrix;
 
-            if (ProcessColModels_417140(m1, col, m2, to->GetColModel(), g_c2e008, 0, 0, 0))
+            if (ProcessColModels_417140(m1, ((char*)col), m2, to->GetColModel(), g_c2e008, 0, 0, 0))
 
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)to);
             else if (((intptr_t)m_ignoredCollisionEntity) == (intptr_t)to)

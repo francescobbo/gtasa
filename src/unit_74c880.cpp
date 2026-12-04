@@ -2312,9 +2312,9 @@ void SetupMirrors() {
         gMirrorsInit = 0;
         FreeMirrorRasters_753();
     }
-    char* veh = FindPlayerVehicle_560da0(-1, false);
+    CVehicle* veh = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
     CMirrorZone_753* z;
-    if (veh && (*(int*)(veh + 0x594) == 3 || *(int*)(veh + 0x594) == 4))
+    if (((char*)veh) && (*(int*)(((char*)veh) + 0x594) == 3 || *(int*)(((char*)veh) + 0x594) == 4))
         goto none;
     {
         CVector* c = gCameraP_753.m_matrix ? &gCameraP_753.m_matrix->pos : (CVector*)&gCameraP_753.m_placement;

@@ -447,8 +447,8 @@ void Func_5a3fb0() {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
     } else if (FindPlayerVehicle_560da0(-1, false) && *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594) == 4 &&
                *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x21b) {
-        char* v = (char*)FindPlayerVehicle_560da0(-1, false);
-        CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle_560da0(-1, false));
+        CVector* p = (*(char **)&v->m_matrix) ? (CVector*)((*(char **)&v->m_matrix) + 0x30) : (CVector*)(((char*)v) + 4);
         float z = (float)(p->z / 200.0);
         if (z < 0.3f)
             r = 340.0f;

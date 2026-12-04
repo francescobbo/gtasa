@@ -114,10 +114,10 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     CrossProduct_6ed(&upright, &side, &((CMatrix*)(*(CMatrix **)&this->m_matrix))->up);
     m = (*(CMatrix **)&this->m_matrix);
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
-    char* col = GetColModel();
+    CColModel* col = (CColModel*)(GetColModel());
     float h = 0.0f;
-    if (*(float*)(col + 0xc) < *(float*)(col + 0x14))
-        h = *(float*)(col + 0x14) - *(float*)(col + 0xc);
+    if (col->m_vecMax.x < col->m_vecMax.z)
+        h = col->m_vecMax.z - col->m_vecMax.x;
     CVector out;
     out.x = 0.0f;
     out.y = 0.0f;
@@ -188,8 +188,8 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
     unsigned otherType = other->m_typeStatus & 7;
     if ((m_typeStatus >> 3) != 2)
         bike[0x42b] |= 1;
-    char* col = GetColModel();
-    char* data = *(char**)(col + 0x2c);
+    CColModel* col = (CColModel*)(GetColModel());
+    char* data = (*(char **)&col->m_pColData);
     float* ratios = (float*)(bike + 0x710);
     float previous[4];
     memcpy(previous, ratios, sizeof previous);
@@ -201,7 +201,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
     }
     char* otherCol = other->GetColModel();
     char* wheelPoints = bike + 0x660;
-    int count = ProcessColModels_417140(m_matrix, col, other->m_matrix, otherCol, points,
+    int count = ProcessColModels_417140(m_matrix, ((char*)col), other->m_matrix, otherCol, points,
                                       wheelPoints, ratios, false);
     CPed* rider = this->m_driver;
     if (rider && bike[0x7b6]) {

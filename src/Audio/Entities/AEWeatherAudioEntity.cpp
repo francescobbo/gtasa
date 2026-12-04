@@ -230,9 +230,9 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
     ProcessLineOfSight(&start, &end, colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
     if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
         CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
-        char* ped = FindPlayerPed(-1);
+        CPed* ped = (CPed*)(FindPlayerPed(-1));
         char* veh;
-        if (ped && (*(unsigned*)(ped + 0x46c) & 0x100) && (veh = *(char**)(ped + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
+        if (((char*)ped) && (*(unsigned*)(((char*)ped) + 0x46c) & 0x100) && (veh = *(char**)(((char*)ped) + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
             v1 = *(CVector*)(veh + 0x44);
         if (((CEntity*)hit)->IsPhysical())
             v2 = ((CPhysical*)hit)->m_vecMoveSpeed;

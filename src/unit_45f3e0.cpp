@@ -1815,12 +1815,12 @@ void Func_461ff0() {
     }
     Func_8229e0(g_ca3da8_45f, 70.0f);
     if (g_9f749c_462 != 0) {
-        char* p = FindPlayerPed(-1);
-        if (p)
-            *(unsigned int*)(p + 0x1c) |= 0x80u;
-        char* v = FindPlayerVehicle_560da0(-1, false);
-        if (v)
-            *(unsigned int*)(v + 0x1c) |= 0x80u;
+        CPed* p = (CPed*)(FindPlayerPed(-1));
+        if (((char*)p))
+            *(unsigned int*)(((char*)p) + 0x1c) |= 0x80u;
+        CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+        if (((char*)v))
+            *(unsigned int*)(((char*)v) + 0x1c) |= 0x80u;
     }
 }
 

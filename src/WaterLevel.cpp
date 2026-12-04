@@ -1442,8 +1442,8 @@ char* FindPlayerPed(int player);     // 0x560ee0
 __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
 void Func_7251b0() {
-    char* ped = FindPlayerPed(-1);
-    CVector* p = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
+    CPed* ped = (CPed*)(FindPlayerPed(-1));
+    CVector* p = *(char**)(((char*)ped) + 0x14) ? (CVector*)(*(char**)(((char*)ped) + 0x14) + 0x30) : (CVector*)(((char*)ped) + 4);
     if (!(gStaticGuard_cc3f64 & 1)) {
         gStaticGuard_cc3f64 |= 1;
         gFirstPlayerPos_cc3f58 = *p;

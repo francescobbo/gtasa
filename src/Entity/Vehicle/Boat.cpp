@@ -1134,8 +1134,8 @@ void CUnk_6f2860::Func_6f2860() {
         }
     }
 
-    char* player = FindPlayerPed(-1);
-    void* pv = player ? *(void**)(player + 0x480) : nullptr;
+    CPed* player = (CPed*)(FindPlayerPed(-1));
+    void* pv = ((char*)player) ? *(void**)(((char*)player) + 0x480) : nullptr;
 
     ((CCallee_70cb20*)this)->Call();
     ((CCallee_70c310*)this)->Call();

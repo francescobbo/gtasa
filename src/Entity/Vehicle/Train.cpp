@@ -1192,10 +1192,10 @@ void RemovePed_62e8f0(char* ped);                // 0x62e8f0
 // 0x708510
 void CTrain::Func_708510() {
     char* train = (char*)this;
-    char* player = FindPlayerPed(-1);
-    if (*(char**)(player + 0x58c) == train)
+    CPed* player = (CPed*)(FindPlayerPed(-1));
+    if (*(char**)(((char*)player) + 0x58c) == train)
         return;
-    char* ped = *(char**)(*(char**)(player + 0x47c) + 0x10);
+    char* ped = *(char**)(*(char**)(((char*)player) + 0x47c) + 0x10);
     if (ped) {
         int id = VCall10_708(ped);
         if ((id == 0x2bd || (id = VCall10_708(ped), id == 0x2bc)) && *(char**)(ped + 0xc) == train)

@@ -1478,9 +1478,9 @@ do_toggle:
         PADD(GetPad_58a690(1), 0x120) = 0;
         gObj_d1dc80.Func_77b0b0((float)(this->field_3c * 0.001953125), 1);
         if ((*(unsigned char*)&this->pad_e8[8])) {
-            char* ped = FindPlayerPed(-1);
-            signed char t = *(signed char*)(ped + 0x718);
-            if (*(int*)(ped + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(ped + (t + 0x34) * 0x1c) <= (unsigned)g_c0fd74_58a) {
+            CPed* ped = (CPed*)(FindPlayerPed(-1));
+            signed char t = (*(signed char*)&ped->m_currentWeaponSlot);
+            if (*(int*)(((char*)ped) + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)g_c0fd74_58a) {
                 gCamera_bfc448.RestoreWithJumpCut(0, 0, 0);
                 gCamera_bfc448.Fade(0.0f, 0);
                 gCamera_bfc448.Func_517d00();

@@ -1259,9 +1259,9 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
             TransposedRotate_580(&localCenter, &negD, e->m_matrix);
             CColSphere_580 sph;
             sph.Set(dist, localCenter, 0, 0, 0xff);
-            char* colModel = (char*)((CEntityCol_57c*)e)->GetColModel();
+            CColModel* colModel = (CColModel*)((char*)((CEntityCol_57c*)e)->GetColModel());
             CColBox_580 box;
-            box.Set(*(const CVector*)colModel, *(const CVector*)(colModel + 0xc), 0, 0, 0xff);
+            box.Set(*(const CVector*)((char*)colModel), (*(const CVector*)&colModel->m_vecMax), 0, 0, 0xff);
             float minDistSq = 1e+05f;
             char colPoint[0x2c];
             CVector hitOff;

@@ -161,19 +161,19 @@ void UpdateEntryExits_443960() {
             PlaceMarkerCone(e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
         }
     }
-    char* player = FindPlayerPed(-1);
+    CPed* player = (CPed*)(FindPlayerPed(-1));
     if (gEntryExitActive_9e22ac) {
-        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(player))
+        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(((char*)player)))
             gEntryExitActive_9e22ac = 0;
         return;
     }
     CPtrList_443 list;
     CVector pos;
-    if (*(unsigned*)(player + 0x46c) & 0x100) {
-        char* v = *(char**)(player + 0x58c);
+    if (*(unsigned*)(((char*)player) + 0x46c) & 0x100) {
+        char* v = *(char**)(((char*)player) + 0x58c);
         pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
     } else
-        pos = *(*(char**)(player + 0x14) ? (CVector*)(*(char**)(player + 0x14) + 0x30) : (CVector*)(player + 4));
+        pos = *(*(char**)(((char*)player) + 0x14) ? (CVector*)(*(char**)(((char*)player) + 0x14) + 0x30) : (CVector*)(((char*)player) + 4));
     CVector2D_443 p2 = { pos.x, pos.y };
     gEntryExitTree->GetAllMatchingPoint(&p2, &list);
     bool inside = false;
@@ -182,7 +182,7 @@ void UpdateEntryExits_443960() {
         if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->field_30) & 0x4000))
             continue;
         inside = true;
-        if (!busy && e->TransitionStarted(player)) {
+        if (!busy && e->TransitionStarted(((char*)player))) {
             gEntryExitActive_9e22ac = (char*)e;
             return;
         }

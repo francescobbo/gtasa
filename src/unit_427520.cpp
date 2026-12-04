@@ -944,8 +944,8 @@ void Func_431910() {
     if (!gFlag_9141ac || Func_446950())
         return;
 
-    char* playerPed = FindPlayerPed(-1);
-    int* wantedPtr = *(int**)(playerPed + 0x480);
+    CPed* playerPed = (CPed*)(FindPlayerPed(-1));
+    int* wantedPtr = (*(int **)&playerPed->m_playerData);
     int wanted = wantedPtr ? *wantedPtr : 0;
     if (*(int*)(wanted + 0x2c) > 3 || gCurrArea_436 != 0 || g_c3099c == 0)
         return;

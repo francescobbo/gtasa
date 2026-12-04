@@ -614,12 +614,12 @@ char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast_408210() {
-    char* v = FindPlayerVehicle_560da0(-1, false);
-    if (v) {
-        int t = *(int*)(v + 0x594);
+    CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
+    if (((char*)v)) {
+        int t = *(int*)(((char*)v) + 0x594);
         if (t == 4)
             return true;
-        float* sp = (float*)(v + 0x44);
+        float* sp = (float*)(((char*)v) + 0x44);
         if (t == 3 && sqrt(sp[0] * sp[0] + sp[1] * sp[1]) > 0.1f)
             return true;
     }

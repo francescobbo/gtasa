@@ -3305,8 +3305,8 @@ char Func_774e80_768(int* weapon, int owner) {
             fp = k_8adcb0;
         else if (weapon[0] == 0x1f)
             fp = k_8be4f4;
-        char* pl = FindPlayerPed(-1);
-        if ((*(unsigned*)(pl + 0x46c) & 0x4000000) != 0 || *(int*)(FindPlayerPed(-1) + 0xfc) != 0)
+        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        if ((pl->field_46c & 0x4000000) != 0 || *(int*)(FindPlayerPed(-1) + 0xfc) != 0)
             fp *= k_8a2248;
 
         int r = (rand_750() & 0x7f) - 0x40;

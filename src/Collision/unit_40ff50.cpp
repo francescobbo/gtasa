@@ -2556,9 +2556,9 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     char testVehicles = g_914117;
     char* saved = gIgnoredEntity_c100b0;
     if (!gIgnoredEntity_c100b0) {
-        char* ped = FindPlayerPed(0);
-        CTask* task = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bd);
-        if (task || (task = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bc)))
+        CPed* ped = (CPed*)(FindPlayerPed(0));
+        CTask* task = ((CTaskManager*)((*(char **)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bd);
+        if (task || (task = ((CTaskManager*)((*(char **)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bc)))
             gIgnoredEntity_c100b0 = (char*)((CTaskComplexEnterCar*)task)->Func_65df20();
     }
     CVector v;

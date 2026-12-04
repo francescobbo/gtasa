@@ -1211,8 +1211,8 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     {
-        char* pl = (char*)FindPlayerPed(-1);
-        int* pp = *(int**)(pl + 0x480);
+        CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
+        int* pp = (*(int **)&pl->m_playerData);
         iVar6 = pp ? *pp : 0;
     }
     if (*(int*)(iVar6 + 0x2c) != 0) {

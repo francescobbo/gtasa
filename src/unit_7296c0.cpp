@@ -1636,7 +1636,7 @@ void RenderVolumetricClouds() {
     (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
     (*(RS*)(gRwEngineInstance_72e + 0x20))(1, *(int*)gCloudHighTex);
     (*(RS*)(gRwEngineInstance_72e + 0x20))(9, 2);
-    char* veh = FindPlayerVehicle_560da0(-1, false);
+    CVehicle* veh = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
     CVector pl;
     FindPlayerCoors_560ce0(&pl.x, -1);
     bool moved = false;
@@ -1649,9 +1649,9 @@ void RenderVolumetricClouds() {
     if (moved) {
         float d = (float)(200.0 + gCloudRange_cca088);
         CVector p;
-        if (veh) {
-            float* m = *(float**)(veh + 0x14);
-            CVector* vp = m ? (CVector*)(m + 12) : (CVector*)(veh + 4);
+        if (((char*)veh)) {
+            float* m = *(float**)(((char*)veh) + 0x14);
+            CVector* vp = m ? (CVector*)(m + 12) : (CVector*)(((char*)veh) + 4);
             p.x = vp->x + m[4] * d;
             p.y = vp->y + m[5] * d;
             p.z = vp->z + m[6] * d;

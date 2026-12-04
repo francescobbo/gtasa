@@ -386,8 +386,8 @@ bool CUnk_57abf0::Func_57b930(int a0, int a1) {
             list[n++] = field_1f4[i];
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
-    char* ref = FindPlayerPed(-1);
-    float* rp = *(char**)(ref + 0x14) ? (float*)(*(char**)(ref + 0x14) + 0x30) : (float*)(ref + 4);
+    CPed* ref = (CPed*)(FindPlayerPed(-1));
+    float* rp = (*(char **)&ref->m_matrix) ? (float*)((*(char **)&ref->m_matrix) + 0x30) : (float*)(((char*)ref) + 4);
     for (int i = 0; i < n; i++) {
         char* e = (char*)list[i];
         float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);

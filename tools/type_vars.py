@@ -26,21 +26,32 @@ import suggest as S   # noqa: E402
 SUG = os.path.join(ROOT, "build", "fieldify", "suggest.tsv")
 
 
-def decisions(files=None):
-    """{abs file: [(line, var, class)]} for single-verdict locals."""
+# origins whose result class is fixed by the function itself (its declared return type is a generic char*)
+LEVERS = {"call FindPlayerPed": "CPed", "call FindPlayerVehicle_560da0": "CVehicle",
+          "call GetColModel@?": "CColModel", "call GetPad@?": "CPad"}
+
+
+def decisions(files=None, levers=False):
+    """{abs file: [(line, var, class)]} for single-verdict locals (levers: also locals whose every origin is a LEVERS call)."""
     out = collections.defaultdict(list)
     for l in list(open(SUG))[1:]:
         f = l.rstrip("\n").split("\t")
-        if len(f) < 9 or f[5] != "single" or f[8] != "local":
+        if len(f) < 9 or f[8] != "local":
             continue
-        m = re.match(r"([A-Za-z_]\w*)\(", f[6])
-        if not m:
+        cls = None
+        if f[5] == "single":
+            m = re.match(r"([A-Za-z_]\w*)\(", f[6])
+            cls = m.group(1) if m else None
+        elif levers and len(f) > 9 and f[9]:
+            cs = {LEVERS.get(o) for o in f[9].split(",")}
+            cls = cs.pop() if len(cs) == 1 and None not in cs else None
+        if not cls:
             continue
         loc, line = f[0].rsplit(":", 1)
         path = os.path.join(ROOT, loc)
         if files and path not in files:
             continue
-        out[path].append((int(line), f[1], m.group(1)))
+        out[path].append((int(line), f[1], cls))
     return out
 
 
@@ -209,7 +220,7 @@ def main():
     argv = sys.argv[1:]
     apply = "--apply" in argv
     files = {os.path.realpath(a) for a in argv if not a.startswith("-")}
-    dec = decisions(files or None)
+    dec = decisions(files or None, "--levers" in argv)
     print(f"{sum(len(v) for v in dec.values())} single-verdict locals in {len(dec)} files")
     total = collections.Counter()
     for path, d in sorted(dec.items(), key=lambda kv: -len(kv[1])):
