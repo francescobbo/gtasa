@@ -424,19 +424,22 @@ extern char g_lit_bc3a20[]; // 0xbc3a20
 // 0x4cfac0 target: ?Get2dEffectStore@@YAHXZ
 __declspec(noinline) int Get2dEffectStore() { return (intptr_t)g_lit_bc3a20; }
 
-struct CModelVirt_4cfa { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
+struct CModelVirt_4cfa { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType();
+    char pad_4[0x38];
+    int field_3c; // +0x3c vehicle class (CVehicleModelInfo, type 6; gta-reversed m_nVehicleType)
+};
 extern CModelVirt_4cfa* gModelInfos_4cfa[20000]; // 0xb12818
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
 bool IsBoatModel(int id) {
-    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 5)
+    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == 5)
         return true;
     return false;
 }
 
 // 0x4cfb10
 bool IsModelOfType(int id) {
-    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 0)
+    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == 0)
         return true;
     return false;
 }
@@ -728,12 +731,12 @@ void CModelInfoSlot_4cea20::SetTexDictionary(const char* name) {
 void CModelInfoSlot_4cea20::SetColModel(void* col, bool owns) {
     CModelInfoSlot_4cea20* m = this;
     for (;;) {
-        SD_(m, 0x14) = (intptr_t)col;
+        ((CBaseModelInfo*)m)->m_pColModel = (CColModel*)col;
         if (!owns) {
-            *(unsigned short*)((char*)m + 0x12) &= 0xff7f;
+            ((CBaseModelInfo*)m)->m_nFlags &= 0xff7f;
             return;
         }
-        *(unsigned short*)((char*)m + 0x12) |= 0x80;
+        ((CBaseModelInfo*)m)->m_nFlags |= 0x80;
         char* other = (char*)((CBaseModelInfo*)m)->GetTimeInfo();
         if (!other || *(short*)(other + 2) == -1)
             return;
@@ -862,8 +865,8 @@ found:
 // first one (+0xe) and counts them (+0xd)
 // 0x4ced30
 void CModelInfoSlot_4cea20::Add2dEffect(void* fx) {
-    if (*(short*)((char*)this + 0xe) < 0) {
-        *(short*)((char*)this + 0xe) = (short)(((char*)fx - (char*)Get2dEffectStore()) - 4 >> 6);
+    if (((CBaseModelInfo*)this)->m_n2dEffectIndex < 0) {
+        ((CBaseModelInfo*)this)->m_n2dEffectIndex = (short)(((char*)fx - (char*)Get2dEffectStore()) - 4 >> 6);
         *((char*)this + 0xd) = 1;
         return;
     }
@@ -884,7 +887,7 @@ struct CUpgradeName_4ce { const char* prefix; int id; };
 // 0x8100 | slot << 10 for the second list (chassis, wheels, exhausts, bumpers, misc)
 // 0x4ce530
 void CModelInfoSlot_4cea20::SetupVehicleUpgradeFlags(const char* name) {
-    unsigned short& f = *(unsigned short*)((char*)this + 0x12);
+    unsigned short& f = ((CBaseModelInfo*)this)->m_nFlags;
     if (f & 0x8000)
         return;
     static const CUpgradeName_4ce parts[] = {{"bnt_", 0}, {"bntl_", 1}, {"bntr_", 2}, {"spl_", 6}, {"wg_l_", 8},
@@ -938,7 +941,7 @@ char* CModelInfoSlot_4cea20::Get2dEffect(int i) {
     CBaseModelInfo* m = (CBaseModelInfo*)this;
     unsigned n = *((unsigned char*)this + 0xd);
     int geo = 0;
-    char* rw = *(char**)((char*)this + 0x1c);
+    char* rw = ((CBaseModelInfo*)this)->m_pRwObject;
     void* atomic = 0;
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
         (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
@@ -947,7 +950,7 @@ char* CModelInfoSlot_4cea20::Get2dEffect(int i) {
             n -= **(int**)(g_cc60d0_4ce + geo);
     }
     if (i < (int)n)
-        return (char*)Get2dEffectStore() + (*(short*)((char*)this + 0xe) + i) * 0x40 + 4;
+        return (char*)Get2dEffectStore() + (((CBaseModelInfo*)this)->m_n2dEffectIndex + i) * 0x40 + 4;
     return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0_4ce + geo);
 }
 
@@ -960,12 +963,12 @@ void ColModelDelete(void* p); // 0x41a9c0
 // frees the col model if this model info owns it (flag 0x80)
 // 0x4cec50
 void CModelInfoSlot_4cea20::DeleteCollision() {
-    CColModel_4ce* c = *(CColModel_4ce**)((char*)this + 0x14);
+    CColModel_4ce* c = (CColModel_4ce*)((CBaseModelInfo*)this)->m_pColModel;
     if (c && (*((unsigned char*)this + 0x12) & 0x80)) {
         c->~CColModel_4ce();
         ColModelDelete(c);
     }
-    *(void**)((char*)this + 0x14) = 0;
+    ((CBaseModelInfo*)this)->m_pColModel = 0;
 }
 
 // 0x4cf770
@@ -1407,10 +1410,10 @@ void* CColModel_4ce::DeletingDtor(unsigned char flags) {
 void CModelInfoSlot_4cea20::Shutdown_4ced70() {
     ((CBaseModelInfo*)this)->DeleteRwObject();
     DeleteCollision();
-    *(unsigned short*)((char*)this + 0x12) |= 0x80;
-    *(short*)((char*)this + 0xe) = -1;
+    ((CBaseModelInfo*)this)->m_nFlags |= 0x80;
+    ((CBaseModelInfo*)this)->m_n2dEffectIndex = -1;
     *((char*)this + 0xd) = 0;
-    *(short*)((char*)this + 0x10) = -1;
+    ((CBaseModelInfo*)this)->m_nObjectInfoIndex = -1;
     field_a = -1;
 }
 
@@ -1484,7 +1487,7 @@ CBaseModelInfo* GetModelInfoByKey_4cfa10(unsigned key, int* id) {
 
 // vehicle models (type 6) by vehicle class (+0x3c)
 #define IS_VEHICLE_CLASS(id, c) \
-    (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == (c))
+    (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == (c))
 // 0x4cfb50
 bool IsVehicleClass6_4cfb50(int id) { return IS_VEHICLE_CLASS(id, 6) ? true : false; }
 // 0x4cfb90
@@ -1511,7 +1514,7 @@ int GetVehicleClass_4cfd90(int id) {
         return -1;
     CModelVirt_4cfa* m = gModelInfos_4cfa[id];
     if (m && m->GetModelType() == 6)
-        return *(int*)((char*)m + 0x3c);
+        return m->field_3c;
     return -1;
 }
 

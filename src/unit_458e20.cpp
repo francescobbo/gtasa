@@ -83,7 +83,11 @@ extern int gList_9f0040[20]; // 0x9f0040
 extern unsigned short gModel_93fe48_458; // 0x93fe48
 extern unsigned short gModel_93fe50_458; // 0x93fe50
 extern unsigned short gModel_93fe44; // 0x93fe44
-struct CModelInfoV_458 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
+struct CModelInfoV_458 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType();
+    char pad_4[0x20]; // +0x4
+    int field_24;     // +0x24 the weapon type, for a model of type 4 (CWeaponModelInfo, 0x28 bytes: unit_4ce300.cpp)
+};
 extern CModelInfoV_458* gModelInfos_458[20000]; // 0xb12818
 // the weapon type of a pickup model: 0x30 for 0x93fe48 / 0x93fe44, 0x2f for 0x93fe50 / 0x172, a weapon
 // model's +0x24, else 0
@@ -106,7 +110,7 @@ int GetWeaponTypeForPickupModel_458ee0(int model) {
     if (model != -1) {
         CModelInfoV_458* mi = gModelInfos_458[model];
         if (mi->GetModelType() == 4)
-            return *(int*)((char*)mi + 0x24);
+            return mi->field_24;
     }
     return 0;
 }
@@ -504,7 +508,11 @@ void WorldRemove_45b(void* e); // 0x57c480
 void WorldAdd_45b(void* e);    // 0x57c410
 extern int gTimeInMs_45b;      // 0xc0fd74
 extern int g_bd6f38;  // 0xbd6f38 (== 2: no objects)
-struct CModelInfoV_45a { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
+struct CModelInfoV_45a {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType();
+    char pad_4[0x20]; // +0x4
+    int field_24;     // +0x24 the weapon type, for a model of type 4 (CWeaponModelInfo, 0x28 bytes: unit_4ce300.cpp)
+};
 extern CModelInfoV_45a* gModelInfos_45a[20000]; // 0xb12818
 void Func_7771e0_45a(int a, int b);            // 0x7771e0 (with the weapon model's +0x24)
 CEntity* CreateObject(int model, bool b);  // 0x5b9160
@@ -562,7 +570,7 @@ void CPickup_459::GiveUsAPickUpObject(void** obj_, int slot) {
     if (g_bd6f38 == 2)
         return;
     if (gModelInfos_45a[(unsigned short)model]->GetModelType() == 4)
-        Func_7771e0_45a(*(int*)((char*)gModelInfos_45a[(unsigned short)model] + 0x24), 1);
+        Func_7771e0_45a(gModelInfos_45a[(unsigned short)model]->field_24, 1);
     CEntity* o;
     if (slot >= 0) {
         MakeSureSlotInObjectPoolIsEmpty_45a(slot);

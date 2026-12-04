@@ -2847,10 +2847,18 @@ void CUnk_5fe210::Func_6016a0() {
 
 
 // Field offsets follow the original object layout.
+struct CBulkViewFlag_5fe210 { unsigned char low : 7; unsigned char top : 1; };
 class CBulkView_5fe210 {
 public:
     unsigned int * Func_6007c0(unsigned int *param_2);
     int Func_600810(int param_2);
+    int field_0; // +0x0
+    CBulkViewFlag_5fe210* field_4; // +0x4
+    unsigned int* field_8; // +0x8 (list head: entries link through [1]/[2])
+    int field_c; // +0xc
+    char pad_10[0x20 - 0x10];
+    unsigned int* field_20; // +0x20
+    char field_24; // +0x24 (the address is the "none" sentinel)
 };
 
 // 0x6007c0
@@ -2858,15 +2866,15 @@ unsigned int * CBulkView_5fe210::Func_6007c0(unsigned int *param_2) {
     int param_1 = (intptr_t)this;
     unsigned int *puVar1;
 
-    puVar1 = *(unsigned int **)(param_1 + 0x20);
+    puVar1 = this->field_20;
     if (puVar1 != (unsigned int *)(param_1 + 0x24)) {
       *puVar1 = *param_2;
       *(unsigned int *)(puVar1[2] + 4) = puVar1[1];
       *(unsigned int *)(puVar1[1] + 8) = puVar1[2];
-      puVar1[2] = *(unsigned int *)(param_1 + 8);
-      *(unsigned int **)(*(int *)(param_1 + 8) + 4) = puVar1;
+      puVar1[2] = (unsigned int)(intptr_t)this->field_8;
+      *(unsigned int **)((intptr_t)this->field_8 + 4) = puVar1;
       puVar1[1] = param_1;
-      *(unsigned int **)(param_1 + 8) = puVar1;
+      this->field_8 = puVar1;
       return puVar1;
     }
     return (unsigned int *)0x0;
@@ -2874,16 +2882,15 @@ unsigned int * CBulkView_5fe210::Func_6007c0(unsigned int *param_2) {
 
 // 0x600810
 int CBulkView_5fe210::Func_600810(int param_2) {
-    struct F { unsigned char low : 7; unsigned char top : 1; };
     int idx = param_2 >> 8;
     int r = *(int *)this + idx * 0x7c4;
-    (*(F **)((char *)this + 4))[idx].top = 0;
-    (*(F **)((char *)this + 4))[idx].low = param_2;
-    *(int *)((char *)this + 0xc) = 0;
+    this->field_4[idx].top = 0;
+    this->field_4[idx].low = param_2;
+    this->field_c = 0;
     unsigned i = 0;
-    while (!(*(F **)((char *)this + 4))[i].top) {
+    while (!this->field_4[i].top) {
       i = i + 1;
-      *(int *)((char *)this + 0xc) = i;
+      this->field_c = i;
     }
     return r;
 }

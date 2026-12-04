@@ -5,6 +5,7 @@
 #include "AttrMgr.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Entity.h"
+#include "Ped.h"
 #include "Event.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)
@@ -66,7 +67,7 @@ bool CTaskComplexUseEffect::MakeAbortable(void* ped, int prio, void* event) {
                     d.x = op->x - ((CTaskComplexGoToAttractor*)sub)->field_10.x;
                     d.y = op->y - ((CTaskComplexGoToAttractor*)sub)->field_10.y;
                     d.z = 0.0f;
-                    if (d.Magnitude() < 2.25f && *(int*)((char*)o + 0x534) == 1)
+                    if (d.Magnitude() < 2.25f && ((CPed*)o)->field_534 == 1 /* t is 2/3: CEventPedCollisionWithPed(+Player), +0x14 the other ped */)
                         field_20 = true;
                 }
             }

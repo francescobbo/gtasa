@@ -88,6 +88,8 @@ struct CIKBone_636 {
     int field_8;          // +0x8
     char pad_c[0x20];
     char *field_2c;       // +0x2c
+    char pad_30[0x6c - 0x30];
+    CVector field_6c;     // +0x6c the bone's origin (also read as first + 0x6c in this unit: distance to the target, end effector)
 };
 struct CBonePool_636 { void Func_635080(void* bone); CIKBone_636* Func_635070(); }; // 0x635080 back on the free list, 0x635070 off it
 extern char g_945e60[];   // 0x945e60 bone records (0x28: +0 id, +2 parent id)
@@ -146,7 +148,7 @@ void IKChain_c::Func_635630() {
     for (int i = 0; i < this->m_BonesCount; i++) {
         CIKBone_636* b = ((*(CIKBone_636 ***)&this->m_Bones))[i];
         char* bb = (char*)b;
-        CVector bpos = *(CVector*)(bb + 0x6c);
+        CVector bpos = b->field_6c;
         CVector epos = *(CVector*)(first + 0x6c);
         CVector off;
         RwV3dTransformVector(&off, (CVector*)(q + 0x20), first + 0x3c);

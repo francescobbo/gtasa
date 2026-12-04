@@ -83,6 +83,7 @@ struct CRasterExt {             // plugin data at gRasterExtOffset (0x4d3e60)
     D3DLOCKED_RECT lockedRect;  // +0x10
     D3DFORMAT     d3dFormat;    // +0x18
     void*         field_1c;     // +0x1c: COM object (released by the plugin destructor)
+    HWND          field_20;     // +0x20: camera raster window (hDeviceWindow of its additional swap chain)
 };
 struct CFormatInfo { D3DFORMAT fmt; unsigned char depth, alpha, pad[2]; };
 struct CListNode { CRaster* raster; CListNode* next; };
@@ -1231,7 +1232,7 @@ int RestoreDefaultPoolRasters() {
         case 2:
             if (ext->field_1c) {
                 D3DPRESENT_PARAMETERS pp = gPresentParams;
-                HWND wnd = *(HWND*)((char*)ext + 0x20);
+                HWND wnd = ext->field_20;
                 pp.hDeviceWindow = wnd;
                 RECT rc;
                 GetClientRect(wnd, &rc);

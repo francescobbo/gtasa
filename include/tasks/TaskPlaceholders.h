@@ -40,6 +40,9 @@ public:
     float field_28; // +0x28 last time step
     short field_2c; // +0x2c anim id
     unsigned short field_2e; // +0x2e flags
+    int field_30; // +0x30 callback kind (0x4d8e10 sets 1)
+    int field_34; // +0x34 callback function (0x4d8e10 stores its 1st argument)
+    int field_38; // +0x38 callback data (0x4d8e10 stores its 2nd argument)
 };
 CUnk_4d8050* Func_4de870(void* clump, int group, int id, float delta); // 0x4de870 blend in an anim
 CUnk_4d8050* Func_4e07c0(void* clump, int id);                         // 0x4e07c0 the clump's anim by id

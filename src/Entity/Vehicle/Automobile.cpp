@@ -2,6 +2,8 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #define CEVENT_VEHDMGCOLL_INLINE // 0x6d5600 inlines the Collision event ctor/dtor
 #include "Automobile.h"
+#include "Heli.h"
+#include "Plane.h"
 #include "HandlingMgr.h"
 #include "Speech.h"
 #include "VehMI.h"
@@ -3362,7 +3364,7 @@ void CAutomobile::AutomobileSetup() {
         (*(CVector*)&this->m_placement.x) = np;
     }
     if (this->m_nVehicleSubType == 4)
-        AF(float, 0x9a4) = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
+        ((CPlane*)this)->m_planeCreationHeading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
 }
 
 // the suspension: spring and damping forces per wheel (the bulldozer-like model 0x1b0 runs it for its extra lines);
@@ -3411,7 +3413,7 @@ void CAutomobile::Vfunc70() {
                 if (f & 0x10000)
                     force = force * 1.5;
             } else if (m_modelIndex == 0x21b) {
-                force = (fabsf(AF(float, 0x994)) * 0.25 + 1.0) * force;
+                force = (fabsf(((CPlane*)this)->m_fAccelerationBreakStatus) * 0.25 + 1.0) * force;
             }
             if (!gCheat_9e0c7a && m_modelIndex != 0x21b)
                 ph->ApplySpringCollision(force, &dirs[i], &pts[i], r[i], bias, &AF(CVector, 0x734 + 0x2c * i), &spring[i]);
@@ -4081,7 +4083,7 @@ void CAutomobile::ProcessControl() {
         traction = traction / m_fVelocityFrequency;
         if (gCheat)
             traction = 4.0 * traction;
-        else if (m_modelIndex == 0x21b && AF(float, 0x994) == 0.0f)
+        else if (m_modelIndex == 0x21b && ((CPlane*)this)->m_fAccelerationBreakStatus == 0.0f)
             traction = 4.0 * traction;
         if (FindPlayerVehicle_560da0(-1, 0) != this && ((flags & 1) || gCheat)) {
             traction = traction * (double)1.2f;
@@ -4302,8 +4304,8 @@ void CAutomobile::ProcessControl() {
     } else if (!stopped && (m_gasPedal == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_moveSpeed[0]) < 0.005f && fabsf(m_moveSpeed[1]) < 0.005f && fabsf(m_moveSpeed[2]) < 0.005f &&
                !(m_collisionImpulse > 0.0f && ((CEntity*)m_collisionEntity) == FindPlayerPed(-1)) &&
-               !(m_nVehicleSubType == 4 && AF(float, 0x994) != 0.0f) &&
-               !(m_nVehicleSubType == 3 && AF(float, 0x998) != 0.0f) &&
+               !(m_nVehicleSubType == 4 && ((CPlane*)this)->m_fAccelerationBreakStatus != 0.0f) &&
+               !(m_nVehicleSubType == 3 && ((CHeli*)this)->m_fAccelerationBreakStatus != 0.0f) &&
                ((float)m_wMiscComponentAngle == 0.0f || m_wMiscComponentAngle == m_wMiscComponentAnglePrev) &&
                !(m_physicalFlags & 0x100) &&
                (!m_pTowingVehicle || (m_pTowingVehicle->m_moveSpeed[0] == 0.0f &&
@@ -5056,8 +5058,8 @@ void CAutomobile::Func_6cff90(float param_2, float param_3, float param_4, float
     this->m_autoPilot.m_vecDestinationCoors.z = param_4;
     this->m_autoPilot.m_nCarMission = 0x14;
     this->m_autoPilot.m_nCruiseSpeed = 100;
-    *(float *)(param_1 + 0x9b0) = param_5;
-    *(float *)(param_1 + 0x9a8) = param_6;
+    ((CHeli*)this)->m_fMinAltitude = param_5;
+    ((CHeli*)this)->m_fMaxAltitude = param_6;
     if ((*(float*)&this->pad_8a8[0]) == 0.0) {
       float fVar1 = (float)(NextBulkCall_54cbd0(*(float *)((*(int*)&this->m_matrix) + 0x10), *(float *)((*(int*)&this->m_matrix) + 0x14)) + gNextDraft_8a1fa8);
       (*(float*)&this->pad_8a8[0]) = fVar1;
@@ -5081,8 +5083,8 @@ void CAutomobile::Func_6d0070(float param_2, float param_3, float param_4, float
     this->m_autoPilot.m_nCruiseSpeed = 0;
     this->m_autoPilot.m_vecDestinationCoors.y = param_3;
     this->m_autoPilot.m_vecDestinationCoors.z = param_4;
-    *(float *)(param_1 + 0x9b0) = param_5;
-    *(float *)(param_1 + 0x9a8) = (param_4 < param_6) ? param_6 : param_4;
+    ((CPlane*)this)->m_minAltitude = param_5;
+    ((CPlane*)this)->m_maxAltitude = (param_4 < param_6) ? param_6 : param_4;
     *(unsigned char *)(param_1 + 0x36) = *(unsigned char *)(param_1 + 0x36) & 7 | 0x18;
     if ((*(float*)&this->pad_8a8[0]) == 0.0) {
       (*(float*)&this->pad_8a8[0]) = NextBulkCall_54cbd0(*(float *)((*(int*)&this->m_matrix) + 0x10), *(float *)((*(int*)&this->m_matrix) + 0x14));

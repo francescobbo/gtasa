@@ -17,6 +17,7 @@
 #include "Unk_548b80.h"
 #include "Fx.h"
 #include "Vehicle.h"
+#include "Automobile.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include <math.h>
@@ -1346,7 +1347,7 @@ void CObject::ProcessControl() {
     if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60)) {
         if (m_collisionEntity && ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x196 ||
                                   ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x212 &&
-                                   *(unsigned short*)((char*)m_collisionEntity + 0x86c) > 0)) &&
+                                   ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
             !Func_56c090(this)) {
             if ((unsigned char)m_damageEffect && m_collisionImpulse > 5.0f)
                 TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], (CEntity*)m_collisionEntity, 0x31);

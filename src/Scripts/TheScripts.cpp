@@ -6316,7 +6316,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         ((char*)v)[0x3bb] = 0;
         ((char*)v)[0x3b9] = 0;
         ((char*)v)[0x3d0] = 9;
-        *(short*)((char*)v + 0x3b7) = 0;
+        *(short*)&((CVehicle*)v)->m_autoPilot.m_nCurrentLane = 0; // +0x3b7: current + next lane (v is a vehicle: m_autoPilot used above)
         WorldAdd((CEntity*)v);
         return 0;
     }

@@ -6,6 +6,7 @@
 #include "EventGroup.h"
 #include <windows.h>
 #include "Object.h"
+#include "ColModel.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Pool.h"
@@ -792,7 +793,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
         }
         int vt = ((CVehicle*)e)->m_nVehicleType;
         if ((e->m_typeStatus & 7) == 2 && vt == 0 && vt == 4 // sic: never true
-            && dist < *(float*)((char*)((CEntityCol_57c*)e)->GetColModel() + 0xc) + radius) {
+            && dist < ((CColModel*)((CEntityCol_57c*)e)->GetColModel())->m_vecMax.x + radius) {
             found = e;
             break;
         }
@@ -1432,7 +1433,7 @@ void Func_581770() {
     if (g_c100b5 && g_bd6f3d) {
         for (CEntity** p = g_c50f88_581; (intptr_t)p < (intptr_t)(g_c50f88_581 + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
-            if (e && *(int*)((char*)e + 0xb0)) {
+            if (e && ((CCutsceneObject*)e)->m_pCollisionList.first) {
                 ((CEntity*)e)->UpdateAnim();
                 e->ProcessControl();
                 e->ProcessCollision();

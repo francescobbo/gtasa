@@ -3172,8 +3172,8 @@ void CRemarkMgrView_61bb76::Func_621ff0() {
                 *code = gScanCode;
                 if ((((CVehicle*)veh)->m_physicalFlags & 0x20000000) == 0
                     && ((CVehicle*)veh)->m_driver != 0
-                    && *(char*)((char*)veh + 0x3b9) != 0
-                    && *(char*)((char*)veh + 0x3b9) != 6) {
+                    && ((CVehicle*)veh)->m_autoPilot.m_nCarDrivingStyle != 0
+                    && ((CVehicle*)veh)->m_autoPilot.m_nCarDrivingStyle != 6) {
                     self->Func_61e970(0xe, (CPed*)veh);
                 }
             }

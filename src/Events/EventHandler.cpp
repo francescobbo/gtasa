@@ -480,10 +480,10 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
     if (tB) {
         ent = (char*)((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)tB)->entity;
     } else if (tC) {
-        char* x = *(char**)((char*)tC + 0xc);
+        char* x = (char*)((CTaskComplexEnterCarAsPassengerWait*)tC)->field_c;
         if (!x)
             return;
-        ent = *(char**)(x + 0x460);
+        ent = (char*)((CVehicle*)x)->m_driver;
     } else {
         TASK_NEW_4C8(0x4c);
         if (t)
@@ -1759,7 +1759,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
     if (!(((me->IsPlayer() && *(int*)(*(char**)(ped + 0x47c) + 0x10)) || !me->IsPlayer()) && simplest
           && Func_6399d0_4c6(simplest))) {
         if (me->IsPlayer() && !(me->field_46c & 0x200)) {
-            if (me->m_playerData->m_fMoveBlendRatio == 0.0f && *(char**)((char*)veh + 0x460)) {
+            if (me->m_playerData->m_fMoveBlendRatio == 0.0f && ((CVehicle*)veh)->m_driver) {
                 me->Func_626ca0(false);
                 gObj_ca21e0_4c6.Func_636750("CompVehicleCollResp", ped, veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
                 if (!me->m_weapons[me->m_currentWeaponSlot].type
@@ -1792,8 +1792,8 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
         field_24 = new CTaskComplexWalkRoundCar(moveState, target, (CReferenced*)veh, b, e->field_31);
     }
 done:
-    if (field_24 && field_24->GetTaskType() == 0x1f9 && *(char**)((char*)veh + 0x460)
-        && ((CPed*)*(char**)((char*)veh + 0x460))->IsPlayer())
+    if (field_24 && field_24->GetTaskType() == 0x1f9 && ((CVehicle*)veh)->m_driver
+        && ((CVehicle*)veh)->m_driver->IsPlayer())
         (*(CIntel_4c6**)(ped + 0x47c))->Func_422240(2);
 }
 
@@ -2056,7 +2056,7 @@ void CEventHandler_4cd::Response_4c7bd0(CEvent* ev, CTask* active, CTask* simple
                 field_2c = Say_4c6();
         }
     }
-    if (behind && (char*)other == *(char**)((char*)active + 0x10))
+    if (behind && (char*)other == (char*)((CTaskComplexFollowLeaderInFormation*)active)->field_10)
         goto group;
 tail:
     if (!keep)
@@ -2305,9 +2305,9 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             CEntity* veh = by;
             unsigned char type = by->m_typeStatus & 7;
             if (type != 2) {
-                if (type != 3 || !(*(unsigned*)((char*)by + 0x46c) & 0x100))
+                if (type != 3 || !(((CPed*)by)->field_46c & 0x100))
                     return;
-                veh = *(CEntity**)((char*)by + 0x58c);
+                veh = (CEntity*)((CPed*)by)->field_58c;
                 if (!veh)
                     return;
             }
@@ -2321,10 +2321,10 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             CPed* attacker = 0;
             if ((by->m_typeStatus & 7) == 3) {
                 attacker = (CPed*)by;
-                CTaskMgr_4cd* tm = (CTaskMgr_4cd*)(*(char**)((char*)by + 0x47c) + 4);
+                CTaskMgr_4cd* tm = (CTaskMgr_4cd*)((char*)((CPed*)by)->m_intelligence + 4);
                 if (tm->GetActiveTask() && tm->GetActiveTask()->GetTaskType() == 0x403) {
                     CTaskSimpleStealthKill* t = new CTaskSimpleStealthKill(0, (CReferenced*)by,
-                        ((CTaskSimpleStealthKill*)((CTaskMgr_4cd*)(*(char**)((char*)by + 0x47c) + 4))->GetActiveTask())->field_10);
+                        ((CTaskSimpleStealthKill*)tm->GetActiveTask())->field_10);
                     field_20 = t;
                     me->SetPedState(0x38);
                     return;

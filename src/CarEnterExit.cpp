@@ -104,9 +104,9 @@ void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(void* p0) {
     }
     if (m_pSubTask->GetSubTask() != 0 && m_pSubTask->GetSubTask()->GetTaskType() != 0xcb) {
         Func_66e320();
-        float dx = *(float*)((char*)m_pSubTask + 0x10) - field_c.x;
-        float dy = *(float*)((char*)m_pSubTask + 0x14) - field_c.y;
-        float dz = *(float*)((char*)m_pSubTask + 0x18) - field_c.z;
+        float dx = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.x - field_c.x;
+        float dy = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.y - field_c.y;
+        float dz = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_10.z - field_c.z;
         if (g_8add80 < dx * dx + dy * dy + dz * dz) {
             ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_c, g_8badfc, g_8bae00, 0);
         }
@@ -1200,7 +1200,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
     float progress = 0.0f, blend = 0.0f;
     if (assoc) {
         int id = *(short*)(assoc + 0x2c);
-        unsigned char g = *(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde);
+        unsigned char g = vehicle->m_pHandlingData[0xde];
         if (id == 0x6c || id == 0x6d) {
             progress = AnimRatio_6749(assoc);
         } else if (id >= 0x15f && id <= 0x162) {
@@ -1271,7 +1271,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
     target = pos;
     if (vehicle->m_nVehicleType != 9 && mode != 2)
         target = Func_677100(vehicle, 1.0f, assoc);
-    if (!(*(unsigned*)((char*)veh + 0x40) & 0x100)) {
+    if (!(vehicle->m_physicalFlags & 0x100)) {
         CVector* vp = PosOf_6749((char*)veh);
         float dx = target.x - vp->x, dy = target.y - vp->y, dz = target.z - vp->z;
         CVector r = ((CPlaceable*)veh)->GetRight();

@@ -2064,7 +2064,7 @@ void CUnk_56061a_2::Func_56da80() {
                                      || m == gModel_93ff60))
                        || (wantG && m == gModel_93ff64)
                        || (wantB && (m == gModel_93ff8c || m == gModel_93ff90 || m == gModel_93ff94 || m == gModel_93ff9c)
-                           && !*(int*)((char*)o + 0xfc))
+                           && !((CObject*)o)->m_attachedTo)
                        || (wantC && m == gModel_93ffac) || (wantD && m == gModel_93ffbc)
                        || (wantE && m == gModel_93ffc0) || (wantF && m == gModel_93ffc4);
                 if (!ok)

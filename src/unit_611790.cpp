@@ -850,7 +850,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
         l->Teleport(pos->x, pos->y, pos->z, 0);
-    if (intel.field_4 && (*(CEvent**)((char*)intel.field_4 + 0x10))->GetEventType() == 0x4d)
+    if (intel.field_4 && ((CEvent*)((CEventGroupEvent*)intel.field_4)->field_10)->GetEventType() == 0x4d)
         return;
     if (l && !(l->field_46c & 0x100)) {
         CPed** m = membership.members;

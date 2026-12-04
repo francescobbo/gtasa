@@ -1680,16 +1680,16 @@ void CCamera_521d::Func_521d00(bool second) {
     float c = (float)cos(a);
     float s = (float)sin(a);
     CVector p0 = {c, -s, 0.0f};
-    CVector* pl = (CVector*)(this_ + 0xb24);
+    CVector* pl = &((CCamera*)this)->m_avecFrustumNormals[0];
     *pl = p0;
     CVector p1 = {-c, -s, 0.0f};
-    *(CVector*)(this_ + 0xb30) = p1;
+    ((CCamera*)this)->m_avecFrustumNormals[1] = p1;
     float r = (float)gScreenH / g_ca3db0_521d;
     float cr = c * r, sr = -(s * r);
     CVector p2 = {0.0f, sr, -cr};
-    *(CVector*)(this_ + 0xb3c) = p2;
+    ((CCamera*)this)->m_avecFrustumNormals[2] = p2;
     CVector p3 = {0.0f, sr, cr};
-    *(CVector*)(this_ + 0xb48) = p3;
+    ((CCamera*)this)->m_avecFrustumNormals[3] = p3;
     CVector* out = (CVector*)(this_ + (second ? 0xb84 : 0xb54));
     float* d = (float*)(this_ + (second ? 0xbc4 : 0xbb4));
     Func_55fac0(out, 4, (CMatrix*)(this_ + 0x974), (CVector*)(this_ + 0xb24));
@@ -2669,7 +2669,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     float headScale = 0.0f;
     if (intel->GetTaskSwim()) {
         headScale = 1.0f;
-        if (*(short*)((char*)intel->GetTaskSwim() + 0xa) != 4)
+        if (((CTaskSimpleSwim*)intel->GetTaskSwim())->field_a != 4)
             pitchScale = 0.5f;
     } else if (intel->GetTaskJetPack()) {
         headScale = 0.5f;
@@ -2768,7 +2768,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         (*(int*)&this->b[536]) = 0;
         if (!g_bfc470_530 && !a5)
             (*(float*)&this->b[172]) = -pitchOfs;
-        if (intel->GetTaskSwim() && *(short*)((char*)intel->GetTaskSwim() + 0xa) != 4)
+        if (intel->GetTaskSwim() && ((CTaskSimpleSwim*)intel->GetTaskSwim())->field_a != 4)
             (*(float*)&this->b[172]) = (float)((*(float*)&this->b[172]) - 0.2617993950843811);
         else if (intel->GetTaskJetPack())
             (*(float*)&this->b[172]) = (float)((*(float*)&this->b[172]) - 0.3490658700466156);
@@ -2910,9 +2910,10 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     float lr = (float)-pad->Func_551a80(ped);
     float ud = (float)pad->Func_551b10(ped);
     if (intel->Func_61d310()) {
-        char c = ((char*)intel->Func_61d310())[0x10];
-        if ((c == 2 || c == 3) && *(char**)((char*)intel->Func_61d310() + 0x30)
-            && !((*(unsigned*)(*(char**)((char*)intel->Func_61d310() + 0x30) + 0x18) >> 1) & 1)) {
+        CTaskSimpleUseGun* gun = (CTaskSimpleUseGun*)intel->Func_61d310(); // the getter tests task type 0x3f9
+        char c = gun->field_10;
+        if ((c == 2 || c == 3) && (char*)gun->field_30
+            && !((*(unsigned*)((char*)gun->field_30 + 0x18) >> 1) & 1)) {
             float a = (float)fabs((float)pad->Func_550650());
             if ((float)fabs(lr) < a)
                 lr = (float)-pad->Func_550650();

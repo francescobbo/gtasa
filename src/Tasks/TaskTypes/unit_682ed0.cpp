@@ -442,7 +442,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 unsigned int* info = Func_7771e0_682((intptr_t)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     this->field_48 = gTimeMs;
-                    this->field_4c = (*(int*)&this->pad_40[0]);
+                    this->field_4c = this->field_40;
                     this->field_50 = 1;
                     CVector zero = {0.0f, 0.0f, 0.0f};
                     void* task = new CTaskSimpleUseGunNew_682((*(void **)&this->field_c), zero, 3, 3, 0);
@@ -458,7 +458,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 mode = 3;
             } else if (*(char*)((char*)sec + 0x10) == 3) {
                 this->field_48 = gTimeMs;
-                this->field_4c = (*(int*)&this->pad_40[4]);
+                this->field_4c = this->field_44;
                 this->field_50 = 1;
                 mode = 6;
             } else {
@@ -539,14 +539,14 @@ CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int
     fs->field_30 = 7;
     fs->field_34 = 0;
     fs->field_38 = 0;
-    *(short*)(t + 0x3c) = 0;
+    *(short*)&fs->field_3c = 0; // field_3c/field_3d
     CReferenced** slot = (CReferenced**)(t + 0xc);
     if (*slot) (*slot)->AddReference(slot);
-    *(int*)(t + 0x40) = d;
-    *(int*)(t + 0x44) = g;
+    fs->field_40 = d;
+    fs->field_44 = g;
     fs->field_48 = 0;
     fs->field_4c = 0;
-    *(short*)(t + 0x50) = 0;
+    *(short*)&fs->field_50 = 0; // field_50/field_51
     *(void**)t = vt_8ba90c_682;
     if (*slot) (*slot)->AddReference(slot);
     return self;
@@ -891,7 +891,7 @@ CTask* CTaskComplexFleeEntity::Clone() {
     *(void**)u = vt_8ba844_682;
     fe->field_20 = 0;
     fe->field_24 = 0;
-    *(short*)(u + 0x28) = 0;
+    *(short*)&fe->field_28 = 0; // field_28 + its pad byte
     fe->field_30 = a30;
     fe->field_2c = f2c;
     CReferenced** slot = (CReferenced**)(u + 0xc);
@@ -948,8 +948,8 @@ struct CTaskComplexFleeShootingNew_682 {
 };
 CTask* CTaskComplexFleeShooting::Clone() {
     return (CTask*)new CTaskComplexFleeShootingNew_682(field_c, field_24, field_20, field_1c,
-                                                       (*(int*)&this->pad_40[0]),
-                                                       (*(int*)&this->pad_40[4]),
+                                                       this->field_40,
+                                                       this->field_44,
                                                        field_28, field_2c);
 }
 

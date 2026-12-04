@@ -755,7 +755,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
                     passenger = ov;
             }
             if (type10 == 0x2bc)
-                passenger = *(char**)((char*)t10 + 0xc);
+                passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->field_c; // task type 700
             if (driving == (char*)veh) {
                 t = new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, 0, 0);
             } else {

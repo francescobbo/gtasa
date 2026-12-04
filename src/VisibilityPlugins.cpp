@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Unk_70a21d.h"
+#include "VehicleModelInfo.h"
 void Func_767140(int); // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -713,7 +714,7 @@ void SetClumpModelInfo(char* clump, CModelVirt_767* mi) {
     *(CModelVirt_767**)(gPlugin_94d880 + *(char**)(clump + 4)) = mi;
     if (mi->GetModelType() != 6)
         return;
-    int vt = *(int*)((char*)mi + 0x3c);
+    int vt = ((CVehicleModelInfo*)mi)->m_nVehicleType; // GetModelType() == 6: a vehicle model
     if (vt != 6 && vt != 8) {
         *(bool (**)(char*))(gPlugin_94d884 + clump) = VehicleRenderCB_767f30;
         return;
@@ -1034,6 +1035,7 @@ void Func_768010(char* obj) {
 // pointer that the moved node takes as its next.
 struct CNodeOwner_7682c0 {
     char pad_0[0x38];
+    char* field_38; // +0x38 a node pointer
     void MoveAfterSentinel_7682c0(char* n); // ret 4
 };
 
@@ -1044,7 +1046,7 @@ void CNodeOwner_7682c0::MoveAfterSentinel_7682c0(char* n) {
     char* pv = *(char**)(n + 0xc);
     *(char**)(nx + 0xc) = pv;
     *(char**)(pv + 0x10) = nx;
-    *(char**)(n + 0x10) = *(char**)((char*)this + 0x38);
+    *(char**)(n + 0x10) = this->field_38;
     char* s = (char*)this + 0x28;
     char* sn = *(char**)(s + 0x10);
     *(char**)(sn + 0xc) = n;

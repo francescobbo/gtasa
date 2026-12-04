@@ -191,8 +191,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     (void)p;
     CPedGroupMembership* m = &g->membership;
     CPedGroupIntelligence* in = &g->intel;
-    int evType = *(short*)((char*)e + 0xe);
-    CPed* src = *(CPed**)((char*)e + 0x14);
+    int evType = ((CEventEditableResponse*)e)->field_e;
+    CPed* src = (CPed*)((CEventLeaderEnteredCarAsDriver*)e)->field_14;
     CPed* leader = m->leader;
     if (!leader || !src)
         return 0;

@@ -148,6 +148,7 @@ public:
     float field_58;
     int field_5c;
     CTimer field_60; // +0x60 (start, +0x64 length, +0x68 running)
+    unsigned short field_6c; // +0x6c set to 0x1a8 by both ctors (0x63a370 / 0x63a400); Clone 0x63b020 allocates 0x70
 };
 
 class CTaskSimpleNone : public CTaskSimple { // vtable 0x8a3650

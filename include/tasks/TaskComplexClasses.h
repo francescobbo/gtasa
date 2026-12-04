@@ -976,7 +976,8 @@ public:
     void* CreateNextSubTask(void*); // 0x684950
     void* CreateFirstSubTask(void*); // 0x684960
     void* ControlSubTask(void*); // 0x684980
-    char pad_40[8];    // gta-reversed: m_shootTime, m_shootRecoverTime (paired by offset)
+    int field_40;      // +0x40 gta-reversed: m_shootTime (paired by offset; the ctor 0x6847a0 stores its argument)
+    int field_44;      // +0x44 gta-reversed: m_shootRecoverTime (ditto)
     // +0x48..+0x51 is gta-reversed's CTaskTimer m_gunTimer (paired by offset):
     unsigned field_48; // +0x48 m_nStartTime
     int field_4c;      // +0x4c m_nInterval
@@ -1348,8 +1349,7 @@ public:
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
     int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x8];
+    CVector field_10; // +0x10 target (ctor 0x691820 copies the point here)
     float field_1c; // +0x1c
     float field_20; // +0x20
     unsigned char field_24_b0 : 1; // +0x24

@@ -225,7 +225,8 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(void* p, int priority, void* e) 
     CEvent* ev = (CEvent*)e;
     if (ev && (*(int*)&this->pad_34[4]) + 1 != *(((int *)this->field_30))) {
         int t = ev->GetEventType();
-        CEntity* other = (t == 1 || t == 0x38) ? *(CEntity**)((char*)ev + 0x14) : 0;
+        CEntity* other = t == 1 ? (CEntity*)((CEventVehicleCollision*)ev)->field_14
+                         : t == 0x38 ? (CEntity*)((CEventPotentialWalkIntoVehicle*)ev)->field_14 : 0;
         int st = m_pSubTask->GetTaskType();
         if (st == 0x384 || st == 0x39e) {
             char* g = (char*)m_pSubTask;
@@ -1087,7 +1088,7 @@ CTask* CTaskSimpleGoToPoint::Clone() {
 }
 
 // 0x696950
-CTask* CTaskComplexGoToPointAndStandStill::Clone() { return new CTaskComplexGoToPointAndStandStill(field_c, &field_10, field_1c, field_20, field_24_b0, field_24_b1); }
+CTask* CTaskComplexGoToPointAndStandStill::Clone() { return new CTaskComplexGoToPointAndStandStill(field_c, (int*)&field_10, field_1c, field_20, field_24_b0, field_24_b1); }
 
 // 0x696ba0
 CTask* CTaskComplexAvoidEntity::Clone() { return new CTaskComplexAvoidEntity(field_10, field_c, &field_20); }
@@ -3044,7 +3045,7 @@ CTask* CTaskComplexGoToPointShooting::Clone() {
 
 // 0x6969e0
 CTask* CTaskComplexGoToPointAndStandStillTimed::Clone() {
-    return new CTaskComplexGoToPointAndStandStillTimed(field_c, &field_10, field_1c, field_20, field_28);
+    return new CTaskComplexGoToPointAndStandStillTimed(field_c, (int*)&field_10, field_1c, field_20, field_28);
 }
 
 // 0x696a80

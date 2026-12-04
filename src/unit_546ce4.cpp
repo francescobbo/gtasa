@@ -6,6 +6,7 @@
 #include "EntryInfoNode.h"
 #include "ColModel_41a.h"
 #include "ColSphere.h"
+#include "BaseModelInfo.h"
 #include <stdio.h>
 class CUnk_546ce4;
 extern CUnk_546ce4* g_c018a4; // 0xc018a4
@@ -285,7 +286,7 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
 bool LoadAtomicFromStream_547280(void* s, int id) {
     CAtomicMI_547* mi = ((CAtomicMI_547*)gModelInfos[id])->AsAtomic();
     bool vehTex = false;
-    if (mi && (*(unsigned short*)((char*)mi + 0x12) & 0x8000)) {
+    if (mi && (((CBaseModelInfo*)mi)->m_nFlags & 0x8000)) {
         vehTex = true;
         UseVehicleTextures();
     }
@@ -300,7 +301,7 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
         RpClumpForAllAtomics_77e360(c, (void* (*)(char*, void*))SetAtomicModelCB_5471e0, c);
         RpClumpDestroy(c);
     }
-    if (!*(int*)((char*)mi + 0x1c))
+    if (!((CBaseModelInfo*)mi)->m_pRwObject)
         return false;
     if (vehTex)
         StopVehicleTextures();
@@ -322,7 +323,7 @@ void* CloneAtomicToClump_547320(char* atomic, void* clump) {
 bool LoadClumpFromStream_547360(void* s, int id) {
     CModelVirt_5473* mi = gModelInfos[id];
     char type = mi->GetModelType();
-    if (!(*(unsigned short*)((char*)mi + 0x12) & 0x200)) {
+    if (!(((CBaseModelInfo*)mi)->m_nFlags & 0x200)) {
         if (!RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
             return false;
         if (type == 6) {

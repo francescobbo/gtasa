@@ -300,7 +300,7 @@ struct CTask_530 { // slot 4 (+0x10): the task type
 // (0x6a5b... -> 0x6a5e52) and the 0x81 block (0x6a5ed0-0x6a5fe0) are not decoded yet.
 // 0x6a5cf0
 void CTask_530::Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, float* lr) {
-    char* t = *(char**)((char*)this + 0x2c);
+    char* t = (char*)((CTaskSimpleClimb*)this)->field_2c; // the caller's getter 0x61d520 only returns a task of type 254 (climb)
     if (!t) return;
     short type = *(short*)(t + 0x2c);
     if (type == 0x85) {

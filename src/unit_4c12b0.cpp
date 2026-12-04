@@ -1496,7 +1496,7 @@ void CEventHandler_4cd::Response_4c5050(CEvent* ev, CTask* active, CTask* simple
             duck = simplest;
         } else {
             CUnk_61bb76* intel = (CUnk_61bb76*)((CPed*)ped)->m_intelligence;
-            if (!intel->Func_61d440(1) || *(short*)((char*)intel->Func_61d440(1) + 0xe) < 0) {
+            if (!intel->Func_61d440(1) || ((CTaskSimpleDuck*)intel->Func_61d440(1))->field_e < 0) {
                 CTask* t = (CTask*)CTask::operator new(0x28);
                 CTask* res = 0;
                 if (t) {

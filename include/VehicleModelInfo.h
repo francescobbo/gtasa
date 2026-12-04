@@ -11,7 +11,8 @@ class CVehicleModelInfo {
 public:
     int Func_548ae0(int i); // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0 (from Object.cpp)
-    char pad_0[0x40];            // CClumpModelInfo, plate, game name, vehicle type
+    char pad_0[0x3c];            // CClumpModelInfo, plate, game name
+    int m_nVehicleType;          // +0x3c gta-reversed eVehicleType (paired by offset: wheel sizes follow at +0x40); 6 / 8 tested by SetClumpModelInfo 0x767fb0
     float m_fWheelSizeFront;     // +0x40 gta-reversed
     float m_fWheelSizeRear;      // +0x44 gta-reversed
     char pad_48[0x58 - 0x48];

@@ -495,8 +495,9 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
         // draft: the original retags the vtable to CTaskSimplePickUpEntity (0x8bbe68) here,
         // and copies field_1c into +0x40 even when the allocation failed (no null check).
         if (t) {
-            *(float*)((char*)t + 0x3c) = f;
-            *(CVector*)((char*)t + 0x40) = field_1c;
+            CTaskSimplePickUpEntity* pk = (CTaskSimplePickUpEntity*)t; // retagged above (new 0x4c, vtable 0x8bbe68)
+            pk->field_3c = f;
+            *(CVector*)&pk->field_40 = field_1c; // field_40/44/48 are the offset
         }
         return t;
     }
@@ -1206,14 +1207,14 @@ void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
     int r = ((GetTypeFn)vt[4])(self);
     if (r == 0x135) {
         if (state == 0x53) {
-            *(float*)(self + 0x3c) = gTaskDraftHold_8bbd70;
+            ((CTaskSimplePutDownEntity*)this)->field_3c = gTaskDraftHold_8bbd70;
             return;
         }
         if (state == 0x52) {
-            *(float*)(self + 0x3c) = gTaskDraftHold_8bbd6c;
+            ((CTaskSimplePutDownEntity*)this)->field_3c = gTaskDraftHold_8bbd6c;
             return;
         }
-        *(float*)(self + 0x3c) = gTaskDraftHold_8bbd68;
+        ((CTaskSimplePutDownEntity*)this)->field_3c = gTaskDraftHold_8bbd68;
     }
 }
 
@@ -1305,9 +1306,10 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
         return false;
     }
     case 0x134: {
-        if (field_38 && !(*(float*)((char*)this + 0x3c) > field_38->field_20))
+        CTaskSimplePickUpEntity* pk = (CTaskSimplePickUpEntity*)this; // case 0x134 = GetTaskType of CTaskSimplePickUpEntity
+        if (field_38 && !(pk->field_3c > field_38->field_20))
             return false;
-        CVector* off = (CVector*)((char*)this + 0x40);
+        CVector* off = (CVector*)&pk->field_40;
         if (0.0f == off->x && 0.0f == off->y)
             return false;
         CVector w;

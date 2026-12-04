@@ -52,6 +52,16 @@ public:
     char pad_34[0xf8];
     unsigned char field_12c_b0 : 1; // +0x12c
     unsigned char : 7;
+    float field_130; // +0x130
+    float field_134; // +0x134
+    float field_138; // +0x138
+    float field_13c; // +0x13c
+    float field_140; // +0x140
+    float field_144; // +0x144
+    char pad_148[0x190 - 0x148];
+    CVector field_190; // +0x190
+    char pad_19c[0x1b4 - 0x19c];
+    CVector field_1b4; // +0x1b4
 };
 
 
@@ -185,9 +195,8 @@ void CUnk_5154c2::Func_516200() {
 // front x (front x z)
 // 0x516290
 void CUnk_5154c2::Func_516290() {
-    char* this_ = (char*)this;
-    CVector& up = *(CVector*)(this_ + 0x1b4);
-    CVector& front = *(CVector*)(this_ + 0x190);
+    CVector& up = this->field_1b4;
+    CVector& front = this->field_190;
     up.x = 0.0f;
     up.y = 0.0f;
     up.z = 1.0f;
@@ -221,12 +230,12 @@ void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float*
     (*(float*)&this->pad_34[240]) = pos->x - prevPos.x;
     (*(float*)&this->pad_34[244]) = pos->y - prevPos.y;
     F(0x12c) = pos->z - prevPos.z;
-    F(0x130) = target->x - prevTarget.x;
-    F(0x134) = target->y - prevTarget.y;
-    F(0x138) = target->z - prevTarget.z;
-    F(0x13c) = up->x - prevUp.x;
-    F(0x140) = up->y - prevUp.y;
-    F(0x144) = up->z - prevUp.z;
+    this->field_130 = target->x - prevTarget.x;
+    this->field_134 = target->y - prevTarget.y;
+    this->field_138 = target->z - prevTarget.z;
+    this->field_13c = up->x - prevUp.x;
+    this->field_140 = up->y - prevUp.y;
+    this->field_144 = up->z - prevUp.z;
     (*(float*)&this->pad_34[64]) = *fov - prevFov;
     (*(float*)&this->pad_34[16]) = *heading - prevHeading;
     Func_516190((float*)(this_ + 0x44));
@@ -308,11 +317,11 @@ void CIdleCam::Func_5167b0() {
 // 0x516990
 void CCamera::Func_516990() {
     char* this_ = (char*)this;
-    F(0xd48) = 1.0f;
-    F(0xd4c) = 1.0f;
-    D(0xd54) = -1;
-    F(0xd50) = 0.0f;
-    if (B(0xd44))
+    this->field_d48 = 1.0f;
+    this->field_d4c = 1.0f;
+    this->field_d54 = -1;
+    this->field_d50 = 0.0f;
+    if (this->field_d44)
         return;
     for (int i = 0; i < 5; i++) {
         D(0xcf4 + i * 0x10) = -1;
@@ -324,23 +333,23 @@ void CCamera::Func_516990() {
     this->field_cf4[0].field_4 = 1.0f;
     this->field_cf4[0].field_8 = 1.0f;
     this->field_cf4[0].field_c = 0.17899699509143829f;
-    B(0xd44) = 1;
+    this->field_d44 = 1;
 }
 
 // selects the entry for the vehicle's model (+0x22) when it changed
 // 0x516a80
 void CCamera::Func_516a80(char* veh) {
     char* this_ = (char*)this;
-    if (*(short*)(veh + 0x22) == D(0xd54))
+    if (*(short*)(veh + 0x22) == this->field_d54)
         return;
     Func_516990();
     for (int i = 0; i < 5; i++) {
         int* e = (int*)(this_ + 0xcf4 + i * 0x10);
         if (e[0] >= 0 && e[0] == *(short*)(veh + 0x22)) {
-            F(0xd48) = ((float*)e)[1];
-            D(0xd54) = e[0];
-            F(0xd4c) = ((float*)e)[2];
-            F(0xd50) = ((float*)e)[3];
+            this->field_d48 = ((float*)e)[1];
+            this->field_d54 = e[0];
+            this->field_d4c = ((float*)e)[2];
+            this->field_d50 = ((float*)e)[3];
             return;
         }
     }

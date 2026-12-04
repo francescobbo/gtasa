@@ -7,6 +7,7 @@
 #include "StreamedScripts.h"
 #include "IdList.h"
 #include "ModelInfo.h"
+#include "BaseModelInfo.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -2087,7 +2088,7 @@ void Func_5d3740() {
     }
     for (int i = 0; i < 20000; i++) {
         CModelVirt2_5d3* m = (CModelVirt2_5d3*)gModelInfos_5d3[i];
-        if (m && *(int*)((char*)m + 0x1c)) {
+        if (m && ((CBaseModelInfo*)m)->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
             char* a = m->AsAtomic();
             gStreamingInfo[i].flags = 0;
             gStreamingInfo[i].flags |= 2;

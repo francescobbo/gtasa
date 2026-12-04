@@ -152,7 +152,12 @@ public:
     float m_fDoomVerticalRotation;       // +0x94c
     union {
         char pad_950[0x960 - 0x950];
-        float m_fDoomHorizontalRotation;     // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
+        struct {
+            float m_fDoomHorizontalRotation;     // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
+            float field_954;                     // +0x954 (gta-reversed m_fForcedOrientation)
+            float m_fPropRotate;                 // +0x958 gta-reversed (paired by offset); the ZR-350 pop-up light angle in 0x71be90
+            float field_95c;                     // +0x95c (gta-reversed m_fCumulativeDamage)
+        };
     };
     union {
         struct {

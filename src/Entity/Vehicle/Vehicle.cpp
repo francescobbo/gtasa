@@ -3240,7 +3240,9 @@ void* VehicleNew(unsigned size) { return gVehiclePool->New(); }
 struct CNode_71e570 : CPair_4b02c0 {
     CNode_71e570();
     ~CNode_71e570(); // 0x71e590 (jmp to ~CPair_4b02c0)
-    char pad_c[0x28]; // +0xc, rest of the 0x34 entry (the ctor leaves it alone)
+    char pad_c[0x10]; // +0xc, rest of the 0x34 entry (the ctor leaves it alone)
+    int field_1c; // +0x1c (0x71e840 tests it)
+    char pad_20[0x14]; // +0x20
     bool Func_71e8c0(int type, CVector* p, void* leader, float a, float b); // 0x71e8c0
     void Func_71ee20(float param_2); // 0x71ee20
 };
@@ -3778,7 +3780,7 @@ void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         force = !flashOff;
     }
     if (vehicle->m_modelIndex == 0x1dd && status != 5 && (flags & 0x10)) {
-        float& opening = *(float*)(v + 0x958);
+        float& opening = ((CAutomobile*)v)->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
         if ((flags & 0x40) || force || ((CVehicleLightPopup_71b*)this)->Func_5005e0()) {
             opening = (float)(opening + gTimeStep * (double)0.01f);
             if (opening > (double)0.69813174f)
@@ -3941,6 +3943,13 @@ struct CVehicleAnimGroup_71e {
 
     signed char group[2]; // +0x0
     int groupMask; // +0x4
+    int field_8; // +0x8
+    // +0xc general timing (gta-reversed sVehAnimGroupGeneralTiming, paired by offset; the switch in 0x71e3d0 agrees)
+    float m_fGetInTime; // +0xc
+    float m_fJumpOutTime; // +0x10
+    float m_fGetOutTime; // +0x14
+    float m_fCarJackTime; // +0x18
+    float m_fFallOutTime; // +0x1c
 };
 
 // 0x71e250
@@ -3975,19 +3984,18 @@ int CVehicleAnimGroup_71e::Func_71e250(int animation) {
 // 0x181, +0x1c 0x183 / 0x184), else 0
 // 0x71e3d0
 float CVehicleAnimGroup_71e::GetAnimTime_71e3d0(int animation) {
-    char* g = (char*)this;
     switch (animation) {
     case 0x15f: case 0x160: case 0x161: case 0x162: case 0x163: case 0x164: case 0x165:
     case 0x166: case 0x167: case 0x168: case 0x169: case 0x16a: case 0x16b:
-        return *(float*)(g + 0xc);
+        return m_fGetInTime;
     case 0x180: case 0x181:
-        return *(float*)(g + 0x10);
+        return m_fJumpOutTime;
     case 0x175: case 0x176: case 0x177: case 0x178:
-        return *(float*)(g + 0x14);
+        return m_fGetOutTime;
     case 0x17a: case 0x17b:
-        return *(float*)(g + 0x18);
+        return m_fCarJackTime;
     case 0x183: case 0x184:
-        return *(float*)(g + 0x1c);
+        return m_fFallOutTime;
     case 0x185: case 0x186:
     default:
         return 0.0f;
@@ -4140,10 +4148,10 @@ public:
 // 0x70e300
 long double CBulkView_70ad60::Func_70e300() {
     int param_1 = (intptr_t)this;
-    if (*(int *)(param_1 + 0x594) == 4) {
+    if (((CVehicle*)param_1)->m_nVehicleSubType == 4) {
       return (long double)((float)*(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier * (float)gDraft_8a32d0);
     }
-    if (*(int *)(param_1 + 0x594) == 3) {
+    if (((CVehicle*)param_1)->m_nVehicleSubType == 3) {
       return (long double)((float)*(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier * (float)gDraft_8a32d0);
     }
     return (long double)1;
@@ -4166,7 +4174,7 @@ void CBulkView_70ad60::Func_710040(int param_2) {
 // per-axis offset; fVar3 / fVar4 are the two dot products, both tested against 0
 int CBulkView_70ad60::Func_711c40(float param_2, float param_3) {
     char* v = (char*)this;
-    char* p = *(char**)(v + 0x14);
+    char* p = (char*)((CVehicle*)this)->m_matrix;
     float* base = (float*)(p ? p + 0x30 : v + 4);
     float fX = param_2 - base[0];
     float* base2 = (float*)(p ? p + 0x30 : v + 4);
@@ -4174,7 +4182,7 @@ int CBulkView_70ad60::Func_711c40(float param_2, float param_3) {
     float* q = (float*)p;
     float fVar3 = fY * q[5] + fX * q[4] + q[6] * 0.0;
     float fVar4 = fY * q[1] + fX * q[0] + q[2] * 0.0;
-    if (*(int*)(v + 0x590) == 9) {
+    if (((CVehicle*)this)->m_nVehicleType == 9) {
         if (0.0 < fVar3)
             return 0;
         return 2;
@@ -5718,11 +5726,11 @@ unsigned int __fastcall DraftFunc_70ad60_70e360(int param_1) {
   unsigned int uStack_c;
   int local_8;
   
-  if (*(int *)(param_1 + 0x594) == 4) {
+  if (((CVehicle*)param_1)->m_nVehicleSubType == 4) {
     uStack_c = (unsigned int)*(unsigned char *)&((CPlane*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_c * gDraft_70ad60__DAT_008a32d0);
   }
-  else if (*(int *)(param_1 + 0x594) == 3) {
+  else if (((CVehicle*)param_1)->m_nVehicleSubType == 3) {
     uStack_c = (unsigned int)*(unsigned char *)&((CHeli*)param_1)->m_nFiringMultiplier;
     fVar1 = (float)(uStack_c * gDraft_70ad60__DAT_008a32d0);
   }
@@ -9805,14 +9813,15 @@ void WorldRemove(char* e);         // 0x57c480
 void __fastcall DraftFunc_70ad60_71e5a0(CListNode_4b0300* e, int unused) {
     gEntryUsed_cbbfd4.Remove(e);
     gEntryFree_cbbfc8.AddToFront(e);
-    char* r = (char*)e;
-    WorldRemove(*(char**)(r + 8));
-    char* o = *(char**)(r + 8);
+    // e is a CEntryPool_71e entry (the pool's lists link them; the ctor 0x71e570 clears +0x8)
+    CNode_71e570* n = (CNode_71e570*)e;
+    WorldRemove((char*)n->field_8);
+    char* o = (char*)n->field_8;
     if (o) {
         char* vt = *(char**)o;
         ((void(__fastcall*)(char*, char*, int))(*(void**)vt))(o, vt, 1);
     }
-    *(char**)(r + 8) = 0;
+    n->field_8 = 0;
     unsigned short dec = 0xffff;
     *(unsigned short*)&g_c41b10 += dec;
 }
@@ -9830,12 +9839,12 @@ void __fastcall DraftFunc_70ad60_71e710(int param_1) {
     CListNode_4b0300* next = node->next;
     gEntryUsed_cbbfd4.Remove(node);
     gEntryFree_cbbfc8.AddToFront(node);
-    WorldRemove((CEntity*)(*(unsigned int *)((char*)node + 8)));
-    unsigned int* code = *(unsigned int **)((char*)node + 8);
+    WorldRemove((CEntity*)((CNode_71e570*)node)->field_8);
+    unsigned int* code = (unsigned int*)((CNode_71e570*)node)->field_8;
     if (code) {
       (*(void (__stdcall **)(int))*code)(1); // slot 0 is stdcall (callee pops)
     }
-    *(unsigned int *)((char*)node + 8) = 0;
+    ((CNode_71e570*)node)->field_8 = 0;
     *(unsigned short *)&gDraft_70ad60_DAT_00c41b10 += 0xffff;
     node = next;
   }
@@ -9874,14 +9883,15 @@ int CEntryPool_71e::Func_71e840(int count) {
     CListNode_4b0300* next;
     while (cur != 0) {
         next = cur->next;
-        if ((*(unsigned int*)(*(char**)((char*)cur + 8) + 0x1c) & 0x20000) != 0 &&
-            *(int*)((char*)cur + 0x1c) != 0) {
+        CNode_71e570* n = (CNode_71e570*)cur;
+        if ((*(unsigned int*)((char*)n->field_8 + 0x1c) & 0x20000) != 0 &&
+            n->field_1c != 0) {
             gEntryUsed_cbbfd4.Remove(cur);
             gEntryFree_cbbfc8.AddToFront(cur);
-            WorldRemove(*(char**)((char*)cur + 8));
-            if (*(char**)((char*)cur + 8) != 0)
-                ((CDeletable_71e*)*(char**)((char*)cur + 8))->Delete(1);
-            *(char**)((char*)cur + 8) = 0;
+            WorldRemove((char*)n->field_8);
+            if (n->field_8 != 0)
+                ((CDeletable_71e*)n->field_8)->Delete(1);
+            n->field_8 = 0;
             *(unsigned short*)&gDraft_70ad60_DAT_00c41b10 += 0xffff;
             done++;
             if (done >= count)

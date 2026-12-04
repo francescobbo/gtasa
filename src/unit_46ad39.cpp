@@ -1552,7 +1552,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         CPed* ped = (CPed*)(gPedPool_46e2->AtHandle(gScriptParams[0]));
         char* veh = (ped->field_46c & 0x100) ? (((char *)ped->field_58c)) : 0;
         int idx = (int)(veh - gVehPool_46e2->objects) / 0xa18;
-        int handle = (*(unsigned char**)((char*)gVehPool_46e2 + 4))[idx] + (idx << 8);
+        int handle = gVehPool_46e2->flags[idx] + (idx << 8);
         if (handle != g_abbe44_46d3 && missionCleanup) {
             CVehicle* old = (CVehicle*)(gVehPool_46e2->AtHandle(g_abbe44_46d3));
             if ((char*)old) {

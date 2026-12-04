@@ -80,8 +80,13 @@ struct CNode_5ae1b0 {
     char pad_34[0x2];
     char numIds;        // +0x36
     char pad_37;
-    int ids[1];         // +0x38
+    int ids[16];        // +0x38 (Func_5aa1a0 clears 16 words from +0x38 ...)
+    int field_78[16];   // +0x78 (... and 16 from +0x78)
+    unsigned short field_b8; // +0xb8
+    unsigned char field_ba;  // +0xba
+    char pad_bb;
 };
+typedef char CNode_5ae1b0_size_check[sizeof(CNode_5ae1b0) == 0xbc || sizeof(void*) != 4 ? 1 : -1]; // 0x5ae470 allocates 0xbc-byte nodes
 
 class CUnk_5ae470 {
 public:

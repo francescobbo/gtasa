@@ -152,13 +152,21 @@ public:
     CCamMatrix field_a4c;             // +0xa4c the inverse of +0x974 (0x521f00)
     CCamMatrix field_a94;             // +0xa94
     CCamMatrix field_adc;             // +0xadc
-    char pad_b24[0xc54 - 0xb24];
+    union {
+        char pad_b24[0xc54 - 0xb24];
+        CVector m_avecFrustumNormals[4];  // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
+    };
     float field_c54;                  // +0xc54
     float field_c58;                  // +0xc58
     char pad_c5c[0xca0 - 0xc5c];
     int field_ca0;                    // +0xca0
     char pad_ca4[0xcf4 - 0xca4];
-    CCamElem16_cf4 field_cf4[5];      // +0xcf4 (the object is at least 0xd44 bytes)
+    CCamElem16_cf4 field_cf4[5];      // +0xcf4 (the object is at least 0xd58 bytes)
+    unsigned char field_d44;          // +0xd44 per-model vehicle settings filled (0x516990)
+    float field_d48;                  // +0xd48 current entry (0x516a80)
+    float field_d4c;                  // +0xd4c
+    float field_d50;                  // +0xd50
+    int field_d54;                    // +0xd54 model of the current entry
 };
 
 // A 0x94-byte entry of the camera shake table at 0xbfc0c0 (5 entries, indexed by CCamera +0xca0).

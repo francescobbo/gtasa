@@ -6,5 +6,6 @@ class CVehPool {
 public:
     int GetIndex(const char* vehicle); // 0x460f70
     char* objects; // +0x0
+    unsigned char* flags; // +0x4 one per slot (handle = flags[idx] + (idx << 8); same pool layout as CPedPool in PedPool.h)
     char* AtHandle(int h); // 0x4049b0  (from unit_46ad39.cpp)
 };

@@ -3647,7 +3647,7 @@ void CAEVehicleAudioEntity::ProcessDummySeaPlane(tVehicleAudioParams* params) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
     } else if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13)) {
-        float f = *(float*)(((char*)params->Vehicle) + 0x5a4) / 0.2199999988079071;
+        float f = ((CBoat*)params->Vehicle)->m_EngineSpeed / 0.2199999988079071;
         if (f > 1.0f)
             f = 1.0f;
         f = f >= 0.2000000029802322 ? (float)((f - 0.2000000029802322) / 0.800000011920929) : 0.0f;
@@ -3849,7 +3849,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
             CancelVehicleEngineSound(i);
         return;
     }
-    float t = (float)(*(float*)((char*)v + 0x988) / 1.5);
+    float t = (float)(((CPlane*)v)->m_fLeftRightSkid / 1.5);
     float turn = (float)fabs(t);
     turn = 1.0f < turn ? 1.0f : (0.0f > turn ? 0.0f : turn);
     float pedal = 0.0f; // sic: uninitialised in the original (the dead vehicle pointer's slot)
@@ -3870,7 +3870,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
         pedal = 0.1f;
     if (brake > 0)
         pedal = -0.05f;
-    float r = (float)(*(float*)((char*)v + 0x9c4) / 0.3400000035762787);
+    float r = (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
     r = 1.0f < r ? 1.0f : (0.0f > r ? 0.0f : r);
     float vol = g_bfb034 * r + g_93c318;
     float speed = g_93c328 * turn + r * g_bfb038 + g_93c320 + pedal;
@@ -4464,7 +4464,7 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(tVehicleAudioParams* params) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28)
         || !gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
         return;
-    float t = (float)(*(float*)(((char*)params->Vehicle) + 0x5a4) / 0.2199999988079071);
+    float t = (float)(((CBoat*)params->Vehicle)->m_EngineSpeed / 0.2199999988079071);
     GetAccelAndBrake(params);
     cam.Func_5b1e10(&gCamMatrix_bfcdbc);
     CVector* cp = gCamMatrix ? (CVector*)(gCamMatrix + 0x30) : &gCamPos;

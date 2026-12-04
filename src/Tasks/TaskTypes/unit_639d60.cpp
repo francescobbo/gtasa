@@ -622,7 +622,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     }
     if (!field_8) {
         CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, this->field_3c);
-        if (a && *(int*)((char*)a + 0x38))
+        if (a && a->field_38)
             return true;
         Func_63b300(ped);
     }
@@ -858,7 +858,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     (*(int*)&this->field_60.length) = 0;
     (*(short*)&this->field_60.set) = 0;
     this->field_4c = delta;
-    *(short*)(q + 0x6c) = 0x1a8;
+    this->field_6c = 0x1a8;
     this->field_50 = d;
     char c;
     const char* s = name;

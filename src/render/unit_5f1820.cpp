@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include "Unk_5cd0de.h"
 #include "Unk_unit_5f1820.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
@@ -2694,7 +2695,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
                 if (area != gCurrArea && area != 13)
                     continue;
                 CModelInfoVirt_5f8* mi = gModelInfos[e->m_modelIndex];
-                if (mi->GetModelType() != 1 || !(*(unsigned short*)((char*)mi + 0x12) & 0x200))
+                if (mi->GetModelType() != 1 || !(((CBaseModelInfo*)mi)->m_nFlags & 0x200))
                     continue;
                 CPlantRec14_5f9* r;
                 for (r = gPlantUsed14_c908ec; r; r = r->m_next)

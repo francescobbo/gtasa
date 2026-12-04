@@ -3705,6 +3705,8 @@ struct CCam_5ca { void Func_5ca180(struct CVector* a0, float a1, float a2, float
     float field_90;       // +0x90
     char pad_94[0x20];
     float field_b4;       // +0xb4
+    char pad_b8[0x148 - 0xb8];
+    CVector field_148;    // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
 }; // 0x5ca180 (the 4 args unused; types from the caller 0x534e40)
 extern char g_bfc465; // 0xbfc465 (camera flag)
 extern char g_bfc47b; // 0xbfc47b (fly-by started)
@@ -3785,7 +3787,7 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
         this->field_b4 = gCutFov_c4ed4c;
         return;
     }
-    *(CVector*)(c + 0x148) = *front;
+    this->field_148 = *front;
     CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
     *front = d;
     front->Normalise();

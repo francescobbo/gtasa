@@ -1121,7 +1121,7 @@ static void DeleteRwObjects_409(CPtrNode_409* n) {
     while (n) {
         CEntityV_409* e = n->item;
         n = n->next;
-        if (!(*(unsigned*)((char*)e + 0x1c) & 0x2400))
+        if (!(((CEntity*)e)->m_flags & 0x2400)) // the sector lists hold CEntity (their flags dword is +0x1c)
             e->DeleteRwObject();
     }
 }

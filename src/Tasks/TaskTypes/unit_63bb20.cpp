@@ -629,8 +629,8 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     }
     if (((CVehicle*)veh)->m_fHealth < before) {
         *((unsigned char*)veh + 0x508) = (unsigned char)slot;
-        *(CPed**)((char*)veh + 0x50c) = ped;
-        Func_568e60((char*)veh + 0x50c);
+        ((CVehicle*)veh)->field_50c = ped;
+        Func_568e60((char*)&((CVehicle*)veh)->field_50c);
     }
     if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) Func_4f1c70(0x9b);
     Func_4ed9e0(0, 0, 0x3f800000, (intptr_t)pos, 0, 0, 0);

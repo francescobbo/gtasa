@@ -341,9 +341,9 @@ void CNode_5ae1b0::Func_5aa1a0(CEntity* p_param_2, int p_param_3) {
     (*(unsigned int*)&this->entity) = param_2;
     (*(unsigned char*)&this->id) = param_3;
     (*(unsigned char*)&this->pad_e[1]) = 0;
-    *(unsigned short *)((char*)param_1 + 0xb8) = 0;
+    this->field_b8 = 0;
     (*(unsigned short*)&this->pad_34) = 0;
-    *(unsigned char *)((char*)param_1 + 0xba) = 0;
+    this->field_ba = 0;
     return;
 }
 #pragma auto_inline(on)
@@ -781,6 +781,8 @@ unsigned int CUnk_5ae470::Func_5ae380(unsigned int param_2) {
 struct CModelInfoSlot_4cea20 {
     char pad_0[0xd];
     unsigned char num2d;
+    char pad_e[0x6];
+    float* field_14; // +0x14 collision model pointer (CBaseModelInfo::m_pColModel, set by 0x4cebb0); starts with the box's six floats
     char* Get2dEffect(int i); // the 0x4cec80 method, defined in unit_4ce300.cpp
 };
 extern CModelInfoSlot_4cea20* g_modelInfo_b12818[]; // 0xb12818
@@ -1586,7 +1588,7 @@ void Func_62e8f0(int ped); // 0x62e8f0
 // Box of the entry's six floats (x0,y0,z0,x1,y1,z1), eight corners moved by the object matrix, then the
 // min/max of the moved corners go to Func_451690. Names are placeholders.
 void __fastcall Func_5aafe0(int param_1) {
-    float *p = *(float **)((char *)g_modelInfo_b12818[*(short *)(*(int *)(param_1 + 8) + 0x22)] + 0x14);
+    float *p = g_modelInfo_b12818[*(short *)(*(int *)(param_1 + 8) + 0x22)]->field_14;
     float x0 = p[0], y0 = p[1], z0 = p[2], x1 = p[3], y1 = p[4], z1 = p[5];
     float box[8][3] = {
         {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}, {x1, y0, z0},
@@ -3390,7 +3392,7 @@ void CNode_5ae1b0::Func_5aae60() {
     } while (iVar3 < 0x10);
     this->numIds = 0;
     ((CPathsCall_5aae60*)gPaths_9e6a90)->Func_451c30(this->pad_c);
-    if (*(char *)((char*)param_1 + 0xba) != 0) {
+    if (this->field_ba != 0) {
         char cVar1 = this->pad_e[0];
         int iVar4;
         if (cVar1 == 0) {
@@ -3402,7 +3404,7 @@ void CNode_5ae1b0::Func_5aae60() {
             if (cVar1 == 2) iVar4 = GetAnimBlockIndex("int_office");
         }
         RemoveAnimBlockRef(iVar4);
-        *(char *)((char*)param_1 + 0xba) = 0;
+        this->field_ba = 0;
     }
 }
 #pragma auto_inline(on)
@@ -3615,7 +3617,7 @@ static bool Draft_OutsideBox_5ae680(const float *mn, const float *mx, const floa
 // point-in-box tests (the camera box, the player 0 box, and the player 1 box when present).
 unsigned char Func_5ae680(int param_1, int param_2) {
     (void)param_1;
-    float *src = *(float **)((char *)g_modelInfo_b12818[*(short *)(param_2 + 0x22)] + 0x14);
+    float *src = g_modelInfo_b12818[*(short *)(param_2 + 0x22)]->field_14;
     float p0 = src[0], p1 = src[1], p2 = src[2], p3 = src[3], p4 = src[4], p5 = src[5];
     // the eight corners, as the decomp's stack slots lay them out (inputs to the transform below)
     float c[24] = {

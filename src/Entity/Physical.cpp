@@ -23,6 +23,7 @@ extern CAudioEngine gAudio; // 0x93c998
 #include "AudioEngine.h"
 #include "ColPoint.h"
 #include "ColData.h"
+#include "ColLine.h"
 #include "EntryInfoNode.h"
 #include "SurfaceInfos.h"
 #include "PedIntelligence.h"
@@ -3519,7 +3520,7 @@ void CPhysical::ProcessCollision() {
         for (int i = 0; i < col->Func_552e30(); i++) {
             CVector* line = (CVector*)(col->field_10 + i * 0x20);
             CVector p0 = *m_matrix * *line;
-            CVector p1 = *m_matrix * *(CVector*)((char*)line + 0x10);
+            CVector p1 = *m_matrix * ((CColLine*)line)->end;
             cps[i].field_28 = 0.0f;
             CVector up = { 0.0f, 0.0f, 1.0f };
             cps[i].normal = up;

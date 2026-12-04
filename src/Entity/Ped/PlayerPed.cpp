@@ -102,7 +102,7 @@ CPad* GetPad_626(int player);            // 0x550530
 struct CCam_626 { bool Func_516ee0(); char data[0x238]; }; // 0x516ee0
 extern CCam_626 gCams_bfc5bc[];          // 0xbfc5bc the camera's cams (0x238 each)
 extern unsigned char gActiveCam;  // 0xbfc4a1
-struct CAnimAssoc_626 { virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3(); virtual char Vfunc4(); };
+struct CAnimAssoc_626 { virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3(); virtual char Vfunc4(); char pad_4[0x20]; int field_24; /* +0x24 read by Func_6264a0 */ };
 CAnimAssoc_626* GetAtomicHierarchyId(int a);          // 0x7671c0
 struct CObj5bb_626 { bool Func_5bb690(); };  // 0x5bb690
 int Func_5bc0b0();                           // 0x5bc0b0
@@ -246,7 +246,7 @@ void CUnk_625f30::Func_6264a0() {
     if ((*(int*)&this->pad_484[112])) {
         CAnimAssoc_626* a = GetAtomicHierarchyId((*(int*)&this->pad_484[112]));
         if (a && a->Vfunc4() == 4) {
-            group = *(int*)((char*)a + 0x24);
+            group = a->field_24;
             if (group == 0x23 || group == 0x24) {
                 group = 0x39;
                 goto add;

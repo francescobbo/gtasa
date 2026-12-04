@@ -165,6 +165,7 @@ public:
     CFxSystem* prt_glass;            // +0x40
     CList_4b0300 m_entityFx;             // +0x44 CFxEntityNode_49f
     int field_50;                        // +0x50
+    int field_54;                        // +0x54 FxQuality (setter 0x4a4fe0, getter 0x4a4ff0; gta-reversed Fx_c::m_FxQuality)
 };
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
@@ -2217,13 +2218,13 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
 
 // 0x4a6dd0
 void CFx_b125e0::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
-    VehicleWaterBurst_49f47b(*(int*)((char*)this + 0x54), vehicle, point, slow, brightness,
+    VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
                              g_8a4038, g_8a403c, g_8a4040);
 }
 
 // 0x4a71a0
 void CFx_b125e0::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
-    VehicleWaterBurst_49f47b(*(int*)((char*)this + 0x54), vehicle, point, slow, brightness,
+    VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
                              g_8a4088, g_8a408c, g_8a4090);
 }
 

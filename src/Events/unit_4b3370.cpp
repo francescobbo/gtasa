@@ -29,6 +29,11 @@ struct CTaskMgr_4b3 { // intelligence + 0x4
 struct CIntel_4b3 { // ped + 0x47c
     char pad_0[4];
     CTaskMgr_4b3 taskMgr; // +0x4
+    char pad_5[0x70 - 5];
+    int field_70;                  // +0x70 (read as int, GetEventPriority)
+    char pad_74[0x272 - 0x74];
+    short field_272;               // +0x272
+    int field_274;                 // +0x274 compared with g_8b764c
     CTask* Func_61d280(int type); // 0x61d280
     bool Func_61e020(void* ped);  // 0x61e020
     bool Func_61dfb0(void* ped);  // 0x61dfb0
@@ -396,7 +401,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         return false;
     if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) || (((CPed*)field_14)->field_46c & 0x100))
         return false;
-    if (*(int*)((char*)INTEL(field_14) + 0x274) > g_8b764c)
+    if (INTEL(field_14)->field_274 > g_8b764c)
         return false;
     if (INTEL(ped)->Func_61e020(field_14))
         return false;
@@ -1532,7 +1537,7 @@ bool CEventStuckInAir::AffectsPed(void* ped) {
     if (((unsigned char*)ped)[0x46c] & 1)
         return false;
     // The ternary keeps the zero as an immediate in the original comparison.
-    return *(short*)((char*)INTEL(ped) + 0x272) == 0 ? false : true;
+    return INTEL(ped)->field_272 == 0 ? false : true;
 }
 
 // 0x4b8ed0
@@ -1551,7 +1556,7 @@ int CEventStuckInAir::GetEventPriority() {
     };
     if (field_c) {
         IntelligenceView* intel = (IntelligenceView*)INTEL(field_c);
-        if (intel->handler.GetCurrentEventType() != 93 && *(int*)((char*)INTEL(field_c) + 0x70) > 1)
+        if (intel->handler.GetCurrentEventType() != 93 && INTEL(field_c)->field_70 > 1)
             return 75;
     }
     return 63;
@@ -2871,7 +2876,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
         ev->Func_4bd620(group);
         int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
         if (!gPedGroups_4b3[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2
-            && (*(unsigned*)(*(char**)((char*)ev + 0x14) + 0x46c) & 0x100)) {
+            && (((CPed*)((CEventAcquaintancePed*)ev)->field_14)->field_46c & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
                 delay = 0;
