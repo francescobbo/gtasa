@@ -31,7 +31,7 @@
 // flagged slot is playing (states 3 / 5)
 // 0x4ee550
 void CAEPedSpeechAudioEntity::Service() {
-    bool any = false;
+    int any = 0;
     for (int i = 0; i < 6; i++) {
         char* s = ((char*)gSpeechSlots) + i * 0x1c;
         short& st = *(short*)s;
@@ -392,27 +392,25 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
 bool Func_4ee630() {
     short first = -1;
     for (short i = 0; i < 5; ++i) {
-        char* slot = ((char*)gSpeechSlots) + i * 0x1c;
+        char* slot = (char*)&gSpeechSlots[i];
         if (*(short*)slot)
             continue;
-        if (first == -1) {
-            first = i;
-            continue;
+        if (first != -1) {
+            if (i == -1)
+                return false;
+            char* firstSlot = (char*)&gSpeechSlots[first];
+            firstSlot[0x19] = 1;
+            slot[0x19] = 1;
+            *(short*)firstSlot = 4;
+            gConversationSlotSecond_bf0a3c = i;
+            gConversationSlotFirst_bf0a40 = first;
+            *(short*)slot = 4;
+            return true;
         }
-        if (i == -1)
-            return false;
-        char* firstSlot = ((char*)gSpeechSlots) + first * 0x1c;
-        firstSlot[0x19] = 1;
-        slot[0x19] = 1;
-        *(short*)firstSlot = 4;
-        gConversationSlotSecond_bf0a3c = i;
-        gConversationSlotFirst_bf0a40 = first;
-        *(short*)slot = 4;
-        return true;
+        first = i;
     }
     return false;
 }
-
 
 static bool UsesAlternateGreeting_4ee880(void* ped) {
     int type = *(int*)((char*)ped + 0x598);
@@ -760,12 +758,11 @@ struct CPedModelInfo_4ps { void Func_4d1510(); };          // 0x4d1510
 // and the ped's task 3 told
 // 0x4ee340
 void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
+    short m1 = -1;
     CMatrix unused; // an unused local (only its destructor runs)
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
-    CAESound* sound = (CAESound*)s;
-    short m1 = -1;
-    if ((short)playPos == m1) {
+    if (m1 == (short)playPos) {
         this->field_7c[28] = 0;
         if ((*(short*)&this->field_7c[22]) == 2)
             g_bf0a13 = 0;
@@ -792,11 +789,11 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
     *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
     CPed* ped = (CPed*)((char*)m_Entity);
     if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
-        sound->StopSound();
+        ((CAESound*)s)->StopSound();
     else if (!this->field_7c[31] && (char*)ped) {
         CPlaceable* p = (CPlaceable*)ped;
         CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-        sound->SetPosition(*v);
+        ((CAESound*)s)->SetPosition(*v);
     }
 }
 
@@ -805,12 +802,14 @@ void CAEPedSpeechAudioEntity::UpdateParameters(int s, int playPos) {
 bool ReservePlayerConversationSpeechSlot() {
     for (short i = 0; i < 5; i++) {
         if (*(short*)((char*)&gSpeechSlots[i]) == 0) {
-            if (i == -1)
-                return false;
-            gConversationSlotFirst_bf0a40 = i;
-            ((char*)&gSpeechSlots[i])[0x1a] = 1;
-            *(short*)((char*)&gSpeechSlots[i]) = 4;
-            return true;
+            if (i != -1) {
+                char* s = ((char*)gSpeechSlots) + i * 0x1c;
+                gConversationSlotFirst_bf0a40 = i;
+                s[0x1a] = 1;
+                *(short*)s = 4;
+                return true;
+            }
+            return false;
         }
     }
     return false;
@@ -824,14 +823,15 @@ bool RequestPlayerConversation(CPed* ped) {
     if (((char*)ped)[0x32e] || ((char*)ped)[0x32d])
         return false;
     if (!FindPlayerPed_4ps(-1)
-        || ((char*)&FindPlayerPed_4ps(-1)->m_speechAudio)[0x99] || ((char*)&FindPlayerPed_4ps(-1)->m_speechAudio)[0x9a]
+        || ((char*)FindPlayerPed_4ps(-1) + 0x294)[0x99] || ((char*)FindPlayerPed_4ps(-1) + 0x294)[0x9a]
         || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
         return false;
-    if (!ReservePlayerConversationSpeechSlot())
-        return false;
-    g_bf0a38 = ped;
-    g_bf0a17 = 1;
-    return true;
+    if (ReservePlayerConversationSpeechSlot()) {
+        g_bf0a38 = ped;
+        g_bf0a17 = 1;
+        return true;
+    }
+    return false;
 }
 
 // the single conversation line ended: its slot freed (unless busy)

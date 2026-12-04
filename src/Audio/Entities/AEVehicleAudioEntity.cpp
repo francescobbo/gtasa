@@ -1048,7 +1048,7 @@ float CAEVehicleAudioEntity::GetVolumeForDummyIdle(float a, float b) {
         return b;
     }
     double x = a / g_93bf4c;
-    a = 1.0 <= x ? 1.0 : 0.0 <= x ? x : 0.0;
+    a = x < 1.0 ? (x < 0.0 ? 0.0 : x) : 1.0;
     a = a * g_bfafc0 + g_93bf5c;
     if (m_State == VEHICLE_ENGINE_DUMMY_CRUISE) {
         b = GetPiecewiseLinear(b, 5, g_93c444);
@@ -1123,7 +1123,7 @@ void CAEVehicleAudioEntity::CancelVehicleEngineSound(unsigned short a) {
         float one = 1.0f;
         float* pr = &r;
         *pr = one > *pr ? *pr : one;
-        *pr = *pr < 0.0 ? 0.0f : (one < *pr ? one : *pr);
+        *pr = one < *pr ? one : (*pr < 0.0 ? 0.0f : *pr);
         m_ACPlayPercentWhenStopped = (short)(int)(r * 100.0);
         return;
     }
@@ -2494,9 +2494,9 @@ void CAEVehicleAudioEntity::GetAccelAndBrake(tVehicleAudioParams* params) {
     if (gReplayMode == 1) {
         CVehicle* v = params->Vehicle;
         float f = v->m_gasPedal;
-        if (f > 1.0f)
+        if (1.0f < f)
             f = 1.0f;
-        if (f < 0.0f)
+        if (0.0f > f)
             f = 0.0f;
         params->ThisAccel = (short)(f * 255.0);
         f = v->m_brakePedal > 1.0f ? 1.0f : v->m_brakePedal;

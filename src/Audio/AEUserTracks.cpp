@@ -184,21 +184,23 @@ int __stdcall Func_4ff62c(const char* name) {
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
 
 // 0x4ff470
-char* CUserTracks::LoadTrackFilename(int track) {
-    if (track >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
+char* CUserTracks::LoadTrackFilename(volatile int track) {
+    int idx = track;
+    if (idx >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
+    track = (int)(intptr_t)file; // the FILE* lives in the argument slot
     SetWorkDir("");
     if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
-    const UserTrackEntry* entry = &((const UserTrackEntry*)m_pTracks)[track];
+    const UserTrackEntry* entry = &((const UserTrackEntry*)m_pTracks)[idx];
     // sic: malloc result, seek and read results are not checked
     char* path = (char*)malloc(entry->length + 1);
-    FileSeek(file, entry->offset, SEEK_SET);
-    FileRead(file, path, entry->length);
-    FileClose(file);
+    FileSeek((FILE*)track, entry->offset, SEEK_SET);
+    FileRead((FILE*)track, path, entry->length);
+    FileClose((FILE*)track);
     path[entry->length] = 0;
     return path;
 }
@@ -218,7 +220,8 @@ int CUserTracks::SelectTrackIndex() {
     }
     int track;
     do {
-        track = RandomTrackIndex(0, (unsigned short)m_nTracks - 1);
+        int last = (unsigned short)m_nTracks;
+        track = RandomTrackIndex(0, last - 1);
     } while (track == g_c339e0 || IsTrackRemoved(track));
     g_c339e0 = track;
     return track;
@@ -284,8 +287,8 @@ int Func_4ff970(int a0) { return a0; }
 
 // 0x4ff980
 unsigned char __fastcall Func_4ff980(unsigned int value) {
-    volatile unsigned int v = value;
-    return ((volatile unsigned char*)&v)[3];
+    unsigned int v;
+    return ((unsigned char*)&v)[3];
 }
 
 // 0x4ff9a0
@@ -333,21 +336,21 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
         return decoder;
     }
     CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
-    if (stream) {
-        SetUserFilesWorkDir();
-        bool ready = stream->Initialise();
-        SetWorkDir("");
-        if (ready) {
-            switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
-            case 1: decoder = new CAEVorbisDecoder(stream, true); break;
-            case 2: decoder = new CAEWaveDecoder(stream); break;
-            case 3: decoder = new CAEWMADecoder(stream); break;
-            }
+    if (!stream)
+        return 0;
+    SetUserFilesWorkDir();
+    bool ready = stream->Initialise();
+    SetWorkDir("");
+    if (ready) {
+        switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
+        case 1: decoder = new CAEVorbisDecoder(stream, true); break;
+        case 2: decoder = new CAEWaveDecoder(stream); break;
+        case 3: decoder = new CAEWMADecoder(stream); break;
         }
-        if (!decoder) {
-            stream->~CAEDataStream();
-            operator delete(stream);
-        }
+    }
+    if (!decoder) {
+        stream->~CAEDataStream();
+        operator delete(stream);
     }
     return decoder;
 }
@@ -488,10 +491,10 @@ void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth) {
     if (depth >= 15)
         return 0;
-    int count = 0;
     char* search = (char*)malloc(lstrlenA(directory) + 6);
     lstrcpyA(search, directory);
     lstrcatA(search, "\\*.*");
+    int count = 0;
     WIN32_FIND_DATAA data;
     HANDLE find = FindFirstFileA(search, &data);
     free(search);

@@ -74,11 +74,6 @@ void CAERadioTrackManager::Reset() {
     m_RequestedSettings.StationID = (char)RandomTrackIndex(1, 0xd);
     m_RequestedSettings.BassSetting = 0;
     m_RequestedSettings.TrackFlags = 2;
-    for (int i = 0; i < 5; i++) {
-        m_RequestedSettings.TrackIndices[i] = -1;
-        m_RequestedSettings.TrackQueue[i] = -1;
-        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
-    }
     m_RequestedSettings.CurrTrackType = RADIO_TRACK_NONE;
     m_RequestedSettings.PrevTrackType = RADIO_TRACK_NONE;
     m_RequestedSettings.CurrTrackIdx = -1;
@@ -87,6 +82,11 @@ void CAERadioTrackManager::Reset() {
     m_SavedGameClockHours = 0xff;
     m_RadioAutoSelect = 1;
     m_BassEnhance = 1;
+    for (int i = 0; i < 5; i++) {
+        m_RequestedSettings.TrackIndices[i] = -1;
+        m_RequestedSettings.TrackQueue[i] = -1;
+        m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_NONE;
+    }
     m_RequestedSettings.CurrTrackID = -1;
     m_RequestedSettings.PrevTrackID = -1;
     m_RequestedSettings.PlayTime = 0;
@@ -839,19 +839,18 @@ __declspec(noinline) bool CAERadioTrackManager::QueueUpTracksForStation(char sta
             return true;
         }
         settings.TrackIndices[*trackCount] = ChooseMusicTrackIndex(station);
-        int base = station * 0x1f;
-        settings.TrackQueue[*trackCount] = gRadioMusicTracks[0][settings.TrackIndices[*trackCount] + base];
+        settings.TrackQueue[*trackCount] = gRadioMusicTracks[0][settings.TrackIndices[*trackCount] + station * 0x1f];
         settings.TrackTypes[*trackCount] = RADIO_TRACK_MUSIC;
         ++*trackCount;
         settings.TrackIndices[*trackCount] = settings.TrackIndices[*trackCount - 1];
-        settings.TrackQueue[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + base][1]);
+        settings.TrackQueue[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + station * 0x1f][0], gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + station * 0x1f][1]);
         if (IsTrackRemoved(settings.TrackQueue[*trackCount])) {
-            for (int t = 4;; t++) {
-                if (t > 10) {
+            for (int t = 0;;) {
+                if (t++ > 10) {
                     settings.TrackQueue[*trackCount] = -1;
                     break;
                 }
-                settings.TrackQueue[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + base][0], gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + base][1]);
+                settings.TrackQueue[*trackCount] = RandomTrackIndex(gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + station * 0x1f][0], gRadioOutroTrackRanges[settings.TrackIndices[*trackCount] + station * 0x1f][1]);
                 if (!IsTrackRemoved(settings.TrackQueue[*trackCount]))
                     break;
             }
@@ -938,69 +937,63 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
     if (AEAudioHardware.GetActiveTrackID() != next || next < 0)
         return;
     tRadioSettings& settings = m_ActiveSettings;
-    int* list = settings.TrackQueue;
     m_ActiveSettings.PrevTrackIdx = m_ActiveSettings.TrackIndices[0];
-    m_ActiveSettings.PrevTrackID = list[0];
+    m_ActiveSettings.PrevTrackID = m_ActiveSettings.TrackQueue[0];
     m_ActiveSettings.PrevTrackType = m_ActiveSettings.TrackTypes[0];
-    list[0] = list[1];
+    m_ActiveSettings.TrackQueue[0] = m_ActiveSettings.TrackQueue[1];
     m_ActiveSettings.TrackIndices[0] = m_ActiveSettings.TrackIndices[1];
     m_ActiveSettings.TrackTypes[0] = m_ActiveSettings.TrackTypes[1];
-    list[1] = list[2];
+    m_ActiveSettings.TrackQueue[1] = m_ActiveSettings.TrackQueue[2];
     m_ActiveSettings.TrackIndices[1] = m_ActiveSettings.TrackIndices[2];
     m_ActiveSettings.TrackTypes[1] = m_ActiveSettings.TrackTypes[2];
-    list[2] = list[3];
+    m_ActiveSettings.TrackQueue[2] = m_ActiveSettings.TrackQueue[3];
     m_ActiveSettings.TrackIndices[2] = m_ActiveSettings.TrackIndices[3];
     m_ActiveSettings.TrackTypes[2] = m_ActiveSettings.TrackTypes[3];
-    list[3] = list[4];
+    m_ActiveSettings.TrackQueue[3] = m_ActiveSettings.TrackQueue[4];
     m_ActiveSettings.TrackIndices[3] = m_ActiveSettings.TrackIndices[4];
     m_ActiveSettings.TrackTypes[3] = m_ActiveSettings.TrackTypes[4];
-    list[4] = -1;
+    m_ActiveSettings.TrackQueue[4] = -1;
     m_ActiveSettings.TrackTypes[4] = RADIO_TRACK_NONE;
     m_ActiveSettings.TrackIndices[4] = (char)0xff;
-    if (list[1] == -1) {
+    if (m_ActiveSettings.TrackQueue[1] == -1) {
         char st = m_ActiveSettings.StationID;
         if (st == 0xc) {
             if (!gUserTrackRadioMode && RandomBool(0.33f)) {
-                list[n] = ChooseAdvertIndex(0xc);
+                m_ActiveSettings.TrackQueue[n] = ChooseAdvertIndex(0xc);
                 settings.TrackTypes[n] = RADIO_TRACK_ADVERT;
                 n++;
             }
-            list[n] = gUserTracks.SelectTrackIndex();
+            m_ActiveSettings.TrackQueue[n] = gUserTracks.SelectTrackIndex();
             settings.TrackTypes[n] = RADIO_TRACK_USER;
-            settings.TrackIndices[n] = (char)list[n];
+            settings.TrackIndices[n] = (char)m_ActiveSettings.TrackQueue[n];
             char m = n + 1;
-            list[m] = gUserTracks.SelectTrackIndex();
+            m_ActiveSettings.TrackQueue[m] = gUserTracks.SelectTrackIndex();
             settings.TrackTypes[m] = RADIO_TRACK_USER;
-            settings.TrackIndices[m] = (char)list[m];
+            settings.TrackIndices[m] = (char)m_ActiveSettings.TrackQueue[m];
         } else {
             char k = m_ActiveSettings.TrackTypes[0];
-            char kind;
-            char who = st;
             if (k == 3 || k == 4 || k == 5) {
                 if (st == 0) {
-                    kind = 2;
-                    who = 0;
+                    QueueUpTracksForStation(0, &n, 2, settings);
                 } else {
                     if (m_TracksInARow[st] < 2 && RandomBool(0.5f)) {
                         if (RandomBool(0.5f))
                             QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_IDENT, settings);
-                        kind = 3;
+                        QueueUpTracksForStation(m_ActiveSettings.StationID, &n, 3, settings);
                     } else {
                         if (RandomBool(0.5f))
                             QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_IDENT, settings);
                         if (QueueUpTracksForStation(m_ActiveSettings.StationID, &n, RADIO_TRACK_DJ_BANTER, settings))
                             goto queued;
-                        kind = 1;
+                        QueueUpTracksForStation(m_ActiveSettings.StationID, &n, 1, settings);
                     }
-                    who = m_ActiveSettings.StationID;
                 }
             } else
-                kind = 3;
-            QueueUpTracksForStation(who, &n, kind, settings);
+                QueueUpTracksForStation(m_ActiveSettings.StationID, &n, 3, settings);
         }
     }
 queued:
-    AEAudioHardware.PlayTrack(list[0], m_ActiveSettings.TrackQueue[1], 0, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
+    AEAudioHardware.PlayTrack(m_ActiveSettings.TrackQueue[0], m_ActiveSettings.TrackQueue[1], 0, m_ActiveSettings.TrackFlags, m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_USER);
 }
 
 // 0x4f5cc0

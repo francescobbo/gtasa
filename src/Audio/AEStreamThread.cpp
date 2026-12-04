@@ -82,11 +82,11 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
         return;
     }
     EnterCriticalSection(&m_criticalSection);
-    bool user = m_bIsUserTrack;
+    unsigned char user = m_bIsUserTrack;
     int track = m_iTrackId, next = m_iNextTrackId;
-    unsigned char flag = m_TrackFlags;
+    unsigned char nextUser = m_bNextIsUserTrack;
     unsigned startMs = m_nStartMs;
-    bool nextUser = m_bNextIsUserTrack;
+    unsigned char flag = m_TrackFlags;
     m_bNeedsService = false;
     CAEStreamingDecoder* nextDec = 0;
     if (next != -1) {

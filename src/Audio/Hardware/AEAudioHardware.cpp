@@ -311,7 +311,7 @@ short CAEAudioHardware::GetNumAvailableChannels() { return m_nNumAvailableChanne
 
 // 0x4e2c00
 void CAEAudioHardware::GetChannelPlayTimes(short channel, short* playTimes) {
-    unsigned numChannels = m_aNumChannelsInSlot[channel];
+    unsigned short numChannels = m_aNumChannelsInSlot[channel];
     if (!playTimes)
         return;
     for (unsigned i = channel; i < numChannels - 1 + channel; i++)
