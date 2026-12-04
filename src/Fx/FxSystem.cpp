@@ -508,7 +508,7 @@ public:
     char pad_0[0x8];
     int field_8;          // +0x8
     char pad_c[0x68];
-    int field_74;         // +0x74
+    void* field_74;         // +0x74
 };
 
 // 0x4b2270
@@ -519,7 +519,7 @@ void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
     int iVar2;
 
     if (param_2 != (unsigned int *)0x0) {
-      if (this->field_74 == 0) {
+      if (((intptr_t)this->field_74) == 0) {
         iVar2 = (gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
         if (iVar2 == 0) {
           iVar2 = 0;
@@ -527,9 +527,9 @@ void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
         else {
           *(unsigned int *)(iVar2 + 0x10) = 0;
         }
-        this->field_74 = iVar2;
+        this->field_74 = (void*)(intptr_t)(iVar2);
       }
-      puVar1 = (*(unsigned int **)&this->field_74);
+      puVar1 = (((unsigned int *)this->field_74));
       *puVar1 = *param_2;
       puVar1[1] = param_2[1];
       puVar1[2] = param_2[2];
@@ -537,9 +537,9 @@ void CBranchBulkView_4b155f::Func_4b2270(unsigned int *param_2) {
       puVar1[4] = param_2[4];
       return;
     }
-    if ((*(void **)&this->field_74) != (void *)0x0) {
+    if ((this->field_74) != (void *)0x0) {
       (gta_missing_at(0x4b22cf, "unwritten call in bulk reconstruction"));
-      (*(unsigned int*)&this->field_74) = 0;
+      this->field_74 = 0;
     }
     return;
 }
@@ -553,7 +553,7 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
     int iVar3;
 
     if (*(int *)(this->field_8 + 0x20) != 0) {
-      if (this->field_74 == 0) {
+      if (((intptr_t)this->field_74) == 0) {
         iVar3 = (gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
         if (iVar3 == 0) {
           iVar3 = 0;
@@ -561,10 +561,10 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
         else {
           *(unsigned int *)(iVar3 + 0x10) = 0;
         }
-        this->field_74 = iVar3;
+        this->field_74 = (void*)(intptr_t)(iVar3);
       }
       puVar1 = *(unsigned int **)(this->field_8 + 0x20);
-      puVar2 = (*(unsigned int **)&this->field_74);
+      puVar2 = (((unsigned int *)this->field_74));
       *puVar2 = *puVar1;
       puVar2[1] = puVar1[1];
       puVar2[2] = puVar1[2];
@@ -572,9 +572,9 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
       puVar2[4] = puVar1[4];
       return;
     }
-    if ((*(void **)&this->field_74) != (void *)0x0) {
+    if ((this->field_74) != (void *)0x0) {
       (gta_missing_at(0x4b234f, "unwritten call in bulk reconstruction"));
-      (*(unsigned int*)&this->field_74) = 0;
+      this->field_74 = 0;
     }
     return;
 }
@@ -656,7 +656,7 @@ void CFxSystem::GetBoundingBoxWld(float* out) {
 // copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
 // 0x4b2230
 bool CBranchBulkView_4b155f::Func_4b2230(unsigned int *param_2) {
-    unsigned int *puVar1 = (*(unsigned int **)&this->field_74);
+    unsigned int *puVar1 = (((unsigned int *)this->field_74));
     if (puVar1 == 0)
         return false;
     param_2[0] = puVar1[0];

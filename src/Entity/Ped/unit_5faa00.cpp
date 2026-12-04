@@ -589,7 +589,7 @@ public:
     void Func_5fc280(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    int field_4;          // +0x4
+    char* field_4;          // +0x4
     char pad_8[0x4];
     unsigned int field_c; // +0xc
 };
@@ -601,17 +601,17 @@ void CBulkView_5faa00::Func_5fc280(int param_2) {
     int iVar2;
     unsigned char *pbVar3;
 
-    pbVar3 = (unsigned char *)(this->field_4 + (param_2 >> 8));
+    pbVar3 = (unsigned char *)(((intptr_t)this->field_4) + (param_2 >> 8));
     *pbVar3 = *pbVar3 & 0x7f;
-    pbVar3 = (unsigned char *)(this->field_4 + (param_2 >> 8));
+    pbVar3 = (unsigned char *)(((intptr_t)this->field_4) + (param_2 >> 8));
     *pbVar3 = *pbVar3 ^ (*pbVar3 ^ (unsigned char)param_2) & 0x7f;
     iVar2 = 0;
     this->field_c = 0;
-    bVar1 = *(*(unsigned char **)&this->field_4);
+    bVar1 = *(((unsigned char *)this->field_4));
     while ((bVar1 & 0x80) == 0) {
       iVar2 = iVar2 + 1;
       (*(int*)&this->field_c) = iVar2;
-      bVar1 = *(unsigned char *)(this->field_4 + iVar2);
+      bVar1 = *(unsigned char *)(((intptr_t)this->field_4) + iVar2);
     }
     return;
 }

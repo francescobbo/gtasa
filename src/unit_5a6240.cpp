@@ -205,7 +205,7 @@ public:
     void Func_5a6fc0(unsigned int want, int* outX, int* outY); // 0x5a6fc0
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x14];
-    int field_14;         // +0x14
+    char* field_14;         // +0x14
 };
 
 class CBranchBulkCall_4b03d0 {
@@ -244,7 +244,7 @@ int CTypedBulkCall_5a6440::Call(unsigned char c) {
 // Out-of-grid picks read as 1.
 // 0x5a6fc0
 void CTypedBulkView_5a6240::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
-    unsigned char* info = (*(unsigned char **)&this->field_14);
+    unsigned char* info = (((unsigned char *)this->field_14));
     int x, y;
     unsigned int cell;
     do {
@@ -336,7 +336,7 @@ unsigned int CTypedBulkView_5a6240::Func_5a66b0(int param_2, int param_3, unsign
 // 0x5a6b10
 bool CTypedBulkView_5a6240::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
     if (x >= 0 && y >= 0) {
-        unsigned char* info = (*(unsigned char **)&this->field_14);
+        unsigned char* info = (((unsigned char *)this->field_14));
         if (x + w <= (int)info[2] && y + h <= (int)info[3]) {
             char* col = (char*)this + 0x68 + x * 0x1e + y;
             for (int i = 0; i < w; i++, col += 0x1e) {
@@ -383,18 +383,18 @@ void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int p
       return;
     }
     if (param_2 == 0) {
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(*(unsigned char *)(this->field_14 + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)((unsigned int)*(unsigned char *)(this->field_14 + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)(*(unsigned char *)(((intptr_t)this->field_14) + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(0), (int)((unsigned int)*(unsigned char *)(((intptr_t)this->field_14) + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
       return;
     }
     if (param_2 == 2) {
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char *)(this->field_14 + 2) - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(this->field_14 + 2) - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char *)(((intptr_t)this->field_14) + 2) - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(((intptr_t)this->field_14) + 2) - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
       return;
     }
     if (param_2 == 3) {
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char *)(this->field_14 + 2) - param_3), (int)(*(unsigned char *)(this->field_14 + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(this->field_14 + 2) - 1), (int)((unsigned int)*(unsigned char *)(this->field_14 + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)((unsigned int)*(unsigned char *)(((intptr_t)this->field_14) + 2) - param_3), (int)(*(unsigned char *)(((intptr_t)this->field_14) + 3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+      ((CTypedBulkCall_5a6ba0*)(param_1))->Call((int)(*(unsigned char *)(((intptr_t)this->field_14) + 2) - 1), (int)((unsigned int)*(unsigned char *)(((intptr_t)this->field_14) + 3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
     }
     return;
 }
@@ -500,7 +500,7 @@ bool CTypedBulkView_5a6240::Func_5a70f0(int param_1, int param_2, int* param_3, 
     int local_4 = 0;
     int local_8, local_c;
     do {
-        unsigned char* info = (*(unsigned char **)&this->field_14);
+        unsigned char* info = (((unsigned char *)this->field_14));
         local_c = (int)info[2] - param_1;
         float f = (float)((rand() & 0xffff) * g_8a1cf8);
         int x = (int)((double)f * local_c);

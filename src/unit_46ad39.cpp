@@ -1631,7 +1631,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
     case 0xdd: { // is char in model (ped, vehicle model)
         CollectParameters(2);
         CPed* ped = (CPed*)(gPedPool_46e2->AtHandle(gScriptParams[0]));
-        UpdateCompareFlag(PedInVehicle_46e2((char*)ped) && *(short*)((((char *)ped->field_58c)) + 0x22) == gScriptParams[1]);
+        UpdateCompareFlag(PedInVehicle_46e2((char*)ped) && ped->field_58c->m_modelIndex == gScriptParams[1]);
         return 0;
     }
     case 0xdf: { // is char in any car

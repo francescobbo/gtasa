@@ -1697,7 +1697,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
             return;
         }
         me = (CPed*)ped;
-        if ((me->field_46c & 0x100) && me->field_58c && *(int*)((char*)me->field_58c + 0x460)) {
+        if ((me->field_46c & 0x100) && me->field_58c && (*(int*)&me->field_58c->m_driver)) {
             field_24 = 0;
             return;
         }

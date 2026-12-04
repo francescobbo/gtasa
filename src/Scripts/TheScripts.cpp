@@ -360,8 +360,8 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
     }
     case 0x8f4: { // player's record +0x43 = param; then followers of the player's group beyond (count - record +0x43) removed
         CollectParameters(1);
-        *(char*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x43) = (char)gScriptParams[0];
-        int idx = *(int*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        (*(char*)&((FindPlayerPed_9d9(-1))->m_playerData)->m_nScriptLimitToGangSize) = (char)gScriptParams[0];
+        int idx = ((FindPlayerPed_9d9(-1))->m_playerData)->m_nPlayerGroup;
         CPlayerPedData* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_8f4* g = (CGroupMembers_8f4*)((char*)gPedGroups_c96788 + idx * 0x2d4);
         int n = g->Func_6121a0() - (unsigned char)((char*)rec)[0x43];
@@ -2179,7 +2179,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         {
             CPed* p = (CPed*)gPedPool_f->AtHandle(gScriptParams[0]);
             bool r = false;
-            if ((p->field_46c & 0x100) && *(int*)((((char *)p->field_58c)) + 0x590) == 6)
+            if ((p->field_46c & 0x100) && p->field_58c->m_nVehicleType == 6)
                 r = true;
             UpdateCompareFlag(r);
         }
@@ -2888,7 +2888,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         return 0;
     case 0x9dd: { // remove followers of the player's group beyond (count - record +0x43 - param) (original: when > 0)
         CollectParameters(1);
-        int idx = *(int*)((char*)(FindPlayerPed_9d9(-1))->m_playerData + 0x38);
+        int idx = ((FindPlayerPed_9d9(-1))->m_playerData)->m_nPlayerGroup;
         CPlayerPedData* rec = (FindPlayerPed_9d9(-1))->m_playerData;
         CGroupMembers_9dd* g = (CGroupMembers_9dd*)((char*)gPedGroups_c96788 + idx * 0x2d4);
         int n = g->Func_6121a0() - (unsigned char)((char*)rec)[0x43] - gScriptParams[0];
@@ -3847,7 +3847,7 @@ void Func_6cbe50_b3(const char* text, int n1, unsigned short time, int flag, int
 // the current weapon of a ped set to slot (players: their chosen weapon)
 static void SetCurrentWeapon_b3(CPed* ped, int slot) {
     if (ped->IsPlayer())
-        *(char*)((char*)ped->m_playerData + 0x20) = (char)slot;
+        (*(char*)&ped->m_playerData->m_nChosenWeapon) = (char)slot;
     else
         ped->SetCurrentWeaponSlot(slot);
 }
@@ -3938,7 +3938,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         CPed* ped = (CPed*)gPedPool_b3->AtHandle(gScriptParams[0]);
         int slot = ped->GiveWeapon(gScriptParams[1], gScriptParams[2], 1);
         if (ped->IsPlayer()) {
-            *(char*)((char*)ped->m_playerData + 0x20) = (char)slot;
+            (*(char*)&ped->m_playerData->m_nChosenWeapon) = (char)slot;
             return 0;
         }
         ped->SetCurrentWeaponSlot(slot);
@@ -9433,7 +9433,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         CPed* ped = (CPed*)gPedPool_482->AtHandle(gScriptParams[0]);
         char r = 0;
         if ((ped->field_46c & 0x100) && (((char *)ped->field_58c))
-            && ((ped->field_58c))->Func_70c4c0() && *(short*)((((char *)ped->field_58c)) + 0x22) != 0x1ae)
+            && ((ped->field_58c))->Func_70c4c0() && ped->field_58c->m_modelIndex != 0x1ae)
             r = 1;
         UpdateCompareFlag(r);
         return 0;

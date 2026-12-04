@@ -50,7 +50,7 @@ public:
     unsigned int Func_653090(int param_2, int unused0, int unused1);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
-    int field_18;         // +0x18
+    void* field_18;         // +0x18
 };
 
 // 0x653090
@@ -59,8 +59,8 @@ unsigned int CLayoutBulkView_652fb0::Func_653090(int param_2, int unused0, int u
     void *pvVar1;
     void *pvVar2;
 
-    if (this->field_18 != 0) {
-      pvVar1 = (*(void **)&this->field_18);
+    if (((intptr_t)this->field_18) != 0) {
+      pvVar1 = (this->field_18);
       pvVar2 = LayoutBulkCall_4e07c0((void *)(*(void **)(param_2 + 0x18)), (int)(10));
       if (pvVar1 == pvVar2) {
         *(unsigned int *)((intptr_t)pvVar1 + 0x1c) = -4.0f;

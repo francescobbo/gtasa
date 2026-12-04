@@ -4420,7 +4420,7 @@ public:
     void Func_70bd20();
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x460];
-    int field_460;        // +0x460
+    char* field_460;        // +0x460
     char pad_464[0x24];
     unsigned char field_488; // +0x488
 };
@@ -4430,13 +4430,13 @@ void CEhBulkView_70ad60::Func_70bd20() {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
     int iVar2 = 0;
-    if (this->field_460 != 0) {
+    if (((intptr_t)this->field_460) != 0) {
         uVar1 = EhBulkCall_444000();
         if ((char)uVar1 == '\0') {
-            EhBulkCall_4405a0(this->field_460, 0x33, '\0', 0);
+            EhBulkCall_4405a0(((intptr_t)this->field_460), 0x33, '\0', 0);
         }
         CEhBulkEvent_4b8600 ev((void *)param_1);
-        char *ped = (*(char **)&this->field_460);
+        char *ped = (this->field_460);
         char *intel = *(char **)(ped + 0x47c);
         CEhBulkCall_4b2b30 *grp = (CEhBulkCall_4b2b30 *)(intel + 0x68);
         grp->Call((int *)&ev, 0);

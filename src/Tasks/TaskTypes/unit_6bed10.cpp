@@ -1525,8 +1525,8 @@ public:
     void Func_6c1240(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    int field_c;          // +0xc
-    int field_10;         // +0x10
+    int* field_c;          // +0xc
+    int* field_10;         // +0x10
 };
 
 // 0x6c1240
@@ -1536,9 +1536,9 @@ void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
     int *piVar2;
 
     piVar2 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
-    (*(int **)&this->field_c) = piVar2;
+    (this->field_c) = piVar2;
     *(unsigned short *)((intptr_t)piVar2 + 0x2e) = *(unsigned short *)((intptr_t)piVar2 + 0x2e) | 8;
-    puVar1 = (unsigned short *)(this->field_c + 0x2e);
+    puVar1 = (unsigned short *)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 4;
     ((CTypedBulkCall_4d8df0*)(this->field_c))->Call((unsigned int)(0x6bee00), (unsigned int)(param_1));
     return;
@@ -1728,9 +1728,9 @@ void CTypedBulkView_6bed10::Func_6c2ce0(int param_2) {
     int param_1 = (intptr_t)this;
     int *piVar1;
 
-    if (this->field_10 == 0) {
+    if (((intptr_t)this->field_10) == 0) {
       piVar1 = TypedBulkCall_4de870((int)(*(int *)(param_2 + 0x18)), (int)(0), (int)(0x8d), (float)(gTypedDraft_8a24b8));
-      (*(int **)&this->field_10) = piVar1;
+      (this->field_10) = piVar1;
       ((CTypedBulkCall_4d8df0*)((intptr_t)piVar1))->Call((unsigned int)(0x6c0880), (unsigned int)(param_1));
     }
     ((CTypedBulkCall_6c2a30*)((int *)param_1))->Call((int *)((int *)param_2));
@@ -1971,9 +1971,9 @@ public:
     void Func_6c0630(int unused0);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0xc];
-    int field_c;          // +0xc
+    void* field_c;          // +0xc
     void *field_10;       // +0x10
-    int field_14;         // +0x14
+    void* field_14;         // +0x14
     unsigned char field_18; // +0x18
     char pad_19[0x1];
     unsigned char field_1a; // +0x1a
@@ -1983,15 +1983,15 @@ public:
 unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param_3, int unused0) {
     int param_1 = (intptr_t)this;
     if ((param_3 != 1) && (param_3 != 2)) {
-      if (this->field_c != 0) {
-        *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
+      if (((intptr_t)this->field_c) != 0) {
+        *(unsigned int *)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
       }
       return 0;
     }
-    if (this->field_c != 0) {
-      *(unsigned int *)(this->field_c + 0x1c) = -4.0f;
-      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_c)))->Call((int)(0x4db9e0), (int)(0));
-      (*(unsigned int*)&this->field_c) = 0;
+    if (((intptr_t)this->field_c) != 0) {
+      *(unsigned int *)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
+      ((CLayoutBulkCall_4d8e10*)((this->field_c)))->Call((int)(0x4db9e0), (int)(0));
+      this->field_c = 0;
     }
     return 1;
 }
@@ -2003,10 +2003,10 @@ void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
       ((CLayoutBulkCall_4d8e10*)(this->field_10))->Call((int)(0x4db9e0), (int)(0));
       (*(unsigned int*)&this->field_10) = 0;
     }
-    if (this->field_14 != 0) {
-      *(unsigned int *)(this->field_14 + 0x1c) = -8.0f;
-      ((CLayoutBulkCall_4d8e10*)((*(void **)&this->field_14)))->Call((int)(0x4db9e0), (int)(0));
-      (*(unsigned int*)&this->field_14) = 0;
+    if (((intptr_t)this->field_14) != 0) {
+      *(unsigned int *)(((intptr_t)this->field_14) + 0x1c) = -8.0f;
+      ((CLayoutBulkCall_4d8e10*)((this->field_14)))->Call((int)(0x4db9e0), (int)(0));
+      this->field_14 = 0;
     }
     this->field_1a = 1;
     this->field_18 = 1;

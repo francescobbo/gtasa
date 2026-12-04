@@ -61,7 +61,7 @@ void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
 void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
     int start = -1;
     int period;
-    CPed* d = *(CPed**)((char*)ped->field_58c + 0x460);
+    CPed* d = ped->field_58c->m_driver;
     if (d && d != ped) {
         CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)d->m_intelligence + 4))->FindTaskByType(0x2c5);
         if (t) {
@@ -254,7 +254,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
 // 0x6675d0
 void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
     CPed* player = FindPlayerPed(0);
-    if (*(CPed**)((char*)ped->field_58c + 0x460) == player)
+    if (ped->field_58c->m_driver == player)
         return;
     if (ped->m_pedType == 6)
         return;
