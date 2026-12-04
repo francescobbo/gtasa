@@ -512,8 +512,8 @@ int Func_5bc8b0(CUnk_5bb5d7* p0, int a1) {
 int GetClothesTxdSlot(int i);                    // 0x765d00
 unsigned AppendKey(unsigned key, const char* s); // 0x54d0d0 key of name + s
 struct CDirectory_5bc {
-    bool FindItem(unsigned key, int* offset, int* size);
-}; // 0x541de0
+    bool FindItem(unsigned key, int* offset, int* size); // 0x541de0
+};
 extern CDirectory_5bc gPlayerImgDir;                                // 0xc4ed14
 void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
 extern int gPlayerImg;                                              // 0xc49938

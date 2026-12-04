@@ -224,9 +224,9 @@ void CVehicle_70b3::ProcessDelayedExplosion() {
 }
 
 struct CPhysForce_70b {
-    void ApplyTurnForce(CVector f, CVector p);
-    void Func_685fd0(CVector f, CVector p);
-}; // 0x553a40, 0x685fd0
+    void ApplyTurnForce(CVector f, CVector p); // 0x553a40
+    void Func_685fd0(CVector f, CVector p);    // 0x685fd0
+};
 struct CVehicle_70b4 {
     bool Func_70b3a0(char* ped);
     bool Func_70b4e0(char* ped, unsigned char seat);
@@ -317,17 +317,17 @@ void CVehicle_70b63::Func_70b630(char* ped) {
 }
 
 struct CPlayerInfo_70b {
-    void Func_561860(int a);
+    void Func_561860(int a); // 0x561860
     char pad[0x190];
-}; // 0x561860
+};
 extern CPlayerInfo_70b gPlayers[2];       // 0xc100d0 (+0xb8 money, +0x150 max armour)
 extern unsigned char gPlayerIndex;        // 0xc100bc
 char* FindPlayerPed_70b(int n);           // 0x560ee0
 void RequestModel_70b(int id, int flags); // 0x408b00
 void IncrementStat(int a, float b);       // 0x572cd0
 struct CPhysMove_70b {
-    void ApplyMoveForce(CVector f);
-}; // 0x5539e0
+    void ApplyMoveForce(CVector f); // 0x5539e0
+};
 struct CVehicle_70b6 {
     void SetDriver_70b6c0(char* ped);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -967,8 +967,8 @@ struct CFindNode_70d {
 };
 // atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
 struct CVehicleUpgradeAudio_70d {
-    void SetRadioBassSetting(int setting, float value);
-}; // 0x513120
+    void SetRadioBassSetting(int setting, float value); // 0x513120
+};
 extern CVehicleUpgradeAudio_70d gVehicleUpgradeAudio_70d; // 0x93c998
 extern unsigned short gModel_93fff0;                      // 0x93fff0
 extern unsigned short gModel_93fff4;                      // 0x93fff4
@@ -1090,8 +1090,8 @@ int Func_4d2be0(int atomic, int);                                               
 bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type);         // 0x732d20
 extern char gCreatingDamaged;                                                            // 0xb12810
 struct CUpgradeQuaternion_70d {
-    void Get(float* matrix);
-}; // 0x5b27a0
+    void Get(float* matrix); // 0x5b27a0
+};
 
 // 0x70c730
 bool CVehicle::Func_70c730() {
@@ -1855,9 +1855,9 @@ CVehicleSub_710090::CVehicleSub_710090() {
 #include <new>
 #include "RwGlobals.h"
 struct CAEVehicleAudio_710 {
-    CAEVehicleAudio_710();
+    CAEVehicleAudio_710(); // 0x501e80 (the vehicle's audio entity at +0x138)
     char d[0x258];
-}; // 0x501e80 (the vehicle's audio entity at +0x138)
+};
 // member objects at +0x138 (audio) and +0x390 (0x710090), then the fields (layout by offset)
 // 0x710170
 CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
@@ -1948,8 +1948,8 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
 }
 
 struct CVehicleLighting_70a {
-    void UpdateFromWheels();
-}; // 0x70ab50
+    void UpdateFromWheels(); // 0x70ab50
+};
 struct CVehicleModelLighting_4d3 {
     void UpdatePreRenderLighting(float light);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -1957,8 +1957,8 @@ struct CVehicleModelLighting_4d3 {
     int field_1c; // +0x1c
 }; // 0x4d3b80
 struct CVehicleLights_710 {
-    void Func_731390();
-}; // 0x731390
+    void Func_731390(); // 0x731390
+};
 
 // 0x7104f0
 void CVehicle::PreRender() {
@@ -2209,9 +2209,9 @@ extern float gWheelRandMax_94b9f8;                               // 0x94b9f8
 extern float gBrakeBase_caca14;                                  // 0xcaca14
 CVector* CrossProduct_710(CVector* out, CVector* a, CVector* b); // 0x5b3220
 struct CPhysF_710 {
-    void ApplyMoveForce(CVector f);
-    void ApplyTurnForce(CVector f, CVector p);
-}; // 0x5539e0, 0x553a40
+    void ApplyMoveForce(CVector f);            // 0x5539e0
+    void ApplyTurnForce(CVector f, CVector p); // 0x553a40
+};
 struct CVehicle_710d {
     void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust,
                      float brake, float adhesion, char wheel, int unused, int* state, short surface);
@@ -2737,11 +2737,11 @@ struct CFxWheelEffects_718 {
     void Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
 };
 struct CPlayerPed_627_70d {
-    void Func_627620(char, float);
-}; // 0x627620 (defined in unit_625f30.cpp)
+    void Func_627620(char, float); // 0x627620 (defined in unit_625f30.cpp)
+};
 struct CUnk_6f53d0_70d {
-    void Func_6f55a0(int state);
-}; // 0x6f55a0 (defined in unit_6f3e47.cpp)
+    void Func_6f55a0(int state); // 0x6f55a0 (defined in unit_6f3e47.cpp)
+};
 extern CFxWheelEffects_718 gFx; // 0xb125e0
 
 struct CAudioWheelEffects_718 {
@@ -3241,14 +3241,14 @@ extern int g_cb92d8_71c[];                        // 0xcb92d8
 extern char gVtbl_CAEVehicleAudioEntity_8ad618[]; // 0x8ad618
 extern char gVtbl_CAEAudioEntity[];               // 0x8a3170
 struct CAEVehAudio_71c {
-    void Func_507550();
-}; // 0x507550
+    void Func_507550(); // 0x507550
+};
 struct CAESound_71c {
-    void Func_4fefa0();
-}; // 0x4fefa0 (dtor of the member at +0x184)
+    void Func_4fefa0(); // 0x4fefa0 (dtor of the member at +0x184)
+};
 struct CAEBase_71c {
-    void Func_4fb500();
-}; // 0x4fb500 (dtor of the member at +0x8)
+    void Func_4fb500(); // 0x4fb500 (dtor of the member at +0x8)
+};
 // 0x70deb0
 void CVehicle::Func_70deb0() {
     int index = FindRecord((intptr_t)this + 0xa320);
@@ -3353,8 +3353,8 @@ struct CNode_71e570 : CPair_4b02c0 {
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
 struct CVehicleLinkedUpgrades_71d {
-    short Func_4d1700(int model);
-}; // 0x4d1700
+    short Func_4d1700(int model); // 0x4d1700
+};
 extern CVehicleLinkedUpgrades_71d gUpgradeLinks; // 0xbc5e00
 extern unsigned short gModelId_93ffe4;           // 0x93ffe4
 
@@ -3456,18 +3456,18 @@ bool CEntryPool_71e::Init() {
 // the real member is CNode_71e570::Func_71ee20; calling it through CNode_71e570 lets the compiler see its body
 // (defined below) and reorder the `next` load in Update (92% -> 78%), so this call stays opaque
 struct CPoolEntry_71e {
-    void Func_71ee20(float t);
-}; // 0x71ee20
+    void Func_71ee20(float t); // 0x71ee20
+};
 struct CListCount_71e {
-    int GetCount();
-}; // 0x4b03d0
+    int GetCount(); // 0x4b03d0
+};
 void WorldRemove(char* e); // 0x57c480
 struct CDeletable_71e {
     virtual void Delete(int flags);
 };
 struct CCamVis_71e {
-    bool IsSphereVisible(CVector* c, float r);
-}; // 0x421f00
+    bool IsSphereVisible(CVector* c, float r); // 0x421f00
+};
 extern CCamVis_71e gCameraVis_71e;                               // 0xbfc448
 extern CPlaceable gCamera_71e;                                   // 0xbfc448
 extern char gEntryTypes_94bbf8[][0x2c];                          // 0x94bbf8 (+4: count range, low / high byte)
@@ -3558,8 +3558,8 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 struct CLampDamage_71ad {
-    unsigned PanelState(int part);
-}; // 0x6f5470
+    unsigned PanelState(int part); // 0x6f5470
+};
 
 static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
     char* mi = gLampModelInfo_71ad[vehicle->m_modelIndex];
@@ -3855,11 +3855,11 @@ extern float gVehicleBrakeLightR_71b;  // 0x94bbec
 extern float gVehicleBrakeLightG_71b;  // 0x94bbf0
 extern float gVehicleBrakeLightB_71b;  // 0x94bbf4
 struct CVehicleLightDamage_71b {
-    int Func_6f5420(int lamp);
-}; // 0x6f5420
+    int Func_6f5420(int lamp); // 0x6f5420
+};
 struct CVehicleLightPopup_71b {
-    int Func_5005e0();
-}; // 0x5005e0
+    int Func_5005e0(); // 0x5005e0
+};
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz,
               float distance, float r, float g, float b, char fog, char shadows, void* entity); // 0x73f180
 
@@ -4017,8 +4017,8 @@ struct CVehicleHorn_71a {
     int field_514; // +0x514
 };
 struct CVehicleHornPad_71a {
-    bool Func_5508c0();
-}; // 0x5508c0
+    bool Func_5508c0(); // 0x5508c0
+};
 extern CVehicleHornPad_71a gPad0Stick;          // 0xc007e8
 extern unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
 extern unsigned char gSirenInputIndex_71a;      // 0xc008fe
@@ -5980,12 +5980,12 @@ unsigned int CVehicle::Func_70e790(int param_2) {
 }
 
 struct CFxSystem_70e {
-    void SetOffsetPos_4b1ca0(void* pos);
-    void Play_4b1910();
-}; // 0x4b1ca0 0x4b1910
+    void SetOffsetPos_4b1ca0(void* pos); // 0x4b1ca0
+    void Play_4b1910();                  // 0x4b1910
+};
 struct CWeapon_70e {
-    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a);
-}; // 0x76e050
+    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a); // 0x76e050
+};
 // 0x70ecb0
 void CVehicle::Func_70ecb0(void* param_2, void* param_3, unsigned int* param_4, int param_5) {
     int param_1 = (intptr_t)this;
@@ -9561,8 +9561,8 @@ void CVehicle::Func_71a820(unsigned int param_2, int param_3, char param_4) {
 void SetStatValue(int stat, float v); // 0x570900
 class CUnk_70ad60_5bb660 {
 public:
-    void Func_5bb660(const char* name, int i);
-}; // 0x5bb660
+    void Func_5bb660(const char* name, int i); // 0x5bb660
+};
 
 // 0x71cd90
 void CVehicle::Func_71cd90(char param_2) {

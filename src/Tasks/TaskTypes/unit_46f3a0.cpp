@@ -481,9 +481,9 @@ bool VectorsDiffer(const CVector* a, const CVector* b) {
 
 // the go-to target (+0x10), radius +0x1c / +0x20; flag 4 of +0x24 marks it new (unless unchanged and not forced)
 struct CGoToTarget_46f {
-    void SetTarget(CVector* p, float r, float r2, char force);
+    void SetTarget(CVector* p, float r, float r2, char force); // 0x46fdd0
     char b[0x28];
-}; // 0x46fdd0
+};
 // 0x46fdd0
 void CGoToTarget_46f::SetTarget(CVector* p, float r, float r2, char force) {
     // the self-compare of +0x1c is in the original (a NaN-aware test); kept for the match
@@ -887,8 +887,8 @@ struct CAcquaintance_470 {
 int GetPedTypeBit(int a0); // 0x6251d0
 extern int gCurrArea;      // 0xbffbe4
 struct CPedIntelligence_470 {
-    void Func_61da30(bool setDefault);
-}; // 0x61da30
+    void Func_61da30(bool setDefault); // 0x61da30
+};
 void Func_4a1190();                         // 0x4a1190
 extern char gString_b12020_470[];           // 0xb12020
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
@@ -917,8 +917,8 @@ char* Func_4a0d20_lb9(int i);                             // 0x4a0d20
 void Func_4a1fe0_lb9(int a, int b);                       // 0x4a1fe0
 void Func_4a11d0_lb9();                                   // 0x4a11d0
 struct CObjectF_lb9 {
-    float Func_5b6260();
-}; // 0x5b6260
+    float Func_5b6260(); // 0x5b6260
+};
 extern int gChainControl;         // 0xc09ad8
 extern char g_94bd45;             // 0x94bd45
 extern int g_945740;              // 0x945740
@@ -933,8 +933,8 @@ typedef char*(__thiscall* PtrThis_h0)(char*);
 void RemoveIplAndIgnore_405990(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 struct CFireMgr_h0 {
-    int Func_5496e0(float x0, float y0, float z0, float x1, float y1, float z1);
-}; // 0x5496e0
+    int Func_5496e0(float x0, float y0, float z0, float x1, float y1, float z1); // 0x5496e0
+};
 extern char gFireMgr_h0[];                               // 0xbff250
 int Func_706190(int veh, unsigned char b);               // 0x706190
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
@@ -955,8 +955,8 @@ void Func_7060b0(int param_1);                                                  
 void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4); // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 struct CIntel_p2 {
-    void SetDecisionMaker(int dm);
-}; // 0x61ce70
+    void SetDecisionMaker(int dm); // 0x61ce70
+};
 typedef void(__thiscall* VoidThis_p2)(char*);
 struct CQuat_p2 { // CQuaternion (4 floats)
     float q[4];

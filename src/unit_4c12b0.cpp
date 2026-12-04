@@ -209,8 +209,8 @@ public:
 };
 #define INTEL_4C(p) (*(CIntel_4c**)((p) + 0x47c))
 struct CAttractorMgr_4c2 {
-    bool HasSpace(void* fx, void* entity);
-}; // 0x607dd0
+    bool HasSpace(void* fx, void* entity); // 0x607dd0
+};
 CAttractorMgr_4c2* GetPedAttractorManager(); // 0x608cd0
 extern float g_9484d4;                       // 0x9484d4
 extern int g_8ba7a8;                         // 0x8ba7a8

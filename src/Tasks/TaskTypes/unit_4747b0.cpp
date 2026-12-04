@@ -22,11 +22,11 @@ struct CStandStillLocal_474 {                                            // CTas
     char pad[0x20];
 };
 struct CGoToSetTarget_475 {
-    void SetTarget(CVector* p, float r, float r2, char force);
-}; // 0x46fdd0 CTaskComplexGoToPointAndStandStill
+    void SetTarget(CVector* p, float r, float r2, char force); // 0x46fdd0 CTaskComplexGoToPointAndStandStill
+};
 struct CFollowSetTarget_475 {
-    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force);
-}; // 0x69bf60 CTaskComplexFollowNodeRoute
+    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force); // 0x69bf60 CTaskComplexFollowNodeRoute
+};
 struct CSeekMatrix_475 : CMatrix { // a CMatrix with the attached rw matrix cleared, destroyed at the end
     CSeekMatrix_475() {
         m_attached = 0;

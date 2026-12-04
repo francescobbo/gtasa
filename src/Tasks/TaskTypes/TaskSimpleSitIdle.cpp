@@ -12,8 +12,8 @@ extern int gTimeMs; // 0xc0fd74
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
 struct CTaskSimpleRaw_653 {
-    void Construct();
-}; // 0x639a10 (CTaskSimple ctor)
+    void Construct(); // 0x639a10 (CTaskSimple ctor)
+};
 extern char gTaskSimpleSitIdleVtbl_8b8e24[]; // 0x8b8e24
 extern CIkMgr gIkMgr;                        // 0xca21e0
 void AssocDeleteCB(void*, void*);            // 0x4db9e0, an empty function used as a callback
@@ -84,8 +84,8 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
 
 // the deleting dtor (the vtable store, ~CTaskSimple, back to the task pool)
 struct CTaskSimpleD_65a {
-    void Destruct();
-}; // 0x639a20
+    void Destruct(); // 0x639a20
+};
 void TaskPoolDelete_65a(void* p); // 0x639c10
 // 0x65a750
 void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
@@ -101,11 +101,11 @@ void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
 // when the timer runs out (the look-at ended)
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 struct CPedScan_65a {
-    int Func_61c160();
-}; // 0x61c160 the closest ped
+    int Func_61c160(); // 0x61c160 the closest ped
+};
 struct CTaskSimpleSitIdleStart_65a {
-    void Func_653310(void* ped);
-}; // 0x653310
+    void Func_653310(void* ped); // 0x653310
+};
 // 0x65a780
 bool CTaskSimpleSitIdle::ProcessPed(void* p) {
     char* b = (char*)this;

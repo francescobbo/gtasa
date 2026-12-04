@@ -68,8 +68,8 @@ void Func_5731f0();                                                             
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 struct CIntelView_627_61d350 {
-    CTask* Func_61d350();
-}; // 0x61d350 (on the ped intelligence)
+    CTask* Func_61d350(); // 0x61d350 (on the ped intelligence)
+};
 extern unsigned char gActiveCam; // 0xbfc4a1
 struct CAnimAssociationDelete_627 {
     virtual void DeletingDestructor(unsigned flags);
@@ -352,11 +352,11 @@ void CPlayerPed::Func_628270(int type) {
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
 struct CCamFx_627 {
-    void Func_521880(float range, CVector pos, CVector* start, CVector* end);
-}; // 0x521880 (ecx = 0xbfc448) the aim line
+    void Func_521880(float range, CVector pos, CVector* start, CVector* end); // 0x521880 (ecx = 0xbfc448) the aim line
+};
 struct CIntel_61cfb0 {
-    bool Func_61cfb0(CVector* pos);
-}; // 0x61cfb0 (ecx = the ped's intelligence)
+    bool Func_61cfb0(CVector* pos); // 0x61cfb0 (ecx = the ped's intelligence)
+};
 void Func_57c3b0_627();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 char* Func_7771e0_627(int weaponType, int skill);                                                               // 0x7771e0
 extern char g_bfc063;                                                                                           // 0xbfc063
@@ -490,14 +490,14 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
 struct CPedGroupRef_6290 {
-    bool Func_612120(void* ped);
-}; // 0x612120 (ecx = 0xc96788)
+    bool Func_612120(void* ped); // 0x612120 (ecx = 0xc96788)
+};
 struct CGroupTask_6290 {
-    void* Func_61d280(int type);
-}; // 0x61d280 (group)
+    void* Func_61d280(int type); // 0x61d280 (group)
+};
 struct CEventView_6290 {
-    void* Func_4b2d70(int type);
-}; // 0x4b2d70 (group + 0x68)
+    void* Func_4b2d70(int type); // 0x4b2d70 (group + 0x68)
+};
 void* Func_639c00_6290(int size);                                    // 0x639c00 (TaskNew)
 void __fastcall Func_4b82d0_6290(void* e, int, int a, int b, int c); // 0x4b82d0 (sic: argument meaning unknown)
 
@@ -637,8 +637,8 @@ void CPlayerPed::Func_6298c0(bool on) {
 }
 
 struct CObjFlags_629d70 {
-    bool Func_5b6200();
-}; // 0x5b6200 m_objectFlags bit 9
+    bool Func_5b6200(); // 0x5b6200 m_objectFlags bit 9
+};
 bool Func_4a3130(void* e); // 0x4a3130
 extern char g_bfc063;      // 0xbfc063
 // 0x629d70
@@ -738,18 +738,18 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
 struct CGroupView_62a5 {
-    float Func_616a20();
-}; // 0x616a20
+    float Func_616a20(); // 0x616a20
+};
 struct CMembers_62a5 {
-    int Func_6121a0();
-}; // 0x6121a0 the follower count
+    int Func_6121a0(); // 0x6121a0 the follower count
+};
 struct CWeaponInfoView_62a5 {
     int fireType;
 };
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 struct CAcqView_62a5 {
-    void Func_625330(int how, unsigned bits);
-}; // 0x625330 (clears the bits)
+    void Func_625330(int how, unsigned bits); // 0x625330 (clears the bits)
+};
 bool Func_625f00();                 // 0x625f00
 int Func_560da0_62a5(int a, int b); // 0x560da0
 unsigned Func_468270();             // 0x468270
@@ -1052,13 +1052,13 @@ change:
 // ---- 0x62c1a0 the player's per-frame control
 CPad* GetPad_550530(int i); // 0x550530
 struct CAudioFront_62c {
-    void ReportFrontendAudioEvent(int ev, float a, float b);
-}; // 0x512f80
+    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80
+};
 extern CAudioFront_62c gAudio; // 0x93c998
 extern CCamera gCamera_62c;    // 0xbfc448
 struct CGroupView_62c {
-    float Func_616ae0(CPed** out);
-}; // 0x616ae0
+    float Func_616ae0(CPed** out); // 0x616ae0
+};
 void Func_73b830();                                                              // 0x73b830
 void Func_73b7e0(float f);                                                       // 0x73b7e0
 float Func_570260(int stat);                                                     // 0x570260
@@ -1474,8 +1474,8 @@ extern double gAngHi_8a1fb8;     // 0x8a1fb8
 extern double gAngScale_8a3e88;  // 0x8a3e88
 extern float gAngNorm_945afc;    // 0x945afc
 struct CPedView_626a10 {
-    float Func_626a10(CPed* other);
-}; // 0x626a10 (ecx = the ped itself)
+    float Func_626a10(CPed* other); // 0x626a10 (ecx = the ped itself)
+};
 float Func_54cbd0_629(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(int param_1, int param_2); // 0x6283b0
 

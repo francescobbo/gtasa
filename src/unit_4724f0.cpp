@@ -141,8 +141,8 @@ extern char gZoneInfos[][0x11];                              // 0xc2eff8
 extern CPedPool* gPedPool;                                   // 0xc018a8
 extern CObjectPool* gObjectPool;                             // 0xc018b4
 struct CPedIntelligence_d18 {
-    bool Func_61d150(int type);
-}; // 0x61d150
+    bool Func_61d150(int type); // 0x61d150
+};
 int Func_59f940(int handle);                             // 0x59f940 blip index of a handle, -1 when stale
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 CDecisionMakers* GetDecisionMakers();                    // 0x46d320
@@ -167,8 +167,8 @@ struct CUnk_c019a8b_lb8 {
 };
 extern CUnk_c019a8b_lb8 g_c019a8b_lb8; // 0xc019a8
 struct CVehPoolH_lb8 {
-    char* AtHandle(int h);
-}; // 0x4049b0
+    char* AtHandle(int h); // 0x4049b0
+};
 extern CVehPoolH_lb8* gVehPoolH_lb8;    // 0xc018ac
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80_lb8(const char* name); // 0x4a1b80
@@ -182,11 +182,11 @@ struct CTask6c16e0_lb8 {
     int field_8; // +0x8
 }; // 0x6c16e0
 struct CPedIntel_lb8 {
-    CTask6c16e0_lb8* Func_61d390(char a);
-}; // 0x61d390
+    CTask6c16e0_lb8* Func_61d390(char a); // 0x61d390
+};
 struct CVeh_41cc90_472 {
-    void Func_41cc90(int a);
-}; // 0x41cc90
+    void Func_41cc90(int a); // 0x41cc90
+};
 void Func_45f2b0(void* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
@@ -197,8 +197,8 @@ void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0
 extern float g_8a2488_472;                                                  // 0x8a2488
 extern float g_8bcd04_472;                                                  // 0x8bcd04
 struct CBreakMgr_472 {
-    bool Func_5b58a0(char* o, CVector* v, float f, int a);
-}; // 0x5b58a0
+    bool Func_5b58a0(char* o, CVector* v, float f, int a); // 0x5b58a0
+};
 extern CBreakMgr_472 gBreakMgr_472;       // 0xc41308
 int Func_6758b0_472(char* veh, int seat); // 0x6758b0
 struct CTaskCtor_472 {
@@ -207,36 +207,36 @@ struct CTaskCtor_472 {
 };
 void Func_407fb0(char a0); // 0x407fb0
 struct CCarCheck_472 {
-    void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h);
-}; // 0x46aad0
+    void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h); // 0x46aad0
+};
 extern CCarCheck_472 gCarCheck_b08408; // 0xb08408
 struct CVehDmg_472 {
-    void Func_6f57d0(char* v, int component, float imp, float mult);
-}; // 0x6f57d0
+    void Func_6f57d0(char* v, int component, float imp, float mult); // 0x6f57d0
+};
 void AddToListA_4705e0(int value); // 0x4705e0
 void Func_46f800(int a0);          // 0x46f800
 int Func_46f730_472();             // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 struct CPedPoolGetAt_b2 {
-    char* GetAt(int i);
-}; // 0x4085d0 (0 when the slot is free)
+    char* GetAt(int i); // 0x4085d0 (0 when the slot is free)
+};
 struct CScrPed_b2 {
     bool Func_469e00(char* ped); // 0x469e00 (ped +0x530 is 54..56)
 };
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
 char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 struct CPedCreated_b2 {
-    void Func_600a80(char by);
-}; // 0x600a80 SetCharCreatedBy
+    void Func_600a80(char by); // 0x600a80 SetCharCreatedBy
+};
 extern CMissionEntities gMissionEntities_b2; // 0xb081a8
 extern float g_8a3804_b2;                    // 0x8a3804 start of the nearest-distance search
 struct CVeh_6cff90_b2 {
-    void Func_6cff90(float a, float b, float c, float d, float e);
-}; // 0x6cff90
+    void Func_6cff90(float a, float b, float c, float d, float e); // 0x6cff90
+};
 struct CVeh_6ff930_b2 {
-    void Func_6ff930();
-}; // 0x6ff930
+    void Func_6ff930(); // 0x6ff930
+};
 void Func_6253b0(int a, int b, int c); // 0x6253b0
 extern char gScrI[0x1e00];             // 0xb0a6c0 (0x3c each)
 extern int gScreenW, gScreenH;         // 0xca3db0, 0xca3db4
@@ -247,8 +247,8 @@ extern double g_8a1fa8_b2;             // 0x8a1fa8
 extern double g_8a2b68_b2;             // 0x8a2b68
 struct CRGBA_72f340_b2 {
     unsigned char r, g, b, a;
-    CRGBA_72f340_b2* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340_b2* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 extern char gFx_cc69d8[][0x40];  // 0xcc69d8
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
@@ -266,8 +266,8 @@ void InitClumpAnimData(void* clump);                                          //
 void* BlendAnimation_4de620(char* clump, void* hier, int flags, float delta); // 0x4de620
 extern char g_abbe23;                                                         // 0xabbe23
 struct CVehicle_70ffe0 {
-    void Func_70ffe0(int a0);
-}; // 0x70ffe0
+    void Func_70ffe0(int a0); // 0x70ffe0
+};
 extern unsigned int g_c9bf7c_b2[];        // 0xc9bf7c
 extern unsigned short gNumScriptRects_b2; // 0xabc4cc
 // 0x472860

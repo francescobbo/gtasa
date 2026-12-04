@@ -2362,8 +2362,8 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
 
 // the task that sends a ped to queue place `slot` (0x694ef0 CTaskComplexGoToAttractor, 0x2c)
 struct CTaskGoToAttractorV_60a {
-    CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6);
-}; // 0x694ef0
+    CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6); // 0x694ef0
+};
 // 0x60abb0
 bool CPedAttractor::Func_60abb0(CPed* ped) {
     for (CPed** it = field_c; it != field_10; it++) {

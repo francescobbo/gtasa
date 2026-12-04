@@ -104,11 +104,11 @@ struct CWalkAssoc_687670 {
     unsigned short field_2e; // +0x2e flags
 };
 struct CFacialView_687670 {
-    void Func_6c06f0(float a, float b);
-}; // 0x6c06f0
+    void Func_6c06f0(float a, float b); // 0x6c06f0
+};
 struct CIntelView_687670 {
-    CFacialView_687670* Func_61d440(char a);
-}; // 0x61d440
+    CFacialView_687670* Func_61d440(char a); // 0x61d440
+};
 CWalkAssoc_687670* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
 CWalkAssoc_687670* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
 CWalkAssoc_687670* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10

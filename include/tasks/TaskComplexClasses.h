@@ -1771,8 +1771,8 @@ public:
 
 // the object at CTaskComplexLeaveCar +0x1c as its dtor uses it (0x676340, empty)
 struct CDriveTargetDtor {
-    ~CDriveTargetDtor();
-}; // 0x676340
+    ~CDriveTargetDtor(); // 0x676340
+};
 class CTaskComplexLeaveCar : public CTaskComplex { // vtable 0x8b9818
 public:
     CTaskComplexLeaveCar(int, int, int, char, char);           // 0x65f0d0

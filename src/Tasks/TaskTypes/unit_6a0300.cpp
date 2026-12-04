@@ -356,8 +356,8 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
 
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
 struct CTaskSimpleCtor_6a14f0 {
-    void Construct();
-}; // 0x639a10 CTaskSimple::CTaskSimple
+    void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
+};
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 class CVtBulkCall_6a03e0 {
 public:
@@ -743,8 +743,8 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(void* ped, int priority, void* event)
 extern unsigned gTimeMs;                 // 0xc0fd74
 extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
 struct CInteriorMgrCall_5ae050 {
-    bool Func_5ae050(int a);
-}; // 0x5ae050
+    bool Func_5ae050(int a); // 0x5ae050
+};
 extern float gAnimOffsets_ca6430[4][3];                                           // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 extern float g_8a3ed4;                                                            // 0x8a3ed4
 extern float g_8a1d44;                                                            // 0x8a1d44 3.0f
@@ -873,18 +873,18 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 struct CTaskStandStill_6a1d50 {
-    void* Ctor(int time, char a, char b, float r);
-}; // 0x651550
+    void* Ctor(int time, char a, char b, float r); // 0x651550
+};
 struct CTaskRunAnim_6a1d50 {
-    void* Ctor(int a, int b, DArg c, DArg d, int e, char f);
-}; // 0x63a250
+    void* Ctor(int a, int b, DArg c, DArg d, int e, char f); // 0x63a250
+};
 struct CTaskCtor_6a1d50 {
-    void* Ctor(int group, int id, float blend, char flag);
-}; // 0x639f80
+    void* Ctor(int group, int id, float blend, char flag); // 0x639f80
+};
 struct CInteriorMgrCall_6a1d50 {
-    bool Func_5ae050(int a);
-    int Func_5aa7c0(int a);
-}; // 0x5ae050, 0x5aa7c0
+    bool Func_5ae050(int a); // 0x5ae050
+    int Func_5aa7c0(int a);  // 0x5aa7c0
+};
 extern float g_8a251c;                                    // 0x8a251c
 void __fastcall Func_654f40(void* self, int);             // 0x654f40 sequence ctor
 void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 sequence add
@@ -1254,11 +1254,11 @@ struct CSphere_6a2250 {
     float r;
 };
 struct CIntMgrFind_6a2250 {
-    void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b);
-}; // 0x5aa430
+    void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b); // 0x5aa430
+};
 struct CIntMgrCall_5ae1b0 {
-    CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped);
-}; // 0x5ae1b0
+    CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped); // 0x5ae1b0
+};
 extern CIkMgr gIkMgr;            // 0xca21e0
 int RandomRange(int lo, int hi); // 0x407320
 extern float g_8a1f80;           // 0x8a1f80

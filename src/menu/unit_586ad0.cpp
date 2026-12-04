@@ -75,12 +75,12 @@ public:
 };
 class CClass_b125e0 {
 public:
-    void Func_4a4fe0(int a);
-}; // 0x4a4fe0
+    void Func_4a4fe0(int a); // 0x4a4fe0
+};
 class CClass_d1dc80 {
 public:
-    void Func_77b0b0(float a, int b);
-}; // 0x77b0b0
+    void Func_77b0b0(float a, int b); // 0x77b0b0
+};
 extern CClass_bfd4e0 gObj_bfd4e0;         // 0xbfd4e0
 extern CClass_b125e0 gObj_b125e0;         // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80;         // 0xd1dc80

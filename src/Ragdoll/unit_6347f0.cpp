@@ -320,8 +320,8 @@ void Func_635230(CVector* angles, float* quat) {
 }
 
 struct CListInit_635 {
-    void Func_4b03c0();
-}; // 0x4b03c0 clears {head, tail, count}
+    void Func_4b03c0(); // 0x4b03c0 clears {head, tail, count}
+};
 // 0x6353c0
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     char* q = (char*)this;

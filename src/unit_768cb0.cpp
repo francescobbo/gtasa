@@ -33,8 +33,8 @@
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 struct CPedAlive_76 {
-    bool Func_600030();
-}; // 0x600030 (a ped's alive test)
+    bool Func_600030(); // 0x600030 (a ped's alive test)
+};
 // clears an owner reference (ped, type 3) once that ped is no longer alive
 static inline void ForgetDeadOwner_76(char*& owner) {
     if (owner && (*(unsigned char*)(owner + 0x36) & 7) == 3 && !((CPedAlive_76*)owner)->Func_600030())
@@ -134,8 +134,8 @@ bool Func_76cee0(int p1, char* p2, float p3, float p4, float p5, float p6, float
 }
 
 struct CFxSys_76de50 {
-    void Kill_4b1a10();
-}; // 0x4b1a10
+    void Kill_4b1a10(); // 0x4b1a10
+};
 struct CWeapon_76de50 {
     int type; // +0x0
     char pad_4[0x14];
@@ -204,8 +204,8 @@ extern CFx_768 gFx;                                                          // 
 void* FirstAssocWithFlag(void* clump, int flags);                            // 0x4e09a0
 CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
 struct CVehDamage_768 {
-    void InflictDamage(char* by, int weapon, float amount, CVector at);
-}; // 0x711d10
+    void InflictDamage(char* by, int weapon, float amount, CVector at); // 0x711d10
+};
 extern CFireMgr gFireManager_768;                     // 0xbff250
 extern CCam gCamera;                                  // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
@@ -217,8 +217,8 @@ struct CObjHit_768 {
 };
 float DotProduct_768(const CVector* a, const CVector* b); // 0x410150
 struct CGlassHits_768 {
-    void ReportBulletHit_513000(char* e, int surface, CColPoint_768* cp, float angle);
-}; // 0x513000
+    void ReportBulletHit_513000(char* e, int surface, CColPoint_768* cp, float angle); // 0x513000
+};
 extern CGlassHits_768 gObj_93c998;                   // 0x93c998
 void WasGlassHitByBullet_768(char* e, CVector pos);  // 0x739d60
 void AddBulletTrace_768(CVector* from, CVector* to); // 0x6fb110
@@ -488,8 +488,8 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
 void IncrementStat_771(unsigned short stat, float v);       // 0x572cd0
 bool IsCoopGameGoingOn_76a();                               // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
 struct CInterestingEvents_76a {
-    void Add(int type, char* entity);
-}; // 0x61e970
+    void Add(int type, char* entity); // 0x61e970
+};
 extern CInterestingEvents_76a gInterestingEvents_76a; // 0xc97e88
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
 extern CCamera gCamera_76a;                           // 0xbfc448
@@ -1074,8 +1074,8 @@ void UpdateExplosions_76a6d0() {
 }
 
 struct CFxKill_76b {
-    void Kill();
-}; // 0x4b1a10 (the fx system's kill)
+    void Kill(); // 0x4b1a10 (the fx system's kill)
+};
 // the fire-type projectiles (type 0x27) that are still live: an explosion at the object, the fx killed,
 // the record deactivated and the object flagged 0x800
 // 0x76b9f0
@@ -1128,14 +1128,14 @@ void RemoveProjectile_76ba80(CProjectileRec_76b* r, char* obj) {
 void Func_57eaf0_76b(float x, float y, float z, float r, char* owner); // 0x57eaf0
 struct CFxPrtMult_76b {
     float r, g, b, a, size, f5, life;
-    CFxPrtMult_76b* Init(float r, float g, float b, float a, float size, float f5, float life);
-}; // 0x4b2990
+    CFxPrtMult_76b* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
+};
 extern CFxSystem* gFxSmoke;                                                                              // 0xb12600
 CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b);                             // 0x5b3220
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 struct CObjAttach_76b {
-    void Func_55e490(char* e, int a1, int a2);
-}; // 0x55e490
+    void Func_55e490(char* e, int a1, int a2); // 0x55e490
+};
 float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float a, char b, char* c);
 CVehicle* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 extern char* gIgnoreEntity_76b;                              // 0xc100b0
@@ -1596,14 +1596,14 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     field_15 = 0;
 }
 struct CEntity_76e050 {
-    char Func_544140();
-}; // 0x544140 (on-screen test)
+    char Func_544140(); // 0x544140 (on-screen test)
+};
 struct CVec_76e050 {
-    void Func_4b2990(float a, float b, float c, float d, float e, float f, float g);
-}; // 0x4b2990 (on the 3 floats at its this)
+    void Func_4b2990(float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (on the 3 floats at its this)
+};
 struct CFxSys_76e050 {
-    void Func_4b1a90(void* a, void* b, float c, void* d, float e, float f, float g, int h);
-}; // 0x4b1a90 (this = g_b125f4)
+    void Func_4b1a90(void* a, void* b, float c, void* d, float e, float f, float g, int h); // 0x4b1a90 (this = g_b125f4)
+};
 extern char g_bfc44c[];      // 0xbfc44c (a position, used when the camera pointer is null)
 extern char* gbfc45c_76e050; // 0xbfc45c (camera pointer)
 extern char* gb125f4_76e050; // 0xb125f4 (the particle object)
@@ -2020,8 +2020,8 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
 struct CFx_770 {
-    void Kill();
-}; // 0x4b1a10
+    void Kill(); // 0x4b1a10
+};
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id); // 0x4e07c0
 extern unsigned gPrevTimeInMs;                                 // 0xc0fd6c
 extern unsigned gTimeMs_770;                                   // 0xc0fd74
@@ -2305,8 +2305,8 @@ void CUnk_76d5f0::Func_76d5f0(char v) {
 
 void Func_7771d0(); // 0x7771d0
 struct CColModelRef_76d {
-    void RemoveCollisionVolumes();
-}; // 0x41a750
+    void RemoveCollisionVolumes(); // 0x41a750
+};
 
 // 0x76d640
 void Func_76d640() {
@@ -2347,8 +2347,8 @@ struct CTaskVt_76d6 { // the task's virtual slot 4 (+0x10)
     virtual int GetType_76d6();
 };
 struct CEventGroup_76d6 {
-    void Add_4b2b30(CEvtDamage_768* e, bool unused);
-}; // 0x4b2b30
+    void Add_4b2b30(CEvtDamage_768* e, bool unused); // 0x4b2b30
+};
 extern float gBlendDelta_8a251c;                                             // 0x8a251c
 char* FindPlayerPed_76d(int n);                                              // 0x560ee0 (declared above; kept for the local use)
 char* Func_7771e0_76d6(int handle, int kind);                                // 0x7771e0
@@ -2776,14 +2776,14 @@ extern double gF_8a1ef0_771;        // 0x8a1ef0
 extern double gF_8be4d0_771;        // 0x8be4d0
 extern float gF_c0fd50_771;         // 0xc0fd50
 struct CFxObj_4a4ef0 {
-    void Func_4a4ef0(void* m, V3_771* pos, V3_771* dir);
-}; // 0x4a4ef0 (this = the effects object 0xb125e0, gFx)
+    void Func_4a4ef0(void* m, V3_771* pos, V3_771* dir); // 0x4a4ef0 (this = the effects object 0xb125e0, gFx)
+};
 struct CFxSystem_4b2380 {
-    void Func_4b2380(int a);
-}; // 0x4b2380 (CFxSystem member; not in Fx.h)
+    void Func_4b2380(int a); // 0x4b2380 (CFxSystem member; not in Fx.h)
+};
 struct CCameraAim_521880 {
-    void Func_521880(float range, float x, float y, float z, V3_771* o1, V3_771* o2);
-}; // 0x521880 (this = the camera; the by-value vector is x, y, z on the stack)
+    void Func_521880(float range, float x, float y, float z, V3_771* o1, V3_771* o2); // 0x521880 (this = the camera; the by-value vector is x, y, z on the stack)
+};
 extern char gCams_bfc5bc[];                                                                           // 0xbfc5bc the camera's CCams (0x238 each)
 extern double gD_8be4c8_771;                                                                          // 0x8be4c8 (0.0174532..., the degrees to radians factor)
 char* FindPlayerPed(int player);                                                                      // 0x560ee0 (one-arg call site)
@@ -3144,8 +3144,8 @@ char* RpHAnimHierarchyGetMatrixArray_768(void* hier);                           
 void RwV3dTransformPoints_768(CVector* out, const CVector* in, int n, const float* m);     // 0x8225a0
 bool ProcessLineSphere_768(const float* line, const float* sphere, char* cp, float* minT); // 0x411500
 struct CColPointAssign_41aa00 {
-    void Assign(void* src);
-}; // 0x41aa00 CColPoint::operator= (this = the destination, ret 4)
+    void Assign(void* src); // 0x41aa00 CColPoint::operator= (this = the destination, ret 4)
+};
 // 0x7727f0
 // draft: a shot that hit vehicle *hit. When the ray from->to meets the bone sphere of the driver or a passenger
 // (occupant +0x470 bit 26 set), *hit becomes that occupant. The vehicle-body test (vehicle +0x590 == 0) is not
@@ -3270,8 +3270,8 @@ bool CWeaponFire_772::Func_772e30(char* owner, CVector* from, CVector* to, char*
 }
 
 struct CNextBulkCall_774610 {
-    unsigned char Call(int, CVector*, int, int, float);
-}; // 0x774610 (see Vehicle.cpp)
+    unsigned char Call(int, CVector*, int, int, float); // 0x774610 (see Vehicle.cpp)
+};
 // 0x774610
 // draft skeleton: the bulk-call wrapper for weapon types 0x23 / 0x24 (owner's matrix offset, then a line test
 // from the owner). The other branches and the line-test tail are not transcribed and call gta_missing_at.

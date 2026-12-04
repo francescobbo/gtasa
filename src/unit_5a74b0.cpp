@@ -239,8 +239,8 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
 #include "Task.h"
 #include "BaseModelInfo.h"
 struct CTaskMgr_5aef {
-    CTask* Func_6ad8d0();
-}; // 0x6ad8d0 first non-null primary task
+    CTask* Func_6ad8d0(); // 0x6ad8d0 first non-null primary task
+};
 char* FindPlayerPed(int player); // 0x560ee0
 extern int gTimeMs;              // 0xc0fd74
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
@@ -1588,30 +1588,30 @@ extern char gDraft_c40eb4[];                                                    
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 struct CPedCalls_5a74b0 {
-    void Func_600a80(char);
-}; // 0x600a80 CPed::SetCharCreatedBy (ret 0x4)
+    void Func_600a80(char); // 0x600a80 CPed::SetCharCreatedBy (ret 0x4)
+};
 struct CPedIntelCalls_5a74b0 {
-    void Func_61ce70(int);
-}; // 0x61ce70 on the ped's intelligence (+0x47c) (ret 0x4)
+    void Func_61ce70(int); // 0x61ce70 on the ped's intelligence (+0x47c) (ret 0x4)
+};
 struct CTaskMgrCalls_5a74b0 {
-    void Func_6add10(unsigned int task, int slot, int b);
-}; // 0x6add10 on the intelligence's task manager (+4) (ret 0xc)
+    void Func_6add10(unsigned int task, int slot, int b); // 0x6add10 on the intelligence's task manager (+4) (ret 0xc)
+};
 struct CTaskCtor_5a74b0 {
-    unsigned int Func_6a0300(int);
-}; // 0x6a0300 a task constructor on fresh memory (ret 0x4)
+    unsigned int Func_6a0300(int); // 0x6a0300 a task constructor on fresh memory (ret 0x4)
+};
 struct CBrains_5a74b0 {
-    void Func_472630(const char* name, int entity, int type);
-}; // 0x472630 on the manager at 0xb08648 (ret 0xc)
+    void Func_472630(const char* name, int entity, int type); // 0x472630 on the manager at 0xb08648 (ret 0xc)
+};
 struct CPathCalls_5a74b0 {                        // on the path manager at 0x9e6a90
     void Func_451690(float, float, float, float); // 0x451690 ret 0x10
     void Func_451930(unsigned int);               // 0x451930 ret 0x4
 };
 struct CObjectCtor_5a74b0 {
-    unsigned int Func_5b8f40(int model, int);
-}; // 0x5b8f40 CObject::CObject(model, create) on fresh memory (ret 0x8)
+    unsigned int Func_5b8f40(int model, int); // 0x5b8f40 CObject::CObject(model, create) on fresh memory (ret 0x8)
+};
 struct CModelInfoCalls_5a74b0 {
-    char* Func_4cec80(int i);
-}; // 0x4cec80 a model info's i-th 2d effect (ret 0x4)
+    char* Func_4cec80(int i); // 0x4cec80 a model info's i-th 2d effect (ret 0x4)
+};
 extern char gPaths[];              // 0x9e6a90
 extern CList_4b0300 gList_c3a564;  // 0xc3a564 the free list of the furniture nodes
 extern char gInteriorMgr_c3c788[]; // 0xc3c788
@@ -2558,9 +2558,9 @@ unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int*
 void BulkCall_62e8f0(unsigned int* p);                                                   // 0x62e8f0
 
 struct CPedAlive_76 {
-    bool Func_600030();
-    bool Func_5fbea0();
-}; // 0x600030 (a ped's alive test), 0x5fbea0 (IsAlive)
+    bool Func_600030(); // 0x600030
+    bool Func_5fbea0(); // 0x5fbea0
+}; // (a ped's alive test), (IsAlive)
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of Func_5600f0 dropped: stubbed above)
 
@@ -3371,8 +3371,8 @@ extern char gInteriorMgr_c3c788[];       // 0xc3c788
 extern char gPaths_9e6a90[];             // 0x9e6a90
 extern char gPedFlags_c40eb4[];          // 0xc40eb4
 struct CPathsCall_5aae60 {
-    void Func_451c30(int v);
-}; // 0x451c30
+    void Func_451c30(int v); // 0x451c30
+};
 
 // 0x5aacd0
 void CLayoutBulkCall_5aacd0::Call() {

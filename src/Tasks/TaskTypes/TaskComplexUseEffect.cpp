@@ -14,12 +14,12 @@ int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: no
 struct CWanted_654 {
     int pad[11];
     int field_2c;
-    bool Func_57c1b0(void* ped);
-}; // 0x57c1b0
+    bool Func_57c1b0(void* ped); // 0x57c1b0
+};
 CWanted_654* FindPlayerWanted(int player); // 0x560f00
 struct CTaskSimpleNone_654 {
-    void Construct();
-}; // 0x639a10 (CTaskSimple ctor)
+    void Construct(); // 0x639a10 (CTaskSimple ctor)
+};
 extern char gTaskSimpleNoneVtbl_8a3650[]; // 0x8a3650
 
 // 0x654510

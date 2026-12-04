@@ -22,14 +22,14 @@ extern short gOldWeather;                      // 0xd0d070
 extern short gNewWeather;                      // 0xd0d06c
 extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (+0 == 1: loaded)
 struct CVehPool_702 {
-    char* GetAt(int i);
+    char* GetAt(int i); // 0x41dae0, size +0x8
     int pad[2];
     int size;
-}; // 0x41dae0, size +0x8
+};
 extern CVehPool_702* gVehiclePool; // 0xc018ac
 struct CVehT_702 {
-    int Func_70b040();
-}; // 0x70b040
+    int Func_70b040(); // 0x70b040
+};
 CPed* FindPlayerPed(int n);                         // 0x560ee0
 CVehT_702* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 int CountAircraft_7018c0();                         // 0x7018c0
@@ -43,9 +43,9 @@ void RequestModel(int id, int flags);               // 0x408b00
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void* VehicleNew(unsigned size);                                                                        // 0x71d270
 struct CAircraftCtor_702 {
-    char* CtorHeli(int model, int createdBy);
-    char* CtorPlane(int model, int createdBy);
-}; // 0x6f8a10, 0x6fdb00
+    char* CtorHeli(int model, int createdBy);  // 0x6f8a10
+    char* CtorPlane(int model, int createdBy); // 0x6fdb00
+};
 struct CAircraft_702 {
     void SetPosn(CVector* p);                     // 0x4259e0
     void Func_6f8990(float angle);                // 0x6f8990
@@ -63,13 +63,13 @@ char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);      // 0x580060
 char* FindPedGroupOf(char* ped);                  // 0x6139f0
 struct CEvent_702 {
-    void Ctor(char* veh, float r);
-    void Dtor();
+    void Ctor(char* veh, float r); // 0x4ba010
+    void Dtor();                   // 0x4ba0b0
     char d[0x1c];
-}; // 0x4ba010, 0x4ba0b0
+};
 struct CGroupEvents_702 {
-    void Func_612ef0(CEvent_702* e);
-}; // 0x612ef0
+    void Func_612ef0(CEvent_702* e); // 0x612ef0
+};
 void SetModelIsDeletable(int id);    // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
@@ -95,8 +95,8 @@ struct CColSphere_701 {
     float c[3];
     float r;
     char pad[4];
-    void Set(float r, CVector* c, char a, char b, unsigned char l);
-}; // 0x41aa80
+    void Set(float r, CVector* c, char a, char b, unsigned char l); // 0x41aa80
+};
 
 // 0x701f90
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {

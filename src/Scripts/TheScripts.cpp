@@ -174,8 +174,8 @@ int Func_5bbd20(int a);                                            // 0x5bbd20
 extern CPlayerInfo gPlayers_c100d0_8f7[];                          // 0xc100d0
 char* FindSmallestZone(float* pos, char skipFlagged);              // 0x585d70
 struct CPhysical_95b {
-    int IsStaticOrWaitingForCollision();
-}; // 0x468240
+    int IsStaticOrWaitingForCollision(); // 0x468240
+};
 char* GetPad_901(int i);                                                            // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 extern char gPickups[620][0x20];                                                    // 0x9f02d8
@@ -196,8 +196,8 @@ extern CPoolRaw_92b* gPedPoolRaw_92b;        // 0xc018a8
 extern CPoolRaw_92b* gVehPoolRaw_a33;        // 0xc018ac
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 struct CScriptBrains_977 {
-    bool IsWithinActivationRange(char* entity, CVector* playerPos);
-}; // 0x470800
+    bool IsWithinActivationRange(char* entity, CVector* playerPos); // 0x470800
+};
 extern CScriptBrains_977 gScriptBrains_b08648_977; // 0xb08648
 extern CPlayerInfo gPlayers_977[];                 // 0xc100d0
 extern unsigned char gCurrentPlayer_977;           // 0xc100bc
@@ -207,8 +207,8 @@ extern int g_c98fdc;                               // 0xc98fdc
 void Func_4a0c50_8c9(int a);                       // 0x4a0c50
 void Func_4a1dc0_8c8(int a, int b);                // 0x4a1dc0
 struct CObjPoolN_47a {
-    char* AtHandle(int h);
-}; // 0x46a0d0
+    char* AtHandle(int h); // 0x46a0d0
+};
 extern CObjPoolN_47a* gObjPoolN_47a;                                     // 0xc018b4
 char Func_59d7c0_8d8(int a);                                             // 0x59d7c0
 void Func_59f110_8d6(unsigned char a, unsigned char b, unsigned char c); // 0x59f110
@@ -242,8 +242,8 @@ extern char g_abb9ff_898; // 0xabb9ff
 extern char g_abb9fe_898; // 0xabb9fe
 extern char g_abb9fb_898; // 0xabb9fb
 struct CScript_469e00 {
-    bool Func_469e00(char* ped);
-}; // 0x469e00 (this unused: the ped's state +0x530 is 54..56)
+    bool Func_469e00(char* ped); // 0x469e00 (this unused: the ped's state +0x530 is 54..56)
+};
 char* FindPedGroupOf_89e(char* ped);       // 0x6139f0
 extern int gNumMissionPeds_89e;            // 0xc9bf7c
 extern char g_9e2633_8a3;                  // 0x9e2633
@@ -267,13 +267,13 @@ extern int g_9147a8_8b3;                     // 0x9147a8
 extern char g_9e2212;                        // 0x9e2212
 extern char g_c9d00a;                        // 0xc9d00a
 struct CFxSparks_8eb {
-    void AddSparks(CVector* pos, CVector* dir, float force, int count, CVector across, int blur, float spread, float life);
-}; // 0x4a5630
+    void AddSparks(CVector* pos, CVector* dir, float force, int count, CVector across, int blur, float spread, float life); // 0x4a5630
+};
 extern CFxSparks_8eb gFxSparks_8eb; // 0xb125e0
 CPed* FindPlayerPed_9d9(int i);     // 0x560ee0
 struct CPed_8f5 {
-    void Func_6270d0();
-}; // 0x6270d0
+    void Func_6270d0(); // 0x6270d0
+};
 void Func_5a1030_8fb(unsigned handle, unsigned char v); // 0x5a1030
 // 0x47a1c0
 char CRunningScript::ProcessCommands2200To2299(int command) {
@@ -996,8 +996,8 @@ struct CCamera_47b {
 };
 extern CCamera_47b gCamera_47b; // 0xbfc448
 struct CBrains_47b {
-    void Add(short id, short a, short b, char c, char d, float t);
-}; // 0x46f9a0
+    void Add(short id, short a, short b, char c, char d, float t); // 0x46f9a0
+};
 extern CBrains_47b gBrains_47b;                       // 0xb08648
 extern char gByte_bfd137_47b;                         // 0xbfd137
 extern char gByte_bfd136_47b;                         // 0xbfd136
@@ -1029,8 +1029,8 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                  char checkSpace, void* ignoreFx, void** outFx, CEntity** outEnt); // 0x61c5c0
 CAttrMgr* GetPedAttractorManager_91c();                                            // 0x608cd0
 struct CVeh_41cc90_918 {
-    void Func_41cc90(int a);
-}; // 0x41cc90
+    void Func_41cc90(int a); // 0x41cc90
+};
 extern short g_abc4d0_912;                                                                    // 0xabc4d0
 extern char g_abbe37_912;                                                                     // 0xabbe37
 extern short g_abc4d4_912;                                                                    // 0xabc4d4
@@ -1049,20 +1049,20 @@ extern tScriptRectangle gScriptRects_937[];                                     
 extern char gFlags_941[][0x7c];                                                                                  // 0xb0c6c1 (stride 0x7c, +1 of the record at 0xb0c6c0)
 void AddExplosionAt_769940(char* victim, char* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
 struct CUnk_94c {
-    void Func_440a50(CVector* out);
-}; // 0x440a50
+    void Func_440a50(CVector* out); // 0x440a50
+};
 void Func_445170_9e0(CVector pos, float heading, unsigned char flag, char* veh, char arg7); // 0x445170
 void ResetGameLogicState(int a);                                                            // 0x4441f0
 extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 struct CDoor_95e {
-    void Func_6f6270(float ratio);
-}; // 0x6f6270
+    void Func_6f6270(float ratio); // 0x6f6270
+};
 struct CDoors_95e {
-    void SetDoorStatus_6f54c0(int door, unsigned char status);
-}; // 0x6f54c0
+    void SetDoorStatus_6f54c0(int door, unsigned char status); // 0x6f54c0
+};
 struct CVeh_95e {
-    void Func_6dfb70(int a0, char a1);
-}; // 0x6dfb70
+    void Func_6dfb70(int a0, char a1); // 0x6dfb70
+};
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
     static const unsigned kCases_47bbc0[100] = {
@@ -1767,8 +1767,8 @@ int Func_586840(const char* name, int type);         // 0x586840 navigation zone
 extern char gZones[][0x20];                          // 0xc309bc (+0: zone info index, word)
 extern char gZoneInfos[][0x11];                      // 0xc2eff8
 struct CIdList_f {
-    int Func_62f680(char lowWanted, char filtered);
-}; // 0x62f680
+    int Func_62f680(char lowWanted, char filtered); // 0x62f680
+};
 extern CIdList_f gAppropriateCars;      // 0xc9bd50
 extern CBaseModelInfo* gModelInfos_f[]; // 0xb12818
 extern CVehPool* gVehiclePool_f;        // 0xc018ac
@@ -1793,21 +1793,21 @@ int GxtStrlen(const char* s);                                    // 0x6cb670
 bool GxtStrncmp(const char* a, const char* b, unsigned short n); // 0x6cb700
 extern char gHelpShown[];                                        // 0xc355a8
 struct CAudio2_f {
-    void Func_5134f0(int ev, void* entity);
-}; // 0x5134f0
+    void Func_5134f0(int ev, void* entity); // 0x5134f0
+};
 extern CAudio2_f gAudio2_f;                                // 0x93c998
 int GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
 int GetScriptThingHandle_f(int index, unsigned char type); // 0x488ad0
 CDecisionMakers* GetDecisionMakers_f();                    // 0x46d320
 extern CMissionEntities gMissionEntities_f;                // 0xb081a8
 struct CScriptModelList_f {
-    void Add(int model, int id, int a);
-}; // 0x475cb0
+    void Add(int model, int id, int a); // 0x475cb0
+};
 extern CScriptModelList_f gScriptModelList_f; // 0xabff18
 extern unsigned gArr_cacaf4_f[];              // 0xcacaf4 (0xe0-byte records)
 struct CTask6c16e0_9a1 {
-    void Func_6c16e0(char* ped, char flag);
-}; // 0x6c16e0
+    void Func_6c16e0(char* ped, char flag); // 0x6c16e0
+};
 extern CAudioEngine gAudio3_97c;                                                        // 0x93c998
 void SetEntryExitFlagByName(const char* name, int a, bool b);                           // 0x4419d0
 void Func_43ce10_9a4(const char* a, const char* b, const char* c, int d, int e, int f); // 0x43ce10
@@ -1826,33 +1826,33 @@ void Func_4457c0();               // 0x4457c0
 void FreeScriptFx(int h);         // 0x498980
 void Func_74eda0(int a, float b); // 0x74eda0
 struct CFloatVeh_98d {
-    float Func_6cfd20();
-}; // 0x6cfd20
+    float Func_6cfd20(); // 0x6cfd20
+};
 extern char g_c9d00b;  // 0xc9d00b
 extern float g_9158a4; // 0x9158a4
 struct CUnk_9e6a90_994 {
-    void Func_454080(DArg a, DArg b, DArg c);
-    void Func_450d00();
-}; // 0x454080, 0x450d00
+    void Func_454080(DArg a, DArg b, DArg c); // 0x454080
+    void Func_450d00();                       // 0x450d00
+};
 void Func_57def0_985(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                      bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 extern char g_cdb1e6_99d;                                                                   // 0xcdb1e6
 extern char g_c9d00c_99e;                                                                   // 0xc9d00c
 struct CTaskIgnoreRange_99f {
-    void Func_479eb0(char a);
-}; // 0x479eb0 CTaskSimpleSetCharIgnoreWeaponRangeFlag::ctor
+    void Func_479eb0(char a); // 0x479eb0 CTaskSimpleSetCharIgnoreWeaponRangeFlag::ctor
+};
 extern char g_abbe22_9a6;                                                                   // 0xabbe22
 extern char g_abbe21_9ac;                                                                   // 0xabbe21
 extern int g_bfc4fc_9ad;                                                                    // 0xbfc4fc
 void Func_445170_9af(CVector pos, float heading, unsigned char flag, char* veh, char arg7); // 0x445170
 struct CFxQuality_9b8 {
-    void AddBlood(float* pos, float* dir, int n, float light);
-}; // 0x4a50a0
+    void AddBlood(float* pos, float* dir, int n, float light); // 0x4a50a0
+};
 extern CFxQuality_9b8 gFx_9b8; // 0xb125e0
 extern char g_c354d2_9b9;      // 0xc354d2
 struct CDoors_9bb {
-    int GetDoorStatus(int door);
-}; // 0x6f5530
+    int GetDoorStatus(int door); // 0x6f5530
+};
 extern int g_abbe10_9bf;                                                           // 0xabbe10
 extern char g_abb9fa_9c1;                                                          // 0xabb9fa
 bool Func_47d5a0(float* pos, float x1, float y1, float x2, float y2, float width); // 0x47d5a0
@@ -1860,8 +1860,8 @@ struct CVehPoolAt_9c0 {
     char* objects;
     unsigned char* flags;
     int size;
-    char* Func_41dae0(int i);
-}; // 0x41dae0
+    char* Func_41dae0(int i); // 0x41dae0
+};
 extern CVehPoolAt_9c0* gVehPoolAt_9c0; // 0xc018ac
 // 0x47d870
 char CRunningScript::ProcessCommands2400To2499(int command) {
@@ -2661,8 +2661,8 @@ int Func_47f460(int a0) {
 // commands 2600-2699; written lazily: a command not written yet stops at its original case label
 extern char g_abb8eb_a2c; // 0xabb8eb
 struct CFollowNodeRoute_a2e {
-    void Ctor(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b);
-}; // 0x698990
+    void Ctor(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b); // 0x698990
+};
 extern float g_8bae1c_a2e;          // 0x8bae1c
 extern float g_8bae20_a2e;          // 0x8bae20
 extern int g_8bae24_a2e;            // 0x8bae24
@@ -2675,8 +2675,8 @@ extern char g_9e2306_a3f;           // 0x9e2306
 extern float g_94b9ec_a45;          // 0x94b9ec
 extern float g_94b9f0_a45;          // 0x94b9f0
 struct CScriptBrains_a46 {
-    void Func_46f970(unsigned char id, int on);
-}; // 0x46f970
+    void Func_46f970(unsigned char id, int on); // 0x46f970
+};
 extern CScriptBrains_a46 gScriptBrains_a46; // 0xb08648
 extern float g_c007c4_a4a;                  // 0xc007c4
 extern float g_c007c8_a4a;                  // 0xc007c8
@@ -3037,8 +3037,8 @@ char Func_7075a0_a06(char* v);                                                  
 CPed* FindPlayerPed_a20(int i);                                                         // 0x560ee0
 extern CAudioEngine gAudio_9f1;                                                         // 0x93c998
 struct CAttractorMgr_9c5 {
-    bool Func_607fa0(char* ped);
-}; // 0x607fa0
+    bool Func_607fa0(char* ped); // 0x607fa0
+};
 CAttractorMgr_9c5* GetPedAttractorManager();                     // 0x608cd0
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
 void DisableAllPedSpeech();                                      // 0x4eed40
@@ -3061,35 +3061,35 @@ struct CTaskCarSetPedOut_9c9 {
     void Func_66ca30();                           // 0x66ca30 dtor
 };
 struct CPlaceable_9c9 {
-    void SetPosnV(float* pos);
-}; // 0x4259e0
+    void SetPosnV(float* pos); // 0x4259e0
+};
 int GetActualPickupIndex_9d1(int handle);  // 0x4596a0
 void ClearVehicleTarget_9d9(void* target); // 0x57f360
 CPed* FindPlayerPed_9d9(int i);            // 0x560ee0
 struct CTaskMgr_9de {
-    void* Func_6ad8f0(int type);
-}; // 0x6ad8f0
+    void* Func_6ad8f0(int type); // 0x6ad8f0
+};
 void Func_445170_9e0(CVector pos, float heading, unsigned char flag, char* veh, char arg7);                                  // 0x445170
 extern unsigned char g_9435be_9e4;                                                                                           // 0x9435be
 void AddLight_9e5(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 void Func_441cc0_9e6(char flag);                                                                                             // 0x441cc0
 struct CAutomobile_9e9 {
-    void Func_6d1c20(int a0);
-}; // 0x6d1c20
+    void Func_6d1c20(int a0); // 0x6d1c20
+};
 void* TaskNew_9eb(unsigned size); // 0x639c00
 struct CTaskComplexUseGoggles_9eb {
-    void Func_6573f0();
-}; // 0x6573f0 ctor
+    void Func_6573f0(); // 0x6573f0 ctor
+};
 struct CTaskMgr_9eb {
-    void SetTask(void* t, int slot, int b);
-}; // 0x6add10
+    void SetTask(void* t, int slot, int b); // 0x6add10
+};
 struct CPed_9eb {
-    void Func_6023d0();
-}; // 0x6023d0
+    void Func_6023d0(); // 0x6023d0
+};
 extern char g_bfc061_9ec; // 0xbfc061
 struct CPed_9ed {
-    bool Func_5fd2b0(char* other, int a);
-}; // 0x5fd2b0
+    bool Func_5fd2b0(char* other, int a); // 0x5fd2b0
+};
 extern int g_bfd17c_9ef;   // 0xbfd17c
 extern float g_bfd180_9ef; // 0xbfd180
 extern float g_bfd184_9ef; // 0xbfd184
@@ -3108,9 +3108,9 @@ void Func_6cb9c0_x1(char* text, int a, int b, int c, int d, int e, int f, char* 
 float Func_737a70_x1(const char* s, bool full, bool scriptText);                      // 0x737a70
 char* Func_560da0_x1(int player, bool b);                                             // 0x560da0
 struct CVehPart_x1 {
-    void Func_5015d0();
-    void Func_5015c0();
-}; // 0x5015d0, 0x5015c0 (on vehicle +0x138)
+    void Func_5015d0(); // 0x5015d0
+    void Func_5015c0(); // 0x5015c0
+}; // (on vehicle +0x138)
 // 0x47fef0
 char CRunningScript::ProcessCommands2500To2599(int command) {
     static const unsigned kCases_47fef0[100] = {
@@ -3840,14 +3840,14 @@ struct CPool_b3 {
     int size;
 };
 struct CPedPool_b3 : CPool_b3 {
-    char* AtHandle(int h);
-}; // 0x4049e0
+    char* AtHandle(int h); // 0x4049e0
+};
 struct CVehPool_b3 : CPool_b3 {
-    char* AtHandle(int h);
-}; // 0x4049b0
+    char* AtHandle(int h); // 0x4049b0
+};
 struct CObjPool_b3 : CPool_b3 {
-    char* AtHandle(int h);
-}; // 0x46a0d0
+    char* AtHandle(int h); // 0x46a0d0
+};
 extern CPedPool_b3* gPedPool_b3;               // 0xc018a8 (0x7c4 each)
 extern CVehPool_b3* gVehPool_b3;               // 0xc018ac (0xa18 each)
 extern CObjPool_b3* gObjPool_b3;               // 0xc018b4 (0x19c each)
@@ -4025,8 +4025,8 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      
 int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50
 void* PedNew_376(unsigned size);                                                                          // 0x600990 (CPed::operator new)
 struct CCivilianPed_376 {
-    void* Ctor(int type, int model);
-}; // 0x5f9b50 CCivilianPed ctor
+    void* Ctor(int type, int model); // 0x5f9b50 CCivilianPed ctor
+};
 void* TaskNew_376(unsigned size); // 0x639c00
 // commands 300-399; written lazily: a command not written yet stops at its original case label
 // 0x481870
@@ -4036,9 +4036,9 @@ void CCarGenerator::SwitchOnWithCount(unsigned short newCount) {
 }
 
 struct CUpsideDown_47a {
-    char HasBeenUpsideDown(int handle);
-    void Func_4687f0(int handle);
-}; // 0x468860, 0x4687f0
+    char HasBeenUpsideDown(int handle); // 0x468860
+    void Func_4687f0(int handle);       // 0x4687f0
+};
 extern CUpsideDown_47a gUpsideDown_47a;                           // 0xac029c
 extern float gTimeScale;                                          // 0xc0fd58
 bool Func_586790(CVector* pos, int nameLo, int nameHi, int type); // 0x586790 pos in the nav zone of that name
@@ -4046,8 +4046,8 @@ void SetInfluencePosition(const CVector* pos, float radius);      // 0x4650d0
 void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx, float sy, short intensity,
                  unsigned char r, unsigned char g, unsigned char b); // 0x7470c0 shadow
 struct CPed_5fb360_cmd {
-    void Func_5fb360(int a, int b);
-}; // 0x5fb360 (thiscall on the ped, ret 8)
+    void Func_5fb360(int a, int b); // 0x5fb360 (thiscall on the ped, ret 8)
+};
 // 0x481890
 char CRunningScript::ProcessCommands300To399(int command) {
     static const unsigned kCases_481890[100] = {
@@ -4508,8 +4508,8 @@ char CRunningScript::ProcessCommands300To399(int command) {
 
 void SetMaxWantedLevel(int level); // 0x57afc0
 struct CScriptHelp_b3 {
-    void Func_469fd0(int pedType, int* model);
-}; // 0x469fd0 (on the script)
+    void Func_469fd0(int pedType, int* model); // 0x469fd0 (on the script)
+};
 struct CPedInit_b3 {
     void* Func_5f9b50(int type, int model); // 0x5f9b50 CCivilianPed ctor
     void* Func_5f9c50(int model);           // 0x5f9c50 CCopPed ctor
@@ -4971,8 +4971,8 @@ void Func_5fa550_b3(unsigned short a0, int a1, int a2, int a3); // 0x5fa550 (cde
 extern CPathFind gPaths2_b3;                                    // 0x9e6a90
 void* TaskNew_b3(unsigned size);                                // 0x639c00
 struct CTaskDie_b3 {
-    void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8);
-}; // 0x652310 CTaskComplexDie ctor
+    void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor
+};
 struct CEventScriptCommand_b3 {                        // on the stack
     CEventScriptCommand_b3(int a, void* task, bool b); // 0x4b82d0
     ~CEventScriptCommand_b3();                         // 0x4b8320
@@ -4984,11 +4984,11 @@ void Func_465110();                 // 0x465110 clears byte 0xababfb
 void Func_57fea0();                 // 0x57fea0
 void Func_44ab30(short a0, int a1); // 0x44ab30
 struct CVehFn_500 {
-    void Func_6d14b0(char a0);
-}; // 0x6d14b0
+    void Func_6d14b0(char a0); // 0x6d14b0
+};
 struct CPhysFn_500 {
-    char Func_554450(char* other);
-}; // 0x554450
+    char Func_554450(char* other); // 0x554450
+};
 typedef void(__thiscall* VehVfn2_500)(char* self, int a, int b);
 extern float gFloat_8a1dc8; // 0x8a1dc8
 extern double g_8a2528_500; // 0x8a2528
@@ -5686,10 +5686,10 @@ char CRunningScript::ProcessCommands600To699(int command) {
 void SetStatValue_485(unsigned short stat, float v); // 0x570900
 // pools and callees of commands 700-999 (placeholder names unless the codebase names them)
 struct CVehPool_c7 {
-    char* AtHandle(int h);
+    char* AtHandle(int h); // 0x4049b0
     char* objects;
     unsigned char* flags;
-}; // 0x4049b0
+};
 extern CPedPool* gPedPool_c7;                                                                     // 0xc018a8 (0x7c4 each)
 extern CVehPool_c7* gVehPool_c7;                                                                  // 0xc018ac (0xa18 each)
 extern CObjPool* gObjPool_c7;                                                                     // 0xc018b4 (0x19c each)
@@ -5740,14 +5740,14 @@ void PopCurrentTxd();                                // 0x765ce0
 void Func_46ab90();                                  // 0x46ab90 (the script txd released)
 extern CMissionEntities gMissionEntities_c7;         // 0xb081a8
 struct CSprite_c7 {
-    void Func_7569b0(const char* name);
+    void Func_7569b0(const char* name); // 0x7569b0 set texture
     void* texture;
-}; // 0x7569b0 set texture
+};
 extern CSprite_c7 gScriptSprites_c7[]; // 0xb0c4bc
 struct CGarage_c7 {
-    void Func_44ac60();
+    void Func_44ac60(); // 0x44ac60
     char b[0xd8];
-}; // 0x44ac60
+};
 extern CGarage_c7 gGarages_c7[];                     // 0x9e3ac0
 void RemovePed_c7(char* ped);                        // 0x48b780
 char* FindPedGroupOf_c7(CPed* ped);                  // 0x6139f0
@@ -6468,19 +6468,19 @@ void RestoreScriptObjects() {
 extern char gNoResprayCharge_9e3a76;                                                                          // 0x9e3a76
 bool ExplosionInBox_769710(int type, float minX, float maxX, float minY, float maxY, float minZ, float maxZ); // 0x769710
 struct CFireMgr_800 {
-    int Func_549fb0(float* pos, char* entity, DArg a, int b, int gen, int size);
-}; // 0x549fb0 (the object at 0xbff250)
+    int Func_549fb0(float* pos, char* entity, DArg a, int b, int gen, int size); // 0x549fb0 (the object at 0xbff250)
+};
 struct CCamera_800 {
     void Func_518900(unsigned short a);
     void Func_518960(unsigned int a);
 }; // 0x518900, 0x518960 (the camera at 0xbfc448)
 struct CGarage_800 {
-    void Func_44ac40();
+    void Func_44ac40(); // 0x44ac40
     char b[0xd8];
-}; // 0x44ac40
+};
 struct CPedIntelligence_800 {
-    void Func_61da30(bool setDefault);
-}; // 0x61da30
+    void Func_61da30(bool setDefault); // 0x61da30
+};
 extern char gCamWords_800[][0x238];                                                                                                                       // 0xbfc5c8: a word per 0x238-byte record, the active one at gActiveCam_x1
 void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
 // 0x4867a0
@@ -7267,8 +7267,8 @@ void JoinCarWithRoadSystem(char* v);                                            
 void WorldAdd(CEntity* e);                                                                                 // 0x57c410
 void Func_6cc5e0(char* text);                                                                              // 0x6cc5e0 big message of this text removed
 struct CPathNodeHeading_c7 {
-    float NodeHeading(int node);
-}; // 0x453e30
+    float NodeHeading(int node); // 0x453e30
+};
 // the position of an entity: its matrix's (+0x30) or its placement's (+4)
 static inline float* EntityPos_900(char* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -8209,8 +8209,8 @@ struct CTaskComplexSequence_g1 {
     bool AddTask(void* t); // 0x6550a0
 };
 struct CTaskComplexLeaveAnyCar_g1 {
-    void Ctor(void* p, bool a, bool b);
-}; // 0x422340
+    void Ctor(void* p, bool a, bool b); // 0x422340
+};
 void* GetWanderTaskByPedType(char* ped); // 0x69ece0
 struct CEventScriptCommand_g1 {
     CEventScriptCommand_g1(int a, void* task, bool b); // 0x4b82d0
@@ -9006,8 +9006,8 @@ extern char g_bd6f40;                                     // 0xbd6f40
 extern CAudioEngine gAudio_d10;                           // 0x93c998
 extern CCamera gCamera_d10;                               // 0xbfc448
 struct CPedIntelligence_d10 {
-    void Func_61da30(bool setDefault);
-}; // 0x61da30
+    void Func_61da30(bool setDefault); // 0x61da30
+};
 int Func_6758b0_d10(char* veh, int seat);                        // 0x6758b0
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 extern int gPopulationCounts_d10[];                              // 0xc9bf7c
@@ -9028,8 +9028,8 @@ extern char gHelpFlag;                                                          
 extern CPlayerInfo gPlayers_d10[2];                                                               // 0xc100d0
 extern char g_bfc063;                                                                             // 0xbfc063
 struct CTaskMgrF_d10 {
-    void* FindActiveTaskByType(int t);
-}; // 0x6ad8f0
+    void* FindActiveTaskByType(int t); // 0x6ad8f0
+};
 int GetAnimBlockIndex(const char* name);  // 0x4ddac0
 void RequestAnim(int block, int flags);   // 0x4072c0
 void RemoveModel_d10(int id);             // 0x40a130
@@ -9556,19 +9556,19 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
 // callees of commands 1100-1199 (fork 1100_0)
 bool Func_60da60_1100(char* ped, char* other, char facing); // 0x60da60
 struct CPedFn_1100 {
-    bool IsAlive();
-    void Func_45d980(float* x, float* y, float* z);
-}; // 0x5fbea0 (members failing it leave their group), 0x45d980
+    bool IsAlive();                                 // 0x5fbea0
+    void Func_45d980(float* x, float* y, float* z); // 0x45d980
+}; // (members failing it leave their group),
 struct CPoolPos_1100 {
-    CVector* GetPosn(CVector* out);
-}; // 0x458d50
+    CVector* GetPosn(CVector* out); // 0x458d50
+};
 struct CVehFn_1100 {
-    void Func_6cff90(float a, float b, float c, float d, float e);
-}; // 0x6cff90
+    void Func_6cff90(float a, float b, float c, float d, float e); // 0x6cff90
+};
 struct CHandling_1100 {
-    int Func_6f55c0();
-    int GetWheelStatus(int wheel);
-}; // 0x6f55c0, 0x6f54b0 (object at +0x5a0 of a vehicle)
+    int Func_6f55c0();             // 0x6f55c0
+    int GetWheelStatus(int wheel); // 0x6f54b0
+}; // (object at +0x5a0 of a vehicle)
 struct tScriptTextTail_1100 { // the tScriptText records from +0x2c on (this unit reaches the table at its Pos field)
     float Pos[2];             // +0x2c
     char GXTKey[8];           // +0x34
@@ -10160,24 +10160,24 @@ extern unsigned char g_cb92d1;                                                  
 // commands 1200-1299; written lazily: a command not written yet stops at its original case label
 void Func_4eed60_1200b(unsigned short a, int b, int c, int d, int e); // 0x4eed60
 struct CTaskInit_1200b {
-    void* Func_6518c0(int a);
-    void* Func_680670(int a);
-}; // 0x6518c0 (0xc), 0x680670 (0x1c)
+    void* Func_6518c0(int a); // 0x6518c0
+    void* Func_680670(int a); // 0x680670
+}; // (0xc), (0x1c)
 struct CPedFn_1200b {
     void Func_600a80(int a);                                         // 0x600a80 (SetCharCreatedBy)
     void Func_6040f0(char* obj, CVector pos, int a, float b, int c); // 0x6040f0
 };
 struct CVehFn_1200b {
-    void Func_6d2270();
-}; // 0x6d2270
+    void Func_6d2270(); // 0x6d2270
+};
 typedef void(__thiscall* VehVFn_1200b)(void* self, unsigned char a, int b);
 int Func_56f430_1200b(float* pos);                              // 0x56f430
 char* AddPed_1200b(int pedType, int model, float* pos, bool b); // 0x6301e0
 int GetScriptedTaskSlot_1200b();                                // 0x624ec0
 struct CScriptedTask_1200b {
     char pad[0x14];
-    void Func_624d60(char* ped, int command, void* task);
-}; // 0x624d60
+    void Func_624d60(char* ped, int command, void* task); // 0x624d60
+};
 extern CScriptedTask_1200b g_c98580_1200b[];                   // 0xc98580 (0x14 each)
 void Func_594f60_1200b(const char* text, int a, int b, int c); // 0x594f60
 extern const double g_8a1fa8_1200b;                            // 0x8a1fa8
@@ -10796,11 +10796,11 @@ void Func_5a0f50(int handle, char sprite);                                      
 // commands 1300-1399; written lazily: a command not written yet stops at its original case label
 void Func_73b830(); // 0x73b830 (no this, no arguments)
 struct CPed_5fb360 {
-    void Func_5fb360(int a, int b);
-}; // 0x5fb360 (thiscall on the ped, ret 8)
+    void Func_5fb360(int a, int b); // 0x5fb360 (thiscall on the ped, ret 8)
+};
 struct CWeapon_76e050 {
-    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a);
-}; // 0x76e050
+    void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a); // 0x76e050
+};
 void ToggleCheat(int index);   // 0x43a770
 extern CVector gVec_94b37c;    // 0x94b37c
 extern float gFloat_8a2564;    // 0x8a2564

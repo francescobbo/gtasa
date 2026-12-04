@@ -8,8 +8,8 @@
 #include "BaseModelInfo.h"
 
 struct BmxDestructorAudio_6ee {
-    void Func_507550();
-}; // 0x507550
+    void Func_507550(); // 0x507550
+};
 extern float FuncD44a_8547ea(); // 0x8547ea
 
 // 0x6ee6d0
@@ -430,8 +430,8 @@ void MoveSimpleBike(CVehicle* bike);     // 0x438c50
 void DriveBikeAI(CVehicle* bike);        // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
 struct BikeTransmission_6eb {
-    void CalcGear(float speed, unsigned char& gear);
-}; // 0x70a320
+    void CalcGear(float speed, unsigned char& gear); // 0x70a320
+};
 struct CBmxWheels_6f0 {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
     void UpdateEffects(int surface, int damage, float contact, float speed, void* colPoint,
@@ -442,8 +442,8 @@ struct CBmxWheels_6f0 {
 #define BMX_FIELD(type, offset) (*(type*)(bike + (offset)))
 
 struct CBmxLeanMatrix_6ef {
-    void CalculateLeanMatrix();
-}; // 0x6e5920
+    void CalculateLeanMatrix(); // 0x6e5920
+};
 struct CBmxQuaternion_6ef {
     void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
     void Get(float* matrix);                       // 0x5b27a0
@@ -640,8 +640,8 @@ void CBmx::PreRender() {
 }
 
 struct CBmxFx_6f0 {
-    void Func_775260();
-}; // 0x775260
+    void Func_775260(); // 0x775260
+};
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
 extern float gBmxSpinLimit_8bc90c;                          // 0x8bc90c
 extern float gBmxSpinLimitNeg_8bca84;                       // 0x8bca84

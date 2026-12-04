@@ -30,9 +30,9 @@ extern int g_9e0bc8;            // 0x9e0bc8
 
 #pragma pack(push, 2)
 struct CIdList_422 {
-    void Clear();
+    void Clear(); // 0x62f590
     char b[0x2e];
-}; // 0x62f590
+};
 #pragma pack(pop)
 extern float g_9141a4;                 // 0x9141a4
 extern int gCarCounts[9];              // 0x9e0bd4
@@ -947,8 +947,8 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
 
 bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
 struct CVehicleWheelDamage_423 {
-    void Func_6f5490(int wheel, char status);
-}; // 0x6f5490
+    void Func_6f5490(int wheel, char status); // 0x6f5490
+};
 
 // 0x423650
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
@@ -1675,8 +1675,8 @@ char* FindPlayerPed(int player);                                                
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
 float DotProduct_426(const CVector* a, const CVector* b);                          // 0x410150
 struct CDriver_426 {
-    bool IsPlayer();
-}; // 0x5fb9a0
+    bool IsPlayer(); // 0x5fb9a0
+};
 extern CBaseModelInfo* gModelInfos_426[]; // 0xb12818
 
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,

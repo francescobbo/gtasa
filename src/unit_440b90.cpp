@@ -359,8 +359,8 @@ struct CPtrList_442 {
     void Flush(); // 0x567ec0
 };
 struct CQuadTree_442 {
-    void GetAllMatching(const float* rect, CPtrList_442* out);
-}; // 0x5683c0
+    void GetAllMatching(const float* rect, CPtrList_442* out); // 0x5683c0
+};
 extern CQuadTree_442* gEntryExitQuadTree_9e22a8; // 0x9e22a8
 // the nearest entry exit (2D, from the centre of its entrance rect) within r of pos whose area (+0x32, the
 // linked one's) is not `area`; its pool index, or -1

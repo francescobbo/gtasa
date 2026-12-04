@@ -152,8 +152,8 @@ struct CShadowData_758 { // the collision model's shadow mesh (+0x2c)
     void GetVertex(CVector* out, int i); // 0x41a3d0
 };
 struct CTransformSh_758 {
-    void UpdateMatrix(void* m);
-}; // 0x5600f0
+    void UpdateMatrix(void* m); // 0x5600f0
+};
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
 extern CVector gDir;                                                // 0x94d4c8 (shadow light direction, 0x759800)
 extern short* gShadowEdges_d0bba8;                                  // 0xd0bba8
@@ -470,9 +470,9 @@ struct CColModelS_75 {
     char* shadowData;
 }; // +0x18 +0x24 +0x2c
 struct CEntityS_75 {
-    CColModelS_75* GetColModel();
-    void RegisterReference(char** ref);
-}; // 0x545010, 0x568e60
+    CColModelS_75* GetColModel();       // 0x545010
+    void RegisterReference(char** ref); // 0x568e60
+};
 CVector* MulMatVec_75(CVector* out, void* m, CVector* v);   // 0x5b3320
 void TransformSimple_75(CVector* out, void* t, CVector* v); // 0x55fe30
 // signed squared distance from p to the entity's bounding sphere (negative inside)
@@ -950,8 +950,8 @@ void Func_75b160(int id, const int* a, const int* b) {
 }
 
 struct CWaterJet2_75b {
-    void Func_75b290();
-}; // 0x75b290
+    void Func_75b290(); // 0x75b290
+};
 // the three 0xd0c498 records: audio update, then the active ones
 // 0x75bf50
 void Func_75bf50() {
@@ -964,14 +964,14 @@ void Func_75bf50() {
 }
 
 struct CFireMgr_75c {
-    void Func_549300(CVector p, float r, float a);
-}; // 0x549300
+    void Func_549300(CVector p, float r, float a); // 0x549300
+};
 extern CFireMgr_75c gFireManager;  // 0xbff250
 extern float gTimeStep;            // 0xc0fd50
 extern unsigned gFrameCounter_75c; // 0xc0fd40
 struct CWaterJet_75c {
-    void Func_75ba00();
-}; // 0x75ba00
+    void Func_75ba00(); // 0x75ba00
+};
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
 extern const double c_8a1fa8;                                  // 0x8a1fa8 (wrap threshold, pi)
 extern const double c_8a1fb0;                                  // 0x8a1fb0 (full turn)
@@ -1379,8 +1379,8 @@ struct CTask_75d {
     virtual int GetTaskType();
 };
 struct CTaskMgr_75d {
-    CTask_75d* Func_6adb90();
-}; // 0x6adb90
+    CTask_75d* Func_6adb90(); // 0x6adb90
+};
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -1418,11 +1418,11 @@ void SetWeatherRegion_75cc60(CVector* p) {
 }
 
 struct CFxPrt_75d {
-    void Set(float r, float g, float b, float a, float size, float f5, float life);
-}; // 0x4b2990
+    void Set(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
+};
 struct CFxSystem_75d {
-    void AddParticle(CVector* p, CVector* vel, float t, void* prt, float f4, float f5, float f6, int f7);
-}; // 0x4b1a90
+    void AddParticle(CVector* p, CVector* vel, float t, void* prt, float f4, float f5, float f6, int f7); // 0x4b1a90
+};
 extern CFxSystem_75d* gFxSys; // 0xb12610
 // 0x75ce50 draft: one fx particle at a point near the camera's weather-region target, drifting with the wind.
 // The prt object is set up on the stack; which fx system (gFxSys) gets the particle is a guess (ecx not recovered).
@@ -2532,8 +2532,8 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
 int Func_760130(CVector p); // 0x760130 the cull-zone attribute bits at p
 extern char g_d13785;       // 0xd13785
 struct CCamCull_760 {
-    CVector* GetPosition();
-}; // 0x517570
+    CVector* GetPosition(); // 0x517570
+};
 extern CCamCull_760 gCamera_760;                    // 0xbfc448
 float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
 CPed* FindPlayerPed_760(int player);                // 0x560ee0

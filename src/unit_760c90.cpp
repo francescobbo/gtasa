@@ -277,7 +277,9 @@ void RwMatrixInvert_762(float* out, const float* m); // 0x826890
 void Func_7619c0(void* dst, int index) {
     void* skin;
     // clang-format off (no ';': the formatter would join the next line to the instruction)
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov skin, eax
+                        // clang-format on
                         // clang-format on
                         memcpy(dst, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
 }
@@ -286,7 +288,9 @@ void Func_7619c0(void* dst, int index) {
 void Func_7619f0(void* dst, int index) {
     void* skin;
     // clang-format off (no ';': the formatter would join the next line to the instruction)
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov skin, eax
+        // clang-format on
         // clang-format on
         float m[16];
     memcpy(m, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
@@ -526,21 +530,21 @@ void* AtomicRemoveAnimFromSkin(char* atomic, void*) {
     return atomic;
 }
 
-extern void* gAmbientLight;           // 0xd13c40
-extern void* gDirLight;               // 0xd13c44
-extern float gAmbientCol[4];          // 0xd13c2c
-extern float gAmbientCol2[4];         // 0xd13c1c
-extern float gDirCol_d13c0c[4];       // 0xd13c0c
-extern float gLightMult;              // 0x94c614
-extern unsigned char gLightningFlash; // 0xd0d001
-extern float g_c0f744;                // 0xc0f744
-extern CVector gTimeCycVec;           // 0xc0f74c
-float Func_578d80();
-float Func_578da0();
-float Func_578dc0(); // 0x578d80 0x578da0 0x578dc0
-float Func_578de0();
-float Func_578df0();
-float Func_578e00();                                             // 0x578de0 0x578df0 0x578e00
+extern void* gAmbientLight;                                      // 0xd13c40
+extern void* gDirLight;                                          // 0xd13c44
+extern float gAmbientCol[4];                                     // 0xd13c2c
+extern float gAmbientCol2[4];                                    // 0xd13c1c
+extern float gDirCol_d13c0c[4];                                  // 0xd13c0c
+extern float gLightMult;                                         // 0x94c614
+extern unsigned char gLightningFlash;                            // 0xd0d001
+extern float g_c0f744;                                           // 0xc0f744
+extern CVector gTimeCycVec;                                      // 0xc0f74c
+float Func_578d80();                                             // 0x578d80
+float Func_578da0();                                             // 0x578da0
+float Func_578dc0();                                             // 0x578dc0
+float Func_578de0();                                             // 0x578de0
+float Func_578df0();                                             // 0x578df0
+float Func_578e00();                                             // 0x578e00
 void RpLightSetColor_786280(void* light, float* rgba);           // 0x786280
 CVector* CrossProduct_762(CVector* out, CVector* a, CVector* b); // 0x5b3220
 void* RwFrameTransform(void* frame, void* m, int combine);       // 0x825780

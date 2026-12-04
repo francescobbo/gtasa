@@ -46,8 +46,8 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(void* p) { ret
 // CTaskComplexUseMobilePhone as a raw view (the class declares no slots yet; the original vtable is
 // stored by hand)
 struct CTaskComplexCtor_656 {
-    void Ctor_639a30();
-}; // 0x639a30 CTaskComplex ctor
+    void Ctor_639a30(); // 0x639a30 CTaskComplex ctor
+};
 extern char gVtbl_CTaskComplexUseMobilePhone_656[]; // 0x8b93f0
 struct CUseMobilePhoneRaw_656 {
     CUseMobilePhoneRaw_656* Ctor_656d50(int time); // 0x656d50
@@ -211,8 +211,8 @@ struct CPedAttractorV_65b {
 };
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
 struct CRemarks_65b {
-    void Func_61e970(int what, void* ped);
-}; // 0x61e970
+    void Func_61e970(int what, void* ped); // 0x61e970
+};
 extern CRemarks_65b g_c97e88; // 0xc97e88
 struct CBrains_65b {
     bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
@@ -225,8 +225,8 @@ extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
 struct CTaskSitIdleInit_65a {
-    void* Ctor_653210(int time, bool flag);
-}; // 0x653210 CTaskSimpleSitIdle (0x20)
+    void* Ctor_653210(int time, bool flag); // 0x653210 CTaskSimpleSitIdle (0x20)
+};
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done
 // 0x65ab80
@@ -377,8 +377,8 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
 extern CIkMgr gIkMgr;                       // 0xca21e0
 extern char gVtbl_CTaskSimpleIKChain_65c[]; // 0x8b89ec
 struct CTaskSimpleDtor_65c {
-    void Destruct();
-}; // 0x639a20
+    void Destruct(); // 0x639a20
+};
 struct CIKLookAtRaw_65c {
     void* DeletingDtor_65c670(unsigned flags);
 };

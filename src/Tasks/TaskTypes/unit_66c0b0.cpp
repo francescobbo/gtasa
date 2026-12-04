@@ -35,11 +35,11 @@ struct CDoorsStatus_66c {
     void Func_6f54e0(int door, int state);
 }; // object at vehicle +0x5a0 (0x6f55c0, 0x6f5550, 0x6f54e0)
 struct CPad_66c {
-    bool Func_5510a0();
-}; // 0x5510a0 (on the pad)
+    bool Func_5510a0(); // 0x5510a0 (on the pad)
+};
 struct CAnimAssoc_66c {
-    void Func_4d8e10(void* cb, int data);
-}; // 0x4d8e10
+    void Func_4d8e10(void* cb, int data); // 0x4d8e10
+};
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 struct CEventGroupEvent_66c {           // CEventGroupEvent (0x14)
     void Construct(CPed* p, CEvent* e); // 0x4b5800
@@ -175,8 +175,8 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(void* p) {
 }
 
 struct CAnimGroups_66c {
-    int Func_71e250(int id);
-}; // 0x71e250 (records of 0x94 at 0xcb9468)
+    int Func_71e250(int id); // 0x71e250 (records of 0x94 at 0xcb9468)
+};
 extern char gVehAnimGroups_cb9468_66c[]; // 0xcb9468
 // 0x66c770
 void CTaskSimpleCarJumpOut::Func_66c770(int* group, int* anim) {
@@ -1072,14 +1072,14 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(void* ped, int priority, 
 
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
 struct CVehAnimGroup_66e {
-    int Func_71e250(int animation);
+    int Func_71e250(int animation); // 0x71e250 the anim's group
     char d[0x94];
-}; // 0x71e250 the anim's group
+};
 extern CVehAnimGroup_66e gVehAnimGroups_66e[]; // 0xcb9468 (index: handling +0xde)
 typedef void (*AnimCb_66e)(void*, void*);      // the build's name resolver needs the callback type named
 struct CAnimAssoc_66e {
-    void SetFinishCallback(AnimCb_66e cb, void* data);
-}; // 0x4d8e10
+    void SetFinishCallback(AnimCb_66e cb, void* data); // 0x4d8e10
+};
 CAnimAssoc_66e* BlendAnimation_66e(void* clump, int group, int id, float delta); // 0x4de870
 CVector Func_674f20(CVehicle* veh, int door);                                    // 0x674f20 the door's world position
 void AlignAnimFinished(void* assoc, void* task);                                 // 0x66adc0

@@ -62,11 +62,11 @@ struct CDamageMgr_6df {
     int Func_6f55c0();                                                      // 0x6f55c0 engine state
 };
 struct CPanel_6df {
-    void Func_6f6470(int a0, int a1, float a2);
-}; // 0x6f6470
+    void Func_6f6470(int a0, int a1, float a2); // 0x6f6470
+};
 struct CVehModel_6df {
-    void Func_4d2800(char* a, char* b, char* c, char* d, int e);
-}; // 0x4d2800 colours
+    void Func_4d2800(char* a, char* b, char* c, char* d, int e); // 0x4d2800 colours
+};
 struct CVehAudio_6df {
     void Func_503200(void* veh);         // 0x503200
     void Service();                      // 0x50de40
@@ -75,11 +75,11 @@ struct CVehAudio_6df {
     void Dtor_507550();                  // 0x507550
 };
 struct CFx_6df {
-    void Kill();
-}; // 0x4b1a10
+    void Kill(); // 0x4b1a10
+};
 struct CVehView_6ce140 {
-    void Func_6ce140();
-}; // 0x6ce140 (unit_6ce0a7.cpp)
+    void Func_6ce140(); // 0x6ce140 (unit_6ce0a7.cpp)
+};
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
 class CUnk_6cfae0 { // placeholder: class unknown (row 0x6cfae0)
@@ -202,13 +202,13 @@ extern char gPlayers[]; // 0xc100d0 (+0x190 per player: the ped)
 // --- slot 22 (0x6db560): collision with another entity ---
 struct CColPoint_6db {
     char data[0x2c];
-    CColPoint_6db* Assign(CColPoint_6db* o);
-}; // 0x41aa00 (operator=)
+    CColPoint_6db* Assign(CColPoint_6db* o); // 0x41aa00 (operator=)
+};
 extern CColPoint_6db gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
 extern float g_ca82a4;                       // 0xca82a4
 struct CSimpleTransform_6db {
-    void UpdateMatrix(void* m);
-}; // 0x5600f0
+    void UpdateMatrix(void* m); // 0x5600f0
+};
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
 extern unsigned short g_94a3f4;                                                                                                 // 0x94a3f4 tow arm: fully up
 extern unsigned short g_94a3f8;                                                                                                 // 0x94a3f8 tow arm: lowest while towing
@@ -216,12 +216,12 @@ void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* cou
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
 struct CFxPrtMult_6d4 {
-    CFxPrtMult_6d4* Init(float r, float g, float b, float a, float size, float x, float life);
+    CFxPrtMult_6d4* Init(float r, float g, float b, float a, float size, float x, float life); // 0x4b2990
     char d[0x1c];
-}; // 0x4b2990
+};
 struct CFxSystem_6d4 {
-    void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6d4* mult, float a, float b, float c, int d);
-}; // 0x4b1a90
+    void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6d4* mult, float a, float b, float c, int d); // 0x4b1a90
+};
 extern CFxSystem_6d4* gFxSmoke; // 0xb12600 (a particle system)
 struct CFx_6d4 {
     void AddSparks(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
@@ -230,8 +230,8 @@ struct CFx_6d4 {
 extern CFx_6d4 gFx;            // 0xb125e0
 extern unsigned gCarColours[]; // 0xbc5bc0 (rgba by colour index)
 struct CFxMgr_6d5 {
-    CFx_6df* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3);
-}; // 0x4b1200
+    CFx_6df* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); // 0x4b1200
+};
 extern CFxMgr_6d5 gFxManager; // 0xb12650
 struct CFxPlay_6d5 {
     void Play();                  // 0x4b1910
@@ -256,8 +256,8 @@ float Func_578de0(); // 0x578de0
 float Func_578df0(); // 0x578df0
 float Func_578e00(); // 0x578e00
 struct CBuoyancy_6d6 {
-    bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force);
-}; // 0x6f8240
+    bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); // 0x6f8240
+};
 extern CBuoyancy_6d6 gBuoyancy;                                              // 0xcac938
 CVector* DivideVector(CVector* out, CVector* v, float f);                    // 0x4102e0 out = v / f
 struct CDmgCalc_6d6 {                                                        // CPedDamageResponseCalculator as raw storage
@@ -300,14 +300,14 @@ float Func_56f8c0();                                                            
 extern CSpeech g_c97e88;                                                                                // 0xc97e88
 
 struct CDamageMgr2_6cf {
-    int Func_6f5530(int door);
-}; // 0x6f5530 (read as an int here)
+    int Func_6f5530(int door); // 0x6f5530 (read as an int here)
+};
 int Func_4d1e90(int a0, int a1);                                       // 0x4d1e90
 int Func_4d1eb0(int a0, int a1);                                       // 0x4d1eb0
 void RwFrameForAllObjects(void* frame, int (*cb)(int, int), int data); // 0x825a10
 struct CDamageMgr_6cf {
-    unsigned char Func_6f5530(int door);
-}; // 0x6f5530 door status (4: missing)
+    unsigned char Func_6f5530(int door); // 0x6f5530 door status (4: missing)
+};
 
 CMatrix* RwFrameGetLTM(void* frame); // 0x8251a0
 // 0x6cfd20
@@ -434,8 +434,8 @@ extern char gCheat_9e0c73;                            // 0x9e0c73 (only the whee
 void* RwMatrixTranslate(void* m, CVector* t, int op); // 0x826c70
 void* RwFrameUpdateObjects(void* frame);              // 0x825120
 struct CVehShadow_6d0 {
-    void Func_71b1b0(int a0, CMatrix* m, char a2);
-}; // 0x71b1b0
+    void Func_71b1b0(int a0, CMatrix* m, char a2); // 0x71b1b0
+};
 // RpAtomicRender of the frame's first atomic (the macro evaluates its argument twice)
 #define RENDER_FIRST_6d0(frame) (*(void* (**)(void*))((char*)GetFirstObject(frame) + 0x48))(GetFirstObject(frame))
 
@@ -1225,8 +1225,8 @@ void CAutomobile::SetModelIndex(int model) {
 
 void* RwMalloc(int size, int hint); // 0x778660
 struct CVehModelInfo_6d4 {
-    void GetWheelPosn(int i, CVector* out, bool local);
-}; // 0x4d2040
+    void GetWheelPosn(int i, CVector* out, bool local); // 0x4d2040
+};
 // a col line (suspension): two points, padded to 0x10 each
 struct CColLine_6d4 {
     CVector p0;
@@ -2231,15 +2231,15 @@ struct CDoorPhys_6d7 {                                                      // a
     bool Func_6f5ab0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ab0 swung shut
 };
 struct CVehAudio2_6d7 {
-    void AddFlyingComponentEvent(int ev, CPhysical* obj);
-}; // 0x503100
+    void AddFlyingComponentEvent(int ev, CPhysical* obj); // 0x503100
+};
 struct CVehOther_6d7 {
     bool Func_70bf10();               // 0x70bf10
     void Func_70c870(int a0, int a1); // 0x70c870
 };
 struct CPhysForce_6d7 {
-    void ApplyTurnForce(CVector f, CVector p);
-}; // 0x553a40
+    void ApplyTurnForce(CVector f, CVector p); // 0x553a40
+};
 extern float g_94a4f8; // 0x94a4f8
 
 // a door (node a0, door a1): shut ones knocked open by a hard hit, open ones swung (the bonnet catches the
@@ -2357,8 +2357,8 @@ CPhysical* CAutomobile::DetachBonnet() {
 extern CFxSystem_6d4* gFx_b12618;     // 0xb12618 (a particle system)
 extern CFxSystem_6d4* gFx_b125f8_6d8; // 0xb125f8 (a particle system)
 struct CSurfaceInfos2_6d8 {
-    bool Func_576e90(int surface);
-}; // 0x576e90
+    bool Func_576e90(int surface); // 0x576e90
+};
 extern char gCheat_9e0c7a; // 0x9e0c7a
 extern float g_94a500;     // 0x94a500
 extern float g_94a4fc;     // 0x94a4fc
@@ -2578,8 +2578,8 @@ struct CVehPre_6d8 { // CVehicle members called by PreRender
     CVector GetSpeedAtPoint(CVector offset);                       // 0x553ca0 the speed at a point (offset from the centre)
 };
 struct CPanel_6d8 {
-    void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b);
-}; // 0x6f64d0
+    void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b); // 0x6f64d0
+};
 bool WheelEffectsInterior();                         // 0x7608d0
 bool PlayerNoRain();                                 // 0x7608e0
 void UpdateBmxVehicleShadow(CAutomobile* v, int a1); // 0x74b5d0

@@ -3080,8 +3080,8 @@ CStatic_4b3b40::CStatic_4b3b40() {
 CStatic_4b3b40 g_b12788[8]; // 0xb12788
 
 struct CStaticEntityRef_4ba {
-    void Clear(void** ref);
-}; // 0x568cf0
+    void Clear(void** ref); // 0x568cf0
+};
 typedef void*(__thiscall* EventDeletingDestructor_4ba)(void*, unsigned);
 
 // 0x4ba3f0

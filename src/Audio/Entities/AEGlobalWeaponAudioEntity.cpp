@@ -58,8 +58,8 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
 #include "AESound.h"
 #include <math.h>
 struct CAESoundStop_4e9 {
-    void Func_4fafa0();
-}; // 0x4fafa0
+    void Func_4fafa0(); // 0x4fafa0
+};
 float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
 int RandomRange(int lo, int hi);                           // 0x407320 (random int)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0

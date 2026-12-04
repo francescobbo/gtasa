@@ -71,8 +71,8 @@ void CEventGroup::Flush(bool keep) {
 }
 
 struct CPedIntelligence_4b2 {
-    void Func_61e440(int type, int priority);
-}; // 0x61e440
+    void Func_61e440(int type, int priority); // 0x61e440
+};
 // a clone of e joins the group (16 at most); with a ped, editable responses are worked out first
 // (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
 // 0x4b2b30
@@ -257,8 +257,8 @@ float CEventGroup::Func_4b3030(void* entity, CVector* pos) {
 CEventGroup::~CEventGroup() { Flush(false); }
 
 struct CEventGroupAlias_4b3 {
-    CEvent* Add(CEvent* e, bool unused);
-}; // 0x4b2b30 (alias: called, not inlined)
+    CEvent* Add(CEvent* e, bool unused); // 0x4b2b30 (alias: called, not inlined)
+};
 // 0x4b3130
 void CEventGroup::CopyToPed(char* ped) {
     ped = *(char**)(ped + 0x47c) + 0x68;

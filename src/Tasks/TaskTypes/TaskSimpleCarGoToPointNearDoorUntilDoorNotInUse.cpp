@@ -59,8 +59,8 @@ CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDo
 void* TaskNew(unsigned size); // 0x639c00
 // the task built from field_8 and field_c (member of the 0x66be00 ctor's class, unnamed)
 struct CTaskCtor_66be {
-    void* Func_66be00(int a, int b, void* c, int d);
-}; // 0x66be00
+    void* Func_66be00(int a, int b, void* c, int d); // 0x66be00
+};
 
 // 0x66bf80
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {

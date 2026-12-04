@@ -646,8 +646,8 @@ void Func_5a06c0(float* radar, float* world) {
 }
 
 struct CRadarCamera_5a0 {
-    int Func_5175b0();
-}; // 0x5175b0
+    int Func_5175b0(); // 0x5175b0
+};
 extern CRadarCamera_5a0 gCamera;      // 0xbfc448
 extern CMatrix* gCamMatrix;           // 0xbfc45c
 extern float gRadarCameraHeading_5a0; // 0xbfc458
@@ -1366,8 +1366,8 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
     *(CRGBA_72f340*)&g_c36840[-id] = c;
 }
 struct CRadarEntryExit_5a4 {
-    void Func_441440(CVector* position);
-}; // 0x441440
+    void Func_441440(CVector* position); // 0x441440
+};
 
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
@@ -1460,8 +1460,8 @@ extern unsigned gRunwayApproachInit_5a4;                 // 0xc384e8: the two st
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CVector2D_5a4 {
     float x, y;
-    float Magnitude();
-}; // 0x4219e0
+    float Magnitude(); // 0x4219e0
+};
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& color, int segments); // 0x757890
 
 // an entity / pickup / script-thing / runway blip: its position (vehicle, ped or its vehicle, object,

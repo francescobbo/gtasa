@@ -599,8 +599,8 @@ extern CEntPool_46e2* gObjPool_46e2;           // 0xc018b4
 extern CMissionEntities gMissionEntities_46e2; // 0xb081a8
 extern CMissionCleanup gMissionCleanup_46e2;   // 0xb081a8
 struct CScriptPad_46e2 {
-    short GetPadState(unsigned short pad, unsigned short button);
-}; // 0x48b040
+    short GetPadState(unsigned short pad, unsigned short button); // 0x48b040
+};
 char* GetPad_46e2(int i); // 0x550530
 struct CModelInfo_46e2 {
     virtual void v0();
@@ -620,8 +620,8 @@ int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   /
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 struct CScriptPos_46e2 {
-    void SetCharCoordinates(char* ped, CVec_46e2 pos, bool a, bool b);
-}; // 0x469e60 (on the script)
+    void SetCharCoordinates(char* ped, CVec_46e2 pos, bool a, bool b); // 0x469e60 (on the script)
+};
 char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup); // 0x434170
 void RemovePed(char* ped);                                      // 0x48b780
 void WorldRemove(char* e);                                      // 0x57c480
@@ -639,8 +639,8 @@ void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
 char* Func_560f00_46e2(int player);                             // 0x560f00
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
 struct CScriptHelp_46e2 {
-    void Func_469fd0(int pedType, int* model);
-}; // 0x469fd0 (on the script)
+    void Func_469fd0(int pedType, int* model); // 0x469fd0 (on the script)
+};
 struct CPedInit_46e2 {
     void* Func_5f9b50(int type, int model); // 0x5f9b50 CCivilianPed ctor
     void* Func_5f9c50(int model);           // 0x5f9c50 CCopPed ctor
@@ -651,8 +651,8 @@ struct CPedInit_46e2 {
 char* PedPoolNew(unsigned size); // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);    // 0x639c00
 struct CTaskMgr_46e2 {
-    void SetTask(void* task, int slot, int b);
-}; // 0x6add10
+    void SetTask(void* task, int slot, int b); // 0x6add10
+};
 struct CTaskSetDriver_46e2 {                // CTaskSimpleCarSetPedInAsDriver (on the stack)
     CTaskSetDriver_46e2(void* veh, int a1); // 0x66c1a0
     ~CTaskSetDriver_46e2();                 // 0x66c230
@@ -683,8 +683,8 @@ static int PedHandle_46e2(char* ped) {
 char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem_46c(char* v);                             // 0x4314d0
 struct CVehH_46c {
-    float GetHeightAboveRoad();
-}; // 0x546c30
+    float GetHeightAboveRoad(); // 0x546c30
+};
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = {
@@ -1853,12 +1853,12 @@ extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
 struct CVeh_46e2_d9 {
-    void Func_70ffe0(int a);
-}; // 0x70ffe0
+    void Func_70ffe0(int a); // 0x70ffe0
+};
 void RemoveKeptCar(char* v); // 0x425690
 struct CHornPad_46e2 {
-    bool Func_5508c0();
-}; // 0x5508c0
+    bool Func_5508c0(); // 0x5508c0
+};
 // 0x46e2f0
 char CRunningScript::ProcessCommands200To299(int command) {
     static const unsigned kCases_46e2f0[100] = {

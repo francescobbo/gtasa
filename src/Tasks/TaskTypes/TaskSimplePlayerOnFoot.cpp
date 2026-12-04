@@ -184,11 +184,11 @@ struct CEventGunAimedAtRaw_6b26 {
     void Func_4b8010();           // 0x4b8010 dtor
 };
 struct CAEPedWeaponAudioEntity_6b26 {
-    void Func_4f1c70(int a);
-}; // 0x4f1c70
+    void Func_4f1c70(int a); // 0x4f1c70
+};
 struct CEventGroupView_6b26 {
-    CEvent* Add(CEvent* e, int b);
-}; // 0x4b2b30
+    CEvent* Add(CEvent* e, int b); // 0x4b2b30
+};
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
 extern CIkMgr gIkMgr;                                                // 0xca21e0
 void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
@@ -728,9 +728,9 @@ extern double g_8a1db0;      // 0x8a1db0 stick scale
 extern float g_8ae548;       // 0x8ae548 frame scale
 bool Func_444dd0(CPed* ped); // 0x444dd0
 struct CPadView_6b4 {
-    unsigned short Func_551810(CPed* ped);
-    unsigned short Func_551860(CPed* ped);
-}; // 0x551810 / 0x551860 (this = pad)
+    unsigned short Func_551810(CPed* ped); // 0x551810
+    unsigned short Func_551860(CPed* ped); // 0x551860
+}; // (this = pad)
 unsigned Func_41cbe0(); // 0x41cbe0
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified

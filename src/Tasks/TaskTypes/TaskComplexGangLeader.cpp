@@ -16,8 +16,8 @@ extern float g_8badf4;              // 0x8badf4
 extern float g_8badf8;              // 0x8badf8
 extern float g_8a3244;              // 0x8a3244
 struct CUnk_6120c0_686 {
-    CPed* GetMember(int i);
-}; // 0x6120c0 the group membership's member i
+    CPed* GetMember(int i); // 0x6120c0 the group membership's member i
+};
 struct CTaskCtor_686 {
     CTask* StandStill(int time, bool a, bool b, float r);                   // 0x651550 CTaskSimpleStandStill (0x20)
     CTask* TurnToFace(CPed* e, float a, float b);                           // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
@@ -106,8 +106,8 @@ void* CTaskComplexGangLeader::CreateFirstSubTask(void* p) { return CreateNextSub
 CPed* FindPlayerPed(int player); // 0x560ee0
 int RandomRange(int lo, int hi); // 0x407320
 struct CBeInGroupInit_686 {
-    void* Func_655250(int group, char a);
-}; // 0x655250 CTaskComplexBeInGroup (0x28)
+    void* Func_655250(int group, char a); // 0x655250 CTaskComplexBeInGroup (0x28)
+};
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type
 // that is in no group and not the player's group member (and not wandering in mode 4 unless

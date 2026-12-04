@@ -80,11 +80,11 @@ extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
 struct CUnk_5fb9a0_6a5 {
-    char Func_5fb9a0();
-}; // 0x5fb9a0 (thiscall on the ped)
+    char Func_5fb9a0(); // 0x5fb9a0 (thiscall on the ped)
+};
 struct CUnk_54d750_6a5 {
-    char Func_54d750();
-}; // 0x54d750 (thiscall on the ped)
+    char Func_54d750(); // 0x54d750 (thiscall on the ped)
+};
 extern double g_8bb7b0;        // 0x8bb7b0
 extern double g_8bb7a8;        // 0x8bb7a8
 extern double g_8ae548;        // 0x8ae548
@@ -234,11 +234,11 @@ CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) {
 }
 
 struct CUnk_560570_6a5 {
-    void Func_560570();
-}; // 0x560570 (thiscall, no args)
+    void Func_560570(); // 0x560570 (thiscall, no args)
+};
 struct CUnk_5600f0_6a5 {
-    void Func_5600f0(int a);
-}; // 0x5600f0 (thiscall, one arg)
+    void Func_5600f0(int a); // 0x5600f0 (thiscall, one arg)
+};
 extern float g_948e04;                                                  // 0x948e04
 extern float g_948e08;                                                  // 0x948e08
 extern float g_948e0c;                                                  // 0x948e0c
@@ -763,9 +763,9 @@ extern unsigned int g_ca6d08; // 0xca6d08
 extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 extern unsigned int g_8b58a4; // 0x8b58a4
 struct CFxSystemView_6a7 {
-    void Func_4b1c70(float* m);
-    void Func_4b1ca0(unsigned int* pos);
-}; // 0x4b1c70 / 0x4b1ca0 (this = the effect)
+    void Func_4b1c70(float* m);          // 0x4b1c70
+    void Func_4b1ca0(unsigned int* pos); // 0x4b1ca0
+}; // (this = the effect)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 float* RwFrameGetLTM(void* f);                         // 0x8251a0
 // 0x6a70c0
@@ -858,8 +858,8 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 #include <stdlib.h>
 #include "BaseModelInfo.h"
 struct CStandStillInit_6a7 {
-    CStandStillInit_6a7(int time, char a, char b, float r);
-}; // 0x651550 CTaskSimpleStandStill (0x20)
+    CStandStillInit_6a7(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
+};
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 extern float g_bfc598;                                                            // 0xbfc598 the camera heading
@@ -1148,8 +1148,8 @@ struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task t
     virtual int S4();
 };
 struct CVtBulkCall_639a30 {
-    void Call();
-}; // 0x639a30 (ctor of the 0x14 object)
+    void Call(); // 0x639a30 (ctor of the 0x14 object)
+};
 static CTask* StandStillFor_6a75e0(char* p) {
     *(unsigned*)(p + 0x46c) |= 1;
     void* m = CTask::operator new(0x20);
@@ -1554,8 +1554,8 @@ void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
 struct CUnk_5faca0_6a99 {
-    void Func_5faca0(int a);
-}; // 0x5faca0 (thiscall on the ped)
+    void Func_5faca0(int a); // 0x5faca0 (thiscall on the ped)
+};
 extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
@@ -1645,8 +1645,8 @@ void* RwFrameUpdateObjects(void* f);                                     // 0x82
 void* RpClumpRender(void* clump);                                        // 0x77e310
 void* GetFrameFromName(void* clump, const char* name);                   // 0x4cf460
 struct CFx_6ab {
-    void Kill();
-}; // 0x4b1a10 (the fx system's kill)
+    void Kill(); // 0x4b1a10 (the fx system's kill)
+};
 extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
 extern CVector gAxisX;               // 0x9456dc an axis
@@ -1808,8 +1808,8 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
 
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
 struct CModelRef_6aa3f0 {
-    void RemoveRef();
-}; // 0x4ceba0
+    void RemoveRef(); // 0x4ceba0
+};
 void* Func_7671c0_6aa3f0(void* clump);                                         // 0x7671c0
 void* Func_761690_6aa3f0(void* clump);                                         // 0x761690 first atomic of a clump
 void RpClumpDestroy(void* c);                                                  // 0x77eb00
@@ -1976,11 +1976,11 @@ unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
 struct CUnk_4c1d10_6a9 {
-    int Func_4c1d10();
-}; // 0x4c1d10 (thiscall on intelligence + 0x34)
+    int Func_4c1d10(); // 0x4c1d10 (thiscall on intelligence + 0x34)
+};
 struct CUnk_4259e0_6a9 {
-    void Func_4259e0(void* vec);
-}; // 0x4259e0 (thiscall on ped)
+    void Func_4259e0(void* vec); // 0x4259e0 (thiscall on ped)
+};
 struct CVec3_6a9 {
     float x, y, z;
 };
@@ -2294,10 +2294,10 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     (void)fVar8;
 }
 
-static void ApplyForce_6aa(CPed* ped, float x, float y, float z) {
+static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { // 0x5539e0
     CVector f = {x, y, z};
     ped->ApplyMoveForce(f);
-} // 0x5539e0
+}
 // 0x6aadd0
 // draft of CTaskSimpleJetPack's thrust and drag integration on the ped's velocity
 // (the asm's branch layout is simplified; the velocity damping is kept).

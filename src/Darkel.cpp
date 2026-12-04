@@ -67,8 +67,8 @@ extern int g_c10260_43f;                    // 0xc10260 second player
 extern char g_bfe9b0[];                     // 0xbfe9b0
 extern unsigned short gGxtBuf[];            // 0xca7c48
 struct CText_43f {
-    unsigned short* Get(const char* key);
-}; // 0x6cda20
+    unsigned short* Get(const char* key); // 0x6cda20
+};
 extern CText_43f gText;                                      // 0x949960
 void PrintBig(const unsigned short* t, int time, int style); // 0x6ccc90
 void Font_736e80(int a);                                     // 0x736e80
@@ -81,8 +81,8 @@ void Font_736d70(float a);                                   // 0x736d70
 void Font_736e60(int a);                                     // 0x736e60
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 void Font_736db0(CRGBA_72f340 c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 extern CHudColours gHudColours;                              // 0xc3633c
@@ -340,8 +340,8 @@ extern float g_9145d8; // 0x9145d8
 float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
 
 struct CStaticSingleList_440 {
-    void Flush();
-}; // 0x567ec0
+    void Flush(); // 0x567ec0
+};
 
 // 0x440b70
 CStatic_440de0::~CStatic_440de0() {

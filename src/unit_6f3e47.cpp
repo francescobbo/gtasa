@@ -381,8 +381,8 @@ struct CModelInfoV_6f4 {
 }; // +0x14 +0x24 +0x3c +0x4d
 extern CModelInfoV_6f4* gModelInfosV_6f4[]; // 0xb12818
 struct CPopCycle_6f4 {
-    int ChooseCarModel(int a, int b);
-}; // 0x62f680
+    int ChooseCarModel(int a, int b); // 0x62f680
+};
 extern CPopCycle_6f4 gAppropriateCars; // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);    // 0x585e90
 void RequestModel(int id, int flags);  // 0x408b00
@@ -396,8 +396,8 @@ struct CNodeAddr_6f4 {
     unsigned short area, node;
 }; // returned through a hidden pointer
 struct CPaths_6f4 {
-    CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e);
-}; // 0x453020
+    CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e); // 0x453020
+};
 extern CPaths_6f4 gPaths;                                             // 0x9e6a90
 extern char* gPathNodes[];                                            // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
 extern CNodeAddr_6f4* gPathLinks[];                                   // 0x9e74d4
@@ -405,8 +405,8 @@ void WorldAdd(char* e);                                               // 0x57c41
 void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
 char* AddPed(int type, int model, CVector* p, int a);                 // 0x6301e0
 struct CObj_b08648_6f4 {
-    void Func_4756e0(char* ped, char a, int unused);
-}; // 0x4756e0 (third argument not read)
+    void Func_4756e0(char* ped, char a, int unused); // 0x4756e0 (third argument not read)
+};
 extern CObj_b08648_6f4 gBrains;             // 0xb08648
 extern unsigned gStaticGuard_cac900;        // 0xcac900
 extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
@@ -964,8 +964,8 @@ struct CTransmission_70a230 {
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CMatrixCopy_6f8 {
-    void Copy(void* m);
-}; // 0x5b1e10
+    void Copy(void* m); // 0x5b1e10
+};
 struct CFloat_6f8 {
     void Func_6f6fe0(char* e, float buoyancy);                         // 0x6f6fe0
     void Func_6f78a0(char* e, CVector p, CVector n, CVector v, int a); // 0x6f78a0 (ret 0x2c: 11 stack dwords)
@@ -1559,17 +1559,17 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float pa
 // Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
 struct CFxSys_6f78 {
-    void AddParticle(float* pos, float* vel, float time, void* mult, float rot, float bright, float maxb, bool local);
-}; // 0x4b1a90
+    void AddParticle(float* pos, float* vel, float time, void* mult, float rot, float bright, float maxb, bool local); // 0x4b1a90
+};
 struct CAudio_6f78 {
-    void ReportWaterSplash_513060(void* p, float v, int a);
-}; // 0x513060
+    void ReportWaterSplash_513060(void* p, float v, int a); // 0x513060
+};
 struct CEnt_6f78 {
-    float* GetPosition();
-}; // 0x404b30
+    float* GetPosition(); // 0x404b30
+};
 struct CVecOp_6f78 {
-    void Func_5b3380();
-}; // 0x5b3380 (thiscall on the out vector)
+    void Func_5b3380(); // 0x5b3380 (thiscall on the out vector)
+};
 float* Func_5b3320_6f78(float* out, void* m, float* v);     // 0x5b3320
 int Func_853e0c_6f78();                                     // 0x853e0c random int
 float Func_54ced0_6f78(float, float, float, float);         // 0x54ced0 (atan2-like)
@@ -2168,11 +2168,11 @@ float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 float* Func_5b3220(void* out, float* v, float* b);     // 0x5b3220
 float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
 struct CPhysSpeed_6f64 {
-    float* GetSpeedAtPoint(float* out, CVector point);
-}; // 0x553ca0 (CPhysical, thiscall)
+    float* GetSpeedAtPoint(float* out, CVector point); // 0x553ca0 (CPhysical, thiscall)
+};
 struct CPhysTurn_6f74 {
-    void ApplyTurnForce(CVector f, CVector point);
-}; // 0x553a40 (ret 0x18)
+    void ApplyTurnForce(CVector f, CVector point); // 0x553a40 (ret 0x18)
+};
 double Func_854b20();                                                                     // 0x854b20 (x87 result)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern float g_94a6c0;                                                                    // 0x94a6c0

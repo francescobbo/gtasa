@@ -929,8 +929,8 @@ struct CMatTmp_5fbad0 {                                   // the matrix temporar
     void Func_5b1130();                                   // 0x5b1130
 };
 struct CMatOps_5fbad0 {
-    void Func_560620(void* m);
-}; // 0x560620 (this: the ped)
+    void Func_560620(void* m); // 0x560620 (this: the ped)
+};
 // 0x5fbad0
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
@@ -1065,8 +1065,8 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
 struct CUnk_6bed10_2_5fc {
-    bool Func_6bf8f0();
-}; // 0x6bf8f0 (task test, class in unit_6bed10.cpp)
+    bool Func_6bf8f0(); // 0x6bf8f0 (task test, class in unit_6bed10.cpp)
+};
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
 struct CPedHoldTasks_5fbf {
     void Func_5fbfc0();

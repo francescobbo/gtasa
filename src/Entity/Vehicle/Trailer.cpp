@@ -33,8 +33,8 @@ extern double gTypedDraft_8a1dc0; // 0x8a1dc0
 extern double gTypedDraft_8a1dd0; // 0x8a1dd0
 extern float gTypedDraft_8a2478;  // 0x8a2478
 struct CVehAudio_704090 {
-    void AddAudioEvent(int ev, float a);
-}; // 0x501ec0
+    void AddAudioEvent(int ev, float a); // 0x501ec0
+};
 
 // 0x703f50
 void CTrailer::Vfunc67() {
@@ -390,28 +390,28 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int* param_2, char param
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
 class CThisCall_553850 {
 public:
-    void Call();
-}; // 0x553850
+    void Call(); // 0x553850
+};
 class CThisCall_5537f0 {
 public:
-    void Call();
-}; // 0x5537f0
+    void Call(); // 0x5537f0
+};
 class CThisCall_71a2c0 {
 public:
-    void Call(char a, char b);
-}; // 0x71a2c0
+    void Call(char a, char b); // 0x71a2c0
+};
 class CThisCall_4259e0 {
 public:
-    void Call(void* v);
-}; // 0x4259e0
+    void Call(void* v); // 0x4259e0
+};
 class CThisCall_6ddb50 {
 public:
-    void Call();
-}; // 0x6ddb50
+    void Call(); // 0x6ddb50
+};
 class CThisCall_5b1f00 {
 public:
-    void Call(float a);
-}; // 0x5b1f00
+    void Call(float a); // 0x5b1f00
+};
 float Func_8547ea(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
 typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
@@ -485,24 +485,24 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
 // Shims for the 0x705160 callees (thiscall unless noted; names unknown).
 class CThisCall_6db560 {
 public:
-    int Call(void* a, int b);
-}; // 0x6db560 (ProcessEntityCollision)
+    int Call(void* a, int b); // 0x6db560 (ProcessEntityCollision)
+};
 class CThisCall_560570 {
 public:
-    void Call();
-}; // 0x560570
+    void Call(); // 0x560570
+};
 class CThisCall_5600f0 {
 public:
-    void Call(void* a);
-}; // 0x5600f0
+    void Call(void* a); // 0x5600f0
+};
 class CThisCall_545010 {
 public:
-    unsigned int Call(int a, void* b, void* c, int d);
-}; // 0x545010 (4-arg form)
+    unsigned int Call(int a, void* b, void* c, int d); // 0x545010 (4-arg form)
+};
 class CThisCall_404b30 {
 public:
-    float* Call();
-}; // 0x404b30
+    float* Call(); // 0x404b30
+};
 void __fastcall Func_41aa00(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
@@ -642,8 +642,8 @@ char Func_45dd80(void* ent);                                                    
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 class CDraftCall_6de250 {
 public:
-    void Call();
-}; // 0x6de250
+    void Call(); // 0x6de250
+};
 
 // 0x704110
 void CBranchBulkCall_704110::Call() {

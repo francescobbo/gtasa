@@ -81,8 +81,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
 void* AllocateObjectDetourRoute(int size);             // 0x4680e0 a route from the pool (0xc018c8)
 extern unsigned gTimeMs_66f;                           // 0xc0fd74
 struct CTaskCarGoToPointNearDoor_66f {
-    CTask* Construct(CEntity* veh, int door, CVector* pos, int moveState);
-}; // 0x66be00 (unwritten) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (0x10)
+    CTask* Construct(CEntity* veh, int door, CVector* pos, int moveState); // 0x66be00 (unwritten) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (0x10)
+};
 
 struct CRoute_66f {
     int count;      // +0x0

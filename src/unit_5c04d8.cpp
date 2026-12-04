@@ -155,8 +155,8 @@ extern CCamera gCamera_bfc448_5cb;           // 0xbfc448
 extern char gPlayers[][0x190];               // 0xc100d0
 extern unsigned char gPlayerIndex;           // 0xc100bc
 struct CDir_5cb {
-    bool FindItem(const char* name, unsigned* offset, unsigned* size);
-}; // 0x541db0
+    bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
+};
 extern CDir_5cb* gCutDir_bd62b4;                               // 0xbd62b4
 char* FindPlayerPed(int player);                               // 0x560ee0
 char* GetPad(int i);                                           // 0x550530
@@ -185,16 +185,16 @@ void Func_407e80();                                                   // 0x407e8
 void Func_407e90();                                                   // 0x407e90
 void LoadAnimFile(void* st, bool compress, const char* uncompressed); // 0x4dea80
 struct CAnimMgr_5ca {
-    void Func_4d8520(const char* cut, char* anims, char* models, int stride);
-}; // 0x4d8520
+    void Func_4d8520(const char* cut, char* anims, char* models, int stride); // 0x4d8520
+};
 extern CAnimMgr_5ca gObj_c5107c_5ca;                // 0xc5107c
 extern char gCutAnimsLoaded;                        // 0xbd6f3c
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
 struct CCamera_5ca {
-    void Func_5ca030(FILE* f);
-}; // 0x5ca030 reads the cutscene camera splines
+    void Func_5ca030(FILE* f); // 0x5ca030 reads the cutscene camera splines
+};
 extern CCamera_5ca gCamera_bfc448_5ca; // 0xbfc448
 extern char gCutCamLoaded;             // 0xc51076
 struct CCutsceneObject;
@@ -3922,8 +3922,8 @@ void Func_5caa90() {
 }
 
 struct CFxMan2_5ca {
-    void Func_4b0db0(void* fx);
-}; // 0x4b0db0 destroys an fx system
+    void Func_4b0db0(void* fx); // 0x4b0db0 destroys an fx system
+};
 extern CFxMan2_5ca gObj_b12650_5ca; // 0xb12650
 void ClearPrints(bool keep);        // 0x6cb810
 extern char g_bd6f3e_5ca;           // 0xbd6f3e
@@ -3932,8 +3932,8 @@ extern char g_91c1f0;               // 0x91c1f0
 void WorldRemove(CEntity* e);       // 0x57c480
 void Func_4de060();                 // 0x4de060
 struct CAnimMgr2_5ca {
-    void Func_4d80f0();
-}; // 0x4d80f0
+    void Func_4d80f0(); // 0x4d80f0
+};
 extern CAnimMgr2_5ca gObj_c5107c_5ca2; // 0xc5107c
 extern CCamera gCamera_bfc448_5ca2;    // 0xbfc448
 void ClearIplExtraPos();               // 0x404620
@@ -3956,8 +3956,8 @@ char* GetWeaponInfo_5ca(int type, char skill); // 0x7771e0
 extern unsigned char g_95c8a6[];               // 0x95c8a6 (+0x14 per model: flags)
 void SetModelIsDeletable(int id);              // 0x40a060
 struct CScripts_5ca {
-    char Func_475e10(int model, int a);
-}; // 0x475e10
+    char Func_475e10(int model, int a); // 0x475e10
+};
 extern CScripts_5ca gScriptModels;                     // 0xabff18
 void ClearModelFlag4(int id);                          // 0x40a130
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
@@ -4525,8 +4525,8 @@ extern char g_bd6f3e; // 0xbd6f3e
 struct CDirectory_5cc {
     char pad_0[0x8];
     int numEntries;
-    void ReadDirFile(const char* name);
-}; // 0x541c70
+    void ReadDirFile(const char* name); // 0x541c70
+};
 extern CDirectory_5cc* g_bd62b4; // 0xbd62b4
 void RemoveAllPedModels();       // 0x40be70
 void Func_407d60();              // 0x407d60

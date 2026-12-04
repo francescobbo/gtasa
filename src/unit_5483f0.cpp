@@ -696,11 +696,11 @@ CUnk_549a70* CUnk_bff250::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
 }
 
 struct CFx_549 {
-    void Kill();
-}; // 0x4b1a10 (the fx system's kill)
+    void Kill(); // 0x4b1a10 (the fx system's kill)
+};
 struct CRefList_549 {
-    void RemoveReference(void* slot);
-}; // 0x568cf0 (unlinks slot from the list)
+    void RemoveReference(void* slot); // 0x568cf0 (unlinks slot from the list)
+};
 // 0x549220 target: ?Func_549220@CUnk_549a70@@QAEXXZ
 __declspec(noinline) void CUnk_549a70::Func_549220() {
     if (!(flags & 1))
@@ -825,18 +825,18 @@ struct CVehF_54a {
     unsigned char Func_711c40(float x, float y);                                // 0x711c40 the wheel nearest (x, y)
 };
 struct CEntF_54a {
-    CVector* GetMatrix();
-}; // 0x410120
+    CVector* GetMatrix(); // 0x410120
+};
 struct CObjF_54a {
-    void Func_5b86b0(float damage, void* creator);
-}; // 0x5b86b0
+    void Func_5b86b0(float damage, void* creator); // 0x5b86b0
+};
 struct CFxF_54a {
-    void SetOffsetPos(CVector* p);
-    void SetConstTime(int on, float t);
-}; // 0x4b1ca0 0x4b1d00
+    void SetOffsetPos(CVector* p);      // 0x4b1ca0
+    void SetConstTime(int on, float t); // 0x4b1d00
+};
 struct CFireRecF_54a {
-    void Func_5491a0(CVector* pos, int a);
-}; // 0x5491a0 (the fx for the strength)
+    void Func_5491a0(CVector* pos, int a); // 0x5491a0 (the fx for the strength)
+};
 struct CPoolF_54a {
     char* objects;
     unsigned char* flags;
@@ -849,8 +849,8 @@ char* FindPlayerPed_54a2(int player);                                       // 0
 CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v);    // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
 struct CFireMgrF_54a {
-    void StartFire(char* e, void* creator, float size, int a, int time, int gen);
-}; // 0x549da0
+    void StartFire(char* e, void* creator, float size, int a, int time, int gen); // 0x549da0
+};
 extern CFireMgrF_54a gFireMgr_54a2;                                                                                      // 0xbff250
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
@@ -1037,8 +1037,8 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 struct CFireMgrF2_54a {
-    void* StartFire(CVector pos, float size, int a, int b, int time, int c, int d);
-}; // 0x549c30
+    void* StartFire(CVector pos, float size, int a, int b, int time, int c, int d); // 0x549c30
+};
 extern float gCamHeading_54a2;     // 0xbfc458
 extern unsigned char g_93f814_54a; // 0x93f814
 extern unsigned char g_93f815_54a; // 0x93f815
@@ -1284,8 +1284,8 @@ void Func_54b8e0() {
 }
 
 struct CPathShutdown_54b {
-    void UnloadAll();
-}; // 0x4544d0
+    void UnloadAll(); // 0x4544d0
+};
 extern CPathShutdown_54b gPathsForShutdown; // 0x9e6a90
 void FreeSharedCollision();                 // 0x41c650
 void FreeTextureDictionaryPool();           // 0x766640
@@ -1374,95 +1374,95 @@ struct CVector_54b {
 extern char* gCameraMatrix_bfc45c_54b;          // 0xbfc45c (the camera's matrix, pos at +0x30)
 extern CVector_54b gCameraPlacement_bfc44c_54b; // 0xbfc44c
 extern int g_d0d108;                            // 0xd0d108
-void DoCheats();
-void Func_53b020();
-void Func_75df20();
-void ProcessScripts();
-void Func_410780(); // 0x43bf50 0x53b020 0x75df20 0x46ef30 0x410780
+void DoCheats();                                // 0x43bf50
+void Func_53b020();                             // 0x53b020
+void Func_75df20();                             // 0x75df20
+void ProcessScripts();                          // 0x46ef30
+void Func_410780();                             // 0x410780
 struct CObj_9e6a90_54b {
-    void Func_454630(int a);
-}; // 0x454630
+    void Func_454630(int a); // 0x454630
+};
 extern CObj_9e6a90_54b gObj_9e6a90_54b; // 0x9e6a90
-void Func_705b80();
-void Func_6fc2b0();
-void Func_440380();
-void Func_74c970();
-void Func_738ba0(); // 0x705b80 0x6fc2b0 0x440380 0x74c970 0x738ba0
-void Func_57b460();
-void Func_549960();
-void Func_4a0890();      // 0x57b460 0x549960 0x4a0890
-void Func_6345c0(int a); // 0x6345c0
-void Func_76d670();      // 0x76d670
-extern char g_bd6f3d;    // 0xbd6f3d
-void Process();
-void Func_6f52e0();   // 0x6f5240 0x6f52e0
-extern char g_abaa48; // 0xabaa48
-void Func_72b400();
-void Func_735bc0();
-void Func_75c8c0();
-void Func_57adb0();
-void Func_464da0();
-void Func_581770();       // 0x72b400 0x735bc0 0x75c8c0 0x57adb0 0x464da0 0x581770
-extern char gFlag_c0fd7d; // 0xc0fd7d
-void UpdatePickups();
-void Func_4256d0();
-void Func_450010();
-void Func_443960();
-void Func_4a2820();
-void Func_72a630();
-void Func_753180();
-void Func_56f490(); // 0x45d540 0x4256d0 0x450010 0x443960 0x4a2820 0x72a630 0x753180 0x56f490
-void Func_743ac0();
-void Func_57a530();
-void Func_62e5a0();            // 0x743ac0 0x57a530 0x62e5a0
-extern unsigned char g_c97fb4; // 0xc97fb4
+void Func_705b80();                     // 0x705b80
+void Func_6fc2b0();                     // 0x6fc2b0
+void Func_440380();                     // 0x440380
+void Func_74c970();                     // 0x74c970
+void Func_738ba0();                     // 0x738ba0
+void Func_57b460();                     // 0x57b460
+void Func_549960();                     // 0x549960
+void Func_4a0890();                     // 0x4a0890
+void Func_6345c0(int a);                // 0x6345c0
+void Func_76d670();                     // 0x76d670
+extern char g_bd6f3d;                   // 0xbd6f3d
+void Process();                         // 0x6f5240
+void Func_6f52e0();                     // 0x6f52e0
+extern char g_abaa48;                   // 0xabaa48
+void Func_72b400();                     // 0x72b400
+void Func_735bc0();                     // 0x735bc0
+void Func_75c8c0();                     // 0x75c8c0
+void Func_57adb0();                     // 0x57adb0
+void Func_464da0();                     // 0x464da0
+void Func_581770();                     // 0x581770
+extern char gFlag_c0fd7d;               // 0xc0fd7d
+void UpdatePickups();                   // 0x45d540
+void Func_4256d0();                     // 0x4256d0
+void Func_450010();                     // 0x450010
+void Func_443960();                     // 0x443960
+void Func_4a2820();                     // 0x4a2820
+void Func_72a630();                     // 0x72a630
+void Func_753180();                     // 0x753180
+void Func_56f490();                     // 0x56f490
+void Func_743ac0();                     // 0x743ac0
+void Func_57a530();                     // 0x57a530
+void Func_62e5a0();                     // 0x62e5a0
+extern unsigned char g_c97fb4;          // 0xc97fb4
 struct CObj_c97e88_54b {
-    void Func_621ff0();
-}; // 0x621ff0
-extern CObj_c97e88_54b g_c97e88; // 0xc97e88
-bool Func_460aa0();              // 0x460aa0
-extern CCamera gCamera_54b;      // 0xbfc448
-void Func_7609e0();
-void Func_445920();
-void Func_449510();
-void Func_43ec60();
-void Func_43d720();
-void Func_41cad0(); // 0x7609e0 0x445920 0x449510 0x43ec60 0x43d720 0x41cad0
-void Func_731140();
-void Func_72f7f0();
-void Func_74c2a0(); // 0x731140 0x72f7f0 0x74c2a0
-void Func_5f8f00(CVector_54b* pos);
-void Func_5f3b40();                          // 0x5f8f00 0x5f3b40
+    void Func_621ff0(); // 0x621ff0
+};
+extern CObj_c97e88_54b g_c97e88;             // 0xc97e88
+bool Func_460aa0();                          // 0x460aa0
+extern CCamera gCamera_54b;                  // 0xbfc448
+void Func_7609e0();                          // 0x7609e0
+void Func_445920();                          // 0x445920
+void Func_449510();                          // 0x449510
+void Func_43ec60();                          // 0x43ec60
+void Func_43d720();                          // 0x43d720
+void Func_41cad0();                          // 0x41cad0
+void Func_731140();                          // 0x731140
+void Func_72f7f0();                          // 0x72f7f0
+void Func_74c2a0();                          // 0x74c2a0
+void Func_5f8f00(CVector_54b* pos);          // 0x5f8f00
+void Func_5f3b40();                          // 0x5f3b40
 extern int gTimeCycleIndex;                  // 0xc0d064
 extern float gTc[];                          // 0xc0d1a8
 extern float gTc_c0d168[];                   // 0xc0d168
 void SetNormalisedDir(CVector_54b* v);       // 0x759800
 void UpdateStencilShadows(CVector_54b* pos); // 0x75ad60
-void GenerateRandomCars();
-void Func_467280();
-void Func_42eb80();
-void Func_4344a0();      // 0x4366a0 0x467280 0x42eb80 0x4344a0
-extern float gTimeStep;  // 0xc0fd50
-extern int g_bfcd9c_54b; // 0xbfcd9c
+void GenerateRandomCars();                   // 0x4366a0
+void Func_467280();                          // 0x467280
+void Func_42eb80();                          // 0x42eb80
+void Func_4344a0();                          // 0x4344a0
+extern float gTimeStep;                      // 0xc0fd50
+extern int g_bfcd9c_54b;                     // 0xbfcd9c
 struct CObj_b125e0_54b {
-    void Func_4a4be0(int a, float t);
-}; // 0x4a4be0
+    void Func_4a4be0(int a, float t); // 0x4a4be0
+};
 extern CObj_b125e0_54b gObj_b125e0_54b; // 0xb125e0
 struct CObj_c41308_54b {
-    void Func_5b5130(float t);
-}; // 0x5b5130
+    void Func_5b5130(float t); // 0x5b5130
+};
 extern CObj_c41308_54b gObj_c41308_54b; // 0xc41308
 struct CObj_c3c788_54b {
-    void Func_5aef60();
-}; // 0x5aef60
+    void Func_5aef60(); // 0x5aef60
+};
 extern CObj_c3c788_54b gInteriorMgr; // 0xc3c788
 struct CObj_c44d20_54b {
-    void Func_5ba320();
-}; // 0x5ba320
+    void Func_5ba320(); // 0x5ba320
+};
 extern CObj_c44d20_54b g_c44d20; // 0xc44d20
 struct CObj_cba5c8_54b {
-    void Func_71f760(float t);
-}; // 0x71f760
+    void Func_71f760(float t); // 0x71f760
+};
 extern CObj_cba5c8_54b g_cba5c8; // 0xcba5c8
 void UpdateWater();              // 0x725bc0
 static CVector_54b* CameraPos_54b() {
@@ -2182,8 +2182,8 @@ void Func_569a80();             // 0x569a80
 void RenderCoronaReflections(); // 0x730110
 void Func_569b30();             // 0x569b30
 struct CBreakMgr_54e {
-    void Render(char a);
-}; // 0x5b53b0
+    void Render(char a); // 0x5b53b0
+};
 extern CBreakMgr_54e gBreakMgr_54e;                 // 0xc41308
 void Func_569250();                                 // 0x569250
 void RenderWater();                                 // 0x728ae0
@@ -2289,8 +2289,8 @@ void RenderFogEffect_73f370(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
 void RenderPostEffects();      // 0x743b00
 struct CFx_54e {
-    void Func_4a4c00(void* cam, bool b);
-}; // 0x4a4c00
+    void Func_4a4c00(void* cam, bool b); // 0x4a4c00
+};
 extern CFx_54e gFx_54e;              // 0xb125e0
 extern int g_bfcd9c_54e;             // 0xbfcd9c
 extern int g_cb9044;                 // 0xcb9044
@@ -2340,17 +2340,17 @@ extern CCamera gCamera_54e5; // 0xbfc448
 extern char g_bfc485;        // 0xbfc485
 extern char g_c33983;        // 0xc33983
 struct CRGBA_54e {
-    CRGBA_54e* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+    CRGBA_54e* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
     unsigned char c[4];
-}; // 0x72f340
+};
 void DrawRect(float* rect, CRGBA_54e* c); // 0x757690
 extern int gScreenW_ca3db0_54e;           // 0xca3db0
 extern int gScreenH;                      // 0xca3db4
 void Func_59c440();                       // 0x59c440
 void RenderScreenEffects();               // 0x74d9f0
 struct COnscreenDisplay_54e {
-    void Process();
-}; // 0x4503a0
+    void Process(); // 0x4503a0
+};
 extern COnscreenDisplay_54e gUserDisplay; // 0xc0fd80
 void Func_6cc9a0(int a);                  // 0x6cc9a0
 void DrawRampageMessages();               // 0x43f700
@@ -2530,8 +2530,8 @@ void Func_56b890();                 // 0x56b890 (the game-world update)
 void Func_569980();                 // 0x569980
 void Func_57c620();                 // 0x57c620
 struct CObj_cdb260_54ec {
-    void Func_7461d0();
-}; // 0x7461d0
+    void Func_7461d0(); // 0x7461d0
+};
 extern CObj_cdb260_54ec gRealTimeShadows; // 0xcdb260
 void RenderMirror();                      // 0x7538c0
 extern char gLightningFlash;              // 0xd0d001
@@ -3192,8 +3192,8 @@ struct CTask_550 {
     virtual int GetTaskType();
 };
 struct CTaskMgrPad_550 {
-    CTask_550* GetSimplestActiveTask();
-}; // 0x6adb90
+    CTask_550* GetSimplestActiveTask(); // 0x6adb90
+};
 // a button by mode (0, 1: +0x22 just pressed, or with the ped aiming / using task 0x3fe / on
 // something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
 // 0x550c60
@@ -5307,8 +5307,8 @@ void Draft_54c3a0() {
 
 struct CRGBA_54c4d0 {
     unsigned char r, g, b, a;
-    CRGBA_54c4d0(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_54c4d0(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 
 // 0x54c4d0
 void Draft_54c4d0() {

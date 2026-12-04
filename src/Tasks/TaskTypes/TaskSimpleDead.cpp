@@ -23,8 +23,8 @@ bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, fl
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
 struct CListView_652 {
-    void Func_515a10(CPed* ped);
-}; // 0x515a10
+    void Func_515a10(CPed* ped); // 0x515a10
+};
 CListView_652* Func_515ab0_652(); // 0x515ab0 the list at 0xbfc040, created on first use
 struct CPedView_652 {
     void Func_60bf60(int slot, float f); // 0x60bf60

@@ -311,8 +311,8 @@ CColDataFull_419* CColDataFull_419::Copy(const CColDataFull_419* o) {
 }
 
 struct CColTrianglePlane_41a {
-    void Set(const char* verts, const char* tri);
-}; // 0x41c350 (10 bytes)
+    void Set(const char* verts, const char* tri); // 0x41c350 (10 bytes)
+};
 // a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440)
 // 0x41a320
 void CColData_414::CalculateTrianglePlanes() {

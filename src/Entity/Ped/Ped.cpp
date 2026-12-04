@@ -60,8 +60,8 @@ struct CDamageCalcRaw_5fe {                                            // the da
 extern int g_c0fd74_5fe;                // 0xc0fd74 game time (ms)
 extern CSurfaceInfos gSurfaceInfos_5fe; // 0xc0c750
 struct CEntity_4e4 {
-    bool IsPhysical();
-}; // 0x4e4770
+    bool IsPhysical(); // 0x4e4770
+};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
@@ -813,8 +813,8 @@ void CPed::Func_5fd600() {
 extern char g_abaa48;                     // 0xabaa48 (1: nothing is placed)
 extern CBaseModelInfo* gModelInfos_600[]; // 0xb12818
 struct CVehicleBike_600 {
-    void Func_6e5920();
-}; // 0x6e5920 (fills the lean matrix at +0x5cc)
+    void Func_6e5920(); // 0x6e5920 (fills the lean matrix at +0x5cc)
+};
 static inline float Heading_600(CPlaceable* p) {
     return p->m_matrix ? atan2f(-p->m_matrix->up.x, p->m_matrix->up.y) : p->m_placement.heading;
 }
@@ -1059,8 +1059,8 @@ void* NextAssocWithFlag(void* assoc, int flags);                   // 0x4e0a00
 bool IsInPedGroup(CPed* p);                                        // 0x613a80
 char* FindPedGroupOf(CPed* p);                                     // 0x6139f0
 struct CPedGroupMembership_600 {
-    CPed* GetLeader();
-}; // 0x6120b0
+    CPed* GetLeader(); // 0x6120b0
+};
 // blends the move anim for the move state (+0x534) when it changed (+0x538 the last one)
 // 0x600cb0
 void CPed::Vfunc23() {
@@ -1146,8 +1146,8 @@ void* Func_761890_602(void* clump);                    // 0x761890 the skin's an
 int Func_7f99a0_602(void* h, int bone);                // 0x7f99a0 bone index
 char* Func_7f9920_602(void* h);                        // 0x7f9920 bone matrices
 struct CFxManager_602 {
-    void* Func_4b1200(const char* name, CVector* pos, void* matrix, int a3);
-}; // 0x4b1200
+    void* Func_4b1200(const char* name, CVector* pos, void* matrix, int a3); // 0x4b1200
+};
 extern CFxManager_602 gFxManager_b12650; // 0xb12650
 float LimitAngle(float a);               // 0x54ca40
 extern CSurfaceInfos gSurfaceInfos_600f; // 0xc0c750
@@ -1277,9 +1277,9 @@ bool PlayerNoRain();                                            // 0x7608e0
 extern int g_bffbe4_601;                                        // 0xbffbe4
 char Func_440df0();                                             // 0x440df0
 struct CFxPrtMult_5ff {
-    CFxPrtMult_5ff* Init(float r, float g, float b, float a, float size, float x, float life);
+    CFxPrtMult_5ff* Init(float r, float g, float b, float a, float size, float x, float life); // 0x4b2990
     char d[0x1c];
-}; // 0x4b2990
+};
 extern CFxSystem* gFxSys_b12610;        // 0xb12610 (footstep dust)
 extern CFxSystem* gWheelDustFx;         // 0xb12604 (footstep surface particles)
 extern CSurfaceInfos gSurfaceInfos_5ff; // 0xc0c750
@@ -1341,12 +1341,12 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
 extern float gF_94508c_601; // 0x94508c
 extern float gF_945088_601; // 0x945088
 struct CPlaceable_41d {
-    CVector* GetForward(CVector* out);
-}; // 0x41dbf0 (a direction of the matrix)
+    CVector* GetForward(CVector* out); // 0x41dbf0 (a direction of the matrix)
+};
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CFx_601 {
-    void Func_4a79b0(CVector* pos);
-}; // 0x4a79b0
+    void Func_4a79b0(CVector* pos); // 0x4a79b0
+};
 extern CFx_601 gFx_601; // 0xb125e0
 // a footstep of foot (1 left, 0 right): footprint / blood / dust particles, 0x5ff2b0 / 0x5ff490 at the
 // foot, the step timers when moving, and a splash in water
@@ -1439,13 +1439,13 @@ void* GetAnimHierarchy(void* clump); // 0x4dbc50
 void* GetNextAnim(void* assoc);      // 0x4e09e0
 extern char* gPedStats_c98f84_601;   // 0xc98f84 (records of 0x34; +0x820: the fat one)
 struct CPlayerClothes_601 {
-    bool Func_5bb690();
-}; // 0x5bb690 (player data +4)
+    bool Func_5bb690(); // 0x5bb690 (player data +4)
+};
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 struct CTaskLand_601 {
-    bool Func_6a4760();
-    bool Func_6a47a0();
-}; // 0x6a4760, 0x6a47a0
+    bool Func_6a4760(); // 0x6a4760
+    bool Func_6a47a0(); // 0x6a47a0
+};
 // a footstep: player loudness event, footstep sound (0x36 left / 0x37 right) and 0x601700; the fat
 // stats (record +0x820) walk with other sounds (0x38 / 0x39); landing (task 0xf2) also steps
 // 0x601ba0
@@ -2244,29 +2244,29 @@ void WorldRemove_604(CEntity* e);                     // 0x57c480
 void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 struct CEntity_549 {
-    void Func_549220();
-}; // 0x549220 (the entity at +0x730)
+    void Func_549220(); // 0x549220 (the entity at +0x730)
+};
 struct CThing788_604 {
-    void Func_638830(CPed* p);
-}; // 0x638830
+    void Func_638830(CPed* p); // 0x638830
+};
 void Func_62ef40_604(CPed* p, int a); // 0x62ef40
 extern int g_c9d010_604;              // 0xc9d010 (peds with flag 0x470 bit 16)
 struct CAEPedWeaponAudio_604 {
-    void Terminate();
-}; // 0x4f1d40
+    void Terminate(); // 0x4f1d40
+};
 struct CAEPedAudio_604 {
-    void Terminate();
-}; // 0x4ec0d0
+    void Terminate(); // 0x4ec0d0
+};
 struct CPedIntelligence_604d {
-    void Dtor();
-}; // 0x6238f0
+    void Dtor(); // 0x6238f0
+};
 void PedIntelligenceDelete(void* p); // 0x623b00
 struct CAESound_604 {
-    void Dtor();
-}; // 0x4fb500 (the sound at audio entity +8)
+    void Dtor(); // 0x4fb500 (the sound at audio entity +8)
+};
 struct CAETwinLoop_604 {
-    void Dtor();
-}; // 0x4fefa0
+    void Dtor(); // 0x4fefa0
+};
 extern char gVtbl_CAEAudioEntity[];                   // 0x8a3170
 extern char gVtbl_CAEPedAudioEntity_604[];            // 0x8b6e90
 CWeaponInfo* GetWeaponInfo_604d(int type, int skill); // 0x7771e0
@@ -2590,9 +2590,9 @@ CPed::~CPed() {
 // 0x6051b0 target: ??_GCPed@@UAEPAXI@Z
 
 struct CPedWeaponAudio_605 {
-    void Func_4f1c70(int e);
-    void Func_4f1d60();
-}; // 0x4f1c70, 0x4f1d60
+    void Func_4f1c70(int e); // 0x4f1c70
+    void Func_4f1d60();      // 0x4f1d60
+};
 extern int g_bffbe4_605;                                                                                         // 0xbffbe4
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                       // 0x560ce0
 extern unsigned g_c0fd40_605;                                                                                    // 0xc0fd40 frame counter
@@ -2603,8 +2603,8 @@ extern char gColPoints_c96190_605[];                                            
 unsigned DrivingStatFrameTime();                                                                                 // 0x41cbe0
 char* FindPlayerPed_605(int player);                                                                             // 0x560ee0
 struct CPedGroupMembership_605 {
-    bool IsMember(CPed* p);
-}; // 0x612120
+    bool IsMember(CPed* p); // 0x612120
+};
 extern char gPedGroups_c96788[];  // 0xc96788 (group membership, 0x2d4 per group)
 extern char bForceProcessControl; // 0xc100b6
 bool BloodOn();                   // 0x54d750

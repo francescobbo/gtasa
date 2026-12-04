@@ -745,8 +745,8 @@ extern char gAlphaMaskMode_cdb1e9_740;                                   // 0xcd
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (unit_760c90)
 void* RwCameraClear_740(void* cam, unsigned* col, int mode);             // 0x822b50
 struct CFx_740 {
-    void Render(void* camera, bool a);
-}; // 0x4a4c00
+    void Render(void* camera, bool a); // 0x4a4c00
+};
 extern CFx_740 gFx_b125e0_740;         // 0xb125e0
 extern RwCamera* gRwCamera_bfcd9c_740; // 0xbfcd9c
 extern short gQuadIdx_ced2a8_740[];    // 0xced2a8
@@ -1517,8 +1517,8 @@ extern char g_bfe9b0[];                    // 0xbfe9b0
 extern RwCamera* gRwCamera_bfcd9c;         // 0xbfcd9c
 char* FindPlayerPed_pfx(int player);       // 0x560ee0
 struct CPedPfx_743 {
-    float GetLighting(int a);
-}; // 0x5556a0
+    float GetLighting(int a); // 0x5556a0
+};
 CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
 float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                              // 0x7608d0
@@ -1531,8 +1531,8 @@ void SuspendCounter();   // 0x57a7e0
 void ResumeCounter();    // 0x57a810
 void RenderPedWeapons(); // 0x7676a0
 struct CList_d1421c_pfx {
-    void Func_54ec70();
-}; // 0x54ec70
+    void Func_54ec70(); // 0x54ec70
+};
 extern CList_d1421c_pfx gList;              // 0xd1421c
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
@@ -2882,8 +2882,8 @@ struct CShadowEntity_749 {
     void AllocateMatrix();                  // 0x560570
 };
 struct CSimpleTransform_749 {
-    void UpdateMatrix(void* m);
-}; // 0x5600f0
+    void UpdateMatrix(void* m); // 0x5600f0
+};
 struct CPtrNode_749 {
     char* item;
     CPtrNode_749* next;
@@ -3077,8 +3077,8 @@ struct CColSphere_749 {
     float c[3];
     float r;
     char pad[4];
-    void Set(float r, CVector* c, char a, char b, unsigned char l);
-}; // 0x41aa80
+    void Set(float r, CVector* c, char a, char b, unsigned char l); // 0x41aa80
+};
 extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
 bool TestSphereTriangle(CColSphere_749* s, void* verts, void* tri, void* plane); // 0x414c50
 // the real-time shadow (camera at shadow->GetCam(), centre near +0x3c) on the collision triangles of
@@ -3450,11 +3450,11 @@ extern float gTc_c0d128[];               // 0xc0d128
 extern float gTc_c0d0e8[];               // 0xc0d0e8
 extern void* gPoleShadowTex_cdb31c;      // 0xcdb31c
 struct CPoleEntity_74c {
-    void AllocateMatrix();
-}; // 0x560570
+    void AllocateMatrix(); // 0x560570
+};
 struct CPoleTransform_74c {
-    void UpdateMatrix(void* m);
-}; // 0x5600f0
+    void UpdateMatrix(void* m); // 0x5600f0
+};
 // a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
 // (name and parameters: re3 CShadows::StoreShadowForPole)
 // 0x74c090
@@ -3875,8 +3875,8 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
 }
 
 struct CFxSettings_746 {
-    int GetQuality();
-}; // 0x4a4ff0
+    int GetQuality(); // 0x4a4ff0
+};
 extern CFxSettings_746 gFx_b125e0_746; // 0xb125e0
 // with shadow quality 3 (or 2 for the player ped): marks the entity's real-time shadow (+0x134)
 // for this frame, or gets it one
@@ -4378,8 +4378,8 @@ extern float gSunDir_c0fc58[][3]; // 0xc0fc58 (time cycle)
 char* FindPlayerPed_747(int n);   // 0x560ee0
 extern CPlaceable gCameraP_747;   // 0xbfc448
 struct CCamVis_747 {
-    bool IsSphereVisible(CVector* c, float r);
-}; // 0x421f00
+    bool IsSphereVisible(CVector* c, float r); // 0x421f00
+};
 
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
@@ -4477,8 +4477,8 @@ extern CPermShadow_74c gPermShadows_ce5b30[48]; // 0xce5b30
 extern unsigned gTimeMs_74c2;                   // 0xc0fd74
 extern unsigned gFrameCounter;                  // 0xc0fd40
 struct CFireManager_74c {
-    void StartFire(CVector p, float size, int a, int b, int time, int c, int d);
-}; // 0x549c30
+    void StartFire(CVector p, float size, int a, int b, int time, int c, int d); // 0x549c30
+};
 extern CFireManager_74c gFireManager; // 0xbff250
 // a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5)
 // 0x746680

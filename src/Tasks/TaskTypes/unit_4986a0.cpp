@@ -284,8 +284,8 @@ extern CVehPool* gVehiclePool;                           // 0xc018ac
 float GetStatValue(unsigned short stat);                 // 0x56f540
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CScrThings_49a {
-    bool Func_475d10(int handle, int type, CRunningScript* s);
-}; // 0x475d10
+    bool Func_475d10(int handle, int type, CRunningScript* s); // 0x475d10
+};
 extern CScrThings_49a gScriptModels;      // 0xabff18
 void RemoveDecisionMaker(int i);          // 0x624030
 extern CMissionEntities gMissionEntities; // 0xb081a8
@@ -326,16 +326,16 @@ struct CTaskCtor_1600 {                                                         
 };
 // ---- commands 0x67b.. (part 2): callees and globals ----
 struct CScrAttrRec_1600 {
-    void Func_498640(unsigned a);
-}; // 0x498640 stores a value in the first free slot
+    void Func_498640(unsigned a); // 0x498640 stores a value in the first free slot
+};
 extern char gScrRecA_cc60d8[0x40][0x24];      // 0xcc60d8
 unsigned int Func_6f59e0(unsigned int panel); // 0x6f59e0 (panel -> damage node)
 struct CAutomobile_1600 {
-    void Func_6dc5f0(int node, unsigned panel, char detach);
-}; // 0x6dc5f0
+    void Func_6dc5f0(int node, unsigned panel, char detach); // 0x6dc5f0
+};
 struct CTaskLeaveAnyCar_1600 {
-    void Ctor_422340(int delay, bool sensible, bool force);
-}; // 0x422340
+    void Ctor_422340(int delay, bool sensible, bool force); // 0x422340
+};
 static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
     int idx = (ped - gPedPool->objects) / 0x7c4;
     return gPedPool->flags[idx] + (idx << 8);

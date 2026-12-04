@@ -496,8 +496,8 @@ struct CRect_469 {
 };
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 struct CMenuManager_469 {
     void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b);  // 0x58cbc0
     void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
@@ -1202,8 +1202,8 @@ extern char g_bfce94[]; // 0xbfce94
 extern char g_bfcedc[]; // 0xbfcedc
 extern char g_bfc448[]; // 0xbfc448 (ecx = this of 0x421df0)
 struct CUnk_bfc448 {
-    char Func_421df0(CVec_46a* pos, float radius, void* cam);
-}; // 0x421df0
+    char Func_421df0(CVec_46a* pos, float radius, void* cam); // 0x421df0
+};
 void Func_5825a0(CVec_46a* minPos, CVec_46a* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
 void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
 

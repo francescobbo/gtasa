@@ -102,9 +102,9 @@ struct CSprintParams_626 {
 extern CSprintParams_626 g_945b20_626[]; // 0x945b20
 CPad* GetPad_626(int player);            // 0x550530
 struct CCam_626 {
-    bool Func_516ee0();
+    bool Func_516ee0(); // 0x516ee0
     char data[0x238];
-}; // 0x516ee0
+};
 extern CCam_626 gCams_bfc5bc[];  // 0xbfc5bc the camera's cams (0x238 each)
 extern unsigned char gActiveCam; // 0xbfc4a1
 struct CAnimAssoc_626 {
@@ -118,8 +118,8 @@ struct CAnimAssoc_626 {
 };
 CAnimAssoc_626* GetAtomicHierarchyId(int a); // 0x7671c0
 struct CObj5bb_626 {
-    bool Func_5bb690();
-}; // 0x5bb690
+    bool Func_5bb690(); // 0x5bb690
+};
 int Func_5bc0b0();                             // 0x5bc0b0
 extern CBaseModelInfo* gModelInfos[20000];     // 0xb12818
 void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
@@ -470,8 +470,8 @@ struct CMembership_626 {
     CPed* GetMember(int i);                        // 0x6120c0
 };
 struct CIntel_626 {
-    int AddEvent(CEvent* e);
-}; // 0x612ef0
+    int AddEvent(CEvent* e); // 0x612ef0
+};
 
 // 0x626d00
 void CPlayerPed::Func_626d00() {

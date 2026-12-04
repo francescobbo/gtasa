@@ -141,8 +141,8 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
 
 extern unsigned gFrameCounter; // 0xc0fd40
 struct CPedIntelligence_4444 {
-    int GetTaskSwim();
-}; // 0x61d410
+    int GetTaskSwim(); // 0x61d410
+};
 float GetStatValue(unsigned short stat); // 0x56f540
 char* FindPlayerPed_4444(int player);    // 0x560ee0
 char* FindPlayerWanted(int player);      // 0x560f00
@@ -330,11 +330,11 @@ void Func_4440c0_445(CVector* pos, float heading);                     // 0x4440
 void Func_443ef0_445(int player, CVector dir);                         // 0x443ef0
 void Func_568dc0_445();                                                // 0x568dc0
 struct CRefEntity_445 {
-    void CleanUpOldReference(void** slot);
-}; // 0x568cf0
+    void CleanUpOldReference(void** slot); // 0x568cf0
+};
 struct CHeading_445 {
-    float GetHeading();
-}; // 0x444b40 (declared apart from the definition below so it stays a call)
+    float GetHeading(); // 0x444b40 (declared apart from the definition below so it stays a call)
+};
 extern CCamera gCamera_445; // 0xbfc448
 
 static CVector* PosOf_445(char* e) {
@@ -353,8 +353,8 @@ extern float g_8a23c4_444;              // 0x8a23c4
 extern float g_9146a4_444;              // 0x9146a4 two-player max distance
 extern CPlayerInfo gPlayerInfo_444b[2]; // 0xc100d0
 struct CCamPos_444b {
-    CVector* GetPosition();
-}; // 0x517570
+    CVector* GetPosition(); // 0x517570
+};
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
@@ -1669,14 +1669,14 @@ extern CVector gAttackPos_9e2654;                                            // 
 void Call_5a0f50_d(int, int);                                                // 0x5a0f50
 void* Call_639c00_d(int);                                                    // 0x639c00
 struct CPathFind_443e60 {
-    char Func_451690(float x1, float x2, float y1, float y2);
-}; // 0x451690 (ret 0x10)
+    char Func_451690(float x1, float x2, float y1, float y2); // 0x451690 (ret 0x10)
+};
 extern CPathFind_443e60 gPaths_443e60;                                                                                 // 0x9e6a90
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
 char Call_425a60_d(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
 struct CCameraSphere_443e60 {
-    char Func_421f00(void* centre, float radius);
-}; // 0x421f00 (the camera, 0xbfc448)
+    char Func_421f00(void* centre, float radius); // 0x421f00 (the camera, 0xbfc448)
+};
 extern CCameraSphere_443e60 gCamera_443e60;                                       // 0xbfc448
 float Call_582a50_d(float, float, float, int, int);                               // 0x582a50
 void* Call_600990_d(int);                                                         // 0x600990
@@ -1695,8 +1695,8 @@ unsigned char* Call_585e90_d(CVector*, char**);                                 
 
 // local views of the 0x6260e0 / 0x550510 thiscalls: the first returns the object the second is called on
 struct CThis_444030_550510_0 {
-    void Call(int);
-}; // 0x550510
+    void Call(int); // 0x550510
+};
 
 // 0x444030
 void Func_444030() {

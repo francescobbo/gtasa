@@ -70,8 +70,8 @@ void RpAtomicSetFrame_780710(void* atomic, void* frame);                   // 0x
 void SetAtomicModelId_7668b0(void* atomic, int id);                        // 0x7668b0
 
 struct CDamageAtomic_5cd {
-    void SetDamagedAtomic(void* atomic);
-}; // 0x4ce870
+    void SetDamagedAtomic(void* atomic); // 0x4ce870
+};
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
 // 0x5cdf90

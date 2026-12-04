@@ -121,8 +121,8 @@ void CCutsceneObject::ProcessControl() {
 void* GetFirstAtomic(void* clump);         // 0x761690
 int RpSkinGeometryGetSkin(void* geometry); // 0x7fbd60 (the atomic's skin)
 struct CRenderer_5cca {
-    void Func_7462e0(CEntity* e);
-}; // 0x7462e0
+    void Func_7462e0(CEntity* e); // 0x7462e0
+};
 extern CRenderer_5cca gRealTimeShadows;                                              // 0xcdb260
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 extern int gTimeCycleIndex;                                                          // 0xc0d064

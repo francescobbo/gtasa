@@ -111,8 +111,8 @@ void* __stdcall Func_6a37e0(int type) {
 }
 
 struct CStandStillInit_6a3 {
-    CStandStillInit_6a3(int time, char a, char b, float r);
-}; // 0x651550 (0x20)
+    CStandStillInit_6a3(int time, char a, char b, float r); // 0x651550 (0x20)
+};
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
 void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(void* p) {

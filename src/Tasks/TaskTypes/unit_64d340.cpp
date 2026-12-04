@@ -28,8 +28,8 @@ public:
 
 void* Func_639c00(unsigned size); // 0x639c00 operator new
 struct CSpeech_64d {
-    void Func_61e970(int what, void* ped);
-}; // 0x61e970 (same object as the other units' g_c97e88)
+    void Func_61e970(int what, void* ped); // 0x61e970 (same object as the other units' g_c97e88)
+};
 extern CSpeech_64d g_c97e88;                                                        // 0xc97e88
 void* __fastcall Func_651550_on(void* obj, int, int time, bool a, bool b, float r); // 0x651550 call on obj (placeholder)
 char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
@@ -369,8 +369,8 @@ extern double g_8a23c8;                                                // 0x8a23
 void __fastcall Func_639a10(void* self, int);                          // 0x639a10 (CTask ctor base)
 void* __fastcall Func_649c20_on(void* self, int, int type, void* ped); // 0x649c20 (CTaskComplexDestroyCarArmed member, ret 8)
 struct CPedSkill_64d340 {
-    unsigned char Func_602970();
-}; // 0x602970 (ecx = ped)
+    unsigned char Func_602970(); // 0x602970 (ecx = ped)
+};
 
 // Entity position: the matrix's +0x30 row, or the entity's own +4 when it has no matrix.
 static float* EntityPos_64d340(char* e) {

@@ -312,18 +312,18 @@ extern unsigned short g_93fe04; // 0x93fe04
 extern unsigned short g_93fe08; // 0x93fe08
 extern unsigned short g_93fe0c; // 0x93fe0c
 struct CEntity_42f3 {
-    void GetBoundCentre(CVector* out);
-    CVector* GetPosition();
-    CVector* GetForward(CVector* out);
-}; // 0x543cd0, 0x404b30, 0x41dbf0
+    void GetBoundCentre(CVector* out); // 0x543cd0
+    CVector* GetPosition();            // 0x404b30
+    CVector* GetForward(CVector* out); // 0x41dbf0
+};
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
 void Func_427bc0_42f(char* obj, char* veh, float* speed, float cruise);          // 0x427bc0
 void Func_427d40(char* obstacle, char* vehicle, float* left, float* right);
 void Func_428310(char* obstacle, char* vehicle, float* left, float* right);
 void Func_428560(char* obstacle, char* vehicle, float* left, float* right);
 struct CObstacleTransform_42f {
-    void UpdateMatrix(CMatrix* matrix);
-}; // 0x5600f0
+    void UpdateMatrix(CMatrix* matrix); // 0x5600f0
+};
 
 static bool HasTrafficScanFlag_42f(char* entity) {
     return *(unsigned short*)(entity + 0x2c) != gScanCode && (entity[0x1c] & 1);
@@ -892,8 +892,8 @@ struct CPathRoute_4317 {
 extern CPathRoute_4317 gPathRoute_4317; // 0x9e6a90
 extern unsigned gForbiddenNode;         // 0x914840
 struct CAutoPilotRoute_4317 {
-    void AdvanceRoute();
-}; // 0x41c7a0
+    void AdvanceRoute(); // 0x41c7a0
+};
 
 // 0x4317b0
 char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
@@ -2127,8 +2127,8 @@ void GenerateRandomCars() {
 }
 
 struct CUpsideDownCars_4367 {
-    void Remove(int handle);
-}; // 0x468b30
+    void Remove(int handle); // 0x468b30
+};
 extern CUpsideDownCars_4367 gList_b08408; // 0xb08408
 void Func_434e70_4367(char* v);           // 0x434e70
 // a vehicle teleported to (x, y, z) (ground when z <= -100; with addHeight raised by its centre of mass
@@ -3261,11 +3261,11 @@ void Ext_41d4b0(void* v);                                         // 0x41d4b0
 void Ext_41d610(char* v);                                         // 0x41d610
 float __fastcall Ext_4219e0(float* v, int);                       // 0x4219e0 CVector2D::Magnitude
 struct CNodeAddress_427520 {
-    char Func_421a90(void* other);
-}; // 0x421a90 compares two (area, node) shorts
+    char Func_421a90(void* other); // 0x421a90 compares two (area, node) shorts
+};
 struct CCameraSphere_427520 {
-    char Func_421f00(const float* centre, float radius);
-}; // 0x421f00 (the camera, 0xbfc448)
+    char Func_421f00(const float* centre, float radius); // 0x421f00 (the camera, 0xbfc448)
+};
 extern CCameraSphere_427520 gCamera_427520;                                                                                                                                                 // 0xbfc448
 void* Ext_422640(int modelIndex, int a2);                                                                                                                                                   // 0x422640
 void Ext_422980(void* v, int a2, int a3, int a4, int a5, int a6);                                                                                                                           // 0x422980

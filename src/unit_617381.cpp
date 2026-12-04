@@ -35,8 +35,8 @@ extern float g_8bae28;                                                          
 // shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
 // tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
 struct CBeInGroupInit_619 {
-    CBeInGroupInit_619(int group, char a);
-}; // 0x655250
+    CBeInGroupInit_619(int group, char a); // 0x655250
+};
 #include <new>
 struct CPedPool_617 {
     char* objects;
@@ -153,8 +153,8 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
 struct CVehicleSeat_615 {
-    int Func_70dd10();
-}; // 0x70dd10 (-1: none)
+    int Func_70dd10(); // 0x70dd10 (-1: none)
+};
 extern float g_8b74dc_615; // 0x8b74dc 144
 extern float g_8a2318_615; // 0x8a2318 0.65
 // 0x615ac0
@@ -222,8 +222,8 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
 struct CEventGroupView_617 {
-    CEvent* Add(CEvent* e, int b);
-}; // 0x4b2b30
+    CEvent* Add(CEvent* e, int b); // 0x4b2b30
+};
 struct CIKChains_615 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750

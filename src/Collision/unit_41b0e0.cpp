@@ -757,8 +757,8 @@ unsigned char Func_760870();          // 0x760870
 bool Func_760880();                   // 0x760880
 float GetATanOfXY(float x, float y);  // 0x54cbd0
 struct CTaskQ_41e {
-    char Func_41cdd0(int id);
-}; // 0x41cdd0
+    char Func_41cdd0(int id); // 0x41cdd0
+};
 struct CTaskSeq_41e {
     CTaskSeq_41e* Ctor();  // 0x654f40 (CTaskComplexSequence)
     bool AddTask(void* t); // 0x6550a0
@@ -895,8 +895,8 @@ void Func_41d4b0_41b(char* v) {
     ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 struct CPlaceable_41d {
-    CVector* GetForward(CVector* out);
-}; // 0x41dbf0
+    CVector* GetForward(CVector* out); // 0x41dbf0
+};
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
 // 0x41dbf0
 CVector* CPlaceable_41d::GetForward(CVector* out) {
@@ -2000,10 +2000,10 @@ bool CCamera_421::IsSphereVisibleEither(const CVector* c, float r) {
 
 // a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
 struct CTimer_422 {
-    bool IsOutOfTime();
+    bool IsOutOfTime(); // 0x422000
     unsigned start, duration;
     char running, restart;
-}; // 0x422000
+};
 extern unsigned gTimeInMs_422; // 0xc0fd74
 // 0x422000
 bool CTimer_422::IsOutOfTime() {
@@ -2654,8 +2654,8 @@ char CTaskQ_41e::Func_41cdd0(int id) {
 }
 
 struct CVehicleRef_41d {
-    void RegisterReference(char** ref);
-}; // 0x568e60
+    void RegisterReference(char** ref); // 0x568e60
+};
 void Func_4314d0(void* veh); // 0x4314d0
 
 // 0x41d740

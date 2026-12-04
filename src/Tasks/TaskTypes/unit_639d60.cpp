@@ -98,8 +98,8 @@ CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1) {
 // header's class lacks the CTaskSimpleAnim base, so no vtable of ours is emitted (shortcut: the
 // header's RunAnim hierarchy is flat, rebase it on CTaskSimpleAnim when its Clone/Vfunc6/Vfunc7 exist)
 struct CTaskSimpleRaw_639 {
-    void Construct();
-}; // 0x639a10 (CTaskSimple ctor)
+    void Construct(); // 0x639a10 (CTaskSimple ctor)
+};
 extern char gTaskSimpleRunAnimVtbl_8b8318[]; // 0x8b8318
 struct CTaskSimpleRunAnimRaw_639 {
     char* Ctor_639f80(int group, int id, float blend, char flag);                               // 0x639f80
@@ -262,15 +262,15 @@ bool CHandSignalAnimRaw_63a::Abort(void* ped, int priority, void* event) {
 }
 
 struct CHandSignalIK_63a {
-    bool HasChain(int chain, CPed* ped);
-}; // 0x636060
+    bool HasChain(int chain, CPed* ped); // 0x636060
+};
 extern CHandSignalIK_63a gIkMgr; // 0xca21e0
 struct CHandSignalHeld_63a {
-    void* GetHeldObject();
-}; // 0x5fc010
+    void* GetHeldObject(); // 0x5fc010
+};
 struct CHandSignalObject_63a {
-    CEntity* Construct(int model, CPed* ped, char left);
-}; // 0x5b5d60
+    CEntity* Construct(int model, CPed* ped, char left); // 0x5b5d60
+};
 char* GetAnimAssociation(int group, int id);                                       // 0x4ddbd0
 void* ApplyHandSignalAnim_63a(void* clump, void* hierarchy, unsigned short flags); // 0x4de540
 
@@ -342,8 +342,8 @@ bool CHandSignalSelection_63a::AlternateModels(CPed* ped) {
 }
 
 struct CHandSignalStandStill_63a {
-    char* Construct(int time, char looped, char endOnIdle, float blend);
-}; // 0x651550
+    char* Construct(int time, char looped, char endOnIdle, float blend); // 0x651550
+};
 
 // Stand still while the animation and hand models stream in.
 // 0x63ac00
@@ -385,8 +385,8 @@ struct CBuildHandSignalTask_63a {
     CTask* Create(int type);
 };
 struct CSignalSequenceCtor_63a {
-    CTaskComplexSequence* Construct();
-}; // 0x654f40
+    CTaskComplexSequence* Construct(); // 0x654f40
+};
 
 // 0x63a9d0
 CTask* CBuildHandSignalTask_63a::Create(int type) {

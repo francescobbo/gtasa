@@ -4,8 +4,8 @@
 // Hand-written view of the instantiation; the length/bad_alloc throws are not ported.
 #include "Vector.h"
 struct CVectorAlloc_606 {
-    CVector* Allocate(unsigned n);
-}; // 0x6077f0
+    CVector* Allocate(unsigned n); // 0x6077f0
+};
 struct CVectorList_606 {
     unsigned CapacityFor(unsigned n);                             // 0x607650 the capacity a growth to n asks for
     CVector* UMove(CVector* first, CVector* last, CVector* dest); // 0x6092b0

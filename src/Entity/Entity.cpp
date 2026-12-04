@@ -319,8 +319,8 @@ void* PtrNodeSingleAlloc(size_t);             // 0x567e30
 void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
 void PtrNodeSingleFree(void* n);              // 0x567e40
 struct CPedAttractorManager_542 {
-    bool HasSpace(char* fx, CEntity* e);
-}; // 0x607dd0
+    bool HasSpace(char* fx, CEntity* e); // 0x607dd0
+};
 CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
@@ -470,8 +470,8 @@ struct CEscalators_543 {
 };
 extern CEscalators_543 g_b08648_543; // 0xb08648
 struct CFx_b125e0_543 {
-    void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix);
-}; // 0x4a7a70
+    void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); // 0x4a7a70
+};
 extern CFx_b125e0_543 gFx_b125e0_543;                                                                                             // 0xb125e0
 unsigned char Func_729df0(unsigned short id);                                                                                     // 0x729df0
 unsigned short Func_729db0(unsigned short id);                                                                                    // 0x729db0
@@ -596,12 +596,12 @@ int GetLodIndex(void* e);                                                       
 char* GetFirstAtomic_543(char* clump);                                                // 0x761690
 int IsBuildingAtomic(char* atomic);                                                   // 0x5f3a10
 struct CEscalatorsR_543 {
-    void Func_46fb40(void* data);
-}; // 0x46fb40
+    void Func_46fb40(void* data); // 0x46fb40
+};
 extern CEscalatorsR_543 gEscalatorsR_b08648_543; // 0xb08648
 struct CFxR_543 {
-    void Func_4a7b10(void* entity);
-}; // 0x4a7b10
+    void Func_4a7b10(void* entity); // 0x4a7b10
+};
 extern CFxR_543 gFxR_b125e0_543;                             // 0xb125e0
 void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
 int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0

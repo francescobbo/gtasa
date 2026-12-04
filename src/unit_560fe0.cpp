@@ -155,11 +155,11 @@ void CPlayerInfo_562::Func_561310() {
 void CUnk_56061a::Func_561580(int a0) {}
 
 struct CPedIntelligence_561 {
-    void Func_61d810(int a, int b);
-}; // 0x61d810
+    void Func_61d810(int a, int b); // 0x61d810
+};
 struct CRadius_bff250 {
-    void Func_549280(float x, float y, float z, float r);
-}; // 0x549280
+    void Func_549280(float x, float y, float z, float r); // 0x549280
+};
 extern CRadius_bff250 gFireManager;                        // 0xbff250
 void Func_57fea0();                                        // 0x57fea0
 void Func_552b40();                                        // 0x552b40
@@ -607,8 +607,8 @@ void UpdateFlyingStat_562(CVehicle* vehicle);       // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);         // 0x573b00
 bool Func_41cb00(int model);                        // 0x41cb00 (always false)
 struct CJetPack_562 {
-    void Func_6a6f00(CPed* ped);
-}; // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
+    void Func_6a6f00(CPed* ped); // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
+};
 extern int g_c10260;      // 0xc10260 the second player's ped
 extern char g_9e2366_562; // 0x9e2366
 static inline CUnk_6ac4b8_2* TaskMgr_562(CPed* ped) { return (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4); }
@@ -1924,8 +1924,8 @@ struct CObjDel_565280 {
     virtual void* DeletingDtor(unsigned flags);
 }; // vtable slot 0 (deleting dtor)
 struct CObjCtor_565280 {
-    void* Construct(int model, bool b);
-}; // 0x5b8f40 (ctor on this, returns it)
+    void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
+};
 bool Func_76cd00(char* obj);      // 0x76cd00
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
 void WorldRemove(char* e);        // 0x57c480

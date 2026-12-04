@@ -17,13 +17,13 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 struct CUpsideDownCheck_669 {
-    static bool __stdcall Func_468750(CEntity* v);
+    static bool __stdcall Func_468750(CEntity* v); // 0x468750 (a local check object)
     char b[0x30];
-}; // 0x468750 (a local check object)
+};
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
 struct CTaskComplexInit_669 {
-    void Func_639a30();
-}; // 0x639a30 CTaskComplex ctor
+    void Func_639a30(); // 0x639a30 CTaskComplex ctor
+};
 void Func_4680f0(int);                     // 0x4680f0
 void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
@@ -73,17 +73,17 @@ int Func_675600(void* ped);  // 0x675600
 // draft: the ped's car list at +0x47c (16 slots at +0xe0) and the car slot 0x61c120 gives the nearest
 // car the ped can use (0x6776b0); none gives a CTaskSimpleNone
 struct CCarSlotGet_667 {
-    char* Func_61c120();
-}; // 0x61c120 thiscall on (ped+0x47c)+0xd4
+    char* Func_61c120(); // 0x61c120 thiscall on (ped+0x47c)+0xd4
+};
 struct CPosGet_667 {
-    float* Func_404b30();
-}; // 0x404b30 thiscall on the entity: its position
+    float* Func_404b30(); // 0x404b30 thiscall on the entity: its position
+};
 struct CEnterCarInit_667 {
-    void Func_65da60(char* veh, int a, int b, int c, int d);
-}; // 0x65da60
+    void Func_65da60(char* veh, int a, int b, int c, int d); // 0x65da60
+};
 struct CTaskSimpleInit_667 {
-    void Func_639a10();
-}; // 0x639a10 CTaskSimple ctor
+    void Func_639a10(); // 0x639a10 CTaskSimple ctor
+};
 char Func_6776b0(char* veh, void* ped);           // 0x6776b0 the ped can use this car (convention not checked)
 extern char gVtbl_CTaskSimpleNone[];              // 0x8a3650
 extern char gVtbl_CTaskComplexEnterCarAsDriver[]; // 0x8b9acc
@@ -177,11 +177,11 @@ struct CTaskInit_669 {
     void* Func_660310(void* veh, int style, float speed);           // 0x660310 CTaskComplexCarDriveWander (0x24)
 };
 struct CVehSub608_669 {
-    bool Func_6f6300();
-}; // 0x6f6300 (vehicle +0x608)
+    bool Func_6f6300(); // 0x6f6300 (vehicle +0x608)
+};
 struct CVehDamage_669 {
-    int Func_6f5530(int door);
-}; // 0x6f5530 (vehicle +0x5a0)
+    int Func_6f5530(int door); // 0x6f5530 (vehicle +0x5a0)
+};
 int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 void* Func_4e07c0_669(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 blends in an anim
@@ -191,8 +191,8 @@ extern unsigned char gActiveCam;                                    // 0xbfc4a1
 extern unsigned short gModelId;                                     // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);                                    // 0x407320
 struct CFacialView_669 {
-    void Func_6bf910(int a0, int a1);
-}; // 0x6bf910
+    void Func_6bf910(int a0, int a1); // 0x6bf910
+};
 extern unsigned g_c0fd74_669;  // 0xc0fd74
 extern unsigned gFrameCounter; // 0xc0fd40 the frame counter
 extern float g_8b965c_669;     // 0x8b965c 0.7
@@ -295,8 +295,8 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
 // draft: the subtask type comes from the event object at +8 (vtable slot 4); 0x387 builds a
 // TaskNew(0x10) object that takes +0x10 (0x66e7e0 is its ctor, owner not shown)
 struct CTaskFromField_667 {
-    void* Func_66e7e0(void* x);
-}; // 0x66e7e0 thiscall on the new object
+    void* Func_66e7e0(void* x); // 0x66e7e0 thiscall on the new object
+};
 void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
 
 // 0x6687d0
@@ -337,8 +337,8 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
 }
 
 struct CDriveTimedInit_668920 {
-    void* Func_46fe80(void* veh, int a);
-}; // 0x46fe80 ctor, 0x70 bytes
+    void* Func_46fe80(void* veh, int a); // 0x46fe80 ctor, 0x70 bytes
+};
 int Func_6758b0_667(char* veh, int seat); // 0x6758b0 (draft: CVehicle* name lost here)
 
 // 0x668920
@@ -393,8 +393,8 @@ void* CTaskComplexLeaveCarAsPassengerWait::ControlSubTask(void* p) {
 }
 
 struct CTaskSub0x2c_668c90 {
-    void* Func_4c1930(void* veh);
-}; // 0x4c1930 ctor, 0x2c bytes
+    void* Func_4c1930(void* veh); // 0x4c1930 ctor, 0x2c bytes
+};
 
 // 0x668c90
 void* CTaskComplexStealCar::CreateNextSubTask(void* p) {
@@ -501,8 +501,8 @@ void* CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(void* p) {
 
 typedef char(__thiscall* VCallIntChar_669)(void* self, int a);
 struct CSpeechSay_669 {
-    int Say(short a0, int a1, float a2, char a3, char a4, char a5);
-}; // 0x60bd00 (ped speech)
+    int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 (ped speech)
+};
 // the timer (+0x14) runs out: a car driven by the sub-task (0x2c5) with the ped still able to see
 // it gets the ped's next task (0x2c2) unless the ped's car checks pass; otherwise the ped says 0xe3
 // or 0x15b and the sub-task is returned

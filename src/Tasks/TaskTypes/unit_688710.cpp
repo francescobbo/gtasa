@@ -33,8 +33,8 @@ extern float g_8a1e20;                      // 0x8a1e20 0.5
 extern float g_8a2240_68f;                  // 0x8a2240 5.0
 extern float g_8a1f38;                      // 0x8a1f38 2.0
 struct CCarDriveInit_68f {
-    CCarDriveInit_68f(CEntity* veh, int a, int b);
-}; // 0x65fb50 (0x60, shortcut stand-in)
+    CCarDriveInit_68f(CEntity* veh, int a, int b); // 0x65fb50 (0x60, shortcut stand-in)
+};
 // shortcut: stand-ins for task ctors whose classes are still abstract in the task headers; use
 // `new X(...)` once they declare their slots
 struct CStandStillInit_68d {                                // CTaskSimpleStandStill (0x20)
@@ -44,18 +44,18 @@ struct CStandStillInit_68d {                                // CTaskSimpleStandS
     char data[0x20];
 };
 struct CSequenceInit_68d {
-    CSequenceInit_68d();
-    bool AddTask(CTask* t);
-}; // 0x654f40 CTaskComplexSequence (0x40), 0x6550a0 its AddTask
+    CSequenceInit_68d();    // 0x654f40
+    bool AddTask(CTask* t); // 0x6550a0
+}; // CTaskComplexSequence (0x40), its AddTask
 struct CPauseInit_68d {
-    CPauseInit_68d(int time);
-}; // 0x652fb0 (0x1c)
+    CPauseInit_68d(int time); // 0x652fb0 (0x1c)
+};
 struct CLookAtInit_68d {
-    CLookAtInit_68d(CEntity* e, float a, float b);
-}; // 0x695120 (0x28)
+    CLookAtInit_68d(CEntity* e, float a, float b); // 0x695120 (0x28)
+};
 struct CLeaveCarInit_68d {
-    CLeaveCarInit_68d(CEntity* veh, int a, int b, char c, char d);
-}; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+    CLeaveCarInit_68d(CEntity* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+};
 struct CGoToStandStillInit_68d {                                                                             // CTaskComplexGoToPointAndStandStill (0x28)
     CGoToStandStillInit_68d(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
     void SetTarget(CVector* p, float r, float r2, char a);                                                   // 0x46fdd0
@@ -280,9 +280,9 @@ int CTaskSimpleDoHandSignal::GetTaskType() { return 1214; }
 bool CTaskSimpleDoHandSignal::MakeAbortable(void* a, int b, void* c) { return true; }
 
 struct CTaskMgr2_689 {
-    CTask* GetTaskSecondary(int slot);
-    void Func_6adda0(CTask* t, int slot);
-}; // 0x6ad9d0 secondary task, 0x6adda0 set it
+    CTask* GetTaskSecondary(int slot);    // 0x6ad9d0
+    void Func_6adda0(CTask* t, int slot); // 0x6adda0
+}; // secondary task, set it
 struct CTaskInit_689 {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
@@ -343,11 +343,11 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 bool Func_686ed0();                               // 0x686ed0 the gangs anim block is wanted
 struct CStandStillInit_689 {
-    CStandStillInit_689(int time, char a, char b, float r);
-}; // 0x651550 (0x20)
+    CStandStillInit_689(int time, char a, char b, float r); // 0x651550 (0x20)
+};
 struct CLookAtInit_689 {
-    CLookAtInit_689(CEntity* e, float a, float b);
-}; // 0x695120 (0x28)
+    CLookAtInit_689(CEntity* e, float a, float b); // 0x695120 (0x28)
+};
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 // 0x689390
@@ -714,15 +714,15 @@ int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
 char* Func_560ee0_68a(int player); // 0x560ee0 the player's ped
 struct CUnk_70be_688 {
-    char Func_70be30();
-    char Func_70be70();
-}; // 0x70be30 0x70be70 (thiscall on the +0x58c task)
+    char Func_70be30(); // 0x70be30
+    char Func_70be70(); // 0x70be70
+}; // (thiscall on the +0x58c task)
 struct CUnk_6adb_688 {
-    int* Func_6adb90();
-}; // 0x6adb90
+    int* Func_6adb90(); // 0x6adb90
+};
 struct CUnk_406f_688 {
-    float Func_406f30();
-}; // 0x406f30 (thiscall on the vector)
+    float Func_406f30(); // 0x406f30 (thiscall on the vector)
+};
 bool Func_469de0_688();     // 0x469de0
 int Func_444000_688();      // 0x444000
 extern double g_8a2228_688; // 0x8a2228
@@ -944,11 +944,11 @@ static CTask* MakeHassleSeek_68d(CReferenced* target, float radius) {
 }
 
 struct CTrackBulk_688710 {
-    void Func_688140(int a);
-}; // 0x688140 (thiscall on the track task)
+    void Func_688140(int a); // 0x688140 (thiscall on the track task)
+};
 struct CBulkView_688710 {
-    void Func_687a90(float a, float b, float c);
-}; // 0x687a90 (thiscall on the sub task)
+    void Func_687a90(float a, float b, float c); // 0x687a90 (thiscall on the sub task)
+};
 
 // 0x68c200
 void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
@@ -1053,15 +1053,15 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
 }
 
 struct CWanderDist_68b {
-    float Func_693810(CPed* ped);
-}; // 0x693810 (the wander subtask)
+    float Func_693810(CPed* ped); // 0x693810 (the wander subtask)
+};
 struct CFx_68b {
-    void Func_4b1a50(CPed* ped, int bone);
-    void Func_4b19f0();
-}; // 0x4b1a50 attach, 0x4b19f0 play and kill
+    void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
+    void Func_4b19f0();                    // 0x4b19f0
+}; // attach, play and kill
 struct CFxMgr_68b {
-    CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3);
-}; // 0x4b1200
+    CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); // 0x4b1200
+};
 extern CFxMgr_68b gFxManager; // 0xb12650
 struct CIk_68b {
     bool Func_635f30(CPed* ped);        // 0x635f30
@@ -1082,8 +1082,8 @@ struct CTaskInit_68b {
     void* Func_689a60(CPed* partner, unsigned char b);         // 0x689a60 (0x30)
 };
 struct CFacial_68b {
-    void Func_6bf910(int a0, int a1);
-}; // 0x6bf910
+    void Func_6bf910(int a0, int a1); // 0x6bf910
+};
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
 // fx after the +0x28 timer; the slot-11 look-around; while visible, now and then a look at a
@@ -1719,11 +1719,11 @@ tail:
 
 // ---- 0x68f230 CTaskComplexGangFollower::CreateNextSubTask (next subtask)
 struct CWanderGangInit_68f {
-    void* Func_699640(int a, unsigned char dir, int time, bool b, float r);
-}; // 0x699640 CTaskComplexWanderGang (0x38)
+    void* Func_699640(int a, unsigned char dir, int time, bool b, float r); // 0x699640 CTaskComplexWanderGang (0x38)
+};
 struct CSignalAtPedInit_68f {
-    void* Func_689290(CReferenced* o, int a, int b);
-}; // 0x689290 CTaskComplexSignalAtPed (0x18)
+    void* Func_689290(CReferenced* o, int a, int b); // 0x689290 CTaskComplexSignalAtPed (0x18)
+};
 extern float g_8bae28;     // 0x8bae28 0.5
 extern float g_8a1e10_68f; // 0x8a1e10 0.3
 // no leader: none; a leaving member (bit 1) at task 0x4ba leaves the group and wanders (slot 4);
@@ -2225,8 +2225,8 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 struct CVec_68ff {
     float x, y, z;
-    float Func_406f30();
-}; // 0x406f30 (thiscall, length)
+    float Func_406f30(); // 0x406f30 (thiscall, length)
+};
 extern double g_8a1d38_68ff;                                           // 0x8a1d38 (time scale)
 extern double g_8a1ee0_68ff;                                           // 0x8a1ee0
 extern float g_c0fd50_68ff;                                            // 0xc0fd50 (time step)
@@ -2242,8 +2242,8 @@ char __fastcall Func_551c60_68ff(unsigned pad, int);                   // 0x551c
 short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */); // 0x550e10
 short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */); // 0x550a90
 struct CWantedView_68ff {
-    void Func_57b580(int a);
-}; // 0x57b580 (this = the player's wanted record)
+    void Func_57b580(int a); // 0x57b580 (this = the player's wanted record)
+};
 char* Func_560f00_68ff(int player);                                                                    // 0x560f00 (FindPlayerWanted)
 void* __fastcall Func_404b30_68ff(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool Func_583820_68ff(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820

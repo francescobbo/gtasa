@@ -259,8 +259,8 @@ void Func_5f1930(float a);                                                      
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
 extern void* gWorld;                                                              // 0xca3da4
 struct CPhysView_569 {
-    float GetLighting(bool b);
-}; // 0x5556a0
+    float GetLighting(bool b); // 0x5556a0
+};
 // placeholder view of CCutsceneObject (RTTI) for its slots 19 / 20
 struct CCutsceneObjectView_569 {
     bool Func_56a040();
@@ -271,10 +271,10 @@ void Func_767900(void* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
 struct CVehView_569 {
-    void Func_70dfc0();
-    void Func_710560();
-    void Func_70acd0();
-}; // 0x70dfc0 0x710560 0x70acd0
+    void Func_70dfc0(); // 0x70dfc0
+    void Func_710560(); // 0x710560
+    void Func_70acd0(); // 0x70acd0
+};
 void Func_7404a0();             // 0x7404a0
 void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
@@ -1741,11 +1741,11 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 // what 0x56da80 calls (thiscall helpers declared on local views; names unknown)
 CPad* GetPad_56d(int i); // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 struct CPhysView_56d {
-    CVector GetSpeedAtPoint(CVector offset);
-}; // 0x553ca0 the speed at a point (offset from the centre)
+    CVector GetSpeedAtPoint(CVector offset); // 0x553ca0 the speed at a point (offset from the centre)
+};
 struct CMatView_56d {
-    void Func_5b1ab0(CVector dir);
-}; // 0x5b1ab0
+    void Func_5b1ab0(CVector dir); // 0x5b1ab0
+};
 extern CAudioEngine gAudio_56d;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 struct CCameraView_56d {
@@ -4253,8 +4253,8 @@ void ScanSectors_568d(float* pts, int count, void (*cb)(int, int));        // 0x
 void WorldRemove_568d(CEntity* e);                                         // 0x57c480
 extern char g_bfc448_568d[];                                               // 0xbfc448 (camera object, ecx of 0x421df0)
 struct CUnk_bfc448_568d {
-    char IsSphereVisible(CVector* pos, float radius, void* frustum);
-}; // 0x421df0
+    char IsSphereVisible(CVector* pos, float radius, void* frustum); // 0x421df0
+};
 void Func_7612a0_568d();                                                        // 0x7612a0
 int RwIm3DTransform_568d(void* verts, int count, void* ltm, int flags);         // 0x823c60
 void RwIm3DRenderIndexedPrimitive_568d(int primType, void* indices, int count); // 0x823d60

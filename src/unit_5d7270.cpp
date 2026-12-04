@@ -31,14 +31,14 @@ extern short gPedGroupCounts[]; // 0xc9bfd0
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 struct CClass_caca10 {
-    void Func_5daeb0();
-    void Func_5dca70();
+    void Func_5daeb0(); // 0xcaca10
+    void Func_5dca70(); // 0x5daeb0
     float f[5];
-}; // 0xcaca10: handling data (see 0x5daeb0)
+}; // : handling data (see )
 struct CSprite_7569f0 {
-    void Func_7569f0(const char* name, const char* mask);
+    void Func_7569f0(const char* name, const char* mask); // 0x7569f0
     void* texture;
-}; // 0x7569f0
+};
 
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
@@ -454,16 +454,16 @@ void Func_764d40(int a);                 // 0x764d40
 CPad* GetPad(int i);                     // 0x550530
 extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
 struct CUnk_c44d20_5d7 {
-    bool Func_5bb1f0();
-}; // 0x5bb1f0
+    bool Func_5bb1f0(); // 0x5bb1f0
+};
 extern CUnk_c44d20_5d7 g_c44d20; // 0xc44d20
 struct CUnk_cba5c8_5d7 {
-    bool Func_71e6d0();
-}; // 0x71e6d0
+    bool Func_71e6d0(); // 0x71e6d0
+};
 extern CUnk_cba5c8_5d7 g_cba5c8; // 0xcba5c8
 struct CUnk_cdb260_5d7 {
-    void Func_745ea0();
-}; // 0x745ea0
+    void Func_745ea0(); // 0x745ea0
+};
 extern CUnk_cdb260_5d7 gObj_cdb260_5d7; // 0xcdb260
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
@@ -3059,8 +3059,8 @@ struct CInteriorMgr2_5de {
 extern CInteriorMgr2_5de gInteriorMgr2_c3c788; // 0xc3c788
 // called through an alias: the definition above would be inlined
 struct CFurnitureMgrAlias_5de {
-    void Func_5de2f0();
-}; // 0x5de2f0
+    void Func_5de2f0(); // 0x5de2f0
+};
 extern CFurnitureMgrAlias_5de gFurnitureMgrAlias_c384f8; // 0xc384f8
 // 0x5de7d0
 bool CInteriorMgr::Func_5de7d0() {

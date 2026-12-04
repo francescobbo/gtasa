@@ -845,9 +845,9 @@ void CUnk_61bb76::Func_61dcc0(int a0) { field_1b8 = a0; }
 
 int Func_6251d0(int pedType); // 0x6251d0 the ped type's bit
 struct CTimer_bffc28_61d {
-    void Func_54d1c0(int a);
-    void Func_54d1e0(int a);
-}; // 0x54d1c0, 0x54d1e0 (timing bracket)
+    void Func_54d1c0(int a); // 0x54d1c0
+    void Func_54d1e0(int a); // 0x54d1e0
+}; // (timing bracket)
 extern CTimer_bffc28_61d g_bffc28; // 0xbffc28
 // the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame
 // is updated from the matrix
@@ -882,8 +882,8 @@ out:
 // or a slot-0 task 0x3f9, set the ped's position (slot 8); a weapon of type 0x12 with an fx gets the
 // matrix of bone 0x18 moved by (0.05, 0.05, 0.14); peds on a type-9 vehicle get 0x6e6780
 struct CWeaponFx_61d {
-    void Func_4b1c70(float* m);
-}; // 0x4b1c70
+    void Func_4b1c70(float* m); // 0x4b1c70
+};
 struct CMat16_61d {
     int v[16];
 };
@@ -893,8 +893,8 @@ char* RpHAnimHierarchyGetMatrixArray(void* hier);              // 0x7f9920 the h
 void* RwV3dTransformPoint(CVector* out, CVector* in, void* m); // 0x822570
 void RwMatrixUpdate_8260c0(float* m);                          // 0x8260c0
 struct CBikeHands_61d {
-    void Func_6e6780(CPed* ped);
-}; // 0x6e6780 (thiscall: the bike)
+    void Func_6e6780(CPed* ped); // 0x6e6780 (thiscall: the bike)
+};
 extern float g_8a3244;     // 0x8a3244 0.05
 extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
 // 0x61dd90
@@ -1488,8 +1488,8 @@ struct CTimer_61fc {
 // only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
 // with +0x140 bit 24 (the flag carries over to later entities, sic)
 struct CModelInfo2d_61f {
-    char* Get2dEffect(int i);
-}; // 0x4cec80
+    char* Get2dEffect(int i); // 0x4cec80
+};
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // 0x61fa00
 void CUnk_61c1d0::ScanList_61fa00(void** list, CPed* ped) {
@@ -1764,9 +1764,9 @@ struct CPedPool_6208d0 {
 };
 extern CPedPool_6208d0* gPedPool; // 0xc018a8
 struct CGroup_6208d0 {
-    void Func_612d90(int a);
+    void Func_612d90(int a); // 0x612d90
     char data[0x2d4];
-}; // 0x612d90
+};
 extern char gPedGroups_c96780_620[8][0x2d4]; // 0xc96780: the 8 ped groups; ours is the part at +0x30 (0xc967b0). Declared
                                              // from the array start so it ends at 0xc97e20, not past g_c97e28
 extern unsigned char gGroupUsed_c96768[8];   // 0xc96768
@@ -1918,11 +1918,11 @@ struct CEventDamageRaw_620 {
 };
 extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194
 struct CIntelHate_620 {
-    void Func_422240(int a);
-}; // 0x422240
+    void Func_422240(int a); // 0x422240
+};
 struct CPlayerDataView_620 {
-    bool Func_5bb690();
-}; // 0x5bb690 (on the player data's +0x4)
+    bool Func_5bb690(); // 0x5bb690 (on the player data's +0x4)
+};
 CEventGroup* GetEventGlobalGroup();                                      // 0x4b31c0
 extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4; // 0x9459b0.. (each a float)
 extern unsigned g_c97fe0, g_c97fe4;                                      // 0xc97fe0, 0xc97fe4 last rumble times
@@ -2252,9 +2252,9 @@ extern float g_945744_621; // 0x945744 0.3
 extern float g_945748_621; // 0x945748 30
 extern float g_94574c_621; // 0x94574c 50
 struct CIntelLight_621 {
-    float Func_621a80(CPed* other, int a);
+    float Func_621a80(CPed* other, int a); // 0x621a80
     CPed* ped;
-}; // 0x621a80
+};
 // 0x621a80
 float CIntelLight_621::Func_621a80(CPed* other, int a) {
     if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())

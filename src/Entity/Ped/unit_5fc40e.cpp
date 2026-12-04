@@ -16,9 +16,9 @@ extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 struct CVector2D_5fd {
     float x, y;
-    void Normalise();
-    float Magnitude();
-}; // 0x451f20, 0x4219e0
+    void Normalise();  // 0x451f20
+    float Magnitude(); // 0x4219e0
+};
 
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -133,30 +133,30 @@ apply:
 }
 
 struct CBuoyancy_5fd {
-    bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force);
-}; // 0x6f8240
+    bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force); // 0x6f8240
+};
 extern CBuoyancy_5fd gBuoyancy; // 0xcac938
 extern float gWaterLevel_5fd;   // 0xcac99c (set by 0x6f8240)
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 struct CPlaceable_410 {
-    CMatrix* GetMatrix();
-}; // 0x410120
+    CMatrix* GetMatrix(); // 0x410120
+};
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CFx_5fd {
-    void Func_4a7890(CVector* pos);
-}; // 0x4a7890 (splash)
+    void Func_4a7890(CVector* pos); // 0x4a7890 (splash)
+};
 extern CFx_5fd gFx;         // 0xb125e0
 extern CAudioEngine gAudio; // 0x93c998
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd {
-    void Ctor(float f);
-    void Dtor();
+    void Ctor(float f); // 0x4b8c80
+    void Dtor();        // 0x4b8cd0
     char d[0x40];
-}; // 0x4b8c80, 0x4b8cd0
+};
 struct CTaskSwim_5fd {
     char pad[0x54];
     float field_54;

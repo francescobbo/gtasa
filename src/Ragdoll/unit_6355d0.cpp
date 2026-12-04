@@ -92,9 +92,9 @@ struct CIKBone_636 {
     CVector field_6c; // +0x6c the bone's origin (also read as first + 0x6c in this unit: distance to the target, end effector)
 };
 struct CBonePool_636 {
-    void Func_635080(void* bone);
-    CIKBone_636* Func_635070();
-}; // 0x635080 back on the free list, 0x635070 off it
+    void Func_635080(void* bone); // 0x635080
+    CIKBone_636* Func_635070();   // 0x635070
+}; // back on the free list, off it
 extern char g_945e60[];                           // 0x945e60 bone records (0x28: +0 id, +2 parent id)
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
@@ -110,12 +110,12 @@ extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
 #include "Task.h"
 struct CIKTask1c_636 {
-    void* Ctor_655c20();
-}; // 0x655c20 (0x1c task)
+    void* Ctor_655c20(); // 0x655c20 (0x1c task)
+};
 static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 {
-    void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10);
-}; // 0x656210 (0x5c task)
+    void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x656210 (0x5c task)
+};
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
@@ -571,8 +571,8 @@ void CClass_ca21e0::Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVect
 }
 
 struct CIKTaskPoint_636 {
-    void* Ctor_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8);
-}; // 0x6565a0 (0x5c task)
+    void* Ctor_6565a0(const char* name, int chain, int a4, int a5, CVector pos, float a7, int a8); // 0x6565a0 (0x5c task)
+};
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)
 // 0x636940
 void CClass_ca21e0::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7,

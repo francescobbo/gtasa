@@ -52,8 +52,8 @@ struct CColModel_65d {
     CVector min;
 }; // bounding box min at +0
 struct CEntity_65d {
-    CColModel_65d* GetColModel();
-}; // 0x545010
+    CColModel_65d* GetColModel(); // 0x545010
+};
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
 extern float gEnterCarCamMax_8b9650[3];  // 0x8b9650 per +0x29 mode
 extern float gEnterCarCamAngle_8b9660;   // 0x8b9660 (0.1396 = 8 degrees)

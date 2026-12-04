@@ -640,11 +640,11 @@ char* CAERadioTrackManager::GetRadioStationName(char station) {
 
 struct CRGBA_4f5 {
     unsigned char r, g, b, a;
-    CRGBA_4f5* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_4f5* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 struct CHudColours_4f5 {
-    CRGBA_4f5* Get(CRGBA_4f5* out, unsigned char i);
-}; // 0x59c7a0
+    CRGBA_4f5* Get(CRGBA_4f5* out, unsigned char i); // 0x59c7a0
+};
 extern CHudColours_4f5 gHudColours;                 // 0xc3633c
 void Font_736d30(unsigned char a);                  // 0x736d30
 void FontSetBackground(unsigned char a);            // 0x736ee0

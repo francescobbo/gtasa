@@ -257,8 +257,8 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
 void* PedPoolNew(unsigned size);                                                               // 0x600990 (CPed::operator new)
 struct CCopPed_49f {
-    CCopPed_49f* Ctor(int type);
-}; // 0x5f9c50 (cop ped ctor)
+    CCopPed_49f* Ctor(int type); // 0x5f9c50 (cop ped ctor)
+};
 void WorldAdd(void* e);           // 0x57c410
 void WorldRemove(void* e);        // 0x57c480
 int GetLoadedCopCar(int noFifth); // 0x407ef0
@@ -361,8 +361,8 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
 
 // called through a declaration: the same-TU definition would be inlined (the original calls it)
 struct SUnk_b0d068_alias {
-    void Func_49f9e0();
-}; // 0x49f9e0
+    void Func_49f9e0(); // 0x49f9e0
+};
 extern unsigned gFrameCounter;                         // 0xc0fd40
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* FindPlayerPed_49f(int player);                   // 0x560ee0
@@ -372,11 +372,11 @@ void Func_41cf20(char* veh, bool b);                   // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 void* TaskNew(int size);                               // 0x639c00
 struct CTaskGoToStandStill_49f {
-    CTaskGoToStandStill_49f* Ctor(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b);
-}; // 0x691820
+    CTaskGoToStandStill_49f* Ctor(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
+};
 struct CTaskBeCop_49f {
-    CTaskBeCop_49f* Ctor(int a, int b, void* sub);
-}; // 0x49f280 CTaskComplexBeCop
+    CTaskBeCop_49f* Ctor(int a, int b, void* sub); // 0x49f280 CTaskComplexBeCop
+};
 extern float g_8badfc;                // 0x8badfc (0.5)
 extern float g_8bae00;                // 0x8bae00 (2.0)
 extern unsigned gTimeInMs_c0fd74_49f; // 0xc0fd74
@@ -666,7 +666,9 @@ bool Func_4a0f90(int model, CEntity* e) {
 void Func_4a1060() {
     int model;
     // clang-format off (no ';': the formatter would join the next line to the instruction)
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov model, edi
+                     // clang-format on
                      // clang-format on
                      CVehicle *veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
     CModelInfo_49f* mi_model = (CModelInfo_49f*)((char*)gModelInfos_49f[model]);
@@ -822,8 +824,8 @@ void Func_4a1850_lb8(const char* name);         // 0x4a1850
 int Func_853e30();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
 struct CClothes_49f {
-    void Func_5bbec0(int tex, int model, int slot);
-}; // 0x5bbec0 (this = the player data's +0x4 object)
+    void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0 (this = the player data's +0x4 object)
+};
 CWanted* FindPlayerWanted_49f(int player); // 0x560f00
 
 // 0x4a1b80
@@ -1096,8 +1098,8 @@ void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n
 extern CText gText;                                                                                                 // 0x949960
 extern CCamera gCamera;                                                                                             // 0xbfc448
 struct CEntPos_4a2 {
-    CVector* GetPosition();
-}; // 0x404b30
+    CVector* GetPosition(); // 0x404b30
+};
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
 // jump camera; reward when it lands in the landing box
@@ -1515,8 +1517,8 @@ char Func_4a3860() {
 }
 
 struct CVehT_4a3 {
-    int Func_70b040();
-}; // 0x70b040
+    int Func_70b040(); // 0x70b040
+};
 extern char* gPathNodes[]; // 0x9e7294
 struct CNodeAddr_4a3 {
     int IsEqual(const CNodeAddr_4a3* o);    // 0x421a90
@@ -1995,8 +1997,8 @@ void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
 
 extern CFxSystem* gPrtSand_b125f8; // 0xb125f8 (CFx_b125e0::prt_sand; the ecx of 0x4b1a90 below)
 struct CSurfaceInfos_4a5 {
-    int GetFxKind(int surface);
-}; // 0x576e10 (flags >> 8 & 7; name from its use here)
+    int GetFxKind(int surface); // 0x576e10 (flags >> 8 & 7; name from its use here)
+};
 extern CSurfaceInfos_4a5 gSurfaceInfos_4a5;                              // 0xc0c750
 extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a403c, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a403c 0x8a4040
 extern double g_8a1dd0;                                                  // 0x8a1dd0
@@ -2087,8 +2089,8 @@ extern float g_8a1efc;  // 0x8a1efc
 extern float g_8a3244;  // 0x8a3244
 extern float g_8a23c4;  // 0x8a23c4
 struct CFxSystem_4b1c50 {
-    void Func_4b1c50(int idx, int val);
-}; // 0x4b1c50 (this = a CFxSystem: forwards val to m_prims[idx] through 0x4b1560)
+    void Func_4b1c50(int idx, int val); // 0x4b1c50 (this = a CFxSystem: forwards val to m_prims[idx] through 0x4b1560)
+};
 extern CFxSystem_4b1c50* gPrtDebris_b125ec;                               // 0xb125ec (CFx_b125e0::prt_cardebris)
 extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx_b125e0::prt_glass)
 extern double g_8a1f20, g_8a23f8, g_8a1d50, g_8a4048, g_8a1d10, g_8a3248; // 0x8a1f20 0x8a23f8 0x8a1d50 0x8a4048 0x8a1d10 0x8a3248

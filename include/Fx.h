@@ -273,8 +273,8 @@ struct CFxSystemBP : CFxListItem {
 // the fire/effect sound entity inside a system (+0x7c; vtable 0x8a44e0 = CAEFireAudioEntity, base
 // CAEAudioEntity 0x8a3170 whose sound member at +0x8 is destroyed by 0x4fb500)
 struct CFxSound_4fb {
-    ~CFxSound_4fb();
-}; // 0x4fb500
+    ~CFxSound_4fb(); // 0x4fb500
+};
 struct CFxSystemAudio {
     void Initialise(CFxSystem* sys);             // 0x4e7a50
     void Terminate();                            // 0x4e7a70

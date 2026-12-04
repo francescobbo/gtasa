@@ -12,8 +12,8 @@ CDummyObject::CDummyObject() {}
 class CObject;
 CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
 struct CScriptsForBrains_5b5 {
-    void Func_4756e0(CEntity* e, char type, int a2);
-}; // 0x4756e0
+    void Func_4756e0(CEntity* e, char type, int a2); // 0x4756e0
+};
 extern CScriptsForBrains_5b5 gBrains; // 0xb08648
 // 0x5b59b0
 CObject* CDummyObject::Func_5b59b0() {

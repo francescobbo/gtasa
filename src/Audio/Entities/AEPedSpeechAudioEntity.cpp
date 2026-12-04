@@ -155,11 +155,11 @@ void CAEPedSpeechAudioEntity::EnablePedSpeechForScriptSpeech() {
 }
 
 struct CSlot_4eee {
-    void Func_4ee170();
-}; // 0x4ee170
+    void Func_4ee170(); // 0x4ee170
+};
 struct CAESound_4eee {
-    void Func_4fb700();
-}; // 0x4fb700
+    void Func_4fb700(); // 0x4fb700
+};
 // stops what the ped is saying: its talk task (secondary task 3) ends, a playing slot (state 5)
 // loses its sound, the slot is released (0x4ee170) or reset
 // 0x4eee40
@@ -772,8 +772,8 @@ float GetStatValue_4ps(unsigned short stat); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
 int GetTextureKey_54d090(const char* name);  // 0x54d090 (a texture name's hash)
 struct CPedModelInfo_4ps {
-    void Func_4d1510();
-}; // 0x4d1510
+    void Func_4d1510(); // 0x4d1510
+};
 #include "PedGroup.h"
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,

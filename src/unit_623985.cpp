@@ -15,9 +15,9 @@ struct CIntelSlot_623 {
 };
 extern ObjectPool<CIntelSlot_623>* gIntelPool_623; // 0xc018d8
 struct CObj_bffc28_623 {
-    void Func_54d1c0(int a);
-    void Func_54d1e0(int a);
-}; // 0x54d1c0, 0x54d1e0 (timing bracket)
+    void Func_54d1c0(int a); // 0x54d1c0
+    void Func_54d1e0(int a); // 0x54d1e0
+}; // (timing bracket)
 extern CObj_bffc28_623 g_bffc28; // 0xbffc28
 struct CIntelSub_623 {
     void Func_621bd0();                             // 0x621bd0 (on the intelligence)
@@ -51,10 +51,10 @@ class CTask;
 #include "Event.h"
 struct CIntelSub2_623;
 struct CEventGroup_623b {
-    void Add(void* ev, int b);
-    bool Func_4b2d00(void* ev);
-    bool Func_4b2db0(void* ev);
-}; // 0x4b2b30, 0x4b2d00, 0x4b2db0
+    void Add(void* ev, int b);  // 0x4b2b30
+    bool Func_4b2d00(void* ev); // 0x4b2d00
+    bool Func_4b2db0(void* ev); // 0x4b2db0
+};
 struct CTaskMgrRaw_623 {
     CTask* Func_6adb90();            // 0x6adb90
     char* Func_6ad990(int a, int b); // 0x6ad990
@@ -62,8 +62,8 @@ struct CTaskMgrRaw_623 {
     bool Func_6ad9e0(int task);      // 0x6ad9e0
 };
 struct CGroupIntelRaw_623 {
-    int Func_6142f0(CPed* ped);
-}; // 0x6142f0
+    int Func_6142f0(CPed* ped); // 0x6142f0
+};
 struct CStaticRaw_623 {
     __declspec(noinline) void Func_624cd0();
     void Func_624d10(CEntity* ped, int a1, int a2);
@@ -99,8 +99,8 @@ bool Func_620010(CPed* ped, CPed* other);             // 0x620010
 bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
 __declspec(noinline) int GetPedTypeBit(int a0);       // 0x6251d0
 struct CPedSlots_623 {
-    void Update(CPed* ped);
-}; // 0x639840
+    void Update(CPed* ped); // 0x639840
+};
 CPedSlots_623* GetPedSlots();        // 0x639950
 extern CStatic_624cb0 g_c98580[128]; // 0xc98580
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -922,8 +922,8 @@ void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dto
 void operator_delete_arr_443(void* p);                                              // 0x8533b5
 void operator_delete_443(void* p);                                                  // 0x8534bd
 struct CUnk_625460 {
-    void* Func_625460(unsigned char flags);
-}; // 0x625460
+    void* Func_625460(unsigned char flags); // 0x625460
+};
 // deleting destructor of a 0x14-byte element with a trivial dtor: flags bit 2 = array (count at -4,
 // returns the block start), bit 1 = free
 // 0x625460

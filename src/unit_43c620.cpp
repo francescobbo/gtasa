@@ -208,8 +208,8 @@ struct CConvNode_43c {
     char name[8];
     short yes, no;
     int speech, yesSpeech, noSpeech;
-    void Clear();
-}; // 0x43cca0
+    void Clear(); // 0x43cca0
+};
 extern CConvNode_43c gConvNodes_43c[]; // 0x9e1078
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -333,10 +333,10 @@ void Func_43d0e0() {
 }
 
 struct CUnk_512cae_43e {
-    char Func_513440(int a);
-    void Func_513450(int a);
-    char Func_513460(int a);
-}; // 0x513440, 0x513450, 0x513460
+    char Func_513440(int a); // 0x513440
+    void Func_513450(int a); // 0x513450
+    char Func_513460(int a); // 0x513460
+};
 extern CUnk_512cae_43e g_93c998_43e; // 0x93c998
 struct CRecUpdate_43e {
     __declspec(noinline) void Update(); // 0x43e860
@@ -404,10 +404,10 @@ extern float gWind;               // 0xd0d040 (rain)
 extern unsigned char gClockHours; // 0xbfd4c7
 extern char* gModelInfos[];       // 0xb12818
 struct CPedPool_43d {
-    CPed* GetAt(int i);
+    CPed* GetAt(int i); // 0x4085d0
     char pad[8];
     int size;
-}; // 0x4085d0
+};
 extern CPedPool_43d* gPedPool;                             // 0xc018a8
 char* FindPlayerVehicle_560da0(int player, bool b);        // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -417,12 +417,12 @@ int RandomRange(int lo, int hi);                           // 0x407320
 bool Func_4ee730_43d(CPed* ped);                           // 0x4ee730
 struct CVec_43d {
     float x, y, z;
-    float Magnitude();
-    float Magnitude2D();
-}; // 0x408600, 0x406ec0
+    float Magnitude();   // 0x408600
+    float Magnitude2D(); // 0x406ec0
+};
 struct CVehicleRef_43d {
-    void RegisterReference(char** ref);
-}; // 0x568e60
+    void RegisterReference(char** ref); // 0x568e60
+};
 CPad* GetPad(int i);          // 0x550530
 void* TaskNew(unsigned size); // 0x639c00
 struct CTaskInit_43d {
@@ -929,8 +929,8 @@ void ClearScriptTimers();                                              // 0x6cb8
 void PrintMessage(const unsigned short* t, int time, int a, int b);    // 0x6ccbd0
 void PrintMessageNow(const unsigned short* t, int time, int a, int b); // 0x6ccaa0
 struct CText_43e {
-    const unsigned short* Get(const char* key);
-}; // 0x6cda20
+    const unsigned short* Get(const char* key); // 0x6cda20
+};
 extern CText_43e gText; // 0x949960
 // a conversation (ped +8, node +4, timers +0xc / +0x10, status +0x14, active +0x18, silent +0x19): the
 // node's line, then after 400 ms the player's yes / no picks the next node

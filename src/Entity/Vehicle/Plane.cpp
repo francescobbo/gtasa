@@ -43,12 +43,12 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 void __fastcall SetDoorStatus_6f54c0(void* self, int, unsigned door, unsigned char status); // 0x6f54c0 (ret 8; self = vehicle + 0x5a0, the CDamageManager)
 void __fastcall SetWheelStatus_6f5490(void* self, int, int wheel, int status);              // 0x6f5490 (ret 8; self = vehicle + 0x5a0)
 struct CUnk_421ca0_pl {
-    float Func_421ca0();
-}; // 0x421ca0 (this = the entity: the matrix pointer at +0x14 gives the pitch)
+    float Func_421ca0(); // 0x421ca0 (this = the entity: the matrix pointer at +0x14 gives the pitch)
+};
 double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2); // 0x70c760 (static; the caller's ecx is unused)
 struct CCamShake_517080 {
-    void CamShake(float strength, float x, float y, float z);
-}; // 0x517080 (this = the camera, 0xbfc448)
+    void CamShake(float strength, float x, float y, float z); // 0x517080 (this = the camera, 0xbfc448)
+};
 extern CFxSystem* gFxSmoke; // 0xb12600
 class CBaseModelInfo;
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
@@ -1093,8 +1093,8 @@ extern unsigned char g_c100bc;                                                  
 extern int g_9e0be8;                                                                   // 0x9e0be8
 extern int g_9e0bec;                                                                   // 0x9e0bec
 struct CFireMgr_6fdb {
-    void StartFire(int e, int creator, float size, int a, int time, int b);
-}; // 0x549da0
+    void StartFire(int e, int creator, float size, int a, int time, int b); // 0x549da0
+};
 extern CFireMgr_6fdb gFireManager; // 0xbff250
 // this-call helpers used by 0x701bb0 (ecx = the object they are called on)
 struct CPlaneOps_6fdb {

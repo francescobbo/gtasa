@@ -636,11 +636,11 @@ extern unsigned char gClockDay;              // 0xbfd4c8
 char* GetPad(int i);                         // 0x550530
 void* TaskNew_859(unsigned size);            // 0x639c00
 struct CTaskWalkAlongside_859 {
-    void Ctor(char* ped, float r);
-}; // 0x6af6d0 CTaskComplexWalkAlongsidePed
+    void Ctor(char* ped, float r); // 0x6af6d0 CTaskComplexWalkAlongsidePed
+};
 struct CTaskFollowFootsteps_850 {
-    void Ctor(char* ped);
-}; // 0x6c3560 CTaskComplexFollowPedFootsteps
+    void Ctor(char* ped); // 0x6c3560 CTaskComplexFollowPedFootsteps
+};
 int GetScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
@@ -655,12 +655,12 @@ void Func_578940(char a0); // 0x578940
 extern unsigned char gActiveCam; // 0xbfc4a1
 extern char gCams_bfc5bc[];      // 0xbfc5bc the camera's cams (0x238 each)
 struct CCam_4762 {
-    void Func_5192e0(float a0, float a1);
-}; // 0x5192e0
+    void Func_5192e0(float a0, float a1); // 0x5192e0
+};
 struct CInteriorMgr_4762 {
-    void Func_5adfe0(char a0);
-    bool Func_5ae1f0(int id);
-}; // 0x5adfe0, 0x5ae1f0
+    void Func_5adfe0(char a0); // 0x5adfe0
+    bool Func_5ae1f0(int id);  // 0x5ae1f0
+};
 extern CInteriorMgr_4762 gInteriorMgr_c3c788;                                                                  // 0xc3c788
 char* FindSmallestZone(float* pos, char skipFlagged);                                                          // 0x585d70
 int Func_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
@@ -674,16 +674,16 @@ struct CEventScriptCommand_4762 {                                               
     char pad[0x18];
 };
 struct CTaskDie_4762 {
-    void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8);
-}; // 0x652310 CTaskComplexDie ctor
+    void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor
+};
 extern float g_8a24b8_4762; // 0x8a24b8
 struct CEventGlobalGroup_4762 {
-    float Func_4b3030(void* entity, CVector* pos);
-}; // 0x4b3030
+    float Func_4b3030(void* entity, CVector* pos); // 0x4b3030
+};
 CEventGlobalGroup_4762* GetEventGlobalGroup(); // 0x4b31c0
 struct CSequence_4762 {
-    bool AddTask(CTask* t);
-}; // 0x6550a0
+    bool AddTask(CTask* t); // 0x6550a0
+};
 extern char gSequences_ca5108_4762[][0x40];                                          // 0xca5108
 extern float g_abbe1c_4762;                                                          // 0xabbe1c
 extern float g_abbe18_4762;                                                          // 0xabbe18
@@ -706,12 +706,12 @@ extern char g_abc4f8[];                                                         
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 struct COnscreenCmds_4762 {
-    void Func_450770(int var, int value);
-}; // 0x450770
+    void Func_450770(int var, int value); // 0x450770
+};
 extern COnscreenCmds_4762 g_c0fd80_4762; // 0xc0fd80
 struct CVehicle_4762 {
-    char Func_554450(char* other);
-}; // 0x554450
+    char Func_554450(char* other); // 0x554450
+};
 // 0x4762c0
 char CRunningScript::ProcessCommands2100To2199(int command) {
     static const unsigned kCases_4762c0[100] = {

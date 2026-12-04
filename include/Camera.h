@@ -33,12 +33,12 @@ struct CCamMatrix : CMatrix {
 CCamMatrix MatrixMul_5b2590(const CMatrix& a, const CMatrix& b); // 0x5b2590
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
 struct CCamElem16_cf4 {
-    CCamElem16_cf4() {
+    CCamElem16_cf4() { // 0x51adf0
         field_0 = -1;
         field_4 = 1.0f;
         field_8 = 1.0f;
         field_c = 0.0f;
-    } // 0x51adf0
+    }
     ~CCamElem16_cf4(); // 0x515d60
     int field_0;
     float field_4, field_8, field_c;

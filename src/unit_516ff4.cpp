@@ -301,8 +301,8 @@ extern int gKeyboardLanguage; // 0xc339b8: 1 French, 2 German (see 0x77a670)
 
 class CClass_c33930 {
 public:
-    CStruct_54fd90 Func_54fd90();
-}; // 0x54fd90
+    CStruct_54fd90 Func_54fd90(); // 0x54fd90
+};
 extern CClass_c33930 gMouseInvert; // 0xc33930
 extern bool gField_c33a04;         // 0xc33a04
 extern bool gPad0HasDevice;        // 0xd1dc94
@@ -1034,8 +1034,8 @@ char* FindPlayerPed_518b(int player);                  // 0x560ee0
 char* FindPlayerVehicle_518b(int player, bool remote); // 0x560da0
 int Func_444000();                                     // 0x444000
 struct CTaskMgr_518b {
-    char* Func_6adb90();
-}; // 0x6adb90 (a task: virtual +0x10 its type)
+    char* Func_6adb90(); // 0x6adb90 (a task: virtual +0x10 its type)
+};
 extern float g_93f3c8_518b;         // 0x93f3c8: squared speed above which +0x27 is set
 extern unsigned char g_c100bc_518b; // 0xc100bc: the player index
 extern char* g_c100d0_518b;         // 0xc100d0: player 0's ped (records of 0x190 bytes)
@@ -9032,10 +9032,10 @@ public:
 struct CBranchCamSlots_bfc4a1 {
     unsigned char active; // 0xbfc4a1
     char pad[0x336];
-    struct {
+    struct { // 0xbfc7d8
         void* target;
         char pad[0x234];
-    } cams[2]; // 0xbfc7d8
+    } cams[2];
     char pad2[0x158];
     unsigned int f_bfcda0; // 0xbfcda0 (gBranchDraft_bfcda0)
 };

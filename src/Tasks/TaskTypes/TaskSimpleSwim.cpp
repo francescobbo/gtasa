@@ -18,8 +18,8 @@ extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
 float GetStatModifier(int which); // 0x570260
 struct CPlayerView_6b8 {
-    void Func_627620(char flag, float f);
-}; // 0x627620 (the player ped)
+    void Func_627620(char flag, float f); // 0x627620 (the player ped)
+};
 
 class CUnk_6b5690 { // placeholder: class unknown (row 0x6b5690)
 public:
@@ -161,12 +161,12 @@ float Func_854b20();                                                            
 char Func_725b30(float x, float y, float z, float* level, bool waves, int normal);  // 0x725b30 water level
 float Func_404350(float a, float b);                                                // 0x404350 Min
 struct CPedAudio_swim {
-    void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f);
-}; // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
+    void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
+};
 void __fastcall Ctor_4b2990(void* self, int, float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990 CFxPrtMult::CFxPrtMult (ret 0x1c)
 struct CFxSys_swim {
-    void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local);
-}; // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
+    void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local); // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
+};
 extern CFxSys_swim* gFxSys_b125e8;                   // 0xb125e8
 extern CFxSys_swim* gFxSys_b12614;                   // 0xb12614
 float Func_54ced0(float a, float b, DArg c, DArg d); // 0x54ced0 (x87 result)
@@ -176,19 +176,19 @@ int Func_7f99a0(void* root, int id);                 // 0x7f99a0 bone index by i
 char* Func_7f9920(void* root);                       // 0x7f9920 bone array base
 void __fastcall Func_4b19f0(void* fx, int);          // 0x4b19f0 (ECX = fx)
 struct CFxSysCall_swim {
-    void Func_4b1c70(void* m);
-    void Func_4b1fc0(int a);
-}; // 0x4b1c70, 0x4b1fc0 (this = the ripple fx at +0x5c)
+    void Func_4b1c70(void* m); // 0x4b1c70
+    void Func_4b1fc0(int a);   // 0x4b1fc0
+}; // (this = the ripple fx at +0x5c)
 void* Func_827290();       // 0x827290 RwMatrixCreate
 int Func_8260c0(void* m);  // 0x8260c0 RwMatrixUpdate
 void Func_827260(void* m); // 0x827260 RwMatrixDestroy
 struct CFx_swim {
-    void Func_4a7890(float* pos);
-}; // 0x4a7890 (this = the particle front end at 0xb125e0)
+    void Func_4a7890(float* pos); // 0x4a7890 (this = the particle front end at 0xb125e0)
+};
 extern CFx_swim gFx_b125e0; // 0xb125e0
 struct CPedCall_swim {
-    char Func_5fb9a0();
-}; // 0x5fb9a0 (CPed::IsPlayer)
+    char Func_5fb9a0(); // 0x5fb9a0 (CPed::IsPlayer)
+};
 int Func_853e30();               // 0x853e30
 int Func_407320(int lo, int hi); // 0x407320 random in range
 extern double g_8a2238;          // 0x8a2238

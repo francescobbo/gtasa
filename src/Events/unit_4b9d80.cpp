@@ -74,8 +74,8 @@ struct CTaskGotoDoor_441 {
     void* Func_695430(float* a, float* b);
 }; // thiscall ctors on a new 0x38 block
 struct CTaskSimpleCtor_441 {
-    void Construct();
-}; // 0x639a10 CTaskSimple ctor
+    void Construct(); // 0x639a10 CTaskSimple ctor
+};
 struct CCamera_441 {                              // thiscall on the camera
     void Func_518230();                           // 0x518230
     void Func_518640(void* pos, void* look);      // 0x518640
@@ -92,12 +92,12 @@ struct CEntryExit_441 {           // thiscall on an entry/exit
     void Func_441110();           // 0x441110
 };
 struct CUnk_9e6a90_441 {
-    void Func_451650(float* pos);
-}; // 0x451650
+    void Func_451650(float* pos); // 0x451650
+};
 extern CUnk_9e6a90_441 gUnk_9e6a90_441; // 0x9e6a90
 struct CText_441 {
-    char* Get(const char* key);
-}; // 0x6cda20
+    char* Get(const char* key); // 0x6cda20
+};
 extern CText_441 gText_441;     // 0x949960
 extern CCamera_441 gCamera_441; // 0xbfc448
 
@@ -152,8 +152,8 @@ struct CInteriorMgr_441 {
 extern CInteriorMgr_441 gInteriorMgr; // 0xc3c788
 extern void Func_5bc2b0(void* ped);   // 0x5bc2b0
 struct CPedHeld_441 {
-    int GetHeldEntity();
-}; // 0x5fc010 thiscall on the ped
+    int GetHeldEntity(); // 0x5fc010 thiscall on the ped
+};
 struct CPedGroupMem_441 {       // one 0x2d4 group record; the membership is at +0, this = the record
     int* GetMember(int i);      // 0x6120c0 member i (7: the leader)
     char Func_6120d0(int* ped); // 0x6120d0 ped is the leader
@@ -166,8 +166,8 @@ extern void* Func_639c00(unsigned int size);    // 0x639c00
 extern void* Func_6953b0(int ent);              // 0x6953b0
 extern void* Func_695430(float* p1, float* p2); // 0x695430
 struct CUnk_6bf440_441 {
-    void StopAll();
-}; // 0x6bf440 thiscall on the secondary task slot
+    void StopAll(); // 0x6bf440 thiscall on the secondary task slot
+};
 extern void Func_724300();                          // 0x724300
 extern void Func_746350(int v);                     // 0x746350
 extern void Func_822ab0(int a, float b);            // 0x822ab0

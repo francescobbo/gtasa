@@ -9,8 +9,8 @@
 #include "PedIntelligence.h"
 #include "Unk_unit_61bb76.h"
 struct CFacialView_651 {
-    void Func_6c06f0(float a, float b);
-}; // 0x6c06f0
+    void Func_6c06f0(float a, float b); // 0x6c06f0
+};
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
 extern unsigned gTimeMs;                                            // 0xc0fd74
@@ -479,11 +479,11 @@ void __stdcall Func_651f80(void* veh) {
 }
 
 struct CSubTaskInit_651 {
-    void* Init(void* veh, int a, int b);
-}; // 0x65fb50
+    void* Init(void* veh, int a, int b); // 0x65fb50
+};
 struct CVehPedTest_651 {
-    bool Func_70bcd0(void* ped);
-}; // 0x70bcd0 (this = ped+0x58c)
+    bool Func_70bcd0(void* ped); // 0x70bcd0 (this = ped+0x58c)
+};
 void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0

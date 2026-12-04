@@ -307,8 +307,8 @@ void Func_552b40();                                          // 0x552b40
 void Func_59cbe0();                                          // 0x59cbe0
 void CdStreamRead();                                         // 0x59cbf0
 struct CMenuMgr_407 {
-    void ShowMessage(const char* key, int a, int b);
-}; // 0x58cfd0 (thiscall on 0xc33938)
+    void ShowMessage(const char* key, int a, int b); // 0x58cfd0 (thiscall on 0xc33938)
+};
 extern CMenuMgr_407 gMenu; // 0xc33938
 extern char g_c07783;      // 0xc07783
 extern int gNumRequests;   // 0x95c89c
@@ -925,8 +925,8 @@ void RemoveIpl_404c00(int slot);        // 0x404c00
 extern CPathFind gPaths_408;            // 0x9e6a90
 void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
 struct CStreamedScriptRemoval_407 {
-    void Remove(int index);
-}; // 0x4760e0
+    void Remove(int index); // 0x4760e0
+};
 extern CStreamedScriptRemoval_407 gStreamedScriptRemoval_407; // 0xabf4d0
 void Func_761230();                                           // 0x761230
 // unloads a model id (whatever it is), takes it off the lists and channels
@@ -2634,8 +2634,8 @@ void FlushChannels_40f660() {
 
 extern char gLoadingAll_9dd100; // 0x9dd100
 struct CCamera_40f8 : CPlaceable {
-    float Func_521af0(int a);
-}; // 0x521af0
+    float Func_521af0(int a); // 0x521af0
+};
 extern CCamera_40f8 gCamera; // 0xbfc448
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static __forceinline CVector* PosOf_40f8(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }

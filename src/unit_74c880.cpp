@@ -417,8 +417,8 @@ extern unsigned short gGxtBuf[];         // 0xca7c48
 extern RwGlobals* gRwEngineInstance_74d; // 0xd23664
 struct CRGBA_74d {
     unsigned char r, g, b, a;
-    CRGBA_74d(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_74d(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
 void Font_736e80(unsigned char a);                           // 0x736e80
@@ -1368,8 +1368,8 @@ extern int gSavedRs_cdb1c4;                                   // 0xcdb1c4
 void* RwFrameTranslate(void* frame, CVector* v, int combine); // 0x825640
 void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
 struct CHudColours_74d {
-    unsigned char* Get(unsigned char* out, unsigned char i);
-}; // 0x59c7a0
+    unsigned char* Get(unsigned char* out, unsigned char i); // 0x59c7a0
+};
 extern CHudColours_74d gHudColours; // 0xc3633c
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
@@ -1831,9 +1831,9 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
 }
 
 struct CMatScale_74e {
-    void Func_45db80(float s);
-    void Func_5ba060(float x, float y, float z);
-}; // 0x45db80 0x5ba060 (scaling)
+    void Func_45db80(float s);                   // 0x45db80
+    void Func_5ba060(float x, float y, float z); // 0x5ba060
+}; // (scaling)
 void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
 void Func_762ae0();                           // 0x762ae0 (lights back)
 extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
@@ -2158,14 +2158,14 @@ void Func_753180() {
 
 extern RwGlobals* gRwEngine_753; // 0xd23664
 
-void Func_750490_753();
-void Func_74fff0_753();
-void Func_750700_753();
-void Func_750ec0_753();
-void Func_751780_753(); // 0x750490 0x74fff0 0x750700 0x750ec0 0x751780
+void Func_750490_753(); // 0x750490
+void Func_74fff0_753(); // 0x74fff0
+void Func_750700_753(); // 0x750700
+void Func_750ec0_753(); // 0x750ec0
+void Func_751780_753(); // 0x751780
 struct CMovingMarkerR_753 {
-    void Func_7522c0();
-}; // 0x7522c0
+    void Func_7522c0(); // 0x7522c0
+};
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSprite_752(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
@@ -2282,8 +2282,8 @@ void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0_753();                                  // 0x54e2b0
 void Func_7676a0_753();                                  // 0x7676a0
 struct CList_d1421c_753 {
-    void Func_54ec70();
-}; // 0x54ec70
+    void Func_54ec70(); // 0x54ec70
+};
 extern CList_d1421c_753 gList; // 0xd1421c
 extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 // a marker with the alpha divided by 3, rotation rate 1 and no normal

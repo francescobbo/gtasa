@@ -335,8 +335,8 @@ void* Func_4d1e90(void* obj, void* data);                                       
 void* __fastcall Func_5fc2f0(void* self, int, void* ent, float vol, int time, void* pos); // 0x5fc2f0 CEventSoundQuiet::CEventSoundQuiet (ret 0x10)
 void __fastcall Func_5faa00(void* self, int);                                             // 0x5faa00 CEventSoundQuiet::~CEventSoundQuiet
 struct CEventGroup_706 {
-    void* Add(void* ev, bool unused);
-}; // 0x4b2b30
+    void* Add(void* ev, bool unused); // 0x4b2b30
+};
 CEventGroup_706* GetEventGlobalGroup_706();                                           // 0x4b31c0
 void Func_5b1390(float, float, float);                                                // 0x5b1390
 void Func_5b1e00();                                                                   // 0x5b1e00
@@ -722,11 +722,11 @@ struct CDeletable_707 {
 
 void* VehicleNew(unsigned size); // 0x71d270
 struct CTrainCtor_707 {
-    char* Ctor_706300(int model, int createdBy);
-}; // 0x706300
+    char* Ctor_706300(int model, int createdBy); // 0x706300
+};
 struct CTrainF_707 {
-    void Func_706f90();
-}; // 0x706f90
+    void Func_706f90(); // 0x706f90
+};
 void WorldAdd(char* e);                                          // 0x57c410
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 extern CBaseModelInfo* gModelInfos_707[];                        // 0xb12818
@@ -1062,8 +1062,8 @@ float TrainScriptProximity_444580(CVector position, CVector velocity, char bothD
 void ScanForPedDanger(char* vehicle);                                                                     // 0x42ecb0
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 struct CTrainDirection_708 {
-    CVector* GetForward(CVector* out);
-}; // 0x41dbf0
+    CVector* GetForward(CVector* out); // 0x41dbf0
+};
 
 static void UpdateTrainStationStop_708(char* engine, unsigned char preserve, unsigned char set, char passengerStep) {
     for (char* car = engine; car; car = *(char**)(car + 0x5d4)) {

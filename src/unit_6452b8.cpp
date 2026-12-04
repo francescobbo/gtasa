@@ -1097,8 +1097,8 @@ void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
 float Func_54cae0(float a, float b, float c, float d);                             // 0x54cae0
 struct CPedBoneRot_5fb420 : CPed {
-    bool Func_5fb420(int a0, char a1);
-}; // 0x5fb420 (thiscall on the ped, ret 8)
+    bool Func_5fb420(int a0, char a1); // 0x5fb420 (thiscall on the ped, ret 8)
+};
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
 
@@ -1160,8 +1160,8 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
 extern unsigned char g_bfc4a1; // 0xbfc4a1 the active cam
 extern char g_bfc5c8[];        // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
 struct CCamFx_6452 {
-    void Func_521880(float range, CVector pos, CVector* start, CVector* end);
-}; // 0x521880 (ecx = 0xbfc448) the aim line
+    void Func_521880(float range, CVector pos, CVector* start, CVector* end); // 0x521880 (ecx = 0xbfc448) the aim line
+};
 extern CCamFx_6452 gCamFx_6452;                                 // 0xbfc448
 extern float g_8a1f7c, g_8a1dc8;                                // 0x8a1f7c 0x8a1dc8
 extern double g_8a1d50, g_8a2270, g_8a1df8, g_8a2448, g_8a1fa8; // 0x8a1d50 0x8a2270 0x8a1df8 0x8a2448 0x8a1fa8

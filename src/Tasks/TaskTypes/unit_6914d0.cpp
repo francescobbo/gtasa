@@ -27,14 +27,14 @@ float DotProduct(const CVector& a, const CVector& b); // 0x410150
 extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
 struct CStandStillInit_691 {
-    CStandStillInit_691(int time, char a, char b, float r);
-}; // 0x651550 CTaskSimpleStandStill (0x20)
+    CStandStillInit_691(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
+};
 struct CLeaveCarInit_691 {
-    CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d);
-}; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+    CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+};
 struct CPauseInit_691 {
-    CPauseInit_691(int duration);
-}; // 0x494050 CTaskSimplePause (0x18)
+    CPauseInit_691(int duration); // 0x494050 CTaskSimplePause (0x18)
+};
 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {

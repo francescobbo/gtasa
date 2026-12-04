@@ -530,7 +530,9 @@ int Func_827560(); // 0x827560 (RenderWare): current video mode
 void Func_779d30() {
     HWND hDlg;
     // clang-format off (no ';': the formatter would join the next line to the instruction)
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov hDlg, eax
+                        // clang-format on
                         // clang-format on
                         HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
@@ -951,7 +953,9 @@ typedef long(__stdcall* MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, lo
 void Func_779e40() {
     HWND hDlg;
     // clang-format off (no ';': the formatter would join the next line to the instruction)
+    // clang-format off (no ';': the formatter would join the next line to the instruction)
     __asm mov hDlg, eax
+                        // clang-format on
                         // clang-format on
                         HWND cbSub = GetDlgItem(hDlg, 1000);
     GetDlgItem(hDlg, 0x3e9);

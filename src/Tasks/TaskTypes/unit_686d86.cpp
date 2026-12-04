@@ -109,8 +109,8 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
 
 class CPedGroup;
 struct CPedGroupV_687 {
-    CPed* Func_616970(CPed* ped, float* dist);
-}; // 0x616970 the nearest member
+    CPed* Func_616970(CPed* ped, float* dist); // 0x616970 the nearest member
+};
 // the nearest member of the group within 4 (0x616970), unless the ped is a player
 // 0x687150
 CPed* Func_687150(CPed* ped, CPedGroup* g) {

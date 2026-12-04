@@ -56,8 +56,8 @@ struct CPtrNodeDouble_638 {
     static void operator delete(void* p);   // 0x567e80
 };
 struct CPtrListDoubleHead_638 {
-    bool IsMemberOfList(CEntity* e);
-}; // 0x567cb0
+    bool IsMemberOfList(CEntity* e); // 0x567cb0
+};
 extern CPtrNodeDouble_638* gListHead_ca3e04_638;           // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
 extern char g_abaa48;                                      // 0xabaa48 (1: scripts not processed)
 extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
@@ -67,8 +67,8 @@ void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 class CUnk_6c7ba2;
 CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 clears both flags
 struct CModelInfo2d_638 {
-    char* Get2dEffect(int i);
-}; // 0x4cec80
+    char* Get2dEffect(int i); // 0x4cec80
+};
 
 class CUnk_638000 { // placeholder: class unknown (row 0x638000)
 public:

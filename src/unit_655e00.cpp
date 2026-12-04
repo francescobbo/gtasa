@@ -38,8 +38,8 @@ struct CIKChain_656 {                                                // the chai
     void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
 };
 struct CTaskSimpleCtor_656 {
-    void Construct();
-}; // 0x639a10 CTaskSimple::CTaskSimple
+    void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
+};
 extern char gVtbl_CTaskSimpleIKLookAt_656[]; // 0x8b9304
 extern char g_8a1d6c[];                      // 0x8a1d6c
 extern int gTimeMs;                          // 0xc0fd74 game time (ms)
@@ -313,8 +313,8 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
 // CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup
 extern char gVtbl_CTaskSimpleIKChain_655[]; // 0x8b89ec
 struct CTaskSimpleDtor_655 {
-    void DestroyBase();
-}; // 0x639a20 CTaskSimple dtor body
+    void DestroyBase(); // 0x639a20 CTaskSimple dtor body
+};
 struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
     void Func_6562f0();
 };

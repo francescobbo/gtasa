@@ -1414,8 +1414,8 @@ extern double g_8a1cf8_62d;                                                     
 int Func_407ef0_62d(int a);                                                                                                                                  // 0x407ef0 (draft)
 void* Func_71d270_62d(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
 struct CPaths_62d {
-    unsigned* Func_4533f0(unsigned* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, unsigned* arr);
-}; // 0x4533f0 (thiscall on the path finder)
+    unsigned* Func_4533f0(unsigned* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, unsigned* arr); // 0x4533f0 (thiscall on the path finder)
+};
 extern CPaths_62d gPaths_62d;                                                                                           // 0x9e6a90
 void* Func_6def80_62d(int a, int b, int c);                                                                             // 0x6def80 (draft)
 void Func_4259e0_62d(float* v);                                                                                         // 0x4259e0 (draft)
@@ -2109,13 +2109,13 @@ extern CPaths_632 gPaths;   // 0x9e6a90
 extern char* gPathNodes[];  // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 extern CCamera gCamera_632; // 0xbfc448
 struct CScriptBrains_632 {
-    void CheckBrains(char* e, char type, int unused);
-}; // 0x4756e0
+    void CheckBrains(char* e, char type, int unused); // 0x4756e0
+};
 extern CScriptBrains_632 gBrains; // 0xb08648
 struct CObjectInit_632 {
-    static void* operator new(size_t size);
-    void* Ctor(int model, bool create);
-}; // 0x5b90b0 / 0x5b8f40
+    static void* operator new(size_t size); // 0x5b90b0
+    void* Ctor(int model, bool create);     // 0x5b8f40
+};
 CObjectInit_632* ObjectNew_632(unsigned size);                                                                                              // 0x5b90b0 the object pool
 CTask* GetWanderTaskByPedType_69ece0(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
@@ -2856,8 +2856,8 @@ void Func_62fd70_643();                          // 0x62fd70
 void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
 void Func_40fc00_643(int a);                     // 0x40fc00
 struct CPaths_643 {
-    char Func_4527c0(float x, float y, CVector* out, short* a, short* b, int* c);
-}; // 0x4527c0 (thiscall on the path finder)
+    char Func_4527c0(float x, float y, CVector* out, short* a, short* b, int* c); // 0x4527c0 (thiscall on the path finder)
+};
 extern CPaths_643 gPaths_643;       // 0x9e6a90
 const char* Func_4ddb70_643(int i); // 0x4ddb70 (anim group name)
 

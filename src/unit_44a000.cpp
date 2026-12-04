@@ -361,13 +361,13 @@ extern unsigned gTimeInMs_44a6;  // 0xc0fd74
 extern int gScreenW, gScreenH;   // 0xca3db0, 0xca3db4
 extern unsigned short gGxtBuf[]; // 0xca7c48
 struct CText_44a6 {
-    unsigned short* Get(const char* key);
-}; // 0x6cda20
+    unsigned short* Get(const char* key); // 0x6cda20
+};
 extern CText_44a6 gText_44a6; // 0x949960
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 extern CHudColours gHudColours;                                                                             // 0xc3633c
 void FontSetScale(float w, float h);                                                                        // 0x736c00
 void Font_736e80(int a);                                                                                    // 0x736e80
@@ -1617,8 +1617,8 @@ void CObject::Func_44d860() {
 
 extern float gTimeStep; // 0xc0fd50
 struct CAEDoorAudio_44d {
-    void AddAudioEvent(int id, CVector* pos, float vol, float speed);
-}; // 0x4e7310 (garage +0x50)
+    void AddAudioEvent(int id, CVector* pos, float vol, float speed); // 0x4e7310 (garage +0x50)
+};
 // the door opens a step (slower for the sliding / lift types 0x2c, 0x2d); true once fully open, with
 // the open / opening sound on the nearest door
 // 0x44da00
@@ -1717,12 +1717,12 @@ extern unsigned gCarColours[];           // 0xbc5bc0 (RGBA)
 extern char* gModelInfos_44d[];          // 0xb12818
 struct CFxPrtMult_44d {
     float r, g, b, a, size, f5, life;
-    CFxPrtMult_44d* Init(float r, float g, float b, float a, float size, float f5, float life);
-}; // 0x4b2990
+    CFxPrtMult_44d* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
+};
 extern CFxSystem* gFxSmoke; // 0xb12600
 struct CAudioFront_44d {
-    void ReportFrontendAudioEvent(int ev, float a, float b);
-}; // 0x512f80
+    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80
+};
 extern CAudioFront_44d gAudioFront_93c998;                                          // 0x93c998
 extern CText gText_949960;                                                          // 0x949960
 CVector* FindPlayerCoors_44d(CVector* out, int player);                             // 0x560ce0
@@ -2632,8 +2632,8 @@ extern char gScriptSpace_4503[]; // 0xac12d0
 // shown +0x38) and 4 counters (0x44 each from +0x40: variable +0, second variable +4, type +0x12, text
 // +0x14, shown +0x3e); +0x150 something is shown
 struct COnscreenDisplay_450 {
-    void Process();
-}; // 0x4503a0
+    void Process(); // 0x4503a0
+};
 // 0x4503a0
 void COnscreenDisplay_450::Process() {
     char* t = (char*)this;
@@ -4880,8 +4880,8 @@ public:
 };
 
 struct CRefHolder_44a000 {
-    void RegisterReference(char** ref);
-}; // 0x568e60
+    void RegisterReference(char** ref); // 0x568e60
+};
 
 // 0x44ab30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -5227,8 +5227,8 @@ extern void FuncD44a_778680(unsigned int a0);                               // 0
 extern int FuncD44a_853e0c();                                               // 0x853e0c
 extern float FuncD44a_582a50(float a0, float a1, float a2, int a3, int a4); // 0x582a50
 struct CPathFind_44a {
-    unsigned* Func_453020(unsigned* out, float x, float y, float z, int type, float maxDist, int a, int b, int c, int d, int e);
-}; // 0x453020 (thiscall on the path finder, this of the callers)
+    unsigned* Func_453020(unsigned* out, float x, float y, float z, int type, float maxDist, int a, int b, int c, int d, int e); // 0x453020 (thiscall on the path finder, this of the callers)
+};
 extern float FuncD44a_8547ea();                                        // 0x8547ea
 extern void FuncD44a_454630(int a0);                                   // 0x454630
 extern unsigned int FuncD44a_778660(int a0, int a1);                   // 0x778660
@@ -5246,17 +5246,17 @@ extern void FuncD44a_458260();                                         // 0x4582
 extern void FuncD44a_458160();                                         // 0x458160
 extern float FuncD44a_54cbd0(float a0, float a1);                      // 0x54cbd0
 struct CCameraFn_44a {
-    void Func_5188d0();
-    void Func_5188c0();
-}; // 0x5188d0 0x5188c0 (thiscall on the camera)
+    void Func_5188d0(); // 0x5188d0
+    void Func_5188c0(); // 0x5188c0
+}; // (thiscall on the camera)
 extern CCameraFn_44a gCam_44a; // 0xbfc448
 struct CAnimAssoc_44a {
-    void Func_4d8e10(void* cb, int data);
-}; // 0x4d8e10 (this = the anim association)
+    void Func_4d8e10(void* cb, int data); // 0x4d8e10 (this = the anim association)
+};
 struct CVector2D_44a_mag {
     float x, y;
-    float Magnitude();
-}; // 0x4219e0
+    float Magnitude(); // 0x4219e0
+};
 
 // 0x44c480
 unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
@@ -5467,8 +5467,8 @@ void CUnk_unit_44a000::Func_450200(unsigned int param_2) {
 }
 
 struct CAudio_44a {
-    void ReportFrontendAudioEvent(int ev, float a, float b);
-}; // 0x512f80
+    void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80
+};
 extern CAudio_44a gAudio_44a; // 0x93c998
 
 // 0x450280
@@ -6043,12 +6043,12 @@ unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int pa
 }
 
 struct CPathNode_44a {
-    CVector GetPos();
-}; // 0x421b80 (this = the node; the position by hidden pointer)
+    CVector GetPos(); // 0x421b80 (this = the node; the position by hidden pointer)
+};
 struct CVector2D_44a {
     float x, y;
-    void Normalise();
-}; // 0x451f20
+    void Normalise(); // 0x451f20
+};
 
 // 0x454110
 // The point beside a path node on the carriageway edge: the node's position moved sideways (width byte +0x16,
@@ -6142,8 +6142,8 @@ float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsig
 }
 
 struct CObj_44a000_454 {
-    void Func_454630(int a);
-}; // 0x454630
+    void Func_454630(int a); // 0x454630
+};
 
 // 0x454930
 void CPathFind::Func_454930(float param_2, float param_3, float param_4, float param_5) {

@@ -95,9 +95,9 @@ struct CStandStill_472 : CSeekSubTask_472 {                         // CTaskSimp
     char pad[0x20];
 };
 struct CTired_472 : CSeekSubTask_472 {
-    CTired_472(int time);
+    CTired_472(int time); // 0x652fb0 CTaskSimpleTired (0x1c)
     char pad[0x1c];
-}; // 0x652fb0 CTaskSimpleTired (0x1c)
+};
 struct CSequence_472 : CSeekSubTask_472 { // CTaskComplexSequence (0x40)
     CSequence_472();                      // 0x654f40
     void AddTask(CTask* t);               // 0x6550a0

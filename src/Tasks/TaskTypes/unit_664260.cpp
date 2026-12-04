@@ -55,8 +55,8 @@ bool Func_675530(CVehicle* veh, int door);               // 0x675530
 // CEventLeaderExitedCarAsDriver (0x14) built inline as the original does: its vtable isn't emitted here
 void* EventNew(int size); // 0x4bd3d0 CEvent operator new (event pool)
 struct CEventEditableInit_665 {
-    void Ctor_4b3c50();
-}; // 0x4b3c50 CEventEditableResponse ctor
+    void Ctor_4b3c50(); // 0x4b3c50 CEventEditableResponse ctor
+};
 extern void* gLeaderExitedCarAsDriverVtbl_8a53ec[]; // 0x8a53ec CEventLeaderExitedCarAsDriver vtable
 
 // aborting: urgently (2) the subtask is aborted, a ped in the car closes the door and is set out

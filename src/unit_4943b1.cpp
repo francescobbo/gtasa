@@ -42,11 +42,11 @@ float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 float Func_56f8c0();                           // 0x56f8c0
 extern int gStandStillTime_8b89c4;             // 0x8b89c4
 struct CTaskDriveTo_494 {
-    void* Func_6606b0(char* veh, float* pos, float speed, int a, int model, float b, int c);
-}; // 0x6606b0
+    void* Func_6606b0(char* veh, float* pos, float speed, int a, int model, float b, int c); // 0x6606b0
+};
 struct CTaskGoToStand_494 {
-    void* Func_691820(int moveState, float* p, float r, float r2, unsigned char a, unsigned char b);
-}; // 0x691820
+    void* Func_691820(int moveState, float* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
+};
 extern float g_8badfc, g_8bae00; // 0x8badfc 0x8bae00
 extern int gGoToTime_8bae04;     // 0x8bae04
 #include <math.h>
@@ -69,42 +69,42 @@ extern short gShuffleNext_abb9fc_lb;                        // 0xabb9fc
 extern CObjectPool* gObjectPool;                            // 0xc018b4
 CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 struct CTaskPause_lb {
-    void Ctor_494050(int duration);
-}; // 0x494050 CTaskSimplePause
+    void Ctor_494050(int duration); // 0x494050 CTaskSimplePause
+};
 struct CTaskDie_lb {
-    void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8);
-}; // 0x652310
+    void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310
+};
 extern char gVtbl[];                     // 0x8a3968 (the run-anim task's vtable for 0x5c3)
 extern const char gAnimName_8a3990_lb[]; // 0x8a3990
 struct CTask4938d0_lb {
-    CTask4938d0_lb* Ctor_4938d0(int time);
-}; // 0x4938d0
+    CTask4938d0_lb* Ctor_4938d0(int time); // 0x4938d0
+};
 struct CTask65e5f0_lb {
-    void Ctor_65e5f0(char* veh, int time);
-}; // 0x65e5f0
+    void Ctor_65e5f0(char* veh, int time); // 0x65e5f0
+};
 extern int gTime_8b9664_lb; // 0x8b9664
 extern int g_945740_lb;     // 0x945740
 struct CTaskDriveWander_lb {
-    void* Construct_660310(char* v, int style, float speed);
-}; // 0x660310 CTaskComplexCarDriveWander
+    void* Construct_660310(char* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
+};
 struct CTask6914d0_lb {
-    void Ctor_6914d0(float heading, float a, float b);
-}; // 0x6914d0
+    void Ctor_6914d0(float heading, float a, float b); // 0x6914d0
+};
 extern float g_8badf4; // 0x8badf4
 extern float g_8badf8; // 0x8badf8
 struct CPointRoute_lb {
-    void Add(float* pos);
+    void Add(float* pos); // 0x4939e0
     char d[0x64];
-}; // 0x4939e0
+};
 extern CPointRoute_lb gRoute_ca64a0_lb; // 0xca64a0 (+0: point count)
 struct CTaskFollowRoute_lb {
-    void Ctor_69bc90(int a, void* pts, int b, float c, float d, int e, int f, int g);
-}; // 0x69bc90
+    void Ctor_69bc90(int a, void* pts, int b, float c, float d, int e, int f, int g); // 0x69bc90
+};
 extern float g_8bae10; // 0x8bae10
 extern float g_8bae14; // 0x8bae14
 struct CTask46fc70_lb {
-    void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e);
-}; // 0x46fc70
+    void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); // 0x46fc70
+};
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(0)
@@ -113,45 +113,45 @@ void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, int nameLo, int nameHi, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 struct COnscreenCmds_494 {
-    void Func_450740(int var, char value);
-}; // 0x450740
+    void Func_450740(int var, char value); // 0x450740
+};
 extern COnscreenCmds_494 gOnscreenCmds_494;                                                                              // 0xc0fd80
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 struct CFx_494 {
-    void Func_4a7600(int a, float* pos, float* dir, int b);
-}; // 0x4a7600
+    void Func_4a7600(int a, float* pos, float* dir, int b); // 0x4a7600
+};
 extern CFx_494 gFx_494;     // 0xb125e0
 int Rand_494();             // 0x853e0c
 extern float gTimeStep_494; // 0xc0fd50
 struct CPhys_494 {
-    void Func_45f520(float x, float y, float z);
-}; // 0x45f520
+    void Func_45f520(float x, float y, float z); // 0x45f520
+};
 CVector* Func_5b3260_494(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 struct CTask6a3e40_494 {
-    void Ctor_6a3e40(void* a, int b);
-}; // 0x6a3e40
+    void Ctor_6a3e40(void* a, int b); // 0x6a3e40
+};
 struct CTask652fb0_494 {
-    void Ctor_652fb0(int time);
-}; // 0x652fb0 CTaskSimpleTired
+    void Ctor_652fb0(int time); // 0x652fb0 CTaskSimpleTired
+};
 struct CTask493c40_494 {
-    void* Ctor_493c40(int a, int b);
-}; // 0x493c40
+    void* Ctor_493c40(int a, int b); // 0x493c40
+};
 struct CTask6bed10_494 {
-    void* Ctor_6bed10();
-}; // 0x6bed10
+    void* Ctor_6bed10(); // 0x6bed10
+};
 struct CTask6bf460_494 {
-    void Ctor_6bf460(char a, int slot, int task);
-}; // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
+    void Ctor_6bf460(char a, int slot, int task); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
+};
 struct CTask656900_494 {
-    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e);
-}; // 0x656900 CTaskSimpleTriggerLookAt
+    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900 CTaskSimpleTriggerLookAt
+};
 struct CTaskMgr_494 {
-    void SetTaskSecondary(CTask* t, int slot);
-}; // 0x6adda0
+    void SetTaskSecondary(CTask* t, int slot); // 0x6adda0
+};
 struct CSeq_494 {
-    bool AddTask(void* t);
+    bool AddTask(void* t); // 0x6550a0
     char d[0x3f];
-}; // 0x6550a0
+};
 extern CSeq_494 gSeq_494[0x40];        // 0xca5108
 extern int gOpenSequence;              // 0x946bb8
 extern CIkMgr gIkMgr_494;              // 0xca21e0
@@ -994,18 +994,18 @@ extern char gScrThings4[0x40][4];             // 0xabb8f8
 extern CMissionEntities gMissionEntitiesA_lb; // 0xb081a8
 int Func_625070(int ped, int a1);             // 0x625070
 struct CTaskWanderStd_lb {
-    void Ctor_493dd0(int a, char b, char c);
-}; // 0x493dd0 CTaskComplexWanderStandard
+    void Ctor_493dd0(int a, char b, char c); // 0x493dd0 CTaskComplexWanderStandard
+};
 int RandomRange(int lo, int hi);                    // 0x407320
 extern char g_cc6090[];                             // 0xcc6090
 void DisplayStatUpdate(int how, int stat, float v); // 0x572370
 void DecrementStat(int stat, float v);              // 0x570810
 struct CTaskLeaveAnyCar_lb {
-    void Ctor(void* p, bool a, bool b);
-}; // 0x422340
+    void Ctor(void* p, bool a, bool b); // 0x422340
+};
 struct CTaskTurnToFace_lb {
-    void Ctor_695120(char* e, float a, float b);
-}; // 0x695120
+    void Ctor_695120(char* e, float a, float b); // 0x695120
+};
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
 #pragma inline_depth()
 
@@ -1050,19 +1050,19 @@ char* PedPoolNew_15(unsigned size);                           // 0x600990 CPed::
 void Func_607180_15(void* fx, void* e, char* ped, float f);   // 0x607180
 void ClearSpaceForMissionEntity_15(float* pos, void* entity); // 0x48bfe0
 struct CTaskMgr_15 {
-    void SetTask(void* task, int slot, int b);
-}; // 0x6add10
+    void SetTask(void* task, int slot, int b); // 0x6add10
+};
 struct CTaskWanderCrim_15 {
-    void Ctor_493f00(int a, char b, char c);
-}; // 0x493f00 CTaskComplexWanderCriminal
+    void Ctor_493f00(int a, char b, char c); // 0x493f00 CTaskComplexWanderCriminal
+};
 struct CEvScript_15 {
     CEvScript_15(int a, void* task, bool b); // 0x4b82d0 CEventScriptCommand
     ~CEvScript_15();                         // 0x4b8320
     char pad[0x18];
 };
 struct CEventGroup_15 {
-    void* Add(void* ev, bool unused);
-}; // 0x4b2b30
+    void* Add(void* ev, bool unused); // 0x4b2b30
+};
 int GetScriptedTaskSlot_15(); // 0x624ec0
 struct CScriptedTasks_15 {
     void AddEventTask(char* ped, int command, void* ev); // 0x624d10
@@ -1091,11 +1091,11 @@ struct CTaskSetStay_15 {         // CTaskSimpleSetStayInSamePlace (0xc)
     char pad[0xc];
 };
 struct CSeqAdd_15 {
-    bool AddTask(void* t);
-}; // 0x6550a0
+    bool AddTask(void* t); // 0x6550a0
+};
 struct CCarDrive_15 {
-    void* Func_65fb50(void* veh, int a1, int a2);
-}; // 0x65fb50 CTaskSimpleCarDrive (0x60)
+    void* Func_65fb50(void* veh, int a1, int a2); // 0x65fb50 CTaskSimpleCarDrive (0x60)
+};
 
 // 0x496710
 char CRunningScript::ProcessCommands1500To1599(int command) {

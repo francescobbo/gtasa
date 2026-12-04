@@ -395,8 +395,8 @@ public:
 // Alias for 0x5bfd30 so the same-TU definition is not inlined here (the original calls it).
 class CCtorCall_5c0280 {
 public:
-    int Func_5bfd30();
-}; // 0x5bfd30
+    int Func_5bfd30(); // 0x5bfd30
+};
 
 // 0x5c0280
 void COctTreeBase::Func_5c0280() {

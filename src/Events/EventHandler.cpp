@@ -52,13 +52,13 @@ struct CUnk_4cde70 {
 
 // the task ctors this unit calls (classes in tasks/TaskComplexClasses.h are abstract there)
 struct CTaskMgrF_4cb {
-    CTask* FindActiveTaskByType(int t);
-}; // 0x6ad8f0
+    CTask* FindActiveTaskByType(int t); // 0x6ad8f0
+};
 struct CIntelF_4cb {
     char pad[4];
     CTaskMgrF_4cb taskMgr;
-    int Func_61e170();
-}; // 0x61e170
+    int Func_61e170(); // 0x61e170
+};
 struct CTaskCtors2_4cb {
     void Ctor_6939c0(void* ped, CVector* pos, int moveState);                        // 0x6939c0 (a 0x60-byte task)
     void Ctor_6b0e00(const char* name, void* ped, int a, float b, int c, CVector v); // 0x6b0e00 (a 0x74-byte task)
@@ -77,8 +77,8 @@ extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                  
 extern int g_ca5118_4ca[];                                                             // 0xca5118 (64-byte records, +0 in use)
 bool Func_4c5680(void* ped, void* other, CEvent* e);                                   // 0x4c5680
 struct CTaskMgr2_4ca {
-    CTask* FindActiveTaskByType(int t);
-}; // 0x6ad8f0
+    CTask* FindActiveTaskByType(int t); // 0x6ad8f0
+};
 struct CWeaponInfo_4ca {
     int fireType;
     float range;
@@ -348,8 +348,8 @@ done:
 }
 
 struct CBuildingCollision_4c8 {
-    bool Func_4b49d0(void* ped);
-}; // 0x4b49d0 (on the event) head-on for ped?
+    bool Func_4b49d0(void* ped); // 0x4b49d0 (on the event) head-on for ped?
+};
 struct CTaskCtors_4c8 {
     void WalkRoundObject_67b6f0(int mode, void* target, void* building); // 0x67b6f0 CTaskComplexWalkRoundObject
     void HitHead_679530();                                               // 0x679530 CTaskSimpleHitHead

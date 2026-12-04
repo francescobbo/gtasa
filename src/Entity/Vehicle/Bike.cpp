@@ -283,19 +283,19 @@ int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
 struct BikeHandlingManager_6ee {
-    void* FindBikeHandling(unsigned char id);
-}; // 0x6f88f0
+    void* FindBikeHandling(unsigned char id); // 0x6f88f0
+};
 extern BikeHandlingManager_6ee gHandlingMgr; // 0xcaca10
 
 struct BikeModelInfo_6ee {
-    void ChooseColours(char*, char*, char*, char*, int);
-}; // 0x4d2800
+    void ChooseColours(char*, char*, char*, char*, int); // 0x4d2800
+};
 struct BikeAudio_6ee {
-    void Initialise(void* vehicle);
-}; // 0x503200
+    void Initialise(void* vehicle); // 0x503200
+};
 struct BikeAnimationInit_6ee {
-    void Reset();
-}; // 0x70a970
+    void Reset(); // 0x70a970
+};
 
 struct BikeCtor_6ee {
     void VehicleCtor(unsigned char createdBy); // 0x710170
@@ -401,8 +401,8 @@ void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 extern char g_9f50c0[16];                   // 0x9f50c0
 extern float gTimeStep;                     // 0xc0fd50
 struct BikeTransmission_6eb {
-    void CalcGear(float speed, unsigned char& gear);
-}; // 0x70a320
+    void CalcGear(float speed, unsigned char& gear); // 0x70a320
+};
 struct BikeVehicle_6eb {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
 };
@@ -517,8 +517,8 @@ bool CBike::ProcessAI(int* flags) {
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
 CPad* GetPad(int i); // 0x550530
 struct BikePlayer_6ec {
-    void Func_6290b0();
-}; // 0x6290b0
+    void Func_6290b0(); // 0x6290b0
+};
 BikePlayer_6ec* FindPlayerPed(int player); // 0x560ee0
 extern char g_bfc063;                      // 0xbfc063
 extern char g_cb92d2;                      // 0xcb92d2
@@ -725,13 +725,13 @@ extern float g_94a558;                    // 0x94a558
 extern char g_bfc448[];                   // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
 struct CCamShake_6eb {
-    void CamShake(float strength, float x, float y, float z);
-}; // 0x517080 (the camera object at 0xbfc448; ret 0x10)
+    void CamShake(float strength, float x, float y, float z); // 0x517080 (the camera object at 0xbfc448; ret 0x10)
+};
 void Func_4408d0(void* v, int a); // 0x4408d0
 void Func_425790(void* v);        // 0x425790
 struct CBikeAudio_6eb {
-    void AddAudioEvent(int ev, float a);
-}; // 0x501ec0 (the audio entity at +0x138; ret 8)
+    void AddAudioEvent(int ev, float a); // 0x501ec0 (the audio entity at +0x138; ret 8)
+};
 struct CEventKnockOff_6eb { // CEventKnockOffBike (0x4b7600) as raw storage
     void Ctor_4b7600(void* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
                      int f, int g); // 0x4b7600 (ret 0x2c)
@@ -739,8 +739,8 @@ struct CEventKnockOff_6eb { // CEventKnockOffBike (0x4b7600) as raw storage
     char data[0x3c];
 };
 struct CEventGroup_6eb {
-    void Add(void* ev, bool unused);
-}; // 0x4b2b30 (ret 8)
+    void Add(void* ev, bool unused); // 0x4b2b30 (ret 8)
+};
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float Func_8545b0();                                                                                // 0x8545b0

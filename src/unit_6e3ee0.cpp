@@ -27,11 +27,11 @@ public:
 };
 
 struct BikeDestructorAudio_6e {
-    void Func_507550();
-}; // 0x507550
+    void Func_507550(); // 0x507550
+};
 struct CBikeAnimation_70a {
-    void Destroy();
-}; // 0x70a990
+    void Destroy(); // 0x70a990
+};
 
 // 0x6e3ee0
 CBike::~CBike() {
@@ -440,8 +440,8 @@ struct CBikeTask_6e4 {
     virtual int GetTaskType();
 };
 struct CBikeTaskManager_6e4 {
-    CBikeTask_6e4* GetActiveTask();
-}; // 0x6ad8d0
+    CBikeTask_6e4* GetActiveTask(); // 0x6ad8d0
+};
 struct CEventKnockOff_6e4 { // CEventKnockOffBike (0x4b7600) as raw storage
     void Ctor_4b7600(CEntity* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
                      int f, int g); // 0x4b7600
@@ -644,8 +644,8 @@ extern float gBikeRestMaxDistance_8ae860;    // 0x8ae860
 float GetStatModifier(int kind);             // 0x570260
 bool Func_4258f0(float x, float y);          // 0x4258f0
 struct BikeControlDriver_6e {
-    void UpdatePreviousDriver();
-}; // 0x70c6d0
+    void UpdatePreviousDriver(); // 0x70c6d0
+};
 extern CSurfaceInfos gSurfaceInfos;         // 0xc0c750
 extern float g_d0d058;                      // 0xd0d058
 extern float gBikeSuspensionMinimum_8bc714; // 0x8bc714
@@ -759,13 +759,13 @@ extern float gBikeStoppieDamping_94a5d4;   // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8;      // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
 struct CBikePad_6e {
-    void StartShake(int duration, unsigned char frequency, int time);
-}; // 0x550480
+    void StartShake(int duration, unsigned char frequency, int time); // 0x550480
+};
 CBikePad_6e* GetPad(int pad);         // 0x550530
 void ScanForPedDanger(char* vehicle); // 0x42ecb0
 struct CBikeEventGroup_6e {
-    CEvent* Add(CEvent* event, bool immediate);
-}; // 0x4b2b30
+    CEvent* Add(CEvent* event, bool immediate); // 0x4b2b30
+};
 CBikeEventGroup_6e* GetEventGlobalGroup(); // 0x4b31c0
 
 CVector* DivideVector(CVector* out, const CVector* v, float divisor); // 0x4102e0

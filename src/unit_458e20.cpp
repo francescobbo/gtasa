@@ -241,8 +241,8 @@ void Font_736ef0(int a);                                                        
 void Font_736d80(float a);                                                                                    // 0x736d80
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const unsigned short* s); // 0x738180
@@ -400,8 +400,8 @@ extern unsigned short gPickupModel;            // 0x93fe74
 extern unsigned short gPickupModel_93fe78_459; // 0x93fe78
 extern char* gPickupRenderModels_459[];        // 0xb12818
 struct CPickupRenderText_459 {
-    const char* Get(const char* key);
-}; // 0x6cda20
+    const char* Get(const char* key); // 0x6cda20
+};
 extern CPickupRenderText_459 gPickupRenderText_459; // 0x949960
 bool PickupSpecialCoronaZone();                     // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
@@ -540,8 +540,8 @@ CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot);     // 0x565280
 void* ObjectNewAtHandle_45a(unsigned size, int handle); // 0x5b90c0
 struct CObjectCtor_45a {
-    void* Construct(int model, bool b);
-}; // 0x5b8f40 (ctor on this, returns it)
+    void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
+};
 extern unsigned short gModel_93ffdc;               // 0x93ffdc
 extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
@@ -775,8 +775,8 @@ extern unsigned char gCurrentPlayer_45d;    // 0xc100bc
 extern unsigned short gNumCollected_9f003c; // 0x9f003c
 CPad* GetPad_45d(int i);                    // 0x550530
 struct CTaskManager_45d {
-    void* FindActiveTaskByType(int type);
-}; // 0x61d280 (on the intelligence)
+    void* FindActiveTaskByType(int type); // 0x61d280 (on the intelligence)
+};
 char* FindPlayerPed_45d(int player);                  // 0x560ee0
 char* FindPlayerVehicle_45d(int player, bool remote); // 0x560da0
 void WorldAdd_45d(void* e);                           // 0x57c410
@@ -803,8 +803,8 @@ extern CVector g_9e244c;                     // 0x9e244c
 extern float g_9e2300;                       // 0x9e2300
 extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CPedIntelligence_45b {
-    int GetTaskJetPack();
-}; // 0x61d4b0
+    int GetTaskJetPack(); // 0x61d4b0
+};
 CPad* GetPad_45b(int i);                                                                                    // 0x550530
 extern CText gText_45b;                                                                                     // 0x949960
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
@@ -2310,8 +2310,8 @@ void Unk458_ShowCollectableMsg(const char* key, int a, int b, int c);           
 void Unk458_AddShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
 // callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 struct CCameraSphere_458 {
-    char IsSphereVisibleM(struct CVector* c, float r, void* area);
-}; // 0x421df0 (the camera at 0xbfc448; ret 0xc)
+    char IsSphereVisibleM(struct CVector* c, float r, void* area); // 0x421df0 (the camera at 0xbfc448; ret 0xc)
+};
 extern CCameraSphere_458 gCameraSphere_458;                                                                                                                                    // 0xbfc448
 void Unk458_ResetAdrenaline();                                                                                                                                                 // 0x6271c0
 void Unk458_AddHealthStat(int delta);                                                                                                                                          // 0x573e70

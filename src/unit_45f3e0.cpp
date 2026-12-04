@@ -113,8 +113,8 @@ struct CReplayTrainRec_462 : CReplayRec_462 {
 };
 typedef char CReplayTrainRec_462_size_check[sizeof(CReplayTrainRec_462) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 struct CCompressedMatrix_45f {
-    void CompressFromFullMatrix(const void* m);
-}; // 0x5b1d30
+    void CompressFromFullMatrix(const void* m); // 0x5b1d30
+};
 extern char g_bfc060;                                    // 0xbfc060
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 static float Clamp4_45f(float v) {
@@ -237,14 +237,14 @@ void Font_736d80(float a);           // 0x736d80
 void Font_736e80(int a);             // 0x736e80
 struct CRGBA_72f340 {
     unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-}; // 0x72f340
+    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+};
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const unsigned short* s); // 0x738180
 struct CText_460 {
-    const unsigned short* Get(const char* key);
-}; // 0x6cda20
+    const unsigned short* Get(const char* key); // 0x6cda20
+};
 extern CText_460 gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
@@ -478,8 +478,8 @@ extern unsigned gLastRecord_9f7504;                     // 0x9f7504
 extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
 char* GetPad(int i);                                    // 0x550530
 struct CControllerConfig_464d {
-    char GetIsKeyboardKeyJustDown(int key);
-}; // 0x53c6a0 (name ours)
+    char GetIsKeyboardKeyJustDown(int key); // 0x53c6a0 (name ours)
+};
 extern CControllerConfig_464d gControls;                   // 0xbfd4e0
 void Func_464d40();                                        // 0x464d40 playback step
 void RecordThisFrame_462de0();                             // 0x462de0
@@ -491,8 +491,8 @@ void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8];                  // 0x9f7540: 1 full, 2 current
 struct CMatrixCopy_462 {
-    void CopyFrom(const void* m);
-}; // 0x5b1230 (rows of a CMatrix)
+    void CopyFrom(const void* m); // 0x5b1230 (rows of a CMatrix)
+};
 extern char gCamMatrix_bfcdbc[];        // 0xbfcdbc
 extern float gUnderWaterness, gInterp;  // 0xd0d07c, 0xd0d05c
 extern char gPlayers[][0x190];          // 0xc100d0 (+0xb0 checked)
@@ -1223,8 +1223,8 @@ extern CCamHelper_45f gCam_45f;     // 0xbfc448
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
 struct CVehicle_70ffe0 {
-    void Func_70ffe0(int a0);
-}; // 0x70ffe0 (thiscall on the vehicle)
+    void Func_70ffe0(int a0); // 0x70ffe0 (thiscall on the vehicle)
+};
 void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
 void Func_57c480(void* ent);                                                                                                // 0x57c480
 void Func_57c410(void* ent);                                                                                                // 0x57c410
@@ -1264,9 +1264,9 @@ void Func_775fc0();                                       // 0x775fc0
 void Func_769590();                                       // 0x769590
 void Func_734ac0();                                       // 0x734ac0
 struct CFireMgr_45f {
-    void Func_5499a0();
-    void Func_5499e0();
-}; // 0x5499a0, 0x5499e0
+    void Func_5499a0(); // 0x5499a0
+    void Func_5499e0(); // 0x5499e0
+};
 extern CFireMgr_45f gFireManager_45f; // 0xbff250
 void Func_734230(float a0);           // 0x734230
 

@@ -340,18 +340,18 @@ struct CPedAudio_63bb20 {                                                     //
     void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (event dispatch, ret 0x1c)
 };
 struct CPedGoggles_63bb20 {
-    void Func_4f1c70(int ev);
-}; // 0x4f1c70 (this = ped + 0x394)
+    void Func_4f1c70(int ev); // 0x4f1c70 (this = ped + 0x394)
+};
 struct CPedCall_63bb20 {                                          // this = a ped
     char Func_5fb9a0();                                           // 0x5fb9a0 (CPed::IsPlayer)
     void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ret 0x18)
 };
 struct CPedIntel_63bb20 {
-    void* Func_61d2d0();
-}; // 0x61d2d0 (this = the ped's intelligence, +0x47c)
+    void* Func_61d2d0(); // 0x61d2d0 (this = the ped's intelligence, +0x47c)
+};
 struct CTaskMgr_63bb20 {
-    int* Func_6ad8d0();
-}; // 0x6ad8d0 (this = intelligence + 4: the first non-null task slot)
+    int* Func_6ad8d0(); // 0x6ad8d0 (this = intelligence + 4: the first non-null task slot)
+};
 struct CFx_63bb20 {                                                   // the particle front end at 0xb125e0
     void Func_4a50a0(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0
     void Func_4a5cc0(CVector* pos, CVector* normal, int k);           // 0x4a5cc0

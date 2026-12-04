@@ -539,10 +539,10 @@ void Func_5bc170(char* ped, int model);         // 0x5bc170
 void RequestModel(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels(bool priorityOnly); // 0x40fc00
 struct CDirectory_4e0 {
-    void ReadDirFile(const char* name);
+    void ReadDirFile(const char* name); // 0x541c70
     int pad[2];
     int numEntries;
-}; // 0x541c70
+};
 extern CDirectory_4e0* gCutDir_4e0; // 0xbd62b4
 void Func_5cc3e0(const char* name); // 0x5cc3e0 starts loading the cutscene
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
@@ -2867,8 +2867,8 @@ void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
 }
 
 struct CQuatGet_4dd {
-    void Get(float* rwMatrix);
-}; // 0x5b27a0 (CQuaternion: rotation into the matrix)
+    void Get(float* rwMatrix); // 0x5b27a0 (CQuaternion: rotation into the matrix)
+};
 void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
 // ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890; they take the node list in eax in the
 // original, static here) sharing one blending core
@@ -3561,8 +3561,8 @@ void Func_40a5b0();                           // 0x40a5b0
 char* Func_7771e0(int weaponType, int skill); // 0x7771e0
 extern unsigned char g_95c8a6[];              // 0x95c8a6
 struct CPedWeapon_4d9 {
-    int GiveWeapon(int type, int ammo, int unused);
-}; // 0x602450: CPed::GiveWeapon, this = ped
+    int GiveWeapon(int type, int ammo, int unused); // 0x602450: CPed::GiveWeapon, this = ped
+};
 
 // 0x4d9540
 void* CAnimSeq_4de::GetUncompressedFrame_4d9540(int i) {

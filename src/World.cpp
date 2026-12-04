@@ -114,8 +114,8 @@ extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 class CColModel_57c;
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
 struct CEntityCol_57c {
-    CColModel_57c* GetColModel();
-}; // 0x545010 (returns the model info's +0x14, or a vehicle's own at 0xcb9338)
+    CColModel_57c* GetColModel(); // 0x545010 (returns the model info's +0x14, or a vehicle's own at 0xcb9338)
+};
 bool ProcessLineOfSightColModel(void* line, CMatrix* m, CColModel_57c* col, void* colPoint, float* dist, bool a5, bool a6, int* stored); // 0x4162c0 (arg 8: the stored-triangle pointer)
 // line test against the entities of one sector list (new scan code, flag bit 0, not the ignored one):
 // the nearest hit's entity, distance and col point; true when it got nearer
@@ -165,8 +165,8 @@ extern char gFlag_c0fd7d;             // 0xc0fd7d
 extern CPtrNode_57c* gMovingList_57c; // 0xc100cc (declcheck-ok: the list head of g_c100cc below)
 extern CPtrNode_57c* gObjectList_581; // 0xc2e000 (declcheck-ok: the list head of g_c2e000 below)
 struct CPedMember_57c {
-    void Func_61dd90();
-}; // 0x61dd90 (on the ped's +0x47c)
+    void Func_61dd90(); // 0x61dd90 (on the ped's +0x47c)
+};
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
@@ -912,10 +912,10 @@ struct CColDataTmp_580 {
     char rest[0x30 - 0xc];
 };
 struct CColPointTmp_580 {
-    void Assign(CColPointTmp_580* o);
+    void Assign(CColPointTmp_580* o); // 0x41aa00
     float point[4];
     char rest[0x2c - 0x10];
-}; // 0x41aa00
+};
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
 extern char* gModelInfos_580[];                                                                                     // 0xb12818
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
@@ -1094,16 +1094,16 @@ void Func_6cc840();                 // 0x6cc840
 void Func_624f50();                 // 0x624f50
 void ProcessPedGroups();            // 0x6184a0
 struct CPlayerInfo_581 {
-    void Func_5626e0(int i);
+    void Func_5626e0(int i); // 0x5626e0
     char b[0x190];
-}; // 0x5626e0
+};
 struct CObj_bffc28_581 {
     void Func_54d1c0(int a); // 0x54d1c0
     void Func_54d1e0(int a); // 0x54d1e0
 };
 struct CObj_ca21e0_581 {
-    void Func_636460(float t);
-}; // 0x636460
+    void Func_636460(float t); // 0x636460
+};
 extern CObj_bffc28_581 g_bffc28;        // 0xbffc28
 extern CObj_ca21e0_581 gIkMgr;          // 0xca21e0
 extern CPlayerInfo_581 gPlayers_581[2]; // 0xc100d0
@@ -1760,8 +1760,8 @@ void Func_44d740_583(char* v);                             // 0x44d740
 void RemoveKeptCar(char* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
 struct CRadius_583 {
-    void Func_549280(float x, float y, float z, float r);
-}; // 0x549280
+    void Func_549280(float x, float y, float z, float r); // 0x549280
+};
 extern CRadius_583 gFireManager;                           // 0xbff250
 void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0

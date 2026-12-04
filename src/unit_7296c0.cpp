@@ -1775,8 +1775,8 @@ void RenderLowFog() {
 }
 
 struct CFx_72e6 {
-    int Func_4a4ff0();
-}; // 0x4a4ff0 (fx quality: 0 low, 1 medium)
+    int Func_4a4ff0(); // 0x4a4ff0 (fx quality: 0 low, 1 medium)
+};
 extern CFx_72e6 gFx;                                    // 0xb125e0
 extern float gCloudAmount_94c000;                       // 0x94c000
 extern float gCloudWindScale_94c004;                    // 0x94c004
@@ -2043,8 +2043,8 @@ struct CCorona_731 {
 typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 extern int gNumCoronas; // 0xccdfd0
 struct CSimpleTransform_730 {
-    void UpdateMatrix(void* m);
-}; // 0x5600f0
+    void UpdateMatrix(void* m); // 0x5600f0
+};
 CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
 extern CCorona_731 gCoronas_ccdfd8[64];                    // 0xccdfd8
 extern CPlaceable gCamera_731;                             // 0xbfc448
@@ -2505,8 +2505,8 @@ struct CLightFx_731 {
     void* shadowTex; // +0x34
 };
 struct CModelInfo2d_731 {
-    CLightFx_731* Get2dEffect(int i);
-}; // 0x4cec80
+    CLightFx_731* Get2dEffect(int i); // 0x4cec80
+};
 extern CModelInfo2d_731* gModelInfos[];     // 0xb12818
 extern unsigned short gLightKeys_94cbf4[8]; // 0x94cbf4
 extern float gSunGlare;                     // 0xd0d030

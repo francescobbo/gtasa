@@ -92,11 +92,11 @@ struct CMIWheel_6ce {
     float field_40; // +0x40
 }; // 0x4d2040
 struct CVehAudio_6ce {
-    void AddAudioEvent(int ev, float a);
-}; // 0x501ec0
+    void AddAudioEvent(int ev, float a); // 0x501ec0
+};
 struct CVehHyd_6ce {
-    bool Func_719630();
-}; // 0x719630
+    bool Func_719630(); // 0x719630
+};
 extern float gTimeStep; // 0xc0fd50
 extern float g_94a4a8;  // 0x94a4a8
 extern float g_94a4ac;  // 0x94a4ac
@@ -348,8 +348,8 @@ extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
 extern char gColModelSlots_cb9338[]; // 0xcb9338 (+0x30 per slot)
 struct CVehDraft_6cef {
-    char Func_5fb9a0();
-}; // 0x5fb9a0 (ECX = the vehicle, not recovered)
+    char Func_5fb9a0(); // 0x5fb9a0 (ECX = the vehicle, not recovered)
+};
 void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
 short __fastcall Func_5505d0(void* pad, int);                // 0x5505d0 CPad member
 short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
@@ -357,8 +357,8 @@ float Func_404350(float a, float b);                         // 0x404350 (smalle
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 struct CColTrianglePlane_6ce {
-    void Set(const char* verts, const char* tri);
-}; // 0x41c350 (10 bytes each)
+    void Set(const char* verts, const char* tri); // 0x41c350 (10 bytes each)
+};
 
 // rounding as the asm does it (round half away from zero; the asm uses the FPU rounding, not matched yet)
 static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }

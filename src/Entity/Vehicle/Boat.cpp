@@ -912,36 +912,36 @@ extern float g_c0fd50;  // 0xc0fd50
 // Thiscall callees: each is a member of a placeholder class, so `->Call()` passes the object in ecx.
 class CCallee_7104f0 {
 public:
-    void Call();
-}; // 0x7104f0
+    void Call(); // 0x7104f0
+};
 class CCallee_715b80 {
 public:
-    void Call(void* frame, int axis, float angle, bool a3);
-}; // 0x715b80
+    void Call(void* frame, int axis, float angle, bool a3); // 0x715b80
+};
 class CCallee_50de40 {
 public:
-    void Call();
-}; // 0x50de40
+    void Call(); // 0x50de40
+};
 class CCallee_70b320 {
 public:
-    void Call();
-}; // 0x70b320
+    void Call(); // 0x70b320
+};
 class CCallee_70c310 {
 public:
-    void Call();
-}; // 0x70c310
+    void Call(); // 0x70c310
+};
 class CCallee_70cb20 {
 public:
-    void Call();
-}; // 0x70cb20
+    void Call(); // 0x70cb20
+};
 class CCallee_717310 {
 public:
-    void Call(float x);
-}; // 0x717310
+    void Call(float x); // 0x717310
+};
 class CCallee_6f5ab0 {
 public:
-    void Call(void* v, void* a, void* b, void* pos);
-}; // 0x6f5ab0
+    void Call(void* v, void* a, void* b, void* pos); // 0x6f5ab0
+};
 float Func_853d40(float x); // 0x853d40
 
 class CUnk_6f2270 {
@@ -1208,48 +1208,48 @@ extern float g_8a1e10; // 0x8a1e10
 
 class CCallee_517080 {
 public:
-    void Call(float c, float x, float y, float z);
-}; // 0x517080, object at 0xbfc448
+    void Call(float c, float x, float y, float z); // 0x517080, object at 0xbfc448
+};
 class CCallee_70bd20 {
 public:
-    void Call();
-}; // 0x70bd20
+    void Call(); // 0x70bd20
+};
 class CCallee_70c480 {
 public:
-    void Call(int a);
-}; // 0x70c480
+    void Call(int a); // 0x70c480
+};
 class CCallee_5b8ee0 {
 public:
-    void* Call();
-}; // 0x5b8ee0 (CObject ctor, returns this)
+    void* Call(); // 0x5b8ee0 (CObject ctor, returns this)
+};
 class CCallee_5b6210 {
 public:
-    void Call(int model);
-}; // 0x5b6210
+    void Call(int model); // 0x5b6210
+};
 class CCallee_5b3380 {
 public:
-    void Call();
-}; // 0x5b3380 (Vector::Normalise)
+    void Call(); // 0x5b3380 (Vector::Normalise)
+};
 class CCallee_5437b0 {
 public:
-    void Call(void* rw, bool updateMatrix);
-}; // 0x5437b0
+    void Call(void* rw, bool updateMatrix); // 0x5437b0
+};
 class CCallee_503200 {
 public:
-    void Call(void* vehicle);
-}; // 0x503200 (AE audio init)
+    void Call(void* vehicle); // 0x503200 (AE audio init)
+};
 class CCallee_4d2800 {
 public:
-    void Call(char* c1, char* c2, char* c3, char* c4, int a);
-}; // 0x4d2800
+    void Call(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800
+};
 class CCallee_6f88f0 {
 public:
-    void* Call(unsigned char id);
-}; // 0x6f88f0
+    void* Call(unsigned char id); // 0x6f88f0
+};
 class CCallee_6f8920 {
 public:
-    void* Call(int index);
-}; // 0x6f8920
+    void* Call(int index); // 0x6f8920
+};
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 class CVTable6_6f3290 {
 public:

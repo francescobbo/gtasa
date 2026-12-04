@@ -93,12 +93,12 @@ struct CAnimBlockView_687 {
 extern CAnimBlockView_687 gAnimBlocks[]; // 0xbd4b90
 extern unsigned gTimeMs;                 // 0xc0fd74 time (ms)
 struct CFxSystem_687 {
-    void Func_4b1a50(CPed* ped, int bone);
-    void Func_4b19f0();
-}; // 0x4b1a50 attach, 0x4b19f0 play and kill
+    void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
+    void Func_4b19f0();                    // 0x4b19f0
+}; // attach, play and kill
 struct CFxManager_687 {
-    CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a);
-}; // 0x4b1200
+    CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a); // 0x4b1200
+};
 extern CFxManager_687 gFxManager;                 // 0xb12650
 int RandomRange(int lo, int hi);                  // 0x407320
 extern CIkMgr gIkMgr;                             // 0xca21e0
@@ -107,24 +107,24 @@ int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 extern unsigned short gModelId_93ffb0;            // 0x93ffb0 CJ_BEAR_BOTTLE
 extern unsigned short gModelId;                   // 0x93ffb4 CJ_CIGGY
 struct CEventGroupView_687 {
-    CEvent* Add(CEvent* e, int b);
-}; // 0x4b2b30
+    CEvent* Add(CEvent* e, int b); // 0x4b2b30
+};
 struct CHandSignalView_687 {
-    void Func_6bf910(int a0, int a1);
-}; // 0x6bf910
+    void Func_6bf910(int a0, int a1); // 0x6bf910
+};
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
 struct CStandStillInit_687 {
-    CStandStillInit_687(int time, char a, char b, float r);
-}; // 0x651550 CTaskSimpleStandStill (0x20)
+    CStandStillInit_687(int time, char a, char b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
+};
 struct CShareInit_687 {
-    CShareInit_687(CPed* partner, char a);
-}; // 0x689a60 (0x30)
+    CShareInit_687(CPed* partner, char a); // 0x689a60 (0x30)
+};
 struct CHandSignalAnimInit_687 {
-    CHandSignalAnimInit_687(int a, int b, float c, int d);
-}; // 0x639f80 (0x20)
+    CHandSignalAnimInit_687(int a, int b, float c, int d); // 0x639f80 (0x20)
+};
 struct CPlayHandSignalInit_687 {
-    CPlayHandSignalInit_687(int a, float b);
-}; // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
+    CPlayHandSignalInit_687(int a, float b); // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
+};
 
 static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void Chat_687(CPed* ped, int r) {

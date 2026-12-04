@@ -531,8 +531,8 @@ extern char vt_8ba90c_682[]; // 0x8ba90c CTaskComplexFleeShooting
 extern char vt_8ba93c_682[]; // 0x8ba93c CTaskComplexFleeAnyMeans
 extern char vt_8ba844_682[]; // 0x8ba844 CTaskComplexFleeEntity
 struct CTaskComplexCtorBase_682 {
-    void Func_639a30();
-}; // 0x639a30 target: ??0CTaskComplex@@QAE@XZ
+    void Func_639a30(); // 0x639a30 target: ??0CTaskComplex@@QAE@XZ
+};
 
 struct CTaskComplexFleeShootingCtor_682 {
     CTask* Construct(void* e, bool a, float b, int c, int d, int g, int i, float j); // 0x6847a0
@@ -633,8 +633,8 @@ CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field
 // Draft: CTaskComplex ctor (0x639a30) then the CTaskComplexFleePoint fields, raw offsets.
 extern char gVtbl_CTaskComplexFleePoint[]; // 0x8ba804
 struct CTaskComplexInit_682f40 {
-    void Func_639a30();
-}; // 0x639a30 CTaskComplex ctor
+    void Func_639a30(); // 0x639a30 CTaskComplex ctor
+};
 void* CTaskComplexFleePoint::Ctor_682f40(CVector* pos, bool a, float r, int b) {
     char* self = (char*)this;
     ((CTaskComplexInit_682f40*)this)->Func_639a30();
@@ -854,8 +854,8 @@ void* CTaskComplexSmartFleeEntity::CreateNextSubTask(void* p) {
 
 // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
 struct CTaskComplexDtorBase_682 {
-    void Func_639a50();
-}; // 0x639a50 target: ??1CTaskComplex@@UAE@XZ
+    void Func_639a50(); // 0x639a50 target: ??1CTaskComplex@@UAE@XZ
+};
 CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
     CReferenced* e = this->field_c;
     if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));

@@ -167,16 +167,16 @@ struct CPedCall_6b8810 {                                          // this = a pe
     void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ecx = ped, ret 0x18)
 };
 struct CPedPos_6b8810 {
-    float* GetPosition();
-}; // 0x404b30
+    float* GetPosition(); // 0x404b30
+};
 struct CEntityRef_6b8810 {         // this = the entity a reference slot points at
     void Func_568cf0(void** slot); // 0x568cf0 (old target: reference dropped)
     void Func_568e60(void** slot); // 0x568e60 (new target: reference taken)
 };
 struct CWantedCall_6b8810 {
-    char Func_57c250(void* ped);
-    char Func_57b930(void* ped, int a);
-}; // 0x57c250, 0x57b930 (this = the wanted record)
+    char Func_57c250(void* ped);        // 0x57c250
+    char Func_57b930(void* ped, int a); // 0x57b930
+}; // (this = the wanted record)
 struct CNewTask_6b8810 {                                                    // this = a freshly allocated task (0x639c00 result)
     unsigned int Func_6604a0(void* a, void* b, int c, int d, float e);      // 0x6604a0
     unsigned int Func_664120(void* a);                                      // 0x664120
@@ -358,18 +358,18 @@ struct CPursuitView_6b8810 {
     int Func_6b99d0(int ev, int ped);      // 0x6b99d0
 };
 struct CPursuitCtor_6b8810 {
-    void Func_6b8c90();
-}; // 0x6b8c90 ctor
+    void Func_6b8c90(); // 0x6b8c90 ctor
+};
 struct CPursuitMgr_6b8810 {   // ecx = the ped's +0x47c manager
     void Func_61ce70(int a);  // 0x61ce70
     void* Func_61d280(int a); // 0x61d280
 };
 struct CNewTask2_6b8810 {
-    void Func_465600(int a, int b);
-}; // 0x465600
+    void Func_465600(int a, int b); // 0x465600
+};
 struct CNewTask3_6b8810 {
-    void Func_651550(int a, int b, int c, float d);
-}; // 0x651550
+    void Func_651550(int a, int b, int c, float d); // 0x651550
+};
 struct CVirt_6b8810 {                            // vtable slots 4 and 6 of the owner
     int Vfunc4();                                // vtable +0x10
     bool MakeAbortable(void* ped, int a, int b); // vtable +0x18
@@ -517,12 +517,12 @@ extern double g_8a2458;                       // 0x8a2458
 extern float g_8a34c8;                        // 0x8a34c8
 float __fastcall Len2D_406f30(float* v, int); // 0x406f30 (2D length of v, ecx = v)
 struct CTaskMgr_6b8810 {
-    int Func_6ad8f0(int type);
-}; // 0x6ad8f0 (this = the ped's task manager: intelligence (+0x47c) + 4)
+    int Func_6ad8f0(int type); // 0x6ad8f0 (this = the ped's task manager: intelligence (+0x47c) + 4)
+};
 struct CTaskA_6b8810 {
-    char Func_6a3f10();
-    void Func_6a3ee0(int a);
-}; // 0x6a3f10, 0x6a3ee0
+    char Func_6a3f10();      // 0x6a3f10
+    void Func_6a3ee0(int a); // 0x6a3ee0
+};
 static inline int FindTask_6b8810(int ped, int type) { return ((CTaskMgr_6b8810*)(*(int*)(ped + 0x47c) + 4))->Func_6ad8f0(type); }
 static float DistXY_6b8810(int a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = *(int*)(a + 0x14) == 0 ? (float*)(a + 4) : (float*)(*(int*)(a + 0x14) + 0x30);
@@ -978,8 +978,8 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
 }
 
 struct CPedWeaponCall_6b8ab0 {
-    int Func_602450(int type, int ammo, int a2);
-}; // 0x602450
+    int Func_602450(int type, int ammo, int a2); // 0x602450
+};
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // 0x6b8ab0
@@ -1170,14 +1170,14 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
 // Not matched: the float stack slots Ghidra reuses for ped pointers are split into separate locals, and the
 // ped-hate event is a placeholder (its size and vtable are not known yet).
 struct CPursuitStart_6bc1c0 {
-    void Func_5f9e50(int a);
-}; // 0x5f9e50 (ecx = the pursuit view)
+    void Func_5f9e50(int a); // 0x5f9e50 (ecx = the pursuit view)
+};
 struct CWanted_6bc1c0 {
-    char Func_57c1b0(int ped);
-}; // 0x57c1b0 (ecx = wanted record)
+    char Func_57c1b0(int ped); // 0x57c1b0 (ecx = wanted record)
+};
 struct CPedIsPlayer_6bc1c0 {
-    bool IsPlayer();
-}; // 0x5fb9a0 (ecx = ped)
+    bool IsPlayer(); // 0x5fb9a0 (ecx = ped)
+};
 float __fastcall Func_408600_6bc1c0(float* v, int);                   // 0x408600 (3D length of v, ecx = v)
 float Func_406f30_6bc1c0(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
 void Func_4b7090_6bc1c0(void* ped);                                   // 0x4b7090 (ped-hate event ctor, placeholder)

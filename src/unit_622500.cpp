@@ -33,18 +33,18 @@ extern char gObjectScannerVtbl_8b7ab0[]; // 0x8b7ab0
 extern char gEntityScannerVtbl_8b7a50[]; // 0x8b7a50
 class CPed;
 struct CPedSlots_622 {
-    void Remove(CPed* ped);
-}; // 0x6397c0
+    void Remove(CPed* ped); // 0x6397c0
+};
 CPedSlots_622* GetPedSlots(); // 0x639950
 struct CEventGroupD_622 {
-    void Destruct();
-}; // 0x4b30c0
+    void Destruct(); // 0x4b30c0
+};
 struct CEventHandlerD_622 {
-    void Destruct();
-}; // 0x4cdeb0
+    void Destruct(); // 0x4cdeb0
+};
 struct CTaskManagerD_622 {
-    void Destruct();
-}; // 0x6ad880
+    void Destruct(); // 0x6ad880
+};
 
 // the intelligence's sub-objects as seen from here (placeholder views; unit_623985.cpp calls them)
 struct CIntelSub_622 {
@@ -354,8 +354,8 @@ extern char gPedHatePlayer;                                                     
 bool IsPlayerInSpecialArea();                                                                                       // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                                                                           // 0x620010
 struct CIntelLight_622 {
-    float Func_621a80(CPed* other, int a);
-}; // 0x621a80 (on the intelligence; < 0 badly lit)
+    float Func_621a80(CPed* other, int a); // 0x621a80 (on the intelligence; < 0 badly lit)
+};
 struct CIntelScan_622 {
     bool Func_623150(CPed* ped, int type, CPed* other);
 };

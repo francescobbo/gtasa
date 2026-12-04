@@ -710,9 +710,9 @@ bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, 
 
 // col point copy without the depth (defined in unit_419b40.cpp)
 struct CColPoint_41a {
-    CColPoint_41a& operator=(const CColPoint_41a& o);
+    CColPoint_41a& operator=(const CColPoint_41a& o); // 0x41aa00
     float d[11];
-}; // 0x41aa00
+};
 // A triangle hit (tmp, in the triangle model's space) of a disk (0x24 record: centre, radius +0xc, surface
 // +0x10..0x12, axis +0x14, half height +0x20): moved into the disk's space by m, a hit near the disk's side
 // (normal off the axis, within the height) raises the line distance to the disk's surface there (and
@@ -978,8 +978,8 @@ extern CPtrNode_4139* gRepeatSectors_4139[16 * 16][3]; // 0xc2c5f0
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
 struct CPedIntelligence_4139 {
-    char* Func_61d390(int a);
-}; // 0x61d390
+    char* Func_61d390(int a); // 0x61d390
+};
 float Func_519e30_4139(CEntity* ped); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of

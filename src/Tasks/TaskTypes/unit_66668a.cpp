@@ -14,8 +14,8 @@
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 struct CDoorsView_667 {
-    int Func_6f5550(int door);
-}; // 0x6f5550 (vehicle +0x5a0)
+    int Func_6f5550(int door); // 0x6f5550 (vehicle +0x5a0)
+};
 int Func_675820(void* veh, CPed* ped);                                                  // 0x675820 the ped's door
 bool Func_675530(void* veh, int door);                                                  // 0x675530
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
@@ -33,18 +33,18 @@ extern const CVector g_8b9c18_667;                                              
 
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
 struct CEnterCarInit_667 {
-    void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c);
-}; // 0x65da60 CTaskComplexEnterCar
+    void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c); // 0x65da60 CTaskComplexEnterCar
+};
 struct CGoToInit_667 {
-    void* Func_66e5a0(CVector* pos, int a);
-}; // 0x66e5a0 (0x34)
+    void* Func_66e5a0(CVector* pos, int a); // 0x66e5a0 (0x34)
+};
 extern char gVtbl_CTaskComplexEnterCarAsDriver_8b9acc[];    // 0x8b9acc
 extern char gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00[]; // 0x8b9b00
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 struct CTaskComplexInit_667 {
-    void Func_639a30();
-}; // 0x639a30 CTaskComplex ctor
+    void Func_639a30(); // 0x639a30 CTaskComplex ctor
+};
 
 struct CAnimGroups_666 {
     int Func_71e250(int id); // 0x71e250
@@ -53,8 +53,8 @@ struct CAnimGroups_666 {
 extern CAnimGroups_666 gVehicleAnimGroups[]; // 0xcb9468
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
 struct CAnimAssoc_666 {
-    void SetFinishCallback(AnimCb_666 cb, void* data);
-}; // 0x4d8e10
+    void SetFinishCallback(AnimCb_666 cb, void* data); // 0x4d8e10
+};
 CAnimAssoc_666* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an anim
 void Func_660030(void* assoc, void* data);               // 0x660030
 // 0x666e40

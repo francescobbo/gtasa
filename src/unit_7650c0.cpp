@@ -35,8 +35,8 @@ int Func_77d710();                                                              
 void Func_77d720(void* tex, int a);                                                      // 0x77d720 (RenderWare anisotropy)
 class CClass_b125e0 {
 public:
-    int Func_4a4ff0();
-}; // 0x4a4ff0
+    int Func_4a4ff0(); // 0x4a4ff0
+};
 extern CClass_b125e0 gFx;  // 0xb125e0
 extern int gField_d19020;  // 0xd19020: WinMain state
 extern int gTexReadCount;  // 0xd14000
@@ -242,8 +242,8 @@ void Func_737b80();                                                            /
 void Func_54dbc0();                                                            // 0x54dbc0
 class CClass_6cda20 {
 public:
-    unsigned Func_6cda20(unsigned c);
-}; // 0x6cda20
+    unsigned Func_6cda20(unsigned c); // 0x6cda20
+};
 extern CClass_6cda20 gObj_949960; // 0x949960
 extern const double d_8a1c20;     // 0x8a1c20
 extern const double d_8a2a88;     // 0x8a2a88

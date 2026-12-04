@@ -184,8 +184,8 @@ int RandomRange(int lo, int hi);                                                
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 struct CMembership_6c4 {
-    CPed* GetLeader();
-}; // 0x6120b0
+    CPed* GetLeader(); // 0x6120b0
+};
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 

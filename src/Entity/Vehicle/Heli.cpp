@@ -42,16 +42,16 @@ bool CHeli::BurstTyre(int a0, int a1) { return false; }
 // is freed, then the audio object at +0x138 is stopped, then ~CAutomobile runs.
 class CHeliAudio_138 {
 public:
-    void Func_507550();
-}; // 0x507550 (the vehicle audio entity's stop)
+    void Func_507550(); // 0x507550 (the vehicle audio entity's stop)
+};
 class CHeliFx_6f8 {
 public:
-    void Kill();
-}; // 0x4b1a10 (the fx system's kill)
+    void Kill(); // 0x4b1a10 (the fx system's kill)
+};
 class CFxMan_6f8 {
 public:
-    void DestroyFxSystem(void* sys);
-}; // 0x4b0db0
+    void DestroyFxSystem(void* sys); // 0x4b0db0
+};
 extern CFxMan_6f8 gFxManager_6f8; // 0xb12650
 CHeli::~CHeli() {
     if (this->m_ppGunflashFx != 0) {
@@ -439,8 +439,8 @@ extern float gVec_bfc44c[3];       // 0xbfc44c
 extern char* gPtr_bfc45c;          // 0xbfc45c
 char* Func_550530(int);            // 0x550530
 struct CPadHelper_6f8 {
-    bool Func_5508c0();
-}; // 0x5508c0 (a CPad member, not in Pad.h)
+    bool Func_5508c0(); // 0x5508c0 (a CPad member, not in Pad.h)
+};
 float Func_854b20();                                              // 0x854b20 (x87 return)
 float* Func_5b3220(void* out, void* a, void* b);                  // 0x5b3220 (argument order as the callers use it)
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
@@ -844,21 +844,21 @@ unsigned int EhBulkCall_853e0c_free();        // 0x853e0c (rand, result unused h
 float Func_5829f0(float a, float b);          // 0x5829f0
 void Func_57c410(char* entity);               // 0x57c410 (world add)
 char* Func_560ee0(int player);                // 0x560ee0 (FindPlayerPed)
-extern float gFlt_8a1f7c;
-extern float gFlt_8a1f58;
-extern float gFlt_8a3120;
-extern float gFlt_8a2510;      // 0x8a1f7c, 0x8a1f58, 0x8a3120, 0x8a2510
-extern unsigned int gU_8bcf08; // 0x8bcf08
-extern double gFlt_8a3940;     // 0x8a3940
-extern double gD_8a3530;       // 0x8a3530
-extern double gD_8a1fa8;       // 0x8a1fa8
-extern float gFlt_8a1c1c;      // 0x8a1c1c
-extern float gFlt_8a1c18;      // 0x8a1c18
-extern double gFlt_8a1d38;     // 0x8a1d38
-extern float gFlt_8a32d8;      // 0x8a32d8
-extern float gFlt_8b00a0;      // 0x8b00a0
-extern double gFlt_8a1c20;     // 0x8a1c20
-extern double gFlt_8a1d50;     // 0x8a1d50
+extern float gFlt_8a1f7c;                     // 0x8a1f7c
+extern float gFlt_8a1f58;                     // 0x8a1f58
+extern float gFlt_8a3120;                     // 0x8a3120
+extern float gFlt_8a2510;                     // 0x8a2510
+extern unsigned int gU_8bcf08;                // 0x8bcf08
+extern double gFlt_8a3940;                    // 0x8a3940
+extern double gD_8a3530;                      // 0x8a3530
+extern double gD_8a1fa8;                      // 0x8a1fa8
+extern float gFlt_8a1c1c;                     // 0x8a1c1c
+extern float gFlt_8a1c18;                     // 0x8a1c18
+extern double gFlt_8a1d38;                    // 0x8a1d38
+extern float gFlt_8a32d8;                     // 0x8a32d8
+extern float gFlt_8b00a0;                     // 0x8b00a0
+extern double gFlt_8a1c20;                    // 0x8a1c20
+extern double gFlt_8a1d50;                    // 0x8a1d50
 
 // 0x6fad60
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the

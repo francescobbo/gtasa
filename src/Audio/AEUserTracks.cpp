@@ -59,8 +59,8 @@ const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, 
 
 extern char g_vt_bad_alloc_8ab3a0[]; // 0x8ab3a0, imported std::bad_alloc vtable
 struct CExceptionCtor_85633a {
-    void Func_85633a(const char* const& message);
-}; // 0x85633a
+    void Func_85633a(const char* const& message); // 0x85633a
+};
 
 // 0x4ff2f0 target: ?Func_4ff2f0@@YIPAVbad_alloc@std@@PAV12@HPBD@Z
 std::bad_alloc* __fastcall Func_4ff2f0(std::bad_alloc* self, int /*edx*/, const char* message) {
@@ -257,8 +257,8 @@ void* Func_4ff8c0(unsigned int count) {
 }
 
 struct CExceptionCopy_856442 {
-    void Func_856442(const std::bad_alloc* other);
-}; // 0x856442
+    void Func_856442(const std::bad_alloc* other); // 0x856442
+};
 
 // 0x4ff920
 std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad_alloc* other) {
