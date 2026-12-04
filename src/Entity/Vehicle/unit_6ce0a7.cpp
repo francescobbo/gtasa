@@ -315,7 +315,7 @@ extern float g_94b3a4;                // 0x94b3a4
 extern float g_8a2444;                // 0x8a2444 (initial low bound)
 extern float g_8a2478;                // 0x8a2478 (initial high bound)
 extern double g_8a24c0;               // 0x8a24c0
-extern float g_8a1dd8;                // 0x8a1dd8 (dead zone)
+extern double g_8a1dd8;               // 0x8a1dd8 (dead zone)
 extern float g_8a4168;                // 0x8a4168
 extern float g_8bc368;                // 0x8bc368
 extern float g_8bc478;                // 0x8bc478
@@ -323,13 +323,13 @@ extern float g_8bc480;                // 0x8bc480
 extern float g_94b3ec;                // 0x94b3ec
 extern char gColModelSlots_cb9338[];  // 0xcb9338 (+0x30 per slot)
 struct CVehDraft_6cef { char Func_5fb9a0(); }; // 0x5fb9a0 (ECX = the vehicle, not recovered)
-static inline int Func_6260e0() { DRAFT_NO_THIS(0x6260e0); } // stub (0x6260e0): the draft passes fewer arguments than the callee takes
-static inline short Func_5505d0() { DRAFT_NO_THIS(0x5505d0); } // stub (0x5505d0): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 the ped's pad
+short __fastcall Func_5505d0(void* pad, int); // 0x5505d0 CPad member
 short Func_853e30();                  // 0x853e30 (pad value; ECX not recovered)
 float Func_404350(float a, float b);  // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
-static inline void Func_41c350(const char* verts, const char* tri) { DRAFT_NO_THIS(0x41c350); } // stub (0x41c350): the draft passes fewer arguments than the callee takes
+struct CColTrianglePlane_6ce { void Set(const char* verts, const char* tri); }; // 0x41c350 (10 bytes each)
 
 // rounding as the asm does it (round half away from zero; the asm uses the FPU rounding, not matched yet)
 static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }
@@ -337,7 +337,7 @@ static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : 
 // 0x6cef60
 bool CAutomobile::Func_6cef60(float a0) {
     short model = this->m_modelIndex;
-    float local_20 = 0.0f;
+    void* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if ((this->m_typeStatus & 0xf8) == 0) {
@@ -347,7 +347,7 @@ bool CAutomobile::Func_6cef60(float a0) {
             return false;
         if (g_9e2307 != 0)
             return false;
-        local_20 = (float)Func_6260e0();
+        pad = Func_6260e0(*(void**)&this->m_driver, 0);
     } else if ((*(signed char*)&this->m_nCreatedBy) != 2 || a0 < 0.0f ||
                (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
                 model != 0x220 && model != 0x212)) {
@@ -360,15 +360,15 @@ bool CAutomobile::Func_6cef60(float a0) {
             (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef((float)g_94a404 * a0);
             return false;
         }
-        if (local_20 != 0.0f) {
-            if ((double)Func_5505d0() < g_8a24c0) {
-                Func_5505d0();
+        if (pad != 0) {
+            if ((double)Func_5505d0(pad, 0) < g_8a24c0) {
+                Func_5505d0(pad, 0);
                 short d = Func_853e30();
                 (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Func_404350((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
                 return false;
             }
             if ((*(short*)&this->m_wMiscComponentAngle) != 0) {
-                Func_5505d0();
+                Func_5505d0(pad, 0);
                 float f = (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)Func_853e30());
                 if (f < g_8a1dd8)
                     f = 0.0f;
@@ -385,8 +385,8 @@ bool CAutomobile::Func_6cef60(float a0) {
     float* hyd = (float*)(gColModelSlots_cb9338 + slot * 0x30);
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
-        bool skip = local_20 == 0.0f;
-        if (!skip && fabsf((float)(int)Func_5505d0()) <= g_8bc368)
+        bool skip = pad == 0;
+        if (!skip && fabsf((float)(int)Func_5505d0(pad, 0)) <= g_8bc368)
             skip = true;
         if (skip) {
             (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
@@ -396,13 +396,13 @@ bool CAutomobile::Func_6cef60(float a0) {
     (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         if (model == 0x212)
-            Func_5505d0();
-        Func_5505d0();
+            Func_5505d0(pad, 0);
+        Func_5505d0(pad, 0);
         short t = Func_853e30();
         if ((int)(t + (unsigned short)(*(short*)&this->m_wMiscComponentAngle)) < 0) {
             (*(short*)&this->m_wMiscComponentAngle) = 0;
         } else {
-            Func_5505d0();
+            Func_5505d0(pad, 0);
             (*(short*)&this->m_wMiscComponentAngle) = (short)(Func_853e30() + (*(short*)&this->m_wMiscComponentAngle));
         }
         if ((int)g_94a404 < (int)(unsigned short)(*(short*)&this->m_wMiscComponentAngle))
@@ -467,7 +467,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     }
     if (*(int*)(psVar2 + 0xe) != 0 && psVar2[2] > 0) {
         for (int i = 0; i < psVar2[2]; i++)
-            Func_41c350(*(char**)(psVar2 + 10), *(char**)(psVar2 + 0xc) + i * 8);
+            ((CColTrianglePlane_6ce*)(*(char**)(psVar2 + 0xe) + i * 10))->Set(*(char**)(psVar2 + 10), *(char**)(psVar2 + 0xc) + i * 8);
     }
     if (psVar2[0] > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)

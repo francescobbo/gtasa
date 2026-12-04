@@ -828,7 +828,6 @@ extern double gDbl_8a1de8;  // 0x8a1de8
 extern double gDbl_8a2220;  // 0x8a2220
 extern float  gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 extern float  gFlt_8ae750;  // 0x8ae750
-static inline int Func_853e30(double v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 
 typedef void (__stdcall *VFn44_764760)(void* obj, int, int* buf);
 typedef int  (__stdcall *VFn34_764760)(void* obj);
@@ -858,7 +857,7 @@ int Func_764760() {
                     if (prod < 0)
                         v += gFlt_8a1ef8;
                     v = v * gDbl_8a1de8 / gDbl_8a2220 + (double)sub;
-                    sub = Func_853e30(v);
+                    sub = (int)v; // 0x853e30 = _ftol
                 } else {
                     sub += buf[7] * buf[6];
                 }
@@ -869,7 +868,7 @@ int Func_764760() {
             sub = pool->list.count * buf[7] * buf[6];
             void* obj2 = (void*)pool->list.data[0];
             if (((VFn34_764760)(*(int**)obj2)[0x34 / 4])(obj2) == 0)
-                sub = Func_853e30((double)sub * gFlt_8ae750);
+                sub = (int)((double)sub * gFlt_8ae750); // 0x853e30 = _ftol
         }
         total += sub;
     } while (idx != 0);

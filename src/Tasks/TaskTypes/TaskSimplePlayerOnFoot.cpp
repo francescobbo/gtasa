@@ -732,10 +732,8 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
 extern double g_8a1db0; // 0x8a1db0 stick scale
 extern float g_8ae548; // 0x8ae548 frame scale
 bool Func_444dd0(CPed* ped);  // 0x444dd0
-static inline int Func_551810(CPed* ped) { DRAFT_NO_THIS(0x551810); } // stub (0x551810): the draft passes fewer arguments than the callee takes
-static inline int Func_551860(CPed* ped) { DRAFT_NO_THIS(0x551860); } // stub (0x551860): the draft passes fewer arguments than the callee takes
+struct CPadView_6b4 { unsigned short Func_551810(CPed* ped); unsigned short Func_551860(CPed* ped); }; // 0x551810 / 0x551860 (this = pad)
 unsigned Func_41cbe0();       // 0x41cbe0
-static inline void Func_63dbe0_6b4(float* v) { DRAFT_NO_THIS(0x63dbe0); } // stub (0x63dbe0): the draft passes fewer arguments than the callee takes
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified
 // 0x6b4150
@@ -806,8 +804,8 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
     } else if (pad->Func_5510a0()) {
-        lx = (float)Func_551810(ped);
-        ly = (float)Func_551860(ped);
+        lx = (float)(short)((CPadView_6b4*)pad)->Func_551810(ped);
+        ly = (float)(short)((CPadView_6b4*)pad)->Func_551860(ped);
     }
     lx *= g_8a1db0;
     ly *= g_8a1db0;
@@ -835,7 +833,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
         dx *= inv;
         dy *= inv;
     }
-    Func_63dbe0_6b4(&dx); // 0x63dbe0 (ABI unverified)
+    ((CTaskSimpleUseGun*)t)->Func_63dbe0((CVector2D*)&dx); // 0x63dbe0, this = the task from 0x61d310
     if (pad->Func_551150() && Func_6c0940(ped))
         ((CPedIntelligenceView_6b3*)ped->m_intelligence)->Func_61d5d0(0);
 }

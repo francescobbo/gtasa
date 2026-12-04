@@ -380,12 +380,9 @@ void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, f
 
 float* FindPlayerSpeed(int player); // 0x560d60
 char* Ext_560df0(int player); // 0x560df0
-static inline void Func_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
-static inline void Func_5600f0(int) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
-static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
+// 0x5b3380 CVector::Normalise on a vector held in three scalar locals
+static inline void Norm3(float& x, float& y, float& z) { CVector v = { x, y, z }; v.Normalise(); x = v.x; y = v.y; z = v.z; }
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-static inline float Func_854350() { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
-static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 char Func_584a90(void* a, void* b, void* c, void* d, int, int, int, int, int, int, int, int); // 0x584a90
 extern double g_8a1d10; // 0x8a1d10
 extern double g_8a1dd8; // 0x8a1dd8
@@ -407,8 +404,8 @@ void Func_423fc0(char* p1, unsigned* out0, float* out1, float* out2, char* out3)
     float vx = spd[0], vy = spd[1], vz = spd[2];
     char* pe = Ext_560df0(-1);
     if (*(int*)(pe + 0x14) == 0) {
-        Func_560570();
-        Func_5600f0(*(int*)(pe + 0x14));
+        ((CPlaceable*)pe)->AllocateMatrix();
+        ((CPlaceable*)pe)->m_placement.UpdateMatrix(*(CMatrix**)(pe + 0x14));
     }
     float k = (float)g_8a1d10;
     vx = *(float*)(*(int*)(pe + 0x14) + 0x10) * k + vx;
@@ -416,11 +413,11 @@ void Func_423fc0(char* p1, unsigned* out0, float* out1, float* out2, char* out3)
     float ax = **(float**)(p1 + 0x14);
     float ay = (*(float**)(p1 + 0x14))[1];
     float az = 0.0f;
-    Func_5b3380();
+    Norm3(ax, ay, az);
     float bx = *(float*)(*(int*)(p1 + 0x14) + 0x10);
     float by = *(float*)(*(int*)(p1 + 0x14) + 0x14);
     float bz = 0.0f;
-    Func_5b3380();
+    Norm3(bx, by, bz);
     float* pp = (float*)(*(int*)(p1 + 0x14) + 0x30);
     if (*(int*)(p1 + 0x14) == 0)
         pp = (float*)(p1 + 4);
@@ -477,7 +474,7 @@ void Func_423fc0(char* p1, unsigned* out0, float* out1, float* out2, char* out3)
 // draft: Ghidra's param_1 is the object (ecx-less cdecl here, p0 = +0x14 matrix, +0x44..+0x4c velocity).
 // Probes a ray from the object's point to the player's coords; writes the hit distance and returns 1 on a hit.
 // The x87 arguments of the trig calls are not modelled yet.
-int Func_4242d0(char* p0, unsigned p1, float p2, unsigned* out) {
+int Func_4242d0(char* p0, float p1, float p2, unsigned* out) {
     char* m = *(char**)(p0 + 0x14);
     float* pp = m ? (float*)(m + 0x30) : (float*)(p0 + 4);
     float fk = (float)g_8a1d38;
@@ -485,16 +482,14 @@ int Func_4242d0(char* p0, unsigned p1, float p2, unsigned* out) {
     float py = pp[1] + *(float*)(p0 + 0x48) * fk;
     float pz = pp[2] + *(float*)(p0 + 0x4c) * fk;
     float from[3] = { px, py, pz };
-    float ca = Func_854350();
-    float sa = Func_854480();
-    float dir[3] = { 0.0f, sa, 0.0f };
-    float cb = Func_854350();
-    float sb = Func_854480();
+    CVector dir = { (float)cos(p2), (float)sin(p2), 0.0f };
+    dir.Normalise();
+    float sb = (float)sin(p1);
     float len = (float)g_8a1dd8 * sb;
-    float v[3] = { cb * ca * 0.0f + len, sb * ca + len, cb * 0.0f + sb };
-    (void)v; (void)dir; (void)ca; (void)cb; (void)sa; (void)sb; (void)p1; (void)p2; (void)len;
+    float cb = (float)cos(p1);
+    float v[3] = { cb * dir.x + len, cb * dir.y + len, cb * dir.z + sb };
     float scale = (float)g_8a1c20;
-    float to[3] = { from[0] + v[0] * scale, from[1] + v[1] * scale, from[2] + v[2] * scale };
+    float to[3] = { v[0] * scale + from[0], v[1] * scale + from[1], v[2] * scale + from[2] };
     unsigned char buf[12];
     float hit;
     char ok = Func_584a90(from, to, buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
@@ -508,29 +503,30 @@ int Func_4242d0(char* p0, unsigned p1, float p2, unsigned* out) {
 // 0x424450
 // draft: sweeps six probes (g_9142a8 offsets) from the object's point and returns the largest clearance
 // as the x87 result (float here; the st0 return is not modelled yet)
-float Func_424450(char* p1) {
+float Func_424450(char* p1, float ang) {
     float best = 0.0f;
     int i = 0;
-    float ox = Func_854350();
-    float oy = Func_854480();
+    float ox = (float)cos(ang);
+    float oy = (float)sin(ang);
     do {
         float fk = (float)g_8a1d38;
-        unsigned probe = g_9142a8[i];
+        float probe = *(float*)&g_9142a8[i];
         float dx = *(float*)(p1 + 0x44) * fk;
         float dy = *(float*)(p1 + 0x48) * fk;
         float dz = *(float*)(p1 + 0x4c) * fk;
         char* m = *(char**)(p1 + 0x14);
         float* pp = m ? (float*)(m + 0x30) : (float*)(p1 + 4);
         float from[3] = { pp[0] + dx, pp[1] + dy, pp[2] + dz };
-        Func_5b3380();
-        float c = Func_854480();
+        CVector dir = { ox, oy, 0.0f };
+        dir.Normalise();
+        float c = (float)sin(probe);
         float s = (float)g_8a1dd8 * c;
-        float to_s = Func_854350() * c + s;
-        float to[3] = { to_s * ox + from[0], to_s * oy + from[1], to_s * 0.0f + from[2] };
+        float cs = (float)cos(probe);
+        float sc = (float)g_8a1c20;
+        float to[3] = { (cs * dir.x + s) * sc + from[0], (cs * dir.y + s) * sc + from[1], (cs * dir.z + c) * sc + from[2] };
         unsigned char buf[12];
         float hit;
         char ok = Func_584a90(from, to, buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
-        (void)probe;
         if (ok != '\0') {
             if (i == 0)
                 return (float)g_8a2260;
@@ -557,14 +553,10 @@ extern float g_8a1f7c, g_9142c8, g_9142c4, g_9142c0; // 0x8a1f7c 0x9142c8 0x9142
 extern double g_8a2308, g_8a2300, g_8a22f8, g_8a22f0, g_8a22e8, g_8a22d8, g_8a1bd0, g_8a22c8; // 0x8a2308 0x8a2300 0x8a22f8 0x8a22f0 0x8a22e8 0x8a22d8 0x8a1bd0 0x8a22c8
 extern float g_8a2230, g_8a22e0, g_8a22d0, g_8a22c0; // 0x8a2230 0x8a22e0 0x8a22d0 0x8a22c0
 unsigned int Func_853e0c(); // 0x853e0c
-static inline float Func_8545b0() { DRAFT_LOST_ARG(0x8545b0); } // stub (0x8545b0): the draft passes fewer arguments than the callee takes
 float Func_8547ea(); // 0x8547ea (x87 result)
-static inline void Func_6ff9d0() { DRAFT_NO_THIS(0x6ff9d0); } // stub (0x6ff9d0): the draft passes fewer arguments than the callee takes
 
 // 0x424610
 // draft: transcribed from Ghidra's pseudo-C with its goto labels kept; x87 values are floats here.
-// Func_424450 is called with one argument: the asm passes a second float (probe offset) that the
-// draft at 0x424450 does not take yet (sic, unresolved).
 void Func_424610(int obj) {
     char* v = (char*)obj;
     float fVar1, fVar2, fVar3, fVar4, fVar5, fVar7, fVar9, fVar10, fVar15, local8, local10, local_c, p1;
@@ -606,7 +598,7 @@ void Func_424610(int obj) {
                 if (0.0f <= fVar1 || fVar1 <= p1) inside = (fVar1 > 0.0f && p1 > fVar1);
                 bool take = (iVar14 == 0) ? inside : (iVar14 == 1 && !inside);
                 if (take) {
-                    float clear = Func_424450(v); // sic: see the note above
+                    float clear = Func_424450(v, fVar1);
                     if (clear < g_8a1bf8) {
                         *(float*)(v + 0x9b8) = fVar1 * g_8a2298 + *(float*)(v + 0x9b4);
                         float t = clear + *(float*)(v + 0x9b0);
@@ -635,12 +627,12 @@ void Func_424610(int obj) {
         if (fVar7 < fVar1) fVar2 = 0.0f;
     } else {
         bVar8 = false;
-        if (*(float*)(v + 0x9cc) != 1.0f) Func_6ff9d0();
+        if (*(float*)(v + 0x9cc) != 1.0f) ((CVehicle*)v)->Func_6ff9d0();
         fVar2 = *(float*)(v + 0x4c);
         char* pp = m ? m + 0x30 : v + 4;
         fVar9 = g_8a2228;
         fVar3 = *(float*)(pp + 8);
-        fVar4 = Func_8545b0();
+        fVar4 = (float)asin(*(float*)(*(char**)(v + 0x14) + 0x18)); // 0x8545b0 (_CIasin, name from use as pitch)
         fVar5 = *(float*)(v + 0x9bc);
         fVar10 = g_8a2228 / g_c0fd50;
         *(float*)(v + 0x9bc) = fVar4;
@@ -770,12 +762,12 @@ void Func_425080(char* v, float a2, float x, float y, int a5) {
         local_20 = *(float*)pfVar11 + *(float*)(v + 0x44) * k;
         local_1c = p1;
         local_8 = local_18;
-        float cosv = Func_854350();
-        float sinv = Func_854480();
+        float cosv = (float)cos(a2);
+        float sinv = (float)sin(a2);
         local_14 = cosv;
         local_10 = sinv;
         local_c = g_8a1dc8;
-        Func_5b3380();
+        Norm3(local_14, local_10, local_c);
         local_24 = g_8a1d30;
         local_2c = local_14 * local_24;
         local_28 = local_10 * local_24;

@@ -125,8 +125,10 @@ void CUnk_5b3832::Func_5b4c80(CUnk_5b3832* p0, float a1) {
 // no life left return to the shared pass (0x5b4850).
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
 void __fastcall Func_5b4850_t(int self, int); // 0x5b4850 (__thiscall, self in ecx)
-static inline void Func_5b48c0_t(int self, float* p, float* n, float z) { DRAFT_NO_THIS(0x5b48c0); } // stub (0x5b48c0): the draft passes fewer arguments than the callee takes
-static inline long double Func_854db0() { DRAFT_LOST_ARG(0x854db0); } // stub (0x854db0): the draft passes fewer arguments than the callee takes
+class CBranchBulkView_5b3832 {
+public:
+    void Func_5b48c0(int param_2, float param_3, float *param_4, float param_5); // 0x5b48c0 (ecx = the manager, 4 stack arguments)
+};
 extern double gConst_8ae520; // 0x8ae520
 extern float gFlt_8a1efc; // 0x8a1efc
 extern double gDraft_8a2b68; // 0x8a2b68
@@ -170,7 +172,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
                     float v20 = *(float*)(param_1 + 0x14);
                     float v1c = *(float*)(param_1 + 0x18);
                     float v18 = *(float*)(param_1 + 0x1c);
-                    float localC = (float)Func_854db0();
+                    float localC = (float)acos((float)((pfVar10[0] * v20 + pfVar10[1] * v1c) + v18 * pfVar10[2])); // 0x854db0 = __CIacos
                     if (gFlt_8a1efc < fabsf(localC)) {
                         float cross[3];
                         cross[0] = v18 * pfVar10[1] - v1c * pfVar10[2];
@@ -188,7 +190,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
                     }
                 }
                 if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < *(float*)(param_1 + 0x10)) {
-                    Func_5b48c0_t((intptr_t)grp, param_2, (float*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
+                    ((CBranchBulkView_5b3832*)(intptr_t)param_1)->Func_5b48c0((intptr_t)grp, dt, (float*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
                 }
             }
             int* piVar2 = (int*)(grp + 0x70);
@@ -513,11 +515,6 @@ unsigned int BranchBulkCall_828060(int *); // 0x828060
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // Field offsets follow the original object layout.
-class CBranchBulkView_5b3832 {
-public:
-    void Func_5b48c0(int param_2, float param_3, float *param_4, float param_5);
-};
-
 // 0x5b3f40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakGroup_5b5::Func_5b3f40(unsigned int *param_2, unsigned int *param_3, float param_4) {
@@ -603,8 +600,7 @@ void CBreakGroup_5b5::Func_5b3f40(unsigned int *param_2, unsigned int *param_3, 
 // Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
 void* Func_8535ae(unsigned size); // 0x8535ae
-void Func_853e0c(); // 0x853e0c
-int Func_853e30(); // 0x853e30
+int Func_853e0c(); // 0x853e0c (rand)
 bool Func_742760(); // 0x742760
 extern double gDraft_8a3248; // 0x8a3248 (clamp max)
 extern float gFlt_943528; // 0x943528
@@ -647,8 +643,8 @@ void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
         *(void**)(grp + 0x50) = Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
-        Func_853e0c();
-        int r = Func_853e30();
+        float t = (float)((Func_853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
+        int r = (int)(t * -32.0);
         *(int*)(grp + 0x70) = 0x100 - r;
     }
 

@@ -968,10 +968,28 @@ extern char g_abaa48;  // 0xabaa48
 bool IsPlayerInSpecialArea();        // 0x4449a0
 extern unsigned gTimeNow_54a;  // 0xc0fd74
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-// updates every active record (0x54a290); then, partly written: the timed spawns while 0x4449a0
-// (every 500 ms) and the grouped lights / coronas of the active records stop at their original
-// addresses
+float RandomFloat(float lo, float hi); // 0x41cc40
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
+bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                       short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
+                       float drawDist, char temporary, float upDist); // 0x74b1d0
+void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
+                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+struct CFireMgrF2_54a { void* StartFire(CVector pos, float size, int a, int b, int time, int c, int d); }; // 0x549c30
+extern float gCamHeading_54a2;        // 0xbfc458
+extern unsigned char g_93f814_54a;    // 0x93f814
+extern unsigned char g_93f815_54a;    // 0x93f815
+extern unsigned char g_93f816_54a;    // 0x93f816
+extern void* gTex;                    // 0xcdb304
+extern CVector gCamMatrix_bfcdbc;     // 0xbfcdbc
+static inline float RandRange_54a(float lo, float hi) { float r = (float)(rand() / 32767.0); return (hi - lo) * r + lo; }
+static inline CVector Sub_54a(const CVector& a, const CVector& b) { CVector r = { a.x - b.x, a.y - b.y, a.z - b.z }; return r; }
+// updates every active record (0x54a290); then, while the player is in the special area (0x4449a0), every
+// 500 ms a spawn at a random point 35..60 away from the camera (a fire, or "riot_smoke" when the ground
+// there is lit...); then the lights / coronas of the active records: records within 6 of the strongest
+// remaining one are grouped (a strength above 4 in total draws a shadow, above 6 also four coronas)
 // 0x54ac90 target: ?Func_54ac90@CUnk_bff250@@QAEXXZ
 __declspec(noinline) void CUnk_bff250::Func_54ac90() {
     if (g_abaa48 == 1)
@@ -979,14 +997,166 @@ __declspec(noinline) void CUnk_bff250::Func_54ac90() {
     for (int i = 0; i < 60; i++)
         if (records[i].flags & 1)
             records[i].Func_54a290();
-    if (IsPlayerInSpecialArea() && gTimeNow_54a / 500 != gPrevTimeInMs / 500)
-        gta_missing_at(0x54acfa, "0x54ac90 timed spawn (0x4449a0)");
-    int n = 0;
-    for (int i = 0; i < 60; i++)
-        if (records[i].flags & 1)
-            n++;
-    if (n > 0)
-        gta_missing_at(0x54af67, "0x54ac90 lights / coronas of active records");
+    if (IsPlayerInSpecialArea() && gTimeNow_54a / 500 != gPrevTimeInMs / 500) {
+        bool found;
+        CVector p;
+        CEntity* hit;
+        float dist;
+        float angle;
+        CVector fwd;
+        CVector d;
+        angle = RandRange_54a(0.0f, 6.2831855f);
+        float r2 = (float)(rand() / 32767.0);
+        dist = (float)(r2 * 25.0 + 35.0);
+        p.x = sinf(angle) * dist;
+        p.y = cosf(angle) * dist;
+        p.z = 10.0f;
+        float* c = gCamMatrix_54a2 ? gCamMatrix_54a2 + 12 : gCamPos_54a2;
+        p.x = c[0] + p.x;
+        p.y = c[1] + p.y;
+        p.z = (float)(c[2] + 10.0);
+        p.z = GroundZ(p.x, p.y, p.z, &found, &hit);
+        c = gCamMatrix_54a2 ? gCamMatrix_54a2 + 12 : gCamPos_54a2;
+        float ty = p.y - c[1];
+        float tz = p.z - c[2];
+        d.x = p.x - c[0];
+        d.y = ty;
+        d.z = tz;
+        d.Normalise();
+        if (gCamMatrix_54a2) {
+            fwd = *(CVector*)&gCamMatrix_54a2[4];
+        } else {
+            fwd.x = -sinf(gCamHeading_54a2);
+            fwd.y = cosf(gCamHeading_54a2);
+            fwd.z = 0.0f;
+        }
+        if (hit && hit->m_flagBits.bit16 && found && p.z > 0.5f) {
+            float dot = fwd.x * d.x + fwd.y * d.y + fwd.z * d.z;
+            if (!(dot > 0.2) && rand() >= 0x3fff)
+                ((CFireMgrF2_54a*)this)->StartFire(p, RandomFloat(0.5f, 2.5f), 1, 0, 30000, 5, 1);
+            else {
+                CFxSystem* fx = gFxManager.CreateFxSystemByName("riot_smoke", &p, 0, 1);
+                if (fx)
+                    fx->PlayAndKill();
+            }
+        }
+    }
+    char used[60];
+    int remaining = 0;
+    CUnk_549a70* r = records;
+    memset(used, 0, 60);
+    {
+        int k = 60;
+        do {
+            if (r->flags & 1)
+                remaining++;
+            r++;
+        } while (--k);
+    }
+    if (remaining <= 0)
+        return;
+    do {
+        float best = -1.0f;
+        int bi = -1;
+        for (int i = 0; i < 60; i += 6) {
+            if (!used[i] && (records[i].flags & 1) && records[i].field_1c > best) {
+                best = records[i].field_1c;
+                bi = i;
+            }
+            if (!used[i + 1] && (records[i + 1].flags & 1) && records[i + 1].field_1c > best) {
+                best = records[i + 1].field_1c;
+                bi = i + 1;
+            }
+            if (!used[i + 2] && (records[i + 2].flags & 1) && records[i + 2].field_1c > best) {
+                best = records[i + 2].field_1c;
+                bi = i + 2;
+            }
+            if (!used[i + 3] && (records[i + 3].flags & 1) && records[i + 3].field_1c > best) {
+                bi = i + 3;
+                best = records[i + 3].field_1c;
+            }
+            if (!used[i + 4] && (records[i + 4].flags & 1) && records[i + 4].field_1c > best) {
+                bi = i + 4;
+                best = records[i + 4].field_1c;
+            }
+            if (!used[i + 5] && (records[i + 5].flags & 1) && records[i + 5].field_1c > best) {
+                bi = i + 5;
+                best = records[i + 5].field_1c;
+            }
+        }
+        float sum = 0.0f;
+        int cnt = 0;
+        for (int i = 0; i < 60; i++) {
+            if (!used[i] && (records[i].flags & 1)) {
+                CVector* bp = &records[bi].pos;
+                CVector diff; // z not set (only x, y are used)
+                diff.x = records[i].pos.x - bp->x;
+                diff.y = records[i].pos.y - bp->y;
+                float len = sqrtf(diff.x * diff.x + diff.y * diff.y);
+                if (len < 6.0f) {
+                    sum = records[i].field_1c + sum;
+                    float cl = (float)ceil(records[i].field_1c);
+                    cnt += (int)cl;
+                    remaining--;
+                    used[i] = 1;
+                }
+            }
+        }
+        if (sum > 4.0f && cnt != 0) {
+            float size = 7.0 < sum - 6.0 + 3.0 ? 7.0 : sum - 6.0 + 3.0;
+            float f = (float)(rand() / 32767.0);
+            CUnk_549a70* rec = &records[bi];
+            CVector sp = rec->pos;
+            f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
+            sp.z = (float)(sp.z + 5.0);
+            StoreStaticShadow(rec, 2, gTex, &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
+                              (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                              (unsigned char)(g_93f816_54a * f), 10.0f, 1.0f, 40.0f, 0, 0.0f);
+            if (sum > 6.0f) {
+                f = (float)(f * 0.800000011920929);
+                CVector cp = rec->pos;
+                cp.z = (float)(cp.z + 2.5999999046325684);
+                float* c = gCamMatrix_54a2 ? gCamMatrix_54a2 + 12 : gCamPos_54a2;
+                float ty2 = c[1] - cp.y;
+                float tz2 = c[2] - cp.z;
+                CVector d;
+                d.x = c[0] - cp.x;
+                d.y = ty2;
+                d.z = tz2;
+                d.Normalise();
+                CVector t = { (float)(d.x * 3.5), (float)(d.y * 3.5), (float)(d.z * 3.5) };
+                cp.x = t.x + cp.x;
+                cp.y = t.y + cp.y;
+                cp.z = t.z + cp.z;
+                float csz = (float)(size * 0.5);
+                RegisterCorona((unsigned)(uintptr_t)rec, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                               (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 2, 0, 0, 0, 0.0f, 0, 1.5f, 0,
+                               15.0f, 0, 0);
+                cp.z = (float)(cp.z + 2.0);
+                RegisterCorona((unsigned)(uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                               (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
+                               15.0f, 0, 0);
+                CVector rt = gCamMatrix_bfcdbc;
+                cp.z = (float)(cp.z - 2.0);
+                rt.z = 0.0f;
+                rt.Normalise();
+                CVector t2 = { (float)(rt.x * 2.0), (float)(rt.y * 2.0), (float)(rt.z * 2.0) };
+                cp.x = t2.x + cp.x;
+                cp.y = t2.y + cp.y;
+                cp.z = t2.z + cp.z;
+                RegisterCorona((unsigned)(uintptr_t)rec + 2, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                               (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
+                               15.0f, 0, 0);
+                CVector t3 = { (float)(rt.x * 4.0), (float)(rt.y * 4.0), (float)(rt.z * 4.0) };
+                cp.x = cp.x - t3.x;
+                cp.y = cp.y - t3.y;
+                cp.z = cp.z - t3.z;
+                RegisterCorona((unsigned)(uintptr_t)rec + 3, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
+                               (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
+                               15.0f, 0, 0);
+            }
+        }
+    } while (remaining > 0);
 }
 
 extern float g_ccef24_5d7; // 0xccef24
@@ -4042,8 +4212,8 @@ unsigned char CBranchBulkView_5483f0::Func_549300(float param_2, float param_3, 
           ((CBranchBulkCall_4b1a90*)(gBranchDraft_b12604))->Call((void *)(&local_1c), (void *)(&local_34), (float)(0.0), (void *)(local_50), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
           *(unsigned char *)(pfVar6 + -7) = *(unsigned char *)(pfVar6 + -7) | 8;
           if (0.0 <= *pfVar6) {
-            iVar4 = (gta_missing_at(0x5494e9, "unwritten call in bulk reconstruction"), (int)0);
-            iVar5 = (gta_missing_at(0x5494e9, "unwritten call in bulk reconstruction"), (int)0);
+            iVar4 = (int)local_c;   // _ftol of the float at [ebp-0xc]
+            iVar5 = (int)*pfVar6;   // _ftol of [esi]
             if (iVar4 != iVar5) {
               ((CBranchBulkCall_5491a0*)((intptr_t)(pfVar6 + -7)))->Call((unsigned int)((uintptr_t)pfVar1), (unsigned int)(0));
             }

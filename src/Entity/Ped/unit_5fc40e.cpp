@@ -289,16 +289,11 @@ extern double gSpan_8a2220;   // 0x8a2220
 extern double gDelta_8a1e28;  // 0x8a1e28
 extern double gDelta_8a2490;  // 0x8a2490
 extern float gRadius_8a23c0; // 0x8a23c0
-static inline float* Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
-static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
-static inline char Func_70be70() { DRAFT_NO_THIS(0x70be70); } // stub (0x70be70): the draft passes fewer arguments than the callee takes
-float* Func_674f20(CVector* out, CEntity* e, float f); // 0x674f20
-static inline void Func_4259e0(CVector* p) { DRAFT_NO_THIS(0x4259e0); } // stub (0x4259e0): the draft passes fewer arguments than the callee takes
-static inline char Func_55e750() { DRAFT_NO_THIS(0x55e750); } // stub (0x55e750): the draft passes fewer arguments than the callee takes
+CVector Func_674f20(CVehicle* vehicle, int door); // 0x674f20
 char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool); // 0x583820
-char Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0
+CEntity* Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);        // 0x624a40
-float Func_853e30();                 // 0x853e30 (returns the new best distance)
+int Func_853e30();                   // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)
 
 static float Wrap_5fc40e(float v, float pi) {
     if (v <= pi) {
@@ -331,9 +326,9 @@ bool CPed::Func_5fc460(CEntity* other, float limit) {
 }
 
 // true when a vehicle-relative spot p is clear: ground probe, then the line test to the vehicle (no write)
-static bool ClearAt_5fc40e(CVector* vehPos, CVector p) {
-    Func_4259e0(&p);
-    if (Func_55e750())
+static bool ClearAt_5fc40e(CPed* ped, CVector* vehPos, CVector p) {
+    ped->SetPosnV(&p);
+    if (ped->ProcessCollisionSectors())
         return false;
     return Func_583820(vehPos, &p, 1, 0, 0, 1, 0, 0, 0) != 0;
 }
@@ -363,7 +358,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if ((*(unsigned char*)&this->field_474) & 1)
         return true;
 
-    vi = Func_545010();
+    vi = (float*)veh->GetColModel();
     m = (*(float **)&veh->m_matrix);
     vehPos = *PosOf_5fd(veh);
     pedPos = *pp;
@@ -375,26 +370,28 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     (*(int*)&this->m_moveSpeed[2]) = 0;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
-    if (!Func_70be70() || ((CVehicle*)veh)->m_nVehicleType == 9) {
+    if (!((CVehicle*)veh)->Func_70be70() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (param2 != 0.0f) {
-            pf = Func_674f20(&tmp, veh, param2);
+            tmp = Func_674f20((CVehicle*)veh, (int)param2);
+            pf = (float*)&tmp;
             cur.x = pf[0];
             cur.y = pf[1];
             cur.z = pf[2];
-            ok = ClearAt_5fc40e(&vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, cur);
             if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
-                pf = Func_674f20(&tmp, veh, door == 11 ? 9.0f : 8.0f);
+                tmp = Func_674f20((CVehicle*)veh, door == 11 ? 9 : 8);
+                pf = (float*)&tmp;
                 cur.x = pf[0];
                 cur.y = pf[1];
                 cur.z = pf[2];
-                ok = ClearAt_5fc40e(&vehPos, cur);
+                ok = ClearAt_5fc40e(this, &vehPos, cur);
             }
         }
     } else {
         cur.x = vehPos.x;
         cur.y = vehPos.y;
         cur.z = vi[3] + (float)gLift_8a1dc0 + vehPos.z;
-        ok = ClearAt_5fc40e(&vehPos, cur);
+        ok = ClearAt_5fc40e(this, &vehPos, cur);
     }
 
     if (!ok) {
@@ -408,7 +405,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         cur.x = pedPos.x + dot * m[0];
         cur.y = pedPos.y + m[1] * dot;
         cur.z = pedPos.z + dot * m[2];
-        ok = ClearAt_5fc40e(&vehPos, cur);
+        ok = ClearAt_5fc40e(this, &vehPos, cur);
 
         if (!ok) {
             step = (vi[4] - vi[1]) / (float)gSpan_8a2220;
@@ -418,7 +415,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
                 cur.y = vehPos.y + dist * m[1] + t * m[5];
                 cur.z = vehPos.z + dist * m[2] + t * m[6];
                 *pp = cur;
-                ok = ClearAt_5fc40e(&vehPos, cur);
+                ok = ClearAt_5fc40e(this, &vehPos, cur);
             }
         }
         if (!ok) {
@@ -426,26 +423,26 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             cur.x = vehPos.x + t * m[4];
             cur.y = vehPos.y + t * m[5];
             cur.z = vehPos.z + t * m[6];
-            ok = ClearAt_5fc40e(&vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
             t = vi[4] + (float)gEps_8b6ef8;
             cur.x = vehPos.x + t * m[4];
             cur.y = vehPos.y + t * m[5];
             cur.z = vehPos.z + t * m[6];
-            ok = ClearAt_5fc40e(&vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
             cur.x = vehPos.x - dist * m[0] + vi[1] * m[4];
             cur.y = vehPos.y - dist * m[1] + vi[1] * m[5];
             cur.z = vehPos.z - dist * m[2] + vi[1] * m[6];
-            ok = ClearAt_5fc40e(&vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
             cur.x = vehPos.x - dist * m[0] + vi[4] * m[4];
             cur.y = vehPos.y - dist * m[1] + vi[4] * m[5];
             cur.z = vehPos.z - dist * m[2] + vi[4] * m[6];
-            ok = ClearAt_5fc40e(&vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok && ((CVehicle*)veh)->m_nVehicleType == 0) {
             lift = vi[5];
@@ -456,7 +453,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             c2.x = cur.x;
             c2.y = cur.y;
             c2.z = cur.z + (float)gLift_8a1dc0;
-            ok = ClearAt_5fc40e(&vehPos, c2);
+            ok = ClearAt_5fc40e(this, &vehPos, c2);
         }
     }
 
@@ -494,27 +491,29 @@ void CPed::MoveToNearbyFreeSpot() {
     float best1 = 999.0f, best2 = 999.0f;
     CVector c1, c2;
     bool got1 = false, got2 = false;
+    CEntity* lastProbe = (CEntity*)(intptr_t)0xf; // the original keeps the last second-probe result in edi (starts as 0xf)
     CVector* me = PosOf_5fd(this);
     float y = me->y - (float)gOrigin_8a2570;
     float z = me->z;
 
     for (int iy = 15; iy != 0; iy--) {
-        float* ref = Func_404b30();
+        float* ref = (float*)this->GetPosition();
         CVector p = {ref[0] - (float)gOrigin_8a2570, y, z};
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
             if (Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
-                ref = Func_404b30();
+                ref = (float*)this->GetPosition();
                 float d = (p.z - ref[2]) * (p.z - ref[2]) + (p.x - ref[0]) * (p.x - ref[0]) +
                           (p.y - ref[1]) * (p.y - ref[1]);
-                if (Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0) == 0) {
+                lastProbe = Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
+                if (lastProbe == 0) {
                     if (d < best1) {
-                        best1 = Func_853e30();
+                        best1 = (float)Func_853e30();
                         c1 = p;
                         got1 = true;
                     }
                 } else if (d < best2) {
-                    best2 = Func_853e30();
+                    best2 = (float)Func_853e30();
                     c2 = p;
                     got2 = true;
                 }
@@ -530,7 +529,7 @@ void CPed::MoveToNearbyFreeSpot() {
     }
     if (!got2)
         return;
-    float* vi = Func_545010();
+    float* vi = (float*)lastProbe->GetColModel(); // sic: edi = the last second probe's entity (ecx of 0x545010)
     c2.z = c2.z + vi[5];
     *PosOf_5fd(this) = c2;
 }

@@ -684,10 +684,10 @@ void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, 
 void FlushWater_721cf0();   // 0x721cf0
 unsigned Func_853e0c();     // 0x853e0c
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new
-static inline void* Func_5b8f40(short model, int b) { DRAFT_NO_THIS(0x5b8f40); } // stub (0x5b8f40): the draft passes fewer arguments than the callee takes
-void Func_4259e0(CVector* p); // 0x4259e0
-static inline void Func_560070(int m) { DRAFT_NO_THIS(0x560070); } // stub (0x560070): the draft passes fewer arguments than the callee takes
-static inline void Func_5b11d0(int m) { DRAFT_NO_THIS(0x5b11d0); } // stub (0x5b11d0): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_5b8f40(void* mem, int, int model, int b); // 0x5b8f40 CObject::CObject (ret 8)
+void __fastcall Func_4259e0(void* self, int, CVector* p); // 0x4259e0 CPlaceable::SetPosn (ret 4)
+void __fastcall Func_560070(void* placement, int, int m); // 0x560070 (ecx = the placement at +4; ret 4)
+void __fastcall Func_5b11d0(void* matrix, int, int m); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
 void Func_57c410(void* e); // 0x57c410 WorldAdd
 extern int gWaterLightingIndex_cbbff8; // 0xcbbff8
 
@@ -1565,16 +1565,16 @@ CEntity* Func_725200(CVector* pos, int kind) {
     void* mem = Func_5b90b0(0x17c);
     int* obj = 0;
     if (mem != 0)
-        obj = (int*)Func_5b8f40((short)model, 1);
+        obj = (int*)Func_5b8f40(mem, 0, (unsigned short)model, 1);
     if (obj == 0)
         return 0;
-    Func_4259e0(pos);
+    Func_4259e0(obj, 0, pos);
     if (obj[6] != 0) {
         int m = *(int*)(obj[6] + 4) + 0x10;
         if (obj[5] == 0)
-            Func_560070(m);
+            Func_560070((char*)obj + 4, 0, m);
         else
-            Func_5b11d0(m);
+            Func_5b11d0((void*)obj[5], 0, m);
     }
     *(unsigned char*)((char*)obj + 0x13c) = 3;
     obj[0x11] = 0;

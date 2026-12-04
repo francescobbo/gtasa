@@ -827,9 +827,8 @@ struct CTaskRunAnim_6a1d50 { void* Ctor(int a, int b, DArg c, DArg d, int e, cha
 struct CTaskCtor_6a1d50 { void* Ctor(int group, int id, float blend, char flag); }; // 0x639f80
 struct CInteriorMgrCall_6a1d50 { bool Func_5ae050(int a); int Func_5aa7c0(int a); }; // 0x5ae050, 0x5aa7c0
 extern float g_8a251c; // 0x8a251c
-static inline void Func_60bd00(int id, int a, float vol, char b, char c, char d) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-void Func_654f40(void* self);                                       // 0x654f40 sequence ctor
-void Func_6550a0(void* self, void* task);                           // 0x6550a0 sequence add
+void __fastcall Func_654f40(void* self, int);                                       // 0x654f40 sequence ctor
+void __fastcall Func_6550a0(void* self, int, void* task);                           // 0x6550a0 sequence add
 void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
@@ -873,7 +872,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
             }
         } else if (kind == 8) {
             if (((CInteriorMgrCall_6a1d50*)&gInteriorMgr_c3c788)->Func_5ae050(1)) {
-                Func_60bd00(0xbc, 0, 1.0f, 0, 0, 0);
+                ((CPed*)p)->Say(0xbc, 0, 1.0f, 0, 0, 0);
                 void* o = TaskNew_6a14f0(0x20);
                 if (!o) return 0;
                 return ((CTaskCtor_6a1d50*)o)->Ctor(0x56, 0x145, g_8a24b8, 0);
@@ -884,16 +883,16 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                 int* task = *(int**)(*(int*)(mgr + 0x47c) + 0x14);
                 if (((CTask*)task)->GetTaskType() == 0x57d) {
                     ((char*)task)[0xc] = 1;
-                    Func_60bd00(0xbd, 0, 1.0f, 0, 0, 0);
+                    ((CPed*)p)->Say(0xbd, 0, 1.0f, 0, 0, 0);
                     void* seq = TaskNew_6a14f0(0x40);
-                    if (seq) Func_654f40(seq);
+                    if (seq) Func_654f40(seq, 0);
                     void* o = TaskNew_6a14f0(0x20);
                     if (!o) {
-                        Func_6550a0(seq, 0);
+                        Func_6550a0(seq, 0, 0);
                         return seq;
                     }
                     void* item = ((CTaskCtor_6a1d50*)o)->Ctor(0x56, 0x146, g_8a24b8, 0);
-                    Func_6550a0(seq, item);
+                    Func_6550a0(seq, 0, item);
                     return seq;
                 }
             }

@@ -551,7 +551,7 @@ extern unsigned int gDraft_c0f694; // 0xc0f694
 void BulkCall_578e80(float, float, unsigned int, float *); // 0x578e80
 
 // 0x57a4c0
-long double Func_57a4c0(unsigned int param_1, unsigned int param_2, unsigned int param_3) {
+float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 (a float); callers pass floats
     bool bVar1;
     unsigned char local_b4 [80];
     float local_64;
@@ -561,8 +561,8 @@ long double Func_57a4c0(unsigned int param_1, unsigned int param_2, unsigned int
     local_8 = *(const unsigned int*)&gDraft_c0d054;
     gDraft_c0d054 = 0;
     gDraft_c0f694 = 0;
-    BulkCall_578e80((float)(param_1), (float)(param_2), (unsigned int)(param_3), (float *)(local_b4));
+    BulkCall_578e80(param_1, param_2, *(unsigned int*)&param_3, (float *)(local_b4));
     gDraft_c0d054 = local_8;
     gDraft_c0f694 = (unsigned int)bVar1;
-    return (long double)local_64;
+    return local_64;
 }

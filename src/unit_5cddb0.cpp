@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "PathFind.h"
 #include "DraftArg.h"
 #include "AudioZones.h"
 #include "HandlingMgr.h"
@@ -355,13 +356,17 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
 unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
                                 char type, int, const char* name, unsigned char flags); // 0x44a0c0
 // grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
-// Draft callees (placeholders, arguments not modelled): 0x853e30 is a float/int helper, 0x450bb0..0x450bd0 and
-// 0x450ba0 are CUnk_4437ab members (thiscall on 0x9e6a90 in unit_44a000.cpp). Here they are varargs stand-ins.
-static inline int Func_853e30_5ce(...) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-static inline void Func_450ba0_5ce(...) { DRAFT_NO_THIS(0x450ba0); } // stub (0x450ba0): the draft passes fewer arguments than the callee takes
-static inline void Func_450bb0_5ce(...) { DRAFT_NO_THIS(0x450bb0); } // stub (0x450bb0): the draft passes fewer arguments than the callee takes
-static inline void Func_450bc0_5ce(...) { DRAFT_NO_THIS(0x450bc0); } // stub (0x450bc0): the draft passes fewer arguments than the callee takes
-static inline void Func_450bd0_5ce(...) { DRAFT_NO_THIS(0x450bd0); } // stub (0x450bd0): the draft passes fewer arguments than the callee takes
+// 0x450ba0..0x450bd0 are empty functions (`ret N`) of the object at 0x9e6a90: the path node storers of the
+// original's debug build; the loaders still compute and push their arguments (thiscall, ecx = 0x9e6a90).
+void __fastcall Func_450ba0_5ce(void* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
+                                float r, int a3, int a4, int b0, int b2, int a5, int b1, int water, int q, int flag); // 0x450ba0 ret 0x44
+void __fastcall Func_450bb0_5ce(void* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
+                                float r, int a2nz, int q, int flagnz, int zero); // 0x450bb0 ret 0x30
+void __fastcall Func_450bc0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a2nz,
+                                int b0, int b2, int q, int b11, int flag, int zero); // 0x450bc0 ret 0x38
+void __fastcall Func_450bd0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
+                                int a4, int b0, int b2, int a5, int b1, int water, int q, int zero, int flag); // 0x450bd0 ret 0x44
+extern CPathFind gPaths_5ce; // 0x9e6a90
 extern double g_8a1d60;     // 0x8a1d60
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
@@ -371,41 +376,32 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i) {
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
-    unsigned q = (unsigned)(int)floor(rad * g_8a1d60 + 0.5) & 0xff;
+    unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
     if (id == -1) {
-        int s = Func_853e30_5ce(r, a2 != 0, a6 & 1, (a6 >> 2) & 1, q, (a6 >> 11) & 1, flag);
-        int t = Func_853e30_5ce((float)s);
-        int u = Func_853e30_5ce((float)t);
-        Func_450bc0_5ce(i, a0, a1, (float)u, (float)t, (float)s, a6, a2 != 0, a6 & 1, (a6 >> 2) & 1, q,
-                        (a6 >> 11) & 1, flag, 0);
+        Func_450bc0_5ce(&gPaths_5ce, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
+                        a6 & 1, (a6 >> 2) & 1, q, (a6 >> 11) & 1, flag, 0);
         return;
     }
-    int s = Func_853e30_5ce(r, a2 != 0, q, flag != 0, 0);
-    int t = Func_853e30_5ce(s & 0xffff) & 0xffff;
-    int u = Func_853e30_5ce(t & 0xffff) & 0xffff;
-    Func_450bb0_5ce(id, i, a0, a1, u, t, s, a2, a2 != 0, q, flag != 0, 0);
+    Func_450bb0_5ce(&gPaths_5ce, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r,
+                    a2 != 0, q, flag != 0, 0);
 }
 
-// car path node line: same six-field-plus-flags layout; the water flag comes from the caller
+// car path node line: same layout; the water flag comes from the caller
 // 0x5cea20
 void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water) {
     int a0, a1, a2, a3, a4, a5, a6, flag = 0;
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
-    unsigned q = (unsigned)(int)floor(rad * g_8a1d60 + 0.5) & 0xff;
-    unsigned b0 = a6 & 1, b1 = (a6 >> 1) & 1, b2 = (a6 >> 2) & 1;
+    unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
+    int b0 = a6 & 1, b1 = (a6 >> 1) & 1, b2 = (a6 >> 2) & 1;
     if (id == -1) {
-        int s = Func_853e30_5ce(a2, a3, a4, b0, b2, a5, b1, water, q, flag);
-        int t = Func_853e30_5ce((float)s);
-        int u = Func_853e30_5ce((float)t);
-        Func_450bd0_5ce(i, a0, a1, (float)u, (float)t, (float)s, a2, a3, a4, b0, b2, a5, b1, water, q, 0, flag);
+        Func_450bd0_5ce(&gPaths_5ce, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,
+                        b2, a5, b1, water, q, 0, flag);
         return;
     }
-    int t0 = Func_853e30_5ce(a2, a3, a4, b0, b2, a5, b1, water, q, flag) & 0xffff;
-    int t1 = Func_853e30_5ce(t0) & 0xffff;
-    int t2 = Func_853e30_5ce(t1);
-    Func_450ba0_5ce(id, i, a0, a1, t2, t1, t0, a2, a3, a4, b0, b2, a5, b1, water, q, flag);
+    Func_450ba0_5ce(&gPaths_5ce, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r, a3, a4,
+                    b0, b2, a5, b1, water, q, flag);
 }
 
 // 0x5cebe0

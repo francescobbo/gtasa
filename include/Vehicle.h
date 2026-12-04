@@ -62,7 +62,7 @@ public:
     // order; checked against the slots we had named from behaviour and the constant-returning bodies). Types are ours.
     virtual void ProcessControlCollisionCheck(int a0); // 0x6f1060
     virtual void ProcessControlInputs(int a0); // 0x705740
-    virtual void GetComponentWorldPosition(int a0, int a1); // 0x705750
+    virtual void GetComponentWorldPosition(int component, CVector* out); // 0x705750
     virtual bool IsComponentPresent(int a0); // 0x705760
     virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6e3f60
     virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4); // 0x70fa00
@@ -255,7 +255,9 @@ public:
         struct {
             char pad_4e4a[0x4f8 - 0x4e4];
             int m_nDoorLock;                 // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
-            char pad_4fc[0x50c - 0x4fc];
+            char pad_4fc[0x508 - 0x4fc];
+            unsigned char m_nLastWeaponDamageType; // +0x508 gta-reversed (paired by offset: a weapon type, 0xff none; scripts 0x31e / 0x468)
+            char pad_509[3];
             CEntity* field_50c;              // +0x50c an entity (set from a collision hit, Automobile; compared by the scripts)
         };
     };

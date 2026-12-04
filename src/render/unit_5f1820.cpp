@@ -4262,18 +4262,17 @@ void Func_5f6800(char* atomic, int data, int val) {
     Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0_cb, (intptr_t)&data);
 }
 
-// callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Func_421df0_5f(void * a0, int a1, void * a2) { DRAFT_NO_THIS(0x421df0); }
-extern int g_bfce94_5f; // 0xbfce94
+extern CCamera gCamera_5f; // 0xbfc448 (ecx of 0x421df0)
+extern char g_bfce94_5f[]; // 0xbfce94
 extern char g_bfcdb8_5f; // 0xbfcdb8
-extern int g_bfcedc_5f; // 0xbfcedc
+extern char g_bfcedc_5f[]; // 0xbfcedc
 
 // 0x5f7210
 int Func_5f7210(char* obj) {
-    int radius = *(int*)(obj + 0x30);
-    if (Func_421df0_5f(obj + 0x24, radius, &g_bfce94_5f) != 0)
+    float radius = *(float*)(obj + 0x30);
+    if (gCamera_5f.IsSphereVisibleM((CVector*)(obj + 0x24), radius, g_bfce94_5f) != 0)
         return 1;
-    if (g_bfcdb8_5f != 0 && Func_421df0_5f(obj + 0x24, radius, &g_bfcedc_5f) != 0)
+    if (g_bfcdb8_5f != 0 && gCamera_5f.IsSphereVisibleM((CVector*)(obj + 0x24), radius, g_bfcedc_5f) != 0)
         return 1;
     return 0;
 }
@@ -4303,7 +4302,6 @@ extern int* g_c908e8_5f; // 0xc908e8
 extern int* g_c908ec_5f; // 0xc908ec
 extern int g_c908f0_5f[16]; // 0xc908f0
 extern int g_c90940_5f[16]; // 0xc90940
-static inline void Func_5f7610_5f() { DRAFT_NO_THIS(0x5f7610); } // stub (0x5f7610): a thiscall member whose object the draft lost
 void Func_780710_5f(int, int); // 0x780710
 void Func_824db0_5f(int); // 0x824db0
 int Func_77e5b0_5f(int); // 0x77e5b0
@@ -4312,10 +4310,11 @@ void Func_766310_5f(int); // 0x766310
 
 // 0x5f76c0
 void Func_5f76c0() {
-    int* node = g_c908ec_5f;
+    CPlantRec14_5f9* node = gPlantUsed14_c908ec;
     while (node != 0) {
-        node = (int*)node[3];
-        Func_5f7610_5f();
+        CPlantRec14_5f9* next = node->m_next;
+        node->Func_5f7610();
+        node = next;
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
@@ -4374,16 +4373,6 @@ void Func_5f7d10(CEntity* e) {
 
 void Func_5f7d40_5f(int*, int, int, int, int); // 0x5f7d40
 void Func_5f86e0_5f(int*, int, int, int, int); // 0x5f86e0
-static inline void Func_560570_5f() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
-// callee is a thiscall member (0x5600f0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_5600f0_5f(int a0) { DRAFT_NO_THIS(0x5600f0); }
-void Func_55fb20_5f(void*, int, int, void*); // 0x55fb20
-// callee is a thiscall member (0x40ffa0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_40ffa0_5f(void * a0, void * a1) { DRAFT_NO_THIS(0x40ffa0); }
-void Func_40ffd0_5f(); // 0x40ffd0
-// callee is a thiscall member (0x41aa60); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_41aa60_5f(float a0, int a1) { DRAFT_NO_THIS(0x41aa60); }
-char Func_4109f0_5f(void*, void*); // 0x4109f0
 extern float g_8a24c8_5f; // 0x8a24c8
 
 // 0x5f8bc0
@@ -4410,18 +4399,17 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
                         boxData[4] = *(unsigned int*)(box - 0x10);
                         boxData[5] = *(unsigned int*)(box - 0x0c);
                         if ((*(int*)&entity->m_matrix) == 0) {
-                            Func_560570_5f();
-                            Func_5600f0_5f((*(int*)&entity->m_matrix));
+                            entity->AllocateMatrix();
+                            entity->m_placement.UpdateMatrix(entity->m_matrix);
                         }
-                        char vecA[12];
-                        char vecB[12];
-                        char sphere[16];
-                        char boxOut[24];
-                        Func_55fb20_5f(vecA, 2, (*(int*)&entity->m_matrix), boxData);
-                        Func_40ffa0_5f(vecA, vecB);
-                        Func_40ffd0_5f();
-                        Func_41aa60_5f(g_8a24c8_5f, param_2);
-                        if (Func_4109f0_5f(sphere, boxOut) != 0) {
+                        CVector vec2[2]; // the two transformed corners (vecA, vecB)
+                        CSphere_5f8 sphere;
+                        CBox_5f8 boxOut;
+                        TransformPoints(vec2, 2, entity->m_matrix, (CVector*)boxData);
+                        boxOut.Set(vec2[0], vec2[1]);
+                        boxOut.Recalc();
+                        sphere.Set(g_8a24c8_5f, *(CVector*)param_2);
+                        if (TestSphereBox(&sphere, &boxOut) != 0) {
                             Func_5f86e0_5f(param_1, param_2, param_3, (int)*(short*)(box - 8), (int)*(short*)(box - 6));
                         }
                         offset += 0x1c;

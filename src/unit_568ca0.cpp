@@ -3,6 +3,7 @@
 #include "DraftArg.h"
 #include "VecMag.h"
 #include "AudioEngine.h"
+#include "RadioStats.h"
 #include "Text.h"
 #include "AudioEngine.h"
 #include "Camera.h"
@@ -2166,9 +2167,9 @@ void Func_56f580(unsigned char a0) {
 // 0x56f5a0
 void Func_56f5a0(unsigned char a0) { g_c0bef0[a0] = -1; }
 
-extern char g_lit_c0c080[]; // 0xc0c080
+extern int gRadioStats_c0c080[14]; // 0xc0c080
 // 0x56f620
-int GetFullFavoriteRadioStationList() { return (intptr_t)g_lit_c0c080; }
+int* GetFullFavoriteRadioStationList() { return gRadioStats_c0c080; }
 
 // float stat 0 as a percentage of stat 1 (0 when it is 0), at most 100
 // 0x56f8c0
@@ -4006,7 +4007,7 @@ void BranchDisplay_572370(int how, unsigned int stat, float v); // 0x572370
 // Field offsets follow the original object layout.
 class CBranchBulkView_568ca0 {
 public:
-    void Func_573df0();
+    static void __stdcall Func_573df0(); // never reads ecx: a plain stdcall (declcheck)
 };
 
 // 0x570940
@@ -4127,7 +4128,7 @@ void Func_573cb0(unsigned int param_1) {
 
 // 0x573df0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_568ca0::Func_573df0() {
+void __stdcall CBranchBulkView_568ca0::Func_573df0() {
     // the counter as an unsigned value (+2^32 when negative)
     if (gBranchDraft_c0c21c < (gBranchDraft_c0c730 < 0 ? (float)gBranchDraft_c0c730 + gBranchDraft_8a1ef8 : (float)gBranchDraft_c0c730)) {
       if (gBranchDraft_c0c608 > gBranchDraft_8a4060) {
@@ -4184,8 +4185,7 @@ int GetTimeMins_568d(int secs); // 0x56fc30
 int GetTimeSecs_568d(int secs); // 0x56fc50
 int GetFavRadio_568d(char* out); // 0x56f630
 int GetLeastFavRadio_568d(char* out); // 0x56f6a0
-// callee is a thiscall member (0x513190); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void GetRadioName_568d(int a0, char * a1) { DRAFT_NO_THIS(0x513190); }
+extern CAudioEngine gAudio_568d; // 0x93c998
 void Func_572fb0_568d(int v); // 0x572fb0
 void IncrementStat_568d(unsigned short stat, float v); // 0x572cd0
 void StatMessage_568d(int a, unsigned int stat, float v); // 0x572370
@@ -5121,7 +5121,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                 row++;
                 char rbuf[16];
                 int rIdx = (sid == 0x146) ? GetFavRadio_568d(rbuf) : GetLeastFavRadio_568d(rbuf);
-                GetRadioName_568d(rIdx, rbuf);
+                gAudio_568d.GetRadioStationNameKey(rIdx, rbuf);
                 if (row == targetIndex) {
                     gGxtBuf1_ca7c48[0] = 0;
                     CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(rbuf));

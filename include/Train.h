@@ -26,8 +26,26 @@ public:
     float m_fLength; // +0x5ac
     float m_fTrainGas; // +0x5b0
     float m_fTrainBrake; // +0x5b4
-    char field_5b8; // +0x5b8 train flags, low byte
-    char field_5b9; // +0x5b9 train flags, high byte
+    union {
+        struct {
+            unsigned short b01 : 1;
+            unsigned short bStoppedAtStation : 1;
+            unsigned short bPassengersCanEnterAndLeave : 1;
+            unsigned short bIsFrontCarriage : 1;
+            unsigned short bIsLastCarriage : 1;
+            unsigned short bMissionTrain : 1;
+            unsigned short bClockwiseDirection : 1;
+            unsigned short bStopsAtStations : 1;
+            unsigned short bNotOnARailRoad : 1;
+            unsigned short bForceSlowDown : 1;
+            unsigned short bIsStreakModel : 1;
+        } trainFlags; // +0x5b8
+        struct {
+            char field_5b8; // +0x5b8 low flag byte
+            char field_5b9; // +0x5b9 high flag byte
+        };
+        unsigned short m_nTrainFlags; // +0x5b8
+    };
     char pad_5ba[2];
     unsigned m_nTimeWhenStoppedAtStation; // +0x5bc
     char m_nTrackId; // +0x5c0

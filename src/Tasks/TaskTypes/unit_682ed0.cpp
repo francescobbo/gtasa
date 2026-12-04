@@ -5,6 +5,7 @@
 #include "WanderView.h"
 #include "EventGroup.h"
 #include <stdlib.h>
+#include <math.h>
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -99,7 +100,21 @@ void* CTaskComplexFleeEntity::CreateNextSubTask(void* p0) {
 
 // Owner class unknown: placeholder. Reads a pointer at +0xc (an entity whose flags sit at +0x36 and whose position is at +0x4 or +0x30 of its +0x14 target).
 void* Func_639c00(unsigned size);  // 0x639c00 operator new
-static inline void* Func_682f40_6836a0(void* self, CVector* pos, unsigned char a, float r, int b) { DRAFT_NO_THIS(0x682f40); } // stub (0x682f40): the draft passes fewer arguments than the callee takes
+// the task constructors this unit calls on raw CTask::operator new memory (thiscall, returning this) and one sequence member
+struct CTaskCtors_682 {
+    void* Ctor_682f40(CVector* pos, bool a, float r, int b);                              // 0x682f40
+    void* Ctor_691390(int moveState, CVector* pos, float r, bool a, bool b);              // 0x691390
+    void* Ctor_691820(int moveState, CVector* pos, float r1, float r2, int a, int b);     // 0x691820
+    void* Ctor_654f40();                                                                  // 0x654f40
+    void AddTask_6550a0(void* task);                                                      // 0x6550a0
+    void* Ctor_639f80(int group, int id, float blend, bool b);                            // 0x639f80
+    void* Ctor_652fb0(int time);                                                          // 0x652fb0
+    void* Ctor_699480(int moveState, char a, char b, float r);                            // 0x699480
+    void* Ctor_65efe0(void* veh);                                                         // 0x65efe0
+    void* Ctor_6604a0(void* veh, int a, int b, int c, float r);                           // 0x6604a0
+    void* Ctor_6924a0(int moveState, CVector* pos, void* aimAt, CVector aimPos, float r1, float r2); // 0x6924a0
+};
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x6836a0
 void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
@@ -119,7 +134,7 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     (*(unsigned int*)&this->field_10[2]) = src[2];
     void* m = Func_639c00(0x3c);
     if (m)
-        return (void*)(uintptr_t)Func_682f40_6836a0(m, (CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
+        return ((CTaskCtors_682*)m)->Ctor_682f40((CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
     return 0;
 }
 
@@ -127,8 +142,6 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
 void __fastcall Func_683380_682(void* self, int, float* pos, float r, unsigned char b); // 0x683380
 void* __fastcall Func_654f40_682(void* mem, int /* unused edx */);                 // 0x654f40 sequence ctor, returns mem
 void __fastcall Func_6550a0_682(void* seq, int, void* task);      // 0x6550a0 sequence add
-static inline void Func_4b2b30_682(void* group) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
-void* Func_4b31c0_682(void* ev, int zero);        // 0x4b31c0
 
 // Flee target position: the ped's node +0x30 when it has one, else the ped's +4 (shared by 0x6837b0).
 static float* FleeTargetPos_682(char* s) {
@@ -167,7 +180,7 @@ void* CTaskComplexFleeEntity::ControlSubTask(void* p) {
                 Func_683380_682(m_pSubTask, 0, (float*)(s + 0x10), this->field_2c, this->field_30);
                 CEventSeenPanickedPed_682 ev;
                 ev.Construct(p);
-                Func_4b2b30_682(Func_4b31c0_682(&ev, 0));
+                GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
                 ev.Destruct();
             }
         }
@@ -656,33 +669,29 @@ extern float g_8badf0;  // 0x8badf0
 extern float g_8badfc;  // 0x8badfc
 extern float g_8bae00;  // 0x8bae00
 extern float g_8a24b8;  // 0x8a24b8
-extern int g_8a2564_i;  // 0x8a2564 (sound/bank id, passed as int)
+extern float g_8a2564;  // 0x8a2564
+extern double g_8a2228_682; // 0x8a2228
+extern double g_8a1cf8; // 0x8a1cf8
 void* Func_639c00(unsigned size);                                       // 0x639c00 operator new
-static inline void* Func_691390(int moveState, CVector* pos, float r, bool a, bool b) { DRAFT_NO_THIS(0x691390); } // stub (0x691390): the draft passes fewer arguments than the callee takes
-static inline void* Func_691820(int a, CVector* pos, float r1, float r2, int b, int c) { DRAFT_NO_THIS(0x691820); } // stub (0x691820): the draft passes fewer arguments than the callee takes
-static inline void* Func_654f40() { DRAFT_NO_THIS(0x654f40); } // stub (0x654f40): the draft passes fewer arguments than the callee takes
-static inline void Func_6550a0(void* seq, void* task) { DRAFT_NO_THIS(0x6550a0); } // stub (0x6550a0): the draft passes fewer arguments than the callee takes
-static inline void* Func_639f80(int group, int id, float blend, bool b) { DRAFT_NO_THIS(0x639f80); } // stub (0x639f80): the draft passes fewer arguments than the callee takes
-static inline void* Func_652fb0(int time) { DRAFT_NO_THIS(0x652fb0); } // stub (0x652fb0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_639a30(void* self, int);                                        // 0x639a30 CTaskComplex ctor
-static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-void Func_853e0c();                                                     // 0x853e0c
-static inline int Func_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 
 // 0x683010
 void* CTaskComplexFleePoint::Func_683010(int taskType) {
     char* self = (char*)this;
     if (taskType < 0x385) {
         if (taskType == 900) {
-            if (Func_639c00(0x30))
-                return Func_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
+            if (void* m = Func_639c00(0x30))
+                return ((CTaskCtors_682*)m)->Ctor_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
         } else {
             if (taskType == 0xf4) {
-                void* seq = Func_639c00(0x40) ? Func_654f40() : 0;
-                void* a = Func_639c00(0x20) ? Func_639f80(0, 0xa5, g_8a24b8, 0) : 0;
-                Func_6550a0(seq, a);
-                void* b = Func_639c00(0x1c) ? Func_652fb0(2000) : 0;
-                Func_6550a0(seq, b);
+                void* seqMem = Func_639c00(0x40);
+                void* seq = seqMem ? ((CTaskCtors_682*)seqMem)->Ctor_654f40() : 0;
+                void* aMem = Func_639c00(0x20);
+                void* a = aMem ? ((CTaskCtors_682*)aMem)->Ctor_639f80(0, 0xa5, g_8a24b8, 0) : 0;
+                ((CTaskCtors_682*)seq)->AddTask_6550a0(a);
+                void* bMem = Func_639c00(0x1c);
+                void* b = bMem ? ((CTaskCtors_682*)bMem)->Ctor_652fb0(2000) : 0;
+                ((CTaskCtors_682*)seq)->AddTask_6550a0(b);
                 return seq;
             }
             if (taskType == 0x2ca) {
@@ -697,8 +706,8 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
             }
         }
     } else if (taskType == 0x387) {
-        if (Func_639c00(0x28))
-            return Func_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
+        if (void* m = Func_639c00(0x28))
+            return ((CTaskCtors_682*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }
@@ -715,7 +724,7 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
     }
     void* r = 0;
     if (this->field_38)
-        Func_60bd00(0x15b, 0, g_8a2564_i, 0, 0, 0);
+        ((CPed*)ped)->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     if (this->field_39 == 0) {
         if (this->field_30) {
             if (*(unsigned char*)(self + 0x31)) {
@@ -734,8 +743,7 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
         r = vf(this, ped);
     }
     if (!gIkMgr.Func_635f30(ped)) {
-        Func_853e0c();
-        if (Func_853e30() < 6)
+        if ((int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a2228_682) < 6)
             gIkMgr.Func_636750("TaskFleePoint", ped, 0, 2000, -1, (CVector*)(self + 0xc), 0, g_8a1f3c, 500, 3, 0);
     }
     return r;
@@ -766,8 +774,6 @@ extern double g_8ad730; // 0x8ad730
 extern double g_8a4800; // 0x8a4800
 extern double g_8a2220; // 0x8a2220 (3.0)
 extern double g_8a1dd8; // 0x8a1dd8 (0.0)
-static inline double Ext_854350(double x) { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
-double Ext_854480(double x); // 0x854480 sin
 
 // 0x683400
 void CTaskComplexFleePoint::Func_683400(char* arg) {
@@ -780,8 +786,8 @@ void CTaskComplexFleePoint::Func_683400(char* arg) {
     v.Normalise();
     float r1 = (float)((double)rand() / g_8a1f20);
     float ang = (float)((double)r1 * g_8ad730 - g_8a4800);
-    float cs = (float)Ext_854350(ang);
-    float sn = (float)Ext_854480(ang);
+    float cs = (float)cos((double)ang);
+    float sn = (float)sin((double)ang);
     float r2 = (float)((double)rand() / g_8a1f20);
     float s5 = (float)((double)r2 * g_8a2220 + g_8a2220);
     float t1 = (float)((v.x * cs + v.y * sn) * s5);
@@ -1000,18 +1006,18 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
         float dy = this->field_18[1] - this->field_c[1];
         float dz = this->field_18[2] - this->field_c[2];
         if (dz * dz + dx * dx + dy * dy <= this->field_34 * this->field_34) {
-            if (Func_639c00(0x30))
-                return Func_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
+            if (void* m = Func_639c00(0x30))
+                return ((CTaskCtors_682*)m)->Ctor_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
         } else {
-            if (Func_639c00(0x28))
-                return Func_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
+            if (void* m = Func_639c00(0x28))
+                return ((CTaskCtors_682*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
         }
     } else if (t != 0xf4) {
         if (t != 0x2ca)
             return 0;
         this->Func_683400((char*)p0);
-        if (Func_639c00(0x30))
-            return Func_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
+        if (void* m = Func_639c00(0x30))
+            return ((CTaskCtors_682*)m)->Ctor_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
     }
     return 0;
 }
@@ -1026,10 +1032,6 @@ extern float g_8a1d68; // 0x8a1d68
 extern float g_8bae0c; // 0x8bae0c
 extern void* g_b12818[]; // 0xb12818 (pointer table indexed by a short at +0x22)
 unsigned short Func_853e0c_682();                                                    // 0x853e0c
-static inline void Func_699480_682(void* self, int moveState, int a, float r) { DRAFT_NO_THIS(0x699480); } // stub (0x699480): the draft passes fewer arguments than the callee takes
-static inline void* Func_65efe0_682(void* veh) { DRAFT_NO_THIS(0x65efe0); } // stub (0x65efe0): the draft passes fewer arguments than the callee takes
-static inline void* Func_6604a0_682(void* target, int a, int b, int c, float r) { DRAFT_NO_THIS(0x6604a0); } // stub (0x6604a0): the draft passes fewer arguments than the callee takes
-static inline void* Func_6924a0_682(int a, int pos, void* target, int b, int c, int d, float r, float s) { DRAFT_NO_THIS(0x6924a0); } // stub (0x6924a0): the draft passes fewer arguments than the callee takes
 void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
     char* self = (char*)this;
     if (type < 0x391) {
@@ -1038,22 +1040,23 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
             if (p) {
                 unsigned short rnd = Func_853e0c_682();
                 int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
-                Func_699480_682(p, 7, v, g_8bae28);
+                ((CTaskCtors_682*)p)->Ctor_699480(7, (char)v, 0, g_8bae28);
                 return p; // original also stores the CTaskComplexWanderFlee vtable here
             }
         } else if (type == 0x2be) {
-            if (Func_639c00(0x20))
-                return Func_65efe0_682((this->field_50));
+            if (void* m = Func_639c00(0x20))
+                return ((CTaskCtors_682*)m)->Ctor_65efe0((void*)(intptr_t)(this->field_50));
         } else if (type == 0x2d4) {
-            if (Func_639c00(0x2c))
-                return Func_6604a0_682(*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
+            if (void* m = Func_639c00(0x2c))
+                return ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
-            if (Func_639c00(0x38)) {
+            if (void* m = Func_639c00(0x38)) {
                 char* v = (((char *)this->field_50));
                 int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
                 char* tbl = (char*)g_b12818[*(short*)(v + 0x22)];
                 float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
-                return Func_6924a0_682(6, pos, (this->field_50), 0, 0, 0, r, g_8bae0c);
+                CVector zero = { 0.0f, 0.0f, 0.0f };
+                return ((CTaskCtors_682*)m)->Ctor_6924a0(6, (CVector*)(intptr_t)pos, (void*)(intptr_t)(this->field_50), zero, r, g_8bae0c);
             }
         }
     } else if (type == 0x3a0) {
@@ -1076,9 +1079,7 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
 void* __fastcall Func_61c120_682(void* self, int);                                      // 0x61c120
 bool Func_6776b0_682(void* target, void* ped);                           // 0x6776b0
 void __fastcall Func_5b3380_682(float* v, int);                                         // 0x5b3380 (normalise)
-static inline void Func_568cf0_682(void* slot) { DRAFT_NO_THIS(0x568cf0); } // stub (0x568cf0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_568e60_682(void* self, int, void* slot);                           // 0x568e60 (attach)
-static inline int Func_5fb9a0_682(void* ent) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_4b91f0_682(void* ev, int, void* src, void* ped, int type);         // 0x4b91f0 event ctor
 void __fastcall Func_4b2b30_ev_682(void* self, int, void* ev, int zero);                // 0x4b2b30 (group add)
 void __fastcall Func_4b92b0_682(void* ev, int);                                         // 0x4b92b0 event dtor
@@ -1103,7 +1104,7 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
                 (this->field_50) = 0;
                 return 0;
             }
-            void* r = Func_6604a0_682(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
+            void* r = ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
             (this->field_50) = 0;
             return r;
         }
@@ -1115,16 +1116,16 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
     case 0x2d4:
         if (!((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)))
             return ((void* (__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
-        if (Func_639c00(0x2c))
-            return Func_6604a0_682(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
+        if (void* m = Func_639c00(0x2c))
+            return ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
         return 0;
     case 0x385:
         if ((this->field_50) == 0) {
             (this->field_50) = 0;
             return ((void* (__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
         }
-        if (Func_639c00(0x20))
-            return Func_65efe0_682((this->field_50));
+        if (void* m = Func_639c00(0x20))
+            return ((CTaskCtors_682*)m)->Ctor_65efe0((void*)(intptr_t)(this->field_50));
         return 0;
     case 0x390:
     case 0x3a0:
@@ -1138,9 +1139,10 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
     if (*(void**)(p + 0x58c) && (*(unsigned*)(p + 0x46c) & 0x100)) {
-        if (!Func_639c00(0x2c))
+        void* m = Func_639c00(0x2c);
+        if (!m)
             return 0;
-        return Func_6604a0_682(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
+        return ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
     }
     if (self[0x40]) {
         void* m = Func_639c00(0x54);
@@ -1190,7 +1192,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         return (*(void **)&this->m_pSubTask);
 
     if (*slot)
-        Func_568cf0_682(slot);
+        ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
     *slot = tgt;
     Func_568e60_682(tgt, 0, slot);
 
@@ -1199,7 +1201,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         evType = 0x385;
         char* t = (char*)*slot;
         void* sub2 = *(void**)(t + 0x460);
-        if (sub2 && !Func_5fb9a0_682(sub2)) {
+        if (sub2 && !((CPed*)sub2)->IsPlayer()) {
             char ev[0x20];
             Func_4b91f0_682(ev, 0, *slot, ped, 0x16);
             *(void**)ev = (void*)gVtbl_8b8444;
@@ -1211,7 +1213,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         // loop over the target's 0x464 table (count at +0x488)
         for (int i = 0; i < (int)*(unsigned char*)(t + 0x488); ++i) {
             void* entry = *(void**)(t + 0x464 + 4 * i);
-            if (entry && !Func_5fb9a0_682(entry)) {
+            if (entry && !((CPed*)entry)->IsPlayer()) {
                 char ev[0x20];
                 Func_4b91f0_682(ev, 0, *slot, ped, 0x16);
                 *(void**)ev = (void*)gVtbl_8b8444;

@@ -10,6 +10,8 @@
 #include "DamageCalc.h"
 #include "Vector.h"
 #include "events/EventClasses.h"
+#include "Matrix.h"
+#include <math.h>
 extern unsigned gTimeMs;   // 0xc0fd74
 extern float g_949224;     // 0x949224 (15.0)
 extern float gTimeStep;    // 0xc0fd50 frame time step (50 = 1 s)
@@ -81,8 +83,8 @@ struct CUnk_b12650_6b7 {
 }; // fx manager at 0xb12650
 extern CUnk_b12650_6b7 gFxMgr_6b7a70; // 0xb12650
 
-static inline bool Func_5511a0() { DRAFT_NO_THIS(0x5511a0); }          // stub (0x5511a0): CPad member, the draft lost the pad
-static inline bool Func_550c60(void* ped) { DRAFT_NO_THIS(0x550c60); } // stub (0x550c60): CPad member, the draft lost the pad
+struct CPad_swim { bool Func_5511a0(); bool Func_550c60(void* ped); }; // 0x5511a0, 0x550c60 (this = the ped's CPad, 0x6260e0)
+void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad)
 
 // 0x6b57f0
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
@@ -95,10 +97,11 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
         return;
     }
     short& state = this->field_a;
+    CPad_swim* pad = (CPad_swim*)Func_6260e0(ped, 0);
     if (state < 2) {
-        if (Func_5511a0()) {
+        if (pad->Func_5511a0()) {
             state = 5;
-        } else if (Func_550c60(ped)) {
+        } else if (pad->Func_550c60(ped)) {
             state = 3;
             *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         }
@@ -147,38 +150,29 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
 static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); } // 0x4e07c0 (anim by id)
-float Func_854350(); // 0x854350 cos (x87 result)
-static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
+static inline float Func_854350(float x) { return (float)cos((double)x); } // 0x854350 _CIcos (x87: the argument is in st0)
+static inline float Func_854480(float x) { return (float)sin((double)x); } // 0x854480 _CIsin (x87: the argument is in st0)
 float Func_854b20(); // 0x854b20 (x87 result, blend factor)
 char Func_725b30(float x, float y, float z, float* level, bool waves, int normal); // 0x725b30 water level
-static inline void Func_4b32e0(float x, float y, float z) { DRAFT_NO_THIS(0x4b32e0); } // stub (0x4b32e0): the draft passes fewer arguments than the callee takes
 float Func_404350(float a, float b); // 0x404350 Min
-static inline void Func_619d50(void* frame, unsigned* ang, int replace) { DRAFT_NO_THIS(0x619d50); } // stub (0x619d50): the draft passes fewer arguments than the callee takes
-static inline void Func_5b2770(int rw, int owns) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
-void Func_5b1390(float a, float b, float c); // 0x5b1390
-static inline void Func_5b14e0(float a) { DRAFT_NO_THIS(0x5b14e0); } // stub (0x5b14e0): the draft passes fewer arguments than the callee takes
-static inline void Func_5b13f0(float a) { DRAFT_NO_THIS(0x5b13f0); } // stub (0x5b13f0): the draft passes fewer arguments than the callee takes
-void* Func_5b2590(void* out, void* a, void* b); // 0x5b2590
-static inline void Func_5b1e10(void* m) { DRAFT_NO_THIS(0x5b1e10); } // stub (0x5b1e10): the draft passes fewer arguments than the callee takes
-void Func_5b1e00(); // 0x5b1e00
-void Func_5b1130(); // 0x5b1130 CMatrix dtor (ECX = the matrix; not passed here)
-static inline void Func_542460() { DRAFT_NO_THIS(0x542460); } // stub (0x542460): the draft passes fewer arguments than the callee takes
-static inline void Func_4ed9e0(int ev, float a, float b, int c, int d, int e, int f) { DRAFT_NO_THIS(0x4ed9e0); } // stub (0x4ed9e0): the draft passes fewer arguments than the callee takes
-static inline void Func_4b2990(float a, float b, float c, float d, float e, int f, float g) { DRAFT_NO_THIS(0x4b2990); } // stub (0x4b2990): the draft passes fewer arguments than the callee takes
-static inline void Func_4b1a90(void* a, void* b, int c, void* d, float e, float f, float g, int h) { DRAFT_NO_THIS(0x4b1a90); } // stub (0x4b1a90): the draft passes fewer arguments than the callee takes
+struct CPedAudio_swim { void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); }; // 0x4ed9e0 (this = ped + 0x138, the ped's audio entity; ret 0x1c)
+void __fastcall Ctor_4b2990(void* self, int, float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990 CFxPrtMult::CFxPrtMult (ret 0x1c)
+struct CFxSys_swim { void AddParticle(float* pos, float* vel, float time, void* mult, float rotation, float brightness, float maxBrightness, int local); }; // 0x4b1a90 (CFxSystem::AddParticle, ret 0x20)
+extern CFxSys_swim* gFxSys_b125e8; // 0xb125e8
+extern CFxSys_swim* gFxSys_b12614; // 0xb12614
 float Func_54ced0(float a, float b, DArg c, DArg d); // 0x54ced0 (x87 result)
 float Func_54c9d0(float a); // 0x54c9d0 (x87 result)
 void* Func_761890(void* a); // 0x761890 (ped's clump root)
 int Func_7f99a0(void* root, int id); // 0x7f99a0 bone index by id
 char* Func_7f9920(void* root); // 0x7f9920 bone array base
 void __fastcall Func_4b19f0(void* fx, int); // 0x4b19f0 (ECX = fx)
-static inline void Func_4b1c70(void* m) { DRAFT_NO_THIS(0x4b1c70); } // stub (0x4b1c70): the draft passes fewer arguments than the callee takes
-static inline void Func_4b1fc0(int a) { DRAFT_NO_THIS(0x4b1fc0); } // stub (0x4b1fc0): the draft passes fewer arguments than the callee takes
+struct CFxSysCall_swim { void Func_4b1c70(void* m); void Func_4b1fc0(int a); }; // 0x4b1c70, 0x4b1fc0 (this = the ripple fx at +0x5c)
 void* Func_827290(); // 0x827290 RwMatrixCreate
 int Func_8260c0(void* m); // 0x8260c0 RwMatrixUpdate
 void Func_827260(void* m); // 0x827260 RwMatrixDestroy
-static inline void Func_4a7890(float* pos) { DRAFT_NO_THIS(0x4a7890); } // stub (0x4a7890): the draft passes fewer arguments than the callee takes
-static inline char Func_5fb9a0() { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
+struct CFx_swim { void Func_4a7890(float* pos); }; // 0x4a7890 (this = the particle front end at 0xb125e0)
+extern CFx_swim gFx_b125e0; // 0xb125e0
+struct CPedCall_swim { char Func_5fb9a0(); }; // 0x5fb9a0 (CPed::IsPlayer)
 int Func_853e30(); // 0x853e30
 int Func_407320(int lo, int hi); // 0x407320 random in range
 extern double g_8a2238;  // 0x8a2238
@@ -267,8 +261,8 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
         float* m = *(float**)(p + 0x14);
         float sx = *(float*)(p + 0x4d8);
         float sy = *(float*)(p + 0x4dc);
-        float c0 = Func_854350();
-        float s0 = Func_854480();
+        float c0 = Func_854350((*(float*)&this->pad_24[0]));
+        float s0 = Func_854480((*(float*)&this->pad_24[0]));
         vx = sy * c0 * m[4] + sx * m[0];
         vy = m[5] * c0 * sy + m[1] * sx;
         vz = s0 * sy + sy * c0 * m[6] + sx * m[2] + (float)g_8a1ef0;
@@ -285,7 +279,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
         float f = *(float*)(a + 0x18);
         if ((f != f || ((1.0f < f) == (f == 1.0f))) && *(float*)(a + 0x1c) <= 0.0f)
             return;
-        Func_4b32e0(0.0f, 0.0f, *(float*)(p + 0x8c) * (float)g_8bbc38 * gTimeStep);
+        ((CPhysical*)p)->ApplyMoveForceXYZ(0.0f, 0.0f, *(float*)(p + 0x8c) * (float)g_8bbc38 * gTimeStep);
         return;
     }
     default:
@@ -324,7 +318,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                         k = (fVar7 / (float)g_8a32e8) * (float)g_8a30c0 * (float)g_8bbc30 + (float)g_8a1fc0;
                     }
                 } else {
-                    float sn = Func_854480();
+                    float sn = Func_854480((*(float*)&this->pad_24[0]));
                     if ((pos[2] - sn) + (float)g_8add88 <= surface) {
                         fVar7 = ((*(float*)&this->pad_24[16]) <= (float)g_8bbb70) ? 0.0f : (*(float*)&this->pad_24[16]) * (float)g_8a2258;
                         (*(float*)&this->pad_24[16]) = fVar7;
@@ -371,21 +365,26 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     char* t = (char*)this;
     char* p = (char*)ped;
-    unsigned ang[2] = {(*(unsigned int*)&this->pad_24[12]), (*(unsigned int*)&this->pad_24[8])};
-    Func_619d50((ped->field_488[4]), ang, 0);
+    float ang[2] = {(*(float*)&this->pad_24[12]), (*(float*)&this->pad_24[8])};
+    ped->m_member50c.Func_619d50((char*)ped->field_488[4], ang, false);
     char* root = (*(char **)&ped->m_rwObject);
     int frame = root ? *(int*)(root + 4) + 0x10 : 0;
-    Func_5b2770(frame, 0);
-    unsigned char buf0[72], buf1[72], buf2[64];
-    Func_5b1390(0.0f, 0.0f, 0.0f);
-    Func_5b14e0((*(float*)&this->pad_24[4]));
-    Func_5b13f0((*(float*)&this->pad_24[0]));
-    void* m = Func_5b2590(buf0, buf1, buf2);
-    Func_5b1e10(m);
-    Func_5b1130();
-    Func_5b1e00();
-    Func_542460();
-    Func_5b1130();
+    CMatrix A((float*)(intptr_t)frame, false);          // 0x5b2770
+    CMatrix B;                                          // a stack matrix, attached 0
+    B.m_attached = 0;
+    B.m_ownsAttached = 0;
+    B.SetTranslate(0.0f, 0.0f, 0.0f);
+    B.Func_5b14e0((*(float*)&this->pad_24[4]));
+    B.Func_5b13f0((*(float*)&this->pad_24[0]));
+    {
+        CMatrix C;
+        C.m_attached = 0;
+        C.m_ownsAttached = 0;
+        Func_5b2590(&C, &A, &B);                        // C = A * B
+        A.Func_5b1e10(&C);                              // A = C
+    }
+    A.UpdateRW();
+    ped->UpdateRwFrame();
 }
 
 // 0x6b7ae0
@@ -398,8 +397,8 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     float local_34, local_30, local_2c, local_18, local_14;
     char* mat = *(char**)(p + 0x14);
     if (!mat) {
-        local_14 = Func_854350();
-        local_34 = -Func_854480();
+        local_14 = Func_854350(*(float*)(p + 0x10));
+        local_34 = -Func_854480(*(float*)(p + 0x10));
         local_30 = local_14;
         local_2c = 0.0f;
     } else {
@@ -433,8 +432,8 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             }
         }
         if ((*(void **)&this->field_5c) != 0) {
-            Func_4b1c70(fx);
-            Func_4b1fc0(1);
+            ((CFxSysCall_swim*)(*(void **)&this->field_5c))->Func_4b1c70(fx);
+            ((CFxSysCall_swim*)(*(void **)&this->field_5c))->Func_4b1fc0(1);
         }
         Func_827260(fx);
     } else if ((*(void **)&this->field_5c) != 0) {
@@ -450,12 +449,12 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         float vec[3] = {*(float*)(m + 0x10), *(float*)(m + 0x14), *(float*)(m + 0x18)};
         float a = Func_54ced0(vec[0], vec[1], 0, 0);
         float b = Func_54c9d0(a);
-        Func_4b2990(1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0, (float)g_8a1e20);
-        unsigned char buf74[28];
+        unsigned char buf74[28]; // the CFxPrtMult on the stack
+        Ctor_4b2990(buf74, 0, 1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0.0f, (float)g_8a1e20);
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
-        Func_4b1a90(v34, v58, 0, buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, 0);
-        Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
+        gFxSys_b12614->AddParticle(v34, v58, 0.0f, buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, 0);
+        ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
         char* root = (char*)Func_761890(*(void**)(p + 0x18));
@@ -473,7 +472,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 CUnk_4b155f* fx = gFxMgr_6b7a70.Func_4b1200("water_swim", (float*)near[i], 0, false);
                 if (fx) {
                     Func_4b19f0(fx, 0);
-                    Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
+                    ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
                 }
             }
         }
@@ -489,7 +488,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             if (state != 4)
                 return;
             int chance = 5;
-            if (Func_5fb9a0()) {
+            if (((CPedCall_swim*)p)->Func_5fb9a0()) {
                 GetStatModifier(8);
                 chance = Func_853e30();
             }
@@ -501,20 +500,20 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             float bone[4] = {*(float*)(base + 0xf0), *(float*)(base + 0xf4), *(float*)(base + 0xf8), 0.0f};
             if (!(g_ca6d84 & 1)) {
                 g_ca6d84 |= 1;
-                Func_4b2990(1.0f, 1.0f, 1.0f, (float)g_8a1f3c, (float)g_8bbb98, 0, (float)g_8a1e20);
+                Ctor_4b2990(g_ca6d68, 0, 1.0f, 1.0f, 1.0f, (float)g_8a1f3c, (float)g_8bbb98, 0.0f, (float)g_8a1e20);
             }
             float v40[3] = {0.0f, 0.0f, (float)g_8a1f38};
-            Func_4b1a90(bone, v40, 0, g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, 0);
+            gFxSys_b125e8->AddParticle(bone, v40, 0.0f, g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, 0);
             return;
         }
         if (this->pad_60[0] != 0)
             return;
         float sp[3] = {local_34, local_30, local_2c};
-        Func_4a7890(sp);
+        gFx_b125e0.Func_4a7890(sp);
         this->pad_60[0] = 1;
         ev = 0x4b;
     }
-    Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
+    ((CPedAudio_swim*)(p + 0x138))->Func_4ed9e0((int)ev, 0.0f, 1.0f, 0, 0, 0, 0);
 }
 
 // 0x6b7a70

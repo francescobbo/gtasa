@@ -4,6 +4,11 @@
 #include "Heli.h"
 #include "DraftArg.h"
 #include "RwGlobals.h"
+#include "Pad.h"
+#include "Ped.h"
+#include "VehMI.h"
+#include "VehicleModelInfo.h"
+#include <math.h>
 extern int gHelis; // 0xcb903c
 extern int g_cb9040; // 0xcb9040
 extern int g_cb9044; // 0xcb9044
@@ -63,7 +68,9 @@ CHeli::~CHeli() {
 
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 extern int g_c0fd74; // 0xc0fd74
-static inline void Func_4d27b0(int a, int b, int c, int d) { DRAFT_NO_THIS(0x4d27b0); } // stub (0x4d27b0): the draft passes fewer arguments than the callee takes
+class CBaseModelInfo;
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
+unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7); // 0x71d3a0
 void Func_825a10(void* obj, void* fn, void* out); // 0x825a10
 void Func_70caf0(void* obj, int flag); // 0x70caf0
 void __fastcall Func_543e20(char* self, int); // 0x543e20 (thiscall in the original)
@@ -82,7 +89,7 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
 }
 void Func_6f8cb0(char* self) {
     *(int*)(self + 0x4d0) = g_c0fd74 + 0xbb8;
-    Func_4d27b0((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
+    ((CVehicleModelInfo*)gModelInfos[*(short*)(self + 0x22)])->SetColours((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
     Release_6f8cb0_slot(self, 0x678, 0xff);
     Release_6f8cb0_slot(self, 0x680, 0xff);
     Release_6f8cb0_slot(self, 0x67c, 0);
@@ -416,34 +423,24 @@ extern float gFlt_8bcee4; // 0x8bcee4
 extern float gFlt_8bcee0; // 0x8bcee0
 extern float gFlt_8bc5e0; // 0x8bc5e0
 extern double gFlt_8bc5d8; // 0x8bc5d8
-extern unsigned int g_8a2408; // 0x8a2408 (copied as a dword)
+extern float g_8a2408; // 0x8a2408
 extern unsigned char gByte_bfc063; // 0xbfc063
 extern unsigned char gByte_cb92d3; // 0xcb92d3
-extern unsigned char gByte_cb92d4; // 0xcb92d4
+extern int gByte_cb92d4; // 0xcb92d4 (a dword)
 extern float gVec_bfc44c[3]; // 0xbfc44c
 extern char* gPtr_bfc45c; // 0xbfc45c
 char* Func_550530(int); // 0x550530
-static inline short GetAccelerate() { DRAFT_NO_THIS(0x550e10); } // stub (0x550e10): the draft passes fewer arguments than the callee takes
-static inline short GetBrake() { DRAFT_NO_THIS(0x550a90); } // stub (0x550a90): the draft passes fewer arguments than the callee takes
-static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes
-static inline short Func_550550() { DRAFT_NO_THIS(0x550550); } // stub (0x550550): the draft passes fewer arguments than the callee takes
-static inline unsigned char Func_5507f0() { DRAFT_NO_THIS(0x5507f0); } // stub (0x5507f0): the draft passes fewer arguments than the callee takes
-static inline char Func_5507b0() { DRAFT_NO_THIS(0x5507b0); } // stub (0x5507b0): the draft passes fewer arguments than the callee takes
-static inline char Func_5508c0() { DRAFT_NO_THIS(0x5508c0); } // stub (0x5508c0): the draft passes fewer arguments than the callee takes
+struct CPadHelper_6f8 { bool Func_5508c0(); }; // 0x5508c0 (a CPad member, not in Pad.h)
 float Func_854b20(); // 0x854b20 (x87 return)
 float* Func_5b3220(void* out, void* a, void* b); // 0x5b3220 (argument order as the callers use it)
 float* Multiply3x3_MV(void* out, void* a, void* b); // 0x5b3260
-void Func_5b3380(); // 0x5b3380
-static inline void Func_5b2470(void* p, int flag) { DRAFT_NO_THIS(0x5b2470); } // stub (0x5b2470): the draft passes fewer arguments than the callee takes
+void __fastcall Func_5b3380(void* vec, int); // 0x5b3380 CVector::Normalise
 void Func_5b1130(); // 0x5b1130
 char* Func_560ee0(int idx); // 0x560ee0
-static inline void Func_6290b0() { DRAFT_NO_THIS(0x6290b0); } // stub (0x6290b0): the draft passes fewer arguments than the callee takes
 float Func_CIsqrt(float x); // __CIsqrt (CRT, x87 in/out)
-void Func_77d9e0(void* obj); // 0x77d9e0
-void AddAudioEvent(int ev, float a); // 0x501ec0
-static inline void Func_712740(int a, int b, int c, int d, int e) { DRAFT_NO_THIS(0x712740); } // stub (0x712740): the draft passes fewer arguments than the callee takes
-static inline void Func_71d3a0(int a, int b, int c, int d, int e, float f, float g) { DRAFT_LOST_ARG(0x71d3a0); } // stub (0x71d3a0): the draft passes fewer arguments than the callee takes
-void Func_75ef10(int a, int b, int c, int d, float f); // 0x75ef10
+void* Func_77d9e0(void* obj); // 0x77d9e0 RpAtomicResyncSphere
+void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
+void Func_75ef10(float a, float b, float c, int d, float f); // 0x75ef10
 
 // Clamp used twice in 0x6f9160: result is lo, or alt when fv is below alt (or fv itself, see the order).
 static float Clamp_6f9160(float fv, float lo, float alt) {
@@ -469,14 +466,14 @@ void Func_6f9160(char* self, unsigned char param_2) {
     float len;
 
     pad = Func_550530(param_2);
-    s = GetAccelerate();
-    s7 = GetBrake();
+    s = ((CPad*)pad)->GetAccelerate();
+    s7 = ((CPad*)pad)->GetBrake();
     *(float*)(self + 0x998) = (float)((int)s - (int)s7) / gFlt_8a3248;
     if (gByte_bfc063 == 0 || gByte_cb92d3 == 0) {
         gByte_cb92d4 = 0;
-        s = Func_550590();
+        s = ((CPad*)pad)->Func_550590();
         *(float*)(self + 0x990) = (float)(int)s * gFlt_8a1db0;
-        s = Func_550550();
+        s = ((CPad*)pad)->Func_550550();
     } else {
         Func_550530(param_2);
         if (gFlt_c007c4 != 0.0f || (Func_550530(param_2), gFlt_c007c8 != 0.0f)) {
@@ -497,20 +494,18 @@ void Func_6f9160(char* self, unsigned char param_2) {
         }
         if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990))))
             && gByte_cb92d4 == 2) {
-            Func_550530(param_2);
-            s = Func_550550();
+            s = ((CPad*)Func_550530(param_2))->Func_550550();
             if (s == 0) {
-                Func_550530(param_2);
-                s = Func_550590();
+                s = ((CPad*)Func_550530(param_2))->Func_550590();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
-        s = Func_550550();
-        if (s == 0 && (s = Func_550590()) == 0 && gByte_cb92d4 == 2) goto LAB_6f93e2;
+        s = ((CPad*)pad)->Func_550550();
+        if (s == 0 && (s = ((CPad*)pad)->Func_550590()) == 0 && gByte_cb92d4 == 2) goto LAB_6f93e2;
         gByte_cb92d4 = 0;
-        s = Func_550590();
+        s = ((CPad*)pad)->Func_550590();
         *(float*)(self + 0x990) = (float)(int)s * gFlt_8a1db0;
-        s = Func_550550();
+        s = ((CPad*)pad)->Func_550550();
     }
     *(float*)(self + 0x994) = (float)-(int)s * gFlt_8a1db0;
 
@@ -520,16 +515,16 @@ LAB_6f93e2:
     if (1.0f < *(float*)(self + 0x994)) *(float*)(self + 0x994) = 1.0f;
     if (*(float*)(self + 0x994) < gFlt_8a1df8) *(float*)(self + 0x994) = gFlt_8a1dc8;
 
-    b = Func_5507f0();
+    b = ((CPad*)pad)->Func_5507f0();
     *(float*)(self + 0x98c) = (float)b;
-    if (Func_5507b0() != 0) *(float*)(self + 0x98c) = gFlt_8a1dc8;
-    if (Func_5508c0() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
+    if (((CPad*)pad)->Func_5507b0() != 0) *(float*)(self + 0x98c) = gFlt_8a1dc8;
+    if (((CPadHelper_6f8*)pad)->Func_5508c0() != 0 && 0.0f < *(float*)(*(char**)(self + 0x14) + 0x28)) {
         *(float*)(self + 0x98c) = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
         Func_5b3220(vecOut, vecIn, *(void**)(self + 0x14));
-        Func_5b3380();
+        Func_5b3380(vecOut, 0);
         fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
               *(float*)(self + 0x48) * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x24);
@@ -542,7 +537,7 @@ LAB_6f93e2:
         vecOut[0] = pf[0];
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
-        Func_5b3380();
+        Func_5b3380(vecOut, 0);
         fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
               *(float*)(self + 0x48) * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x1c);
@@ -553,8 +548,7 @@ LAB_6f93e2:
     *(float*)(self + 0x4a0) = 1.0f;
     *(int*)(self + 0x49c) = 0;
     if (*(short*)(pad + 0x10e) != 0) {
-        Func_560ee0(-1);
-        Func_6290b0();
+        ((CPed*)Func_560ee0(-1))->Func_6290b0();
         len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
         if (gFlt_8bc5e0 < len) {
             float k = gFlt_8bc5d8 / len;
@@ -564,7 +558,7 @@ LAB_6f93e2:
         }
     }
     if (*(float*)(self + 0x4c0) < gFlt_8a3940) {
-        *(unsigned int*)(self + 0x998) = g_8a2408;
+        *(float*)(self + 0x998) = g_8a2408;
         *(float*)(self + 0x98c) = *(float*)(self + 0x98c) + gFlt_8a1dd0;
     }
 }
@@ -627,14 +621,17 @@ void Func_6f9710(char* self) {
         } else {
             mode = 2;
         }
-        Func_712740(mode, *(int*)(self + 0x98c), *(int*)(self + 0x990), *(int*)(self + 0x994),
-                    *(int*)(self + 0x998));
+        ((CVehicle*)self)->Func_712740(mode, *(float*)(self + 0x98c), *(float*)(self + 0x990), *(float*)(self + 0x994),
+                    *(float*)(self + 0x998));
     }
 
 LAB_6f9915:
     if (gFlt_8bcef0 < *(float*)(self + 0x84c) && *(int*)(self + 0x678) != 0) {
         local_18 = 0.0f;
-        Func_5b2470((char*)*(void**)(self + 0x678) + 0x10, 0);
+        CMatrix mat1; // local at ebp-0xc8: attached fields cleared, then Attach (0x5b2470); ~CMatrix (0x5b1130) at the end of the block
+        mat1.m_attached = 0;
+        mat1.m_ownsAttached = 0;
+        mat1.Attach((float*)((char*)*(void**)(self + 0x678) + 0x10), false);
         obj = 0;
         Func_825a10(*(void**)(self + 0x678), (void*)Func_6ce120_heli, &obj);
         if (obj != 0) {
@@ -651,22 +648,22 @@ LAB_6f9915:
             else if (ty == 0x1a9) local_18 = gFlt_8bcdb8;
             b5 = (unsigned char)self[0x36] >> 3;
             if (b5 == 0 || b5 == 8)
-                Func_71d3a0(0, 0, 0, *(int*)(self + 0x14), -3, fv, local_18);
+                // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
+                DraftFunc_70ad60_71d3a0((int)(intptr_t)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)*(int*)(self + 0x14), -3, fv, local_18);
         }
         b5 = (unsigned char)self[0x36] >> 3;
         if ((b5 != 0 && b5 != 3) || *(float*)(self + 0x84c) <= gFlt_8bcee8) {
             if (b5 == 2) {
                 pv = (*(char**)(self + 0x14) == 0) ? (int*)(self + 4) : (int*)(*(char**)(self + 0x14) + 0x30);
-                Func_75ef10(pv[0], pv[1], pv[2], 1, 1.0f);
+                Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, 1.0f);
             }
         } else {
             local_14 = *(float*)(self + 0x84c) / gFlt_8a4058;
             local_18 = local_14;
             if (gFlt_8a1dc0 < local_14) local_18 = 1.0f;
             pv = (*(char**)(self + 0x14) == 0) ? (int*)(self + 4) : (int*)(*(char**)(self + 0x14) + 0x30);
-            Func_75ef10(pv[0], pv[1], pv[2], 1, local_18);
+            Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, local_18);
         }
-        Func_5b1130();
     }
 
 LAB_6f9b1d:
@@ -681,10 +678,13 @@ LAB_6f9b1d:
         local_18 = local_14 * local_14 + local_2c * local_2c + local_30 * local_30;
         if (local_18 < gFlt_8a4060 &&
             (local_1c = Abs_6f8(*(float*)(self + 0x958) - *(float*)(self + 0x82c)), gFlt_8a22b8 < local_1c)) {
-            Func_5b2470((char*)*(void**)(self + 0x678) + 0x10, 0);
-            local_28 = 0.0f;
-            local_24 = 0.0f;
-            local_20 = 0.0f;
+            CMatrix mat2; // local at ebp-0x80 (a second, unused CMatrix temp at ebp-0x11c is not written)
+            mat2.m_attached = 0;
+            mat2.m_ownsAttached = 0;
+            mat2.Attach((float*)((char*)*(void**)(self + 0x678) + 0x10), false);
+            local_28 = mat2.right.x;
+            local_24 = mat2.right.y;
+            local_20 = mat2.right.z;
             pf = Multiply3x3_MV(tmp, *(void**)(self + 0x14), &local_28);
             local_28 = pf[0];
             local_24 = pf[1];
@@ -698,29 +698,18 @@ LAB_6f9b1d:
             local_34 = local_1c * local_14;
             local_14 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
             if (gFlt_8a2258 < local_14) {
-                AddAudioEvent(0x5e, 0.0f);
+                AddAudioEvent(self + 0x138, 0, 0x5e, 0.0f);
                 *(unsigned int*)(self + 0x958) = *(unsigned int*)(self + 0x82c);
             }
-            Func_5b1130();
-            Func_5b1130();
         }
     }
 }
 
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 void __fastcall Func_7104f0(int* self, int);                                                                       // 0x7104f0
 char Func_53aff0(int a, int b);                                                                    // 0x53aff0
-unsigned int MultiplyMatrixWithVector(char* out, int a, int* b, float* c, float d, int e, char* f, int g, int h); // 0x5b3320
-static inline void Func_6f8e90_1(unsigned int v) { DRAFT_LOST_ARG(0x6f8e90); } // stub (0x6f8e90): the draft passes fewer arguments than the callee takes
-static inline void Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
-static inline void Func_6d84f0(int node, int a1) { DRAFT_NO_THIS(0x6d84f0); } // stub (0x6d84f0): the draft passes fewer arguments than the callee takes
-static inline void Func_6deb10(float a, float b) { DRAFT_NO_THIS(0x6deb10); } // stub (0x6deb10): the draft passes fewer arguments than the callee takes
-static inline void Func_4d2040(int i, float* out, int local) { DRAFT_NO_THIS(0x4d2040); } // stub (0x4d2040): the draft passes fewer arguments than the callee takes
-static inline void Func_5b2040(int a) { DRAFT_NO_THIS(0x5b2040); } // stub (0x5b2040): the draft passes fewer arguments than the callee takes
-static inline void Func_5b1e00() { DRAFT_NO_THIS(0x5b1e00); } // stub (0x5b1e00): the draft passes fewer arguments than the callee takes
-static inline void Func_5b1f60(int a) { DRAFT_NO_THIS(0x5b1f60); } // stub (0x5b1f60): the draft passes fewer arguments than the callee takes
 void Func_74b5d0(int* self, int a);                                                                // 0x74b5d0
-void Func_5b3380();                                                                                // 0x5b3380
 void Func_5b3220(float* out, float* a, float* b);                                                  // 0x5b3220
 char Func_584a90(float* p0, float* p1, float* p2, char* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
 void Func_5b1130();                                                                                // 0x5b1130 (already declared above, same signature)
@@ -731,36 +720,31 @@ void Func_5b1130();                                                             
 void __fastcall Func_6f9d40(int* param_1) {
     char* self = (char*)param_1;
     int iVar7 = 0;
-    float acc[3] = {0.0f, 0.0f, 0.0f}; // local_3c..local_34 (no init in the draft; set by callees)
+    CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
+    mat.m_attached = 0;
+    mat.m_ownsAttached = 0;
     float tmp[3];                      // local_1c..local_14
     float pos[3];                      // local_24..local_1c's head: scratch positions
     float fVar1, fVar2, fVar3;
     int iVar;
     char buf98[12];
-    int local_8c, local_88, local_84;
-    float local_80, local_7c;
-    int local_78, local_74;
     short sh;
 
     Func_7104f0(param_1, 0);
     sh = *(short*)(self + 0x22);
+    CVehMI* mi = (CVehMI*)gModelInfos[sh];
 
     if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && Func_53aff0(0x13, 6) != 0) {
-        local_8c = 0;
-        local_88 = *(int*)0x8ad6b0;
-        local_84 = *(int*)0x8a2230;
-        local_80 = *(float*)&param_1[0x27d];
-        local_7c = *(float*)&param_1[0x27e];
-        local_78 = param_1[0x27f];
-        local_74 = local_78;
-        pos[0] = local_80;
-        pos[1] = local_7c;
-        unsigned int uVar6 = MultiplyMatrixWithVector(buf98, param_1[5], (int*)&local_8c, &local_80, *(float*)0x8a1f7c,
-                                         param_1[0x280], self + 0xb, 1, 1);
-        Func_6f8e90_1(uVar6);
+        float v8c[3] = { 0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230 };
+        float v7c[3] = { *(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f] };
+        pos[0] = v7c[0];
+        pos[1] = v7c[1];
+        CVector* vp = MultiplyMatrixWithVector((CVector*)buf98, (CMatrix*)(intptr_t)param_1[5], (CVector*)v8c);
+        Func_6f8e90((unsigned int*)vp, (unsigned int*)v7c, *(unsigned int*)0x8a1f7c, (unsigned int)param_1[0x280],
+                    (unsigned int)(intptr_t)(self + 0xb), 1, 1);
     }
 
-    Func_545010();
+    ((CEntity*)self)->GetColModel();
 
     if ((self[0x42b] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
@@ -769,7 +753,7 @@ void __fastcall Func_6f9d40(int* param_1) {
         do {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
             pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);
-            Func_4d2040(iVar7, tmp, 1);
+            mi->Func_4d2040(iVar7, (CVector*)tmp, true);
             pos[0] = *(float*)(*(char**)(self + 0x384) + 0xb8) + tmp[2];
             if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
             fVar2 = pos[0];
@@ -783,13 +767,13 @@ void __fastcall Func_6f9d40(int* param_1) {
         } while (iVar7 < 4);
     }
 
-    Func_6d84f0(4, 1);
-    Func_6d84f0(7, 1);
-    Func_6d84f0(2, 1);
-    Func_6d84f0(5, 1);
+    ((CAutomobile*)self)->Func_6d84f0(4, 1);
+    ((CAutomobile*)self)->Func_6d84f0(7, 1);
+    ((CAutomobile*)self)->Func_6d84f0(2, 1);
+    ((CAutomobile*)self)->Func_6d84f0(5, 1);
 
     if (sh != 0x1d1 && sh != 0x1f5) {
-        Func_6deb10(1.0f, 1.0f);
+        ((CAutomobile*)self)->Func_6deb10(1.0f, 1.0f);
     }
 
     int* pi = param_1;
@@ -832,33 +816,31 @@ void __fastcall Func_6f9d40(int* param_1) {
     for (int k = 0; k < 4; k++) {
         int slot = pi[0x19e + k];
         if (slot == 0) continue;
-        Func_5b2470((char*)slot + 0x10, 0);
-        tmp[0] = acc[0];
-        tmp[1] = acc[1];
-        tmp[2] = acc[2];
-        if (k < 2) Func_5b2040(pi[0x268]);
-        else Func_5b1f60(pi[0x269]);
-        acc[0] = acc[0] + tmp[0];
-        acc[1] = acc[1] + tmp[1];
-        acc[2] = acc[2] + tmp[2];
-        Func_5b1e00();
+        mat.Attach((float*)((char*)slot + 0x10), false);
+        tmp[0] = mat.pos.x;
+        tmp[1] = mat.pos.y;
+        tmp[2] = mat.pos.z;
+        if (k < 2) mat.SetRotateZ((float)pi[0x268]);
+        else mat.SetRotateX((float)pi[0x269]);
+        mat.pos.x = mat.pos.x + tmp[0];
+        mat.pos.y = mat.pos.y + tmp[1];
+        mat.pos.z = mat.pos.z + tmp[2];
+        mat.UpdateRW();
     }
 
     Func_74b5d0(param_1, 2);
-    Func_5b1130();
 }
 
 void* VehicleOpNew_71d270(unsigned int size);                                                      // 0x71d270
 unsigned int EhBulkCall_853e0c_free();                                                             // 0x853e0c (rand, result unused here)
-static inline float Func_854350_f() { DRAFT_LOST_ARG(0x854350); } // stub (0x854350): the draft passes fewer arguments than the callee takes
-static inline float Func_854480_f() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 float Func_5829f0(float a, float b);                                                               // 0x5829f0
-static inline void Func_5b1390(float a, float b, float c) { DRAFT_NO_THIS(0x5b1390); } // stub (0x5b1390): the draft passes fewer arguments than the callee takes
 void Func_57c410(char* entity);                                                                    // 0x57c410 (world add)
 char* Func_560ee0(int player);                                                                     // 0x560ee0 (FindPlayerPed)
 extern float gFlt_8a1f7c; extern float gFlt_8a1f58; extern float gFlt_8a3120; extern float gFlt_8a2510; // 0x8a1f7c, 0x8a1f58, 0x8a3120, 0x8a2510
 extern unsigned int gU_8bcf08; // 0x8bcf08
 extern double gFlt_8a3940; // 0x8a3940
+extern double gD_8a3530; // 0x8a3530
+extern double gD_8a1fa8; // 0x8a1fa8
 extern float gFlt_8a1c1c; // 0x8a1c1c
 extern float gFlt_8a1c18; // 0x8a1c18
 extern double gFlt_8a1d38; // 0x8a1d38
@@ -866,7 +848,6 @@ extern float gFlt_8a32d8; // 0x8a32d8
 extern float gFlt_8b00a0; // 0x8b00a0
 extern double gFlt_8a1c20; // 0x8a1c20
 extern double gFlt_8a1d50; // 0x8a1d50
-static inline char* Func_70bab0(int a, int b, int c) { DRAFT_NO_THIS(0x70bab0); } // stub (0x70bab0): the draft passes fewer arguments than the callee takes
 
 // 0x6fad60
 // shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
@@ -885,16 +866,17 @@ char* Func_6fad60(char* ped, bool police) {
     p[0] = pfVar4[0];
     p[1] = pfVar4[1];
     p[2] = pfVar4[2];
-    EhBulkCall_853e0c_free();
-    p[0] = Func_854350_f() * gFlt_8a3940 + p[0];
-    p[1] = Func_854480_f() * gFlt_8a3940 + p[1];
+    float ang = (float)((double)(EhBulkCall_853e0c_free() & 0xff) * gD_8a3530);
+    p[0] = (float)cos(ang) * gFlt_8a3940 + p[0];
+    p[1] = (float)sin(ang) * gFlt_8a3940 + p[1];
     if (p[0] < gFlt_8a1c1c || gFlt_8a1c18 < p[0] || p[1] < gFlt_8a1c1c || gFlt_8a1c18 < p[1]) {
         pfVar4 = (float*)((*(char**)(ped + 0x14) == 0) ? (ped + 4) : (*(char**)(ped + 0x14) + 0x30));
         p[0] = pfVar4[0];
         p[1] = pfVar4[1];
         p[2] = pfVar4[2];
-        p[0] = Func_854350_f() * gFlt_8a3940 + p[0];
-        p[1] = Func_854480_f() * gFlt_8a3940 + p[1];
+        ang = (float)((double)ang + gD_8a1fa8);
+        p[0] = (float)cos(ang) * gFlt_8a3940 + p[0];
+        p[1] = (float)sin(ang) * gFlt_8a3940 + p[1];
     }
 
     float dist = Func_CIsqrt(0.0f); // x87 input not visible in the draft
@@ -910,7 +892,7 @@ char* Func_6fad60(char* ped, bool police) {
     }
     float h = Func_5829f0(p[0], p[1]) + gFlt_8a1d50;
     if (h < p[2]) h = p[2];
-    Func_5b1390(p[0], p[1], h);
+    ((CMatrix*)*(void**)(heli + 0x14))->SetTranslate(p[0], p[1], h);
 
     heli[0x428] = (char)(heli[0x428] | 8);
     heli[0x36] = (char)((heli[0x36] & 7) | 0x18);
@@ -936,8 +918,8 @@ char* Func_6fad60(char* ped, bool police) {
 
     float* m = *(float**)(heli + 0x14);
     *(unsigned int*)(heli + 0x84c) = gU_8bcf08;
-    m[0] = Func_854480_f();
-    m[1] = -Func_854350_f();
+    m[0] = (float)sin(ang);
+    m[1] = -(float)cos(ang);
     m[2] = 0.0f;
     m[4] = -m[1];
     m[5] = m[0];
@@ -947,7 +929,7 @@ char* Func_6fad60(char* ped, bool police) {
     m[10] = 1.0f;
 
     Func_57c410(heli);
-    Func_70bab0(-1, 0, 0);
+    ((CVehicle*)heli)->SetUpDriver(-1, 0, 0);
     return heli;
 }
 
@@ -1046,8 +1028,7 @@ float __fastcall Func_408600_c(void* self, int /* unused edx */);               
 void __fastcall Func_5b2440_c(void* self, void* unused, void* src);     // 0x5b2440 (copy ctor, ecx = this, src on stack)
 void __fastcall Func_5b1130_c(void* self, void* unused);                 // 0x5b1130 (dtor, ecx = this)
 float Func_582a50(float x, float y, float z, void* p3, void* p4);        // 0x582a50 (GroundZ)
-int Func_722bc0_w(float x, float y, float z, float* level, void* a, void* b); // 0x722bc0 (GetWaterLevelNoWaves, returns bool)
-static inline void Func_6f9080_v(float* out, int mode) { DRAFT_LOST_ARG(0x6f9080); } // stub (0x6f9080): the draft passes fewer arguments than the callee takes
+bool Func_722bc0_w(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0 (GetWaterLevelNoWaves, returns bool)
 
 // 0x6fb260
 unsigned char __fastcall Func_6fb260(char* self) {
@@ -1075,7 +1056,7 @@ unsigned char __fastcall Func_6fb260(char* self) {
     char mat[0x48];
     Func_5b2440_c(mat, 0, hp);
     float buf[3];
-    Func_6f9080_v(buf, *(unsigned char*)(self + 0x9b9) - 1);
+    Func_6f9080(buf, *(unsigned char*)(self + 0x9b9) - 1);
     float rot[3];
     float* R = Multiply3x3_MV(rot, mat, buf);
     float P[3];
@@ -1123,7 +1104,7 @@ int Func_853e0c_d();                                                // 0x853e0c
 void Func_572cd0_d(int a, float b);                                 // 0x572cd0
 void Func_766980_d(int a, int b);                                   // 0x766980
 void Func_4408d0_d(void* v, int a);                                 // 0x4408d0
-static inline void Func_769940_d(char* victim, char* creator, int type, Vec3_6f8 pos, int time, int a, float b, int c) { DRAFT_LOST_ARG(0x769940); } // stub (0x769940): the draft passes fewer arguments than the callee takes
+void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void Func_6ce120_d();                                               // 0x6ce120 (callback for 0x825a10)
 void Func_825a10(void* obj, void* fn, void* out);                   // 0x825a10
 
@@ -1219,7 +1200,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
     Vec3_6f8 pos = *(Vec3_6f8*)p;
-    Func_769940_d((char*)self, (char*)a0, type, pos, 0, 1, gFlt_8a1dc8, 0);
+    AddExplosion((int)(intptr_t)self, (int)(intptr_t)a0, type, pos.x, pos.y, pos.z, 0, 1, gFlt_8a1dc8, 0);
     (void)a1;
 }
 

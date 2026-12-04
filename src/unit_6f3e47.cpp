@@ -1014,9 +1014,7 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             n.x = -f->x;
             n.y = -f->y;
             n.z = -f->z;
-            CVector lostV; // sic: the original passes a third vector here that the draft lost
-            lostV.x = lostV.y = lostV.z = DRAFT_LOST_ARG(0x6f78a0);
-            Func_6f78a0(e, at, n, lostV, 1);
+            Func_6f78a0(e, at, at, n, 1); // the asm pushes `at` twice, then n
         }
     } else
         Func_6f7eb0(e);
@@ -1533,7 +1531,6 @@ struct CEnt_6f78 { float* GetPosition(); }; // 0x404b30
 struct CVecOp_6f78 { void Func_5b3380(); }; // 0x5b3380 (thiscall on the out vector)
 float* Func_5b3320_6f78(float* out, void* m, float* v); // 0x5b3320
 int Func_853e0c_6f78(); // 0x853e0c random int
-static inline int Func_853e30_6f78() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 float Func_54ced0_6f78(float, float, float, float); // 0x54ced0 (atan2-like)
 float Func_54c9d0_6f78(float); // 0x54c9d0
 float Func_854350_6f78(float); // 0x854350 cos
@@ -1584,7 +1581,7 @@ void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector arg
         dir[0] = dir[0] * (float)g_8a1dd0;
         dir[1] = dir[1] * (float)g_8a1dd0;
     }
-    int count = Func_853e30_6f78();
+    int count = (int)(speed + speed); // 0x853e30 = _ftol
     if (count < 1) count = 1;
     float t = 0.0f;
     float step[3] = {dir[0] * 0.0f, dir[1] * 0.0f, dir[2] * 0.0f};
@@ -2134,9 +2131,8 @@ float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 float* Func_5b3220(void* out, float* v, float* b); // 0x5b3220
 float* Multiply3x3_VM(void* out, float* v, void* m); // 0x5b32c0
 struct CPhysSpeed_6f64 { float* GetSpeedAtPoint(float* out, CVector point); }; // 0x553ca0 (CPhysical, thiscall)
-static inline void Func_553a40(float x, float y, float z, float a, float b, float c) { DRAFT_NO_THIS(0x553a40); } // stub (0x553a40): the draft passes fewer arguments than the callee takes
+struct CPhysTurn_6f74 { void ApplyTurnForce(CVector f, CVector point); }; // 0x553a40 (ret 0x18)
 double Func_854b20(); // 0x854b20 (x87 result)
-static inline void Func_5b1e10(int obj) { DRAFT_NO_THIS(0x5b1e10); } // stub (0x5b1e10): the draft passes fewer arguments than the callee takes
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern float g_94a6c0; // 0x94a6c0
 extern float g_94a6bc; // 0x94a6bc
@@ -2337,7 +2333,7 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
                                    ((*(unsigned int*)(p2 + 0x40)) >> 0x1b) & 1, 0) ? 1u : 0u;
     if (!(char)r) return false;
 
-    Func_5b1e10(*(int*)(p2 + 0x14));
+    ((CMatrixCopy_6f8*)(self + 0xc))->Copy(*(void**)(p2 + 0x14));
     ((CCastBulkView_6f3e47*)this)->Func_6f6fe0((int)a2, a3);
 
     k = 0;
@@ -2406,7 +2402,10 @@ bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) 
                 if (a6 == 0) {
                     float imp[3] = {fVar2 * n[0], fVar2 * n[1], n[2] * fVar2};
                     float* pw = (float*)Multiply3x3_MV(imp, self + 0xc, s48);
-                    Func_553a40(imp[0], imp[1], imp[2], pw[0], pw[1], pw[2]);
+                    CVector impV, pwV;
+                    impV.x = imp[0]; impV.y = imp[1]; impV.z = imp[2];
+                    pwV.x = pw[0]; pwV.y = pw[1]; pwV.z = pw[2];
+                    ((CPhysTurn_6f74*)p2)->ApplyTurnForce(impV, pwV);
                 }
             }
             iVar8 += 0xc;

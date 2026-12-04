@@ -10,6 +10,9 @@
 #include "EntryExit.h"
 #include "EventGroup.h"
 #include "Vector.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "EventHandler.h"
 
 extern void* g_8a2ab4[]; // 0x8a2ab4
 extern float g_8a1b0c; // 0x8a1b0c
@@ -23,8 +26,8 @@ extern double g_8a1f48; // 0x8a1f48
 extern double g_8a1fa8_d; // 0x8a1fa8 (double view of g_8a1fa8)
 extern double g_8a1ed8; // 0x8a1ed8
 extern float g_8a1f80; // 0x8a1f80
-extern float g_8a1fa8; // 0x8a1fa8
-extern float g_8a2b68; // 0x8a2b68
+extern double g_8a1fa8; // 0x8a1fa8
+extern double g_8a2b68; // 0x8a2b68
 extern float g_8a2b70; // 0x8a2b70
 extern float g_914680; // 0x914680
 extern float g_914684; // 0x914684
@@ -65,7 +68,25 @@ extern void* g_8a2af8[]; // 0x8a2af8
 struct CVector_441 { float Func_408600(); void Func_5b3380(); }; // thiscall on a diff vector: 0x408600 its length, 0x5b3380
 struct CTaskGotoDoor_441 { void* Func_6953b0(int ent); void* Func_695430(float* a, float* b); }; // thiscall ctors on a new 0x38 block
 struct CTaskSimpleCtor_441 { void Construct(); }; // 0x639a10 CTaskSimple ctor
-struct CCamera_441 { void Func_518640(void* pos, void* look); void Func_519060(void* pos, int a, int b); }; // thiscall on the camera
+struct CCamera_441 { // thiscall on the camera
+    void Func_518230();                      // 0x518230
+    void Func_518640(void* pos, void* look); // 0x518640
+    void Func_519060(void* pos, int a, int b); // 0x519060
+    void SetPosnV(void* pos);                // 0x4259e0 (CPlaceable::SetPosnV)
+    void Fade(float time, short dir);        // 0x5172f0
+    void RestoreWithJumpCut(int a, int b, int c); // 0x518690
+    char Func_5174f0();                      // 0x5174f0
+};
+struct CEntryExit_441 { // thiscall on an entry/exit
+    char* Func_441080(); // 0x441080
+    void Func_4410c0(); // 0x4410c0
+    void Func_4412c0(float* pos); // 0x4412c0
+    void Func_441110(); // 0x441110
+};
+struct CUnk_9e6a90_441 { void Func_451650(float* pos); }; // 0x451650
+extern CUnk_9e6a90_441 gUnk_9e6a90_441; // 0x9e6a90
+struct CText_441 { char* Get(const char* key); }; // 0x6cda20
+extern CText_441 gText_441; // 0x949960
 extern CCamera_441 gCamera_441; // 0xbfc448
 
 extern void Func_4045f0(void* pos); // 0x4045f0
@@ -76,50 +97,33 @@ extern void Func_40e5a0(void* pos, int v); // 0x40e5a0
 extern void Func_40fc00(int v); // 0x40fc00
 extern void Func_40fd60(void* pos); // 0x40fd60
 extern void Func_41b0f0(void* pos); // 0x41b0f0
-// callee is a thiscall member (0x4259e0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_4259e0(void * a0) { DRAFT_NO_THIS(0x4259e0); }
 extern void Func_440e00(char* ee); // 0x440e00
-static inline char* Func_441080() { DRAFT_NO_THIS(0x441080); } // stub (0x441080): a thiscall member whose object the draft lost
-static inline void Func_4410c0() { DRAFT_NO_THIS(0x4410c0); } // stub (0x4410c0): a thiscall member whose object the draft lost
-extern void Func_441110(); // 0x441110
-// callee is a thiscall member (0x4412c0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_4412c0(void * a0) { DRAFT_NO_THIS(0x4412c0); }
 extern void Func_441770(); // 0x441770
 extern void Func_441810(); // 0x441810
 extern int Func_441a80(void* p, int a, int b); // 0x441a80
 extern void Func_4428b0(int idx); // 0x4428b0
 extern void Func_44d3c0(); // 0x44d3c0
-// callee is a thiscall member (0x451650); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_451650(void * a0) { DRAFT_NO_THIS(0x451650); }
 extern void Func_46ef30(); // 0x46ef30
 extern void Func_48bfe0(void* pos, void* ped); // 0x48bfe0
 extern void Func_4a0db0(); // 0x4a0db0
 extern void Func_4a1b80(char* ee); // 0x4a1b80
 extern void Func_4b2b30(void* ev, int v); // 0x4b2b30
-// callee is a thiscall member (0x4b5800); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_4b5800(void * a0, void * a1) { DRAFT_NO_THIS(0x4b5800); }
 extern void Func_4b58a0(); // 0x4b58a0
 extern void Func_4b82d0(int slot, void* task, int v); // 0x4b82d0
 extern void Func_4b8320(); // 0x4b8320
 extern void __fastcall Func_4b9b80(void* self, int edx, void* ped); // 0x4b9b80
 extern void* Func_4bd3d0(unsigned int size); // 0x4bd3d0
 extern void Func_5146d0(int v, float x, float y, float z); // 0x5146d0
-// callee is a thiscall member (0x5172f0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_5172f0(float a0, int a1) { DRAFT_NO_THIS(0x5172f0); }
-static inline char Func_5174f0() { DRAFT_NO_THIS(0x5174f0); } // stub (0x5174f0): a thiscall member whose object the draft lost
-extern void Func_518230(); // 0x518230
 extern void Func_518640(void* pos, void* look); // 0x518640
-// callee is a thiscall member (0x518690); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_518690(int a0, int a1, int a2) { DRAFT_NO_THIS(0x518690); }
 extern void Func_519060(void* pos, int a, int b); // 0x519060
 extern char Func_53aff0(unsigned char a, unsigned char b); // 0x53aff0
 extern void Func_54c2f0(int a, int b); // 0x54c2f0
 extern float Func_54ca40(float angle); // 0x54ca40
-extern float Func_54cae0(float dx, float dy, int a, int b); // 0x54cae0
+extern float Func_54cae0(float dx, float dy, float a, float b); // 0x54cae0
 extern int Func_550530(int idx); // 0x550530
 extern void Func_560ce0(void* outPos, int idx); // 0x560ce0
 extern void Func_5788f0(int a, int b); // 0x5788f0
-extern void Func_578940(); // 0x578940
+extern void Func_578940(char a); // 0x578940
 extern float Func_57a4c0(float x, float y, float z); // 0x57a4c0
 extern void Func_57a7e0(); // 0x57a7e0
 extern void Func_57a810(); // 0x57a810
@@ -127,44 +131,27 @@ extern void Func_57dc80(float* pos, float radius, int a, short* outCount, int ma
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern char Func_583820(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g); // 0x583820
 extern void Func_594c80(void* text, int v); // 0x594c80
-// callee is a thiscall member (0x5ae0e0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_5ae0e0(char * a0) { DRAFT_NO_THIS(0x5ae0e0); }
 struct CInteriorMgr_441 {
+    void Func_5ae0e0(int ent);                   // 0x5ae0e0
     int Func_5ae2f0(int ent);                    // 0x5ae2f0
+    bool Func_5aef60();                          // 0x5aef60
     void Func_5ae330(int ent, unsigned char v);  // 0x5ae330
 };
 extern CInteriorMgr_441 gInteriorMgr; // 0xc3c788
-extern char Func_5aef60(); // 0x5aef60
-// callee is a thiscall member (0x5b1f00); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_5b1f00(float a0) { DRAFT_NO_THIS(0x5b1f00); }
-static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
 extern void Func_5bc2b0(void* ped); // 0x5bc2b0
 struct CPedHeld_441 { int GetHeldEntity(); }; // 0x5fc010 thiscall on the ped
-static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): a thiscall member whose object the draft lost
 struct CPedGroupMem_441 { // one 0x2d4 group record; the membership is at +0, this = the record
     int* GetMember(int i);      // 0x6120c0 member i (7: the leader)
     char Func_6120d0(int* ped);   // 0x6120d0 ped is the leader
 };
-// thiscall members of CPedGroupMem_441 above; the draft lost the record (this), so a call stops our exe (docs/runtime-bugs.md)
-static inline int* GetMember(int idx) { DRAFT_NO_THIS(0x6120c0); }
-static inline char Func_6120d0(int* ped) { DRAFT_NO_THIS(0x6120d0); }
-// callee is a thiscall member (0x612ef0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_612ef0(void * a0) { DRAFT_NO_THIS(0x612ef0); }
 extern int Func_6139f0(void* ped); // 0x6139f0
-// callee is a thiscall member (0x61da30); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_61da30(int a0) { DRAFT_NO_THIS(0x61da30); }
-static inline char Func_626110() { DRAFT_NO_THIS(0x626110); } // stub (0x626110): a thiscall member whose object the draft lost
 extern void Func_62fd70(); // 0x62fd70
 extern void Func_633fc0(); // 0x633fc0
 extern void Func_639a10(); // 0x639a10
 extern void* Func_639c00(unsigned int size); // 0x639c00
 extern void* Func_6953b0(int ent); // 0x6953b0
 extern void* Func_695430(float* p1, float* p2); // 0x695430
-// callee is a thiscall member (0x6ad9d0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void GetTaskSecondary(int a0) { DRAFT_NO_THIS(0x6ad9d0); }
-extern void StopAll(); // 0x6bf440
-// callee is a thiscall member (0x6cda20); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void * Func_6cda20(char * a0) { DRAFT_NO_THIS(0x6cda20); }
+struct CUnk_6bf440_441 { void StopAll(); }; // 0x6bf440 thiscall on the secondary task slot
 extern void Func_724300(); // 0x724300
 extern void Func_746350(int v); // 0x746350
 extern void Func_822ab0(int a, float b); // 0x822ab0
@@ -290,13 +277,14 @@ void Func_441cc0(char flag) {
 // 0x441d30
 void __stdcall Func_441d30(int* ped) {
     int groupIdx = *(int*)(ped[0x120] + 0x38);
-    if (g_c96768[groupIdx] == 0 || Func_6120d0(ped) == 0) {
+    CPedGroupMem_441* rec = (CPedGroupMem_441*)(g_c96788 + groupIdx * 0x2d4);
+    if (g_c96768[groupIdx] == 0 || rec->Func_6120d0(ped) == 0) {
         return;
     }
     int posIdx = 0;
     float* offsetY = g_ca6da4;
     for (int i = 0; i < 7; ++i) {
-        int* member = GetMember(i);
+        int* member = rec->GetMember(i);
         float* nextOffsetY = offsetY;
         if (member != 0 && member != ped && posIdx < 8) {
             CVector target;
@@ -307,12 +295,12 @@ void __stdcall Func_441d30(int* ped) {
                 }
                 float ox = g_ca6da0[(posIdx + attempt) * 2];
                 float oy = *nextOffsetY;
-                float* basePos = Func_404b30();
+                float* basePos = (float*)((CPlaceable*)ped)->GetPosition();
                 target.x = basePos[0] + ox;
                 target.y = basePos[1] + oy;
                 target.z = basePos[2] + g_8a1dd8;
                 nextOffsetY += 2;
-                float* p = Func_404b30();
+                float* p = (float*)((CPlaceable*)ped)->GetPosition();
                 if (Func_4414e0(p, (float*)&target) != 0) {
                     posIdx += attempt + 1;
                     found = true;
@@ -323,21 +311,22 @@ void __stdcall Func_441d30(int* ped) {
                 return;
             }
             float* memberPos = (member[5] == 0) ? (float*)(member + 1) : (float*)(member[5] + 0x30);
-            float* leaderPos = Func_404b30();
+            float* leaderPos = (float*)((CPlaceable*)ped)->GetPosition();
             float dx = leaderPos[0] - memberPos[0];
             float dy = leaderPos[1] - memberPos[1];
-            Func_5b3380();
-            float heading = Func_54cae0(dx, dy, 0, 0);
+            CVector diffv = { dx, dy, 0.0f };
+            diffv.Normalise();
+            float heading = Func_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
             heading = Func_54ca40(heading);
             typedef void (__thiscall *SetPosFn)(void*, float, float, float, int);
             ((SetPosFn)(*(void**)(*member + 0x38)))(member, target.x, target.y, target.z, 0);
-            Func_61da30(0);
+            ((CPedIntelligence*)(intptr_t)member[0x11f])->Func_61da30(false);
             *(float*)(member + 0x156) = heading;
             *(float*)(member + 0x157) = heading;
             if (member[5] == 0) {
                 *(float*)(member + 4) = heading;
             } else {
-                Func_5b1f00(heading);
+                ((CMatrix*)(intptr_t)member[5])->SetRotateZOnly(heading);
             }
             *(unsigned char*)((char*)member + 0x2f) = *(unsigned char*)((char*)ped + 0x2f);
             member[0x1e3] = ped[0x1e3];
@@ -480,7 +469,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
     diff[0] = *(float*)(g_9e229c + 0x20) - center[0];
     diff[1] = *(float*)(g_9e229c + 0x24) - center[1];
     diff[2] = *(float*)(g_9e229c + 0x28) - center[2];
-    if (Func_626110() == 0) {
+    if (((CPed*)ped)->Func_626110() == 0) {
         return false;
     }
     (*(unsigned short*)&this->field_30) |= 0x2000;
@@ -567,14 +556,15 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             Func_40e5a0(destPos, 0x20);
-            Func_4410c0();
-            Func_451650(destPos);
+            ((CEntryExit_441*)g_9e229c)->Func_4410c0();
+            gUnk_9e6a90_441.Func_451650(destPos);
         }
         if (g_9e22a4 == 0) {
             Func_441770();
             g_9e22a4 = 1;
             g_bffbe4 = *(unsigned char*)(g_9e229c + 0x32);
-            if (Func_6139f0(ped) == 0) {
+            int h = Func_6139f0(ped);
+            if (h == 0) {
                 return false;
             }
             void** ev = (void**)Func_4bd3d0(0x10);
@@ -582,15 +572,13 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 Func_4b9b80(ev, 0, ped);
                 *ev = (void*)g_8a2ab4;
             }
-            char evBuf[20];
-            Func_4b5800(ped, ev);
-            Func_612ef0(evBuf);
-            Func_4b58a0();
+            CEventGroupEvent evg((CReferenced*)ped, (COwned*)ev);
+            ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
             return false;
         }
         if (g_9e22a4 != 1) {
             if (g_9e22a4 == 2) {
-                if (Func_5174f0() != 0) {
+                if (gCamera_441.Func_5174f0() != 0) {
                     return false;
                 }
                 g_9e22a4 = 3;
@@ -600,15 +588,15 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         int* task = *(int**)(ped[0x11f] + 0x10);
         typedef int (__thiscall *GetIdFn)(void*);
         if (task == 0 || ((GetIdFn)(*(void**)(*task + 0x10)))(task) != 0x3a4) {
-            Func_518690(0, 0, 0);
-            Func_5172f0(1.0f, 0);
+            gCamera_441.RestoreWithJumpCut(0, 0, 0);
+            gCamera_441.Fade(1.0f, 0);
             g_9e22a4 = 2;
         }
-        textKey = Func_441080();
+        textKey = ((CEntryExit_441*)self)->Func_441080();
     } else {
         if (g_9e22a4 != 0) {
             if (g_9e22a4 == 2) {
-                if (Func_5174f0() != 0) {
+                if (gCamera_441.Func_5174f0() != 0) {
                     return false;
                 }
                 g_9e22a4 = 3;
@@ -618,19 +606,18 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             g_9e22b4 = 0;
             goto finish_transition;
         }
-        Func_518690(0, 0, 0);
-        Func_5172f0(0.5f, 0);
+        gCamera_441.RestoreWithJumpCut(0, 0, 0);
+        gCamera_441.Fade(0.5f, 0);
         g_9e22a4 = 2;
-        if (Func_6139f0(ped) != 0) {
+        int h = Func_6139f0(ped);
+        if (h != 0) {
             void** ev = (void**)Func_4bd3d0(0x10);
             if (ev) {
                 Func_4b9b80(ev, 0, ped);
                 *ev = (void*)g_8a2ab4;
             }
-            char evBuf[12];
-            Func_4b5800(ped, ev);
-            Func_612ef0(evBuf);
-            Func_4b58a0();
+            CEventGroupEvent evg((CReferenced*)ped, (COwned*)ev);
+            ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
         }
         if (*(char*)(g_9e229c + 0x32) == 0 || *self == 0) {
             return false;
@@ -640,7 +627,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         }
     }
     if (textKey != 0) {
-        void* txt = Func_6cda20(textKey);
+        void* txt = gText_441.Get(textKey);
         Func_594c80(txt, 1);
     }
     return false;
@@ -660,26 +647,26 @@ finish_transition:
         *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
         return true;
     }
-    Func_4259e0(destPos);
-    Func_518230();
+    gCamera_441.SetPosnV(destPos);
+    gCamera_441.Func_518230();
     Func_5146d0(1, destPos[0], destPos[1], destPos[2]);
     Func_724300();
     Func_44d3c0();
     Func_441810();
-    Func_5ae0e0(self);
+    gInteriorMgr.Func_5ae0e0((int)(intptr_t)self);
     Func_62fd70();
-    Func_441110();
+    ((CEntryExit_441*)self)->Func_441110();
     Func_40fc00(0);
     Func_57a7e0();
     if (g_bffbe4 == 0) {
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
         Func_822ab0(g_bfcd9c, waterLvl);
     }
-    Func_4410c0();
+    ((CEntryExit_441*)g_9e229c)->Func_4410c0();
     Func_40fd60(destPos);
     Func_40fc00(0);
-    Func_4412c0(destPos);
-    if (Func_5aef60() != 0) {
+    ((CEntryExit_441*)self)->Func_4412c0(destPos);
+    if (gInteriorMgr.Func_5aef60()) {
         Func_407cd0(0);
         Func_40fd60(destPos);
         Func_407cd0(1);
@@ -687,7 +674,7 @@ finish_transition:
     Func_57a810();
     Func_407ce0(0x20);
     if (*(unsigned char*)(g_9e229c + 0x33) == 0) {
-        Func_578940();
+        Func_578940(0);
     } else {
         Func_5788f0(*(unsigned char*)(g_9e229c + 0x33) - 1, 0);
     }
@@ -702,7 +689,7 @@ finish_transition:
         if (ped[5] == 0) {
             *(float*)(ped + 4) = heading;
         } else {
-            Func_5b1f00(heading);
+            ((CMatrix*)(intptr_t)ped[5])->SetRotateZOnly(heading);
         }
     } else {
         int* veh = (int*)ped[0x163];
@@ -713,10 +700,10 @@ finish_transition:
         if (veh[5] == 0) {
             *(float*)(veh + 4) = heading;
         } else {
-            Func_5b1f00(heading);
+            ((CMatrix*)(intptr_t)veh[5])->SetRotateZOnly(heading);
         }
     }
-    Func_5172f0(1.0f, 1);
+    gCamera_441.Fade(1.0f, 1);
     void* pedPos = (ped[5] == 0) ? (void*)(ped + 1) : (void*)(ped[5] + 0x30);
     Func_48bfe0(pedPos, ped);
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x10) == 0) {
@@ -739,8 +726,7 @@ finish_transition:
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x8000) != 0) {
         Func_4428b0(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
     }
-    GetTaskSecondary(3);
-    StopAll();
+    ((CUnk_6bf440_441*)(intptr_t)((CUnk_6ac4b8_2*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, 1);
     return true;
 }

@@ -789,21 +789,7 @@ static void StopCar_41e(char* v) {
 }
 
 // ---- drafts for 0x41cf20, 0x41d350, 0x41d4b0 (SEH frames and temp-object ctors not reproduced) ----
-static inline char* Func_70bab0_41b(int a, int b, int c) { DRAFT_NO_THIS(0x70bab0); } // stub (0x70bab0): the draft passes fewer arguments than the callee takes
-static inline char* Func_70bb00_41b(int seat, int a, int b, int c) { DRAFT_NO_THIS(0x70bb00); } // stub (0x70bb00): the draft passes fewer arguments than the callee takes
-static inline void Func_66c9a0_41b(char* v, int a, int b) { DRAFT_NO_THIS(0x66c9a0); } // stub (0x66c9a0): the draft passes fewer arguments than the callee takes
-static inline bool Func_66cdf0_41b(char* t) { DRAFT_NO_THIS(0x66cdf0); } // stub (0x66cdf0): the draft passes fewer arguments than the callee takes
-static inline void Func_66ca30_41b() { DRAFT_NO_THIS(0x66ca30); } // stub (0x66ca30): the draft passes fewer arguments than the callee takes
-static inline void Func_6040f0_41b(char* p, int a, float b, float c, int d, float e, int f) { DRAFT_NO_THIS(0x6040f0); } // stub (0x6040f0): the draft passes fewer arguments than the callee takes
 void* Func_639c00(unsigned int size);            // 0x639c00 operator new
-static inline char* Func_642790_41b(char* v) { DRAFT_NO_THIS(0x642790); } // stub (0x642790): the draft passes fewer arguments than the callee takes
-static inline void Func_6add10(void*, int, int) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
-static inline void Func_604eb0_41b(int, int) { DRAFT_NO_THIS(0x604eb0); } // stub (0x604eb0): the draft passes fewer arguments than the callee takes
-static inline void Func_61d810_41b(int, int) { DRAFT_NO_THIS(0x61d810); } // stub (0x61d810): the draft passes fewer arguments than the callee takes
-static inline char* Func_6b97e0_41b(char* v, char* a, char* b, int c) { DRAFT_NO_THIS(0x6b97e0); } // stub (0x6b97e0): the draft passes fewer arguments than the callee takes
-static inline char* Func_65fb50_41b(char* v, int a, int b) { DRAFT_NO_THIS(0x65fb50); } // stub (0x65fb50): the draft passes fewer arguments than the callee takes
-static inline char* Func_67fe00_41b(char* v, char* a, int b) { DRAFT_NO_THIS(0x67fe00); } // stub (0x67fe00): the draft passes fewer arguments than the callee takes
-static inline char* Func_680570_41b(char* v, char* a, int b) { DRAFT_NO_THIS(0x680570); } // stub (0x680570): the draft passes fewer arguments than the callee takes
 extern float gDat_8a1d44_41b; // 0x8a1d44 (type and value not known yet)
 extern float gDat_8a1f34_41b; // 0x8a1f34
 extern float gDat_8a1f38_41b; // 0x8a1f38
@@ -875,46 +861,25 @@ void Func_41cf20_41b(char* v, bool flag) {
 
 // 0x41d350
 void Func_41d350_41b(char* v) {
-    char* a = Func_70bab0_41b(-1, 0, 0);
-    char* b = Func_70bb00_41b(1, -1, 0, 0);
-    char* t = 0;
-    if (Func_639c00(0x60))
-        t = Func_65fb50_41b(v, 0, 0);
-    Func_6add10(t, 4, 0);
-    t = 0;
-    if (Func_639c00(0x2c))
-        t = Func_67fe00_41b(v, (char*)b, 1);
-    Func_6add10(t, 3, 0);
-    t = 0;
-    if (Func_639c00(0x60))
-        t = Func_65fb50_41b(v, 0, 0);
-    Func_6add10(t, 4, 0);
-    t = 0;
-    if (Func_639c00(0x2c))
-        t = Func_67fe00_41b(v, a, 0);
-    Func_6add10(t, 3, 0);
+    CVehicle* veh = (CVehicle*)v;
+    CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
+    CPed* b = veh->SetupPassenger(1, -1, 0, 0);
+    // (SEH frame not reproduced)
+    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 
 // 0x41d4b0
 void Func_41d4b0_41b(char* v) {
-    char* a = Func_70bab0_41b(-1, 0, 0);
-    char* b = Func_70bb00_41b(0, -1, 0, 0);
-    char* t = 0;
-    if (Func_639c00(0x60))
-        t = Func_65fb50_41b(v, 0, 0);
-    Func_6add10(t, 4, 0);
-    t = 0;
-    if (Func_639c00(0x1c))
-        t = Func_680570_41b(v, b, 1);
-    Func_6add10(t, 3, 0);
-    t = 0;
-    if (Func_639c00(0x60))
-        t = Func_65fb50_41b(v, 0, 0);
-    Func_6add10(t, 4, 0);
-    t = 0;
-    if (Func_639c00(0x1c))
-        t = Func_680570_41b(v, a, 0);
-    Func_6add10(t, 3, 0);
+    CVehicle* veh = (CVehicle*)v;
+    CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
+    CPed* b = veh->SetupPassenger(0, -1, 0, 0);
+    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CUnk_6ac4b8_2*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CUnk_6ac4b8_2*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 struct CPlaceable_41d { CVector* GetForward(CVector* out); }; // 0x41dbf0
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
@@ -954,7 +919,7 @@ void Func_41d610_41e(char* v) {
         } else {
             char* obj = (char*)Func_639c00(0x34);
             char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
-            Func_6add10(task, 3, 0); // draft: the queue this-pointer (mgr+4) is not passed
+            ((CUnk_6ac4b8_2*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
         }
     }
     unsigned count = *(unsigned char*)(v + 0x488);
@@ -969,7 +934,7 @@ void Func_41d610_41e(char* v) {
         } else {
             char* obj = (char*)Func_639c00(0x34);
             char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
-            Func_6add10(task, 3, 0);
+            ((CUnk_6ac4b8_2*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
             BranchBulkCall_853e0c();
         }
     }

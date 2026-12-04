@@ -3167,11 +3167,10 @@ void Ext_41cf20(void* v, int a2); // 0x41cf20
 void Ext_41d350(void* v); // 0x41d350
 void Ext_41d4b0(void* v); // 0x41d4b0
 void Ext_41d610(char* v); // 0x41d610
-static inline float Ext_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): a thiscall member whose object the draft lost
-// callee is a thiscall member (0x421a90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Ext_421a90(void * a0) { DRAFT_NO_THIS(0x421a90); }
-// callee is a thiscall member (0x421f00); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Ext_421f00(float const * a0, float a1) { DRAFT_NO_THIS(0x421f00); }
+float __fastcall Ext_4219e0(float* v, int); // 0x4219e0 CVector2D::Magnitude
+struct CNodeAddress_427520 { char Func_421a90(void* other); }; // 0x421a90 compares two (area, node) shorts
+struct CCameraSphere_427520 { char Func_421f00(const float* centre, float radius); }; // 0x421f00 (the camera, 0xbfc448)
+extern CCameraSphere_427520 gCamera_427520; // 0xbfc448
 void* Ext_422640(int modelIndex, int a2); // 0x422640
 void Ext_422980(void* v, int a2, int a3, int a4, int a5, int a6); // 0x422980
 int Ext_422b70(int a1); // 0x422b70
@@ -3203,8 +3202,6 @@ void* Ext_71d270(unsigned size); // 0x71d270
 unsigned Ext_76aeb0(char* v, int type, float x, float y, float z, float force, float* dir, char* target); // 0x76aeb0
 void Ext_853dfa(unsigned seed); // 0x853dfa
 int Ext_853e0c(); // 0x853e0c
-static inline int Ext_853e30() { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-double Ext_854350(double x); // 0x854350
 
 static float* EntityPos_427520(char* e) {
     char* m = *(char**)(e + 0x14);
@@ -3462,7 +3459,8 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
         innerX = ax; innerY = ay;
         outerX = bx; outerY = by;
     }
-    float w = Ext_4219e0();
+    float d2[2] = { outerX - innerX, outerY - innerY };
+    float w = Ext_4219e0(d2, 0);
     if (w > 11.0f) {
         float k = (float)11.0 / w;
         outerX = (outerX - innerX) * k + innerX;
@@ -3858,7 +3856,7 @@ void Draft_42b6c0(char* veh, float targetAngle, float dist, char flag) {
             vp[1] + *(float*)(veh + 0x48) * lead,
             vp[2] + *(float*)(veh + 0x4c) * lead
         };
-        float sx = (float)Ext_854350(targetAngle);
+        float sx = (float)cos(targetAngle) /* _CIcos */;
         float sy = (float)sin(targetAngle);
         CVector_427520 dir = { sx, sy, gFlt_8a1dc8 };
         dir.Normalise();
@@ -4264,8 +4262,8 @@ void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
 // 0x42e0f0
 int Draft_42e0f0(char* veh, int a2) {
     if (g_c98fa8 != 0.0f && (a2 < 0xe || a2 > 0x17)) {
-        Ext_853e0c();
-        if (Ext_853e30() != 0)
+        float rr = (float)((unsigned short)Ext_853e0c() * gDbl_8a1cf8);
+        if ((int)(rr * gDbl_8a1de8) != 0) // 0x853e30 = _ftol
             return 0;
     }
     int model = Ext_422b70(1);
@@ -4291,7 +4289,7 @@ int Draft_42e0f0(char* veh, int a2) {
         pos[2] = ((float (__thiscall*)(char*))(*(void***)police)[0x35])(police) + bestZ;
         float rad = *(float*)(*(char**)(gModelInfos_427520[*(short*)(police + 0x22)] + 0x14) + 0x24);
         short count = 1;
-        if (((CVehicle_427520*)police)->IsOnScreen() || !Ext_421f00(pos, rad)) {
+        if (((CVehicle_427520*)police)->IsOnScreen() || !gCamera_427520.Func_421f00(pos, rad)) {
             Ext_581ea0(pos, rad, 1, &count, 2, 0, 0, 1, 1, 0, 0);
         }
         if (count == 0) {
@@ -4350,8 +4348,8 @@ int Draft_42e0f0(char* veh, int a2) {
 // 0x42e580
 char Draft_42e580(char* veh, int a2) {
     char spawnedAny = 0;
-    Ext_853e0c();
-    int r = Ext_853e30();
+    float rr = (float)((unsigned short)Ext_853e0c() * gDbl_8a1cf8);
+    int r = (int)(rr * gDbl_8a2228); // 0x853e30 = _ftol
     float rad = *(float*)(*(char**)(gModelInfos_427520[*(short*)(veh + 0x22)] + 0x14) + 0x24);
     *(short*)(veh + 0x45e) = *(short*)(veh + 0x20);
     int num = (r > 0x32 ? 1 : 0) + 2;
@@ -4816,7 +4814,7 @@ void Draft_437e00(char* veh, float* steer, float* gas, float* brake, char* handb
                 *(short*)(veh + 0x22) == 0x21b, false);
             if (*pathCount > 0) {
                 ((CAutoPilot_427520*)(veh + 0x390))->PopPathNode();
-                if (*pathCount > 0 && Ext_421a90(veh + 0x3f8))
+                if (*pathCount > 0 && ((CNodeAddress_427520*)(veh + 0x394))->Func_421a90(veh + 0x3f8))
                     ((CAutoPilot_427520*)(veh + 0x390))->PopPathNode();
             }
             if (*pathCount < 1) {

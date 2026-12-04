@@ -1,4 +1,8 @@
 #include "Vehicle.h"
+#include "tasks/TaskComplexClasses.h"
+#include "events/EventClasses.h"
+#include "Automobile.h"
+#include "VehCtor.h"
 #include <windows.h>
 #include "DraftArg.h"
 #include "PedInit.h"
@@ -1302,8 +1306,9 @@ extern double g_8a1f20_62d;   // 0x8a1f20
 extern double g_8a24b0_62d;   // 0x8a24b0
 extern double g_8a1fc0_62d;   // 0x8a1fc0
 extern float g_8a3120_62d;   // 0x8a3120
-extern char g_bfce94_62d;    // 0xbfce94 (this of 0x421df0)
-extern char g_bfcedc_62d;    // 0xbfcedc (this of 0x421df0)
+int ProcessColModels_417140(CMatrix*, char*, CMatrix*, char*, char*, char*, float*, bool); // 0x417140
+extern char g_bfce94_62d;    // 0xbfce94 (an arg of 0x421df0)
+extern char g_bfcedc_62d;    // 0xbfcedc (an arg of 0x421df0)
 extern char g_bfcdb8_62d;    // 0xbfcdb8
 extern char* g_b12834_62d;   // 0xb12834 (pointer)
 extern char* g_9e7294_62d[]; // 0x9e7294 (pointers, indexed by short)
@@ -1312,40 +1317,28 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 CPed* AddPed(int type, int model, CVector* pos, bool tasks); // 0x6301e0
 void WorldRemove(CEntity* e); // 0x57c480
-static inline char Func_421df0_62d(void* self, float* pos, float radius) { DRAFT_NO_THIS(0x421df0); } // stub (0x421df0): the draft passes fewer arguments than the callee takes
 void* Func_639c00_62d(int size);                              // 0x639c00 allocator
-void* Func_652310_62d(void* self, int a0, int a1, int a2, float a3, int a4, int a5, int a6, int a7, int a8); // 0x652310 ctor (thiscall)
-static inline void Func_4b82d0_62d(int a, void* obj, int b) { DRAFT_NO_THIS(0x4b82d0); } // stub (0x4b82d0): the draft passes fewer arguments than the callee takes
-static inline void Func_4b2b30_62d(void* obj, int b) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
-static inline void Func_4b8320_62d() { DRAFT_NO_THIS(0x4b8320); } // stub (0x4b8320): the draft passes fewer arguments than the callee takes
-static inline void Func_568e60_62d(void* ref) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
-static inline void Func_624900_62d() { DRAFT_NO_THIS(0x624900); } // stub (0x624900): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_652310_62d(void* self, int, int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor (thiscall, ret 0x24)
 void Func_57c410_62d(void* e);                                // 0x57c410 (draft)
 void Func_767200_62d(void* rw, int a);                        // 0x767200
 int __fastcall Func_545010_62d(int a, int, int b, void* out, int c, int d, int e); // 0x545010 (draft)
-static inline int Func_417140_62d(int a, int b) { DRAFT_LOST_ARG(0x417140); } // stub (0x417140): the draft passes fewer arguments than the callee takes
 int Func_853e0c_62d();                                        // 0x853e0c
-static inline int Func_853e30_2_62d(unsigned v, int n) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
+extern double g_8a1cf8_62d; // 0x8a1cf8
 int Func_407ef0_62d(int a);                                   // 0x407ef0 (draft)
-static inline unsigned Func_4533f0_62d(void* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, void* arr) { DRAFT_NO_THIS(0x4533f0); } // stub (0x4533f0): the draft passes fewer arguments than the callee takes
-float Func_71d270_62d(int a);                                 // 0x71d270 (draft)
+void* Func_71d270_62d(int size);                              // 0x71d270 the vehicle pool operator new (cdecl)
+struct CPaths_62d { unsigned* Func_4533f0(unsigned* out, float x, float y, float z, int a, float b, int c, int d, int e, int f, int g, unsigned* arr); }; // 0x4533f0 (thiscall on the path finder)
+extern CPaths_62d gPaths_62d; // 0x9e6a90
 void* Func_6def80_62d(int a, int b, int c);                   // 0x6def80 (draft)
 void Func_4259e0_62d(float* v);                               // 0x4259e0 (draft)
-static inline void Func_5b3380_62d() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
 void Func_6ddb50_62d();                                       // 0x6ddb50 (draft)
 void Func_560070_62d(void* a);                                // 0x560070 (draft)
 void Func_5b11d0_62d(void* a);                                // 0x5b11d0 (draft)
 void Func_4314d0_62d(void* a);                                // 0x4314d0 (draft)
 char Func_7124a0_62d();                                       // 0x7124a0 (draft)
-static inline float Func_854480_62d() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
 float Func_854350_62d();                                      // 0x854350 (draft)
 float Func_8547ea_62d();                                      // 0x8547ea (draft)
-static inline void Func_5b1f00_62d(float v) { DRAFT_NO_THIS(0x5b1f00); } // stub (0x5b1f00): the draft passes fewer arguments than the callee takes
 char Func_583820_62d(float* a, float* b, int c, int d, int e, int f, int g, int h, int i); // 0x583820 (draft)
 void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h); // 0x57dc80 (draft)
-static inline void Func_602450_62d(int a, int b, int c) { DRAFT_NO_THIS(0x602450); } // stub (0x602450): the draft passes fewer arguments than the callee takes
-static inline void Func_602660_62d(int a) { DRAFT_NO_THIS(0x602660); } // stub (0x602660): the draft passes fewer arguments than the callee takes
-static inline void* Func_640c70_62d(void* a, int b, int c, int d, int e, int f) { DRAFT_NO_THIS(0x640c70); } // stub (0x640c70): the draft passes fewer arguments than the callee takes
 
 static void DeletePed_62d(char* ped) {
     WorldRemove((CEntity*)ped);
@@ -1357,8 +1350,8 @@ static void DeletePed_62d(char* ped) {
 // Draft: spawns a ped at pos (param_1) for requester param_2 when the spot is free; 0 when refused.
 // The ped and its event objects are freed again on every refusal path.
 void* Func_630840(float* param_1, void* param_2) {
-    if (Func_421df0_62d(&g_bfce94_62d, param_1, g_8a1f38_62d) ||
-        (g_bfcdb8_62d && Func_421df0_62d(&g_bfcedc_62d, param_1, g_8a1f38_62d))) {
+    if (((CCamera*)&gCamera_62d)->IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, &g_bfce94_62d) ||
+        (g_bfcdb8_62d && ((CCamera*)&gCamera_62d)->IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, &g_bfcedc_62d))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         float* pf = (*(int*)&pl->m_matrix) == 0 ? (float*)((char*)pl + 4) : (float*)((*(int*)&pl->m_matrix) + 0x30);
         float dy = param_1[1] - pf[1];
@@ -1376,14 +1369,13 @@ void* Func_630840(float* param_1, void* param_2) {
     float at[3] = {param_1[0], param_1[1], z};
     CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
-    void* task = alloc ? Func_652310_62d(alloc, 0, 0, 0xf, g_8a24b8_62d, 0, 0, 0, 0, 0) : 0;
-    char evbuf[24];
-    Func_4b82d0_62d(4, task, 0);
-    Func_4b2b30_62d(evbuf, 0);
+    void* task = alloc ? Func_652310_62d(alloc, 0, 0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
+    CEventScriptCommand ev(4, (CTask*)task, false);
+    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
     (ped->field_590) = param_2;
-    Func_568e60_62d((char*)ped + 0x590);
+    ((CEntity*)param_2)->RegisterReference((void**)&ped->field_590);
 
     void* nearby[3] = {0, 0, 0};
     bool blocked = false;
@@ -1395,18 +1387,14 @@ void* Func_630840(float* param_1, void* param_2) {
     }
     if (!blocked) {
         unsigned char buf[1408];
-        int v6 = ((int*)param_2)[5];
-        int v7 = Func_545010_62d((*(int*)&ped->m_matrix), 0,
-                                 *(int*)(gModelInfos_62d[ped->m_modelIndex] + 0x14),
-                                 buf, 0, 0, 0);
-        if (Func_417140_62d(v6, v7) == 0) {
+        CEntity* req = (CEntity*)param_2;
+        char* pedCol = *(char**)(gModelInfos_62d[ped->m_modelIndex] + 0x14);
+        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, (char*)buf, 0, 0, 0) == 0) {
             Func_767200_62d(ped->m_rwObject, 0);
-            Func_4b8320_62d();
             return ped;
         }
     }
     DeletePed_62d((char*)ped);
-    Func_4b8320_62d();
     return 0;
 }
 
@@ -1488,114 +1476,138 @@ extern float g_d0d074; // 0xd0d074 rain
 // the emergency / service models, a model of the population slots for 0x23a, the gang (type 14..23)
 // ones, else 0x630e10's; seat < 0 for no door; as a mission occupant (type 20) when mission
 // 0x630f60
-// Draft: after an event (the player's wanted-style kind 1..6) spawns peds around param_1..3 in a
-// fan of 21 steps. The 0x4533f0 pick block is only sketched here (its selection bits are not
-// decoded yet), so this is not a faithful copy.
+// After an event (the player's wanted level 1..6): for the higher levels police cars are put on the road nodes the
+// path finder picks around param_1..3 (tier: how many), then up to 20 cops are spawned in a fan around that point.
 void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
-    param_3 = param_3 + g_8a1dc0_62d;
+    param_3 = (float)(param_3 + g_8a1dc0_62d);
     CPed* pl = (CPed*)(FindPlayerPed(-1));
     CPlayerPedData* w = pl->m_playerData;
     char* obj = w ? *(char**)w : 0;
     int kind = obj ? *(int*)(obj + 0x2c) : 0;
 
-    int lvl = 0;      // local_1c: the kind passed to the candidate tests (0: none)
-    bool spawn = false;
-    int tier = 0;     // iVar2 in the original: how many picks the pick block makes
+    int lvl = 0;      // how many cops are still to be spawned (0: none)
+    int tier = 0;     // how many police cars the pick block makes
     switch (kind) {
     case 1: lvl = 1; break;
     case 2: lvl = 2; break;
-    case 3: lvl = 4; tier = 1; spawn = true; break;
-    case 4: lvl = 5; tier = 1; spawn = true; break;
-    case 5: lvl = 6; tier = 2; spawn = true; break;
-    case 6: lvl = 7; tier = 2; spawn = true; break;
+    case 3: lvl = 4; tier = 1; break;
+    case 4: lvl = 5; tier = 1; break;
+    case 5: lvl = 6; tier = 2; break;
+    case 6: lvl = 7; tier = 2; break;
     default: break;
     }
 
-    if (spawn) {
-        int n = Func_407ef0_62d(1);
+    if (tier != 0) {
+        int n = Func_407ef0_62d(1); // the police car model
         if (n > 0) {
-            unsigned picks[3] = {0xffffffff, 0xffffffff, 0xffffffff};
-            unsigned* sel = (unsigned*)Func_4533f0_62d(&picks[0], param_1, param_2, param_3, 0,
-                                                     g_8a3120_62d, 0, 0, 3, 0, 1, picks);
-            (void)sel;
-            for (int k = 0; k < 3 && tier != 0; k++) {
-                if (picks[k] == 0xffff) continue;
-                // sketch: the original spawns one ped per pick here; the body is not decoded yet
+            unsigned picks[3] = {0xffff, 0xffff, 0xffff};
+            unsigned out;
+            unsigned* r = gPaths_62d.Func_4533f0(&out, param_1, param_2, param_3, 0, g_8a3120_62d, 0, 0, 3, 0, 1, &picks[1]);
+            picks[0] = *r;
+            for (int i = 0; i < 3; i++) {
+                if (tier == 0 || (unsigned short)picks[i] == 0xffff)
+                    continue;
+                void* mem = Func_71d270_62d(0x988);
+                char* veh = mem ? ((CVehCtor*)mem)->CtorDefault(n, 1, 1) : 0;
+                veh[0x36] = (veh[0x36] & 7) | 0x20;
+                char* node = g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c; // a path node: x, y, z as shorts at +8
+                CVector npos;
+                npos.x = (float)(*(short*)(node + 8) * g_8a1ed8_62d);
+                npos.y = (float)(*(short*)(node + 0xa) * g_8a1ed8_62d);
+                npos.z = (float)(*(short*)(node + 0xc) * g_8a1ed8_62d);
+                ((CPlaceable*)veh)->SetPosnV(&npos);
+                CPlaceable* vp = (CPlaceable*)veh;
+                float* vpos = vp->m_matrix ? (float*)((char*)vp->m_matrix + 0x30) : (float*)((char*)veh + 4);
+                CVector rel = { param_1 - vpos[0], param_2 - vpos[1], 0.0f };
+                rel.Normalise();
+                CMatrix* vm = vp->m_matrix;
+                vm->up = rel;
+                vm->right.x = -rel.y;
+                vm->right.y = rel.x;
+                vm->right.z = 0.0f;
+                ((CAutomobile*)veh)->AutomobileSetup(); // 0x6ddb50
+                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(veh, 0); // vtable +0x10
+                int rw = *(int*)(veh + 0x18);
+                if (rw) {
+                    float* rwm = (float*)(*(int*)(rw + 4) + 0x10);
+                    if (vp->m_matrix)
+                        vp->m_matrix->UpdateRwMatrix(rwm);
+                    else
+                        vp->m_placement.UpdateRwMatrix(rwm);
+                }
+                Func_4314d0_62d(veh);
+                if (((CVehicle*)veh)->UsesSiren() && (Func_853e0c_62d() & 1))
+                    veh[0x42d] |= 0x80;
+                Func_57c410_62d(veh);
                 tier--;
             }
         }
     }
 
-    float fan = 0.0f;
+    int fan = 0;
     int step = 0;
     do {
         if (lvl != 0) {
-            float a = (float)Func_853e0c_62d() / g_8a1f20_62d;
-            float c = a + a + g_8a24b0_62d;
-            float r = fan * g_8a1fc0_62d;
-            float ang = r + ((float)Func_853e0c_62d() / g_8a1f20_62d) * ((float)step * g_8a1fc0_62d - r);
-            float dist = ang + param_4;
-            float cs = Func_854480_62d();
-            float px = cs * c + param_1;
-            float sn = Func_854350_62d();
-            float py = sn * c + param_2;
-            (void)dist;
-            float q[3] = {param_1, param_2, param_3};
-            float tgt[3] = {px, py, param_3};
-            if (Func_583820_62d(q, tgt, 1, 1, 0, 1, 0, 0, 0)) {
-                short hit[3] = {0, 0, 0};
-                Func_57dc80_62d(tgt, 1.0f, 1, hit, 1, 0, 0, 1, 1, 0, 0);
-                if (hit[0] == 0) {
+            float a = (float)((double)Func_853e0c_62d() / g_8a1f20_62d);
+            float c = (float)(a + a + g_8a24b0_62d);
+            float r = (float)(fan * g_8a1fc0_62d);
+            float b = (float)((double)Func_853e0c_62d() / g_8a1f20_62d);
+            float tgt[3] = {param_1, param_2, param_3};
+            float s = (float)(step * g_8a1fc0_62d);
+            float ang1 = (r + (s - r) * b);
+            float ang = ang1 + param_4;
+            tgt[0] = (float)sin(ang) * c + param_1;
+            tgt[1] = (float)cos(ang) * c + tgt[1];
+            if (Func_583820_62d(&param_1, tgt, 1, 1, 0, 1, 0, 0, 0)) {
+                short hit = 0;
+                int list[1];
+                Func_57dc80_62d(tgt, 1.0f, 1, &hit, 1, (unsigned char*)list, 0, 1, 1, 0, 0);
+                if (hit == 0) {
                     unsigned char onGround = 0;
-                    float gz = GroundZ(tgt[0], tgt[1], tgt[2], (bool*)&onGround, 0) + g_8a1dc0_62d;
+                    float gz = (float)(GroundZ(tgt[0], tgt[1], tgt[2], (bool*)&onGround, 0) + g_8a1dc0_62d);
+                    tgt[2] = gz;
                     if (onGround) {
-                        void* np = PedPoolNew(0x7c4);
-                        void* ped = np ? ((CPedInit*)np)->Func_5f9c50(0) : 0;
-                        CPed* p = (CPed*)((char*)ped);
-                        if ((*(int*)&p->m_matrix) == 0) {
+                        char* np = PedPoolNew(0x7c4);
+                        CPed* p = np ? (CPed*)((CPedInit*)np)->Func_5f9c50(0) : 0;
+                        if (p->m_matrix == 0) {
                             p->m_placement.x = tgt[0];
                             p->m_placement.y = tgt[1];
                             p->m_placement.z = gz;
                         } else {
-                            float* q2 = (float*)((*(int*)&p->m_matrix) + 0x30);
+                            float* q2 = (float*)((char*)p->m_matrix + 0x30);
                             q2[0] = tgt[0];
                             q2[1] = tgt[1];
                             q2[2] = gz;
                         }
-                        float rel[3] = {param_1 - tgt[0], param_2 - tgt[1], param_3 - gz};
-                        Func_5b3380_62d();   // draft: the original passes rel through ecx (object lost)
-                        float yaw = -rel[0];
-                        yaw = Func_8547ea_62d();
+                        CVector rel = {param_1 - tgt[0], param_2 - tgt[1], param_3 - gz};
+                        rel.Normalise();
+                        float yaw = (float)atan2(-rel.x, rel.y);
                         p->field_55c = yaw;
                         p->field_558 = yaw;
-                        if ((*(int*)&p->m_matrix) == 0) p->m_placement.heading = yaw;
-                        else Func_5b1f00_62d(yaw);
+                        if (p->m_matrix == 0) p->m_placement.heading = yaw;
+                        else p->m_matrix->SetRotateZOnly(yaw);
                         Func_57c410_62d((char*)p);
                         CPed* pl2 = (CPed*)(FindPlayerPed(-1));
                         CPlayerPedData* w2 = pl2->m_playerData;
                         char* o2 = w2 ? *(char**)w2 : 0;
-                        if (o2 && *(int*)(o2 + 0x2c) > 1) {
-                            Func_602450_62d(0x16, 30000, 1);
-                            Func_602660_62d(0x16);
+                        if (*(int*)(o2 + 0x2c) > 1) {
+                            p->GiveWeapon(0x16, 30000, 1);
+                            p->SetCurrentWeapon(0x16);
                         }
                         void* cur = FindPlayerPed(-1);
-                        void* alloc = Func_639c00_62d(0x38);
-                        void* task = alloc ? Func_640c70_62d(cur, -1, 0, 0, 0, 2) : 0;
-                        if (task) *((unsigned char*)task + 0xc) |= 0x30;
-                        Func_4b82d0_62d(3, task, 0);
-                        char evbuf[24];
-                        Func_4b2b30_62d(evbuf, 0);
-                        Func_624900_62d();
+                        CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CReferenced*)cur, -1, 0, 0, 0, 2);
+                        *((unsigned char*)kt + 0xc) |= 0x30;
+                        CEventScriptCommand ev(3, kt, false);
+                        ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, false);
+                        ((CIntel*)p->m_intelligence)->Func_624900();
                         lvl--;
-                        Func_4b8320_62d();
                     }
                 }
             }
         }
         step++;
-        fan = fan - 1.0f;
-    } while (-20 < (int)fan);
-    (void)param_4;
+        fan--;
+    } while (-20 < fan);
 }
 
 // 0x631570
@@ -1700,11 +1712,8 @@ extern float g_ca6dc4_631;                  // 0xca6dc4
 extern float g_ca6dc0_631;                  // 0xca6dc0
 extern double g_8a1dd8_631;                  // 0x8a1dd8
 extern float g_8a1f80_631;                  // 0x8a1f80
-static inline bool Func_421f00_631(float* pos, float r) { DRAFT_NO_THIS(0x421f00); } // stub (0x421f00): the draft passes fewer arguments than the callee takes
-static inline void Func_421d10_631(float x, float y, float z) { DRAFT_NO_THIS(0x421d10); } // stub (0x421d10): the draft passes fewer arguments than the callee takes
 float __fastcall Func_5fc1e0_631(void* self, int);          // 0x5fc1e0 thiscall (draft: this = ped)
 void* __fastcall Func_6afbb0_631(void* self, int, void* partner, char a, char b, char c, float r); // 0x6afbb0 ctor (draft)
-static inline void Func_6add10_631(void* task, int slot, int b) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
 bool Func_62d4d0(int* type, int* model, bool a, bool b); // 0x62d4d0 the next ped type / model
 bool IsPlayerInSpecialArea();               // 0x4449a0
 
@@ -1713,7 +1722,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     bool found = false;                     // the original keeps this in param_1's high byte
     if (param_1 != 4 || param_3 != 5) return;
     if (IsPlayerInSpecialArea()) return;
-    if (Func_421f00_631(&param_5, g_8a2000_631)) {
+    if (((CCamera*)&gCamera_62d)->IsSphereVisible((CVector*)&param_5, g_8a2000_631)) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         float* pf = ((*(int*)&pl->m_matrix) == 0) ? (float*)((char*)pl + 4) : (float*)((*(char **)&pl->m_matrix) + 0x30);
         float dy = param_6 - pf[1];
@@ -1746,17 +1755,17 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
-        Func_6add10_631(t1, 3, 0);
+        ((CTaskMgr*)((char*)ped2->m_intelligence + 4))->SetTask(t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
-        Func_6add10_631(t1, 3, 0);
+        ((CTaskMgr*)((char*)ped1->m_intelligence + 4))->SetTask(t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
-    Func_6add10_631(t2, 3, 0);
+    ((CTaskMgr*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask(t2, 3, 0);
     char* base = (char*)ped1;  // iVar5 in the original is now the new ped
     float* pf = ((*(int*)&ped1->m_matrix) == 0) ? (float*)(base + 4) : (float*)((*(char **)&ped1->m_matrix) + 0x30);
     float x2 = pf[0] + g_ca6dc0_631;
@@ -1767,7 +1776,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     float z3 = gz2 + g_8a1dc0_631;
     if (!f2) { RemovePed_62e8f0((CEntity*)ped1); RemovePed_62e8f0((CEntity*)ped2); return; }
     if (z3 < z2) z3 = z2;
-    Func_421d10_631(x2, y2, z3);
+    ((CPlaceable*)ped2)->SetPosn(x2, y2, z3);
     CEntity* found3[3] = {nullptr, nullptr, nullptr};
     Func_624980((CVector*)&x2, *(float*)(*(char**)(gModelInfos_62d[param_4] + 0x14) + 0x24), 3, found3, true, true, true);
     for (int i = 0; ; i++) {
@@ -1852,8 +1861,8 @@ void Func_6319b0(unsigned param_1) {
     }
     int base = g_8b7348_62d;
     unsigned type = *(unsigned*)(gModelInfos_62d[slot] + 0x28);
-    Func_853e0c_62d();
-    int r = Func_853e30_2_62d(param_1, 2);
+    float rr = (float)((Func_853e0c_62d() & 0xffff) * g_8a1cf8_62d);
+    int r = (int)((float)(g_8b734c_62d - base) * rr);
     Func_6196d0((int)type, r + base, param_1, 2);
 }
 
@@ -2710,9 +2719,8 @@ extern int g_bc6120_643;                    // 0xbc6120 model-info count (scan l
 void Func_62fd70_643();                     // 0x62fd70
 void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
 void Func_40fc00_643(int a);                // 0x40fc00
-static inline int Func_853e30_643(float v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-static inline bool Func_4527c0_643(float x, float y, CVector* out, short* a, short* b, int* c) { DRAFT_NO_THIS(0x4527c0); } // stub (0x4527c0): the draft passes fewer arguments than the callee takes
-static inline void Func_61ce70_643(int a) { DRAFT_NO_THIS(0x61ce70); } // stub (0x61ce70): the draft passes fewer arguments than the callee takes
+struct CPaths_643 { char Func_4527c0(float x, float y, CVector* out, short* a, short* b, int* c); }; // 0x4527c0 (thiscall on the path finder)
+extern CPaths_643 gPaths_643; // 0x9e6a90
 const char* Func_4ddb70_643(int i);        // 0x4ddb70 (anim group name)
 
 // 0x6343d0
@@ -2724,7 +2732,7 @@ void Func_6343d0(int count, float x, float y, float z) {
     Func_40fc00_643(0);
     if (count <= 0) return;
     int n = Func_6337f0(start, 0.0f, g_8a1bf8_643, 0.0f, g_8a1bf8_643, 7,
-                        Func_853e30_643((float)((double)count * g_8a2258_643)));
+                        (int)((double)count * g_8a2258_643));
     count -= n;
     int scanned = 0;
     while (count > 0 && scanned < 0x19) {
@@ -2732,13 +2740,13 @@ void Func_6343d0(int count, float x, float y, float z) {
         CVector pos;
         short sa = -1, sb = -1;
         int ex = 0;
-        if (!Func_4527c0_643(x, y, &pos, &sa, &sb, &ex)) continue;
+        if (!gPaths_643.Func_4527c0(x, y, &pos, &sa, &sb, &ex)) continue;
         int type = 0, model = 0;
         if (!Func_62d4d0(&type, &model, true, true)) continue;
         pos.z += (float)g_8a1e08_643;
         CPed* ped = AddPed(type, model, &pos, true);
         count -= 1;
-        Func_61ce70_643(7);
+        ((CIntel*)ped->m_intelligence)->Func_61ce70(7);
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;
@@ -2981,7 +2989,6 @@ extern float g_945cb0_62d;   // 0x945cb0
 extern int g_945cbc_62d;     // 0x945cbc
 extern int g_c9bfc4_62d;     // 0xc9bfc4
 extern int g_c9bfc8_62d;     // 0xc9bfc8
-static inline int Func_853e30_62d(float v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 bool Func_7608b0_62d();       // 0x7608b0 (no stack arguments in the original)
 void WorldRemove(CEntity* e); // 0x57c480
 
@@ -2990,9 +2997,9 @@ int Func_62fcf0() {
     float v = (float)g_945cb8_62d;
     float m = g_c98fb0_62d;
     if (v < m) m = v;
-    int a = Func_853e30_62d(m);
+    int a = (int)m;
     float s = Func_7608b0_62d() ? g_8a1fc8_62d : 1.0f;
-    int b = Func_853e30_62d(g_945cb0_62d * s * (float)a);
+    int b = (int)(g_945cb0_62d * s * (float)a);
     if (gCurrArea != 0) b = g_945cbc_62d;
     return ((b - g_c9bfc4_62d) - g_c9bfc8_62d) + 2;
 }

@@ -39,6 +39,7 @@ CColModel_41a gColModel_ca505c; // 0xca505c
 #include "Timer.h"
 #include "tasks/TaskComplexSeekEntity.h"
 #include "EventGroup.h"
+#include "DamageCalc.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include <stdlib.h>
@@ -898,7 +899,7 @@ static inline float VehicleHeading(CEntity* veh) {
 }
 
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
-extern char g_bc612c[];   // 0xbc612c anim-block table, 0x14 bytes per group, block pointer at +0
+extern char* g_bc612c;   // 0xbc612c pointer to the anim association groups, 0x14 bytes per group, block pointer at +0
 extern double g_8a1e08;   // 0x8a1e08 (a double in the original compare)
 extern float g_8a24b8;    // 0x8a24b8 blend-in delta
 extern float g_946750;    // 0x946750 anim time for SetCurrentTime
@@ -906,7 +907,6 @@ void* FindAnimBlock(const char* name);      // 0x4dda70
 char* GetAnimBlockName(int group);          // 0x4ddb90
 void AddAnimBlockRef_4ce3(int i);           // 0x4de140
 void RequestModel(int id, int flags);       // 0x408b00
-static inline bool Func_5fb9a0(CPed* p) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
 void Func_641ba0(void* assoc, void* task);  // 0x641ba0 anim-finished callback
 
 // 0x648750
@@ -953,7 +953,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
             anim->field_2e &= ~1;
             field_f = 0;
             field_10 = 1;
-            if (!Func_5fb9a0(ped))
+            if (!ped->IsPlayer())
                 field_16 = 100;
         }
     }
@@ -1105,13 +1105,10 @@ int RpHAnimIDGetIndex(void* h, int id);               // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);        // 0x7f9920
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
-static inline void Func_600510(void* out, int a, int b) { DRAFT_NO_THIS(0x600510); } // stub (0x600510): the draft passes fewer arguments than the callee takes
 float Func_54cae0(float a, float b, float c, float d); // 0x54cae0
-static inline void Func_619b30(float a, float b, float c, float d) { DRAFT_NO_THIS(0x619b30); } // stub (0x619b30): the draft passes fewer arguments than the callee takes
-void Func_5fb420(void* a, int b);                     // 0x5fb420
-static inline void Func_775590(CPed* ped, CVector* a, CVector* b, void* target, void* d, CVector* e) { DRAFT_LOST_ARG(0x775590); } // stub (0x775590): the draft passes fewer arguments than the callee takes
+struct CPedBoneRot_5fb420 : CPed { bool Func_5fb420(int a0, char a1); }; // 0x5fb420 (thiscall on the ped, ret 8)
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
-extern char g_946bb0[]; // 0x946bb0 the flag object for 0x5fb420
+extern unsigned short g_946bb0; // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
 // draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
@@ -1130,7 +1127,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     dir.y = muzzle.y - vehPos->y;
     dir.z = muzzle.z - vehPos->z;
 
-    if (Func_5fb9a0(ped))
+    if (ped->IsPlayer())
         return; // placeholder: the player-state branch is not translated yet
 
     CVector aim; // target minus muzzle
@@ -1154,24 +1151,67 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     float along = DotProduct(dir, *(const CVector*)((*(char **)&veh->m_matrix) + 0x10));
     (void)along; // draft: the solver that consumes it is not translated yet
 
-    Func_775590(ped, &muzzle, &aim, field_34, &field_44, &aim);
-    Func_5fb420(g_946bb0, 0);
+    // the arguments as the asm passes them at 0x648f9c: the muzzle twice, the target, the target offset (field_38, through the
+    // target's matrix; none when field_38 is zero) and the aim point. Draft: the aim point is the muzzle here; the original
+    // moves it along the vehicle-plane intersection branches (0x648b2f..0x648eb8), which are not ported.
+    CVector aimPoint = muzzle;
+    CVector tgtOff = field_38;
+    bool noOff = field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f;
+    if (target && !noOff) {
+        CVector tmp;
+        tgtOff = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &tgtOff);
+    }
+    ((CWeapon*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c))->Func_775590(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
+    ((CPedBoneRot_5fb420*)ped)->Func_5fb420(g_946bb0, 0);
+}
+
+extern unsigned char g_bfc4a1; // 0xbfc4a1 the active cam
+extern char g_bfc5c8[];        // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
+struct CCamFx_6452 { void Func_521880(float range, CVector pos, CVector* start, CVector* end); }; // 0x521880 (ecx = 0xbfc448) the aim line
+extern CCamFx_6452 gCamFx_6452; // 0xbfc448
+extern float g_8a1f7c, g_8a1dc8; // 0x8a1f7c 0x8a1dc8
+extern double g_8a1d50, g_8a2270, g_8a1df8, g_8a2448, g_8a1fa8; // 0x8a1d50 0x8a2270 0x8a1df8 0x8a2448 0x8a1fa8
+extern double g_8a1dc0; // 0x8a1dc0
+
+// the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
+static inline float VehHeading_6452(CVehicle* v) {
+    return v->m_matrix ? (float)atan2(-v->m_matrix->up.x, v->m_matrix->up.y) : v->m_placement.heading;
 }
 
 // 0x648fd0
-// draft: lock-on offset of the gun. Follows the original's branches; the helper results and the
-// constants are placeholders, so this is a shape draft, not a matching translation.
+// Points the ped's arm (the member at +0x50c, 0x619b30) at the shot's target `off`: the target is the aim line's end
+// for a player (cam modes 0x31 / 0x37), else the target entity's bone / position / the offset field_38 through its matrix.
 void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
-    CVector off; // the offset (ghidra local_24..1c)
-    off.x = off.y = off.z = 0.0f;
-    if (!Func_5fb9a0(ped)) {
+    CVector off = { 0.0f, 0.0f, 0.0f };
+    *(unsigned*)((char*)ped + 0x528) &= 0xfffffffb;
+    float pitch = 0.0f;
+    if (ped->IsPlayer()) {
+        float range = g_8a1f7c;
+        char* cam = g_bfc5c8 + g_bfc4a1 * 0x238;
+        unsigned short mode = *(unsigned short*)cam;
+        if (mode == 0x31) {
+            CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector* src = (CVector*)(cam + 0x190);
+            CVector d = { pp->x - src->x, pp->y - src->y, pp->z - src->z };
+            range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+            range = (float)(range + g_8a1d50);
+        } else if (mode != 0x37) {
+            return;
+        }
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        CVector w = { pp->x, pp->y, (float)(pp->z + g_8a2270) };
+        gCamFx_6452.Func_521880(range, w, &w, &off);
+    } else {
         CEntity* t = (CEntity*)field_34;
-        if (!t) {
-            if (field_38.x != 0.0f || field_38.y != 0.0f || field_38.z != 0.0f)
-                off = field_38;
-        } else if (field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f) {
-            if ((t->m_typeStatus & 7) == 3) {
-                Func_600510(&off, 3, 0);
+        bool zero = field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f;
+        if (t) {
+            if (zero) {
+                if ((t->m_typeStatus & 7) == 3) {
+                    ((CPed*)t)->GetBonePosition_600510(&off, 3, false);
+                } else {
+                    CVector* tp = t->m_matrix ? &t->m_matrix->pos : (CVector*)&t->m_placement;
+                    off = *tp;
+                }
             } else {
                 if (!t->m_matrix) {
                     t->AllocateMatrix();
@@ -1181,10 +1221,44 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
                 CVector* tp = MultiplyMatrixWithVector(&p, t->m_matrix, &field_38);
                 off = *tp;
             }
+        } else if (!zero) {
+            off = field_38;
         }
     }
-    float dist = Func_54cae0(off.x, off.y, off.z, 0.0f);
-    Func_619b30(dist, 0.0f, 0.0f, 0.0f);
+    CVector bone = { 0.0f, 0.0f, 0.0f };
+    ped->GetBonePosition_600510(&bone, 0x16, false);
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    bone.x = pp->x;
+    bone.y = pp->y;
+    float ang = Func_54cae0(off.x, off.y, bone.x, bone.y);
+    CVehicle* veh = ped->field_58c;
+    if (veh && *(int*)((char*)veh + 0x590) == 9) {
+        float dx = bone.x - off.x;
+        float dy = bone.y - off.y;
+        float dist = (float)sqrt(dx * dx + dy * dy);
+        pitch = Func_54cae0(off.z, dist, bone.z, 0.0f);
+        float s = (float)sin(ang - VehHeading_6452(veh));
+        pitch = s * *(float*)((char*)veh + 0x648) + pitch;
+        float c = (float)cos(ang - VehHeading_6452(veh));
+        float t = veh->m_matrix->up.z; // sic: no null check, as in the original
+        float v1 = (g_8a1df8 <= t) ? t : g_8a1dc8;
+        float v2 = (v1 <= g_8a1dc0) ? ((t >= g_8a1df8) ? t : g_8a1dc8) : 1.0f;
+        pitch = (float)asin(v2) * c + pitch; // 0x8545b0 (_CIasin: name from its use as the pitch)
+    }
+    bool flag = false;
+    unsigned short anim = *(unsigned short*)((char*)field_2c + 0x2c);
+    if (anim == 0xe7 || anim == 0xec) {
+        flag = true;
+        ang = (float)(ang - g_8a2448);
+        pitch = (float)(pitch * g_8a1df8);
+    } else if (anim == 0xeb || anim == 0xe8) {
+        flag = true;
+        ang = (float)(ang + g_8a2448);
+    } else if (anim == 0xea || anim == 0xee) {
+        ang = (float)(ang - g_8a1fa8);
+        pitch = (float)(pitch * g_8a1df8);
+    }
+    ped->m_member50c.Func_619b30(ang, pitch, flag, g_8a1dc8);
 }
 
 // Stand-ins for members the shared headers do not declare yet (header_needs: add these to
@@ -1230,7 +1304,7 @@ void* CTaskComplexDestroyCar::ControlSubTask(void* p) {
         int idx = *((signed char*)ped + 0x718);
         if (*(int*)((char*)ped + 0x5ac + idx * 28) != 0)
             return m_pSubTask;
-        if (Func_5fb9a0(ped))
+        if (ped->IsPlayer())
             return m_pSubTask;
         int n = 0;
         for (; n < 13; n++) {
@@ -1332,8 +1406,6 @@ extern float g_8badf4;  // 0x8badf4
 extern float g_8badf8;  // 0x8badf8
 extern float g_8badfc;  // 0x8badfc
 extern float g_8bae00;  // 0x8bae00
-static inline void* Func_640c70(void* e, int time, int a, int b, int c, int d) { DRAFT_NO_THIS(0x640c70); } // stub (0x640c70): the draft passes fewer arguments than the callee takes
-static inline void* Func_6bed10() { DRAFT_NO_THIS(0x6bed10); } // stub (0x6bed10): the draft passes fewer arguments than the callee takes
 
 // 0x649b00
 void CTaskComplexDestroyCarArmed::Func_649b00(void* p) {
@@ -1360,8 +1432,8 @@ void CTaskComplexDestroyCarArmed::Func_649b00(void* p) {
 }
 
 // 0x649c20
-void* CTaskComplexDestroyCarArmed::Func_649c20(void* p, int a) {
-    // draft: the original takes the type first and the ped second; the header declares (ped, type)
+void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
+    // the original takes the type first and the ped second
     if (a < 0x38c) {
         if (a == 0x38b)
             return new CSeek_649840((void*)field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
@@ -1405,7 +1477,7 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
         return res;
 hit:
     ((CPed*)p0)->Func_5faca0(1);
-    return Func_649c20(p0, 0x3fc);
+    return Func_649c20(0x3fc, p0);
 }
 
 // 0x64a320
@@ -1447,7 +1519,7 @@ CTaskComplexRoadRage::~CTaskComplexRoadRage() {
 // 0x649fe0
 // Owner not known: +0xc holds a reference (the slot CTaskComplexRoadRage::field_c uses). The event-type
 // factory that follows that class's dtor. Draft: the original's EH frame and alloc-failure paths are not reproduced.
-void* Func_649fe0(void* self, int type, CPed* ped) {
+void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall member, ret 8 (edx unused)
     CPed* target = *(CPed**)((char*)self + 0xc);
     if (!target)
         return 0;
@@ -1458,7 +1530,7 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
             if (type == 0x2c0)
                 return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
             if (type == 0x12e)
-                return Func_6bed10();
+                return new CTaskSimpleShakeFist();
             if (type != 0x2bd)
                 return 0;
             return new CTaskComplexEnterCarAsDriver((CReferenced*)ped->field_58c);
@@ -1473,24 +1545,18 @@ void* Func_649fe0(void* self, int type, CPed* ped) {
         }
     } else {
         if (type == 1000)
-            return Func_640c70(target, -1, 0, 0, 0, 1);
+            return new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1);
         if (type != 0x3eb)
             return 0;
         if (((intptr_t)target->field_58c) != 0)
             return new CTaskComplexDestroyCar((CReferenced*)target->field_58c, 0, 0, 0);
     }
-    return Func_640c70(target, -1, 0, 0, 0, 1);
+    return new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1);
 }
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                       // 0x642750 callback of the anim finish
-static inline void Func_4d8e10(void* cb, int data) { DRAFT_NO_THIS(0x4d8e10); } // stub (0x4d8e10): the draft passes fewer arguments than the callee takes
-static inline void Func_4b4bf0(int ent, float dmg, int weapon, int a, int b) { DRAFT_NO_THIS(0x4b4bf0); } // stub (0x4b4bf0): the draft passes fewer arguments than the callee takes
-static inline void Func_4b5070(int ent, unsigned t, int weapon, int a, int b, int c, int d) { DRAFT_NO_THIS(0x4b5070); } // stub (0x4b5070): the draft passes fewer arguments than the callee takes
-static inline int Func_4bb140(int ped) { DRAFT_NO_THIS(0x4bb140); } // stub (0x4bb140): the draft passes fewer arguments than the callee takes
-static inline void Func_4bdb30(int ped, void* resp, int b) { DRAFT_NO_THIS(0x4bdb30); } // stub (0x4bdb30): the draft passes fewer arguments than the callee takes
 void Func_4b2b30(void* ev, int b);                            // 0x4b2b30
-static inline void Func_4b5190(void) { DRAFT_NO_THIS(0x4b5190); } // stub (0x4b5190): the draft passes fewer arguments than the callee takes
 void Func_4b4c20();                                       // 0x4b4c20
 int* TypedBulkCall_4de870(void* a, int b, int c, float d);    // 0x4de870
 extern float g_9158a8; // 0x9158a8 (a float in the 0x4b4bf0 call)
@@ -1540,12 +1606,10 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
 }
 
 // 0x64a810
-// Owner class not known yet. The +0x8 flag, +0xc ped, +0x10 group index and +0x18 result are read straight from
-// the object. Draft: the helper calls are free-function placeholders, not the original thiscall members.
+// The stealth kill's per-frame step: plays the kill anim (0x15c/0x15d/0x15e by state) and, on the 0x15e one, applies
+// the damage (a CDamageCalc and a CEventDamage on the victim's event group). The +0x8 flag, +0xc ped, +0x10 group
+// index and +0x18 result are read straight from the object.
 void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
-    int self = (intptr_t)this;
-    int ped = (intptr_t)arg2;
-     // thiscall in the original (ecx = self); plain here, MSVC rejects it on free functions
     int idx = this->field_10;
     int grp = *(int*)(g_bc612c + idx * 0x14);
     if (grp != 0 && *(char*)(grp + 0x10) != 0) {
@@ -1554,29 +1618,26 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15d, g_8a251c);
             } else {
                 (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15e, g_8a251c);
-                int ent = (*(int*)&this->field_c);
-                Func_4b4bf0(ent, g_9158a8, *(int*)(ent + 0x5a0 + *(char*)(ent + 0x718) * 0x1c), 3, 0);
-                ent = (*(int*)&this->field_c);
-                Func_4b5070(ent, gTimeMs, *(int*)(ent + 0x5a0 + *(char*)(ent + 0x718) * 0x1c), 3, 0, 0,
-                            (arg2->field_46c >> 8) & 1);
-                if (Func_4bb140(ped) != 0) {
-                    unsigned char local_38[32];
-                    unsigned char local_70[37];
-                    Func_4bdb30(ped, local_38, 1);
-                    int local_40 = 0;
-                    int local_48 = this->field_10;
-                    ((unsigned char*)&local_48)[3] |= 4;
-                    int local_44 = 0x15e;
-                    int local_3c = 0x3f800000; // 1.0f
-                    Func_4b2b30(local_70, 0);
+                char* ent = (char*)this->field_c;
+                int weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
+                CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
+                ent = (char*)this->field_c;
+                weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
+                CEventDamage ev((CReferenced*)ent, gTimeMs, weapon, 3, 0, false, (arg2->field_46c >> 8) & 1);
+                if (ev.AffectsPed(arg2)) {
+                    calc.Func_4bdb30((CEntity*)arg2, ev.response, true);
+                    ev.field_30 = g_8a251c;
+                    ev.field_28 = this->field_10;
+                    ev.field_34 = 1.0f;
+                    ev.field_2c = 0x15e;
+                    ev.field_25_b2 = 1;
+                    ((CEventGroup*)((char*)arg2->m_intelligence + 0x68))->Add(&ev, false);
                 }
-                Func_4b5190();
-                Func_4b4c20();
             }
         } else {
             (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15c, g_8a251c);
         }
-        Func_4d8e10((void*)Func_642750, self);
+        field_18->Func_4d8e10((intptr_t)Func_642750, (intptr_t)this);
         this->field_15 = 1;
         return;
     }
@@ -1648,14 +1709,10 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CReferenced* p) { return new C
 void* Func_639c00(unsigned size);                                 // 0x639c00 operator new (TaskNew)
 // (redeclaration of Func_5fb9a0 dropped: stubbed above)
 unsigned char Func_760870();                                           // 0x760870
-static inline char Func_76dcb0(void) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): the draft passes fewer arguments than the callee takes
 void Func_602450(int a, int b, int c);                            // 0x602450
 void Func_602660(int a);                                          // 0x602660
 void Func_5faca0(int a);                                          // 0x5faca0
-static inline void* Func_65f0d0(void* veh, int a, int b, int c, int d) { DRAFT_NO_THIS(0x65f0d0); } // stub (0x65f0d0): the draft passes fewer arguments than the callee takes
-static inline void Func_65fb50(void* veh, int a, int b) { DRAFT_NO_THIS(0x65fb50); } // stub (0x65fb50): the draft passes fewer arguments than the callee takes
 void* Func_640ef0(CPed* target);                                  // 0x640ef0 CTaskComplexKillPedOnFootMelee (0x38)
-static inline void* Func_641bc0(void* veh, int a, int b, int c) { DRAFT_NO_THIS(0x641bc0); } // stub (0x641bc0): the draft passes fewer arguments than the callee takes
 void* Func_664260(CPed* target, int a);                           // 0x664260
 void* Func_675820(void* veh, CPed* ped, int a);                   // 0x675820
 void* Func_494050(int duration);                                  // 0x494050 CTaskSimpleStandStill-like (0x18)
@@ -1675,8 +1732,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
     if (type > 0x2c0) {
         if (type > 0x3eb) return 0;
         if (type == 0x2cf) {
-            if (!Func_639c00(0x34)) return 0;
-            return Func_65f0d0((((void *)ped->field_58c)), 0, 0, 1, 1);
+            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
         }
         if (type != 0x3eb && (unsigned)(type - 0x3e9) > 1) return 0;
         ped->field_474 &= ~0x400000;
@@ -1684,19 +1740,15 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
     }
     if (type == 0x2c0) {
         CPed* local14 = 0;
-        if (Func_5fb9a0(ped)) local14 = (CPed*)field_10;
+        if (((CPed*)field_10)->IsPlayer()) local14 = (CPed*)field_10; // ecx = the target (field_10), not the ped
         if (ped->field_46c & 0x100) {
-            if (!Func_639c00(0x70)) return 0;
-            Func_65fb50((((void *)ped->field_58c)), 0, 0);
             return new CTaskSimpleCarDriveTimed((CReferenced*)(((void *)ped->field_58c)), 2000);
         }
         (void)local14;
         // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)
-        if (!Func_76dcb0()) {
-            Func_639c00(0x5c);
+        if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
             return new CTaskComplexKillPedOnFootArmed(field_10, 0, 0, 0, 0);
         }
-        Func_639c00(0x38);
         return new CTaskComplexKillPedOnFootMelee(field_10);
     }
     if (type < 0xcc) {
@@ -1710,10 +1762,9 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
     }
     if (type != 0x2bf) return 0;
     if (field_10->field_10 & 4) {
-        if (!Func_639c00(0x20)) return 0;
-        return Func_641bc0((((void *)ped->field_58c)), 0, 0, 0);
+        return new CTaskComplexDestroyCar((CReferenced*)((CPed*)field_10)->field_58c, 0, 0, 0);
     }
-    if (Func_76dcb0()) {
+    if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
         return 0;
     }
     return 0;

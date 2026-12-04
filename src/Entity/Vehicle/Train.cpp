@@ -29,7 +29,7 @@ public:
 void CVehicle::ProcessControlInputs(int a0) {}
 
 // 0x705750
-void CVehicle::GetComponentWorldPosition(int a0, int a1) {}
+void CVehicle::GetComponentWorldPosition(int component, CVector* out) {}
 
 // 0x705760
 bool CVehicle::IsComponentPresent(int a0) { return false; }
@@ -325,29 +325,25 @@ extern float g_8a2408;                                   // 0x8a2408
 extern double gConst_8a1d50_d;                           // 0x8a1d50
 extern float g_8a24f0;                                   // 0x8a24f0
 extern float g_8a30c8;                                   // 0x8a30c8
-static inline void Func_5b2770(char* m, int owns) { DRAFT_NO_THIS(0x5b2770); } // stub (0x5b2770): the draft passes fewer arguments than the callee takes
-static inline char Func_6f6300() { DRAFT_NO_THIS(0x6f6300); } // stub (0x6f6300): the draft passes fewer arguments than the callee takes
 void Func_825a10(void* obj, void* fn, void* out);        // 0x825a10
 void* Func_4d1eb0(void* object, void* data);             // 0x4d1eb0
 void* Func_4d1e90(void* obj, void* data);                // 0x4d1e90
-static inline void Func_6f6270(float) { DRAFT_NO_THIS(0x6f6270); } // stub (0x6f6270): the draft passes fewer arguments than the callee takes
-static inline void Func_5fc2f0(void* ent, float vol, int time, void* pos) { DRAFT_NO_THIS(0x5fc2f0); } // stub (0x5fc2f0): the draft passes fewer arguments than the callee takes
-static inline void Func_5faa00() { DRAFT_NO_THIS(0x5faa00); } // stub (0x5faa00): the draft passes fewer arguments than the callee takes
-void Func_4b31c0(void* buf, int);                        // 0x4b31c0
-static inline void Func_4b2b30(void* buf, unsigned) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_5fc2f0(void* self, int, void* ent, float vol, int time, void* pos); // 0x5fc2f0 CEventSoundQuiet::CEventSoundQuiet (ret 0x10)
+void __fastcall Func_5faa00(void* self, int);            // 0x5faa00 CEventSoundQuiet::~CEventSoundQuiet
+struct CEventGroup_706 { void* Add(void* ev, bool unused); }; // 0x4b2b30
+CEventGroup_706* GetEventGlobalGroup_706();              // 0x4b31c0
 void Func_5b1390(float, float, float);                   // 0x5b1390
-static inline void Func_5b20b0(float, float, float) { DRAFT_NO_THIS(0x5b20b0); } // stub (0x5b20b0): the draft passes fewer arguments than the callee takes
 void Func_5b1e00();                                      // 0x5b1e00
 void Func_5b1130();                                      // 0x5b1130
 char* FindPlayerPed(int player);                         // 0x560ee0
 int RandomRange(int lo, int hi);                         // 0x407320
 int Call_853e0c_d();                                     // 0x853e0c
 char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e); // 0x631570
-static inline void Func_568cf0(void*) { DRAFT_NO_THIS(0x568cf0); } // stub (0x568cf0): the draft passes fewer arguments than the callee takes
-static inline void Func_568e60(void*) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
+void __fastcall Func_568cf0(void* ent, int, void* ref);   // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity)
+void __fastcall Func_568e60(void* ent, int, void* ref);   // 0x568e60 CEntity::RegisterReference
 void* TaskNew(unsigned size);                            // 0x639c00
-static inline char* Func_65f5e0_706(char* veh, int door, int a, int b) { DRAFT_NO_THIS(0x65f5e0); } // stub (0x65f5e0): the draft passes fewer arguments than the callee takes
-static inline void Func_6add10(char* task, int slot, int b) { DRAFT_NO_THIS(0x6add10); } // stub (0x6add10): the draft passes fewer arguments than the callee takes
+char* __fastcall Func_65f5e0_706(void* self, int, char* veh, int door, int a, int b); // 0x65f5e0 CTaskComplexLeaveCarAndWander ctor (ret 0x10)
+void __fastcall Func_6add10(void* mgr, int, void* task, int slot, int b);   // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
 void CTrain::Func_7066c0(void* p2, unsigned unused, int slot, float dt) {
@@ -356,43 +352,45 @@ void CTrain::Func_7066c0(void* p2, unsigned unused, int slot, float dt) {
     int idx = slot - 1;
     char* obj = *(char**)((char*)this + 0x668 + idx * 4);
     if (!obj) return;
-    Func_5b2770(obj + 0x10, 0);
+    CMatrix m((float*)(obj + 0x10), false);
     float off[7] = {0, 0, 0, 0, 0, 0, 0};
-    float pos[3]; // decomp: local_50/4c/48, read but never set here (caller data)
+    CDoor_6cf* door = (CDoor_6cf*)((char*)this + slot * 0x18 + 0x5d8);
     char* seat = (char*)this + slot * 0x18;
-    float sy = pos[2];
-    off[6] = pos[0];
-    bool lockedVeh = Func_6f6300();
+    float sx = m.pos.x, sy = m.pos.y, sz = m.pos.z;
+    off[6] = sx;
+    bool lockedVeh = door->Func_6f6300();
     if (lockedVeh) Func_825a10(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1eb0, (void*)0x400);
-    Func_6f6270(dt);
+    door->Func_6f6270(dt);
     if (!lockedVeh) {
         if (dt != 0.0f || p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
-        Func_5fc2f0(p2, g_8a30c8, -1, &off[3]);
+        char ev[92];
+        Func_5fc2f0(ev, 0, p2, g_8a30c8, -1, &off[3]);
+        GetEventGlobalGroup_706()->Add(ev, false);
+        Func_5faa00(ev, 0);
     } else {
         float cur = *(float*)(seat + 0x5dc);
         if (cur == *(float*)(seat + 0x5e4)) goto tail;
         Func_825a10(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1e90, (void*)0x400);
         if (p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
-        Func_5fc2f0(p2, g_8a24f0, -1, &off[3]);
-    }
-    {
-        char buf[92];
-        Func_4b31c0(buf, 0);
-        Func_4b2b30(buf, 0);
-        Func_5faa00();
+        char ev[92];
+        Func_5fc2f0(ev, 0, p2, g_8a24f0, -1, &off[3]);
+        GetEventGlobalGroup_706()->Add(ev, false);
+        Func_5faa00(ev, 0);
     }
 tail:
     if (this->m_modelIndex == 0x23a) {
         float z = (*(float*)(seat + 0x5d8) - *(float*)(seat + 0x5dc)) * dt + *(float*)(seat + 0x5dc);
-        Func_5b1390(off[6], z, sy);
+        m.SetTranslate(sx, z, sz);
     } else {
         off[(unsigned char)seat[0x5e2]] = *(float*)(seat + 0x5e4);
-        Func_5b20b0(off[0], off[1], off[2]);
+        m.SetRotateXYZ(off[0], off[1], off[2]);
+        m.pos.x += sx;
+        m.pos.y += sy;
+        m.pos.z += sz;
     }
-    Func_5b1e00();
-    Func_5b1130();
+    m.UpdateRW();
 }
 
 // 0x706b10
@@ -421,7 +419,7 @@ void __fastcall Func_706b10(char* train) {
         char** slot = (char**)(train + 0x5cc);
         if (*slot) {
             if (*(unsigned*)((*slot) + 0x46c) & 0x100) return;
-            Func_568cf0(slot);
+            Func_568cf0(*slot, 0, slot);
             *slot = 0;
         }
         int r = RandomRange(0, 0xc);
@@ -435,10 +433,11 @@ void __fastcall Func_706b10(char* train) {
             unsigned char b = train[0x5cb];
             *slot = veh;
             train[0x5cb] = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
-            Func_568e60(slot);
+            Func_568e60(veh, 0, slot);
             char* task = 0;
-            if (TaskNew(0x1c)) task = Func_65f5e0_706(train, 0, 0, 1);
-            Func_6add10(task, 3, 0);
+            void* tmem = TaskNew(0x1c);
+            if (tmem) task = Func_65f5e0_706(tmem, 0, train, 0, 0, 1);
+            Func_6add10(*(char**)(veh + 0x47c) + 4, 0, task, 3, 0);
         }
     }
 }
@@ -1217,7 +1216,7 @@ void CTrain::Func_708510() {
         if (Func_61d280_708(*(void**)(cur + 0x47c), 0, 0x2c3) != 0)
             return;
         if (*slot)
-            Func_568cf0(slot);
+            Func_568cf0(*slot, 0, slot);
         cur = *slot;
         if (!(*(unsigned*)(cur + 0x478) & 0x40000) && (*(unsigned*)(cur + 0x46c) & 0x100)
             && *(char**)(cur + 0x58c) == train)
@@ -1316,11 +1315,11 @@ void CTrain::Func_708510() {
         alt = altMem;
     }
     Func_6550a0_708(seq, 0, alt);
-    Func_6add10((char*)seq, 3, 0);
+    Func_6add10(*(char**)((char*)best + 0x47c) + 4, 0, seq, 3, 0);
     unsigned char b = this->m_nPassengerCounts;
     this->m_nPassengerCounts = (((b + 1) ^ b) & 0xf) ^ b;
     *slot = best;
-    Func_568e60(slot);
+    Func_568e60(best, 0, slot);
 }
 
 // 0x708a20

@@ -80,8 +80,9 @@ struct CAudioHardwareLifetimeAnchor {
     ~CAudioHardwareLifetimeAnchor() {}
 };
 
-struct CStaticE_899ec0 {
-    ~CStaticE_899ec0() {}
+// Provisional: collision audio emits destructor registration for an otherwise unknown object.
+struct CCollisionAudioLifetimeAnchor {
+    ~CCollisionAudioLifetimeAnchor() {}
 };
 
 struct CStatic_4ee150 { // 0x1c bytes

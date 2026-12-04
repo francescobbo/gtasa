@@ -27,7 +27,7 @@ public:
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void ProcessControlCollisionCheck(int a0); // 0x6d05d0
     virtual void ProcessControlInputs(int a0); // 0x6dbd20
-    virtual void GetComponentWorldPosition(int a0, int a1); // 0x6cfe00
+    virtual void GetComponentWorldPosition(int component, CVector* out); // 0x6cfe00
     virtual bool IsComponentPresent(int a0); // 0x6cfe40
     virtual void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6d4a20
     virtual float GetDooorAngleOpenRatioU32(int a0); // 0x6d41c0
@@ -112,7 +112,13 @@ public:
     CDoor_6cf m_doors[6];        // +0x5b8 gta-reversed
     void* m_aCarNodes[25];       // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
                                  // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
-    char pad_6ac[0x724 - 0x6ac];
+    union {
+        char pad_6ac[0x724 - 0x6ac]; // other units still index it
+        struct {
+            char pad_6ac_a[0x70c - 0x6ac];
+            CDoor_6cf m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
+        };
+    };
     // +0x724..+0x988: names from gta-reversed's CAutomobile, paired by offset (both 0x988 bytes; its offsets
     // computed from its declarations, checked against its comments at 0x724, 0x7e4, 0x810, 0x868, 0x888, 0x964)
     CColPoint m_wheelColPoint[4];        // +0x724

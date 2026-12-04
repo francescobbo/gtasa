@@ -58,22 +58,22 @@ extern double g_8a22b0;   // 0x8a22b0
 extern float g_8a2000;   // 0x8a2000
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
-static inline unsigned Func_6e2e00(float) { DRAFT_NO_THIS(0x6e2e00); } // stub (0x6e2e00): the draft passes fewer arguments than the callee takes
-static inline unsigned Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
+bool __fastcall Func_6e2e00(void* self, int, int flags); // 0x6e2e00 (vfunc 66 called directly; ret 4)
+unsigned __fastcall Func_545010(void* self, int); // 0x545010 GetColModel
 void Multiply3x3_VM(float* out, void* v, int m); // 0x5b32c0 (out = transposed rotate)
 void* Multiply3x3_MV(void* out, void* m, void* v); // 0x5b3260 (rotate)
 double Func_854b20();                   // 0x854b20 (x87 result)
 char* Func_550530(unsigned i);          // 0x550530 (pad/entry lookup, returns entry pointer)
-static inline short Func_550590() { DRAFT_NO_THIS(0x550590); } // stub (0x550590): the draft passes fewer arguments than the callee takes
-static inline short Func_550550() { DRAFT_NO_THIS(0x550550); } // stub (0x550550): the draft passes fewer arguments than the callee takes
-short GetAccelerate();                    // 0x550e10
+short __fastcall Func_550590(char* pad, int); // 0x550590 CPad member (ecx = Func_550530 result)
+short __fastcall Func_550550(char* pad, int); // 0x550550 CPad member
+short __fastcall GetAccelerate(char* pad, int);                  // 0x550e10
 float Func_410150(void* a, void* b);    // 0x410150 (dot product)
-static inline double Func_408600() { DRAFT_NO_THIS(0x408600); } // stub (0x408600): the draft passes fewer arguments than the callee takes
-static inline int Func_6260e0() { DRAFT_NO_THIS(0x6260e0); } // stub (0x6260e0): the draft passes fewer arguments than the callee takes
+float __fastcall Func_408600(void* vec, int); // 0x408600 CVector::Magnitude (x87 result)
+int __fastcall Func_6260e0(void* ped, int); // 0x6260e0 the ped's pad
 char __fastcall Func_5fb9a0(void* ped, int /* unused edx */);            // 0x5fb9a0 (ped test, ped in ecx)
-static inline void Func_568d80() { DRAFT_NO_THIS(0x568d80); } // stub (0x568d80): the draft passes fewer arguments than the callee takes
-static inline unsigned Func_6ad8f0(int) { DRAFT_NO_THIS(0x6ad8f0); } // stub (0x6ad8f0): the draft passes fewer arguments than the callee takes
-static inline unsigned Func_775260() { DRAFT_NO_THIS(0x775260); } // stub (0x775260): the draft passes fewer arguments than the callee takes
+void __fastcall Func_568d80(void* ent, int); // 0x568d80 CEntity::PruneReferences
+unsigned __fastcall Func_6ad8f0(void* mgr, int, int type); // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
+void __fastcall Func_775260(void* veh, int); // 0x775260
 
 // placeholder: object at CQuadBike +0x98c, ctor 0x70a970 and dtor 0x70a990 (names from unit_6e3ee0.cpp / Vehicle.cpp)
 class CUnk_70a970 {
@@ -221,8 +221,7 @@ void CQuadBike::Func_702f70(unsigned param_2) {
     ProcessControlInputs((int)param_2); // 0x6dbd20
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = g_c0fd50;
-        Func_550530(param_2 & 0xff);
-        sVar2 = Func_550590();
+        sVar2 = Func_550590(Func_550530(param_2 & 0xff), 0);
     LAB_00703129:
         fVar1 = ((float)-(int)sVar2 * g_8a1db0 - At<float>(this, 0x99c)) * g_8a1fc0 * local_8 +
                 At<float>(this, 0x99c);
@@ -231,21 +230,17 @@ void CQuadBike::Func_702f70(unsigned param_2) {
         Func_550530(uVar4);
         if (g_c007c4 == 0.0f && (Func_550530(uVar4), g_c007c8 == 0.0f)) {
             if (AbsF(At<float>(this, 0x58c)) > 0.0f && g_cb92d4 == 2) {
-                Func_550530(uVar4);
-                sVar2 = Func_550550();
+                sVar2 = Func_550550(Func_550530(uVar4), 0);
                 if (sVar2 == 0) {
-                    Func_550530(uVar4);
-                    sVar2 = Func_550590();
+                    sVar2 = Func_550590(Func_550530(uVar4), 0);
                     if (sVar2 == 0) goto LAB_0070307f;
                 }
             }
-            Func_550530(uVar4);
-            sVar2 = Func_550590();
+            sVar2 = Func_550590(Func_550530(uVar4), 0);
             if (sVar2 == 0 && g_cb92d4 == 2) goto LAB_0070314a;
             local_8 = g_c0fd50;
             g_cb92d4 = 0;
-            Func_550530(uVar4);
-            sVar2 = Func_550590();
+            sVar2 = Func_550590(Func_550530(uVar4), 0);
             goto LAB_00703129;
         }
     LAB_0070307f:
@@ -338,14 +333,14 @@ float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 // Draft helpers for 0x703420 / 0x703b50 (thiscall callees are declared as free functions for now).
 void __fastcall Func_6d8e40(void* self, int);                                                    // 0x6d8e40 (thiscall on the bike)
 void __fastcall Func_4d2040(void* self, int, int i, float* out, bool local);                    // 0x4d2040 (thiscall, self in ecx)
-static inline void Func_715cf0(void* frame, float heightA, float heightB, float ax, float ay, float az, bool flip) { DRAFT_NO_THIS(0x715cf0); } // stub (0x715cf0): the draft passes fewer arguments than the callee takes
+
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
 unsigned CQuadBike::Func_703420(float param_2) {
     if (At<unsigned char>(this, 0x36) & 0xf8)
-        return Func_6e2e00(param_2);
-    unsigned ret = Func_545010();
+        return Func_6e2e00(this, 0, *(int*)&param_2); // the flags pointer is passed through bit for bit
+    unsigned ret = Func_545010(this, 0);
     signed char cVar4 = At<signed char>(this, 0x424);
     At<unsigned char>(this, 0x3db) &= 0xfc;
     if (cVar4 < 0 || g_9f50c0[cVar4] != 0) {
@@ -355,14 +350,14 @@ unsigned CQuadBike::Func_703420(float param_2) {
         At<int>(this, 0xac) = At<int>(veh, 0x1c);
         void* ped = At<void*>(this, 0x460);
         if (ped && Func_5fb9a0(ped, 0)) {
-            Func_568d80();
-            if (Func_6ad8f0(0x329) == 0 && Func_6ad8f0(0x337) == 0 && Func_6ad8f0(0x339) == 0 &&
+            Func_568d80(this, 0);
+            if (Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x329) == 0 && Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x337) == 0 && Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x339) == 0 &&
                 At<int>(ped, 0x530) != 0x3f) {
                 int local = 0;
                 if (ped && Func_5fb9a0(ped, 0)) {
                     void** vt = *(void***)this;
                     ((VSlot60Fn)vt[0x60 / 4])(this, At<unsigned char>(ped, 0x598));
-                    local = Func_6260e0();
+                    local = Func_6260e0(ped, 0);
                 }
                 void* frame = At<void*>(this, 0x14);
                 param_2 = 0.0f;
@@ -373,8 +368,8 @@ unsigned CQuadBike::Func_703420(float param_2) {
                         if (At<unsigned char>(this, 0x960) == 0)
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                         else if (0.0f < At<float>(this, 0x4a0)) {
-                            double t = Func_408600();
-                            t = (t <= g_8a1d10) ? Func_408600() : (double)g_8a2564;
+                            double t = Func_408600((char*)this + 0x44, 0);
+                            t = (t <= g_8a1d10) ? Func_408600((char*)this + 0x44, 0) : (double)g_8a2564;
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x8) * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
@@ -387,8 +382,8 @@ unsigned CQuadBike::Func_703420(float param_2) {
                     if (At<unsigned char>(this, 0x960) == 0)
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                     else if (At<float>(this, 0x4a0) == 0.0f && (At<unsigned char>(this, 0x428) & 0x20) == 0) {
-                        double t = Func_408600();
-                        t = (t <= g_8a1d10) ? Func_408600() : (double)g_8a2564;
+                        double t = Func_408600((char*)this + 0x44, 0);
+                        t = (t <= g_8a1d10) ? Func_408600((char*)this + 0x44, 0) : (double)g_8a2564;
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x10) * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
@@ -399,7 +394,7 @@ unsigned CQuadBike::Func_703420(float param_2) {
                 }
                 if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7d8) == 1.0f &&
                     At<float>(this, 0x7dc) == 1.0f && At<float>(this, 0x7e0) == 1.0f && local != 0) {
-                    param_2 = (float)Func_550550() * g_8a1db0;
+                    param_2 = (float)Func_550550((char*)local, 0) * g_8a1db0;
                     if (g_bfc063 != 0 && AbsF(param_2) < g_8a1e28) {
                         param_2 = g_c007c4 * g_8a1ef0;
                         if (param_2 < g_8a4068)
@@ -410,7 +405,7 @@ unsigned CQuadBike::Func_703420(float param_2) {
                 }
                 // Lateral pass: the probe vector is frame+0x10 (flag 0x20 clear) or frame+0x20 (flag set).
                 int probe = (At<unsigned char>(this, 0x428) & 0x20) ? 0x20 : 0x10;
-                if ((At<unsigned char>(this, 0x428) & 0x20) == 0 && GetAccelerate() != 0) {
+                if ((At<unsigned char>(this, 0x428) & 0x20) == 0 && GetAccelerate((char*)local, 0) != 0) {
                     // steering-lock branch: no lateral force
                 } else {
                     float dot2 = Func_410150((char*)this + 0x50, (char*)frame + probe);
@@ -427,7 +422,7 @@ unsigned CQuadBike::Func_703420(float param_2) {
                                          ((At<float>(drv, 0x18) * At<float>(this, 0x494)) /
                                           ((At<float>(veh, 0xa0) * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
-                Func_775260();
+                Func_775260(this, 0);
                 if (g_9e0c7a != 0) {
                     void** vt = *(void***)this;
                     ret = ((VSlot114Fn)vt[0x114 / 4])(this);
@@ -451,7 +446,7 @@ void CQuadBike::Func_703b50() {
     char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_4d2040(mi, 0, 1, vec, false);
-    Func_715cf0(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), vec[0], vec[1], vec[2], false);
+    UpdateComponentTilt(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), *(CVector*)vec, false);
     Func_4d2040(mi, 0, 0, vec, false);
 }
 

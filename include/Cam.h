@@ -57,12 +57,26 @@ public:
     bool Func_516af0(CVector* pos, float heading); // 0x516af0 eases the heading (+0xbc) behind a vehicle target
     // fields by offset, only what the functions above touch
     char pad_0[4];
-    char field_4;      // +0x4 set when the target turned away, cleared once the heading caught up (0x516af0)
-    char pad_5[0x28 - 0x5];
+    union {
+        struct {
+            char field_4;      // +0x4 set when the target turned away, cleared once the heading caught up (0x516af0)
+            char pad_5[0x28 - 0x5];
+        };
+        struct {
+            char pad_4a[8];
+            unsigned short m_nMode; // +0xc gta-reversed (paired by offset: the 12 flag bytes come first); scripts 0xa25 read it
+        };
+    };
     int field_28;      // +0x28 the mode
     char pad_2c[0x9c - 0x2c];
     float field_9c;    // +0x9c a heading
-    char pad_a0[0xbc - 0xa0];
+    union {
+        char pad_a0[0xbc - 0xa0];
+        struct {
+            char pad_a0a[0xac - 0xa0];
+            float m_fVerticalAngle; // +0xac gta-reversed (paired by offset; field_bc is its m_fHorizontalAngle)
+        };
+    };
     float field_bc;    // +0xbc the heading
     float field_c0;    // +0xc0 its speed
     char pad_c4[0x19c - 0xc4];

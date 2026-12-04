@@ -15,7 +15,12 @@ struct CIk_63d997 {
     void Func_6360a0(int chain, CPed* ped, int time);
     bool Func_635f30(CPed* ped);
     void Func_636020(CPed* ped, int t);
+    void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force);
+    void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9);
 };
+// the camera (0xbfc448) as this unit calls it
+struct CCamera_63e { void Func_521880(float r, float x, float y, float z, float* a, float* b); };
+extern CCamera_63e gCamera_63e; // 0xbfc448
 extern CIk_63d997 gIk_63d997; // 0xca21e0
 
 class CUnk_63d997 { // placeholder: class unknown (row 0x63d997)
@@ -295,15 +300,7 @@ char __fastcall Func_5fb9a0(void* self, int); // 0x5fb9a0
 void __fastcall Func_5fbef0(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall Func_5faca0(void* self, int, int a); // 0x5faca0
 void __fastcall Func_4d8c70(void* self, int, float v); // 0x4d8c70
-static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-static inline void Func_619de0(void* self, void* pos, int x) { DRAFT_NO_THIS(0x619de0); } // stub (0x619de0): the draft passes fewer arguments than the callee takes
-static inline void Func_619b30(void* self, int a, int b, int c) { DRAFT_NO_THIS(0x619b30); } // stub (0x619b30): the draft passes fewer arguments than the callee takes
 void __fastcall Func_619f90(void* self, int, void* pos); // 0x619f90
-static inline void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force) { DRAFT_NO_THIS(0x636750); } // stub (0x636750): the draft passes fewer arguments than the callee takes
-static inline void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9) { DRAFT_NO_THIS(0x636940); } // stub (0x636940): the draft passes fewer arguments than the callee takes
-static inline bool Func_636060(int chain, void* ped) { DRAFT_NO_THIS(0x636060); } // stub (0x636060): the draft passes fewer arguments than the callee takes
-static inline void Func_6360a0(int chain, void* ped, int time) { DRAFT_NO_THIS(0x6360a0); } // stub (0x6360a0): the draft passes fewer arguments than the callee takes
-static inline void Func_521880(float r, float px, float py, float pz, void* out1, void* out2) { DRAFT_NO_THIS(0x521880); } // stub (0x521880): the draft passes fewer arguments than the callee takes
 float Func_853d40(float x); // 0x853d40 (CRT sqrt-like, x87 in and out)
 void* Func_4ddc10(void* clump, int group, int id); // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target); // 0x63dd30
@@ -694,8 +691,8 @@ LAB_0063e819:
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
 static void DraftUseGunTail(char* self, char* p) {
     if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
-        (*(unsigned int*)(p + 0x474) & 0x20000) && Func_636060(1, p))
-        Func_6360a0(1, p, 0xfa);
+        (*(unsigned int*)(p + 0x474) & 0x20000) && gIk_63d997.Func_636060(1, (CPed*)p))
+        gIk_63d997.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
 // 0x63e8d0
@@ -738,9 +735,9 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[1] = pf[1];
             v[2] = pf[2];
         }
-        if (!Func_5fb9a0(p, 0)) Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
+        if (!Func_5fb9a0(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
         if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
-            Func_619de0(p + 0x50c, v, *(int*)((*(char **)&this->field_2c) + 0x18));
+            ped->m_member50c.Func_619de0((CVector*)v, *(float*)((*(char **)&this->field_2c) + 0x18));
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
@@ -748,14 +745,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     who = Func_5fb9a0(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
-                    Func_636750("TaskUseGun", p, ((char*)tgt), 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
+                    gIk_63d997.Func_636750("TaskUseGun", p, ((char*)tgt), 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
-                    Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                    gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
                         !(ped->field_474 & 0x20000))
-                        Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                        gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     this->field_39 = 1;
                 }
             }
@@ -767,12 +764,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
             if (!Func_5fb9a0(p, 0))
-                Func_619b30((void*)(p + 0x73c), 0, 0, *(int*)((*(char **)&this->field_2c) + 0x18));
+                ped->m_member50c.Func_619b30(*(float*)(p + 0x73c), 0.0f, false, *(float*)((*(char **)&this->field_2c) + 0x18));
             else
-                Func_619b30((void*)(*(int*)&ped->field_558), (*(int*)&ped->m_playerData->m_fLookPitch), 0,
-                            *(int*)((*(char **)&this->field_2c) + 0x18));
+                ped->m_member50c.Func_619b30(ped->field_558, ped->m_playerData->m_fLookPitch, false,
+                            *(float*)((*(char **)&this->field_2c) + 0x18));
         } else {
-            Func_619de0(p + 0x50c, self + 0x20, *(int*)((*(char **)&this->field_2c) + 0x18));
+            ped->m_member50c.Func_619de0((CVector*)(self + 0x20), *(float*)((*(char **)&this->field_2c) + 0x18));
         }
         DraftUseGunTail(self, p);
         return;
@@ -786,15 +783,15 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         lv[1] = pf[1] + 0.0f;
         lv[2] = pf[2] + (float)gBranchDraft_8a2270;
         char local24[12];
-        Func_521880(g_8a1f7c, lv[0], lv[1], lv[2], local24, lv);
+        gCamera_63e.Func_521880(g_8a1f7c, lv[0], lv[1], lv[2], (float*)local24, lv);
         if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18)) {
-            Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
+            gIk_63d997.Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
+        gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
+            gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
         Func_619f90(p + 0x50c, 0, lv);
         DraftUseGunTail(self, p);
@@ -808,20 +805,20 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, g_8a1f38, 0.0f};
         if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18) && this->field_3a == 0) {
-            Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
+            gIk_63d997.Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+        gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+            gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
         if (g_8ae878 < *(float*)((*(char **)&this->field_2c) + 0x18))
-            Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
-        Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
+            gIk_63d997.Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
+        gIk_63d997.Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char **)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
+            gIk_63d997.Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;
     DraftUseGunTail(self, p);

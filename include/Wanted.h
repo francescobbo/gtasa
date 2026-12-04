@@ -19,7 +19,13 @@ public:
     int Func_57b100(); // 0x57b100  (from unit_6fc28b.cpp)
     void Func_57b520(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported
     int field_0;                // +0x0 (saved with the player, 0x5edef0)
-    char pad_4[0x14];
+    union {
+        char pad_4[0x14]; // other units still index it
+        struct {
+            char pad_4a[0x10];
+            float m_Multiplier;     // +0x14 gta-reversed m_Multiplier (new crimes' contribution is multiplied by it; scripts 0x3c7)
+        };
+    };
     unsigned char field_18;     // +0x18 (0x647ae0: > 1 picks another line)
     char pad_19[0x3];
     short field_1c;             // +0x1c (0x646b90: 0 = no chase)

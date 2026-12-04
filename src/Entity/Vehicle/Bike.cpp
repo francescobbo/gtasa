@@ -397,11 +397,8 @@ struct BikeVehicle_6eb {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
 };
 
-#define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
-
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
-    CBike* bike = (CBike*)((char*)this);
     CVehicle* vehicle = (CVehicle*)this;
     char* model = ((char*)gModelInfos[vehicle->m_modelIndex]);
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
@@ -415,7 +412,7 @@ bool CBike::ProcessAI(int* flags) {
         *flags += 2;
         return false;
     }
-    unsigned status = BIKE_AT(unsigned char, 0x36) >> 3;
+    unsigned status = m_typeStatus >> 3;
     switch (status) {
     case 0:
         gta_missing_at(0x6eb3b0, "bike player input");
@@ -429,14 +426,14 @@ bool CBike::ProcessAI(int* flags) {
         MoveSimpleBike(vehicle);
         (*(char*)&this->m_previousRearWheelContact) = (*(char*)&this->m_rearWheelContact);
         (*(short*)&this->m_nNoOfContactWheels) = 0x202;
-        BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BIKE_AT(char*, 0x384) + 0x2c);
+        BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(((char*)m_pHandlingData) + 0x2c);
         transmission->CalcGear((float)(this->m_autoPilot.m_speed / 50.0), this->m_currentGear);
         for (int i = 0; i < 2; ++i) {
             float step = gTimeStep;
             float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
             float rotation = ((BikeVehicle_6eb*)this)->WheelRotation(
-                0, &vehicle->m_matrix->up, &BIKE_AT(CVector, 0x44), radius);
-            BIKE_AT(float, 0x750 + i * 4) += rotation * step;
+                0, &vehicle->m_matrix->up, &m_vecMoveSpeed, radius);
+            m_wheelRotation[i] += rotation * step;
         }
         if (this->m_autoPilot.m_nCarCtrlFlags & 3)
             vehicle->PlayCarHorn();
@@ -464,7 +461,7 @@ bool CBike::ProcessAI(int* flags) {
         break;
     case 4: {
         brake = 0.0f;
-        CVector& speed = BIKE_AT(CVector, 0x44);
+        CVector& speed = m_vecMoveSpeed;
         if (speed.MagnitudeSqrInline() < 0.01f || (bikeFlags & 0x10))
             input |= 0x20;
         else
@@ -492,7 +489,7 @@ bool CBike::ProcessAI(int* flags) {
         (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
         break;
     case 9:
-        if (BIKE_AT(CVector, 0x44).MagnitudeSqrInline() >= 0.01f) {
+        if (m_vecMoveSpeed.MagnitudeSqrInline() >= 0.01f) {
             input &= ~0x20;
             brake = 0.0f;
         } else {
@@ -529,9 +526,8 @@ extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
 void CBike::ProcessControlInputs(int a0) {
-    CBike* bike = (CBike*)((char*)this);
     unsigned char padIndex = (unsigned char)a0;
-    CVector& speed = BIKE_AT(CVector, 0x44);
+    CVector& speed = m_vecMoveSpeed;
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
     float& steer = (*(float*)&this->pad_580[12]);
     float& lean = (*(float*)&this->pad_650[0]);
@@ -610,7 +606,7 @@ clamp:
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
     int recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording < 0 || g_9f50c0[recording])
-        this->m_steerAngle = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
+        this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * 3.1415927410125732 /
                                         180.0 * gBikeSteerSquared_ca8894);
     if (this->m_vehicleFlagBytes[1] & 0x10) {
         if ((gTimeInMs_6ec & 0x3c00) < 0x3000)
@@ -639,7 +635,7 @@ clamp:
 }
 
 #undef PAD_SHORT
-#undef BIKE_AT
+
 
 class CTypedBulkCall_43bee0 {
 public:
@@ -718,13 +714,17 @@ extern float g_8a1dc8;             // 0x8a1dc8
 extern float g_94a558;             // 0x94a558
 extern char g_bfc448[];            // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
-static inline void Func_517080(float vol, float x, float y, float z) { DRAFT_NO_THIS(0x517080); } // stub (0x517080): the draft passes fewer arguments than the callee takes
+struct CCamShake_6eb { void CamShake(float strength, float x, float y, float z); }; // 0x517080 (the camera object at 0xbfc448; ret 0x10)
 void Func_4408d0(void* v, int a);  // 0x4408d0
 void Func_425790(void* v);         // 0x425790
-static inline void AddAudioEvent(int ev, float a) { DRAFT_NO_THIS(0x501ec0); } // stub (0x501ec0): the draft passes fewer arguments than the callee takes
-static inline void Func_4b7600(void* a, void* b, void* c, int d, int e, int f, int g, int h, int i, int j, int k) { DRAFT_NO_THIS(0x4b7600); } // stub (0x4b7600): the draft passes fewer arguments than the callee takes
-static inline void Func_4b2b30(void* obj, int a) { DRAFT_NO_THIS(0x4b2b30); } // stub (0x4b2b30): the draft passes fewer arguments than the callee takes
-static inline void Func_4b7760() { DRAFT_NO_THIS(0x4b7760); } // stub (0x4b7760): the draft passes fewer arguments than the callee takes
+struct CBikeAudio_6eb { void AddAudioEvent(int ev, float a); }; // 0x501ec0 (the audio entity at +0x138; ret 8)
+struct CEventKnockOff_6eb {          // CEventKnockOffBike (0x4b7600) as raw storage
+    void Ctor_4b7600(void* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
+                     int f, int g); // 0x4b7600 (ret 0x2c)
+    void Dtor_4b7760();              // 0x4b7760
+    char data[0x3c];
+};
+struct CEventGroup_6eb { void Add(void* ev, bool unused); }; // 0x4b2b30 (ret 8)
 float Func_854350();               // 0x854350
 float Func_854480();               // 0x854480
 float Func_8545b0();               // 0x8545b0
@@ -752,7 +752,7 @@ void CBike::BlowUpCar(int a0, int a1) {
     At_6eb<unsigned>(b, 0x4c0) = 0;
     At_6eb<unsigned short>(b, 0x4de) = 0;
     char* p = iVar3 != 0 ? (char*)(iVar3 + 0x30) : b + 4;
-    Func_517080(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
+    ((CCamShake_6eb*)g_bfc448)->CamShake(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
     ((CBikeCalls_6eb*)this)->Func_70bd20();
     At_6eb<unsigned char>(b, 0x4a8) &= 0xe7;
     At_6eb<unsigned char>(b, 0x428) &= 0xaf;
@@ -774,7 +774,7 @@ bool CBike::BurstTyre(int a0, int a1) {
     bool result = false;
     if (At_6eb<char>(b, 0x65c + wheel) == 0) {
         At_6eb<char>(b, 0x65c + wheel) = 1;
-        AddAudioEvent(0x5a, 0);
+        ((CBikeAudio_6eb*)(b + 0x138))->AddAudioEvent(0x5a, 0.0f);
         if ((At_6eb<unsigned char>(b, 0x36) & 0xf8) == 0x10) Func_425790(this);
         if (a1 != 0) {
             float* m = At_6eb<float*>(b, 0x14);
@@ -795,13 +795,16 @@ bool CBike::BurstTyre(int a0, int a1) {
         }
         // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
         if (wheel == 0) {
-            Func_4b7600(this, b + 0x44, b + 0xe0, 0, 0, 0x31, 0, 0, 0, 1, 0);
-            Func_4b2b30(this, 0);
+            CEventKnockOff_6eb ev;
+            ev.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 1, 0);
+            ((CEventGroup_6eb*)(*(char**)(At_6eb<char*>(b, 0x460) + 0x47c) + 0x68))->Add(&ev, false);
             if (At_6eb<int>(b, 0x464) != 0) {
-                Func_4b7600(this, b + 0x44, b + 0xe0, 0, 0, 0x31, 0, 0, 0, 0, 0);
-                Func_4b2b30(this, 0);
+                CEventKnockOff_6eb ev2;
+                ev2.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 0, 0);
+                ((CEventGroup_6eb*)(*(char**)(At_6eb<char*>(b, 0x464) + 0x47c) + 0x68))->Add(&ev2, false);
+                ev2.Dtor_4b7760();
             }
-            Func_4b7760();
+            ev.Dtor_4b7760();
             return result;
         }
         float* m = At_6eb<float*>(b, 0x14);

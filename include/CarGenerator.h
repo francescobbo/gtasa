@@ -7,7 +7,13 @@ public:
     void Func_6f40a0(); // 0x6f40a0 sets count to zero
     void SwitchOn(); // 0x6f4630
     void SwitchOnWithCount(unsigned short count); // 0x481870
-    char pad_0[0x1a];
+    union {
+        char pad_0[0x1a]; // other units still index it
+        struct {
+            char pad_0a[0xd];
+            unsigned char m_nFlags; // +0xd gta-reversed (paired by offset and size: bit 3 bPlayerHasAlreadyOwnedCar; scripts 0xa17)
+        };
+    };
     unsigned short count; // +0x1a
     unsigned char field_1c; // +0x1c (saved only when 0 with +0x1d set, 0x5ef520)
     unsigned char field_1d; // +0x1d

@@ -1,21 +1,22 @@
 #pragma once
 #include "DraftArg.h"
+static inline float DBitsF(unsigned int b) { union { unsigned int u; float f; } x; x.u = b; return x.f; }
 extern char gDraftObj_bfd4e0; // 0xbfd4e0 the object a draft call runs on
 // the objects draft calls run on (thiscall members of other classes, called by address)
 struct CDraftObj_516ff4 {
-    int DraftCall_005600f0(void*); // 0x5600f0 ret 0x4 (matrix)
-    int DraftCall_00600510(void*, int, bool); // 0x600510 ret 0xc (out vector, bone, update)
-    int DraftCall_00518f70(void*, short, int, int); // 0x518f70 ret 0x10 (entity, mode, ...)
+    void DraftCall_005600f0(void*); // 0x5600f0 ret 0x4 (matrix)
+    void DraftCall_00600510(void*, int, bool); // 0x600510 ret 0xc (out vector, bone, update)
+    void DraftCall_00518f70(void*, short, int, int); // 0x518f70 ret 0x10 (entity, mode, ...)
     void DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
     void DraftCall_0051a6c0(void*, void*, float, float, float, float); // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
-    int DraftCall_005b11d0(void*); // 0x5b11d0 ret 0x4
-    int DraftCall_00560070(void*); // 0x560070 ret 0x4
+    void DraftCall_005b11d0(void*); // 0x5b11d0 ret 0x4
+    void DraftCall_00560070(void*); // 0x560070 ret 0x4
     int DraftCall_0052adc0(DArg, DArg); // 0x52adc0 ret 0x8
     short DraftCall_00551a80(void*); // 0x551a80 ret 0x4 (entity)
     bool DraftCall_0070ff60(void*); // 0x70ff60 ret 0x4
-    int DraftCall_006d0050(float); // 0x6d0050 ret 0x4
+    void DraftCall_006d0050(float); // 0x6d0050 ret 0x4
     int DraftCall_006ad8f0(int); // 0x6ad8f0 ret 0x4
-    int DraftCall_005b1f00(float); // 0x5b1f00 ret 0x4
+    void DraftCall_005b1f00(float); // 0x5b1f00 ret 0x4
     short DraftCall_00551b10(void*); // 0x551b10 ret 0x4 (entity)
     int DraftCall_0053d850(int); // 0x53d850 ret 0x4 (index, shl 5)
     unsigned short DraftCall_0052a750(int); // 0x52a750 ret 0x4
@@ -25,18 +26,48 @@ struct CDraftObj_516ff4 {
     int DraftCall_00528f70(int); // 0x528f70 ret 0x4
     int DraftCall_00528820(int); // 0x528820 ret 0x4
     int DraftCall_00527df0(int); // 0x527df0 ret 0x4
-    int DraftCall_0051a240(float); // 0x51a240 ret 0x4
+    void DraftCall_0051a240(float); // 0x51a240 ret 0x4
     int DraftCall_0041dae0(int); // 0x41dae0 ret 0x4
-    int DraftCall_00770c00(void*); // 0x770c00 ret 0x4
-    int DraftCall_00648900(void*); // 0x648900 ret 0x4
+    void DraftCall_00770c00(void*); // 0x770c00 ret 0x4
+    void DraftCall_00648900(void*); // 0x648900 ret 0x4
     int DraftCall_00641740(void*, void*, float, unsigned char, unsigned char, unsigned char); // 0x641740 ret 0x18
     int DraftCall_0061d390(bool); // 0x61d390 ret 0x4
     unsigned char DraftCall_005bb6b0(int); // 0x5bb6b0 ret 0x4
     int DraftCall_00520c10(void*); // 0x520c10 ret 0x4
     unsigned char DraftCall_0051fca0(DArg, char); // 0x51fca0 ret 0x8
     int DraftCall_0051ee50(DArg, DArg, DArg, DArg); // 0x51ee50 ret 0x10
-    int DraftCall_0051aaf0(DArg); // 0x51aaf0 ret 0x4
+    void DraftCall_0051aaf0(); // 0x51aaf0 plain ret, no arguments
     void DraftCall_0041aa80(float, void*, bool, bool, bool); // 0x41aa80 ret 0x14
+    void DraftCall_0051a9c0(); // 0x51a9c0 thiscall, no arguments
+    float DraftCall_00523a00(); // 0x523a00 thiscall on the camera (0xbfc448), x87 result
+    short DraftCall_005509a0(); // 0x5509a0 thiscall on the pad
+    void DraftCall_00641820(); // 0x641820 destructor of the 0x641740 stack object
+    int DraftCall_00410120(); // 0x410120 thiscall, no arguments CPlaceable::GetMatrix? position pointer (see Placeable.h)
+    int DraftCall_0041cd20(); // 0x41cd20 thiscall, no arguments GetWantedLevel
+    float DraftCall_00444b40(); // 0x444b40 thiscall, no arguments GetHeading
+    void DraftCall_00449e50(); // 0x449e50 thiscall, no arguments CEntity::UpdateRW
+    void DraftCall_00516200(); // 0x516200 thiscall, no arguments 
+    void DraftCall_00516290(); // 0x516290 thiscall, no arguments CCam::Func_516290
+    double DraftCall_00517410(); // 0x517410 thiscall, no arguments CCamera::Func_517410
+    void DraftCall_0051a180(); // 0x51a180 thiscall, no arguments Func_51a180
+    void DraftCall_00524900(); // 0x524900 thiscall, no arguments 
+    void DraftCall_00542460(); // 0x542460 thiscall, no arguments UpdateRwFrame
+    void DraftCall_00542480(); // 0x542480 thiscall, no arguments UpdateRpHAnim
+    bool DraftCall_00544140(); // 0x544140 thiscall, no arguments IsOnScreen
+    int DraftCall_00545010(); // 0x545010 thiscall, no arguments GetColModel
+    void DraftCall_00560570(); // 0x560570 thiscall, no arguments CPlaceable::AllocateStaticMatrix?
+    void DraftCall_005b3380(); // 0x5b3380 thiscall, no arguments CVector::Normalise
+    bool DraftCall_005fb9a0(); // 0x5fb9a0 thiscall, no arguments CPed::IsPlayer
+    void DraftCall_005fbad0(); // 0x5fbad0 thiscall, no arguments CPed::PositionOnAttachedEntity
+    unsigned char DraftCall_00602970(); // 0x602970 thiscall, no arguments GetCurrentWeaponSkill
+    int DraftCall_0061d2d0(); // 0x61d2d0 thiscall, no arguments 
+    int DraftCall_0061d310(); // 0x61d310 thiscall, no arguments 
+    int DraftCall_0061d410(); // 0x61d410 thiscall, no arguments 
+    int DraftCall_0061d4b0(); // 0x61d4b0 thiscall, no arguments 
+    void DraftCall_006e5920(); // 0x6e5920 thiscall, no arguments CBike::CalculateLeanMatrix
+    int DraftCall_0070b040(); // 0x70b040 thiscall, no arguments 
+    bool DraftCall_0070be30(); // 0x70be30 thiscall, no arguments 
+    bool DraftCall_0076dcb0(); // 0x76dcb0 thiscall, no arguments CWeapon::Func_76dcb0
 };
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 void* FindPlayerVehicle_560da0(int, bool); // 0x560da0
@@ -703,60 +734,30 @@ extern float gDraft__DAT_00c2e588; // 0xc2e588
 extern float gDraft__DAT_00c2e58c; // 0xc2e58c
 extern float gDraft__DAT_00c2e590; // 0xc2e590
 extern float gDraft__DAT_00ccef30; // 0xccef30
-extern float gDraft__DAT_00d1628c; // 0xd1628c
+extern unsigned short gDraft__DAT_00d1628c; // 0xd1628c
 extern float gDraft__DAT_00d1629c; // 0xd1629c
 
 // External functions referenced by drafted functions
-static inline int __cdecl DraftCall_00410120(...) { DRAFT_NO_THIS(0x410120); } // stub (0x410120): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0041cd20(...) { DRAFT_NO_THIS(0x41cd20); } // stub (0x41cd20): a thiscall member whose object the draft lost
-static inline double __cdecl DraftCall_00444b40(...) { DRAFT_NO_THIS(0x444b40); } // stub (0x444b40): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00449e50(...) { DRAFT_NO_THIS(0x449e50); } // stub (0x449e50): a thiscall member whose object the draft lost
 extern void __cdecl DraftCall_00516050(float, float*, float*, float, float, bool); // 0x516050
-static inline int __cdecl DraftCall_00516200(...) { DRAFT_NO_THIS(0x516200); } // stub (0x516200): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00516290(...) { DRAFT_NO_THIS(0x516290); } // stub (0x516290): a thiscall member whose object the draft lost
-extern int __cdecl DraftCall_00517000(...); // 0x517000
-static inline double __cdecl DraftCall_00517410(...) { DRAFT_NO_THIS(0x517410); } // stub (0x517410): a thiscall member whose object the draft lost
+extern void __cdecl DraftCall_00517000(class CCamera*, float); // 0x517000
 extern bool __cdecl DraftCall_00517f90(...); // 0x517f90
-static inline int __cdecl DraftCall_0051a180(...) { DRAFT_NO_THIS(0x51a180); } // stub (0x51a180): a thiscall member whose object the draft lost
-extern int __cdecl DraftCall_0051a9c0(...); // 0x51a9c0
 extern double __cdecl DraftCall_0051abe0(float, float, float, float); // 0x51abe0 cdecl
-extern double __cdecl DraftCall_00523a00(...); // 0x523a00
-static inline int __cdecl DraftCall_00524900(...) { DRAFT_NO_THIS(0x524900); } // stub (0x524900): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00542460(...) { DRAFT_NO_THIS(0x542460); } // stub (0x542460): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00542480(...) { DRAFT_NO_THIS(0x542480); } // stub (0x542480): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00544140(...) { DRAFT_NO_THIS(0x544140); } // stub (0x544140): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_00545010(...) { DRAFT_NO_THIS(0x545010); } // stub (0x545010): a thiscall member whose object the draft lost
 extern float __cdecl DraftCall_0054cbd0(float, float); // 0x54cbd0 GetATanOfXY
 extern int __cdecl DraftCall_00550530(int); // 0x550530 GetPad
-extern int __cdecl DraftCall_005509a0(...); // 0x5509a0
-static inline int __cdecl DraftCall_00560570(...) { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_005831a0(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
-static inline int __cdecl DraftCall_005b3380(...) { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_005fb9a0(...) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): a thiscall member whose object the draft lost
-static inline int DraftCall_005fbad0(...) { DRAFT_NO_THIS(0x5fbad0); } // stub (0x5fbad0): CPed::PositionOnAttachedEntity, the draft lost the ped
-static inline int __cdecl DraftCall_00602970(...) { DRAFT_NO_THIS(0x602970); } // stub (0x602970): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0061d2d0(...) { DRAFT_NO_THIS(0x61d2d0); } // stub (0x61d2d0): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0061d310(...) { DRAFT_NO_THIS(0x61d310); } // stub (0x61d310): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0061d410(...) { DRAFT_NO_THIS(0x61d410); } // stub (0x61d410): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0061d4b0(...) { DRAFT_NO_THIS(0x61d4b0); } // stub (0x61d4b0): a thiscall member whose object the draft lost
-extern int __cdecl DraftCall_00641820(...); // 0x641820
 extern void __cdecl DraftCall_006ccc90(DArg, DArg, DArg); // 0x6ccc90 PrintBig
-static inline int __cdecl DraftCall_006e5920(...) { DRAFT_NO_THIS(0x6e5920); } // stub (0x6e5920): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0070b040(...) { DRAFT_NO_THIS(0x70b040); } // stub (0x70b040): a thiscall member whose object the draft lost
-static inline int __cdecl DraftCall_0070be30(...) { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): a thiscall member whose object the draft lost
 extern void __cdecl DraftCall_00746960(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
 extern unsigned char __cdecl DraftCall_00760860(...); // 0x760860
-static inline int __cdecl DraftCall_0076dcb0(...) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): a thiscall member whose object the draft lost
-extern double __cdecl DraftCall_007715e0(...); // 0x7715e0
-extern int __cdecl DraftCall_00772c40(...); // 0x772c40
-extern int __cdecl DraftCall_00775f30(...); // 0x775f30
+extern int __cdecl DraftCall_007715e0(float, float, float, float, float, float, float*, float*); // 0x7715e0
+extern int __cdecl DraftCall_00772c40(float, float, float, float, float, float, float, char*, int, char*); // 0x772c40
+extern void __cdecl DraftCall_00775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char); // 0x775f30
 extern int __cdecl DraftCall_007f9920(...); // 0x7f9920
 extern int __cdecl DraftCall_007f99a0(...); // 0x7f99a0
 extern int __cdecl DraftCall_008225a0(...); // 0x8225a0
 extern void* __cdecl DraftCall_008229e0(unsigned int cam, float clip); // 0x8229e0 RwCameraSetNearClipPlane
 extern int __cdecl DraftCall_00826ae0(...); // 0x826ae0
 extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c
-extern double __cdecl DraftCall_00853e30(...); // 0x853e30
+extern int __cdecl DraftCall_00853e30(...); // 0x853e30 _ftol2_sse (st0 in, eax out)
 extern double __cdecl DraftCall_00854700(...); // 0x854700
 extern double __cdecl DraftCall_008547ea(...); // 0x8547ea
 extern double __cdecl DraftCall_00854b20(...); // 0x854b20

@@ -298,7 +298,7 @@ extern float g_8a1f7c; // 0x8a1f7c
 extern int g_ca3db4; // 0xca3db4
 extern int g_ca3db0; // 0xca3db0
 void Func_736c00(float a0, float a1); // 0x736c00
-static inline unsigned* Func_72f340(int r, int g, int b, int a) { DRAFT_NO_THIS(0x72f340); } // stub (0x72f340): the draft passes fewer arguments than the callee takes
+unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
 void Func_736ca0(unsigned c); // 0x736ca0
 void Func_738180(float x, float y, int text); // 0x738180
 
@@ -312,13 +312,14 @@ void Func_5c0660(float a0, float a1, int a2, int* p, float a4, char a5) {
     float t = (y + (float)g_ca3db4 + fVar1) - a4;
     if (g_8a1f7c < t && t < (float)g_ca3db4 - fVar1) {
         Func_736c00(a0, a1);
-        unsigned* c = Func_72f340(0, 0, 0, 0xff);
+        unsigned tmpc; // the original builds each colour in one stack slot
+        unsigned* c = Func_72f340(&tmpc, 0, 0, 0, 0, 0xff);
         Func_736ca0(*c);
         Func_738180((float)(g_ca3db0 / 2), t, a2);
         if (a5 == 0) {
-            c = Func_72f340(0xd2, 0xd2, 0xd2, 0xd2);
+            c = Func_72f340(&tmpc, 0, 0xd2, 0xd2, 0xd2, 0xd2);
         } else {
-            c = Func_72f340(0xff, 0xff, 0xff, 0xff);
+            c = Func_72f340(&tmpc, 0, 0xff, 0xff, 0xff, 0xff);
         }
         Func_736ca0(*c);
         Func_738180((float)(g_ca3db0 / 2 - 1), t - (float)g_8a1dc0, a2);
@@ -358,9 +359,9 @@ extern int g_00ca3db0; // 0x00ca3db0
 extern int g_00ca3db4; // 0x00ca3db4
 extern int g_00cceedc; // 0x00cceedc
 extern char g_00cceee0; // 0x00cceee0
-static inline void Func_00521770() { DRAFT_NO_THIS(0x521770); } // stub (0x521770): the draft passes fewer arguments than the callee takes
-static inline unsigned Func_006cda20(const char* key) { DRAFT_NO_THIS(0x6cda20); } // stub (0x6cda20): the draft passes fewer arguments than the callee takes
-static inline unsigned* Func_0072f340(int r, int g, int b, int a) { DRAFT_NO_THIS(0x72f340); } // stub (0x72f340): the draft passes fewer arguments than the callee takes
+extern CCamera gCamera_5c0; // 0xbfc448
+extern CText gText_5c0; // 0x949960
+static inline unsigned Func_006cda20(const char* key) { return (unsigned)(intptr_t)gText_5c0.Get(key); } // 0x6cda20 CText::Get
 void Func_00736d30(int a); // 0x736d30
 void Func_00736d80(float a); // 0x736d80
 void Func_00736db0(unsigned c); // 0x736db0
@@ -395,7 +396,8 @@ void Func_5c0870() {
     Func_00736e80(1);
     Func_00736d30(1);
     Func_00736e60(0);
-    puVar3 = (unsigned *)Func_0072f340(0,0,0,0xff);
+    unsigned tmpc_;
+    puVar3 = Func_72f340(&tmpc_, 0, 0, 0, 0, 0xff);
     Func_00736db0(*puVar3);
     uVar7 = 1;
     piVar5 = &local_8;
@@ -3553,7 +3555,7 @@ void Func_5c0870() {
     Func_5c0660(g_008b3390,g_008b3390,uVar4,piVar5,fVar6,uVar7);
     Func_00737150();
     if (g_00bfc485 != '\0') {
-      Func_00521770();
+      gCamera_5c0.DrawBorders_521770();
     }
     fVar6 = (float)(g_00ca3db4 + local_8);
     if (g_00ca3db4 + local_8 < 0) {

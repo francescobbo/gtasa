@@ -221,7 +221,6 @@ void* Func_639c00(int); // 0x639c00
 unsigned short Func_853e0c(); // 0x853e0c
 void Func_6add10(void*, int, int); // 0x6add10
 void* Func_651550(int, int, int, float); // 0x651550
-void Func_568e60(int*); // 0x568e60
 void Func_767200(unsigned int, int); // 0x767200
 int Func_853e30(); // 0x853e30
 void Func_604eb0(int, int); // 0x604eb0

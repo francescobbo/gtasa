@@ -89,6 +89,7 @@ struct CRunningScript {
     char ProcessCommands100To199(int command);
     char ProcessCommands900To999(int command);
     void Init(); // 0x469860  (from unit_46ad39.cpp)
+    void DoDeathArrestCheck(); // 0x48af80 (TheScripts.cpp) the wasted / busted check of a mission script
 };
 
 // (each .cpp using these repeats the declarations with their addresses: 0xabb610, 0xac12d0, 0xac02d0,

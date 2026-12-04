@@ -97,8 +97,8 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 CPad* GetPad(int); // 0x550530
 long double Func_854b20(); // 0x854b20
 void DraftVirtCall(unsigned int obj, int off, ...); // draft: indirect call of vtable slot at obj+off
-static inline int Fn_5b11d0(...) { DRAFT_NO_THIS(0x5b11d0); } // stub (0x5b11d0): the draft passes fewer arguments than the callee takes
-static inline int Fn_70ad10(...) { DRAFT_NO_THIS(0x70ad10); } // stub (0x70ad10): the draft passes fewer arguments than the callee takes
+void __fastcall Fn_5b11d0(void* matrix, int, void* rwMatrix); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
+void __fastcall Fn_70ad10(void* self, int); // 0x70ad10 (called directly on the vehicle)
 int Fn_823c60(...); // 0x00823c60
 int Fn_823d30(...); // 0x00823d30
 int Fn_823d60(...); // 0x00823d60
@@ -222,7 +222,7 @@ void __fastcall Func_6f1230(int param_1)
   
   *(int *)(param_1 + 0x4d0) = gD_00c0fd74 + 3000;
   if (gD_009e0c73 == '\0') {
-    Fn_70ad10();
+    Fn_70ad10((void*)(intptr_t)param_1, 0);
   }
   if (*(short *)(param_1 + 0x22) != 0x1cc) {
     gD_00ca88c0 = 0xffffffff;
@@ -516,7 +516,7 @@ void __fastcall Func_6f1230(int param_1)
     DraftVirtCall(gD_00d23664, 0x20, 10,1);
     DraftVirtCall(gD_00d23664, 0x20, 0xb,2);
     if (gD_009e0c73 == '\0') {
-      Fn_5b11d0(local_44);
+      Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
       iVar1 = Fn_823c60(&gD_00ca88a8,4,local_44,1);
       if (iVar1 != 0) {
         Fn_823d60(3,&gD_00ca8938,6);
@@ -545,7 +545,7 @@ void __fastcall Func_6f1230(int param_1)
       gD_00ca88ec = 0;
       gD_00ca890c = 0;
       if (gD_009e0c73 == '\0') {
-        Fn_5b11d0(local_44);
+        Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
         iVar1 = Fn_823c60(&gD_00ca88a8,4,local_44,1);
         if (iVar1 != 0) {
           Fn_823d60(3,&gD_00ca8938,6);
@@ -1180,7 +1180,7 @@ extern float g_8bccd8;
 extern float g_8a30e4;
 extern float g_8bcaa4;
 extern int g_c0fd74;
-extern unsigned int g_8a1e10; // 0x8a1e10 (read as the float constant)
+extern float g_8a1e10; // 0x8a1e10
 
 class CCallee_517080 { public: void Call(float c, float x, float y, float z); }; // 0x517080, object at 0xbfc448
 class CCallee_70bd20 { public: void Call(); };                    // 0x70bd20
@@ -1205,7 +1205,7 @@ public:
     virtual void V6(int a0);
 };
 void Func_766980(int a, int b);                   // 0x766980 (cdecl)
-static inline void Func_769940(int self, int a0, int a1) { DRAFT_LOST_ARG(0x769940); } // stub (0x769940): the draft passes fewer arguments than the callee takes
+void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void Func_4408d0(int self, int a1);               // 0x4408d0
 void Func_780710(int a, int b);                   // 0x780710
 void Func_766fb0(int a, int b);                   // 0x766fb0
@@ -1268,8 +1268,8 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     p[0x428] &= (char)0xaf;
     ((CCallee_70c480*)this)->Call(0);
 
-    // approximate: the 3-float copy of the position pushed for 0x769940 is not written
-    Func_769940((intptr_t)this, a0, 6);
+    P = Pos_6f3290(p);
+    AddExplosion((int)(intptr_t)this, a0, 6, *(float*)P, *(float*)(P + 4), *(float*)(P + 8), 0, 1, g_8a1dc8, a1);
     Func_4408d0((intptr_t)this, 0);
 
     int h = this->field_5b4;
@@ -1314,7 +1314,7 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
     char* frm = this->field_14;
     float f28 = frm ? *(float*)(frm + 0x28) : 0.0f;
-    *(float*)((char*)obj + 0x4c) = (0.0f > f28) ? *(float*)&g_8a1e10 : 0.0f;
+    *(float*)((char*)obj + 0x4c) = (0.0f > f28) ? g_8a1e10 : 0.0f;
 
     float k1 = (float)g_8a1f70;
     *(float*)((char*)obj + 0x50) = g_8bcaa4;

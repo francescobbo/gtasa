@@ -1119,14 +1119,14 @@ extern float gConst_8a2428; // 0x8a2428
 extern float gConst_8afc00; // 0x8afc00
 extern float gConst_8a1ef0; // 0x8a1ef0
 extern float gConst_8a1efc; // 0x8a1efc
-extern float gConst_8afbf8; // 0x8afbf8
+extern double gConst_8afbf8; // 0x8afbf8 (a double: the asm multiplies with a qword)
 extern float gConst_8a2260; // 0x8a2260
 extern float gConst_8a2430; // 0x8a2430
-extern float gConst_8a1fc0; // 0x8a1fc0
+extern double gConst_8a1fc0; // 0x8a1fc0
 extern float gConst_8a2400; // 0x8a2400
 extern float gConst_8a1dc0; // 0x8a1dc0
-extern float gConst_8a2220; // 0x8a2220
-extern float gConst_8a1dd8; // 0x8a1dd8
+extern double gConst_8a2220; // 0x8a2220
+extern double gConst_8a1dd8; // 0x8a1dd8
 extern float gConst_8a2444; // 0x8a2444
 extern float gConst_8a23f8; // 0x8a23f8
 extern float gConst_8ae520; // 0x8ae520
@@ -1148,8 +1148,7 @@ CVector* RotateVec_580(CVector* out, const CMatrix* m, const CVector* v); // 0x5
 bool ProcessSphereBox_580(const float* s, const char* box, char* cp, float* minDistSq); // 0x410a70
 float DotProduct_580(const CVector* a, const CVector* b); // 0x410150
 void ReportCrime_580(int type, CEntity* target, CEntity* creator); // 0x541920
-static inline int Func_853e30_580(int a, int b) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-static inline void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int dir) { DRAFT_LOST_ARG(0x76d6f0); } // stub (0x76d6f0): the draft passes fewer arguments than the callee takes
+void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
 void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
@@ -1242,8 +1241,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = { dirX, dirY };
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                int r = Func_853e30_580(3, quad);
-                GenerateDamageEvent_580(driver, e, 0x33, r);
+                GenerateDamageEvent_580(driver, e, 0x33, (int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
                 SlowVehicleAtPathNode_580(e);

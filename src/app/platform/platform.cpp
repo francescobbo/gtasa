@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <math.h>
 #include "Placeable.h"
 #include <new>
 
@@ -143,7 +144,7 @@ extern float gVec_9465dc[3];        // 0x9465dc (see below)
 char Func_779500();                 // 0x779500
 void Func_8376f0(char* path);       // 0x8376f0
 float* RwFrameGetLTM_8251a0(void* frame); // 0x8251a0
-static inline double Func_854db0() { DRAFT_LOST_ARG(0x854db0); } // stub (0x854db0): the draft passes fewer arguments than the callee takes
+extern float gVec_9465e8[3];       // 0x9465e8
 void Func_8221c0(float* out, const float* in); // 0x8221c0
 extern float g_8a1dc8;              // 0x8a1dc8
 extern double g_8a30e8;              // 0x8a30e8
@@ -209,15 +210,21 @@ void Func_6377a0(void* obj, float* param_1, float* outVec, float* outFloat) {
         if (fVar1 < g_8a1dc8)
             local_8 = g_8a1dc8;
     }
-    float local_c = (float)Func_854db0();
+    float local_c = (float)acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
     *param_1 = (float)g_8a30e8 - (local_c * (float)g_8a2b68) / (float)g_8a1fa8;
     float v[3];
     v[0] = ltm[8] - local_8 * gVec_9465dc[0];
     v[1] = ltm[9] - gVec_9465dc[1] * local_8;
     v[2] = ltm[10] - local_8 * gVec_9465dc[2];
     Func_8221c0(v, v);
-    // the original clamps a second time here into a local it never reads again (dead, dropped)
-    double t = Func_854db0();
+    float d2 = gVec_9465e8[1] * v[1] + gVec_9465e8[0] * v[0] + gVec_9465e8[2] * v[2];
+    float c2 = 1.0f;
+    if (d2 <= 1.0f) {
+        c2 = d2;
+        if (d2 < g_8a1dc8)
+            c2 = g_8a1dc8;
+    }
+    double t = acos(c2);
     fVar1 = ((float)t * (float)g_8a2b68) / (float)g_8a1fa8;
     *outFloat = fVar1;
     float dot = gVec_9465d0[2] * v[2] + gVec_9465d0[0] * v[0] + gVec_9465d0[1] * v[1];

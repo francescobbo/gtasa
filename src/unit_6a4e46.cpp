@@ -11,7 +11,6 @@ extern const float g_948df0;   // 0x948df0
 extern const float g_948df4;   // 0x948df4
 
 unsigned int Func_853e0c(); // 0x853e0c
-static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
 char Func_583820(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 
 // 0x6a4e50
@@ -79,7 +78,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
         local_2c = g_948de8 * local_10;
         local_28 = local_c * g_948de8;
         local_24 = g_948de8 * local_8;
-        pfVar6 = Func_404b30();
+        pfVar6 = (float*)ped->GetPosition();
         local_50 = pfVar6[0] + 0.0f;
         local_4c = pfVar6[1] + 0.0f;
         local_48 = pfVar6[2] + g_948df0;
@@ -97,7 +96,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             local_94 = local_1c + local_38;
             local_90 = local_18 + local_34;
             local_8c = local_14 + local_30;
-            pfVar6 = Func_404b30();
+            pfVar6 = (float*)ped->GetPosition();
             local_84 = pfVar6[1] + 0.0f;
             local_80 = pfVar6[2] + g_948df0;
             local_88 = pfVar6[0] + 0.0f;

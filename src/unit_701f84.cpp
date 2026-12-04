@@ -75,11 +75,7 @@ extern unsigned short gScanCode;                // 0xc100c0
 void ClearScanCodes();                          // 0x57c660
 float GetATanOfXY(float x, float y);            // 0x54cbd0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-float Func_854350(float x);                     // 0x854350
-float Func_854480(float x);                     // 0x854480
-static inline unsigned Func_853e30_4(void* a, void* b, void* c, void* d) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-static inline unsigned Func_853e30_1(unsigned a) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
-static inline char Func_419230(unsigned a) { DRAFT_LOST_ARG(0x419230); } // stub (0x419230): the draft passes fewer arguments than the callee takes
+char Func_419230(int x, int y, void* buf, void* a, void* b, void* c); // 0x419230 cdecl (the asm pushes the sphere three times)
 struct CColSphere_701 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
 
 // 0x701f90
@@ -96,8 +92,8 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         p[1] = src[1];
         p[2] = src[2];
         *speed = (float)(rand() & 0xf) + base + (float)i;
-        p[0] += Func_854350(t) * scale;
-        float t2 = Func_854480(t);
+        p[0] += (float)cos(t) * scale; // _CIcos
+        float t2 = (float)sin(t); // _CIsin
         p[1] += t2 * scale;
         p[2] += *speed;
         float buf2[3];
@@ -128,8 +124,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         sphere.Set(g_8a250c, pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
-            unsigned u = Func_853e30_1(Func_853e30_4(b1, &sphere, &sphere, &sphere));
-            if (!Func_419230(u))
+            if (!Func_419230((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
                 break;
         }
     }

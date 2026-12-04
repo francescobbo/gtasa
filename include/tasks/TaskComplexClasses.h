@@ -435,7 +435,7 @@ public:
     void* CreateFirstSubTask(void*); // 0x64fee0
     void* ControlSubTask(void*); // 0x649ea0
     void Func_649b00(void* p); // 0x649b00
-    void* Func_649c20(void* p, int a); // 0x649c20
+    void* Func_649c20(int a, void* p); // 0x649c20
     char pad_c[0x4];
     CReferenced* field_10; // +0x10 the vehicle (CReferenced*)
     float field_14[10]; // +0x14..+0x38

@@ -8,6 +8,7 @@
 #include "Entity.h"
 #include "Physical.h"
 #include "Vehicle.h"
+#include "EventGroup.h"
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -314,11 +315,7 @@ extern float g_948e18_6ac; // 0x948e18
 extern float g_949068_6ac; // 0x949068
 extern float g_94906c_6ac; // 0x94906c
 extern float g_ca66b4_6ac; // 0xca66b4
-void Func_4b31c0(void* ev, int a1); // 0x4b31c0
-// callee is a thiscall member (0x4b2b30); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_4b2b30(void * a0, int a1) { DRAFT_NO_THIS(0x4b2b30); }
-// callee is a thiscall member (0x568cf0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void Func_568cf0(void * a0) { DRAFT_NO_THIS(0x568cf0); }
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 CVector* Func_4102e0(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
@@ -348,11 +345,10 @@ bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
         CVector zero = { 0.0f, 0.0f, 0.0f };
         CEventSoundQuiet_6ac ev;
         ev.Func_5fc2f0(p, g_8a1fa0_6ac, -1, &zero);
-        Func_4b31c0(&ev, 0);
-        Func_4b2b30(&ev, 0);
+        GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         int* ref = (int*)((char*)&ev + 0x14);
         if (*ref)
-            Func_568cf0(ref);
+            ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
         ev.Func_4b3c80();
     }
     return true;
@@ -555,8 +551,7 @@ check_finish:
         if (ped->IsPlayer()) {
             CVector zero = { 0.0f, 0.0f, 0.0f };
             CEventSoundQuiet ev(p, g_8a1f30_6ac, -1, &zero);
-            Func_4b31c0(&ev, 0);
-            Func_4b2b30(&ev, 0);
+            GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         }
         if (anim) {
             anim->field_1c = g_8a3ed4_6ac;

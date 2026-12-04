@@ -15,7 +15,5 @@ struct DArg {
 };
 typedef char DArg_size_check[sizeof(DArg) == 4 || sizeof(void*) != 4 ? 1 : -1];
 
-// `this` of a draft call whose object the draft lost (see docs/runtime-bugs.md): stops our exe there.
+// stops our exe at an unwritten branch (the address is the original's)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-#define DRAFT_NO_THIS(addr) (gta_missing_at(addr, "draft call: object (ecx) not recovered"), 0)
-#define DRAFT_LOST_ARG(addr) (gta_missing_at(addr, "draft call: argument not recovered"), 0)

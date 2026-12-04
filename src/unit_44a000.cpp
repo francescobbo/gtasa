@@ -2779,16 +2779,16 @@ void Func_450b90() {}
 
 
 // 0x450ba0
-void CUnk_4437ab::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CUnk_4437ab::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450bb0
-void CUnk_4437ab::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11) {}
+void CUnk_4437ab::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
 
 // 0x450bc0
-void CUnk_4437ab::Func_450bc0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
+void CUnk_4437ab::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
 
 // 0x450bd0
-void CUnk_4437ab::Func_450bd0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CUnk_4437ab::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450cb0
 void CUnk_4437ab::Func_450cb0() { field_3568 = field_3568 >= 54 ? 54 : field_3568; }
@@ -4989,8 +4989,6 @@ extern double gD44a_8a1f70; // 0x8a1f70
 extern float gD44a_8a1d44; // 0x8a1d44
 extern float gD44a_8a2014; // 0x8a2014
 extern double gD44a_8a2220; // 0x8a2220
-extern double gD44a_8a2b68; // 0x8a2b68
-extern double gD44a_8a1fa8; // 0x8a1fa8
 extern float gD44a_8a23c0; // 0x8a23c0
 extern double gD44a_8a32d0; // 0x8a32d0
 extern double gD44a_8a32c8; // 0x8a32c8
@@ -5015,7 +5013,6 @@ extern double gD44a_8a2228; // 0x8a2228
 extern int gD44a_9e6518; // 0x9e6518
 extern unsigned short gD44a_9ef5be; // 0x9ef5be
 extern char gD44a_9e6521[]; // 0x9e6521
-extern unsigned short gD44a_9e64f8[]; // 0x9e64f8
 extern char gD44a_9e6a88; // 0x9e6a88
 extern char gD44a_bfe9b0[]; // 0xbfe9b0
 extern double gD44a_8a2248; // 0x8a2248
@@ -5046,23 +5043,14 @@ extern double gD44a_8a1dc0; // 0x8a1dc0
 extern double gD44a_8a3338; // 0x8a3338
 extern double gD44a_8a2448; // 0x8a2448
 extern double gD44a_8a1fb0; // 0x8a1fb0
+extern double gD44a_8a2b68; // 0x8a2b68
+extern double gD44a_8a1fa8; // 0x8a1fa8
 extern float gD44a_8a24b8; // 0x8a24b8
 extern int gD44a_9ef5e8; // 0x9ef5e8
 
-// callee is a thiscall member (0x44bf80); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char FuncD44a_44bf80(int a0) { DRAFT_NO_THIS(0x44bf80); }
-static inline int FuncD44a_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): a thiscall member whose object the draft lost
 extern unsigned int* FuncD44a_5b3320(void* a0, unsigned int a1, int a2); // 0x5b3320
-// callee is a thiscall member (0x44b6a0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline unsigned __int64 FuncD44a_44b6a0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3) { DRAFT_NO_THIS(0x44b6a0); }
 extern unsigned int FuncD44a_560da0(unsigned int a0, int a1); // 0x560da0
-// callee is a thiscall member (0x44c1b0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char FuncD44a_44c1b0(unsigned int a0) { DRAFT_NO_THIS(0x44c1b0); }
 extern unsigned int FuncD44a_560ee0(unsigned int a0); // 0x560ee0
-// callee is a thiscall member (0x44bc40); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char FuncD44a_44bc40(int a0, float a1) { DRAFT_NO_THIS(0x44bc40); }
-// callee is a thiscall member (0x4259e0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_4259e0(void * a0) { DRAFT_NO_THIS(0x4259e0); }
 extern int FuncD44a_44b9c0(char a0, int a1); // 0x44b9c0
 extern int FuncD44a_44b9c0_1(char a0); // 0x44b9c0
 extern void FuncD44a_44c9c0(void* a0, unsigned int a1); // 0x44c9c0
@@ -5074,55 +5062,27 @@ extern unsigned int FuncD44a_853e30(); // 0x853e30
 extern void FuncD44a_778680(unsigned int a0); // 0x778680
 extern int FuncD44a_853e0c(); // 0x853e0c
 extern float FuncD44a_582a50(float a0, float a1, float a2, int a3, int a4); // 0x582a50
-// callee is a thiscall member (0x453020); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline unsigned int * FuncD44a_453020(unsigned int * a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, float a5, unsigned int a6, unsigned int a7, int a8, unsigned int a9, unsigned int a10) { DRAFT_NO_THIS(0x453020); }
-static inline void FuncD44a_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
+struct CPathFind_44a { unsigned* Func_453020(unsigned* out, float x, float y, float z, int type, float maxDist, int a, int b, int c, int d, int e); }; // 0x453020 (thiscall on the path finder, this of the callers)
 extern float FuncD44a_8547ea(); // 0x8547ea
-struct TT_FuncD44a_421b80 { struct CVector M(); }; // 0x421b80 thiscall on the first argument
-static inline float * FuncD44a_421b80(void * a0) { static struct CVector v; v = ((TT_FuncD44a_421b80*)(intptr_t)a0)->M(); return (float *)&v; }
-static inline void FuncD44a_451f20() { DRAFT_NO_THIS(0x451f20); } // stub (0x451f20): a thiscall member whose object the draft lost
 extern void FuncD44a_454630(int a0); // 0x454630
-// callee is a thiscall member (0x455230); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_455230(float a0, unsigned int a1, unsigned int a2, unsigned int a3, int a4, unsigned int a5, unsigned int a6, unsigned int a7, int a8, short * a9, int a10, float * a11, float a12, int a13, float a14, int a15, unsigned int a16, int a17, int a18) { DRAFT_NO_THIS(0x455230); }
 extern unsigned int FuncD44a_778660(int a0, int a1); // 0x778660
-// callee is a thiscall member (0x451aa0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_451aa0(unsigned int a0, unsigned int a1) { DRAFT_NO_THIS(0x451aa0); }
 void FuncD44a_57a7e0(); // 0x57a7e0
 extern unsigned int FuncD44a_821700(int a0, int a1, char* a2); // 0x821700
 extern void FuncD44a_821630(unsigned int a0, int a1); // 0x821630
 void FuncD44a_57a810(); // 0x57a810
-static inline void FuncD44a_560570() { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
-// callee is a thiscall member (0x5600f0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_5600f0(unsigned int a0) { DRAFT_NO_THIS(0x5600f0); }
-// callee is a thiscall member (0x543cd0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline float * FuncD44a_543cd0(void * a0) { DRAFT_NO_THIS(0x543cd0); }
 void FuncD44a_57c660(); // 0x57c660
 extern double FuncD44a_853c10(double a0); // 0x853c10
 extern void FuncD44a_456e00(void* a0, int a1, void* a2); // 0x456e00
-// callee is a thiscall member (0x561590); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_561590(int a0, float a1) { DRAFT_NO_THIS(0x561590); }
-static inline void FuncD44a_5188d0() { DRAFT_NO_THIS(0x5188d0); } // stub (0x5188d0): a thiscall member whose object the draft lost
 extern int FuncD44a_4e07c0(unsigned int a0, int a1); // 0x4e07c0
 extern int FuncD44a_550530(int a0); // 0x550530
-// callee is a thiscall member (0x600740); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_600740(int a0) { DRAFT_NO_THIS(0x600740); }
 extern int FuncD44a_4de870(unsigned int a0, int a1, int a2, float a3); // 0x4de870
-// callee is a thiscall member (0x4d8e10); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_4d8e10(void * a0, void * a1) { DRAFT_NO_THIS(0x4d8e10); }
 extern void FuncD44a_458260(); // 0x458260
 extern void FuncD44a_458160(); // 0x458160
-// callee is a thiscall member (0x560070); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_560070(int a0) { DRAFT_NO_THIS(0x560070); }
-// callee is a thiscall member (0x5b11d0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_5b11d0(int a0) { DRAFT_NO_THIS(0x5b11d0); }
-static inline void FuncD44a_542460() { DRAFT_NO_THIS(0x542460); } // stub (0x542460): a thiscall member whose object the draft lost
-static inline char FuncD44a_5ff670() { DRAFT_NO_THIS(0x5ff670); } // stub (0x5ff670): a thiscall member whose object the draft lost
-static inline int FuncD44a_410120() { DRAFT_NO_THIS(0x410120); } // stub (0x410120): a thiscall member whose object the draft lost
-static inline float FuncD44a_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): a thiscall member whose object the draft lost
 extern float FuncD44a_54cbd0(float a0, float a1); // 0x54cbd0
-// callee is a thiscall member (0x440a80); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline void FuncD44a_440a80(float a0) { DRAFT_NO_THIS(0x440a80); }
-extern void FuncD44a_5188c0(); // 0x5188c0
+struct CCameraFn_44a { void Func_5188d0(); void Func_5188c0(); }; // 0x5188d0 0x5188c0 (thiscall on the camera)
+extern CCameraFn_44a gCam_44a; // 0xbfc448
+struct CAnimAssoc_44a { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10 (this = the anim association)
+struct CVector2D_44a_mag { float x, y; float Magnitude(); }; // 0x4219e0
 
 // 0x44c480
 unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
@@ -5153,8 +5113,8 @@ unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
             if ((((*(unsigned char*)(iVar6 + piVar8[1]) & 0x80) == 0) &&
                  (iVar5 = *piVar8 + local_14, iVar5 != 0)) &&
                 (iVar5 != param_2) &&
-                (local_1c = iVar6, local_18 = iVar5, cVar2 = FuncD44a_44bf80(iVar5), cVar2 != '\0')) {
-                iVar3 = FuncD44a_545010();
+                (local_1c = iVar6, local_18 = iVar5, cVar2 = ((CGarage_44b*)this)->Func_44bf80((char*)(intptr_t)iVar5), cVar2 != '\0')) {
+                iVar3 = (int)(intptr_t)((CEntity*)(intptr_t)iVar5)->GetColModel();
                 psVar1 = *(short**)(iVar3 + 0x2c);
                 local_c = 0;
                 piVar8 = local_10;
@@ -5162,11 +5122,9 @@ unsigned int CUnk_unit_44a000::Func_44c480(int param_2) {
                     iVar3 = *(int*)(psVar1 + 4);
                     iVar7 = 0;
                     do {
-                        puVar4 = FuncD44a_5b3320(local_28, *(unsigned int*)(iVar5 + 0x14), iVar3 + iVar7);
-                        uVar9 = FuncD44a_44b6a0(*puVar4, puVar4[1], puVar4[2],
-                                                *(unsigned int*)(iVar7 + 0xc + *(int*)(psVar1 + 4)));
-                        iVar3 = (int)(uVar9 >> 32);
-                        if ((char)uVar9 != '\0') {
+                        puVar4 = FuncD44a_5b3320(local_28, *(unsigned int*)(iVar5 + 0x14), *(int*)(psVar1 + 4) + iVar7);
+                        if (((CGarage_44b*)this)->IsPointInsideGarage(*(CVector*)puVar4,
+                                                                      *(float*)(iVar7 + 0xc + *(int*)(psVar1 + 4)))) {
                             return 1;
                         }
                         local_c = local_c + 1;
@@ -5202,7 +5160,7 @@ void CGarage_44b::Func_44d0a0(int param_2) {
     float local_8;
 
     uVar4 = FuncD44a_560da0(0xffffffff, 0);
-    cVar3 = FuncD44a_44c1b0(uVar4);
+    cVar3 = ((CGarage_44b*)this)->Func_44c1b0((char*)(intptr_t)uVar4);
     if (cVar3 == '\0') {
         uVar4 = FuncD44a_560ee0(0xffffffff);
         cVar3 = (char)((CUnk_unit_44a000*)this)->Func_44c480((int)uVar4);
@@ -5241,9 +5199,9 @@ void CGarage_44b::Func_44d0a0(int param_2) {
                 *(float*)(iVar1 + 0x30) = local_10;
                 *(float*)(*(int*)(param_2 + 0x14) + 0x34) = local_c;
             }
-            cVar3 = FuncD44a_44bc40(param_2, gD44a_8a1e10);
+            cVar3 = ((CGarage_44b*)this)->IsEntityEntirelyInside3D((CEntity*)(intptr_t)param_2, gD44a_8a1e10);
             if (cVar3 == '\0') {
-                FuncD44a_4259e0(local_28);
+                ((CPlaceable*)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
             }
         }
     }
@@ -5699,7 +5657,7 @@ unsigned int CUnk_unit_44a000::Func_4527c0(float param_2, float param_3, float* 
 }
 
 // 0x4533f0
-unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
+unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, float param_3, float param_4, float param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
     int param_1 = (intptr_t)this;
     unsigned int* puVar2 = (unsigned int*)(param_1 + 0x10c4);
     int local_c = 0x48;
@@ -5731,11 +5689,11 @@ unsigned int* CUnk_unit_44a000::Func_4533f0(unsigned int* param_2, unsigned int 
     } while (local_c != 0);
     while (true) {
         if (iVar3 < 1) {
-            FuncD44a_453020(param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, 0);
+            ((CPathFind_44a*)this)->Func_453020(param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, 0);
             return param_2;
         }
         unsigned int tmp = 0;
-        puVar2 = FuncD44a_453020(&tmp, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, param_12);
+        puVar2 = ((CPathFind_44a*)this)->Func_453020(&tmp, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, param_12);
         uVar6 = *puVar2;
         if (param_13 != 0) {
             *param_13 = uVar6;
@@ -5875,9 +5833,20 @@ void CUnk_unit_44a000::Func_453a60(float param_2, float param_3, float param_4, 
     }
     *param_6 = local_8;
     *param_7 = local_24;
-    FuncD44a_5b3380();
-    float fVar10 = FuncD44a_8547ea();
-    *param_8 = (fVar10 * (float)180.0) / (float)3.1415927410125732;
+    // the heading from the second picked node to the first (nodes: x, y, z as shorts at +8, 1/8 m)
+    char* n8 = (char*)(intptr_t)*(int*)(param_1 + 0x804 + (local_8 & 0xffff) * 4) + (local_8 >> 16) * 0x1c;
+    char* n24 = (char*)(intptr_t)*(int*)(param_1 + 0x804 + (local_24 & 0xffff) * 4) + (local_24 >> 16) * 0x1c;
+    float p24x = (float)(*(short*)(n24 + 8) * fVar4);
+    float p24y = (float)(*(short*)(n24 + 0xa) * fVar4);
+    float p24z = (float)(*(short*)(n24 + 0xc) * fVar4);
+    float p8x = (float)(*(short*)(n8 + 8) * fVar4);
+    float p8y = (float)(*(short*)(n8 + 0xa) * fVar4);
+    float p8z = (float)(*(short*)(n8 + 0xc) * fVar4);
+    CVector hv = { p8x - p24x, p8y - p24y, p8z - p24z };
+    hv.z = 0.0f;
+    hv.Normalise();
+    float ang = (float)atan2(-hv.x, hv.y);
+    *param_8 = (float)(ang * gD44a_8a2b68 / gD44a_8a1fa8);
 }
 
 // 0x454080
@@ -5895,113 +5864,97 @@ unsigned int CUnk_unit_44a000::Func_454080(unsigned int param_2, unsigned int pa
     return param_2;
 }
 
-// 0x454110
-float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsigned char* param_4) {
-    int param_1 = (intptr_t)this;
-    unsigned char local_30[12];
-    unsigned char local_24[12];
-    float local_18;
+struct CPathNode_44a { CVector GetPos(); }; // 0x421b80 (this = the node; the position by hidden pointer)
+struct CVector2D_44a { float x, y; void Normalise(); }; // 0x451f20
 
-    if (((unsigned short)param_3 == 0xffff) || (*(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) == 0)) {
-        if (param_4 != 0) {
+// 0x454110
+// The point beside a path node on the carriageway edge: the node's position moved sideways (width byte +0x16,
+// 0.0625 m per unit plus 2.7) along the normal of the link to its first neighbour; *flag tells whether the node exists.
+float* CUnk_unit_44a000::Func_454110(float* param_2, unsigned int param_3, unsigned char* param_4) {
+    int pf = (intptr_t)this;
+    unsigned area = param_3 & 0xffff;
+    if ((unsigned short)param_3 == 0xffff || *(int*)(pf + 0x804 + area * 4) == 0) {
+        if (param_4 != 0)
             *param_4 = 0;
-        }
-        *param_2 = 0.0f;
+        param_2[0] = 0.0f;
         param_2[1] = 0.0f;
         param_2[2] = 0.0f;
         return param_2;
     }
-    if (param_4 != 0) {
+    if (param_4 != 0)
         *param_4 = 1;
-    }
-    unsigned int uVar7 = param_3 & 0xffff;
-    int iVar6 = *(int*)(param_1 + 0x804 + uVar7 * 4);
-    int iVar4 = (param_3 >> 16) * 0x1c;
-    unsigned char bVar3 = *(unsigned char*)(iVar6 + 0x16 + iVar4);
-    if ((bVar3 != 0) && ((*(unsigned char*)(iVar6 + iVar4 + 0x18) & 0xf) != 0) &&
-        (*(int*)(param_1 + 0x804 + (*(unsigned int*)(*(int*)(param_1 + 0xa44 + uVar7 * 4) +
-                                    *(short*)(gD44a_9e7294[uVar7] + 0x10 + iVar4) * 4) & 0xffff) * 4) != 0)) {
-        float* pfVar5 = FuncD44a_421b80(&local_18);
-        float dx = *pfVar5;
-        pfVar5 = FuncD44a_421b80(local_24);
-        dx = dx - *pfVar5;
-        pfVar5 = FuncD44a_421b80(local_24);
-        float dy = pfVar5[1];
-        pfVar5 = FuncD44a_421b80(local_30);
-        dy = dy - pfVar5[1];
-        FuncD44a_451f20();
-        if (dx < 0.0f) {
-            dx = -dx;
-            dy = -dy;
+    unsigned idx = param_3 >> 16;
+    char* node = (char*)(intptr_t)*(int*)(pf + 0x804 + area * 4) + idx * 0x1c;
+    unsigned char width = *(unsigned char*)(node + 0x16);
+    if (width != 0 && (*(unsigned char*)(node + 0x18) & 0xf) != 0) {
+        int sh = *(short*)((char*)(intptr_t)gD44a_9e7294[area] + idx * 0x1c + 0x10);
+        unsigned link = *(unsigned*)((char*)(intptr_t)*(int*)(pf + 0xa44 + area * 4) + sh * 4);
+        if (*(int*)(pf + 0x804 + (link & 0xffff) * 4) != 0) {
+            char* node2 = (char*)(intptr_t)*(int*)(pf + 0x804 + (link & 0xffff) * 4) + (link >> 16) * 0x1c;
+            CVector2D_44a d;
+            d.x = ((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node)->GetPos().x;
+            d.y = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node)->GetPos().y;
+            d.Normalise();
+            if (d.x < 0.0f) {
+                d.x = -d.x;
+                d.y = -d.y;
+            }
+            float ox = -d.y;
+            float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
+            ox = ox * scale;
+            float oy = d.x * scale;
+            float oz = (float)(scale * gD44a_8a1dd8);
+            CVector p = ((CPathNode_44a*)node)->GetPos();
+            param_2[0] = p.x + ox;
+            param_2[1] = p.y + oy;
+            param_2[2] = p.z + oz;
+            return param_2;
         }
-        float scale = (float)bVar3 * (float)0.0625 + (float)2.700000047683716;
-        float ox = scale * -dy;
-        float oy = scale * dx;
-        float oz = scale * (float)0.0;
-        pfVar5 = FuncD44a_421b80(local_30);
-        *param_2 = pfVar5[0] + ox;
-        param_2[1] = pfVar5[1] + oy;
-        param_2[2] = pfVar5[2] + oz;
-        return param_2;
     }
-    FuncD44a_421b80(param_2);
+    *(CVector*)param_2 = ((CPathNode_44a*)node)->GetPos();
     return param_2;
 }
 
 // 0x4542d0
-float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsigned short param_4, float* param_5, unsigned char* param_6) {
-    int param_1 = (intptr_t)this;
-    unsigned char local_4c[12];
-    unsigned char local_40[12];
-    unsigned char local_34[12];
-    unsigned char local_28[12];
-
-    if (((short)param_3 == -1) || (param_4 == 0xffff) ||
-        (*(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) == 0) ||
-        (*(int*)(param_1 + 0x804 + (unsigned int)param_4 * 4) == 0)) {
-        if (param_6 != 0) {
+// The same for the link from node param_3 to node param_4: *param_5 gets the link's heading in degrees; the point is
+// beside the first node (just its position when that has no width).
+float* CUnk_unit_44a000::Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6) {
+    int pf = (intptr_t)this;
+    if ((unsigned short)param_3 == 0xffff || (unsigned short)param_4 == 0xffff ||
+        *(int*)(pf + 0x804 + (param_3 & 0xffff) * 4) == 0 || *(int*)(pf + 0x804 + (param_4 & 0xffff) * 4) == 0) {
+        if (param_6 != 0)
             *param_6 = 0;
-        }
-        *param_2 = 0.0f;
+        param_2[0] = 0.0f;
         param_2[1] = 0.0f;
         param_2[2] = 0.0f;
         return param_2;
     }
-    if (param_6 != 0) {
+    if (param_6 != 0)
         *param_6 = 1;
-    }
-    int iVar1 = *(int*)(param_1 + 0x804 + (param_3 & 0xffff) * 4) + (param_3 >> 16) * 0x1c;
-    float* pfVar4 = FuncD44a_421b80(local_28);
-    float fVar3 = *pfVar4;
-    pfVar4 = FuncD44a_421b80(local_34);
-    float fVar2 = *pfVar4;
-    (void)(fVar3 - fVar2);
-    FuncD44a_421b80(local_40);
-    FuncD44a_421b80(local_4c);
-    float fVar6 = FuncD44a_8547ea();
-    *param_5 = (fVar6 * (float)180.0) / (float)3.1415927410125732;
-    if (*(char*)(iVar1 + 0x16) == '\0') {
-        FuncD44a_421b80(param_2);
+    char* node1 = (char*)(intptr_t)*(int*)(pf + 0x804 + (param_3 & 0xffff) * 4) + (param_3 >> 16) * 0x1c;
+    char* node2 = (char*)(intptr_t)*(int*)(pf + 0x804 + (param_4 & 0xffff) * 4) + (param_4 >> 16) * 0x1c;
+    float dx = -(((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node1)->GetPos().x);
+    float dy = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node1)->GetPos().y;
+    float ang = (float)atan2(dx, dy);
+    *param_5 = (float)(ang * gD44a_8a2b68 / gD44a_8a1fa8);
+    unsigned char width = *(unsigned char*)(node1 + 0x16);
+    if (width == 0) {
+        *(CVector*)param_2 = ((CPathNode_44a*)node1)->GetPos();
         return param_2;
     }
-    pfVar4 = FuncD44a_421b80(local_4c);
-    float dx = *pfVar4;
-    pfVar4 = FuncD44a_421b80(local_40);
-    float local_10 = dx - *pfVar4;
-    pfVar4 = FuncD44a_421b80(local_4c);
-    float dy = pfVar4[1];
-    pfVar4 = FuncD44a_421b80(local_40);
-    dy = dy - pfVar4[1];
-    FuncD44a_5b3380();
-    float local_24 = -local_10;
-    float scale = (float)*(unsigned char*)(iVar1 + 0x16) * (float)0.0625 + (float)2.700000047683716;
-    float local_1c = scale * dy;
-    float oy = local_24 * scale;
-    float oz = scale * (float)0.0;
-    pfVar4 = FuncD44a_421b80(local_4c);
-    *param_2 = local_1c + pfVar4[0];
-    param_2[1] = pfVar4[1] + oy;
-    param_2[2] = pfVar4[2] + oz;
+    CVector n; // sic: the original normalises with an uninitialised z
+    n.x = ((CPathNode_44a*)node2)->GetPos().x - ((CPathNode_44a*)node1)->GetPos().x;
+    n.y = ((CPathNode_44a*)node2)->GetPos().y - ((CPathNode_44a*)node1)->GetPos().y;
+    n.Normalise();
+    float nx = -n.x;
+    float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
+    float ox = scale * n.y;
+    float oy = nx * scale;
+    float oz = (float)(scale * gD44a_8a1dd8);
+    CVector p = ((CPathNode_44a*)node1)->GetPos();
+    param_2[0] = ox + p.x;
+    param_2[1] = p.y + oy;
+    param_2[2] = p.z + oz;
     return param_2;
 }
 
@@ -6092,14 +6045,15 @@ void CUnk_unit_44a000::Func_454fc0(unsigned short* param_2, unsigned int param_3
 }
 
 // 0x455d20
-int __stdcall Func_455d20(unsigned int param_1, unsigned int param_2, unsigned int param_3, float param_4,
-                unsigned int param_5, unsigned int param_6, unsigned int param_7) {
-    FuncD44a_455230(param_4, param_5, param_6, param_7, 0xffff, param_1, param_2, param_3,
-                    0, &gD44a_9e6a68, 0, &param_4, gD44a_8a1f30, 0, gD44a_8a24c8, 0, gD44a_914840, 0, 0);
-    if (param_4 < gD44a_8a2228) {
-        return 1;
-    }
-    return 0;
+// thiscall on the path finder (this goes straight on to 0x455230): whether the path from a to b is shorter than
+// gD44a_8a2228; the type slot (+0x14) receives the distance (a union here)
+int __fastcall Func_455d20(CPathFind* self, int, float ax, float ay, float az, int type, float bx, float by, float bz) {
+    union { int i; float f; } td;
+    td.i = type;
+    CVector a = { ax, ay, az };
+    CVector b = { bx, by, bz };
+    self->DoPathSearch(td.i, a, 0xffff, b, 0, &gD44a_9e6a68, 0, &td.f, gD44a_8a1f30, 0, gD44a_8a24c8, 0, gD44a_914840, 0, 0);
+    return td.f < gD44a_8a2228;
 }
 
 // 0x455ff0
@@ -6239,9 +6193,9 @@ void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
         if (0 < gD44a_9e6518) {
             do {
                 unsigned int uVarA = *(unsigned int*)&gS_9ef5bc[iVar8];
-                unsigned int uVarB = ((unsigned int)gD44a_9e64f8[iVar8 * 2] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
-                FuncD44a_451aa0(uVarB, uVarA);
-                FuncD44a_451aa0(uVarA, uVarB);
+                unsigned int uVarB = ((unsigned int)(unsigned short)g_9e64f8[iVar8] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
+                ((CBulkView_44a000*)this)->Func_451aa0(uVarB, uVarA);
+                ((CBulkView_44a000*)this)->Func_451aa0(uVarA, uVarB);
                 iVar8 = iVar8 + 1;
             } while (iVar8 < gD44a_9e6518);
         }
@@ -6262,15 +6216,15 @@ void CPathFind::Func_456d30(int area) {
 // 0x456e70
 void Func_456e70(int param_1, char* param_2, float* param_3) {
     unsigned char local_44[12];
-    int iVar5 = FuncD44a_545010();
+    int iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
     float local_1c = *(float*)(iVar5 + 0x10) + (float)0.30000001192092896;
-    iVar5 = FuncD44a_545010();
+    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
     float local_20 = *(float*)(iVar5 + 4) - (float)0.30000001192092896;
-    iVar5 = FuncD44a_545010();
+    iVar5 = (int)(intptr_t)((CEntity*)(intptr_t)param_1)->GetColModel();
     float local_18 = *(float*)(iVar5 + 0xc) + (float)0.30000001192092896;
     if (*(int*)(param_1 + 0x14) == 0) {
-        FuncD44a_560570();
-        FuncD44a_5600f0(*(unsigned int*)(param_1 + 0x14));
+        ((CPlaceable*)(intptr_t)param_1)->AllocateMatrix();
+        ((CPlaceable*)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)param_1)->m_matrix);
     }
     float* mat = *(float**)(param_1 + 0x14);
     float local_38 = mat[4];
@@ -6280,7 +6234,7 @@ void Func_456e70(int param_1, char* param_2, float* param_3) {
     float local_c = *param_3 - mat[12];
     float local_10 = param_3[1] - mat[13];
     float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24);
-    float* pfVar6 = FuncD44a_543cd0(local_44);
+    float* pfVar6 = ((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_44));
     if ((*param_3 <= *pfVar6 + fVar1) &&
         (param_3[1] <= pfVar6[1] + fVar1) &&
         (*pfVar6 - fVar1 <= *param_3 + (float)28.0) &&
@@ -6321,8 +6275,8 @@ void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
             iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
             float local_20 = *(float*)(iVar4 + 0xc) + gD44a_8a2248;
             if (*(int*)(((int)(intptr_t)iVar6) + 0x14) == 0) {
-                FuncD44a_560570();
-                FuncD44a_5600f0(*(unsigned int*)(((int)(intptr_t)iVar6) + 0x14));
+                ((CPlaceable*)iVar6)->AllocateMatrix();
+                ((CPlaceable*)iVar6)->m_placement.UpdateMatrix(((CPlaceable*)iVar6)->m_matrix);
             }
             float* mat = *(float**)(((int)(intptr_t)iVar6) + 0x14);
             float local_40 = mat[4];
@@ -6332,7 +6286,7 @@ void Func_457140(unsigned int* param_1, char* param_2, float* param_3) {
             float local_14 = *param_3 - mat[12];
             float local_18 = param_3[1] - mat[13];
             float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(((int)(intptr_t)iVar6) + 0x22)] + 0x14) + 0x24);
-            float* pfVar5 = FuncD44a_543cd0(local_4c);
+            float* pfVar5 = ((float*)((CEntity*)iVar6)->GetBoundCentre((CVector*)local_4c));
             if ((*param_3 <= *pfVar5 + fVar1) &&
                 (param_3[1] <= pfVar5[1] + fVar1) &&
                 (*pfVar5 - fVar1 <= *param_3 + gD44a_8a3318) &&
@@ -6403,14 +6357,14 @@ void Func_457450(int param_1, char* param_2, float* param_3) {
         }
         local_14 = param_3[1] - *(float*)(*(int*)(param_1 + 0x14) + 0x34);
         float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24);
-        float* pfVar6 = FuncD44a_543cd0(local_48);
+        float* pfVar6 = ((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_48));
         if ((*param_3 <= *pfVar6 + fVar1) &&
             (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
-             param_3[1] <= FuncD44a_543cd0(local_48)[1] + fVar1) &&
+             param_3[1] <= ((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_48))[1] + fVar1) &&
             (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
-             *FuncD44a_543cd0(local_48) - fVar1 <= *param_3 + gD44a_8a3318) &&
+             *((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_48)) - fVar1 <= *param_3 + gD44a_8a3318) &&
             (fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(param_1 + 0x22)] + 0x14) + 0x24),
-             FuncD44a_543cd0(local_48)[1] - fVar1 <= param_3[1] + gD44a_8a3318)) {
+             ((float*)((CEntity*)(intptr_t)param_1)->GetBoundCentre((CVector*)local_48))[1] - fVar1 <= param_3[1] + gD44a_8a3318)) {
             int ix = 0;
             float step = (float)gD44a_8a2270;
             int outer = 0x28;
@@ -6457,8 +6411,8 @@ void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
                 iVar4 = (intptr_t)((CEntity*)((int)(intptr_t)iVar6))->GetColModel();
                 float local_20 = *(float*)(iVar4 + 0xc) + 0.30000001192092896;
                 if (*(int*)(((int)(intptr_t)iVar6) + 0x14) == 0) {
-                    FuncD44a_560570();
-                    FuncD44a_5600f0(*(unsigned int*)(((int)(intptr_t)iVar6) + 0x14));
+                    ((CPlaceable*)iVar6)->AllocateMatrix();
+                    ((CPlaceable*)iVar6)->m_placement.UpdateMatrix(((CPlaceable*)iVar6)->m_matrix);
                 }
                 float* mat = *(float**)(((int)(intptr_t)iVar6) + 0x14);
                 float local_40 = mat[4];
@@ -6468,7 +6422,7 @@ void Func_457720(unsigned int* param_1, char* param_2, float* param_3) {
                 float local_14 = *param_3 - mat[12];
                 float local_18 = param_3[1] - mat[13];
                 float fVar1 = *(float*)(*(int*)(gD44a_b12818[*(short*)(((int)(intptr_t)iVar6) + 0x22)] + 0x14) + 0x24);
-                float* pfVar5 = FuncD44a_543cd0(local_4c);
+                float* pfVar5 = ((float*)((CEntity*)iVar6)->GetBoundCentre((CVector*)local_4c));
                 if ((*param_3 <= *pfVar5 + fVar1) &&
                     (param_3[1] <= pfVar5[1] + fVar1) &&
                     (*pfVar5 - fVar1 <= *param_3 + 28.0) &&
@@ -6721,7 +6675,7 @@ void CUnk_unit_44a000::Func_4586d0() {
     CPlayerInfo* curPlayer = (CPlayerInfo*)gPlayers[gPlayerIndex_44c9];
     if ((gD44a_9ef5ed != '\0') && (gD44a_9ef5f4 < gD44a_c0fd74)) {
         curPlayer->Func_561590(0, 1e+04f);
-        FuncD44a_5188d0();
+        gCam_44a.Func_5188d0();
         gD44a_9ef5ed = '\0';
         gD44a_9ef5f0 = 0;
         int iVar9 = FuncD44a_4e07c0(*(unsigned int*)(iVar8 + 0x18), 0x93);
@@ -6729,12 +6683,12 @@ void CUnk_unit_44a000::Func_4586d0() {
             iVar9 = FuncD44a_550530(0);
             *(unsigned short*)(iVar9 + 0x10e) = *(unsigned short*)(iVar9 + 0x10e) & 0xffbf;
             if (*(int*)(iVar8 + 0x530) == 0x13) {
-                FuncD44a_600740(1);
+                ((CPed*)(intptr_t)iVar8)->SetPedState(1);
             }
         } else {
             iVar9 = FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x92, 8.0f);
             *(unsigned short*)(iVar9 + 0x2e) = *(unsigned short*)(iVar9 + 0x2e) & 0xfffb;
-            FuncD44a_4d8e10((void*)FuncD44a_458260, (void*)iVar8);
+            ((CAnimAssoc_44a*)(intptr_t)iVar9)->Func_4d8e10((void*)FuncD44a_458260, iVar8);
         }
     }
     int iVar9 = (int)FuncD44a_560da0(0xffffffff, 0);
@@ -6776,39 +6730,41 @@ void CUnk_unit_44a000::Func_4586d0() {
                         unsigned int uStack_14 = (unsigned int)FuncD44a_853e0c() & 0x3ff;
                         int obj = *piVar12;
                         if (*(int*)(obj + 0x14) == 0) {
-                            FuncD44a_560570();
-                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                            ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                            ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                         }
                         *(float*)(*(int*)(obj + 0x14) + 0x28) =
                             (float)uStack_14 / (float)16000.0 + (float)1.0;
                     } else {
                         int obj = *piVar12;
                         if (*(int*)(obj + 0x14) == 0) {
-                            FuncD44a_560570();
-                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                            ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                            ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                         }
                         *(float*)(*(int*)(obj + 0x14) + 0x28) = 1.0f;
                     }
                     int rwObj = *(int*)(*piVar12 + 0x18);
                     if (rwObj != 0) {
                         int frame = *(int*)(rwObj + 4) + 0x10;
-                        if (*(int*)(*piVar12 + 0x14) == 0) {
-                            FuncD44a_560070(frame);
+                        CPlaceable* po = (CPlaceable*)(intptr_t)*piVar12;
+                        if (po->m_matrix == 0) {
+                            po->m_placement.UpdateRwMatrix((float*)(intptr_t)frame);
                         } else {
-                            FuncD44a_5b11d0(frame);
+                            po->m_matrix->UpdateRwMatrix((float*)(intptr_t)frame);
                         }
                     }
-                    FuncD44a_542460();
-                    if (bVar6 && (gD44a_9ef5ec == '\0') && (FuncD44a_5ff670() != '\0')) {
+                    ((CEntity*)(intptr_t)*piVar12)->UpdateRwFrame();
+                    if (bVar6 && (gD44a_9ef5ec == '\0') && (((CPed*)(intptr_t)iVar8)->Func_5ff670() != '\0')) {
                         float fVar4 = local_10 - *(float*)&piVar12[-10];
                         if (fabsf(fVar4) < 1.0f) {
                             float fVar5 = fVar1 - *(float*)&piVar12[-9];
                             if (fabsf(fVar5) < 1.0f) {
-                                int c1 = FuncD44a_410120();
-                                int c2 = FuncD44a_410120();
+                                int c1 = (int)(intptr_t)((CPlaceable*)(intptr_t)*piVar12)->GetMatrix();
+                                int c2 = (int)(intptr_t)((CPlaceable*)(intptr_t)*piVar12)->GetMatrix();
                                 float fVar2 = *(float*)(c2 + 0x14);
                                 float fVar3 = *(float*)(c1 + 0x10);
-                                float fVar13 = FuncD44a_4219e0();
+                                CVector2D_44a_mag mv = { fVar4, fVar5 };
+                                float fVar13 = mv.Magnitude();
                                 if ((fVar3 * fVar4 + fVar2 * fVar5) / fVar13 < (float)-0.8500000238418579) {
                                     int obj = *piVar12;
                                     int mat = *(int*)(obj + 0x14);
@@ -6819,14 +6775,14 @@ void CUnk_unit_44a000::Func_4586d0() {
                                     }
                                     *(float*)(iVar8 + 0x558) = ang;
                                     *(float*)(iVar8 + 0x55c) = ang;
-                                    FuncD44a_440a80(ang);
-                                    FuncD44a_600740(0x13);
+                                    ((CPlaceable*)(intptr_t)iVar8)->SetHeading(ang);
+                                    ((CPed*)(intptr_t)iVar8)->SetPedState(0x13);
                                     int pad = FuncD44a_550530(0);
                                     *(unsigned short*)(pad + 0x10e) = *(unsigned short*)(pad + 0x10e) | 0x40;
-                                    FuncD44a_5188c0();
-                                    FuncD44a_561590(1, 1e+04f);
-                                    FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x91, 4.0f);
-                                    FuncD44a_4d8e10((void*)FuncD44a_458160, piVar12 - 10);
+                                    gCam_44a.Func_5188c0();
+                                    curPlayer->Func_561590(1, 1e+04f);
+                                    int assoc = FuncD44a_4de870(*(unsigned int*)(iVar8 + 0x18), 0, 0x91, 4.0f);
+                                    ((CAnimAssoc_44a*)(intptr_t)assoc)->Func_4d8e10((void*)FuncD44a_458160, (int)(intptr_t)(piVar12 - 10));
                                     gD44a_9ef5ec = '\x01';
                                     gD44a_9ef5e8 = iVar8;
                                 }
@@ -6844,16 +6800,16 @@ void CUnk_unit_44a000::Func_4586d0() {
                     if (((gD44a_c0fd74 / 0x758) & 1) == 0) {
                         int obj = *piVar12;
                         if (*(int*)(obj + 0x14) == 0) {
-                            FuncD44a_560570();
-                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                            ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                            ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                         }
                         *(float*)(*(int*)(obj + 0x14) + 0x28) = 1.0f;
                     } else {
                         unsigned int uStack_14 = (unsigned int)FuncD44a_853e0c() & 0x3ff;
                         int obj = *piVar12;
                         if (*(int*)(obj + 0x14) == 0) {
-                            FuncD44a_560570();
-                            FuncD44a_5600f0(*(unsigned int*)(obj + 0x14));
+                            ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                            ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                         }
                         *(float*)(*(int*)(obj + 0x14) + 0x28) =
                             (float)uStack_14 / (float)16000.0 + (float)1.0;
@@ -6861,14 +6817,15 @@ void CUnk_unit_44a000::Func_4586d0() {
                     int rwObj = *(int*)(*piVar12 + 0x18);
                     if (rwObj != 0) {
                         int frame = *(int*)(rwObj + 4) + 0x10;
-                        if (*(int*)(*piVar12 + 0x14) != 0) {
-                            FuncD44a_5b11d0(frame);
-                            FuncD44a_542460();
+                        CPlaceable* po = (CPlaceable*)(intptr_t)*piVar12;
+                        if (po->m_matrix != 0) {
+                            po->m_matrix->UpdateRwMatrix((float*)(intptr_t)frame);
+                            ((CEntity*)(intptr_t)*piVar12)->UpdateRwFrame();
                             break;
                         }
-                        FuncD44a_560070(frame);
+                        po->m_placement.UpdateRwMatrix((float*)(intptr_t)frame);
                     }
-                    FuncD44a_542460();
+                    ((CEntity*)(intptr_t)*piVar12)->UpdateRwFrame();
                     break;
                 }
                 }

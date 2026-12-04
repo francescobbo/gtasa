@@ -1583,15 +1583,10 @@ extern char g_bfcdb8;    // 0xbfcdb8 (flag)
 extern char g_ca6da0[];  // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
 extern char g_94564c[];  // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 extern char g_945654[];  // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
-static inline char Func_421df0(float* p, float r, void* area) { DRAFT_NO_THIS(0x421df0); } // stub (0x421df0): the draft passes fewer arguments than the callee takes
-static inline char Func_421f00(float* p, float r) { DRAFT_NO_THIS(0x421f00); } // stub (0x421f00): the draft passes fewer arguments than the callee takes
-static inline void Func_421d10(float x, float y, float z) { DRAFT_NO_THIS(0x421d10); } // stub (0x421d10): the draft passes fewer arguments than the callee takes
-float* Func_404b30();                            // 0x404b30 shortcut: member (ecx = unnamed object), draft calls it bare
+void __fastcall Func_421d10(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
 void __fastcall Func_4259e0(CPed* ped, int, float* v);           // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
 void __fastcall Func_6add10(CPed* ped, int, void* t, int slot, int b); // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
 int Func_853e0c();                               // 0x853e0c random int
-float Func_854350();                             // 0x854350 float
-float Func_854480();                             // 0x854480 float
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static float* EntityPos_617(char* e) {
     char* par = *(char**)(e + 0x14);
@@ -1604,7 +1599,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (Func_421df0(p, g_8a1d44, g_bfce94) || (g_bfcdb8 && Func_421df0(p, g_8a1d44, g_bfcedc))) {
+    if (gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)p, g_8a1d44, g_bfcedc))) {
         float* pp = EntityPos_617(FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
@@ -1640,7 +1635,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
             continue;
         // ring offset around the first point (table at 0xca6da0), placed on the ground
         float ox = *(float*)(g_ca6da0 + 8 * k), oy = *(float*)(g_ca6da0 + 8 * k + 4);
-        float* cam = Func_404b30();
+        float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
         Func_4259e0(np, 0, v);
         float* ep = EntityPos_617((char*)np);
@@ -1654,17 +1649,17 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
-        float dh = fabs(h - Func_404b30()[2]);
+        float dh = fabs(h - ((float*)first->GetPosition())[2]);
         if (dh > g_8a1dcc) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
         float pos2[3] = {ps[0], ps[1], h};
-        if (!IsLineOfSightClear((CVector*)pos2, (CVector*)Func_404b30(), 1, 1, 1, 1, 1, 1, 1)) {
+        if (!IsLineOfSightClear((CVector*)pos2, first->GetPosition(), 1, 1, 1, 1, 1, 1, 1)) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
-        Func_421d10(ps[0], ps[1], h);
+        Func_421d10(np, 0, ps[0], ps[1], h);
         peds[n++] = np;
         SetClumpPluginInt(np->m_rwObject, 0);
     }
@@ -1698,9 +1693,9 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     if (g < 0)
         return 0;
     float spacing = g_8a1fb0 / (float)a1;
-    float r = g_8a1dd0 / (1.0f - Func_854350());
+    float r = g_8a1dd0 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
     float len = (float)sqrt(r);
-    if (Func_421f00(p, len)) {
+    if (gCamera.IsSphereVisible((CVector*)p, len)) {
         float* pp = EntityPos_617(FindPlayerPed(-1));
         float dx = p[0] - pp[0], dy = p[1] - pp[1];
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
@@ -1713,8 +1708,8 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     CPed* peds[8];
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
         float dist = len * (((float)Func_853e0c() / g_8a1f20) * g_8a2238 - g_8a1fc0) * spacing;
-        float ca = Func_854350();
-        float sa = Func_854480();
+        float ca = (float)cos(0.0f /* x87 operand lost in the draft */); // _CIcos
+        float sa = (float)sin(0.0f /* x87 operand lost in the draft */); // _CIsin
         float px = p[0] + ca * dist;
         float py = p[1] + sa * dist;
         float pz = p[2] + g_8a1dc0;

@@ -55,12 +55,12 @@ extern const float g_8a251c;                    // 0x8a251c
 extern float g_c97e7c;                          // 0xc97e7c (threshold)
 void  __fastcall Func_5b3380(float* v, int);                    // 0x5b3380 (thiscall, ecx = v)
 char  Func_60da60(void* ent, void* ped, int a); // 0x60da60
-static inline int Func_646b90(void* p) { DRAFT_NO_THIS(0x646b90); } // stub (0x646b90): the draft passes fewer arguments than the callee takes
-static inline float Func_621a80(void* ped, int a) { DRAFT_NO_THIS(0x621a80); } // stub (0x621a80): the draft passes fewer arguments than the callee takes
+int __fastcall Func_646b90(void* self, int, void* p); // 0x646b90 (ecx = this task; ret 4)
+float __fastcall Func_621a80(void* intel, int, void* ped, int a); // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);               // 0x639c00 operator new
-static inline void* Func_654f40(void* self) { DRAFT_NO_THIS(0x654f40); } // stub (0x654f40): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_654f40(void* self, int); // 0x654f40 task ctor (returns this)
 void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r); // 0x651550
-static inline void Func_6550a0(void* self, void* task) { DRAFT_NO_THIS(0x6550a0); } // stub (0x6550a0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag); // 0x639f80
 void  __fastcall Func_6960b0(void* self, int, void* pos, void* entity); // 0x6960b0
 void  __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
@@ -70,7 +70,7 @@ int Func_64cf70(void* self, void* p) {
     char* A = (char*)self;
     char* P = (char*)p;
     char* ped = *(char**)(A + 0x10);
-    if (!ped) return Func_646b90(p);
+    if (!ped) return Func_646b90(self, 0, p);
 
     char inRange = Func_60da60(p, ped, 1);
     bool reset = false;
@@ -87,7 +87,7 @@ int Func_64cf70(void* self, void* p) {
         char* m = *(char**)(P + 0x14);
         float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
         Func_5b3380(v, 0);
-        float dist = Func_621a80(ped, 1);
+        float dist = Func_621a80(*(void**)(P + 0x47c), 0, ped, 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
     }
@@ -117,13 +117,13 @@ int Func_64cf70(void* self, void* p) {
         if (((int(*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
             ((char(*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* a = Func_639c00(0x40);
-            if (a) Func_654f40(a);
+            void* ta = a ? Func_654f40(a, 0) : 0;
             void* b = Func_639c00(0x20);
             void* tb = b ? Func_651550(b, 0, 1000, 0, 0, g_8a251c) : 0;
-            Func_6550a0(A, tb);
+            Func_6550a0(ta, 0, tb);
             void* c = Func_639c00(0x20);
             void* tc = c ? Func_639f80(c, 0, 4, *(int*)(P + 0x4d4), g_8a2540, 0) : 0;
-            Func_6550a0(A, tc);
+            Func_6550a0(ta, 0, tc);
             return 0;
         }
     }

@@ -155,13 +155,15 @@ struct CPedCall_6b8810 {                       // this = a ped
     char Func_5fb3e0(int a);                   // 0x5fb3e0
     void Func_602660(int a);                   // 0x602660 (ecx = ped assumed, not verified in 0x6b9200)
     void Func_5fc410();                        // 0x5fc410 (ecx = owner assumed)
+    char Func_5fb9a0();                        // 0x5fb9a0 (CPed::IsPlayer, ecx = ped)
+    void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00 (ecx = ped, ret 0x18)
 };
 struct CPedPos_6b8810 { float* GetPosition(); }; // 0x404b30
 struct CEntityRef_6b8810 {                     // this = the entity a reference slot points at
     void Func_568cf0(void** slot);             // 0x568cf0 (old target: reference dropped)
     void Func_568e60(void** slot);             // 0x568e60 (new target: reference taken)
 };
-struct CWantedCall_6b8810 { char Func_57c250(void* ped); }; // 0x57c250 (this = the wanted record)
+struct CWantedCall_6b8810 { char Func_57c250(void* ped); char Func_57b930(void* ped, int a); }; // 0x57c250, 0x57b930 (this = the wanted record)
 struct CNewTask_6b8810 {                       // this = a freshly allocated task (0x639c00 result)
     unsigned int Func_6604a0(void* a, void* b, int c, int d, float e); // 0x6604a0
     unsigned int Func_664120(void* a);         // 0x664120
@@ -494,18 +496,19 @@ extern float g_8a24b8;                                 // 0x8a24b8
 extern float g_8a37f8;                                 // 0x8a37f8
 extern double g_8a2458;                                 // 0x8a2458
 extern float g_8a34c8;                                 // 0x8a34c8
-static inline float Func_406f30() { DRAFT_NO_THIS(0x406f30); } // stub (0x406f30): the draft passes fewer arguments than the callee takes
-static inline int Func_6ad8f0(int a) { DRAFT_NO_THIS(0x6ad8f0); } // stub (0x6ad8f0): the draft passes fewer arguments than the callee takes
+float __fastcall Len2D_406f30(float* v, int);          // 0x406f30 (2D length of v, ecx = v)
+struct CTaskMgr_6b8810 { int Func_6ad8f0(int type); }; // 0x6ad8f0 (this = the ped's task manager: intelligence (+0x47c) + 4)
+struct CTaskA_6b8810 { char Func_6a3f10(); void Func_6a3ee0(int a); }; // 0x6a3f10, 0x6a3ee0
+static inline int FindTask_6b8810(int ped, int type) { return ((CTaskMgr_6b8810*)(*(int*)(ped + 0x47c) + 4))->Func_6ad8f0(type); }
+static float DistXY_6b8810(int a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
+    float* pa = *(int*)(a + 0x14) == 0 ? (float*)(a + 4) : (float*)(*(int*)(a + 0x14) + 0x30);
+    float* pb = *(int*)(b + 0x14) == 0 ? (float*)(b + 4) : (float*)(*(int*)(b + 0x14) + 0x30);
+    float d[3] = { pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2] };
+    return Len2D_406f30(d, 0);
+}
 char Func_676ba0(int ped, int a, int b);               // 0x676ba0
-static inline char Func_6a3f10() { DRAFT_NO_THIS(0x6a3f10); } // stub (0x6a3f10): the draft passes fewer arguments than the callee takes
-static inline void Func_6a3ee0(int a) { DRAFT_NO_THIS(0x6a3ee0); } // stub (0x6a3ee0): the draft passes fewer arguments than the callee takes
-static inline char Func_5fb9a0() { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
-static inline void Func_60bd00(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-static inline char Func_57b930(void* wanted, int a) { DRAFT_NO_THIS(0x57b930); } // stub (0x57b930): the draft passes fewer arguments than the callee takes
-static inline char Func_70be30() { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): the draft passes fewer arguments than the callee takes
-char Func_70be70();                                    // 0x70be70
-static inline char Func_70bcd0(int ped) { DRAFT_NO_THIS(0x70bcd0); } // stub (0x70bcd0): the draft passes fewer arguments than the callee takes
-char Func_76dcb0();                                    // 0x76dcb0
+// 0x76dcb0 is CWeapon::Func_76dcb0 (thiscall, bool) on the ped's current weapon slot
+static inline bool CurWeapon_76dcb0(int ped) { CPed* p = (CPed*)(intptr_t)ped; return p->m_weapons[p->m_currentWeaponSlot].Func_76dcb0(); }
 void Func_560f00_3(int a, int b, int c);               // 0x560f00 (the 3-argument use of the same function)
 struct CNewSub_6b8810 {                                // this = a freshly allocated task (0x639c00 result)
     unsigned int Func_6641c0(int a);                   // 0x6641c0
@@ -595,7 +598,7 @@ unsigned int CArrestSubtasks_6b8810::Func_6ba090(int type, int other) {
         }
     } else if (type < 0x44d) {
         if (type == 0x44c) {
-            if (*(int*)(ped + 0x58c) != 0 && Func_70bcd0(ped)) {
+            if (*(int*)(ped + 0x58c) != 0 && ((CVehicle*)(intptr_t)*(int*)(ped + 0x58c))->Func_70bcd0((CPed*)(intptr_t)ped)) {
                 int obj = *(int*)(ped + 0x58c);
                 *(unsigned char*)(obj + 0x428) |= 0x20;
                 *(unsigned char*)(obj + 0x36) = (unsigned char)((*(unsigned char*)(obj + 0x36) & 7) | 0x48);
@@ -653,7 +656,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                 goto L74d;
             if (cur != 0x2d2)
                 goto apply;
-            a = Func_6ad8f0(0x2c0);
+            a = FindTask_6b8810(self[4], 0x2c0);
             if (a == 0) {
             L5ce:
                 if ((*(unsigned int*)(self[4] + 0x46c) & 0x100) != 0) {
@@ -663,7 +666,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                     goto apply;
                 }
             } else if ((*(unsigned int*)(self[4] + 0x46c) & 0x100) != 0) {
-                if (Func_406f30() < g_8a2458) {
+                if (DistXY_6b8810(self[4], (intptr_t)p) < g_8a2458) {
                     state = 0x33d;
                     goto apply;
                 }
@@ -673,7 +676,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
             goto apply;
         }
         // cur == 0x2d8
-        a = Func_6ad8f0(0x2c0);
+        a = FindTask_6b8810(self[4], 0x2c0);
         if (a == 0) {
         L6a7:
             if ((*(unsigned int*)(self[4] + 0x46c) & 0x100) != 0) {
@@ -684,14 +687,14 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
                     goto apply;
                 }
             L716:
-                if (Func_76dcb0() != 0) {
+                if (CurWeapon_76dcb0(self[4]) != 0) {
                     pedc = (CPedCall_6b8810*)self[4];
                     pedc->Func_602660(pedc->Func_5fb3e0(0x19) ? 0x19 : 0x16);
                 }
                 goto L93d;
             }
         } else if ((*(unsigned int*)(self[4] + 0x46c) & 0x100) != 0) {
-            if (Func_406f30() < g_8a2458) {
+            if (DistXY_6b8810(self[4], (intptr_t)p) < g_8a2458) {
                 state = 0x33d;
                 goto apply;
             }
@@ -709,12 +712,12 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
         goto apply;
     }
     // cur == 1000
-    a = Func_6ad8f0(0xd0);
-    if (a != 0 && Func_6a3f10() != 0) {
+    a = FindTask_6b8810(self[4], 0xd0);
+    if (a != 0 && ((CTaskA_6b8810*)(intptr_t)a)->Func_6a3f10() != 0) {
         pa = (*(int*)(self[4] + 0x14) == 0) ? (float*)(self[4] + 4) : (float*)(*(int*)(self[4] + 0x14) + 0x30);
         pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
-        if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && Func_406f30() <= g_8a34c8) {
-            Func_6a3ee0(100000);
+        if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(self[4], (intptr_t)p) <= g_8a34c8) {
+            ((CTaskA_6b8810*)(intptr_t)a)->Func_6a3ee0(100000);
             state = 0x44c;
             goto apply;
         }
@@ -726,20 +729,19 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     b = *(int*)(self[4] + 0x58c);
     if (*(int*)(b + 0x590) == 5 || *(int*)(b + 0x594) == 4 || *(int*)(b + 0x594) == 3)
         goto L716;
-    if (Func_76dcb0() == 0) {
-        Func_560f00_3(-1, (intptr_t)p, 2);
-        if (Func_57b930(p, 2) != 0)
+    if (CurWeapon_76dcb0(self[4]) == 0) {
+        if (((CWantedCall_6b8810*)FindPlayerWanted(-1))->Func_57b930(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
-        if (self[8] == *(int*)(self[4] + 0x58c) || Func_6ad8f0(0x2c0) != 0)
+        if (self[8] == *(int*)(self[4] + 0x58c) || FindTask_6b8810(self[4], 0x2c0) != 0)
             goto apply;
         b = *(int*)(self[4] + 0x58c);
         if (*(int*)(b + 0x590) == 9 || *(int*)(b + 0x594) == 2) {
             state = 0x2bf;
             goto apply;
         }
-        if (Func_70be30() == 0 && Func_70be70() == 0) {
+        if (((CVehicle*)(intptr_t)b)->Func_70be30() == 0 && ((CVehicle*)(intptr_t)b)->Func_70be70() == 0) {
             state = 0x2d2;
             goto apply;
         }
@@ -748,10 +750,10 @@ L93d:
     state = 0x3eb;
 
 apply:
-    if (self[4] != 0 && Func_5fb9a0() != 0) {
+    if (self[4] != 0 && ((CPedCall_6b8810*)(intptr_t)self[4])->Func_5fb9a0() != 0) {
         // sic: the original calls 0x560f00 twice here; the 2nd call's result is unused
         if (*((char*)FindPlayerWanted(-1) + 0x18) == 1)
-            Func_60bd00(199, 0, 1.0f, 0, 0, 0);
+            ((CPedCall_6b8810*)p)->Func_60bd00(199, 0, 1.0f, 0, 0, 0);
         else
             Func_560f00_3(-1, 0, 0);
     }
@@ -1094,7 +1096,7 @@ bool CTaskComplexCopInCar::MakeAbortable(void* a1, int a2, void* a3) {
 
 // 0x6bac60 target: ?MakeAbortable@CTaskComplexKillCriminal@@UAE_NPAXH0@Z
 extern float g_8a4000;                                 // 0x8a4000
-static inline unsigned int Func_5f9e80(int a) { DRAFT_NO_THIS(0x5f9e80); } // stub (0x5f9e80): the draft passes fewer arguments than the callee takes
+unsigned int __fastcall Func_5f9e80(int view, int, int a); // 0x5f9e80 (this = the pursuit view, +0x10 of the task; ret 4)
 // 0x6b96c0 is a member called on this (the CTaskComplexKillCriminal object), not the CPursuitView one.
 struct CKillCall_6b96c0 { unsigned int Func_6b96c0_k(void* ped); };
 bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
@@ -1114,12 +1116,11 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
         if (CallSlot0_6b8810(ev, 0x28) != 0) {
             int ev28 = CallSlot0_6b8810(ev, 0x28);
             if ((*(unsigned char*)(ev28 + 0x36) & 7) == 3) {
-                CallSlot0_6b8810(ev, 0x28);
-                if (Func_5fb9a0() == 0 && *(int*)&pad_10[0] != 0) {
-                    unsigned int r = Func_5f9e80(CallSlot0_6b8810(ev, 0x28));
+                if (((CPedCall_6b8810*)(intptr_t)CallSlot0_6b8810(ev, 0x28))->Func_5fb9a0() == 0 && *(int*)&pad_10[0] != 0) {
+                    unsigned int r = Func_5f9e80(*(int*)&pad_10[0], 0, CallSlot0_6b8810(ev, 0x28));
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
-                        if (((intptr_t)field_c) != 0 && Func_406f30() >= g_8a4000)
+                        if (((intptr_t)field_c) != 0 && DistXY_6b8810((intptr_t)field_c, (intptr_t)a1) >= g_8a4000)
                             skip = true;
                         if (!skip)
                             ((CKillCall_6b96c0*)this)->Func_6b96c0_k((void*)CallSlot0_6b8810(ev, 0x28));
@@ -1146,9 +1147,9 @@ float Func_406f30_6bc1c0(float* v);                        // 0x406f30 (2D lengt
 void Func_4b7090_6bc1c0(void* ped);                        // 0x4b7090 (ped-hate event ctor, placeholder)
 void Func_4b2b30_6bc1c0(void* ev, int a);                  // 0x4b2b30 (event dispatch, placeholder)
 void Func_4b7100_6bc1c0();                                 // 0x4b7100 (ped-hate event dtor, placeholder)
-static inline int Func_6b9570_6bc1c0(void* ped, int a) { DRAFT_NO_THIS(0x6b9570); } // stub (0x6b9570): the draft passes fewer arguments than the callee takes
-static inline bool Func_6b96c0_6bc1c0(int ped) { DRAFT_NO_THIS(0x6b96c0); } // stub (0x6b96c0): the draft passes fewer arguments than the callee takes
-static inline int Func_61d280_6bc1c0(int type) { DRAFT_NO_THIS(0x61d280); } // stub (0x61d280): the draft passes fewer arguments than the callee takes
+int __fastcall Func_6b9570_6bc1c0(void* self, int, void* ped, int a); // 0x6b9570 (this = the task, ret 8)
+char __fastcall Func_6b96c0_6bc1c0(void* self, int, int a); // 0x6b96c0 (this = the task, ret 4)
+int __fastcall Func_61d280_6bc1c0(int intelligence, int, int type); // 0x61d280 (this = the ped's intelligence, +0x47c; ret 4)
 void Func_5fc410_6bc1c0();                                 // 0x5fc410
 void Func_602660_6bc1c0(int a);                            // 0x602660
 extern double g_8a1d30; // 0x8a1d30
@@ -1237,7 +1238,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
         if (((intptr_t)this->field_c) == 0 || *(float*)(((intptr_t)this->field_c) + 0x540) <= 0.0f) {
             iVar6 = owner->Vfunc4();
             if (iVar6 == 1000 ||
-                ((iVar6 = Func_6b9570_6bc1c0(ped, 1)) != 0 && Func_6b96c0_6bc1c0(iVar6)) ||
+                ((iVar6 = Func_6b9570_6bc1c0(this, 0, (void*)(intptr_t)ped, 1)) != 0 && Func_6b96c0_6bc1c0(this, 0, iVar6)) ||
                 owner->Vfunc4() == 700 || owner->Vfunc4() == 0x2bd)
                 goto LAB_006bceec;
             if (*(int*)(ped + 0x58c) == 0) {
@@ -1262,7 +1263,7 @@ LAB_006bcea9:
             if (*(char*)((*(int*)&this->pad_10[0]) + 0x7c0) == 0) {
                 local_14 = 1000;
                 if (((((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) ||
-                       (iVar6 = Func_61d280_6bc1c0(0x2bd), iVar6 != 0)) &&
+                       (iVar6 = Func_61d280_6bc1c0(*(int*)(fVar2 + 0x47c), 0, 0x2bd), iVar6 != 0)) &&
                       (iVar6 = *(int*)(ped + 0x58c), iVar6 != 0)) &&
                     this->pad_10[10] == 0) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {

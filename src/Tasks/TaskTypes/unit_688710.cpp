@@ -12,6 +12,8 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "PlayerPed.h"
+#include "Text.h"
 #include <new>
 #include <math.h>
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
@@ -692,8 +694,7 @@ int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 char* Func_560ee0_68a(int player);                          // 0x560ee0 the player's ped
 struct CUnk_70be_688 { char Func_70be30(); char Func_70be70(); }; // 0x70be30 0x70be70 (thiscall on the +0x58c task)
 struct CUnk_6adb_688 { int* Func_6adb90(); };                      // 0x6adb90
-struct CUnk_406f_688 { double Func_406f30(); };                     // 0x406f30 (thiscall on the vector)
-static inline int Func_70b040_688() { DRAFT_NO_THIS(0x70b040); } // stub (0x70b040): the draft passes fewer arguments than the callee takes
+struct CUnk_406f_688 { float Func_406f30(); };                     // 0x406f30 (thiscall on the vector)
 bool Func_469de0_688();                                             // 0x469de0
 int Func_444000_688();                                             // 0x444000
 extern double g_8a2228_688;                                         // 0x8a2228
@@ -707,7 +708,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
         return false;
     char* t = (*(char **)&other->m_playerData->m_pCurrentProstitutePed);
     if (t != 0 && t != p) return false;
-    if (Func_70b040_688() != 1) return false;
+    if (((CVehicle*)other->field_58c)->Func_70b040() != 1) return false;
     CVehicle* c = (CVehicle*)((((char *)other->field_58c)));
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be30()) return false;
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be70()) return false;
@@ -1199,14 +1200,9 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(void* ped, int prio, void* ev) {
 static int SlotCall4_688(void* obj) { typedef int(__thiscall * Fn)(void*); return ((Fn)(*(void***)obj)[4])(obj); }
 void Func_5b1b70_68f(int v, CMatrix* out);              // 0x5b1b70 matrix of the value at +0x14 into out
 void Func_674f20_68f(CVector* out, int obj, int bone);  // 0x674f20 bone position of obj
-static inline void Func_5b1130_68f() { DRAFT_NO_THIS(0x5b1130); } // stub (0x5b1130): the draft passes fewer arguments than the callee takes
-static inline int Func_6601d0_68f(int veh) { DRAFT_NO_THIS(0x6601d0); } // stub (0x6601d0): the draft passes fewer arguments than the callee takes
-static inline int Func_664170_688(int veh, int a, int b) { DRAFT_NO_THIS(0x664170); } // stub (0x664170): the draft passes fewer arguments than the callee takes
-static inline void Func_60bd00_688(int a, int b, float c, int d, int e, int f) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-static inline int* Func_626c50_688() { DRAFT_NO_THIS(0x626c50); } // stub (0x626c50): the draft passes fewer arguments than the callee takes
 void Func_6cb810_688(int a);                            // 0x6cb810
-static inline unsigned Func_6cda20_688(const char* name) { DRAFT_NO_THIS(0x6cda20); } // stub (0x6cda20): the draft passes fewer arguments than the callee takes
-void Func_6ccaa0_688(unsigned text, int time, int a, int b); // 0x6ccaa0
+extern CText gText_688; // 0x949960
+void Func_6ccaa0_688(const char* text, int time, int a, int b); // 0x6ccaa0
 extern char g_9e0cb2_688;                               // 0x9e0cb2 (a flag, sic: read as char)
 extern float g_8a1f3c_688;                              // 0x8a1f3c
 
@@ -2030,7 +2026,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
             CTaskComplexSeekEntityXY_68a* seek =
                 mem ? ::new (mem) CTaskComplexSeekEntityXY_68a((CEntity*)(intptr_t)obj, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 0) : 0;
             seek->calc.offset = pos; // sic: unchecked when the allocation failed
-            Func_5b1130_68f();
+            // m's dtor (0x5b1130) runs at scope exit
             iVar1 = reinterpret_cast<intptr_t>(seek);
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
@@ -2042,7 +2038,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     if (param_2 == 0x2d5) {
         this->field_2c = (this->field_2c & 0xfffd) | 1;
         void* mem = CTask::operator new(0x24);
-        if (mem) return Func_6601d0_68f(*(int*)(this->field_c + 0x58c));
+        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexCarDrive((CReferenced*)(intptr_t)*(int*)(this->field_c + 0x58c)));
         return 0;
     }
     if (param_2 == 0xcb) {
@@ -2052,7 +2048,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     }
     if (param_2 == 700) {
         void* mem = CTask::operator new(0x50);
-        if (mem) return Func_664170_688(*(int*)(this->field_c + 0x58c), 8, 0);
+        if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger((CReferenced*)(intptr_t)*(int*)(this->field_c + 0x58c), 8, false));
         return 0;
     }
     if (param_2 != 0x2c0) return 0;
@@ -2119,21 +2115,20 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
-                        BranchBulkCall_560ee0(-1);
-                        if (*(int*)((char*)Func_626c50_688() + 0xb8) < 0x14) {
+                        if (*(int*)(((CPlayerPed*)BranchBulkCall_560ee0(-1))->Func_626c50() + 0xb8) < 0x14) {
                             Func_6cb810_688(0);
-                            Func_6ccaa0_688(Func_6cda20_688("PROS_06"), 2000, 1, 1);
-                            Func_6ccaa0_688(Func_6cda20_688("PROS_09"), 3000, 1, 1);
+                            Func_6ccaa0_688(gText_688.Get("PROS_06"), 2000, 1, 1);
+                            Func_6ccaa0_688(gText_688.Get("PROS_09"), 3000, 1, 1);
                             return (void*)(intptr_t)(0);
                         }
                     }
                     void* mem = CTask::operator new(0x50);
                     if (!mem) return (void*)(intptr_t)(0);
-                    return (void*)(intptr_t)(Func_664170_688(*(int*)(this->field_c + 0x58c), 8, 0));
+                    return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexEnterCarAsPassenger((CReferenced*)(intptr_t)*(int*)(this->field_c + 0x58c), 8, false)));
                 }
             } else {
                 if (id == 700) {
-                    Func_60bd00_688(0xc5, 0, 1.0f, 0, 0, 0);
+                    ((CPed*)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
                     int obj = *(int*)(this->field_c + 0x58c);
                     int b = *(int*)(obj + 0x14);
                     unsigned int* pu = b == 0 ? (unsigned int*)(obj + 4) : (unsigned int*)(b + 0x30);
@@ -2162,15 +2157,15 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
         return (void*)(intptr_t)(0);
     }
     if (id != 0x398) return (void*)(intptr_t)(0);
-    Func_60bd00_688(0xc0, 0, 1.0f, 0, 0, 0);
-    Func_6ccaa0_688(Func_6cda20_688("PROS_04"), 5000, 1, 1);
+    ((CPed*)(intptr_t)param_2)->Say(0xc0, 0, 1.0f, 0, 0, 0);
+    Func_6ccaa0_688(gText_688.Get("PROS_04"), 5000, 1, 1);
     void* mem = CTask::operator new(0x20);
     if (mem) return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CStandStillInit_68d(5000, 0, 0, g_8a251c)));
     return (void*)(intptr_t)(0);
 }
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
-struct CVec_68ff { float x, y, z; double Func_406f30(); }; // 0x406f30 (thiscall, length)
+struct CVec_68ff { float x, y, z; float Func_406f30(); }; // 0x406f30 (thiscall, length)
 extern double g_8a1d38_68ff; // 0x8a1d38 (time scale)
 extern double g_8a1ee0_68ff; // 0x8a1ee0
 extern float g_c0fd50_68ff;  // 0xc0fd50 (time step)
@@ -2179,15 +2174,14 @@ extern double g_8b7ac8_68ff; // 0x8b7ac8
 extern double g_8a4060_68ff; // 0x8a4060
 extern float g_8ba998_68ff;  // 0x8ba998
 extern float g_8a1f5c_68ff;  // 0x8a1f5c
-static inline int Func_853e30_68ff(double v) { DRAFT_LOST_ARG(0x853e30); } // stub (0x853e30): the draft passes fewer arguments than the callee takes
 int Func_853e0c_68ff();                                           // 0x853e0c (time value)
 void Func_4eed60_68ff(int a, int b, int c, int d, int e);         // 0x4eed60
 char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                              // 0x551c30 (pad test, 0xc007e8)
 char __fastcall Func_551c60_68ff(unsigned pad, int);                              // 0x551c60
 short __fastcall Func_550e10_68ff(unsigned pad, int /* unused edx */);                             // 0x550e10
 short __fastcall Func_550a90_68ff(unsigned pad, int /* unused edx */);                             // 0x550a90
+struct CWantedView_68ff { void Func_57b580(int a); }; // 0x57b580 (this = the player's wanted record)
 char* Func_560f00_68ff(int player);                               // 0x560f00 (FindPlayerWanted)
-static inline void Func_57b580_68ff(char* p) { DRAFT_NO_THIS(0x57b580); } // stub (0x57b580): the draft passes fewer arguments than the callee takes
 void* __fastcall Func_404b30_68ff(int ent, int);                                  // 0x404b30 (thiscall, a position)
 bool Func_583820_68ff(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
 void Func_572cd0_68ff(unsigned short stat, float v);              // 0x572cd0 (IncrementStat)
@@ -2211,7 +2205,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     if (!(char)BranchBulkCall_68a4a0(param_2, ped)) F = (F & 0xfeff) | 4;
 
     float tf = (float)(g_c0fd50_68ff / g_8a1d38_68ff);
-    int dt = Func_853e30_68ff(tf * g_8a1ee0_68ff);
+    int dt = (int)(tf * g_8a1ee0_68ff);
     int now = (int)gTimeMs_68a;
 
     if (F & 4) {
@@ -2219,7 +2213,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             TM = (unsigned short)(TM - dt);
             if ((short)TM <= 0) {
                 Func_4eed60_68ff(9, 0x1d4c0, -1, -1, -1);
-                Func_60bd00_688(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
+                ((CPed*)(intptr_t)ped)->Say(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
                 TM = 0;
             }
             return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
@@ -2234,11 +2228,11 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     if (SlotCall4_688(sub) == 0xcb) {
         if (Func_551c30_68ff(0xc007e8, 0)) {
             F |= 0x400;
-            if (ped) Func_60bd00_688(0xc4, 0, 1.0f, 0, 0, 0);
+            if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
             return (void*)(intptr_t)(((Fn8)(*(void***)self)[8])(self, param_2));
         }
         if (!Func_551c60_68ff(0xc007e8, 0)) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
-        if (ped) Func_60bd00_688(0xc3, 0, 1.0f, 0, 0, 0);
+        if (ped) ((CPed*)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
         F |= 4;
         return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
@@ -2312,13 +2306,13 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         if ((unsigned)(now - this->field_1c) <= 0xfa0) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         if (F & 8) {
             if (F & 0x1000) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
-            Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
+            Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
             F |= 0x1000;
             return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
         F = (F & 0xfffe) | 2;
         this->field_24 = now;
-        Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd8)), 0x7d0, 1, 1);
+        Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badd8)), 0x7d0, 1, 1);
         return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
 
@@ -2332,7 +2326,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     unsigned t = Func_853e0c_68ff();
     bool los_hit = false;
     if ((F & 0x20) && player && *(int*)(player + 0x2c) < 1) {
-        Func_57b580_68ff(Func_560f00_68ff(-1));
+        ((CWantedView_68ff*)Func_560f00_68ff(-1))->Func_57b580(1);
         los_hit = true;
     }
     if (pad || (F & 0x10) || los_hit) {
@@ -2343,7 +2337,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             if (t < 0x1fffffff || (short)TM < 0xbb8) {
                 F |= 4;
                 TM = 0;
-                Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
+                Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
                 return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
             }
             TM = 0x1f40;
@@ -2354,7 +2348,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
             TM = 0;
             return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
         }
-        Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
+        Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badd0)), 0xbb8, 1, 1);
         TM = 0x1f40;
         return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     }
@@ -2370,7 +2364,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
     }
     if ((unsigned)(now - this->field_24) <= 0x3e8) return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));
     this->field_24 = now;
-    char* b = (char*)Func_626c50_688();
+    char* b = ((CPlayerPed*)(intptr_t)ped)->Func_626c50();
     if (g_9e0cb2_688) {
         *(int*)(b + 0xb8) += 2;
     } else if (*(int*)(b + 0xb8) >= 2) {
@@ -2382,8 +2376,8 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         F = (F & 0xfffd) | 4;
         TM = 0;
         Func_6cb810_688(0);
-        Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badbc)), 0x7d0, 1, 1);
-        Func_6ccaa0_688(Func_6cda20_688(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
+        Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badbc)), 0x7d0, 1, 1);
+        Func_6ccaa0_688(gText_688.Get(reinterpret_cast<const char*>(0x8badb4)), 0xbb8, 1, 1);
     }
     if (!(F & 0x800)) Func_561860_68ff(b, 0, 2);
     return (void*)(intptr_t)((*(unsigned int*)&this->m_pSubTask));

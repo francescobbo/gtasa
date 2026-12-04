@@ -20,12 +20,10 @@ extern double g_8a23f8; // 0x8a23f8
 extern float g_8a2b70; // 0x8a2b70
 void* RwMalloc(unsigned size, int hint); // 0x778660
 void RwFree(void* p); // 0x778680
-static inline void Func_6d8e40() { DRAFT_NO_THIS(0x6d8e40); } // stub (0x6d8e40): the draft passes fewer arguments than the callee takes
-static inline void Func_4d2040(int i, float* out, bool local) { DRAFT_NO_THIS(0x4d2040); } // stub (0x4d2040): the draft passes fewer arguments than the callee takes
-static inline void Func_41aac0(float r, float* pos, float* col, float a, int b, int c, int d) { DRAFT_NO_THIS(0x41aac0); } // stub (0x41aac0): the draft passes fewer arguments than the callee takes
-static inline void Func_715cf0(void* frame, float heightA, float heightB, float ax, float ay, float az, bool flip) { DRAFT_NO_THIS(0x715cf0); } // stub (0x715cf0): the draft passes fewer arguments than the callee takes
-static inline void Func_715b80(void* frame, int axis, float angle, bool a3) { DRAFT_NO_THIS(0x715b80); } // stub (0x715b80): the draft passes fewer arguments than the callee takes
-static inline float Func_6ce0b0(int front) { DRAFT_NO_THIS(0x6ce0b0); } // stub (0x6ce0b0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
+#include "ColDisk.h"
+void __fastcall Func_715b80(void* veh, int, void* frame, int axis, float angle, bool keepPos); // 0x715b80 (ret 0x10)
+float __fastcall Func_6ce0b0(void* mi, int, int front); // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
@@ -536,16 +534,18 @@ void CMonsterTruck::Func_6fc8a0() {
         this->m_wheelPosition[2] = this->m_aSuspensionSpringLength[2];
     if (this->m_aSuspensionSpringLength[3] < this->m_wheelPosition[3])
         this->m_wheelPosition[3] = this->m_aSuspensionSpringLength[3];
-    Func_6d8e40();
-    Func_4d2040(0, v, false);
-    Func_715cf0(this->m_aCarNodes[19], this->m_wheelPosition[0], this->m_wheelPosition[2],
-                 v[0], v[1], v[2], true);
-    Func_4d2040(1, v, false);
-    Func_715cf0(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
-                 v[0], v[1], v[2], false);
+    CAutomobile::PreRender();
+    char* mi = (char*)gModelInfos[this->m_modelIndex];
+    v[0] = v[1] = v[2] = 0.0f;
+    Func_4d2040(mi, 0, 0, v, false);
+    UpdateComponentTilt(this->m_aCarNodes[19], this->m_wheelPosition[0], this->m_wheelPosition[2],
+                        *(CVector*)v, true);
+    Func_4d2040(mi, 0, 1, v, false);
+    UpdateComponentTilt(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
+                        *(CVector*)v, false);
     if (this->m_modelIndex == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
-        Func_715b80(this->m_aCarNodes[22], 0, angle, true);
+        Func_715b80(this, 0, this->m_aCarNodes[22], 0, angle, true);
     }
     // shortcut: trailing call to 0x5b1130 (dtor of an unidentified local with an EH frame) omitted
 }
@@ -557,6 +557,7 @@ void CMonsterTruck::Func_6fca90() {
     float *ext = *(float **)(mi + 0x14);
     char *d = *(char **)((char *)ext + 0x2c);
     float v[3];
+    float colv[3] = {0.0f, 0.0f, 0.0f}; // the disk end: (col, 0, 0)
     float col;
     float fVar1, l0, l1;
     int c, off, k;
@@ -579,10 +580,11 @@ void CMonsterTruck::Func_6fca90() {
     w = (float *)(((int)(intptr_t)param_1) + 0x888);
     off = 0;
     for (c = 0; c < 4; c++) {
-        Func_4d2040(c, v, false);
+        Func_4d2040(mi, 0, c, v, false);
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
-        Func_41aac0((*(float*)&this->pad_138[16]), v, &col,
+        colv[0] = col;
+        ((CColDisk*)(*(char**)(d + 0x10) + off))->Set((*(float*)&this->pad_138[16]), *(CVector*)v, *(CVector*)colv,
                     (*(float*)&this->pad_138[16]) * (float)g_8a23c8, 0x3c, 0xd, 0xff);
         if (c == 1)
             *(unsigned char *)(*(char **)(d + 0x10) + 0x11 + off) = 0xf;
@@ -602,7 +604,7 @@ void CMonsterTruck::Func_6fca90() {
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
-        float f7 = Func_6ce0b0(1);
+        float f7 = Func_6ce0b0(mi, 0, 1);
         *(float *)(((int)(intptr_t)param_1) + 0x838 + 4 * k) = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
         *(float *)(((int)(intptr_t)param_1) + 0x7d4 + 4 * k) = 1.0f;
     }

@@ -8,7 +8,8 @@ extern float g_8a2478; // 0x8a2478
 extern float g_8a3ed4; // 0x8a3ed4
 bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);      // 0x5fb9a0 (thiscall, placeholder signature)
 char* __fastcall Func_626c50(void* self, int /* unused edx */);     // 0x626c50 (thiscall, placeholder signature)
-static inline void Func_4d8df0(void* self, void* arg1, int arg2) { DRAFT_NO_THIS(0x4d8df0); } // stub (0x4d8df0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_4d8df0(void* assoc, int, void* cb, int data); // 0x4d8df0 CAnimBlendAssociation: finish callback (type 2), ret 8
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 class CUnk_64d340 { // placeholder: class unknown (row 0x64d340)
 public:
@@ -26,15 +27,16 @@ public:
 #include <math.h>
 
 void* Func_639c00(unsigned size);                                   // 0x639c00 operator new
-static inline void Func_61e970(int a, void* veh) { DRAFT_NO_THIS(0x61e970); } // stub (0x61e970): the draft passes fewer arguments than the callee takes
+struct CSpeech_64d { void Func_61e970(int what, void* ped); }; // 0x61e970 (same object as the other units' g_c97e88)
+extern CSpeech_64d g_c97e88; // 0xc97e88
 void* __fastcall Func_651550_on(void* obj, int, int time, bool a, bool b, float r); // 0x651550 call on obj (placeholder)
-static inline char Func_76dcb0() { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): the draft passes fewer arguments than the callee takes
-static inline void* Func_641f30(unsigned a, unsigned b, unsigned c, unsigned d) { DRAFT_NO_THIS(0x641f30); } // stub (0x641f30): the draft passes fewer arguments than the callee takes
-static inline void* Func_641cd0(unsigned a) { DRAFT_NO_THIS(0x641cd0); } // stub (0x641cd0): the draft passes fewer arguments than the callee takes
-static inline void* Func_65f0d0(void* veh, int a, int b, int c, int d) { DRAFT_NO_THIS(0x65f0d0); } // stub (0x65f0d0): the draft passes fewer arguments than the callee takes
-static inline void* Func_649840(int a, void* ped) { DRAFT_NO_THIS(0x649840); } // stub (0x649840): the draft passes fewer arguments than the callee takes
+char __fastcall Func_76dcb0(void* weapon, int); // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
+static inline void* CurWeapon_64d340(void* ped) { return (char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c; }
+void* __fastcall Func_641f30(void* obj, int, unsigned a, unsigned b, unsigned c, unsigned d); // 0x641f30 (ctor, ret 0x10)
+void* __fastcall Func_641cd0(void* obj, int, unsigned a); // 0x641cd0 (ctor, ret 4)
+void* __fastcall Func_65f0d0(void* obj, int, void* veh, int a, int b, int c, int d); // 0x65f0d0 (ctor, ret 0x14)
+void* __fastcall Func_649840(void* self, int, int type, void* ped); // 0x649840 (CTaskComplexDestroyCarMelee member, ret 8)
 void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70 (placeholder)
-static inline void Func_6497b0_ped(void* ped) { DRAFT_NO_THIS(0x6497b0); } // stub (0x6497b0): the draft passes fewer arguments than the callee takes
 float Func_54cae0(float a, float b, float c, float d);              // 0x54cae0 (angle between points)
 extern float g_8a251c;                                              // 0x8a251c
 extern float g_8a1f38;                                              // 0x8a1f38
@@ -102,7 +104,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
 // 0x64d5b0
 void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    Func_61e970(0x13, ped);
+    g_c97e88.Func_61e970(0x13, ped);
     field_31 = 0;
     GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
     if (field_c != 0) {
@@ -256,7 +258,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
                 *(float*)(sub + 0x1c) = g_8a3ed4;
             }
         }
-        Func_4d8df0(sub, (void*)0x4db9e0, 0); // placeholder: thiscall, two pushed args
+        Func_4d8df0(sub, 0, (void*)AssocDeleteCB, 0);
         (*(void **)&this->field_2c) = 0;
     }
     (*(unsigned char*)&this->field_8) = 1;
@@ -271,12 +273,12 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
     }
     void* t;
     if (r == 0x2c0) {
-        if (Func_76dcb0() == 0) {
+        if (Func_76dcb0(CurWeapon_64d340(p), 0) == 0) {
             t = Func_639c00(100);
             if (t == 0) {
                 return 0;
             }
-            return Func_641f30((*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
+            return Func_641f30(t, 0, (*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
                                (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
         }
         t = Func_639c00(0x34);
@@ -284,12 +286,12 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
         if (r == 0xd0 || r != 0x2bf) {
             return 0;
         }
-        if (Func_76dcb0() == 0) {
+        if (Func_76dcb0(CurWeapon_64d340(p), 0) == 0) {
             t = Func_639c00(100);
             if (t == 0) {
                 return 0;
             }
-            return Func_641f30((*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
+            return Func_641f30(t, 0, (*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
                                (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
         }
         t = Func_639c00(0x34);
@@ -297,7 +299,7 @@ void* CTaskComplexDestroyCar::CreateNextSubTask(void* p) {
     if (t == 0) {
         return 0;
     }
-    return Func_641cd0((*(unsigned int*)&this->field_10));
+    return Func_641cd0(t, 0, (*(unsigned int*)&this->field_10));
 }
 
 // 0x64f4e0
@@ -308,22 +310,22 @@ void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
     }
     char* ped = (char*)p;
     if (*(int*)(ped + 0x58c) == 0 || (*(unsigned*)(ped + 0x46c) & 0x100) == 0) {
-        if (Func_76dcb0() == 0) {
+        if (Func_76dcb0(CurWeapon_64d340(p), 0) == 0) {
             void* t = Func_639c00(100);
             if (t != 0) {
-                return Func_641f30((*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
+                return Func_641f30(t, 0, (*(unsigned int*)&this->field_10), (*(unsigned int*)&this->field_14),
                                    (*(unsigned int*)&this->field_18), (*(unsigned int*)&this->field_1c));
             }
         } else {
             void* t = Func_639c00(0x34);
             if (t != 0) {
-                return Func_641cd0((*(unsigned int*)&this->field_10));
+                return Func_641cd0(t, 0, (*(unsigned int*)&this->field_10));
             }
         }
     } else {
         void* t = Func_639c00(0x34);
         if (t != 0) {
-            return Func_65f0d0(*(void**)(ped + 0x58c), 0, 0, 1, 0);
+            return Func_65f0d0(t, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0);
         }
     }
     return 0;
@@ -334,7 +336,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     *((char*)this + 0xd) = 0;
     GetWeaponInfo_7771e0(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1);
-    Func_6497b0_ped(ped);
+    Func_6497b0(ped);
     int pedPos = *(int*)(ped + 0x14);
     float* pf = (float*)(pedPos == 0 ? ped + 4 : (char*)pedPos + 0x30);
     int tgt = *(int*)((*(int*)&this->field_10) + 0x14);
@@ -350,7 +352,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
                                               (*(float*)&this->pad_24), this->field_20);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
-        return Func_649840(0xca, ped);
+        return Func_649840(this, 0, 0xca, ped);
     }
     this->field_30 = -1;
     void* t = Func_639c00(0x4c);
@@ -362,8 +364,8 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
 
 // Draft helpers for the DestroyCar melee/armed virtuals below.
 extern double g_8a23c8; // 0x8a23c8
-static inline void Func_639a10(void* self) { DRAFT_NO_THIS(0x639a10); } // stub (0x639a10): the draft passes fewer arguments than the callee takes
-static inline void* Func_649c20(int a, void* p) { DRAFT_NO_THIS(0x649c20); } // stub (0x649c20): the draft passes fewer arguments than the callee takes
+void __fastcall Func_639a10(void* self, int); // 0x639a10 (CTask ctor base)
+void* __fastcall Func_649c20_on(void* self, int, int type, void* ped); // 0x649c20 (CTaskComplexDestroyCarArmed member, ret 8)
 struct CPedSkill_64d340 { unsigned char Func_602970(); }; // 0x602970 (ecx = ped)
 
 // Entity position: the matrix's +0x30 row, or the entity's own +4 when it has no matrix.
@@ -386,7 +388,7 @@ static void* NewTaskSimple18_64d340() {
     if (obj == 0) {
         return 0;
     }
-    Func_639a10(obj);
+    Func_639a10(obj, 0);
     *(void**)obj = (void*)gVtbl_8a3b34;
     ((int*)obj)[2] = 0;
     ((int*)obj)[3] = 0;
@@ -419,7 +421,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
                 *t = -1;
                 return 0;
             }
-            return Func_649840(0xca, ped);
+            return Func_649840(this, 0, 0xca, ped);
         }
         Func_6497b0(ped);
         this->field_30 = -1;
@@ -429,7 +431,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
         return 0;
     }
     if (r == 0x38b) {
-        return Func_649840(0x3fb, ped);
+        return Func_649840(this, 0, 0x3fb, ped);
     }
     if (r != 0x387) {
         return 0;
@@ -441,12 +443,12 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     float d2 = DistSq_64d340(ped, veh);
     float range = this->field_20;
     if (d2 < range * range) {
-        return Func_649840(0x3fb, ped);
+        return Func_649840(this, 0, 0x3fb, ped);
     }
     if (*(unsigned*)(ped + 0x46c) & 0x200000) {
-        return Func_649840(0xca, ped);
+        return Func_649840(this, 0, 0xca, ped);
     }
-    return Func_649840(0x38b, ped);
+    return Func_649840(this, 0, 0x38b, ped);
 }
 
 // 0x64fa50
@@ -470,14 +472,14 @@ void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
     if (r == 0x3fb) {
         float dist = sqrtf(d2);
         if ((double)range + g_8a23c8 < (double)dist) {
-            return Func_649840(0x38b, ped);
+            return Func_649840(this, 0, 0x38b, ped);
         }
         *(float*)((char*)holder + 0x10) = (*(float*)&this->pad_24);
         *(float*)((char*)holder + 0x14) = range;
         return holder;
     }
     if (d2 < range * range) {
-        return Func_649840(0x3fb, ped);
+        return Func_649840(this, 0, 0x3fb, ped);
     }
     return holder; // sic
 }
@@ -502,7 +504,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         return SpawnVehicleTask_64d340(veh);
     }
     if (r == 0x38b || r == 0x387) {
-        return ::Func_649c20(0x3fc, ped);
+        return Func_649c20_on(this, 0, 0x3fc, ped);
     }
     if (r != 0xca) {
         return 0;
@@ -516,7 +518,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         if (range * range <= d2) {
             return NewTaskSimple18_64d340();
         }
-        return ::Func_649c20(0x3fc, ped);
+        return Func_649c20_on(this, 0, 0x3fc, ped);
     }
     Func_649b00(ped);
     return SpawnVehicleTask_64d340(veh);
@@ -524,11 +526,11 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
 
 // Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
 int RandomRange(int lo, int hi);                                   // 0x407320
-static inline void Func_604eb0(char a, int b) { DRAFT_NO_THIS(0x604eb0); } // stub (0x604eb0): the draft passes fewer arguments than the callee takes
-static inline void Func_602660(char a) { DRAFT_NO_THIS(0x602660); } // stub (0x602660): the draft passes fewer arguments than the callee takes
-static inline void* Func_649fe0(int a, void* ped) { DRAFT_LOST_ARG(0x649fe0); } // stub (0x649fe0): the draft passes fewer arguments than the callee takes
-static inline void* Func_640c70(void* ped, int a, int b, int c, int d, int e) { DRAFT_NO_THIS(0x640c70); } // stub (0x640c70): the draft passes fewer arguments than the callee takes
-static inline void* Func_6bed10() { DRAFT_NO_THIS(0x6bed10); } // stub (0x6bed10): the draft passes fewer arguments than the callee takes
+
+
+void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped); // 0x649fe0 (member, ret 8)
+void* __fastcall Func_640c70(void* obj, int, void* tgt, int a, int b, int c, int d, int e); // 0x640c70 (ctor, ret 0x18)
+void* __fastcall Func_6bed10(void* obj, int); // 0x6bed10 (ctor)
 void __fastcall Func_691820_on(void* obj, int, int a, void* b, float c, float d, int e, int f); // 0x691820 (thiscall, placeholder)
 extern float g_8bae00; // 0x8bae00
 extern float g_8badfc; // 0x8badfc
@@ -562,7 +564,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
     float ang = Func_54cae0(this->field_14[3], this->field_14[4],
                             this->field_14[0], this->field_14[1]);
     *(float*)(ped + 0x55c) = ang;
-    return ::Func_649c20(0x3fc, ped);
+    return Func_649c20_on(this, 0, 0x3fc, ped);
 }
 
 // 0x6500f0
@@ -589,21 +591,22 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
         } else {
             int roll = RandomRange(0, 100);
             cVar3 = roll < 0x22 ? 5 : (char)(2 + (roll > 0x42) * 4);
-            Func_604eb0(cVar3, 1);
+            ((CPed*)ped)->SetPendingWeapon(cVar3, 1);
         }
     } else {
-        Func_604eb0(0x16, 2000);
+        ((CPed*)ped)->SetPendingWeapon(0x16, 2000);
         cVar3 = 0x16;
     }
     if (!skipAnim) {
-        Func_602660(cVar3);
+        ((CPed*)ped)->SetCurrentWeapon(cVar3);
     }
-    Func_61e970(0x12, ped);
+    g_c97e88.Func_61e970(0x12, ped);
     if ((*(unsigned*)(tgt + 0x46c) & 0x100) == 0) {
-        return Func_649fe0(1000, ped);
+        return Func_649fe0(this, 0, 1000, (CPed*)ped);
     }
-    if (Func_639c00(0x34) != 0) {
-        return Func_65f0d0(*(void**)(ped + 0x58c), 0, 0, 1, 0);
+    void* t = Func_639c00(0x34);
+    if (t != 0) {
+        return Func_65f0d0(t, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0);
     }
     return 0;
 }
@@ -621,7 +624,7 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
     if (r < 0x38c) {
         if (r != 0x38b) {
             if (r == 0x12e) {
-                return Func_649fe0(0x38b, ped);
+                return Func_649fe0(this, 0, 0x38b, (CPed*)ped);
             }
             if (r == 0x2bd) {
                 if (*(void**)(ped + 0x58c) != 0) {
@@ -634,47 +637,49 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
                 return 0;
             }
             if ((*(unsigned*)(ped + 0x46c) & 0x100) == 0) {
-                return Func_649fe0(0x398, ped);
+                return Func_649fe0(this, 0, 0x398, (CPed*)ped);
             }
             return 0;
         }
         if ((*(unsigned*)(tgt + 0x46c) & 0x100) != 0 && *(void**)(tgt + 0x58c) != 0) {
             int* piVar1 = (int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
             if (piVar1 != 0 && *piVar1 != 0) {
-                return Func_649fe0(0x3eb, ped);
+                return Func_649fe0(this, 0, 0x3eb, (CPed*)ped);
             }
         }
-        if (Func_639c00(0x38) != 0) {
-            return Func_640c70(tgt, -1, 0, 0, 0, 1);
+        void* t = Func_639c00(0x38);
+        if (t != 0) {
+            return Func_640c70(t, 0, tgt, -1, 0, 0, 0, 1);
         }
         return 0;
     }
     if (r != 0x398) {
         return 0;
     }
-    if (Func_639c00(0x10) != 0) {
-        return Func_6bed10();
+    void* t = Func_639c00(0x10);
+    if (t != 0) {
+        return Func_6bed10(t, 0);
     }
     return 0;
 }
 
 // Draft helpers for 0x650420 / 0x650840 / 0x650a30 (placeholder signatures; thiscall callees take the object as the first arg).
 extern double g_8a4060;                                                // 0x8a4060
-extern unsigned g_8a2000;                                              // 0x8a2000
-extern unsigned g_8a3610;                                              // 0x8a3610
+extern float g_8a2000;                                                 // 0x8a2000
+extern float g_8a3610;                                                 // 0x8a3610
 extern float g_8badf4;                                                 // 0x8badf4
 extern float g_8badf8;                                                 // 0x8badf8
 void* __fastcall Func_695120_on(void* obj, int /* unused edx */, void* ref, float a, float b);          // 0x695120 (thiscall, placeholder)
 void* __fastcall Func_664120_on(void* obj, int /* unused edx */, void* a);                              // 0x664120 (thiscall, placeholder)
-void* Func_654f40_on(void* obj);                                       // 0x654f40 (thiscall, placeholder)
+void* __fastcall Func_654f40_on(void* obj, int);                       // 0x654f40 (thiscall, placeholder)
 void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c, float d, float e, int f, int g); // 0x499130 (thiscall, placeholder)
 void __fastcall Func_6550a0_on(void* obj, int, void* task);                            // 0x6550a0 sequence add (thiscall, placeholder)
 
 void* __fastcall Func_651550_on2(void* obj, int, int time, char a, char b, float r);   // 0x651550 (thiscall, placeholder)
-static inline void Func_568cf0_ref(void* ref) { DRAFT_NO_THIS(0x568cf0); } // stub (0x568cf0): the draft passes fewer arguments than the callee takes
-static inline void Func_568e60_ref(void* ref) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
-static inline void* Func_642c90_on() { DRAFT_NO_THIS(0x642c90); } // stub (0x642c90): the draft passes fewer arguments than the callee takes
-static inline void* Func_642d20_on(void* ped) { DRAFT_NO_THIS(0x642d20); } // stub (0x642d20): the draft passes fewer arguments than the callee takes
+void __fastcall Func_568cf0_ref(void* obj, int, void** ref); // 0x568cf0 CReferenced::CleanUpOldReference(ref) on *ref
+void __fastcall Func_568e60_ref(void* obj, int, void** ref); // 0x568e60 CReferenced::RegisterReference(ref) on *ref
+void* __fastcall Func_642c90_on(void* self, int); // 0x642c90 (member, no args)
+void* __fastcall Func_642d20_on(void* self, int, void* ped); // 0x642d20 (member, ret 4)
 char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                                        // 0x5fbea0 (thiscall, placeholder)
 
 // Position of an entity: the placeable at +0x14 (+0x30) if present, else its own +4.
@@ -688,7 +693,8 @@ static float Dist2_650420(float* p, float* q) {
 }
 
 // 0x650420
-void* Func_650420(void* self, void* ped) { // draft: asm is thiscall (self in ecx), ped on stack
+void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
+    void* self = this;
     char* s = (char*)self;
     char* p = (char*)ped;
     char* holder = *(char**)(s + 8);
@@ -711,7 +717,7 @@ void* Func_650420(void* self, void* ped) { // draft: asm is thiscall (self in ec
         if ((*(unsigned*)(tgt + 0x46c) & 0x100) == 0) {
             void* o = Func_639c00(0x38);
             if (o == 0) return 0;
-            return Func_640c70(tgt, -1, 0, 0, 0, 1);  // draft: ctor result (object not recovered)
+            return Func_640c70(o, 0, tgt, -1, 0, 0, 0, 1);
         }
         if (*(char**)(p + 0x58c) != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
@@ -725,24 +731,26 @@ void* Func_650420(void* self, void* ped) { // draft: asm is thiscall (self in ec
 }
 
 // 0x650840
-unsigned Func_650840(void* self, unsigned a) { // draft: asm is thiscall (self in ecx)
+void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
+    void* self = this;
+    unsigned a = (unsigned)(intptr_t)a_;
     char* s = (char*)self;
     void** ref1 = (void**)(s + 0x10);
     void** ref2 = (void**)(s + 0x14);
-    if (*ref1 != 0) Func_568cf0_ref(ref1);
-    if (*ref2 != 0) Func_568cf0_ref(ref2);
-    *ref2 = Func_642d20_on((void*)a);
-    *ref1 = Func_642c90_on();
-    unsigned ret = 0;
+    if (*ref1 != 0) Func_568cf0_ref(*ref1, 0, ref1);
+    if (*ref2 != 0) Func_568cf0_ref(*ref2, 0, ref2);
+    *ref2 = Func_642d20_on(self, 0, (void*)a);
+    *ref1 = Func_642c90_on(self, 0);
+    void* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {
-        Func_568e60_ref(ref1);
-        Func_568e60_ref(ref2);
+        Func_568e60_ref(*ref1, 0, ref1);
+        Func_568e60_ref(*ref2, 0, ref2);
         void* so = Func_639c00(0x40);
-        if (so != 0) ret = (uintptr_t)Func_654f40_on(so);  // draft: sequence object
+        if (so != 0) ret = Func_654f40_on(so, 0);  // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(unsigned*)((char*)seq + 0x44) = g_8a2000;
-        *(unsigned*)((char*)seq + 0x48) = g_8a3610;
+        *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
+        *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
         Func_6550a0_on(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? Func_695120_on(t, 0, *ref1, g_8badf4, g_8badf8) : 0;
@@ -760,16 +768,17 @@ unsigned Func_650840(void* self, unsigned a) { // draft: asm is thiscall (self i
 }
 
 // 0x650a30
-void* Func_650a30(void* self, void* ped) { // draft: asm is thiscall (self in ecx)
+void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
+    void* self = this;
     char* s = (char*)self;
     char* p = (char*)ped;
     void** ref1 = (void**)(s + 0x10);
     void** ref2 = (void**)(s + 0x14);
     char* holder = *(char**)(s + 8);
     if (*ref1 == 0 || !Func_5fbea0_on(*ref1, 0)) {
-        if (*ref1 != 0) Func_568cf0_ref(ref1);
-        *ref1 = Func_642c90_on();
-        if (*ref1 != 0) Func_568e60_ref(ref1);
+        if (*ref1 != 0) Func_568cf0_ref(*ref1, 0, ref1);
+        *ref1 = Func_642c90_on(self, 0);
+        if (*ref1 != 0) Func_568e60_ref(*ref1, 0, ref1);
         if (*ref1 == 0) {
             if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
                 void* o = Func_639c00(0x20);
@@ -779,9 +788,9 @@ void* Func_650a30(void* self, void* ped) { // draft: asm is thiscall (self in ec
         }
     }
     if (*ref2 != 0 && Func_5fbea0_on(*ref2, 0)) return holder;
-    if (*ref2 != 0) Func_568cf0_ref(ref2);
-    *ref2 = Func_642c90_on();
-    if (*ref2 != 0) Func_568e60_ref(ref2);
+    if (*ref2 != 0) Func_568cf0_ref(*ref2, 0, ref2);
+    *ref2 = Func_642c90_on(self, 0);
+    if (*ref2 != 0) Func_568e60_ref(*ref2, 0, ref2);
     if (*ref2 == 0) {
         if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
             void* o = Func_639c00(0x20);
@@ -790,11 +799,11 @@ void* Func_650a30(void* self, void* ped) { // draft: asm is thiscall (self in ec
         }
     } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
         void* so = Func_639c00(0x40);
-        void* uVar5 = so ? Func_654f40_on(so) : 0;  // draft: sequence object
+        void* uVar5 = so ? Func_654f40_on(so, 0) : 0;  // draft: sequence object
         void* m = Func_639c00(0x54);
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        *(unsigned*)((char*)seq + 0x44) = g_8a2000;
-        *(unsigned*)((char*)seq + 0x48) = g_8a3610;
+        *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
+        *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
         Func_6550a0_on(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? Func_695120_on(t, 0, *ref1, g_8badf4, g_8badf8) : 0;

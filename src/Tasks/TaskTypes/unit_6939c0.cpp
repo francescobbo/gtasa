@@ -1022,12 +1022,9 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(void* a, int b, void* c) 
 // The probe's type (0x3e or 0x3f) picks a reaction line, then the task turns to the disturbance
 // (entity if set, else the coord) and may warn the ped when it is behind it.
 struct CProbe_6961 { virtual void Func_0(); virtual int GetType(); }; // GetType: slot 1 (+4)
-static inline CProbe_6961* Func_4c1cf0() { DRAFT_NO_THIS(0x4c1cf0); } // stub (0x4c1cf0): the draft passes fewer arguments than the callee takes
+struct CEventHandlerView_6961 { CProbe_6961* Func_4c1cf0(); }; // 0x4c1cf0 (this = the ped's intelligence + 0x38)
+struct CIntelView_6961 { void Func_61d5d0(int a); };           // 0x61d5d0 (this = the ped's intelligence)
 int Func_853e0c();                                               // 0x853e0c
-static inline int Func_60bd00(int, int, float, int, int, int) { DRAFT_NO_THIS(0x60bd00); } // stub (0x60bd00): the draft passes fewer arguments than the callee takes
-void Func_5b3380();                                              // 0x5b3380
-static inline void Func_61d5d0(int) { DRAFT_NO_THIS(0x61d5d0); } // stub (0x61d5d0): the draft passes fewer arguments than the callee takes
-static inline int Func_636750(const char*, void*, int, int, int, void*, int, float, int, int, int) { DRAFT_NO_THIS(0x636750); } // stub (0x636750): the draft passes fewer arguments than the callee takes
 extern double g_8a1fc0_6961; // 0x8a1fc0
 extern double g_8a1f20_6961; // 0x8a1f20
 extern float g_8a2480_6961; // 0x8a2480
@@ -1036,13 +1033,13 @@ extern float g_8a1d44_6961; // 0x8a1d44
 extern float g_8a23c4_6961; // 0x8a23c4
 // 0x6961b0
 void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
-    if (CProbe_6961* probe = Func_4c1cf0()) {
+    if (CProbe_6961* probe = ((CEventHandlerView_6961*)((char*)((CPed*)p)->m_intelligence + 0x38))->Func_4c1cf0()) {
         int type = probe->GetType();
         if (type == 0x3e || type == 0x3f) {
             int say = (type == 0x3e) ? 0xca : 0xcb;
             if (!(g_8a1fc0_6961 <= (float)Func_853e0c() / g_8a1f20_6961))
                 say = 0xcc;
-            Func_60bd00(say, 0, 1.0f, 0, 0, 0);
+            ((CPed*)p)->Say(say, 0, 1.0f, 0, 0, 0);
         }
     }
     // the ped's direction object (+0x14) gives a point (+0x30) and a direction (+0x10..+0x18);
@@ -1050,15 +1047,16 @@ void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
     char* dir = *(char**)((char*)p + 0x14);
     float* q = dir ? (float*)(dir + 0x30) : (float*)((char*)p + 4);
     CVector* at = (CVector*)pad_c;
-    float dx = at->x - q[0];
-    float dy = at->y - q[1];
-    float dz = at->z - q[2];
-    Func_5b3380();
-    float dot = *(float*)(dir + 0x18) * dz + dx * *(float*)(dir + 0x10) + *(float*)(dir + 0x14) * dy;
+    CVector d;
+    d.x = at->x - q[0];
+    d.y = at->y - q[1];
+    d.z = at->z - q[2];
+    d.Normalise();
+    float dot = *(float*)(dir + 0x18) * d.z + d.x * *(float*)(dir + 0x10) + *(float*)(dir + 0x14) * d.y;
     if (g_8a2480_6961 <= dot)
-        Func_61d5d0(5000);
+        ((CIntelView_6961*)((CPed*)p)->m_intelligence)->Func_61d5d0(5000);
     else
-        Func_636750("TaskInvDisturb", p, 0, 5000, -1, pad_c, 0, g_8a1f3c_6961, 500, 3, 0);
+        gIkMgr.Func_636750((intptr_t)"TaskInvDisturb", (CPed*)p, 0, 5000, -1, (CVector*)pad_c, 0, g_8a1f3c_6961, 500, 3, 0);
     if (field_18 == 0)
         return new CTaskComplexTurnToFaceEntityOrCoord(at, g_8a1d44_6961, g_8a23c4_6961);
     return new CTaskComplexTurnToFaceEntityOrCoord(field_18, g_8a1d44_6961, g_8a23c4_6961);
@@ -4166,8 +4164,6 @@ extern double g_8a1cf8_699; // 0x8a1cf8
 extern double g_8a24b0_699; // 0x8a24b0
 extern int g_948810_699;   // 0x948810 the game time for a new sub task
 extern int g_948814_699;   // 0x948814 the game time for a repeated sub task
-static inline CTask* Func_63d9a0_699(CEntity* target, int a, int b, int c, int d, int e, int f) { DRAFT_NO_THIS(0x63d9a0); } // stub (0x63d9a0): the draft passes fewer arguments than the callee takes
-static inline unsigned char Func_602970_699() { DRAFT_NO_THIS(0x602970); } // stub (0x602970): the draft passes fewer arguments than the callee takes
 unsigned int* CastBulkCall_7771e0(int, char);     // 0x7771e0
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
 static void SetFlag8_699(CTask* t, unsigned char flags) {
@@ -4248,12 +4244,13 @@ void Func_69db60(CTaskComplexFollowNodeRoute* self, CPed* ped) {
                 }
                 if ((unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64)) <= (unsigned)g_c0fd74) {
                     int who = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
-                    unsigned int* r = CastBulkCall_7771e0(who, (char)Func_602970_699());
+                    unsigned int* r = CastBulkCall_7771e0(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r[6] >> 1) & 1) != 0) {
                         *(int*)(b + 0x64) = g_c0fd74;
                         *(int*)(b + 0x68) = g_948810_699;
                         *(char*)(b + 0x6c) = 1;
-                        CTask* sub = Func_63d9a0_699(*(CEntity**)(b + 0x60), 0, 0, 0, 3, 3, 0);
+                        CVector zero = { 0.0f, 0.0f, 0.0f };
+                        CTask* sub = new CTaskSimpleUseGun(*(CEntity**)(b + 0x60), zero, 3, 3, 0);
                         ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(sub, 0);
                     }
                 }

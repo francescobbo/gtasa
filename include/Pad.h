@@ -96,6 +96,20 @@ public:
     short field_10a; // +0x10a (saved with the simple variables, 0x5ed5f0)
     char pad_10c[2];
     short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
-    char pad_110[0x24];
+    union {
+        char pad_110[0x24]; // other units still index it
+        struct {
+            char pad_110a[0x117 - 0x110];
+            char m_JustOutOfFrontEnd;                  // +0x117 gta-reversed (paired by offset: the class ends with NoShakeFreq at +0x130)
+            bool m_bApplyBrakes;                       // +0x118
+            bool m_bDisablePlayerEnterCar;             // +0x119
+            bool m_bDisablePlayerDuck;                 // +0x11a
+            bool m_bDisablePlayerFireWeapon;           // +0x11b
+            bool m_bDisablePlayerFireWeaponWithL1;     // +0x11c
+            bool m_bDisablePlayerCycleWeapon;          // +0x11d
+            bool m_bDisablePlayerJump;                 // +0x11e
+            bool m_bDisablePlayerDisplayVitalStats;    // +0x11f
+        };
+    };
 };
 typedef char CPad_size_check[sizeof(CPad) == 0x134 || sizeof(void*) != 4 ? 1 : -1];

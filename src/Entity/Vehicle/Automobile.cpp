@@ -311,12 +311,12 @@ float CUnk_6cfae0::Func_6cfd20() {
 }
 
 // 0x6cfe00
-void CAutomobile::GetComponentWorldPosition(int component, int out) {
+void CAutomobile::GetComponentWorldPosition(int component, CVector* out) {
     void* frame = ((void**)((char*)this + 0x648))[component];
     if (frame)
     {
         CVector position = RwFrameGetLTM(frame)->pos;
-        *(CVector*)out = position;
+        *out = position;
     }
 }
 

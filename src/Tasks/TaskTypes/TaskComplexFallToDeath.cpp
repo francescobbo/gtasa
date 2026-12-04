@@ -91,7 +91,6 @@ unsigned int * LayoutBulkCall_4e07c0(void *, int);              // 0x4e07c0
 int * BranchBulkCall_4de870(void *, int, int, float);           // 0x4de870
 void __fastcall Func_5539e0(void* self, int, float x, float y, float z);        // 0x5539e0 (move impulse, thiscall)
 void Func_61d810(void* self, int a, int b);                     // 0x61d810
-static inline void Func_652310(int a, int b, int c, float d, float e, float f, float g, float h, float i) { DRAFT_NO_THIS(0x652310); } // stub (0x652310): the draft passes fewer arguments than the callee takes
 void Func_6528a0(void* self, unsigned int p, int a);            // 0x6528a0
 void __fastcall Func_6a4440(void* self, int, int a, int b, int c);              // 0x6a4440
 
@@ -182,6 +181,5 @@ int CFallDraft_6a4c90::Func_6a4c90(void* ped) {
     *(unsigned int*)(edi + 0x470) |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
-    Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    return (intptr_t)obj;
+    return (intptr_t)((CTaskComplexDie*)obj)->Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
 }

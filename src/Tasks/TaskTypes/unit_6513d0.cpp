@@ -159,7 +159,34 @@ int CTaskSimpleDie::GetTaskType() { return 212; }
 void* FindAnimBlock_651(const char* name);                 // 0x4dda70
 void* GetAnimation_651(const char* name, void* block);     // 0x4de4f0
 
-// 0x651c70
+// 0x651c20 target: ??0CTaskSimpleDie@@QAE@HHMM@Z
+CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
+    field_18 = blend;
+    int i = id;
+    field_8 = group;
+    field_1c = speed;
+    field_10 = 0;
+    field_14 = 0;
+    field_20 &= 0xfc;
+    field_24 = 0;
+    field_c = i;
+}
+
+// 0x651d00 target: ??0CTaskSimpleDie@@QAE@PAXHMM@Z
+CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) {
+    field_18 = blend;
+    void* h = hier;
+    int f = flags;
+    field_1c = speed;
+    field_8 = 0;
+    field_24 = 0;
+    field_20 &= 0xfc;
+    field_c = 0xf;
+    field_10 = h;
+    field_14 = f;
+}
+
+// 0x651c70 target: ??0CTaskSimpleDie@@QAE@PBD0HMM@Z
 CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, float blend, float speed) {
     field_18 = blend;
     field_1c = speed;
@@ -226,9 +253,7 @@ public:
     unsigned int * Func_651490(unsigned char param_2);
     unsigned int * Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
     unsigned int * Func_651f00(unsigned int param_2);
-    unsigned int * Func_651c20(unsigned int param_2, unsigned int param_3, float param_4, float param_5);
     unsigned int * Func_652150();
-    unsigned int * Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
     unsigned int * Func_651e40(unsigned int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
@@ -256,38 +281,6 @@ unsigned int * CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
     if ((param_2 & 1) != 0) {
       VtBulkCall_639c10((int)((intptr_t)param_1));
     }
-    return param_1;
-}
-
-// 0x651c20
-unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned int param_3, float param_4_f, float param_5_f) { unsigned int param_5 = *(unsigned int*)&param_5_f; unsigned int param_4 = *(unsigned int*)&param_4_f;
-    unsigned int *param_1 = (unsigned int *)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    param_1[6] = param_4;
-    param_1[2] = param_2;
-    param_1[7] = param_5;
-    this->field_20 = (unsigned char)param_1[8] & 0xfc;
-    param_1[4] = 0;
-    param_1[5] = 0;
-    param_1[9] = 0;
-    *param_1 = (uintptr_t)gDraftVtable_8b8c94;
-    param_1[3] = param_3;
-    return param_1;
-}
-
-// 0x651d00
-unsigned int * CVtBulkView_6513d0::Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    unsigned int *param_1 = (unsigned int *)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    param_1[6] = param_4;
-    param_1[7] = param_5;
-    this->field_20 = (unsigned char)param_1[8] & 0xfc;
-    param_1[2] = 0;
-    param_1[9] = 0;
-    *param_1 = (uintptr_t)gDraftVtable_8b8c94;
-    param_1[3] = 0xf;
-    param_1[4] = param_2;
-    param_1[5] = param_3;
     return param_1;
 }
 

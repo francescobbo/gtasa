@@ -24,7 +24,7 @@ void WorldRemove(int); // 0x57c480
 void WorldAdd(int); // 0x57c410
 class CCamera;
 extern CCamera gCamera; // 0xbfc448
-extern float g_c0fd58; // 0xc0fd58
+extern float gTimeScale; // 0xc0fd58
 extern float g_8a2564; // 0x8a2564
 void RemoveGroup(int i); // 0x617430
 int Func_550530(int); // 0x550530
@@ -439,7 +439,7 @@ void CUnk_625f30::Func_626cd0() {
     if ((field_480->field_34 & 2)) {
         if (field_480->field_3c) {
             field_480->field_3c = 0;
-            g_c0fd58 = 1.0f;
+            gTimeScale = 1.0f;
         }
         return;
     } else {

@@ -388,7 +388,6 @@ unsigned int CCastBulkView_703db0::Func_704f10(unsigned int *param_2, char param
     return 1;
 }
 
-static inline float* Func_545010() { DRAFT_NO_THIS(0x545010); } // stub (0x545010): the draft passes fewer arguments than the callee takes
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
 class CThisCall_553850 { public: void Call(); };          // 0x553850
 class CThisCall_5537f0 { public: void Call(); };          // 0x5537f0
@@ -472,9 +471,8 @@ class CThisCall_560570 { public: void Call(); };                  // 0x560570
 class CThisCall_5600f0 { public: void Call(void* a); };           // 0x5600f0
 class CThisCall_545010 { public: unsigned int Call(int a, void* b, void* c, int d); }; // 0x545010 (4-arg form)
 class CThisCall_404b30 { public: float* Call(); };                // 0x404b30
-static inline void Func_41aa00(void* dst) { DRAFT_NO_THIS(0x41aa00); } // stub (0x41aa00): the draft passes fewer arguments than the callee takes
-static inline int Func_417140(int a, float* b, int c, unsigned int d) { DRAFT_LOST_ARG(0x417140); } // stub (0x417140): the draft passes fewer arguments than the callee takes
-static inline void Func_5543a0(void* obj) { DRAFT_NO_THIS(0x5543a0); } // stub (0x5543a0): the draft passes fewer arguments than the callee takes
+void __fastcall Func_41aa00(void* dst, int, void* src); // 0x41aa00 CColPoint::operator= (ret 4)
+int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
 // 0x705160
 int CTrailer::Func_705160(CEntity* other, int param3) {
@@ -484,7 +482,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     if ((m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
     }
-    float* local_10 = Func_545010();
+    float* local_10 = (float*)GetColModel();
     unsigned char* local_8 = *(unsigned char**)((char*)local_10 + 0x2c);
     float local_3c[4];
     float local_2c[4];
@@ -502,9 +500,9 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     if ((*(int*)&this->m_pTowingVehicle) == (intptr_t)other || (*(int*)&this->m_pVehicleBeingTowed) == (intptr_t)other) {
         sVar12 = *(short*)(local_8 + 4);
         *(short*)(local_8 + 4) = 0;
-        float* o = Func_545010();
+        float* o = (float*)((CEntity*)other)->GetColModel();
         sVar5 = *(short*)(*(int*)((char*)o + 0x2c) + 4);
-        o = Func_545010();
+        o = (float*)((CEntity*)other)->GetColModel();
         *(short*)(*(int*)((char*)o + 0x2c) + 4) = 0;
     }
     if ((*(int*)&other->m_matrix) == 0) {
@@ -513,12 +511,11 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     }
     int local_18 = (*(int*)&this->m_matrix);
     int local_c = (*(int*)&other->m_matrix);
-    char local_144[176];
-    char local_94[88];
-    unsigned int uVar9 = ((CThisCall_545010*)other)->Call(param3, local_144, local_3c, 0);
-    local_c = Func_417140(local_18, local_10, local_c, uVar9);
+    char local_144[264]; // 4 contact points then 2 more (0x2c each)
+    local_c = ProcessColModels_417140((CMatrix*)(intptr_t)local_18, local_10, (CMatrix*)(intptr_t)local_c,
+                                      ((CEntity*)other)->GetColModel(), (void*)(intptr_t)param3, local_144, local_3c, false);
     if (sVar12 > -1) *(short*)(local_8 + 4) = sVar12;
-    if (sVar5 > -1) *(short*)(*(int*)((char*)Func_545010() + 0x2c) + 4) = sVar5;
+    if (sVar5 > -1) *(short*)(*(int*)((char*)((CEntity*)other)->GetColModel() + 0x2c) + 4) = sVar5;
 
     if (local_8[6] == 0) {
         local_8[6] = 6;
@@ -534,7 +531,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
             if (v < 1.0f && v < f7d4[i]) {
                 local_14++;
                 f7d4[i] = v;  // decomp shows an int store here; kept as float, check
-                Func_41aa00(cp);
+                Func_41aa00(src - 0x8, 0, cp);
                 *((unsigned char*)this + 0x574 + i) = src[0x1d];
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
@@ -568,21 +565,23 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
         }
         // second loop: the two entries at this->+0x9e0 / +0x9e4
         float* f9e0 = (float*)((char*)this + 0x9e0);
-        char* cp2 = local_94;
+        char* cp2 = local_144 + 0xb0;
+        char* dst2 = (char*)this + 0x988;
         for (int i = 0; i < 2; i++) {
             float v = local_2c[i];
             if (v < 1.0f && v < f9e0[i]) {
                 f9e0[i] = v;
                 local_14++;
-                Func_41aa00(cp2);
+                Func_41aa00(dst2, 0, cp2);
             }
             cp2 += 0x2c;
+            dst2 += 0x2c;
         }
     }
     if (0 < local_c || 0 < local_14) {
-        Func_5543a0(other);
+        AddCollidedEntity(other);
         if ((*((unsigned char*)other + 0x36) & 7) != 1) {
-            Func_5543a0(this);
+            ((CPhysical*)other)->AddCollidedEntity(this);
         }
         bVar6 = *((unsigned char*)other + 0x36) & 7;
         if (0 < local_c && (bVar6 == 1 || (bVar6 == 4 && (*((unsigned char*)other + 0x40) & 4) != 0))) {
@@ -603,11 +602,10 @@ extern double g_8a1de8;      // 0x8a1de8
 extern double g_8a1dd0_d;    // 0x8a1dd0 (double view, same address as gTypedDraft_8a1dd0)
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-static inline void Func_6d44d0() { DRAFT_NO_THIS(0x6d44d0); } // stub (0x6d44d0): the draft passes fewer arguments than the callee takes
-static inline void Func_4d2040(int idx, float* out, int zero) { DRAFT_NO_THIS(0x4d2040); } // stub (0x4d2040): the draft passes fewer arguments than the callee takes
+void __fastcall Func_4d2040(void* mi, int, int idx, float* out, int zero); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 unsigned int Func_778660(int size, int zero);           // 0x778660
-static inline float Func_6ce0b0(int n) { DRAFT_NO_THIS(0x6ce0b0); } // stub (0x6ce0b0): the draft passes fewer arguments than the callee takes
-void Func_826dc0(unsigned int* list, int node, int mode); // 0x826dc0
+float __fastcall Func_6ce0b0(void* mi, int, int front); // 0x6ce0b0 the front / rear wheel size (ret 4)
+void* Func_826dc0(unsigned int* list, int node, int mode); // 0x826dc0
 char Func_45dd80(void* ent);                            // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 class CDraftCall_6de250 { public: void Call(); }; // 0x6de250
@@ -662,7 +660,7 @@ void CBranchBulkCall_704110::Call() {
 void CTrailer::Func_704290() {
     CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
     int info = gModelInfoPtrs[this->m_modelIndex];
-    float* local_18 = Func_545010();
+    float* local_18 = (float*)GetColModel();
     int blk = *(int*)&local_18[11];
     unsigned int local_74[16];
     float v[3];
@@ -679,7 +677,7 @@ void CTrailer::Func_704290() {
     float local_20, local_30;
 
     if (gTypedDraft_8a8d20 == this->field_9ec) {
-        Func_6d44d0();
+        CAutomobile::SetupSuspensionLines();
         return;
     }
     if (*(int*)(blk + 0x10) == 0) {
@@ -693,7 +691,7 @@ void CTrailer::Func_704290() {
     pfVar8 = (float*)((intptr_t)param_1 + 0x878);
     pfVar6 = local_18;
     do {
-        Func_4d2040(idx, v, 0);
+        Func_4d2040((void*)(intptr_t)info, 0, idx, v, 0);
         pfVar8[-0x10] = v[2];
         v[2] = v[2] + *(float*)(mp + 0xb8);
         pfVar6 = (float*)(*(int*)(blk + 0x10) + off);
@@ -701,7 +699,7 @@ void CTrailer::Func_704290() {
         pfVar6[1] = v[1];
         pfVar6[2] = v[2];
         double span = (double)(*(float*)(mp + 0xbc) - *(float*)(mp + 0xb8));
-        float t = Func_6ce0b0(1);
+        float t = Func_6ce0b0((void*)(intptr_t)info, 0, 1);
         v[2] = (float)(span - (double)t * gTypedDraft_8a1dd0 + (double)v[2]);
         iVar11 = *(int*)(blk + 0x10);
         *(float*)(iVar11 + off + 0x10) = v[0];
@@ -786,7 +784,7 @@ void CTrailer::Func_704290() {
     pfVar8 = (float*)((intptr_t)param_1 + 0x838);
     iVar11 = 4;
     do {
-        float t2 = Func_6ce0b0(1);
+        float t2 = Func_6ce0b0((void*)(intptr_t)info, 0, 1);
         iVar11 = iVar11 - 1;
         *pfVar8 = (float)(t2 * (float)gTypedDraft_8a1dd0 - this->m_fFrontHeightAboveRoad);
         pfVar8 = pfVar8 + 1;

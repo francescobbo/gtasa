@@ -443,19 +443,18 @@ extern int gLayoutDraft_949388;    // 0x949388
 char* GetAnimBlockName(int group);                 // 0x4ddb90
 char* FindAnimBlock_4dda70(char* name);            // 0x4dda70
 void RequestModel(int id, int flags);              // 0x408b00
-static inline int Func_6260e0() { DRAFT_NO_THIS(0x6260e0); } // stub (0x6260e0): the draft passes fewer arguments than the callee takes
-static inline short Func_550650() { DRAFT_NO_THIS(0x550650); } // stub (0x550650): the draft passes fewer arguments than the callee takes
-static inline short Func_550700() { DRAFT_NO_THIS(0x550700); } // stub (0x550700): the draft passes fewer arguments than the callee takes
-static inline float Func_4219e0() { DRAFT_NO_THIS(0x4219e0); } // stub (0x4219e0): the draft passes fewer arguments than the callee takes
+void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad, by +0x598)
+short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
+short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
+float __fastcall Func_4219e0(float* v, int); // 0x4219e0 CVector2D::Magnitude
+struct CIntelHelper_6c2a30 { CTask* Func_61d310(); };  // 0x61d310 the primary task 0 if it has type 0x3f9
+struct CTaskHelper_6c2a30 { void Func_63dcc0(CPed* ped); }; // 0x63dcc0
 float Func_8547ea();                               // 0x8547ea (x87 result; its args are pushed by the caller, see the asm)
-static inline int Func_61d310() { DRAFT_NO_THIS(0x61d310); } // stub (0x61d310): the draft passes fewer arguments than the callee takes
-void __fastcall Func_61d310_ped(void* ped, int);                   // 0x61d310 (called with the ped)
-static inline void Func_63dcc0_6bed10(void* ped) { DRAFT_NO_THIS(0x63dcc0); } // stub (0x63dcc0): the draft passes fewer arguments than the callee takes
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-static inline char Func_5511a0() { DRAFT_NO_THIS(0x5511a0); } // stub (0x5511a0): the draft passes fewer arguments than the callee takes
-static inline char Func_551220() { DRAFT_NO_THIS(0x551220); } // stub (0x551220): the draft passes fewer arguments than the callee takes
+char __fastcall Func_5511a0(void* pad, int); // 0x5511a0 CPad member
+char __fastcall Func_551220(void* pad, int); // 0x551220 CPad member
 char* __fastcall Func_545010(void* self, int /* unused edx */);          // 0x545010 (thiscall on the entity)
-static inline void* Func_6914d0(void* self, float heading) { DRAFT_NO_THIS(0x6914d0); } // stub (0x6914d0): the draft passes fewer arguments than the callee takes
+void* __fastcall Ctor_6914d0(void* self, int, float heading, float a, float b); // 0x6914d0 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading (ret 0xc)
 
 // 0x6bfd60
 void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
@@ -507,7 +506,7 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
         if (mem == nullptr)
             return nullptr;
         float heading = Func_8547ea(); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0, and leaves -dx, dy on the x87 stack
-        return Func_6914d0(mem, heading);
+        return Ctor_6914d0(mem, 0, heading, 1.0f, gLayoutDraft_8a1fe0);
     }
     return nullptr;
 }
@@ -541,10 +540,12 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 m_pSubTask->MakeAbortable(p, 1, nullptr);
                 return nullptr;
             }
-            if (*(int*)(ped + 0x480) != 0 && Func_6260e0() != 0) {
-                short padX = Func_550650();
-                short padY = Func_550700();
-                float fVar11 = Func_4219e0();
+            void* pad;
+            if (*(int*)(ped + 0x480) != 0 && (pad = Func_6260e0(ped, 0)) != 0) {
+                short padX = Func_550650(pad, 0);
+                short padY = Func_550700(pad, 0);
+                float padXY[2] = { (float)padX, (float)padY };
+                float fVar11 = Func_4219e0(padXY, 0);
                 float fVar3 = gLayoutDraft_8a1db0;
                 float fVar1 = Func_8547ea();
                 float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gLayoutDraft_bfc598;
@@ -554,7 +555,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 } else {
                     angle -= gLayoutDraft_8a1fb0;
                 }
-                if (Func_5511a0() != 0 || Func_551220() != 0 ||
+                if (Func_5511a0(pad, 0) != 0 || Func_551220(pad, 0) != 0 ||
                     (gLayoutDraft_8a22e0 < fVar11 * fVar3 && gLayoutDraft_8a32e8 < angle - fVar1)) {
                     m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;
@@ -646,10 +647,8 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
                 field_14 = (void*)(intptr_t)(0);
             }
         }
-        if (Func_61d310() != 0) {
-            Func_61d310_ped(ped, 0);
-            Func_63dcc0_6bed10(ped);
-        }
+        if (((CIntelHelper_6c2a30*)ped->m_intelligence)->Func_61d310() != 0)
+            ((CTaskHelper_6c2a30*)((CIntelHelper_6c2a30*)ped->m_intelligence)->Func_61d310())->Func_63dcc0(ped);
         if (b == 1) {
             field_18[0] = 1;
             return finish();
@@ -937,8 +936,6 @@ bool CTaskSimpleShakeFist::ProcessPed(void* p) {
 }
 
 // ---- 0x6c2a30 CTaskSimpleDuck::ProcessPed (process)
-struct CIntelHelper_6c2a30 { CTask* Func_61d310(); };  // 0x61d310 the primary task 0 if it has type 0x3f9
-struct CTaskHelper_6c2a30 { void Func_63dcc0(CPed* ped); }; // 0x63dcc0
 unsigned DrivingStatFrameTime(); // 0x41cbe0 the time step in ms
 void Func_6c0880(int param_1, int param_2); // 0x6c0880 anim finish callback
 struct CTaskDuckHelper_6c2a30 { void Func_6c0630(CPed* ped); }; // 0x6c0630 (defined above as CLayoutBulkView_6bed10::Func_6c0630)
@@ -1161,17 +1158,15 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
 // priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
 // Draft callees for 0x6c1a40 / 0x6c1c20 / 0x6c1fe0 (thiscall ones take the object as a first argument).
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-static inline void Func_560570(void* self) { DRAFT_NO_THIS(0x560570); } // stub (0x560570): the draft passes fewer arguments than the callee takes
-static inline void Func_5600f0(void* self) { DRAFT_NO_THIS(0x5600f0); } // stub (0x5600f0): the draft passes fewer arguments than the callee takes
+void __fastcall AllocateMatrix_560570(void* self, int); // 0x560570 (CEntity::AllocateMatrix)
+void __fastcall UpdateMatrix_5600f0(void* placeable, int, void* matrix); // 0x5600f0 (CPlaceable::UpdateMatrix on the entity + 4)
 float __fastcall Func_444b40(void* self, int); // 0x444b40 (GetHeading)
 void __fastcall Func_5b1f00(void* self, int, float heading); // 0x5b1f00 (SetHeading)
 void __fastcall Func_560070(void* self, int, float* rw); // 0x560070 (UpdateRwMatrix)
 void __fastcall Func_5b11d0(void* self, int, float* rw); // 0x5b11d0 (CopyToRwMatrix)
 void* Alloc_639c00(unsigned size); // 0x639c00 (operator new)
-static inline unsigned int Ctor_691820(void* self, int a, float* p, float r, int b, int c, int d) { DRAFT_NO_THIS(0x691820); } // stub (0x691820): the draft passes fewer arguments than the callee takes
+void* __fastcall Ctor_691820(void* self, int, int moveState, float* p, float r1, float r2, int a, int b); // 0x691820 CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill (ret 0x18)
 void* Func_4de870_draft(void* clump, int group, int id, float delta); // 0x4de870 (blend in an anim)
-static inline void Func_4d8e10_draft(void* cb, int data) { DRAFT_NO_THIS(0x4d8e10); } // stub (0x4d8e10): the draft passes fewer arguments than the callee takes
-static inline void Func_4d8df0_draft(int cb, int data) { DRAFT_NO_THIS(0x4d8df0); } // stub (0x4d8df0): the draft passes fewer arguments than the callee takes
 extern float gTaskDraftHold_8bbd68; // 0x8bbd68
 extern float gTaskDraftHold_8bbd6c; // 0x8bbd6c
 extern float gTaskDraftHold_8bbd70; // 0x8bbd70
@@ -1593,8 +1588,8 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         } else {
             ec = *(char**)(e + 0x14);
             if (ec == 0) {
-                Func_560570(ec);
-                Func_5600f0(ec);
+                AllocateMatrix_560570(e, 0);
+                UpdateMatrix_5600f0(e + 4, 0, *(void**)(e + 0x14));
                 ec = *(char**)(e + 0x14);
             }
             if ((float)*(double*)0x8a1e08 <= *(float*)(ec + 0x28)) {
@@ -1627,15 +1622,15 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     }
     e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
-        Func_560570(e);
-        Func_5600f0(e);
+        AllocateMatrix_560570(e, 0);
+        UpdateMatrix_5600f0(e + 4, 0, *(void**)(e + 0x14));
     }
     float* pf4 = *(float**)((*(char **)&this->field_c) + 0x14);
     local18 = pf4[2] * d[2] + d[0] * pf4[0] + pf4[1] * d[1];
     e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
-        Func_560570(e);
-        Func_5600f0(e);
+        AllocateMatrix_560570(e, 0);
+        UpdateMatrix_5600f0(e + 4, 0, *(void**)(e + 0x14));
     }
     float f3 = 0.0f;
     float* mm = *(float**)((*(char **)&this->field_c) + 0x14);
@@ -1657,15 +1652,15 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     this->field_1c.z = q[2] + (float)*(double*)0x8a1dc0;
     e = (*(char **)&this->field_c);
     if (*(char**)(e + 0x14) == 0) {
-        Func_560570(e);
-        Func_5600f0(e);
+        AllocateMatrix_560570(e, 0);
+        UpdateMatrix_5600f0(e + 4, 0, *(void**)(e + 0x14));
     }
     CVector tmp;
     CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)(e + 0x14), (CVector*)pf1c);
     float dir[3] = { out->x, out->y, out->z };
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;
-    return (void*)(unsigned int)Ctor_691820(obj, 4, dir, *(float*)0x8bbd88, 0, 0, 1);
+    return Ctor_691820(obj, 0, 4, dir, gLayoutDraft_8bbd88, 0.0f, 0, 1);
 }
 
 // 0x6c1fb0
@@ -1687,12 +1682,12 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         if (e != 0) {
             short kind = *(short*)(e + 0x2c);
             if (kind != 0x38 && kind != 0x3a) return;
-            Func_4d8e10_draft((void*)AssocDeleteCB, 0);
+            ((CUnk_4d8050*)this->field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
         }
         void* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
         (this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
-        Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
+        ((CUnk_4d8050*)this->field_14)->Func_4d8df0((intptr_t)Func_6c0880, (intptr_t)self);
         return;
     }
     float v20 = this->field_20;
@@ -1708,17 +1703,17 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         }
         char* e = (((char *)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
-            if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
+            if (e != 0) ((CUnk_4d8050*)this->field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
-            Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
+            ((CUnk_4d8050*)this->field_14)->Func_4d8df0((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = -v20;
     } else {
         char* e = (((char *)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
-            if (e != 0) Func_4d8e10_draft((void*)AssocDeleteCB, 0);
+            if (e != 0) ((CUnk_4d8050*)this->field_14)->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
             (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
-            Func_4d8df0_draft((intptr_t)Func_6c0880, (intptr_t)self);
+            ((CUnk_4d8050*)this->field_14)->Func_4d8df0((intptr_t)Func_6c0880, (intptr_t)self);
         }
         fv1 = v20;
     }

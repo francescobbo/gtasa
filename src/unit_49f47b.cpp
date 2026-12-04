@@ -78,6 +78,7 @@ public:
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Automobile.h"
+#include "Wanted.h"
 extern float gWind;    // 0xd0d040 wind strength
 extern CVector gWindX;  // 0xd0d098 wind direction
 class CUnk_4b02b2 { // placeholder: class unknown
@@ -142,7 +143,8 @@ public:
                    CVector movement, int type, float spread, float life);
     void AddTyreBurst(CVector* pos, CVector* normal); // 0x4a58b0
     void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
-    void Func_4a5cc0(CVector* pos, int arg2, float arg3); // 0x4a5cc0
+    void Func_4a5cc0(CVector* pos, CVector* vel, int arg3); // 0x4a5cc0
+    void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed); // 0x4a53f0 (prt_blood burst)
     void Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
     void Func_4a7b10(void* entity);
     void Func_4a7b60(); // 0x4a7b60
@@ -706,12 +708,10 @@ extern signed char g_b0eaa8[25]; // 0xb0eaa8: 25 flags (> 0 = set)
 void Func_40a060(int modelId);                     // 0x40a060
 void Func_40fc00(int a0);                          // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);     // 0x409010
-static inline void Func_71d8c0_49f(char* self) { DRAFT_LOST_ARG(0x71d8c0); } // stub (0x71d8c0): the draft passes fewer arguments than the callee takes
 void __fastcall Func_719ba0_49f(char* self, int, int a1);          // 0x719ba0 (ecx = vehicle)
 void __fastcall Func_6df9f0_49f(char* self, int, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
 void __fastcall Func_6dfb70_49f(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
 void __fastcall Func_6f5490_49f(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
-static inline void Func_6f5440_49f(char* self, int a0, char a1) { DRAFT_NO_THIS(0x6f5440); } // stub (0x6f5440): the draft passes fewer arguments than the callee takes
 void __fastcall Func_6f54c0_49f(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
 
 // 0x4a1350
@@ -726,7 +726,7 @@ void Func_4a1350_96c() {
             RequestVehicleUpgrade(g_b0eac4[i], 10);
     }
     Func_40fc00(0);
-    Func_71d8c0_49f(v);
+    ((CVehicle*)v)->Func_71d8c0();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
             Func_40a060(g_b0eac4[i]);
@@ -740,8 +740,8 @@ void Func_4a1350_96c() {
             case 2:  Func_6f5490_49f(v + 0x5a0, 0, 3, c); break;
             case 3:  Func_6f5490_49f(v + 0x5a0, 0, 0, c); break;
             case 5:  Func_6f5490_49f(v + 0x5a0, 0, 1, c); break;
-            case 10: Func_6f5440_49f(v + 0x5a0, 5, c); Func_6df9f0_49f(v, 0, 5, 1); break;
-            case 11: Func_6f5440_49f(v + 0x5a0, 6, c); Func_6df9f0_49f(v, 0, 6, 1); break;
+            case 10: ((CDamageManager*)(v + 0x5a0))->Func_6f5440(5, c); Func_6df9f0_49f(v, 0, 5, 1); break;
+            case 11: ((CDamageManager*)(v + 0x5a0))->Func_6f5440(6, c); Func_6df9f0_49f(v, 0, 6, 1); break;
             case 14: Func_6f54c0_49f(v + 0x5a0, 0, 0, c); Func_6dfb70_49f(v, 0, 0, 1); break;
             case 15: Func_6f54c0_49f(v + 0x5a0, 0, 1, c); Func_6dfb70_49f(v, 0, 1, 1); break;
             }
@@ -787,13 +787,9 @@ void Func_4a1ef0(int a, int b);           // 0x4a1ef0
 void Func_4a1f60(int a, char b);          // 0x4a1f60
 void Func_4a1850_lb8(const char* name);   // 0x4a1850
 int  Func_853e30();                       // 0x853e30
-static inline void Func_5bbec0(int tex, int model, int slot) { DRAFT_NO_THIS(0x5bbec0); } // stub (0x5bbec0): the draft passes fewer arguments than the callee takes
 int  Func_5bbd20(int a);                  // 0x5bbd20
-static inline void Func_57b6c0() { DRAFT_NO_THIS(0x57b6c0); } // stub (0x57b6c0): the draft passes fewer arguments than the callee takes
-static inline int Func_602450(int a, int b, int c) { DRAFT_NO_THIS(0x602450); } // stub (0x602450): the draft passes fewer arguments than the callee takes
-static inline void Func_6025c0(int a) { DRAFT_NO_THIS(0x6025c0); } // stub (0x6025c0): the draft passes fewer arguments than the callee takes
-static inline int Func_5fb2d0(int a) { DRAFT_NO_THIS(0x5fb2d0); } // stub (0x5fb2d0): the draft passes fewer arguments than the callee takes
-static inline void Func_4b1a90(CVector* pos, CVector* vel, float time, float a, float b, float c) { DRAFT_NO_THIS(0x4b1a90); } // stub (0x4b1a90): the draft passes fewer arguments than the callee takes
+struct CClothes_49f { void Func_5bbec0(int tex, int model, int slot); }; // 0x5bbec0 (this = the player data's +0x4 object)
+CWanted* FindPlayerWanted_49f(int player); // 0x560f00
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -878,10 +874,10 @@ void Func_4a1fe0(int id) {
         AddSignedStatDelta(0xe, (float)price);
         if (block[slot[3] + 10] != 0)
             Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-        Func_5bbec0(id, slot[2], slot[3]);
+        ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
         if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
             Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
-            Func_57b6c0(); // sic: original calls the wanted reset here
+            FindPlayerWanted_49f(-1)->Func_57b6c0();
             return;
         }
         return;
@@ -889,15 +885,15 @@ void Func_4a1fe0(int id) {
         AddSignedStatDelta(0x1f, (float)price);
         if (block[slot[3] + 10] != 0)
             Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-        Func_5bbec0(id, slot[2], slot[3]);
-        Func_57b6c0();
+        ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
+        FindPlayerWanted_49f(-1)->Func_57b6c0();
         return;
     case 6:
         AddSignedStatDelta(0x1e, (float)price);
-        Func_5bbec0(id, 0, slot[2]);
+        ((CClothes_49f*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, 0, slot[2]);
         return;
     case 7:
-        Func_602450(0xe, 0, 0);
+        ((CPed*)ped)->GiveWeapon(0xe, 0, 0);
         return;
     case 8:
         AddSignedStatDelta(200, 1.0f);
@@ -909,8 +905,8 @@ void Func_4a1fe0(int id) {
             *(float*)(ped + 0x548) = (float)g_c10220[player * 400];
             return;
         }
-        Func_602450(id, slot[2], 0);
-        Func_6025c0(Func_5fb2d0(id));
+        ((CPed*)ped)->GiveWeapon(id, slot[2], 0);
+        ((CPed*)ped)->SetCurrentWeaponSlot(((CPed*)ped)->GetWeaponSlot(id));
         return;
     }
 }
@@ -1052,7 +1048,7 @@ extern CPoolSlot_4a2* gUSJCurrent_b120bc; // 0xb120bc
 extern int gUSJTimer_b120c4;              // 0xb120c4 ms
 extern int gUSJDone_b120d0;               // 0xb120d0
 extern int gUSJCount;              // 0xb120cc
-extern float g_c0fd58;           // 0xc0fd58
+extern float gTimeScale;           // 0xc0fd58
 extern char gPlayerInfos_c100d0_4a2[];    // 0xc100d0 (0x190 each)
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2; // 0xb120b8
 char* FindPlayerPed_4a2(int player);                 // 0x560ee0
@@ -1100,7 +1096,7 @@ void Func_4a2820() {
                     j->f = 1;
                     IncrementStat(0x90, 1.0f);
                 }
-                g_c0fd58 = 0.3f;
+                gTimeScale = 0.3f;
                 CVector zero;
                 zero.x = zero.y = zero.z = 0.0f;
                 gCamera.Func_518640(gUSJCurrent_b120bc->c, &zero);
@@ -1147,7 +1143,7 @@ void Func_4a2820() {
         gUSJTimer_b120c4 += DrivingStatFrameTime();
         if (gUSJTimer_b120c4 < 300)
             return;
-        g_c0fd58 = 1.0f;
+        gTimeScale = 1.0f;
         gCamera.Func_518230();
         if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->e) {
             gUSJCurrent_b120bc->e = 1;
@@ -1836,25 +1832,41 @@ extern CVector gCamPos; // 0xbfc44c
 extern float gTimeStep; // 0xc0fd50
 extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
+extern CFxSystem* gPrtBlood_4a5; // 0xb125e0 (CFx_b125e0::prt_blood; the ecx of 0x4b1a90 here)
+extern float g_8a1e20; // 0x8a1e20
+extern float g_8a1f3c; // 0x8a1f3c
+extern float g_8a1e10; // 0x8a1e10
+extern double g_8a4028, g_8a4020, g_8a4018, g_8a4010, g_8a4008, g_8a2248, g_8a2270, g_8a2558; // 0x8a4028 0x8a4020 0x8a4018 0x8a4010 0x8a4008 0x8a2248 0x8a2270 0x8a2558
+extern double g_8a1de8; // 0x8a1de8
+extern double g_8a23f0; // 0x8a23f0
+extern double g_8a1f70; // 0x8a1f70
+extern float g_8a1dc8; // 0x8a1dc8
+extern float g_8a1fc8; // 0x8a1fc8
+
 // 0x4a53f0
-// Spark burst at `pos`, only when the camera is within 25 units (d^2 <= 625, const at 0x8a4000).
-// Per spark: four rand() % 10000 terms give the offsets, then the particle call (0x4b1a90).
-// Draft: the velocity and spawn arguments are not decoded term by term yet.
-void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
+// Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
+// sqrt(g_8a4000) units. Per particle: four rand() % 10000 terms randomise the multipliers, three more the velocity.
+void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
     float dz = cam.z - pos->z;
-    if (!(dx * dx + dy * dy + dz * dz <= 625.0f))
+    if (!(dx * dx + dy * dy + dz * dz <= g_8a4000))
         return;
+    CFxPrtMult mult(g_8a1e20, g_8a1f3c, 0.0f, 1.0f, g_8a1e10, 0.0f, 1.0f);
     for (int i = 0; i < count; i++) {
-        float ox = (float)(rand() % 10000) * 0.0001f * 0.12f + 0.13f;
-        float oy = (float)(rand() % 10000) * 0.0001f * 0.03f + 0.12f;
-        float oz = (float)(rand() % 10000) * 0.0001f * 0.03f + 0.04f;
-        float life = (float)(rand() % 10000) * 0.0001f * 0.3f + 0.7f;
-        CVector origin = *pos;
-        CVector vel = *dir * speed;
-        Func_4b1a90(&origin, &vel, life, ox, oy, oz); // 0x4b1a90: thiscall on gFx's first dword
+        mult.m_mult[0] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4028 + g_8a2558);
+        mult.m_mult[1] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4020 + g_8a4018);
+        mult.m_mult[2] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4010 + g_8a4008);
+        mult.m_mult[4] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a2248 + g_8a2270);
+        CVector vel;
+        vel.x = (float)(dir->x * g_8a1de8);
+        vel.y = (float)(dir->y * g_8a1de8);
+        vel.z = (float)(g_8a1de8 * dir->z);
+        vel.x = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.x);
+        vel.y = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.y);
+        vel.z = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.z);
+        gPrtBlood_4a5->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, speed, g_8a1fc8, false);
     }
 }
 
@@ -1895,69 +1907,90 @@ extern float g_8a4030; // 0x8a4030
 extern float g_8a4034; // 0x8a4034
 extern double g_8a1e28; // 0x8a1e28
 extern double g_8a1dd8; // 0x8a1dd8
-extern unsigned int g_b12604; // 0xb12604 (object used as ecx by 0x4b1a90)
+extern CFxSystem* gPrtSmoke_b12604; // 0xb12604 (CFx_b125e0::prt_smokeII_3_expand; the ecx of 0x4b1a90)
 void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
-static inline int Func_576e10(int surface) { DRAFT_NO_THIS(0x576e10); } // stub (0x576e10): the draft passes fewer arguments than the callee takes
 
 // 0x4a58b0
-// Draft: branch bodies (particle counts, velocities) not decoded term by term yet.
 void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > g_8a4000)
+    if (!(distSq <= g_8a4000))
         return;
-    unsigned char buf[0x28];
-    Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
-    for (int i = 0; i < 4; i++) {
-        float ox = g_8a1dc8;
-        CVector origin = *pos;
-        CVector vel = *normal * (float)(i * g_8a1e28);
-        Func_4b1a90(&origin, &vel, g_8a2550, ox, 0.0f, 0.0f);
-    }
+    CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a4034, 0.0f, g_8a2564);
+    for (int i = 0; i < 4; i++)
+        gPrtSmoke_b12604->AddParticle(pos, normal, (float)(i * g_8a1e28), &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false); // the normal is the velocity
 }
 
+extern CFxSystem* gPrtSand_b125f8; // 0xb125f8 (CFx_b125e0::prt_sand; the ecx of 0x4b1a90 below)
+struct CSurfaceInfos_4a5 { int GetFxKind(int surface); }; // 0x576e10 (flags >> 8 & 7; name from its use here)
+extern CSurfaceInfos_4a5 gSurfaceInfos_4a5; // 0xc0c750
+extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a403c, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a403c 0x8a4040
+extern double g_8a1dd0; // 0x8a1dd0
+
 // 0x4a59c0
-// Draft: the surface type comes from Func_576e10; the four branches (sparks, dust, smoke) are only sketched.
+// Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
 void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
-    int kind = Func_576e10(surface);
+    int kind = gSurfaceInfos_4a5.GetFxKind(surface);
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - *pos;
+    if (kind == 0)
+        return;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (kind == 0 || distSq > g_8a4030)
+    if (!(distSq <= g_8a4030))
         return;
     if (kind == 1) {
-        for (int i = 0; i < n; i++) {
-            CVector origin = *pos;
-            CVector vel = *normal * g_8a1dc8;
-            Func_4b1a90(&origin, &vel, g_8a2550, g_8a1fc8, 0.0f, 0.0f);
+        CVector zero = { 0.0f, 0.0f, 0.0f };
+        AddSparks(pos, normal, g_8a1d44, n, zero, kind, g_8a2290, 1.0f);
+        CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a240c, g_8a2290, 0.0f, g_8a3c44);
+        int count = 2;
+        if (n >= 8) {
+            count = 1;
+            mult.m_mult[3] = mult.m_mult[3] + mult.m_mult[3];
         }
+        for (int i = 0; i < count; i++)
+            gPrtSmoke_b12604->AddParticle(pos, normal, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false); // the normal is the velocity
         return;
     }
     if (kind == 2 || kind == 4) {
-        unsigned char buf[0x28];
-        Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, g_8a2550, 0.0f, light);
+        CFxPrtMult mult(g_8a4038, g_8a403c, g_8a4040, g_8a240c, g_8a2290, 0.0f, g_8a1e10);
+        if (kind == 4) {
+            mult.m_mult[2] = g_8a1fc8;
+            mult.m_mult[1] = g_8a1fc8;
+            mult.m_mult[0] = g_8a1fc8;
+        }
+        int count = 4;
+        if (n >= 8) {
+            count = 2;
+            mult.m_mult[3] = mult.m_mult[3] + mult.m_mult[3];
+        }
+        for (int i = 0; i < count; i++) {
+            CVector vel;
+            vel.x = (float)(normal->x * g_8a2248);
+            vel.y = (float)(normal->y * g_8a2248);
+            vel.z = (float)(g_8a2248 * normal->z);
+            gPrtSand_b125f8->AddParticle(pos, &vel, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false);
+        }
         return;
     }
-    if (kind == 3) {
-        Func_4a53f0(pos, normal, n, light);
-    }
+    if (kind == 3)
+        Func_4a53f0(pos, normal, (int)(n * g_8a1dd0), 1.0f);
 }
 
+extern float g_8a3244; // 0x8a3244
+
 // 0x4a5cc0
-// Draft: one spark-like particle call per sign, arguments not decoded yet.
-void CFx_b125e0::Func_4a5cc0(CVector* pos, int arg2, float arg3) {
+// Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
+// camera is within sqrt(g_8a4000) units.
+void CFx_b125e0::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > g_8a4000)
+    if (!(distSq <= g_8a4000))
         return;
-    unsigned char buf[0x28];
-    Func_4b2990(buf, 0, g_8a2564, 0.0f, g_8a4034, g_8a2290, 1.0f, 1.0f, 1.0f);
-    CVector origin = *pos;
-    CVector vel = {0.0f, 0.0f, 0.0f};
-    Func_4b1a90(&origin, &vel, g_8a2550, g_8a1dc8, 0.0f, 0.0f);
-    Func_4b1a90(&origin, &vel, g_8a2550, g_8a1dc8, arg3, 0.0f);
+    CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a2564, 0.0f, g_8a2564);
+    gPrtSmoke_b12604->AddParticle(pos, vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+    gPrtSmoke_b12604->AddParticle(pos, vel, g_8a3244, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
@@ -1980,51 +2013,79 @@ extern float g_8a3258; // 0x8a3258
 extern float g_8a1efc; // 0x8a1efc
 extern float g_8a3244; // 0x8a3244
 extern float g_8a23c4; // 0x8a23c4
-static inline void Func_4b1c50(int a, int b) { DRAFT_NO_THIS(0x4b1c50); } // stub (0x4b1c50): the draft passes fewer arguments than the callee takes
+struct CFxSystem_4b1c50 { void Func_4b1c50(int idx, int val); }; // 0x4b1c50 (this = a CFxSystem: forwards val to m_prims[idx] through 0x4b1560)
+extern CFxSystem_4b1c50* gPrtDebris_b125ec; // 0xb125ec (CFx_b125e0::prt_cardebris)
+extern CFxSystem* gPrtGlass_b12620; // 0xb12620 (CFx_b125e0::prt_glass)
+extern double g_8a1f20, g_8a23f8, g_8a1d50, g_8a4048, g_8a1d10, g_8a3248; // 0x8a1f20 0x8a23f8 0x8a1d50 0x8a4048 0x8a1d10 0x8a3248
+extern float g_8a23c4; // 0x8a23c4
 
 // 0x4a5de0
-// Debris burst in the car's colour at `pos`, only when the camera is within 25 units (d^2 <= 625).
-// Draft: the colour (0x4b2970 + rgba/255) is not passed on yet; the particle call (0x4b1a90) is
-// the shared 6-argument draft, the original passes 8 stack arguments.
+// Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
+// index g_b125d4 selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
 void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
-    float colour[4];
-    for (int k = 0; k < 4; k++)
-        colour[k] = (float)rgba[k] / (float)g_8a3248;
-    rand(); // the original keeps this value in a local that the draft does not use
-    for (int i = 0; i < n; i++) {
-        Func_4b1c50(0, 0);
-        Func_4b1c50(1, 0);
-        Func_4b1c50(2, 0);
-        Func_4b1c50(3, 0);
-        Func_4b1c50(g_b125d4, 1);
+    CFxPrtMult mult;
+    mult.m_mult[0] = (float)(rgba[0] / g_8a3248);
+    mult.m_mult[1] = (float)(rgba[1] / g_8a3248);
+    mult.m_mult[2] = (float)(rgba[2] / g_8a3248);
+    mult.m_mult[3] = (float)(rgba[3] / g_8a3248);
+    mult.m_mult[4] = size;
+    mult.m_mult[5] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1dd0 + g_8a1dd0);
+    mult.m_life = g_8a23c4;
+    for (; n > 0; n--) {
+        float t;
         CVector vel;
-        vel.x = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
-        vel.y = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
-        vel.z = ((float)rand() / (float)g_8a1f20 * (float)g_8a4048 + (float)g_8a1d10) * (float)g_8a1d50;
-        Func_4b1a90(pos, &vel, g_8a1dc8, g_8a2550, g_8a1fc8, 0.0f);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a1dd0 - g_8a23f8);
+        vel.x = (float)(t * g_8a1d50);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a1dd0 - g_8a23f8);
+        vel.y = (float)(t * g_8a1d50);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a4048 + g_8a1d10);
+        vel.z = (float)(t * g_8a1d50);
+        gPrtDebris_b125ec->Func_4b1c50(0, 0);
+        gPrtDebris_b125ec->Func_4b1c50(1, 0);
+        gPrtDebris_b125ec->Func_4b1c50(2, 0);
+        gPrtDebris_b125ec->Func_4b1c50(3, 0);
+        gPrtDebris_b125ec->Func_4b1c50(g_b125d4, 1);
+        ((CFxSystem*)gPrtDebris_b125ec)->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         g_b125d4 = (g_b125d4 + 1) & 3;
     }
 }
 
 // 0x4a6020
-// Same burst as 0x4a5de0 without the particle-ring bookkeeping (no 0x4b1c50 calls).
-// Draft: the colour is not passed on yet; see 0x4a5de0.
+// The same burst for the glass system (prt_glass) without the primitive switching; `color` is read as four bytes.
 void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
     CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
-    rand(); // the original keeps this value in a local that the draft does not use
-    for (int i = 0; i < n; i++) {
+    unsigned char* rgba = (unsigned char*)color;
+    CFxPrtMult mult;
+    mult.m_mult[0] = (float)(rgba[0] / g_8a3248);
+    mult.m_mult[1] = (float)(rgba[1] / g_8a3248);
+    mult.m_mult[2] = (float)(rgba[2] / g_8a3248);
+    mult.m_mult[3] = (float)(rgba[3] / g_8a3248);
+    mult.m_mult[4] = size;
+    mult.m_mult[5] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1dd0 + g_8a1dd0);
+    mult.m_life = g_8a23c4;
+    for (; n > 0; n--) {
+        float t;
         CVector vel;
-        vel.x = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
-        vel.y = ((float)rand() / (float)g_8a1f20 * (float)g_8a1dd0 - (float)g_8a23f8) * (float)g_8a1d50;
-        vel.z = ((float)rand() / (float)g_8a1f20 * (float)g_8a4048 + (float)g_8a1d10) * (float)g_8a1d50;
-        Func_4b1a90(pos, &vel, g_8a1dc8, g_8a2550, g_8a1fc8, 0.0f);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a1dd0 - g_8a23f8);
+        vel.x = (float)(t * g_8a1d50);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a1dd0 - g_8a23f8);
+        vel.y = (float)(t * g_8a1d50);
+        t = (float)((double)rand() / g_8a1f20);
+        t = (float)(t * g_8a4048 + g_8a1d10);
+        vel.z = (float)(t * g_8a1d50);
+        gPrtGlass_b12620->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
     }
 }
 

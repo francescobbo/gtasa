@@ -8,6 +8,12 @@ class CColModel {
 public:
     CVector m_vecMin;            // +0x0 gta-reversed: m_boundBox.m_vecMin
     CVector m_vecMax;            // +0xc gta-reversed: m_boundBox.m_vecMax
-    char pad_18[0x2c - 0x18];    // gta-reversed: m_boundSphere, m_nColSlot, flags
+    union {
+        char pad_18[0x2c - 0x18];    // gta-reversed: m_boundSphere, m_nColSlot, flags (other units still index it)
+        struct {
+            CVector m_boundSphereCenter; // +0x18 gta-reversed m_boundSphere (CSphere: centre, radius)
+            float m_boundSphereRadius;   // +0x24
+        };
+    };
     CColData* m_pColData;        // +0x2c gta-reversed
 };

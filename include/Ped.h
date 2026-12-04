@@ -192,7 +192,10 @@ public:
     char pad_461[3];
     CPed* field_464;        // +0x464
     int field_468;          // +0x468
-    unsigned field_46c;     // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0)
+    union {
+        unsigned field_46c;     // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0)
+        unsigned char m_pedFlagBytes[4]; // +0x46c as bytes (gta-reversed's pedFlags bitfield: +0x46e bit 0 bFiringWeapon, scripts 0x2d6 / 0x2e0)
+    };
     unsigned field_470;     // +0x470 flags
     unsigned field_474;     // +0x474 flags (0x2000: has a blip)
     unsigned field_478;     // +0x478 flags

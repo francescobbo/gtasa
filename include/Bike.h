@@ -20,7 +20,7 @@ public:
     virtual int ProcessEntityCollision(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void ProcessControlCollisionCheck(int a0); // 0x6e4d40
     virtual void ProcessControlInputs(int a0); // 0x6ecef0
-    virtual void GetComponentWorldPosition(int a0, int a1); // 0x6e40f0
+    virtual void GetComponentWorldPosition(int component, CVector* out); // 0x6e40f0
     virtual bool IsComponentPresent(int a0); // 0x6e4140
     virtual void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4); // 0x6e4010
     virtual bool IsDoorReadyU32(int a0); // 0x6e4060

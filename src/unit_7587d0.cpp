@@ -950,7 +950,6 @@ extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0; // 0xd0d098 / 0xd0d09c
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 CPad* GetPad(int n); // 0x550530
 float* RwFrameGetLTM(void* f); // 0x8251a0
-static inline CVector* Func_553ca0(CVector* out, float x, float y, float z) { DRAFT_NO_THIS(0x553ca0); } // stub (0x553ca0): the draft passes fewer arguments than the callee takes
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float Func_8547ea(); // 0x8547ea
@@ -1084,7 +1083,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         pos.z = pos.z + f * r.z;
         float* p = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
         CVector d0 = {pos.x - p[0], pos.y - p[1], pos.z - p[2]};
-        CVector* n = Func_553ca0(&d0, d0.x, d0.y, d0.z);
+        CVector* n = this->GetSpeedAtPoint(&d0, d0); // 0x553ca0 (the result buffer is the point itself)
         pos.x = gTimeStep * n->x + pos.x;
         pos.y = gTimeStep * n->y + pos.y;
         pos.z = gTimeStep * n->z + pos.z;

@@ -244,10 +244,6 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
 struct CTaskDragPedVfunc_667 : CTaskComplexDragPedFromCar {
     void Vfunc9_6686c0(void* p);
 };
-static inline char Func_70bc60(char* ped) { DRAFT_NO_THIS(0x70bc60); } // stub (0x70bc60): the draft passes fewer arguments than the callee takes
-static inline char Func_70bcd0(char* ped) { DRAFT_NO_THIS(0x70bcd0); } // stub (0x70bcd0): the draft passes fewer arguments than the callee takes
-void Func_568cf0(void* slot);                        // 0x568cf0 ref slot release (owner not shown by Ghidra)
-void Func_568e60(void* slot);                        // 0x568e60 ref slot register (owner not shown by Ghidra)
 int Func_675820(void* veh, CPed* ped);               // 0x675820
 
 // 0x6686c0
@@ -255,12 +251,12 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
     char* t = (char*)this;
     CPed* target = ((CPed*)((*(char **)&this->field_50)));
     if ((char*)target && target->field_58c && (target->field_46c & 0x100)
-        && (Func_70bc60((char*)target) || Func_70bcd0((char*)target))) {
+        && (((CVehicle*)target->field_58c)->Func_70bc60(target) || ((CVehicle*)target->field_58c)->Func_70bcd0(target))) {
         int* slot = (int*)(t + 0xc);
         if (*slot)
-            Func_568cf0(slot);
+            ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((void**)slot);
         *slot = ((intptr_t)target->field_58c);
-        Func_568e60(slot);
+        ((CEntity*)(intptr_t)*slot)->RegisterReference((void**)slot);
         int veh = *slot;
         unsigned char* flags = (unsigned char*)(t + 0x10);
         if (*(char**)(veh + 0x460) == (char*)target)
@@ -333,7 +329,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     char* t = (char*)this;
     char* ped = (char*)p;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(void**)(ped + 0x58c) &&
-        *(void**)(ped + 0x58c) == (*(void **)&this->field_c) && Func_70bc60(ped)) {
+        *(void**)(ped + 0x58c) == (*(void **)&this->field_c) && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
         void* m = TaskNew(0x70);
         if (!m)
             return 0;

@@ -213,11 +213,9 @@ extern const float g_8a2488; // 0x8a2488 (initial best distance)
 extern const double g_8a1dd8; // 0x8a1dd8
 extern const double g_8a1de8; // 0x8a1de8
 extern const double g_8a1d60; // 0x8a1d60
+extern const double g_8a3468; // 0x8a3468
 extern const float g_8a1d68; // 0x8a1d68
-static inline float* Func_404b30() { DRAFT_NO_THIS(0x404b30); } // stub (0x404b30): the draft passes fewer arguments than the callee takes
-float Func_854350();                 // 0x854350 cos
-static inline float Func_854480() { DRAFT_LOST_ARG(0x854480); } // stub (0x854480): the draft passes fewer arguments than the callee takes
-static inline void Func_568e60(int* slot) { DRAFT_NO_THIS(0x568e60); } // stub (0x568e60): the draft passes fewer arguments than the callee takes
+void __fastcall Func_568e60(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
@@ -243,10 +241,13 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
                 float z;
                 if (r->used == 3) {
                     z = r->pos.z;
-                    float c = Func_854350();
-                    float s = Func_854480();
-                    if ((param_2[2] - r->pos.z) * g_8a1dd8 - c * (param_2[0] - r->pos.x) +
-                            s * (param_2[1] - r->pos.y) <= g_8a1d68) {
+                    // 0x854480 = sin, 0x854350 = cos of the heading byte * 0x8a3468 (x87 argument)
+                    float dx = param_2[0] - r->pos.x, dy = param_2[1] - r->pos.y, dz = param_2[2] - r->pos.z;
+                    float ang = (float)(r->field_2 * g_8a3468);
+                    float sn = (float)sin(ang);
+                    float ns = -sn;
+                    float cs = (float)cos(ang);
+                    if (cs * dy + ns * dx + dz * g_8a1dd8 <= g_8a1d68) {
                         goto next;
                     }
                 } else {
@@ -255,7 +256,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
                                           : (float*)((char*)sub + 0x30);
                     z = ent[2];
                 }
-                float* ref = Func_404b30();
+                float* ref = (float*)((CEntity*)(intptr_t)param_1)->GetPosition();
                 float dz = ref[2] - z;
                 if (dz < 0.0f) dz = -dz;
                 if (dz < g_8a1de8) {
@@ -280,20 +281,19 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     if (out->field_14 == param_1) return (unsigned char*)out;
     if (out->field_14 == 0) {
         out->field_14 = param_1;
-        Func_568e60(s);
+        Func_568e60((void*)(intptr_t)param_1, 0, s);
     } else if (out->field_18 == 0) {
         out->field_18 = param_1;
-        Func_568e60(s + 1);
+        Func_568e60((void*)(intptr_t)param_1, 0, s + 1);
     }
     return (unsigned char*)out;
 }
 
 extern const float g_8a1b10;  // 0x8a1b10
 extern const double g_8a2238; // 0x8a2238
-static inline void Func_6c7e40() { DRAFT_NO_THIS(0x6c7e40); } // stub (0x6c7e40): the draft passes fewer arguments than the callee takes
+void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
 void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
                  float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
-static inline void Func_5b3380() { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): the draft passes fewer arguments than the callee takes
 float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 
 // 0x638f60
@@ -312,7 +312,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         char* sub = (*(char **)&e->m_matrix);
         float* p = sub ? (float*)(sub + 0x30) : (float*)((char*)e + 4);
         float v[3] = { from[0] - p[0], from[1] - p[1], 0.0f };
-        Func_5b3380();
+        ((CVector*)v)->Normalise(); // 0x5b3380
         out[0] = p[0] - h * v[0];
         out[1] = p[1] - h * v[1];
         out[2] = p[2] - h * v[2];
@@ -321,13 +321,14 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
     case 2: {
         CEntity* e = r->entity;
         if (!e) return false;
-        Func_6c7e40();
         char* col = (*(char **)&gModelInfos[e->m_modelIndex]->m_pColModel);
         struct {
             int status;
             float p1[3];
             float p2[3];
+            char rest[0x13c - 0x1c]; // the result is 0x13c bytes
         } rr;
+        Func_6c7e40(&rr, 0);
         Func_6c7f50(&rr.status, from[0], from[1], from[2], (*(void **)&e->m_matrix), col + 0x18,
                      col, col + 0xc, g_8a1b10);
         if (rr.status != 2) return false;

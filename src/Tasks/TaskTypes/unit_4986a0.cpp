@@ -20,6 +20,8 @@
 #include "PlayerInfo.h"
 #include "Automobile.h"
 #include "Weapon.h"
+#include "PedGroup.h"
+#include "PlayerPedData.h"
 #include "unk/CUnk_4a4ef0.h"
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
@@ -949,8 +951,6 @@ void* __fastcall Func_695120(void* self, int, void* ref, float a, float b);     
 void* __fastcall Func_691820(void* self, int, void* veh, void* ref, float a, float b, int c, int d); // 0x691820
 void* __fastcall Func_698990(void* self, int, void* veh, void* pos, float a, float b, float c, int d, int e, int f); // 0x698990
 void __fastcall Func_6550a0_seq(void* seq, int, void* task);                    // 0x6550a0 (sequence add)
-static inline void Func_6515b0(void* ped) { DRAFT_NO_THIS(0x6515b0); } // stub (0x6515b0): the draft passes fewer arguments than the callee takes
-static inline void Func_6515a0() { DRAFT_NO_THIS(0x6515a0); } // stub (0x6515a0): the draft passes fewer arguments than the callee takes
 typedef void(__thiscall* SlotFn_49be20)(void* self, void* ped, void* ref, void* out);
 typedef int(__thiscall* TypeFn_49be20)(void* self);
 typedef int(__thiscall* PedFn_49be20)(void* self, void* ped);
@@ -1064,8 +1064,8 @@ int CUnk_49ba80::Func_49be20(char* ped) {
                 return (intptr_t)Func_651550(TaskNew(0x20), 0, 2000, 0, 0, gDraft_8a251c);
             }
             if (type == 0xdb) {
-                Func_6515b0(ped);
-                Func_6515a0();
+                CTaskSimpleStandStill st(-1, false, false, gDraft_8a251c);
+                st.ProcessPed(ped);
                 return 0;
             }
         } else if (type == 0x2c0) {
@@ -1139,19 +1139,10 @@ static void CallSlot0_49c(char* holder, void* ped, void* ref, void* out) { // *h
 }
 char Func_613ac0(void* ped, void* target);     // 0x613ac0 (ped, target)
 char Func_624a40(void* vec);                   // 0x624a40
-static inline void Func_5faca0(int a) { DRAFT_NO_THIS(0x5faca0); } // stub (0x5faca0): the draft passes fewer arguments than the callee takes
-static inline void Func_69bf60(void* ped, void* pos, void* a, void* b, void* c, int d) { DRAFT_NO_THIS(0x69bf60); } // stub (0x69bf60): the draft passes fewer arguments than the callee takes
-static inline void Func_46fdd0(void* pos, float r1, float r2, int d) { DRAFT_NO_THIS(0x46fdd0); } // stub (0x46fdd0): the draft passes fewer arguments than the callee takes
 void Func_5b1b70(int obj, void* out);          // 0x5b1b70
-static inline void Func_5b31c0(void* mat, void* vec) { DRAFT_NO_THIS(0x5b31c0); } // stub (0x5b31c0): the draft passes fewer arguments than the callee takes
 float Func_54cae0(float x, float y, float a, float b); // 0x54cae0
 float Func_54ca40(float x);                    // 0x54ca40
-static inline void Func_6040f0(int obj, float a, float b, float c, unsigned short d, float e, unsigned f) { DRAFT_NO_THIS(0x6040f0); } // stub (0x6040f0): the draft passes fewer arguments than the callee takes
-void Func_5b1130();                            // 0x5b1130
-static inline char Func_5fb9a0() { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): the draft passes fewer arguments than the callee takes
-void Func_560ee0(int a);                       // 0x560ee0
-static inline char Func_612120(void* ped) { DRAFT_NO_THIS(0x612120); } // stub (0x612120): the draft passes fewer arguments than the callee takes
-void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00
+char* Func_560ee0(int a);                       // 0x560ee0
 
 // 0x49c220
 // draft: same object family as 0x49ba80 (this+0x8 sub-object with slots 4/6, this+0x40 object with slot 0),
@@ -1184,7 +1175,7 @@ int CUnk_49ba80::Func_49c220(char* ped) {
     float d2 = dx * dx + dy * dy + 0.0f;
     if (d2 < (*(float*)&this->pad_0[24]) * (*(float*)&this->pad_0[24])) {
         self[0x50] = self[0x50] | 4;
-        Func_5faca0(1);
+        ((CPed*)ped)->Func_5faca0(1);
         return (intptr_t)Func_49ba80(0xf4, ped);
     }
     float r = (*(float*)&this->pad_0[32]);
@@ -1270,17 +1261,17 @@ LAB_c695:
                 }
                 float* pe = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
                 float v[3] = {base[0] - pe[0], base[1] - pe[1], base[2] - pe[2]};
-                unsigned char mat[64];
-                Func_5b1b70(*(int*)(other + 0x14), mat);
-                Func_5b31c0(mat, v);
+                CMatrix mat; // its dtor (0x5b1130) runs at scope exit
+                Func_5b1b70(*(int*)(other + 0x14), &mat);
+                CVector off;
+                off.Func_5b31c0(&mat, (CVector*)v);
                 float ang = Func_54cae0(dir.x, dir.y, 0, 0);
                 ang = Func_54ca40(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                Func_6040f0((intptr_t)other, v[0], v[1], v[2], ai, gDraft_8a23c4,
-                            *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
+                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4,
+                                          *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
                 void* mem = TaskNew(0x20);
                 if (mem) return (intptr_t)Func_651550(mem, 0, 2000, 0, 0, gDraft_8a251c);
-                Func_5b1130();
                 return 0;
             }
         } else if (other == 0) {
@@ -1331,8 +1322,8 @@ LAB_c695:
                 if (st == 0x38a) {
                     float rr = r - (float)gDraft_8a1dc0;
                     if (r == 0.0f || rr * rr <= d2) {
-                        Func_69bf60(ped, out, ((void*)(intptr_t)*(int*)&this->pad_0[24]), ((void*)(intptr_t)*(int*)&this->pad_0[28]),
-                                    ((void*)(intptr_t)*(int*)&this->pad_0[36]), 0);
+                        ((CTaskComplexFollowNodeRoute*)(intptr_t)this->field_8)->Func_69bf60(ped, (CVector*)out, (*(float*)&this->pad_0[24]), (*(float*)&this->pad_0[28]),
+                                    (*(float*)&this->pad_0[36]), false);
                     } else if (SubCheck_49c(((char*)this->field_8), ped)) {
                         void* mem = TaskNew(0x28);
                         if (mem) {
@@ -1349,7 +1340,7 @@ LAB_c695:
                 } else if ((*(unsigned char*)(((char*)this->field_8) + 9) & 0x10) == 0) {
                     float rr = r + (float)gDraft_8a1dc0;
                     if (r == 0.0f || d2 <= rr * rr) {
-                        Func_46fdd0(out, (*(float*)&this->pad_0[24]), (*(float*)&this->pad_0[28]), 0);
+                        ((CTaskComplexGoToPointAndStandStill*)(intptr_t)this->field_8)->SetTarget((CVector*)out, (*(float*)&this->pad_0[24]), (*(float*)&this->pad_0[28]), 0);
                     } else if (SubCheck_49c(((char*)this->field_8), ped)) {
                         void* mem = TaskNew(0x60);
                         if (mem) {
@@ -1366,12 +1357,11 @@ LAB_c695:
         }
     }
 LAB_cc15:
-    if (((intptr_t)this->field_c) != 0 && (((char*)((intptr_t)this->field_c))[0x36] & 7) == 3 && Func_5fb9a0()) {
-        Func_560ee0(-1);
-        if (Func_612120(ped)) {
+    if (((intptr_t)this->field_c) != 0 && (((char*)((intptr_t)this->field_c))[0x36] & 7) == 3 && ((CPed*)((intptr_t)this->field_c))->IsPlayer()) {
+        if (gPedGroups[((CPed*)Func_560ee0(-1))->m_playerData->m_nPlayerGroup].membership.IsMember((CPed*)ped)) {
             int st = *(int*)(ped + 0x534);
             if ((st == 5 || st == 6 || st == 7) && (((unsigned)*(unsigned short*)(ped + 0x20) + gFrameCounter) & 0x3fff) == 0)
-                Func_60bd00(0x5b, 0, 1.0f, 0, 0, 0);
+                ((CPed*)ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
     return ret;
@@ -1533,7 +1523,7 @@ extern unsigned short gCastDraft_abb9f8; // 0xabb9f8
 float * CastBulkCall_74f0c0(int, short, float *, float *, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short); // 0x74f0c0
 int CastBulkCall_488ad0(int, unsigned char); // 0x488ad0
 void * CastBulkCall_5b3260(float *, float *, float *); // 0x5b3260
-void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float, float, float, unsigned char, float, float *, float *, float *, unsigned int, float); // 0x6fa220
+void CastBulkCall_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char *, char *, char *, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
@@ -1609,13 +1599,14 @@ void Func_499910() {
     int local_8;
 
     piVar4 = &gCastDraft_b0c704;
+    float *pf = (float *)piVar4;
     local_8 = 8;
     uVar3 = 0x216;
     do {
       if ((char)piVar4[-0x11] != '\0') {
         pvVar5 = (void *)*piVar4;
         if ((pvVar5 == (void *)0x0) && (pvVar5 = (void *)piVar4[4], pvVar5 == (void *)0x0)) {
-          CastBulkCall_6fa220((unsigned int)(uVar3), (float)((float)piVar4[-0xf]), (float)((float)piVar4[-0xe]), (float)((float)piVar4[-0xd]), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+          CastBulkCall_6fa220(uVar3, *(CVector *)&pf[-0xf], *(CVector *)&pf[-0xc], pf[-9], 1.0f, *(unsigned char *)((intptr_t)piVar4 + -0x43), *(unsigned char *)((intptr_t)piVar4 + -0x42), (char *)(piVar4 + 5), (char *)(piVar4 + 8), (char *)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
         }
         else {
           local_14 = (float)piVar4[-0xf];
@@ -1635,10 +1626,12 @@ void Func_499910() {
           local_14 = *pfVar2 + *pfVar1;
           local_10 = pfVar2[1] + pfVar1[1];
           local_c = pfVar2[2] + pfVar1[2];
-          CastBulkCall_6fa220((unsigned int)(uVar3), (float)(local_14), (float)(local_10), (float)(local_c), (float)((float)piVar4[-0xc]), (float)((float)piVar4[-0xb]), (float)((float)piVar4[-10]), (float)((float)piVar4[-9]), (float)(1.0), (unsigned int)((unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x43)), (float)((float)(unsigned int)*(unsigned char *)((intptr_t)piVar4 + -0x42)), (float *)((float *)(piVar4 + 5)), (float *)((float *)(piVar4 + 8)), (float *)((float *)(piVar4 + 0xb)), (unsigned int)(1), (float)((float)piVar4[-8]));
+          CVector lv = { local_14, local_10, local_c };
+          CastBulkCall_6fa220(uVar3, lv, *(CVector *)&pf[-0xc], pf[-9], 1.0f, *(unsigned char *)((intptr_t)piVar4 + -0x43), *(unsigned char *)((intptr_t)piVar4 + -0x42), (char *)(piVar4 + 5), (char *)(piVar4 + 8), (char *)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
         }
       }
       piVar4 = piVar4 + 0x1f;
+      pf = pf + 0x1f;
       uVar3 = uVar3 + 1;
       local_8 = local_8 + -1;
     } while (local_8 != 0);

@@ -1633,14 +1633,14 @@ void Call_572cd0_d(int, float); // 0x572cd0
 void Call_53b260_d(unsigned int, unsigned int, unsigned int); // 0x53b260
 void Call_459580_d(int); // 0x459580
 int Call_7771e0_d(unsigned int, int); // 0x7771e0
-static inline void Call_573df0_d() { DRAFT_NO_THIS(0x573df0); } // stub (0x573df0): a thiscall member whose object the draft lost
+void __stdcall Call_573df0_d(); // 0x573df0 CBranchBulkView::Func_573df0 (never reads ecx: a plain stdcall)
 void Call_409870_d(int); // 0x409870
 void Call_44d000_d(); // 0x44d000
 void Call_4a0db0_d(); // 0x4a0db0
 void Call_57c410_d(void*); // 0x57c410
 void Call_5951b0_d(); // 0x5951b0
 void Call_40b0e0_d(void*); // 0x40b0e0
-void Call_578940_d(int); // 0x578940
+void Call_578940_d(char); // 0x578940
 void Call_740290_d(); // 0x740290
 void Call_5bc2b0_d(void*); // 0x5bc2b0
 void Call_724300_d(); // 0x724300
@@ -1654,12 +1654,12 @@ int Call_5a09f0_v(int, CVector, int, unsigned int, const char*); // 0x5a09f0 (th
 extern CVector gAttackPos_9e2654; // 0x9e2654: the x, y, z words of g_9e2654_4495, g_9e2658, g_9e265c_d
 void Call_5a0f50_d(int, int); // 0x5a0f50
 void* Call_639c00_d(int); // 0x639c00
-// callee is a thiscall member (0x451690); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Call_451690_d(float a0, float a1, float a2, float a3) { DRAFT_NO_THIS(0x451690); }
+struct CPathFind_443e60 { char Func_451690(float x1, float x2, float y1, float y2); }; // 0x451690 (ret 0x10)
+extern CPathFind_443e60 gPaths_443e60; // 0x9e6a90
 void Call_408b00_d(int, int); // 0x408b00
-char Call_425a60_d(float, float, float, float, int, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
-// callee is a thiscall member (0x421f00); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Call_421f00_d(void * a0, float a1) { DRAFT_NO_THIS(0x421f00); }
+char Call_425a60_d(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
+struct CCameraSphere_443e60 { char Func_421f00(void* centre, float radius); }; // 0x421f00 (the camera, 0xbfc448)
+extern CCameraSphere_443e60 gCamera_443e60; // 0xbfc448
 float Call_582a50_d(float, float, float, int, int); // 0x582a50
 void* Call_600990_d(int); // 0x600990
 float Call_41cc40_d(float, float); // 0x41cc40
@@ -1669,7 +1669,7 @@ void Call_5a0c80_d(int, unsigned int); // 0x5a0c80
 void Call_45b650_d(float, float, float, unsigned short, int, int, int, int, int); // 0x45b650
 int Call_632290_d(int); // 0x632290
 int Call_42d630_d(int, float, float, float); // 0x42d630
-void Call_4317b0_d(int, void*); // 0x4317b0
+char Func_4317b0_41e(char*, CVector*, int, int); // 0x4317b0
 void Call_422980_d(int, int, int, int, int, int); // 0x422980
 void* Call_6251d0_d(int); // 0x6251d0
 int Call_434170_d(int, float, float, float, int); // 0x434170
@@ -2161,7 +2161,7 @@ bool Func_4476d0(int difficulty, int wave) {
         return false;
     }
     float margin = (float)20.0;
-    if (!Call_451690_d(playerPos.x - margin, playerPos.x + margin, playerPos.y - margin, playerPos.y + margin)) {
+    if (!gPaths_443e60.Func_451690(playerPos.x - margin, playerPos.x + margin, playerPos.y - margin, playerPos.y + margin)) {
         return false;
     }
     int gang1 = g_9e2624_446;
@@ -2219,7 +2219,7 @@ bool Func_4476d0(int difficulty, int wave) {
             CVector cand;
             if (Call_425a60_d(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
                               5e+01f, 5e+01f, &cand, nodeA, nodeB, &tmpNode, 0, 1)) {
-                if (!Call_421f00_d(&cand, 7.0f)) {
+                if (!gCamera_443e60.Func_421f00(&cand, 7.0f)) {
                     spawnPos = cand;
                     foundNode = true;
                     float dx = prevSpawn.x - cand.x;
@@ -2312,7 +2312,8 @@ bool Func_4476d0(int difficulty, int wave) {
                 if (g_9e25c8_d != 0) {
                     ((CThis_445170_568e60*)g_9e25c8_d)->Call(&g_9e25c8_d);
                     CVector p2;
-                    Call_4317b0_d(g_9e25c8_d, FindPlayerCoors_4495(&p2, -1));
+                    // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
+                    Func_4317b0_41e((char*)(intptr_t)g_9e25c8_d, FindPlayerCoors_4495(&p2, -1), 0, 0);
                     *(unsigned char*)(g_9e25c8_d + 0x42d) |= 8;
                     *(unsigned char*)(g_9e25c8_d + 0x3ba) = 0x3d;
                     *(unsigned char*)(g_9e25c8_d + 0x3d0) = 10;
@@ -2365,7 +2366,7 @@ bool Func_448290() {
         Call_408b00_d(g_c9c6b0_d[g_945d98_d[gang * 3] * 0x15], 8);
         return false;
     }
-    if (!Call_451690_d(g_9e2654_4495, g_9e2654_4495, g_9e2658, g_9e2658)) {
+    if (!gPaths_443e60.Func_451690(g_9e2654_4495, g_9e2654_4495, g_9e2658, g_9e2658)) {
         return false;
     }
     unsigned int nodeAddr = 0;

@@ -2101,7 +2101,7 @@ extern unsigned int gLayoutAddress_9f505c; // 0x9f505c
 extern unsigned char gLayoutAddress_9f5064; // 0x9f5064
 extern unsigned char gLayoutAddress_9f5068; // 0x9f5068
 extern unsigned int gLayoutDraft_9f02e4; // 0x9f02e4
-bool LayoutBulkCall_769940(int, int, int, int, int, int, int, unsigned char, float, char); // 0x769940
+bool LayoutBulkCall_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
 
 // 0x459580
 void Func_459580(unsigned int param_1) {
@@ -2148,7 +2148,7 @@ void Func_45d810(unsigned int param_1, unsigned int param_2) {
     int iVar1;
     bool bVar2;
     unsigned int *puVar3;
-    unsigned int *pdVar4;
+    float *pdVar4;
     int *piVar5;
     unsigned char local_38 [32];
     struct {
@@ -2176,12 +2176,12 @@ void Func_45d810(unsigned int param_1, unsigned int param_2) {
           if (bVar2) {
             iVar1 = *(int *)(*piVar5 + 0x14);
             if (iVar1 == 0) {
-              pdVar4 = (unsigned int *)(*piVar5 + 4);
+              pdVar4 = (float *)(*piVar5 + 4);
             }
             else {
-              pdVar4 = (unsigned int *)(iVar1 + 0x30);
+              pdVar4 = (float *)(iVar1 + 0x30);
             }
-            LayoutBulkCall_769940((int)(0), (int)(0), (int)(8), (int)(pdVar4[0]), (int)(pdVar4[1]), (int)(pdVar4[2]), (int)(0), (unsigned char)(1), (float)(gLayoutDraft_8a1dc8), (char)('\0'));
+            LayoutBulkCall_769940((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(gLayoutDraft_8a1dc8), (char)('\0'));
             ((CLayoutBulkCall_459b20*)(piVar5 + -1))->Call();
           }
         }
@@ -2258,7 +2258,8 @@ float Unk458_GetStatValue(unsigned short stat); // 0x56f540
 void Unk458_ShowCollectableMsg(const char* key, int a, int b, int c); // 0x44aa80
 void Unk458_AddShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
 // callee is a thiscall member (0x421df0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char Unk458_IsSphereVisible(struct CVector * a0, float a1, void * a2) { DRAFT_NO_THIS(0x421df0); }
+struct CCameraSphere_458 { char IsSphereVisibleM(struct CVector * c, float r, void * area); }; // 0x421df0 (the camera at 0xbfc448; ret 0xc)
+extern CCameraSphere_458 gCameraSphere_458; // 0xbfc448
 void Unk458_ResetAdrenaline(); // 0x6271c0
 void Unk458_AddHealthStat(int delta); // 0x573e70
 void* Unk458_TaskPoolNew(unsigned size); // 0x639c00
@@ -2577,8 +2578,8 @@ void Func_45b1b0() {
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (dist < (70.0 / gUnk458_Camera.GetFov()) * 40.0) {
-            if (Unk458_IsSphereVisible(&pos, 0.5f, gUnk458_Frustum1) ||
-                (gUnk458_CamFlag_bfcdb8 && Unk458_IsSphereVisible(&pos, 0.5f, gUnk458_Frustum2))) {
+            if (gCameraSphere_458.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum1) ||
+                (gUnk458_CamFlag_bfcdb8 && gCameraSphere_458.IsSphereVisibleM(&pos, 0.5f, gUnk458_Frustum2))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;

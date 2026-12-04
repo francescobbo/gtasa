@@ -4,6 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CSurfaceInfos {
 public:
+    int Func_5771b0(int surface); // 0x5771b0  (from unit_6a51e0.cpp)
     bool Func_577010(int surface); // 0x577010  (from TaskSimplePlayerOnFoot.cpp)
     int IsSeeThrough(int surface); // 0x576e50 see-through  (from unit_40ff50.cpp)
     int IsShootThrough(int surface); // 0x576e70 shoot-through  (from unit_40ff50.cpp)

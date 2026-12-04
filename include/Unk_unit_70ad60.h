@@ -19,9 +19,9 @@ struct CDraftObj_70ad60 {
     int DraftCall_70ad60_6ad8f0(int); // 0x6ad8f0 ret 0x4
     short DraftCall_70ad60_4d1700(int); // 0x4d1700 ret 0x4
     int DraftCall_70ad60_4b91f0(void*, void*, int); // 0x4b91f0 ret 0xc
-    int DraftCall_70ad60_4b1a90(void*, void*, float, void*, float, float, float, int); // 0x4b1a90 ret 0x20
+    void DraftCall_70ad60_4b1a90(void*, void*, float, void*, float, float, float, int); // 0x4b1a90 ret 0x20
     int DraftCall_70ad60_4b1200(const char*, void*, void*, int); // 0x4b1200 ret 0x10
-    int DraftCall_70ad60_71ed30(void*); // 0x71ed30 ret 0x4
+    void DraftCall_70ad60_71ed30(void*); // 0x71ed30 ret 0x4
     bool DraftCall_70ad60_70d270(unsigned int, int, void*); // 0x70d270 ret 0xc
     bool DraftCall_70ad60_70b260(void*, int, void*); // 0x70b260 ret 0xc
     unsigned char DraftCall_70ad60_6f7440(void* entity, float, CVector*, CVector*, unsigned int); // 0x6f7440 ret 0x14 (last: read as a byte)
@@ -100,7 +100,7 @@ class CLayoutBulkView_625f30 { public: void Func_626b60(int);
     unsigned int *field_480; // +0x480
 }; // 0x626b60 (unit_625f30.cpp; the player ped)
 class CBox_40ffa0 { public: void Set(const CVector&, const CVector&); }; // 0x40ffa0 (unit_40ff50.cpp)
-class CBranchBulkView_49f47b { public: void Func_4a50a0(float*, float*, int, unsigned int); }; // 0x4a50a0 (unit_49f47b.cpp)
+class CBranchBulkView_49f47b { public: void Func_4a50a0(float*, float*, int, float); }; // 0x4a50a0 (unit_49f47b.cpp)
 class CUnk_70a21d { public: bool Func_70a950(); }; // 0x70a950 (unit_70a21d.cpp)
 class CUnk_4b02b2 { public: void Func_4b03c0(); }; // 0x4b03c0 (unit_4b02b2.cpp)
 CPad* GetPad(int); // 0x550530
@@ -131,21 +131,10 @@ void Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsi
 void Func_775fd0_534(int); // 0x775fd0
 extern int DraftCall_70ad60_41cbe0(...); // 0x41cbe0
 extern int DraftCall_70ad60_444000(...); // 0x444000
-extern int DraftCall_70ad60_4b4c20(...); // 0x4b4c20
-extern int DraftCall_70ad60_4b5190(...); // 0x4b5190
+extern void DraftCall_70ad60_4b4c20(); // 0x4b4c20
 extern int DraftCall_70ad60_4b92b0(...); // 0x4b92b0
 extern void* __cdecl DraftCall_70ad60_4cf420(void*, int); // 0x4cf420 GetFrameById
-extern int DraftCall_70ad60_5130c0(...); // 0x5130c0
-extern int DraftCall_70ad60_54d750(...); // 0x54d750
-static inline int DraftCall_70ad60_550550(...) { DRAFT_NO_THIS(0x550550); } // stub (0x550550): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_550590(...) { DRAFT_NO_THIS(0x550590); } // stub (0x550590): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_5505d0(...) { DRAFT_NO_THIS(0x5505d0); } // stub (0x5505d0): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_550610(...) { DRAFT_NO_THIS(0x550610); } // stub (0x550610): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_5507b0(...) { DRAFT_NO_THIS(0x5507b0); } // stub (0x5507b0): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_5507f0(...) { DRAFT_NO_THIS(0x5507f0); } // stub (0x5507f0): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_550a50(...) { DRAFT_NO_THIS(0x550a50); } // stub (0x550a50): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_550a90(...) { DRAFT_NO_THIS(0x550a90); } // stub (0x550a90): a thiscall member whose object the draft lost
-static inline int DraftCall_70ad60_550e10(...) { DRAFT_NO_THIS(0x550e10); } // stub (0x550e10): a thiscall member whose object the draft lost
+extern bool DraftCall_70ad60_54d750(); // 0x54d750
 extern int DraftCall_70ad60_70d560(...); // 0x70d560
 extern int DraftCall_70ad60_70d5d0(...); // 0x70d5d0
 extern int DraftCall_70ad60_70d600(...); // 0x70d600
@@ -156,17 +145,17 @@ extern int DraftCall_70ad60_8255d0(...); // 0x8255d0
 extern int DraftCall_70ad60_825a10(...); // 0x825a10
 extern int DraftCall_70ad60_853e0c(...); // 0x853e0c
 extern int DraftCall_70ad60_853e30(...); // 0x853e30
-extern int DraftCall_70ad60_854350(...); // 0x854350
-extern int DraftCall_70ad60_8545b0(...); // 0x8545b0
-extern int DraftCall_70ad60_8547ea(...); // 0x8547ea
-extern int DraftCall_70ad60_854b20(...); // 0x854b20
-extern int DraftCall_70ad60_854db0(...); // 0x854db0
+extern double DraftCall_70ad60_854350(...); // 0x854350
+extern double DraftCall_70ad60_8545b0(...); // 0x8545b0
+extern double DraftCall_70ad60_8547ea(...); // 0x8547ea
+extern double DraftCall_70ad60_854b20(...); // 0x854b20
+extern double DraftCall_70ad60_854db0(...); // 0x854db0
 
 extern float gDraft_70ad60_DAT_008a1d68; // 0x8a1d68
 extern unsigned int gDraft_70ad60_DAT_008b1f44; // 0x8b1f44
 extern unsigned short gDraft_70ad60_DAT_0093ffe4; // 0x93ffe4
 extern unsigned short gDraft_70ad60_DAT_0094a3f4; // 0x94a3f4
-extern unsigned int gDraft_70ad60_DAT_0094b3f0; // 0x94b3f0
+extern short gDraft_70ad60_DAT_0094b3f0; // 0x94b3f0
 extern unsigned int gDraft_70ad60_DAT_0094ba30; // 0x94ba30
 extern unsigned int gDraft_70ad60_DAT_0094ba34; // 0x94ba34
 extern unsigned char gDraft_70ad60_DAT_0095c8b0; // 0x95c8b0
