@@ -963,13 +963,13 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
         case 0x43e:
             if (now > start + 4500) {
                 if (*sv > -40.0f)
-                    *sv = (float)(*sv - 0.1);
+                    *sv = (float)(*sv - (double)0.1f);
                 else {
                     s->StopSoundAndForget();
                     start = 0;
                 }
                 if (*ss > 0.0f) {
-                    float n = (float)(*ss - 0.001);
+                    float n = (float)(*ss - (double)0.001f);
                     *ss = 0.0f > n ? 0.0f : n;
                 }
             }
@@ -984,13 +984,13 @@ void CAEScriptAudioEntity::UpdateParameters(int sound, int playPos) {
             float mode = (*(float*)&this->field_8c);
             if (mode == 1.0f) {
                 if (target > *sv) {
-                    float n = (float)(*sv + 0.1);
+                    float n = (float)(*sv + (double)0.1f);
                     *sv = target <= n ? target : n;
                 }
             } else if (mode == 2.0f) {
                 target = target - 18.0f;
                 if (target < *sv) {
-                    float n = (float)(*sv - 0.1);
+                    float n = (float)(*sv - (double)0.1f);
                     *sv = target >= n ? target : n;
                 } else
                     s->StopSoundAndForget();

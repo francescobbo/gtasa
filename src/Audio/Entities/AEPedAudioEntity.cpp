@@ -537,14 +537,13 @@ play2:
 // the three loops (+0x9c..+0xa4) started at the ped (bank slots 0x13, 5, 0) at their lower limits
 // 0x4ed690
 void CAEPedAudioEntity::Func_4ed690() {
-    extern float g_91e7c0, g_91e7d0, g_91e7e0, g_91e7c0; // 0x91e7c0 0x91e7d0 0x91e7e0 0x91e7e8 (0x4ebbe0's limits)
     if (!PED || field_98 || field_a0 || field_9c || field_a4)
         return;
     field_98 = 1;
     field_88 = g_91e7c0;
     field_84 = g_91e7d0;
     field_8c = g_91e7e0;
-    field_90 = g_91e7c0;
+    field_90 = g_91e7e8;
     CVector* p = PedPos_4ec(PED);
     m_Sound.Initialise(0x13, 0x1a, this, *p, -100.0f, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     m_Sound.m_Speed = 1.0f;
@@ -857,7 +856,7 @@ void CAEPedAudioEntity::Func_4ebbe0(float a, float angle) {
         field_84 = g_91e7d0 < field_84 - g_91e80c ? field_84 - g_91e80c : g_91e7d0;
         field_88 = g_91e7c4 > field_88 + g_91e808 ? field_88 + g_91e808 : g_91e7c4;
         field_8c = g_91e7e0 < field_8c - g_91e7f4 ? field_8c - g_91e7f4 : g_91e7e0;
-        field_90 = g_91e7c0 < field_90 - g_91e800 ? field_90 - g_91e800 : g_91e7c0;
+        field_90 = g_91e7e8 < field_90 - g_91e800 ? field_90 - g_91e800 : g_91e7e8;
     }
     float sn = sinf(angle);
     float abs = 0.0f > sn ? -sn : sn;

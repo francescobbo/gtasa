@@ -2335,7 +2335,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params
         f = 1.0f;
     if (f < 0.0)
         f = 0.0f;
-    float g = 0.0f; // sic: left unset in the original when the vehicle's status (+0x36) is not 0
+    float g; // sic: left unset in the original when the vehicle's status (+0x36) is not 0
     if (((unsigned char)v->m_typeStatus & 0xf8) == 0) {
         if (0.001f > fabsf(sp)) {
             g = 0.0f;

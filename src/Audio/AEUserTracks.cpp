@@ -170,17 +170,6 @@ int __stdcall GetUserTrackDecoder(const char* path) {
     return 0;
 }
 
-// 0x4ff62c
-// Draft: the original takes its string in EAX and reloads it from the caller's [ebp+8] on
-// later iterations (ebp is never set up here); this uses the stack argument throughout.
-int __stdcall Func_4ff62c(const char* name) {
-    const UserTrackExtension* e = gUserTrackExtensions_93bea0;
-    for (unsigned off = 0; off < 0x60; off += 0xc, ++e)
-        if (!_stricmp(e->extension, name))
-            return e->decoder;
-    return 0;
-}
-
 bool FileSeek(FILE* file, long offset, int origin); // 0x548930
 
 // 0x4ff470
@@ -195,13 +184,15 @@ char* CUserTracks::LoadTrackFilename(volatile int track) {
     if ((intptr_t)file < 0) // sic: sign test, a FILE* is never negative in user space
         return 0;
 
-    const UserTrackEntry* entry = &((const UserTrackEntry*)m_pTracks)[idx];
+    idx *= 12;
     // sic: malloc result, seek and read results are not checked
-    char* path = (char*)malloc(entry->length + 1);
-    FileSeek((FILE*)track, entry->offset, SEEK_SET);
-    FileRead((FILE*)track, path, entry->length);
+#define TRK ((char*)*(void* volatile*)&m_pTracks + idx)
+    char* path = (char*)malloc(((UserTrackEntry*)TRK)->length + 1);
+    FileSeek((FILE*)track, ((UserTrackEntry*)((char*)m_pTracks + idx))->offset, SEEK_SET);
+    FileRead((FILE*)track, path, ((UserTrackEntry*)TRK)->length);
     FileClose((FILE*)track);
-    path[entry->length] = 0;
+    path[((UserTrackEntry*)TRK)->length] = 0;
+#undef TRK
     return path;
 }
 
@@ -323,36 +314,39 @@ void CUserTracks::Initialise() {
 CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
     if (!field_18)
         return 0;
-    if (track < 0 || track >= (unsigned short)m_nTracks)
-        return 0;
-    if (!((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder])
-        return 0;
-    char* file = LoadTrackFilename(track);
-    if (!file)
-        return 0;
-    CAEStreamingDecoder* decoder = 0;
-    if (((const UserTrackEntry*)m_pTracks)[track].decoder == 4) {
-        decoder = new CAEQTDecoder(file, track);
-        return decoder;
-    }
-    CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
-    if (!stream)
-        return 0;
-    SetUserFilesWorkDir();
-    bool ready = stream->Initialise();
-    SetWorkDir("");
-    if (ready) {
-        switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
-        case 1: decoder = new CAEVorbisDecoder(stream, true); break;
-        case 2: decoder = new CAEWaveDecoder(stream); break;
-        case 3: decoder = new CAEWMADecoder(stream); break;
+    if (track >= 0 && track < (unsigned short)m_nTracks &&
+        ((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder]) {
+        char* file = LoadTrackFilename(track);
+        if (file) {
+            CAEStreamingDecoder* decoder = 0;
+            if (((const UserTrackEntry*)m_pTracks)[track].decoder == 4) {
+                decoder = new CAEQTDecoder(file, track);
+            } else {
+            CAEDataStream* stream = new CAEDataStream(track, file, 0, 0, false);
+            if (stream) {
+                SetUserFilesWorkDir();
+                bool ready = stream->Initialise();
+                SetWorkDir("");
+                if (!ready) {
+                    stream->~CAEDataStream();
+                    operator delete(stream);
+                    return 0;
+                }
+                switch (((const UserTrackEntry*)m_pTracks)[track].decoder) {
+                case 1: decoder = new CAEVorbisDecoder(stream, true); break;
+                case 2: decoder = new CAEWaveDecoder(stream); break;
+                case 3: decoder = new CAEWMADecoder(stream); break;
+                }
+                if (!decoder) {
+                    stream->~CAEDataStream();
+                    operator delete(stream);
+                }
+            } else return 0;
+            }
+            return decoder;
         }
     }
-    if (!decoder) {
-        stream->~CAEDataStream();
-        operator delete(stream);
-    }
-    return decoder;
+    return 0;
 }
 
 // 0x4ffcb0 target: ?Allocate@CUserTrackStorageAllocator@@QAEPAXI@Z
@@ -487,6 +481,11 @@ void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 // Write the packed path and index files in the same traversal order.
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
 #pragma function(strlen, strcpy, strcat)
+// The original calls these two as CUserTracks members (thiscall, ecx = this, ignored by the callee).
+struct UserTrackThisCalls {
+    char* ResolveShortcut(const char* path); // 0x4ff520
+    int GetDecoder(const char* path); // 0x4ff610
+};
 // 0x4fffb0
 int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth) {
     if (depth >= 15)
@@ -494,13 +493,15 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
     char* search = (char*)malloc(lstrlenA(directory) + 6);
     lstrcpyA(search, directory);
     lstrcatA(search, "\\*.*");
+    unsigned short size;
     int count = 0;
     WIN32_FIND_DATAA data;
     HANDLE find = FindFirstFileA(search, &data);
     free(search);
+    long* total;
     if (find == INVALID_HANDLE_VALUE)
-        return count;
-    long* total = offset; // the caller's offset, kept in ebx
+        goto done;
+    total = offset; // the caller's offset, kept in ebx
     do {
         if (data.cFileName[0] == '.')
             continue;
@@ -513,56 +514,50 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
             free(path);
             continue;
         }
-        const char* extension = strrchr(data.cFileName, '.');
-        if (!depth && extension && !_stricmp(extension, ".lnk")) {
+        const char* extension;
+        if (!depth && (extension = strrchr(data.cFileName, '.')) != 0 && !_stricmp(extension, ".lnk")) {
             char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
             lstrcpyA(path, directory);
             lstrcatA(path, "\\");
             lstrcatA(path, data.cFileName);
             offset = (long*)path; // the original reuses the parameter slot for this
-            char* target = ResolveUserTrackShortcut(path);
+            char* target = ((UserTrackThisCalls*)this)->ResolveShortcut(path);
             free(offset);
             if (!target)
                 continue;
             const DWORD attributes = GetFileAttributesA(target);
-            if (attributes == INVALID_FILE_ATTRIBUTES) {
-                free(target);
-                continue;
+            if (attributes != INVALID_FILE_ATTRIBUTES) {
+                if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
+                    count += ScanUserTrackDirectory(target, entries, index, total, 1);
+                    free(target);
+                    continue;
+                }
+                if (((UserTrackThisCalls*)this)->GetDecoder(target)) {
+                    size = (unsigned short)lstrlenA(target);
+                    offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
+                    ((UserTrackEntry*)offset)->offset = *total;
+                    ((UserTrackEntry*)offset)->length = size;
+                    ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(target);
+                    FileWrite(index, target, size);
+                    entries->PushBack((const int*)&offset);
+                    ++count;
+                    *total += size;
+                }
             }
-            if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
-                count += ScanUserTrackDirectory(target, entries, index, total, 1);
-                free(target);
-                continue;
-            }
-            if (!GetUserTrackDecoder(target)) {
-                free(target);
-                continue;
-            }
-            const unsigned size = (unsigned short)lstrlenA(target);
-            UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
-            entry->offset = *total;
-            entry->length = size;
-            offset = (long*)entry;
-            ((UserTrackEntry*)offset)->decoder = GetUserTrackDecoder(target);
-            FileWrite(index, target, size);
-            entries->PushBack((const int*)&offset);
-            ++count;
-            *total += size;
             free(target);
             continue;
         }
-        if (!GetUserTrackDecoder(data.cFileName))
+        if (!((UserTrackThisCalls*)this)->GetDecoder(data.cFileName))
             continue;
         char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
         lstrcpyA(path, directory);
         lstrcatA(path, "\\");
         lstrcatA(path, data.cFileName);
-        const unsigned size = (unsigned short)lstrlenA(path);
-        UserTrackEntry* entry = (UserTrackEntry*)operator_new_8535ae(sizeof(UserTrackEntry));
-        entry->offset = *total;
-        entry->length = size;
-        offset = (long*)entry;
-        ((UserTrackEntry*)offset)->decoder = GetUserTrackDecoder(path);
+        size = (unsigned short)lstrlenA(path);
+        offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
+        ((UserTrackEntry*)offset)->offset = *total;
+        ((UserTrackEntry*)offset)->length = size;
+        ((UserTrackEntry*)offset)->decoder = ((UserTrackThisCalls*)this)->GetDecoder(path);
         FileWrite(index, path, size);
         free(path);
         entries->PushBack((const int*)&offset);
@@ -570,6 +565,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         *total += size;
     } while (FindNextFileA(find, &data));
     FindClose(find);
+done:
     return count;
 }
 #pragma intrinsic(strlen, strcpy, strcat)

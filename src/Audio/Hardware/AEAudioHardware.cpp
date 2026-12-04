@@ -311,11 +311,19 @@ short CAEAudioHardware::GetNumAvailableChannels() { return m_nNumAvailableChanne
 
 // 0x4e2c00
 void CAEAudioHardware::GetChannelPlayTimes(short channel, short* playTimes) {
-    unsigned short numChannels = m_aNumChannelsInSlot[channel];
+    unsigned firstChannel = channel;
+    unsigned numChannels = m_aNumChannelsInSlot[firstChannel];
     if (!playTimes)
         return;
-    for (unsigned i = channel; i < numChannels - 1 + channel; i++)
-        *playTimes++ = (short)m_aChannels[i]->GetPlayTime();
+    // The guard repeats the loop test and `out` is a copy of playTimes made inside it: needed to match.
+    // The copy is referenced in the loop preheader, so its register priority beats the strength-reduced
+    // channel pointer's (esi for out, edi for the pointer), and the repeated test keeps the numChannels load
+    // above the null check.
+    if (firstChannel < numChannels - 1 + firstChannel) {
+        short* out = playTimes;
+        for (unsigned i = firstChannel; i < numChannels - 1 + firstChannel; i++)
+            *out++ = (short)m_aChannels[i]->GetPlayTime();
+    }
 }
 
 // 0x4e2c50
